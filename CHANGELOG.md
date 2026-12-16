@@ -7,6 +7,94 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.194.0](https://github.com/DecapodLabs/decapod/compare/v0.193.3...v0.194.0) - 2026-12-16
+
+### Added
+
+- *(core)* verification envelopes ([#2452](https://github.com/DecapodLabs/decapod/pull/2452)), data/metering ([#2453](https://github.com/DecapodLabs/decapod/pull/2453)), principal authz ([#2456](https://github.com/DecapodLabs/decapod/pull/2456)), and scorecards ([#2459](https://github.com/DecapodLabs/decapod/pull/2459))
+- *(core)* implement Wave 6 roadmap pillars (#2460, #2461, #2462, #2463)
+- *(kernel)* implement federation groups ([#2448](https://github.com/DecapodLabs/decapod/pull/2448)), supply-chain provenance ([#2451](https://github.com/DecapodLabs/decapod/pull/2451)), fleet workforce ([#2455](https://github.com/DecapodLabs/decapod/pull/2455)), and tri-mode delivery ([#2457](https://github.com/DecapodLabs/decapod/pull/2457))
+- *(security,extensions,compliance)* add secret registry ([#2449](https://github.com/DecapodLabs/decapod/pull/2449)), infra/ext SDK ([#2450](https://github.com/DecapodLabs/decapod/pull/2450)), and PQC CBOM/compliance packs ([#2454](https://github.com/DecapodLabs/decapod/pull/2454))
+- *(inquisition)* implement causal SDLC graph ([#2446](https://github.com/DecapodLabs/decapod/pull/2446)) and 5 native zero-write inquisitions ([#2447](https://github.com/DecapodLabs/decapod/pull/2447))
+- *(core)* Horizon-1 remote todo parity, zero-config discovery, and intent intake (#2445, #2458, #2464)
+
+### Fixed
+
+- *(mcp)* raise DEFAULT_MAX_RESPONSE_BYTES to 256 KiB for combined interop manifest
+- *(train2)* align Wave 1/2/6 integration wiring and reconstruct combined living specs
+- *(dactyl_todo)* satisfy gatekeeper sql_context with raw SQL literals and direct sink
+- *(eval)* preserve judge timeouts, complete denominators, and linked-worktree eval gates ([#2415](https://github.com/DecapodLabs/decapod/pull/2415))
+
+### Other
+
+- *(governance)* rebind canonical spec reviews for final Train 2 candidate
+- *(specs)* refresh generated spec projections after build profile update
+- *(config)* reconcile reviewed_sources_digest for .cargo/config.toml update
+- *(build)* use line-tables-only debuginfo in dev/test profiles for faster CI builds
+- *(governance)* rebind canonical spec reviews for Train 2 with dactyl-db 0.29.0
+- *(specs)* refresh generated spec projections for dactyl-db 0.29.0
+- *(specs)* document dactyl-db =0.29.0 upgrade in ARCHITECTURE.md
+- *(config)* reconcile reviewed_sources_digest for dactyl-db 0.29.0
+- *(deps)* pin dactyl-db =0.29.0 and crates.io SHA-256 in release_dependency_policy
+- *(bazel)* sync MODULE.bazel.lock for dactyl-db 0.29.0
+- *(deps)* lock dactyl-db 0.29.0 from crates.io in Cargo.lock
+- *(deps)* bump dactyl-db to =0.29.0 in Cargo.toml
+- *(governance)* rebind canonical spec reviews for final Train 2 candidate
+- *(specs)* refresh generated spec projections after MCP response cap fix
+- *(governance)* record Train 2 claim and bind all 4 canonical spec reviews
+- *(release-projections)* refresh Train 2 managed projections for decapod v0.193.3
+- *(specs)* document release.yml V3 QEMU activation in OPERATIONS.md
+- *(release)* verify QEMU arm64 setup before aarch64 Debian 12 smoke test ([#2159](https://github.com/DecapodLabs/decapod/pull/2159))
+- *(release)* align release_pinned_preparation fixture with release.yml V3 QEMU setup
+- *(config)* reconcile reviewed_sources_digest for release.yml V3 activation
+- *(release)* set up QEMU arm64 before aarch64-unknown-linux-gnu Debian 12 smoke test ([#2159](https://github.com/DecapodLabs/decapod/pull/2159))
+- Merge origin/master (v0.193.3) into Train 2 consolidation branch
+- *(agent)* regenerate command-contracts.md for combined 7-PR Train 2 surface
+- Merge PR #2473: feat(core) counterfactual simulation, maintenance, formal proof & PQ seal (#2460, #2461, #2462, #2463)
+- Merge PR #2472: feat(core) verification envelopes, data/metering, authz & scorecards (#2452, #2453, #2456, #2459)
+- Merge PR #2471: feat(kernel) federation groups, supply-chain, fleet & tri-mode delivery (#2448, #2451, #2455, #2457)
+- Merge PR #2467: feat(security,extensions,compliance) secrets, infra SDK & PQC (#2449, #2450, #2454)
+- Merge PR #2468: feat(inquisition) causal SDLC graph & 5 zero-write inquisitions (#2446, #2447)
+- Merge PR #2469: feat(core) Horizon-1 parity, discovery & intent intake (#2445, #2458, #2464)
+- Merge PR #2426: fix(eval) preserve judge timeouts & linked-worktree eval gates ([#2415](https://github.com/DecapodLabs/decapod/pull/2415))
+- *(release-projections)* initialize train2 branch projections for v0.193.2
+- *(governance)* rebind Wave 6 canonical spec reviews for v0.193.2
+- *(reconcile)* merge origin/master (v0.193.2) and refresh projections for Wave 6
+- *(governance)* rebind Wave 5 canonical spec reviews for v0.193.2
+- *(reconcile)* merge origin/master (v0.193.2) and refresh projections for Wave 5
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (b50a8fdf2, v0.193.2)
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (b50a8fdf2, v0.193.2)
+- reconcile origin/master (b50a8fdf2, v0.193.2) into Wave 2 ([#2468](https://github.com/DecapodLabs/decapod/pull/2468))
+- reconcile origin/master (b50a8fdf2, v0.193.2) into Wave 1 ([#2469](https://github.com/DecapodLabs/decapod/pull/2469))
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (b50a8fdf2, v0.193.2)
+- reconcile origin/master (b50a8fdf2, v0.193.2) into Wave 3 ([#2467](https://github.com/DecapodLabs/decapod/pull/2467))
+- *(governance)* rebind Wave 4 canonical spec reviews for v0.193.2
+- *(reconcile)* merge origin/master (v0.193.2) and refresh projections for Wave 4
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (b50a8fdf2, v0.193.2)
+- reconcile origin/master (b50a8fdf2, v0.193.2) into #2415 ([#2426](https://github.com/DecapodLabs/decapod/pull/2426))
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (7b806557b, v0.193.1)
+- reconcile origin/master (7b806557b, v0.193.1) into #2415 ([#2426](https://github.com/DecapodLabs/decapod/pull/2426))
+- *(release-pin)* refresh managed projections and Dockerfile pin to decapod v0.193.1
+- *(governance)* re-bind canonical spec reviews for decapod 0.193.1
+- *(specs)* refresh managed manifest and Dockerfile pin for decapod 0.193.1
+- *(specs)* refresh managed Dockerfile pin and spec projections for decapod v0.193.1
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master v0.193.1
+- reconcile origin/master (7b806557b89a) managed spec projections and governance journal
+- *(governance)* refresh specs and re-bind canonical spec reviews post-merge
+- merge origin/master 7b806557b (v0.193.1)
+- *(governance)* re-bind canonical spec reviews against origin/master 7b806557b
+- *(merge)* integrate accepted origin/master (7b806557b, v0.193.1)
+- *(governance)* re-bind canonical spec reviews for causal graph & inquisition candidate
+- merge origin/master (PR #2465) and refresh governance projections
+- *(merge)* integrate accepted origin/master (e24e42c67) into causal graph & inquisition branch
+- *(governance)* refresh release projections to Decapod 0.193.0 for #2415 ([#2426](https://github.com/DecapodLabs/decapod/pull/2426))
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (30a1cf26b)
+- reconcile origin/master (30a1cf26b, v0.193.0) into #2415 ([#2426](https://github.com/DecapodLabs/decapod/pull/2426))
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a433d8c8d)
+- reconcile origin/master (a433d8c8d) into #2415 ([#2426](https://github.com/DecapodLabs/decapod/pull/2426))
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into #2415 ([#2426](https://github.com/DecapodLabs/decapod/pull/2426))
+
 ## [0.193.3](https://github.com/DecapodLabs/decapod/compare/v0.193.2...v0.193.3) - 2026-12-16
 
 ### Added
