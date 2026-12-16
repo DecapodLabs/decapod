@@ -1080,6 +1080,11 @@
       "id": "update-reviewed-sources-digest-wave2",
       "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for activated Wave-2 workflows (#2159, #2314, #2064, #2071)",
       "input_digest": "sha256:07450845e3e6db9585f3fb5f011a6f2e72694439d93ef3fc1cb22635d6f5b9f9"
+    },
+    {
+      "id": "test-2071-attempt-scoped-artifacts",
+      "summary": "Assert attempt-scoped integration bootstrap, custody, linux, and receipt artifacts in integration_custody_policy.rs (#2071)",
+      "input_digest": "sha256:fd8fcb28f9b4f04f716d0e5e20b024ea1860b99bf8eeed5d2c54e83140c27257"
     }
   ],
   "intents": {

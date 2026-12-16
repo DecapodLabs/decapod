@@ -417,8 +417,18 @@ fn actual_workflow_measures_before_execution_and_records_after_the_real_shard_co
             "if: contains(fromJSON(needs.integration-prepare.outputs.shards), '{shard}')"
         )));
         assert!(aggregate.contains(&format!(
-            "name: decapod-integration-receipt-${{{{ github.sha }}}}-{shard}"
+            "name: decapod-integration-receipt-${{{{ github.sha }}}}-{shard}-attempt-${{{{ github.run_attempt }}}}"
         )));
+    }
+    for artifact_prefix in [
+        "name: decapod-integration-bootstrap-${{ github.sha }}-attempt-${{ github.run_attempt }}",
+        "name: decapod-integration-custody-${{ github.sha }}-attempt-${{ github.run_attempt }}",
+        "name: decapod-integration-linux-${{ github.sha }}-attempt-${{ github.run_attempt }}",
+    ] {
+        assert!(
+            CI.contains(artifact_prefix),
+            "integration artifact must be attempt-scoped: {artifact_prefix}"
+        );
     }
     assert_eq!(
         aggregate
