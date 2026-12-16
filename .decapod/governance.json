@@ -1217,6 +1217,11 @@
       "id": "rebind-train2-spec-reviews-dactyl-0290",
       "summary": "Re-bind all 4 canonical spec reviews to final Train 2 diff fingerprint with dactyl-db 0.29.0",
       "input_digest": "sha256:7f7c8fdb09627c272441fb1a9249ea0e31a1791f827d7cc128647613b43ccb70"
+    },
+    {
+      "id": "cargo-line-tables-debuginfo",
+      "summary": "Use debug = line-tables-only in [profile.dev] and [profile.test] to keep Workspace lifecycle (actual Docker) compilation well within its 15m CI budget while preserving panic backtraces",
+      "input_digest": "sha256:87ac18360e860bf9ca02e8fb74b4585f07d7c9fa1e12d2a5396e67bcd4b4b75f"
     }
   ],
   "intents": {
