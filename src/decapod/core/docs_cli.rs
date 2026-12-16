@@ -836,6 +836,12 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
                 "scorecard" => {
                     writeln!(file, "\n{}", scorecard_command_contract())?;
                 }
+                "attest" => {
+                    writeln!(file, "\n{}", attest_command_contract())?;
+                }
+                "observe" => {
+                    writeln!(file, "\n{}", observe_simulate_command_contract())?;
+                }
                 _ => {}
             }
             writeln!(file)?;
@@ -871,6 +877,7 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
         writeln!(file, "\n{}", claim_scope_contract().trim_end())?;
         writeln!(file, "\n{}", legacy_todo_recovery_contract().trim_end())?;
         writeln!(file, "\n{}", action_security_command_contract().trim_end())?;
+        writeln!(file, "\n{}", wave6_governance_contracts().trim_end())?;
     }
 
     if update_schema {
@@ -1549,6 +1556,27 @@ fn observe_causal_graph_contract() -> &'static str {
 
 - **Read-only graph projection:** `decapod observe graph [--commit <SHA>] [--stratum <STRATUM>] [--format json|text]` (RPC `observe.causal_graph`) projects `decapod.causal-graph.v1` with dual SHA-1 (40-hex) / SHA-256 (64-hex) `(repo_id, commit_sha, hash_alg, branch, tag)` anchoring, bi-temporal `TemporalFacets`, explicit `unanchored_sha` diagnostics for malformed/missing SHAs, and `grants_current_readiness = false`.
 - **Local-first zero-egress observation ingestion:** `decapod observe ingest (--file <PATH> | --stdin)` (RPC `observe.ingest`) ingests bounded (`<= 256 KiB`, TTL `1..=31536000` seconds) external observations keyed by `(extension_id, subject_key)` into lazily initialized local tables enforcing SQLite `CHECK(grants_readiness = 0)`, externalizing payloads `> 4 KiB` to `storage_components`, rejecting raw secrets/credentials (`OBSERVATION_SECRET_DETECTED`), performing zero network egress, and failing closed (`OBSERVATION_REMOTE_TRANSPORT_DELEGATED`) on hosted remote backends."#
+}
+fn observe_simulate_command_contract() -> &'static str {
+    r#"### Pre-merge counterfactual simulation (`decapod observe simulate`, RPC `inquisition.simulate`, `#2460`)
+
+- **Zero-write guarantee:** `decapod observe simulate [--base <REF> --head <REF>] [--patch <FILE>] [--request <JSON>] [--dir <PATH>] [--format json|text]` and RPC `inquisition.simulate` execute strictly read-only without mutating working trees, Git refs, or `.decapod/data`.
+- **Epistemic honesty:** Reports use schema `decapod.simulation-report.v1` with `epistemic_label="CounterfactualEstimate"`, `authoritative=false`, `grants_readiness=false`, `bypasses_decapod_validate=false`, `mutates_repository=false`, integer basis-point scores/bounds (`0..=10000`), and mandatory non-empty `unobserved_disclosures`. `decapod observe simulate-verify --report <FILE>` fails closed if any invariant or digest is violated."#
+}
+
+fn attest_command_contract() -> &'static str {
+    r#"### Federated post-quantum attestation & 30-year archival custody (`decapod attest`, RPC `attest.verify_upstream`, `#2463`)
+
+- **Selective disclosure:** `decapod attest publish --input <JSON> [--seal] [--retention-years 30] [--out <FILE>]` produces a `decapod.federated-attestation.v1` envelope (or `decapod.archival-seal.v1` seal) with dual Git SHA-1/SHA-256 commit anchors, Merkle commitments over disclosed and redacted claims, native Ed25519 signatures, and NIST FIPS 203/204/205 (`ML-KEM`, `ML-DSA`, `SLH-DSA`) hybrid custody descriptors.
+- **Offline verification:** `decapod attest verify-upstream --artifact <FILE> [--policy <FILE>]` and RPC `attest.verify_upstream` verify payloads, Merkle roots, Ed25519 signatures, PQ transcript bindings, and append-only renewal chains completely offline without access to upstream private source or trajectories.
+- **Archival rollover:** `decapod attest renew --seal <FILE> --reason <REASON> --pq-alg <ALG> --pq-public-key-sha256 <DIGEST>` appends hash-chained key-rotation or algorithm-migration links across 10–30+ year horizons without mutating `genesis_payload_sha256`."#
+}
+
+fn wave6_governance_contracts() -> &'static str {
+    r#"## Autonomous Maintenance & Formal Verification Lanes (`decapod govern maintenance`, `decapod govern formal`, `#2461`, `#2462`)
+
+- **Policy-bounded autonomous maintenance (`#2461`):** `decapod govern maintenance verify-contract --program <FILE>` and `decapod govern maintenance evaluate --program <FILE> --state <FILE> --candidate <FILE>` (RPC: `maintenance.evaluate`) enforce `decapod.maintenance-program.v1` across `cve_remediation`, `flaky_test_quarantine_and_fix`, `iac_drift_reconciliation`, and `pq_crypto_migration` using exact-integer `u64`/`u128` budgets, canonical path allowlists, monotonic retry ceilings, consecutive-failure and stale-baseline circuit breakers, full causal lineage, mandatory `decapod_validate`, and `auto_merged=false`.
+- **Formal verification proof lane (`#2462`):** `decapod govern formal verify --artifact <FILE> [--dir <PATH> | --context <FILE>]` (RPC: `verify.lane.formal`) evaluates `decapod.formal-proof.v1` proof carriers (`kani`, `tla_plus`, `verus`, `lean`, `property_symbolic`) under `VerifyLaneClass::FormalProof`, enforcing strict 5-way `FormalVerificationOutcome` honesty (`unproven`, `counterexample_found`, `proof_obligation_discharged`, `solver_timeout`, `solver_unavailable` — timeouts and unavailable solvers never count as discharged), automatic invalidation to `unproven` when any guarded file's SHA-256 digest diverges, and `grants_validation_or_release_readiness=false`."#
 }
 
 fn security_config_contract() -> &'static str {

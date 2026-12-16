@@ -1100,6 +1100,11 @@
       "id": "merge-pr-2472",
       "summary": "Merge PR #2472 (Wave 5: #2452 verification envelopes, #2453 data/metering, #2456 principal authz, #2459 scorecards) preserving all 3 commits",
       "input_digest": "sha256:8b3f7ffdba6964f173a6bf72691f64d06f40b906aadcf85be12b7cbaf8ef559a"
+    },
+    {
+      "id": "merge-pr-2473",
+      "summary": "Merge PR #2473 (Wave 6: #2460 counterfactual simulation, #2461 autonomous maintenance, #2462 formal proof lane, #2463 PQ archival custody) preserving all 3 commits",
+      "input_digest": "sha256:0200fa7f20f91fabdf545ee13dade2f2e2d92d614390a62205f2befdf2164cae"
     }
   ],
   "intents": {

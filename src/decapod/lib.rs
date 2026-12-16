@@ -4411,6 +4411,9 @@ pub fn run() -> Result<(), error::DecapodError> {
         Command::Scorecard(cli) => {
             return run_scorecard_command(cli);
         }
+        Command::Attest(attest_cli) => {
+            return run_attest_command(attest_cli);
+        }
         command => command,
     };
 
@@ -4424,6 +4427,16 @@ pub fn run() -> Result<(), error::DecapodError> {
             let workspace = find_decapod_project_root(&std::env::current_dir()?)?;
             let canonical_store = find_governance_root(&workspace).join(".decapod/data");
             return health::run_health_inspection(health_cli.command, &workspace, &canonical_store);
+        }
+        Command::Govern(GovernCli {
+            command: GovernCommand::Maintenance(maintenance_cli),
+        }) => {
+            return run_maintenance_command(maintenance_cli);
+        }
+        Command::Govern(GovernCli {
+            command: GovernCommand::Formal(formal_cli),
+        }) => {
+            return run_formal_proof_command(formal_cli);
         }
         Command::Todo(todo_cli) if todo_cli.legacy_reconciliation_request().is_some() => {
             let request = todo_cli.legacy_reconciliation_request().ok_or_else(|| {
@@ -4599,6 +4612,46 @@ pub fn run() -> Result<(), error::DecapodError> {
             serde_json::to_string_pretty(&response).map_err(io::Error::other)?
         );
         return Ok(());
+    }
+    if let Some(request) = predecoded_rpc_request.as_ref()
+        && matches!(
+            request.op.as_str(),
+            "inquisition.simulate"
+                | "maintenance.evaluate"
+                | "verify.lane.formal"
+                | "attest.verify_upstream"
+        )
+    {
+        // Physically zero-write Wave 6 simulation/evaluation/verification RPCs:
+        // bypass startup migrations, locks, and traces.jsonl appends completely.
+        let cwd = std::env::current_dir()?;
+        let root = find_decapod_project_root(&cwd).unwrap_or(cwd);
+        let store = Store {
+            kind: StoreKind::Repo,
+            root: root.join(".decapod/data"),
+        };
+        let rpc_ctx = RpcCtx {
+            project_root: &root,
+            store: &store,
+            request,
+            mandates: vec![],
+            agent_id: "cli",
+            session_password: None,
+            allow_process_session_cache: true,
+            cancelled: None,
+        };
+        let response = match request.op.as_str() {
+            "inquisition.simulate" => rpc_handlers::handle_inquisition_simulate(&rpc_ctx)?,
+            "maintenance.evaluate" => rpc_handlers::handle_maintenance_evaluate(&rpc_ctx)?,
+            "verify.lane.formal" => rpc_handlers::handle_verify_lane_formal(&rpc_ctx)?,
+            "attest.verify_upstream" => rpc_handlers::handle_attest_verify_upstream(&rpc_ctx)?,
+            _ => unreachable!(),
+        };
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&response).map_err(io::Error::other)?
+        );
+        return rpc_validation_exit_status(&request.op, response.success);
     }
     if let Some(request) = predecoded_rpc_request.as_ref()
         && request.op == "data.database.inspect"
@@ -5605,6 +5658,7 @@ fn is_cloud_file_only_command(
         | Command::Meter(_)
         | Command::Identity(_)
         | Command::Scorecard(_)
+        | Command::Attest(_)
         | Command::Validate(_)
         | Command::Session(_)
         | Command::Mcp(_)
@@ -5695,6 +5749,10 @@ fn is_cloud_file_only_command(
                     | "verify.lane.run"
                     | "verify.lane.inspect"
                     | "verify.lane.replay"
+                    | "verify.lane.formal"
+                    | "inquisition.simulate"
+                    | "maintenance.evaluate"
+                    | "attest.verify_upstream"
                     | "standards.resolve"
                     | "mentor.obligations"
                     | "assurance.evaluate"
@@ -5866,6 +5924,7 @@ fn command_requires_worktree(command: &Command) -> bool {
         | Command::Meter(_)
         | Command::Identity(_)
         | Command::Scorecard(_)
+        | Command::Attest(_)
         | Command::Qa(_) => false,
         Command::Data(data_cli) => !matches!(
             &data_cli.command,
@@ -5918,6 +5977,7 @@ fn command_requires_todo_scoped_worktree(command: &Command) -> bool {
             | Command::Meter(_)
             | Command::Identity(_)
             | Command::Scorecard(_)
+            | Command::Attest(_)
             | Command::Qa(_)
     )
 }
@@ -5955,6 +6015,7 @@ fn command_requires_canonical_worktree_path(command: &Command) -> bool {
             | Command::Meter(_)
             | Command::Identity(_)
             | Command::Scorecard(_)
+            | Command::Attest(_)
             | Command::Qa(_)
     )
 }
@@ -6096,6 +6157,10 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "verify.lane.run"
             | "verify.lane.inspect"
             | "verify.lane.replay"
+            | "verify.lane.formal"
+            | "inquisition.simulate"
+            | "maintenance.evaluate"
+            | "attest.verify_upstream"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -6258,6 +6323,10 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "verify.lane.run"
             | "verify.lane.inspect"
             | "verify.lane.replay"
+            | "verify.lane.formal"
+            | "inquisition.simulate"
+            | "maintenance.evaluate"
+            | "attest.verify_upstream"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -6378,7 +6447,8 @@ fn requires_session_token(command: &Command) -> bool {
         | Command::DataGov(_)
         | Command::Meter(_)
         | Command::Identity(_)
-        | Command::Scorecard(_) => false,
+        | Command::Scorecard(_)
+        | Command::Attest(_) => false,
         Command::Context(ContextGroupCli {
             command: ContextGroupCommand::Preflight(_) | ContextGroupCommand::Impact(_),
         }) => false,
@@ -12654,6 +12724,10 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "verify.lane.run"
             | "verify.lane.inspect"
             | "verify.lane.replay"
+            | "verify.lane.formal"
+            | "inquisition.simulate"
+            | "maintenance.evaluate"
+            | "attest.verify_upstream"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -13243,6 +13317,8 @@ fn run_govern_command(
             run_capsule_command(capsule_cli, project_store, workspace_root)?
         }
         GovernCommand::StateCommit(sc_cli) => run_state_commit_command(sc_cli, workspace_root)?,
+        GovernCommand::Maintenance(maintenance_cli) => run_maintenance_command(maintenance_cli)?,
+        GovernCommand::Formal(formal_cli) => run_formal_proof_command(formal_cli)?,
     }
 
     Ok(())
@@ -17894,6 +17970,86 @@ fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
             Ok(())
         }
         ObserveCommand::Inquisition(inquisition_cli) => run_inquisition_command(inquisition_cli),
+        ObserveCommand::Simulate {
+            dir,
+            base,
+            head,
+            patch,
+            request,
+            format,
+        } => {
+            let root = match dir {
+                Some(d) => Some(d),
+                None => std::env::current_dir().ok(),
+            };
+            let mut req = if let Some(req_path) = request {
+                let raw = fs::read_to_string(&req_path)?;
+                serde_json::from_str::<core::counterfactual_sim::SimulationRequest>(&raw).map_err(
+                    |e| {
+                        error::DecapodError::ValidationError(format!(
+                            "SIMULATION_REQUEST_INVALID: {e}"
+                        ))
+                    },
+                )?
+            } else {
+                core::counterfactual_sim::SimulationRequest::default()
+            };
+            if let Some(b) = base {
+                req.base_ref = Some(b);
+            }
+            if let Some(h) = head {
+                req.head_ref = Some(h);
+            }
+            if let Some(patch_path) = patch {
+                req.patch_text = Some(fs::read_to_string(&patch_path)?);
+            }
+            let report = core::counterfactual_sim::simulate_counterfactual(root.as_deref(), &req)?;
+            if format == "text" {
+                println!(
+                    "Simulation ({}, authoritative={}, grants_readiness={}, mutates_repository={}): tier={}, blast_radius={}bps, risk_delta={}bps, disclosures={}",
+                    report.epistemic_label,
+                    report.authoritative,
+                    report.grants_readiness,
+                    report.mutates_repository,
+                    report.risk_delta.risk_tier.as_str(),
+                    report.blast_radius.blast_radius_score_bps,
+                    report.risk_delta.risk_delta_bps,
+                    report.unobserved_disclosures.len()
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        ObserveCommand::SimulateVerify { report, format } => {
+            let raw = fs::read_to_string(&report)?;
+            let parsed: core::counterfactual_sim::SimulationReport = serde_json::from_str(&raw)
+                .map_err(|e| {
+                    error::DecapodError::ValidationError(format!("SIMULATION_REPORT_INVALID: {e}"))
+                })?;
+            let result = core::counterfactual_sim::verify_simulation_report(&parsed);
+            if format == "text" {
+                println!(
+                    "Simulation report valid={} violations={}",
+                    result.valid,
+                    result.violations.len()
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&result).map_err(io::Error::other)?
+                );
+            }
+            if !result.valid {
+                return Err(error::DecapodError::ValidationError(
+                    result.violations.join("; "),
+                ));
+            }
+            Ok(())
+        }
     }
 }
 
@@ -18083,6 +18239,343 @@ fn run_inquisition_command(cli: InquisitionCli) -> Result<(), error::DecapodErro
                     "{}",
                     serde_json::to_string_pretty(&env).map_err(io::Error::other)?
                 );
+            }
+            Ok(())
+        }
+    }
+}
+
+fn run_maintenance_command(cli: MaintenanceCli) -> Result<(), error::DecapodError> {
+    match cli.command {
+        MaintenanceCommand::VerifyContract { program, format } => {
+            let raw = fs::read_to_string(&program)?;
+            let contract: core::maintenance_program::MaintenanceProgramContract =
+                serde_json::from_str(&raw).map_err(|e| {
+                    error::DecapodError::ValidationError(format!(
+                        "MAINTENANCE_CONTRACT_PARSE_ERROR: {e}"
+                    ))
+                })?;
+            let violations = core::maintenance_program::validate_program_contract(&contract);
+            let out = serde_json::json!({
+                "schema": core::maintenance_program::MAINTENANCE_PROGRAM_SCHEMA,
+                "program_id": contract.program_id,
+                "class": contract.class,
+                "valid": violations.is_empty(),
+                "auto_merged": contract.auto_merged,
+                "violations": violations,
+            });
+            if format == "text" {
+                println!(
+                    "Maintenance contract '{}' valid={} violations={}",
+                    contract.program_id,
+                    violations.is_empty(),
+                    violations.len()
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&out).map_err(io::Error::other)?
+                );
+            }
+            if !violations.is_empty() {
+                return Err(error::DecapodError::ValidationError(violations.join("; ")));
+            }
+            Ok(())
+        }
+        MaintenanceCommand::Evaluate {
+            program,
+            state,
+            candidate,
+            format,
+        } => {
+            let contract: core::maintenance_program::MaintenanceProgramContract =
+                serde_json::from_str(&fs::read_to_string(&program)?).map_err(|e| {
+                    error::DecapodError::ValidationError(format!(
+                        "MAINTENANCE_CONTRACT_PARSE_ERROR: {e}"
+                    ))
+                })?;
+            let exec_state: core::maintenance_program::MaintenanceExecutionState =
+                serde_json::from_str(&fs::read_to_string(&state)?).map_err(|e| {
+                    error::DecapodError::ValidationError(format!(
+                        "MAINTENANCE_STATE_PARSE_ERROR: {e}"
+                    ))
+                })?;
+            let proposal: core::maintenance_program::MaintenanceCandidateProposal =
+                serde_json::from_str(&fs::read_to_string(&candidate)?).map_err(|e| {
+                    error::DecapodError::ValidationError(format!(
+                        "MAINTENANCE_CANDIDATE_PARSE_ERROR: {e}"
+                    ))
+                })?;
+            let verdict = core::maintenance_program::evaluate_maintenance_candidate(
+                &contract,
+                &exec_state,
+                &proposal,
+            )?;
+            if format == "text" {
+                println!(
+                    "Maintenance verdict '{}': decision={:?} circuit_breaker={} can_promote_to_pr={}",
+                    verdict.program_id,
+                    verdict.decision,
+                    verdict.circuit_breaker_tripped,
+                    verdict.can_promote_to_pr
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&verdict).map_err(io::Error::other)?
+                );
+            }
+            if verdict.decision
+                != core::maintenance_program::MaintenanceDecision::AdmitForCandidateExecution
+            {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "MAINTENANCE_POLICY_BLOCKED: {:?}",
+                    verdict.decision
+                )));
+            }
+            Ok(())
+        }
+    }
+}
+
+fn run_formal_proof_command(cli: FormalProofCli) -> Result<(), error::DecapodError> {
+    match cli.command {
+        FormalProofCommand::Verify {
+            artifact,
+            repo_id,
+            commit,
+            hash_alg,
+            dir,
+            context,
+            format,
+        } => {
+            let parsed_artifact: core::formal_proof::FormalProofArtifact =
+                serde_json::from_str(&fs::read_to_string(&artifact)?).map_err(|e| {
+                    error::DecapodError::ValidationError(format!(
+                        "FORMAL_ARTIFACT_PARSE_ERROR: {e}"
+                    ))
+                })?;
+            let ctx = if let Some(ctx_path) = context {
+                serde_json::from_str::<core::formal_proof::FormalVerificationContext>(
+                    &fs::read_to_string(&ctx_path)?,
+                )
+                .map_err(|e| {
+                    error::DecapodError::ValidationError(format!("FORMAL_CONTEXT_PARSE_ERROR: {e}"))
+                })?
+            } else {
+                let root = match dir {
+                    Some(d) => d,
+                    None => std::env::current_dir()?,
+                };
+                let alg = match hash_alg.as_str() {
+                    "sha256" => core::formal_proof::GitHashAlgorithm::Sha256,
+                    _ => core::formal_proof::GitHashAlgorithm::Sha1,
+                };
+                let live_digests = core::formal_proof::collect_guarded_file_digests_read_only(
+                    &root,
+                    &parsed_artifact,
+                );
+                core::formal_proof::FormalVerificationContext {
+                    expected_repo_id: repo_id
+                        .unwrap_or_else(|| parsed_artifact.anchor.repo_id.clone()),
+                    expected_commit_sha: commit
+                        .unwrap_or_else(|| parsed_artifact.anchor.commit_sha.clone()),
+                    expected_hash_alg: alg,
+                    current_file_digests: live_digests,
+                }
+            };
+            let verdict = core::formal_proof::verify_formal_proof(&parsed_artifact, &ctx)?;
+            if format == "text" {
+                println!(
+                    "Formal proof '{}': prover={} reported={} effective={} discharged={} drift={}",
+                    verdict.proof_id,
+                    verdict.prover.as_str(),
+                    verdict.reported_outcome.as_str(),
+                    verdict.effective_outcome.as_str(),
+                    verdict.discharged,
+                    verdict.invalidated_by_file_drift
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&verdict).map_err(io::Error::other)?
+                );
+            }
+            if !verdict.valid || !verdict.discharged {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "FORMAL_PROOF_NOT_DISCHARGED: effective_outcome={}",
+                    verdict.effective_outcome.as_str()
+                )));
+            }
+            Ok(())
+        }
+    }
+}
+
+fn run_attest_command(cli: AttestCli) -> Result<(), error::DecapodError> {
+    match cli.command {
+        AttestCommand::Publish {
+            input,
+            out,
+            seal,
+            retention_years,
+            key_id,
+            format,
+        } => {
+            let req: core::pq_archival_seal::PublishAttestationInput =
+                serde_json::from_str(&fs::read_to_string(&input)?).map_err(|e| {
+                    error::DecapodError::ValidationError(format!(
+                        "ATTESTATION_INPUT_PARSE_ERROR: {e}"
+                    ))
+                })?;
+            let signing_key = core::pq_archival_seal::CustodySigningKey::generate(key_id)?;
+            let envelope =
+                core::pq_archival_seal::publish_federated_attestation(&req, &signing_key)?;
+            let rendered = if seal {
+                let archival = core::pq_archival_seal::create_archival_custody_seal(
+                    format!("seal-{}", envelope.attestation_id),
+                    envelope,
+                    retention_years,
+                    req.issued_at_unix,
+                )?;
+                serde_json::to_string_pretty(&archival).map_err(io::Error::other)?
+            } else {
+                serde_json::to_string_pretty(&envelope).map_err(io::Error::other)?
+            };
+            if let Some(out_path) = out {
+                fs::write(&out_path, &rendered)?;
+            }
+            if format == "text" {
+                println!("Published attestation artifact (sealed={seal})");
+            } else {
+                println!("{rendered}");
+            }
+            Ok(())
+        }
+        AttestCommand::VerifyUpstream {
+            artifact,
+            policy,
+            expected_repo_id,
+            expected_commit,
+            format,
+        } => {
+            let raw = fs::read_to_string(&artifact)?;
+            let mut trust_policy = if let Some(pol_path) = policy {
+                serde_json::from_str::<core::pq_archival_seal::OfflineTrustPolicy>(
+                    &fs::read_to_string(&pol_path)?,
+                )
+                .map_err(|e| {
+                    error::DecapodError::ValidationError(format!(
+                        "ATTESTATION_POLICY_PARSE_ERROR: {e}"
+                    ))
+                })?
+            } else {
+                core::pq_archival_seal::OfflineTrustPolicy::default()
+            };
+            if let Some(r) = expected_repo_id {
+                trust_policy.expected_repo_id = Some(r);
+            }
+            if let Some(c) = expected_commit {
+                trust_policy.expected_commit_sha = Some(c);
+            }
+            let val: serde_json::Value = serde_json::from_str(&raw).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "ATTESTATION_ARTIFACT_PARSE_ERROR: {e}"
+                ))
+            })?;
+            let verdict = if val.get("schema").and_then(|s| s.as_str())
+                == Some(core::pq_archival_seal::ARCHIVAL_SEAL_SCHEMA)
+            {
+                let seal: core::pq_archival_seal::ArchivalCustodySeal = serde_json::from_value(val)
+                    .map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "ARCHIVAL_SEAL_PARSE_ERROR: {e}"
+                        ))
+                    })?;
+                core::pq_archival_seal::verify_archival_seal_offline(&seal, &trust_policy)
+            } else {
+                let env: core::pq_archival_seal::FederatedAttestationEnvelope =
+                    serde_json::from_value(val).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "FEDERATED_ATTESTATION_PARSE_ERROR: {e}"
+                        ))
+                    })?;
+                core::pq_archival_seal::verify_federated_attestation_offline(&env, &trust_policy)
+            };
+            if format == "text" {
+                println!(
+                    "Upstream attestation valid={} offline={} ed25519={} pq={} chain_len={}",
+                    verdict.valid,
+                    verdict.offline_verified,
+                    verdict.classical_ed25519_verified,
+                    verdict.pq_descriptors_verified,
+                    verdict.renewal_chain_length
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&verdict).map_err(io::Error::other)?
+                );
+            }
+            if !verdict.valid {
+                return Err(error::DecapodError::ValidationError(
+                    verdict.violations.join("; "),
+                ));
+            }
+            Ok(())
+        }
+        AttestCommand::Renew {
+            seal,
+            reason,
+            pq_alg,
+            pq_key_id,
+            pq_public_key_sha256,
+            key_id,
+            out,
+            format,
+        } => {
+            let mut current: core::pq_archival_seal::ArchivalCustodySeal =
+                serde_json::from_str(&fs::read_to_string(&seal)?).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("ARCHIVAL_SEAL_PARSE_ERROR: {e}"))
+                })?;
+            let renewal_reason = core::pq_archival_seal::ArchivalRenewalReason::parse(&reason)?;
+            let parsed_pq = core::pq_archival_seal::PostQuantumSignatureAlg::parse(&pq_alg)?;
+            let mut suite = current.attestation.hybrid_suite.clone();
+            suite.pq_signature_alg = parsed_pq;
+            let signing_key = core::pq_archival_seal::CustodySigningKey::generate(key_id)?;
+            let now_unix = current
+                .renewal_chain
+                .last()
+                .map(|l| l.renewed_at_unix)
+                .unwrap_or(current.created_at_unix)
+                .max(
+                    std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .map(|d| d.as_secs())
+                        .unwrap_or(0),
+                );
+            let _link = core::pq_archival_seal::append_archival_renewal(
+                &mut current,
+                now_unix,
+                renewal_reason,
+                suite,
+                &signing_key,
+                pq_key_id,
+                pq_public_key_sha256,
+            )?;
+            let rendered = serde_json::to_string_pretty(&current).map_err(io::Error::other)?;
+            if let Some(out_path) = out {
+                fs::write(&out_path, &rendered)?;
+            }
+            if format == "text" {
+                println!(
+                    "Renewed archival seal '{}' chain_len={} head={}",
+                    current.seal_id,
+                    current.renewal_chain.len(),
+                    current.current_head_seal_digest
+                );
+            } else {
+                println!("{rendered}");
             }
             Ok(())
         }
@@ -22809,6 +23302,133 @@ mod rpc_handlers {
         ))
     }
 
+    pub(crate) fn handle_inquisition_simulate(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::InquisitionSimulateParams = if ctx.request.params.is_null() {
+            crate::core::rpc::InquisitionSimulateParams::default()
+        } else {
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid inquisition.simulate params: {e}"
+                ))
+            })?
+        };
+        let root = if params.scan_workspace
+            || (params.request.base_ref.is_some() && params.request.head_ref.is_some())
+        {
+            Some(ctx.project_root)
+        } else {
+            None
+        };
+        let report =
+            crate::core::counterfactual_sim::simulate_counterfactual(root, &params.request)?;
+        let payload = serde_json::to_value(&report)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_maintenance_evaluate(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::MaintenanceEvaluateParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid maintenance.evaluate params: {e}"
+                ))
+            })?;
+        let verdict = crate::core::maintenance_program::evaluate_maintenance_candidate(
+            &params.contract,
+            &params.state,
+            &params.candidate,
+        )?;
+        let payload = serde_json::to_value(&verdict)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_verify_lane_formal(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::VerifyLaneFormalParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid verify.lane.formal params: {e}"
+                ))
+            })?;
+        let verdict =
+            crate::core::formal_proof::verify_formal_proof(&params.artifact, &params.context)?;
+        let payload = serde_json::to_value(&verdict)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_attest_verify_upstream(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::AttestVerifyUpstreamParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid attest.verify_upstream params: {e}"
+                ))
+            })?;
+        let verdict = match (params.archival_seal, params.attestation) {
+            (Some(seal), None) => {
+                crate::core::pq_archival_seal::verify_archival_seal_offline(&seal, &params.policy)
+            }
+            (None, Some(att)) => {
+                crate::core::pq_archival_seal::verify_federated_attestation_offline(
+                    &att,
+                    &params.policy,
+                )
+            }
+            _ => {
+                return Err(error::DecapodError::ValidationError(
+                    "ATTESTATION_RPC_PARAMS_INVALID: specify exactly one of archival_seal or attestation".into(),
+                ));
+            }
+        };
+        let payload = serde_json::to_value(&verdict)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
     pub(crate) fn handle_observe(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
         match crate::core::observability_projections::dispatch_observe_rpc_op(
             ctx.project_root,
@@ -26094,6 +26714,10 @@ fn dispatch_rpc_request_internal(
         "observe.resource_accounting" => rpc_handlers::handle_observe_resource_accounting(&rpc_ctx),
         "identity.authz.evaluate" => rpc_handlers::handle_identity_authz_evaluate(&rpc_ctx),
         "observe.scorecard" => rpc_handlers::handle_observe_scorecard(&rpc_ctx),
+        "verify.lane.formal" => rpc_handlers::handle_verify_lane_formal(&rpc_ctx),
+        "inquisition.simulate" => rpc_handlers::handle_inquisition_simulate(&rpc_ctx),
+        "maintenance.evaluate" => rpc_handlers::handle_maintenance_evaluate(&rpc_ctx),
+        "attest.verify_upstream" => rpc_handlers::handle_attest_verify_upstream(&rpc_ctx),
         "cloud.orgs" | "cloud.members" | "cloud.invites" | "cloud.identity" | "cloud.billing" => {
             let outcome = execute_cloud_admin_rpc(project_root, request);
             Ok(cloud_admin_rpc_response(
