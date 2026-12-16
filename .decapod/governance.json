@@ -1090,6 +1090,11 @@
       "id": "merge-pr-2467",
       "summary": "Merge PR #2467 (Wave 3: #2449 secrets, #2450 extensions/infra, #2454 compliance/PQC) preserving all 6 commits",
       "input_digest": "sha256:7e02a3f358ee452276158198eac4dcd2a15bda26bcb414c1c149b299e96efe72"
+    },
+    {
+      "id": "merge-pr-2471",
+      "summary": "Merge PR #2471 (Wave 4: #2448 federation groups, #2451 supply-chain, #2455 fleet workforce, #2457 tri-mode delivery) preserving all 3 commits",
+      "input_digest": "sha256:b0b796bd7e8eb8ceee11f23a60a70e6baf6ea5e9305d2540213051fdba99d5e2"
     }
   ],
   "intents": {

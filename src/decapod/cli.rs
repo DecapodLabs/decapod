@@ -697,6 +697,18 @@ pub struct DecapodProjectConfig {
     /// Repository-accepted security enforcement profile and mediation policy (#2031, #2032, #2145).
     #[serde(default, skip_serializing_if = "SecurityConfig::is_default")]
     pub security: SecurityConfig,
+    /// Opt-in repo-local supply-chain SBOM, provenance, and runtime-digest policy gates (#2451).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::supply_chain::SupplyChainPolicyConfig::is_default"
+    )]
+    pub supply_chain: crate::core::supply_chain::SupplyChainPolicyConfig,
+    /// Opt-in repo-local tri-mode delivery policy (`decapod.delivery.policy.v1`, #2457).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::delivery_execution::DeliveryPolicyV1::is_default"
+    )]
+    pub delivery: crate::core::delivery_execution::DeliveryPolicyV1,
 }
 
 #[derive(
@@ -1401,6 +1413,8 @@ impl Default for DecapodProjectConfig {
             agent_maintenance: crate::core::db_maintenance::DbMaintenanceConfig::default(),
             laya: crate::core::laya_readiness::Configuration::default(),
             security: SecurityConfig::default(),
+            supply_chain: crate::core::supply_chain::SupplyChainPolicyConfig::default(),
+            delivery: crate::core::delivery_execution::DeliveryPolicyV1::default(),
         }
     }
 }
@@ -3542,6 +3556,22 @@ pub(crate) enum Command {
     /// Deterministic Merkle compliance pack compiler and offline verifier (#2454)
     #[clap(name = "compliance")]
     Compliance(ComplianceCli),
+
+    /// Federated repo-group manifest, local-first zero-egress discovery, and bounded cross-repo inquisition (#2448)
+    #[clap(name = "group")]
+    Group(crate::core::federation_group::GroupCli),
+
+    /// Repo-local zero-egress SBOM, SLSA/in-toto/Sigstore provenance, and runtime-digest verification (#2451)
+    #[clap(name = "supply-chain")]
+    SupplyChain(crate::core::supply_chain::SupplyChainCli),
+
+    /// Heterogeneous agent fleet presence, context-capsule drift receipts, FleetDispute arena, and zero-transcript handoffs (#2455)
+    #[clap(name = "fleet")]
+    Fleet(crate::core::fleet_workforce::FleetCli),
+
+    /// Tri-mode delivery policy (observe_only | operator_governed_execute | autonomous_hook_delivery), lifecycle hooks, and BYO executor contract (#2457)
+    #[clap(name = "delivery")]
+    Delivery(crate::core::delivery_execution::DeliveryCli),
 }
 
 #[derive(clap::Args, Debug)]

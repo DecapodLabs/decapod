@@ -3416,6 +3416,8 @@ fn config_from_init_with(init: &InitWithCli, repo: RepoContext) -> DecapodProjec
             }
             sec
         },
+        supply_chain: Default::default(),
+        delivery: Default::default(),
     }
 }
 
@@ -4227,6 +4229,22 @@ pub fn run() -> Result<(), error::DecapodError> {
         Command::Eval(eval_cli) => return core::agent_eval::run_agent_eval_cli(eval_cli),
         Command::Analyze(analyze_cli) => return core::analyze::run_analyze_cli(analyze_cli),
         Command::Discover(discover_cli) => return core::discover::run_discover_cli(discover_cli),
+        Command::Group(group_cli) => {
+            let cwd = std::env::current_dir()?;
+            return core::federation_group::run_group_cli(group_cli, &cwd);
+        }
+        Command::SupplyChain(sc_cli) => {
+            let cwd = std::env::current_dir()?;
+            return core::supply_chain::run_supply_chain_cli(sc_cli, &cwd);
+        }
+        Command::Fleet(fleet_cli) => {
+            let cwd = std::env::current_dir()?;
+            return core::fleet_workforce::run_fleet_cli(fleet_cli, &cwd);
+        }
+        Command::Delivery(delivery_cli) => {
+            let cwd = std::env::current_dir()?;
+            return core::delivery_execution::run_delivery_cli(delivery_cli, &cwd);
+        }
         Command::Validate(validate_cli) if validate_cli.pre_build => {
             let root = std::env::current_dir()?;
             return core::pre_build_validate::run(&root, &validate_cli.format);
@@ -4551,6 +4569,33 @@ pub fn run() -> Result<(), error::DecapodError> {
         && is_cloud_admin_rpc_op(&request.op)
     {
         return run_cloud_admin_rpc(&std::env::current_dir()?, request);
+    }
+    if let Some(request) = predecoded_rpc_request.as_ref()
+        && matches!(
+            request.op.as_str(),
+            "observe.group.convergence"
+                | "observe.group.blast_radius"
+                | "observe.group.lineage"
+                | "group.verify_receipt"
+                | "observe.supply_chain"
+                | "supply_chain.verify"
+                | "supply_chain.bind_runtime"
+                | "fleet.capsule_drift"
+                | "fleet.handoff.verify"
+                | "fleet.postmortem.propose"
+                | "delivery.policy.evaluate"
+                | "delivery.executor.dispatch"
+                | "delivery.readback.reconcile"
+                | "delivery.receipt.verify"
+        )
+    {
+        let root = std::env::current_dir()?;
+        let response = dispatch_wave4_kernel_rpc(&root, request, vec![])?;
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&response).map_err(io::Error::other)?
+        );
+        return Ok(());
     }
     let cli = Cli {
         headless: parsed_cli.headless,
@@ -5412,6 +5457,10 @@ fn should_auto_clock_in(command: &Command) -> bool {
         | Command::Eval(_)
         | Command::Analyze(_)
         | Command::Discover(_)
+        | Command::Group(_)
+        | Command::SupplyChain(_)
+        | Command::Fleet(_)
+        | Command::Delivery(_)
         | Command::Init(_)
         | Command::Setup(_)
         | Command::Session(_)
@@ -5489,6 +5538,10 @@ fn is_cloud_file_only_command(
         | Command::Ext(_)
         | Command::Crypto(_)
         | Command::Compliance(_)
+        | Command::Group(_)
+        | Command::SupplyChain(_)
+        | Command::Fleet(_)
+        | Command::Delivery(_)
         | Command::Validate(_)
         | Command::Session(_)
         | Command::Mcp(_)
@@ -5613,6 +5666,20 @@ fn is_cloud_file_only_command(
                     | "inquisition.root_cause"
                     | "inquisition.delivery_chain"
                     | "inquisition.handoff"
+                    | "observe.group.convergence"
+                    | "observe.group.blast_radius"
+                    | "observe.group.lineage"
+                    | "group.verify_receipt"
+                    | "observe.supply_chain"
+                    | "supply_chain.verify"
+                    | "supply_chain.bind_runtime"
+                    | "fleet.capsule_drift"
+                    | "fleet.handoff.verify"
+                    | "fleet.postmortem.propose"
+                    | "delivery.policy.evaluate"
+                    | "delivery.executor.dispatch"
+                    | "delivery.readback.reconcile"
+                    | "delivery.receipt.verify"
                     | "cloud.orgs"
                     | "cloud.members"
                     | "cloud.invites"
@@ -5722,6 +5789,10 @@ fn command_requires_worktree(command: &Command) -> bool {
         | Command::Ext(_)
         | Command::Crypto(_)
         | Command::Compliance(_)
+        | Command::Group(_)
+        | Command::SupplyChain(_)
+        | Command::Fleet(_)
+        | Command::Delivery(_)
         | Command::Qa(_) => false,
         Command::Data(data_cli) => !matches!(
             &data_cli.command,
@@ -5765,6 +5836,10 @@ fn command_requires_todo_scoped_worktree(command: &Command) -> bool {
             | Command::Ext(_)
             | Command::Crypto(_)
             | Command::Compliance(_)
+            | Command::Group(_)
+            | Command::SupplyChain(_)
+            | Command::Fleet(_)
+            | Command::Delivery(_)
             | Command::Qa(_)
     )
 }
@@ -5793,6 +5868,10 @@ fn command_requires_canonical_worktree_path(command: &Command) -> bool {
             | Command::Ext(_)
             | Command::Crypto(_)
             | Command::Compliance(_)
+            | Command::Group(_)
+            | Command::SupplyChain(_)
+            | Command::Fleet(_)
+            | Command::Delivery(_)
             | Command::Qa(_)
     )
 }
@@ -5962,6 +6041,20 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "inquisition.root_cause"
             | "inquisition.delivery_chain"
             | "inquisition.handoff"
+            | "observe.group.convergence"
+            | "observe.group.blast_radius"
+            | "observe.group.lineage"
+            | "group.verify_receipt"
+            | "observe.supply_chain"
+            | "supply_chain.verify"
+            | "supply_chain.bind_runtime"
+            | "fleet.capsule_drift"
+            | "fleet.handoff.verify"
+            | "fleet.postmortem.propose"
+            | "delivery.policy.evaluate"
+            | "delivery.executor.dispatch"
+            | "delivery.readback.reconcile"
+            | "delivery.receipt.verify"
             | "cloud.orgs"
             | "cloud.members"
             | "cloud.invites"
@@ -6105,6 +6198,20 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "inquisition.root_cause"
             | "inquisition.delivery_chain"
             | "inquisition.handoff"
+            | "observe.group.convergence"
+            | "observe.group.blast_radius"
+            | "observe.group.lineage"
+            | "group.verify_receipt"
+            | "observe.supply_chain"
+            | "supply_chain.verify"
+            | "supply_chain.bind_runtime"
+            | "fleet.capsule_drift"
+            | "fleet.handoff.verify"
+            | "fleet.postmortem.propose"
+            | "delivery.policy.evaluate"
+            | "delivery.executor.dispatch"
+            | "delivery.readback.reconcile"
+            | "delivery.receipt.verify"
             | "cloud.orgs"
             | "cloud.members"
             | "cloud.invites"
@@ -6169,7 +6276,11 @@ fn requires_session_token(command: &Command) -> bool {
         | Command::Secret(_)
         | Command::Ext(_)
         | Command::Crypto(_)
-        | Command::Compliance(_) => false,
+        | Command::Compliance(_)
+        | Command::Group(_)
+        | Command::SupplyChain(_)
+        | Command::Fleet(_)
+        | Command::Delivery(_) => false,
         Command::Context(ContextGroupCli {
             command: ContextGroupCommand::Preflight(_) | ContextGroupCommand::Impact(_),
         }) => false,
@@ -12473,6 +12584,20 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "inquisition.root_cause"
             | "inquisition.delivery_chain"
             | "inquisition.handoff"
+            | "observe.group.convergence"
+            | "observe.group.blast_radius"
+            | "observe.group.lineage"
+            | "group.verify_receipt"
+            | "observe.supply_chain"
+            | "supply_chain.verify"
+            | "supply_chain.bind_runtime"
+            | "fleet.capsule_drift"
+            | "fleet.handoff.verify"
+            | "fleet.postmortem.propose"
+            | "delivery.policy.evaluate"
+            | "delivery.executor.dispatch"
+            | "delivery.readback.reconcile"
+            | "delivery.receipt.verify"
             | "cloud.orgs"
             | "cloud.members"
             | "cloud.invites"
@@ -24793,6 +24918,22 @@ fn dispatch_rpc_request_internal(
         | "inquisition.delivery_chain"
         | "inquisition.handoff" => rpc_handlers::handle_observe(&rpc_ctx),
         "observe.ingest" => rpc_handlers::handle_observe_ingest(&rpc_ctx),
+        "observe.group.convergence"
+        | "observe.group.blast_radius"
+        | "observe.group.lineage"
+        | "group.verify_receipt"
+        | "observe.supply_chain"
+        | "supply_chain.verify"
+        | "supply_chain.bind_runtime"
+        | "fleet.capsule_drift"
+        | "fleet.handoff.verify"
+        | "fleet.postmortem.propose"
+        | "delivery.policy.evaluate"
+        | "delivery.executor.dispatch"
+        | "delivery.readback.reconcile"
+        | "delivery.receipt.verify" => {
+            dispatch_wave4_kernel_rpc(project_root, request, mandates.clone())
+        }
         "state.resolve" => rpc_handlers::handle_state_resolve(&rpc_ctx),
         "state.diff" => rpc_handlers::handle_state_diff(&rpc_ctx),
         "policy.grant.explain" => rpc_handlers::handle_policy_grant_explain(&rpc_ctx),
@@ -24865,6 +25006,283 @@ fn dispatch_rpc_request_internal(
 
     core::library_seam::check_cancelled_post_effect(cancelled, op_is_mutating)?;
     Ok(response)
+}
+
+fn dispatch_wave4_kernel_rpc(
+    project_root: &Path,
+    request: &core::rpc::RpcRequest,
+    mandates: Vec<core::docs::Mandate>,
+) -> Result<core::rpc::RpcResponse, error::DecapodError> {
+    let now_unix = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs();
+
+    let payload_result: Result<serde_json::Value, error::DecapodError> = match request.op.as_str() {
+        "observe.group.convergence" => {
+            let params: core::rpc::ObserveGroupConvergenceParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let ws_root = params
+                .workspace_root
+                .as_deref()
+                .map(PathBuf::from)
+                .unwrap_or_else(|| project_root.to_path_buf());
+            let manifest_path =
+                core::federation_group::FederationGroupManifest::resolve_manifest_path(
+                    &ws_root,
+                    params.manifest_path.as_deref().map(Path::new),
+                )?;
+            let manifest =
+                core::federation_group::FederationGroupManifest::load_from_path(&manifest_path)?;
+            let discovery =
+                core::federation_group::discover_group_local(&ws_root, &manifest, None, now_unix)?;
+            let proj = core::federation_group::observe_group_convergence(
+                &manifest,
+                &discovery,
+                &params.observed_edge_pins,
+            )?;
+            serde_json::to_value(proj)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "observe.group.blast_radius" => {
+            let params: core::rpc::ObserveGroupBlastRadiusParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let ws_root = params
+                .workspace_root
+                .as_deref()
+                .map(PathBuf::from)
+                .unwrap_or_else(|| project_root.to_path_buf());
+            let manifest_path =
+                core::federation_group::FederationGroupManifest::resolve_manifest_path(
+                    &ws_root,
+                    params.manifest_path.as_deref().map(Path::new),
+                )?;
+            let manifest =
+                core::federation_group::FederationGroupManifest::load_from_path(&manifest_path)?;
+            let discovery =
+                core::federation_group::discover_group_local(&ws_root, &manifest, None, now_unix)?;
+            let max_hops = params
+                .max_hops
+                .unwrap_or(core::federation_group::MAX_FEDERATION_HOPS);
+            let proj = core::federation_group::observe_group_blast_radius(
+                &manifest,
+                &discovery,
+                &params.repo,
+                max_hops,
+            )?;
+            serde_json::to_value(proj)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "observe.group.lineage" => {
+            let params: core::rpc::ObserveGroupLineageParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let ws_root = params
+                .workspace_root
+                .as_deref()
+                .map(PathBuf::from)
+                .unwrap_or_else(|| project_root.to_path_buf());
+            let manifest_path =
+                core::federation_group::FederationGroupManifest::resolve_manifest_path(
+                    &ws_root,
+                    params.manifest_path.as_deref().map(Path::new),
+                )?;
+            let manifest =
+                core::federation_group::FederationGroupManifest::load_from_path(&manifest_path)?;
+            let discovery =
+                core::federation_group::discover_group_local(&ws_root, &manifest, None, now_unix)?;
+            let max_hops = params
+                .max_hops
+                .unwrap_or(core::federation_group::MAX_FEDERATION_HOPS);
+            let proj = core::federation_group::observe_group_lineage(
+                &manifest,
+                &discovery,
+                &params.repo,
+                max_hops,
+            )?;
+            serde_json::to_value(proj)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "group.verify_receipt" => {
+            let params: core::rpc::GroupVerifyReceiptParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let verified = core::federation_group::verify_cross_repo_receipt_ref(
+                &params.receipt,
+                params.upstream_payload_utf8.as_deref().map(str::as_bytes),
+            )?;
+            serde_json::to_value(verified)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "observe.supply_chain" => {
+            let params: core::rpc::ObserveSupplyChainParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let target_dir = params
+                .dir
+                .as_deref()
+                .map(PathBuf::from)
+                .unwrap_or_else(|| project_root.to_path_buf());
+            let anchor = core::supply_chain::SupplyChainRepoAnchor::discover_local(
+                &target_dir,
+                params.repo_id.as_deref(),
+            )?;
+            let sbom = core::supply_chain::generate_local_sbom(
+                &target_dir,
+                anchor.clone(),
+                Vec::new(),
+                now_unix,
+            )?;
+            let unit = core::supply_chain::build_supply_chain_observation_unit(
+                core::supply_chain::SUPPLY_CHAIN_SBOM_SCHEMA,
+                anchor,
+                sbom.provenance_state,
+                &sbom,
+            )?;
+            serde_json::to_value(unit)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "supply_chain.verify" => {
+            let params: core::rpc::SupplyChainVerifyParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let report = core::supply_chain::verify_provenance(
+                &params.provenance,
+                &params.expected_anchor,
+                params.trusted_public_key_hex.as_deref(),
+                now_unix,
+            )?;
+            serde_json::to_value(report)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "supply_chain.bind_runtime" => {
+            let params: core::rpc::SupplyChainBindRuntimeParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let report = core::supply_chain::verify_runtime_digest(
+                &params.binding,
+                &params.expected_anchor,
+            )?;
+            serde_json::to_value(report)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "fleet.capsule_drift" => {
+            let params: core::rpc::FleetCapsuleDriftParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let receipt = core::fleet_workforce::evaluate_context_capsule_drift(
+                &params.hydrated,
+                &params.current,
+            )?;
+            serde_json::to_value(receipt)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "fleet.handoff.verify" => {
+            let params: core::rpc::FleetHandoffVerifyParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let verified =
+                core::fleet_workforce::verify_handoff_envelope_v2(&params.envelope, now_unix)?;
+            serde_json::to_value(verified)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "fleet.postmortem.propose" => {
+            let params: core::rpc::FleetPostmortemProposeParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let proposal =
+                core::fleet_workforce::generate_postmortem_proposal(&params.incident, now_unix)?;
+            serde_json::to_value(proposal)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "delivery.policy.evaluate" => {
+            let params: core::rpc::DeliveryPolicyEvaluateParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let posture = params
+                .policy
+                .resolve_effective_mode(&params.anchor, &params.environment)?;
+            serde_json::to_value(posture)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "delivery.executor.dispatch" => {
+            let params: core::rpc::DeliveryExecutorDispatchParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let inv = core::delivery_execution::admit_executor_dispatch(
+                &params.policy,
+                &params.request,
+                now_unix,
+            )?;
+            serde_json::to_value(inv)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "delivery.readback.reconcile" => {
+            let params: core::rpc::DeliveryReadbackReconcileParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let (outcome, detail) = core::delivery_execution::reconcile_independent_readback(
+                &params.expected_anchor,
+                params.expected_artifact_digest.as_deref(),
+                &params.observation,
+            );
+            Ok(serde_json::json!({
+                "outcome": outcome,
+                "detail": detail,
+                "grants_readiness": false,
+            }))
+        }
+        "delivery.receipt.verify" => {
+            let params: core::rpc::DeliveryReceiptVerifyParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let verified =
+                core::delivery_execution::verify_delivery_receipt_chain(&params.receipts)?;
+            serde_json::to_value(verified)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        other => Err(error::DecapodError::ValidationError(format!(
+            "unknown wave4 op: {other}"
+        ))),
+    };
+
+    match payload_result {
+        Ok(payload) => Ok(core::rpc::success_response(
+            request.id.clone(),
+            request.op.clone(),
+            request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            mandates,
+        )),
+        Err(err) => Ok(core::rpc::error_response(
+            request.id.clone(),
+            request.op.clone(),
+            request.params.clone(),
+            "wave4_contract_refused".to_string(),
+            err.to_string(),
+            None,
+            mandates,
+        )),
+    }
 }
 
 fn run_rpc_command(
