@@ -2023,6 +2023,24 @@ fn reviewed_release_workflow_pair_preserves_source_obligations_and_rejects_parti
         glibc_v2_catalog.obligations().len()
     );
     assert_eq!(original.exclusions(), glibc_v2_catalog.exclusions());
+
+    // V3 (#2159 QEMU arm64 setup): release.yml registering docker/setup-qemu-action@v3
+    // before the aarch64 Debian 12 smoke check preserves PR obligations and exclusions.
+    let mut glibc_v3 = split.clone();
+    glibc_v3.files.insert(
+        RELEASE_WORKFLOW_PATH.into(),
+        GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3.into(),
+    );
+    glibc_v3.files.insert(
+        RELEASE_IMAGES_WORKFLOW_PATH.into(),
+        NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST.into(),
+    );
+    let glibc_v3_catalog = build_catalog(&mut declaration, &glibc_v3).unwrap();
+    assert_eq!(
+        original.obligations().len(),
+        glibc_v3_catalog.obligations().len()
+    );
+    assert_eq!(original.exclusions(), glibc_v3_catalog.exclusions());
 }
 
 #[test]
