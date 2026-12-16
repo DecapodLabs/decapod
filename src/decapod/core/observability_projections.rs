@@ -50,17 +50,20 @@ pub use qualification::{
     validate_requested_schema_version,
 };
 pub use server::{
-    ALLOWLISTED_OBSERVE_RPC_OPS, ObserveServeOptions, ReadProjectionAccessPolicy,
-    dispatch_observe_http_request, dispatch_observe_rpc_op, serve_observe_http,
-    serve_observe_on_listener,
+    ALLOWLISTED_INQUISITION_RPC_OPS, ALLOWLISTED_OBSERVE_RPC_OPS, ObserveServeOptions,
+    ReadProjectionAccessPolicy, dispatch_observe_http_request, dispatch_observe_rpc_op,
+    serve_observe_http, serve_observe_on_listener,
 };
 pub use snapshot::{
-    AnchorFreshness, DEFAULT_MAX_ANCHOR_BYTES, DEFAULT_MAX_INVENTORY_FILES, HARD_MAX_ANCHOR_BYTES,
-    HARD_MAX_INVENTORY_FILES, LiveWorkspaceInventory, OBSERVE_SCHEMA_VERSION, ObservationSnapshot,
-    PinnedBaseline, RepositoryIdentity, SnapshotConsistency, SourceAnchor, SqliteRevisionAnchor,
-    TaskRecordView, WorkspaceFileEntry, WorktreeIdentity, capture_observation_with,
-    compute_repo_id, enumerate_live_workspace_inventory, is_generated_artifact_path,
-    is_secret_sensitive_path, read_source_anchor, read_tasks_readonly, resolve_data_root_readonly,
+    AnchorFreshness, DEFAULT_MAX_ANCHOR_BYTES, DEFAULT_MAX_INVENTORY_FILES,
+    DactylRemoteTaskReadAdapter, HARD_MAX_ANCHOR_BYTES, HARD_MAX_INVENTORY_FILES,
+    LiveWorkspaceInventory, OBSERVE_SCHEMA_VERSION, ObservationSnapshot, PinnedBaseline,
+    ReadonlyTaskReadOutcome, RemoteReadDiagnostic, RemoteReadDiagnosticKind, RemoteTaskReadAdapter,
+    RepositoryIdentity, SnapshotConsistency, SourceAnchor, SqliteRevisionAnchor, TaskRecordView,
+    WorkspaceFileEntry, WorktreeIdentity, capture_observation_with, compute_repo_id,
+    enumerate_live_workspace_inventory, is_generated_artifact_path, is_secret_sensitive_path,
+    read_source_anchor, read_tasks_readonly, read_tasks_readonly_for_backend,
+    read_tasks_readonly_with_remote_adapter, resolve_data_root_readonly,
     validate_repo_bounded_path, verify_anchor_freshness,
 };
 pub use source_provenance::{

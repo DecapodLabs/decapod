@@ -705,6 +705,7 @@ fn execute_begin_run(
         evidence_plan: None,
         tier: None,
         host_administered_duties: None,
+        inquisition_queries: None,
     };
     let context_args = rpc_args(
         "context.resolve",

@@ -166,7 +166,7 @@ fn dactyl_local_store() -> Option<(DactylTodoStore, TempDir, PathBuf)> {
     };
     bridge
         .write(
-            "CREATE TABLE tasks (repo_id TEXT NOT NULL DEFAULT 'DecapodLabs/decapod', id TEXT PRIMARY KEY, hash TEXT NOT NULL, title TEXT NOT NULL, description TEXT, status TEXT NOT NULL, assigned_to TEXT, scope TEXT NOT NULL, dir_path TEXT NOT NULL, priority TEXT NOT NULL, category TEXT NOT NULL, tags TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, version INTEGER NOT NULL DEFAULT 1, owner TEXT, assigned_at TEXT, completed_at TEXT)",
+            "CREATE TABLE tasks (repo_id TEXT NOT NULL DEFAULT 'DecapodLabs/decapod', id TEXT PRIMARY KEY, hash TEXT NOT NULL, title TEXT NOT NULL, description TEXT, status TEXT NOT NULL, assigned_to TEXT, scope TEXT NOT NULL, dir_path TEXT NOT NULL, priority TEXT NOT NULL, category TEXT NOT NULL, tags TEXT, \"ref\" TEXT DEFAULT '', component TEXT DEFAULT '', depends_on TEXT DEFAULT '', blocks TEXT DEFAULT '', intent_anchor TEXT DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, version INTEGER NOT NULL DEFAULT 1, owner TEXT, assigned_at TEXT, completed_at TEXT)",
             &[],
         )
         .expect("tasks table");
@@ -212,6 +212,11 @@ fn sample_cloud_task(id: &str, title: &str) -> StorageTask {
         priority: "high".to_string(),
         category: "backend".to_string(),
         tags: vec!["concurrency".to_string()],
+        r#ref: String::new(),
+        component: String::new(),
+        depends_on: Vec::new(),
+        blocks: Vec::new(),
+        intent_anchor: String::new(),
         created_at: now,
         updated_at: now,
         version: 1,
@@ -1130,6 +1135,8 @@ async fn case3_dactyl_rollback_and_lost_ack_stay_explicit_without_duplicate_exec
         .unwrap();
         stored_task["tags"] = json!("");
         stored_task["assignee"] = json!("");
+        stored_task["depends_on"] = json!("");
+        stored_task["blocks"] = json!("");
 
         for step in 0..6 {
             let (mut stream, _) = listener.accept().await.unwrap();

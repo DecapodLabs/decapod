@@ -138,7 +138,7 @@ pub(crate) struct CaptureMark {
     pub sqlite: SqliteRevisionAnchor,
 }
 
-/// Read-only task row projection from SQLite `tasks` table.
+/// Read-only task row projection from Local SQLite or remote Dactyl `tasks` table.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct TaskRecordView {
     pub id: String,
@@ -149,6 +149,10 @@ pub struct TaskRecordView {
     pub priority: String,
     pub scope: String,
     pub dir_path: String,
+    #[serde(default, rename = "ref", skip_serializing_if = "String::is_empty")]
+    pub r#ref: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub component: String,
     pub depends_on: Vec<String>,
     pub blocks: Vec<String>,
     pub updated_at: String,
@@ -160,6 +164,182 @@ pub struct TaskRecordView {
     pub lease_lifecycle: String,
     pub intent_anchor: String,
     pub revision: i64,
+}
+
+/// Explicit diagnostic kind for strictly read-only remote task observation (#2445).
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum RemoteReadDiagnosticKind {
+    BackendUnavailable,
+    ScopeMismatch,
+}
+
+/// Typed diagnostic emitted when strictly read-only remote task observation
+/// cannot read tasks (offline, unauthenticated, schema-incompatible, or
+/// repository scope mismatch). Never implies local SQLite fallback.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct RemoteReadDiagnostic {
+    pub code: String,
+    pub kind: RemoteReadDiagnosticKind,
+    pub detail: String,
+}
+
+/// Bounded outcome of reading tasks across Local SQLite or a remote Dactyl adapter (#2445).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ReadonlyTaskReadOutcome {
+    pub tasks: Vec<TaskRecordView>,
+    pub source: String,
+    pub implicit_fallback_occurred: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub diagnostic: Option<RemoteReadDiagnostic>,
+}
+
+/// Strictly read-only remote task adapter seam for `observe.*` projections (#2445).
+///
+/// Implementations MUST open only read-only connections, enforce repository scope
+/// matching, respect `limit` bounds, and NEVER fall back to local SQLite.
+pub trait RemoteTaskReadAdapter {
+    fn read_tasks_readonly(
+        &self,
+        expected_repo_id: &str,
+        limit: usize,
+    ) -> Result<Vec<TaskRecordView>, RemoteReadDiagnostic>;
+}
+
+/// Dactyl-backed strictly read-only remote task reader for `observe.*` projections (#2445).
+#[derive(Clone)]
+pub struct DactylRemoteTaskReadAdapter {
+    context: crate::core::backend::StorageContext,
+    repository: String,
+}
+
+impl DactylRemoteTaskReadAdapter {
+    pub fn new(
+        context: crate::core::backend::StorageContext,
+        repository: impl Into<String>,
+    ) -> Self {
+        Self {
+            context,
+            repository: repository.into(),
+        }
+    }
+}
+
+impl RemoteTaskReadAdapter for DactylRemoteTaskReadAdapter {
+    fn read_tasks_readonly(
+        &self,
+        expected_repo_id: &str,
+        limit: usize,
+    ) -> Result<Vec<TaskRecordView>, RemoteReadDiagnostic> {
+        let expected = expected_repo_id.trim();
+        if !expected.is_empty() && self.repository != expected {
+            return Err(RemoteReadDiagnostic {
+                code: "REMOTE_OBSERVE_SCOPE_MISMATCH".to_string(),
+                kind: RemoteReadDiagnosticKind::ScopeMismatch,
+                detail: format!(
+                    "remote observe adapter repository '{}' does not match expected repository '{}'; refusing cross-scope read",
+                    self.repository, expected
+                ),
+            });
+        }
+        if !expected.is_empty()
+            && let Some(route_repo) = self.context.route().repository_identity()
+            && route_repo.canonical_name != expected
+        {
+            return Err(RemoteReadDiagnostic {
+                code: "REMOTE_OBSERVE_SCOPE_MISMATCH".to_string(),
+                kind: RemoteReadDiagnosticKind::ScopeMismatch,
+                detail: format!(
+                    "remote storage route repository '{}' does not match expected repository '{}'; refusing cross-scope read",
+                    route_repo.canonical_name, expected
+                ),
+            });
+        }
+
+        let store = crate::core::dactyl_todo::DactylTodoStore::new(
+            self.context.clone(),
+            self.repository.clone(),
+        );
+        let rows = store
+            .list_tasks_readonly_bounded(limit.clamp(1, 1024))
+            .map_err(|err| classify_remote_read_error(&err.to_string()))?;
+
+        let mut views = Vec::with_capacity(rows.len());
+        for task in rows {
+            if !expected.is_empty() && !task.repo_id.is_empty() && task.repo_id != expected {
+                return Err(RemoteReadDiagnostic {
+                    code: "REMOTE_OBSERVE_ROW_SCOPE_MISMATCH".to_string(),
+                    kind: RemoteReadDiagnosticKind::ScopeMismatch,
+                    detail: format!(
+                        "remote task '{}' returned repo_id '{}' which does not match expected repository '{}'; failing closed",
+                        task.id, task.repo_id, expected
+                    ),
+                });
+            }
+            views.push(task_record_view_from_storage_task(&task));
+        }
+        Ok(views)
+    }
+}
+
+fn task_record_view_from_storage_task(task: &crate::core::storage::Task) -> TaskRecordView {
+    let updated_at = crate::core::time::format_rfc3339_nanos(task.updated_at).unwrap_or_default();
+    let completed_at =
+        (task.status == "completed" || task.status == "done").then(|| updated_at.clone());
+    TaskRecordView {
+        id: task.id.clone(),
+        title: task.title.clone(),
+        status: task.status.clone(),
+        owner: task.assignee.clone().unwrap_or_default(),
+        assigned_to: task.assignee.clone().unwrap_or_default(),
+        priority: task.priority.clone(),
+        scope: task.scope.clone(),
+        dir_path: task.dir_path.clone(),
+        r#ref: task.r#ref.clone(),
+        component: task.component.clone(),
+        depends_on: task.depends_on.clone(),
+        blocks: task.blocks.clone(),
+        updated_at,
+        completed_at,
+        lease_expires_at: None,
+        lease_generation: i64::from(task.version),
+        lease_lifecycle: if task.status == "in_progress" {
+            "claimed".to_string()
+        } else {
+            String::new()
+        },
+        intent_anchor: task.intent_anchor.clone(),
+        revision: i64::from(task.version),
+    }
+}
+
+fn classify_remote_read_error(detail: &str) -> RemoteReadDiagnostic {
+    let lower = detail.to_ascii_lowercase();
+    if lower.contains("scope_mismatch")
+        || lower.contains("scope_denied")
+        || lower.contains("cross_scope")
+        || lower.contains("cross-repo")
+        || lower.contains("cross_repo")
+        || lower.contains("repository mismatch")
+    {
+        return RemoteReadDiagnostic {
+            code: "REMOTE_OBSERVE_SCOPE_MISMATCH".to_string(),
+            kind: RemoteReadDiagnosticKind::ScopeMismatch,
+            detail: detail.to_string(),
+        };
+    }
+    if lower.contains("remote_todo_schema_incompatible") {
+        return RemoteReadDiagnostic {
+            code: "REMOTE_TODO_SCHEMA_INCOMPATIBLE".to_string(),
+            kind: RemoteReadDiagnosticKind::BackendUnavailable,
+            detail: detail.to_string(),
+        };
+    }
+    RemoteReadDiagnostic {
+        code: "CLOUD_DATASTORE_READBACK_UNAVAILABLE".to_string(),
+        kind: RemoteReadDiagnosticKind::BackendUnavailable,
+        detail: detail.to_string(),
+    }
 }
 
 /// One file in the bounded live workspace inventory (#1728).
@@ -646,17 +826,156 @@ where
     Ok((snapshot, value))
 }
 
-/// Read tasks from `.decapod/data/decapod.db` strictly read-only without
-/// blocking writers. Never consults local SQLite when `is_cloud == true`.
-pub fn read_tasks_readonly_for_backend(
+/// Read tasks strictly read-only for either Local SQLite or a remote Dactyl
+/// backend using an optional caller-provided read-only remote adapter seam (#2445).
+///
+/// Never consults local SQLite when `is_cloud == true`. When remote readback is
+/// offline, unauthorized, schema-incompatible, or scope-mismatched, returns an
+/// explicit `RemoteReadDiagnostic` (`BackendUnavailable` or `ScopeMismatch`).
+pub fn read_tasks_readonly_with_remote_adapter(
+    repo_root: &Path,
     data_root: &Path,
     is_cloud: bool,
     limit: usize,
-) -> Vec<TaskRecordView> {
-    if is_cloud {
-        return Vec::new();
+    remote_adapter: Option<&dyn RemoteTaskReadAdapter>,
+    expected_repo_id: Option<&str>,
+) -> ReadonlyTaskReadOutcome {
+    let capped = limit.clamp(1, 1024);
+    if !is_cloud {
+        return ReadonlyTaskReadOutcome {
+            tasks: read_tasks_readonly(data_root, capped),
+            source: "local_sqlite".to_string(),
+            implicit_fallback_occurred: false,
+            diagnostic: None,
+        };
     }
-    read_tasks_readonly(data_root, limit)
+
+    if let Some(adapter) = remote_adapter {
+        let expected = expected_repo_id
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(ToOwned::to_owned)
+            .or_else(|| {
+                crate::core::repo_identity::resolve_repository_identity(repo_root)
+                    .ok()
+                    .map(|id| id.canonical_name)
+            })
+            .unwrap_or_default();
+        return match adapter.read_tasks_readonly(&expected, capped) {
+            Ok(tasks) => ReadonlyTaskReadOutcome {
+                tasks,
+                source: "remote_dactyl".to_string(),
+                implicit_fallback_occurred: false,
+                diagnostic: None,
+            },
+            Err(diag) => ReadonlyTaskReadOutcome {
+                tasks: Vec::new(),
+                source: "unavailable".to_string(),
+                implicit_fallback_occurred: false,
+                diagnostic: Some(diag),
+            },
+        };
+    }
+
+    read_tasks_readonly_remote_default(repo_root, capped, expected_repo_id)
+}
+
+#[cfg(feature = "supabase-cloud")]
+fn read_tasks_readonly_remote_default(
+    repo_root: &Path,
+    limit: usize,
+    expected_repo_id: Option<&str>,
+) -> ReadonlyTaskReadOutcome {
+    let identity = match crate::core::repo_identity::resolve_repository_identity(repo_root) {
+        Ok(id) => id,
+        Err(err) => {
+            return ReadonlyTaskReadOutcome {
+                tasks: Vec::new(),
+                source: "unavailable".to_string(),
+                implicit_fallback_occurred: false,
+                diagnostic: Some(RemoteReadDiagnostic {
+                    code: "CLOUD_DATASTORE_READBACK_UNAVAILABLE".to_string(),
+                    kind: RemoteReadDiagnosticKind::BackendUnavailable,
+                    detail: format!(
+                        "remote observe readback unavailable: repository identity unresolved ({err}); local SQLite was not consulted"
+                    ),
+                }),
+            };
+        }
+    };
+    let expected = expected_repo_id
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or(identity.canonical_name.as_str());
+    if expected != identity.canonical_name {
+        return ReadonlyTaskReadOutcome {
+            tasks: Vec::new(),
+            source: "unavailable".to_string(),
+            implicit_fallback_occurred: false,
+            diagnostic: Some(RemoteReadDiagnostic {
+                code: "REMOTE_OBSERVE_SCOPE_MISMATCH".to_string(),
+                kind: RemoteReadDiagnosticKind::ScopeMismatch,
+                detail: format!(
+                    "expected repository '{}' does not match discovered repository '{}'; refusing cross-scope remote observation",
+                    expected, identity.canonical_name
+                ),
+            }),
+        };
+    }
+    match crate::core::cloud_client::connect_existing_read_only(repo_root, &identity) {
+        Ok((_, context)) => {
+            let adapter = DactylRemoteTaskReadAdapter::new(context, &identity.canonical_name);
+            match adapter.read_tasks_readonly(expected, limit) {
+                Ok(tasks) => ReadonlyTaskReadOutcome {
+                    tasks,
+                    source: "remote_dactyl".to_string(),
+                    implicit_fallback_occurred: false,
+                    diagnostic: None,
+                },
+                Err(diag) => ReadonlyTaskReadOutcome {
+                    tasks: Vec::new(),
+                    source: "unavailable".to_string(),
+                    implicit_fallback_occurred: false,
+                    diagnostic: Some(diag),
+                },
+            }
+        }
+        Err(err) => ReadonlyTaskReadOutcome {
+            tasks: Vec::new(),
+            source: "unavailable".to_string(),
+            implicit_fallback_occurred: false,
+            diagnostic: Some(classify_remote_read_error(&err.to_string())),
+        },
+    }
+}
+
+#[cfg(not(feature = "supabase-cloud"))]
+fn read_tasks_readonly_remote_default(
+    _repo_root: &Path,
+    _limit: usize,
+    _expected_repo_id: Option<&str>,
+) -> ReadonlyTaskReadOutcome {
+    ReadonlyTaskReadOutcome {
+        tasks: Vec::new(),
+        source: "unavailable".to_string(),
+        implicit_fallback_occurred: false,
+        diagnostic: Some(RemoteReadDiagnostic {
+            code: "CLOUD_DATASTORE_READBACK_UNAVAILABLE".to_string(),
+            kind: RemoteReadDiagnosticKind::BackendUnavailable,
+            detail: "repository uses backend = \"cloud\" but remote readback support is unavailable in this build; local SQLite was not consulted".to_string(),
+        }),
+    }
+}
+
+/// Read tasks strictly read-only without blocking writers or falling back to
+/// local SQLite when `is_cloud == true` (#2445).
+pub fn read_tasks_readonly_for_backend(
+    repo_root: &Path,
+    data_root: &Path,
+    is_cloud: bool,
+    limit: usize,
+) -> ReadonlyTaskReadOutcome {
+    read_tasks_readonly_with_remote_adapter(repo_root, data_root, is_cloud, limit, None, None)
 }
 
 /// Read tasks from `.decapod/data/decapod.db` strictly read-only without
@@ -671,7 +990,8 @@ pub fn read_tasks_readonly(data_root: &Path, limit: usize) -> Vec<TaskRecordView
                 COALESCE(priority, 'medium'), COALESCE(scope, ''), COALESCE(dir_path, ''),
                 COALESCE(depends_on, ''), COALESCE(blocks, ''), COALESCE(updated_at, ''),
                 completed_at, lease_expires_at, COALESCE(lease_generation, 0),
-                COALESCE(lease_lifecycle, ''), COALESCE(intent_anchor, ''), COALESCE(revision, 0)
+                COALESCE(lease_lifecycle, ''), COALESCE(intent_anchor, ''), COALESCE(revision, 0),
+                COALESCE(\"ref\", ''), COALESCE(component, '')
          FROM tasks
          ORDER BY id ASC
          LIMIT ?1",
@@ -691,6 +1011,8 @@ pub fn read_tasks_readonly(data_root: &Path, limit: usize) -> Vec<TaskRecordView
             priority: row.get(5)?,
             scope: row.get(6)?,
             dir_path: row.get(7)?,
+            r#ref: row.get(17)?,
+            component: row.get(18)?,
             depends_on: split_csv(&deps_raw),
             blocks: split_csv(&blocks_raw),
             updated_at: row.get(10)?,

@@ -125,6 +125,9 @@ pub struct OrganizationOverlayBundle {
     pub signature_hex: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub signer_key_id: Option<String>,
+    /// Optional explicit cryptographic agility descriptor (`decapod.crypto-agility.v1`, `#2454`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub crypto_agility: Option<crate::core::crypto_agility::CryptoAgilityDescriptor>,
 }
 
 #[derive(Serialize)]
@@ -592,6 +595,19 @@ fn verify_and_classify_bundle(
                 None,
             );
         };
+        if let Some(ref agility) = bundle.crypto_agility
+            && let Err(e) = agility.validate()
+        {
+            return (
+                make_error_status(
+                    OverlayTrustState::Invalid,
+                    OverlayFreshnessState::Absent,
+                    Some(&bundle),
+                    format!("ORG_OVERLAY_INVALID_CRYPTO_AGILITY: {e}"),
+                ),
+                None,
+            );
+        }
         let Ok(canonical_bytes) = bundle.canonical_payload_bytes() else {
             return (
                 make_error_status(
@@ -1357,6 +1373,7 @@ mod tests {
             bundle_sha256: String::new(),
             signature_hex: None,
             signer_key_id: Some("org-key-1".to_string()),
+            crypto_agility: None,
         }
         .with_recomputed_digest()
         .unwrap();

@@ -175,6 +175,11 @@
         "statement": "The candidate applies only the reviewed repair scope with newly admitted custody and actual checkpoints; historical and unrun proof remain distinct. Retain current accepted dependencies, production release boundaries and collector contracts; preserve the inactive preparation proposal with a regression proving it cannot self-authorize. Four-platform qualification remains open.",
         "status": "open"
       },
+      "claim:claim:release-v3-qemu-admission": {
+        "falsifier": "GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 alters PR obligations/exclusions or is accepted on a non-release workflow path.",
+        "statement": "GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 (sha256:d3de67e9) is path-bound to .github/workflows/release.yml alongside NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST and preserves all PR readiness obligations and exclusions.",
+        "status": "open"
+      },
       "claim:claim:step2-wave2-workflow-activations": {
         "falsifier": "Any activated workflow digest drifts from v0.193.1 admissions, reviewed_sources_digest mismatches discovered sources, or release/integration/carrier policy tests fail.",
         "statement": "Activated #2159 release.yml ubuntu-22.04 + GLIBC_2.36 Debian 12 smoke test, #2314 Bash 3.2-safe source-ci-profile base guard, and #2064/#2071 ci.yml --retry-all-errors + attempt-scoped integration artifacts match v0.193.1 controller digests and pass all policy tests.",
@@ -1162,6 +1167,17 @@
         "src/decapod/core/observability_projections/source_provenance.rs",
         "tests/observability_projections.rs"
       ]
+    },
+    {
+      "id": "registry-merge",
+      "summary": "merge: reconcile source evidence with the accepted observation registry and task adapter",
+      "input_digest": "sha256:d838c7a5261bb0ababf8de2f8d8749f4949e4b84e4c1228c767304b355c595fb",
+      "proof_refs": [
+        "docs/datastore-v2/logical_contract_v1.json",
+        "src/decapod/core/observability_projections/qualification.rs",
+        "src/decapod/core/todo.rs",
+        "tests/unit/core/dactyl_todo_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1205,34 +1221,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The bounded Git history walk uses literal path selection and NUL-framed fields to retain one contribution per matching commit.",
-          "reviewed_code_fingerprint": "2d1530fd070bc27f6f48682d68024fb6fe23780107d71344445fb35ac6b5d037",
-          "reviewed_diff_fingerprint": "e40d9674cf0db1851f7df50ae05220269069fb5ba7efceec6cfce4faf40e8d04",
-          "spec_material_hash": "d1dd97beaf8756e95fffffba7a0c332045252c277f817415e8b098d001a54349"
+          "reason": "The accepted observation registry already includes evidence resolution and discovery. The source reader adds exact path selection and qualified history without a second route.",
+          "reviewed_code_fingerprint": "fd6dc46e8d6097faa17253412c3e43de3c9fa74125cf9fc3d6151ca3e21831dc",
+          "reviewed_diff_fingerprint": "7e9da18d31f69552bd25f8c126fbce05d852857192c7f1806928d41ac621209c",
+          "spec_material_hash": "b6e8283721346cc6c665cafe3aa252ca75e4d348a77961ca43cd2c4ee27b1c96"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Source selectors keep punctuation literal and reject surrounding whitespace. Incomplete Git output remains a coverage gap.",
-          "reviewed_code_fingerprint": "2d1530fd070bc27f6f48682d68024fb6fe23780107d71344445fb35ac6b5d037",
-          "reviewed_diff_fingerprint": "e40d9674cf0db1851f7df50ae05220269069fb5ba7efceec6cfce4faf40e8d04",
-          "spec_material_hash": "c3cb3ad67d3bd85adbd7e3627a1be1ae4c4040b49e3f37ad9242090780e6e6e2"
+          "reason": "Preserved the accepted operation contract and discovery entries. The nested source projection adds subject-bound cursors and explicit decision scan coverage.",
+          "reviewed_code_fingerprint": "fd6dc46e8d6097faa17253412c3e43de3c9fa74125cf9fc3d6151ca3e21831dc",
+          "reviewed_diff_fingerprint": "7e9da18d31f69552bd25f8c126fbce05d852857192c7f1806928d41ac621209c",
+          "spec_material_hash": "772d76d6a5a7eb5d9ef255b006c53cd66023283c173cb38fa1447635cb21e7a8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operators can compare contribution membership with the same literal Git query and withhold attribution for gaps.",
-          "reviewed_code_fingerprint": "2d1530fd070bc27f6f48682d68024fb6fe23780107d71344445fb35ac6b5d037",
-          "reviewed_diff_fingerprint": "e40d9674cf0db1851f7df50ae05220269069fb5ba7efceec6cfce4faf40e8d04",
-          "spec_material_hash": "f88a80dd3e8ae23796388cdc3a28e4686aaacf244cef491f88faded1b3d60ce6"
+          "reason": "Rechecked the accepted task adapter. Its task-only route cannot imply verification or graph readiness. Literal path history can be compared directly with Git.",
+          "reviewed_code_fingerprint": "fd6dc46e8d6097faa17253412c3e43de3c9fa74125cf9fc3d6151ca3e21831dc",
+          "reviewed_diff_fingerprint": "7e9da18d31f69552bd25f8c126fbce05d852857192c7f1806928d41ac621209c",
+          "spec_material_hash": "0483dbddf6bacf37eff5b4f59ecf046e614d5556df36ded802c42e4e86ef5c05"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Distinct sibling filenames and commit metadata cannot stand in for an edit to the selected file.",
-          "reviewed_code_fingerprint": "2d1530fd070bc27f6f48682d68024fb6fe23780107d71344445fb35ac6b5d037",
-          "reviewed_diff_fingerprint": "e40d9674cf0db1851f7df50ae05220269069fb5ba7efceec6cfce4faf40e8d04",
-          "spec_material_hash": "d296e23f83567f307f6aca1c1c9626e1434494827b084b86db29c9e7447144d1"
+          "reason": "After integration the task-only read asserts no lease generation, proof outcome or graph readiness. Literal Git filenames and bounded decision records keep attribution scoped.",
+          "reviewed_code_fingerprint": "fd6dc46e8d6097faa17253412c3e43de3c9fa74125cf9fc3d6151ca3e21831dc",
+          "reviewed_diff_fingerprint": "7e9da18d31f69552bd25f8c126fbce05d852857192c7f1806928d41ac621209c",
+          "spec_material_hash": "8d3e4b80db47124b53295f5869b79cb9f50ef997587b86fe56047bfa9ea573b7"
         }
       ],
       "state": "APPROVED",
@@ -1243,7 +1259,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797441767Z"
+      "updated_at": "1797443622Z"
     },
     "trajectory": {
       "active_boundaries": [

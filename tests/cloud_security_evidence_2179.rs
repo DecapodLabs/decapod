@@ -299,6 +299,8 @@ fn local_negative_controls_preserve_sqlite_evidence_and_fail_on_corrupt_or_missi
                 "sha256:3333333333333333333333333333333333333333333333333333333333333333"
                     .to_string(),
             provenance: prov,
+            lease_receipts: Vec::new(),
+            crypto_agility: None,
         };
 
         let db_path = store.join(LOCAL_DB_NAME);
@@ -960,6 +962,8 @@ mod cloud_receipt_stream_tests {
                 "sha256:5555555555555555555555555555555555555555555555555555555555555555"
                     .to_string(),
             provenance: prov,
+            lease_receipts: Vec::new(),
+            crypto_agility: None,
         };
         (admission, witness, receipt)
     }

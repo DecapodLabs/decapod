@@ -74,6 +74,13 @@ impl PublicEd25519Jwk {
         let digest = Sha256::digest(self.canonical_rfc7638_json().as_bytes());
         base64url_encode(&digest)
     }
+
+    /// Explicit `decapod.crypto-agility.v1` descriptor for RFC 9449 Ed25519 DPoP proofs (`#2454`).
+    pub fn crypto_agility_descriptor(
+        &self,
+    ) -> crate::core::crypto_agility::CryptoAgilityDescriptor {
+        crate::core::crypto_agility::CryptoAgilityDescriptor::classical_ed25519_sha256()
+    }
 }
 
 pub struct DeviceKeyMaterial {

@@ -80,6 +80,11 @@ fn task() -> Task {
         priority: "medium".into(),
         category: "".into(),
         tags: vec![],
+        r#ref: String::new(),
+        component: String::new(),
+        depends_on: vec![],
+        blocks: vec![],
+        intent_anchor: String::new(),
         created_at: now,
         updated_at: now,
         version: 1,
@@ -130,6 +135,8 @@ async fn lost_commit_ack_and_failed_reconciliation_keep_unknown_until_exact_retr
                     // Simulate commit followed by loss of the entire response.
                     task_row["tags"] = "".into();
                     task_row["assignee"] = "".into();
+                    task_row["depends_on"] = "".into();
+                    task_row["blocks"] = "".into();
                 }
                 2 => {
                     assert!(headers.starts_with("post /query ")); /* reconciliation connection also lost */

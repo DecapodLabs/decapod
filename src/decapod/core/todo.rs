@@ -818,6 +818,12 @@ pub struct TodoCli {
     /// Resume a cloud add using the token returned by its original attempt.
     #[clap(long, global = true)]
     operation_id: Option<String>,
+    /// External ticket/prompt intent URI (github:, jira:, linear:, gitlab:, shortcut:, servicenow:, prompt:) validated fail-closed via prompt safety before todo add (#2464).
+    #[clap(long, global = true)]
+    external_intent_uri: Option<String>,
+    /// Sync policy for external intent intake (`intake_only` | `mirror_verified_status`) when `--external-intent-uri` is provided (#2464).
+    #[clap(long, global = true)]
+    sync_policy: Option<String>,
     #[clap(subcommand)]
     command: TodoCommand,
 }
@@ -8833,7 +8839,7 @@ pub(super) fn task_from_cloud_storage_task(task: &StorageTask) -> Task {
         tags: task.tags.join(","),
         owner: task.assignee.clone().unwrap_or_default(),
         due: None,
-        r#ref: String::new(),
+        r#ref: task.r#ref.clone(),
         status: task.status.clone(),
         created_at,
         updated_at,
@@ -8843,10 +8849,10 @@ pub(super) fn task_from_cloud_storage_task(task: &StorageTask) -> Task {
         scope: task.scope.clone(),
         parent_task_id: None,
         priority: task.priority.clone(),
-        depends_on: String::new(),
-        blocks: String::new(),
+        depends_on: task.depends_on.join(","),
+        blocks: task.blocks.join(","),
         category: task.category.clone(),
-        component: String::new(),
+        component: task.component.clone(),
         assigned_to: task.assignee.clone().unwrap_or_default(),
         assigned_at: None,
         owners: Vec::new(),
@@ -9015,17 +9021,28 @@ impl CloudTodoStoreFactory for DactylCloudTodoStoreFactory {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn cloud_task_from_command(
     title: &str,
     description: &str,
     priority: &str,
     tags: &str,
+    r#ref: &str,
     scope: &str,
     dir: Option<&String>,
+    depends_on: &str,
+    blocks: &str,
     repo_id: &str,
 ) -> StorageTask {
     let now = time::OffsetDateTime::now_utc();
     let id = make_task_id("todo");
+    let split_csv = |raw: &str| -> Vec<String> {
+        raw.split(',')
+            .map(str::trim)
+            .filter(|item| !item.is_empty())
+            .map(str::to_string)
+            .collect()
+    };
     StorageTask {
         hash: task_hash_from_id(&id),
         id,
@@ -9042,12 +9059,12 @@ fn cloud_task_from_command(
         dir_path: dir.map(|value| value.to_string()).unwrap_or_default(),
         priority: priority.to_string(),
         category: String::new(),
-        tags: tags
-            .split(',')
-            .map(str::trim)
-            .filter(|tag| !tag.is_empty())
-            .map(str::to_string)
-            .collect(),
+        tags: split_csv(tags),
+        r#ref: r#ref.trim().to_string(),
+        component: String::new(),
+        depends_on: split_csv(depends_on),
+        blocks: split_csv(blocks),
+        intent_anchor: String::new(),
         created_at: now,
         updated_at: now,
         version: 1,
@@ -9585,8 +9602,11 @@ async fn run_cloud_todo_command_with_store_async(
             description,
             priority,
             tags,
+            r#ref,
             scope,
             dir,
+            depends_on,
+            blocks,
             ..
         } => {
             let mut task = cloud_task_from_command(
@@ -9594,8 +9614,11 @@ async fn run_cloud_todo_command_with_store_async(
                 description,
                 priority,
                 tags,
+                r#ref,
                 scope,
                 dir.as_ref(),
+                depends_on,
+                blocks,
                 repo_id,
             );
             let intent = if let Some(operation) = operation {
@@ -10461,10 +10484,64 @@ pub fn run_todo_cli_with_cloud_factory<F: CloudTodoStoreFactory>(
     run_todo_cli_with_cloud_factory_in_workspace(store, &workspace_root, cli, factory)
 }
 
+fn attach_intent_intake_metadata(
+    out: &mut JsonValue,
+    admitted: Option<crate::core::intent_intake::IntentIntakeRecord>,
+) {
+    let Some(mut intake) = admitted else {
+        return;
+    };
+    if let Some(id) = out.get("id").and_then(JsonValue::as_str) {
+        intake.bound_task_id = Some(id.to_string());
+        intake.bound_intent_anchor = Some(format!("intent:todo:{id}"));
+    }
+    if let Some(obj) = out.as_object_mut() {
+        obj.insert(
+            "external_intent_uri".to_string(),
+            JsonValue::String(intake.external_intent_uri.clone()),
+        );
+        if let Ok(val) = serde_json::to_value(&intake) {
+            obj.insert("intent_intake".to_string(), val);
+        }
+    }
+}
+
+fn enrich_task_object_external_intent_uri(item: &mut JsonValue) {
+    let Some(obj) = item.as_object_mut() else {
+        return;
+    };
+    if obj.contains_key("external_intent_uri") {
+        return;
+    }
+    let Some(raw_ref) = obj.get("ref").and_then(JsonValue::as_str) else {
+        return;
+    };
+    if let Some(parsed) = crate::core::intent_intake::try_extract_external_intent_uri(raw_ref) {
+        obj.insert(
+            "external_intent_uri".to_string(),
+            JsonValue::String(parsed.canonical_uri),
+        );
+    }
+}
+
+fn enrich_todo_output_external_intent_uri(out: &mut JsonValue) {
+    let Some(obj) = out.as_object_mut() else {
+        return;
+    };
+    if let Some(item) = obj.get_mut("item") {
+        enrich_task_object_external_intent_uri(item);
+    }
+    if let Some(items) = obj.get_mut("items").and_then(JsonValue::as_array_mut) {
+        for item in items {
+            enrich_task_object_external_intent_uri(item);
+        }
+    }
+}
+
 pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
     store: &Store,
     workspace_root: &Path,
-    cli: TodoCli,
+    mut cli: TodoCli,
     factory: &F,
 ) -> Result<(), error::DecapodError> {
     let root = &store.root;
@@ -10510,11 +10587,70 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
             "--operation-id is only supported for cloud todo add".into(),
         ));
     }
+    if (cli.external_intent_uri.is_some() || cli.sync_policy.is_some())
+        && !matches!(cli.command, TodoCommand::Add { .. })
+    {
+        return Err(error::DecapodError::ValidationError(
+            "INTENT_INTAKE_FLAG_ONLY_FOR_ADD: --external-intent-uri and --sync-policy are only supported on `todo add`".into(),
+        ));
+    }
+    if cli.sync_policy.is_some() && cli.external_intent_uri.is_none() {
+        return Err(error::DecapodError::ValidationError(
+            "INTENT_INTAKE_SYNC_POLICY_REQUIRES_URI: --sync-policy requires --external-intent-uri"
+                .into(),
+        ));
+    }
+    let admitted_intake = if let Some(raw_uri) = cli.external_intent_uri.as_deref() {
+        let sync_policy = match cli.sync_policy.as_deref() {
+            Some(raw) => crate::core::intent_intake::SyncPolicy::parse(raw)?,
+            None => crate::core::intent_intake::SyncPolicy::IntakeOnly,
+        };
+        let TodoCommand::Add {
+            title,
+            description,
+            owner,
+            r#ref,
+            ..
+        } = &mut cli.command
+        else {
+            unreachable!("validated above");
+        };
+        let prompt_text = crate::core::intent_intake::combine_task_prompt_text(title, description);
+        let principal = if !owner.trim().is_empty() {
+            owner.trim().to_string()
+        } else {
+            let current = crate::current_agent_id();
+            if current.trim().is_empty() || current == "unknown" {
+                "human_operator".to_string()
+            } else {
+                current
+            }
+        };
+        let intake = crate::core::intent_intake::admit_intent_intake(
+            &crate::core::intent_intake::IntentIntakeRequest {
+                external_intent_uri: raw_uri.to_string(),
+                prompt_text,
+                submitted_by_principal: principal,
+                sync_policy,
+            },
+        )?;
+        if !r#ref.trim().is_empty() && r#ref.trim() != intake.external_intent_uri {
+            return Err(error::DecapodError::ValidationError(format!(
+                "INTENT_INTAKE_REF_CONFLICT: --ref '{}' conflicts with --external-intent-uri '{}'",
+                r#ref.trim(),
+                intake.external_intent_uri
+            )));
+        }
+        *r#ref = intake.external_intent_uri.clone();
+        Some(intake)
+    } else {
+        None
+    };
     if let Some((cloud, identity)) = cloud_runtime_for_project(workspace_root)? {
         let journal = matches!(cli.command, TodoCommand::Add { .. })
             .then(CloudTodoJournal::machine)
             .transpose()?;
-        let out = match run_cloud_todo_command_with_factory(
+        let mut out = match run_cloud_todo_command_with_factory(
             workspace_root,
             &cli.command,
             &cloud,
@@ -10548,6 +10684,8 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
             }
             Err(error) => return Err(error),
         };
+        attach_intent_intake_metadata(&mut out, admitted_intake.clone());
+        enrich_todo_output_external_intent_uri(&mut out);
         match cli.format {
             OutputFormat::Json => println!("{}", serde_json::to_string_pretty(&out).unwrap()),
             OutputFormat::Text => {
@@ -10590,9 +10728,13 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
             "--operation-id requires the cloud backend; no local todo state was changed".into(),
         ));
     }
-    let out = match &cli.command {
+    let mut out = match &cli.command {
         TodoCommand::Operations => unreachable!("handled without a task store"),
-        TodoCommand::Add { .. } => add_task_local(root, &cli.command)?,
+        TodoCommand::Add { .. } => {
+            let mut added = add_task_local(root, &cli.command)?;
+            attach_intent_intake_metadata(&mut added, admitted_intake);
+            added
+        }
         TodoCommand::List {
             status,
             scope,
@@ -11147,6 +11289,7 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
             })
         }
     };
+    enrich_todo_output_external_intent_uri(&mut out);
 
     match cli.format {
         OutputFormat::Json => {

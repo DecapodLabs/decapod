@@ -51,6 +51,9 @@ pub struct DeterministicContextCapsule {
     pub governed_plan: Option<crate::core::rpc::GovernedPlanContext>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub authority_chain: Option<crate::core::org_overlay::AuthorityChainProvenance>,
+    /// Optional bounded read-only inquisition envelopes (#2447). Absent when omitted, preserving legacy capsule hashes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub inquisition_results: Option<Vec<crate::core::inquisition::InquisitionEnvelope>>,
 }
 
 impl DeterministicContextCapsule {
@@ -84,6 +87,7 @@ impl DeterministicContextCapsule {
             knowledge: self.knowledge.clone(),
             governed_plan: self.governed_plan.clone(),
             authority_chain: self.authority_chain.clone(),
+            inquisition_results: self.inquisition_results.clone(),
         }
     }
 
@@ -131,6 +135,8 @@ struct CanonicalCapsule {
     selection: Option<docs::ContextSelection>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     authority_chain: Option<crate::core::org_overlay::AuthorityChainProvenance>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    inquisition_results: Option<Vec<crate::core::inquisition::InquisitionEnvelope>>,
 }
 
 fn capsule_schema_version_default() -> String {
@@ -210,6 +216,7 @@ pub fn query_embedded_capsule_governed(
             None,
         )?),
         authority_chain: Some(authority_resolution.chain),
+        inquisition_results: None,
         schema_version: "1.4.0".to_string(),
         topic: topic.to_string(),
         scope: scope.to_string(),
@@ -238,6 +245,53 @@ pub fn query_embedded_capsule_governed(
         return Err(error::DecapodError::ValidationError(
             "CONTEXT_BUDGET_EXCEEDED: complete capsule exceeds 262144 bytes".into(),
         ));
+    }
+    Ok(capsule)
+}
+
+/// Build a deterministic context capsule optionally enriched with bounded
+/// read-only inquisition envelopes (`#2447`).
+#[allow(clippy::too_many_arguments)]
+pub fn query_embedded_capsule_with_inquisitions(
+    repo_root: &Path,
+    topic: &str,
+    scope: &str,
+    task_id: Option<&str>,
+    workunit_id: Option<&str>,
+    limit: usize,
+    policy: CapsulePolicyBinding,
+    inquisition_queries: &[crate::core::inquisition::InquisitionQuerySpec],
+) -> Result<DeterministicContextCapsule, error::DecapodError> {
+    let mut capsule = query_embedded_capsule_governed(
+        repo_root,
+        topic,
+        scope,
+        task_id,
+        workunit_id,
+        limit,
+        policy,
+    )?;
+    if !inquisition_queries.is_empty() {
+        let results = crate::core::inquisition::execute_bounded_inquisition_batch(
+            repo_root,
+            inquisition_queries,
+        )?;
+        capsule.inquisition_results = Some(results);
+        capsule = capsule.with_recomputed_hash().map_err(|e| {
+            error::DecapodError::ValidationError(format!(
+                "failed to canonicalize context capsule with inquisitions: {e}"
+            ))
+        })?;
+        if serde_json::to_vec_pretty(&capsule)
+            .map_err(|e| error::DecapodError::ValidationError(format!("context encoding: {e}")))?
+            .len()
+            > docs::MAX_CONTEXT_ENVELOPE_BYTES
+        {
+            return Err(error::DecapodError::ValidationError(
+                "CONTEXT_BUDGET_EXCEEDED: complete capsule with inquisitions exceeds 262144 bytes"
+                    .into(),
+            ));
+        }
     }
     Ok(capsule)
 }
