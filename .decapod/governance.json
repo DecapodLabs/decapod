@@ -1125,6 +1125,11 @@
       "id": "activate-release-v3-qemu",
       "summary": "Activate release.yml V3 (sha256:d3de67e9) registering docker/setup-qemu-action@v3 (platforms: arm64) before aarch64 Debian 12 smoke test (#2159)",
       "input_digest": "sha256:dd5939b4fd7289b67a1dc915a30d6fcf334e0f2dfe8b617048ebbde3bc1a9269"
+    },
+    {
+      "id": "update-config-reviewed-sources-v3",
+      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for activated release.yml V3 (sha256:12b82474)",
+      "input_digest": "sha256:6b3268638e689731dd5c95331092d3d10180e44a2e9d50272ca12f57e7c54903"
     }
   ],
   "intents": {
