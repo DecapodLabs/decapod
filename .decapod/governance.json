@@ -1140,6 +1140,11 @@
       "id": "test-release-v3-qemu-policy",
       "summary": "Assert docker/setup-qemu-action@v3 (platforms: arm64) in tests/release_workflow_policy.rs (#2159)",
       "input_digest": "sha256:7b65bf463d8f23de0f251e6522833b505c17418a4440e1b4e2ad688d8558c0b1"
+    },
+    {
+      "id": "update-operations-spec-release-v3-active",
+      "summary": "Document release.yml V3 QEMU activation under v0.193.3 and deduplicate Step-2 summary in OPERATIONS.md",
+      "input_digest": "sha256:b07372c182ca2476a976d4eaf51a85fc72f52df57fc1e8c02411bc62aaf7410e"
     }
   ],
   "intents": {
