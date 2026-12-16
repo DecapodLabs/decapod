@@ -8,7 +8,7 @@ fn manifest() -> toml::Value {
 fn dactyl_release_uses_registry_version_and_matching_lockfile() {
     let manifest = manifest();
     let dependency = &manifest["dependencies"]["dactyl-db"];
-    assert_eq!(dependency["version"].as_str(), Some("=0.26.0"));
+    assert_eq!(dependency["version"].as_str(), Some("=0.29.0"));
     for source in ["git", "rev", "branch", "tag", "path"] {
         assert!(
             dependency.get(source).is_none(),
@@ -24,14 +24,14 @@ fn dactyl_release_uses_registry_version_and_matching_lockfile() {
         .filter(|package| package["name"].as_str() == Some("dactyl-db"))
         .collect();
     assert_eq!(dactyl.len(), 1, "one canonical Dactyl dependency");
-    assert_eq!(dactyl[0]["version"].as_str(), Some("0.26.0"));
+    assert_eq!(dactyl[0]["version"].as_str(), Some("0.29.0"));
     assert_eq!(
         dactyl[0]["source"].as_str(),
         Some("registry+https://github.com/rust-lang/crates.io-index")
     );
     assert_eq!(
         dactyl[0]["checksum"].as_str(),
-        Some("bf43a70ee9500fc9e34e8883fbf161bb525bbb9b07539a60f3a8fa71de8615ac")
+        Some("212dd32b6f43ba9c496a2350a271950cfccb329b6d4a5372a8f13f88acb3c460")
     );
 }
 

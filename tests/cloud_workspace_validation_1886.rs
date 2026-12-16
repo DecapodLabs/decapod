@@ -203,7 +203,8 @@ impl CloudControlServer {
                     "columns": [
                         "repo_id", "id", "hash", "title", "description", "status",
                         "assignee", "scope", "dir_path", "priority", "category",
-                        "tags", "created_at", "updated_at", "version"
+                        "tags", "ref", "component", "depends_on", "blocks",
+                        "intent_anchor", "created_at", "updated_at", "version"
                     ],
                     "rows": [{
                         "repo_id": PROJECT,
@@ -218,6 +219,11 @@ impl CloudControlServer {
                         "priority": "medium",
                         "category": "feat",
                         "tags": "",
+                        "ref": "",
+                        "component": "",
+                        "depends_on": "",
+                        "blocks": "",
+                        "intent_anchor": "",
                         "created_at": "2026-11-21T00:00:00Z",
                         "updated_at": "2026-11-21T00:00:00Z",
                         "version": st.task_version,

@@ -18,6 +18,22 @@ prompt-safety checks without executing repository code, separates observed facts
 from advisory `draft` inferred capabilities and non-blocking governance
 observations, and requires explicit promotion before any `GovernedChange`.
 
+## `decapod discover`
+- **Intent:** Zero-config read-only committed-tree repository discovery (#2458)
+
+### Zero-config committed-tree repository discovery (`decapod discover` / `observe.discover`)
+
+`decapod discover [--format text|json] [--rev <REV>] [--max-files N] [--max-bytes N] [PATH]`
+and allowlisted read-only RPC `observe.discover` scan committed Git trees using
+read-only Git commands (`GIT_OPTIONAL_LOCKS=0`, `--no-optional-locks`, `--no-renames`)
+before startup migrations, sessions, or storage locks. Discovery performs zero
+filesystem mutations and zero network egress, excludes sensitive files before reading,
+extracts declared environment key names only from `.env.example`-style templates
+(never secret values), detects languages, build systems, CI workflows, IaC/deployment
+definitions, database migrations, API specs, and baseline static CBOM algorithm
+occurrences, and anchors every observation explicitly to
+`(repo_id, commit_sha, hash_alg, branch, tag)`.
+
 ## `decapod activate`
 - **Intent:** Activate local control plane state and run startup migrations
 
@@ -319,8 +335,150 @@ always stops at a decision gate; Decapod never force-pushes silently.
 ## `decapod observe`
 - **Intent:** Strictly read-only observability projections and optional authenticated loopback HTTP server
 
+### Causal SDLC Graph & Local Observation Ingestion (`decapod observe {graph,ingest}`, `#2446`)
+
+- **Read-only graph projection:** `decapod observe graph [--commit <SHA>] [--stratum <STRATUM>] [--format json|text]` (RPC `observe.causal_graph`) projects `decapod.causal-graph.v1` with dual SHA-1 (40-hex) / SHA-256 (64-hex) `(repo_id, commit_sha, hash_alg, branch, tag)` anchoring, bi-temporal `TemporalFacets`, explicit `unanchored_sha` diagnostics for malformed/missing SHAs, and `grants_current_readiness = false`.
+- **Local-first zero-egress observation ingestion:** `decapod observe ingest (--file <PATH> | --stdin)` (RPC `observe.ingest`) ingests bounded (`<= 256 KiB`, TTL `1..=31536000` seconds) external observations keyed by `(extension_id, subject_key)` into lazily initialized local tables enforcing SQLite `CHECK(grants_readiness = 0)`, externalizing payloads `> 4 KiB` to `storage_components`, rejecting raw secrets/credentials (`OBSERVATION_SECRET_DETECTED`), performing zero network egress, and failing closed (`OBSERVATION_REMOTE_TRANSPORT_DELEGATED`) on hosted remote backends.
+
+### Pre-merge counterfactual simulation (`decapod observe simulate`, RPC `inquisition.simulate`, `#2460`)
+
+- **Zero-write guarantee:** `decapod observe simulate [--base <REF> --head <REF>] [--patch <FILE>] [--request <JSON>] [--dir <PATH>] [--format json|text]` and RPC `inquisition.simulate` execute strictly read-only without mutating working trees, Git refs, or `.decapod/data`.
+- **Epistemic honesty:** Reports use schema `decapod.simulation-report.v1` with `epistemic_label="CounterfactualEstimate"`, `authoritative=false`, `grants_readiness=false`, `bypasses_decapod_validate=false`, `mutates_repository=false`, integer basis-point scores/bounds (`0..=10000`), and mandatory non-empty `unobserved_disclosures`. `decapod observe simulate-verify --report <FILE>` fails closed if any invariant or digest is violated.
+
+## `decapod inquisition`
+- **Intent:** Physically zero-write causal, epistemic, and delivery interrogation engine over decapod.causal-graph.v1 (#2446, #2447)
+
+### Native Zero-Write Causal Inquisitions (`decapod inquisition ...`, `#2447`)
+
+- **Commands & RPCs:** `decapod inquisition {impact,coverage,root-cause,delivery-chain,handoff}` (and `decapod observe inquisition ...`, RPC `inquisition.{impact,coverage,root_cause,delivery_chain,handoff}`, MCP `decapod_inquisition_*`) execute strictly read-only causal queries over the 22-entity, 6-stratum `decapod.causal-graph.v1` evidence model.
+- **Physical zero-write invariant:** Runs against a consistent WAL snapshot (`PRAGMA query_only = ON`) with zero mutations to SQLite, WAL/SHM, traces, files, or Git; receipts unconditionally assert `read_only = true`, `authoritative = false`, and `grants_current_readiness = false`.
+- **Epistemic zero-fabrication honesty:**
+  - `impact`: deterministic blast-radius rings (`direct_code`, `transitive_code`, `governance_and_spec`, `verification_and_release`) plus explicit `unmapped_changed_paths` and `STRUCTURAL_OBSERVATION_ABSENT` disclosure when code-graph observations are absent.
+  - `coverage`: 6-bucket partition (`covered_verified`, `covered_unverified`, `uncovered_in_scope`, `unmapped_evidence`, `stale_evidence`, `unknown_scope`) with exact integer denominators (`ratio_numerator`, `ratio_denominator`) and zero synthetic percentages when the denominator is zero or unobserved.
+  - `root-cause`: ranked competing causal hypotheses bound to temporal, scope, and metric evidence; retracts contradicted claims and emits explicit `cause_unknown` abstention when evidence is missing, stale, or contradictory.
+  - `delivery-chain`: deterministic 8-link custody grading (`intent -> task -> workspace -> code_change -> checkpoint -> validation -> artifact -> release_deployment`) pinning `first_broken_link` on the earliest broken, missing, or stale link.
+  - `handoff`: emits zero-transcript `PortableContextBundleV2` (`decapod.portable-context-bundle.v2`) carrying commit anchor, active intent, verified vs unverified claims, ADR `RejectedAlternative` records, `lesson -> regression_task` bindings, open obligations, unresolved assumptions, and abstention signals.
+
 ## `decapod action`
 - **Intent:** Independently authorized action admission, confined execution, causal witnesses, and security readiness (#2031, #2032, #2145)
+
+## `decapod secret`
+- **Intent:** Zero-plaintext secret reference registry (decapod.secret.ref.v1) and static-vs-target drift inspection (#2449)
+
+### Zero-Plaintext Secret Reference Registry (`decapod secret ref ...`, `#2449`)
+
+- Enforces `INV-ZERO-PLAINTEXT-SECRETS` across `decapod.secret.ref.v1` registries (rejects raw secret values, credential-bearing DSNs, PEM private keys, JWTs, and static tokens).
+- `decapod secret ref list|inspect|drift` (RPC: `secret.ref.list`, `secret.ref.inspect`, `secret.ref.drift`) operate strictly read-only on metadata and classify all 7 drift states (`undeclared`, `orphaned`, `missing_in_target`, `unrotated`, `expired`, `over_scoped`, `auth_unavailable`).
+
+## `decapod ext`
+- **Intent:** Universal Extension SDK manifest verification and provider-neutral infra catalog (#2450)
+
+### Universal Extension SDK & Target Infrastructure Taxonomy (`decapod ext ...`, `#2450`)
+
+- `decapod ext verify --manifest <PATH> [--artifact <PATH>]` (RPC: `ext.verify`) runs the adversarial conformance harness enforcing `grants_readiness: false`, `wasm32-wasip2` / scrubbed stdio JSON-RPC (`decapod.plugin.rpc.v1`) confinement bounds, default-deny HTTPS egress (SSRF/IP-literal/IMDS/redirect negative vectors), secret-canary redaction, and deterministic canonical digests.
+- `decapod ext providers` lists the open-source Tier-1 and Tier-2 read-only reference infrastructure providers anchored to `decapod.infra.graph.v1`.
+
+## `decapod crypto`
+- **Intent:** Post-Quantum crypto-agility descriptors and zero-write repository CBOM scanner (#2454)
+
+### Post-Quantum Crypto-Agility & CBOM (`decapod crypto cbom`, `#2454`)
+
+- `decapod crypto cbom [--path <DIR>] [--max-files <N>]` (RPC: `crypto.cbom`) executes a deterministic, zero-write static scan producing `decapod.cbom.v1` posture classifications (`weak_deprecated`, `classical`, `hybrid_post_quantum`, `post_quantum`) aligned with `decapod.crypto-agility.v1` (NIST FIPS 203/204/205 + SHA3-256 + dual-hash Git anchors).
+
+## `decapod compliance`
+- **Intent:** Deterministic Merkle compliance pack compiler and offline verifier (#2454)
+
+### Deterministic Merkle Compliance Packs (`decapod compliance ...`, `#2454`)
+
+- `decapod compliance check|compile-pack|verify-pack` (RPC: `compliance.check`, `compliance.verify_pack`) evaluates open declarative mappings (`soc2.v1`, `iso27001.v1`, `hipaa.v1`, `dora.v1`, `eu_ai_act.v1`), emits honest 5-state verdicts (`satisfied | partial | unsatisfied | unobserved | not_applicable` without fabricating satisfied on missing evidence), and compiles/verifies canonical Merkle roots and inclusion proofs completely offline.
+
+## `decapod group`
+- **Intent:** Federated repo-group manifest, local-first zero-egress discovery, and bounded cross-repo inquisition (#2448)
+
+### Federated Repository Groups (`decapod group`, `#2448`)
+
+- **Manifest (`decapod.federation.group.v1`):** Deterministic TOML/JSON manifest (`decapod-group.toml`, `.decapod/federation-group.toml`, or JSON parity, plus optional offline Ed25519-signed bundle verification) declaring member repositories, typed cross-repo edges (`contract`, `artifact`, `iac`, `runtime`), and ordered `release_trains`.
+- **Zero-Egress Read-Only Discovery:** `decapod group init|discover|status` scans local workspace checkouts strictly read-only, recording independent per-repo `(repo_id, commit_sha, hash_alg, branch, tag, tree_sha)` watermarks with `atomic_global_snapshot: false` and explicit `unobserved`/`stale` disclosures.
+- **Bounded Cross-Repo Inquisition:** `decapod group convergence|blast-radius|lineage` (RPC: `observe.group.convergence`, `observe.group.blast_radius`, `observe.group.lineage`) evaluate cross-repo drift, release-train stage readiness, and transitive impact across at most 4 hops.
+- **Non-Spoofing Provenance & Receipts:** Canonical `xrepo:<canonical_repo_id>:<kind>:<id>[@<sha256>]` refs and `decapod group verify-receipt` (RPC: `group.verify_receipt`) enforce `grants_downstream_readiness: false`; upstream receipts act strictly as input preconditions and never weaken downstream `decapod validate` or `CompositionalAuthority`.
+
+## `decapod supply-chain`
+- **Intent:** Repo-local zero-egress SBOM, SLSA/in-toto/Sigstore provenance, and runtime-digest verification (#2451)
+
+### Supply-Chain SBOM, Provenance & Runtime Digest Verification (`decapod supply-chain`, `#2451`)
+
+- **Zero-Egress Static SBOM (`supply_chain.sbom.v1`):** `decapod supply-chain sbom` (RPC: `observe.supply_chain`) performs a local-only read of `Cargo.lock`, `go.sum`, `package-lock.json`, and `Dockerfile` / `.decapod/managed/Dockerfile.decapod` digest pins, emitting bounded (`<= 256 KiB`) `ObservationUnitRequest` envelopes.
+- **Non-Collapsing 7-State Provenance Taxonomy:** `unverified_source_only`, `lockfile_sbom_only`, `build_witnessed`, `slsa_cosign_verified`, `runtime_digest_matched`, `runtime_drift_detected`, and `runtime_unobserved`. Missing, expired, or unverified provenance never upgrades to verified.
+- **Verification & Runtime Binding:** `decapod supply-chain verify|attest|bind-runtime|policy-check` (RPC: `supply_chain.verify`, `supply_chain.bind_runtime`) verify SLSA/in-toto/Sigstore envelopes, match expected vs observed runtime workload digests, and enforce repo-local `[supply_chain]` validation gates.
+
+## `decapod fleet`
+- **Intent:** Heterogeneous agent fleet presence, context-capsule drift receipts, FleetDispute arena, and zero-transcript handoffs (#2455)
+
+### Heterogeneous Agent Fleet Custody & Zero-Transcript Handoffs (`decapod fleet`, `#2455`)
+
+- **Fleet Projection & Drift Receipts:** `decapod.fleet-projection.v1` binds harness-agnostic agent/reviewer presence to worktrees, leases, intent anchors, and consumed capsules; `decapod fleet capsule-drift` (RPC: `fleet.capsule_drift`) emits `ContextCapsuleDriftReceipt` (`decapod.context-capsule-drift.v1`) surfacing base-commit, living-spec, policy, and interface drift explicitly.
+- **Anti-Flattening `FleetDispute` Arena:** Conflicting claims, leases, or counterexamples on `(repo_id, candidate_sha, requirement_id)` preserve all competing positions without silent overwrite; resolution requires independent execution or distinct human adjudication (`DISPUTE_SELF_ADJUDICATION_FORBIDDEN`).
+- **Bounded Zero-Transcript Handoffs (`decapod.handoff-envelope.v2`):** `decapod fleet handoff-compile|handoff-verify` (RPC: `fleet.handoff.verify`) enforce `<= 256 KiB`, atomic `Yielded` lease-generation fencing (`next_minimum_lease_generation = source + 1`), strict `DelegationGrant` narrowing, zero raw conversation transcripts or secrets, and SHA-256 tamper verification.
+- **Postmortem Proposals (`decapod.postmortem.v1`):** `decapod fleet postmortem` (RPC: `fleet.postmortem.propose`) emits proposal-only (`auto_applied: false`) links to regression counterexamples, living-spec diff proposals, and remediation todos.
+
+## `decapod delivery`
+- **Intent:** Tri-mode delivery policy (observe_only | operator_governed_execute | autonomous_hook_delivery), lifecycle hooks, and BYO executor contract (#2457)
+
+### Tri-Mode Delivery Policy, Lifecycle Hooks & BYO Executor Contract (`decapod delivery`, `#2457`)
+
+- **Tri-Mode Policy (`decapod.delivery.policy.v1`):** `decapod delivery policy-eval` (RPC: `delivery.policy.evaluate`) resolves per-`(repo, branch/tag pattern, environment)` delivery posture: `observe_only` (fail-closed default refusing all execution verbs with `DELIVERY_EXECUTION_DISABLED`), `operator_governed_execute` (authorized RBAC/step-up human operators + unexpired exact-SHA `decapod validate` proof + `action.admit`), and `autonomous_hook_delivery` (signed idempotent `decapod.delivery-hook.v1` envelopes strictly after deterministic proof verification, with instant kill-switch fallback to `observe_only`).
+- **BYO-Tooling Executor Contract (`decapod.delivery.executor.v1`):** `decapod delivery dispatch|readback` (RPC: `delivery.executor.dispatch`, `delivery.readback.reconcile`) standardize the 5-verb interface (`observe`, `plan`, `execute`, `abort_or_rollback`, `readback`), scrub ambient secret environment variables, and fail ambiguous readbacks closed to `unknown_outcome`.
+- **Hash-Chained Receipts (`decapod.delivery.receipt.v1`):** `decapod delivery verify-receipts` (RPC: `delivery.receipt.verify`) verifies unbroken SHA-256 receipt chains and enforces `grants_readiness: false` on every record.
+
+## `decapod verify-envelope`
+- **Intent:** Verification depth envelopes (flakiness, mutation/fuzz, perf, chaos/DR) and AI/ML artifact lineage gates (#2452)
+
+### Verification Depth Envelopes & AI/ML Lineage (`decapod verify-envelope`, `#2452`)
+
+- **Read-only evaluation:** `decapod verify-envelope evaluate --input <FILE> [--format json|text]` and `decapod verify-envelope ai-lineage --input <FILE> [--format json|text]` (RPC: `verify.envelope.evaluate`) perform zero repository mutations and always report `grants_readiness: false`.
+- **Anti-masking & 5-state freshness:** Retry passes MUST emit `flaky_pass_on_retry` (never overwritten as clean pass); Chaos/DR drills preserve `Verified | Stale | Failing | Unobserved | NotApplicable` without fabricating green when unexecuted.
+- **AI/ML lineage gates (`decapod.ai-lineage.v1`):** Refuse mutable floating tags (`latest`), stale vector indexes, `silent_model_routing: true`, `auto_promotion_enabled: true`, and keep LLM-as-judge / probabilistic evaluations strictly `InferredHypothesized` (non-authoritative).
+
+## `decapod data-gov`
+- **Intent:** Deterministic schema-evolution compatibility proofs and metadata-only PII/egress data governance (#2453)
+
+### Schema Compatibility & Metadata-Only PII/Egress Governance (`decapod data-gov`, `#2453`)
+
+- **Schema diff proofs:** `decapod data-gov schema-diff --schema-format <sql|protobuf|openapi3|json_schema|graphql> --before <FILE> --after <FILE>` classifies diffs into `additive_safe | breaking_wire_or_lock | unknown_requires_review` and fails closed absent approval, backup receipt, and expand-contract obligations.
+- **Zero row sampling:** `decapod data-gov classify` and `decapod data-gov egress-audit` (RPC: `data_gov.evaluate`) inspect field-name metadata and declared sinks/allowlists exclusively (`row_sampling_performed: false`); wildcard egress allowlists and disallowed sensitive log sinks fail closed.
+
+## `decapod meter`
+- **Intent:** Vendor-neutral exact-integer commit-correlated resource metering and regression checks (#2453)
+
+### Neutral Exact-Integer Commit-Correlated Resource Metering (`decapod meter`, `#2453`)
+
+- **Lossless integer accounting:** `decapod meter record|ingest-focus|report|regression-check` (RPC: `observe.resource_accounting`) uses exact `u64`/`u128` counters (zero floats, zero commercial pricing logic) correlated to `(commit_sha, branch, tag, iac_apply_ref)`.
+- **Counter honesty:** Preserves `Measured | EmptyDenominator | Incomplete | Unobserved` distinctly and never silently reports `0` for unobserved counters.
+
+## `decapod identity`
+- **Intent:** Human & Non-Human principal contracts, compositional RBAC/ABAC/ReBAC, and bidirectional OIDC/SPIFFE federation (#2456)
+
+### Principal Contracts, Compositional RBAC/ABAC/ReBAC & Federation (`decapod identity`, `#2456`)
+
+- **Principal contract (`decapod.principal.v1`):** `decapod identity principal --input <FILE> --now-unix <N>` enforces `zero_static_keys: true` and short-lived leases for `NonHumanAgent` and `Workload` principals plus instant monotonic revocation fencing across delegating humans.
+- **Compositional authz & federation:** `decapod identity authz` and `decapod identity federation` (RPC: `identity.authz.evaluate`) evaluate fail-closed default-deny RBAC/ABAC/ReBAC (`allow | deny | abstain_requires_authority`), peer-approved JIT elevation, and zero-secret bidirectional OIDC/SAML/SPIFFE/X.509 claims.
+
+## `decapod scorecard`
+- **Intent:** Evidence-backed engineering maturity scorecards & declarative production-readiness rubrics (#2459)
+
+### Evidence-Backed Engineering Maturity Scorecards (`decapod scorecard`, `#2459`)
+
+- **Read-only evaluation:** `decapod scorecard evaluate|eval|explain|rubric [--dir <PATH>] [--rubric <FILE>] [--evidence <FILE>] [--min-tier <TIER>] [--format json|text]` (RPC: `observe.scorecard`) never mutates repository files or `.decapod/data/`.
+- **Exact denominators & strict min-tier ceiling:** Compiles exact `pass/total` integer ratios (`unobserved (0/0)` with zero synthetic percentages on empty denominators), enforces `Failing < Unobserved < Bronze < Silver < Gold < Platinum` group ceilings, rejects un-digested self-reported passes, and always sets `grants_readiness: false`.
+
+## `decapod attest`
+- **Intent:** Federated post-quantum attestation exchange and 30-year archival custody sealing (#2463)
+
+### Federated post-quantum attestation & 30-year archival custody (`decapod attest`, RPC `attest.verify_upstream`, `#2463`)
+
+- **Selective disclosure:** `decapod attest publish --input <JSON> [--seal] [--retention-years 30] [--out <FILE>]` produces a `decapod.federated-attestation.v1` envelope (or `decapod.archival-seal.v1` seal) with dual Git SHA-1/SHA-256 commit anchors, Merkle commitments over disclosed and redacted claims, native Ed25519 signatures, and NIST FIPS 203/204/205 (`ML-KEM`, `ML-DSA`, `SLH-DSA`) hybrid custody descriptors.
+- **Offline verification:** `decapod attest verify-upstream --artifact <FILE> [--policy <FILE>]` and RPC `attest.verify_upstream` verify payloads, Merkle roots, Ed25519 signatures, PQ transcript bindings, and append-only renewal chains completely offline without access to upstream private source or trajectories.
+- **Archival rollover:** `decapod attest renew --seal <FILE> --reason <REASON> --pq-alg <ALG> --pq-public-key-sha256 <DIGEST>` appends hash-chained key-rotation or algorithm-migration links across 10–30+ year horizons without mutating `genesis_payload_sha256`.
 
 # RPC Operations (Auto-generated)
 
@@ -328,6 +486,7 @@ always stops at a decision gate; Decapod never force-pushes silently.
 ### Operation: `WorkspaceStatus`
 ### Operation: `TodoClaim`
 ### Operation: `TodoAdd`
+### Operation: `IntentIntake`
 ### Operation: `TodoDone`
 ### Operation: `TodoList`
 ### Operation: `WorkspaceEnsure`
@@ -351,12 +510,23 @@ always stops at a decision gate; Decapod never force-pushes silently.
 ### Operation: `VerifyLaneRun`
 ### Operation: `VerifyLaneInspect`
 ### Operation: `VerifyLaneReplay`
+### Operation: `InquisitionSimulate`
+### Operation: `MaintenanceEvaluate`
+### Operation: `VerifyLaneFormal`
+### Operation: `AttestVerifyUpstream`
 ### Operation: `ActionAdmit`
 ### Operation: `ActionExecuteConfined`
 ### Operation: `ActionReconcile`
 ### Operation: `ActionMatrix`
 ### Operation: `ActionStatus`
 ### Operation: `ActionAudit`
+### Operation: `SecretRefList`
+### Operation: `SecretRefInspect`
+### Operation: `SecretRefDrift`
+### Operation: `ExtVerify`
+### Operation: `CryptoCbom`
+### Operation: `ComplianceCheck`
+### Operation: `ComplianceVerifyPack`
 ### Operation: `IntentReconcile`
 ### Operation: `ConstitutionMigrate`
 ### Operation: `AgentRegistryQuery`
@@ -400,6 +570,20 @@ always stops at a decision gate; Decapod never force-pushes silently.
 ### Operation: `CloudRecovery`
 ### Operation: `CloudPolicies`
 ### Operation: `CloudUpgrades`
+### Operation: `ObserveGroupConvergence`
+### Operation: `ObserveGroupBlastRadius`
+### Operation: `ObserveGroupLineage`
+### Operation: `GroupVerifyReceipt`
+### Operation: `ObserveSupplyChain`
+### Operation: `SupplyChainVerify`
+### Operation: `SupplyChainBindRuntime`
+### Operation: `FleetCapsuleDrift`
+### Operation: `FleetHandoffVerify`
+### Operation: `FleetPostmortemPropose`
+### Operation: `DeliveryPolicyEvaluate`
+### Operation: `DeliveryExecutorDispatch`
+### Operation: `DeliveryReadbackReconcile`
+### Operation: `DeliveryReceiptVerify`
 
 # Runtime Checkpoints and Recovery
 
@@ -685,3 +869,8 @@ assert success. Responses keep `publication_ready=false` and
 - **Kernel-Mediated Execution:** `decapod action write --task-id <ID> --path <REL> (--content <TEXT> | --from-file <PATH>) --purpose <TEXT>` and `decapod action exec --task-id <ID> [--image <IMG>] [--target <REL>] --purpose <TEXT> -- <ARGV...>` invoke the authoritative three-step kernel sequence (`action.admit` -> `action.execute_confined` -> `action.reconcile`) so pre-action admission, rootless OCI or atomic host-mediated execution, causal `KernelExecutionWitness` persistence, and atomic `ActionEffectReceipt` reconciliation are bound to live custody and accepted policy.
 - **Four-Question Audit:** `decapod action audit [--task-id <ID>] [--format json|text]` (RPC: `action.audit`) evaluates the composite Intent, Custody, Trajectory, and Proof invariant (`decapod.four-question-audit.v1`) against current repository state.
 - **Validation & Publication Enforcement:** Under `host_mediated` or `oci_confined`, `decapod validate` and `decapod workspace publish` fail closed whenever an authored candidate file lacks a matching authoritative reconciled causal execution witness (`SECURITY_UNWITNESSED_MUTATION`), an execution claim is left unreconciled (`SECURITY_UNRECONCILED_EXECUTION`), an adverse receipt is unremediated (`SECURITY_ADVERSE_RECEIPT`), or a candidate attempts to weaken accepted `[security]`, `[custody]`, or `[governance]` policy (`SECURITY_POLICY_DOWNGRADE`).
+
+## Autonomous Maintenance & Formal Verification Lanes (`decapod govern maintenance`, `decapod govern formal`, `#2461`, `#2462`)
+
+- **Policy-bounded autonomous maintenance (`#2461`):** `decapod govern maintenance verify-contract --program <FILE>` and `decapod govern maintenance evaluate --program <FILE> --state <FILE> --candidate <FILE>` (RPC: `maintenance.evaluate`) enforce `decapod.maintenance-program.v1` across `cve_remediation`, `flaky_test_quarantine_and_fix`, `iac_drift_reconciliation`, and `pq_crypto_migration` using exact-integer `u64`/`u128` budgets, canonical path allowlists, monotonic retry ceilings, consecutive-failure and stale-baseline circuit breakers, full causal lineage, mandatory `decapod_validate`, and `auto_merged=false`.
+- **Formal verification proof lane (`#2462`):** `decapod govern formal verify --artifact <FILE> [--dir <PATH> | --context <FILE>]` (RPC: `verify.lane.formal`) evaluates `decapod.formal-proof.v1` proof carriers (`kani`, `tla_plus`, `verus`, `lean`, `property_symbolic`) under `VerifyLaneClass::FormalProof`, enforcing strict 5-way `FormalVerificationOutcome` honesty (`unproven`, `counterexample_found`, `proof_obligation_discharged`, `solver_timeout`, `solver_unavailable` — timeouts and unavailable solvers never count as discharged), automatic invalidation to `unproven` when any guarded file's SHA-256 digest diverges, and `grants_validation_or_release_readiness=false`.

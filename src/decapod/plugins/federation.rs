@@ -94,7 +94,7 @@ pub enum FederationCommand {
         /// Markdown body content
         #[clap(long, default_value = "")]
         body: String,
-        /// Comma-separated provenance sources (scheme-prefixed: file:, url:, cmd:, commit:, event:)
+        /// Comma-separated provenance sources (scheme-prefixed: file:, url:, cmd:, commit:, event:, xrepo:)
         #[clap(long, default_value = "")]
         sources: String,
         /// Comma-separated tags
@@ -202,7 +202,7 @@ pub enum FederationCommand {
         /// Node ID to add source to
         #[clap(long)]
         id: String,
-        /// Provenance source (scheme-prefixed: file:, url:, cmd:, commit:, event:)
+        /// Provenance source (scheme-prefixed: file:, url:, cmd:, commit:, event:, xrepo:)
         #[clap(long)]
         source: String,
     },
@@ -358,6 +358,10 @@ fn validate_edge_type(t: &str) -> Result<(), error::DecapodError> {
 }
 
 fn validate_provenance(source: &str) -> Result<(), error::DecapodError> {
+    if source.starts_with("xrepo:") {
+        crate::core::federation_group::parse_xrepo_ref(source)?;
+        return Ok(());
+    }
     let prov_re = fancy_regex::Regex::new(
         r"^(file:[^#]+(#L\d+(-L\d+)?)?|url:[^ ]+|cmd:[^ ]+|commit:[a-f0-9]+|event:.+)$",
     )
@@ -365,7 +369,7 @@ fn validate_provenance(source: &str) -> Result<(), error::DecapodError> {
 
     if !prov_re.is_match(source).unwrap_or(false) {
         return Err(error::DecapodError::ValidationError(format!(
-            "Invalid provenance source: '{source}'. Must match scheme (file:|url:|cmd:|commit:|event:)"
+            "Invalid provenance source: '{source}'. Must match scheme (file:|url:|cmd:|commit:|event:|xrepo:)"
         )));
     }
     Ok(())
@@ -683,7 +687,7 @@ fn add_node_with_connection(
     // Enforce provenance for critical types
     if is_critical(node_type, priority) && sources.is_empty() {
         return Err(error::DecapodError::ValidationError(format!(
-            "Provenance required: node_type='{node_type}' with priority='{priority}' requires at least one source (file:|url:|cmd:|commit:|event:)"
+            "Provenance required: node_type='{node_type}' with priority='{priority}' requires at least one source (file:|url:|cmd:|commit:|event:|xrepo:)"
         )));
     }
 
@@ -3110,7 +3114,7 @@ pub fn schema() -> serde_json::Value {
             "federation/_graph.json",
             "federation/vault/"
         ],
-        "provenance_schemes": ["file:", "url:", "cmd:", "commit:", "event:"],
+        "provenance_schemes": ["file:", "url:", "cmd:", "commit:", "event:", "xrepo:"],
         "note": "Runtime authority is decapod.db only. Historical federation.events.jsonl is one-shot-migrated then retired under .decapod/data/.retired-jsonl/."
     })
 }

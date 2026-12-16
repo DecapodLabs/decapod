@@ -1873,3 +1873,37 @@ fn utc_now_iso() -> String {
     now.format(&time::format_description::well_known::Rfc3339)
         .unwrap_or_else(|_| "1970-01-01T00:00:00Z".to_string())
 }
+
+// ---------------------------------------------------------------------------
+// Generalized Local-First, Zero-Egress Observation Ingestion Seam (#2446)
+// ---------------------------------------------------------------------------
+
+pub use crate::core::causal_graph::{
+    ExternalObservationIngestInput, ExternalObservationIngestReceipt,
+    OBSERVATION_INGEST_SCHEMA_VERSION, ingest_external_observation as ingest_local_observation,
+};
+
+/// Parse a bounded JSON observation document (from `--file` or `--stdin`) and
+/// ingest it locally with zero network egress, mandatory secret-redaction
+/// enforcement, `grants_readiness = false`, and composite `(extension_id, subject_key)`
+/// identity. Remote backend repositories fail closed without silent SQLite fallback,
+/// delegating remote transport to the v2 observation transport contract.
+pub fn ingest_local_observation_json(
+    repo_root: &Path,
+    data_root: &Path,
+    raw_json: &str,
+    actor: &str,
+) -> Result<ExternalObservationIngestReceipt, DecapodError> {
+    if raw_json.len() > MAX_OBSERVATION_UNIT_PAYLOAD_BYTES * 2 {
+        return Err(DecapodError::ValidationError(format!(
+            "OBSERVATION_INPUT_OVERSIZE: input document exceeds maximum bounded size ({} bytes)",
+            MAX_OBSERVATION_UNIT_PAYLOAD_BYTES * 2
+        )));
+    }
+    let input: ExternalObservationIngestInput = serde_json::from_str(raw_json).map_err(|err| {
+        DecapodError::ValidationError(format!(
+            "OBSERVATION_INPUT_INVALID_JSON: failed to parse observation ingest payload: {err}"
+        ))
+    })?;
+    ingest_local_observation(repo_root, data_root, &input, actor)
+}

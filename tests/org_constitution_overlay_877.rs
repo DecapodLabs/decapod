@@ -52,6 +52,7 @@ fn make_signed_bundle(
         bundle_sha256: String::new(),
         signature_hex: None,
         signer_key_id: Some("acme-root-ed25519".to_string()),
+        crypto_agility: None,
     }
     .with_recomputed_digest()
     .expect("digest");

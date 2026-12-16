@@ -11,7 +11,7 @@ Decapod exposes its CLI, a Decapod-specific structured RPC interface (`decapod r
 ## Supported protocol, framing, and bounds
 
 - **Protocol revisions.** `initialize` echoes supported offers `2025-03-26` and `2024-11-05`. For other offers, Decapod returns its newest supported version, `2025-03-26`, so the client can decide whether to continue.
-- **Transport & framing:** Local process stdio only (`--framing auto`, `jsonl`, or `content-length`). Default caps are `262144` bytes (`256 KiB`) per incoming request frame (`DEFAULT_MAX_FRAME_BYTES`) and `131072` bytes (`128 KiB`) per response (`DEFAULT_MAX_RESPONSE_BYTES`).
+- **Transport & framing:** Local process stdio only (`--framing auto`, `jsonl`, or `content-length`). Default caps are `262144` bytes (`256 KiB`) per incoming request frame (`DEFAULT_MAX_FRAME_BYTES`) and `262144` bytes (`256 KiB`) per response (`DEFAULT_MAX_RESPONSE_BYTES`).
 - **Lifecycle methods:** `initialize`, `notifications/initialized`, `notifications/cancelled`, `ping`, `shutdown`, `tools/list`, `tools/call`, `resources/list`, and `resources/read`.
 - **Tool discovery pages:** `--tool-list-bytes <N>` lowers the byte limit for complete successful `tools/list` responses. When a listing includes `nextCursor`, pass it as `params.cursor` within the initialized session. Omit the cursor to start a new listing. An invalid or stale cursor returns `-32602`. A complete listing that fits the bound takes one response.
 
@@ -31,7 +31,7 @@ effective server context. A cursor is valid only for its selection and budget
 in the same initialized session. Every call still passes its existing session,
 checkout, and tool authorization checks.
 
-## Bounded tools (6) and redacted resources (4)
+## Bounded tools (11) and redacted resources (4)
 
 Read-only tools (available in default read-only transport mode):
 1. `decapod_interop_manifest` — Return Decapod's interoperability manifest (optional schema validation).
@@ -39,9 +39,14 @@ Read-only tools (available in default read-only transport mode):
 3. `decapod_rules_taxonomy` — Export the 8-domain coding-rule taxonomy and gap matrix.
 4. `decapod_overlap_classify` — Classify semantic task-scope overlap into the 6-state matrix.
 5. `decapod_envelope_verify` — Evaluate an external governance envelope v1 under local trust policy without importing authority.
+6. `decapod_inquisition_impact` — Zero-write multi-hop blast-radius interrogation over `decapod.causal-graph.v1` with explicit unmapped-path and structural blind spots.
+7. `decapod_inquisition_coverage` — Zero-write 6-bucket epistemic coverage matrix with exact integer denominators and zero synthetic percentages.
+8. `decapod_inquisition_root_cause` — Zero-write SDLC causal attribution correlating baseline to failure with ranked competing hypotheses and `CauseUnknown` abstention.
+9. `decapod_inquisition_delivery_chain` — Zero-write 8-link end-to-end custody chain grading with deterministic `first_broken_link` pinning.
+10. `decapod_inquisition_handoff` — Zero-write, zero-transcript `PortableContextBundle` v2 handoff envelope composition.
 
 Guarded mutating tool:
-6. `decapod_governed_mutate` — Denied by default under read-only transport (`read_only_session_denied`). Opt-in `--allow-mutations` enforces the same repository custody gates as CLI/RPC: an authenticated Decapod session (`session_required`), an isolated `.decapod/workspaces/*` worktree (`worktree_isolation_required`), registered `RPC_OPS` membership (`unknown_op`), and fail-closed `cloud_backend_unavailable` refusal for unsupported non-todo store operations under `[repo].backend = "darkmatter"`.
+11. `decapod_governed_mutate` — Denied by default under read-only transport (`read_only_session_denied`). Opt-in `--allow-mutations` enforces the same repository custody gates as CLI/RPC: an authenticated Decapod session (`session_required`), an isolated `.decapod/workspaces/*` worktree (`worktree_isolation_required`), registered `RPC_OPS` membership (`unknown_op`), and fail-closed `cloud_backend_unavailable` refusal for unsupported non-todo store operations under `[repo].backend = "darkmatter"`.
 
 Redacted read-only resources (`resources/read` blocks path traversal, non-`decapod://` URIs, hidden rubrics, secrets, `.env`, `.db`/SQLite files, and tokens with `resource_denied`):
 1. `decapod://manifest` (`application/json`)

@@ -333,7 +333,7 @@ fn read_git_blob_sha256_at_commit(
 ) -> Option<String> {
     let spec = format!("{commit}:{rel_path}");
     let bytes = run_git_readonly(repo_root, &["show", &spec])?;
-    Some(format!("sha256:{}", sha256_hex(&bytes)))
+    Some(sha256_hex(&bytes))
 }
 
 fn build_denied_or_unavailable(
@@ -438,7 +438,7 @@ fn compute_projection_digest(proj: &SourceProvenanceProjection) -> String {
         &proj.links,
     ))
     .unwrap_or_default();
-    format!("sha256:{}", sha256_hex(&encoded))
+    sha256_hex(&encoded)
 }
 
 /// Project bounded, strictly read-only source-led provenance for `(commit, path)` (#2394).
@@ -837,7 +837,7 @@ fn collect_source_provenance_inner(
         };
     };
     let content_byte_length = blob_bytes.len();
-    let content_sha256 = format!("sha256:{}", sha256_hex(&blob_bytes));
+    let content_sha256 = sha256_hex(&blob_bytes);
 
     if let Some(expected_digest) = query.content_sha256.as_deref() {
         if !is_valid_sha256_prefixed(expected_digest) {

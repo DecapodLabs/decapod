@@ -861,6 +861,9 @@ pub struct CarrierProofEnvelope {
     pub payload: CarrierProofPayload,
     /// 64-byte Ed25519 signature (128 lowercase hex chars) over canonical JSON of `payload`.
     pub signature_ed25519_hex: String,
+    /// Optional explicit cryptographic agility descriptor (`decapod.crypto-agility.v1`, `#2454`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub crypto_agility: Option<crate::core::crypto_agility::CryptoAgilityDescriptor>,
 }
 
 /// Sign a `CarrierProofPayload` with an Ed25519 PKCS#8 private key.
@@ -876,6 +879,9 @@ pub fn sign_carrier_proof_envelope(
     Ok(CarrierProofEnvelope {
         payload,
         signature_ed25519_hex: encode_hex_lower(sig.as_ref()),
+        crypto_agility: Some(
+            crate::core::crypto_agility::CryptoAgilityDescriptor::classical_ed25519_sha256(),
+        ),
     })
 }
 
@@ -968,6 +974,9 @@ pub fn verify_external_carrier_proof(
     let envelope_digest = sha256_prefixed(&raw_bytes);
     let envelope: CarrierProofEnvelope =
         serde_json::from_slice(&raw_bytes).map_err(|e| format!("CARRIER_PROOF_MALFORMED: {e}"))?;
+    if let Some(ref agility) = envelope.crypto_agility {
+        agility.validate()?;
+    }
     let payload = &envelope.payload;
 
     if payload.schema != CARRIER_PROOF_ENVELOPE_SCHEMA {
