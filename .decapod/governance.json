@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "b50a8fdf2dc701051f948e698335bbf2f3f620b2",
+    "accepted_commit": "3f0b9be70ed97484b9a06d9b0ac62fde7b96e299",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -173,6 +173,11 @@
           ".decapod/managed/specs/VALIDATION.md"
         ],
         "statement": "The candidate applies only the reviewed repair scope with newly admitted custody and actual checkpoints; historical and unrun proof remain distinct. Retain current accepted dependencies, production release boundaries and collector contracts; preserve the inactive preparation proposal with a regression proving it cannot self-authorize. Four-platform qualification remains open.",
+        "status": "open"
+      },
+      "claim:claim:release-v3-qemu-admission": {
+        "falsifier": "GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 alters PR obligations/exclusions or is accepted on a non-release workflow path.",
+        "statement": "GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 (sha256:d3de67e9) is path-bound to .github/workflows/release.yml alongside NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST and preserves all PR readiness obligations and exclusions.",
         "status": "open"
       },
       "claim:claim:step2-wave2-workflow-activations": {
@@ -1056,51 +1061,19 @@
     }
   },
   "change": {
-    "id": "change_01M9YWHJ543T472P0CAG2KY73J",
-    "base_commit": "b50a8fdf2dc701051f948e698335bbf2f3f620b2",
+    "id": "change_01M9Z8D4774PR2JFTS6HBVYR7X",
+    "base_commit": "3f0b9be70ed97484b9a06d9b0ac62fde7b96e299",
     "target_base": "origin/master"
-  },
-  "claims": {
-    "claim:release-v3-qemu-admission": {
-      "statement": "GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 (sha256:d3de67e9) is path-bound to .github/workflows/release.yml alongside NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST and preserves all PR readiness obligations and exclusions.",
-      "falsifier": "GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 alters PR obligations/exclusions or is accepted on a non-release workflow path.",
-      "status": "open"
-    }
   },
   "checkpoints": [
     {
-      "id": "refresh-v01932-projections",
-      "summary": "Commit v0.193.2 generated Dockerfile and spec projections refreshed at worktree creation",
-      "input_digest": "sha256:21b37259f57f986194a43b3bf28e838a34d80917aa61fd0b96440dc887b28d6e"
-    },
-    {
-      "id": "admit-release-v3-qemu-digest",
-      "summary": "Admit GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 (sha256:d3de67e9) adding docker/setup-qemu-action@v3 for aarch64 Debian 12 smoke test in release.yml (#2159)",
-      "input_digest": "sha256:f984e280a46dece0afa36d1f4d8f4a1b51bb66e63399fe91e68a556b475fd5aa"
-    },
-    {
-      "id": "test-release-v3-qemu-digest",
-      "summary": "Add unit test verifying GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 admission preserves PR obligations and exclusions",
-      "input_digest": "sha256:2539e1335149539cd3e56333d19d3ee4ebce61d4d74a9a905105e781db6a7d72"
-    },
-    {
-      "id": "update-operations-spec-release-v3",
-      "summary": "Document GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 admission in .decapod/managed/specs/OPERATIONS.md",
-      "input_digest": "sha256:27dd6cfd88185cad8359efb44269d61f30f469093b6837505e51e94cfff8f386"
-    },
-    {
-      "id": "refresh-specs-release-v3",
-      "summary": "Refresh generated spec projections and manifest after release.yml V3 admission",
-      "input_digest": "sha256:ebb8ae8bd5d59952eca05992a220d46576f2212d68e839454465957833c60ea8"
-    },
-    {
-      "id": "bind-spec-reviews-release-v3",
-      "summary": "Record falsifiable claim and bind all 4 canonical spec reviews for release.yml V3 admission",
-      "input_digest": "sha256:297ad6572d4fa1168cc04263ae3a131e7a53f7247bfaaf4c9f41dfc3f0f138f4"
+      "id": "train2-init-projections",
+      "summary": "Commit v0.193.2 refreshed projections before merging 7 PR branches",
+      "input_digest": "sha256:aea0cedab58938d2448ced2e2c2013d6329ac87a08d76a17bef00787b5ce0764"
     }
   ],
   "intents": {
-    "intent:change_01M9YWHJ543T472P0CAG2KY73J": {
+    "intent:change_01M9Z8D4774PR2JFTS6HBVYR7X": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1110,94 +1083,51 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9YWHJ543T472P0CAG2KY73J",
+      "id": "intent:change_01M9Z8D4774PR2JFTS6HBVYR7X",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Step-1: admit release.yml V3 digest adding QEMU setup for aarch64 Debian 12 glibc smoke test (#2159)",
-      "refined_intent": "Step-1: admit release.yml V3 digest adding QEMU setup for aarch64 Debian 12 glibc smoke test (#2159)",
+      "raw_intent": "Consolidate 7 validated PRs (#2426, #2467, #2468, #2469, #2471, #2472, #2473) + release.yml V3 QEMU activation (#2159)",
+      "refined_intent": "Consolidate 7 validated PRs (#2426, #2467, #2468, #2469, #2471, #2472, #2473) + release.yml V3 QEMU activation (#2159)",
       "status": "refined",
       "updated_sequence": 3
     }
   },
   "sections": {
     "plan": {
-      "constraints": {
-        "file_touch_budget": null,
-        "forbidden_paths": []
-      },
-      "deferred_questions": [],
-      "human_questions": [],
-      "intent": "Step-1: admit release.yml V3 digest adding QEMU setup for aarch64 Debian 12 glibc smoke test (#2159)",
-      "phases": [],
+      "constraints": {},
+      "intent": "Consolidate 7 validated PRs (#2426, #2467, #2468, #2469, #2471, #2472, #2473) + release.yml V3 QEMU activation (#2159)",
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No authored semantic prose change in ARCHITECTURE.md for release.yml V3 digest admission; only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "964165f92da14c15984bc2a4967ae8bd1085ea45a2b0c3c2fff3a99b86e34661",
-          "reviewed_diff_fingerprint": "a1e07a1292af47e2b7ca92f13c78136fffee97f3328b7ce70e7e99c28c6a4505",
-          "spec_material_hash": "f3ff97dfac6310c541a1d67f99ef8440acd84f2cc94a70d7b4f8dcb29f4373b9"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No authored semantic prose change in INTERFACES.md for release.yml V3 digest admission; only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "964165f92da14c15984bc2a4967ae8bd1085ea45a2b0c3c2fff3a99b86e34661",
-          "reviewed_diff_fingerprint": "a1e07a1292af47e2b7ca92f13c78136fffee97f3328b7ce70e7e99c28c6a4505",
-          "spec_material_hash": "c8774e407ca43ea8afad4e8e8e90862c9046f58f2ff48505334acd956fbf7475"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Authored operational documentation updated for GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 (#2159 QEMU arm64 setup).",
-          "reviewed_code_fingerprint": "964165f92da14c15984bc2a4967ae8bd1085ea45a2b0c3c2fff3a99b86e34661",
-          "reviewed_diff_fingerprint": "a1e07a1292af47e2b7ca92f13c78136fffee97f3328b7ce70e7e99c28c6a4505",
-          "spec_material_hash": "697f209dd17ce88b9a33e623654823dc5ebc539e8232a300d6d49bc2206a2867"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No authored semantic prose change in SECURITY.md for release.yml V3 digest admission; only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "964165f92da14c15984bc2a4967ae8bd1085ea45a2b0c3c2fff3a99b86e34661",
-          "reviewed_diff_fingerprint": "a1e07a1292af47e2b7ca92f13c78136fffee97f3328b7ce70e7e99c28c6a4505",
-          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
-        }
-      ],
       "state": "DRAFT",
-      "stop_conditions": [],
-      "title": "Step-1: admit release.yml V3 digest adding QEMU setup for aarch64 Debian 12 glibc smoke test (#2159)",
+      "title": "Consolidate 7 validated PRs (#2426, #2467, #2468, #2469, #2471, #2472, #2473) + release.yml V3 QEMU activation (#2159)",
       "todo_ids": [
-        "feat_01m9yw51e00ta0f9"
+        "code_01m9z7c5k4gvwx7c"
       ],
-      "unknowns": [],
-      "unresolved_contradictions": [],
-      "updated_at": "1797406797Z"
+      "updated_at": "1797419078Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ec782d998d61090d48218b232324231d83d2f4e9f91cb2a43d669ec5cac86752",
+      "artifact_hash": "sha256:ee4c1926dd34b6b70706fe492e57186f1ac60a6f9ae3b3da9c8128cc6830f172",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9YWHJ543T472P0CAG2KY73J",
+            "intent_id": "intent:change_01M9Z8D4774PR2JFTS6HBVYR7X",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9YWHJ543T472P0CAG2KY73J",
+            "intent_id": "intent:change_01M9Z8D4774PR2JFTS6HBVYR7X",
             "kind": "refined",
             "sequence": 3
           }
@@ -1211,7 +1141,7 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M9YWHJ543T472P0CAG2KY73J",
+      "intent_id": "intent:change_01M9Z8D4774PR2JFTS6HBVYR7X",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1219,10 +1149,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9YWHJ8S485R516B96AG52D0",
+      "run_id": "branch_01M9Z8D4E849WXS5SPS5K6GZ8W",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01m9yw51e00ta0f9",
+      "task_id": "code_01m9z7c5k4gvwx7c",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
