@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.193.3](https://github.com/DecapodLabs/decapod/compare/v0.193.2...v0.193.3) - 2026-12-16
+
+### Added
+
+- *(readiness)* admit release.yml V3 digest with QEMU setup for aarch64 smoke test ([#2159](https://github.com/DecapodLabs/decapod/pull/2159))
+
+### Other
+
+- *(governance)* record claim and bind canonical spec reviews for release.yml V3 admission
+- *(specs)* refresh generated spec projections for release.yml V3 admission
+- *(specs)* document release.yml V3 QEMU admission in OPERATIONS.md ([#2159](https://github.com/DecapodLabs/decapod/pull/2159))
+- *(readiness)* verify GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 admission ([#2159](https://github.com/DecapodLabs/decapod/pull/2159))
+- *(release-projections)* refresh managed projections for decapod v0.193.2
+
 ## [0.193.2](https://github.com/DecapodLabs/decapod/compare/v0.193.1...v0.193.2) - 2026-12-16
 
 ### Other
