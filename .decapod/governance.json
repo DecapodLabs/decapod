@@ -1197,6 +1197,11 @@
       "id": "pin-dactyl-0290-dependency-policy",
       "summary": "Pin dactyl-db =0.29.0 and crates.io SHA-256 212dd32b in tests/release_dependency_policy.rs",
       "input_digest": "sha256:224c9cf8feda6bac2e1998b7190343be40b70c9548939427c640308b1250fe5a"
+    },
+    {
+      "id": "reconcile-reviewed-sources-dactyl-0290",
+      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for dactyl-db 0.29.0 (sha256:c59c516b)",
+      "input_digest": "sha256:eaf7bef217aee005bce16d31f2a9484cd857484757873442b3855f2b77ace40d"
     }
   ],
   "intents": {
