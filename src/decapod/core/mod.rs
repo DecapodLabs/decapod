@@ -182,8 +182,12 @@ pub mod library_seam;
 #[cfg(unix)]
 pub(crate) mod local_socket;
 
+pub mod data_metering;
 pub mod delivery_execution;
 pub mod federation_group;
 pub mod fleet_workforce;
+pub mod principal_authz;
 pub mod readiness_assessment;
+pub mod scorecard;
 pub mod supply_chain;
+pub mod verification_envelopes;

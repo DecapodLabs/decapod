@@ -988,6 +988,36 @@ rpc_catalog![
         session_required: false,
         description: "Verify deterministic replayability of persisted verification-lane evidence while separating reproducibility from behavioral correctness and never granting release readiness (#2380)",
     },
+    OpMeta {
+        op: "verify.envelope.evaluate",
+        read_only: true,
+        session_required: false,
+        description: "Evaluate verification depth envelopes (flakiness, mutation/fuzz, hardware-pinned perf, 5-state chaos/DR) and content-addressed AI/ML artifact lineage gates read-only (#2452)",
+    },
+    OpMeta {
+        op: "data_gov.evaluate",
+        read_only: true,
+        session_required: false,
+        description: "Classify SQL/Protobuf/OpenAPI/JSON-Schema/GraphQL evolution diffs and audit metadata-only PII/egress policies with zero row sampling (#2453)",
+    },
+    OpMeta {
+        op: "observe.resource_accounting",
+        read_only: true,
+        session_required: false,
+        description: "Read-only vendor-neutral exact-integer commit-correlated resource metering, FOCUS 1.0 ingestion, and change-point regression analysis (#2453)",
+    },
+    OpMeta {
+        op: "identity.authz.evaluate",
+        read_only: true,
+        session_required: false,
+        description: "Validate Human/Non-Human principal contracts, compositional RBAC/ABAC/ReBAC policies, and zero-secret bidirectional OIDC/SAML/SPIFFE/X.509 federation claims read-only (#2456)",
+    },
+    OpMeta {
+        op: "observe.scorecard",
+        read_only: true,
+        session_required: false,
+        description: "Read-only evidence-backed engineering maturity scorecard evaluation against declarative production-readiness rubrics with exact integer ratios and grants_readiness=false (#2459)",
+    },
 ];
 
 /// Source coverage in the black-box suite, independent of whether it ran.
