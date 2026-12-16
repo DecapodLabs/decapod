@@ -198,6 +198,37 @@ pub struct TraceAttachment {
     pub media_type: Option<String>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum JudgeOutcome {
+    Judged,
+    JudgeTimeout,
+    MalformedInput,
+    PendingJudgment,
+    UnavailableEvidence,
+}
+
+fn default_legacy_verdict_outcome() -> JudgeOutcome {
+    JudgeOutcome::Judged
+}
+
+fn default_judge_attempt() -> u32 {
+    1
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct EvalVerdictHistoryEntry {
+    pub judge_attempt: u32,
+    pub verdict_id: String,
+    pub verdict_ref: String,
+    pub outcome: JudgeOutcome,
+    pub timed_out: bool,
+    pub success: bool,
+    pub failure_reason: Option<String>,
+    pub input_digest: String,
+    pub recorded_at: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EvalRun {
     pub schema_version: String,
@@ -213,6 +244,10 @@ pub struct EvalRun {
     pub cost_usd: Option<f64>,
     pub trace_bundle_ref: Option<String>,
     pub verdict_ref: Option<String>,
+    #[serde(default)]
+    pub latest_judge_outcome: Option<JudgeOutcome>,
+    #[serde(default)]
+    pub verdict_history: Vec<EvalVerdictHistoryEntry>,
     pub ingested_at: String,
     pub run_hash: String,
 }
@@ -224,6 +259,18 @@ pub struct EvalVerdict {
     pub verdict_id: String,
     pub plan_id: String,
     pub run_id: String,
+    #[serde(default)]
+    pub variant: Option<String>,
+    #[serde(default)]
+    pub task_ref: Option<String>,
+    #[serde(default)]
+    pub attempt_index: Option<u32>,
+    #[serde(default = "default_judge_attempt")]
+    pub judge_attempt: u32,
+    #[serde(default)]
+    pub supersedes_verdict_id: Option<String>,
+    #[serde(default = "default_legacy_verdict_outcome")]
+    pub outcome: JudgeOutcome,
     pub success: bool,
     pub explanation: String,
     pub failure_reason: Option<String>,
@@ -237,6 +284,26 @@ pub struct EvalVerdict {
     pub verdict_hash: String,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct VariantEvalSummary {
+    pub variant: String,
+    pub expected_runs: u32,
+    pub observed_runs: u32,
+    pub missing_runs: u32,
+    pub judged_runs: u32,
+    pub judged_pass_runs: u32,
+    pub judged_fail_runs: u32,
+    pub timed_out_runs: u32,
+    pub pending_runs: u32,
+    pub malformed_input_runs: u32,
+    pub unavailable_evidence_runs: u32,
+    pub unresolved_runs: u32,
+    pub prior_timeout_history_runs: u32,
+    pub denominator_runs: u32,
+    pub judged_success_rate: f64,
+    pub complete_success_rate: f64,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EvalAggregate {
     pub schema_version: String,
@@ -248,6 +315,18 @@ pub struct EvalAggregate {
     pub candidate_variant: String,
     pub baseline_n: u32,
     pub candidate_n: u32,
+    #[serde(default)]
+    pub baseline_judged_n: Option<u32>,
+    #[serde(default)]
+    pub candidate_judged_n: Option<u32>,
+    #[serde(default)]
+    pub baseline_coverage: Option<VariantEvalSummary>,
+    #[serde(default)]
+    pub candidate_coverage: Option<VariantEvalSummary>,
+    #[serde(default)]
+    pub unresolved_runs: Option<u32>,
+    #[serde(default)]
+    pub coverage_complete: Option<bool>,
     pub baseline_success_rate: f64,
     pub candidate_success_rate: f64,
     pub delta_success_rate: f64,
@@ -465,8 +544,44 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
                 None
             };
 
+            let existing_run_path = eval_run_path(store, &run_id);
+            let (
+                preserved_verdict_ref,
+                preserved_outcome,
+                preserved_history,
+                preserved_ingested_at,
+            ) = if existing_run_path.exists() {
+                let existing = load_run(store, &run_id)?;
+                if existing.plan_id != plan.plan_id
+                    || existing.variant != variant
+                    || existing.task_ref != task_ref
+                    || existing.attempt_index != attempt_index
+                {
+                    return Err(error::DecapodError::ValidationError(format!(
+                        "EVAL_RUN_IDENTITY_CONFLICT: run '{}' already exists for (plan={}, variant={}, task_ref={}, attempt={}) and cannot be reassigned to (plan={}, variant={}, task_ref={}, attempt={})",
+                        run_id,
+                        existing.plan_id,
+                        existing.variant,
+                        existing.task_ref,
+                        existing.attempt_index,
+                        plan.plan_id,
+                        variant,
+                        task_ref,
+                        attempt_index,
+                    )));
+                }
+                (
+                    existing.verdict_ref,
+                    existing.latest_judge_outcome,
+                    existing.verdict_history,
+                    Some(existing.ingested_at),
+                )
+            } else {
+                (None, None, Vec::new(), None)
+            };
+
             let mut run = EvalRun {
-                schema_version: "1.0.0".to_string(),
+                schema_version: "2.0.0".to_string(),
                 kind: "EVAL_RUN".to_string(),
                 run_id: run_id.clone(),
                 plan_id: plan.plan_id,
@@ -478,13 +593,15 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
                 duration_ms,
                 cost_usd,
                 trace_bundle_ref,
-                verdict_ref: None,
-                ingested_at: time::now_epoch_z(),
+                verdict_ref: preserved_verdict_ref,
+                latest_judge_outcome: preserved_outcome,
+                verdict_history: preserved_history,
+                ingested_at: preserved_ingested_at.unwrap_or_else(time::now_epoch_z),
                 run_hash: String::new(),
             };
             run.run_hash = hash_json(&serde_json::to_value(&run).unwrap())?;
 
-            let path = write_json(eval_run_path(store, &run_id), &run)?;
+            let path = write_json(existing_run_path, &run)?;
             println!(
                 "{}",
                 serde_json::to_string_pretty(&serde_json::json!({
@@ -514,8 +631,66 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
                 )));
             }
 
+            let judge_attempt = (run.verdict_history.len() as u32) + 1;
+            let supersedes_verdict_id = run.verdict_history.last().map(|h| h.verdict_id.clone());
+
             if let Some(delay_ms) = simulate_delay_ms {
                 if delay_ms > timeout_ms {
+                    let failure_reason = format!("judge_timeout: {delay_ms}ms > {timeout_ms}ms");
+                    let explanation =
+                        format!("Judge execution exceeded timeout ({delay_ms}ms > {timeout_ms}ms)");
+                    let input_digest = hash_bytes(
+                        format!("timeout:{plan_id}:{run_id}:{delay_ms}:{timeout_ms}").as_bytes(),
+                    );
+                    let recorded_at = time::now_epoch_z();
+                    let mut verdict = EvalVerdict {
+                        schema_version: "2.0.0".to_string(),
+                        kind: "EVAL_VERDICT".to_string(),
+                        verdict_id: format!("V_{run_id}_A{judge_attempt}"),
+                        plan_id: plan.plan_id,
+                        run_id: run_id.clone(),
+                        variant: Some(run.variant.clone()),
+                        task_ref: Some(run.task_ref.clone()),
+                        attempt_index: Some(run.attempt_index),
+                        judge_attempt,
+                        supersedes_verdict_id,
+                        outcome: JudgeOutcome::JudgeTimeout,
+                        success: false,
+                        explanation,
+                        failure_reason: Some(failure_reason.clone()),
+                        reached_captcha: false,
+                        impossible_task: false,
+                        timed_out: true,
+                        judge_model_id: plan.settings.judge_model_id,
+                        judge_prompt_hash: plan.settings.judge_prompt_hash,
+                        input_digest: input_digest.clone(),
+                        judged_at: recorded_at.clone(),
+                        verdict_hash: String::new(),
+                    };
+                    verdict.verdict_hash = hash_json(&serde_json::to_value(&verdict).unwrap())?;
+
+                    let history_path = write_json(
+                        eval_verdict_history_path(store, &run_id, judge_attempt),
+                        &verdict,
+                    )?;
+                    let verdict_path = write_json(eval_verdict_path(store, &run_id), &verdict)?;
+                    run.verdict_history.push(EvalVerdictHistoryEntry {
+                        judge_attempt,
+                        verdict_id: verdict.verdict_id.clone(),
+                        verdict_ref: history_path,
+                        outcome: JudgeOutcome::JudgeTimeout,
+                        timed_out: true,
+                        success: false,
+                        failure_reason: Some(failure_reason),
+                        input_digest,
+                        recorded_at,
+                    });
+                    run.verdict_ref = Some(verdict_path);
+                    run.latest_judge_outcome = Some(JudgeOutcome::JudgeTimeout);
+                    run.run_hash = String::new();
+                    run.run_hash = hash_json(&serde_json::to_value(&run).unwrap())?;
+                    write_json(eval_run_path(store, &run_id), &run)?;
+
                     return Err(error::DecapodError::ValidationError(format!(
                         "EVAL_JUDGE_TIMEOUT: judge execution exceeded timeout ({delay_ms}ms > {timeout_ms}ms)"
                     )));
@@ -541,43 +716,160 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
             };
 
             let input_digest = hash_bytes(payload_text.as_bytes());
-            let input: JudgeInput = serde_json::from_str(&payload_text).map_err(|e| {
-                error::DecapodError::ValidationError(format!(
-                    "EVAL_JUDGE_JSON_CONTRACT_ERROR: malformed judge JSON: {e}"
-                ))
-            })?;
-            if input.explanation.trim().is_empty() {
-                return Err(error::DecapodError::ValidationError(
-                    "EVAL_JUDGE_JSON_CONTRACT_ERROR: explanation must be non-empty".to_string(),
-                ));
+            let parsed_input = serde_json::from_str::<JudgeInput>(&payload_text)
+                .map_err(|e| format!("EVAL_JUDGE_JSON_CONTRACT_ERROR: malformed judge JSON: {e}"))
+                .and_then(|input| {
+                    if input.explanation.trim().is_empty() {
+                        Err(
+                            "EVAL_JUDGE_JSON_CONTRACT_ERROR: explanation must be non-empty"
+                                .to_string(),
+                        )
+                    } else {
+                        Ok(input)
+                    }
+                });
+
+            let input = match parsed_input {
+                Ok(valid) => valid,
+                Err(contract_err) => {
+                    let recorded_at = time::now_epoch_z();
+                    let mut verdict = EvalVerdict {
+                        schema_version: "2.0.0".to_string(),
+                        kind: "EVAL_VERDICT".to_string(),
+                        verdict_id: format!("V_{run_id}_A{judge_attempt}"),
+                        plan_id: plan.plan_id,
+                        run_id: run_id.clone(),
+                        variant: Some(run.variant.clone()),
+                        task_ref: Some(run.task_ref.clone()),
+                        attempt_index: Some(run.attempt_index),
+                        judge_attempt,
+                        supersedes_verdict_id,
+                        outcome: JudgeOutcome::MalformedInput,
+                        success: false,
+                        explanation: contract_err.clone(),
+                        failure_reason: Some("malformed_judge_input".to_string()),
+                        reached_captcha: false,
+                        impossible_task: false,
+                        timed_out: false,
+                        judge_model_id: plan.settings.judge_model_id,
+                        judge_prompt_hash: plan.settings.judge_prompt_hash,
+                        input_digest: input_digest.clone(),
+                        judged_at: recorded_at.clone(),
+                        verdict_hash: String::new(),
+                    };
+                    verdict.verdict_hash = hash_json(&serde_json::to_value(&verdict).unwrap())?;
+
+                    let history_path = write_json(
+                        eval_verdict_history_path(store, &run_id, judge_attempt),
+                        &verdict,
+                    )?;
+                    let verdict_path = write_json(eval_verdict_path(store, &run_id), &verdict)?;
+                    run.verdict_history.push(EvalVerdictHistoryEntry {
+                        judge_attempt,
+                        verdict_id: verdict.verdict_id.clone(),
+                        verdict_ref: history_path,
+                        outcome: JudgeOutcome::MalformedInput,
+                        timed_out: false,
+                        success: false,
+                        failure_reason: Some("malformed_judge_input".to_string()),
+                        input_digest,
+                        recorded_at,
+                    });
+                    run.verdict_ref = Some(verdict_path);
+                    run.latest_judge_outcome = Some(JudgeOutcome::MalformedInput);
+                    run.run_hash = String::new();
+                    run.run_hash = hash_json(&serde_json::to_value(&run).unwrap())?;
+                    write_json(eval_run_path(store, &run_id), &run)?;
+                    return Err(error::DecapodError::ValidationError(contract_err));
+                }
+            };
+
+            // Idempotent duplicate delivery of the exact same judged input on the same run
+            if let Some(last) = run.verdict_history.last()
+                && last.outcome == JudgeOutcome::Judged
+                && last.input_digest == input_digest
+                && last.success == input.success
+                && let Some(existing_path) = run.verdict_ref.as_deref()
+                && Path::new(existing_path).exists()
+            {
+                let prior_timeouts = run
+                    .verdict_history
+                    .iter()
+                    .filter(|h| h.outcome == JudgeOutcome::JudgeTimeout || h.timed_out)
+                    .count() as u32;
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&serde_json::json!({
+                        "cmd": "eval.judge",
+                        "status": "ok",
+                        "verdict_id": last.verdict_id,
+                        "path": existing_path,
+                        "outcome": "judged",
+                        "judge_attempt": last.judge_attempt,
+                        "prior_timeout_attempts": prior_timeouts,
+                        "idempotent_replay": true,
+                        "timed_out": false,
+                    }))
+                    .unwrap()
+                );
+                return Ok(());
             }
 
             let timed_out = false;
+            let recorded_at = time::now_epoch_z();
             let mut verdict = EvalVerdict {
-                schema_version: "1.0.0".to_string(),
+                schema_version: "2.0.0".to_string(),
                 kind: "EVAL_VERDICT".to_string(),
-                verdict_id: format!("V_{run_id}"),
+                verdict_id: format!("V_{run_id}_A{judge_attempt}"),
                 plan_id: plan.plan_id,
                 run_id: run_id.clone(),
+                variant: Some(run.variant.clone()),
+                task_ref: Some(run.task_ref.clone()),
+                attempt_index: Some(run.attempt_index),
+                judge_attempt,
+                supersedes_verdict_id,
+                outcome: JudgeOutcome::Judged,
                 success: input.success,
                 explanation: input.explanation,
-                failure_reason: input.failure_reason,
+                failure_reason: input.failure_reason.clone(),
                 reached_captcha: input.reached_captcha,
                 impossible_task: input.impossible_task,
                 timed_out,
                 judge_model_id: plan.settings.judge_model_id,
                 judge_prompt_hash: plan.settings.judge_prompt_hash,
-                input_digest,
-                judged_at: time::now_epoch_z(),
+                input_digest: input_digest.clone(),
+                judged_at: recorded_at.clone(),
                 verdict_hash: String::new(),
             };
             verdict.verdict_hash = hash_json(&serde_json::to_value(&verdict).unwrap())?;
 
+            let history_path = write_json(
+                eval_verdict_history_path(store, &run_id, judge_attempt),
+                &verdict,
+            )?;
             let verdict_path = write_json(eval_verdict_path(store, &run_id), &verdict)?;
+            run.verdict_history.push(EvalVerdictHistoryEntry {
+                judge_attempt,
+                verdict_id: verdict.verdict_id.clone(),
+                verdict_ref: history_path,
+                outcome: JudgeOutcome::Judged,
+                timed_out: false,
+                success: input.success,
+                failure_reason: input.failure_reason,
+                input_digest,
+                recorded_at,
+            });
             run.verdict_ref = Some(verdict_path.clone());
+            run.latest_judge_outcome = Some(JudgeOutcome::Judged);
+            run.run_hash = String::new();
             run.run_hash = hash_json(&serde_json::to_value(&run).unwrap())?;
             write_json(eval_run_path(store, &run_id), &run)?;
 
+            let prior_timeouts = run
+                .verdict_history
+                .iter()
+                .filter(|h| h.outcome == JudgeOutcome::JudgeTimeout || h.timed_out)
+                .count() as u32;
             println!(
                 "{}",
                 serde_json::to_string_pretty(&serde_json::json!({
@@ -585,6 +877,10 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
                     "status": "ok",
                     "verdict_id": verdict.verdict_id,
                     "path": verdict_path,
+                    "outcome": "judged",
+                    "judge_attempt": judge_attempt,
+                    "prior_timeout_attempts": prior_timeouts,
+                    "idempotent_replay": false,
                     "timed_out": false,
                 }))
                 .unwrap()
@@ -600,17 +896,17 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
             acknowledge_setting_drift,
         } => {
             let plan = load_plan(store, &plan_id)?;
-            let runs = load_all_runs_for_plan(store, &plan_id)?;
-            let verdicts = load_all_verdicts(store)?;
+            let runs = load_all_runs_for_plan_from_store_root(&store.root, &plan_id)?;
 
-            let baseline = variant_scores(&runs, &verdicts, &baseline_variant);
-            let candidate = variant_scores(&runs, &verdicts, &candidate_variant);
+            let (baseline_cov, baseline_scores) =
+                evaluate_variant_coverage(&store.root, &plan, &runs, &baseline_variant);
+            let (candidate_cov, candidate_scores) =
+                evaluate_variant_coverage(&store.root, &plan, &runs, &candidate_variant);
 
-            if baseline.is_empty() || candidate.is_empty() {
+            if baseline_cov.observed_runs == 0 && candidate_cov.observed_runs == 0 {
                 return Err(error::DecapodError::ValidationError(format!(
-                    "aggregate requires judged runs for both variants (baseline={}, candidate={})",
-                    baseline.len(),
-                    candidate.len()
+                    "aggregate requires observed runs for both variants (baseline_observed={}, candidate_observed={})",
+                    baseline_cov.observed_runs, candidate_cov.observed_runs
                 )));
             }
 
@@ -624,25 +920,37 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
                 }
             }
 
-            let (ci_low, ci_high) =
-                bootstrap_delta_ci(&baseline, &candidate, iterations, plan.settings.seed);
-            let baseline_rate = mean(&baseline);
-            let candidate_rate = mean(&candidate);
+            let (ci_low, ci_high) = bootstrap_delta_ci(
+                &baseline_scores,
+                &candidate_scores,
+                iterations,
+                plan.settings.seed,
+            );
+            let baseline_rate = baseline_cov.complete_success_rate;
+            let candidate_rate = candidate_cov.complete_success_rate;
             let delta = candidate_rate - baseline_rate;
 
-            let judged_runs = (baseline.len() + candidate.len()) as u32;
-            let judge_timeout_failures = runs
-                .iter()
-                .filter(|r| {
-                    if let Some(verdict_path) = &r.verdict_ref
-                        && let Ok(raw) = fs::read_to_string(verdict_path)
-                        && let Ok(v) = serde_json::from_str::<EvalVerdict>(&raw)
-                    {
-                        return v.timed_out;
-                    }
-                    false
-                })
-                .count() as u32;
+            let same_variant = baseline_variant == candidate_variant;
+            let judged_runs = if same_variant {
+                baseline_cov.judged_runs
+            } else {
+                baseline_cov.judged_runs + candidate_cov.judged_runs
+            };
+            let judge_timeout_failures = if same_variant {
+                baseline_cov.timed_out_runs
+            } else {
+                baseline_cov.timed_out_runs + candidate_cov.timed_out_runs
+            };
+            let unresolved_runs = if same_variant {
+                baseline_cov.unresolved_runs
+            } else {
+                baseline_cov.unresolved_runs + candidate_cov.unresolved_runs
+            };
+            let coverage_complete = unresolved_runs == 0
+                && baseline_cov.denominator_runs > 0
+                && candidate_cov.denominator_runs > 0
+                && baseline_cov.judged_runs == baseline_cov.denominator_runs
+                && candidate_cov.judged_runs == candidate_cov.denominator_runs;
 
             let regression_flag = ci_high < 0.0;
             let computed_at = time::now_epoch_z();
@@ -660,15 +968,21 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
             );
 
             let mut agg = EvalAggregate {
-                schema_version: "1.0.0".to_string(),
+                schema_version: "2.0.0".to_string(),
                 kind: "EVAL_AGGREGATE".to_string(),
                 aggregate_id: aggregate_id.unwrap_or(fallback_id),
                 plan_id: plan.plan_id,
                 plan_hash: plan.plan_hash,
                 baseline_variant,
                 candidate_variant,
-                baseline_n: baseline.len() as u32,
-                candidate_n: candidate.len() as u32,
+                baseline_n: baseline_cov.denominator_runs,
+                candidate_n: candidate_cov.denominator_runs,
+                baseline_judged_n: Some(baseline_cov.judged_runs),
+                candidate_judged_n: Some(candidate_cov.judged_runs),
+                baseline_coverage: Some(baseline_cov.clone()),
+                candidate_coverage: Some(candidate_cov.clone()),
+                unresolved_runs: Some(unresolved_runs),
+                coverage_complete: Some(coverage_complete),
                 baseline_success_rate: baseline_rate,
                 candidate_success_rate: candidate_rate,
                 delta_success_rate: delta,
@@ -684,20 +998,39 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
             agg.aggregate_hash = hash_json(&serde_json::to_value(&agg).unwrap())?;
 
             let path = write_json(eval_aggregate_path(store, &agg.aggregate_id), &agg)?;
+            let missing_judged = baseline_cov.judged_runs == 0 || candidate_cov.judged_runs == 0;
             println!(
                 "{}",
                 serde_json::to_string_pretty(&serde_json::json!({
                     "cmd": "eval.aggregate",
-                    "status": "ok",
+                    "status": if missing_judged { "partial_unjudged" } else { "ok" },
                     "path": path,
                     "aggregate_id": agg.aggregate_id,
                     "delta_success_rate": agg.delta_success_rate,
                     "ci": [agg.ci_low, agg.ci_high],
                     "baseline_n": agg.baseline_n,
                     "candidate_n": agg.candidate_n,
+                    "baseline_judged_n": baseline_cov.judged_runs,
+                    "candidate_judged_n": candidate_cov.judged_runs,
+                    "judge_timeout_failures": agg.judge_timeout_failures,
+                    "unresolved_runs": unresolved_runs,
+                    "coverage_complete": coverage_complete,
+                    "baseline_coverage": baseline_cov,
+                    "candidate_coverage": candidate_cov,
                 }))
                 .unwrap()
             );
+
+            if missing_judged {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "EVAL_AGGREGATE_NO_JUDGED_RUNS: aggregate '{}' persisted partial evidence, but requires judged runs for both variants (baseline_judged={}, candidate_judged={}, judge_timeout_failures={}, unresolved_runs={})",
+                    agg.aggregate_id,
+                    baseline_cov.judged_runs,
+                    candidate_cov.judged_runs,
+                    agg.judge_timeout_failures,
+                    unresolved_runs,
+                )));
+            }
         }
         EvalCommand::Gate {
             aggregate_id,
@@ -706,7 +1039,8 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
             mark_required,
         } => {
             let agg = load_aggregate(store, &aggregate_id)?;
-            let (pass, reasons) = evaluate_gate_decision(&agg, min_runs, max_regression);
+            let (pass, reasons) =
+                evaluate_gate_decision_with_store(&store.root, &agg, min_runs, max_regression)?;
 
             if mark_required {
                 let required = EvalGateRequirement {
@@ -732,6 +1066,9 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
                     "min_runs": min_runs,
                     "max_regression": max_regression,
                     "marked_required": mark_required,
+                    "judge_timeout_failures": agg.judge_timeout_failures,
+                    "unresolved_runs": agg.unresolved_runs,
+                    "coverage_complete": agg.coverage_complete,
                 }))
                 .unwrap()
             );
@@ -750,8 +1087,7 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
             prompt_hash,
             temperature,
         } => {
-            let runs = load_all_runs_for_plan(store, &plan_id)?;
-            let verdicts = load_all_verdicts(store)?;
+            let runs = load_all_runs_for_plan_from_store_root(&store.root, &plan_id)?;
 
             if matches!(mode, BucketMode::AgentAssisted)
                 && (model_id.is_none() || prompt_hash.is_none())
@@ -763,18 +1099,42 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
 
             let mut reasons: Vec<(String, String)> = Vec::new();
             for run in runs.iter().filter(|r| r.variant == variant) {
-                let verdict = verdicts.get(&run.run_id);
-                let success = verdict
-                    .map(|v| v.success)
-                    .unwrap_or_else(|| run.status == "pass");
-                if success {
-                    continue;
+                match resolve_run_judgment(&store.root, run) {
+                    ResolvedJudgment::Judged { success: true, .. } => continue,
+                    ResolvedJudgment::Judged {
+                        success: false,
+                        failure_reason,
+                    } => {
+                        let reason = failure_reason
+                            .or_else(|| run.failure_reason.clone())
+                            .unwrap_or_else(|| "unspecified_failure".to_string());
+                        reasons.push((run.run_id.clone(), reason));
+                    }
+                    ResolvedJudgment::JudgeTimeout { failure_reason } => {
+                        reasons.push((
+                            run.run_id.clone(),
+                            failure_reason.unwrap_or_else(|| "judge_timeout".to_string()),
+                        ));
+                    }
+                    ResolvedJudgment::MalformedInput => {
+                        reasons.push((run.run_id.clone(), "malformed_judge_input".to_string()));
+                    }
+                    ResolvedJudgment::UnavailableEvidence => {
+                        reasons.push((
+                            run.run_id.clone(),
+                            "unavailable_verdict_evidence".to_string(),
+                        ));
+                    }
+                    ResolvedJudgment::PendingJudgment => {
+                        if run.status != "pass" {
+                            let reason = run
+                                .failure_reason
+                                .clone()
+                                .unwrap_or_else(|| "unspecified_failure".to_string());
+                            reasons.push((run.run_id.clone(), reason));
+                        }
+                    }
                 }
-                let reason = verdict
-                    .and_then(|v| v.failure_reason.clone())
-                    .or_else(|| run.failure_reason.clone())
-                    .unwrap_or_else(|| "unspecified_failure".to_string());
-                reasons.push((run.run_id.clone(), reason));
             }
 
             let mut grouped: HashMap<String, Vec<String>> = HashMap::new();
@@ -854,43 +1214,15 @@ pub fn schema() -> serde_json::Value {
 }
 
 pub fn verify_eval_gate_for_publish(store_root: &Path) -> Result<(), error::DecapodError> {
-    let req_path = eval_gate_requirement_path_from_store_root(store_root);
-    if !req_path.exists() {
-        return Ok(());
-    }
-
-    let raw = fs::read_to_string(&req_path).map_err(error::DecapodError::IoError)?;
-    let req: EvalGateRequirement = serde_json::from_str(&raw).map_err(|e| {
-        error::DecapodError::ValidationError(format!(
-            "Invalid eval gate requirement artifact {}: {}",
-            req_path.display(),
-            e
-        ))
-    })?;
-
-    let agg_path = eval_aggregate_path_from_store_root(store_root, &req.aggregate_id);
-    if !agg_path.exists() {
+    let failures = recheck_stored_eval_gate(store_root)?;
+    if let Some(first) = failures.first() {
         return Err(error::DecapodError::ValidationError(format!(
-            "Cannot publish: required eval aggregate '{}' missing at {}",
-            req.aggregate_id,
-            agg_path.display()
-        )));
-    }
-    let raw = fs::read_to_string(&agg_path).map_err(error::DecapodError::IoError)?;
-    let agg: EvalAggregate = serde_json::from_str(&raw).map_err(|e| {
-        error::DecapodError::ValidationError(format!(
-            "Invalid eval aggregate artifact {}: {}",
-            agg_path.display(),
-            e
-        ))
-    })?;
-
-    let (pass, reasons) = evaluate_gate_decision(&agg, req.min_runs, req.max_regression);
-    if !pass {
-        return Err(error::DecapodError::ValidationError(format!(
-            "Cannot publish: eval gate failed for aggregate '{}': {}",
-            req.aggregate_id,
-            reasons.join(" | ")
+            "Cannot publish: {}",
+            if failures.len() == 1 {
+                first.clone()
+            } else {
+                failures.join(" | ")
+            }
         )));
     }
     Ok(())
@@ -899,6 +1231,10 @@ pub fn verify_eval_gate_for_publish(store_root: &Path) -> Result<(), error::Deca
 pub fn validate_eval_gate_if_required(
     store_root: &Path,
 ) -> Result<Vec<String>, error::DecapodError> {
+    recheck_stored_eval_gate(store_root)
+}
+
+fn recheck_stored_eval_gate(store_root: &Path) -> Result<Vec<String>, error::DecapodError> {
     let req_path = eval_gate_requirement_path_from_store_root(store_root);
     if !req_path.exists() {
         return Ok(vec![]);
@@ -913,17 +1249,122 @@ pub fn validate_eval_gate_if_required(
         ))
     })?;
 
+    let agg_path = eval_aggregate_path_from_store_root(store_root, &req.aggregate_id);
+    if !agg_path.exists() {
+        return Ok(vec![format!(
+            "required eval aggregate '{}' missing at {}",
+            req.aggregate_id,
+            agg_path.display()
+        )]);
+    }
     let agg = load_aggregate_from_store_root(store_root, &req.aggregate_id)?;
-    let (pass, reasons) = evaluate_gate_decision(&agg, req.min_runs, req.max_regression);
+    let (pass, reasons) =
+        evaluate_gate_decision_with_store(store_root, &agg, req.min_runs, req.max_regression)?;
     if pass {
         Ok(vec![])
     } else {
         Ok(vec![format!(
-            "Required eval gate failed (aggregate={}): {}",
+            "eval gate failed for aggregate '{}': {}",
             req.aggregate_id,
             reasons.join(" | ")
         )])
     }
+}
+
+fn verify_aggregate_hash(aggregate: &EvalAggregate) -> Result<bool, error::DecapodError> {
+    if aggregate.aggregate_hash.is_empty() {
+        return Ok(false);
+    }
+    let mut copy = aggregate.clone();
+    copy.aggregate_hash = String::new();
+    let expected = hash_json(&serde_json::to_value(&copy).unwrap())?;
+    Ok(expected == aggregate.aggregate_hash)
+}
+
+fn verify_verdict_hash(verdict: &EvalVerdict) -> bool {
+    if verdict.verdict_hash.is_empty() {
+        return false;
+    }
+    let mut copy = verdict.clone();
+    copy.verdict_hash = String::new();
+    serde_json::to_value(&copy)
+        .ok()
+        .and_then(|val| hash_json(&val).ok())
+        .is_some_and(|expected| expected == verdict.verdict_hash)
+}
+
+fn evaluate_gate_decision_with_store(
+    store_root: &Path,
+    aggregate: &EvalAggregate,
+    min_runs: u32,
+    max_regression: f64,
+) -> Result<(bool, Vec<String>), error::DecapodError> {
+    let mut reasons = Vec::new();
+    if !verify_aggregate_hash(aggregate)? {
+        reasons.push(format!(
+            "EVAL_AGGREGATE_HASH_MISMATCH: aggregate '{}' failed digest verification; recompute with 'decapod qa eval aggregate'",
+            aggregate.aggregate_id
+        ));
+    }
+
+    let (_, mut base_reasons) = evaluate_gate_decision(aggregate, min_runs, max_regression);
+    reasons.append(&mut base_reasons);
+
+    // If the underlying plan exists in the store, verify the aggregate still matches
+    // live runs/verdicts so post-aggregation timeouts, deletions, or tampering cannot pass.
+    let plan_path = eval_plan_path_from_store_root(store_root, &aggregate.plan_id);
+    if plan_path.exists()
+        && let (Some(stored_base), Some(stored_cand)) =
+            (&aggregate.baseline_coverage, &aggregate.candidate_coverage)
+    {
+        match load_plan_from_store_root(store_root, &aggregate.plan_id) {
+            Ok(plan) => {
+                if plan.plan_hash != aggregate.plan_hash {
+                    reasons.push(format!(
+                        "EVAL_AGGREGATE_STALE_PLAN: aggregate '{}' plan_hash ({}) differs from stored plan '{}' ({}); recompute aggregate",
+                        aggregate.aggregate_id, aggregate.plan_hash, plan.plan_id, plan.plan_hash
+                    ));
+                } else {
+                    match load_all_runs_for_plan_from_store_root(store_root, &aggregate.plan_id) {
+                        Ok(runs) => {
+                            let (live_base, _) = evaluate_variant_coverage(
+                                store_root,
+                                &plan,
+                                &runs,
+                                &aggregate.baseline_variant,
+                            );
+                            let (live_cand, _) = evaluate_variant_coverage(
+                                store_root,
+                                &plan,
+                                &runs,
+                                &aggregate.candidate_variant,
+                            );
+                            if &live_base != stored_base || &live_cand != stored_cand {
+                                reasons.push(format!(
+                                    "EVAL_AGGREGATE_STALE_EVIDENCE: underlying runs/verdicts for plan '{}' diverged from aggregate '{}'; recompute with 'decapod qa eval aggregate'",
+                                    aggregate.plan_id, aggregate.aggregate_id
+                                ));
+                            }
+                        }
+                        Err(err) => {
+                            reasons.push(format!(
+                                "EVAL_EVIDENCE_UNAVAILABLE: failed to load runs for plan '{}': {}",
+                                aggregate.plan_id, err
+                            ));
+                        }
+                    }
+                }
+            }
+            Err(err) => {
+                reasons.push(format!(
+                    "EVAL_EVIDENCE_UNAVAILABLE: failed to load plan '{}': {}",
+                    aggregate.plan_id, err
+                ));
+            }
+        }
+    }
+
+    Ok((reasons.is_empty(), reasons))
 }
 
 fn evaluate_gate_decision(
@@ -932,25 +1373,70 @@ fn evaluate_gate_decision(
     max_regression: f64,
 ) -> (bool, Vec<String>) {
     let mut reasons = Vec::new();
-    if aggregate.baseline_n < min_runs {
+    let (Some(base_cov), Some(cand_cov), Some(coverage_complete)) = (
+        &aggregate.baseline_coverage,
+        &aggregate.candidate_coverage,
+        aggregate.coverage_complete,
+    ) else {
         reasons.push(format!(
-            "baseline_n {} is below minimum {}",
-            aggregate.baseline_n, min_runs
+            "EVAL_AGGREGATE_COVERAGE_UNVERIFIABLE: aggregate '{}' (schema {}) lacks per-variant denominator and timeout coverage; recompute with 'decapod qa eval aggregate'",
+            aggregate.aggregate_id, aggregate.schema_version
+        ));
+        return (false, reasons);
+    };
+
+    if base_cov.judged_runs < min_runs {
+        reasons.push(format!(
+            "baseline judged_runs {} is below minimum {}",
+            base_cov.judged_runs, min_runs
         ));
     }
-    if aggregate.candidate_n < min_runs {
+    if cand_cov.judged_runs < min_runs {
         reasons.push(format!(
-            "candidate_n {} is below minimum {}",
-            aggregate.candidate_n, min_runs
+            "candidate judged_runs {} is below minimum {}",
+            cand_cov.judged_runs, min_runs
         ));
     }
     if aggregate.bootstrap_iterations == 0 {
         reasons.push("bootstrap_iterations must be > 0".to_string());
     }
-    if aggregate.judge_timeout_failures > 0 {
+    let effective_timeouts = aggregate
+        .judge_timeout_failures
+        .max(base_cov.timed_out_runs)
+        .max(cand_cov.timed_out_runs);
+    if effective_timeouts > 0 {
         reasons.push(format!(
-            "judge_timeout_failures must be 0 (got {})",
-            aggregate.judge_timeout_failures
+            "judge_timeout_failures must be 0 (got {}, baseline_timed_out={}, candidate_timed_out={})",
+            aggregate.judge_timeout_failures, base_cov.timed_out_runs, cand_cov.timed_out_runs
+        ));
+    }
+    let unresolved = aggregate
+        .unresolved_runs
+        .unwrap_or_else(|| base_cov.unresolved_runs + cand_cov.unresolved_runs);
+    if !coverage_complete
+        || unresolved > 0
+        || base_cov.unresolved_runs > 0
+        || cand_cov.unresolved_runs > 0
+    {
+        reasons.push(format!(
+            "EVAL_INCOMPLETE_COVERAGE: unresolved evaluation attempts remain (unresolved={}, baseline[expected={}, observed={}, judged={}, timed_out={}, pending={}, malformed={}, unavailable={}, missing={}], candidate[expected={}, observed={}, judged={}, timed_out={}, pending={}, malformed={}, unavailable={}, missing={}])",
+            unresolved,
+            base_cov.expected_runs,
+            base_cov.observed_runs,
+            base_cov.judged_runs,
+            base_cov.timed_out_runs,
+            base_cov.pending_runs,
+            base_cov.malformed_input_runs,
+            base_cov.unavailable_evidence_runs,
+            base_cov.missing_runs,
+            cand_cov.expected_runs,
+            cand_cov.observed_runs,
+            cand_cov.judged_runs,
+            cand_cov.timed_out_runs,
+            cand_cov.pending_runs,
+            cand_cov.malformed_input_runs,
+            cand_cov.unavailable_evidence_runs,
+            cand_cov.missing_runs,
         ));
     }
     if aggregate.ci_high < -max_regression {
@@ -962,26 +1448,193 @@ fn evaluate_gate_decision(
     (reasons.is_empty(), reasons)
 }
 
-fn variant_scores(
-    runs: &[EvalRun],
-    verdicts: &HashMap<String, EvalVerdict>,
-    variant: &str,
-) -> Vec<f64> {
-    let mut out = Vec::new();
-    for run in runs.iter().filter(|r| r.variant == variant) {
-        if let Some(verdict) = verdicts.get(&run.run_id) {
-            out.push(if verdict.success { 1.0 } else { 0.0 });
-        }
-    }
-    out
+#[derive(Debug, Clone)]
+enum ResolvedJudgment {
+    Judged {
+        success: bool,
+        failure_reason: Option<String>,
+    },
+    JudgeTimeout {
+        failure_reason: Option<String>,
+    },
+    MalformedInput,
+    PendingJudgment,
+    UnavailableEvidence,
 }
 
-fn mean(values: &[f64]) -> f64 {
-    if values.is_empty() {
+fn verdict_matches_run(verdict: &EvalVerdict, run: &EvalRun) -> bool {
+    if verdict.plan_id != run.plan_id || verdict.run_id != run.run_id {
+        return false;
+    }
+    if let Some(v_variant) = verdict.variant.as_deref()
+        && v_variant != run.variant
+    {
+        return false;
+    }
+    if let Some(v_task) = verdict.task_ref.as_deref()
+        && v_task != run.task_ref
+    {
+        return false;
+    }
+    if let Some(v_attempt) = verdict.attempt_index
+        && v_attempt != run.attempt_index
+    {
+        return false;
+    }
+    verify_verdict_hash(verdict)
+}
+
+fn resolve_run_judgment(store_root: &Path, run: &EvalRun) -> ResolvedJudgment {
+    let candidate_path = match run.verdict_ref.as_deref() {
+        Some(ref_path) => PathBuf::from(ref_path),
+        None => {
+            let default_path = eval_verdict_path_from_store_root(store_root, &run.run_id);
+            if !default_path.exists() {
+                return match run.latest_judge_outcome {
+                    Some(JudgeOutcome::JudgeTimeout) => ResolvedJudgment::JudgeTimeout {
+                        failure_reason: Some("judge_timeout".to_string()),
+                    },
+                    Some(JudgeOutcome::MalformedInput) => ResolvedJudgment::MalformedInput,
+                    Some(JudgeOutcome::UnavailableEvidence) => {
+                        ResolvedJudgment::UnavailableEvidence
+                    }
+                    Some(JudgeOutcome::Judged) => ResolvedJudgment::UnavailableEvidence,
+                    Some(JudgeOutcome::PendingJudgment) | None => ResolvedJudgment::PendingJudgment,
+                };
+            }
+            default_path
+        }
+    };
+
+    let Ok(raw) = fs::read_to_string(&candidate_path) else {
+        return ResolvedJudgment::UnavailableEvidence;
+    };
+    let Ok(verdict) = serde_json::from_str::<EvalVerdict>(&raw) else {
+        return ResolvedJudgment::UnavailableEvidence;
+    };
+    if !verdict_matches_run(&verdict, run) {
+        return ResolvedJudgment::UnavailableEvidence;
+    }
+    if verdict.timed_out || verdict.outcome == JudgeOutcome::JudgeTimeout {
+        return ResolvedJudgment::JudgeTimeout {
+            failure_reason: verdict.failure_reason,
+        };
+    }
+    match verdict.outcome {
+        JudgeOutcome::Judged => ResolvedJudgment::Judged {
+            success: verdict.success,
+            failure_reason: verdict.failure_reason,
+        },
+        JudgeOutcome::JudgeTimeout => ResolvedJudgment::JudgeTimeout {
+            failure_reason: verdict.failure_reason,
+        },
+        JudgeOutcome::MalformedInput => ResolvedJudgment::MalformedInput,
+        JudgeOutcome::PendingJudgment => ResolvedJudgment::PendingJudgment,
+        JudgeOutcome::UnavailableEvidence => ResolvedJudgment::UnavailableEvidence,
+    }
+}
+
+fn evaluate_variant_coverage(
+    store_root: &Path,
+    plan: &EvalPlan,
+    runs: &[EvalRun],
+    variant: &str,
+) -> (VariantEvalSummary, Vec<f64>) {
+    let variant_runs: Vec<&EvalRun> = runs
+        .iter()
+        .filter(|r| r.plan_id == plan.plan_id && r.variant == variant)
+        .collect();
+    let observed_runs = variant_runs.len() as u32;
+    let expected_runs = plan.runs_per_variant;
+    let missing_runs = expected_runs.saturating_sub(observed_runs);
+    let denominator_runs = expected_runs.max(observed_runs);
+
+    let mut judged_runs = 0u32;
+    let mut judged_pass_runs = 0u32;
+    let mut judged_fail_runs = 0u32;
+    let mut timed_out_runs = 0u32;
+    let mut pending_runs = 0u32;
+    let mut malformed_input_runs = 0u32;
+    let mut unavailable_evidence_runs = 0u32;
+    let mut prior_timeout_history_runs = 0u32;
+    let mut scores = Vec::with_capacity(denominator_runs as usize);
+
+    for run in variant_runs {
+        let had_prior_timeout = run
+            .verdict_history
+            .iter()
+            .any(|h| h.outcome == JudgeOutcome::JudgeTimeout || h.timed_out);
+        match resolve_run_judgment(store_root, run) {
+            ResolvedJudgment::Judged { success, .. } => {
+                judged_runs += 1;
+                if success {
+                    judged_pass_runs += 1;
+                    scores.push(1.0);
+                } else {
+                    judged_fail_runs += 1;
+                    scores.push(0.0);
+                }
+                if had_prior_timeout {
+                    prior_timeout_history_runs += 1;
+                }
+            }
+            ResolvedJudgment::JudgeTimeout { .. } => {
+                timed_out_runs += 1;
+                scores.push(0.0);
+            }
+            ResolvedJudgment::PendingJudgment => {
+                pending_runs += 1;
+                scores.push(0.0);
+            }
+            ResolvedJudgment::MalformedInput => {
+                malformed_input_runs += 1;
+                scores.push(0.0);
+            }
+            ResolvedJudgment::UnavailableEvidence => {
+                unavailable_evidence_runs += 1;
+                scores.push(0.0);
+            }
+        }
+    }
+    scores.extend(std::iter::repeat_n(0.0, missing_runs as usize));
+
+    let unresolved_runs = timed_out_runs
+        + pending_runs
+        + malformed_input_runs
+        + unavailable_evidence_runs
+        + missing_runs;
+    let judged_success_rate = if judged_runs == 0 {
         0.0
     } else {
-        values.iter().sum::<f64>() / values.len() as f64
-    }
+        judged_pass_runs as f64 / judged_runs as f64
+    };
+    let complete_success_rate = if denominator_runs == 0 {
+        0.0
+    } else {
+        judged_pass_runs as f64 / denominator_runs as f64
+    };
+
+    (
+        VariantEvalSummary {
+            variant: variant.to_string(),
+            expected_runs,
+            observed_runs,
+            missing_runs,
+            judged_runs,
+            judged_pass_runs,
+            judged_fail_runs,
+            timed_out_runs,
+            pending_runs,
+            malformed_input_runs,
+            unavailable_evidence_runs,
+            unresolved_runs,
+            prior_timeout_history_runs,
+            denominator_runs,
+            judged_success_rate,
+            complete_success_rate,
+        },
+        scores,
+    )
 }
 
 fn bootstrap_delta_ci(
@@ -1104,7 +1757,17 @@ fn hash_bytes(bytes: &[u8]) -> String {
 }
 
 fn load_plan(store: &Store, plan_id: &str) -> Result<EvalPlan, error::DecapodError> {
-    load_json(eval_plan_path(store, plan_id), "EVAL_PLAN")
+    load_plan_from_store_root(&store.root, plan_id)
+}
+
+fn load_plan_from_store_root(
+    store_root: &Path,
+    plan_id: &str,
+) -> Result<EvalPlan, error::DecapodError> {
+    load_json(
+        eval_plan_path_from_store_root(store_root, plan_id),
+        "EVAL_PLAN",
+    )
 }
 
 fn load_run(store: &Store, run_id: &str) -> Result<EvalRun, error::DecapodError> {
@@ -1140,12 +1803,12 @@ fn load_json<T: for<'de> Deserialize<'de>>(
     })
 }
 
-fn load_all_runs_for_plan(
-    store: &Store,
+fn load_all_runs_for_plan_from_store_root(
+    store_root: &Path,
     plan_id: &str,
 ) -> Result<Vec<EvalRun>, error::DecapodError> {
     let mut runs = Vec::new();
-    let dir = eval_runs_dir(store);
+    let dir = eval_runs_dir_from_store_root(store_root);
     if !dir.exists() {
         return Ok(runs);
     }
@@ -1164,24 +1827,6 @@ fn load_all_runs_for_plan(
     Ok(runs)
 }
 
-fn load_all_verdicts(store: &Store) -> Result<HashMap<String, EvalVerdict>, error::DecapodError> {
-    let mut verdicts = HashMap::new();
-    let dir = eval_verdicts_dir(store);
-    if !dir.exists() {
-        return Ok(verdicts);
-    }
-    for entry in fs::read_dir(dir).map_err(error::DecapodError::IoError)? {
-        let entry = entry.map_err(error::DecapodError::IoError)?;
-        let path = entry.path();
-        if !path.is_file() || path.extension().and_then(|s| s.to_str()) != Some("json") {
-            continue;
-        }
-        let v: EvalVerdict = load_json(path, "EVAL_VERDICT")?;
-        verdicts.insert(v.run_id.clone(), v);
-    }
-    Ok(verdicts)
-}
-
 fn eval_root(store: &Store) -> PathBuf {
     store.root.join("eval")
 }
@@ -1191,13 +1836,21 @@ fn eval_root_from_store_root(store_root: &Path) -> PathBuf {
 }
 
 fn eval_plan_path(store: &Store, plan_id: &str) -> PathBuf {
-    eval_root(store)
+    eval_plan_path_from_store_root(&store.root, plan_id)
+}
+
+fn eval_plan_path_from_store_root(store_root: &Path, plan_id: &str) -> PathBuf {
+    eval_root_from_store_root(store_root)
         .join("plans")
         .join(format!("{plan_id}.json"))
 }
 
 fn eval_runs_dir(store: &Store) -> PathBuf {
-    eval_root(store).join("runs")
+    eval_runs_dir_from_store_root(&store.root)
+}
+
+fn eval_runs_dir_from_store_root(store_root: &Path) -> PathBuf {
+    eval_root_from_store_root(store_root).join("runs")
 }
 
 fn eval_run_path(store: &Store, run_id: &str) -> PathBuf {
@@ -1215,7 +1868,19 @@ fn eval_verdicts_dir(store: &Store) -> PathBuf {
 }
 
 fn eval_verdict_path(store: &Store, run_id: &str) -> PathBuf {
-    eval_verdicts_dir(store).join(format!("{run_id}.json"))
+    eval_verdict_path_from_store_root(&store.root, run_id)
+}
+
+fn eval_verdict_path_from_store_root(store_root: &Path, run_id: &str) -> PathBuf {
+    eval_root_from_store_root(store_root)
+        .join("verdicts")
+        .join(format!("{run_id}.json"))
+}
+
+fn eval_verdict_history_path(store: &Store, run_id: &str, judge_attempt: u32) -> PathBuf {
+    eval_verdicts_dir(store)
+        .join("history")
+        .join(format!("{run_id}__attempt_{judge_attempt}.json"))
 }
 
 fn eval_aggregate_path(store: &Store, aggregate_id: &str) -> PathBuf {
