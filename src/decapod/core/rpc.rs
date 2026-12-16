@@ -2222,6 +2222,36 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "verify.envelope.evaluate".to_string(),
+                description: "Read-only verification depth envelopes (flakiness, mutation/fuzz, hardware-pinned perf, 5-state chaos/DR) and AI/ML artifact lineage gates (#2452)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "data_gov.evaluate".to_string(),
+                description: "Read-only deterministic schema-evolution compatibility proofs and zero-row-sampling PII/egress data governance (#2453)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "observe.resource_accounting".to_string(),
+                description: "Read-only vendor-neutral exact-integer commit-correlated resource metering and regression evaluation (#2453)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "identity.authz.evaluate".to_string(),
+                description: "Read-only Human/Non-Human principal contract, compositional RBAC/ABAC/ReBAC, and bidirectional OIDC/SPIFFE federation validation (#2456)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "observe.scorecard".to_string(),
+                description: "Read-only evidence-backed engineering maturity scorecards over declarative production-readiness rubrics (#2459)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "cloud.orgs".to_string(),
                 description: "List verified cloud organizations, org-admin roles vs paid repository seat access (#215), and paid repo counts".to_string(),
                 stability: "beta".to_string(),
@@ -2941,6 +2971,9 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "verify.lane.capabilities"
                 | "verify.lane.inspect"
                 | "verify.lane.replay"
+                | "verify.envelope.evaluate"
+                | "data_gov.evaluate"
+                | "identity.authz.evaluate"
                 | "cloud.orgs"
                 | "cloud.projection.status"
                 | "cloud.projection.readback"

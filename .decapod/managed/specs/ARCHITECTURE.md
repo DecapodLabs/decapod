@@ -1,3 +1,12 @@
+## Verification Envelopes, Data Governance & Metering, Principal Authz/Federation, and Maturity Scorecards Architecture (#2452, #2453, #2456, #2459)
+
+All four kernel contracts are isolated in dedicated, zero-new-dependency Rust modules under `src/decapod/core/` (exported in `src/decapod/core/mod.rs`) with additive, pre-startup zero-write CLI and RPC routing in `src/decapod/lib.rs`:
+
+- **Verification depth envelopes & AI/ML lineage (`src/decapod/core/verification_envelopes.rs`)**: Uses `u64`/`u128` basis-point math (`0..=10_000`) and deterministic integer square root (`isqrt_u128`) to compute 95% Wilson score intervals (`wilson_interval_95_bps`), retry anti-masking (`evaluate_flakiness`), mutation/fuzz depth (`evaluate_mutation_fuzz`), hardware-pinned performance deltas (`evaluate_perf`), 5-state non-collapsing Chaos/DR freshness (`evaluate_chaos_dr`), composite conservative aggregation (`evaluate_verification_envelope`), and content-addressed AI/ML lineage + epistemic gate separation (`evaluate_ai_lineage` importing `crate::core::epistemic_claims::KnowledgeStatus` and `crate::core::model_assets::valid_revision`).
+- **Schema compatibility, metadata-only privacy/egress & exact-integer metering (`src/decapod/core/data_metering.rs`)**: Implements self-contained static parsers/comparators for SQL DDL, Protobuf messages, JSON Schema, OpenAPI 3.x, and GraphQL SDL (`classify_schema_diff`), TOML catalog parsing (`parse_data_governance_toml`) + field-name-only sink/egress auditing (`audit_data_governance`), and exact-integer `u64`/`u128` commit-correlated resource accounting (`build_resource_metering_report`, `ingest_focus_usage_records`, `check_resource_regression`) with zero floating-point types.
+- **Principal identity, compositional RBAC/ABAC/ReBAC & federation (`src/decapod/core/principal_authz.rs`)**: Implements SPIFFE URI validation (`is_valid_spiffe_id`), algorithm-agile principal verification (`validate_principal`), hierarchical `Org -> Unit -> Team -> RepoGroup -> Repo -> Environment -> Resource` scope coverage (`HierarchicalScope::covers`), bounded cycle-safe BFS ReBAC graph traversal (`rebac_holds`, max depth 4), compositional fail-closed evaluation (`evaluate_compositional_authz`), a non-invasive `principal_to_actor_grant` bridge onto `crate::core::compositional_authority::ActorGrant`, and bidirectional OIDC/SAML/SPIFFE/X.509 validation (`validate_federation_descriptor`).
+- **Evidence-backed maturity scorecards (`src/decapod/core/scorecard.rs`)**: Implements built-in 7-domain rubric construction (`default_production_readiness_rubric`), read-only TOML/JSON rubric discovery (`resolve_repo_rubric_read_only`), physically read-only repository fact collection (`collect_repo_evidence_read_only` touching zero SQLite/lock/session state), exact-integer `ExactRatio` denominators, strict min-tier group ceiling (`compute_group_tier`), and optional minimum-tier policy checks (`evaluate_scorecard`, `evaluate_repo_scorecard_read_only`).
+
 ## Same-Owner Expired-Lease Re-Claim Historical Completion & Stale Custody Remediation (#2390)
 
 - **Historical validation chronology replay (`src/decapod/core/task_journal.rs`)**: `check_validation_lifecycle_step` admits `same_owner_expired_reclaim` during historical completion replay (`allow_lifecycle_progress = true`) only when `current.operation == "todo.claim"`, `current.actor == binding.assignee`, both prior and current projections remain exclusively assigned to `binding.assignee` at `binding.lease_generation` with an exclusive `LeaseLifecycle`, `prior.lease_expires_at` is `LeaseState::Expired` at `current.ts` while `task.lease_expires_at` is `LeaseState::Active`, and `validation_contract_digest` is unchanged. Live archival (`allow_lifecycle_progress = false`), released/yielded reacquisition (`TASK_CUSTODY_REACQUIRED`), other claimants, explicit `todo.renew` generation increments, and active-lease re-claims continue to fail closed.
@@ -2758,7 +2767,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (177): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+161 more)
+- Core modules (181): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+165 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2767,8 +2776,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `a7837d67e2e7ff625f6891983e4ea5a64bdddb9bdcb963af9fa59b6fee48a17d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (322 files), `tests/` (327 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

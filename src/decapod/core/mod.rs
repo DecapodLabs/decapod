@@ -173,4 +173,8 @@ pub mod library_seam;
 #[cfg(unix)]
 pub(crate) mod local_socket;
 
+pub mod data_metering;
+pub mod principal_authz;
 pub mod readiness_assessment;
+pub mod scorecard;
+pub mod verification_envelopes;

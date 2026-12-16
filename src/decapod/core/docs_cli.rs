@@ -755,6 +755,21 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
                 "cloud" => {
                     writeln!(file, "\n{}", cloud_admin_command_contract())?;
                 }
+                "verify-envelope" => {
+                    writeln!(file, "\n{}", verify_envelope_command_contract())?;
+                }
+                "data-gov" => {
+                    writeln!(file, "\n{}", data_gov_command_contract())?;
+                }
+                "meter" => {
+                    writeln!(file, "\n{}", meter_command_contract())?;
+                }
+                "identity" => {
+                    writeln!(file, "\n{}", identity_command_contract())?;
+                }
+                "scorecard" => {
+                    writeln!(file, "\n{}", scorecard_command_contract())?;
+                }
                 _ => {}
             }
             writeln!(file)?;
@@ -1459,4 +1474,40 @@ fn security_config_contract() -> &'static str {
 - `oci_image`: optional default OCI image for `oci_confined`.
 
 Accepted base policy is authoritative: candidate branches cannot weaken `security.enforcement_profile`, disable `require_causal_witness` or `require_forge_protection`, remove required action classes, widen `allowed_egress_hosts` or `allowed_write_subpaths`, weaken `custody.isolation`, remove `governance.protected_paths` / `governance.approval_categories`, or add `governance.rbac.validation_bypass_roles`."#
+}
+
+fn verify_envelope_command_contract() -> &'static str {
+    r#"### Verification Depth Envelopes & AI/ML Lineage (`decapod verify-envelope`, `#2452`)
+
+- **Read-only evaluation:** `decapod verify-envelope evaluate --input <FILE> [--format json|text]` and `decapod verify-envelope ai-lineage --input <FILE> [--format json|text]` (RPC: `verify.envelope.evaluate`) perform zero repository mutations and always report `grants_readiness: false`.
+- **Anti-masking & 5-state freshness:** Retry passes MUST emit `flaky_pass_on_retry` (never overwritten as clean pass); Chaos/DR drills preserve `Verified | Stale | Failing | Unobserved | NotApplicable` without fabricating green when unexecuted.
+- **AI/ML lineage gates (`decapod.ai-lineage.v1`):** Refuse mutable floating tags (`latest`), stale vector indexes, `silent_model_routing: true`, `auto_promotion_enabled: true`, and keep LLM-as-judge / probabilistic evaluations strictly `InferredHypothesized` (non-authoritative)."#
+}
+
+fn data_gov_command_contract() -> &'static str {
+    r#"### Schema Compatibility & Metadata-Only PII/Egress Governance (`decapod data-gov`, `#2453`)
+
+- **Schema diff proofs:** `decapod data-gov schema-diff --schema-format <sql|protobuf|openapi3|json_schema|graphql> --before <FILE> --after <FILE>` classifies diffs into `additive_safe | breaking_wire_or_lock | unknown_requires_review` and fails closed absent approval, backup receipt, and expand-contract obligations.
+- **Zero row sampling:** `decapod data-gov classify` and `decapod data-gov egress-audit` (RPC: `data_gov.evaluate`) inspect field-name metadata and declared sinks/allowlists exclusively (`row_sampling_performed: false`); wildcard egress allowlists and disallowed sensitive log sinks fail closed."#
+}
+
+fn meter_command_contract() -> &'static str {
+    r#"### Neutral Exact-Integer Commit-Correlated Resource Metering (`decapod meter`, `#2453`)
+
+- **Lossless integer accounting:** `decapod meter record|ingest-focus|report|regression-check` (RPC: `observe.resource_accounting`) uses exact `u64`/`u128` counters (zero floats, zero commercial pricing logic) correlated to `(commit_sha, branch, tag, iac_apply_ref)`.
+- **Counter honesty:** Preserves `Measured | EmptyDenominator | Incomplete | Unobserved` distinctly and never silently reports `0` for unobserved counters."#
+}
+
+fn identity_command_contract() -> &'static str {
+    r#"### Principal Contracts, Compositional RBAC/ABAC/ReBAC & Federation (`decapod identity`, `#2456`)
+
+- **Principal contract (`decapod.principal.v1`):** `decapod identity principal --input <FILE> --now-unix <N>` enforces `zero_static_keys: true` and short-lived leases for `NonHumanAgent` and `Workload` principals plus instant monotonic revocation fencing across delegating humans.
+- **Compositional authz & federation:** `decapod identity authz` and `decapod identity federation` (RPC: `identity.authz.evaluate`) evaluate fail-closed default-deny RBAC/ABAC/ReBAC (`allow | deny | abstain_requires_authority`), peer-approved JIT elevation, and zero-secret bidirectional OIDC/SAML/SPIFFE/X.509 claims."#
+}
+
+fn scorecard_command_contract() -> &'static str {
+    r#"### Evidence-Backed Engineering Maturity Scorecards (`decapod scorecard`, `#2459`)
+
+- **Read-only evaluation:** `decapod scorecard evaluate|eval|explain|rubric [--dir <PATH>] [--rubric <FILE>] [--evidence <FILE>] [--min-tier <TIER>] [--format json|text]` (RPC: `observe.scorecard`) never mutates repository files or `.decapod/data/`.
+- **Exact denominators & strict min-tier ceiling:** Compiles exact `pass/total` integer ratios (`unobserved (0/0)` with zero synthetic percentages on empty denominators), enforces `Failing < Unobserved < Bronze < Silver < Gold < Platinum` group ceilings, rejects un-digested self-reported passes, and always sets `grants_readiness: false`."#
 }

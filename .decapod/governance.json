@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "30a1cf26bc5d944b00c8f7f58f222da8a753540b",
+    "accepted_commit": "7b806557b89a26ab274cddb01d6ccef0ca4f9630",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -123,6 +123,11 @@
       "claim:claim-merge-train-28prs": {
         "falsifier": "Any checkpoint verification failure, compile/lint regression, or failed check in decapod validate against origin/master.",
         "statement": "All 28 consolidated PR branches (#2409-#2442) integrate cleanly onto origin/master (a6bb6d397), preserve complete checkpoint history, compile/lint cleanly, and pass full decapod validate together.",
+        "status": "open"
+      },
+      "claim:claim-step2-wave1-workflows": {
+        "falsifier": "Any CONTROLLER_CONTRACT_UNSUPPORTED, policy test failure, or failed check in decapod validate.",
+        "statement": "Step-2 Wave 1 activates the 4 v0.193.0-admitted workflows/actions (#2073, #2080, #2241, #2258), aligns policy tests and reviewed_sources_digest, and admits the 3 Wave-2 digests (#2159, #2314, #2064/#2071) while passing full decapod validate under v0.193.0.",
         "status": "open"
       },
       "claim:claim-v0170-gha-only-publication": {
@@ -1046,148 +1051,81 @@
     }
   },
   "change": {
-    "id": "change_01M9XGE5XAH36KJWBSSAFZ6SCT",
-    "base_commit": "30a1cf26bc5d944b00c8f7f58f222da8a753540b",
+    "id": "change_01M9Y9VT4NFGCBNS74SDJE58TH",
+    "base_commit": "7b806557b89a26ab274cddb01d6ccef0ca4f9630",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-step2-wave1-workflows": {
-      "statement": "Step-2 Wave 1 activates the 4 v0.193.0-admitted workflows/actions (#2073, #2080, #2241, #2258), aligns policy tests and reviewed_sources_digest, and admits the 3 Wave-2 digests (#2159, #2314, #2064/#2071) while passing full decapod validate under v0.193.0.",
-      "falsifier": "Any CONTROLLER_CONTRACT_UNSUPPORTED, policy test failure, or failed check in decapod validate.",
-      "status": "open"
+    "claim:wave5-data-governance-resource-metering": {
+      "statement": "Data governance and resource metering (#2453) deterministically classify SQL/Protobuf/OpenAPI/JSON-Schema/GraphQL diffs with fail-closed breaking-change gates, validate metadata-only PII/egress policies with zero row sampling, and compute vendor-neutral exact-integer (u64/u128, zero float) commit-correlated resource metering preserving Measured/EmptyDenominator/Incomplete/Unobserved honestly.",
+      "falsifier": "Breaking or destructive schema diff admitted without required evidence, row sampling executed or permitted, sensitive field emitted to disallowed sink or undeclared egress host allowed, float arithmetic used in metering, or unobserved/empty-denominator counter silently reported as zero.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/data_metering.rs",
+        "tests/horizon_wave5_verification_data_identity_scorecard.rs"
+      ]
+    },
+    "claim:wave5-evidence-backed-scorecards": {
+      "statement": "Evidence-backed maturity scorecards (#2459) evaluate declarative rubrics over observed cryptographic evidence digests with exact integer ratios (pass/total, unobserved (0/0), zero synthetic percentages), strict min-tier group ceiling (Failing < Unobserved < Bronze < Silver < Gold < Platinum), zero-write CLI/RPC execution, and grants_readiness=false on advisory summaries.",
+      "falsifier": "Unobserved or stale rule scores as Passed, empty denominator emits a synthetic percentage or Bronze+ tier, a failing or unobserved group fails to cap overall tier, advisory scorecard sets grants_readiness=true, or read-only scorecard CLI/RPC mutates repository files.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/scorecard.rs",
+        "tests/horizon_wave5_verification_data_identity_scorecard.rs"
+      ]
+    },
+    "claim:wave5-principal-authz-federation": {
+      "statement": "Principal identity, compositional RBAC/ABAC/ReBAC, and bidirectional federation (#2456) distinguish Human vs NonHumanAgent vs Workload principals with zero_static_keys=true for non-human principals, enforce short-lived leases, monotonic revocation epoch fencing, delegation narrowing, fail-closed default-deny compositional evaluation (Allow|Deny|AbstainRequiresAuthority), peer-approved JIT break-glass, and zero-secret OIDC/SAML/SPIFFE/X.509 federation validation.",
+      "falsifier": "Static API key accepted for NonHumanAgent or Workload, expired lease or revoked principal/delegator allowed, self-approved JIT token admitted, missing allow rule defaults to Allow, or raw secret material accepted in federation claims.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/principal_authz.rs",
+        "tests/horizon_wave5_verification_data_identity_scorecard.rs"
+      ]
+    },
+    "claim:wave5-verification-envelopes-ai-lineage": {
+      "statement": "Verification depth envelopes (#2452) enforce retry anti-masking, exact-integer Wilson CI/mutation/perf gates, 5-state non-collapsing chaos/DR freshness, and AI/ML content-addressed lineage with silent_model_routing=false, auto_promotion_enabled=false, mutable tag refusal, stale vector-index detection, and non-authoritative InferredHypothesized LLM-as-judge separation.",
+      "falsifier": "Retry pass overwritten as clean pass, unobserved DR/envelope collapsed to Verified, mutable floating tag or stale vector index accepted, silent model routing or auto-promotion permitted, or probabilistic/LLM-as-judge eval alone grants VERIFIED readiness.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/verification_envelopes.rs",
+        "tests/horizon_wave5_verification_data_identity_scorecard.rs"
+      ]
     }
   },
   "checkpoints": [
     {
-      "id": "step2-w1-init",
-      "summary": "Initialize Step-2 Wave 1 governance journal and claim",
-      "input_digest": "sha256:5ab31402051cde4278d2df372e791fcf71ee4503d3a86851183da577643869c4"
-    },
-    {
-      "id": "step2-w1-2073",
-      "summary": "Activate reviewed docs_autosync.yml recovery workflow (#2073)",
-      "input_digest": "sha256:dad7f1c1efdb0c4704997e2b5e1b416b9974653385728343ed96b81c09b6e4a8"
-    },
-    {
-      "id": "step2-w1-2080",
-      "summary": "Activate reviewed constitution-sync.yml release-replacement push parent check (#2080)",
-      "input_digest": "sha256:2eb9b84fbdacbaedd155d2e32aa31e3ff10c275b2806287638dde6d0c97cbb1e"
-    },
-    {
-      "id": "step2-w1-2241",
-      "summary": "Activate reviewed Rustup transient download recovery in source-ci-profile/action.yml (#2241)",
-      "input_digest": "sha256:6cf3ea511ad7a92beb8685372aebe02df5a9be951c1d7b77aaa012060dddb4a6"
-    },
-    {
-      "id": "step2-w1-2258",
-      "summary": "Activate reviewed native amd64/arm64 release-images.yml workflow (#2258)",
-      "input_digest": "sha256:80a17e7a5817fd8258b741b68921851630d9b8b6ca5b78cbf58a557fcbb73d5d"
-    },
-    {
-      "id": "step2-w1-readiness-profile",
-      "summary": "Admit Wave-2 reviewed digests (#2159 fixed release.yml, #2314+#2241 carrier, #2064/#2071 current ci.yml)",
-      "input_digest": "sha256:43a4253835c85db78d44914b77866205d6fa93d8239d4cf939223b3ccb5e6a8d"
-    },
-    {
-      "id": "step2-w1-readiness-tests",
-      "summary": "Update readiness_profile tests for active native release-images.yml and Wave-2 digests",
-      "input_digest": "sha256:2b3336e9784bef6fb06f144194e1c29c5a45a633cf000d81edd9c77733aa7d8b"
-    },
-    {
-      "id": "step2-w1-release-policy-test",
-      "summary": "Update release_workflow_policy.rs expected jobs for native split release-images.yml (#2258)",
-      "input_digest": "sha256:52a7ee8992a3c00148769086a46907db841dbc8e5243ddd76fc89628ac416246"
-    },
-    {
-      "id": "step2-w1-source-ci-policy-test",
-      "summary": "Update source_ci_profile_policy.rs for build-decapod-image and merge-decapod-image (#2258)",
-      "input_digest": "sha256:2a6c221f6b5dd6da8ad778cfec134d89084544d44610f67925f033915796e611"
-    },
-    {
-      "id": "step2-w1-bazel-cache-test",
-      "summary": "Align bazel_repository_cache_test.py with Rustup retry step in source-ci-profile/action.yml (#2241)",
-      "input_digest": "sha256:75093c799041612ce1d51ab98fc51c24a23aad18aabf7818ed44ce7de48f98ac"
-    },
-    {
-      "id": "step2-w1-ops-spec",
-      "summary": "Document Step-2 Wave 1 workflow activations (#2073, #2080, #2241, #2258) and Wave-2 admissions in OPERATIONS.md",
-      "input_digest": "sha256:166272f5257fa9656c99968f124ba58f4e515b2a88d1040687252417d4bc3fcf"
-    },
-    {
-      "id": "step2-w1-config-digest",
-      "summary": "Update reviewed_sources_digest in .decapod/config.toml for Step-2 Wave 1 activations",
-      "input_digest": "sha256:611f71637bb63ff99a6eb0c7b0f16bf155413dfbd691c8d7e89b902316818158"
-    },
-    {
-      "id": "step2-w1-specs-refresh",
-      "summary": "Refresh managed projections and Dockerfile pin for decapod v0.193.0",
-      "input_digest": "sha256:14489ca87835ee2a7ff6bcd50382d0e827e1e60c47f3272bf4e2c03689b3b1e0"
-    },
-    {
-      "id": "step2-w1-spec-reviews",
-      "summary": "Bind canonical spec reviews for Step-2 Wave 1",
-      "input_digest": "sha256:43423d543286a3d9718c1942a553012dd87f0c9ee6cc85f53652900b1e3b4c43"
-    },
-    {
-      "id": "step2-w1-spec-reviews-0193",
-      "summary": "Re-bind canonical spec reviews after v0.193.0 Dockerfile pin refresh",
-      "input_digest": "sha256:f6a90a7314db6753a5d51d98f9c4f93aeda5e10945b1c4e27efb78df8727c95b"
-    },
-    {
-      "id": "step2-w1-dockerfile-0193",
-      "summary": "Update .decapod/managed/Dockerfile.decapod pin to Decapod v0.193.0",
-      "input_digest": "sha256:d9592ffabfd26bbb12d19b8d9a788060930ca53e0e344779c38f2cc84de4cb2c"
-    },
-    {
-      "id": "fix-wave2-baseline-test",
-      "summary": "Seed separate-consumer ci.yml baseline in wave2_attempt_scoped_ci_v2_and_combined_rustup_bash32_carrier_are_path_bound",
-      "input_digest": "sha256:251e09d41f8e50021b1dd085d8152bc8f17607d03efed34dba708d8e6dbf7f9e"
-    },
-    {
-      "id": "fix-created-branch-policy-test",
-      "summary": "Align NO_CHANGE env assertion with activated #2080 constitution-sync.yml replacement fallback",
-      "input_digest": "sha256:b1e10f0c60399d5db38e9149d8ba469caee9cacdf73d3e6869d9c84846a753bb"
-    },
-    {
-      "id": "fix-release-workflow-needs-test",
-      "summary": "Recognize multi-item needs list containing release-owner in release_workflow_policy test for #2258 merge-decapod-image",
-      "input_digest": "sha256:d9bda9e2725222cb6a729710ae680919b5f503611229300a8fabb79f625178ce"
-    },
-    {
-      "id": "fix-source-ci-profile-compile-step-extract",
-      "summary": "Anchor source_profile_compile_recipe on Compile shared source-CI profile step after #2241 added pinned Rust toolchain install step",
-      "input_digest": "sha256:690e9a4451bc05a9dc1e1068d28b10d5152a97d7532438126ccbaa2aca3878c2"
-    },
-    {
-      "id": "refresh-specs-after-test-fixes",
-      "summary": "Refresh generated spec projections and manifest after test fixes",
-      "input_digest": "sha256:e008c90fc63670452a232a6198ec0f8e9c2829ab05c5402e329c64f3edb4a6c3"
-    },
-    {
-      "id": "rebind-spec-reviews-final",
-      "summary": "Re-bind all 4 canonical spec reviews to final Step-2 Wave 1 diff fingerprint",
-      "input_digest": "sha256:2a8b14dc51b8c07bb64d8a35d991c76079df51fbff7a9c43259cae21adb23172"
+      "id": "cp-wave5-01",
+      "summary": "Implement Wave 5 open-source kernel contracts: verification depth envelopes & AI/ML lineage (#2452), schema compatibility, metadata-only PII/egress governance & exact-integer metering (#2453), Human & Non-Human principal RBAC/ABAC/ReBAC & bidirectional federation (#2456), and evidence-backed maturity scorecards (#2459) with CLI/RPC surfaces, regenerated command contracts, living specs, and 64 focused passing tests.",
+      "input_digest": "sha256:949db04fe9ef1235719bde1404a209eb6460d381dfe7b1b1db96abd405efb5bf",
+      "proof_refs": [
+        "src/decapod/core/data_metering.rs",
+        "src/decapod/core/principal_authz.rs",
+        "src/decapod/core/scorecard.rs",
+        "src/decapod/core/verification_envelopes.rs",
+        "tests/horizon_wave5_verification_data_identity_scorecard.rs"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01M9XGE5XAH36KJWBSSAFZ6SCT": {
+    "intent:change_01M9Y9VT4NFGCBNS74SDJE58TH": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "core"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9XGE5XAH36KJWBSSAFZ6SCT",
+      "id": "intent:change_01M9Y9VT4NFGCBNS74SDJE58TH",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Step-2 Wave 1: activate reviewed CI/Release workflows (#2073, #2080, #2241, #2258, #2159) and admit Wave-2 digests (#2314, #2064, #2071)",
-      "refined_intent": "Step-2 Wave 1: activate reviewed CI/Release workflows (#2073, #2080, #2241, #2258, #2159) and admit Wave-2 digests (#2314, #2064, #2071)",
+      "raw_intent": "Horizon-1/2 Wave 5: verification envelopes & AI lineage (#2452), schema/PII/metering (#2453), principal RBAC/ABAC/ReBAC & federation (#2456), maturity scorecards (#2459)",
+      "refined_intent": "Horizon-1/2 Wave 5: verification envelopes & AI lineage (#2452), schema/PII/metering (#2453), principal RBAC/ABAC/ReBAC & federation (#2456), maturity scorecards (#2459)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1200,101 +1138,233 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Step-2 Wave 1: activate reviewed CI/Release workflows (#2073, #2080, #2241, #2258, #2159) and admit Wave-2 digests (#2314, #2064, #2071)",
+      "intent": "Implement 4 cohesive, public-only open-source Decapod kernel contracts in decoupled core modules with zero new Cargo dependencies, read/verify CLI and RPC surfaces, generated command contracts, living specs updates, and comprehensive positive/negative tests: verification depth envelopes & AI/ML artifact lineage gates (#2452), schema-evolution compatibility proofs, field-metadata PII/egress governance & lossless exact-integer commit-correlated resource metering (#2453), Human & Non-Human principal contract, compositional RBAC/ABAC/ReBAC & bidirectional OIDC/SPIFFE federation (#2456), and evidence-backed engineering maturity scorecards & declarative rubrics (#2459).",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "decapod validate",
+        "cargo test --test horizon_wave5_verification_data_identity_scorecard",
+        "cargo test --lib advertised_rpc_sessions_match_the_actual_entry_guards",
+        "cargo test --test doc_alignment"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No authored semantic prose change in ARCHITECTURE.md for Step-2 Wave 1 workflow activation; only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451",
-          "reviewed_diff_fingerprint": "723e790203f579ba46963d0edb6b1b3c61fef428063839b736f42c884b1e1295",
-          "spec_material_hash": "f3ff97dfac6310c541a1d67f99ef8440acd84f2cc94a70d7b4f8dcb29f4373b9"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No authored semantic prose change in INTERFACES.md for Step-2 Wave 1 workflow activation; only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451",
-          "reviewed_diff_fingerprint": "723e790203f579ba46963d0edb6b1b3c61fef428063839b736f42c884b1e1295",
-          "spec_material_hash": "c8774e407ca43ea8afad4e8e8e90862c9046f58f2ff48505334acd956fbf7475"
+          "reason": "Documented decoupled core modules (verification_envelopes, data_metering, principal_authz, scorecard) and zero-write CLI/RPC routing.",
+          "reviewed_code_fingerprint": "a7837d67e2e7ff625f6891983e4ea5a64bdddb9bdcb963af9fa59b6fee48a17d",
+          "reviewed_diff_fingerprint": "ed1265c0b20a3fac44ac6edcff274132ad7e3b567b1b0e44bc5b584eeb8dc140",
+          "spec_material_hash": "519fdb80c666748edc5e1899b17741c5da5c07e2821b92c5cf6a6326fb60f359"
         },
         {
           "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Authored operational documentation updated for Step-2 Wave 1 activations (#2073, #2080, #2241, #2258) and Wave-2 admissions (#2159, #2314, #2064, #2071).",
-          "reviewed_code_fingerprint": "814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451",
-          "reviewed_diff_fingerprint": "723e790203f579ba46963d0edb6b1b3c61fef428063839b736f42c884b1e1295",
-          "spec_material_hash": "99e0655f6e63370e7b8fd0d6b9bb93702e5128feab592b050b470b591d69e8c0"
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented new read-only CLI commands (verify-envelope, data-gov, meter, identity, scorecard) and RPC ops (verify.envelope.evaluate, data_gov.evaluate, observe.resource_accounting, identity.authz.evaluate, observe.scorecard).",
+          "reviewed_code_fingerprint": "a7837d67e2e7ff625f6891983e4ea5a64bdddb9bdcb963af9fa59b6fee48a17d",
+          "reviewed_diff_fingerprint": "ed1265c0b20a3fac44ac6edcff274132ad7e3b567b1b0e44bc5b584eeb8dc140",
+          "spec_material_hash": "a18b9c5377efb8f307d46a8296a3b04f315ac9eb992098ea4171cf130d01a756"
         },
         {
           "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Operational runbooks and daemonless lifecycle remain unchanged; Wave 5 commands perform zero writes.",
+          "reviewed_code_fingerprint": "a7837d67e2e7ff625f6891983e4ea5a64bdddb9bdcb963af9fa59b6fee48a17d",
+          "reviewed_diff_fingerprint": "ed1265c0b20a3fac44ac6edcff274132ad7e3b567b1b0e44bc5b584eeb8dc140",
+          "spec_material_hash": "99e0655f6e63370e7b8fd0d6b9bb93702e5128feab592b050b470b591d69e8c0"
+        },
+        {
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No authored semantic prose change in SECURITY.md for Step-2 Wave 1 workflow activation; only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451",
-          "reviewed_diff_fingerprint": "723e790203f579ba46963d0edb6b1b3c61fef428063839b736f42c884b1e1295",
-          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+          "reason": "Documented fail-closed anti-masking, zero-row-sampling privacy, zero-static-key NHI, default-deny compositional authz, zero-secret federation, and anti-inflation scorecard invariants.",
+          "reviewed_code_fingerprint": "a7837d67e2e7ff625f6891983e4ea5a64bdddb9bdcb963af9fa59b6fee48a17d",
+          "reviewed_diff_fingerprint": "ed1265c0b20a3fac44ac6edcff274132ad7e3b567b1b0e44bc5b584eeb8dc140",
+          "spec_material_hash": "05f57df1c464b186ba29b06b6dfd3b99abbb76e30a6e0bfcb6b33d58894db09c"
         }
       ],
-      "state": "DRAFT",
+      "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Step-2 Wave 1: activate reviewed CI/Release workflows (#2073, #2080, #2241, #2258, #2159) and admit Wave-2 digests (#2314, #2064, #2071)",
+      "title": "Horizon-1/2 Wave 5: verification envelopes & AI lineage (#2452), schema/PII/metering (#2453), principal RBAC/ABAC/ReBAC & federation (#2456), maturity scorecards (#2459)",
       "todo_ids": [
-        "cicd_01m9xg5st94gzz9x"
+        "cicd_01m9y8yksqs2krf7"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797363492Z"
+      "updated_at": "1797390416Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e825478f1a9d8139eebe9990463d99b4c87496434051691f3ada8c0ff6a59959",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:cba3a84e088f0e1891a0c32c760bbd3aacad9d316286e3e3ca688b74d59a69c5",
+      "checks": [
+        {
+          "name": "advertised_rpc_sessions_match_the_actual_entry_guards",
+          "status": "passed"
+        },
+        {
+          "name": "agent_interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_clippy_deny_warnings",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "doc_alignment",
+          "status": "passed"
+        },
+        {
+          "name": "interop_tests",
+          "status": "passed"
+        },
+        {
+          "name": "wave5_integration_and_zero_write_tests",
+          "status": "passed"
+        },
+        {
+          "name": "wave5_unit_tests",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9XGE5XAH36KJWBSSAFZ6SCT",
+            "intent_id": "intent:change_01M9Y9VT4NFGCBNS74SDJE58TH",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9XGE5XAH36KJWBSSAFZ6SCT",
+            "intent_id": "intent:change_01M9Y9VT4NFGCBNS74SDJE58TH",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9Y9VT8SP473T8FFBWFPGC6N",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9Y9VT4NFGCBNS74SDJE58TH",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9Y9VT8SP473T8FFBWFPGC6N": {
+            "evidence_only": true,
+            "id": "branch_01M9Y9VT8SP473T8FFBWFPGC6N",
+            "intent_id": "intent:change_01M9Y9VT4NFGCBNS74SDJE58TH",
+            "steps": [
+              {
+                "action": "verification",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/compositional_authority.rs",
+                  "src/decapod/core/epistemic_claims.rs",
+                  "src/decapod/core/model_assets.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/verification_envelopes.rs",
+                  "src/decapod/core/data_metering.rs",
+                  "src/decapod/core/principal_authz.rs",
+                  "src/decapod/core/scorecard.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "docs/agent/command-contracts.md",
+                  "tests/horizon_wave5_verification_data_identity_scorecard.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Local focused verification passed (64 tests across verification_envelopes, data_metering, principal_authz, scorecard, interop, doc_alignment, agent_interop_conformance, and horizon_wave5_verification_data_identity_scorecard; fmt and clippy -D warnings clean; docs/agent/command-contracts.md regenerated via source-built decapod docs build)."
+                ],
+                "proof_refs": [
+                  "wave5_unit_tests",
+                  "wave5_integration_and_zero_write_tests",
+                  "advertised_rpc_sessions_match_the_actual_entry_guards",
+                  "interop_tests",
+                  "doc_alignment",
+                  "agent_interop_conformance",
+                  "cargo_fmt_check",
+                  "cargo_clippy_deny_warnings"
+                ],
+                "scope": [
+                  "core"
+                ],
+                "sequence": 4,
+                "validation_findings": [
+                  "Full publication readiness and complete CI check matrix remain pending plain decapod validate on the exact committed candidate."
+                ]
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M9XGE5XAH36KJWBSSAFZ6SCT",
-      "modified_files": [],
+      "evidence": [
+        "Local focused verification passed (64 tests across verification_envelopes, data_metering, principal_authz, scorecard, interop, doc_alignment, agent_interop_conformance, and horizon_wave5_verification_data_identity_scorecard; fmt and clippy -D warnings clean; docs/agent/command-contracts.md regenerated via source-built decapod docs build)."
+      ],
+      "inspected_files": [
+        "src/decapod/cli.rs",
+        "src/decapod/core/compositional_authority.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/epistemic_claims.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/model_assets.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs"
+      ],
+      "intent_id": "intent:change_01M9Y9VT4NFGCBNS74SDJE58TH",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "docs/agent/command-contracts.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/data_metering.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/principal_authz.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/scorecard.rs",
+        "src/decapod/core/verification_envelopes.rs",
+        "src/decapod/lib.rs",
+        "tests/horizon_wave5_verification_data_identity_scorecard.rs"
+      ],
       "next_transitions": [
+        "Checkpoint material changes, commit candidate, and run plain decapod validate",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        "core"
       ],
-      "run_id": "branch_01M9XGE61HD9P5CWAA39V07C0E",
+      "run_id": "branch_01M9Y9VT8SP473T8FFBWFPGC6N",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9xg5st94gzz9x",
+      "task_id": "cicd_01m9y8yksqs2krf7",
       "tool_calls": [],
-      "unresolved_assumptions": []
+      "unresolved_assumptions": [
+        "Full publication readiness and complete CI check matrix remain pending plain decapod validate on the exact committed candidate."
+      ]
     }
   },
   "legacy_digests": {

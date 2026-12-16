@@ -1,3 +1,15 @@
+## Verification Envelopes, Data Governance, Metering, Principal Identity/Authz, and Maturity Scorecard CLI & RPC Contracts (#2452, #2453, #2456, #2459)
+
+- **Zero-write CLI surfaces (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/docs_cli.rs`, `docs/agent/command-contracts.md`)**:
+  - `decapod verify-envelope {evaluate, ai-lineage} --input <FILE> [--format json|text]`: Evaluates `decapod.verification-envelope.v1` and `decapod.ai-lineage.v1` payloads read-only (`grants_readiness: false`).
+  - `decapod data-gov {schema-diff, classify, egress-audit}`: Runs static schema compatibility classification (`data_lineage.schema_graph.v1`), field-name metadata classification, and sink/egress allowlist auditing (`data_lineage.privacy_map.v1`, `row_sampling_performed: false`).
+  - `decapod meter {record, ingest-focus, report, regression-check}`: Normalizes exact-integer commit-correlated counters (`decapod.resource-metering.v1`), ingests neutral FOCUS 1.0 usage feeds, and evaluates commit/IaC-correlated regressions.
+  - `decapod identity {principal, authz, federation}`: Validates `decapod.principal.v1` descriptors, evaluates fail-closed `decapod.authz.policy.v1` requests (`allow | deny | abstain_requires_authority`), and checks zero-secret `decapod.federation.claims.v1` descriptors.
+  - `decapod scorecard {evaluate|eval, explain, rubric} [--dir <PATH>] [--rubric <FILE>] [--evidence <FILE>] [--min-tier <TIER>] [--format json|text]`: Evaluates and explains declarative maturity rubrics (`decapod.scorecard.v1`, `decapod.scorecard-rubric.v1`) with exact integer ratios and `grants_readiness: false`.
+- **Read-only sessionless RPC surfaces (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:
+  - Registers `verify.envelope.evaluate`, `data_gov.evaluate`, `observe.resource_accounting`, `identity.authz.evaluate`, and `observe.scorecard` (`read_only: true`, `session_required: false`) in `interop::OP_META`/`RPC_OPS`, `rpc::generate_capabilities()`, `rpc::is_read_only_rpc_op()`, early zero-write RPC dispatch in `lib.rs::run()`, and `dispatch_rpc_request_internal`, keeping `advertised_rpc_sessions_match_the_actual_entry_guards` and `doc_alignment` drift-free.
+- **Verification suite (`tests/horizon_wave5_verification_data_identity_scorecard.rs`)**: Covers positive and negative controls across all four contracts plus black-box CLI and RPC zero-write filesystem byte-identity assertions.
+
 ## Bounded MCP tool schemas (#2033)
 
 `mcp serve --tool-list-bytes` caps successful `tools/list` JSON-RPC payloads.
@@ -3395,8 +3407,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `a7837d67e2e7ff625f6891983e4ea5a64bdddb9bdcb963af9fa59b6fee48a17d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (322 files), `tests/` (327 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

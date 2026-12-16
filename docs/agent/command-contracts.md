@@ -322,6 +322,47 @@ always stops at a decision gate; Decapod never force-pushes silently.
 ## `decapod action`
 - **Intent:** Independently authorized action admission, confined execution, causal witnesses, and security readiness (#2031, #2032, #2145)
 
+## `decapod verify-envelope`
+- **Intent:** Verification depth envelopes (flakiness, mutation/fuzz, perf, chaos/DR) and AI/ML artifact lineage gates (#2452)
+
+### Verification Depth Envelopes & AI/ML Lineage (`decapod verify-envelope`, `#2452`)
+
+- **Read-only evaluation:** `decapod verify-envelope evaluate --input <FILE> [--format json|text]` and `decapod verify-envelope ai-lineage --input <FILE> [--format json|text]` (RPC: `verify.envelope.evaluate`) perform zero repository mutations and always report `grants_readiness: false`.
+- **Anti-masking & 5-state freshness:** Retry passes MUST emit `flaky_pass_on_retry` (never overwritten as clean pass); Chaos/DR drills preserve `Verified | Stale | Failing | Unobserved | NotApplicable` without fabricating green when unexecuted.
+- **AI/ML lineage gates (`decapod.ai-lineage.v1`):** Refuse mutable floating tags (`latest`), stale vector indexes, `silent_model_routing: true`, `auto_promotion_enabled: true`, and keep LLM-as-judge / probabilistic evaluations strictly `InferredHypothesized` (non-authoritative).
+
+## `decapod data-gov`
+- **Intent:** Deterministic schema-evolution compatibility proofs and metadata-only PII/egress data governance (#2453)
+
+### Schema Compatibility & Metadata-Only PII/Egress Governance (`decapod data-gov`, `#2453`)
+
+- **Schema diff proofs:** `decapod data-gov schema-diff --schema-format <sql|protobuf|openapi3|json_schema|graphql> --before <FILE> --after <FILE>` classifies diffs into `additive_safe | breaking_wire_or_lock | unknown_requires_review` and fails closed absent approval, backup receipt, and expand-contract obligations.
+- **Zero row sampling:** `decapod data-gov classify` and `decapod data-gov egress-audit` (RPC: `data_gov.evaluate`) inspect field-name metadata and declared sinks/allowlists exclusively (`row_sampling_performed: false`); wildcard egress allowlists and disallowed sensitive log sinks fail closed.
+
+## `decapod meter`
+- **Intent:** Vendor-neutral exact-integer commit-correlated resource metering and regression checks (#2453)
+
+### Neutral Exact-Integer Commit-Correlated Resource Metering (`decapod meter`, `#2453`)
+
+- **Lossless integer accounting:** `decapod meter record|ingest-focus|report|regression-check` (RPC: `observe.resource_accounting`) uses exact `u64`/`u128` counters (zero floats, zero commercial pricing logic) correlated to `(commit_sha, branch, tag, iac_apply_ref)`.
+- **Counter honesty:** Preserves `Measured | EmptyDenominator | Incomplete | Unobserved` distinctly and never silently reports `0` for unobserved counters.
+
+## `decapod identity`
+- **Intent:** Human & Non-Human principal contracts, compositional RBAC/ABAC/ReBAC, and bidirectional OIDC/SPIFFE federation (#2456)
+
+### Principal Contracts, Compositional RBAC/ABAC/ReBAC & Federation (`decapod identity`, `#2456`)
+
+- **Principal contract (`decapod.principal.v1`):** `decapod identity principal --input <FILE> --now-unix <N>` enforces `zero_static_keys: true` and short-lived leases for `NonHumanAgent` and `Workload` principals plus instant monotonic revocation fencing across delegating humans.
+- **Compositional authz & federation:** `decapod identity authz` and `decapod identity federation` (RPC: `identity.authz.evaluate`) evaluate fail-closed default-deny RBAC/ABAC/ReBAC (`allow | deny | abstain_requires_authority`), peer-approved JIT elevation, and zero-secret bidirectional OIDC/SAML/SPIFFE/X.509 claims.
+
+## `decapod scorecard`
+- **Intent:** Evidence-backed engineering maturity scorecards & declarative production-readiness rubrics (#2459)
+
+### Evidence-Backed Engineering Maturity Scorecards (`decapod scorecard`, `#2459`)
+
+- **Read-only evaluation:** `decapod scorecard evaluate|eval|explain|rubric [--dir <PATH>] [--rubric <FILE>] [--evidence <FILE>] [--min-tier <TIER>] [--format json|text]` (RPC: `observe.scorecard`) never mutates repository files or `.decapod/data/`.
+- **Exact denominators & strict min-tier ceiling:** Compiles exact `pass/total` integer ratios (`unobserved (0/0)` with zero synthetic percentages on empty denominators), enforces `Failing < Unobserved < Bronze < Silver < Gold < Platinum` group ceilings, rejects un-digested self-reported passes, and always sets `grants_readiness: false`.
+
 # RPC Operations (Auto-generated)
 
 ### Operation: `AgentInit`

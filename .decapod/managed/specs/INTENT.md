@@ -1,3 +1,12 @@
+## Verification Depth Envelopes, Data Governance & Neutral Metering, Principal Identity/Authz, and Evidence-Backed Maturity Scorecards (#2452, #2453, #2456, #2459)
+
+Extends Decapod's open-source local-first governance kernel with four decoupled, zero-write read/verify contracts that replace subjective self-reported engineering checklists and opaque binary pass/fail signals with deterministic, exact-integer, cryptographically digested proofs without weakening `decapod validate`'s exclusive ownership of publication readiness (`grants_readiness: false`):
+
+- **Verification depth envelopes & AI/ML artifact lineage gates (`src/decapod/core/verification_envelopes.rs`, `#2452`)**: Adds `decapod.verification-envelope.v1` spanning exact-integer flakiness budgets (`verify_envelope.flakiness.v1` with retry anti-masking `flaky_pass_on_retry` and Wilson 95% CI commit-correlation classification), mutation/fuzz depth (`verify_envelope.mutation_fuzz.v1`), hardware-pinned statistical performance regressions (`verify_envelope.perf.v1`), and 5-state non-collapsing Chaos/DR freshness (`verify_envelope.chaos_dr.v1`: `Verified | Stale | Failing | Unobserved | NotApplicable`). Adds `decapod.ai-lineage.v1` anchoring models, prompts, datasets, vector indexes, agent workflows, and eval cohorts to commit SHAs and SHA-256 digests while forbidding silent model routing (`silent_model_routing: false`), auto-promotion (`auto_promotion_enabled: false`), mutable floating tags, stale vector indexes, and authoritative LLM-as-judge promotion (`KnowledgeStatus::InferredHypothesized`).
+- **Schema-evolution proofs, metadata-only PII/egress governance & neutral commit-correlated resource metering (`src/decapod/core/data_metering.rs`, `#2453`)**: Adds static compatibility classification for SQL, Protobuf, OpenAPI 3.x, JSON Schema, and GraphQL diffs (`AdditiveSafe | BreakingWireOrLock | UnknownRequiresReview`) with fail-closed approval/backup/expand-contract obligations; metadata-only `.decapod/data-catalog.toml` / `[data_governance]` PII classification and sink/egress taint auditing (`data_lineage.privacy_map.v1`, `row_sampling_performed: false`); and vendor-neutral exact-integer (`u64`/`u128`, zero floats, zero commercial pricing) commit-correlated resource metering (`decapod.resource-metering.v1`) ingesting FOCUS 1.0 usage feeds while preserving `Measured | EmptyDenominator | Incomplete | Unobserved` honestly.
+- **Human & Non-Human principal contract, compositional RBAC/ABAC/ReBAC & bidirectional federation (`src/decapod/core/principal_authz.rs`, `#2456`)**: Differentiates `Human` (federated IdP/SCIM, local developer, external auditor) vs `NonHumanAgent` vs `Workload` principals (`decapod.principal.v1`) enforcing `zero_static_keys: true`, short-lived leases, monotonic revocation epoch fencing across delegating humans, compositional fail-closed default-deny `RBAC + ABAC + ReBAC` evaluation (`Allow | Deny | AbstainRequiresAuthority`) with peer-approved JIT/break-glass elevation and separation of duties, plus zero-secret bidirectional OIDC/SAML/SPIFFE/X.509 federation claim validation (`decapod.federation.claims.v1`).
+- **Evidence-backed engineering maturity scorecards & declarative rubrics (`src/decapod/core/scorecard.rs`, `#2459`)**: Evaluates declarative 7-domain production-readiness rubrics (`decapod.scorecard-rubric.v1` -> `decapod.scorecard.v1`) strictly from cryptographically digested observed evidence with exact integer ratios (`pass/total`, `"unobserved (0/0)"` with zero synthetic percentages on empty denominators), strict min-tier group ceiling (`Failing < Unobserved < Bronze < Silver < Gold < Platinum`), zero repository mutations, and advisory-only `grants_readiness: false`.
+
 ## Bound MCP schema discovery (#2033)
 
 A host may request only the known tool schemas relevant to its current task.
@@ -1804,16 +1813,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 718 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (318), `tests/` (326)
-- Core modules: 177 | Workflows: 10 | Integration targets: 207
+- Tracked significant codebase files: 723 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (322), `tests/` (327)
+- Core modules: 181 | Workflows: 10 | Integration targets: 208
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `a7837d67e2e7ff625f6891983e4ea5a64bdddb9bdcb963af9fa59b6fee48a17d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (322 files), `tests/` (327 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
