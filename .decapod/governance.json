@@ -1177,6 +1177,11 @@
       "id": "rebind-train2-spec-reviews-mcp-fix",
       "summary": "Re-bind all 4 canonical spec reviews to final Train 2 diff fingerprint after MCP response cap fix",
       "input_digest": "sha256:0d9768486d13cbc3ce11ccd8bd046c6a714bfea5bc45bc2cd2917280ad306e66"
+    },
+    {
+      "id": "bump-dactyl-db-cargo-toml-0290",
+      "summary": "Bump dactyl-db pin in Cargo.toml from =0.26.0 to =0.29.0",
+      "input_digest": "sha256:47b83570cb451a529534642d832991127cbf94eeed80a82380944c941bf382b8"
     }
   ],
   "intents": {
