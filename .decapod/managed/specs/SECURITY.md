@@ -9,6 +9,9 @@ metadata under the enclosing artifact's access policy. Equal task and run
 identifiers across repositories never establish shared custody. Treat filenames
 as literal data. Reject padded selectors and withhold contribution links when
 Git returns incomplete records or malformed object IDs.
+A receipt hash alone cannot attest to a phase stored in a different section.
+Verify the run ID, recomputed trajectory hash and exact project-check epoch.
+Never infer a publication decision from a legacy validation label.
 
 ## Deterministic Verification Lane Anti-Self-Authorization, Provider Fail-Closed & Non-Conflation Boundaries (#2380, #2381, #2382)
 
@@ -1884,7 +1887,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `486c533d0e1e81729ae35ad1e582c10583881690f7cf62d908f7ae8dd59ebc85`
+- Repository signal fingerprint: `383e641c37197df3b68cb2ff3bdcf597d51997a1df19a25077d06746fd3384dc`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (345 files), `tests/` (332 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

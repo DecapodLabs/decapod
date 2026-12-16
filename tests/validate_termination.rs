@@ -576,8 +576,9 @@ fn validate_json_reports_self_heal_and_structured_summary() {
             .as_array()
             .unwrap_or(&Vec::new())
             .iter()
-            .any(|check| check["name"] == "decapod validate" && check["status"] == "passed"),
-        "trajectory must record the successful validation proof"
+            .any(|check| check["name"] == "decapod govern project-check"
+                && check["status"] == "passed"),
+        "trajectory must record the actual prerequisite check"
     );
 
     let receipt_path = dir.join(".decapod/managed/validation-epoch.json");

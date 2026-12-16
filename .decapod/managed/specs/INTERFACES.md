@@ -6,7 +6,10 @@ The read-side capability matrix and logical contract both list the existing
 most 256 rows plus one lookahead. Consumers must restart a changed observation
 and cannot extend the scan by paging links. `applicability.receipt` records
 status, candidate, integrity, trajectory comparison and historical outcome.
-Only a matching candidate can supply `historical_proof_passed`. No source
+Its optional `scope` is `project_prerequisites` only for a matching scoped
+trajectory and epoch. A legacy outcome with absent scope cannot establish
+what ran. Only a matching candidate, bound run and known scope can supply
+`historical_proof_passed`, which refers to that scope alone. No source
 trace proves line authorship or current readiness. The source path is literal.
 Brackets, question marks and asterisks are ordinary filename characters. Selectors
 with surrounding whitespace are rejected to avoid silently selecting another file.
@@ -3423,7 +3426,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `486c533d0e1e81729ae35ad1e582c10583881690f7cf62d908f7ae8dd59ebc85`
+- Repository signal fingerprint: `383e641c37197df3b68cb2ff3bdcf597d51997a1df19a25077d06746fd3384dc`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (345 files), `tests/` (332 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -6,6 +6,11 @@ status-only and earlier receipts, a decision scan with lookahead and cursor
 reuse across scopes. Distinct commits introduce a bracketed path and a matching
 sibling with identical bytes. The tests require one exact contribution per path,
 reject padded selectors and check record separators inside Git messages.
+The compact receipt test compares a bound project check with legacy data,
+a modified phase retaining the old hash and a different epoch with valid hashes.
+`tests/workbranch_governance.rs` and `tests/validate_termination.rs` exercise
+the CLI writer, stale evidence refusal and unchanged receipt reuse. A project
+check must never append a successful full validation or a publish transition.
 Work-claim unit cases cover terminal parity, conflict,
 truncation and legacy JSON. `tests/lease_fencing_consistency_1935.rs` compares
 CLI reads with the corresponding mutation and confirms the row is unchanged.
@@ -3094,7 +3099,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `486c533d0e1e81729ae35ad1e582c10583881690f7cf62d908f7ae8dd59ebc85`
+- Repository signal fingerprint: `383e641c37197df3b68cb2ff3bdcf597d51997a1df19a25077d06746fd3384dc`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (345 files), `tests/` (332 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

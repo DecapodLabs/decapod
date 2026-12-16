@@ -6,7 +6,11 @@ Git objects. It requests literal Git paths and NUL-delimited fields so punctuati
 in filenames and imported commit messages cannot introduce unrelated contributions.
 Its history walk checks a fresh cumulative checkpoint or native one-file trailer
 and the exact material input before joining a trajectory that names the modified file.
-The observed tree and receipt target have independent identities. Textual
+The observed tree and receipt target have independent identities.
+The project-check writer records its phase, command, successful check and
+epoch together. The v1 receipt binds the trajectory hash without changing
+the receipt encoding. The reader expands compact sections and recomputes
+both hashes before associating a project prerequisite scope. Textual
 decision references remain candidates. Link pagination binds to the repository,
 path, Git identities, requested range, scan bounds, ordered links and decision
 scan fingerprint. A partial decision scan stays partial on the last link page.
@@ -2787,7 +2791,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `486c533d0e1e81729ae35ad1e582c10583881690f7cf62d908f7ae8dd59ebc85`
+- Repository signal fingerprint: `383e641c37197df3b68cb2ff3bdcf597d51997a1df19a25077d06746fd3384dc`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (345 files), `tests/` (332 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

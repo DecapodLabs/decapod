@@ -4271,7 +4271,70 @@ fn source_provenance_compact_receipt_and_mismatch() {
         receipt.candidate.as_deref(),
         Some(original.git_revision.as_str())
     );
+    // A legacy outcome does not say which validation ran.
+    assert_eq!(receipt.scope, None);
+
+    // The command, check, phase and epoch travel together in the exact
+    // hash-bound trajectory. A later document cannot relabel that receipt.
+    let mut t: TrajectoryArtifact = decapod::core::trajectory::load_trajectory_cookie(&root)
+        .unwrap()
+        .unwrap();
+    t.current_phase = Some("project_prerequisites".into());
+    t.declared_commands
+        .push("decapod govern project-check".into());
+    t.next_transitions = vec!["decapod validate".into()];
+    t.checks.push(decapod::core::trajectory::TrajectoryCheck {
+        name: "decapod govern project-check".into(),
+        status: decapod::core::trajectory::TrajectoryCheckStatus::Passed,
+    });
+    t.evidence
+        .push("project_prerequisites epoch ep_01 completed with zero failures".into());
+    let t = t.with_recomputed_hash().unwrap();
+    doc["sections"]["trajectory"] = serde_json::to_value(&t).unwrap();
+    // A receipt cannot embed the ID of the commit that will store it.
+    // Freeze the tested candidate first and independently identify it from Git.
+    doc["sections"]
+        .as_object_mut()
+        .unwrap()
+        .remove("validation");
+    fs::write(
+        root.join(GOVERNANCE_PATH),
+        serde_json::to_vec(&doc).unwrap(),
+    )
+    .unwrap();
+    git(&root, &["commit", "-am", "freeze project check inputs"]);
     let mut r = original;
+    r.git_revision = git(&root, &["rev-parse", "HEAD"]);
+    r.trajectory_artifact_hash = Some(t.artifact_hash.clone());
+    doc["sections"]["validation"] = compact(r.with_recomputed_hash().unwrap());
+    let scoped = read(&doc);
+    assert_eq!(scoped.run_matches, Some(true));
+    assert_eq!(scoped.scope.as_deref(), Some("project_prerequisites"));
+    assert_eq!(scoped.outcome, Some(true));
+    let tested = git(&root, &["rev-parse", "HEAD^"]);
+    assert_eq!(scoped.candidate.as_deref(), Some(tested.as_str()));
+    assert_ne!(tested, git(&root, &["rev-parse", "HEAD"]));
+    let prior = obs::project_source_provenance(&root, &trace_query(&tested, "src/lib.rs")).unwrap();
+    assert!(!prior.applicability.historical_proof_receipt_present);
+    assert_eq!(prior.applicability.historical_proof_passed, None);
+    assert!(!prior.applicability.grants_current_readiness);
+
+    doc["sections"]["trajectory"]["current_phase"] = json!("publication_readiness");
+    let forged = read(&doc);
+    assert_eq!(forged.run_matches, Some(false));
+    assert_eq!(forged.scope, None);
+    let mut stale = t.clone();
+    stale.evidence = vec!["project_prerequisites epoch ep_02 completed with zero failures".into()];
+    let stale = stale.with_recomputed_hash().unwrap();
+    let mut wrong_epoch = r.clone();
+    wrong_epoch.trajectory_artifact_hash = Some(stale.artifact_hash.clone());
+    doc["sections"]["trajectory"] = serde_json::to_value(&stale).unwrap();
+    doc["sections"]["validation"] = compact(wrong_epoch.with_recomputed_hash().unwrap());
+    let unrelated = read(&doc);
+    assert_eq!(unrelated.run_matches, Some(true));
+    assert_eq!(unrelated.scope, None);
+
+    doc["sections"]["trajectory"] = serde_json::to_value(&t).unwrap();
     r.trajectory_run_id = Some("other".into());
     doc["sections"]["validation"] = compact(r.with_recomputed_hash().unwrap());
     assert_eq!(read(&doc).run_matches, Some(false));

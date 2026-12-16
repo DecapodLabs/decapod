@@ -595,7 +595,9 @@ pub fn project_source_provenance(
                 ));
             }
 
-            let applicability_summary = if collected.historical_proof_receipt_present {
+            let applicability_summary = if collected.receipt.scope.is_some() {
+                "The receipt records project prerequisites for its own candidate. It provides no publication readiness proof.".to_string()
+            } else if collected.historical_proof_receipt_present {
                 if policy_changed_since_revision || superseded_by_current_head {
                     "Historical governance proof receipt recorded at revision, but current HEAD and/or policy has moved; historical result does not grant current readiness."
                         .to_string()
@@ -983,12 +985,14 @@ fn collect_source_provenance_inner(
         receipt,
     } = history;
     let historical_proof_receipt_present = receipt.candidate.is_some();
-    let historical_proof_passed =
-        if receipt.candidate.as_ref() == Some(&commit_sha) && receipt.run_matches != Some(false) {
-            receipt.outcome
-        } else {
-            None
-        };
+    let historical_proof_passed = if receipt.candidate.as_ref() == Some(&commit_sha)
+        && receipt.run_matches == Some(true)
+        && receipt.scope.is_some()
+    {
+        receipt.outcome
+    } else {
+        None
+    };
 
     // 9. Deterministic sort order: depth -> link_class (explicit before candidate) -> kind -> target_id -> link_id.
     links.sort_by(|a, b| {

@@ -10,6 +10,11 @@ On WORK_CLAIM_OBSERVATION_CHANGED, repeat the read after
 concurrent updates settle. If the run is absent, check the
 workspace and store association before looking for a missing task. Never renew a lease to refresh a read.
 
+A successful `decapod govern project-check` records only prerequisites.
+For STALE_VALIDATION_EVIDENCE preserve the prior trajectory and follow
+the reported recovery to start a fresh run. Publication still requires
+`decapod validate` against the accepted target and exact candidate.
+
 # Operations
 
 ## Operating the Independent Deterministic Verification Lane & Anneal/Tear Pilots (#2380, #2381, #2382)
@@ -721,7 +726,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `486c533d0e1e81729ae35ad1e582c10583881690f7cf62d908f7ae8dd59ebc85`
+- Repository signal fingerprint: `383e641c37197df3b68cb2ff3bdcf597d51997a1df19a25077d06746fd3384dc`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (345 files), `tests/` (332 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

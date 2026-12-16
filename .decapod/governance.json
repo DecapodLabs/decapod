@@ -1084,6 +1084,16 @@
         "src/decapod/core/observability_projections/source_provenance.rs",
         "tests/observability_projections.rs"
       ]
+    },
+    "K4": {
+      "statement": "A project prerequisite run records its own command, check, and scope without asserting full validation or publication readiness.",
+      "falsifier": "A project-only result adds a completed publication check, claims publish as its next step, or an old unscoped receipt is promoted beyond its evidence.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/observability_projections.rs",
+        "tests/validate_termination.rs",
+        "tests/workbranch_governance.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1188,6 +1198,17 @@
         "Cargo.lock",
         "Cargo.toml"
       ]
+    },
+    {
+      "id": "project-prerequisite-scope",
+      "summary": "fix(validation): bind tracked receipts to project prerequisites",
+      "input_digest": "sha256:9f5b84f0fd38cfb9164facd6f3bbe55b4835b9f3c0e7690fefb53f48781e5e74",
+      "proof_refs": [
+        "src/decapod/core/observability_projections/source_provenance.rs",
+        "tests/observability_projections.rs",
+        "tests/validate_termination.rs",
+        "tests/workbranch_governance.rs"
+      ]
     }
   ],
   "intents": {
@@ -1231,34 +1252,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The release changes package versions and the changelog. Rechecked literal path history and provenance joins against the accepted observation registry.",
-          "reviewed_code_fingerprint": "486c533d0e1e81729ae35ad1e582c10583881690f7cf62d908f7ae8dd59ebc85",
-          "reviewed_diff_fingerprint": "3c2f3f56455c85c688753165a1c0ba1bbecab683f4fbabd884c8ba18f12ac34d",
-          "spec_material_hash": "b6e8283721346cc6c665cafe3aa252ca75e4d348a77961ca43cd2c4ee27b1c96"
+          "reason": "Verified that only project prerequisites produce tracked receipts. Their epoch and command travel in the canonical trajectory and its existing digest. Full candidate readiness stays external.",
+          "reviewed_code_fingerprint": "383e641c37197df3b68cb2ff3bdcf597d51997a1df19a25077d06746fd3384dc",
+          "reviewed_diff_fingerprint": "1a0e894040520b0d189e82adda699a95b1850a3efad51070ef43d8f5269d4642",
+          "spec_material_hash": "e78668cf1ddec69624f69a77a6dee63e976ad12b41abc1b52e2ae06b6167b830"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The release does not change selectors or result types. Source history still binds cursors to the observed path, revision and decision coverage.",
-          "reviewed_code_fingerprint": "486c533d0e1e81729ae35ad1e582c10583881690f7cf62d908f7ae8dd59ebc85",
-          "reviewed_diff_fingerprint": "3c2f3f56455c85c688753165a1c0ba1bbecab683f4fbabd884c8ba18f12ac34d",
-          "spec_material_hash": "772d76d6a5a7eb5d9ef255b006c53cd66023283c173cb38fa1447635cb21e7a8"
+          "reason": "The CLI records the actual project check and phase. Source traces report optional scope for the exact bound run, preserving v1 receipt bytes and legacy outcome diagnostics.",
+          "reviewed_code_fingerprint": "383e641c37197df3b68cb2ff3bdcf597d51997a1df19a25077d06746fd3384dc",
+          "reviewed_diff_fingerprint": "1a0e894040520b0d189e82adda699a95b1850a3efad51070ef43d8f5269d4642",
+          "spec_material_hash": "fd824db365ba71ce4588d2ca276b102832366e9d2b9b927472ca44b8f5eab714"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rechecked the version update. A changed claim or observation still requires a fresh read and an incomplete scan cannot establish absence.",
-          "reviewed_code_fingerprint": "486c533d0e1e81729ae35ad1e582c10583881690f7cf62d908f7ae8dd59ebc85",
-          "reviewed_diff_fingerprint": "3c2f3f56455c85c688753165a1c0ba1bbecab683f4fbabd884c8ba18f12ac34d",
-          "spec_material_hash": "0483dbddf6bacf37eff5b4f59ecf046e614d5556df36ded802c42e4e86ef5c05"
+          "reason": "The stale epoch recovery now names the actual command. A separate publication check is still needed after prerequisites, and release projections must match the candidate evaluator.",
+          "reviewed_code_fingerprint": "383e641c37197df3b68cb2ff3bdcf597d51997a1df19a25077d06746fd3384dc",
+          "reviewed_diff_fingerprint": "1a0e894040520b0d189e82adda699a95b1850a3efad51070ef43d8f5269d4642",
+          "spec_material_hash": "53c5749c13dbc9812b514b1cce5acd7a0bdf99d8c6406a53edb8af08121021a9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Release metadata changes no authorization policy. Literal path inspection and source-free evidence still grant no lease or current readiness.",
-          "reviewed_code_fingerprint": "486c533d0e1e81729ae35ad1e582c10583881690f7cf62d908f7ae8dd59ebc85",
-          "reviewed_diff_fingerprint": "3c2f3f56455c85c688753165a1c0ba1bbecab683f4fbabd884c8ba18f12ac34d",
-          "spec_material_hash": "8d3e4b80db47124b53295f5869b79cb9f50ef997587b86fe56047bfa9ea573b7"
+          "reason": "The source reader recomputes trajectory and receipt hashes before exposing a project prerequisite scope. Missing scope and altered phase or epoch cannot establish readiness or authority.",
+          "reviewed_code_fingerprint": "383e641c37197df3b68cb2ff3bdcf597d51997a1df19a25077d06746fd3384dc",
+          "reviewed_diff_fingerprint": "1a0e894040520b0d189e82adda699a95b1850a3efad51070ef43d8f5269d4642",
+          "spec_material_hash": "052adfb1cbe763dba8a8c796d64bd736625e18360213851248907ed66d591596"
         }
       ],
       "state": "APPROVED",
@@ -1269,14 +1290,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797445562Z"
+      "updated_at": "1797447011Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Read-only observations only. No task mutation, no new authorities or historical readiness."
       ],
-      "artifact_hash": "sha256:97cb2635046e4b740b0172cff3df66a7749c308efc385aefaddc68c8913b4717",
+      "artifact_hash": "sha256:e74e0bc3eddf073684618dd6ee8f87784d601f4de9db8a835e1592d0ff5067b0",
       "checks": [
         {
           "name": "baseline_inherited_context",
@@ -1343,6 +1364,30 @@
           "status": "failed"
         },
         {
+          "name": "project_candidate_comparison",
+          "status": "passed"
+        },
+        {
+          "name": "project_prerequisites_after",
+          "status": "passed"
+        },
+        {
+          "name": "project_prerequisites_before",
+          "status": "failed"
+        },
+        {
+          "name": "release_pin_after",
+          "status": "passed"
+        },
+        {
+          "name": "release_pin_before",
+          "status": "failed"
+        },
+        {
+          "name": "scope_formatting",
+          "status": "passed"
+        },
+        {
           "name": "source_attestation_95be368",
           "status": "failed"
         },
@@ -1355,7 +1400,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "Verify complete source observation suite and governed candidate",
+      "current_phase": "Verify accepted comparison, release projections and publication material",
       "custody": {
         "events": [
           {
@@ -1446,10 +1491,24 @@
             "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
             "kind": "trajectory_step_recorded",
             "sequence": 14
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:15",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 15
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:16",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 16
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 14,
+        "next_sequence": 16,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9Z1ZX9NMN3B2X85N37KD27J": {
@@ -1667,14 +1726,66 @@
                 ],
                 "sequence": 14,
                 "validation_findings": []
+              },
+              {
+                "action": "Qualify project-check scope and historical receipt binding",
+                "command": "cargo test --locked --offline --test workbranch_governance --test validate_termination --test observability_projections --no-fail-fast -- successful_validation_issues_new_bound_receipt_after_template_generation validate_json_reports_self_heal_and_structured_summary source_provenance --test-threads=1",
+                "custody_event_id": "event:15",
+                "observations": [
+                  "src/decapod/validation_scope.rs",
+                  "src/decapod/core/governance_document.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/observability_projections/source_provenance.rs",
+                  "src/decapod/core/observability_projections/source_provenance/historical.rs",
+                  "tests/workbranch_governance.rs",
+                  "tests/validate_termination.rs",
+                  "tests/observability_projections.rs",
+                  ".decapod/managed/Dockerfile.decapod",
+                  "Before the change, project-check returned publication_ready=false but all five command, check, phase and transition assertions failed against the resulting trajectory. It incorrectly declared a full validation and added publish.",
+                  "The CLI project-check tests passed, including stale refusal, recovery and unchanged reuse. All six focused source trace tests passed with compact, unscoped, forged and mismatched histories.",
+                  "The accepted release still tracked the earlier manifest version and Dockerfile header. The 0.194.0 workspace attach operation refreshed these projections without changing the governance document."
+                ],
+                "proof_refs": [
+                  "project_prerequisites_before",
+                  "project_prerequisites_after",
+                  "release_pin_before",
+                  "release_pin_after"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 15,
+                "validation_findings": []
+              },
+              {
+                "action": "Verify accepted comparison, release projections and publication material",
+                "command": "cargo fmt --all -- --check",
+                "custody_event_id": "event:16",
+                "observations": [
+                  "Final receipt test independently freezes the prior candidate, compares the recorded revision with the Git parent and reads the earlier tree without importing the later receipt. The focused native run disabled debug symbols and optimization for the application crate."
+                ],
+                "proof_refs": [
+                  "project_candidate_comparison",
+                  "scope_formatting"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 16,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
+        "cargo fmt --all -- --check",
         "cargo test --lib core::work_claim",
         "cargo test --locked --offline --test observability_projections -- --test-threads=2",
+        "cargo test --locked --offline --test observability_projections -- source_provenance_compact_receipt_and_mismatch --exact --test-threads=1",
+        "cargo test --locked --offline --test workbranch_governance --test validate_termination --test observability_projections --no-fail-fast -- successful_validation_issues_new_bound_receipt_after_template_generation validate_json_reports_self_heal_and_structured_summary source_provenance --test-threads=1",
         "cargo test --test lease_fencing_consistency_1935 -- authoritative_lease_ordering delayed_owner",
         "cargo test --test observability_projections",
         "cargo test --test observability_projections source_provenance",
@@ -1685,10 +1796,14 @@
         "All 65 focused cases passed. Preflight 49775075210 stopped on STALE_ACCEPTED_BASE after #2480 merged. Both branches' authored operations guidance retained, generated attestations refreshed and journal reconciled against 3f0b9be70ed97484b9a06d9b0ac62fde7b96e299.",
         "All four source-provenance regressions and 13 work-claim tests pass. Full observations 22/23 before matrix repair. Reused evidence-ref entries from #2469 at c84cbbe8, added source and decision coordinates, added actual task-only adapter coverage.",
         "At 789602f, all 65 focused tests passed. Supplemental CLI checks confirmed same-actor yield and reclaim and a changed decision on the next page. CI rejected a stale base after release PR #2481. Reconciled 17a517289188b3eb7773d41e1a1fc41e7310d998 and refreshed managed surfaces using the v0.193.3 arm64 release artifact 16995892936, verified against the release tag and artifact digest.",
+        "Before the change, project-check returned publication_ready=false but all five command, check, phase and transition assertions failed against the resulting trajectory. It incorrectly declared a full validation and added publish.",
         "Before the reader correction both literal-path and message-boundary cases failed. Afterward all 26 observation tests passed, including both regressions, canonical receipts, cursor changes, CLI and RPC. The earlier failure is recorded in the previous trajectory steps.",
+        "Final receipt test independently freezes the prior candidate, compares the recorded revision with the Git parent and reads the earlier tree without importing the later receipt. The focused native run disabled debug symbols and optimization for the application crate.",
         "On e9b7fbe, the work_claim_trajectory_is_scoped_to_observed_store regression returned run_01 instead of None in a second synthetic repository. Check canonical store identity before attaching the caller's run. Recheck concurrent reassignment with a deterministic second connection.",
         "Reproduced with v0.193.2 in disposable history. Unbound child inherited parent task and status-only success.",
         "The 24 observation, 6 datastore, 33 selected library and 2 lease integration cases passed locally. The validation workflow found a stale codebase attestation after the one-file test cleanup. Refreshing the managed fingerprints and rerunning full validation.",
+        "The CLI project-check tests passed, including stale refusal, recovery and unchanged reuse. All six focused source trace tests passed with compact, unscoped, forged and mismatched histories.",
+        "The accepted release still tracked the earlier manifest version and Dockerfile header. The 0.194.0 workspace attach operation refreshed these projections without changing the governance document.",
         "The four reviews recorded before the merge commit carried the earlier merge-base diff. After the merge, all four canonical spec reviews were repeated against the actual accepted-base comparison bfde4532 from the independent gate.",
         "The pre-fix CLI attributed a sibling edit to a bracketed filename. The independent literal Git walk returned only the original file commit. The source-provenance implementation is unchanged across the previously validated release merge.",
         "The two focused regressions failed on the prior implementation. A bracketed file selected both commits instead of one. A record separator in an ordinary commit message created two observed rows for one Git commit.",
@@ -1697,10 +1812,12 @@
       "inspected_files": [
         "src/decapod/core/governance_document.rs",
         "src/decapod/core/observability_projections/source_provenance.rs",
-        "src/decapod/core/validate.rs"
+        "src/decapod/core/validate.rs",
+        "src/decapod/validation_scope.rs"
       ],
       "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
       "modified_files": [
+        ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
@@ -1714,11 +1831,14 @@
         "src/decapod/core/observability_projections/source_provenance/historical.rs",
         "src/decapod/core/todo.rs",
         "src/decapod/core/work_claim.rs",
+        "src/decapod/lib.rs",
         "tests/lease_fencing_consistency_1935.rs",
         "tests/observability_projections.rs",
         "tests/unit/core/dactyl_todo_tests.rs",
         "tests/unit/core/todo_tests.rs",
-        "tests/unit/core/work_claim_tests.rs"
+        "tests/unit/core/work_claim_tests.rs",
+        "tests/validate_termination.rs",
+        "tests/workbranch_governance.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"

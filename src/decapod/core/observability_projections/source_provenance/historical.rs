@@ -8,6 +8,9 @@ pub struct ReceiptObservation {
     pub candidate: Option<String>,
     pub integrity: Option<bool>,
     pub run_matches: Option<bool>,
+    /// Exact scope from the bound run. Legacy receipts carry no scope.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scope: Option<String>,
     pub outcome: Option<bool>,
 }
 
@@ -57,13 +60,26 @@ fn receipt(raw: &Value, doc: Option<&governance::GovernanceDocument>) -> Receipt
         return out;
     }
     if let Some(run) = r.trajectory_run_id.as_ref() {
-        let trajectory = doc.sections.get("trajectory");
-        out.run_matches = Some(trajectory.is_some_and(|t| {
-            t["run_id"] == *run
-                && r.trajectory_artifact_hash
-                    .as_ref()
-                    .is_some_and(|h| t["artifact_hash"] == *h)
-        }));
+        let trajectory = governance::get_section(doc, "trajectory")
+            .ok()
+            .flatten()
+            .and_then(|v| {
+                serde_json::from_value::<crate::core::trajectory::TrajectoryArtifact>(v).ok()
+            });
+        let bound = trajectory.filter(|t| {
+            t.run_id == *run
+                && r.trajectory_artifact_hash.as_ref() == Some(&t.artifact_hash)
+                && t.computed_hash_hex().is_ok_and(|h| h == t.artifact_hash)
+        });
+        out.run_matches = Some(bound.is_some());
+        if let Some(t) = bound
+            && r.pass_count > 0
+            && r.status == "ok"
+            && r.fail_count == 0
+            && crate::matches_project_check(&t, &r.validation_epoch.epoch_id)
+        {
+            out.scope = t.current_phase;
+        }
     }
     if r.validate_integrity().is_ok() {
         out.outcome = Some(true);
@@ -120,6 +136,9 @@ impl History {
             // Keep typed-but-invalid receipt diagnostics separate from the trusted document.
             let decoded = serde_json::from_value(raw.clone()).ok();
             self.receipt = receipt(&raw, decoded.as_ref());
+            if doc.is_none() {
+                self.receipt.scope = None;
+            }
             self.count = doc.as_ref().map_or(0, |d| d.checkpoints.len());
             if self.receipt.run_matches == Some(false)
                 || self

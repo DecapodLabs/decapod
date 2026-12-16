@@ -5,7 +5,9 @@ about the edit. Only commits touching the exact selected path count as contribut
 even when that path resembles a pattern and a sibling contains identical bytes.
 Consumers can also ask which lease and which
 verification results were actually observed on a work claim. Neither read
-authorizes execution or grants publication readiness.
+authorizes execution or grants publication readiness. A successful project
+prerequisite run must name only the check that ran. It cannot stand in for
+the separate validation of a publication candidate.
 
 ## Bound MCP schema discovery (#2033)
 
@@ -1821,7 +1823,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `486c533d0e1e81729ae35ad1e582c10583881690f7cf62d908f7ae8dd59ebc85`
+- Repository signal fingerprint: `383e641c37197df3b68cb2ff3bdcf597d51997a1df19a25077d06746fd3384dc`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (345 files), `tests/` (332 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
