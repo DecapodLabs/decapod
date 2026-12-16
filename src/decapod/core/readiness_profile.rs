@@ -36,6 +36,11 @@ const SPLIT_RELEASE_WORKFLOW_DIGEST: &str =
 // before artifact upload.
 const GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST: &str =
     "sha256:af89876056c5c528668d21d5db0f60cabd270aeb0a60c928f2ea3200e2eed5e0";
+// Reviewed Wave-2 successor `.github/workflows/release.yml` for issue #2159:
+// uses `"$bin" --help >/dev/null` and `"$bin" capabilities --format json` inside
+// `debian:bookworm-slim` (matching Decapod's actual CLI flags).
+const GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V2: &str =
+    "sha256:58fc4e99c1f617ae5905740f2625ed31219d2f6be438f109249b32f14373b1e0";
 const RELEASE_IMAGES_WORKFLOW_DIGEST: &str =
     "sha256:0b8d2cc7ace0c6e9edf8e65337eeab66b0335af517242c6e156c8762fbf06dd7";
 // Reviewed successor `.github/workflows/release-images.yml` for issue #2258:
@@ -120,6 +125,11 @@ pub fn reviewed_workflow_digests() -> &'static [(&'static str, &'static str)] {
 // Attempt-scoped custody artifacts (#2071) and bounded retries for pinned dependency downloads (#2064).
 pub(crate) const ATTEMPT_SCOPED_WORKFLOW_DIGEST: &str =
     "sha256:2ea16ad0e9855497271c9ab589e72d785d2586986140d2c022faf268b77ae403";
+// Wave-2 successor `.github/workflows/ci.yml` on current sharded master adding
+// `--retry-all-errors` (#2064) and `-attempt-${{ github.run_attempt }}` across all
+// 17 integration artifact references (#2071).
+pub(crate) const ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2: &str =
+    "sha256:22151b16eefd16772ef87708f1073cbbe722737ed3997ba45b8ce2ed3d7f7817";
 
 pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static str)] {
     &[
@@ -138,6 +148,10 @@ pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static
         // Attempt-scoped custody artifacts (#2071) and bounded retries for pinned dependency downloads (#2064).
         (".github/workflows/ci.yml", ATTEMPT_SCOPED_WORKFLOW_DIGEST),
         (
+            ".github/workflows/ci.yml",
+            ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2,
+        ),
+        (
             ".github/workflows/docs.yml",
             "sha256:03c0add60a54485649b387151e9ec8a50c032fa5dcad05fb32d83a5d7a8677e2",
         ),
@@ -153,6 +167,10 @@ pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static
         ),
         (RELEASE_WORKFLOW_PATH, SPLIT_RELEASE_WORKFLOW_DIGEST),
         (RELEASE_WORKFLOW_PATH, GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST),
+        (
+            RELEASE_WORKFLOW_PATH,
+            GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V2,
+        ),
     ]
 }
 
@@ -337,7 +355,10 @@ impl SourceInventory {
             .files
             .get(".github/workflows/ci.yml")
             .map(String::as_str);
-        if digest == Some(ATTEMPT_SCOPED_WORKFLOW_DIGEST) {
+        if matches!(
+            digest,
+            Some(ATTEMPT_SCOPED_WORKFLOW_DIGEST | ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2)
+        ) {
             source::ConsumerProof::Separate
         } else {
             source::ConsumerProof::for_workflow(digest)
@@ -348,7 +369,11 @@ impl SourceInventory {
     pub(crate) fn validate_release_workflow_pair(&self) -> Result<(), PlanningFailure> {
         let split_release = matches!(
             self.files.get(RELEASE_WORKFLOW_PATH).map(String::as_str),
-            Some(SPLIT_RELEASE_WORKFLOW_DIGEST | GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST)
+            Some(
+                SPLIT_RELEASE_WORKFLOW_DIGEST
+                    | GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST
+                    | GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V2
+            )
         );
         let release_images = self
             .files
@@ -758,11 +783,17 @@ pub(crate) fn required_source_catalog_for_provider(
             && actual
                 == Some("sha256:8f42f7cdafc4c31ee56215273e1cdd82db5cf9bc711994553873d6b498ebfa87");
         // Release the controller before activating the reviewed stock macOS Bash 3.2
-        // carrier rejection-path fix (#2314, reviewed revision d78561dde).
+        // carrier rejection-path fix (#2314, reviewed revision d78561dde) or its Wave-2
+        // composition with the active Rustup retry action (#2241 + #2314).
         let reviewed_bash32_carrier = provider == Provider::GithubActions
             && *path == ".github/actions/source-ci-profile/action.yml"
-            && actual
-                == Some("sha256:d74a1f059af3e76cd69ab98b1aa45e00edec45162811df63c663797d2ab57c5b");
+            && matches!(
+                actual,
+                Some(
+                    "sha256:d74a1f059af3e76cd69ab98b1aa45e00edec45162811df63c663797d2ab57c5b"
+                        | "sha256:122c35534209c7fcd1383823bbfe09e700e00926f6d9d5516ab6ad26d8897da8"
+                )
+            );
         if actual != Some(bytes_digest(compiled).as_str())
             && !reviewed_shared_rustup
             && !reviewed_bash32_carrier
