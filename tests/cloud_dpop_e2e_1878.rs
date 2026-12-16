@@ -501,7 +501,8 @@ impl PropodusGatewayServer {
                             "columns": [
                                 "repo_id", "id", "hash", "title", "description", "status",
                                 "assignee", "scope", "dir_path", "priority", "category",
-                                "tags", "created_at", "updated_at", "version"
+                                "tags", "ref", "component", "depends_on", "blocks",
+                                "intent_anchor", "created_at", "updated_at", "version"
                             ],
                             "rows": [],
                             "affected_rows": 0,
@@ -539,7 +540,7 @@ impl PropodusGatewayServer {
                         .get("parameters")
                         .or_else(|| ops[0].get("params"))
                         .and_then(Value::as_array)
-                    && params.len() >= 14
+                    && params.len() >= 19
                 {
                     let param_str = |idx: usize| -> String {
                         params
@@ -563,7 +564,12 @@ impl PropodusGatewayServer {
                     let scope = param_str(9);
                     let priority = param_str(10);
                     let category = param_str(11);
-                    let ts = param_str(13);
+                    let ref_val = param_str(12);
+                    let component = param_str(13);
+                    let depends_on = param_str(14);
+                    let blocks = param_str(15);
+                    let intent_anchor = param_str(16);
+                    let ts = param_str(18);
                     (
                         200,
                         json!({
@@ -584,7 +590,8 @@ impl PropodusGatewayServer {
                                     "columns": [
                                         "repo_id", "id", "hash", "title", "description", "status",
                                         "assignee", "scope", "dir_path", "priority", "category",
-                                        "tags", "created_at", "updated_at", "version"
+                                        "tags", "ref", "component", "depends_on", "blocks",
+                                        "intent_anchor", "created_at", "updated_at", "version"
                                     ],
                                     "rows": [{
                                         "repo_id": repo_id,
@@ -599,6 +606,11 @@ impl PropodusGatewayServer {
                                         "priority": priority,
                                         "category": category,
                                         "tags": tags,
+                                        "ref": ref_val,
+                                        "component": component,
+                                        "depends_on": depends_on,
+                                        "blocks": blocks,
+                                        "intent_anchor": intent_anchor,
                                         "created_at": ts,
                                         "updated_at": ts,
                                         "version": 1,

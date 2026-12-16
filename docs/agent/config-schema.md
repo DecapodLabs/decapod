@@ -42,6 +42,18 @@ pub struct DecapodProjectConfig {
     /// Repository-accepted security enforcement profile and mediation policy (#2031, #2032, #2145).
     #[serde(default, skip_serializing_if = "SecurityConfig::is_default")]
     pub security: SecurityConfig,
+    /// Opt-in repo-local supply-chain SBOM, provenance, and runtime-digest policy gates (#2451).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::supply_chain::SupplyChainPolicyConfig::is_default"
+    )]
+    pub supply_chain: crate::core::supply_chain::SupplyChainPolicyConfig,
+    /// Opt-in repo-local tri-mode delivery policy (`decapod.delivery.policy.v1`, #2457).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::delivery_execution::DeliveryPolicyV1::is_default"
+    )]
+    pub delivery: crate::core::delivery_execution::DeliveryPolicyV1,
 }
 ```
 
@@ -557,3 +569,8 @@ in the local host's trust domain; protect them independently when needed.
 - `oci_image`: optional default OCI image for `oci_confined`.
 
 Accepted base policy is authoritative: candidate branches cannot weaken `security.enforcement_profile`, disable `require_causal_witness` or `require_forge_protection`, remove required action classes, widen `allowed_egress_hosts` or `allowed_write_subpaths`, weaken `custody.isolation`, remove `governance.protected_paths` / `governance.approval_categories`, or add `governance.rbac.validation_bypass_roles`.
+
+## Supply-Chain (`[supply_chain]`) and Delivery (`[delivery]`) Policy Sections
+
+- **`[supply_chain]` (`#2451`):** Optional repo-local validation gates (`enabled`, `denied_licenses`, `max_cve_severity` requiring signed VEX exceptions, `require_pinned_dockerfile_digests`, `required_provenance_tiers` per release branch/tag pattern, `provenance_file`, `runtime_binding_file`, `trusted_public_key_hex`). Evaluated during `decapod validate` when `enabled = true`.
+- **`[delivery]` (`#2457`):** Optional repo-local `decapod.delivery.policy.v1` declaration (`default_mode` must remain `observe_only`, `global_kill_switch`, and scoped `rules[]` per `(repo_id, ref_pattern, environment)`).

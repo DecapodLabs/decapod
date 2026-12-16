@@ -14,7 +14,9 @@ use anyhow::{Result, anyhow};
 use async_trait::async_trait;
 use time::{OffsetDateTime, PlainDateTime};
 
-const TASK_COLUMNS: &str = "repo_id, id, hash, title, description, status, assigned_to AS assignee, scope, dir_path, priority, category, tags, created_at, updated_at, version";
+pub(crate) const TASK_COLUMNS: &str = r#"repo_id, id, hash, title, description, status, assigned_to AS assignee, scope, dir_path, priority, category, tags, "ref", component, depends_on, blocks, intent_anchor, created_at, updated_at, version"#;
+
+const PARITY_TASK_COLUMNS: &[&str] = &["ref", "component", "depends_on", "blocks", "intent_anchor"];
 
 /// Dactyl-backed todo store used by the cloud command path.
 pub use crate::core::cloud_proof::LeaseCustodyRecord;
@@ -57,18 +59,32 @@ impl DactylTodoStore {
         )?)
     }
 
+    fn read_bridge(&self) -> Result<DactylBridge> {
+        Ok(DactylBridge::from_storage_context(
+            &self.context,
+            dactyl_db::AccessMode::ReadOnly,
+        )?)
+    }
+
     /// Confirm current repository read authorization through an existing
     /// service-owned statement. This performs no writes and grants no future
     /// authority; the service authorizes every subsequent operation again.
     pub fn check_read_access(&self) -> Result<(), crate::core::error::DecapodError> {
         let bridge =
             DactylBridge::from_storage_context(&self.context, dactyl_db::AccessMode::ReadOnly)?;
-        bridge.read(&Self::get_sql(), &["_decapod_readiness_probe_".into()])?;
+        bridge
+            .read(&Self::get_sql(), &["_decapod_readiness_probe_".into()])
+            .map_err(classify_schema_incompatibility)?;
         Ok(())
     }
 
     fn list_sql() -> String {
         format!("SELECT {TASK_COLUMNS} FROM tasks ORDER BY updated_at DESC, id ASC")
+    }
+
+    fn list_bounded_sql(limit: usize) -> String {
+        let capped = limit.clamp(1, 1024);
+        format!("SELECT {TASK_COLUMNS} FROM tasks ORDER BY updated_at DESC, id ASC LIMIT {capped}")
     }
 
     fn get_sql() -> String {
@@ -150,7 +166,11 @@ impl DactylTodoStore {
             }
             .into());
         }
-        let task = self.task_from_rows(bridge.read(&Self::get_sql(), &[task_id.into()])?)?;
+        let task = self.task_from_rows(
+            bridge
+                .read(&Self::get_sql(), &[task_id.into()])
+                .map_err(classify_schema_incompatibility)?,
+        )?;
         if task.repo_id != self.repository {
             return Err(AdapterFailure {
                 status: Outcome::BlockedBeforeSubmit,
@@ -211,8 +231,24 @@ impl DactylTodoStore {
 
 impl DactylTodoStore {
     fn list_tasks_blocking(&self) -> Result<Vec<Task>> {
-        let bridge = self.bridge()?;
-        let rows = bridge.read(&Self::list_sql(), &[])?;
+        let bridge = self.read_bridge()?;
+        let rows = bridge
+            .read(&Self::list_sql(), &[])
+            .map_err(classify_schema_incompatibility)?;
+        rows.as_slice()
+            .iter()
+            .map(|row| task_from_row(row, &self.repository))
+            .collect()
+    }
+
+    /// Strictly read-only bounded task query used by `observe.*` projections (#2445).
+    /// Fails closed if the remote schema omits parity columns or returns rows from
+    /// another repository; never falls back to local SQLite.
+    pub fn list_tasks_readonly_bounded(&self, limit: usize) -> Result<Vec<Task>> {
+        let bridge = self.read_bridge()?;
+        let rows = bridge
+            .read(&Self::list_bounded_sql(limit), &[])
+            .map_err(classify_schema_incompatibility)?;
         rows.as_slice()
             .iter()
             .map(|row| task_from_row(row, &self.repository))
@@ -220,8 +256,10 @@ impl DactylTodoStore {
     }
 
     fn get_task_blocking(&self, id: &str) -> Result<Option<Task>> {
-        let bridge = self.bridge()?;
-        let rows = bridge.read(&Self::get_sql(), &[id.into()])?;
+        let bridge = self.read_bridge()?;
+        let rows = bridge
+            .read(&Self::get_sql(), &[id.into()])
+            .map_err(classify_schema_incompatibility)?;
         rows.as_slice()
             .first()
             .map(|row| task_from_row(row, &self.repository))
@@ -251,7 +289,9 @@ impl DactylTodoStore {
                     "id": task.id, "repo_id": task.repo_id, "title": task.title,
                     "description": task.description, "tags": task.tags, "status": task.status,
                     "scope": task.scope, "dir_path": task.dir_path, "priority": task.priority,
-                    "category": task.category,
+                    "category": task.category, "ref": task.r#ref, "component": task.component,
+                    "depends_on": task.depends_on, "blocks": task.blocks,
+                    "intent_anchor": task.intent_anchor,
                     "operation_id": operation_id,
                 "endpoint": self.context.route().cloud_uri(),
                 "repository": self.repository,
@@ -306,7 +346,7 @@ impl DactylTodoStore {
         let result = Self::atomic_mutation(
             &bridge,
             Operation::write(
-                "INSERT INTO tasks (repo_id, id, hash, title, description, tags, owner, status, dir_path, scope, priority, category, assigned_to, created_at, updated_at, version) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $14, 1)",
+                r#"INSERT INTO tasks (repo_id, id, hash, title, description, tags, owner, status, dir_path, scope, priority, category, "ref", component, depends_on, blocks, intent_anchor, assigned_to, created_at, updated_at, version) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $19, 1)"#,
                 vec![
                     task.repo_id.clone().into(),
                     task.id.clone().into(),
@@ -320,6 +360,11 @@ impl DactylTodoStore {
                     task.scope.clone().into(),
                     task.priority.clone().into(),
                     task.category.clone().into(),
+                    task.r#ref.clone().into(),
+                    task.component.clone().into(),
+                    task.depends_on.join(",").into(),
+                    task.blocks.join(",").into(),
+                    task.intent_anchor.clone().into(),
                     Parameter::Text(String::new()),
                     ts.clone().into(),
                 ],
@@ -337,6 +382,11 @@ impl DactylTodoStore {
         let result = match result {
             Ok(result) => result,
             Err(error) => {
+                if let Some(schema_err) = schema_incompatibility_message(&error.to_string()) {
+                    return Err(
+                        crate::core::error::DecapodError::ValidationError(schema_err).into(),
+                    );
+                }
                 let (_, kind) = cloud_todo_operation::anyhow_failure(&error);
                 if !matches!(
                     kind,
@@ -474,31 +524,55 @@ impl DactylTodoStore {
             payload_obj["lease_ttl_seconds"] = serde_json::json!(secs);
             payload_obj["lease_expires_at"] = serde_json::json!(lease_expires_at);
         }
-        if let Some(anchor) = intent_anchor
+        let trimmed_anchor = intent_anchor
             .as_deref()
             .map(str::trim)
-            .filter(|s| !s.is_empty())
-        {
+            .filter(|s| !s.is_empty());
+        if let Some(anchor) = trimmed_anchor {
             payload_obj["intent_anchor"] = serde_json::json!(anchor);
         }
         let payload = payload_obj.to_string();
         let bridge = self.bridge()?;
-        let result = Self::atomic_mutation(
-            &bridge,
-            Operation::write(
-                "UPDATE tasks SET status = 'in_progress', assigned_to = $1, assigned_at = $2, updated_at = $2, version = COALESCE(version, 1) + 1 WHERE id = $3 AND status IN ('open', 'pending') AND (assigned_to = '' OR assigned_to IS NULL)",
-                vec![actor.clone().into(), ts.clone().into(), id.into()],
-            ),
-            vec![
-                event_id.into(),
-                ts.clone().into(),
+        let result = if let Some(anchor) = trimmed_anchor {
+            Self::atomic_mutation(
+                &bridge,
+                Operation::write(
+                    "UPDATE tasks SET status = 'in_progress', assigned_to = $1, assigned_at = $2, updated_at = $2, intent_anchor = $3, version = COALESCE(version, 1) + 1 WHERE id = $4 AND status IN ('open', 'pending') AND (assigned_to = '' OR assigned_to IS NULL)",
+                    vec![
+                        actor.clone().into(),
+                        ts.clone().into(),
+                        anchor.into(),
+                        id.into(),
+                    ],
+                ),
+                vec![
+                    event_id.into(),
+                    ts.clone().into(),
+                    id.into(),
+                    "task.claim".into(),
+                    payload.into(),
+                    actor.clone().into(),
+                ],
                 id.into(),
-                "task.claim".into(),
-                payload.into(),
-                actor.clone().into(),
-            ],
-            id.into(),
-        )?;
+            )?
+        } else {
+            Self::atomic_mutation(
+                &bridge,
+                Operation::write(
+                    "UPDATE tasks SET status = 'in_progress', assigned_to = $1, assigned_at = $2, updated_at = $2, version = COALESCE(version, 1) + 1 WHERE id = $3 AND status IN ('open', 'pending') AND (assigned_to = '' OR assigned_to IS NULL)",
+                    vec![actor.clone().into(), ts.clone().into(), id.into()],
+                ),
+                vec![
+                    event_id.into(),
+                    ts.clone().into(),
+                    id.into(),
+                    "task.claim".into(),
+                    payload.into(),
+                    actor.clone().into(),
+                ],
+                id.into(),
+            )?
+        };
         let mut results = result.results;
         let observation = results
             .pop()
@@ -871,17 +945,61 @@ impl TodoStore for DactylTodoStore {
     }
 }
 
+fn split_csv_column(raw: Option<String>) -> Vec<String> {
+    raw.unwrap_or_default()
+        .split(',')
+        .map(str::trim)
+        .filter(|item| !item.is_empty())
+        .map(str::to_string)
+        .collect()
+}
+
+fn require_parity_text_column(row: &dactyl_db::Row, column: &str) -> Result<Option<String>> {
+    row.get::<_, Option<String>>(column).map_err(|error| {
+        crate::core::error::DecapodError::ValidationError(format!(
+            "REMOTE_TODO_SCHEMA_INCOMPATIBLE: remote tasks row missing required parity column '{column}' ({error}); refusing silent downgrade or local SQLite fallback"
+        ))
+        .into()
+    })
+}
+
+fn schema_incompatibility_message(detail: &str) -> Option<String> {
+    let lower = detail.to_ascii_lowercase();
+    let missing_col = lower.contains("no such column")
+        || lower.contains("has no column named")
+        || (lower.contains("column") && lower.contains("does not exist"));
+    if !missing_col {
+        return None;
+    }
+    let matches_parity = PARITY_TASK_COLUMNS.iter().any(|col| lower.contains(col));
+    if matches_parity {
+        Some(format!(
+            "REMOTE_TODO_SCHEMA_INCOMPATIBLE: remote backend tasks schema lacks required parity columns (ref, component, depends_on, blocks, intent_anchor): {detail}; refusing silent local SQLite fallback"
+        ))
+    } else {
+        None
+    }
+}
+
+fn classify_schema_incompatibility(
+    error: crate::core::error::DecapodError,
+) -> crate::core::error::DecapodError {
+    if let Some(msg) = schema_incompatibility_message(&error.to_string()) {
+        crate::core::error::DecapodError::ValidationError(msg)
+    } else {
+        error
+    }
+}
+
 fn task_from_row(row: &dactyl_db::Row, repository: &str) -> Result<Task> {
     let created_at = parse_timestamp(row.get::<_, Option<String>>("created_at")?.as_deref());
     let updated_at = parse_timestamp(row.get::<_, Option<String>>("updated_at")?.as_deref());
-    let tags = row
-        .get::<_, Option<String>>("tags")?
-        .unwrap_or_default()
-        .split(',')
-        .map(str::trim)
-        .filter(|tag| !tag.is_empty())
-        .map(str::to_string)
-        .collect();
+    let tags = split_csv_column(row.get::<_, Option<String>>("tags")?);
+    let r#ref = require_parity_text_column(row, "ref")?.unwrap_or_default();
+    let component = require_parity_text_column(row, "component")?.unwrap_or_default();
+    let depends_on = split_csv_column(require_parity_text_column(row, "depends_on")?);
+    let blocks = split_csv_column(require_parity_text_column(row, "blocks")?);
+    let intent_anchor = require_parity_text_column(row, "intent_anchor")?.unwrap_or_default();
 
     Ok(Task {
         id: row.get("id")?,
@@ -899,6 +1017,11 @@ fn task_from_row(row: &dactyl_db::Row, repository: &str) -> Result<Task> {
         priority: row.get("priority")?,
         category: row.get("category")?,
         tags,
+        r#ref,
+        component,
+        depends_on,
+        blocks,
+        intent_anchor,
         created_at: created_at.unwrap_or_else(OffsetDateTime::now_utc),
         updated_at: updated_at.unwrap_or_else(OffsetDateTime::now_utc),
         version: row.get::<_, Option<i64>>("version")?.unwrap_or(1) as i32,

@@ -34,6 +34,8 @@ pub const LCM: &str = "lcm";
 pub const KNOWLEDGE: &str = "knowledge";
 /// Assurance attestations (formerly `.decapod/managed/assurance_attestations.jsonl`).
 pub const ASSURANCE: &str = "assurance";
+/// Non-authoritative external SDLC observations & causal graph ingest events (#2446).
+pub const OBSERVATIONS: &str = "observations";
 
 /// Known event stream names. All streams share the single `events` table (#1127).
 pub const STREAMS: &[&str] = &[
@@ -50,6 +52,7 @@ pub const STREAMS: &[&str] = &[
     LCM,
     KNOWLEDGE,
     ASSURANCE,
+    OBSERVATIONS,
 ];
 
 /// Directory under `.decapod/data/` where retired JSONL migration inputs are moved.
@@ -167,6 +170,15 @@ fn subject_for_stream(stream: &str, event: &Value) -> (Option<String>, Option<St
                 .and_then(Value::as_str)
                 .map(str::to_string);
             (Some("policy_transition".into()), id)
+        }
+        OBSERVATIONS => {
+            let id = event
+                .get("observation_id")
+                .or_else(|| event.pointer("/payload/observation_id"))
+                .or_else(|| event.get("subject_key"))
+                .and_then(Value::as_str)
+                .map(str::to_string);
+            (Some("observation".into()), id)
         }
         _ => (None, None),
     }

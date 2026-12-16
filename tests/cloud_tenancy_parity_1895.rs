@@ -1000,6 +1000,11 @@ fn init_org_db(path: &Path) {
                 scope TEXT,
                 priority TEXT,
                 category TEXT,
+                \"ref\" TEXT DEFAULT '',
+                component TEXT DEFAULT '',
+                depends_on TEXT DEFAULT '',
+                blocks TEXT DEFAULT '',
+                intent_anchor TEXT DEFAULT '',
                 assigned_to TEXT,
                 assigned_at TEXT,
                 completed_at TEXT,
@@ -1062,7 +1067,7 @@ fn map_repo_scoped_op(authorized_repo: &str, op: &Operation) -> Result<Operation
     let params = op.params();
     if sql.contains("FROM tasks ORDER BY updated_at DESC, id ASC") {
         return Ok(Operation::read(
-            "SELECT repo_id, id, hash, title, description, status, assigned_to AS assignee, scope, dir_path, priority, category, tags, created_at, updated_at, version FROM org_tasks WHERE repo_id = $1 ORDER BY updated_at DESC, id ASC",
+            "SELECT repo_id, id, hash, title, description, status, assigned_to AS assignee, scope, dir_path, priority, category, tags, \"ref\", component, depends_on, blocks, intent_anchor, created_at, updated_at, version FROM org_tasks WHERE repo_id = $1 ORDER BY updated_at DESC, id ASC",
             vec![authorized_repo.into()],
         ));
     }
@@ -1070,7 +1075,7 @@ fn map_repo_scoped_op(authorized_repo: &str, op: &Operation) -> Result<Operation
         let mut p = params.to_vec();
         p.push(authorized_repo.into());
         return Ok(Operation::read(
-            "SELECT repo_id, id, hash, title, description, status, assigned_to AS assignee, scope, dir_path, priority, category, tags, created_at, updated_at, version FROM org_tasks WHERE id = $1 AND repo_id = $2",
+            "SELECT repo_id, id, hash, title, description, status, assigned_to AS assignee, scope, dir_path, priority, category, tags, \"ref\", component, depends_on, blocks, intent_anchor, created_at, updated_at, version FROM org_tasks WHERE id = $1 AND repo_id = $2",
             p,
         ));
     }

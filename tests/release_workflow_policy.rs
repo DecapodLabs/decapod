@@ -1074,6 +1074,9 @@ fn release_workflow_pins_gnu_linux_glibc_floor_and_debian12_smoke_test() {
             "{target} must build on ubuntu-22.04 to respect the GLIBC_2.36 / Debian 12 floor"
         );
     }
+    assert!(workflow.contains("Set up QEMU for aarch64 glibc smoke test"));
+    assert!(workflow.contains("uses: docker/setup-qemu-action@v3"));
+    assert!(workflow.contains("platforms: arm64"));
     assert!(
         workflow.contains("Verify GNU Linux glibc compatibility floor (GLIBC_2.36 / Debian 12)")
     );

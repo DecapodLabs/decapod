@@ -697,6 +697,18 @@ pub struct DecapodProjectConfig {
     /// Repository-accepted security enforcement profile and mediation policy (#2031, #2032, #2145).
     #[serde(default, skip_serializing_if = "SecurityConfig::is_default")]
     pub security: SecurityConfig,
+    /// Opt-in repo-local supply-chain SBOM, provenance, and runtime-digest policy gates (#2451).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::supply_chain::SupplyChainPolicyConfig::is_default"
+    )]
+    pub supply_chain: crate::core::supply_chain::SupplyChainPolicyConfig,
+    /// Opt-in repo-local tri-mode delivery policy (`decapod.delivery.policy.v1`, #2457).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::delivery_execution::DeliveryPolicyV1::is_default"
+    )]
+    pub delivery: crate::core::delivery_execution::DeliveryPolicyV1,
 }
 
 #[derive(
@@ -1401,6 +1413,8 @@ impl Default for DecapodProjectConfig {
             agent_maintenance: crate::core::db_maintenance::DbMaintenanceConfig::default(),
             laya: crate::core::laya_readiness::Configuration::default(),
             security: SecurityConfig::default(),
+            supply_chain: crate::core::supply_chain::SupplyChainPolicyConfig::default(),
+            delivery: crate::core::delivery_execution::DeliveryPolicyV1::default(),
         }
     }
 }
@@ -2183,6 +2197,67 @@ pub(crate) enum GovernCommand {
 
     /// STATE_COMMIT: prove and verify cryptographic state commitments
     StateCommit(StateCommitCli),
+
+    /// Policy-bounded autonomous maintenance program contract & candidate evaluator (#2461)
+    Maintenance(MaintenanceCli),
+
+    /// Formal verification & machine-checked proof artifact verifier (#2462)
+    Formal(FormalProofCli),
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct MaintenanceCli {
+    #[clap(subcommand)]
+    pub command: MaintenanceCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum MaintenanceCommand {
+    /// Statically verify a decapod.maintenance-program.v1 contract JSON file without mutating state.
+    VerifyContract {
+        #[clap(long)]
+        program: PathBuf,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Evaluate a maintenance candidate proposal against its contract and runtime circuit-breaker state.
+    Evaluate {
+        #[clap(long)]
+        program: PathBuf,
+        #[clap(long)]
+        state: PathBuf,
+        #[clap(long)]
+        candidate: PathBuf,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct FormalProofCli {
+    #[clap(subcommand)]
+    pub command: FormalProofCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum FormalProofCommand {
+    /// Verify a decapod.formal-proof.v1 proof artifact against repository anchor and guarded-file SHA-256 digests.
+    Verify {
+        #[clap(long)]
+        artifact: PathBuf,
+        #[clap(long)]
+        repo_id: Option<String>,
+        #[clap(long)]
+        commit: Option<String>,
+        #[clap(long, default_value = "sha1", value_parser = ["sha1", "sha256"])]
+        hash_alg: String,
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        #[clap(long)]
+        context: Option<PathBuf>,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
 }
 
 #[derive(clap::Args, Debug)]
@@ -3399,6 +3474,10 @@ pub(crate) enum Command {
     #[clap(name = "analyze")]
     Analyze(AnalyzeCli),
 
+    /// Zero-config read-only committed-tree repository discovery (#2458).
+    #[clap(name = "discover")]
+    Discover(DiscoverCli),
+
     /// Activate local control plane state and run startup migrations
     #[clap(name = "activate")]
     Activate,
@@ -3515,6 +3594,10 @@ pub(crate) enum Command {
     #[clap(name = "observe")]
     Observe(ObserveCli),
 
+    /// Physically zero-write causal, epistemic, and delivery interrogation engine over decapod.causal-graph.v1 (#2446, #2447)
+    #[clap(name = "inquisition")]
+    Inquisition(InquisitionCli),
+
     /// Independently authorized action admission, confined execution, causal witnesses, and security readiness (#2031, #2032, #2145)
     #[clap(name = "action")]
     Action(ActionCli),
@@ -3526,6 +3609,135 @@ pub(crate) enum Command {
     /// Strictly read-only effective runtime configuration view (#2483)
     #[clap(name = "config")]
     Config(ConfigCli),
+
+    /// Zero-plaintext secret reference registry (decapod.secret.ref.v1) and static-vs-target drift inspection (#2449)
+    #[clap(name = "secret")]
+    Secret(SecretCli),
+
+    /// Universal Extension SDK manifest verification and provider-neutral infra catalog (#2450)
+    #[clap(name = "ext")]
+    Ext(ExtCli),
+
+    /// Post-Quantum crypto-agility descriptors and zero-write repository CBOM scanner (#2454)
+    #[clap(name = "crypto")]
+    Crypto(CryptoCli),
+
+    /// Deterministic Merkle compliance pack compiler and offline verifier (#2454)
+    #[clap(name = "compliance")]
+    Compliance(ComplianceCli),
+
+    /// Federated repo-group manifest, local-first zero-egress discovery, and bounded cross-repo inquisition (#2448)
+    #[clap(name = "group")]
+    Group(crate::core::federation_group::GroupCli),
+
+    /// Repo-local zero-egress SBOM, SLSA/in-toto/Sigstore provenance, and runtime-digest verification (#2451)
+    #[clap(name = "supply-chain")]
+    SupplyChain(crate::core::supply_chain::SupplyChainCli),
+
+    /// Heterogeneous agent fleet presence, context-capsule drift receipts, FleetDispute arena, and zero-transcript handoffs (#2455)
+    #[clap(name = "fleet")]
+    Fleet(crate::core::fleet_workforce::FleetCli),
+
+    /// Tri-mode delivery policy (observe_only | operator_governed_execute | autonomous_hook_delivery), lifecycle hooks, and BYO executor contract (#2457)
+    #[clap(name = "delivery")]
+    Delivery(crate::core::delivery_execution::DeliveryCli),
+
+    /// Verification depth envelopes (flakiness, mutation/fuzz, perf, chaos/DR) and AI/ML artifact lineage gates (#2452)
+    #[clap(name = "verify-envelope")]
+    VerifyEnvelope(VerifyEnvelopeCli),
+
+    /// Deterministic schema-evolution compatibility proofs and metadata-only PII/egress data governance (#2453)
+    #[clap(name = "data-gov")]
+    DataGov(DataGovCli),
+
+    /// Vendor-neutral exact-integer commit-correlated resource metering and regression checks (#2453)
+    #[clap(name = "meter")]
+    Meter(MeterCli),
+
+    /// Human & Non-Human principal contracts, compositional RBAC/ABAC/ReBAC, and bidirectional OIDC/SPIFFE federation (#2456)
+    #[clap(name = "identity")]
+    Identity(IdentityCli),
+
+    /// Evidence-backed engineering maturity scorecards & declarative production-readiness rubrics (#2459)
+    #[clap(name = "scorecard")]
+    Scorecard(ScorecardCli),
+
+    /// Federated post-quantum attestation exchange and 30-year archival custody sealing (#2463)
+    #[clap(name = "attest")]
+    Attest(AttestCli),
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct AttestCli {
+    #[clap(subcommand)]
+    pub command: AttestCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum AttestCommand {
+    /// Publish a selective-disclosure decapod.federated-attestation.v1 (or wrap in a 30-year archival seal).
+    Publish {
+        /// JSON file describing PublishAttestationInput.
+        #[clap(long)]
+        input: PathBuf,
+        /// Optional output path to write the signed attestation or archival seal JSON.
+        #[clap(long)]
+        out: Option<PathBuf>,
+        /// Wrap the attestation in a 30-year decapod.archival-seal.v1 custody seal.
+        #[clap(long)]
+        seal: bool,
+        /// Archival retention horizon in years (minimum 10, default 30).
+        #[clap(long, default_value_t = 30)]
+        retention_years: u32,
+        /// Key identifier for the Ed25519 classical signing key.
+        #[clap(long, default_value = "ed25519-local")]
+        key_id: String,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Verify an upstream federated attestation or 30-year archival custody seal completely offline.
+    VerifyUpstream {
+        /// Path to a decapod.federated-attestation.v1 or decapod.archival-seal.v1 JSON file.
+        #[clap(long)]
+        artifact: PathBuf,
+        /// Optional JSON file containing OfflineTrustPolicy (trusted Ed25519 key pins, expected anchors).
+        #[clap(long)]
+        policy: Option<PathBuf>,
+        /// Optional expected repository ID.
+        #[clap(long)]
+        expected_repo_id: Option<String>,
+        /// Optional expected commit SHA (matched against SHA-1 or SHA-256 anchor).
+        #[clap(long)]
+        expected_commit: Option<String>,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Append a tamper-evident hash-chained archival renewal / algorithm-migration link to an existing seal.
+    Renew {
+        /// Path to an existing decapod.archival-seal.v1 JSON file.
+        #[clap(long)]
+        seal: PathBuf,
+        /// Renewal reason: scheduled-rollover, algorithm-migration, key-rotation, or hash-transition.
+        #[clap(long, default_value = "algorithm-migration")]
+        reason: String,
+        /// Target NIST FIPS 204/205 PQ signature algorithm (ml-dsa-65, ml-dsa-87, slh-dsa-sha2-128s, slh-dsa-shake-256f).
+        #[clap(long, default_value = "ml-dsa-87")]
+        pq_alg: String,
+        /// New PQ key identifier.
+        #[clap(long, default_value = "pq-renewed-key")]
+        pq_key_id: String,
+        /// SHA-256 digest of the new PQ public key (sha256:<64-hex>).
+        #[clap(long)]
+        pq_public_key_sha256: String,
+        /// Classical Ed25519 renewal signing key ID.
+        #[clap(long, default_value = "ed25519-renewed")]
+        key_id: String,
+        /// Optional output path for the renewed seal JSON.
+        #[clap(long)]
+        out: Option<PathBuf>,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
 }
 
 #[derive(clap::Args, Debug)]
@@ -3773,6 +3985,172 @@ pub(crate) enum ConfigCommand {
         /// Optional path to a non-secret remote effective-config snapshot JSON file.
         #[clap(long)]
         remote_snapshot: Option<PathBuf>,
+    },
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct SecretCli {
+    #[clap(subcommand)]
+    pub command: SecretCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum SecretCommand {
+    /// Zero-plaintext secret reference registry operations (`decapod.secret.ref.v1`).
+    Ref(SecretRefCli),
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct SecretRefCli {
+    #[clap(subcommand)]
+    pub command: SecretRefCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum SecretRefCommand {
+    /// List validated zero-plaintext secret references from a registry JSON file.
+    List {
+        /// Path to a `decapod.secret.ref.v1` registry JSON file.
+        #[clap(long)]
+        registry: PathBuf,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Inspect one validated secret reference by ID (metadata only; zero plaintext).
+    Inspect {
+        /// Path to a `decapod.secret.ref.v1` registry JSON file.
+        #[clap(long)]
+        registry: PathBuf,
+        /// Secret reference ID (`secret_ref_id`).
+        #[clap(long)]
+        id: String,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Classify deterministic static-vs-target secret drift without storing secret values.
+    Drift {
+        /// Path to a `decapod.secret.ref.v1` registry JSON file.
+        #[clap(long)]
+        registry: PathBuf,
+        /// Optional path to JSON array of target metadata observations.
+        #[clap(long)]
+        observations: Option<PathBuf>,
+        /// Optional repeatable secret_ref_id values referenced in code/IaC.
+        #[clap(long = "referenced")]
+        referenced: Vec<String>,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct ExtCli {
+    #[clap(subcommand)]
+    pub command: ExtCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum ExtCommand {
+    /// Run the adversarial conformance harness against a `decapod.extension-manifest.v1` file.
+    Verify {
+        /// Path to a `decapod.extension-manifest.v1` JSON manifest.
+        #[clap(long)]
+        manifest: PathBuf,
+        /// Optional path to the extension artifact bytes for SHA-256 verification.
+        #[clap(long)]
+        artifact: Option<PathBuf>,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// List open-source Tier-1 and Tier-2 reference read-only infrastructure providers.
+    Providers {
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct CryptoCli {
+    #[clap(subcommand)]
+    pub command: CryptoCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum CryptoCommand {
+    /// Run a deterministic zero-write Cryptographic Bill of Materials (`decapod.cbom.v1`) scan.
+    Cbom {
+        /// Target directory to scan (defaults to current working directory).
+        #[clap(long)]
+        path: Option<PathBuf>,
+        /// Optional bounded file limit.
+        #[clap(long)]
+        max_files: Option<usize>,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct ComplianceCli {
+    #[clap(subcommand)]
+    pub command: ComplianceCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum ComplianceCommand {
+    /// Evaluate declarative control mappings (`soc2.v1`, `iso27001.v1`, `hipaa.v1`, `dora.v1`, `eu_ai_act.v1`).
+    Check {
+        /// Compliance framework identifier.
+        #[clap(long, default_value = "soc2.v1")]
+        framework: String,
+        /// Optional path to JSON array of `ComplianceEvidenceItem` records.
+        #[clap(long)]
+        evidence: Option<PathBuf>,
+        /// Repository identifier anchored into the pack.
+        #[clap(long, default_value = "local/repository")]
+        repo_id: String,
+        /// Commit SHA (40-hex SHA-1 or 64-hex SHA-256) anchored into the pack.
+        #[clap(long)]
+        commit_sha: Option<String>,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Compile a deterministic Merkle-rooted `decapod.compliance_pack.v1` bundle.
+    CompilePack {
+        /// Compliance framework identifier.
+        #[clap(long, default_value = "soc2.v1")]
+        framework: String,
+        /// Optional path to JSON array of `ComplianceEvidenceItem` records.
+        #[clap(long)]
+        evidence: Option<PathBuf>,
+        /// Repository identifier anchored into the pack.
+        #[clap(long, default_value = "local/repository")]
+        repo_id: String,
+        /// Commit SHA (40-hex SHA-1 or 64-hex SHA-256) anchored into the pack.
+        #[clap(long)]
+        commit_sha: Option<String>,
+        /// Hash algorithm for Merkle tree: 'sha256' or 'sha3_256'.
+        #[clap(long, default_value = "sha3_256", value_parser = ["sha256", "sha3_256"])]
+        hash_alg: String,
+        /// Optional output path to write the compiled compliance pack JSON.
+        #[clap(long)]
+        output: Option<PathBuf>,
+    },
+    /// Verify a compiled `decapod.compliance_pack.v1` bundle completely offline.
+    VerifyPack {
+        /// Path to the compiled compliance pack JSON file.
+        #[clap(long)]
+        pack: PathBuf,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
     },
 }
 
@@ -4145,6 +4523,172 @@ pub(crate) enum ObserveCommand {
         /// Explicitly revoked token IDs (`X-Decapod-Token-Id`).
         #[clap(long = "revoked-token-id")]
         revoked_token_ids: Vec<String>,
+    },
+    /// Read-only Commit-Throughline 22-entity 6-stratum Causal Graph projection (decapod.causal-graph.v1, #2446)
+    Graph {
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Optional validated SHA-1 or SHA-256 commit anchor.
+        #[clap(long)]
+        commit: Option<String>,
+        /// Optional stratum filter (repeatable).
+        #[clap(long = "stratum")]
+        strata: Vec<String>,
+        /// Optional entity kind filter (repeatable).
+        #[clap(long = "entity-kind")]
+        entity_kinds: Vec<String>,
+        #[clap(long, default_value_t = 512)]
+        max_nodes: usize,
+        #[clap(long, default_value_t = 1024)]
+        max_edges: usize,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Local-first, zero-egress ingestion of non-authoritative external SDLC observations (#2446)
+    Ingest {
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Read JSON observation envelope from a local file.
+        #[clap(long, conflicts_with = "stdin")]
+        file: Option<PathBuf>,
+        /// Read JSON observation envelope from stdin.
+        #[clap(long, conflicts_with = "file")]
+        stdin: bool,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Physically zero-write causal, epistemic, and delivery inquisition queries (#2447)
+    Inquisition(InquisitionCli),
+    /// Physically zero-write pre-merge counterfactual impact & what-if simulation kernel (#2460)
+    Simulate {
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Optional base Git ref/SHA for read-only diff simulation.
+        #[clap(long)]
+        base: Option<String>,
+        /// Optional head Git ref/SHA for read-only diff simulation.
+        #[clap(long)]
+        head: Option<String>,
+        /// Optional unified diff patch file evaluated purely in memory.
+        #[clap(long)]
+        patch: Option<PathBuf>,
+        /// Optional JSON SimulationRequest file.
+        #[clap(long)]
+        request: Option<PathBuf>,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Verify epistemic honesty and digest integrity of a decapod.simulation-report.v1 artifact (#2460)
+    SimulateVerify {
+        #[clap(long)]
+        report: PathBuf,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+    },
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct InquisitionCli {
+    #[clap(subcommand)]
+    pub command: InquisitionCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum InquisitionCommand {
+    /// Bounded multi-hop blast-radius interrogation across specs, claims, proof gates, IaC, environments, and SLOs (#2447)
+    Impact {
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Target commit, file path, symbol, component, IaC unit, or entity ID (repeatable).
+        #[clap(long = "target")]
+        targets: Vec<String>,
+        /// Optional base Git ref/SHA for base..head diff impact.
+        #[clap(long)]
+        base: Option<String>,
+        /// Optional head Git ref/SHA for base..head diff impact.
+        #[clap(long)]
+        head: Option<String>,
+        #[clap(long, default_value_t = 2)]
+        max_hops: usize,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// 6-bucket epistemic coverage matrix with exact integer denominators and zero synthetic percentages (#2447)
+    Coverage {
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Optional stratum filter (repeatable).
+        #[clap(long = "stratum")]
+        strata: Vec<String>,
+        /// Optional entity kind filter (repeatable).
+        #[clap(long = "entity-kind")]
+        entity_kinds: Vec<String>,
+        /// Optional target commit SHA (40-hex SHA-1 or 64-hex SHA-256).
+        #[clap(long)]
+        commit: Option<String>,
+        /// Optional repository scope path filter (repeatable).
+        #[clap(long = "scope-path")]
+        scope_paths: Vec<String>,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Domain-agnostic SDLC causal attribution with ranked competing hypotheses and CauseUnknown abstention (#2447)
+    RootCause {
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Baseline known-good Git ref or commit anchor.
+        #[clap(long)]
+        baseline: Option<String>,
+        /// Failure/incident Git ref or commit anchor.
+        #[clap(long)]
+        failure: Option<String>,
+        /// Subject identifier for the observed failure, alert, or incident.
+        #[clap(long)]
+        subject: Option<String>,
+        #[clap(long)]
+        baseline_epoch: Option<i64>,
+        #[clap(long)]
+        failure_epoch: Option<i64>,
+        /// Claimed conclusion scope (symbol|file|module|commit|service|iac_stack|environment|fleet).
+        #[clap(long, default_value = "service")]
+        scope: String,
+        /// Claimed conclusion metric (build_success|test_pass_rate|error_rate|latency_slo|availability_slo|drift_state|security_posture|proof_freshness).
+        #[clap(long, default_value = "error_rate")]
+        metric: String,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Trace the 8-link end-to-end custody chain and pin first_broken_link (#2447)
+    DeliveryChain {
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Optional target commit SHA (40-hex SHA-1 or 64-hex SHA-256).
+        #[clap(long)]
+        commit: Option<String>,
+        /// Optional claimed task ID to verify custody linkage.
+        #[clap(long)]
+        task_id: Option<String>,
+        /// Optional deployment environment filter.
+        #[clap(long)]
+        environment: Option<String>,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Compose a zero-transcript PortableContextBundle v2 handoff envelope (#2447)
+    Handoff {
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Optional claimed task ID to focus active custody.
+        #[clap(long)]
+        task_id: Option<String>,
+        /// Optional decide session ID to include ADR rejected alternatives.
+        #[clap(long)]
+        session_id: Option<String>,
+        /// Optional deployment environment filter.
+        #[clap(long)]
+        environment: Option<String>,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
     },
 }
 
@@ -4720,6 +5264,284 @@ pub(crate) struct AnalyzeCli {
     /// Emit an advisory draft capability/spec report in output without writing files.
     #[clap(long = "draft-spec")]
     pub draft_spec: bool,
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct DiscoverCli {
+    /// Target Git repository path to discover (defaults to current working directory).
+    pub path: Option<PathBuf>,
+    /// Output format: text or json.
+    #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+    pub format: String,
+    /// Committed Git revision to inspect (defaults to HEAD).
+    #[clap(long, default_value = "HEAD")]
+    pub rev: String,
+    /// Maximum committed tree entries scanned (1..=200000).
+    #[clap(long, default_value_t = 50_000)]
+    pub max_files: usize,
+    /// Maximum cumulative committed blob bytes inspected (1..=67108864).
+    #[clap(long, default_value_t = 8 * 1024 * 1024)]
+    pub max_bytes: u64,
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct VerifyEnvelopeCli {
+    #[clap(subcommand)]
+    pub command: VerifyEnvelopeCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum VerifyEnvelopeCommand {
+    /// Evaluate a `decapod.verification-envelope.v1` JSON receipt bundle without mutating repository state.
+    Evaluate {
+        /// Path to the verification envelope JSON file.
+        #[clap(long)]
+        input: PathBuf,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Validate a content-addressed `decapod.ai-lineage.v1` AI/ML artifact lineage manifest.
+    #[clap(name = "ai-lineage")]
+    AiLineage {
+        /// Path to the AI/ML lineage manifest JSON file.
+        #[clap(long)]
+        input: PathBuf,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct DataGovCli {
+    #[clap(subcommand)]
+    pub command: DataGovCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum DataGovCommand {
+    /// Classify a schema evolution diff (SQL, Protobuf, OpenAPI 3.x, JSON Schema, GraphQL) fail-closed.
+    #[clap(name = "schema-diff")]
+    SchemaDiff {
+        /// Schema format: sql, protobuf, openapi3, json_schema, or graphql.
+        #[clap(long = "schema-format")]
+        schema_format: String,
+        /// Path to the accepted base schema file.
+        #[clap(long)]
+        before: PathBuf,
+        /// Path to the candidate schema file.
+        #[clap(long)]
+        after: PathBuf,
+        /// Optional sha256:<64-hex> approval receipt digest.
+        #[clap(long)]
+        approval_digest: Option<String>,
+        /// Optional sha256:<64-hex> backup receipt digest.
+        #[clap(long)]
+        backup_receipt_digest: Option<String>,
+        /// Optional expand-contract obligation identifier.
+        #[clap(long)]
+        expand_contract_id: Option<String>,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Classify field names strictly via metadata against `.decapod/data-catalog.toml` (zero row sampling).
+    Classify {
+        /// Optional explicit data-catalog TOML path (defaults to .decapod/data-catalog.toml if present).
+        #[clap(long)]
+        catalog: Option<PathBuf>,
+        /// Comma-separated field names to classify.
+        #[clap(long)]
+        fields: String,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Audit declared sinks and repo-local egress allowlists strictly via metadata (zero row sampling).
+    #[clap(name = "egress-audit")]
+    EgressAudit {
+        /// Optional explicit data-catalog TOML path.
+        #[clap(long)]
+        catalog: Option<PathBuf>,
+        /// Path to a JSON file containing declared `SinkBinding` entries.
+        #[clap(long)]
+        sinks: PathBuf,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct MeterCli {
+    #[clap(subcommand)]
+    pub command: MeterCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum MeterCommand {
+    /// Normalize and validate commit-correlated exact-integer resource counters (zero floats).
+    Record {
+        /// Path to a JSON payload with `correlation` and `counters`.
+        #[clap(long)]
+        input: PathBuf,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Ingest vendor-neutral FinOps FOCUS 1.0 / OpenCost usage JSON into `decapod.resource-metering.v1`.
+    #[clap(name = "ingest-focus")]
+    IngestFocus {
+        /// Path to a JSON array of `FocusUsageRecord` entries.
+        #[clap(long)]
+        input: PathBuf,
+        /// 40-char lowercase hex commit SHA.
+        #[clap(long)]
+        commit_sha: String,
+        /// Optional branch name.
+        #[clap(long)]
+        branch: Option<String>,
+        /// Optional release tag.
+        #[clap(long)]
+        tag: Option<String>,
+        /// Optional IaC apply reference.
+        #[clap(long)]
+        iac_apply_ref: Option<String>,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Render a validated exact-integer resource metering report without mutating state.
+    Report {
+        /// Path to a `decapod.resource-metering.v1` JSON report.
+        #[clap(long)]
+        input: PathBuf,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Compare candidate vs base exact-integer resource metering reports for regressions.
+    #[clap(name = "regression-check")]
+    RegressionCheck {
+        /// Path to base commit `decapod.resource-metering.v1` JSON report.
+        #[clap(long)]
+        base: PathBuf,
+        /// Path to candidate commit `decapod.resource-metering.v1` JSON report.
+        #[clap(long)]
+        candidate: PathBuf,
+        /// Maximum tolerated regression in basis points (default 1000 = 10%).
+        #[clap(long, default_value_t = 1_000)]
+        max_regression_bps: u32,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct IdentityCli {
+    #[clap(subcommand)]
+    pub command: IdentityCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum IdentityCommand {
+    /// Validate a `decapod.principal.v1` descriptor (zero static keys on NHI, leases, revocation fencing).
+    Principal {
+        /// Path to a principal descriptor JSON file.
+        #[clap(long)]
+        input: PathBuf,
+        /// Authoritative current Unix timestamp in seconds.
+        #[clap(long)]
+        now_unix: u64,
+        /// Minimum valid monotonic revocation epoch floor.
+        #[clap(long, default_value_t = 0)]
+        min_revocation_epoch: u64,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Evaluate a compositional RBAC + ABAC + ReBAC authorization request fail-closed.
+    Authz {
+        /// Path to a `CompositionalAuthzRequest` JSON file.
+        #[clap(long)]
+        input: PathBuf,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Validate inbound/outbound OIDC/SAML/SPIFFE/X.509 federation claims metadata (zero static secrets).
+    Federation {
+        /// Path to a `FederationDescriptor` JSON file.
+        #[clap(long)]
+        input: PathBuf,
+        /// Authoritative current Unix timestamp in seconds.
+        #[clap(long)]
+        now_unix: u64,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct ScorecardCli {
+    #[clap(subcommand)]
+    pub command: ScorecardCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum ScorecardCommand {
+    /// Evaluate evidence-backed engineering maturity scorecard read-only (`grants_readiness=false`).
+    #[clap(name = "evaluate", visible_alias = "eval")]
+    Evaluate {
+        /// Repository root directory (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Optional path to a declarative rubric file (TOML or JSON).
+        #[clap(long)]
+        rubric: Option<PathBuf>,
+        /// Optional path to a JSON array of digested `RuleEvidenceInput` observations.
+        #[clap(long)]
+        evidence: Option<PathBuf>,
+        /// Optional minimum required maturity tier policy (`bronze|silver|gold|platinum`).
+        #[clap(long)]
+        min_tier: Option<String>,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Explain per-rule scorecard verdicts, evidence digests, and missing-proof remediation hints.
+    Explain {
+        /// Repository root directory (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Optional path to a declarative rubric file (TOML or JSON).
+        #[clap(long)]
+        rubric: Option<PathBuf>,
+        /// Optional path to a JSON array of digested `RuleEvidenceInput` observations.
+        #[clap(long)]
+        evidence: Option<PathBuf>,
+        /// Optional rule ID filter.
+        #[clap(long)]
+        rule: Option<String>,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Inspect the active declarative production-readiness rubric schema without mutating state.
+    Rubric {
+        /// Repository root directory (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Optional path to a declarative rubric file (TOML or JSON).
+        #[clap(long)]
+        rubric: Option<PathBuf>,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
 }
 
 #[derive(clap::Args, Debug)]

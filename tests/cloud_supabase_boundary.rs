@@ -430,7 +430,9 @@ mod enabled {
             "assignee": if status == "open" { "" } else { "supabase-proof" },
             "scope": "root",
             "dir_path": "", "priority": "medium", "category": "",
-            "tags": "cloud, supabase", "created_at": "2026-01-01T00:00:00Z",
+            "tags": "cloud, supabase", "ref": "", "component": "",
+            "depends_on": "", "blocks": "", "intent_anchor": "",
+            "created_at": "2026-01-01T00:00:00Z",
             "updated_at": "2026-01-01T00:00:01Z", "version": version
         })
     }
@@ -590,7 +592,7 @@ mod enabled {
                 assert_eq!(operations[2]["kind"], "read");
                 let expected_sql = match operation {
                     "add" => {
-                        "INSERT INTO tasks (repo_id, id, hash, title, description, tags, owner, status, dir_path, scope, priority, category, assigned_to, created_at, updated_at, version) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $14, 1)"
+                        "INSERT INTO tasks (repo_id, id, hash, title, description, tags, owner, status, dir_path, scope, priority, category, \"ref\", component, depends_on, blocks, intent_anchor, assigned_to, created_at, updated_at, version) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $19, 1)"
                     }
                     "claim" => {
                         "UPDATE tasks SET status = 'in_progress', assigned_to = $1, assigned_at = $2, updated_at = $2, version = COALESCE(version, 1) + 1 WHERE id = $3 AND status IN ('open', 'pending') AND (assigned_to = '' OR assigned_to IS NULL)"
@@ -616,7 +618,7 @@ mod enabled {
                 );
                 assert_eq!(
                     operations[2]["sql"],
-                    "SELECT repo_id, id, hash, title, description, status, assigned_to AS assignee, scope, dir_path, priority, category, tags, created_at, updated_at, version FROM tasks WHERE id = $1"
+                    "SELECT repo_id, id, hash, title, description, status, assigned_to AS assignee, scope, dir_path, priority, category, tags, \"ref\", component, depends_on, blocks, intent_anchor, created_at, updated_at, version FROM tasks WHERE id = $1"
                 );
                 let id = operations[2]["params"][0].as_str().unwrap();
                 assert!(!id.is_empty());
@@ -638,13 +640,19 @@ mod enabled {
                 let params = operations[0]["params"].as_array().unwrap();
                 match operation {
                     "add" => {
-                        assert_eq!(params.len(), 14);
+                        assert_eq!(params.len(), 19);
                         assert!(id.starts_with("todo_"));
                         assert_eq!(params[0], "example/supabase-proof");
                         assert_eq!(params[1], id);
                         assert_eq!(params[3], "Supabase command fixture");
                         assert_eq!(params[7], "open");
-                        assert_eq!(&params[13], timestamp);
+                        assert_eq!(params[12], "");
+                        assert_eq!(params[13], "");
+                        assert_eq!(params[14], "");
+                        assert_eq!(params[15], "");
+                        assert_eq!(params[16], "");
+                        assert_eq!(params[17], "");
+                        assert_eq!(&params[18], timestamp);
                         assert_eq!(payload["title"], "Supabase command fixture");
                         assert_eq!(payload["status"], "open");
                         assert_eq!(payload["request_fingerprint"].as_str().unwrap().len(), 64);

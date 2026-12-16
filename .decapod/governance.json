@@ -1087,6 +1087,16 @@
         "tests/doc_alignment.rs",
         "tests/enterprise_auth_effective_config_2483.rs"
       ]
+    },
+    {
+      "id": "chk_2483_merge_aa735381d",
+      "summary": "Merge origin/master (aa735381d, PR #2485) into #2483 enterprise auth & effective config branch, regenerate command-contracts.md, and refresh living specs",
+      "input_digest": "sha256:6ea5d31761a7f76450dfc8affc777a5dab3fd118070a93159897d3f7f93209a7",
+      "proof_refs": [
+        "tests/agent_interop_conformance.rs",
+        "tests/doc_alignment.rs",
+        "tests/enterprise_auth_effective_config_2483.rs"
+      ]
     }
   ],
   "intents": {

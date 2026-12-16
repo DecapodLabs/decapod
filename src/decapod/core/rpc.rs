@@ -186,6 +186,36 @@ pub struct TodoAddParams {
     pub parent: Option<String>,
     #[serde(default)]
     pub one_shot: i32,
+    #[serde(default)]
+    pub external_intent_uri: Option<String>,
+    #[serde(default)]
+    pub sync_policy: Option<String>,
+}
+
+/// Fail-closed intent intake (`decapod.intent.intake.v1`) with optional bound task creation (#2464).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct IntentIntakeParams {
+    pub external_intent_uri: String,
+    pub prompt_text: String,
+    #[serde(default)]
+    pub submitted_by_principal: Option<String>,
+    #[serde(default)]
+    pub sync_policy: Option<String>,
+    #[serde(default)]
+    pub create_task: bool,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub description: Option<String>,
+    #[serde(default = "default_todo_priority")]
+    pub priority: String,
+    #[serde(default)]
+    pub tags: String,
+    #[serde(default)]
+    pub scope: String,
+    #[serde(default)]
+    pub dir: Option<String>,
 }
 
 fn default_todo_priority() -> String {
@@ -321,6 +351,9 @@ pub struct ContextResolveParams {
     pub as_of: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub evidence_plan: Option<serde_json::Value>,
+    /// Optional bounded zero-write inquisition queries evaluated and embedded in the context result (#2447).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub inquisition_queries: Option<Vec<crate::core::inquisition::InquisitionQuerySpec>>,
     #[serde(default)]
     pub tier: Option<ContextProjectionTier>,
     #[serde(default)]
@@ -344,6 +377,9 @@ pub struct ContextResolveResult {
     pub authority_chain: Option<crate::core::org_overlay::AuthorityChainProvenance>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub evidence_query: Option<crate::core::evidence_query::EvidenceQueryResult>,
+    /// Optional bounded zero-write inquisition envelopes embedded when `inquisition_queries` is requested (#2447).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub inquisition_results: Vec<crate::core::inquisition::InquisitionEnvelope>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub omitted_sections: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -568,6 +604,45 @@ pub struct VerifyLaneReplayParams {
         Option<crate::core::deterministic_verification::CurrentVerificationContext>,
 }
 
+/// Parameters for zero-write pre-merge counterfactual simulation (`inquisition.simulate`, `#2460`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct InquisitionSimulateParams {
+    #[serde(default)]
+    pub request: crate::core::counterfactual_sim::SimulationRequest,
+    #[serde(default)]
+    pub scan_workspace: bool,
+}
+
+/// Parameters for policy-bounded autonomous maintenance evaluation (`maintenance.evaluate`, `#2461`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MaintenanceEvaluateParams {
+    pub contract: crate::core::maintenance_program::MaintenanceProgramContract,
+    pub state: crate::core::maintenance_program::MaintenanceExecutionState,
+    pub candidate: crate::core::maintenance_program::MaintenanceCandidateProposal,
+}
+
+/// Parameters for formal verification proof-artifact evaluation (`verify.lane.formal`, `#2462`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VerifyLaneFormalParams {
+    pub artifact: crate::core::formal_proof::FormalProofArtifact,
+    pub context: crate::core::formal_proof::FormalVerificationContext,
+}
+
+/// Parameters for offline federated PQ attestation & archival seal verification (`attest.verify_upstream`, `#2463`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AttestVerifyUpstreamParams {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attestation: Option<crate::core::pq_archival_seal::FederatedAttestationEnvelope>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub archival_seal: Option<crate::core::pq_archival_seal::ArchivalCustodySeal>,
+    #[serde(default)]
+    pub policy: crate::core::pq_archival_seal::OfflineTrustPolicy,
+}
+
 /// Parameters for read-only, session-free `auth.status` inspection (`#2483`).
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
@@ -668,6 +743,70 @@ pub struct ActionAuditParams {
     /// Optional claimed task ID for audit binding.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub task_id: Option<String>,
+}
+
+/// Parameters for `secret.ref.list` (`#2449`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct SecretRefListParams {
+    pub registry_path: String,
+}
+
+/// Parameters for `secret.ref.inspect` (`#2449`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct SecretRefInspectParams {
+    pub registry_path: String,
+    pub secret_ref_id: String,
+}
+
+/// Parameters for `secret.ref.drift` (`#2449`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct SecretRefDriftParams {
+    pub registry_path: String,
+    #[serde(default)]
+    pub referenced_ids: Vec<String>,
+    #[serde(default)]
+    pub observations: Vec<crate::core::secret_registry::TargetSecretObservation>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub now_epoch: Option<u64>,
+}
+
+/// Parameters for `ext.verify` (`#2450`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExtVerifyParams {
+    pub manifest: crate::core::extension_sdk::ExtensionManifest,
+}
+
+/// Parameters for `crypto.cbom` (`#2454`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CryptoCbomParams {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_files: Option<usize>,
+}
+
+/// Parameters for `compliance.check` (`#2454`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ComplianceCheckParams {
+    pub framework_id: String,
+    pub revision_anchor: crate::core::crypto_agility::DualGitCommitAnchor,
+    #[serde(default)]
+    pub evidence: Vec<crate::core::compliance_pack::ComplianceEvidenceItem>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compiled_at_epoch: Option<u64>,
+}
+
+/// Parameters for `compliance.verify_pack` (`#2454`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ComplianceVerifyPackParams {
+    pub pack: crate::core::compliance_pack::CompliancePack,
 }
 
 fn default_counterexample_policy_mode() -> crate::core::counterexample::PolicyEnforcementMode {
@@ -1320,6 +1459,123 @@ pub struct CloudUpgradesParams {
     pub upgrade_id: Option<String>,
 }
 
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ObserveGroupConvergenceParams {
+    #[serde(default)]
+    pub manifest_path: Option<String>,
+    #[serde(default)]
+    pub workspace_root: Option<String>,
+    #[serde(default)]
+    pub observed_edge_pins: std::collections::BTreeMap<String, String>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ObserveGroupBlastRadiusParams {
+    pub repo: String,
+    #[serde(default)]
+    pub max_hops: Option<usize>,
+    #[serde(default)]
+    pub manifest_path: Option<String>,
+    #[serde(default)]
+    pub workspace_root: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ObserveGroupLineageParams {
+    pub repo: String,
+    #[serde(default)]
+    pub max_hops: Option<usize>,
+    #[serde(default)]
+    pub manifest_path: Option<String>,
+    #[serde(default)]
+    pub workspace_root: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct GroupVerifyReceiptParams {
+    pub receipt: crate::core::federation_group::CrossRepoReceiptRef,
+    #[serde(default)]
+    pub upstream_payload_utf8: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ObserveSupplyChainParams {
+    #[serde(default)]
+    pub dir: Option<String>,
+    #[serde(default)]
+    pub repo_id: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct SupplyChainVerifyParams {
+    pub provenance: crate::core::supply_chain::SupplyChainProvenanceV1,
+    pub expected_anchor: crate::core::supply_chain::SupplyChainRepoAnchor,
+    #[serde(default)]
+    pub trusted_public_key_hex: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct SupplyChainBindRuntimeParams {
+    pub binding: crate::core::supply_chain::SupplyChainRuntimeDigestV1,
+    pub expected_anchor: crate::core::supply_chain::SupplyChainRepoAnchor,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct FleetCapsuleDriftParams {
+    pub hydrated: crate::core::fleet_workforce::HydratedCapsuleSnapshot,
+    pub current: crate::core::fleet_workforce::CurrentRepoContextState,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct FleetHandoffVerifyParams {
+    pub envelope: crate::core::fleet_workforce::HandoffEnvelopeV2,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct FleetPostmortemProposeParams {
+    pub incident: crate::core::fleet_workforce::IncidentRootCauseBundle,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct DeliveryPolicyEvaluateParams {
+    pub policy: crate::core::delivery_execution::DeliveryPolicyV1,
+    pub anchor: crate::core::delivery_execution::DeliveryRepoAnchor,
+    pub environment: String,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct DeliveryExecutorDispatchParams {
+    pub policy: crate::core::delivery_execution::DeliveryPolicyV1,
+    pub request: crate::core::delivery_execution::DeliveryExecutionRequest,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct DeliveryReadbackReconcileParams {
+    pub expected_anchor: crate::core::delivery_execution::DeliveryRepoAnchor,
+    #[serde(default)]
+    pub expected_artifact_digest: Option<String>,
+    pub observation: crate::core::delivery_execution::ReadbackTransportObservation,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct DeliveryReceiptVerifyParams {
+    pub receipts: Vec<crate::core::delivery_execution::DeliveryReceiptV1>,
+}
+
 pub fn default_request_id() -> String {
     crate::core::ulid::new_ulid()
 }
@@ -1859,6 +2115,12 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "intent.intake".to_string(),
+                description: "Validate and admit a vendor-neutral external intent URI (decapod.intent.intake.v1) with fail-closed prompt-safety evaluation and optional task binding (#2464)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "validate.run".to_string(),
                 description: "Run deterministic validation gates".to_string(),
                 stability: "stable".to_string(),
@@ -1921,6 +2183,48 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "secret.ref.list".to_string(),
+                description: "List validated zero-plaintext decapod.secret.ref.v1 references (#2449)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "secret.ref.inspect".to_string(),
+                description: "Inspect metadata of one validated zero-plaintext secret reference (#2449)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "secret.ref.drift".to_string(),
+                description: "Classify static-vs-target secret drift across all 7 deterministic classes (#2449)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "ext.verify".to_string(),
+                description: "Verify decapod.extension-manifest.v1 manifests against adversarial SSRF, canary, and grants_readiness invariants (#2450)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "crypto.cbom".to_string(),
+                description: "Run a zero-write deterministic repository CBOM inventory (decapod.cbom.v1) for PQC readiness (#2454)".to_string(),
+                stability: "beta".to_string(),
+                cost: "bounded_scan".to_string(),
+            },
+            Capability {
+                name: "compliance.check".to_string(),
+                description: "Evaluate declarative framework controls into a Merkle-rooted decapod.compliance_pack.v1 (#2454)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "compliance.verify_pack".to_string(),
+                description: "Verify a decapod.compliance_pack.v1 bundle completely offline (#2454)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "auth.status".to_string(),
                 description:
                     "Inspect enterprise workforce and non-human agent auth status read-only with zero writes, zero egress, and zero plaintext tokens (#2483)"
@@ -1972,6 +2276,38 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 name: "verify.lane.replay".to_string(),
                 description:
                     "Verify deterministic replayability of persisted verification-lane evidence separating reproducibility from correctness (#2380)"
+                        .to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "inquisition.simulate".to_string(),
+                description:
+                    "Deterministic zero-write pre-merge counterfactual impact and what-if simulation kernel emitting non-authoritative estimates (#2460)"
+                        .to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "maintenance.evaluate".to_string(),
+                description:
+                    "Policy-bounded autonomous maintenance program contract and candidate evaluator with circuit breakers and auto_merged=false (#2461)"
+                        .to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "verify.lane.formal".to_string(),
+                description:
+                    "Formal verification and machine-checked proof artifact verifier (Kani/TLA+/Verus/Lean/property-symbolic) with 5-way outcome honesty (#2462)"
+                        .to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "attest.verify_upstream".to_string(),
+                description:
+                    "Offline cryptographic verifier for federated post-quantum attestations and 30-year hash-chained archival custody seals (#2463)"
                         .to_string(),
                 stability: "beta".to_string(),
                 cost: "low".to_string(),
@@ -2270,6 +2606,168 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
             Capability {
                 name: "observe.evidence_ref".to_string(),
                 description: "Read-only bounded logical evidence reference and historical accepted-branch revision resolution with fail-closed scope/authority checks (#2127)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "observe.discover".to_string(),
+                description: "Read-only zero-egress committed-tree repository discovery of languages, build systems, CI, IaC, migrations, API specs, secret key names, and baseline static CBOM (#2458)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "observe.causal_graph".to_string(),
+                description: "Read-only Commit-Throughline 22-entity 6-stratum Causal SDLC Evidence Graph projection (decapod.causal-graph.v1, #2446)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "observe.ingest".to_string(),
+                description: "Local-first, zero-egress ingestion of bounded, secret-redacted non-authoritative external SDLC observations keyed by (extension_id, subject_key) (#2446)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "inquisition.impact".to_string(),
+                description: "Zero-write bounded multi-hop blast-radius interrogation across specs, requirements, claims, proof gates, IaC, environments, and SLOs (#2447)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "inquisition.coverage".to_string(),
+                description: "Zero-write 6-bucket epistemic coverage matrix with exact integer denominators and zero synthetic percentages (#2447)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "inquisition.root_cause".to_string(),
+                description: "Zero-write domain-agnostic SDLC causal attribution correlating baseline A to failure B with competing hypotheses and CauseUnknown abstention (#2447)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "inquisition.delivery_chain".to_string(),
+                description: "Zero-write 8-link end-to-end custody chain grading with deterministic first_broken_link pinning (#2447)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "inquisition.handoff".to_string(),
+                description: "Zero-write, zero-transcript PortableContextBundle v2 handoff composition carrying intent, anchor, claims, rejected alternatives, assumptions, delivery state, and LCM summary handles (#2447)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "observe.group.convergence".to_string(),
+                description: "Read-only local-first cross-repo contract convergence and release-train stage evaluation with independent per-repo watermarks (#2448)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "observe.group.blast_radius".to_string(),
+                description: "Read-only bounded (<= 4 hops) transitive cross-repo impact projection (#2448)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "observe.group.lineage".to_string(),
+                description: "Read-only bounded (<= 4 hops) upstream/downstream cross-repo dependency lineage projection (#2448)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "group.verify_receipt".to_string(),
+                description: "Verify a CrossRepoReceiptRef enforcing grants_downstream_readiness=false non-spoofing invariants (#2448)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "observe.supply_chain".to_string(),
+                description: "Zero-egress local static SBOM and bounded supply-chain observation unit emitter (#2451)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "supply_chain.verify".to_string(),
+                description: "Verify SLSA/in-toto/Sigstore provenance envelopes under non-collapsing 7-state provenance taxonomy (#2451)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "supply_chain.bind_runtime".to_string(),
+                description: "Verify observed runtime workload digest against expected accepted release digest (#2451)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "fleet.capsule_drift".to_string(),
+                description: "Emit a ContextCapsuleDriftReceipt detecting base-commit, living-spec, policy, and interface drift (#2455)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "fleet.handoff.verify".to_string(),
+                description: "Verify bounded (<= 256 KiB) zero-transcript decapod.handoff-envelope.v2 packets with Yielded lease fencing (#2455)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "fleet.postmortem.propose".to_string(),
+                description: "Generate a proposal-only decapod.postmortem.v1 linking incidents to counterexamples, spec diffs, and remediation todos (#2455)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "delivery.policy.evaluate".to_string(),
+                description: "Evaluate decapod.delivery.policy.v1 effective mode (observe_only | operator_governed_execute | autonomous_hook_delivery) with kill-switch (#2457)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "delivery.executor.dispatch".to_string(),
+                description: "Admit and scrub a 5-verb BYO delivery executor invocation enforcing observe_only refusal, validate proof, and action admission (#2457)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "delivery.readback.reconcile".to_string(),
+                description: "Reconcile independent executor readback failing closed to unknown_outcome on transport ambiguity (#2457)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "delivery.receipt.verify".to_string(),
+                description: "Verify hash-chained decapod.delivery.receipt.v1 ledgers enforcing grants_readiness=false (#2457)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "verify.envelope.evaluate".to_string(),
+                description: "Read-only verification depth envelopes (flakiness, mutation/fuzz, hardware-pinned perf, 5-state chaos/DR) and AI/ML artifact lineage gates (#2452)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "data_gov.evaluate".to_string(),
+                description: "Read-only deterministic schema-evolution compatibility proofs and zero-row-sampling PII/egress data governance (#2453)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "observe.resource_accounting".to_string(),
+                description: "Read-only vendor-neutral exact-integer commit-correlated resource metering and regression evaluation (#2453)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "identity.authz.evaluate".to_string(),
+                description: "Read-only Human/Non-Human principal contract, compositional RBAC/ABAC/ReBAC, and bidirectional OIDC/SPIFFE federation validation (#2456)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "observe.scorecard".to_string(),
+                description: "Read-only evidence-backed engineering maturity scorecards over declarative production-readiness rubrics (#2459)".to_string(),
                 stability: "beta".to_string(),
                 cost: "low".to_string(),
             },
@@ -2953,7 +3451,8 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
 }
 
 fn is_read_only_rpc_op(op: &str) -> bool {
-    op.starts_with("observe.")
+    (op.starts_with("observe.") && op != "observe.ingest")
+        || op.starts_with("inquisition.")
         || matches!(
             op,
             "workspace.status"
@@ -2990,12 +3489,36 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "action.matrix"
                 | "action.status"
                 | "action.audit"
+                | "secret.ref.list"
+                | "secret.ref.inspect"
+                | "secret.ref.drift"
+                | "ext.verify"
+                | "crypto.cbom"
+                | "compliance.check"
+                | "compliance.verify_pack"
                 | "verify.lane.capabilities"
                 | "verify.lane.inspect"
                 | "verify.lane.replay"
+                | "verify.envelope.evaluate"
+                | "data_gov.evaluate"
+                | "identity.authz.evaluate"
+                | "verify.lane.formal"
+                | "inquisition.simulate"
+                | "maintenance.evaluate"
+                | "attest.verify_upstream"
                 | "cloud.orgs"
                 | "cloud.projection.status"
                 | "cloud.projection.readback"
+                | "group.verify_receipt"
+                | "supply_chain.verify"
+                | "supply_chain.bind_runtime"
+                | "fleet.capsule_drift"
+                | "fleet.handoff.verify"
+                | "fleet.postmortem.propose"
+                | "delivery.policy.evaluate"
+                | "delivery.executor.dispatch"
+                | "delivery.readback.reconcile"
+                | "delivery.receipt.verify"
                 | "auth.status"
                 | "auth.whoami"
                 | "config.effective"
