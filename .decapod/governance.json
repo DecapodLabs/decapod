@@ -1232,6 +1232,11 @@
       "id": "refresh-specs-after-cargo-debug",
       "summary": "Refresh generated spec projections after .cargo/config.toml line-tables-only update",
       "input_digest": "sha256:cabedf22d1a95c5baf6c4afd9cd2d7ced00b9925bd5cdaf38a775f7b8d9069a6"
+    },
+    {
+      "id": "rebind-train2-spec-reviews-cargo-debug",
+      "summary": "Re-bind all 4 canonical spec reviews to final Train 2 diff fingerprint",
+      "input_digest": "sha256:3a14ffb5b33dff9b07a6e1e51547ea9b12e7bc814dfbe990d29558d14df35a5e"
     }
   ],
   "intents": {
@@ -1277,7 +1282,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Authored architecture prose updated across merged roadmap waves 1-6, eval PR #2426, and dactyl-db =0.29.0 upgrade.",
           "reviewed_code_fingerprint": "da23744542225ce36ce419b56e4c2926503d88bd550fb852beb4a66ef4e395aa",
-          "reviewed_diff_fingerprint": "f0190e8a5b052f6e743d4a3df92492a216d71d3472d32ddc5cd84a6c3299b958",
+          "reviewed_diff_fingerprint": "21e579a6eb118b11aad6d869f975ab29c08c9b6da2d860214fc362555314e6fb",
           "spec_material_hash": "e76b0af4e24136fe2753c3c82f53ef9648ce41a4d7b430fd1788a66aae514609"
         },
         {
@@ -1285,7 +1290,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Authored CLI/RPC interface prose updated across merged roadmap waves 1-6 and eval PR #2426.",
           "reviewed_code_fingerprint": "da23744542225ce36ce419b56e4c2926503d88bd550fb852beb4a66ef4e395aa",
-          "reviewed_diff_fingerprint": "f0190e8a5b052f6e743d4a3df92492a216d71d3472d32ddc5cd84a6c3299b958",
+          "reviewed_diff_fingerprint": "21e579a6eb118b11aad6d869f975ab29c08c9b6da2d860214fc362555314e6fb",
           "spec_material_hash": "a9d94b0acdeb6622f1b69efd71cc0536586da99191c275fad27e7df6b0f406a2"
         },
         {
@@ -1293,7 +1298,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Authored operational prose updated for Horizon-1 waves and v0.193.3 release.yml V3 QEMU arm64 activation.",
           "reviewed_code_fingerprint": "da23744542225ce36ce419b56e4c2926503d88bd550fb852beb4a66ef4e395aa",
-          "reviewed_diff_fingerprint": "f0190e8a5b052f6e743d4a3df92492a216d71d3472d32ddc5cd84a6c3299b958",
+          "reviewed_diff_fingerprint": "21e579a6eb118b11aad6d869f975ab29c08c9b6da2d860214fc362555314e6fb",
           "spec_material_hash": "9415bcf2bacf4892b44e56f4a3ec954ce1d2c934e855510d1f77a3e69b760821"
         },
         {
@@ -1301,7 +1306,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Authored security prose updated across merged waves 3-6 (secrets, confinement, PQC CBOM, authz, archival custody).",
           "reviewed_code_fingerprint": "da23744542225ce36ce419b56e4c2926503d88bd550fb852beb4a66ef4e395aa",
-          "reviewed_diff_fingerprint": "f0190e8a5b052f6e743d4a3df92492a216d71d3472d32ddc5cd84a6c3299b958",
+          "reviewed_diff_fingerprint": "21e579a6eb118b11aad6d869f975ab29c08c9b6da2d860214fc362555314e6fb",
           "spec_material_hash": "005abe14396baad3d6d9c9269b7fc03301a1cfef7db4e85e414d448abe31854f"
         }
       ],
@@ -1313,7 +1318,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797430172Z"
+      "updated_at": "1797433694Z"
     },
     "trajectory": {
       "active_boundaries": [
