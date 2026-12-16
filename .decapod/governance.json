@@ -1075,6 +1075,11 @@
       "id": "test-release-v3-qemu-digest",
       "summary": "Add unit test verifying GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 admission preserves PR obligations and exclusions",
       "input_digest": "sha256:2539e1335149539cd3e56333d19d3ee4ebce61d4d74a9a905105e781db6a7d72"
+    },
+    {
+      "id": "update-operations-spec-release-v3",
+      "summary": "Document GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 admission in .decapod/managed/specs/OPERATIONS.md",
+      "input_digest": "sha256:27dd6cfd88185cad8359efb44269d61f30f469093b6837505e51e94cfff8f386"
     }
   ],
   "intents": {
