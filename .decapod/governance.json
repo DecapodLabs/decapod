@@ -1130,6 +1130,11 @@
       "id": "update-config-reviewed-sources-v3",
       "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for activated release.yml V3 (sha256:12b82474)",
       "input_digest": "sha256:6b3268638e689731dd5c95331092d3d10180e44a2e9d50272ca12f57e7c54903"
+    },
+    {
+      "id": "align-release-fixture-v3",
+      "summary": "Mirror docker/setup-qemu-action@v3 step in tests/fixtures/release_pinned_preparation.yml artifact_jobs",
+      "input_digest": "sha256:fd3e0d55e702e6f5185f1cd906b82542ce2b940b50b2d21ac16e56a87b72a4c0"
     }
   ],
   "intents": {
