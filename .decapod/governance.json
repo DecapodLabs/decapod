@@ -1212,6 +1212,11 @@
       "id": "refresh-specs-after-dactyl-0290",
       "summary": "Refresh generated spec projections and manifest after dactyl-db 0.29.0 upgrade",
       "input_digest": "sha256:4d6356a3891f29e92fe29ac5535f1a9295f282e9affcf03fc0a453d49cb0352a"
+    },
+    {
+      "id": "rebind-train2-spec-reviews-dactyl-0290",
+      "summary": "Re-bind all 4 canonical spec reviews to final Train 2 diff fingerprint with dactyl-db 0.29.0",
+      "input_digest": "sha256:7f7c8fdb09627c272441fb1a9249ea0e31a1791f827d7cc128647613b43ccb70"
     }
   ],
   "intents": {
@@ -1255,33 +1260,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Authored architecture prose updated across merged roadmap waves 1-6 and eval PR #2426.",
-          "reviewed_code_fingerprint": "2b62ddc431353c13c26912f1d7da7813068b3690f32780b5827f5877500c9d50",
-          "reviewed_diff_fingerprint": "6c008db73213572f657b214adfd75dbc8cecb5d1503c7b33d24eb8026650a8ba",
-          "spec_material_hash": "52f7e58ed50bffa6810696a95bde77228982c6ef4d4d62548452218302eaf03f"
+          "reason": "Authored architecture prose updated across merged roadmap waves 1-6, eval PR #2426, and dactyl-db =0.29.0 upgrade.",
+          "reviewed_code_fingerprint": "da23744542225ce36ce419b56e4c2926503d88bd550fb852beb4a66ef4e395aa",
+          "reviewed_diff_fingerprint": "f0190e8a5b052f6e743d4a3df92492a216d71d3472d32ddc5cd84a6c3299b958",
+          "spec_material_hash": "e76b0af4e24136fe2753c3c82f53ef9648ce41a4d7b430fd1788a66aae514609"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Authored CLI/RPC interface prose updated across merged roadmap waves 1-6 and eval PR #2426.",
-          "reviewed_code_fingerprint": "2b62ddc431353c13c26912f1d7da7813068b3690f32780b5827f5877500c9d50",
-          "reviewed_diff_fingerprint": "6c008db73213572f657b214adfd75dbc8cecb5d1503c7b33d24eb8026650a8ba",
+          "reviewed_code_fingerprint": "da23744542225ce36ce419b56e4c2926503d88bd550fb852beb4a66ef4e395aa",
+          "reviewed_diff_fingerprint": "f0190e8a5b052f6e743d4a3df92492a216d71d3472d32ddc5cd84a6c3299b958",
           "spec_material_hash": "a9d94b0acdeb6622f1b69efd71cc0536586da99191c275fad27e7df6b0f406a2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Authored operational prose updated for Horizon-1 waves and v0.193.3 release.yml V3 QEMU arm64 activation.",
-          "reviewed_code_fingerprint": "2b62ddc431353c13c26912f1d7da7813068b3690f32780b5827f5877500c9d50",
-          "reviewed_diff_fingerprint": "6c008db73213572f657b214adfd75dbc8cecb5d1503c7b33d24eb8026650a8ba",
+          "reviewed_code_fingerprint": "da23744542225ce36ce419b56e4c2926503d88bd550fb852beb4a66ef4e395aa",
+          "reviewed_diff_fingerprint": "f0190e8a5b052f6e743d4a3df92492a216d71d3472d32ddc5cd84a6c3299b958",
           "spec_material_hash": "9415bcf2bacf4892b44e56f4a3ec954ce1d2c934e855510d1f77a3e69b760821"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Authored security prose updated across merged waves 3-6 (secrets, confinement, PQC CBOM, authz, archival custody).",
-          "reviewed_code_fingerprint": "2b62ddc431353c13c26912f1d7da7813068b3690f32780b5827f5877500c9d50",
-          "reviewed_diff_fingerprint": "6c008db73213572f657b214adfd75dbc8cecb5d1503c7b33d24eb8026650a8ba",
+          "reviewed_code_fingerprint": "da23744542225ce36ce419b56e4c2926503d88bd550fb852beb4a66ef4e395aa",
+          "reviewed_diff_fingerprint": "f0190e8a5b052f6e743d4a3df92492a216d71d3472d32ddc5cd84a6c3299b958",
           "spec_material_hash": "005abe14396baad3d6d9c9269b7fc03301a1cfef7db4e85e414d448abe31854f"
         }
       ],
@@ -1293,7 +1298,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797424854Z"
+      "updated_at": "1797430172Z"
     },
     "trajectory": {
       "active_boundaries": [
