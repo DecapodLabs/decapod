@@ -1135,6 +1135,15 @@
       "id": "observation-8",
       "summary": "merge: reconcile origin/master (17a517289188) managed spec projections and governance journal",
       "input_digest": "sha256:8dfcfb3e46f662d11eec6a5c64ef805af37a478ac2654355f1a145b6894ebbad"
+    },
+    {
+      "id": "observation-9",
+      "summary": "Refresh v0.193.3 release projections and bind spec reviews to the accepted comparison",
+      "input_digest": "sha256:8b08c4c71e171f6b1b11a2e2b1c9a502ac2d11914f7202056f943b239493dae0",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod"
+      ]
     }
   ],
   "intents": {
@@ -1178,33 +1187,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed ARCHITECTURE after merging #2480. The accepted release guidance remains intact, and the observation contract still distinguishes scope, assignment, readiness and missing evidence for #2475 through #2479.",
-          "reviewed_code_fingerprint": "2614788719c8b772a2f824bac8ea6b5c2fe37f1811aed3f3ed0794ff93e7d287",
-          "reviewed_diff_fingerprint": "bfde4532486032265dad514b4d9e32eba6b4f41ff101c620afceb3443446cd16",
+          "reason": "Rechecked ARCHITECTURE against the accepted v0.193.3 release merge. Source and work-claim reads retain explicit limits on attribution, applicability and scope. Generated release changes do not alter those semantics.",
+          "reviewed_code_fingerprint": "3f73454590a6a9b6fa343876449317a69cd30ba5c62a6ab4819608d68e1fe95f",
+          "reviewed_diff_fingerprint": "0423e475dbfd5134f98aa59bfa16d0fa515e9b4af6c041ba3f9bad62135855ce",
           "spec_material_hash": "16c2bdcbcefd059fd726efbb5c61edb38a237eaae6608df3fe05914101ea964d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed INTERFACES after merging #2480. The accepted release guidance remains intact, and the observation contract still distinguishes scope, assignment, readiness and missing evidence for #2475 through #2479.",
-          "reviewed_code_fingerprint": "2614788719c8b772a2f824bac8ea6b5c2fe37f1811aed3f3ed0794ff93e7d287",
-          "reviewed_diff_fingerprint": "bfde4532486032265dad514b4d9e32eba6b4f41ff101c620afceb3443446cd16",
+          "reason": "Rechecked INTERFACES against the accepted v0.193.3 release merge. Source and work-claim reads retain explicit limits on attribution, applicability and scope. Generated release changes do not alter those semantics.",
+          "reviewed_code_fingerprint": "3f73454590a6a9b6fa343876449317a69cd30ba5c62a6ab4819608d68e1fe95f",
+          "reviewed_diff_fingerprint": "0423e475dbfd5134f98aa59bfa16d0fa515e9b4af6c041ba3f9bad62135855ce",
           "spec_material_hash": "09218f51fec5cb95012cd2c8fde2b3516e56519e929aebe2917963b430dd9dba"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS after merging #2480. The accepted release guidance remains intact, and the observation contract still distinguishes scope, assignment, readiness and missing evidence for #2475 through #2479.",
-          "reviewed_code_fingerprint": "2614788719c8b772a2f824bac8ea6b5c2fe37f1811aed3f3ed0794ff93e7d287",
-          "reviewed_diff_fingerprint": "bfde4532486032265dad514b4d9e32eba6b4f41ff101c620afceb3443446cd16",
+          "reason": "Rechecked OPERATIONS against the accepted v0.193.3 release merge. Source and work-claim reads retain explicit limits on attribution, applicability and scope. Generated release changes do not alter those semantics.",
+          "reviewed_code_fingerprint": "3f73454590a6a9b6fa343876449317a69cd30ba5c62a6ab4819608d68e1fe95f",
+          "reviewed_diff_fingerprint": "0423e475dbfd5134f98aa59bfa16d0fa515e9b4af6c041ba3f9bad62135855ce",
           "spec_material_hash": "a4ca7a1a9422377f9f0b63c39360d0adf0f322b6192ba9dad4b13ffcd0a1f47a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY after merging #2480. The accepted release guidance remains intact, and the observation contract still distinguishes scope, assignment, readiness and missing evidence for #2475 through #2479.",
-          "reviewed_code_fingerprint": "2614788719c8b772a2f824bac8ea6b5c2fe37f1811aed3f3ed0794ff93e7d287",
-          "reviewed_diff_fingerprint": "bfde4532486032265dad514b4d9e32eba6b4f41ff101c620afceb3443446cd16",
+          "reason": "Rechecked SECURITY against the accepted v0.193.3 release merge. Source and work-claim reads retain explicit limits on attribution, applicability and scope. Generated release changes do not alter those semantics.",
+          "reviewed_code_fingerprint": "3f73454590a6a9b6fa343876449317a69cd30ba5c62a6ab4819608d68e1fe95f",
+          "reviewed_diff_fingerprint": "0423e475dbfd5134f98aa59bfa16d0fa515e9b4af6c041ba3f9bad62135855ce",
           "spec_material_hash": "4308afae416c298094065465fe9e9f05875ff43107c16c510e44ee963f12aac2"
         }
       ],
@@ -1216,14 +1225,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797418863Z"
+      "updated_at": "1797422118Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Read-only observations only. No task mutation, no new authorities or historical readiness."
       ],
-      "artifact_hash": "sha256:702bd02cd965620282945e3f834d0df848b1b2e50c2625beb85773ac733f366b",
+      "artifact_hash": "sha256:6b4ca144dea1af104a538112f87082f05b251b7bb74508ddb3fe19ba2c472958",
       "checks": [
         {
           "name": "baseline_inherited_context",
@@ -1243,6 +1252,10 @@
         },
         {
           "name": "focused_suite_6c2d126",
+          "status": "passed"
+        },
+        {
+          "name": "focused_suite_789602f",
           "status": "passed"
         },
         {
@@ -1278,7 +1291,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "post-merge-review",
+      "current_phase": "release-base-alignment",
       "custody": {
         "events": [
           {
@@ -1341,10 +1354,17 @@
             "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
             "kind": "trajectory_step_recorded",
             "sequence": 10
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:11",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 11
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 10,
+        "next_sequence": 11,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9Z1ZX9NMN3B2X85N37KD27J": {
@@ -1487,6 +1507,22 @@
                 ],
                 "sequence": 10,
                 "validation_findings": []
+              },
+              {
+                "action": "release-base-alignment",
+                "custody_event_id": "event:11",
+                "observations": [
+                  "At 789602f, all 65 focused tests passed. Supplemental CLI checks confirmed same-actor yield and reclaim and a changed decision on the next page. CI rejected a stale base after release PR #2481. Reconciled 17a517289188b3eb7773d41e1a1fc41e7310d998 and refreshed managed surfaces using the v0.193.3 arm64 release artifact 16995892936, verified against the release tag and artifact digest."
+                ],
+                "proof_refs": [
+                  "focused_suite_789602f"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 11,
+                "validation_findings": []
               }
             ]
           }
@@ -1503,6 +1539,7 @@
       "evidence": [
         "All 65 focused cases passed. Preflight 49775075210 stopped on STALE_ACCEPTED_BASE after #2480 merged. Both branches' authored operations guidance retained, generated attestations refreshed and journal reconciled against 3f0b9be70ed97484b9a06d9b0ac62fde7b96e299.",
         "All four source-provenance regressions and 13 work-claim tests pass. Full observations 22/23 before matrix repair. Reused evidence-ref entries from #2469 at c84cbbe8, added source and decision coordinates, added actual task-only adapter coverage.",
+        "At 789602f, all 65 focused tests passed. Supplemental CLI checks confirmed same-actor yield and reclaim and a changed decision on the next page. CI rejected a stale base after release PR #2481. Reconciled 17a517289188b3eb7773d41e1a1fc41e7310d998 and refreshed managed surfaces using the v0.193.3 arm64 release artifact 16995892936, verified against the release tag and artifact digest.",
         "On e9b7fbe, the work_claim_trajectory_is_scoped_to_observed_store regression returned run_01 instead of None in a second synthetic repository. Check canonical store identity before attaching the caller's run. Recheck concurrent reassignment with a deterministic second connection.",
         "Reproduced with v0.193.2 in disposable history. Unbound child inherited parent task and status-only success.",
         "The 24 observation, 6 datastore, 33 selected library and 2 lease integration cases passed locally. The validation workflow found a stale codebase attestation after the one-file test cleanup. Refreshing the managed fingerprints and rerunning full validation.",
