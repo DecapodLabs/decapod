@@ -1060,6 +1060,11 @@
       "id": "refresh-v01931-projections",
       "summary": "Commit v0.193.1 generated Dockerfile and spec projections refreshed at worktree creation",
       "input_digest": "sha256:2f87d90559687fb76363d3b376093cea1c2142d6558530e1850fdf92b863b3ea"
+    },
+    {
+      "id": "activate-2159-release-glibc",
+      "summary": "Activate #2159 release.yml pinning ubuntu-22.04 and verifying GLIBC_2.36 / Debian 12 smoke test (sha256:58fc4e99)",
+      "input_digest": "sha256:f648a2a8e147fa80c6b775e7a5e7bc0ac01007dc3dc56ee5f6b84dfe1df5789a"
     }
   ],
   "intents": {
