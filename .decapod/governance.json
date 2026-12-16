@@ -1167,6 +1167,11 @@
       "id": "raise-mcp-default-max-response-256kib",
       "summary": "Raise mcp::DEFAULT_MAX_RESPONSE_BYTES from 128 KiB to 256 KiB (matching DEFAULT_MAX_FRAME_BYTES) and update mcp docs so combined 7-PR decapod_interop_manifest (148 KiB) fits within bounded MCP cap",
       "input_digest": "sha256:e62889405540b269e62c20498175aeeb368df5cb7881575a61aae673b73e3643"
+    },
+    {
+      "id": "refresh-specs-after-mcp-cap",
+      "summary": "Refresh generated spec projections after MCP default response cap update",
+      "input_digest": "sha256:be3e6b93a9b1af0f51667a68149f5f8b28947ac7bb8c535c6d6c01d72e0dc712"
     }
   ],
   "intents": {
