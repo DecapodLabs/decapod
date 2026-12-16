@@ -1454,6 +1454,11 @@
       "id": "chk-reconcile-b50a8fdf2",
       "summary": "Reconcile origin/master b50a8fdf2 (v0.193.2) into #2415 (#2426) and refresh release projections and Dockerfile pin to Decapod 0.193.2",
       "input_digest": "sha256:beed8e25650b1eea08b77e1666fc02512668438202be04885b92e1242a323606"
+    },
+    {
+      "id": "chk-rebind-specs-b50a8fdf2",
+      "summary": "Re-bind canonical spec reviews and record trajectory after reconciling origin/master b50a8fdf2 (v0.193.2) into #2415 (#2426)",
+      "input_digest": "sha256:46483a0a7555d9622ce6e2dab7226a9bf7ed5050ca248904169c469c3ee10d6c"
     }
   ],
   "intents": {
@@ -1497,33 +1502,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for #2415: durable judge failure verdicts and attempt history, complete variant denominators, unified fail-closed gate re-verification, and linked-worktree governance-root gate enforcement (re-bound after reconciling origin/master 7b806557b, v0.193.1).",
-          "reviewed_code_fingerprint": "3c8a0a022a6aade9cf84e02dd6640620b8f765f979a348411f4fb3521ad17da5",
-          "reviewed_diff_fingerprint": "32e474f53cebd01bb603ceb06cdf55b65ecaf97a932beb40897c91e62005897f",
+          "reason": "Updated ARCHITECTURE.md for #2415: durable judge failure verdicts and attempt history, complete variant denominators, unified fail-closed gate re-verification, and linked-worktree governance-root gate enforcement (re-bound after reconciling origin/master b50a8fdf2, v0.193.2).",
+          "reviewed_code_fingerprint": "ab48edd02e37c34560afaffcf2f2f0f85bee1746a0b375c139d1cea8787b1ac0",
+          "reviewed_diff_fingerprint": "c1d5b01535cc0d0f7005cb0f166431784f3d4529ce804f9919f65512f23eadd1",
           "spec_material_hash": "21278d7b95c767b4c682ccf0002c744a035a06ecf6a90ae71a6ace0e551c5cfc"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for #2415: durable judge failure verdicts and attempt history, complete variant denominators, unified fail-closed gate re-verification, and linked-worktree governance-root gate enforcement (re-bound after reconciling origin/master 7b806557b, v0.193.1).",
-          "reviewed_code_fingerprint": "3c8a0a022a6aade9cf84e02dd6640620b8f765f979a348411f4fb3521ad17da5",
-          "reviewed_diff_fingerprint": "32e474f53cebd01bb603ceb06cdf55b65ecaf97a932beb40897c91e62005897f",
+          "reason": "Updated INTERFACES.md for #2415: durable judge failure verdicts and attempt history, complete variant denominators, unified fail-closed gate re-verification, and linked-worktree governance-root gate enforcement (re-bound after reconciling origin/master b50a8fdf2, v0.193.2).",
+          "reviewed_code_fingerprint": "ab48edd02e37c34560afaffcf2f2f0f85bee1746a0b375c139d1cea8787b1ac0",
+          "reviewed_diff_fingerprint": "c1d5b01535cc0d0f7005cb0f166431784f3d4529ce804f9919f65512f23eadd1",
           "spec_material_hash": "e2f35566558690094f4d9b8a25ac85c50ec07f43c194398572fb2a6152ba77b9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md: #2415 changes are scoped to eval plugin/workspace gate contracts documented in INTENT, ARCHITECTURE, INTERFACES, SECURITY, and VALIDATION; preserved origin/master 7b806557b Step-2 prose and refreshed generated projections to Decapod 0.193.1.",
-          "reviewed_code_fingerprint": "3c8a0a022a6aade9cf84e02dd6640620b8f765f979a348411f4fb3521ad17da5",
-          "reviewed_diff_fingerprint": "32e474f53cebd01bb603ceb06cdf55b65ecaf97a932beb40897c91e62005897f",
-          "spec_material_hash": "99e0655f6e63370e7b8fd0d6b9bb93702e5128feab592b050b470b591d69e8c0"
+          "reason": "Reviewed OPERATIONS.md after reconciling origin/master b50a8fdf2 (v0.193.2): preserved accepted Step-2 Wave 2 workflow operational docs; #2415 changes are scoped to eval plugin and workspace gate contracts.",
+          "reviewed_code_fingerprint": "ab48edd02e37c34560afaffcf2f2f0f85bee1746a0b375c139d1cea8787b1ac0",
+          "reviewed_diff_fingerprint": "c1d5b01535cc0d0f7005cb0f166431784f3d4529ce804f9919f65512f23eadd1",
+          "spec_material_hash": "fa6361f5a102741e6fb687b0759134a28787b16c3d7252bec94b4e83d1527b93"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md for #2415: durable judge failure verdicts and attempt history, complete variant denominators, unified fail-closed gate re-verification, and linked-worktree governance-root gate enforcement (re-bound after reconciling origin/master 7b806557b, v0.193.1).",
-          "reviewed_code_fingerprint": "3c8a0a022a6aade9cf84e02dd6640620b8f765f979a348411f4fb3521ad17da5",
-          "reviewed_diff_fingerprint": "32e474f53cebd01bb603ceb06cdf55b65ecaf97a932beb40897c91e62005897f",
+          "reason": "Updated SECURITY.md for #2415: durable judge failure verdicts and attempt history, complete variant denominators, unified fail-closed gate re-verification, and linked-worktree governance-root gate enforcement (re-bound after reconciling origin/master b50a8fdf2, v0.193.2).",
+          "reviewed_code_fingerprint": "ab48edd02e37c34560afaffcf2f2f0f85bee1746a0b375c139d1cea8787b1ac0",
+          "reviewed_diff_fingerprint": "c1d5b01535cc0d0f7005cb0f166431784f3d4529ce804f9919f65512f23eadd1",
           "spec_material_hash": "ee486fe5708f16bc0beda066f65ab02038dde9e2723a9af998736421dc8fc8b4"
         }
       ],
@@ -1535,13 +1540,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797379977Z"
+      "updated_at": "1797404977Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:f437fa8fc77042ac6f4f6b40ed4c3150937863f8e2e14c0047dd446d10579c94",
+      "artifact_hash": "sha256:d53ebb7c07b1c48bcef8a6873391b0c0bc42af96780a54f257f76eeedc562a90",
       "checks": [
         {
           "name": "eval_kernel",
@@ -1576,10 +1581,17 @@
             "intent_id": "intent:change_01M9V1B3KECJSPRVGZJ93YZYYA",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M9V1B3R8NY2251S5Z7JHT797",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M9V1B3KECJSPRVGZJ93YZYYA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9V1B3R8NY2251S5Z7JHT797": {
@@ -1625,6 +1637,23 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
+                  "Reconciled origin/master b50a8fdf2 (v0.193.2), refreshed 0.193.2 Dockerfile pin and spec projections, and re-bound all 4 canonical spec reviews; fresh decapod validate required."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1633,6 +1662,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Reconciled origin/master b50a8fdf2 (v0.193.2), refreshed 0.193.2 Dockerfile pin and spec projections, and re-bound all 4 canonical spec reviews; fresh decapod validate required.",
         "reconciled origin/master 7b806557b (v0.193.1), refreshed projections to 0.193.1, and re-bound canonical spec reviews; fresh decapod validate required"
       ],
       "inspected_files": [
