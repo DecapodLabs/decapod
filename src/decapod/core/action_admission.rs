@@ -19,6 +19,10 @@
 //!    host enforcement modes never collapse, and a valid downstream result produced
 //!    through a bypassed or disabled hook cannot retroactively become governed readiness.
 
+mod assignment;
+pub use assignment::SignedAssignment;
+use assignment::StoredAdmission;
+
 use crate::core::bounded_process::{
     BUILD_TIMEOUT, BoundedCommand, CONTROL_TIMEOUT, Cancellation, ProcessLimits, Termination,
 };
@@ -2931,6 +2935,15 @@ pub fn admit_action_authoritative(
     request: &ActionAdmissionRequest,
     ambient_env: &BTreeMap<String, String>,
 ) -> Result<ActionAdmissionDecision, DecapodError> {
+    admit_with_assignment(ctx, None, request, ambient_env)
+}
+
+pub(crate) fn admit_with_assignment(
+    ctx: &KernelCustodyContext,
+    assignment: Option<&SignedAssignment>,
+    request: &ActionAdmissionRequest,
+    ambient_env: &BTreeMap<String, String>,
+) -> Result<ActionAdmissionDecision, DecapodError> {
     let derived = derive_kernel_boundary_policy(ctx)?;
     let mut notes = derived.notes.clone();
 
@@ -2939,6 +2952,9 @@ pub fn admit_action_authoritative(
     let mut effective_request = request.clone();
     let (canonical_cwd, canonical_targets) =
         canonicalize_request_paths_for_persistence(&effective_request, &derived.canonical_root);
+    let assignment = assignment
+        .map(|signed| signed.bind(ctx, &derived.policy, &effective_request, &canonical_targets))
+        .transpose()?;
     if let Some(ov) = effective_request.operator_override.as_mut() {
         let backed_by_db = derived
             .verified_approvals
@@ -3478,7 +3494,18 @@ pub fn admit_action_authoritative(
                     baseline_git_head,
                     decision: stored_decision,
                 };
-                let envelope = serde_json::to_string(&persisted).map_err(|e| {
+                if let Some(bound) = &assignment {
+                    let replay_key = bound.replay_key(&derived.policy)?;
+                    let consumed = conn.execute(
+                        "INSERT OR IGNORE INTO request_dedupe (request_id,payload_hash,status,commit_marker,result_envelope,created_at)
+                         VALUES (?1, ?2, 'assigned', ?3, '{}', ?4)",
+                        crate::core::db::params![&replay_key, &admitted_digest, &decision_id, time::now_epoch_z()],
+                    )?;
+                    if consumed != 1 {
+                        return Err(DecapodError::ValidationError("ACTION_ASSIGNMENT_REPLAY: repository assignment already consumed".into()));
+                    }
+                }
+                let envelope = serde_json::to_string(&StoredAdmission { admission: persisted, assignment }).map_err(|e| {
                     DecapodError::ValidationError(format!(
                         "failed to serialize persisted admission record: {e}"
                     ))
@@ -3890,7 +3917,7 @@ pub fn execute_admitted_action_confined(
                         .to_string(),
                 ));
             };
-            let rec: PersistedAdmissionRecord = serde_json::from_str(&raw).map_err(|e| {
+            let StoredAdmission { admission: rec, assignment } = serde_json::from_str(&raw).map_err(|e| {
                 DecapodError::ValidationError(format!(
                     "EXECUTION_WITNESS_CORRUPT_ADMISSION: {e}"
                 ))
@@ -3911,6 +3938,9 @@ pub fn execute_admitted_action_confined(
                     "EXECUTION_WITNESS_CUSTODY_STALE: custody, session, workspace, or TTL expired before confined execution"
                         .to_string(),
                 ));
+            }
+            if let Some(bound) = assignment {
+                bound.check_execution(ctx, &derived.policy, request, &rec)?;
             }
             if rec.normalized_argument_digest != spec_digest {
                 return Err(DecapodError::ValidationError(
@@ -4436,7 +4466,7 @@ pub fn reconcile_action_effect_authoritative(
                 )
                 .optional()?;
             let persisted_opt = envelope
-                .and_then(|raw| serde_json::from_str::<PersistedAdmissionRecord>(&raw).ok());
+                .and_then(|raw| serde_json::from_str::<StoredAdmission>(&raw).ok());
 
             // Check bypass or disabled/unverified hooks first so ungoverned paths stay UngovernedBypass.
             if obs.host_observation.status == ObservedEffectStatus::BypassedMediation
@@ -4467,7 +4497,7 @@ pub fn reconcile_action_effect_authoritative(
             }
 
             // Require a real kernel-persisted admission record matching the presented admitted_digest.
-            let Some(persisted) = persisted_opt else {
+            let Some(StoredAdmission { admission: persisted, assignment }) = persisted_opt else {
                 let mut receipt = reconcile_action_effect(request, &derived.policy, obs);
                 receipt.governed_ready = false;
                 receipt.reconciliation_status = ReconciliationStatus::UnverifiedProvenance;
@@ -4800,14 +4830,26 @@ pub fn reconcile_action_effect_authoritative(
             )?;
 
             execution_ref = witness_opt.as_ref().and_then(|witness| {
-                action_execution_ref(
+                let mut reference = action_execution_ref(
                     ctx.task_id.as_deref(),
                     &derived.policy,
                     request,
                     &persisted,
                     witness,
                     &receipt,
-                )
+                )?;
+                if let Some(bound) = assignment {
+                    // Keep the witnessed operation independently visible if
+                    // the signed instruction can no longer be reconstructed.
+                    let mut at_execution = ctx.clone();
+                    at_execution.now_epoch = witness.executed_at_epoch;
+                    if bound.check_execution(&at_execution, &derived.policy, request, &persisted).is_ok()
+                        && let Ok(link) = serde_json::to_value(&bound.reference)
+                    {
+                        reference["assignment_ref"] = link;
+                    }
+                }
+                Some(reference)
             });
             Ok(receipt)
         },

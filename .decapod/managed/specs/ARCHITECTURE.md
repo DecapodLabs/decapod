@@ -402,6 +402,18 @@ local Dactyl mirror can carry this reference after commit. Its absence
 does not establish that no action occurred. The mirror supplies no new
 permission and cannot substitute for the canonical execution evidence.
 
+The local action RPC accepts a signed assignment through
+`src/decapod/core/action_admission/assignment.rs`. The kernel derives the
+subject from live custody and the canonical target. It verifies that subject
+using the existing policy signature verifier and the accepted repository's
+pinned keys, then consumes the assignment identifier atomically with the
+admission nonce. Rechecking the same subject at confined execution protects
+against changed custody, altered instructions, expired signatures and changes
+to the accepted trust root. The operation ID includes the subject digest,
+which binds the existing admission and witness without changing legacy hashes.
+The action receipt carries an optional redacted signature reference. Only
+the local admission retains the signed envelope and document reference.
+
 ## Historical task completion grants (#2065)
 
 The historical preparation path in `src/decapod/plugins/verify.rs` supplies a
@@ -2775,8 +2787,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `01013a2669628b266bd79545435cecafc43c0987af929310714904cbef658d87`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `12813d592758c75bd116e4e6779b98e5f48327842fdeb107e2cd436bd8340c47`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (319 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

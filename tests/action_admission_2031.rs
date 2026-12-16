@@ -3540,3 +3540,202 @@ fn lifecycle_security_2145_oci_confined_refuses_host_downgrade_and_executes_real
         assert_eq!(audit_json["witnessed_files"], json!(["src/oci.txt"]));
     }
 }
+
+#[test]
+fn signed_assignment_is_prospective_narrow_and_single_use() {
+    use ring::signature::{Ed25519KeyPair, KeyPair};
+    let mut fx = setup_authoritative_decapod_repo();
+    let git = |args: &[&str]| {
+        let out = Command::new("git")
+            .current_dir(&fx.ws)
+            .args(args)
+            .bounded_output(BUILD_TIMEOUT)
+            .unwrap();
+        assert!(out.status.success(), "fixture git failed: {args:?}");
+        String::from_utf8(out.stdout).unwrap().trim().to_string()
+    };
+    let signer = Ed25519KeyPair::from_seed_unchecked(&[17; 32]).unwrap();
+    let hex = |bytes: &[u8]| {
+        bytes
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect::<String>()
+    };
+    let key = signer.public_key().as_ref();
+    let pins =
+        json!({"schema":"decapod.repository-policy-signers.v1","keys":{"review-a":hex(key)}});
+    fs::write(
+        fx.ws.join(".decapod/repository-policy-signers.json"),
+        pins.to_string(),
+    )
+    .unwrap();
+    git(&[
+        "add",
+        "-f",
+        ".decapod/config.toml",
+        ".decapod/repository-policy-signers.json",
+    ]);
+    git(&["commit", "-qm", "pin disposable repository signers"]);
+    let base = git(&["rev-parse", "HEAD"]);
+    git(&["update-ref", "refs/remotes/origin/master", &base]);
+    git(&[
+        "remote",
+        "add",
+        "origin",
+        "https://example.invalid/fixture/sample.git",
+    ]);
+    (fx.org_id, fx.repo_id) = derive_kernel_repo_identity(&fx.ws);
+    let profile = host_mediated_wrapper_profile();
+    let mut req = fx.request("one-signed-write", profile.clone());
+    let content = "pub fn revised() {}\n";
+    let spec = ConfinedExecutionSpec::WorkspaceWriteFile {
+        target_rel: "src/app.rs".into(),
+        content_utf8: content.into(),
+    };
+    req.normalized_argument_digest = compute_execution_spec_digest(&spec);
+    let rev: i64 = req
+        .obligation_revision
+        .strip_prefix("task-rev:")
+        .unwrap()
+        .parse()
+        .unwrap();
+    let instruction = sha(req.stated_purpose.as_bytes());
+    // Compute the signed bytes independently of the production verifier.
+    let subject = json!([
+        "decapod.action-assignment.v1",
+        "assignment-1",
+        fx.org_id,
+        fx.repo_id,
+        base,
+        fx.task_id,
+        rev,
+        fx.agent_id,
+        "workspace_write",
+        "src/app.rs",
+        "request-7",
+        3,
+        instruction
+    ]);
+    let tid = hex(&Sha256::digest(subject.to_string().as_bytes()));
+    req.operation_id = format!("assignment-{tid}");
+    let now = now_epoch_secs();
+    let domain = "decapod.action-assignment-approval.v1";
+    let sign = |schema: &str, expiry: u64, keypair: &Ed25519KeyPair| {
+        let message = json!([schema, "review-a", tid, now - 120, expiry]);
+        let signature = keypair.sign(message.to_string().as_bytes());
+        json!({"schema":schema,"key_id":"review-a","transition_id":tid,
+            "issued_at":now-120,"expires_at":expiry,"signature":hex(signature.as_ref())})
+    };
+    let signed = sign(domain, now + 1800, &signer);
+    let params = json!({"request":req,"task_id":fx.task_id,"require_authoritative":true,
+       "assignment":{"assignment_id":"assignment-1","base_commit":base,"instruction_ref":"request-7",
+        "instruction_version":3,"approval":signed}});
+    for (key, value) in [
+        ("instruction_version", json!(4)),
+        ("instruction_ref", json!("request-8")),
+        ("base_commit", json!("a".repeat(40))),
+        ("approval", sign(domain, now - 1, &signer)),
+        (
+            "approval",
+            sign("decapod.repository-policy-approval.v1", now + 1800, &signer),
+        ),
+        (
+            "approval",
+            sign(
+                domain,
+                now + 1800,
+                &Ed25519KeyPair::from_seed_unchecked(&[21; 32]).unwrap(),
+            ),
+        ),
+    ] {
+        let mut wrong = params.clone();
+        wrong["assignment"][key] = value;
+        fx.rpc_expect_err("action.admit", &wrong, "ACTION_ASSIGNMENT");
+    }
+    for (key, value) in [
+        ("stated_purpose", json!("Different instruction")),
+        ("target_resources", json!(["src/other.rs"])),
+        ("target_resources", json!(["src/app.rs", "src/other.rs"])),
+        ("principal_id", json!("other-agent")),
+        ("repo_id", json!("other-repository")),
+        (
+            "obligation_revision",
+            json!(format!("task-rev:{}", rev + 1)),
+        ),
+    ] {
+        let mut wrong = params.clone();
+        wrong["request"][key] = value;
+        fx.rpc_expect_err("action.admit", &wrong, "ACTION_ASSIGNMENT");
+    }
+    let mut simulated = params.clone();
+    simulated["policy"] = json!(base_policy(&fx.ws));
+    fx.rpc_expect_err("action.admit", &simulated, "ACTION_ASSIGNMENT_UNTRUSTED");
+    let decision = fx.rpc("action.admit", &params)["result"]["decision"].clone();
+    assert_eq!(decision["verdict"], "allow");
+    let mut retry = params.clone();
+    retry["request"]["nonce"] = json!("second-admission");
+    fx.rpc_expect_err("action.admit", &retry, "ACTION_ASSIGNMENT_REPLAY");
+    let execute = json!({"request":req,"task_id":fx.task_id,"execution_spec":spec});
+    let mut altered = execute.clone();
+    altered["request"]["stated_purpose"] = json!("Different instruction");
+    fx.rpc_expect_err("action.execute_confined", &altered, "ACTION_ASSIGNMENT");
+    // A superseding accepted base invalidates the assignment even when its
+    // tree and signer set are identical. No file effect or claim is consumed.
+    let tree = git(&["rev-parse", "HEAD^{tree}"]);
+    let next = git(&[
+        "commit-tree",
+        &tree,
+        "-p",
+        &base,
+        "-m",
+        "next policy subject",
+    ]);
+    git(&["update-ref", "refs/remotes/origin/master", &next, &base]);
+    fx.rpc_expect_err("action.execute_confined", &execute, "ACTION_ASSIGNMENT");
+    assert_eq!(
+        fs::read_to_string(fx.ws.join("src/app.rs")).unwrap(),
+        "pub fn v1() -> u32 { 1 }\n"
+    );
+    git(&["update-ref", "refs/remotes/origin/master", &base, &next]);
+    let witness = fx.rpc("action.execute_confined", &execute)["result"]["witness"].clone();
+    let observed = json!({"request":req,"task_id":fx.task_id,"observation":{
+        "decision":decision, "agent_claim":{"claimed_complete":true,"claimed_summary":"edited"},
+        "executed_action":{"operation_id":req.operation_id,"action_class":"workspace_write",
+            "executed_cwd":fx.ws,"executed_targets":["src/app.rs"],
+            "executed_argument_digest":req.normalized_argument_digest,
+            "executed_custody_generation":fx.custody_generation,
+            "executed_intent_revision":fx.intent_revision,"executed_obligation_revision":fx.obligation_revision,
+            "executed_at_epoch":witness["executed_at_epoch"],"executed_via_profile":profile},
+        "host_observation":{"status":"verified_match","observer_id":"host-wrapper-observer",
+           "observer_is_independent":true,"observed_exit_code":0,
+           "observed_effect_digest":sha(content.as_bytes()),"observed_at_epoch":now_epoch_secs()}
+    }});
+    let result = fx.rpc("action.reconcile", &observed);
+    assert_eq!(result["result"]["receipt"]["governed_ready"], true);
+    let db = fx.ws.join(".decapod/data/decapod.db");
+    let conn = dactyl_db::Connection::open(dactyl_db::DatastoreRoute::sqlite(
+        db.to_string_lossy().to_string(),
+    ))
+    .unwrap();
+    let stream = decapod::core::action_admission::action_receipt_stream_id(&fx.org_id, &fx.repo_id);
+    let page = conn
+        .stream_action_receipts(&dactyl_db::ReceiptCursor::start(stream))
+        .unwrap();
+    assert_eq!(page.items.len(), 1);
+    let reference = &page.items[0].payload["execution_ref"];
+    assert_eq!(reference["operation_id"], req.operation_id);
+    let signature = signer.sign(
+        json!([domain, "review-a", tid, now - 120, now + 1800])
+            .to_string()
+            .as_bytes(),
+    );
+    assert_eq!(
+        reference["assignment_ref"],
+        json!({
+            "schema_version":"decapod.action-assignment.v1","transition_id":tid,
+            "instruction_digest":instruction,"instruction_version":3,"base_commit":base,
+            "key_id":"review-a","verification_key_digest":sha(key),"signature_digest":sha(signature.as_ref()),
+            "issued_at":now-120,"expires_at":now+1800
+        })
+    );
+}

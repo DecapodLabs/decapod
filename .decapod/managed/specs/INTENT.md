@@ -168,6 +168,11 @@ execution witness without retrieving a session token, a command or source.
 An operation reference describes one execution. Human authorization and
 task-wide attempt history require separate evidence.
 
+For an explicitly commissioned write, an agent may present the instruction
+and a repository signer's decision before work starts. Keep this restriction
+optional. Ordinary actions continue to use their existing admission policy,
+and a signature cannot turn a denied action into an allowed one.
+
 ## Post-merge TODO completion after lease expiry (#2065)
 
 A Local task owner can complete an accepted, previously validated commit after
@@ -1810,7 +1815,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 718 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (318), `tests/` (326)
+- Tracked significant codebase files: 719 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (319), `tests/` (326)
 - Core modules: 177 | Workflows: 10 | Integration targets: 207
 <!-- decapod:codebase-contract:end -->
 
@@ -1818,8 +1823,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `01013a2669628b266bd79545435cecafc43c0987af929310714904cbef658d87`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `12813d592758c75bd116e4e6779b98e5f48327842fdeb107e2cd436bd8340c47`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (319 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

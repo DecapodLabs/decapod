@@ -424,6 +424,38 @@ the reference. Missing, older, rejected or contradictory observations cannot
 supply a verified link. The envelope attempt ID denotes an operation within
 a lease. One lease may span multiple operations.
 
+Authoritative `action.admit` accepts an optional `assignment` object with
+`assignment_id`, `base_commit`, `instruction_ref`, `instruction_version`
+and `approval`. Both identifiers are 1–256 ASCII letters, digits or
+`._:-`. The base is the exact accepted commit. The positive integer version
+identifies the referenced document. The caller supplies the original words
+as `request.stated_purpose`, within existing length and secret checks.
+Version 1 permits exactly one repository-relative workspace write.
+
+The subject is a compact UTF-8 JSON array in this order.
+
+```text
+["decapod.action-assignment.v1",assignment_id,org_id,repo_id,base_commit,task_id,task_revision,assignee_id,"workspace_write",canonical_target,instruction_ref,instruction_version,instruction_digest]
+```
+
+Use positive JSON integers for both revisions. All other values are strings.
+`instruction_digest` is `sha256:` followed by lowercase hex over the exact
+UTF-8 words. Set `transition_id` to lowercase SHA-256 hex of the subject
+bytes and `operation_id` to `assignment-` followed by that ID.
+The approval object contains `schema`, `key_id`, `transition_id`, `issued_at`,
+`expires_at` and `signature`. The Ed25519 signature covers the compact JSON
+array of the first five values in that order. Use schema
+`decapod.action-assignment-approval.v1`, integer Unix seconds and hex
+signature bytes. Signatures are valid from issuance until expiry, exclusive,
+for at most 24 hours. A new nonce cannot reuse the same assignment.
+
+The optional `execution_ref.assignment_ref` includes the subject schema as
+`schema_version`, `transition_id`, `base_commit`, `instruction_digest`,
+`instruction_version`, `key_id`, `issued_at`, `expires_at`,
+`verification_key_digest` and `signature_digest`. The last two are prefixed
+SHA-256 digests of decoded key and signature bytes. A claimed operation ID
+on its own supplies no assignment evidence.
+
 ## Remote validation provider text (#2058)
 
 The text output of `decapod validate` names the configured remote preflight
@@ -3407,8 +3439,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `01013a2669628b266bd79545435cecafc43c0987af929310714904cbef658d87`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `12813d592758c75bd116e4e6779b98e5f48327842fdeb107e2cd436bd8340c47`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (319 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
