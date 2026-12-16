@@ -1085,6 +1085,11 @@
       "id": "test-2071-attempt-scoped-artifacts",
       "summary": "Assert attempt-scoped integration bootstrap, custody, linux, and receipt artifacts in integration_custody_policy.rs (#2071)",
       "input_digest": "sha256:fd8fcb28f9b4f04f716d0e5e20b024ea1860b99bf8eeed5d2c54e83140c27257"
+    },
+    {
+      "id": "test-2064-2314-retry-and-bash32",
+      "summary": "Verify --retry-all-errors on pinned dependency downloads (#2064) and Bash 3.2-safe non-commit base guard (#2314) in source_ci_profile_policy.rs",
+      "input_digest": "sha256:36c5e02c81593f2a408980f42177c67f59561854fb9252f9fecbb51cb522eaa4"
     }
   ],
   "intents": {
