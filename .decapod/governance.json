@@ -1110,6 +1110,11 @@
       "id": "train2-integration-fixes-and-specs",
       "summary": "Align Wave 2 readonly task reads with Wave 1 signature, merge observe docs_cli arm, and preserve all unique authored spec prose from 7 PRs",
       "input_digest": "sha256:44208228cc679825980952a558556ac497c3b02645e856329322d4c8452c0079"
+    },
+    {
+      "id": "regenerate-docs-command-contracts",
+      "summary": "Regenerate docs/agent/command-contracts.md via docs build for combined 7-PR Train 2 CLI/RPC surface",
+      "input_digest": "sha256:d2692fc8ef0d76284a53dd25e4ecd365f83ab001c2c4e5cc00b5da4423cf0aad"
     }
   ],
   "intents": {
