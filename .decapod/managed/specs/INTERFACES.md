@@ -7,7 +7,10 @@ most 256 rows plus one lookahead. Consumers must restart a changed observation
 and cannot extend the scan by paging links. `applicability.receipt` records
 status, candidate, integrity, trajectory comparison and historical outcome.
 Only a matching candidate can supply `historical_proof_passed`. No source
-trace proves line authorship or current readiness.
+trace proves line authorship or current readiness. The source path is literal.
+Brackets, question marks and asterisks are ordinary filename characters. Selectors
+with surrounding whitespace are rejected to avoid silently selecting another file.
+Incomplete Git history output is reported as a coverage gap.
 
 For `todo work-claim --id <id> --format json`, a typical additive fragment is
 `{"attempt":1,"attempt_known":false,"lease_generation":2,"lease_lifecycle":"extended"}`.
@@ -3420,7 +3423,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3f73454590a6a9b6fa343876449317a69cd30ba5c62a6ab4819608d68e1fe95f`
+- Repository signal fingerprint: `2d1530fd070bc27f6f48682d68024fb6fe23780107d71344445fb35ac6b5d037`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (319 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

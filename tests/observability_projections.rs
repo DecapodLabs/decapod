@@ -4045,6 +4045,57 @@ fn trace_query(commit: &str, path: &str) -> obs::SourceProvenanceQuery {
 }
 
 #[test]
+fn source_provenance_resolves_only_the_literal_git_path_and_real_commits() {
+    let (_tmp, root, _) = init_fixture_repo();
+    // These are distinct tracked files, even when a path also spells a Git glob.
+    let paths = ["src/[id].rs", "src/i.rs"];
+    let mut commits = Vec::new();
+    for path in paths {
+        fs::write(root.join(path), "// identical bytes\n").unwrap();
+        git(&root, &["--literal-pathspecs", "add", "--", path]);
+        git(&root, &["commit", "-m", path]);
+        commits.push(git(&root, &["rev-parse", "HEAD"]));
+    }
+    let head = &commits[1];
+    let read = |path| obs::project_source_provenance(&root, &trace_query(head, path)).unwrap();
+    for (path, expected) in paths.into_iter().zip(&commits) {
+        let trace = read(path);
+        let contributors: Vec<_> = trace
+            .links
+            .iter()
+            .filter(|link| link.relationship_kind == "contribution")
+            .map(|link| link.commit_sha.as_deref())
+            .collect();
+        assert_eq!(contributors, [Some(expected.as_str())], "{path}");
+        assert_eq!(trace.coverage.commits_scanned, 1);
+    }
+    // A padded selector must never silently resolve a different file.
+    assert!(read("src/i.rs ").links.is_empty());
+}
+
+#[test]
+fn source_provenance_commit_metadata_does_not_create_history_rows() {
+    let (_tmp, root, _) = init_fixture_repo();
+    let path = "src/only.rs";
+    fs::write(root.join(path), "// one edit\n").unwrap();
+    git(&root, &["add", "--", path]);
+    git(
+        &root,
+        &["commit", "-m", "import", "-m", "row A\x1erow B\x1fcolumn"],
+    );
+    let head = git(&root, &["rev-parse", "HEAD"]);
+    let trace = obs::project_source_provenance(&root, &trace_query(&head, path)).unwrap();
+    assert_eq!(trace.coverage.commits_scanned, 1);
+    assert!(
+        trace
+            .links
+            .iter()
+            .any(|link| link.relationship_kind == "contribution"
+                && link.commit_sha.as_ref() == Some(&head))
+    );
+}
+
+#[test]
 fn source_provenance_canonical_and_inherited() {
     let (_tmp, root, _) = init_fixture_repo();
     let head = git(&root, &["rev-parse", "HEAD"]);

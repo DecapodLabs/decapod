@@ -3,7 +3,10 @@
 Source investigation regression cases in `tests/observability_projections.rs`
 exercise inherited legacy declarations, independently checkpointed changes,
 status-only and earlier receipts, a decision scan with lookahead and cursor
-reuse across scopes. Work-claim unit cases cover terminal parity, conflict,
+reuse across scopes. Distinct commits introduce a bracketed path and a matching
+sibling with identical bytes. The tests require one exact contribution per path,
+reject padded selectors and check record separators inside Git messages.
+Work-claim unit cases cover terminal parity, conflict,
 truncation and legacy JSON. `tests/lease_fencing_consistency_1935.rs` compares
 CLI reads with the corresponding mutation and confirms the row is unchanged.
 The isolated-store regression runs the same task and run IDs in two repositories.
@@ -3091,7 +3094,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3f73454590a6a9b6fa343876449317a69cd30ba5c62a6ab4819608d68e1fe95f`
+- Repository signal fingerprint: `2d1530fd070bc27f6f48682d68024fb6fe23780107d71344445fb35ac6b5d037`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (319 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

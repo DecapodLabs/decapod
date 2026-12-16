@@ -3,7 +3,10 @@
 When a source trace requires a restart, discard earlier pages and run
 the original immutable selector with no cursor. Inspect decision coverage
 even if link paging finished. A bounded partial scan does not justify a
-negative result. On WORK_CLAIM_OBSERVATION_CHANGED, repeat the read after
+negative result. To cross-check file contributions at a selected revision,
+use `git --literal-pathspecs log --no-renames "$commit" -- "$path"`.
+If Git history is incomplete, withhold conclusions about who changed the file.
+On WORK_CLAIM_OBSERVATION_CHANGED, repeat the read after
 concurrent updates settle. If the run is absent, check the
 workspace and store association before looking for a missing task. Never renew a lease to refresh a read.
 
@@ -718,7 +721,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3f73454590a6a9b6fa343876449317a69cd30ba5c62a6ab4819608d68e1fe95f`
+- Repository signal fingerprint: `2d1530fd070bc27f6f48682d68024fb6fe23780107d71344445fb35ac6b5d037`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (319 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1070,6 +1070,15 @@
       "statement": "Work claims describe one observation with scoped lease and verification evidence.",
       "falsifier": "Unobserved prerequisites appear ready, mixed lease fields or lost run distinctions.",
       "status": "open"
+    },
+    "K3": {
+      "statement": "Source contribution history matches only the exact Git filename and preserves commit record boundaries, including punctuation in real tracked paths.",
+      "falsifier": "A bracketed filename selects a sibling commit, a whitespace-padded query selects another path, or metadata separators create a phantom contribution.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/observability_projections/source_provenance.rs",
+        "tests/observability_projections.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1144,6 +1153,15 @@
         ".decapod/managed/.manifest.json",
         ".decapod/managed/Dockerfile.decapod"
       ]
+    },
+    {
+      "id": "literal-history",
+      "summary": "fix(observe): keep literal source paths and Git history records distinct",
+      "input_digest": "sha256:451b8323f44820ecda2f7a660505541380c3694b6e56b1e012c32bc12c98016a",
+      "proof_refs": [
+        "src/decapod/core/observability_projections/source_provenance.rs",
+        "tests/observability_projections.rs"
+      ]
     }
   ],
   "intents": {
@@ -1187,34 +1205,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rechecked ARCHITECTURE against the accepted v0.193.3 release merge. Source and work-claim reads retain explicit limits on attribution, applicability and scope. Generated release changes do not alter those semantics.",
-          "reviewed_code_fingerprint": "3f73454590a6a9b6fa343876449317a69cd30ba5c62a6ab4819608d68e1fe95f",
-          "reviewed_diff_fingerprint": "0423e475dbfd5134f98aa59bfa16d0fa515e9b4af6c041ba3f9bad62135855ce",
-          "spec_material_hash": "16c2bdcbcefd059fd726efbb5c61edb38a237eaae6608df3fe05914101ea964d"
+          "reason": "The bounded Git history walk uses literal path selection and NUL-framed fields to retain one contribution per matching commit.",
+          "reviewed_code_fingerprint": "2d1530fd070bc27f6f48682d68024fb6fe23780107d71344445fb35ac6b5d037",
+          "reviewed_diff_fingerprint": "e40d9674cf0db1851f7df50ae05220269069fb5ba7efceec6cfce4faf40e8d04",
+          "spec_material_hash": "d1dd97beaf8756e95fffffba7a0c332045252c277f817415e8b098d001a54349"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rechecked INTERFACES against the accepted v0.193.3 release merge. Source and work-claim reads retain explicit limits on attribution, applicability and scope. Generated release changes do not alter those semantics.",
-          "reviewed_code_fingerprint": "3f73454590a6a9b6fa343876449317a69cd30ba5c62a6ab4819608d68e1fe95f",
-          "reviewed_diff_fingerprint": "0423e475dbfd5134f98aa59bfa16d0fa515e9b4af6c041ba3f9bad62135855ce",
-          "spec_material_hash": "09218f51fec5cb95012cd2c8fde2b3516e56519e929aebe2917963b430dd9dba"
+          "reason": "Source selectors keep punctuation literal and reject surrounding whitespace. Incomplete Git output remains a coverage gap.",
+          "reviewed_code_fingerprint": "2d1530fd070bc27f6f48682d68024fb6fe23780107d71344445fb35ac6b5d037",
+          "reviewed_diff_fingerprint": "e40d9674cf0db1851f7df50ae05220269069fb5ba7efceec6cfce4faf40e8d04",
+          "spec_material_hash": "c3cb3ad67d3bd85adbd7e3627a1be1ae4c4040b49e3f37ad9242090780e6e6e2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rechecked OPERATIONS against the accepted v0.193.3 release merge. Source and work-claim reads retain explicit limits on attribution, applicability and scope. Generated release changes do not alter those semantics.",
-          "reviewed_code_fingerprint": "3f73454590a6a9b6fa343876449317a69cd30ba5c62a6ab4819608d68e1fe95f",
-          "reviewed_diff_fingerprint": "0423e475dbfd5134f98aa59bfa16d0fa515e9b4af6c041ba3f9bad62135855ce",
-          "spec_material_hash": "a4ca7a1a9422377f9f0b63c39360d0adf0f322b6192ba9dad4b13ffcd0a1f47a"
+          "reason": "Operators can compare contribution membership with the same literal Git query and withhold attribution for gaps.",
+          "reviewed_code_fingerprint": "2d1530fd070bc27f6f48682d68024fb6fe23780107d71344445fb35ac6b5d037",
+          "reviewed_diff_fingerprint": "e40d9674cf0db1851f7df50ae05220269069fb5ba7efceec6cfce4faf40e8d04",
+          "spec_material_hash": "f88a80dd3e8ae23796388cdc3a28e4686aaacf244cef491f88faded1b3d60ce6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rechecked SECURITY against the accepted v0.193.3 release merge. Source and work-claim reads retain explicit limits on attribution, applicability and scope. Generated release changes do not alter those semantics.",
-          "reviewed_code_fingerprint": "3f73454590a6a9b6fa343876449317a69cd30ba5c62a6ab4819608d68e1fe95f",
-          "reviewed_diff_fingerprint": "0423e475dbfd5134f98aa59bfa16d0fa515e9b4af6c041ba3f9bad62135855ce",
-          "spec_material_hash": "4308afae416c298094065465fe9e9f05875ff43107c16c510e44ee963f12aac2"
+          "reason": "Distinct sibling filenames and commit metadata cannot stand in for an edit to the selected file.",
+          "reviewed_code_fingerprint": "2d1530fd070bc27f6f48682d68024fb6fe23780107d71344445fb35ac6b5d037",
+          "reviewed_diff_fingerprint": "e40d9674cf0db1851f7df50ae05220269069fb5ba7efceec6cfce4faf40e8d04",
+          "spec_material_hash": "d296e23f83567f307f6aca1c1c9626e1434494827b084b86db29c9e7447144d1"
         }
       ],
       "state": "APPROVED",
@@ -1225,14 +1243,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797422118Z"
+      "updated_at": "1797441767Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Read-only observations only. No task mutation, no new authorities or historical readiness."
       ],
-      "artifact_hash": "sha256:6b4ca144dea1af104a538112f87082f05b251b7bb74508ddb3fe19ba2c472958",
+      "artifact_hash": "sha256:97cb2635046e4b740b0172cff3df66a7749c308efc385aefaddc68c8913b4717",
       "checks": [
         {
           "name": "baseline_inherited_context",
@@ -1267,7 +1285,27 @@
           "status": "passed"
         },
         {
+          "name": "formatting",
+          "status": "passed"
+        },
+        {
           "name": "historical_checkpoint_and_receipt",
+          "status": "passed"
+        },
+        {
+          "name": "literal_history_after",
+          "status": "passed"
+        },
+        {
+          "name": "literal_history_before",
+          "status": "failed"
+        },
+        {
+          "name": "literal_history_reproduction",
+          "status": "passed"
+        },
+        {
+          "name": "observation_suite",
           "status": "passed"
         },
         {
@@ -1291,7 +1329,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "release-base-alignment",
+      "current_phase": "Verify complete source observation suite and governed candidate",
       "custody": {
         "events": [
           {
@@ -1361,10 +1399,31 @@
             "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
             "kind": "trajectory_step_recorded",
             "sequence": 11
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:12",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 12
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:13",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 13
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:14",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 14
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 11,
+        "next_sequence": 14,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9Z1ZX9NMN3B2X85N37KD27J": {
@@ -1523,6 +1582,65 @@
                 ],
                 "sequence": 11,
                 "validation_findings": []
+              },
+              {
+                "action": "Verify exact source history against synthetic commit boundaries",
+                "custody_event_id": "event:12",
+                "observations": [
+                  "src/decapod/core/observability_projections/source_provenance.rs",
+                  "tests/observability_projections.rs",
+                  "The pre-fix CLI attributed a sibling edit to a bracketed filename. The independent literal Git walk returned only the original file commit. The source-provenance implementation is unchanged across the previously validated release merge."
+                ],
+                "proof_refs": [
+                  "literal_history_reproduction"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 12,
+                "validation_findings": []
+              },
+              {
+                "action": "Check literal path and commit record boundaries",
+                "command": "cargo test --locked --offline --test observability_projections -- --test-threads=2",
+                "custody_event_id": "event:13",
+                "observations": [
+                  "src/decapod/core/observability_projections/source_provenance.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "The two focused regressions failed on the prior implementation. A bracketed file selected both commits instead of one. A record separator in an ordinary commit message created two observed rows for one Git commit."
+                ],
+                "proof_refs": [
+                  "literal_history_before"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 13,
+                "validation_findings": []
+              },
+              {
+                "action": "Verify complete source observation suite and governed candidate",
+                "custody_event_id": "event:14",
+                "observations": [
+                  "Before the reader correction both literal-path and message-boundary cases failed. Afterward all 26 observation tests passed, including both regressions, canonical receipts, cursor changes, CLI and RPC. The earlier failure is recorded in the previous trajectory steps."
+                ],
+                "proof_refs": [
+                  "literal_history_reproduction",
+                  "literal_history_after",
+                  "observation_suite",
+                  "formatting"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 14,
+                "validation_findings": []
               }
             ]
           }
@@ -1530,6 +1648,7 @@
       },
       "declared_commands": [
         "cargo test --lib core::work_claim",
+        "cargo test --locked --offline --test observability_projections -- --test-threads=2",
         "cargo test --test lease_fencing_consistency_1935 -- authoritative_lease_ordering delayed_owner",
         "cargo test --test observability_projections",
         "cargo test --test observability_projections source_provenance",
@@ -1540,18 +1659,26 @@
         "All 65 focused cases passed. Preflight 49775075210 stopped on STALE_ACCEPTED_BASE after #2480 merged. Both branches' authored operations guidance retained, generated attestations refreshed and journal reconciled against 3f0b9be70ed97484b9a06d9b0ac62fde7b96e299.",
         "All four source-provenance regressions and 13 work-claim tests pass. Full observations 22/23 before matrix repair. Reused evidence-ref entries from #2469 at c84cbbe8, added source and decision coordinates, added actual task-only adapter coverage.",
         "At 789602f, all 65 focused tests passed. Supplemental CLI checks confirmed same-actor yield and reclaim and a changed decision on the next page. CI rejected a stale base after release PR #2481. Reconciled 17a517289188b3eb7773d41e1a1fc41e7310d998 and refreshed managed surfaces using the v0.193.3 arm64 release artifact 16995892936, verified against the release tag and artifact digest.",
+        "Before the reader correction both literal-path and message-boundary cases failed. Afterward all 26 observation tests passed, including both regressions, canonical receipts, cursor changes, CLI and RPC. The earlier failure is recorded in the previous trajectory steps.",
         "On e9b7fbe, the work_claim_trajectory_is_scoped_to_observed_store regression returned run_01 instead of None in a second synthetic repository. Check canonical store identity before attaching the caller's run. Recheck concurrent reassignment with a deterministic second connection.",
         "Reproduced with v0.193.2 in disposable history. Unbound child inherited parent task and status-only success.",
         "The 24 observation, 6 datastore, 33 selected library and 2 lease integration cases passed locally. The validation workflow found a stale codebase attestation after the one-file test cleanup. Refreshing the managed fingerprints and rerunning full validation.",
         "The four reviews recorded before the merge commit carried the earlier merge-base diff. After the merge, all four canonical spec reviews were repeated against the actual accepted-base comparison bfde4532 from the independent gate.",
+        "The pre-fix CLI attributed a sibling edit to a bracketed filename. The independent literal Git walk returned only the original file commit. The source-provenance implementation is unchanged across the previously validated release merge.",
+        "The two focused regressions failed on the prior implementation. A bracketed file selected both commits instead of one. A record separator in an ordinary commit message created two observed rows for one Git commit.",
         "Two CLI lease tests passed. Both native checkpoint carriers, compact receipt and scan coverage tests passed. Corrected selector mismatch in parity fixture. Full qualification pending."
       ],
       "inspected_files": [
         "src/decapod/core/governance_document.rs",
+        "src/decapod/core/observability_projections/source_provenance.rs",
         "src/decapod/core/validate.rs"
       ],
       "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
       "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/VALIDATION.md",
         "docs/datastore-v2/logical_contract_v1.json",
         "src/decapod/core/fleet_coord.rs",
         "src/decapod/core/governance_document.rs",

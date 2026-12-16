@@ -247,10 +247,10 @@ fn is_valid_sha256_prefixed(raw: &str) -> bool {
 
 fn validate_exact_source_path(raw: &str) -> Result<String, (&'static str, String)> {
     let trimmed = raw.trim();
-    if trimmed.is_empty() || trimmed.len() > 1024 {
+    if raw != trimmed || trimmed.is_empty() || trimmed.len() > 1024 {
         return Err((
             "SOURCE_PROVENANCE_INVALID_PATH",
-            "Source path must be a non-empty repo-relative path (<= 1024 bytes).".into(),
+            "Source path must be non-empty, without surrounding whitespace (<= 1024 bytes).".into(),
         ));
     }
     // Reject absolute paths, backslashes, NUL/control chars, traversal, and Git pathspec magic.
@@ -882,44 +882,48 @@ fn collect_source_provenance_inner(
     // 6. Bounded, strictly `--no-renames` history walk anchored at `<commit>` for `<exact_path>`.
     //    Request `max_commits + 1` to detect truncation without unbounded scanning.
     let probe_limit_arg = format!("--max-count={}", max_commits + 1);
+    // Git still interprets glob characters after -- unless paths are literal.
+    // With -z each record ends in NUL. Use NUL between fields too, since
+    // commit messages can contain ordinary record and field separators.
     let log_bytes = run_git_readonly(
         repo_root,
         &[
+            "--literal-pathspecs",
             "log",
             "--no-renames",
+            "-z",
             &probe_limit_arg,
-            "--format=%H%x1f%an <%ae>%x1f%cn <%ce>%x1f%s%x1f%b%x1e",
+            "--format=%H%x00%an <%ae>%x00%cn <%ce>%x00%s%x00%b",
             &commit_sha,
             "--",
             &exact_path,
         ],
-    )
-    .unwrap_or_default();
-    let log_str = String::from_utf8_lossy(&log_bytes);
-    let mut raw_records: Vec<&str> = log_str
-        .split('\x1e')
-        .map(str::trim)
-        .filter(|r| !r.is_empty())
-        .collect();
-    let scan_truncated = raw_records.len() > max_commits;
-    if scan_truncated {
-        raw_records.truncate(max_commits);
-    }
-
+    );
+    let log_str = String::from_utf8_lossy(log_bytes.as_deref().unwrap_or_default());
     let mut history = historical::History::default();
+    let fields: Vec<_> = log_str.split_terminator('\0').collect();
+    let (mut records, incomplete) = fields.as_chunks::<5>();
+    if records.is_empty()
+        || !incomplete.is_empty()
+        || !log_str.ends_with('\0')
+        || records.iter().any(|r| !is_valid_full_commit_oid(r[0]))
+    {
+        history
+            .notes
+            .push("Git history unavailable or incomplete".into());
+        records = &[];
+    }
+    let scan_truncated = records.len() > max_commits;
+    let raw_records = &records[..records.len().min(max_commits)];
+
     let mut distinct_authors_set: BTreeSet<String> = BTreeSet::new();
     let mut revert_commits_observed = 0usize;
     let mut saw_target = false;
-    for (depth, rec) in raw_records.iter().enumerate() {
-        let mut fields = rec.splitn(5, '\x1f');
-        let c_sha = fields.next().unwrap_or("").trim().to_string();
-        if c_sha.is_empty() {
-            continue;
-        }
-        let author = fields.next().unwrap_or("").trim().to_string();
-        let committer = fields.next().unwrap_or("").trim().to_string();
-        let subject = redact_provenance_text(repo_root, fields.next().unwrap_or("").trim(), 200).0;
-        let body = fields.next().unwrap_or("");
+    for (depth, &[oid, author, committer, subject, body]) in raw_records.iter().enumerate() {
+        let c_sha = oid.to_owned();
+        let author = author.trim().to_owned();
+        let committer = committer.trim().to_owned();
+        let subject = redact_provenance_text(repo_root, subject.trim(), 200).0;
 
         if !author.is_empty() {
             distinct_authors_set.insert(author.clone());

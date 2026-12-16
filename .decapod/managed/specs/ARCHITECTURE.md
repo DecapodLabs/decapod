@@ -2,7 +2,9 @@
 
 The bounded source reader in `core/observability_projections/source_provenance`
 uses the governance parser, section expansion and material digest over immutable
-Git objects. Its history walk checks a fresh cumulative checkpoint or native one-file trailer
+Git objects. It requests literal Git paths and NUL-delimited fields so punctuation
+in filenames and imported commit messages cannot introduce unrelated contributions.
+Its history walk checks a fresh cumulative checkpoint or native one-file trailer
 and the exact material input before joining a trajectory that names the modified file.
 The observed tree and receipt target have independent identities. Textual
 decision references remain candidates. Link pagination binds to the repository,
@@ -2785,7 +2787,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3f73454590a6a9b6fa343876449317a69cd30ba5c62a6ab4819608d68e1fe95f`
+- Repository signal fingerprint: `2d1530fd070bc27f6f48682d68024fb6fe23780107d71344445fb35ac6b5d037`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (319 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

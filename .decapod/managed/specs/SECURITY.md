@@ -6,7 +6,9 @@ decision mentions provisional. Cursors contain an offset and digest
 without raw decision text. Work-claim details allow bounded identifiers
 and recorded SHA-256 digests only. Treat these digests as sensitive
 metadata under the enclosing artifact's access policy. Equal task and run
-identifiers across repositories never establish shared custody.
+identifiers across repositories never establish shared custody. Treat filenames
+as literal data. Reject padded selectors and withhold contribution links when
+Git returns incomplete records or malformed object IDs.
 
 ## Deterministic Verification Lane Anti-Self-Authorization, Provider Fail-Closed & Non-Conflation Boundaries (#2380, #2381, #2382)
 
@@ -1882,7 +1884,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3f73454590a6a9b6fa343876449317a69cd30ba5c62a6ab4819608d68e1fe95f`
+- Repository signal fingerprint: `2d1530fd070bc27f6f48682d68024fb6fe23780107d71344445fb35ac6b5d037`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (319 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

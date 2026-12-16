@@ -1,7 +1,9 @@
 ## Historical source and work-claim observations
 
-A source trace must preserve the distinction between a declaration in the selected
-tree and evidence about the edit. Consumers can also ask which lease and which
+A source trace must distinguish a declaration in the selected tree from evidence
+about the edit. Only commits touching the exact selected path count as contributions,
+even when that path resembles a pattern and a sibling contains identical bytes.
+Consumers can also ask which lease and which
 verification results were actually observed on a work claim. Neither read
 authorizes execution or grants publication readiness.
 
@@ -1819,7 +1821,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3f73454590a6a9b6fa343876449317a69cd30ba5c62a6ab4819608d68e1fe95f`
+- Repository signal fingerprint: `2d1530fd070bc27f6f48682d68024fb6fe23780107d71344445fb35ac6b5d037`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (319 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
