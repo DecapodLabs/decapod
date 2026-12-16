@@ -1119,6 +1119,11 @@
         ".decapod/managed/.manifest.json",
         ".decapod/managed/Dockerfile.decapod"
       ]
+    },
+    {
+      "id": "wave3-reconcile-v01932",
+      "summary": "Reconcile origin/master b50a8fdf2 (v0.193.2) into Wave 3 (#2467) and refresh managed Dockerfile pin and spec projections to Decapod 0.193.2",
+      "input_digest": "sha256:100a7c6565fc84e67696f954a82cf4de3b7dd479b69e3e5ea1fdbd956f963cac"
     }
   ],
   "intents": {
