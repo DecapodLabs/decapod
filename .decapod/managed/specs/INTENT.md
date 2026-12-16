@@ -1804,16 +1804,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 718 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (318), `tests/` (326)
-- Core modules: 177 | Workflows: 10 | Integration targets: 207
+- Tracked significant codebase files: 723 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (322), `tests/` (327)
+- Core modules: 181 | Workflows: 10 | Integration targets: 208
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `987822c8ff737032ccacfed196924f43c3cd3aba32e1f05353929a7ad8e201df`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (322 files), `tests/` (327 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1962,3 +1962,12 @@ accepted source history determine which commit range the check can use.
 ## Cloud sign-in priority in workspace status
 
 A fresh Cloud checkout presents sign-in as the prerequisite to claiming a task or creating a governed worktree.
+
+## Pre-Merge Counterfactual Simulation, Policy-Bounded Autonomous Maintenance, Formal Proof Lane, and 30-Year PQ Archival Custody (#2460, #2461, #2462, #2463)
+
+Completes Decapod's open-source 24m–36m roadmap with four deterministic, local-first governance kernels that preserve strict epistemic honesty, zero-bypass validation authority, and offline verifiability:
+
+- **Pre-merge counterfactual impact & what-if simulation (`#2460`, `src/decapod/core/counterfactual_sim.rs`)**: Enables engineers and agents to simulate proposed diffs, SQL migrations, IaC edits, secret/IAM changes, and dependency bumps over physically zero-write snapshots (`decapod observe simulate`, RPC `inquisition.simulate`) without mutating working trees, Git refs, or `.decapod/data`. Every `decapod.simulation-report.v1` output is explicitly labeled `CounterfactualEstimate` (`authoritative: false`, `grants_readiness: false`, `bypasses_decapod_validate: false`, `mutates_repository: false`) with integer basis-point scores/bounds and mandatory `unobserved_disclosures`.
+- **Policy-bounded autonomous maintenance programs (`#2461`, `src/decapod/core/maintenance_program.rs`)**: Defines declarative `decapod.maintenance-program.v1` contracts and fail-closed policy evaluation (`decapod govern maintenance`, RPC `maintenance.evaluate`) across `CveRemediation`, `FlakyTestQuarantineAndFix`, `IacDriftReconciliation`, and `PqCryptoMigration`. Enforces exact-integer `u64`/`u128` budgets, canonical repository-relative path allowlists, monotonic retry ceilings, consecutive-failure and stale-baseline circuit breakers, complete causal lineage, mandatory `decapod validate` proof gates, and the non-negotiable `auto_merged: false` invariant.
+- **Formal verification & machine-checked proof lane (`#2462`, `src/decapod/core/formal_proof.rs`)**: Elevates machine-checked formal proofs (`Kani`, `TLA+`, `Verus`, `Lean`, and `PropertySymbolic` backends under `VerifyLaneClass::FormalProof`) to canonical `decapod.formal-proof.v1` proof carriers anchored to `(repo_id, commit_sha, hash_alg)` and guarded-file SHA-256 digests (`decapod govern formal verify`, RPC `verify.lane.formal`). Enforces 5-way `FormalVerificationOutcome` honesty (`Unproven`, `CounterexampleFound`, `ProofObligationDischarged`, `SolverTimeout`, `SolverUnavailable`), automatic invalidation to `Unproven` when guarded files drift, and deterministic counterexample ingestion into `core::counterexample::BoundedCounterexampleInput` without bundling external solver binaries.
+- **Federated post-quantum attestation exchange & 30-year archival custody sealing (`#2463`, `src/decapod/core/pq_archival_seal.rs`)**: Establishes open, vendor-neutral `decapod.federated-attestation.v1` selective-disclosure envelopes and `decapod.archival-seal.v1` custody seals (`decapod attest publish|verify-upstream|renew`, RPC `attest.verify_upstream`) combining native offline `Ed25519` (`ring`) verification, NIST FIPS 203/204/205 (`ML-KEM`, `ML-DSA`, `SLH-DSA`) hybrid custody descriptors, dual Git SHA-1/SHA-256 commit anchors, selective-disclosure Merkle roots, and append-only hash-chained archival renewals across 10–30+ year horizons without rewriting `genesis_payload_sha256`.

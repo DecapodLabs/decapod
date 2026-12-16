@@ -3395,8 +3395,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `987822c8ff737032ccacfed196924f43c3cd3aba32e1f05353929a7ad8e201df`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (322 files), `tests/` (327 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3680,3 +3680,20 @@ the pinned Rust example, release evidence, and the scope of the Local proof.
 ## Cloud sign-in priority in workspace status
 
 Workspace status returns cloud_auth_required as the first blocker for a signed-out Cloud checkout. Its first required action is Cloud sign-in. The protected branch blocker remains available with follow-on worktree guidance.
+
+## Wave 6 CLI, RPC, and Interoperability Surfaces (#2460–#2463)
+
+All four Wave 6 CLI and RPC entrypoints dispatch through read-only zero-write paths before startup migrations, session writes, or `traces.jsonl` appends (verified by `tests/wave6_pinnacle_roadmap.rs` and `advertised_rpc_sessions_match_the_actual_entry_guards`), and are registered in `core::interop::OP_META`, `core::rpc::get_capabilities`, and `docs/agent/command-contracts.md` (`decapod docs build`):
+
+- **Counterfactual simulation (`#2460`)**:
+  - CLI: `decapod observe simulate [--dir <PATH>] [--base <REF> --head <REF>] [--patch <FILE>] [--request <JSON>] [--format json|text]` and `decapod observe simulate-verify --report <FILE> [--format json|text]`.
+  - RPC: `inquisition.simulate` (`read_only: true`, `session_required: false`, params `InquisitionSimulateParams`) returning `decapod.simulation-report.v1`.
+- **Policy-bounded autonomous maintenance (`#2461`)**:
+  - CLI: `decapod govern maintenance verify-contract --program <FILE> [--format json|text]` and `decapod govern maintenance evaluate --program <FILE> --state <FILE> --candidate <FILE> [--format json|text]`.
+  - RPC: `maintenance.evaluate` (`read_only: true`, `session_required: false`, params `MaintenanceEvaluateParams`) returning `decapod.maintenance-evaluation.v1`.
+- **Formal verification proof lane (`#2462`)**:
+  - CLI: `decapod govern formal verify --artifact <FILE> [--dir <PATH> | --context <FILE>] [--repo-id <ID>] [--commit <SHA>] [--hash-alg sha1|sha256] [--format json|text]`.
+  - RPC: `verify.lane.formal` (`read_only: true`, `session_required: false`, params `VerifyLaneFormalParams`) returning `decapod.formal-proof-evaluation.v1`.
+- **Federated post-quantum attestation & archival sealing (`#2463`)**:
+  - CLI: `decapod attest publish --input <JSON> [--seal] [--retention-years 30] [--key-id <ID>] [--out <FILE>]`, `decapod attest verify-upstream --artifact <FILE> [--policy <JSON>] [--expected-repo-id <ID>] [--expected-commit <SHA>]`, and `decapod attest renew --seal <FILE> --reason <REASON> --pq-alg <ALG> --pq-key-id <ID> --pq-public-key-sha256 <SHA256> [--out <FILE>]`.
+  - RPC: `attest.verify_upstream` (`read_only: true`, `session_required: false`, params `AttestVerifyUpstreamParams`) returning `decapod.archival-verify-verdict.v1`.

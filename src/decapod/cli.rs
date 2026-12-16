@@ -2183,6 +2183,67 @@ pub(crate) enum GovernCommand {
 
     /// STATE_COMMIT: prove and verify cryptographic state commitments
     StateCommit(StateCommitCli),
+
+    /// Policy-bounded autonomous maintenance program contract & candidate evaluator (#2461)
+    Maintenance(MaintenanceCli),
+
+    /// Formal verification & machine-checked proof artifact verifier (#2462)
+    Formal(FormalProofCli),
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct MaintenanceCli {
+    #[clap(subcommand)]
+    pub command: MaintenanceCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum MaintenanceCommand {
+    /// Statically verify a decapod.maintenance-program.v1 contract JSON file without mutating state.
+    VerifyContract {
+        #[clap(long)]
+        program: PathBuf,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Evaluate a maintenance candidate proposal against its contract and runtime circuit-breaker state.
+    Evaluate {
+        #[clap(long)]
+        program: PathBuf,
+        #[clap(long)]
+        state: PathBuf,
+        #[clap(long)]
+        candidate: PathBuf,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct FormalProofCli {
+    #[clap(subcommand)]
+    pub command: FormalProofCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum FormalProofCommand {
+    /// Verify a decapod.formal-proof.v1 proof artifact against repository anchor and guarded-file SHA-256 digests.
+    Verify {
+        #[clap(long)]
+        artifact: PathBuf,
+        #[clap(long)]
+        repo_id: Option<String>,
+        #[clap(long)]
+        commit: Option<String>,
+        #[clap(long, default_value = "sha1", value_parser = ["sha1", "sha256"])]
+        hash_alg: String,
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        #[clap(long)]
+        context: Option<PathBuf>,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
 }
 
 #[derive(clap::Args, Debug)]
@@ -3518,6 +3579,83 @@ pub(crate) enum Command {
     /// Independently authorized action admission, confined execution, causal witnesses, and security readiness (#2031, #2032, #2145)
     #[clap(name = "action")]
     Action(ActionCli),
+
+    /// Federated post-quantum attestation exchange and 30-year archival custody sealing (#2463)
+    #[clap(name = "attest")]
+    Attest(AttestCli),
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct AttestCli {
+    #[clap(subcommand)]
+    pub command: AttestCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum AttestCommand {
+    /// Publish a selective-disclosure decapod.federated-attestation.v1 (or wrap in a 30-year archival seal).
+    Publish {
+        /// JSON file describing PublishAttestationInput.
+        #[clap(long)]
+        input: PathBuf,
+        /// Optional output path to write the signed attestation or archival seal JSON.
+        #[clap(long)]
+        out: Option<PathBuf>,
+        /// Wrap the attestation in a 30-year decapod.archival-seal.v1 custody seal.
+        #[clap(long)]
+        seal: bool,
+        /// Archival retention horizon in years (minimum 10, default 30).
+        #[clap(long, default_value_t = 30)]
+        retention_years: u32,
+        /// Key identifier for the Ed25519 classical signing key.
+        #[clap(long, default_value = "ed25519-local")]
+        key_id: String,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Verify an upstream federated attestation or 30-year archival custody seal completely offline.
+    VerifyUpstream {
+        /// Path to a decapod.federated-attestation.v1 or decapod.archival-seal.v1 JSON file.
+        #[clap(long)]
+        artifact: PathBuf,
+        /// Optional JSON file containing OfflineTrustPolicy (trusted Ed25519 key pins, expected anchors).
+        #[clap(long)]
+        policy: Option<PathBuf>,
+        /// Optional expected repository ID.
+        #[clap(long)]
+        expected_repo_id: Option<String>,
+        /// Optional expected commit SHA (matched against SHA-1 or SHA-256 anchor).
+        #[clap(long)]
+        expected_commit: Option<String>,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Append a tamper-evident hash-chained archival renewal / algorithm-migration link to an existing seal.
+    Renew {
+        /// Path to an existing decapod.archival-seal.v1 JSON file.
+        #[clap(long)]
+        seal: PathBuf,
+        /// Renewal reason: scheduled-rollover, algorithm-migration, key-rotation, or hash-transition.
+        #[clap(long, default_value = "algorithm-migration")]
+        reason: String,
+        /// Target NIST FIPS 204/205 PQ signature algorithm (ml-dsa-65, ml-dsa-87, slh-dsa-sha2-128s, slh-dsa-shake-256f).
+        #[clap(long, default_value = "ml-dsa-87")]
+        pq_alg: String,
+        /// New PQ key identifier.
+        #[clap(long, default_value = "pq-renewed-key")]
+        pq_key_id: String,
+        /// SHA-256 digest of the new PQ public key (sha256:<64-hex>).
+        #[clap(long)]
+        pq_public_key_sha256: String,
+        /// Classical Ed25519 renewal signing key ID.
+        #[clap(long, default_value = "ed25519-renewed")]
+        key_id: String,
+        /// Optional output path for the renewed seal JSON.
+        #[clap(long)]
+        out: Option<PathBuf>,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
 }
 
 #[derive(clap::Args, Debug)]
@@ -3968,6 +4106,32 @@ pub(crate) enum ObserveCommand {
         /// Explicitly revoked token IDs (`X-Decapod-Token-Id`).
         #[clap(long = "revoked-token-id")]
         revoked_token_ids: Vec<String>,
+    },
+    /// Physically zero-write pre-merge counterfactual impact & what-if simulation kernel (#2460)
+    Simulate {
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Optional base Git ref/SHA for read-only diff simulation.
+        #[clap(long)]
+        base: Option<String>,
+        /// Optional head Git ref/SHA for read-only diff simulation.
+        #[clap(long)]
+        head: Option<String>,
+        /// Optional unified diff patch file evaluated purely in memory.
+        #[clap(long)]
+        patch: Option<PathBuf>,
+        /// Optional JSON SimulationRequest file.
+        #[clap(long)]
+        request: Option<PathBuf>,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Verify epistemic honesty and digest integrity of a decapod.simulation-report.v1 artifact (#2460)
+    SimulateVerify {
+        #[clap(long)]
+        report: PathBuf,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
     },
 }
 

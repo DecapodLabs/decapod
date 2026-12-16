@@ -568,6 +568,45 @@ pub struct VerifyLaneReplayParams {
         Option<crate::core::deterministic_verification::CurrentVerificationContext>,
 }
 
+/// Parameters for zero-write pre-merge counterfactual simulation (`inquisition.simulate`, `#2460`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct InquisitionSimulateParams {
+    #[serde(default)]
+    pub request: crate::core::counterfactual_sim::SimulationRequest,
+    #[serde(default)]
+    pub scan_workspace: bool,
+}
+
+/// Parameters for policy-bounded autonomous maintenance evaluation (`maintenance.evaluate`, `#2461`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MaintenanceEvaluateParams {
+    pub contract: crate::core::maintenance_program::MaintenanceProgramContract,
+    pub state: crate::core::maintenance_program::MaintenanceExecutionState,
+    pub candidate: crate::core::maintenance_program::MaintenanceCandidateProposal,
+}
+
+/// Parameters for formal verification proof-artifact evaluation (`verify.lane.formal`, `#2462`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VerifyLaneFormalParams {
+    pub artifact: crate::core::formal_proof::FormalProofArtifact,
+    pub context: crate::core::formal_proof::FormalVerificationContext,
+}
+
+/// Parameters for offline federated PQ attestation & archival seal verification (`attest.verify_upstream`, `#2463`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AttestVerifyUpstreamParams {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attestation: Option<crate::core::pq_archival_seal::FederatedAttestationEnvelope>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub archival_seal: Option<crate::core::pq_archival_seal::ArchivalCustodySeal>,
+    #[serde(default)]
+    pub policy: crate::core::pq_archival_seal::OfflineTrustPolicy,
+}
+
 /// Parameters for harness-independent pre-action admission (`action.admit`, `#2031`).
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -1925,6 +1964,38 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "inquisition.simulate".to_string(),
+                description:
+                    "Deterministic zero-write pre-merge counterfactual impact and what-if simulation kernel emitting non-authoritative estimates (#2460)"
+                        .to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "maintenance.evaluate".to_string(),
+                description:
+                    "Policy-bounded autonomous maintenance program contract and candidate evaluator with circuit breakers and auto_merged=false (#2461)"
+                        .to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "verify.lane.formal".to_string(),
+                description:
+                    "Formal verification and machine-checked proof artifact verifier (Kani/TLA+/Verus/Lean/property-symbolic) with 5-way outcome honesty (#2462)"
+                        .to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "attest.verify_upstream".to_string(),
+                description:
+                    "Offline cryptographic verifier for federated post-quantum attestations and 30-year hash-chained archival custody seals (#2463)"
+                        .to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "workspace.ensure".to_string(),
                 description: "Create or enter an isolated agent workspace".to_string(),
                 stability: "stable".to_string(),
@@ -2941,6 +3012,10 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "verify.lane.capabilities"
                 | "verify.lane.inspect"
                 | "verify.lane.replay"
+                | "verify.lane.formal"
+                | "inquisition.simulate"
+                | "maintenance.evaluate"
+                | "attest.verify_upstream"
                 | "cloud.orgs"
                 | "cloud.projection.status"
                 | "cloud.projection.readback"

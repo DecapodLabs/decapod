@@ -2758,7 +2758,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (177): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+161 more)
+- Core modules (181): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+165 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2767,8 +2767,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `987822c8ff737032ccacfed196924f43c3cd3aba32e1f05353929a7ad8e201df`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (322 files), `tests/` (327 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3092,3 +3092,12 @@ immutable context verifier for the new release's parent and checkout.
 ## Cloud sign-in priority in workspace status
 
 Workspace status orders the existing local Cloud session readiness blocker ahead of branch and task custody diagnostics. The same check reports protected branch restrictions, and Local workspaces retain their custody guidance.
+
+## Wave 6 Governance Kernels: Counterfactual Simulation, Autonomous Maintenance, Formal Proof Lane, and PQ Archival Sealing (#2460–#2463)
+
+All four Wave 6 subsystems are implemented as decoupled, zero-new-dependency Rust modules under `src/decapod/core/` with additive CLI/RPC wiring in `src/decapod/cli.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/core/docs_cli.rs`, and `src/decapod/lib.rs`, qualified end-to-end by `tests/wave6_pinnacle_roadmap.rs`:
+
+- **Counterfactual simulation kernel (`src/decapod/core/counterfactual_sim.rs`)**: `simulate_counterfactual` ingests optional read-only `git diff --no-ext-diff` (`GIT_OPTIONAL_LOCKS=0`), in-memory unified patches (`parse_unified_diff`), and structured `ProposedMutation` lists; performs bounded read-only intra-repo reverse-reference scanning (`MAX_SCAN_FILES = 2048`); classifies SQL lock/destructive DDL, breaking public API removals, wildcard IAM/secret drift (with credential redaction), dependency manifests, compliance controls, and historical priors in exact integer basis points (`0..=10_000`); emits `SimulationReport` (`decapod.simulation-report.v1`) with canonical `report_sha256` and mandatory `unobserved_disclosures`; and enforces all non-authority invariants in `verify_simulation_report`.
+- **Policy-bounded autonomous maintenance evaluator (`src/decapod/core/maintenance_program.rs`)**: `validate_program_contract` and `evaluate_maintenance_candidate` adjudicate `MaintenanceProgramContract` (`decapod.maintenance-program.v1`), `MaintenanceExecutionState`, and `MaintenanceCandidateProposal` across all 4 `MaintenanceProgramClass` variants using exact `u64`/`u128` arithmetic, canonical path allowlist/forbidden-prefix checks (`canonicalize_repo_path`), monotonic retry ceilings, consecutive-validation-failure and stale-baseline circuit breakers, causal lineage verification (`MaintenanceCausalLineage`), and `MaintenancePolicyVerdict` (`decapod.maintenance-evaluation.v1`) with `verdict_sha256`.
+- **Formal proof artifact lane (`src/decapod/core/formal_proof.rs`)**: Defines `VerifyLaneClass::FormalProof`, `FormalProverKind` (`Kani`, `TlaPlus`, `Verus`, `Lean`, `PropertySymbolic`), 5-way `FormalVerificationOutcome`, `FormalCommitAnchor` (SHA-1/SHA-256), `CausalInvariantBinding` + `GuardedFileDigest`, reference output parsers (`parse_kani_output`, `parse_tla_tlc_output`, `parse_verus_output`, `parse_lean_output`, `parse_property_symbolic_output`), counterexample bridge (`FormalCounterexampleTrace::to_bounded_counterexample_input`), read-only guarded-file digest collector (`collect_guarded_file_digests_read_only`), and fail-closed `verify_formal_proof`.
+- **Federated post-quantum attestation & 30-year archival custody (`src/decapod/core/pq_archival_seal.rs`)**: Implements `FederatedAttestationEnvelope` (`decapod.federated-attestation.v1`), `ArchivalCustodySeal` (`decapod.archival-seal.v1`), `ArchivalRenewalLink`, `DualGitCommitAnchor`, `HybridCustodySuite` (`ClassicalSignatureAlg::Ed25519` + NIST `FIPS-203` `ML-KEM`, `FIPS-204` `ML-DSA`, `FIPS-205` `SLH-DSA`), deterministic selective-disclosure Merkle roots (`compute_claims_merkle_root`), `CustodySigningKey` (`ring::signature::Ed25519KeyPair`), `publish_federated_attestation`, `create_archival_custody_seal`, `append_archival_renewal`, and completely offline verifiers (`verify_federated_attestation_offline`, `verify_archival_seal_offline`). Native offline execution verifies Ed25519 signatures and domain-separated PQ transcript bindings; external FIPS-204/205 lattice/hash signature verification remains explicitly modeled via `PqDescriptorVerificationMode`.

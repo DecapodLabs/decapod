@@ -808,6 +808,30 @@ rpc_catalog![
         session_required: false,
         description: "Verify deterministic replayability of persisted verification-lane evidence while separating reproducibility from behavioral correctness and never granting release readiness (#2380)",
     },
+    OpMeta {
+        op: "inquisition.simulate",
+        read_only: true,
+        session_required: false,
+        description: "Deterministic zero-write pre-merge counterfactual impact and what-if simulation kernel emitting non-authoritative decapod.simulation-report.v1 estimates (#2460)",
+    },
+    OpMeta {
+        op: "maintenance.evaluate",
+        read_only: true,
+        session_required: false,
+        description: "Evaluate policy-bounded autonomous maintenance program contracts and candidate proposals with exact-integer budgets, circuit breakers, and auto_merged=false invariants (#2461)",
+    },
+    OpMeta {
+        op: "verify.lane.formal",
+        read_only: true,
+        session_required: false,
+        description: "Verify decapod.formal-proof.v1 machine-checked proof artifacts (Kani/TLA+/Verus/Lean/property-symbolic) with 5-way outcome honesty and guarded-file drift invalidation (#2462)",
+    },
+    OpMeta {
+        op: "attest.verify_upstream",
+        read_only: true,
+        session_required: false,
+        description: "Offline cryptographic verification of federated post-quantum attestations and 30-year hash-chained archival custody seals (#2463)",
+    },
 ];
 
 /// Source coverage in the black-box suite, independent of whether it ran.
