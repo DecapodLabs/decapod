@@ -1065,6 +1065,11 @@
       "id": "refresh-v01932-projections",
       "summary": "Commit v0.193.2 generated Dockerfile and spec projections refreshed at worktree creation",
       "input_digest": "sha256:21b37259f57f986194a43b3bf28e838a34d80917aa61fd0b96440dc887b28d6e"
+    },
+    {
+      "id": "admit-release-v3-qemu-digest",
+      "summary": "Admit GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 (sha256:d3de67e9) adding docker/setup-qemu-action@v3 for aarch64 Debian 12 smoke test in release.yml (#2159)",
+      "input_digest": "sha256:f984e280a46dece0afa36d1f4d8f4a1b51bb66e63399fe91e68a556b475fd5aa"
     }
   ],
   "intents": {
