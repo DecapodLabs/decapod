@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "7b806557b89a26ab274cddb01d6ccef0ca4f9630",
+    "accepted_commit": "b50a8fdf2dc701051f948e698335bbf2f3f620b2",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -173,6 +173,11 @@
           ".decapod/managed/specs/VALIDATION.md"
         ],
         "statement": "The candidate applies only the reviewed repair scope with newly admitted custody and actual checkpoints; historical and unrun proof remain distinct. Retain current accepted dependencies, production release boundaries and collector contracts; preserve the inactive preparation proposal with a regression proving it cannot self-authorize. Four-platform qualification remains open.",
+        "status": "open"
+      },
+      "claim:claim:step2-wave2-workflow-activations": {
+        "falsifier": "Any activated workflow digest drifts from v0.193.1 admissions, reviewed_sources_digest mismatches discovered sources, or release/integration/carrier policy tests fail.",
+        "statement": "Activated #2159 release.yml ubuntu-22.04 + GLIBC_2.36 Debian 12 smoke test, #2314 Bash 3.2-safe source-ci-profile base guard, and #2064/#2071 ci.yml --retry-all-errors + attempt-scoped integration artifacts match v0.193.1 controller digests and pass all policy tests.",
         "status": "open"
       },
       "claim:committed-scope-enforcement": {
@@ -1051,101 +1056,19 @@
     }
   },
   "change": {
-    "id": "change_01M9Y2T88VTFJ0S93M91M49G5K",
-    "base_commit": "7b806557b89a26ab274cddb01d6ccef0ca4f9630",
+    "id": "change_01M9YWHJ543T472P0CAG2KY73J",
+    "base_commit": "b50a8fdf2dc701051f948e698335bbf2f3f620b2",
     "target_base": "origin/master"
-  },
-  "claims": {
-    "claim:step2-wave2-workflow-activations": {
-      "statement": "Activated #2159 release.yml ubuntu-22.04 + GLIBC_2.36 Debian 12 smoke test, #2314 Bash 3.2-safe source-ci-profile base guard, and #2064/#2071 ci.yml --retry-all-errors + attempt-scoped integration artifacts match v0.193.1 controller digests and pass all policy tests.",
-      "falsifier": "Any activated workflow digest drifts from v0.193.1 admissions, reviewed_sources_digest mismatches discovered sources, or release/integration/carrier policy tests fail.",
-      "status": "open"
-    }
   },
   "checkpoints": [
     {
-      "id": "refresh-v01931-projections",
-      "summary": "Commit v0.193.1 generated Dockerfile and spec projections refreshed at worktree creation",
-      "input_digest": "sha256:2f87d90559687fb76363d3b376093cea1c2142d6558530e1850fdf92b863b3ea"
-    },
-    {
-      "id": "activate-2159-release-glibc",
-      "summary": "Activate #2159 release.yml pinning ubuntu-22.04 and verifying GLIBC_2.36 / Debian 12 smoke test (sha256:58fc4e99)",
-      "input_digest": "sha256:f648a2a8e147fa80c6b775e7a5e7bc0ac01007dc3dc56ee5f6b84dfe1df5789a"
-    },
-    {
-      "id": "activate-2314-carrier-bash32",
-      "summary": "Activate #2314 Bash 3.2-safe non-commit base rejection in source-ci-profile action layered on #2241 (sha256:122c3553)",
-      "input_digest": "sha256:84592de8490d170bdf9cb73e99a56320a33d833f8151eee53ca3494c14279076"
-    },
-    {
-      "id": "activate-2064-2071-ci-retry-attempts",
-      "summary": "Activate #2064 (--retry-all-errors) and #2071 (-attempt-run_attempt integration artifacts) in ci.yml (sha256:22151b16)",
-      "input_digest": "sha256:41d7270097f1560f9ed4666889bda968fbcad1af3146273d4167b29fea9f7ffe"
-    },
-    {
-      "id": "update-reviewed-sources-digest-wave2",
-      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for activated Wave-2 workflows (#2159, #2314, #2064, #2071)",
-      "input_digest": "sha256:07450845e3e6db9585f3fb5f011a6f2e72694439d93ef3fc1cb22635d6f5b9f9"
-    },
-    {
-      "id": "test-2071-attempt-scoped-artifacts",
-      "summary": "Assert attempt-scoped integration bootstrap, custody, linux, and receipt artifacts in integration_custody_policy.rs (#2071)",
-      "input_digest": "sha256:fd8fcb28f9b4f04f716d0e5e20b024ea1860b99bf8eeed5d2c54e83140c27257"
-    },
-    {
-      "id": "test-2064-2314-retry-and-bash32",
-      "summary": "Verify --retry-all-errors on pinned dependency downloads (#2064) and Bash 3.2-safe non-commit base guard (#2314) in source_ci_profile_policy.rs",
-      "input_digest": "sha256:36c5e02c81593f2a408980f42177c67f59561854fb9252f9fecbb51cb522eaa4"
-    },
-    {
-      "id": "test-2159-release-glibc-floor",
-      "summary": "Verify ubuntu-22.04 runner pinning and GLIBC_2.36 / debian:bookworm-slim smoke check in release_workflow_policy.rs (#2159)",
-      "input_digest": "sha256:43c44f0f2d7c2b31eddca5d1f881b28002d23bd128ef3853aa6f2a257417d211"
-    },
-    {
-      "id": "update-operations-spec-wave2",
-      "summary": "Document Step-2 Wave 2 workflow activations (#2159, #2314, #2064, #2071) in .decapod/managed/specs/OPERATIONS.md",
-      "input_digest": "sha256:daed21b7bb587f9efa5a6f6db391f6a6181744a82c737fbde24b2f49776801b5"
-    },
-    {
-      "id": "refresh-specs-wave2",
-      "summary": "Refresh generated spec projections and manifest after Step-2 Wave 2 updates",
-      "input_digest": "sha256:1aae9404fe35994f1b8ee159169be84ddbdc5efe1c5d3efc800c8e7b02011137"
-    },
-    {
-      "id": "rebind-spec-reviews-wave2",
-      "summary": "Bind all 4 canonical spec reviews to final Step-2 Wave 2 diff fingerprint",
-      "input_digest": "sha256:9e892393b5c5481c8509a9506ce4506acc434839e7ad376b976fde1087099819"
-    },
-    {
-      "id": "add-wave2-falsifiable-claim",
-      "summary": "Record falsifiable Wave-2 governance claim and re-bind all 4 canonical spec reviews",
-      "input_digest": "sha256:0a7e2762e9449fe9de083a9a1c2a9a4578941bd2809431ec48f9f8b1373b78b7"
-    },
-    {
-      "id": "fix-workflow-consumer-proof-wave2",
-      "summary": "Recognize activated ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2 as ConsumerProof::Separate in workflow_consumer_proof()",
-      "input_digest": "sha256:e33ed322c0c61e1a0507282771f95e8760cf11b5d6f0f1892272c768c011c215"
-    },
-    {
-      "id": "align-release-pinned-preparation-fixture",
-      "summary": "Mirror activated #2159 ubuntu-22.04 and GLIBC_2.36 Debian 12 smoke step in release_pinned_preparation.yml artifact_jobs fixture",
-      "input_digest": "sha256:46ed31f57686eae0c8fd320b250848eb4080d275bd4603b77bad960c3f2172a2"
-    },
-    {
-      "id": "refresh-specs-after-wave2-test-fixes",
-      "summary": "Refresh generated spec projections after Wave-2 test alignment",
-      "input_digest": "sha256:13994a81c1be6e02904f0ab6790ea2fa313cc2aeda6eead7254e45deb8905fbe"
-    },
-    {
-      "id": "rebind-spec-reviews-wave2-final",
-      "summary": "Re-bind all 4 canonical spec reviews to final Step-2 Wave 2 diff fingerprint",
-      "input_digest": "sha256:b6c316d7f594c01ae82dfa43f9c576affd34ea1d55fdfa08bd182563ed1f0bea"
+      "id": "refresh-v01932-projections",
+      "summary": "Commit v0.193.2 generated Dockerfile and spec projections refreshed at worktree creation",
+      "input_digest": "sha256:21b37259f57f986194a43b3bf28e838a34d80917aa61fd0b96440dc887b28d6e"
     }
   ],
   "intents": {
-    "intent:change_01M9Y2T88VTFJ0S93M91M49G5K": {
+    "intent:change_01M9YWHJ543T472P0CAG2KY73J": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1155,94 +1078,51 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9Y2T88VTFJ0S93M91M49G5K",
+      "id": "intent:change_01M9YWHJ543T472P0CAG2KY73J",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Step-2 Wave 2: activate reviewed CI/Release workflows (#2159, #2314, #2064, #2071)",
-      "refined_intent": "Step-2 Wave 2: activate reviewed CI/Release workflows (#2159, #2314, #2064, #2071)",
+      "raw_intent": "Step-1: admit release.yml V3 digest adding QEMU setup for aarch64 Debian 12 glibc smoke test (#2159)",
+      "refined_intent": "Step-1: admit release.yml V3 digest adding QEMU setup for aarch64 Debian 12 glibc smoke test (#2159)",
       "status": "refined",
       "updated_sequence": 3
     }
   },
   "sections": {
     "plan": {
-      "constraints": {
-        "file_touch_budget": null,
-        "forbidden_paths": []
-      },
-      "deferred_questions": [],
-      "human_questions": [],
-      "intent": "Step-2 Wave 2: activate reviewed CI/Release workflows (#2159, #2314, #2064, #2071)",
-      "phases": [],
+      "constraints": {},
+      "intent": "Step-1: admit release.yml V3 digest adding QEMU setup for aarch64 Debian 12 glibc smoke test (#2159)",
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No authored semantic prose change in ARCHITECTURE.md for Step-2 Wave 2 workflow activations (#2159, #2314, #2064, #2071); only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "87164ebef5e622721b99628ea679bf1dd9c9158c6a1604ad2a9160c529c2cb45",
-          "reviewed_diff_fingerprint": "d7e59efada7d280f05bfb998a807ae0c3e625b5d42eadb6e54ae6648d8340dfa",
-          "spec_material_hash": "f3ff97dfac6310c541a1d67f99ef8440acd84f2cc94a70d7b4f8dcb29f4373b9"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No authored semantic prose change in INTERFACES.md for Step-2 Wave 2 workflow activations (#2159, #2314, #2064, #2071); only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "87164ebef5e622721b99628ea679bf1dd9c9158c6a1604ad2a9160c529c2cb45",
-          "reviewed_diff_fingerprint": "d7e59efada7d280f05bfb998a807ae0c3e625b5d42eadb6e54ae6648d8340dfa",
-          "spec_material_hash": "c8774e407ca43ea8afad4e8e8e90862c9046f58f2ff48505334acd956fbf7475"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Authored operational documentation updated for Step-2 Wave 2 workflow activations (#2159, #2314, #2064, #2071).",
-          "reviewed_code_fingerprint": "87164ebef5e622721b99628ea679bf1dd9c9158c6a1604ad2a9160c529c2cb45",
-          "reviewed_diff_fingerprint": "d7e59efada7d280f05bfb998a807ae0c3e625b5d42eadb6e54ae6648d8340dfa",
-          "spec_material_hash": "fa6361f5a102741e6fb687b0759134a28787b16c3d7252bec94b4e83d1527b93"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No authored semantic prose change in SECURITY.md for Step-2 Wave 2 workflow activations (#2159, #2314, #2064, #2071); only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "87164ebef5e622721b99628ea679bf1dd9c9158c6a1604ad2a9160c529c2cb45",
-          "reviewed_diff_fingerprint": "d7e59efada7d280f05bfb998a807ae0c3e625b5d42eadb6e54ae6648d8340dfa",
-          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
-        }
-      ],
       "state": "DRAFT",
-      "stop_conditions": [],
-      "title": "Step-2 Wave 2: activate reviewed CI/Release workflows (#2159, #2314, #2064, #2071)",
+      "title": "Step-1: admit release.yml V3 digest adding QEMU setup for aarch64 Debian 12 glibc smoke test (#2159)",
       "todo_ids": [
-        "cicd_01m9y1qcdvwsaqd1"
+        "feat_01m9yw51e00ta0f9"
       ],
-      "unknowns": [],
-      "unresolved_contradictions": [],
-      "updated_at": "1797384148Z"
+      "updated_at": "1797406640Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:163eb06d0b93705709b11e2817d3eb8b9c782ffc400c50cf298954c7840a8079",
+      "artifact_hash": "sha256:ec782d998d61090d48218b232324231d83d2f4e9f91cb2a43d669ec5cac86752",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9Y2T88VTFJ0S93M91M49G5K",
+            "intent_id": "intent:change_01M9YWHJ543T472P0CAG2KY73J",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9Y2T88VTFJ0S93M91M49G5K",
+            "intent_id": "intent:change_01M9YWHJ543T472P0CAG2KY73J",
             "kind": "refined",
             "sequence": 3
           }
@@ -1256,7 +1136,7 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M9Y2T88VTFJ0S93M91M49G5K",
+      "intent_id": "intent:change_01M9YWHJ543T472P0CAG2KY73J",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1264,10 +1144,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9Y2T8D85P3KXRJB4C8WG5E3",
+      "run_id": "branch_01M9YWHJ8S485R516B96AG52D0",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9y1qcdvwsaqd1",
+      "task_id": "feat_01m9yw51e00ta0f9",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
