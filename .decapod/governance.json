@@ -1162,6 +1162,11 @@
       "id": "bind-train2-spec-reviews-final",
       "summary": "Record falsifiable Train 2 claim and bind all 4 canonical spec reviews to final candidate diff",
       "input_digest": "sha256:38a39a680b0493e55c4adbada96bf4751add543d6d4e39bade5006d474abd99f"
+    },
+    {
+      "id": "raise-mcp-default-max-response-256kib",
+      "summary": "Raise mcp::DEFAULT_MAX_RESPONSE_BYTES from 128 KiB to 256 KiB (matching DEFAULT_MAX_FRAME_BYTES) and update mcp docs so combined 7-PR decapod_interop_manifest (148 KiB) fits within bounded MCP cap",
+      "input_digest": "sha256:e62889405540b269e62c20498175aeeb368df5cb7881575a61aae673b73e3643"
     }
   ],
   "intents": {

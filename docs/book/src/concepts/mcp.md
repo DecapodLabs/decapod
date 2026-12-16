@@ -11,7 +11,7 @@ Decapod provides a CLI, a Decapod-specific structured RPC interface (`decapod rp
 ### Protocol, framing, and size bounds
 
 - **Supported MCP `protocolVersion` values.** `initialize` echoes a request for `2025-03-26` or `2024-11-05`. Otherwise it offers `2025-03-26`. Clients that lack support for the offered version can disconnect.
-- **Stdio framing:** `auto` (default), `jsonl`, or `content-length`. Incoming request frames default to a `262144`-byte (`256 KiB`) limit (`DEFAULT_MAX_FRAME_BYTES`) and responses default to a `131072`-byte (`128 KiB`) cap (`DEFAULT_MAX_RESPONSE_BYTES`).
+- **Stdio framing:** `auto` (default), `jsonl`, or `content-length`. Incoming request frames default to a `262144`-byte (`256 KiB`) limit (`DEFAULT_MAX_FRAME_BYTES`) and responses default to a `262144`-byte (`256 KiB`) cap (`DEFAULT_MAX_RESPONSE_BYTES`).
 - **Lifecycle methods:** `initialize`, `notifications/initialized`, `notifications/cancelled`, `ping`, `shutdown`, `tools/list`, `tools/call`, `resources/list`, and `resources/read`.
 
 ### Bounded tools (11) and redacted resources (4)

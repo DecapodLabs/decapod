@@ -11,7 +11,7 @@ Decapod exposes its CLI, a Decapod-specific structured RPC interface (`decapod r
 ## Supported protocol, framing, and bounds
 
 - **Protocol revisions.** `initialize` echoes supported offers `2025-03-26` and `2024-11-05`. For other offers, Decapod returns its newest supported version, `2025-03-26`, so the client can decide whether to continue.
-- **Transport & framing:** Local process stdio only (`--framing auto`, `jsonl`, or `content-length`). Default caps are `262144` bytes (`256 KiB`) per incoming request frame (`DEFAULT_MAX_FRAME_BYTES`) and `131072` bytes (`128 KiB`) per response (`DEFAULT_MAX_RESPONSE_BYTES`).
+- **Transport & framing:** Local process stdio only (`--framing auto`, `jsonl`, or `content-length`). Default caps are `262144` bytes (`256 KiB`) per incoming request frame (`DEFAULT_MAX_FRAME_BYTES`) and `262144` bytes (`256 KiB`) per response (`DEFAULT_MAX_RESPONSE_BYTES`).
 - **Lifecycle methods:** `initialize`, `notifications/initialized`, `notifications/cancelled`, `ping`, `shutdown`, `tools/list`, `tools/call`, `resources/list`, and `resources/read`.
 - **Tool discovery pages:** `--tool-list-bytes <N>` lowers the byte limit for complete successful `tools/list` responses. When a listing includes `nextCursor`, pass it as `params.cursor` within the initialized session. Omit the cursor to start a new listing. An invalid or stale cursor returns `-32602`. A complete listing that fits the bound takes one response.
 

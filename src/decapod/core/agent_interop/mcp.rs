@@ -26,8 +26,8 @@ use std::path::Path;
 pub const SUPPORTED_MCP_PROTOCOL_VERSIONS: &[&str] = &["2025-03-26", "2024-11-05"];
 /// Default maximum single JSON-RPC frame size in bytes (256 KiB).
 pub const DEFAULT_MAX_FRAME_BYTES: usize = 256 * 1024;
-/// Default maximum response payload size in bytes (128 KiB).
-pub const DEFAULT_MAX_RESPONSE_BYTES: usize = 128 * 1024;
+/// Default maximum response payload size in bytes (256 KiB).
+pub const DEFAULT_MAX_RESPONSE_BYTES: usize = 256 * 1024;
 
 const TOOL_DISCOVERY_CAPABILITY: &str = "decapodlabs.ai/toolDiscovery";
 const TOOL_NAMES_META_KEY: &str = "decapodlabs.ai/toolNames";
