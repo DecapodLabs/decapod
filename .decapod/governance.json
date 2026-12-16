@@ -1131,6 +1131,14 @@
         "src/decapod/core/action_admission/assignment.rs",
         "tests/action_admission_2031.rs"
       ]
+    },
+    {
+      "id": "release-header-0194",
+      "summary": "Align the generated release header and manifest with Decapod 0.194.0.",
+      "input_digest": "sha256:846a28621a33a11ff5f362eb35f8c10d4382b05cb853e8f768f6132411c1d59b",
+      "proof_refs": [
+        ".decapod/managed/Dockerfile.decapod"
+      ]
     }
   ],
   "intents": {
@@ -1176,33 +1184,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The completed release merge retains the witnessed execution reference and transactionally consumed assignment in the existing local admission path.",
+          "reason": "The 0.194.0 projection updates managed release metadata only. The operation witness still originates in the authoritative transaction.",
           "reviewed_code_fingerprint": "e08dc4e0a5521baacedbe4c20afd18b573e5d8171aad732ba92de808cdd3b82b",
-          "reviewed_diff_fingerprint": "d941a45abc082a528df7b517a61236d74c6df6aa6c1bc86dec587d76072caae4",
+          "reviewed_diff_fingerprint": "0f92139aaaa9d292600b4f22e403aa0ad25be8ec8db1ad1b896e0c50eb3d6afd",
           "spec_material_hash": "2fe7d21d9e831757987a98ce2fad8b9ce8a77232c3adb11c3010daa179d5720b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The merged diff preserves the optional signed assignment, the distinct signature domain and the exact redacted receipt fields.",
+          "reason": "The active release pin leaves the optional RPC input and redacted receipt schemas unchanged.",
           "reviewed_code_fingerprint": "e08dc4e0a5521baacedbe4c20afd18b573e5d8171aad732ba92de808cdd3b82b",
-          "reviewed_diff_fingerprint": "d941a45abc082a528df7b517a61236d74c6df6aa6c1bc86dec587d76072caae4",
+          "reviewed_diff_fingerprint": "0f92139aaaa9d292600b4f22e403aa0ad25be8ec8db1ad1b896e0c50eb3d6afd",
           "spec_material_hash": "1a35be7d68c82131a0ab724c27de6558fd7952cbb57743d44f204f5fe2a9e4a7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The resulting 0.194.0 comparison requires no service, database migration or additional runtime component.",
+          "reason": "The release generator aligned the managed container pin and manifest with the 0.194.0 package metadata. Existing operational requirements already cover the refresh.",
           "reviewed_code_fingerprint": "e08dc4e0a5521baacedbe4c20afd18b573e5d8171aad732ba92de808cdd3b82b",
-          "reviewed_diff_fingerprint": "d941a45abc082a528df7b517a61236d74c6df6aa6c1bc86dec587d76072caae4",
+          "reviewed_diff_fingerprint": "0f92139aaaa9d292600b4f22e403aa0ad25be8ec8db1ad1b896e0c50eb3d6afd",
           "spec_material_hash": "9415bcf2bacf4892b44e56f4a3ec954ce1d2c934e855510d1f77a3e69b760821"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The merged implementation checks accepted keys and current policy independently. A signer remains distinct from a person or later Git change.",
+          "reason": "The generated release header does not establish assignment authority. Repository-signed decisions remain subordinate to live admission and execution checks.",
           "reviewed_code_fingerprint": "e08dc4e0a5521baacedbe4c20afd18b573e5d8171aad732ba92de808cdd3b82b",
-          "reviewed_diff_fingerprint": "d941a45abc082a528df7b517a61236d74c6df6aa6c1bc86dec587d76072caae4",
+          "reviewed_diff_fingerprint": "0f92139aaaa9d292600b4f22e403aa0ad25be8ec8db1ad1b896e0c50eb3d6afd",
           "spec_material_hash": "7e10ae23d2f0f61cc533c4c4b23e5bac8d1abbe1b9e1e4aa7282c34510e163ed"
         }
       ],
@@ -1214,7 +1222,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797445797Z"
+      "updated_at": "1797447053Z"
     },
     "trajectory": {
       "active_boundaries": [
@@ -1222,7 +1230,7 @@
         "No grant inference, human approval gate, client-supplied witness, raw paths or session values",
         "Use only existing accepted repository signers with a distinct signed domain. No authorization inferred from signers or actor labels."
       ],
-      "artifact_hash": "sha256:2bf4142b26891871d6d0ed8084eb3f8441b83b579b5aedc66ca4d6d3ff4b122c",
+      "artifact_hash": "sha256:e2da2053747d5f11bfec49719e3afc35b0d016d0460878962cbd4750a1024fe4",
       "checks": [
         {
           "name": "action-admission-suite",
@@ -1249,7 +1257,15 @@
           "status": "passed"
         },
         {
+          "name": "previous-action-and-policy-suites",
+          "status": "passed"
+        },
+        {
           "name": "prospective-subject",
+          "status": "passed"
+        },
+        {
+          "name": "release-generator-scope",
           "status": "passed"
         },
         {
@@ -1342,10 +1358,17 @@
             "intent_id": "intent:change_01M9ZHCE06X6H4NNG1CYYGY1ZD",
             "kind": "trajectory_step_recorded",
             "sequence": 12
+          },
+          {
+            "detail": "trajectory:branch_01M9ZHCE3Y58A44DRMMX1XAMNN",
+            "event_id": "event:13",
+            "intent_id": "intent:change_01M9ZHCE06X6H4NNG1CYYGY1ZD",
+            "kind": "trajectory_step_recorded",
+            "sequence": 13
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 12,
+        "next_sequence": 13,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9ZHCE3Y58A44DRMMX1XAMNN": {
@@ -1527,6 +1550,25 @@
                 ],
                 "sequence": 12,
                 "validation_findings": []
+              },
+              {
+                "action": "integration",
+                "command": "decapod workspace attach --task-id cicd_01m9zh911912c469",
+                "custody_event_id": "event:13",
+                "observations": [
+                  "The 0.194.0 generator updated only the managed release pin and manifest, preserving the generation 2 lease and journal. The independent installed CLI retains checkpoint and admission review. On 5ed3c9a15, the two offline integration suites passed 10 and 25 tests. Those results belong to the previous package version."
+                ],
+                "proof_refs": [
+                  "release-generator-scope",
+                  "previous-action-and-policy-suites"
+                ],
+                "scope": [
+                  "Local action reconciliation, receipt stream compatibility, tests and contracts",
+                  "Optional signed action subject, admission and witnessed receipt. Same local branch and policy verifier.",
+                  "root"
+                ],
+                "sequence": 13,
+                "validation_findings": []
               }
             ]
           }
@@ -1539,6 +1581,7 @@
         "decapod govern artifacts reconcile-merge",
         "decapod govern artifacts verify-checkpoints --base-branch 65714c8f75bc9f54af26030882ff8e5669b88a44 --target-base master --publication-material",
         "decapod rpc --op specs.refresh",
+        "decapod workspace attach --task-id cicd_01m9zh911912c469",
         "decapod workspace reconcile --base-branch master --apply --json"
       ],
       "destination": "pull request",
@@ -1547,6 +1590,7 @@
         "Existing approval subjects only identify policy transitions. An independently signed pre-action instruction needs an isolated digest and cannot increase permissions.",
         "Passed the signed_assignment_is_prospective_narrow_and_single_use integration test against a disposable repository, including changed target, signer, expiry, simulated policy, replay and superseded base. The test checks all serialized assignment reference fields. All six read-only pre-build checks passed. Broader suites and exact validation remain separate.",
         "Regression on accepted 17a517289 showed zero expected execution links. Repeating the disposable RPC and Dactyl readback test after the projection change returned one verified reference, no unexpected fields and no adverse associations.",
+        "The 0.194.0 generator updated only the managed release pin and manifest, preserving the generation 2 lease and journal. The independent installed CLI retains checkpoint and admission review. On 5ed3c9a15, the two offline integration suites passed 10 and 25 tests. Those results belong to the previous package version.",
         "The 0.194.0 release updates the package version and changelog. The Rust source and tests are byte-identical to 5ed3c9a15. Earlier checks and local prerequisites confer no readiness on the new pair.",
         "The cumulative Rust source, test and authored spec deltas against aa735381 are unchanged from the original branch against 17a517289. Preserved both parents, reconciled the journal and regenerated the projections. Prior validation does not apply to this merge.",
         "The existing mirror retains a receipt digest and operation ID but no durable reference to the causal witness or task revision.",
@@ -1576,6 +1620,7 @@
       ],
       "next_transitions": [
         "Check the new release base and signed operation candidate under their own identities.",
+        "Recheck publication material and exercise the exact 0.194.0 candidate.",
         "Recheck the action admission and policy regressions on the merged commit.",
         "Refine plan and declare falsifiable checks",
         "Verify the committed material and exercise focused regressions against the current base."
