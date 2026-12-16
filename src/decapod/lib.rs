@@ -4362,6 +4362,12 @@ pub fn run() -> Result<(), error::DecapodError> {
         Command::Action(action_cli) => {
             return run_action_command(action_cli);
         }
+        Command::Auth(auth_cli) => {
+            return run_auth_command(auth_cli);
+        }
+        Command::Config(config_cli) => {
+            return run_config_command(config_cli);
+        }
         command => command,
     };
 
@@ -4535,6 +4541,11 @@ pub fn run() -> Result<(), error::DecapodError> {
         && is_cloud_admin_rpc_op(&request.op)
     {
         return run_cloud_admin_rpc(&std::env::current_dir()?, request);
+    }
+    if let Some(request) = predecoded_rpc_request.as_ref()
+        && is_enterprise_auth_or_effective_config_rpc_op(&request.op)
+    {
+        return run_enterprise_auth_or_effective_config_rpc(&std::env::current_dir()?, request);
     }
     let cli = Cli {
         headless: parsed_cli.headless,
@@ -5466,6 +5477,8 @@ fn is_cloud_file_only_command(
         | Command::Analyze(_)
         | Command::Observe(_)
         | Command::Action(_)
+        | Command::Auth(_)
+        | Command::Config(_)
         | Command::Validate(_)
         | Command::Session(_)
         | Command::Mcp(_)
@@ -5589,6 +5602,9 @@ fn is_cloud_file_only_command(
                     | "cloud.projection.status"
                     | "cloud.projection.recover"
                     | "cloud.projection.readback"
+                    | "auth.status"
+                    | "auth.whoami"
+                    | "config.effective"
             )
         ),
         _ => false,
@@ -5678,6 +5694,8 @@ fn command_requires_worktree(command: &Command) -> bool {
         | Command::Houseboat(_)
         | Command::Observe(_)
         | Command::Action(_)
+        | Command::Auth(_)
+        | Command::Config(_)
         | Command::Qa(_) => false,
         Command::Data(data_cli) => !matches!(
             &data_cli.command,
@@ -5715,6 +5733,8 @@ fn command_requires_todo_scoped_worktree(command: &Command) -> bool {
             | Command::System(_)
             | Command::Observe(_)
             | Command::Action(_)
+            | Command::Auth(_)
+            | Command::Config(_)
             | Command::Qa(_)
     )
 }
@@ -5737,6 +5757,8 @@ fn command_requires_canonical_worktree_path(command: &Command) -> bool {
             | Command::System(_)
             | Command::Observe(_)
             | Command::Action(_)
+            | Command::Auth(_)
+            | Command::Config(_)
             | Command::Qa(_)
     )
 }
@@ -5905,6 +5927,9 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "cloud.projection.status"
             | "cloud.projection.recover"
             | "cloud.projection.readback"
+            | "auth.status"
+            | "auth.whoami"
+            | "config.effective"
     )
 }
 
@@ -6034,6 +6059,9 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "cloud.projection.status"
             | "cloud.projection.recover"
             | "cloud.projection.readback"
+            | "auth.status"
+            | "auth.whoami"
+            | "config.effective"
     )
 }
 
@@ -6078,7 +6106,9 @@ fn requires_session_token(command: &Command) -> bool {
         | Command::Mcp(_)
         | Command::A2a(_)
         | Command::Observe(_)
-        | Command::Action(_) => false,
+        | Command::Action(_)
+        | Command::Auth(_)
+        | Command::Config(_) => false,
         Command::Context(ContextGroupCli {
             command: ContextGroupCommand::Preflight(_) | ContextGroupCommand::Impact(_),
         }) => false,
@@ -12372,6 +12402,9 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "cloud.projection.status"
             | "cloud.projection.recover"
             | "cloud.projection.readback"
+            | "auth.status"
+            | "auth.whoami"
+            | "config.effective"
     )
 }
 
@@ -22351,6 +22384,405 @@ fn run_cloud_admin_rpc(
     }
 }
 
+fn is_enterprise_auth_or_effective_config_rpc_op(op: &str) -> bool {
+    matches!(op, "auth.status" | "auth.whoami" | "config.effective")
+}
+
+fn read_bounded_stdin_utf8(max_bytes: usize) -> Result<String, error::DecapodError> {
+    let mut buf = Vec::new();
+    std::io::stdin()
+        .take((max_bytes as u64) + 1)
+        .read_to_end(&mut buf)
+        .map_err(error::DecapodError::IoError)?;
+    if buf.len() > max_bytes {
+        return Err(error::DecapodError::ValidationError(format!(
+            "AUTH_STDIN_BUDGET_EXCEEDED: stdin payload exceeds {max_bytes} bytes"
+        )));
+    }
+    String::from_utf8(buf).map_err(|_| {
+        error::DecapodError::ValidationError(
+            "AUTH_STDIN_INVALID_UTF8: stdin must be valid UTF-8".into(),
+        )
+    })
+}
+
+fn run_auth_command(auth_cli: AuthCli) -> Result<(), error::DecapodError> {
+    let cwd = std::env::current_dir()?;
+    let project_root = find_decapod_project_root(&cwd).unwrap_or(cwd);
+
+    match auth_cli.command {
+        AuthCommand::Status { format, json } => {
+            let report = core::enterprise_auth::auth_status(&project_root, None)?;
+            if json || format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            } else {
+                print!(
+                    "{}",
+                    core::enterprise_auth::render_auth_status_human(&report)
+                );
+            }
+            Ok(())
+        }
+        AuthCommand::Whoami { format, json } => {
+            let report = core::enterprise_auth::auth_whoami(&project_root, None)?;
+            if json || format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            } else {
+                print!(
+                    "{}",
+                    core::enterprise_auth::render_auth_whoami_human(&report)
+                );
+            }
+            Ok(())
+        }
+        AuthCommand::Login {
+            idp,
+            mode,
+            principal_kind,
+            subject,
+            delegating_human,
+            role,
+            org_scopes,
+            repo_scopes,
+            aal,
+            ttl_seconds,
+            revocation_epoch,
+            delegator_revocation_epoch,
+            credential_type,
+            assertion_stdin,
+            origin,
+            remote_snapshot,
+            format,
+            json,
+        } => {
+            let assertion_payload = if assertion_stdin {
+                Some(read_bounded_stdin_utf8(65_536)?)
+            } else {
+                None
+            };
+            let remote_policy_snapshot = match remote_snapshot {
+                Some(path) => {
+                    let raw = fs::read_to_string(&path).map_err(error::DecapodError::IoError)?;
+                    Some(core::enterprise_auth::parse_remote_policy_snapshot(&raw)?)
+                }
+                None => None,
+            };
+            let report = core::enterprise_auth::auth_login(
+                &project_root,
+                core::enterprise_auth::AuthLoginInput {
+                    idp,
+                    mode,
+                    principal_kind,
+                    subject_id: subject,
+                    delegating_human,
+                    role,
+                    org_scopes,
+                    repo_scopes,
+                    aal,
+                    ttl_seconds,
+                    revocation_epoch,
+                    delegator_revocation_epoch,
+                    credential_type,
+                    assertion_payload,
+                    origin_override: origin,
+                    remote_policy_snapshot,
+                    now_epoch: None,
+                },
+            )?;
+            if json || format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            } else {
+                println!(
+                    "Authenticated {} ({}) via {} [aal={}, dpop_bound={}, zero_static_keys={}]",
+                    report.principal.subject_id,
+                    report.principal.kind.as_str(),
+                    report.flow_mode.as_str(),
+                    report.principal.aal.as_str(),
+                    report.dpop_bound,
+                    report.zero_static_keys,
+                );
+            }
+            Ok(())
+        }
+        AuthCommand::StepUp {
+            challenge_id,
+            method,
+            assertion_stdin,
+            ttl_seconds,
+            format,
+            json,
+        } => {
+            let assertion_payload = if assertion_stdin || !std::io::stdin().is_terminal() {
+                read_bounded_stdin_utf8(16_384)?
+            } else {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "{}: pass step-up verification assertion via `--assertion-stdin`",
+                    core::enterprise_auth::ERR_STEP_UP_FAILED
+                )));
+            };
+            let report = core::enterprise_auth::auth_step_up(
+                &project_root,
+                core::enterprise_auth::AuthStepUpInput {
+                    challenge_id,
+                    method,
+                    assertion_payload,
+                    ttl_seconds,
+                    now_epoch: None,
+                },
+            )?;
+            if json || format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            } else {
+                println!(
+                    "AAL2 step-up verified via {} (challenge={}, expires_at={})",
+                    report.method, report.challenge_id, report.step_up_expires_at
+                );
+            }
+            Ok(())
+        }
+        AuthCommand::VerifyRevocation {
+            principal_epoch,
+            delegator_epoch,
+            revoked_subjects,
+            epoch_file,
+            offline,
+            format,
+            json,
+        } => {
+            let mut feed = match epoch_file {
+                Some(path) => {
+                    let raw = fs::read_to_string(&path).map_err(error::DecapodError::IoError)?;
+                    let mut parsed: core::enterprise_auth::RevocationFeed =
+                        serde_json::from_str(&raw).map_err(|e| {
+                            error::DecapodError::ValidationError(format!(
+                                "AUTH_REVOCATION_FEED_INVALID: failed parsing epoch file: {e}"
+                            ))
+                        })?;
+                    parsed.authority_observed = true;
+                    parsed
+                }
+                None => core::enterprise_auth::RevocationFeed::default(),
+            };
+            if principal_epoch.is_some() {
+                feed.principal_epoch = principal_epoch;
+                feed.authority_observed = true;
+            }
+            if delegator_epoch.is_some() {
+                feed.delegator_epoch = delegator_epoch;
+                feed.authority_observed = true;
+            }
+            if !revoked_subjects.is_empty() {
+                feed.revoked_subjects.extend(revoked_subjects);
+                feed.authority_observed = true;
+            }
+            if offline {
+                feed.authority_observed = false;
+            }
+            let report = core::enterprise_auth::auth_verify_revocation(&project_root, &feed, None)?;
+            if json || format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            } else {
+                println!(
+                    "Revocation check: status={} verified_valid={} ({})",
+                    report.revocation_status.as_str(),
+                    report.verified_valid,
+                    report.message
+                );
+            }
+            Ok(())
+        }
+        AuthCommand::Logout {
+            keep_device_key,
+            format,
+            json,
+        } => {
+            let report = core::enterprise_auth::auth_logout(&project_root, keep_device_key)?;
+            if json || format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            } else {
+                println!("{}", report.message);
+            }
+            Ok(())
+        }
+    }
+}
+
+fn run_config_command(config_cli: ConfigCli) -> Result<(), error::DecapodError> {
+    let cwd = std::env::current_dir()?;
+    let project_root = find_decapod_project_root(&cwd).unwrap_or(cwd);
+
+    match config_cli.command {
+        ConfigCommand::Effective {
+            format,
+            json,
+            offline,
+            remote_snapshot,
+        } => {
+            let effective = core::enterprise_auth::resolve_effective_config(
+                &project_root,
+                &core::enterprise_auth::EffectiveConfigQuery {
+                    offline,
+                    remote_snapshot_path: remote_snapshot,
+                    now_epoch: None,
+                },
+            )?;
+            if json || format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&effective).map_err(io::Error::other)?
+                );
+            } else {
+                print!(
+                    "{}",
+                    core::enterprise_auth::render_effective_config_human(&effective)
+                );
+            }
+            Ok(())
+        }
+    }
+}
+
+fn execute_enterprise_auth_or_effective_config_rpc(
+    invocation_dir: &Path,
+    request: &core::rpc::RpcRequest,
+) -> Result<serde_json::Value, error::DecapodError> {
+    let project_root =
+        find_decapod_project_root(invocation_dir).unwrap_or_else(|_| invocation_dir.to_path_buf());
+    match request.op.as_str() {
+        "auth.status" => {
+            let params: core::rpc::AuthStatusParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid_params: {e}"))
+                })?;
+            let report = core::enterprise_auth::auth_status(&project_root, params.now_epoch)?;
+            serde_json::to_value(report).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "failed serializing auth.status result: {e}"
+                ))
+            })
+        }
+        "auth.whoami" => {
+            let params: core::rpc::AuthWhoamiParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid_params: {e}"))
+                })?;
+            let report = core::enterprise_auth::auth_whoami(&project_root, params.now_epoch)?;
+            serde_json::to_value(report).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "failed serializing auth.whoami result: {e}"
+                ))
+            })
+        }
+        "config.effective" => {
+            let params: core::rpc::ConfigEffectiveParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid_params: {e}"))
+                })?;
+            let report = core::enterprise_auth::resolve_effective_config(
+                &project_root,
+                &core::enterprise_auth::EffectiveConfigQuery {
+                    offline: params.offline,
+                    remote_snapshot_path: params.remote_snapshot.map(PathBuf::from),
+                    now_epoch: params.now_epoch,
+                },
+            )?;
+            serde_json::to_value(report).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "failed serializing config.effective result: {e}"
+                ))
+            })
+        }
+        other => Err(error::DecapodError::ValidationError(format!(
+            "Unknown auth/config RPC operation `{other}`."
+        ))),
+    }
+}
+
+fn enterprise_auth_rpc_response(
+    request: &core::rpc::RpcRequest,
+    outcome: &Result<serde_json::Value, error::DecapodError>,
+    mandates: Vec<core::docs::Mandate>,
+) -> core::rpc::RpcResponse {
+    let safe_params = core::cloud_admin::redact_json_value(&request.params);
+    match outcome {
+        Ok(result) => core::rpc::success_response(
+            request.id.clone(),
+            request.op.clone(),
+            safe_params,
+            Some(result.clone()),
+            vec![],
+            None,
+            vec![],
+            mandates,
+        ),
+        Err(error) => {
+            let msg = error.to_string();
+            let extracted_code = msg
+                .split_once(':')
+                .map(|(prefix, _)| prefix.trim())
+                .filter(|prefix| {
+                    !prefix.is_empty()
+                        && prefix
+                            .bytes()
+                            .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_')
+                })
+                .map(str::to_string);
+            let (fallback_code, blocker, details) =
+                classify_decapod_error_for_rpc(&request.op, error);
+            let code = extracted_code.unwrap_or(fallback_code);
+            let mut response = core::rpc::error_response(
+                request.id.clone(),
+                request.op.clone(),
+                safe_params,
+                code,
+                msg,
+                blocker,
+                mandates,
+            );
+            if let Some(details) = details
+                && let Some(err) = response.error.as_mut()
+            {
+                err.details = Some(details);
+            }
+            response
+        }
+    }
+}
+
+fn run_enterprise_auth_or_effective_config_rpc(
+    invocation_dir: &Path,
+    request: &core::rpc::RpcRequest,
+) -> Result<(), error::DecapodError> {
+    let outcome = execute_enterprise_auth_or_effective_config_rpc(invocation_dir, request);
+    let response = enterprise_auth_rpc_response(request, &outcome, vec![]);
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&response).map_err(std::io::Error::other)?
+    );
+    match outcome {
+        Ok(_) => Ok(()),
+        Err(error) => Err(error),
+    }
+}
+
 fn parse_rpc_request(cli: &RpcCli) -> Result<core::rpc::RpcRequest, error::DecapodError> {
     use crate::core::rpc::*;
     // Bound framing before allocating the JSON value, including the early
@@ -22654,7 +23086,9 @@ fn emit_rpc_error_response(
             rpc_err.details = Some(custom);
         }
     }
-    if !is_allowlisted_readonly_observe_rpc(&request.op) {
+    if !is_allowlisted_readonly_observe_rpc(&request.op)
+        && !is_enterprise_auth_or_effective_config_rpc_op(&request.op)
+    {
         let trace_event = trace::TraceEvent {
             trace_id: request.id.clone(),
             ts: crate::core::time::now_epoch_z(),
@@ -23614,6 +24048,14 @@ fn dispatch_rpc_request_internal(
                 mandates.clone(),
             ))
         }
+        "auth.status" | "auth.whoami" | "config.effective" => {
+            let outcome = execute_enterprise_auth_or_effective_config_rpc(project_root, request);
+            Ok(enterprise_auth_rpc_response(
+                request,
+                &outcome,
+                mandates.clone(),
+            ))
+        }
         _ => Ok(error_response(
             request.id.clone(),
             request.op.clone(),
@@ -23638,7 +24080,9 @@ fn dispatch_rpc_request_internal(
         }
     };
 
-    if !is_allowlisted_readonly_observe_rpc(&request.op) {
+    if !is_allowlisted_readonly_observe_rpc(&request.op)
+        && !is_enterprise_auth_or_effective_config_rpc_op(&request.op)
+    {
         let mut traced_request = request.clone();
         traced_request.params = core::cloud_admin::redact_json_value(&traced_request.params);
         let trace_event = trace::TraceEvent {

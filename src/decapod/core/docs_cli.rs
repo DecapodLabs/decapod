@@ -755,6 +755,12 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
                 "cloud" => {
                     writeln!(file, "\n{}", cloud_admin_command_contract())?;
                 }
+                "auth" => {
+                    writeln!(file, "\n{}", enterprise_auth_command_contract())?;
+                }
+                "config" => {
+                    writeln!(file, "\n{}", effective_config_command_contract())?;
+                }
                 _ => {}
             }
             writeln!(file)?;
@@ -839,6 +845,24 @@ fn cloud_admin_command_contract() -> &'static str {
 - **Orthogonal roles & zero-seat invites (#215):** `orgs` and `admins` explicitly surface `admin` vs `paid_repo_seat_assigned` and `paid_repo_count`; `invites create` / `accept` state explicitly that workspace membership grants zero paid repository seats until an admin assigns a seat via `cloud members assign`.
 - **Secret handling:** `invites accept --secret-stdin` and `identity confirm-link --secret-stdin` read secrets strictly from stdin (zero secret CLI flags); RPC secret operations reject `--params` argv secrets and require `decapod rpc --stdin`. All secrets and URL fragments are redacted from `Debug`, stderr, error diagnostics, and RPC receipts.
 - **URL, AAL2 MFA, staged origin & post-send semantics:** `billing portal` and `project enroll` strictly enforce an `https://` origin with zero embedded userinfo/fragments/credential query parameters; privileged mutations propagate typed `mfa_step_up_required` (`MfaRequired`), `grant_revoked`/`scope_denied`, tenant lifecycle (`tenant_upgrade_required`/`tenant_upgrading`/`tenant_suspended`/`tenant_archived`), and post-send `outcome_unknown` (`OutcomeUnknown`, never blindly replayed) diagnostics, plus `billing limits` (`AccountOperation::ResourceLimits`) / `status --live` `spend_cap_warning` (including `overage_cap_exhausted`) and explicit opt-in staged `FIRST_PARTY_CLOUD_ORIGIN` (`DECAPOD_CLOUD_FIRST_PARTY_ORIGIN=1`)."#
+}
+
+fn enterprise_auth_command_contract() -> &'static str {
+    r#"### Enterprise Workforce & Non-Human Agent Authentication (`decapod auth ...` / `auth.status`, `auth.whoami`)
+
+- **Read-only inspection (zero-write, session-free, zero egress):** `decapod auth status [--format text|json]` (RPC `auth.status`) returns `decapod.auth-session.v1` custody and posture; `decapod auth whoami [--format text|json]` (RPC `auth.whoami`) returns canonical `decapod.principal.v1` identity (`human | non_human_agent | workload`, subject ID, delegating human, role, org/repo scopes, `aal1 | aal2`, expiration, revocation epoch, and DPoP key thumbprint). Neither emits plaintext tokens, refresh material, or secrets, and neither writes to `.decapod/` or session directories.
+- **Workforce & workload login (`decapod auth login`):** Supports interactive OIDC/SAML PKCE/device flows for human principals and short-lived OIDC/SPIFFE/X.509 + RFC 9449 Ed25519 DPoP proof-of-possession sessions for `non_human_agent` and `workload` principals. Strictly enforces `zero_static_keys = true`: static long-lived API keys and oversized non-human TTLs fail closed with `AUTH_STATIC_KEY_FORBIDDEN`, and non-human agent sessions require a bound `--delegating-human` (`AUTH_DELEGATING_HUMAN_REQUIRED`).
+- **Outside-repository `0600` custody:** Enterprise session files and bound DPoP keys are persisted strictly outside repository checkouts with mode `0600` (rejecting in-repo paths with `AUTH_SESSION_PATH_FORBIDDEN`, symlinks with `AUTH_SESSION_SYMLINK_REJECTED`, wide permissions with `AUTH_SESSION_INSECURE_PERMISSIONS`, and cross-origin/cross-repo replay with `AUTH_SCOPE_MISMATCH`).
+- **AAL2 step-up & fail-closed revocation (`decapod auth step-up`, `decapod auth verify-revocation`, `decapod auth logout`):** `step-up` elevates active sessions from `aal1` to `aal2` for a bounded window without echoing assertions; `verify-revocation` checks principal and delegating-human/SCIM revocation epochs fail-closed (`AUTH_PRINCIPAL_REVOKED` / `AUTH_REVOCATION_UNAVAILABLE`) and immediately deletes local session custody on expiry or revocation; `logout` immediately removes local session custody.
+- **Offline local-first preservation:** Local-mode repositories operate with zero account requirement and zero network egress."#
+}
+
+fn effective_config_command_contract() -> &'static str {
+    r#"### Read-Only Effective Runtime Configuration (`decapod config effective` / `config.effective`)
+
+- **Strictly read-only (zero-write, session-free, zero egress):** `decapod config effective [--format text|json] [--offline] [--remote-snapshot <path>]` (RPC `config.effective`) merges local `.decapod/config.toml` with optional authenticated remote backend effective-policy snapshots into a single `decapod.effective-config.v1` envelope without modifying repository or `.decapod/` state.
+- **Non-secret policy envelope:** Exposes active backend mode (`local | remote`), principal role (`admin | contributor | observer`) and AAL, effective delivery policy mode (`observe_only | operator_governed_execute | autonomous_hook_delivery`, conservatively narrowed when unauthenticated or observer-scoped), egress default-deny and PII guard posture, non-secret `decapod.secret.ref.v1` slot names only (rejecting embedded plaintext secrets with `EFFECTIVE_CONFIG_SECRET_LEAK_REJECTED`), and explicit `observed | unobserved | unavailable` honesty when offline or unauthenticated.
+- **Administrative boundary:** Intentionally read-only; organization, billing, and identity provider mutation surfaces are excluded from `decapod config`."#
 }
 
 fn broker_audit_command_contract() -> &'static str {

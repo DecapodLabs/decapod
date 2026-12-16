@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "b50a8fdf2dc701051f948e698335bbf2f3f620b2",
+    "accepted_commit": "17a517289188b3eb7773d41e1a1fc41e7310d998",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -173,6 +173,11 @@
           ".decapod/managed/specs/VALIDATION.md"
         ],
         "statement": "The candidate applies only the reviewed repair scope with newly admitted custody and actual checkpoints; historical and unrun proof remain distinct. Retain current accepted dependencies, production release boundaries and collector contracts; preserve the inactive preparation proposal with a regression proving it cannot self-authorize. Four-platform qualification remains open.",
+        "status": "open"
+      },
+      "claim:claim:release-v3-qemu-admission": {
+        "falsifier": "GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 alters PR obligations/exclusions or is accepted on a non-release workflow path.",
+        "statement": "GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 (sha256:d3de67e9) is path-bound to .github/workflows/release.yml alongside NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST and preserves all PR readiness obligations and exclusions.",
         "status": "open"
       },
       "claim:claim:step2-wave2-workflow-activations": {
@@ -1056,68 +1061,59 @@
     }
   },
   "change": {
-    "id": "change_01M9YWHJ543T472P0CAG2KY73J",
-    "base_commit": "b50a8fdf2dc701051f948e698335bbf2f3f620b2",
+    "id": "change_01M9ZJEHVFETBV59Z98G7Q1PMS",
+    "base_commit": "17a517289188b3eb7773d41e1a1fc41e7310d998",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:release-v3-qemu-admission": {
-      "statement": "GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 (sha256:d3de67e9) is path-bound to .github/workflows/release.yml alongside NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST and preserves all PR readiness obligations and exclusions.",
-      "falsifier": "GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 alters PR obligations/exclusions or is accepted on a non-release workflow path.",
-      "status": "open"
+    "enterprise-auth-effective-config-2483": {
+      "statement": "decapod auth and decapod config effective (plus session-free read-only RPCs auth.status, auth.whoami, config.effective) enforce zero_static_keys with AUTH_STATIC_KEY_FORBIDDEN for non-human principals, DPoP key binding, 0600 outside-repo custody, fail-closed revocation epoch invalidation (AUTH_PRINCIPAL_REVOKED), AAL1/AAL2 step-up expiry, zero plaintext token/secret leakage, physical zero-write invariance for read-only surfaces, and offline local-first zero-egress operation with zero new Cargo dependencies.",
+      "falsifier": "Any non-human static API key is admitted, a revoked or expired principal/delegator epoch succeeds, plaintext tokens or secret values appear in stdout/JSON/logs/debug output, session files are written inside a repository or wider than 0600, read-only status/whoami/config-effective mutates any file or triggers network egress in local mode, or docs/interop drift checks fail.",
+      "status": "open",
+      "proof_refs": [
+        "tests/agent_interop_conformance.rs",
+        "tests/doc_alignment.rs",
+        "tests/enterprise_auth_effective_config_2483.rs"
+      ]
     }
   },
   "checkpoints": [
     {
-      "id": "refresh-v01932-projections",
-      "summary": "Commit v0.193.2 generated Dockerfile and spec projections refreshed at worktree creation",
-      "input_digest": "sha256:21b37259f57f986194a43b3bf28e838a34d80917aa61fd0b96440dc887b28d6e"
-    },
-    {
-      "id": "admit-release-v3-qemu-digest",
-      "summary": "Admit GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 (sha256:d3de67e9) adding docker/setup-qemu-action@v3 for aarch64 Debian 12 smoke test in release.yml (#2159)",
-      "input_digest": "sha256:f984e280a46dece0afa36d1f4d8f4a1b51bb66e63399fe91e68a556b475fd5aa"
-    },
-    {
-      "id": "test-release-v3-qemu-digest",
-      "summary": "Add unit test verifying GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 admission preserves PR obligations and exclusions",
-      "input_digest": "sha256:2539e1335149539cd3e56333d19d3ee4ebce61d4d74a9a905105e781db6a7d72"
-    },
-    {
-      "id": "update-operations-spec-release-v3",
-      "summary": "Document GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 admission in .decapod/managed/specs/OPERATIONS.md",
-      "input_digest": "sha256:27dd6cfd88185cad8359efb44269d61f30f469093b6837505e51e94cfff8f386"
-    },
-    {
-      "id": "refresh-specs-release-v3",
-      "summary": "Refresh generated spec projections and manifest after release.yml V3 admission",
-      "input_digest": "sha256:ebb8ae8bd5d59952eca05992a220d46576f2212d68e839454465957833c60ea8"
-    },
-    {
-      "id": "bind-spec-reviews-release-v3",
-      "summary": "Record falsifiable claim and bind all 4 canonical spec reviews for release.yml V3 admission",
-      "input_digest": "sha256:297ad6572d4fa1168cc04263ae3a131e7a53f7247bfaaf4c9f41dfc3f0f138f4"
+      "id": "chk_2483_enterprise_auth_effective_config",
+      "summary": "Implement vendor-neutral enterprise workforce/non-human auth (decapod auth), read-only effective config (decapod config effective), session-free read-only RPCs (auth.status, auth.whoami, config.effective), regenerated command-contracts.md, comprehensive tests, and living specs (#2483)",
+      "input_digest": "sha256:d5d501a3fbc31d67747a228979f49acfc2c51622f9096a0c59471a8dcaa61637",
+      "proof_refs": [
+        "tests/agent_interop_conformance.rs",
+        "tests/doc_alignment.rs",
+        "tests/enterprise_auth_effective_config_2483.rs"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01M9YWHJ543T472P0CAG2KY73J": {
+    "intent:change_01M9ZJEHVFETBV59Z98G7Q1PMS": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "src/decapod/core/enterprise_auth.rs",
+        "src/decapod/core/config.rs",
+        "src/decapod/cli.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/interop.rs",
+        "docs/agent/command-contracts.md",
+        "tests/enterprise_auth_effective_config_2483.rs"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9YWHJ543T472P0CAG2KY73J",
+      "id": "intent:change_01M9ZJEHVFETBV59Z98G7Q1PMS",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Step-1: admit release.yml V3 digest adding QEMU setup for aarch64 Debian 12 glibc smoke test (#2159)",
-      "refined_intent": "Step-1: admit release.yml V3 digest adding QEMU setup for aarch64 Debian 12 glibc smoke test (#2159)",
+      "raw_intent": "Implement enterprise auth (decapod auth) and read-only effective config (decapod config effective) for #2483",
+      "refined_intent": "Implement enterprise auth (decapod auth) and read-only effective config (decapod config effective) for #2483",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1130,99 +1126,256 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Step-1: admit release.yml V3 digest adding QEMU setup for aarch64 Debian 12 glibc smoke test (#2159)",
+      "intent": "Implement vendor-neutral decapod auth ({status,whoami,login,step-up,verify-revocation,logout}), decapod config effective, and read-only session-free RPCs (auth.status, auth.whoami, config.effective) with fail-closed static-key refusal, DPoP binding, AAL2 step-up, revocation epoch verification, 0600 outside-repo custody, offline local-first zero-egress preservation, and zero-write read-only invariance (#2483).",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "decapod validate",
+        "cargo test --test enterprise_auth_effective_config_2483",
+        "cargo test --test agent_interop_conformance",
+        "cargo test --test doc_alignment"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No authored semantic prose change in ARCHITECTURE.md for release.yml V3 digest admission; only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "964165f92da14c15984bc2a4967ae8bd1085ea45a2b0c3c2fff3a99b86e34661",
-          "reviewed_diff_fingerprint": "a1e07a1292af47e2b7ca92f13c78136fffee97f3328b7ce70e7e99c28c6a4505",
-          "spec_material_hash": "f3ff97dfac6310c541a1d67f99ef8440acd84f2cc94a70d7b4f8dcb29f4373b9"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No authored semantic prose change in INTERFACES.md for release.yml V3 digest admission; only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "964165f92da14c15984bc2a4967ae8bd1085ea45a2b0c3c2fff3a99b86e34661",
-          "reviewed_diff_fingerprint": "a1e07a1292af47e2b7ca92f13c78136fffee97f3328b7ce70e7e99c28c6a4505",
-          "spec_material_hash": "c8774e407ca43ea8afad4e8e8e90862c9046f58f2ff48505334acd956fbf7475"
+          "reason": "Documented src/decapod/core/enterprise_auth.rs architecture, outside-repo 0600 session custody, DPoP binding, conservative config merging, and zero-write CLI/RPC dispatch.",
+          "reviewed_code_fingerprint": "f40dff52d4347383efb546d372711e26f81fe6e43a013f621c9d2ed1af293a7c",
+          "reviewed_diff_fingerprint": "0d6e6e579f5328d0fb82ffbce0ff08caf0a8bb59b2b11b82a73d0a41b9fe6c04",
+          "spec_material_hash": "4e6e22124579ee1c37bb081db1ba616bd2237240554bedd24ab14450d7b19a5f"
         },
         {
           "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Authored operational documentation updated for GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 (#2159 QEMU arm64 setup).",
-          "reviewed_code_fingerprint": "964165f92da14c15984bc2a4967ae8bd1085ea45a2b0c3c2fff3a99b86e34661",
-          "reviewed_diff_fingerprint": "a1e07a1292af47e2b7ca92f13c78136fffee97f3328b7ce70e7e99c28c6a4505",
-          "spec_material_hash": "697f209dd17ce88b9a33e623654823dc5ebc539e8232a300d6d49bc2206a2867"
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented decapod auth, decapod config effective, session-free read-only RPCs (auth.status, auth.whoami, config.effective), command-contracts.md sync, and test suite.",
+          "reviewed_code_fingerprint": "f40dff52d4347383efb546d372711e26f81fe6e43a013f621c9d2ed1af293a7c",
+          "reviewed_diff_fingerprint": "0d6e6e579f5328d0fb82ffbce0ff08caf0a8bb59b2b11b82a73d0a41b9fe6c04",
+          "spec_material_hash": "1cf50692da21fe884fb2d60f487047d67dcc0e0a3d19b2d349770d5ac013d2f6"
         },
         {
           "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No deployment, release workflow, or operational runbook procedures changed for #2483; only refreshed release-bound projections.",
+          "reviewed_code_fingerprint": "f40dff52d4347383efb546d372711e26f81fe6e43a013f621c9d2ed1af293a7c",
+          "reviewed_diff_fingerprint": "0d6e6e579f5328d0fb82ffbce0ff08caf0a8bb59b2b11b82a73d0a41b9fe6c04",
+          "spec_material_hash": "697f209dd17ce88b9a33e623654823dc5ebc539e8232a300d6d49bc2206a2867"
+        },
+        {
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No authored semantic prose change in SECURITY.md for release.yml V3 digest admission; only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "964165f92da14c15984bc2a4967ae8bd1085ea45a2b0c3c2fff3a99b86e34661",
-          "reviewed_diff_fingerprint": "a1e07a1292af47e2b7ca92f13c78136fffee97f3328b7ce70e7e99c28c6a4505",
-          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+          "reason": "Documented fail-closed static-key refusal, outside-repo 0600 custody, AAL2 step-up expiry, delegator revocation invalidation, secret leak rejection, and zero-write read-only boundaries.",
+          "reviewed_code_fingerprint": "f40dff52d4347383efb546d372711e26f81fe6e43a013f621c9d2ed1af293a7c",
+          "reviewed_diff_fingerprint": "0d6e6e579f5328d0fb82ffbce0ff08caf0a8bb59b2b11b82a73d0a41b9fe6c04",
+          "spec_material_hash": "4bf17015cfcd99045bfaae60010947e9335f522ba9d9de3c66739218c0b33cb1"
         }
       ],
-      "state": "DRAFT",
+      "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Step-1: admit release.yml V3 digest adding QEMU setup for aarch64 Debian 12 glibc smoke test (#2159)",
+      "title": "Enterprise workforce & non-human agent authentication and read-only effective config (#2483)",
       "todo_ids": [
-        "feat_01m9yw51e00ta0f9"
+        "feat_01m9zj4gn2hf2md3"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797406797Z"
+      "updated_at": "1797432885Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ec782d998d61090d48218b232324231d83d2f4e9f91cb2a43d669ec5cac86752",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:d07a3c8a344fb522fdeb159b185c9a31692c38f403456cab8da5f569650e902d",
+      "checks": [
+        {
+          "name": "agent_interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_clippy",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "contract_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "doc_alignment",
+          "status": "passed"
+        },
+        {
+          "name": "enterprise_auth_effective_config_2483",
+          "status": "passed"
+        },
+        {
+          "name": "integration_sharding_policy",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9YWHJ543T472P0CAG2KY73J",
+            "intent_id": "intent:change_01M9ZJEHVFETBV59Z98G7Q1PMS",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9YWHJ543T472P0CAG2KY73J",
+            "intent_id": "intent:change_01M9ZJEHVFETBV59Z98G7Q1PMS",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9ZJEJ0076QJ6EDH8G5WBD82",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9ZJEHVFETBV59Z98G7Q1PMS",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9ZJEJ0076QJ6EDH8G5WBD82",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9ZJEHVFETBV59Z98G7Q1PMS",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9ZJEJ0076QJ6EDH8G5WBD82": {
+            "evidence_only": true,
+            "id": "branch_01M9ZJEJ0076QJ6EDH8G5WBD82",
+            "intent_id": "intent:change_01M9ZJEHVFETBV59Z98G7Q1PMS",
+            "steps": [
+              {
+                "action": "design",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/cloud_dpop.rs",
+                  "src/decapod/core/auth.rs",
+                  "src/decapod/core/backend.rs",
+                  "src/decapod/core/trust_egress.rs",
+                  "src/decapod/core/cloud_mfa.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/lib.rs",
+                  "Inspected existing DPoP key custody, config parsing, CLI/RPC/interop catalogs, docs_cli generation, and zero-write fast-path boundaries prior to authoring #2483."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "docs/agent/command-contracts.md",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/config.rs",
+                  "src/decapod/core/enterprise_auth.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "tests/enterprise_auth_effective_config_2483.rs"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "implementation",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/enterprise_auth.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/lib.rs",
+                  "docs/agent/command-contracts.md",
+                  "tests/enterprise_auth_effective_config_2483.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Implemented #2483 with zero new Cargo dependencies; regenerated docs/agent/command-contracts.md via source-built decapod docs build; local checks passed (enterprise_auth_effective_config_2483: 9/9, doc_alignment: 5/5, agent_interop_conformance: 15/15, contract_conformance: 12/12, integration_sharding_policy: 23/23, advertised_rpc_sessions_match_the_actual_entry_guards: 1/1, cargo fmt --check, cargo clippy -- -D warnings); full decapod validate pending."
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy",
+                  "enterprise_auth_effective_config_2483",
+                  "doc_alignment",
+                  "agent_interop_conformance",
+                  "integration_sharding_policy",
+                  "contract_conformance"
+                ],
+                "scope": [
+                  "docs/agent/command-contracts.md",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/config.rs",
+                  "src/decapod/core/enterprise_auth.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "tests/enterprise_auth_effective_config_2483.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M9YWHJ543T472P0CAG2KY73J",
-      "modified_files": [],
+      "evidence": [
+        "Implemented #2483 with zero new Cargo dependencies; regenerated docs/agent/command-contracts.md via source-built decapod docs build; local checks passed (enterprise_auth_effective_config_2483: 9/9, doc_alignment: 5/5, agent_interop_conformance: 15/15, contract_conformance: 12/12, integration_sharding_policy: 23/23, advertised_rpc_sessions_match_the_actual_entry_guards: 1/1, cargo fmt --check, cargo clippy -- -D warnings); full decapod validate pending.",
+        "Inspected existing DPoP key custody, config parsing, CLI/RPC/interop catalogs, docs_cli generation, and zero-write fast-path boundaries prior to authoring #2483."
+      ],
+      "inspected_files": [
+        "src/decapod/cli.rs",
+        "src/decapod/core/auth.rs",
+        "src/decapod/core/backend.rs",
+        "src/decapod/core/cloud_dpop.rs",
+        "src/decapod/core/cloud_mfa.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/trust_egress.rs",
+        "src/decapod/lib.rs"
+      ],
+      "intent_id": "intent:change_01M9ZJEHVFETBV59Z98G7Q1PMS",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "docs/agent/command-contracts.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/enterprise_auth.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/enterprise_auth_effective_config_2483.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        "docs/agent/command-contracts.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/config.rs",
+        "src/decapod/core/enterprise_auth.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/rpc.rs",
+        "tests/enterprise_auth_effective_config_2483.rs"
       ],
-      "run_id": "branch_01M9YWHJ8S485R516B96AG52D0",
+      "run_id": "branch_01M9ZJEJ0076QJ6EDH8G5WBD82",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01m9yw51e00ta0f9",
+      "task_id": "feat_01m9zj4gn2hf2md3",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

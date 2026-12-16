@@ -808,6 +808,24 @@ rpc_catalog![
         session_required: false,
         description: "Verify deterministic replayability of persisted verification-lane evidence while separating reproducibility from behavioral correctness and never granting release readiness (#2380)",
     },
+    OpMeta {
+        op: "auth.status",
+        read_only: true,
+        session_required: false,
+        description: "Inspect enterprise workforce and non-human agent authentication posture read-only with zero writes, zero egress, and zero plaintext tokens (#2483)",
+    },
+    OpMeta {
+        op: "auth.whoami",
+        read_only: true,
+        session_required: false,
+        description: "Inspect canonical decapod.principal.v1 principal identity read-only with fail-closed expiry, revocation, and scope enforcement (#2483)",
+    },
+    OpMeta {
+        op: "config.effective",
+        read_only: true,
+        session_required: false,
+        description: "Inspect merged, strictly read-only effective runtime configuration (decapod.effective-config.v1) with non-secret slot references only (#2483)",
+    },
 ];
 
 /// Source coverage in the black-box suite, independent of whether it ran.

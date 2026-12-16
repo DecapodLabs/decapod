@@ -568,6 +568,34 @@ pub struct VerifyLaneReplayParams {
         Option<crate::core::deterministic_verification::CurrentVerificationContext>,
 }
 
+/// Parameters for read-only, session-free `auth.status` inspection (`#2483`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct AuthStatusParams {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub now_epoch: Option<i64>,
+}
+
+/// Parameters for read-only, session-free `auth.whoami` principal inspection (`#2483`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct AuthWhoamiParams {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub now_epoch: Option<i64>,
+}
+
+/// Parameters for read-only, session-free `config.effective` inspection (`#2483`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct ConfigEffectiveParams {
+    #[serde(default)]
+    pub offline: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_snapshot: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub now_epoch: Option<i64>,
+}
+
 /// Parameters for harness-independent pre-action admission (`action.admit`, `#2031`).
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -1893,6 +1921,30 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "auth.status".to_string(),
+                description:
+                    "Inspect enterprise workforce and non-human agent auth status read-only with zero writes, zero egress, and zero plaintext tokens (#2483)"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "auth.whoami".to_string(),
+                description:
+                    "Inspect canonical decapod.principal.v1 identity read-only with fail-closed revocation/expiry/scope enforcement (#2483)"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "config.effective".to_string(),
+                description:
+                    "Inspect merged, strictly read-only effective runtime configuration (decapod.effective-config.v1) with non-secret secret_refs only (#2483)"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "verify.lane.capabilities".to_string(),
                 description:
                     "Offline capability discovery for optional pinned deterministic verification providers (Anneal/Tear) without altering ordinary validate (#2380)"
@@ -2944,6 +2996,9 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "cloud.orgs"
                 | "cloud.projection.status"
                 | "cloud.projection.readback"
+                | "auth.status"
+                | "auth.whoami"
+                | "config.effective"
         )
 }
 
