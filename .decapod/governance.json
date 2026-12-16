@@ -1080,6 +1080,11 @@
       "id": "merge-pr-2469",
       "summary": "Merge PR #2469 (Wave 1: #2445 remote todo parity, #2458 discover, #2464 intent intake) preserving all 8 commits",
       "input_digest": "sha256:560121c7442eeaeac06587fe04963b49937714fe32ba1b7f85eca296dcc057f3"
+    },
+    {
+      "id": "merge-pr-2468",
+      "summary": "Merge PR #2468 (Wave 2: #2446 causal graph, #2447 5 native inquisitions) preserving all 9 commits",
+      "input_digest": "sha256:f123040c4e14adc8ed7ff72cdfbc6adf60e6fddc8f03dec5cc27d21474f7e2f7"
     }
   ],
   "intents": {

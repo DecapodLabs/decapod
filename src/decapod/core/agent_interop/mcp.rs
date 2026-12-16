@@ -218,6 +218,93 @@ pub fn mcp_tools() -> Vec<McpToolSchema> {
             }),
         },
         McpToolSchema {
+            name: "decapod_inquisition_impact".to_string(),
+            description: "Zero-write multi-hop blast-radius inquisition over decapod.causal-graph.v1 reporting rings, proof gates, and unmapped/structural blind spots (read-only)."
+                .to_string(),
+            read_only: true,
+            requires_session: false,
+            requires_worktree: false,
+            input_schema: json!({
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                    "targets": { "type": "array", "items": { "type": "string" } },
+                    "base_ref": { "type": "string" },
+                    "head_ref": { "type": "string" },
+                    "max_hops": { "type": "integer" }
+                }
+            }),
+        },
+        McpToolSchema {
+            name: "decapod_inquisition_coverage".to_string(),
+            description: "Zero-write 6-bucket epistemic coverage matrix with exact integer denominators and zero synthetic percentages (read-only)."
+                .to_string(),
+            read_only: true,
+            requires_session: false,
+            requires_worktree: false,
+            input_schema: json!({
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                    "target_commit": { "type": "string" },
+                    "scope_paths": { "type": "array", "items": { "type": "string" } }
+                }
+            }),
+        },
+        McpToolSchema {
+            name: "decapod_inquisition_root_cause".to_string(),
+            description: "Zero-write SDLC causal attribution correlating baseline to failure with ranked hypotheses and explicit CauseUnknown abstention (read-only)."
+                .to_string(),
+            read_only: true,
+            requires_session: false,
+            requires_worktree: false,
+            input_schema: json!({
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                    "baseline_ref": { "type": "string" },
+                    "failure_ref": { "type": "string" },
+                    "failure_subject": { "type": "string" },
+                    "baseline_epoch": { "type": "integer" },
+                    "failure_epoch": { "type": "integer" }
+                }
+            }),
+        },
+        McpToolSchema {
+            name: "decapod_inquisition_delivery_chain".to_string(),
+            description: "Zero-write 8-link custody chain grading with deterministic first_broken_link pinning (read-only)."
+                .to_string(),
+            read_only: true,
+            requires_session: false,
+            requires_worktree: false,
+            input_schema: json!({
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                    "target_commit": { "type": "string" },
+                    "task_id": { "type": "string" },
+                    "environment": { "type": "string" }
+                }
+            }),
+        },
+        McpToolSchema {
+            name: "decapod_inquisition_handoff".to_string(),
+            description: "Zero-write, zero-transcript PortableContextBundle v2 handoff composition carrying intent, commit anchor, claims, rejected alternatives, assumptions, delivery state, and LCM handles (read-only)."
+                .to_string(),
+            read_only: true,
+            requires_session: false,
+            requires_worktree: false,
+            input_schema: json!({
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                    "task_id": { "type": "string" },
+                    "session_id": { "type": "string" },
+                    "environment": { "type": "string" }
+                }
+            }),
+        },
+        McpToolSchema {
             name: "decapod_governed_mutate".to_string(),
             description: "Policy-checked mutation gate verifying authenticated session, non-read-only role, and isolated worktree custody before delegating."
                 .to_string(),
@@ -798,6 +885,37 @@ impl McpServer {
                     serde_json::to_value(report).unwrap_or_else(|_| json!({})),
                     is_err,
                 ))
+            }
+            "decapod_inquisition_impact"
+            | "decapod_inquisition_coverage"
+            | "decapod_inquisition_root_cause"
+            | "decapod_inquisition_delivery_chain"
+            | "decapod_inquisition_handoff" => {
+                let op = match name {
+                    "decapod_inquisition_impact" => "inquisition.impact",
+                    "decapod_inquisition_coverage" => "inquisition.coverage",
+                    "decapod_inquisition_root_cause" => "inquisition.root_cause",
+                    "decapod_inquisition_delivery_chain" => "inquisition.delivery_chain",
+                    "decapod_inquisition_handoff" => "inquisition.handoff",
+                    _ => unreachable!(),
+                };
+                match crate::core::inquisition::dispatch_inquisition_rpc_op(
+                    &self.config.repo_root,
+                    op,
+                    &arguments,
+                ) {
+                    Ok(envelope) => Ok(mcp_tool_json_result(
+                        serde_json::to_value(envelope).unwrap_or_else(|_| json!({})),
+                        false,
+                    )),
+                    Err(err) => Ok(mcp_tool_json_result(
+                        json!({
+                            "code": "inquisition_error",
+                            "message": redact_string(&err.to_string())
+                        }),
+                        true,
+                    )),
+                }
             }
             "decapod_governed_mutate" => {
                 // Enforce identical authority, session, and worktree isolation boundaries.

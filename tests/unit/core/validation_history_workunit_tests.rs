@@ -101,6 +101,7 @@ fn prepared() -> (consumer::Fixture, Store) {
         knowledge: None,
         governed_plan: None,
         authority_chain: None,
+        inquisition_results: None,
         schema_version: "1.1.0".into(),
         topic: "Observe local proof".into(),
         scope: "interfaces".into(),

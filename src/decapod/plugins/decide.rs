@@ -1721,6 +1721,28 @@ pub struct DecisionAssumption {
     pub falsifier: String,
 }
 
+/// Structured rejected alternative recorded inside an ADR / material decision (#2447).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct RejectedAlternative {
+    pub option: String,
+    pub reason_rejected: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub falsifier: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub revisit_trigger: Option<String>,
+}
+
+/// Closed-loop binding from an institutional lesson / postmortem to a regression task (#2447).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct LessonRegressionBinding {
+    pub lesson_id: String,
+    pub lesson_summary: String,
+    pub regression_task_id: String,
+    pub status: String,
+    pub actor: String,
+    pub created_at: String,
+}
+
 /// Structured material decision payload persisted inside the existing `decisions.rationale`
 /// column via `record_decision`.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -1728,6 +1750,9 @@ pub struct MaterialDecisionAccount {
     pub schema_version: String,
     pub concise_rationale: String,
     pub alternatives_considered: Vec<String>,
+    /// Structured ADR rejected alternatives with explicit rejection rationale and revisit trigger (#2447).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rejected_alternatives: Vec<RejectedAlternative>,
     pub provenance_class: DecisionProvenanceClass,
     pub falsifier_or_evidence: String,
     pub disposition: MaterialDecisionDisposition,
@@ -1969,6 +1994,237 @@ pub fn reconstruct_material_decision_lineage(
     })
 }
 
+/// Close the institutional feedback loop by binding a recorded lesson to a
+/// governed regression task via the canonical append-only `events` table (#2447).
+pub fn link_lesson_to_regression_task(
+    store: &Store,
+    lesson_id: &str,
+    lesson_summary: &str,
+    regression_task_id: &str,
+    actor: &str,
+) -> Result<LessonRegressionBinding, error::DecapodError> {
+    if lesson_id.trim().is_empty()
+        || lesson_summary.trim().is_empty()
+        || regression_task_id.trim().is_empty()
+    {
+        return Err(error::DecapodError::ValidationError(
+            "LESSON_REGRESSION_BINDING_INVALID: lesson_id, lesson_summary, and regression_task_id must be non-empty".into(),
+        ));
+    }
+    let db_path = decide_db_path(&store.root);
+    let broker = DbBroker::new(&store.root);
+    let created_at = crate::core::time::now_epoch_z();
+    let binding = LessonRegressionBinding {
+        lesson_id: lesson_id.trim().to_string(),
+        lesson_summary: lesson_summary.trim().to_string(),
+        regression_task_id: regression_task_id.trim().to_string(),
+        status: "linked".to_string(),
+        actor: actor.to_string(),
+        created_at: created_at.clone(),
+    };
+    let binding_for_db = binding.clone();
+    broker.with_conn(
+        &db_path,
+        actor,
+        None,
+        "decide.lesson_regression_link",
+        move |conn| {
+            crate::core::events::ensure_tables(conn)?;
+            crate::core::events::append_on_conn(
+                conn,
+                crate::core::events::FEDERATION,
+                &serde_json::json!({
+                    "event_id": format!("ev_lr_{}", crate::core::ulid::new_ulid()),
+                    "event_type": "lesson.regression_task.linked",
+                    "node_id": binding_for_db.lesson_id,
+                    "lesson_id": binding_for_db.lesson_id,
+                    "lesson_summary": binding_for_db.lesson_summary,
+                    "regression_task_id": binding_for_db.regression_task_id,
+                    "status": binding_for_db.status,
+                    "ts": binding_for_db.created_at,
+                    "actor": binding_for_db.actor,
+                }),
+            )?;
+            Ok(())
+        },
+    )?;
+    Ok(binding)
+}
+
+/// Strictly read-only reconstruction of material decisions and rejected ADR
+/// alternatives from an open `PRAGMA query_only = ON` SQLite snapshot (#2447).
+pub fn read_material_decisions_readonly(
+    conn: &crate::core::db::Connection,
+    session_id: Option<&str>,
+) -> Vec<MaterialDecisionRecord> {
+    let has_table = conn
+        .query_row(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'decisions' LIMIT 1",
+            [],
+            |r| r.get::<_, i64>(0),
+        )
+        .ok()
+        .is_some();
+    if !has_table {
+        return Vec::new();
+    }
+    let rows: Vec<Decision> = if let Some(sid) = session_id {
+        let Ok(mut stmt) = conn.prepare(
+            "SELECT id, session_id, question_id, tree_id, question_text, chosen_value, chosen_label,
+                    COALESCE(rationale, ''), COALESCE(user_note, ''), federation_node_id, created_at, actor
+             FROM decisions WHERE session_id = ?1 ORDER BY created_at ASC, id ASC LIMIT 256",
+        ) else {
+            return Vec::new();
+        };
+        let mapped = stmt.query_map(params![sid], |row| {
+            Ok(Decision {
+                id: row.get(0)?,
+                session_id: row.get(1)?,
+                question_id: row.get(2)?,
+                tree_id: row.get(3)?,
+                question_text: row.get(4)?,
+                chosen_value: row.get(5)?,
+                chosen_label: row.get(6)?,
+                rationale: row.get(7)?,
+                user_note: row.get(8)?,
+                federation_node_id: row.get(9)?,
+                created_at: row.get(10)?,
+                actor: row.get(11)?,
+            })
+        });
+        mapped.map(|it| it.flatten().collect()).unwrap_or_default()
+    } else {
+        let Ok(mut stmt) = conn.prepare(
+            "SELECT id, session_id, question_id, tree_id, question_text, chosen_value, chosen_label,
+                    COALESCE(rationale, ''), COALESCE(user_note, ''), federation_node_id, created_at, actor
+             FROM decisions ORDER BY created_at ASC, id ASC LIMIT 256",
+        ) else {
+            return Vec::new();
+        };
+        let mapped = stmt.query_map([], |row| {
+            Ok(Decision {
+                id: row.get(0)?,
+                session_id: row.get(1)?,
+                question_id: row.get(2)?,
+                tree_id: row.get(3)?,
+                question_text: row.get(4)?,
+                chosen_value: row.get(5)?,
+                chosen_label: row.get(6)?,
+                rationale: row.get(7)?,
+                user_note: row.get(8)?,
+                federation_node_id: row.get(9)?,
+                created_at: row.get(10)?,
+                actor: row.get(11)?,
+            })
+        });
+        mapped.map(|it| it.flatten().collect()).unwrap_or_default()
+    };
+
+    let mut superseded_by = std::collections::BTreeMap::<String, String>::new();
+    let mut parsed = Vec::new();
+    for d in rows {
+        if let Some(acc) = parse_material_decision(&d) {
+            if let Some(prev) = &acc.supersedes_decision_id {
+                superseded_by.insert(prev.clone(), d.id.clone());
+            }
+            parsed.push((d, acc));
+        }
+    }
+    parsed
+        .into_iter()
+        .map(|(d, acc)| {
+            let sup = superseded_by.get(&d.id).cloned();
+            let eff = if sup.is_some() {
+                MaterialDecisionDisposition::Superseded
+            } else {
+                acc.disposition
+            };
+            MaterialDecisionRecord {
+                decision_id: d.id,
+                session_id: d.session_id,
+                question_id: d.question_id,
+                chosen_value: d.chosen_value,
+                actor: d.actor,
+                created_at: d.created_at,
+                superseded_by: sup,
+                effective_disposition: eff,
+                account: acc,
+            }
+        })
+        .collect()
+}
+
+/// Strictly read-only reader for `lesson -> regression_task` loop-closure bindings (#2447).
+pub fn read_lesson_regression_bindings_readonly(
+    conn: &crate::core::db::Connection,
+) -> Vec<LessonRegressionBinding> {
+    let has_table = conn
+        .query_row(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'events' LIMIT 1",
+            [],
+            |r| r.get::<_, i64>(0),
+        )
+        .ok()
+        .is_some();
+    if !has_table {
+        return Vec::new();
+    }
+    let Ok(mut stmt) = conn.prepare(
+        "SELECT payload, ts, actor FROM events WHERE event_type = 'lesson.regression_task.linked' ORDER BY seq ASC LIMIT 128",
+    ) else {
+        return Vec::new();
+    };
+    let Ok(rows) = stmt.query_map([], |row| {
+        Ok((
+            row.get::<_, String>(0)?,
+            row.get::<_, String>(1)?,
+            row.get::<_, String>(2)?,
+        ))
+    }) else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    for (payload_str, ts, actor) in rows.flatten() {
+        if let Ok(v) = serde_json::from_str::<serde_json::Value>(&payload_str) {
+            let lesson_id = v
+                .get("lesson_id")
+                .or_else(|| v.pointer("/payload/lesson_id"))
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or_default()
+                .to_string();
+            let lesson_summary = v
+                .get("lesson_summary")
+                .or_else(|| v.pointer("/payload/lesson_summary"))
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or_default()
+                .to_string();
+            let regression_task_id = v
+                .get("regression_task_id")
+                .or_else(|| v.pointer("/payload/regression_task_id"))
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or_default()
+                .to_string();
+            let status = v
+                .get("status")
+                .or_else(|| v.pointer("/payload/status"))
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or("linked")
+                .to_string();
+            if !lesson_id.is_empty() && !regression_task_id.is_empty() {
+                out.push(LessonRegressionBinding {
+                    lesson_id,
+                    lesson_summary,
+                    regression_task_id,
+                    status,
+                    actor,
+                    created_at: ts,
+                });
+            }
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod material_decision_tests {
     use super::*;
@@ -1998,6 +2254,7 @@ mod material_decision_tests {
             schema_version: MATERIAL_DECISION_SCHEMA_VERSION.to_string(),
             concise_rationale: "Switch to unrequested backend".to_string(),
             alternatives_considered: vec!["Keep existing runtime".to_string()],
+            rejected_alternatives: vec![],
             provenance_class: DecisionProvenanceClass::Inferred,
             falsifier_or_evidence: "tests/runtime_check.rs".to_string(),
             disposition: MaterialDecisionDisposition::BoundedReversibleAlternative,
@@ -2041,6 +2298,7 @@ mod material_decision_tests {
             schema_version: MATERIAL_DECISION_SCHEMA_VERSION.to_string(),
             concise_rationale: "Try TS first".to_string(),
             alternatives_considered: vec!["wasm".to_string()],
+            rejected_alternatives: vec![],
             provenance_class: DecisionProvenanceClass::Observed,
             falsifier_or_evidence: "bench".to_string(),
             disposition: MaterialDecisionDisposition::Accepted,
@@ -2075,6 +2333,7 @@ mod material_decision_tests {
                 "Start with TypeScript shell while WASM SIMD compatibility is unverified"
                     .to_string(),
             alternatives_considered: vec!["Pure WASM".to_string(), "Hybrid TS+WASM".to_string()],
+            rejected_alternatives: vec![],
             provenance_class: DecisionProvenanceClass::Inferred,
             falsifier_or_evidence: "Re-evaluate if client compute loop exceeds 50ms p95"
                 .to_string(),
@@ -2110,6 +2369,7 @@ mod material_decision_tests {
                 "Keep pure TypeScript (falsified: 120ms p95 > 50ms)".to_string(),
                 "Pure WASM rewrite".to_string(),
             ],
+            rejected_alternatives: vec![],
             provenance_class: DecisionProvenanceClass::Observed,
             falsifier_or_evidence: "Measured benchmark p95=120ms in TS vs 8ms in WASM kernel"
                 .to_string(),

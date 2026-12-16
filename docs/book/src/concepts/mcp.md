@@ -14,7 +14,7 @@ Decapod provides a CLI, a Decapod-specific structured RPC interface (`decapod rp
 - **Stdio framing:** `auto` (default), `jsonl`, or `content-length`. Incoming request frames default to a `262144`-byte (`256 KiB`) limit (`DEFAULT_MAX_FRAME_BYTES`) and responses default to a `131072`-byte (`128 KiB`) cap (`DEFAULT_MAX_RESPONSE_BYTES`).
 - **Lifecycle methods:** `initialize`, `notifications/initialized`, `notifications/cancelled`, `ping`, `shutdown`, `tools/list`, `tools/call`, `resources/list`, and `resources/read`.
 
-### Bounded tools (6) and redacted resources (4)
+### Bounded tools (11) and redacted resources (4)
 
 | Surface | Type | Access / Guard |
 | --- | --- | --- |
@@ -23,6 +23,11 @@ Decapod provides a CLI, a Decapod-specific structured RPC interface (`decapod rp
 | `decapod_rules_taxonomy` | Tool | Read-only; 8-domain coding-rule taxonomy and gap matrix. |
 | `decapod_overlap_classify` | Tool | Read-only; 6-state semantic task-scope overlap classification. |
 | `decapod_envelope_verify` | Tool | Read-only; evaluates external governance envelope v1 under local trust policy without importing authority. |
+| `decapod_inquisition_impact` | Tool | Read-only; zero-write multi-hop blast-radius interrogation with unmapped-path and structural blind spots. |
+| `decapod_inquisition_coverage` | Tool | Read-only; zero-write 6-bucket epistemic coverage matrix with exact integer denominators and zero synthetic percentages. |
+| `decapod_inquisition_root_cause` | Tool | Read-only; zero-write SDLC causal attribution with ranked competing hypotheses and `CauseUnknown` abstention. |
+| `decapod_inquisition_delivery_chain` | Tool | Read-only; zero-write 8-link custody chain grading with deterministic `first_broken_link` pinning. |
+| `decapod_inquisition_handoff` | Tool | Read-only; zero-write, zero-transcript `PortableContextBundle` v2 handoff envelope composition. |
 | `decapod_governed_mutate` | Tool | **Denied by default** (`read_only_session_denied`). Opt-in `--allow-mutations` enforces an authenticated Decapod session (`session_required`), an isolated `.decapod/workspaces/*` worktree (`worktree_isolation_required`), registered `RPC_OPS` membership (`unknown_op`), and fail-closed `cloud_backend_unavailable` rejection on unsupported non-todo ops when `[repo].backend = "darkmatter"`. |
 | `decapod://manifest` | Resource | Redacted read-only `application/json` interoperability manifest. |
 | `decapod://constitution/core/DECAPOD` | Resource | Redacted read-only `text/markdown` excerpt of the core router contract. |

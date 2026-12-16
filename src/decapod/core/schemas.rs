@@ -819,3 +819,74 @@ pub const STORAGE_MIGRATION_MANIFESTS_SCHEMA: &str =
     post_digest TEXT NOT NULL,
     manifest_json TEXT NOT NULL
 ) WITHOUT ROWID;";
+
+/// Rebuildable causal-graph projection table for `decapod.causal-graph.v1` (#2446).
+///
+/// Strictly non-authoritative (`CHECK(grants_readiness = 0)`); lazily initialized
+/// only on explicit projection rebuild or external observation ingestion so read-only
+/// inquisitions remain physically zero-write and never mutate uninitialized stores.
+pub const CAUSAL_EDGES_TABLE_SCHEMA: &str = "CREATE TABLE IF NOT EXISTS causal_edges (
+    edge_id TEXT PRIMARY KEY,
+    repo_id TEXT NOT NULL,
+    from_kind TEXT NOT NULL,
+    from_id TEXT NOT NULL,
+    to_kind TEXT NOT NULL,
+    to_id TEXT NOT NULL,
+    edge_kind TEXT NOT NULL,
+    relationship_basis TEXT NOT NULL,
+    commit_sha TEXT,
+    hash_alg TEXT CHECK(hash_alg IS NULL OR hash_alg IN ('sha1', 'sha256')),
+    branch TEXT,
+    tag TEXT,
+    valid_from TEXT,
+    valid_until TEXT,
+    observed_at TEXT NOT NULL,
+    recorded_at TEXT NOT NULL,
+    evidence_ref TEXT,
+    grants_readiness INTEGER NOT NULL DEFAULT 0 CHECK(grants_readiness = 0),
+    metadata_json TEXT NOT NULL DEFAULT '{}'
+);
+CREATE INDEX IF NOT EXISTS idx_causal_edges_from ON causal_edges(repo_id, from_kind, from_id);
+CREATE INDEX IF NOT EXISTS idx_causal_edges_to ON causal_edges(repo_id, to_kind, to_id);
+CREATE INDEX IF NOT EXISTS idx_causal_edges_commit ON causal_edges(repo_id, commit_sha);
+CREATE INDEX IF NOT EXISTS idx_causal_edges_kind ON causal_edges(edge_kind);";
+
+/// Bounded, secret-redacted local external SDLC observation table (#2446).
+///
+/// Enforces `CHECK(grants_readiness = 0)` at SQLite DDL level, bounds inline payload
+/// size (`<= 262144` bytes) and TTL (`<= 31536000` seconds), keys observations by
+/// composite `(extension_id, subject_key)`, and supports content-addressed payload
+/// externalization into `storage_components`.
+pub const EXTERNAL_OBSERVATIONS_TABLE_SCHEMA: &str = "CREATE TABLE IF NOT EXISTS external_observations (
+    observation_id TEXT PRIMARY KEY,
+    repo_id TEXT NOT NULL,
+    extension_id TEXT NOT NULL,
+    subject_key TEXT NOT NULL,
+    domain TEXT NOT NULL,
+    entity_kind TEXT NOT NULL,
+    schema_version TEXT NOT NULL,
+    commit_sha TEXT,
+    hash_alg TEXT CHECK(hash_alg IS NULL OR hash_alg IN ('sha1', 'sha256')),
+    branch TEXT,
+    tag TEXT,
+    anchor_status TEXT NOT NULL CHECK(anchor_status IN ('anchored', 'unanchored_sha')),
+    unanchored_reason TEXT,
+    valid_from TEXT,
+    valid_until TEXT,
+    observed_at TEXT NOT NULL,
+    recorded_at TEXT NOT NULL,
+    fresh_until TEXT,
+    expires_at TEXT,
+    ttl_seconds INTEGER CHECK(ttl_seconds IS NULL OR (ttl_seconds > 0 AND ttl_seconds <= 31536000)),
+    content_sha256 TEXT NOT NULL,
+    payload_bytes INTEGER NOT NULL CHECK(payload_bytes >= 0 AND payload_bytes <= 262144),
+    component_kind TEXT,
+    component_codec_version INTEGER,
+    inline_payload_json TEXT,
+    grants_readiness INTEGER NOT NULL DEFAULT 0 CHECK(grants_readiness = 0),
+    UNIQUE(repo_id, extension_id, subject_key, content_sha256)
+);
+CREATE INDEX IF NOT EXISTS idx_ext_obs_ext_subject ON external_observations(repo_id, extension_id, subject_key);
+CREATE INDEX IF NOT EXISTS idx_ext_obs_commit ON external_observations(repo_id, commit_sha);
+CREATE INDEX IF NOT EXISTS idx_ext_obs_domain_kind ON external_observations(domain, entity_kind);
+CREATE INDEX IF NOT EXISTS idx_ext_obs_expires ON external_observations(expires_at);";
