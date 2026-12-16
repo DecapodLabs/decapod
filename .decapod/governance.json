@@ -1070,6 +1070,11 @@
       "id": "activate-2314-carrier-bash32",
       "summary": "Activate #2314 Bash 3.2-safe non-commit base rejection in source-ci-profile action layered on #2241 (sha256:122c3553)",
       "input_digest": "sha256:84592de8490d170bdf9cb73e99a56320a33d833f8151eee53ca3494c14279076"
+    },
+    {
+      "id": "activate-2064-2071-ci-retry-attempts",
+      "summary": "Activate #2064 (--retry-all-errors) and #2071 (-attempt-run_attempt integration artifacts) in ci.yml (sha256:22151b16)",
+      "input_digest": "sha256:41d7270097f1560f9ed4666889bda968fbcad1af3146273d4167b29fea9f7ffe"
     }
   ],
   "intents": {
