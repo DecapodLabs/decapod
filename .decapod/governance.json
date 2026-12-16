@@ -1129,6 +1129,11 @@
       "proof_refs": [
         "tests/causal_graph_inquisition_2446_2447.rs"
       ]
+    },
+    {
+      "id": "h1-wave2-reconcile-01932",
+      "summary": "Reconcile origin/master b50a8fdf2 (v0.193.2) into Wave 2 (#2468) and refresh managed Dockerfile pin and spec projections to Decapod 0.193.2",
+      "input_digest": "sha256:9b20226a0530591e0d73393c2c80877db6c5a07be3e74d67424ce1fad5cf27ad"
     }
   ],
   "intents": {

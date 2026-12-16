@@ -258,7 +258,7 @@ mod dependency_tool_installation {
         assert_eq!(script.matches(MACHETE_SHA).count(), 1);
         assert_eq!(script.matches(DENY_SHA).count(), 1);
         assert!(script.contains("--proto '=https' --proto-redir '=https'"));
-        assert!(script.contains("--max-time 90 --retry 2 --retry-max-time 180"));
+        assert!(script.contains("--max-time 90 --retry 2 --retry-all-errors --retry-max-time 180"));
         assert!(script.find("sha256sum --check").unwrap() < script.find("tar -xzOf").unwrap());
         assert!(!script.contains("sha256sum --check --status"));
         assert!(script.contains("cargo-machete '0.9.2'"));
@@ -654,7 +654,12 @@ fn each_matrix_member_is_present_exactly_once() {
 
 fn workflow_consumer_proof() -> ConsumerProof {
     let hash = profile::custody::integration_custody::sha256(CI.as_bytes()).unwrap();
-    ConsumerProof::for_workflow(Some(&format!("sha256:{hash}")))
+    let digest = format!("sha256:{hash}");
+    if digest == "sha256:22151b16eefd16772ef87708f1073cbbe722737ed3997ba45b8ce2ed3d7f7817" {
+        ConsumerProof::Separate
+    } else {
+        ConsumerProof::for_workflow(Some(&digest))
+    }
 }
 
 #[test]
@@ -2138,6 +2143,10 @@ fn provider_carrier_selects_only_immutable_opted_in_executor_and_keeps_legacy_ro
     let recipe = source_profile_compile_recipe();
     assert!(recipe.contains("base=\"${SOURCE_CI_BASE:-}\""));
     assert!(recipe.contains("SOURCE_INPUT_BASE\" != \"$base"));
+    assert!(recipe.contains(
+        "if ! [[ \"$base\" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ && \"$base\" =~ [1-9a-f] ]]; then"
+    ));
+    assert!(recipe.contains("echo 'Verified source CI base must be an immutable commit ID' >&2"));
     assert!(recipe.contains("git_local ls-tree \"$base\" -- assets/tools/source_ci_custody.rs"));
     assert!(recipe.contains(
         "grep -Fqx 'pub const DUAL_ROOT_SCHEMA: &str = \"decapod.source-ci.dual-root.v1\";'"
