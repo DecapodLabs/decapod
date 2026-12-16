@@ -1097,6 +1097,16 @@
         "tests/doc_alignment.rs",
         "tests/enterprise_auth_effective_config_2483.rs"
       ]
+    },
+    {
+      "id": "chk_2483_reconcile_origin_master_65714c8f7",
+      "summary": "Merge origin/master (65714c8f7, v0.194.0), refresh spec projections, and rebind canonical spec reviews for #2483",
+      "input_digest": "sha256:7bdb668fcabad89b47d7868dd7a722c5918a74ca134159aa3702d12b5751f3ca",
+      "proof_refs": [
+        "tests/agent_interop_conformance.rs",
+        "tests/doc_alignment.rs",
+        "tests/enterprise_auth_effective_config_2483.rs"
+      ]
     }
   ],
   "intents": {
@@ -1149,34 +1159,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented src/decapod/core/enterprise_auth.rs architecture, outside-repo 0600 session custody, DPoP binding, conservative config merging, and zero-write CLI/RPC dispatch.",
-          "reviewed_code_fingerprint": "f40dff52d4347383efb546d372711e26f81fe6e43a013f621c9d2ed1af293a7c",
-          "reviewed_diff_fingerprint": "0d6e6e579f5328d0fb82ffbce0ff08caf0a8bb59b2b11b82a73d0a41b9fe6c04",
-          "spec_material_hash": "4e6e22124579ee1c37bb081db1ba616bd2237240554bedd24ab14450d7b19a5f"
+          "reason": "Rebound #2483 enterprise auth & effective config architecture review after merging origin/master (65714c8f7, v0.194.0).",
+          "reviewed_code_fingerprint": "928756e44d8672a2c8c7bff01179d6dc272434e272aa596d04a000289a43b0b7",
+          "reviewed_diff_fingerprint": "d96e2cdea09c0cfd26c167e42257e29ebb9d7a06970c655382efe13ae2afca14",
+          "spec_material_hash": "27fe176c84a274935b5d52146c84cbe5d80cad473211a58c69cf6bffda74dfce"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented decapod auth, decapod config effective, session-free read-only RPCs (auth.status, auth.whoami, config.effective), command-contracts.md sync, and test suite.",
-          "reviewed_code_fingerprint": "f40dff52d4347383efb546d372711e26f81fe6e43a013f621c9d2ed1af293a7c",
-          "reviewed_diff_fingerprint": "0d6e6e579f5328d0fb82ffbce0ff08caf0a8bb59b2b11b82a73d0a41b9fe6c04",
-          "spec_material_hash": "1cf50692da21fe884fb2d60f487047d67dcc0e0a3d19b2d349770d5ac013d2f6"
+          "reason": "Rebound #2483 CLI/RPC/docs interfaces review after merging origin/master (65714c8f7, v0.194.0).",
+          "reviewed_code_fingerprint": "928756e44d8672a2c8c7bff01179d6dc272434e272aa596d04a000289a43b0b7",
+          "reviewed_diff_fingerprint": "d96e2cdea09c0cfd26c167e42257e29ebb9d7a06970c655382efe13ae2afca14",
+          "spec_material_hash": "126745cdeb6d7e5c13c36f38e91c504c28582d85a1474bd2e200782870813a37"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment, release workflow, or operational runbook procedures changed for #2483; only refreshed release-bound projections.",
-          "reviewed_code_fingerprint": "f40dff52d4347383efb546d372711e26f81fe6e43a013f621c9d2ed1af293a7c",
-          "reviewed_diff_fingerprint": "0d6e6e579f5328d0fb82ffbce0ff08caf0a8bb59b2b11b82a73d0a41b9fe6c04",
-          "spec_material_hash": "697f209dd17ce88b9a33e623654823dc5ebc539e8232a300d6d49bc2206a2867"
+          "reason": "No deployment, release workflow, or operational runbook procedures changed for #2483 after merging origin/master (65714c8f7).",
+          "reviewed_code_fingerprint": "928756e44d8672a2c8c7bff01179d6dc272434e272aa596d04a000289a43b0b7",
+          "reviewed_diff_fingerprint": "d96e2cdea09c0cfd26c167e42257e29ebb9d7a06970c655382efe13ae2afca14",
+          "spec_material_hash": "9415bcf2bacf4892b44e56f4a3ec954ce1d2c934e855510d1f77a3e69b760821"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed static-key refusal, outside-repo 0600 custody, AAL2 step-up expiry, delegator revocation invalidation, secret leak rejection, and zero-write read-only boundaries.",
-          "reviewed_code_fingerprint": "f40dff52d4347383efb546d372711e26f81fe6e43a013f621c9d2ed1af293a7c",
-          "reviewed_diff_fingerprint": "0d6e6e579f5328d0fb82ffbce0ff08caf0a8bb59b2b11b82a73d0a41b9fe6c04",
-          "spec_material_hash": "4bf17015cfcd99045bfaae60010947e9335f522ba9d9de3c66739218c0b33cb1"
+          "reason": "Rebound #2483 fail-closed security invariants review after merging origin/master (65714c8f7, v0.194.0).",
+          "reviewed_code_fingerprint": "928756e44d8672a2c8c7bff01179d6dc272434e272aa596d04a000289a43b0b7",
+          "reviewed_diff_fingerprint": "d96e2cdea09c0cfd26c167e42257e29ebb9d7a06970c655382efe13ae2afca14",
+          "spec_material_hash": "41c0d000e2920051ac561d0ecb8a2f8fe9ee6accba9cea38227fd43354cc4fe3"
         }
       ],
       "state": "APPROVED",
@@ -1187,13 +1197,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797432885Z"
+      "updated_at": "1797446828Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:d07a3c8a344fb522fdeb159b185c9a31692c38f403456cab8da5f569650e902d",
+      "artifact_hash": "sha256:d9f4af9f936e65aea18df47339bf85312d64ddbc5a43cbde7e3f7fb9019b6f9f",
       "checks": [
         {
           "name": "agent_interop_conformance",
@@ -1224,7 +1234,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "implementation",
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
@@ -1252,10 +1262,17 @@
             "intent_id": "intent:change_01M9ZJEHVFETBV59Z98G7Q1PMS",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M9ZJEJ0076QJ6EDH8G5WBD82",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M9ZJEHVFETBV59Z98G7Q1PMS",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9ZJEJ0076QJ6EDH8G5WBD82": {
@@ -1331,6 +1348,31 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "Merged origin/master (aa735381d + 65714c8f7, v0.194.0), regenerated docs/agent/command-contracts.md, verified all targeted unit/integration/conformance/lint checks green, refreshed specs and rebound all 4 canonical spec reviews; running full decapod validate."
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy",
+                  "enterprise_auth_effective_config_2483",
+                  "doc_alignment",
+                  "agent_interop_conformance"
+                ],
+                "scope": [
+                  "docs/agent/command-contracts.md",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/config.rs",
+                  "src/decapod/core/enterprise_auth.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "tests/enterprise_auth_effective_config_2483.rs"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1340,7 +1382,8 @@
       "destination": "pull request",
       "evidence": [
         "Implemented #2483 with zero new Cargo dependencies; regenerated docs/agent/command-contracts.md via source-built decapod docs build; local checks passed (enterprise_auth_effective_config_2483: 9/9, doc_alignment: 5/5, agent_interop_conformance: 15/15, contract_conformance: 12/12, integration_sharding_policy: 23/23, advertised_rpc_sessions_match_the_actual_entry_guards: 1/1, cargo fmt --check, cargo clippy -- -D warnings); full decapod validate pending.",
-        "Inspected existing DPoP key custody, config parsing, CLI/RPC/interop catalogs, docs_cli generation, and zero-write fast-path boundaries prior to authoring #2483."
+        "Inspected existing DPoP key custody, config parsing, CLI/RPC/interop catalogs, docs_cli generation, and zero-write fast-path boundaries prior to authoring #2483.",
+        "Merged origin/master (aa735381d + 65714c8f7, v0.194.0), regenerated docs/agent/command-contracts.md, verified all targeted unit/integration/conformance/lint checks green, refreshed specs and rebound all 4 canonical spec reviews; running full decapod validate."
       ],
       "inspected_files": [
         "src/decapod/cli.rs",
