@@ -1124,6 +1124,11 @@
       "id": "wave3-reconcile-v01932",
       "summary": "Reconcile origin/master b50a8fdf2 (v0.193.2) into Wave 3 (#2467) and refresh managed Dockerfile pin and spec projections to Decapod 0.193.2",
       "input_digest": "sha256:100a7c6565fc84e67696f954a82cf4de3b7dd479b69e3e5ea1fdbd956f963cac"
+    },
+    {
+      "id": "wave3-rebind-specs-v01932",
+      "summary": "Re-bind canonical spec reviews and record trajectory after reconciling origin/master b50a8fdf2 (v0.193.2) into Wave 3 (#2467)",
+      "input_digest": "sha256:c5e0d7806b2a04bfa3022b20cb3a25b69f5cb27569412cbcea045285aeadcbec"
     }
   ],
   "intents": {
@@ -1172,33 +1177,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified architecture spec under Decapod 0.193.1 after Dockerfile pin and spec projection refresh.",
-          "reviewed_code_fingerprint": "221a187ddb2ac0d3e94ec29845743f6390f6806fd2644b45a24580a65b027b0b",
-          "reviewed_diff_fingerprint": "771717b67d566af7744fdfbf8f2207207c857515073756bc59c29a7d1d687821",
+          "reason": "Re-verified architecture spec under Decapod 0.193.2 after reconciling origin/master b50a8fdf2, Dockerfile pin, and spec projection refresh for Wave 3 (#2449, #2450, #2454).",
+          "reviewed_code_fingerprint": "02a0acc17cb69822110eb93d40153dd9562f42e23343bd2c07c3d890f7adc1fb",
+          "reviewed_diff_fingerprint": "3612b056b5b9617a10a36bff8835e51d5837a371d40f377b64721d9dee6c33c1",
           "spec_material_hash": "207f64eac146b351f36021b8671000eb0e3b5d39f93d90374b67b697a4f05eac"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified interfaces spec under Decapod 0.193.1 after Dockerfile pin and spec projection refresh.",
-          "reviewed_code_fingerprint": "221a187ddb2ac0d3e94ec29845743f6390f6806fd2644b45a24580a65b027b0b",
-          "reviewed_diff_fingerprint": "771717b67d566af7744fdfbf8f2207207c857515073756bc59c29a7d1d687821",
+          "reason": "Re-verified interfaces spec under Decapod 0.193.2 after reconciling origin/master b50a8fdf2, Dockerfile pin, and spec projection refresh for Wave 3 (#2449, #2450, #2454).",
+          "reviewed_code_fingerprint": "02a0acc17cb69822110eb93d40153dd9562f42e23343bd2c07c3d890f7adc1fb",
+          "reviewed_diff_fingerprint": "3612b056b5b9617a10a36bff8835e51d5837a371d40f377b64721d9dee6c33c1",
           "spec_material_hash": "01088f54f7895ab05833891b7578f71f3ca6f71dcd18ba3a62fb60335867f4c6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-verified operations spec under Decapod 0.193.1; Wave 3 adds strictly read-only/offline surfaces.",
-          "reviewed_code_fingerprint": "221a187ddb2ac0d3e94ec29845743f6390f6806fd2644b45a24580a65b027b0b",
-          "reviewed_diff_fingerprint": "771717b67d566af7744fdfbf8f2207207c857515073756bc59c29a7d1d687821",
-          "spec_material_hash": "99e0655f6e63370e7b8fd0d6b9bb93702e5128feab592b050b470b591d69e8c0"
+          "reason": "Re-verified operations spec under Decapod 0.193.2 after reconciling origin/master b50a8fdf2 (preserving Step-2 Wave 2 workflow docs); Wave 3 adds strictly read-only/offline secret custody, extension taxonomy, and PQC CBOM surfaces.",
+          "reviewed_code_fingerprint": "02a0acc17cb69822110eb93d40153dd9562f42e23343bd2c07c3d890f7adc1fb",
+          "reviewed_diff_fingerprint": "3612b056b5b9617a10a36bff8835e51d5837a371d40f377b64721d9dee6c33c1",
+          "spec_material_hash": "fa6361f5a102741e6fb687b0759134a28787b16c3d7252bec94b4e83d1527b93"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified security spec under Decapod 0.193.1 after Dockerfile pin and spec projection refresh.",
-          "reviewed_code_fingerprint": "221a187ddb2ac0d3e94ec29845743f6390f6806fd2644b45a24580a65b027b0b",
-          "reviewed_diff_fingerprint": "771717b67d566af7744fdfbf8f2207207c857515073756bc59c29a7d1d687821",
+          "reason": "Re-verified security spec under Decapod 0.193.2 after reconciling origin/master b50a8fdf2, Dockerfile pin, and spec projection refresh for Wave 3 (#2449, #2450, #2454).",
+          "reviewed_code_fingerprint": "02a0acc17cb69822110eb93d40153dd9562f42e23343bd2c07c3d890f7adc1fb",
+          "reviewed_diff_fingerprint": "3612b056b5b9617a10a36bff8835e51d5837a371d40f377b64721d9dee6c33c1",
           "spec_material_hash": "90b2905392ff3893a9abeec9927dc9fe72814f6909c8c762da6141fe4d64eb2b"
         }
       ],
@@ -1210,13 +1215,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797378746Z"
+      "updated_at": "1797405233Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a0194ef41a1be47160d6004a3b3185e0d85b1f2bf0890a1c7c39f5bbbc123917",
+      "artifact_hash": "sha256:477a16825262aed3c63e665cd7a31e1ca3f150f24e81c905a1e00dde9ad49183",
       "checks": [
         {
           "name": "agent-interop-conformance",
@@ -1260,10 +1265,17 @@
             "intent_id": "intent:change_01M9XY5XCXEVK5WD1CR0ACF5JX",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9XY5XJQBTTQVZWA37PKGE30",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9XY5XCXEVK5WD1CR0ACF5JX",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9XY5XJQBTTQVZWA37PKGE30": {
@@ -1320,6 +1332,28 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
+                  "Reconciled origin/master b50a8fdf2 (v0.193.2), refreshed 0.193.2 Dockerfile pin and spec projections, and re-bound all 4 canonical spec reviews for Wave 3 (#2467); fresh decapod validate required."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "src/decapod/core/compliance_pack.rs",
+                  "src/decapod/core/crypto_agility.rs",
+                  "src/decapod/core/extension_sdk.rs",
+                  "src/decapod/core/infra_taxonomy.rs",
+                  "src/decapod/core/secret_registry.rs",
+                  "tests/horizon1_wave3_secrets_ext_pqc.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1328,9 +1362,12 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "14/14 unit tests, 4/4 integration/CLI/RPC tests, 15/15 agent_interop_conformance tests, cargo fmt --check, and cargo clippy -D warnings passed cleanly"
+        "14/14 unit tests, 4/4 integration/CLI/RPC tests, 15/15 agent_interop_conformance tests, cargo fmt --check, and cargo clippy -D warnings passed cleanly",
+        "Reconciled origin/master b50a8fdf2 (v0.193.2), refreshed 0.193.2 Dockerfile pin and spec projections, and re-bound all 4 canonical spec reviews for Wave 3 (#2467); fresh decapod validate required."
       ],
       "inspected_files": [
+        ".decapod/config.toml",
+        ".decapod/managed/specs/OPERATIONS.md",
         "src/decapod/cli.rs",
         "src/decapod/core/action_admission.rs",
         "src/decapod/core/cloud_dpop.rs",
@@ -1342,6 +1379,8 @@
       ],
       "intent_id": "intent:change_01M9XY5XCXEVK5WD1CR0ACF5JX",
       "modified_files": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
         "docs/agent/command-contracts.md",
         "src/decapod/cli.rs",
         "src/decapod/core/action_admission.rs",
