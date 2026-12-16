@@ -1178,6 +1178,16 @@
         "src/decapod/core/todo.rs",
         "tests/unit/core/dactyl_todo_tests.rs"
       ]
+    },
+    {
+      "id": "release-2486",
+      "summary": "merge: refresh source-history qualification against the accepted release",
+      "input_digest": "sha256:e09fb562159ebda63a45e21abecee91db46b6847dfebde55081bf8ac87ecfae4",
+      "proof_refs": [
+        "CHANGELOG.md",
+        "Cargo.lock",
+        "Cargo.toml"
+      ]
     }
   ],
   "intents": {
@@ -1221,33 +1231,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted observation registry already includes evidence resolution and discovery. The source reader adds exact path selection and qualified history without a second route.",
-          "reviewed_code_fingerprint": "fd6dc46e8d6097faa17253412c3e43de3c9fa74125cf9fc3d6151ca3e21831dc",
-          "reviewed_diff_fingerprint": "7e9da18d31f69552bd25f8c126fbce05d852857192c7f1806928d41ac621209c",
+          "reason": "The release changes package versions and the changelog. Rechecked literal path history and provenance joins against the accepted observation registry.",
+          "reviewed_code_fingerprint": "486c533d0e1e81729ae35ad1e582c10583881690f7cf62d908f7ae8dd59ebc85",
+          "reviewed_diff_fingerprint": "3c2f3f56455c85c688753165a1c0ba1bbecab683f4fbabd884c8ba18f12ac34d",
           "spec_material_hash": "b6e8283721346cc6c665cafe3aa252ca75e4d348a77961ca43cd2c4ee27b1c96"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserved the accepted operation contract and discovery entries. The nested source projection adds subject-bound cursors and explicit decision scan coverage.",
-          "reviewed_code_fingerprint": "fd6dc46e8d6097faa17253412c3e43de3c9fa74125cf9fc3d6151ca3e21831dc",
-          "reviewed_diff_fingerprint": "7e9da18d31f69552bd25f8c126fbce05d852857192c7f1806928d41ac621209c",
+          "reason": "The release does not change selectors or result types. Source history still binds cursors to the observed path, revision and decision coverage.",
+          "reviewed_code_fingerprint": "486c533d0e1e81729ae35ad1e582c10583881690f7cf62d908f7ae8dd59ebc85",
+          "reviewed_diff_fingerprint": "3c2f3f56455c85c688753165a1c0ba1bbecab683f4fbabd884c8ba18f12ac34d",
           "spec_material_hash": "772d76d6a5a7eb5d9ef255b006c53cd66023283c173cb38fa1447635cb21e7a8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rechecked the accepted task adapter. Its task-only route cannot imply verification or graph readiness. Literal path history can be compared directly with Git.",
-          "reviewed_code_fingerprint": "fd6dc46e8d6097faa17253412c3e43de3c9fa74125cf9fc3d6151ca3e21831dc",
-          "reviewed_diff_fingerprint": "7e9da18d31f69552bd25f8c126fbce05d852857192c7f1806928d41ac621209c",
+          "reason": "Rechecked the version update. A changed claim or observation still requires a fresh read and an incomplete scan cannot establish absence.",
+          "reviewed_code_fingerprint": "486c533d0e1e81729ae35ad1e582c10583881690f7cf62d908f7ae8dd59ebc85",
+          "reviewed_diff_fingerprint": "3c2f3f56455c85c688753165a1c0ba1bbecab683f4fbabd884c8ba18f12ac34d",
           "spec_material_hash": "0483dbddf6bacf37eff5b4f59ecf046e614d5556df36ded802c42e4e86ef5c05"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "After integration the task-only read asserts no lease generation, proof outcome or graph readiness. Literal Git filenames and bounded decision records keep attribution scoped.",
-          "reviewed_code_fingerprint": "fd6dc46e8d6097faa17253412c3e43de3c9fa74125cf9fc3d6151ca3e21831dc",
-          "reviewed_diff_fingerprint": "7e9da18d31f69552bd25f8c126fbce05d852857192c7f1806928d41ac621209c",
+          "reason": "Release metadata changes no authorization policy. Literal path inspection and source-free evidence still grant no lease or current readiness.",
+          "reviewed_code_fingerprint": "486c533d0e1e81729ae35ad1e582c10583881690f7cf62d908f7ae8dd59ebc85",
+          "reviewed_diff_fingerprint": "3c2f3f56455c85c688753165a1c0ba1bbecab683f4fbabd884c8ba18f12ac34d",
           "spec_material_hash": "8d3e4b80db47124b53295f5869b79cb9f50ef997587b86fe56047bfa9ea573b7"
         }
       ],
@@ -1259,7 +1269,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797443622Z"
+      "updated_at": "1797445562Z"
     },
     "trajectory": {
       "active_boundaries": [
