@@ -1075,6 +1075,11 @@
       "id": "activate-2064-2071-ci-retry-attempts",
       "summary": "Activate #2064 (--retry-all-errors) and #2071 (-attempt-run_attempt integration artifacts) in ci.yml (sha256:22151b16)",
       "input_digest": "sha256:41d7270097f1560f9ed4666889bda968fbcad1af3146273d4167b29fea9f7ffe"
+    },
+    {
+      "id": "update-reviewed-sources-digest-wave2",
+      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for activated Wave-2 workflows (#2159, #2314, #2064, #2071)",
+      "input_digest": "sha256:07450845e3e6db9585f3fb5f011a6f2e72694439d93ef3fc1cb22635d6f5b9f9"
     }
   ],
   "intents": {
