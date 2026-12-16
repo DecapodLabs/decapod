@@ -1055,6 +1055,13 @@
     "base_commit": "7b806557b89a26ab274cddb01d6ccef0ca4f9630",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:step2-wave2-workflow-activations": {
+      "statement": "Activated #2159 release.yml ubuntu-22.04 + GLIBC_2.36 Debian 12 smoke test, #2314 Bash 3.2-safe source-ci-profile base guard, and #2064/#2071 ci.yml --retry-all-errors + attempt-scoped integration artifacts match v0.193.1 controller digests and pass all policy tests.",
+      "falsifier": "Any activated workflow digest drifts from v0.193.1 admissions, reviewed_sources_digest mismatches discovered sources, or release/integration/carrier policy tests fail.",
+      "status": "open"
+    }
+  },
   "checkpoints": [
     {
       "id": "refresh-v01931-projections",
@@ -1110,6 +1117,11 @@
       "id": "rebind-spec-reviews-wave2",
       "summary": "Bind all 4 canonical spec reviews to final Step-2 Wave 2 diff fingerprint",
       "input_digest": "sha256:9e892393b5c5481c8509a9506ce4506acc434839e7ad376b976fde1087099819"
+    },
+    {
+      "id": "add-wave2-falsifiable-claim",
+      "summary": "Record falsifiable Wave-2 governance claim and re-bind all 4 canonical spec reviews",
+      "input_digest": "sha256:0a7e2762e9449fe9de083a9a1c2a9a4578941bd2809431ec48f9f8b1373b78b7"
     }
   ],
   "intents": {
@@ -1191,7 +1203,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797379877Z"
+      "updated_at": "1797381021Z"
     },
     "trajectory": {
       "active_boundaries": [
