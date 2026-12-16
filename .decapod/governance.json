@@ -1098,6 +1098,11 @@
       "id": "cp-wave4-kernel-contracts",
       "summary": "Implement Horizon-1/2 Wave 4 kernel contracts (#2448 federation groups, #2451 supply-chain provenance, #2455 fleet workforce and handoffs, #2457 tri-mode delivery), CLI/RPC wiring, regenerated agent docs, comprehensive tests, and living specs",
       "input_digest": "sha256:b72fd6a5a15d8c756b408eb17c2ed4f8c6d2410b8f1e09158cbd7608d53c69a0"
+    },
+    {
+      "id": "cp-wave4-reconcile-01932",
+      "summary": "Merge origin/master (v0.193.2), refresh 0.193.2 projections, and rebind Wave 4 canonical spec reviews",
+      "input_digest": "sha256:f6841997c00167b7d589da6532f0a2423505a2be729493249da90fedcd13af42"
     }
   ],
   "intents": {
@@ -1141,33 +1146,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented decoupled core modules (federation_group, supply_chain, fleet_workforce, delivery_execution) and zero-write CLI/RPC dispatch architecture.",
-          "reviewed_code_fingerprint": "436df767e85df92b9af1fbf4125c46be4ceafd1e85b16352efa8eb5253158338",
-          "reviewed_diff_fingerprint": "14c650d254f3398893d801c1e4c3ae380807e5143785e27566de6f98a4b8afa9",
+          "reason": "Documented decoupled core modules (federation_group, supply_chain, fleet_workforce, delivery_execution) and zero-write CLI/RPC dispatch architecture; rebound after v0.193.2 master merge.",
+          "reviewed_code_fingerprint": "d9dbfdda1f7b22742e3020ab6ac6fc5df1f5539b0f6aefe214394e8aa5ef0d87",
+          "reviewed_diff_fingerprint": "f8e91f78b18b505d69afd03fcea62b628ac01fe8cf74c8e4f4e5fed0be2bca6c",
           "spec_material_hash": "4140ed67038ebb8232dc7ef59a443912afd8bde31e96e04d1309a46222bd36cf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented group, supply-chain, fleet, and delivery CLI command groups, 14 read-only RPC ops, xrepo provenance refs, config sections, and generated agent docs.",
-          "reviewed_code_fingerprint": "436df767e85df92b9af1fbf4125c46be4ceafd1e85b16352efa8eb5253158338",
-          "reviewed_diff_fingerprint": "14c650d254f3398893d801c1e4c3ae380807e5143785e27566de6f98a4b8afa9",
+          "reason": "Documented group, supply-chain, fleet, and delivery CLI command groups, 14 read-only RPC ops, xrepo provenance refs, config sections, and generated agent docs; rebound after v0.193.2 master merge.",
+          "reviewed_code_fingerprint": "d9dbfdda1f7b22742e3020ab6ac6fc5df1f5539b0f6aefe214394e8aa5ef0d87",
+          "reviewed_diff_fingerprint": "f8e91f78b18b505d69afd03fcea62b628ac01fe8cf74c8e4f4e5fed0be2bca6c",
           "spec_material_hash": "4d4ac49330880edea645580ac7207ca00fc7a9e8a349d8312ae7e0c08a9422e3"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Wave 4 adds daemonless read/verify CLI and RPC surfaces without changing existing repository operational runbooks.",
-          "reviewed_code_fingerprint": "436df767e85df92b9af1fbf4125c46be4ceafd1e85b16352efa8eb5253158338",
-          "reviewed_diff_fingerprint": "14c650d254f3398893d801c1e4c3ae380807e5143785e27566de6f98a4b8afa9",
-          "spec_material_hash": "99e0655f6e63370e7b8fd0d6b9bb93702e5128feab592b050b470b591d69e8c0"
+          "reason": "Preserved origin/master Step-2 Wave 2 operations updates; Wave 4 adds daemonless read/verify CLI and RPC surfaces without changing existing repository operational runbooks.",
+          "reviewed_code_fingerprint": "d9dbfdda1f7b22742e3020ab6ac6fc5df1f5539b0f6aefe214394e8aa5ef0d87",
+          "reviewed_diff_fingerprint": "f8e91f78b18b505d69afd03fcea62b628ac01fe8cf74c8e4f4e5fed0be2bca6c",
+          "spec_material_hash": "fa6361f5a102741e6fb687b0759134a28787b16c3d7252bec94b4e83d1527b93"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented non-spoofing CrossRepoReceiptRef, 7-state supply-chain taxonomy, anti-flattening FleetDispute, bounded zero-transcript handoffs, and observe_only/kill-switch delivery guardrails.",
-          "reviewed_code_fingerprint": "436df767e85df92b9af1fbf4125c46be4ceafd1e85b16352efa8eb5253158338",
-          "reviewed_diff_fingerprint": "14c650d254f3398893d801c1e4c3ae380807e5143785e27566de6f98a4b8afa9",
+          "reason": "Documented non-spoofing CrossRepoReceiptRef, 7-state supply-chain taxonomy, anti-flattening FleetDispute, bounded zero-transcript handoffs, and observe_only/kill-switch delivery guardrails; rebound after v0.193.2 master merge.",
+          "reviewed_code_fingerprint": "d9dbfdda1f7b22742e3020ab6ac6fc5df1f5539b0f6aefe214394e8aa5ef0d87",
+          "reviewed_diff_fingerprint": "f8e91f78b18b505d69afd03fcea62b628ac01fe8cf74c8e4f4e5fed0be2bca6c",
           "spec_material_hash": "f073b9aeee9158c55860ce34a5ff444d6173f1cc0c09a94cca216bd66d1639ab"
         }
       ],
@@ -1179,13 +1184,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797387242Z"
+      "updated_at": "1797404989Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5bb3977ee8f9edd797c7594b37746d96057af95dd3a2aa8911477739dd6c89ac",
+      "artifact_hash": "sha256:e387bafb8c64a15c3b0b86ed7d20fac08a3c8527c945549e09e9c9acffe99bd6",
       "checks": [
         {
           "name": "cargo_clippy_all_targets",
@@ -1208,7 +1213,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "reconcile-v0.193.2",
       "custody": {
         "events": [
           {
@@ -1229,10 +1234,17 @@
             "intent_id": "intent:change_01M9Y7A8AFEDJKR8SMT64H3HV2",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9Y7A8EQDYVR66R0RED45ESZ",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9Y7A8AFEDJKR8SMT64H3HV2",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9Y7A8EQDYVR66R0RED45ESZ": {
@@ -1285,14 +1297,35 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "reconcile-v0.193.2",
+                "command": "git merge origin/master",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "Merged origin/master (b50a8fdf2, v0.193.2), refreshed 0.193.2 Dockerfile pin and spec projections, and rebound all 4 canonical spec reviews."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "decapod rpc --op specs.refresh",
+        "git merge origin/master"
+      ],
       "destination": "pull request",
       "evidence": [
+        "Merged origin/master (b50a8fdf2, v0.193.2), refreshed 0.193.2 Dockerfile pin and spec projections, and rebound all 4 canonical spec reviews.",
         "Unit tests (13 passed), Wave 4 integration + CLI/RPC suite (5 passed), federation plugin suite (24 passed), interop conformance (13 passed), cargo clippy --all-targets -- -D warnings (0 warnings), public-boundary leakage scan (0 hits)."
       ],
       "inspected_files": [
@@ -1307,9 +1340,12 @@
       ],
       "intent_id": "intent:change_01M9Y7A8AFEDJKR8SMT64H3HV2",
       "modified_files": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md",
         "docs/agent/command-contracts.md",
         "docs/agent/config-schema.md",

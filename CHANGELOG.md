@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.193.2](https://github.com/DecapodLabs/decapod/compare/v0.193.1...v0.193.2) - 2026-12-16
+
+### Other
+
+- *(governance)* rebind canonical spec reviews for final Step-2 Wave 2 candidate
+- *(specs)* refresh generated spec projections after Wave-2 test alignment
+- *(release)* align release_pinned_preparation fixture artifact jobs with #2159
+- *(ci)* recognize ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2 as ConsumerProof::Separate
+- *(governance)* record Step-2 Wave 2 falsifiable claim and rebind spec reviews
+- *(governance)* bind canonical spec reviews for final Step-2 Wave 2 candidate
+- *(specs)* refresh generated spec projections for Step-2 Wave 2
+- *(specs)* document Step-2 Wave 2 workflow activations (#2159, #2314, #2064, #2071)
+- *(release)* verify ubuntu-22.04 pinning and GLIBC_2.36 Debian 12 smoke test ([#2159](https://github.com/DecapodLabs/decapod/pull/2159))
+- *(ci)* verify --retry-all-errors ([#2064](https://github.com/DecapodLabs/decapod/pull/2064)) and Bash 3.2 base regex guard ([#2314](https://github.com/DecapodLabs/decapod/pull/2314))
+- *(ci)* verify attempt-scoped integration artifact names ([#2071](https://github.com/DecapodLabs/decapod/pull/2071))
+- *(config)* reconcile reviewed_sources_digest for Step-2 Wave 2 workflows
+- add --retry-all-errors and attempt-scoped integration artifacts (#2064, #2071)
+- *(carrier)* guard non-commit base regex check for stock macOS Bash 3.2 ([#2314](https://github.com/DecapodLabs/decapod/pull/2314))
+- *(release)* pin GNU Linux cargo-dist runners to ubuntu-22.04 and enforce GLIBC_2.36 floor ([#2159](https://github.com/DecapodLabs/decapod/pull/2159))
+- *(release-projections)* refresh managed projections for decapod v0.193.1
+
 ## [0.193.1](https://github.com/DecapodLabs/decapod/compare/v0.193.0...v0.193.1) - 2026-12-15
 
 ### Added
