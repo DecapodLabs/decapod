@@ -41,6 +41,11 @@ const GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST: &str =
 // `debian:bookworm-slim` (matching Decapod's actual CLI flags).
 const GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V2: &str =
     "sha256:58fc4e99c1f617ae5905740f2625ed31219d2f6be438f109249b32f14373b1e0";
+// Reviewed V3 successor `.github/workflows/release.yml` for issue #2159:
+// registers `docker/setup-qemu-action@v3` (`platforms: arm64`) on `ubuntu-22.04`
+// before running the `linux/arm64` `debian:bookworm-slim` smoke test.
+const GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3: &str =
+    "sha256:d3de67e9e9c9d75f4a3e4d87cda5b8d94ce92fad793ade7c08347f969838727e";
 const RELEASE_IMAGES_WORKFLOW_DIGEST: &str =
     "sha256:0b8d2cc7ace0c6e9edf8e65337eeab66b0335af517242c6e156c8762fbf06dd7";
 // Reviewed successor `.github/workflows/release-images.yml` for issue #2258:
@@ -170,6 +175,10 @@ pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static
         (
             RELEASE_WORKFLOW_PATH,
             GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V2,
+        ),
+        (
+            RELEASE_WORKFLOW_PATH,
+            GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3,
         ),
     ]
 }
@@ -373,6 +382,7 @@ impl SourceInventory {
                 SPLIT_RELEASE_WORKFLOW_DIGEST
                     | GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST
                     | GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V2
+                    | GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3
             )
         );
         let release_images = self

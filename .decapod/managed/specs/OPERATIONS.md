@@ -718,7 +718,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f6856295d5f9c1da2761e07ad9f9f149b78572ebd6ed2bc0a7d1ae84b6341173`
+- Repository signal fingerprint: `2614788719c8b772a2f824bac8ea6b5c2fe37f1811aed3f3ed0794ff93e7d287`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (319 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -878,3 +878,5 @@ after the allocation lease is released.
   - `.github/workflows/release.yml` (`#2159`, `GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V2` `sha256:58fc4e99…`): pins GNU Linux `cargo-dist` artifact runners (`x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`) to `ubuntu-22.04` and runs a post-build `readelf -Ws` + `debian:bookworm-slim` container smoke check (`"$bin" --help >/dev/null` and `"$bin" capabilities --format json >/dev/null`) enforcing the declared `GLIBC_2.36` / Debian 12 floor (`tests/release_workflow_policy.rs::release_workflow_pins_gnu_linux_glibc_floor_and_debian12_smoke_test`).
   - `.github/actions/source-ci-profile/action.yml` (`#2314`, combined `#2241` + `#2314` carrier digest `sha256:122c3553…`): wraps the immutable commit-ID regex check in `if ! [[ "$base" =~ ... ]]; then ... exit 1; fi` so stock macOS Bash 3.2 handles non-commit base inputs cleanly on top of the active Rustup retry step (`tests/source_ci_profile_policy.rs::provider_carrier_selects_only_immutable_opted_in_executor_and_keeps_legacy_rollout`).
   - `.github/workflows/ci.yml` (`#2064`, `#2071`, `ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2` `sha256:22151b16…`): passes `--retry-all-errors` on pinned `cargo-machete` / `cargo-deny` downloads and scopes all 17 integration bootstrap, custody verifier, Linux test archive, and per-shard receipt artifacts with `-attempt-${{ github.run_attempt }}` (`tests/source_ci_profile_policy.rs`, `tests/integration_custody_policy.rs`), reconciling `.decapod/config.toml` `reviewed_sources_digest` to `sha256:5aaface1…`.
+- **Next-hop controller admission (`src/decapod/core/readiness_profile.rs`):**
+  - `GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3` (`sha256:d3de67e9…`, `#2159`): admits `.github/workflows/release.yml` registering `docker/setup-qemu-action@v3` (`platforms: arm64`) on `ubuntu-22.04` before running the `linux/arm64` `debian:bookworm-slim` smoke test (resolving the `exec format error` observed on `v0.193.2` `aarch64-unknown-linux-gnu` while `readelf -Ws` verified `GLIBC_2.34 <= GLIBC_2.36`).
