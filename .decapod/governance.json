@@ -1202,6 +1202,11 @@
       "id": "reconcile-reviewed-sources-dactyl-0290",
       "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for dactyl-db 0.29.0 (sha256:c59c516b)",
       "input_digest": "sha256:eaf7bef217aee005bce16d31f2a9484cd857484757873442b3855f2b77ace40d"
+    },
+    {
+      "id": "update-arch-spec-dactyl-0290",
+      "summary": "Document dactyl-db =0.29.0 registry pin, SHA-256, and MODULE.bazel.lock sync in ARCHITECTURE.md",
+      "input_digest": "sha256:acbad5c6c9aac08fe3ef5ebe33ad1aea0c27be4e1596db317a730cecbfd8944e"
     }
   ],
   "intents": {
