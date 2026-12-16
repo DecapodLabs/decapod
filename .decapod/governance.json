@@ -1145,6 +1145,11 @@
       "id": "update-operations-spec-release-v3-active",
       "summary": "Document release.yml V3 QEMU activation under v0.193.3 and deduplicate Step-2 summary in OPERATIONS.md",
       "input_digest": "sha256:b07372c182ca2476a976d4eaf51a85fc72f52df57fc1e8c02411bc62aaf7410e"
+    },
+    {
+      "id": "refresh-v01933-train2-projections",
+      "summary": "Refresh managed Dockerfile, entrypoints, and spec projections under decapod v0.193.3",
+      "input_digest": "sha256:8d94bdbe7bbebf6a1811edcb81e7befc21a6bac42284b2db7f7b8fe3488b175f"
     }
   ],
   "intents": {
