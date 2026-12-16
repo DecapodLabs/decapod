@@ -398,7 +398,6 @@ fn distinguish_recorded_runs_without_changing_reference_identity() {
             .unwrap()
             .contains("sensitive-test-data")
     );
-    let mut p = p;
     p.verification_artifacts.as_mut().unwrap()["proof_plan_results"] = serde_json::json!([b, a]);
     assert_eq!(from_todo(&t, &p, None).verification_details.unwrap(), d);
     let mut old = t.clone();
