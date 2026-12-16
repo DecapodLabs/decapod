@@ -1127,6 +1127,11 @@
       "id": "fix-workflow-consumer-proof-wave2",
       "summary": "Recognize activated ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2 as ConsumerProof::Separate in workflow_consumer_proof()",
       "input_digest": "sha256:e33ed322c0c61e1a0507282771f95e8760cf11b5d6f0f1892272c768c011c215"
+    },
+    {
+      "id": "align-release-pinned-preparation-fixture",
+      "summary": "Mirror activated #2159 ubuntu-22.04 and GLIBC_2.36 Debian 12 smoke step in release_pinned_preparation.yml artifact_jobs fixture",
+      "input_digest": "sha256:46ed31f57686eae0c8fd320b250848eb4080d275bd4603b77bad960c3f2172a2"
     }
   ],
   "intents": {
