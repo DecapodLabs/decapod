@@ -1095,6 +1095,11 @@
       "id": "test-2159-release-glibc-floor",
       "summary": "Verify ubuntu-22.04 runner pinning and GLIBC_2.36 / debian:bookworm-slim smoke check in release_workflow_policy.rs (#2159)",
       "input_digest": "sha256:43c44f0f2d7c2b31eddca5d1f881b28002d23bd128ef3853aa6f2a257417d211"
+    },
+    {
+      "id": "update-operations-spec-wave2",
+      "summary": "Document Step-2 Wave 2 workflow activations (#2159, #2314, #2064, #2071) in .decapod/managed/specs/OPERATIONS.md",
+      "input_digest": "sha256:daed21b7bb587f9efa5a6f6db391f6a6181744a82c737fbde24b2f49776801b5"
     }
   ],
   "intents": {
