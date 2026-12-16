@@ -323,7 +323,7 @@ jobs:
             packages_install: "true"
             dist_args: "--artifacts=local --target=aarch64-apple-darwin"
           - targets: aarch64-unknown-linux-gnu
-            runner: ubuntu-latest
+            runner: ubuntu-22.04
             install_dist: "set -euo pipefail && tmp=\"$(mktemp -d)\" && trap 'rm -rf \"$tmp\"' EXIT && curl --proto '=https' --tlsv1.2 -LsSf --retry 3 \"https://github.com/axodotdev/cargo-dist/releases/download/v0.22.1/cargo-dist-x86_64-unknown-linux-gnu.tar.xz\" -o \"$tmp/d.tar.xz\" && printf '%s  %s\\n' \"772bd100cb51335462cee66fc336252e6b12123cde8e761c07bbc410ada43ad7\" \"$tmp/d.tar.xz\" | sha256sum --check --status && tar -xf \"$tmp/d.tar.xz\" -C \"$tmp\" --strip-components=1 && install -d \"$HOME/.cargo/bin\" && install -m 0755 \"$tmp/cargo-dist\" \"$HOME/.cargo/bin/cargo-dist\""
             packages_install: "true"
             dist_args: "--artifacts=local --target=aarch64-unknown-linux-gnu"
@@ -333,7 +333,7 @@ jobs:
             packages_install: "true"
             dist_args: "--artifacts=local --target=x86_64-apple-darwin"
           - targets: x86_64-unknown-linux-gnu
-            runner: ubuntu-latest
+            runner: ubuntu-22.04
             install_dist: "set -euo pipefail && tmp=\"$(mktemp -d)\" && trap 'rm -rf \"$tmp\"' EXIT && curl --proto '=https' --tlsv1.2 -LsSf --retry 3 \"https://github.com/axodotdev/cargo-dist/releases/download/v0.22.1/cargo-dist-x86_64-unknown-linux-gnu.tar.xz\" -o \"$tmp/d.tar.xz\" && printf '%s  %s\\n' \"772bd100cb51335462cee66fc336252e6b12123cde8e761c07bbc410ada43ad7\" \"$tmp/d.tar.xz\" | sha256sum --check --status && tar -xf \"$tmp/d.tar.xz\" -C \"$tmp\" --strip-components=1 && install -d \"$HOME/.cargo/bin\" && install -m 0755 \"$tmp/cargo-dist\" \"$HOME/.cargo/bin/cargo-dist\""
             packages_install: "true"
             dist_args: "--artifacts=local --target=x86_64-unknown-linux-gnu"
@@ -372,6 +372,33 @@ jobs:
           # Use each runner's available CPU budget only for local artifacts.
           bash .github/scripts/release-build.sh ${{ needs.plan.outputs.tag-flag }} --print=linkage --output-format=json ${{ matrix.dist_args }} > dist-manifest.json
           echo "cargo dist ran successfully"
+      - name: Verify GNU Linux glibc compatibility floor (GLIBC_2.36 / Debian 12)
+        if: ${{ runner.os == 'Linux' && endsWith(matrix.targets, '-unknown-linux-gnu') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$(jq --raw-output '.upload_files[] | select(endswith(".tar.xz"))' dist-manifest.json | head -n 1)"
+          test -n "$archive"
+          probe="$(mktemp -d)"
+          trap 'rm -rf "$probe"' EXIT
+          tar -xf "$archive" -C "$probe"
+          bin="$(find "$probe" -maxdepth 2 -type f -name decapod | head -n 1)"
+          test -x "$bin"
+          max_glibc="$(readelf -Ws "$bin" | grep -oE 'GLIBC_[0-9]+\.[0-9]+(\.[0-9]+)?' | sort -Vu | tail -n 1 || true)"
+          echo "Observed max glibc symbol for ${{ matrix.targets }}: ${max_glibc:-none} (floor: GLIBC_2.36)"
+          if [ -n "$max_glibc" ] && [ "$(printf '%s\nGLIBC_2.36\n' "$max_glibc" | sort -V | tail -n 1)" != "GLIBC_2.36" ]; then
+            echo "ERROR: ${archive} requires ${max_glibc}, exceeding declared Debian 12 floor GLIBC_2.36" >&2
+            exit 1
+          fi
+          platform="linux/amd64"
+          if [ "${{ matrix.targets }}" = "aarch64-unknown-linux-gnu" ]; then
+            platform="linux/arm64"
+          fi
+          docker run --rm --platform "$platform" -v "$probe:/probe:ro" debian:bookworm-slim             bash -euo pipefail -c '
+              bin="$(find /probe -maxdepth 2 -type f -name decapod | head -n 1)"
+              "$bin" --help >/dev/null
+              "$bin" capabilities --format json >/dev/null
+            '
       - id: cargo-dist
         name: Post-build
         # We force bash here just because github makes it really hard to get values up

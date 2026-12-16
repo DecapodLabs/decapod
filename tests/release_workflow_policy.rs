@@ -1063,3 +1063,22 @@ fn proven_release_prs_verify_projection_drift_instead_of_skipping_the_gate() {
         }
     }
 }
+
+#[test]
+fn release_workflow_pins_gnu_linux_glibc_floor_and_debian12_smoke_test() {
+    let workflow = include_str!("../.github/workflows/release.yml");
+    for target in ["aarch64-unknown-linux-gnu", "x86_64-unknown-linux-gnu"] {
+        let entry = format!("          - targets: {target}\n            runner: ubuntu-22.04\n");
+        assert!(
+            workflow.contains(&entry),
+            "{target} must build on ubuntu-22.04 to respect the GLIBC_2.36 / Debian 12 floor"
+        );
+    }
+    assert!(
+        workflow.contains("Verify GNU Linux glibc compatibility floor (GLIBC_2.36 / Debian 12)")
+    );
+    assert!(workflow.contains("readelf -Ws \"$bin\""));
+    assert!(workflow.contains("debian:bookworm-slim"));
+    assert!(workflow.contains("\"$bin\" --help >/dev/null"));
+    assert!(workflow.contains("\"$bin\" capabilities --format json >/dev/null"));
+}

@@ -1105,6 +1105,11 @@
         "src/decapod/core/pq_archival_seal.rs",
         "tests/wave6_pinnacle_roadmap.rs"
       ]
+    },
+    {
+      "id": "chk-wave6-reconcile-01932",
+      "summary": "Merge origin/master (v0.193.2) and refresh 0.193.2 projections for Wave 6",
+      "input_digest": "sha256:5a24ddc0153dca34c7386c44486e6040e7a3ac739f59c6a01ef39f589c13f84b"
     }
   ],
   "intents": {
@@ -1192,7 +1197,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:42544853a53cdea6f276ee0eba28897c0132e0a9451303ed0e972d12864d4177",
+      "artifact_hash": "sha256:c1da53521dbdefe62b9668b9b7aa73f5cc690732d401bcd1ccc3c90bf25126d3",
       "checks": [
         {
           "name": "agent_interop_conformance",
@@ -1231,7 +1236,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "reconcile-v0.193.2",
       "custody": {
         "events": [
           {
@@ -1252,10 +1257,17 @@
             "intent_id": "intent:change_01M9Y9VXMD1Y97K44B7ZYV2X5G",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9Y9VXRCDH1F7KWD04QZC32S",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9Y9VXMD1Y97K44B7ZYV2X5G",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9Y9VXRCDH1F7KWD04QZC32S": {
@@ -1311,6 +1323,23 @@
                 "validation_findings": [
                   "Native offline PQ lattice/hash signature verification delegates to external FIPS-204/205 verifiers while native ring Ed25519 signatures and domain-separated PQ transcript bindings verify offline in-process; full PR readiness awaits plain decapod validate."
                 ]
+              },
+              {
+                "action": "reconcile-v0.193.2",
+                "command": "git merge origin/master",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "Merged origin/master (b50a8fdf2, v0.193.2), refreshed 0.193.2 Dockerfile pin and spec projections."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1320,11 +1349,14 @@
         "cargo fmt --all -- --check && cargo clippy --all-targets -- -D warnings",
         "cargo run --bin decapod -- docs build",
         "cargo test --lib core::counterfactual_sim core::maintenance_program core::formal_proof core::pq_archival_seal advertised_rpc_sessions_match_the_actual_entry_guards",
-        "cargo test --test wave6_pinnacle_roadmap --test agent_interop_conformance --test doc_alignment --test spec_conformance --test cli_contracts --test contract_conformance"
+        "cargo test --test wave6_pinnacle_roadmap --test agent_interop_conformance --test doc_alignment --test spec_conformance --test cli_contracts --test contract_conformance",
+        "decapod rpc --op specs.refresh",
+        "git merge origin/master"
       ],
       "destination": "pull request",
       "evidence": [
-        "10 new unit tests, 1 RPC session guard test, 5 wave6 integration & negative-control tests, 15 agent_interop_conformance tests, 5 doc_alignment tests, 15 spec_conformance tests, 12 contract_conformance tests, and cli_contracts passed locally; full remote validation pending plain decapod validate."
+        "10 new unit tests, 1 RPC session guard test, 5 wave6 integration & negative-control tests, 15 agent_interop_conformance tests, 5 doc_alignment tests, 15 spec_conformance tests, 12 contract_conformance tests, and cli_contracts passed locally; full remote validation pending plain decapod validate.",
+        "Merged origin/master (b50a8fdf2, v0.193.2), refreshed 0.193.2 Dockerfile pin and spec projections."
       ],
       "inspected_files": [
         "Cargo.toml",
@@ -1337,9 +1369,12 @@
       ],
       "intent_id": "intent:change_01M9Y9VXMD1Y97K44B7ZYV2X5G",
       "modified_files": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md",
         "docs/agent/command-contracts.md",
         "src/decapod/cli.rs",
