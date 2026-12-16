@@ -1100,6 +1100,11 @@
       "id": "update-operations-spec-wave2",
       "summary": "Document Step-2 Wave 2 workflow activations (#2159, #2314, #2064, #2071) in .decapod/managed/specs/OPERATIONS.md",
       "input_digest": "sha256:daed21b7bb587f9efa5a6f6db391f6a6181744a82c737fbde24b2f49776801b5"
+    },
+    {
+      "id": "refresh-specs-wave2",
+      "summary": "Refresh generated spec projections and manifest after Step-2 Wave 2 updates",
+      "input_digest": "sha256:1aae9404fe35994f1b8ee159169be84ddbdc5efe1c5d3efc800c8e7b02011137"
     }
   ],
   "intents": {
