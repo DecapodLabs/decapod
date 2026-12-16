@@ -1449,6 +1449,11 @@
       "id": "chk-rebind-specs-7b806557b",
       "summary": "Re-bind canonical spec reviews and record trajectory after reconciling origin/master 7b806557b (v0.193.1) into #2415 (#2426)",
       "input_digest": "sha256:758367e0a4cd351ef3f550822245324c35502d439aacaa0dec32dac0f5bce32a"
+    },
+    {
+      "id": "chk-reconcile-b50a8fdf2",
+      "summary": "Reconcile origin/master b50a8fdf2 (v0.193.2) into #2415 (#2426) and refresh release projections and Dockerfile pin to Decapod 0.193.2",
+      "input_digest": "sha256:beed8e25650b1eea08b77e1666fc02512668438202be04885b92e1242a323606"
     }
   ],
   "intents": {
