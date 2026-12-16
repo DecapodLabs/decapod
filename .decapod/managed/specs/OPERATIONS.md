@@ -709,7 +709,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a46e432fda31d5836df97e93a3944cf0f6b8b32e843961d86c0269db260d36ba`
+- Repository signal fingerprint: `733a0206f2707001bfdd8d22852bbc5949021aec28c39cfcfa7d2c8c7df8db8d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (320 files), `tests/` (327 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -865,10 +865,10 @@ after the allocation lease is released.
   - `.github/workflows/constitution-sync.yml` (`#2080`): verifies release-branch replacement push parents against accepted `origin/master` before schema validation.
   - `.github/actions/source-ci-profile/action.yml` (`#2241`): bounded 3-attempt Rustup transient download/checksum retry with fallback bootstrap via `dtolnay/rust-toolchain@master`.
   - `.github/workflows/release-images.yml` (`#2258`): builds `linux/amd64` natively on `ubuntu-latest` and `linux/arm64` natively on `ubuntu-24.04-arm` (`build-decapod-image`), pushes per-platform digests without QEMU, and assembles `-debian` and `-alpine` multi-arch OCI indexes via `docker buildx imagetools create` (`merge-decapod-image`) with anonymous GHCR pull verification.
-- **Wave-2 controller admissions (`src/decapod/core/readiness_profile.rs`):**
-  - `GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V2` (`#2159`): admits `.github/workflows/release.yml` pinning `ubuntu-22.04` and running `readelf -Ws` + `debian:bookworm-slim` smoke checks using `"$bin" --help >/dev/null` and `"$bin" capabilities --format json` (correcting the earlier invalid `--version` flag).
-  - `ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2` (`#2064`, `#2071`): admits current sharded `.github/workflows/ci.yml` with `--retry-all-errors` on pinned dependency downloads and `-attempt-${{ github.run_attempt }}` across all 17 integration artifacts.
-  - Combined `#2241` + `#2314` carrier digest (`sha256:122c3553…`) for `.github/actions/source-ci-profile/action.yml`: layers the stock macOS Bash 3.2 regex-rejection fix onto the active Rustup retry action.
+- **Activated under released `v0.193.1` controller admission (Step-2 Wave 2):**
+  - `.github/workflows/release.yml` (`#2159`, `GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V2` `sha256:58fc4e99…`): pins GNU Linux `cargo-dist` artifact runners (`x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`) to `ubuntu-22.04` and runs a post-build `readelf -Ws` + `debian:bookworm-slim` container smoke check (`"$bin" --help >/dev/null` and `"$bin" capabilities --format json >/dev/null`) enforcing the declared `GLIBC_2.36` / Debian 12 floor (`tests/release_workflow_policy.rs::release_workflow_pins_gnu_linux_glibc_floor_and_debian12_smoke_test`).
+  - `.github/actions/source-ci-profile/action.yml` (`#2314`, combined `#2241` + `#2314` carrier digest `sha256:122c3553…`): wraps the immutable commit-ID regex check in `if ! [[ "$base" =~ ... ]]; then ... exit 1; fi` so stock macOS Bash 3.2 handles non-commit base inputs cleanly on top of the active Rustup retry step (`tests/source_ci_profile_policy.rs::provider_carrier_selects_only_immutable_opted_in_executor_and_keeps_legacy_rollout`).
+  - `.github/workflows/ci.yml` (`#2064`, `#2071`, `ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2` `sha256:22151b16…`): passes `--retry-all-errors` on pinned `cargo-machete` / `cargo-deny` downloads and scopes all 17 integration bootstrap, custody verifier, Linux test archive, and per-shard receipt artifacts with `-attempt-${{ github.run_attempt }}` (`tests/source_ci_profile_policy.rs`, `tests/integration_custody_policy.rs`), reconciling `.decapod/config.toml` `reviewed_sources_digest` to `sha256:5aaface1…`.
 
 ### Horizon-1 Operational Behavior: Remote Readback Diagnostics, Discovery Budgets, and Intake Sync Policy (#2445, #2458, #2464)
 

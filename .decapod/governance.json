@@ -1111,6 +1111,11 @@
       "id": "horizon1-wave1-v0193-1-projections",
       "summary": "Refresh managed specs manifest and Dockerfile pin to decapod v0.193.1 and re-bind canonical spec reviews",
       "input_digest": "sha256:be427aaf889226f74949eb0f2e6ab4e0d8f4f4681d4f6e5b6cf2ff3fb995f8d3"
+    },
+    {
+      "id": "horizon1-wave1-reconcile-v01932",
+      "summary": "Reconcile origin/master b50a8fdf2 (v0.193.2) into Wave 1 (#2469) and refresh managed Dockerfile pin and spec projections to Decapod 0.193.2",
+      "input_digest": "sha256:b3befc1ee5a2d26191f1879dc54670ccdba17d90865973d63be4a886c42f8dfb"
     }
   ],
   "intents": {
