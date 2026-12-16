@@ -554,8 +554,26 @@ fn shared_test_inputs(path: &str) -> bool {
         || path.starts_with("tests/common/")
 }
 
+fn core_tests_inputs(path: &str) -> bool {
+    matches!(
+        path,
+        "tests/core/core.rs"
+            | "tests/crash_durability_1934.rs"
+            | "tests/datastore_contract.rs"
+            | "tests/datastore_encoding_compat_1937.rs"
+            | "tests/datastore_relational_compaction.rs"
+            | "tests/datastore_scope.rs"
+            | "tests/derived_replay_1936.rs"
+            | "tests/kernel_workload_1938.rs"
+            | "tests/lease_fencing_consistency_1935.rs"
+            | "docs/datastore-v2/logical_contract_v1.json"
+            | "docs/encoding-compatibility.md"
+    ) || path.starts_with("tests/fixtures/migration/")
+}
+
 fn core_test_inputs(path: &str) -> bool {
     shared_test_inputs(path)
+        || core_tests_inputs(path)
         || matches!(path, "Cargo.toml" | "Cargo.lock")
         || [
             "todo_enforcement",
@@ -829,24 +847,27 @@ pub fn commands(check: &Check, paths: &[String]) -> io::Result<Vec<Invocation>> 
         "cli-contracts" => vec![bazel(&["test", "//:cli_contract_enforcement", "--test_arg=--test-threads=1"])],
         "migration-tests" => vec![bazel(&["test", "//:core_tests", "--test_arg=migration_", "--test_arg=--ignored", "--test_arg=--test-threads=1"])],
         "selective-core-1" if core_full(paths) => vec![
-            bazel(&["test", "//:todo_enforcement", "//:validate_termination", "//:group_broker", "//:group_broker_strict"]),
+            bazel(&["test", "//:validate_termination", "//:group_broker", "//:group_broker_strict"]),
         ],
         "selective-core-1" => vec![bazel(&["test", "//:entrypoint_correctness", "//:entrypoint_validation_contracts", "//:infer_precision"])],
         "selective-core-2" if core_full(paths) => vec![
-            bazel(&["test", "//:workspace_interlock", "//:spec_workspace_ownership", "//:workspace_prune_regression", "//:hermes_governance_substrate"]),
+            bazel(&["test", "//:workspace_interlock", "//:spec_workspace_ownership", "//:workspace_prune_regression", "//:hermes_governance_substrate", "//:core_tests"]),
         ],
         "selective-core-2" => vec![],
         "selective-core-3" if core_full(paths) => vec![
-            bazel(&["test", "//:workunit_cli", "//:context_capsule_cli", "//:interop_conformance"]),
+            bazel(&["test", "//:todo_enforcement", "//:workunit_cli", "//:context_capsule_cli", "//:interop_conformance"]),
         ],
         "selective-core-3" => vec![],
         "selective-plugins" => vec![bazel(&["test", "//:plugins_todo_tests", "//:plugins_policy_tests", "//:plugins_health_tests", "//:plugins_aptitude_tests", "//:plugins_internalize_tests", "//:plugins_federation_tests", "//:plugins_decide_tests", "//:plugins_obligation_tests", "--test_arg=--test-threads=1"])],
-        "selective-cli-1" => vec![bazel(&["test", "//:cli_contract_enforcement"])],
+        "selective-cli-1" => vec![bazel(&[
+            "test",
+            "//:cli_contract_enforcement",
+            "//:entrypoint_correctness",
+            "//:infer_precision",
+        ])],
         "selective-cli-2" => vec![bazel(&[
             "test",
-            "//:entrypoint_correctness",
             "//:entrypoint_validation_contracts",
-            "//:infer_precision",
             "//:init_ci_scaffolding",
             "//:init_config_behavior",
         ])],

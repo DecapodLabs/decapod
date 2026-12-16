@@ -62,6 +62,11 @@
 - **Handling exit code `42` (`decapod.headless-escalation.v1`)**: Treat exit code `42` from headless `decapod govern plan reflect`, `decapod infer orientation --reflection`, or `decapod rpc --op mentor.obligations` as a typed `human_decision` or `blocked` escalation (distinct from generic error `1` and success `0`). Surface only `subject`, `required_authority`, `human_action_required`, and immutable `decision_id` to the external human decision interface (guaranteed `contains_cli_admin_noise: false`, zero Decapod CLI commands or env var handoffs) and retain `resume_handle`.
 - **Cold-process status & resumption**: In a fresh worker process, run `decapod --headless govern plan reflect --status --task-id <id>` to verify `state` (`pending`, `resolved`, `blocked`, `stale`, `unavailable`) and `authority_arrived` / `resume_ready` without mutating repository state. Once independent authority arrives (`resume_ready: true`), submit the continuation request carrying `resume_handle.expected_token` and `resume_handle.plan_ref` evidence to transition cleanly to `proceed` (exit `0`).
 
+## Selective Core & CLI CI Shard Inventory (`#1672`)
+
+- **Complete `//:core_tests` selector closure**: Any change to `tests/datastore_contract.rs`, `tests/core/core.rs`, the durability/fencing/compaction/workload suites (`1934`–`1938`), `docs/datastore-v2/logical_contract_v1.json`, `docs/encoding-compatibility.md`, or `tests/fixtures/migration/` triggers `core_full` across `selective-core-1..3` and executes `//:core_tests` inside `selective-core-2`.
+- **Balanced 3-way core and CLI shard partitioning**: `selective-core-1` runs `validate_termination`, `group_broker`, and `group_broker_strict`; `selective-core-2` runs `workspace_interlock`, `spec_workspace_ownership`, `workspace_prune_regression`, `hermes_governance_substrate`, and `core_tests`; `selective-core-3` runs `todo_enforcement`, `workunit_cli`, `context_capsule_cli`, and `interop_conformance`. `selective-cli-1` runs `cli_contract_enforcement`, `entrypoint_correctness`, and `infer_precision`; `selective-cli-2` runs `entrypoint_validation_contracts`, `init_ci_scaffolding`, and `init_config_behavior`; `selective-cli-3` runs `cli_contracts`, `effective_grant_cli_contracts`, `consumer_readiness`, and `sqlite_maintenance`.
+
 ## Attaching & Detaching Externally Provisioned Worktrees via RPC and Native Boundary (#2270)
 
 - **RPC / Interop negotiation**: External orchestrators discover `rpc:workspace.attach` and `rpc:workspace.detach` via `decapod rpc --op interop.manifest`, verify zero guard drift via `interop.drift.check`, and bind/release custody via `decapod rpc --op workspace.attach --params '{"task_id":"<id>","external_ref":"<ref>"}'` and `decapod rpc --op workspace.detach --params '{}'`.
@@ -709,7 +714,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `da23744542225ce36ce419b56e4c2926503d88bd550fb852beb4a66ef4e395aa`
+- Repository signal fingerprint: `22aab4c899407df7ceda9be785aa2a1efae3d2ffec35f91a75b079c7f5d55d25`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (344 files), `tests/` (332 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
