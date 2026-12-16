@@ -1182,6 +1182,11 @@
       "id": "bump-dactyl-db-cargo-toml-0290",
       "summary": "Bump dactyl-db pin in Cargo.toml from =0.26.0 to =0.29.0",
       "input_digest": "sha256:47b83570cb451a529534642d832991127cbf94eeed80a82380944c941bf382b8"
+    },
+    {
+      "id": "lock-dactyl-db-0290",
+      "summary": "Lock dactyl-db 0.29.0 from crates.io in Cargo.lock",
+      "input_digest": "sha256:a6aafa990d78e842992fddd25a7f5b9976fff5fdc035cec5ef59b98394d14918"
     }
   ],
   "intents": {
