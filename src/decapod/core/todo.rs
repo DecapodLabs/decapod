@@ -7611,16 +7611,14 @@ pub fn get_work_claim(
     if !DbBroker::new(root).is_cloud() {
         return get_work_claim_local(root, id);
     }
-    if let Some(task) = get_task(root, id)? {
-        return Ok(Some(work_claim::from_todo_with_lease(
-            &task,
-            &WorkClaimVerification::default(),
-            None,
-            None,
-            Some(&now_iso()),
-        )));
-    }
-    Ok(None)
+    Ok(get_task(root, id)?.as_ref().map(task_only_work_claim))
+}
+
+/// A task-only backend has observed neither verification nor prerequisites.
+pub(super) fn task_only_work_claim(task: &Task) -> work_claim::WorkClaim {
+    let mut claim = work_claim::from_todo(task, &WorkClaimVerification::default(), None);
+    claim.validation_status = work_claim::WorkClaimValidationStatus::Unknown;
+    claim
 }
 
 struct TaskObservation {
@@ -8801,7 +8799,7 @@ fn inline_cloud_todo_factory(project_root: &Path) -> DactylCloudTodoStoreFactory
     }
 }
 
-fn task_from_cloud_storage_task(task: &StorageTask) -> Task {
+pub(super) fn task_from_cloud_storage_task(task: &StorageTask) -> Task {
     let created_at =
         crate::core::time::format_rfc3339_nanos(task.created_at).unwrap_or_else(|_| now_iso());
     let updated_at = crate::core::time::format_rfc3339_nanos(task.updated_at)

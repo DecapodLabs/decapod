@@ -1,6 +1,7 @@
 ## Historical source and work-claim observations
 
-The nested `decapod.observe-source-provenance.v2` object exposes
+The read-side capability matrix and logical contract both list the existing
+`observe.evidence_ref` operation. The nested `decapod.observe-source-provenance.v2` object exposes
 `coverage.decisions` independently of `pagination.has_more`. The scan reads at
 most 256 rows plus one lookahead. Consumers must restart a changed observation
 and cannot extend the scan by paging links. `applicability.receipt` records
@@ -12,7 +13,7 @@ For `todo work-claim --id <id> --format json`, a typical additive fragment is
 `{"attempt":1,"attempt_known":false,"lease_generation":2,"lease_lifecycle":"extended"}`.
 An absent generation is unknown. A recorded generation alone does not imply an
 active lease. The legacy attempt is a compatibility placeholder. A task-only
-read has `dependency_readiness.state=unobserved`. Both completed and done need
+read has `dependency_readiness.state=unobserved` and `validation_status=unknown`. Both completed and done need
 applicable proof. Unknown task states stay unknown.
 `verification_details` carries the task revision binding and up to 32 ordered
 rows, each with bounded identifiers, optional SHA-256 input digest, output
@@ -3418,7 +3419,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1900b10676bca38b55cdae7ebf6529c46c721f14418d5c1909c08ffacdca458b`
+- Repository signal fingerprint: `feec6a55b28105edf444a8e964c58918782410551c8f716b2af7ffc3b8600e93`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (319 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

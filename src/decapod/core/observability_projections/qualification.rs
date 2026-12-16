@@ -668,6 +668,18 @@ pub fn build_observation_capability_matrix() -> ObservationCapabilityMatrix {
                 pagination_mode: "offset_limit_exact".to_string(),
                 historical_subject_support: "baseline_relative_delta".to_string(),
             },
+            ObservationCapabilityEntry {
+                operation_id: "observe.evidence_ref".to_string(),
+                cli_subcommand: "decapod observe evidence-ref".to_string(),
+                http_route: Some("GET /observe/v1/evidence-ref".to_string()),
+                schema_version: OBSERVE_SCHEMA_VERSION.to_string(),
+                read_only: true,
+                authoritative: false,
+                local_support: "supported".to_string(),
+                cloud_support: "git_and_governance_only_no_sqlite_fallback".to_string(),
+                pagination_mode: "bounded_batch_and_cursor".to_string(),
+                historical_subject_support: "immutable_commit_and_evidence_resolution".to_string(),
+            },
         ],
         unsupported_paths: vec![
             "hosted_cloud_datastore_readback_without_dactyl_transport".to_string(),

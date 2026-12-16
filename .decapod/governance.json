@@ -1084,6 +1084,17 @@
         "tests/observability_projections.rs",
         "tests/unit/core/work_claim_tests.rs"
       ]
+    },
+    {
+      "id": "observation-2",
+      "summary": "Align observation inventory and qualify terminal task adapter semantics",
+      "input_digest": "sha256:76ffd3e245cfee1147e82784ae6fd2a8e398d77359e09b96763235cfef673e6d",
+      "proof_refs": [
+        "src/decapod/core/observability_projections/qualification.rs",
+        "src/decapod/core/todo.rs",
+        "tests/datastore_contract.rs",
+        "tests/unit/core/dactyl_todo_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1128,32 +1139,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The ARCHITECTURE contract now describes the applicable source-trace or work-claim read boundaries, evidence identity and response to missing inputs for #2475 through #2479.",
-          "reviewed_code_fingerprint": "1900b10676bca38b55cdae7ebf6529c46c721f14418d5c1909c08ffacdca458b",
-          "reviewed_diff_fingerprint": "2637b2ccb7cb230539a4b85ffcda8291bbdab5f46b8cd8717bf8a420cd232f60",
+          "reviewed_code_fingerprint": "feec6a55b28105edf444a8e964c58918782410551c8f716b2af7ffc3b8600e93",
+          "reviewed_diff_fingerprint": "20da753dab11fe464c20e4ababd2945765051fe690196243c189b81540d2c43c",
           "spec_material_hash": "f014660e4fa0d5206bb1b1b7fb7345c12f46ac1bb0a25f2a965910687815d54b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The INTERFACES contract now describes the applicable source-trace or work-claim read boundaries, evidence identity and response to missing inputs for #2475 through #2479.",
-          "reviewed_code_fingerprint": "1900b10676bca38b55cdae7ebf6529c46c721f14418d5c1909c08ffacdca458b",
-          "reviewed_diff_fingerprint": "2637b2ccb7cb230539a4b85ffcda8291bbdab5f46b8cd8717bf8a420cd232f60",
-          "spec_material_hash": "b732bf02815efd12b809b442a918796e58cf7fab2d5dd10f9959c7d0d149cd6c"
+          "reviewed_code_fingerprint": "feec6a55b28105edf444a8e964c58918782410551c8f716b2af7ffc3b8600e93",
+          "reviewed_diff_fingerprint": "20da753dab11fe464c20e4ababd2945765051fe690196243c189b81540d2c43c",
+          "spec_material_hash": "00f4ab1ed1382e71d187a1643ff10eff28c39f13e4d7f39bd4e0a4641f461301"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The OPERATIONS contract now describes the applicable source-trace or work-claim read boundaries, evidence identity and response to missing inputs for #2475 through #2479.",
-          "reviewed_code_fingerprint": "1900b10676bca38b55cdae7ebf6529c46c721f14418d5c1909c08ffacdca458b",
-          "reviewed_diff_fingerprint": "2637b2ccb7cb230539a4b85ffcda8291bbdab5f46b8cd8717bf8a420cd232f60",
+          "reviewed_code_fingerprint": "feec6a55b28105edf444a8e964c58918782410551c8f716b2af7ffc3b8600e93",
+          "reviewed_diff_fingerprint": "20da753dab11fe464c20e4ababd2945765051fe690196243c189b81540d2c43c",
           "spec_material_hash": "e255534594bbbc8ee971599c39ed98c1cae34da5c07bb87bf697ceea61f4fcee"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The SECURITY contract now describes the applicable source-trace or work-claim read boundaries, evidence identity and response to missing inputs for #2475 through #2479.",
-          "reviewed_code_fingerprint": "1900b10676bca38b55cdae7ebf6529c46c721f14418d5c1909c08ffacdca458b",
-          "reviewed_diff_fingerprint": "2637b2ccb7cb230539a4b85ffcda8291bbdab5f46b8cd8717bf8a420cd232f60",
+          "reviewed_code_fingerprint": "feec6a55b28105edf444a8e964c58918782410551c8f716b2af7ffc3b8600e93",
+          "reviewed_diff_fingerprint": "20da753dab11fe464c20e4ababd2945765051fe690196243c189b81540d2c43c",
           "spec_material_hash": "72ba6aec5bd4c87c1a9a0608de7051252b826ee02cd4cf0293395eb382369e50"
         }
       ],
@@ -1165,14 +1176,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797413295Z"
+      "updated_at": "1797413720Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Read-only observations only. No task mutation, no new authorities or historical readiness."
       ],
-      "artifact_hash": "sha256:06d0b81d574d0cd899edb4d2816f468254759c85f8797bcd53aaa2e17d8211f8",
+      "artifact_hash": "sha256:6c4364c13c052a808635976b8bbdb2f93dea54c61ab46060702855e31e7c2d34",
       "checks": [
         {
           "name": "baseline_inherited_context",
@@ -1180,6 +1191,10 @@
         },
         {
           "name": "cli_lease_generation",
+          "status": "passed"
+        },
+        {
+          "name": "cli_rpc_parity",
           "status": "passed"
         },
         {
@@ -1191,11 +1206,19 @@
           "status": "passed"
         },
         {
+          "name": "observations_before_alignment",
+          "status": "failed"
+        },
+        {
           "name": "transport_parity",
           "status": "partial"
+        },
+        {
+          "name": "work_claim",
+          "status": "passed"
         }
       ],
-      "current_phase": "focused-regression",
+      "current_phase": "integration",
       "custody": {
         "events": [
           {
@@ -1223,10 +1246,17 @@
             "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9Z1ZX9NMN3B2X85N37KD27J": {
@@ -1281,18 +1311,43 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "integration",
+                "command": "cargo test --test observability_projections",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/core/observability_projections/qualification.rs",
+                  "docs/datastore-v2/logical_contract_v1.json",
+                  "tests/unit/core/dactyl_todo_tests.rs",
+                  "All four source-provenance regressions and 13 work-claim tests pass. Full observations 22/23 before matrix repair. Reused evidence-ref entries from #2469 at c84cbbe8, added source and decision coordinates, added actual task-only adapter coverage."
+                ],
+                "proof_refs": [
+                  "cli_rpc_parity",
+                  "work_claim",
+                  "observations_before_alignment"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
+        "cargo test --lib core::work_claim",
         "cargo test --test lease_fencing_consistency_1935 -- authoritative_lease_ordering delayed_owner",
+        "cargo test --test observability_projections",
         "cargo test --test observability_projections source_provenance",
         "decapod observe evidence-ref --source-commit <child> --source-path f.rs"
       ],
       "destination": "pull request",
       "evidence": [
+        "All four source-provenance regressions and 13 work-claim tests pass. Full observations 22/23 before matrix repair. Reused evidence-ref entries from #2469 at c84cbbe8, added source and decision coordinates, added actual task-only adapter coverage.",
         "Reproduced with v0.193.2 in disposable history. Unbound child inherited parent task and status-only success.",
         "Two CLI lease tests passed. Both native checkpoint carriers, compact receipt and scan coverage tests passed. Corrected selector mismatch in parity fixture. Full qualification pending."
       ],
@@ -1302,15 +1357,18 @@
       ],
       "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
       "modified_files": [
+        "docs/datastore-v2/logical_contract_v1.json",
         "src/decapod/core/fleet_coord.rs",
         "src/decapod/core/governance_document.rs",
         "src/decapod/core/governance_document/checkpoint_history.rs",
+        "src/decapod/core/observability_projections/qualification.rs",
         "src/decapod/core/observability_projections/source_provenance.rs",
         "src/decapod/core/observability_projections/source_provenance/historical.rs",
         "src/decapod/core/todo.rs",
         "src/decapod/core/work_claim.rs",
         "tests/lease_fencing_consistency_1935.rs",
         "tests/observability_projections.rs",
+        "tests/unit/core/dactyl_todo_tests.rs",
         "tests/unit/core/work_claim_tests.rs"
       ],
       "next_transitions": [

@@ -16,7 +16,7 @@
     "storage_scope": 1
   },
   "inventory_blob_sha": "f409aa80ea5cfa17aa82365b2dab7c69ace15160",
-  "inventory_digest": "sha256:ea0d1b2a488e2fd819da976166970f462ed34bd8b76cbab16ef37c1d0c8199e6",
+  "inventory_digest": "sha256:57e5730daacd800fef12f6bd9e7ca9f12b5af6c826e53cecd2214bfeeab479cb",
   "qualification_boundary": {
     "local_sqlite_runtime_catalog": "verified_against_live_initialized_decapod_db_v0_181_9",
     "remote_postgres_catalog": "pending_live_hosted_catalog_proof",
@@ -5324,6 +5324,34 @@
           "instruction_revision",
           "governance_doc_sha256",
           "tasks.revision"
+        ]
+      },
+      {
+        "operation_id": "observe.evidence_ref",
+        "schema_version": "decapod.observe.v1",
+        "read_only": true,
+        "authoritative": false,
+        "session_required": false,
+        "requires_snapshot_consistency": true,
+        "local_support": "implemented_operational",
+        "cloud_support": "git_and_governance_only_no_sqlite_fallback",
+        "canonical_tables_read": [
+          "tasks",
+          "events",
+          "obligations",
+          "claims",
+          "proof_events",
+          "decisions"
+        ],
+        "non_db_artifacts_read": [
+          ".decapod/governance.json",
+          "git_commit_history"
+        ],
+        "temporal_and_revision_coordinates": [
+          "git_head_sha",
+          "events.seq",
+          "governance_doc_sha256",
+          "source_commit_sha"
         ]
       }
     ]
