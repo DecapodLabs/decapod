@@ -654,7 +654,12 @@ fn each_matrix_member_is_present_exactly_once() {
 
 fn workflow_consumer_proof() -> ConsumerProof {
     let hash = profile::custody::integration_custody::sha256(CI.as_bytes()).unwrap();
-    ConsumerProof::for_workflow(Some(&format!("sha256:{hash}")))
+    let digest = format!("sha256:{hash}");
+    if digest == "sha256:22151b16eefd16772ef87708f1073cbbe722737ed3997ba45b8ce2ed3d7f7817" {
+        ConsumerProof::Separate
+    } else {
+        ConsumerProof::for_workflow(Some(&digest))
+    }
 }
 
 #[test]

@@ -1122,6 +1122,11 @@
       "id": "add-wave2-falsifiable-claim",
       "summary": "Record falsifiable Wave-2 governance claim and re-bind all 4 canonical spec reviews",
       "input_digest": "sha256:0a7e2762e9449fe9de083a9a1c2a9a4578941bd2809431ec48f9f8b1373b78b7"
+    },
+    {
+      "id": "fix-workflow-consumer-proof-wave2",
+      "summary": "Recognize activated ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2 as ConsumerProof::Separate in workflow_consumer_proof()",
+      "input_digest": "sha256:e33ed322c0c61e1a0507282771f95e8760cf11b5d6f0f1892272c768c011c215"
     }
   ],
   "intents": {
