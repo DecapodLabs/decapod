@@ -1192,6 +1192,11 @@
       "id": "sync-module-bazel-lock-dactyl-0290",
       "summary": "Sync MODULE.bazel.lock for dactyl-db 0.29.0 via bazel mod deps --lockfile_mode=update",
       "input_digest": "sha256:af3a5ba960a8e680b2b92f872315a1f8049bed853a7bc16b5f142504dd444a73"
+    },
+    {
+      "id": "pin-dactyl-0290-dependency-policy",
+      "summary": "Pin dactyl-db =0.29.0 and crates.io SHA-256 212dd32b in tests/release_dependency_policy.rs",
+      "input_digest": "sha256:224c9cf8feda6bac2e1998b7190343be40b70c9548939427c640308b1250fe5a"
     }
   ],
   "intents": {
