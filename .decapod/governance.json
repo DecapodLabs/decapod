@@ -1060,6 +1060,13 @@
     "base_commit": "b50a8fdf2dc701051f948e698335bbf2f3f620b2",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:release-v3-qemu-admission": {
+      "statement": "GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 (sha256:d3de67e9) is path-bound to .github/workflows/release.yml alongside NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST and preserves all PR readiness obligations and exclusions.",
+      "falsifier": "GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 alters PR obligations/exclusions or is accepted on a non-release workflow path.",
+      "status": "open"
+    }
+  },
   "checkpoints": [
     {
       "id": "refresh-v01932-projections",
@@ -1085,6 +1092,11 @@
       "id": "refresh-specs-release-v3",
       "summary": "Refresh generated spec projections and manifest after release.yml V3 admission",
       "input_digest": "sha256:ebb8ae8bd5d59952eca05992a220d46576f2212d68e839454465957833c60ea8"
+    },
+    {
+      "id": "bind-spec-reviews-release-v3",
+      "summary": "Record falsifiable claim and bind all 4 canonical spec reviews for release.yml V3 admission",
+      "input_digest": "sha256:297ad6572d4fa1168cc04263ae3a131e7a53f7247bfaaf4c9f41dfc3f0f138f4"
     }
   ],
   "intents": {
@@ -1112,18 +1124,61 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Step-1: admit release.yml V3 digest adding QEMU setup for aarch64 Debian 12 glibc smoke test (#2159)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "No authored semantic prose change in ARCHITECTURE.md for release.yml V3 digest admission; only generated metadata refreshed.",
+          "reviewed_code_fingerprint": "964165f92da14c15984bc2a4967ae8bd1085ea45a2b0c3c2fff3a99b86e34661",
+          "reviewed_diff_fingerprint": "a1e07a1292af47e2b7ca92f13c78136fffee97f3328b7ce70e7e99c28c6a4505",
+          "spec_material_hash": "f3ff97dfac6310c541a1d67f99ef8440acd84f2cc94a70d7b4f8dcb29f4373b9"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "No authored semantic prose change in INTERFACES.md for release.yml V3 digest admission; only generated metadata refreshed.",
+          "reviewed_code_fingerprint": "964165f92da14c15984bc2a4967ae8bd1085ea45a2b0c3c2fff3a99b86e34661",
+          "reviewed_diff_fingerprint": "a1e07a1292af47e2b7ca92f13c78136fffee97f3328b7ce70e7e99c28c6a4505",
+          "spec_material_hash": "c8774e407ca43ea8afad4e8e8e90862c9046f58f2ff48505334acd956fbf7475"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Authored operational documentation updated for GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 (#2159 QEMU arm64 setup).",
+          "reviewed_code_fingerprint": "964165f92da14c15984bc2a4967ae8bd1085ea45a2b0c3c2fff3a99b86e34661",
+          "reviewed_diff_fingerprint": "a1e07a1292af47e2b7ca92f13c78136fffee97f3328b7ce70e7e99c28c6a4505",
+          "spec_material_hash": "697f209dd17ce88b9a33e623654823dc5ebc539e8232a300d6d49bc2206a2867"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "No authored semantic prose change in SECURITY.md for release.yml V3 digest admission; only generated metadata refreshed.",
+          "reviewed_code_fingerprint": "964165f92da14c15984bc2a4967ae8bd1085ea45a2b0c3c2fff3a99b86e34661",
+          "reviewed_diff_fingerprint": "a1e07a1292af47e2b7ca92f13c78136fffee97f3328b7ce70e7e99c28c6a4505",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Step-1: admit release.yml V3 digest adding QEMU setup for aarch64 Debian 12 glibc smoke test (#2159)",
       "todo_ids": [
         "feat_01m9yw51e00ta0f9"
       ],
-      "updated_at": "1797406640Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797406797Z"
     },
     "trajectory": {
       "active_boundaries": [
