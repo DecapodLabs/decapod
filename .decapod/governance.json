@@ -1227,6 +1227,11 @@
       "id": "reconcile-reviewed-sources-cargo-debug",
       "summary": "Reconcile reviewed_sources_digest after .cargo/config.toml line-tables-only update",
       "input_digest": "sha256:717e8cdecc99f3d81668811a95547ed776ffd63679943a348181ea828874ef18"
+    },
+    {
+      "id": "refresh-specs-after-cargo-debug",
+      "summary": "Refresh generated spec projections after .cargo/config.toml line-tables-only update",
+      "input_digest": "sha256:cabedf22d1a95c5baf6c4afd9cd2d7ced00b9925bd5cdaf38a775f7b8d9069a6"
     }
   ],
   "intents": {
