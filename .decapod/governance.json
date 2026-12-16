@@ -1105,6 +1105,11 @@
       "id": "merge-pr-2473",
       "summary": "Merge PR #2473 (Wave 6: #2460 counterfactual simulation, #2461 autonomous maintenance, #2462 formal proof lane, #2463 PQ archival custody) preserving all 3 commits",
       "input_digest": "sha256:0200fa7f20f91fabdf545ee13dade2f2e2d92d614390a62205f2befdf2164cae"
+    },
+    {
+      "id": "train2-integration-fixes-and-specs",
+      "summary": "Align Wave 2 readonly task reads with Wave 1 signature, merge observe docs_cli arm, and preserve all unique authored spec prose from 7 PRs",
+      "input_digest": "sha256:44208228cc679825980952a558556ac497c3b02645e856329322d4c8452c0079"
     }
   ],
   "intents": {

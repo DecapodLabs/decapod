@@ -246,7 +246,7 @@ pub fn run_handoff_inquisition(
     }
 
     // 2. Active custody tasks (zero local SQLite fallback when cloud backend)
-    let tasks = read_tasks_readonly_for_backend(&data_root, is_cloud, 64);
+    let tasks = read_tasks_readonly_for_backend(repo_root, &data_root, is_cloud, 64).tasks;
     let active_custody: Vec<ActiveCustodySummary> = tasks
         .into_iter()
         .filter(|t| t.status != "done" && t.status != "archived")

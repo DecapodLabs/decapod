@@ -1201,7 +1201,7 @@ pub fn project_causal_graph_readonly(
                 .insert("CLOUD_BACKEND_NO_LOCAL_SQLITE_FALLBACK".to_string());
         } else {
             // Tasks
-            let tasks = read_tasks_readonly_for_backend(data_root, false, 128);
+            let tasks = read_tasks_readonly_for_backend(root, data_root, false, 128).tasks;
             for task in &tasks {
                 let mut attrs = BTreeMap::new();
                 attrs.insert("owner".into(), json!(task.owner));

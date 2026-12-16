@@ -778,6 +778,7 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
                 }
                 "observe" => {
                     writeln!(file, "\n{}", observe_causal_graph_contract())?;
+                    writeln!(file, "\n{}", observe_simulate_command_contract())?;
                 }
                 "secret" => {
                     writeln!(
@@ -838,9 +839,6 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
                 }
                 "attest" => {
                     writeln!(file, "\n{}", attest_command_contract())?;
-                }
-                "observe" => {
-                    writeln!(file, "\n{}", observe_simulate_command_contract())?;
                 }
                 _ => {}
             }
