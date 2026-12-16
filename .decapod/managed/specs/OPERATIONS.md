@@ -4,7 +4,8 @@ When a source trace requires a restart, discard earlier pages and run
 the original immutable selector with no cursor. Inspect decision coverage
 even if link paging finished. A bounded partial scan does not justify a
 negative result. On WORK_CLAIM_OBSERVATION_CHANGED, repeat the read after
-concurrent updates settle. Never renew a lease to refresh a read.
+concurrent updates settle. If the run is absent, check the
+workspace and store association before looking for a missing task. Never renew a lease to refresh a read.
 
 # Operations
 
@@ -717,7 +718,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `feec6a55b28105edf444a8e964c58918782410551c8f716b2af7ffc3b8600e93`
+- Repository signal fingerprint: `1c66c5ec9c7978e6fe8637d34b43a2a3fe861649cae5611be7b94f3bd62416d2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (319 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

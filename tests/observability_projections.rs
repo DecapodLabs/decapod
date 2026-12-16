@@ -4233,3 +4233,38 @@ fn source_provenance_compact_receipt_and_mismatch() {
     doc["sections"]["validation"]["epoch_ref"] = json!("missing");
     assert_eq!(read(&doc).state, "invalid_reference");
 }
+
+#[test]
+fn work_claim_trajectory_is_scoped_to_observed_store() {
+    // Isolate CWD without touching parallel tests. The historical task ID and even
+    // the run ID collide, so neither is evidence that the stores match.
+    if let Some(other) = std::env::var_os("TEST_CLAIM_OTHER_PROJECT") {
+        let get = |project: &Path| {
+            decapod::core::todo::get_work_claim(&project.join(".decapod/data"), "task_01")
+                .unwrap()
+                .unwrap()
+                .trajectory_id
+        };
+        assert_eq!(get(Path::new(".")).as_deref(), Some("run_01"));
+        assert_eq!(get(Path::new(&other)), None);
+        return;
+    }
+    let (_first, here, _) = init_fixture_repo();
+    let (_second, other, _) = init_fixture_repo();
+    let out = Command::new(std::env::current_exe().unwrap())
+        .current_dir(here)
+        .env("TEST_CLAIM_OTHER_PROJECT", other)
+        .args([
+            "--exact",
+            "work_claim_trajectory_is_scoped_to_observed_store",
+            "--nocapture",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(String::from_utf8_lossy(&out.stdout).contains("1 passed"));
+}

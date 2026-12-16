@@ -12,7 +12,8 @@ trace proves line authorship or current readiness.
 For `todo work-claim --id <id> --format json`, a typical additive fragment is
 `{"attempt":1,"attempt_known":false,"lease_generation":2,"lease_lifecycle":"extended"}`.
 An absent generation is unknown. A recorded generation alone does not imply an
-active lease. The legacy attempt is a compatibility placeholder. A task-only
+active lease. An omitted trajectory can indicate a different store, a
+missing cookie or a different task. The legacy attempt is a compatibility placeholder. A task-only
 read has `dependency_readiness.state=unobserved` and `validation_status=unknown`. Both completed and done need
 applicable proof. Unknown task states stay unknown.
 `verification_details` carries the task revision binding and up to 32 ordered
@@ -3419,7 +3420,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `feec6a55b28105edf444a8e964c58918782410551c8f716b2af7ffc3b8600e93`
+- Repository signal fingerprint: `1c66c5ec9c7978e6fe8637d34b43a2a3fe861649cae5611be7b94f3bd62416d2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (319 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

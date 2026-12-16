@@ -1095,6 +1095,17 @@
         "tests/datastore_contract.rs",
         "tests/unit/core/dactyl_todo_tests.rs"
       ]
+    },
+    {
+      "id": "observation-3",
+      "summary": "Reject cross-store trajectory links and exercise the reassignment barrier",
+      "input_digest": "sha256:857e37cf40a75d048ebf85f2cc81dbc94b0a0986417c13ffc0e509c43c3308c7",
+      "proof_refs": [
+        "src/decapod/core/todo.rs",
+        "tests/lease_fencing_consistency_1935.rs",
+        "tests/observability_projections.rs",
+        "tests/unit/core/todo_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1139,33 +1150,33 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The ARCHITECTURE contract now describes the applicable source-trace or work-claim read boundaries, evidence identity and response to missing inputs for #2475 through #2479.",
-          "reviewed_code_fingerprint": "feec6a55b28105edf444a8e964c58918782410551c8f716b2af7ffc3b8600e93",
-          "reviewed_diff_fingerprint": "20da753dab11fe464c20e4ababd2945765051fe690196243c189b81540d2c43c",
-          "spec_material_hash": "f014660e4fa0d5206bb1b1b7fb7345c12f46ac1bb0a25f2a965910687815d54b"
+          "reviewed_code_fingerprint": "1c66c5ec9c7978e6fe8637d34b43a2a3fe861649cae5611be7b94f3bd62416d2",
+          "reviewed_diff_fingerprint": "651d20d6786277bc643ff8667a4026383ce52b958e13fc5c205adcae6e98b07b",
+          "spec_material_hash": "16c2bdcbcefd059fd726efbb5c61edb38a237eaae6608df3fe05914101ea964d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The INTERFACES contract now describes the applicable source-trace or work-claim read boundaries, evidence identity and response to missing inputs for #2475 through #2479.",
-          "reviewed_code_fingerprint": "feec6a55b28105edf444a8e964c58918782410551c8f716b2af7ffc3b8600e93",
-          "reviewed_diff_fingerprint": "20da753dab11fe464c20e4ababd2945765051fe690196243c189b81540d2c43c",
-          "spec_material_hash": "00f4ab1ed1382e71d187a1643ff10eff28c39f13e4d7f39bd4e0a4641f461301"
+          "reviewed_code_fingerprint": "1c66c5ec9c7978e6fe8637d34b43a2a3fe861649cae5611be7b94f3bd62416d2",
+          "reviewed_diff_fingerprint": "651d20d6786277bc643ff8667a4026383ce52b958e13fc5c205adcae6e98b07b",
+          "spec_material_hash": "09218f51fec5cb95012cd2c8fde2b3516e56519e929aebe2917963b430dd9dba"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The OPERATIONS contract now describes the applicable source-trace or work-claim read boundaries, evidence identity and response to missing inputs for #2475 through #2479.",
-          "reviewed_code_fingerprint": "feec6a55b28105edf444a8e964c58918782410551c8f716b2af7ffc3b8600e93",
-          "reviewed_diff_fingerprint": "20da753dab11fe464c20e4ababd2945765051fe690196243c189b81540d2c43c",
-          "spec_material_hash": "e255534594bbbc8ee971599c39ed98c1cae34da5c07bb87bf697ceea61f4fcee"
+          "reviewed_code_fingerprint": "1c66c5ec9c7978e6fe8637d34b43a2a3fe861649cae5611be7b94f3bd62416d2",
+          "reviewed_diff_fingerprint": "651d20d6786277bc643ff8667a4026383ce52b958e13fc5c205adcae6e98b07b",
+          "spec_material_hash": "4c1d5c6bc442532a53ea4ba62d8c6d4417e04d808c747a85c71725257d9c4c72"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The SECURITY contract now describes the applicable source-trace or work-claim read boundaries, evidence identity and response to missing inputs for #2475 through #2479.",
-          "reviewed_code_fingerprint": "feec6a55b28105edf444a8e964c58918782410551c8f716b2af7ffc3b8600e93",
-          "reviewed_diff_fingerprint": "20da753dab11fe464c20e4ababd2945765051fe690196243c189b81540d2c43c",
-          "spec_material_hash": "72ba6aec5bd4c87c1a9a0608de7051252b826ee02cd4cf0293395eb382369e50"
+          "reviewed_code_fingerprint": "1c66c5ec9c7978e6fe8637d34b43a2a3fe861649cae5611be7b94f3bd62416d2",
+          "reviewed_diff_fingerprint": "651d20d6786277bc643ff8667a4026383ce52b958e13fc5c205adcae6e98b07b",
+          "spec_material_hash": "4308afae416c298094065465fe9e9f05875ff43107c16c510e44ee963f12aac2"
         }
       ],
       "state": "APPROVED",
@@ -1176,14 +1187,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797413720Z"
+      "updated_at": "1797414536Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Read-only observations only. No task mutation, no new authorities or historical readiness."
       ],
-      "artifact_hash": "sha256:6c4364c13c052a808635976b8bbdb2f93dea54c61ab46060702855e31e7c2d34",
+      "artifact_hash": "sha256:2c210b2ca69e7c7e72bb41a3039c8d66c7ebb5096171f7cd26749e2b8b2965f3",
       "checks": [
         {
           "name": "baseline_inherited_context",
@@ -1199,6 +1210,10 @@
         },
         {
           "name": "decision_coverage",
+          "status": "passed"
+        },
+        {
+          "name": "foreign_store_regression_reproduced",
           "status": "passed"
         },
         {
@@ -1218,7 +1233,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "integration",
+      "current_phase": "scoped-qualification",
       "custody": {
         "events": [
           {
@@ -1253,10 +1268,17 @@
             "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9Z1ZX9NMN3B2X85N37KD27J": {
@@ -1333,6 +1355,23 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "scoped-qualification",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "tests/unit/core/todo_tests.rs",
+                  "On e9b7fbe, the work_claim_trajectory_is_scoped_to_observed_store regression returned run_01 instead of None in a second synthetic repository. Check canonical store identity before attaching the caller's run. Recheck concurrent reassignment with a deterministic second connection."
+                ],
+                "proof_refs": [
+                  "foreign_store_regression_reproduced"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1348,6 +1387,7 @@
       "destination": "pull request",
       "evidence": [
         "All four source-provenance regressions and 13 work-claim tests pass. Full observations 22/23 before matrix repair. Reused evidence-ref entries from #2469 at c84cbbe8, added source and decision coordinates, added actual task-only adapter coverage.",
+        "On e9b7fbe, the work_claim_trajectory_is_scoped_to_observed_store regression returned run_01 instead of None in a second synthetic repository. Check canonical store identity before attaching the caller's run. Recheck concurrent reassignment with a deterministic second connection.",
         "Reproduced with v0.193.2 in disposable history. Unbound child inherited parent task and status-only success.",
         "Two CLI lease tests passed. Both native checkpoint carriers, compact receipt and scan coverage tests passed. Corrected selector mismatch in parity fixture. Full qualification pending."
       ],
@@ -1369,6 +1409,7 @@
         "tests/lease_fencing_consistency_1935.rs",
         "tests/observability_projections.rs",
         "tests/unit/core/dactyl_todo_tests.rs",
+        "tests/unit/core/todo_tests.rs",
         "tests/unit/core/work_claim_tests.rs"
       ],
       "next_transitions": [

@@ -630,6 +630,7 @@ fn authoritative_lease_ordering_claim_heartbeat_renew_handoff_release_reclaim() 
         &["todo", "claim", "--id", &task_id, "--format", "json"],
     );
     assert!(reclaim.success(), "{}", reclaim.combined);
+    h.assert_observation(&task_id, &pw_a, &reclaim);
     let (_, assignee6, gen6, lifecycle6, _, _) = h.read_task_row(&task_id);
     assert_eq!(assignee6, "agent-a");
     assert!(gen6 >= 3);

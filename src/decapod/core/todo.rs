@@ -7697,6 +7697,27 @@ fn load_task_on_conn(
         .optional()?)
 }
 
+// Dactyl's read-only connection can observe a different committed snapshot between
+// statements. Reject a mixed tuple, including when the subject is removed.
+fn stable_claim_observation<T>(
+    conn: &Connection,
+    read: impl FnOnce() -> Result<T, error::DecapodError>,
+) -> Result<T, error::DecapodError> {
+    let version = || {
+        conn.query_row("SELECT data_version FROM pragma_data_version", [], |r| {
+            r.get::<_, i64>(0)
+        })
+    };
+    let before = version()?;
+    let result = read()?;
+    if before != version()? {
+        return Err(error::DecapodError::ValidationError(
+            "WORK_CLAIM_OBSERVATION_CHANGED: retry the read".into(),
+        ));
+    }
+    Ok(result)
+}
+
 pub(crate) fn get_work_claim_local(
     root: &Path,
     id: &str,
@@ -7709,6 +7730,13 @@ pub(crate) fn get_work_claim_local(
         .ok()
         .and_then(|dir| crate::core::store::find_decapod_project_root(&dir).ok())
         .and_then(|project_root| {
+            // Workspace cookies describe their own repository. Comparing a task ID
+            // alone can attach the caller's trajectory to another store.
+            let observed = root.canonicalize().ok()?;
+            let owner = crate::core::store::find_governance_root(&project_root);
+            if owner.join(".decapod/data").canonicalize().ok()? != observed {
+                return None;
+            }
             crate::core::trajectory::load_trajectory_cookie(&project_root).ok()
         })
         .flatten()
@@ -7722,69 +7750,60 @@ pub(crate) fn get_work_claim_local(
         "todo.work-claim",
         "Retry `decapod todo work-claim --id <id> --format json` after concurrent Local datastore transactions finish.",
         |conn| {
-            let version = || {
-                conn.query_row("SELECT data_version FROM pragma_data_version", [], |r| {
-                    r.get::<_, i64>(0)
-                })
-            };
-            let before = version()?;
-            let Some(TaskObservation {
-                task,
-                expires: lease_expires_at,
-                generation,
-                lifecycle,
-            }) = load_task_on_conn(conn, id)?
-            else {
-                return Ok(None);
-            };
-            let verification = if conn.has_table("task_verification")? {
-                let row: Option<(Option<String>, Option<String>)> = conn
-                    .query_row(
-                        "SELECT last_verified_status, verification_artifacts
+            stable_claim_observation(conn, || {
+                let Some(TaskObservation {
+                    task,
+                    expires: lease_expires_at,
+                    generation,
+                    lifecycle,
+                }) = load_task_on_conn(conn, id)?
+                else {
+                    return Ok(None);
+                };
+                let verification = if conn.has_table("task_verification")? {
+                    let row: Option<(Option<String>, Option<String>)> = conn
+                        .query_row(
+                            "SELECT last_verified_status, verification_artifacts
                          FROM task_verification WHERE todo_id = ?1",
-                        crate::core::db::params![id],
-                        |row| Ok((row.get(0)?, row.get(1)?)),
-                    )
-                    .optional()
-                    .map_err(error::DecapodError::StorageError)?;
-                match row {
-                    Some((last_verified_status, artifacts)) => WorkClaimVerification {
-                        last_verified_status,
-                        verification_artifacts: artifacts
-                            .as_deref()
-                            .filter(|raw| !raw.trim().is_empty())
-                            .and_then(|raw| serde_json::from_str(raw).ok()),
-                    },
-                    None => WorkClaimVerification::default(),
+                            crate::core::db::params![id],
+                            |row| Ok((row.get(0)?, row.get(1)?)),
+                        )
+                        .optional()
+                        .map_err(error::DecapodError::StorageError)?;
+                    match row {
+                        Some((last_verified_status, artifacts)) => WorkClaimVerification {
+                            last_verified_status,
+                            verification_artifacts: artifacts
+                                .as_deref()
+                                .filter(|raw| !raw.trim().is_empty())
+                                .and_then(|raw| serde_json::from_str(raw).ok()),
+                        },
+                        None => WorkClaimVerification::default(),
+                    }
+                } else {
+                    WorkClaimVerification::default()
+                };
+                let mut claim = work_claim::from_todo_with_lease(
+                    &task,
+                    &verification,
+                    trajectory_id.clone(),
+                    lease_expires_at,
+                    Some(&ts),
+                );
+                let dependency_readiness = load_dependency_readiness(conn, id)?;
+                claim.lease_generation = generation;
+                claim.lease_lifecycle = lifecycle;
+                if let Some(
+                    state @ (LeaseLifecycle::Yielded
+                    | LeaseLifecycle::Expired
+                    | LeaseLifecycle::Released),
+                ) = lifecycle
+                {
+                    claim.lease_state = Some(state.as_str().into());
                 }
-            } else {
-                WorkClaimVerification::default()
-            };
-            let mut claim = work_claim::from_todo_with_lease(
-                &task,
-                &verification,
-                trajectory_id.clone(),
-                lease_expires_at,
-                Some(&ts),
-            );
-            let dependency_readiness = load_dependency_readiness(conn, id)?;
-            if before != version()? {
-                return Err(error::DecapodError::ValidationError(
-                    "WORK_CLAIM_OBSERVATION_CHANGED: retry the read".into(),
-                ));
-            }
-            claim.lease_generation = generation;
-            claim.lease_lifecycle = lifecycle;
-            if let Some(
-                state @ (LeaseLifecycle::Yielded
-                | LeaseLifecycle::Expired
-                | LeaseLifecycle::Released),
-            ) = lifecycle
-            {
-                claim.lease_state = Some(state.as_str().into());
-            }
-            work_claim::apply_dependency_readiness(&mut claim, dependency_readiness);
-            Ok(Some(claim))
+                work_claim::apply_dependency_readiness(&mut claim, dependency_readiness);
+                Ok(Some(claim))
+            })
         },
     )
 }
