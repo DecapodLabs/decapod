@@ -1116,6 +1116,11 @@
       "id": "horizon1-wave1-reconcile-v01932",
       "summary": "Reconcile origin/master b50a8fdf2 (v0.193.2) into Wave 1 (#2469) and refresh managed Dockerfile pin and spec projections to Decapod 0.193.2",
       "input_digest": "sha256:b3befc1ee5a2d26191f1879dc54670ccdba17d90865973d63be4a886c42f8dfb"
+    },
+    {
+      "id": "horizon1-wave1-rebind-v01932",
+      "summary": "Re-bind canonical spec reviews and record trajectory after reconciling origin/master b50a8fdf2 (v0.193.2) into Wave 1 (#2469)",
+      "input_digest": "sha256:b469ad88d1df7d914c8dd8dc0df8f10e71258a49f11ce7bda751ad51b3b8730e"
     }
   ],
   "intents": {
@@ -1165,33 +1170,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound after refreshing managed projections and Dockerfile pin for decapod v0.193.1.",
-          "reviewed_code_fingerprint": "a46e432fda31d5836df97e93a3944cf0f6b8b32e843961d86c0269db260d36ba",
-          "reviewed_diff_fingerprint": "0143ea8039e23b9aa72dced69ff57f1f47ecd07cf76f9caec792b4b4b05bfdee",
+          "reason": "Re-bound after reconciling origin/master b50a8fdf2 (v0.193.2) and refreshing managed projections and Dockerfile pin for decapod v0.193.2 (Wave 1: #2445, #2458, #2464).",
+          "reviewed_code_fingerprint": "733a0206f2707001bfdd8d22852bbc5949021aec28c39cfcfa7d2c8c7df8db8d",
+          "reviewed_diff_fingerprint": "c33ea89fb2e026fd7a12d6e2d7ab27f6349991b47d269930807b67d209592245",
           "spec_material_hash": "ab027dc9999ac9f4eeed8fffc1eb1de0a5bc4400dc28317b891574bde550473d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound after refreshing managed projections and Dockerfile pin for decapod v0.193.1.",
-          "reviewed_code_fingerprint": "a46e432fda31d5836df97e93a3944cf0f6b8b32e843961d86c0269db260d36ba",
-          "reviewed_diff_fingerprint": "0143ea8039e23b9aa72dced69ff57f1f47ecd07cf76f9caec792b4b4b05bfdee",
+          "reason": "Re-bound after reconciling origin/master b50a8fdf2 (v0.193.2) and refreshing managed projections and Dockerfile pin for decapod v0.193.2 (Wave 1: #2445, #2458, #2464).",
+          "reviewed_code_fingerprint": "733a0206f2707001bfdd8d22852bbc5949021aec28c39cfcfa7d2c8c7df8db8d",
+          "reviewed_diff_fingerprint": "c33ea89fb2e026fd7a12d6e2d7ab27f6349991b47d269930807b67d209592245",
           "spec_material_hash": "2e59acf70b5d50410a74f785a8c645d8bcee935363213d58b0e41b8f41a03c26"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound after refreshing managed projections and Dockerfile pin for decapod v0.193.1.",
-          "reviewed_code_fingerprint": "a46e432fda31d5836df97e93a3944cf0f6b8b32e843961d86c0269db260d36ba",
-          "reviewed_diff_fingerprint": "0143ea8039e23b9aa72dced69ff57f1f47ecd07cf76f9caec792b4b4b05bfdee",
-          "spec_material_hash": "18c8a4ce5d4befb8ecf02e68e62176ba4106b8bc2699f3d90347012506de6c03"
+          "reason": "Re-bound after reconciling origin/master b50a8fdf2 (v0.193.2): preserved accepted Step-2 Wave 2 workflow docs alongside Wave 1 Horizon-1 operational behavior (#2445, #2458, #2464) and refreshed managed projections for decapod v0.193.2.",
+          "reviewed_code_fingerprint": "733a0206f2707001bfdd8d22852bbc5949021aec28c39cfcfa7d2c8c7df8db8d",
+          "reviewed_diff_fingerprint": "c33ea89fb2e026fd7a12d6e2d7ab27f6349991b47d269930807b67d209592245",
+          "spec_material_hash": "e53298481843b496603df3913cb3d186aeb9b2a18be3793eeb69a834f2f3197b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bound after refreshing managed projections and Dockerfile pin for decapod v0.193.1.",
-          "reviewed_code_fingerprint": "a46e432fda31d5836df97e93a3944cf0f6b8b32e843961d86c0269db260d36ba",
-          "reviewed_diff_fingerprint": "0143ea8039e23b9aa72dced69ff57f1f47ecd07cf76f9caec792b4b4b05bfdee",
+          "reason": "Re-bound after reconciling origin/master b50a8fdf2 (v0.193.2) and refreshing managed projections and Dockerfile pin for decapod v0.193.2 (Wave 1: #2445, #2458, #2464).",
+          "reviewed_code_fingerprint": "733a0206f2707001bfdd8d22852bbc5949021aec28c39cfcfa7d2c8c7df8db8d",
+          "reviewed_diff_fingerprint": "c33ea89fb2e026fd7a12d6e2d7ab27f6349991b47d269930807b67d209592245",
           "spec_material_hash": "f7c30ce43c97c1026e6775bc83d2c46702e0fc990704174e0a36070dc4ee07a6"
         }
       ],
@@ -1203,13 +1208,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797378951Z"
+      "updated_at": "1797405347Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4d25c93211f2c781e9171619d87efd85f2339c228cd7ab71a8ddfd042676f113",
+      "artifact_hash": "sha256:74ff3ff42703619d7c8e7afc94e1ac06eba476f73d67eaf9183f5e318c32a959",
       "checks": [
         {
           "name": "cargo_clippy_all_targets_all_features",
@@ -1280,10 +1285,17 @@
             "intent_id": "intent:change_01M9XGJ5AXE3ASTVEWDZ68172M",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M9XGJ5FFB7Y6FQMFFCSFAHCA",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M9XGJ5AXE3ASTVEWDZ68172M",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9XGJ5FFB7Y6FQMFFCSFAHCA": {
@@ -1351,6 +1363,24 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "Reconciled origin/master b50a8fdf2 (v0.193.2), refreshed 0.193.2 Dockerfile pin and spec projections, and re-bound all 4 canonical spec reviews for Wave 1 (#2469); fresh decapod validate required."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1366,9 +1396,12 @@
       "destination": "pull request",
       "evidence": [
         "All targeted local tests (horizon1_parity_discover_intake 3/3, datastore_contract 6/6, observability_projections 20/20, doc_alignment 5/5, interop_conformance 13/13, contract_conformance 12/12, constitution_claims 4/4, spec_conformance 15/15, substrate_integrity 9/9, agent_rpc_suite 7/7, rpc_golden_vectors 6/6, trajectory_docs 5/5, cloud_supabase_boundary 57/57, cloud_cutover_2176 3/3, core::todo 99/99, core::dactyl_todo 6/6, core::interop 30/30), rustfmt, and clippy -D warnings passed; full decapod validate pending commit.",
-        "Converted dactyl_todo.rs SQL literals with quoted ref column to raw strings and passed Operation::write directly into Self::atomic_mutation; core::gatekeeper::sql_context::tests 16/16 passed."
+        "Converted dactyl_todo.rs SQL literals with quoted ref column to raw strings and passed Operation::write directly into Self::atomic_mutation; core::gatekeeper::sql_context::tests 16/16 passed.",
+        "Reconciled origin/master b50a8fdf2 (v0.193.2), refreshed 0.193.2 Dockerfile pin and spec projections, and re-bound all 4 canonical spec reviews for Wave 1 (#2469); fresh decapod validate required."
       ],
       "inspected_files": [
+        ".decapod/config.toml",
+        ".decapod/managed/specs/OPERATIONS.md",
         "src/decapod/core/cloud_parity_matrix.rs",
         "src/decapod/core/dactyl_todo.rs",
         "src/decapod/core/observability_projections/snapshot.rs",
@@ -1380,6 +1413,9 @@
       ],
       "intent_id": "intent:change_01M9XGJ5AXE3ASTVEWDZ68172M",
       "modified_files": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
+        ".decapod/managed/specs/OPERATIONS.md",
         "docs/agent/command-contracts.md",
         "docs/datastore-v2/logical_contract_v1.json",
         "src/decapod/core/cloud_parity_matrix.rs",
