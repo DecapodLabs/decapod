@@ -1122,6 +1122,15 @@
         "src/decapod/core/action_admission/assignment.rs",
         "tests/action_admission_2031.rs"
       ]
+    },
+    {
+      "id": "review-release-comparison",
+      "summary": "Bind canonical reviews to the completed operation evidence comparison.",
+      "input_digest": "sha256:fe8c675cb252de7c186780963a36a3b85a3b2e958c683431b8e14aa6f88b67d5",
+      "proof_refs": [
+        "src/decapod/core/action_admission/assignment.rs",
+        "tests/action_admission_2031.rs"
+      ]
     }
   ],
   "intents": {
@@ -1167,33 +1176,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The package version change leaves the authoritative operation transaction and optional mirrored reference unchanged.",
+          "reason": "The completed release merge retains the witnessed execution reference and transactionally consumed assignment in the existing local admission path.",
           "reviewed_code_fingerprint": "e08dc4e0a5521baacedbe4c20afd18b573e5d8171aad732ba92de808cdd3b82b",
-          "reviewed_diff_fingerprint": "81def48759ec53972e4867607eff1c10f44c7eb54645c86a3ae4c6e032096c63",
+          "reviewed_diff_fingerprint": "d941a45abc082a528df7b517a61236d74c6df6aa6c1bc86dec587d76072caae4",
           "spec_material_hash": "2fe7d21d9e831757987a98ce2fad8b9ce8a77232c3adb11c3010daa179d5720b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The release metadata change preserves the signed assignment input, exact byte encoding and execution receipt schema.",
+          "reason": "The merged diff preserves the optional signed assignment, the distinct signature domain and the exact redacted receipt fields.",
           "reviewed_code_fingerprint": "e08dc4e0a5521baacedbe4c20afd18b573e5d8171aad732ba92de808cdd3b82b",
-          "reviewed_diff_fingerprint": "81def48759ec53972e4867607eff1c10f44c7eb54645c86a3ae4c6e032096c63",
+          "reviewed_diff_fingerprint": "d941a45abc082a528df7b517a61236d74c6df6aa6c1bc86dec587d76072caae4",
           "spec_material_hash": "1a35be7d68c82131a0ab724c27de6558fd7952cbb57743d44f204f5fe2a9e4a7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Integrating package version 0.194.0 retains the existing build and runtime model. No new service or deployment step applies.",
+          "reason": "The resulting 0.194.0 comparison requires no service, database migration or additional runtime component.",
           "reviewed_code_fingerprint": "e08dc4e0a5521baacedbe4c20afd18b573e5d8171aad732ba92de808cdd3b82b",
-          "reviewed_diff_fingerprint": "81def48759ec53972e4867607eff1c10f44c7eb54645c86a3ae4c6e032096c63",
+          "reviewed_diff_fingerprint": "d941a45abc082a528df7b517a61236d74c6df6aa6c1bc86dec587d76072caae4",
           "spec_material_hash": "9415bcf2bacf4892b44e56f4a3ec954ce1d2c934e855510d1f77a3e69b760821"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The release changes no signing keys, admission boundaries, trust rules or execution attribution limits.",
+          "reason": "The merged implementation checks accepted keys and current policy independently. A signer remains distinct from a person or later Git change.",
           "reviewed_code_fingerprint": "e08dc4e0a5521baacedbe4c20afd18b573e5d8171aad732ba92de808cdd3b82b",
-          "reviewed_diff_fingerprint": "81def48759ec53972e4867607eff1c10f44c7eb54645c86a3ae4c6e032096c63",
+          "reviewed_diff_fingerprint": "d941a45abc082a528df7b517a61236d74c6df6aa6c1bc86dec587d76072caae4",
           "spec_material_hash": "7e10ae23d2f0f61cc533c4c4b23e5bac8d1abbe1b9e1e4aa7282c34510e163ed"
         }
       ],
@@ -1205,7 +1214,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797445481Z"
+      "updated_at": "1797445797Z"
     },
     "trajectory": {
       "active_boundaries": [
@@ -1213,7 +1222,7 @@
         "No grant inference, human approval gate, client-supplied witness, raw paths or session values",
         "Use only existing accepted repository signers with a distinct signed domain. No authorization inferred from signers or actor labels."
       ],
-      "artifact_hash": "sha256:cbc5c8faebf133e91beab78b2341624f2cf39e1a40b2ab252aba74644bc0a2bb",
+      "artifact_hash": "sha256:2bf4142b26891871d6d0ed8084eb3f8441b83b579b5aedc66ca4d6d3ff4b122c",
       "checks": [
         {
           "name": "action-admission-suite",
@@ -1226,6 +1235,10 @@
         {
           "name": "integration-delta",
           "status": "passed"
+        },
+        {
+          "name": "merge-review-comparison",
+          "status": "failed"
         },
         {
           "name": "policy-suite",
@@ -1322,10 +1335,17 @@
             "intent_id": "intent:change_01M9ZHCE06X6H4NNG1CYYGY1ZD",
             "kind": "trajectory_step_recorded",
             "sequence": 11
+          },
+          {
+            "detail": "trajectory:branch_01M9ZHCE3Y58A44DRMMX1XAMNN",
+            "event_id": "event:12",
+            "intent_id": "intent:change_01M9ZHCE06X6H4NNG1CYYGY1ZD",
+            "kind": "trajectory_step_recorded",
+            "sequence": 12
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 11,
+        "next_sequence": 12,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9ZHCE3Y58A44DRMMX1XAMNN": {
@@ -1489,6 +1509,24 @@
                 ],
                 "sequence": 11,
                 "validation_findings": []
+              },
+              {
+                "action": "integration",
+                "command": "decapod govern artifacts verify-checkpoints --base-branch 65714c8f75bc9f54af26030882ff8e5669b88a44 --target-base master --publication-material",
+                "custody_event_id": "event:12",
+                "observations": [
+                  "The merge on eb171b0bf passed history verification, but the publication material gate identified a changed comparison fingerprint. Re-reviewed the completed comparison and refreshed managed projections."
+                ],
+                "proof_refs": [
+                  "merge-review-comparison"
+                ],
+                "scope": [
+                  "Local action reconciliation, receipt stream compatibility, tests and contracts",
+                  "Optional signed action subject, admission and witnessed receipt. Same local branch and policy verifier.",
+                  "root"
+                ],
+                "sequence": 12,
+                "validation_findings": []
               }
             ]
           }
@@ -1499,6 +1537,7 @@
         "cargo test --locked --offline --test action_admission_2031 durable_daemonless_replay_custody_rotation_and_forgery_refusal",
         "cargo test --locked --offline --test action_admission_2031 signed_assignment_is_prospective_narrow_and_single_use",
         "decapod govern artifacts reconcile-merge",
+        "decapod govern artifacts verify-checkpoints --base-branch 65714c8f75bc9f54af26030882ff8e5669b88a44 --target-base master --publication-material",
         "decapod rpc --op specs.refresh",
         "decapod workspace reconcile --base-branch master --apply --json"
       ],
@@ -1511,6 +1550,7 @@
         "The 0.194.0 release updates the package version and changelog. The Rust source and tests are byte-identical to 5ed3c9a15. Earlier checks and local prerequisites confer no readiness on the new pair.",
         "The cumulative Rust source, test and authored spec deltas against aa735381 are unchanged from the original branch against 17a517289. Preserved both parents, reconciled the journal and regenerated the projections. Prior validation does not apply to this merge.",
         "The existing mirror retains a receipt digest and operation ID but no durable reference to the causal witness or task revision.",
+        "The merge on eb171b0bf passed history verification, but the publication material gate identified a changed comparison fingerprint. Re-reviewed the completed comparison and refreshed managed projections.",
         "The previous RPC refused assignment as an unknown field. The initial compiler check required explicit JSON error conversion, now mapped to a scoped invalid-subject error. Signed test vectors use synthetic pinned keys only."
       ],
       "inspected_files": [
@@ -1537,7 +1577,8 @@
       "next_transitions": [
         "Check the new release base and signed operation candidate under their own identities.",
         "Recheck the action admission and policy regressions on the merged commit.",
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "Verify the committed material and exercise focused regressions against the current base."
       ],
       "repo_scope": [
         "Local action reconciliation, receipt stream compatibility, tests and contracts",
