@@ -1700,6 +1700,61 @@ fn durable_daemonless_replay_custody_rotation_and_forgery_refusal() {
         json!("stale_or_expired_custody")
     );
 
+    // Read the persisted stream via its integrity-checking consumer, independently
+    // of the RPC replies. Only the witnessed operation qualifies, even after replay.
+    let db = fx.ws.join(".decapod/data/decapod.db");
+    let conn = dactyl_db::Connection::open(dactyl_db::DatastoreRoute::sqlite(
+        db.to_string_lossy().to_string(),
+    ))
+    .unwrap();
+    let stream = decapod::core::action_admission::action_receipt_stream_id(&fx.org_id, &fx.repo_id);
+    let page = conn
+        .stream_action_receipts(&dactyl_db::ReceiptCursor::start(stream))
+        .unwrap();
+    assert!(!page.has_more);
+    assert!(
+        page.items
+            .iter()
+            .any(|e| e.status != dactyl_db::ActionReceiptStatus::Completed)
+    );
+    let linked = page
+        .items
+        .iter()
+        .filter(|e| e.payload.get("execution_ref").is_some())
+        .collect::<Vec<_>>();
+    assert_eq!(linked.len(), 1);
+    let envelope = linked[0];
+    assert_eq!(envelope.status, dactyl_db::ActionReceiptStatus::Completed);
+    assert_eq!(envelope.expected_custody_generation, Some(new_gen));
+    assert_eq!(envelope.attempt_id, req2.operation_id);
+    let reference = &envelope.payload["execution_ref"];
+    let witness = &exec2["result"]["witness"];
+    let receipt = &rec2["result"]["receipt"];
+    assert!(
+        reference["admission_id"]
+            .as_str()
+            .is_some_and(|id| id.starts_with("adm_"))
+    );
+    // Compare the full allowlist to guard against leaking sessions, request
+    // arguments, file names, source, and host paths into the public contract.
+    assert_eq!(
+        reference,
+        &json!({
+            "schema_version": "decapod.action.execution_ref.v1",
+            "org_id": fx.org_id, "repo_id": fx.repo_id,
+            "task_id": fx.task_id, "task_revision": new_rev,
+            "principal_id": fx.agent_id, "custody_generation": new_gen,
+            "operation_id": req2.operation_id, "action_class": "workspace_write",
+            "admission_id": reference["admission_id"],
+            "admitted_digest": admit2["result"]["decision"]["admitted_digest"],
+            "witness_id": witness["witness_id"], "witness_digest": witness["witness_digest"],
+            "executed_at_epoch": witness["executed_at_epoch"],
+            "effect_digest": witness["post_effect_digest"], "receipt_digest": receipt["receipt_digest"],
+        })
+    );
+    assert_eq!(reference["admitted_digest"], envelope.policy_decision_ref);
+    assert_eq!(reference["effect_digest"], json!(envelope.effect_digest));
+
     // 9. Protected branch guard refuses authoritative WorkspaceWrite on master.
     assert!(
         Command::new("git")

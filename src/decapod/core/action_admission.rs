@@ -4418,6 +4418,7 @@ pub fn reconcile_action_effect_authoritative(
     // Execute admission lookup, causal witness verification, live filesystem readback,
     // and single-winner receipt insertion atomically inside ONE `BEGIN IMMEDIATE` transaction
     // so concurrent reconciliation invocations serialize cleanly with exactly one winner.
+    let mut execution_ref = None;
     let receipt = broker.with_transaction(
         &db_path,
         &ctx.agent_id,
@@ -4798,15 +4799,101 @@ pub fn reconcile_action_effect_authoritative(
                 ],
             )?;
 
+            execution_ref = witness_opt.as_ref().and_then(|witness| {
+                action_execution_ref(
+                    ctx.task_id.as_deref(),
+                    &derived.policy,
+                    request,
+                    &persisted,
+                    witness,
+                    &receipt,
+                )
+            });
             Ok(receipt)
         },
     )?;
 
     // Mirror the reconciled receipt onto Dactyl 0.23.0's versioned, hash-chained
     // append-only receipt stream (`dactyl_action_receipts`, DecapodLabs/dactyl#163).
-    append_dactyl_action_receipt_mirror(&db_path, &derived.policy, request, &receipt);
+    append_dactyl_action_receipt_mirror(
+        &db_path,
+        &derived.policy,
+        request,
+        &receipt,
+        execution_ref,
+    );
 
     Ok(receipt)
+}
+
+/// Project the verified transaction's exact subjects. This reference identifies
+/// an operation, never a grant, a task-wide attempt or a human authorizer.
+/// Only called after the durable causal witness and effect have been verified.
+fn action_execution_ref(
+    task_id: Option<&str>,
+    policy: &BoundaryPolicy,
+    request: &ActionAdmissionRequest,
+    admission: &PersistedAdmissionRecord,
+    witness: &KernelExecutionWitness,
+    receipt: &ActionEffectReceipt,
+) -> Option<serde_json::Value> {
+    let task_id = task_id.filter(|id| !id.trim().is_empty())?;
+    let revision: i64 = admission
+        .obligation_revision
+        .strip_prefix("task-rev:")?
+        .parse()
+        .ok()?;
+    if revision <= 0
+        || admission.decision_id.trim().is_empty()
+        || witness.witness_id.trim().is_empty()
+        || admission.task_id.as_deref() != Some(task_id)
+        || admission.org_id != policy.org_id
+        || admission.repo_id != policy.repo_id
+        || admission.intent_revision != policy.accepted_intent_revision
+        || admission.obligation_revision != policy.accepted_obligation_revision
+        || admission.custody_generation != policy.active_custody_generation
+        || admission.principal_id != policy.active_principal_id
+        || admission.operation_id != request.operation_id
+        || admission.normalized_argument_digest != request.normalized_argument_digest
+        || admission.action_class != request.action_class
+        || admission.canonical_targets != witness.canonical_targets
+        || admission.principal_id != witness.principal_id
+        || admission.custody_generation != witness.custody_generation
+        || admission.operation_id != witness.operation_id
+        || admission.admitted_digest != witness.admitted_digest
+        || witness.executed_at_epoch < admission.issued_at_epoch
+        || witness.executed_at_epoch > admission.expires_at_epoch
+        || witness.executed_at_epoch > policy.authoritative_now_epoch
+        || receipt.admitted_digest.as_ref() != Some(&admission.admitted_digest)
+        || receipt.executed_digest != admission.admitted_digest
+        || receipt.observed_effect_digest.as_ref() != Some(&witness.post_effect_digest)
+        || receipt.operation_id != admission.operation_id
+        || receipt.principal_id != admission.principal_id
+        || !receipt.governed_ready
+        || receipt.reconciliation_status != ReconciliationStatus::GovernedVerified
+        || !receipt.provenance.authoritative
+        || receipt.provenance.simulated_profile
+    {
+        return None;
+    }
+    Some(serde_json::json!({
+        "schema_version": "decapod.action.execution_ref.v1",
+        "org_id": admission.org_id,
+        "repo_id": admission.repo_id,
+        "task_id": task_id,
+        "task_revision": revision,
+        "principal_id": admission.principal_id,
+        "custody_generation": admission.custody_generation,
+        "admission_id": admission.decision_id,
+        "admitted_digest": admission.admitted_digest,
+        "operation_id": admission.operation_id,
+        "action_class": admission.action_class,
+        "witness_id": witness.witness_id,
+        "witness_digest": witness.witness_digest,
+        "executed_at_epoch": witness.executed_at_epoch,
+        "receipt_digest": receipt.receipt_digest,
+        "effect_digest": witness.post_effect_digest,
+    }))
 }
 
 fn append_dactyl_action_receipt_mirror(
@@ -4814,6 +4901,7 @@ fn append_dactyl_action_receipt_mirror(
     policy: &BoundaryPolicy,
     request: &ActionAdmissionRequest,
     receipt: &ActionEffectReceipt,
+    execution_ref: Option<serde_json::Value>,
 ) {
     let status = match receipt.reconciliation_status {
         ReconciliationStatus::GovernedVerified => dactyl_db::ActionReceiptStatus::Completed,
@@ -4832,7 +4920,7 @@ fn append_dactyl_action_receipt_mirror(
         "{}:{}:{}:gen={}",
         receipt.principal_id, policy.org_id, policy.repo_id, policy.active_custody_generation
     );
-    let payload = serde_json::json!({
+    let mut payload = serde_json::json!({
         "receipt_digest": receipt.receipt_digest,
         "operation_id": receipt.operation_id,
         "reconciliation_status": receipt.reconciliation_status,
@@ -4840,6 +4928,9 @@ fn append_dactyl_action_receipt_mirror(
         "authoritative": receipt.provenance.authoritative,
         "governed_ready": receipt.governed_ready,
     });
+    if let Some(reference) = execution_ref {
+        payload["execution_ref"] = reference;
+    }
     let append_req = dactyl_db::ActionReceiptAppendRequest {
         schema_version: dactyl_db::ACTION_RECEIPT_ENVELOPE_VERSION,
         stream_id,

@@ -162,6 +162,12 @@ the new checkout and leaves existing worktrees available.
 
 Independently established execution authority, confinement, causal execution witnesses, effect reconciliation, and provenance-aware egress are integrated into Decapod's ordinary engineering lifecycle rather than remaining standalone opt-in RPCs. Repositories opt into `host_mediated` or `oci_confined` under `[security]` in `.decapod/config.toml` (preserving `cooperative` as the backwards-compatible default without false assurance claims). Orientation (`agent.init`, `context.resolve`, `infer orientation`, `action status`) surfaces the active security boundary automatically, `decapod action write|exec` routes authored changes through authoritative `admit -> execute_confined -> reconcile`, reconciled receipts mirror onto `dactyl-db 0.23.0` append-only hash-chained streams (`DecapodLabs/dactyl#163`), and `decapod validate` / `workspace publish` fail closed on unwitnessed mutations, unreconciled or adverse executions, cross-epoch mismatches, or candidate policy downgrades.
 
+An engineer inspecting a local action receipt should be able to trace a
+verified effect back to one agent, task revision, lease generation and causal
+execution witness without retrieving a session token, a command or source.
+An operation reference describes one execution. Human authorization and
+task-wide attempt history require separate evidence.
+
 ## Post-merge TODO completion after lease expiry (#2065)
 
 A Local task owner can complete an accepted, previously validated commit after
@@ -1812,7 +1818,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `964165f92da14c15984bc2a4967ae8bd1085ea45a2b0c3c2fff3a99b86e34661`
+- Repository signal fingerprint: `01013a2669628b266bd79545435cecafc43c0987af929310714904cbef658d87`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "b50a8fdf2dc701051f948e698335bbf2f3f620b2",
+    "accepted_commit": "17a517289188b3eb7773d41e1a1fc41e7310d998",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -173,6 +173,11 @@
           ".decapod/managed/specs/VALIDATION.md"
         ],
         "statement": "The candidate applies only the reviewed repair scope with newly admitted custody and actual checkpoints; historical and unrun proof remain distinct. Retain current accepted dependencies, production release boundaries and collector contracts; preserve the inactive preparation proposal with a regression proving it cannot self-authorize. Four-platform qualification remains open.",
+        "status": "open"
+      },
+      "claim:claim:release-v3-qemu-admission": {
+        "falsifier": "GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 alters PR obligations/exclusions or is accepted on a non-release workflow path.",
+        "statement": "GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 (sha256:d3de67e9) is path-bound to .github/workflows/release.yml alongside NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST and preserves all PR readiness obligations and exclusions.",
         "status": "open"
       },
       "claim:claim:step2-wave2-workflow-activations": {
@@ -1056,51 +1061,33 @@
     }
   },
   "change": {
-    "id": "change_01M9YWHJ543T472P0CAG2KY73J",
-    "base_commit": "b50a8fdf2dc701051f948e698335bbf2f3f620b2",
+    "id": "change_01M9ZHCE06X6H4NNG1CYYGY1ZD",
+    "base_commit": "17a517289188b3eb7773d41e1a1fc41e7310d998",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:release-v3-qemu-admission": {
-      "statement": "GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 (sha256:d3de67e9) is path-bound to .github/workflows/release.yml alongside NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST and preserves all PR readiness obligations and exclusions.",
-      "falsifier": "GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 alters PR obligations/exclusions or is accepted on a non-release workflow path.",
-      "status": "open"
+    "verified-action-ref": {
+      "statement": "The action mirror binds the verified task revision, lease, agent, admission, operation, witness and effect. Rejections carry no execution reference.",
+      "falsifier": "A matched operation lacks its exact reference, an unverified operation acquires one, or a reference leaks request or session material.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/action_admission_2031.rs"
+      ]
     }
   },
   "checkpoints": [
     {
-      "id": "refresh-v01932-projections",
-      "summary": "Commit v0.193.2 generated Dockerfile and spec projections refreshed at worktree creation",
-      "input_digest": "sha256:21b37259f57f986194a43b3bf28e838a34d80917aa61fd0b96440dc887b28d6e"
-    },
-    {
-      "id": "admit-release-v3-qemu-digest",
-      "summary": "Admit GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 (sha256:d3de67e9) adding docker/setup-qemu-action@v3 for aarch64 Debian 12 smoke test in release.yml (#2159)",
-      "input_digest": "sha256:f984e280a46dece0afa36d1f4d8f4a1b51bb66e63399fe91e68a556b475fd5aa"
-    },
-    {
-      "id": "test-release-v3-qemu-digest",
-      "summary": "Add unit test verifying GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 admission preserves PR obligations and exclusions",
-      "input_digest": "sha256:2539e1335149539cd3e56333d19d3ee4ebce61d4d74a9a905105e781db6a7d72"
-    },
-    {
-      "id": "update-operations-spec-release-v3",
-      "summary": "Document GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 admission in .decapod/managed/specs/OPERATIONS.md",
-      "input_digest": "sha256:27dd6cfd88185cad8359efb44269d61f30f469093b6837505e51e94cfff8f386"
-    },
-    {
-      "id": "refresh-specs-release-v3",
-      "summary": "Refresh generated spec projections and manifest after release.yml V3 admission",
-      "input_digest": "sha256:ebb8ae8bd5d59952eca05992a220d46576f2212d68e839454465957833c60ea8"
-    },
-    {
-      "id": "bind-spec-reviews-release-v3",
-      "summary": "Record falsifiable claim and bind all 4 canonical spec reviews for release.yml V3 admission",
-      "input_digest": "sha256:297ad6572d4fa1168cc04263ae3a131e7a53f7247bfaaf4c9f41dfc3f0f138f4"
+      "id": "action-ref",
+      "summary": "Bind an optional operation reference to the exact verified action tuple.",
+      "input_digest": "sha256:f12dd68525ac95d4e976f284f6bcc95f4ee20e34f55edd9b0bbdb6b092f21a83",
+      "proof_refs": [
+        "src/decapod/core/action_admission.rs",
+        "tests/action_admission_2031.rs"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01M9YWHJ543T472P0CAG2KY73J": {
+    "intent:change_01M9ZHCE06X6H4NNG1CYYGY1ZD": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1110,14 +1097,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9YWHJ543T472P0CAG2KY73J",
+      "id": "intent:change_01M9ZHCE06X6H4NNG1CYYGY1ZD",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Step-1: admit release.yml V3 digest adding QEMU setup for aarch64 Debian 12 glibc smoke test (#2159)",
-      "refined_intent": "Step-1: admit release.yml V3 digest adding QEMU setup for aarch64 Debian 12 glibc smoke test (#2159)",
+      "raw_intent": "Project exact reconciled action references on existing receipt stream\n\nBind principal, task revision, custody generation, admission, operation, causal witness and effect digests only after successful authoritative reconciliation. Omit optional fields for missing or contradictory evidence. Preserve autonomous and local-first behavior and avoid exposing session data or private paths.",
+      "refined_intent": "Project exact reconciled action references on existing receipt stream\n\nBind principal, task revision, custody generation, admission, operation, causal witness and effect digests only after successful authoritative reconciliation. Omit optional fields for missing or contradictory evidence. Preserve autonomous and local-first behavior and avoid exposing session data or private paths.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1130,99 +1117,180 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Step-1: admit release.yml V3 digest adding QEMU setup for aarch64 Debian 12 glibc smoke test (#2159)",
+      "intent": "Project exact reconciled action references on existing receipt stream\n\nBind principal, task revision, custody generation, admission, operation, causal witness and effect digests only after successful authoritative reconciliation. Omit optional fields for missing or contradictory evidence. Preserve autonomous and local-first behavior and avoid exposing session data or private paths.",
       "phases": [],
       "proof_hooks": [
+        "cargo test --test action_admission_2031 durable_daemonless_replay_custody_rotation_and_forgery_refusal",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No authored semantic prose change in ARCHITECTURE.md for release.yml V3 digest admission; only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "964165f92da14c15984bc2a4967ae8bd1085ea45a2b0c3c2fff3a99b86e34661",
-          "reviewed_diff_fingerprint": "a1e07a1292af47e2b7ca92f13c78136fffee97f3328b7ce70e7e99c28c6a4505",
-          "spec_material_hash": "f3ff97dfac6310c541a1d67f99ef8440acd84f2cc94a70d7b4f8dcb29f4373b9"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No authored semantic prose change in INTERFACES.md for release.yml V3 digest admission; only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "964165f92da14c15984bc2a4967ae8bd1085ea45a2b0c3c2fff3a99b86e34661",
-          "reviewed_diff_fingerprint": "a1e07a1292af47e2b7ca92f13c78136fffee97f3328b7ce70e7e99c28c6a4505",
-          "spec_material_hash": "c8774e407ca43ea8afad4e8e8e90862c9046f58f2ff48505334acd956fbf7475"
+          "reason": "Build the redacted reference in the authoritative transaction and publish only through the existing local receipt mirror.",
+          "reviewed_code_fingerprint": "01013a2669628b266bd79545435cecafc43c0987af929310714904cbef658d87",
+          "reviewed_diff_fingerprint": "29e0d8654bb403ea2e54dca287bef85e943d8ec990b40975549d3b7480cdef08",
+          "spec_material_hash": "b2835de9830e52d8d05c5a42e4bb842a51c20a6dd82e6ae3b692ff8fc995c372"
         },
         {
           "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Enumerate the optional versioned execution reference and distinguish operation ID from task attempts.",
+          "reviewed_code_fingerprint": "01013a2669628b266bd79545435cecafc43c0987af929310714904cbef658d87",
+          "reviewed_diff_fingerprint": "29e0d8654bb403ea2e54dca287bef85e943d8ec990b40975549d3b7480cdef08",
+          "spec_material_hash": "b72686c6fec87a22290a1ea2b7283e2ac1ccac34103cbe3965c284e8c5db1ef9"
+        },
+        {
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Authored operational documentation updated for GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 (#2159 QEMU arm64 setup).",
-          "reviewed_code_fingerprint": "964165f92da14c15984bc2a4967ae8bd1085ea45a2b0c3c2fff3a99b86e34661",
-          "reviewed_diff_fingerprint": "a1e07a1292af47e2b7ca92f13c78136fffee97f3328b7ce70e7e99c28c6a4505",
+          "reason": "No service, migration, operator command or publication flow changes. The existing local mirror carries optional metadata.",
+          "reviewed_code_fingerprint": "01013a2669628b266bd79545435cecafc43c0987af929310714904cbef658d87",
+          "reviewed_diff_fingerprint": "29e0d8654bb403ea2e54dca287bef85e943d8ec990b40975549d3b7480cdef08",
           "spec_material_hash": "697f209dd17ce88b9a33e623654823dc5ebc539e8232a300d6d49bc2206a2867"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No authored semantic prose change in SECURITY.md for release.yml V3 digest admission; only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "964165f92da14c15984bc2a4967ae8bd1085ea45a2b0c3c2fff3a99b86e34661",
-          "reviewed_diff_fingerprint": "a1e07a1292af47e2b7ca92f13c78136fffee97f3328b7ce70e7e99c28c6a4505",
+          "reason": "No new authority is derived from receipt transport. Policy and admissibility stay rooted in existing pre-action checks and the confined witness.",
+          "reviewed_code_fingerprint": "01013a2669628b266bd79545435cecafc43c0987af929310714904cbef658d87",
+          "reviewed_diff_fingerprint": "29e0d8654bb403ea2e54dca287bef85e943d8ec990b40975549d3b7480cdef08",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
-      "state": "DRAFT",
+      "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Step-1: admit release.yml V3 digest adding QEMU setup for aarch64 Debian 12 glibc smoke test (#2159)",
+      "title": "Project exact reconciled action references on existing receipt stream",
       "todo_ids": [
-        "feat_01m9yw51e00ta0f9"
+        "cicd_01m9zh911912c469"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797406797Z"
+      "updated_at": "1797429337Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Current claimed task and isolated work branch",
+        "No grant inference, human approval gate, client-supplied witness, raw paths or session values"
       ],
-      "artifact_hash": "sha256:ec782d998d61090d48218b232324231d83d2f4e9f91cb2a43d669ec5cac86752",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:e288614d21fd20da21e2eadfd4705724147251c1e57467db9a55b52c4ac7f579",
+      "checks": [
+        {
+          "name": "verified-action-ref",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9YWHJ543T472P0CAG2KY73J",
+            "intent_id": "intent:change_01M9ZHCE06X6H4NNG1CYYGY1ZD",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9YWHJ543T472P0CAG2KY73J",
+            "intent_id": "intent:change_01M9ZHCE06X6H4NNG1CYYGY1ZD",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9ZHCE3Y58A44DRMMX1XAMNN",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9ZHCE06X6H4NNG1CYYGY1ZD",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9ZHCE3Y58A44DRMMX1XAMNN",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9ZHCE06X6H4NNG1CYYGY1ZD",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9ZHCE3Y58A44DRMMX1XAMNN": {
+            "evidence_only": true,
+            "id": "branch_01M9ZHCE3Y58A44DRMMX1XAMNN",
+            "intent_id": "intent:change_01M9ZHCE06X6H4NNG1CYYGY1ZD",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/action_admission.rs",
+                  "tests/action_admission_2031.rs",
+                  "The existing mirror retains a receipt digest and operation ID but no durable reference to the causal witness or task revision."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "implementation",
+                "command": "cargo test --locked --offline --test action_admission_2031 durable_daemonless_replay_custody_rotation_and_forgery_refusal",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/action_admission.rs",
+                  "tests/action_admission_2031.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  "Regression on accepted 17a517289 showed zero expected execution links. Repeating the disposable RPC and Dactyl readback test after the projection change returned one verified reference, no unexpected fields and no adverse associations."
+                ],
+                "proof_refs": [
+                  "verified-action-ref"
+                ],
+                "scope": [
+                  "Local action reconciliation, receipt stream compatibility, tests and contracts",
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "cargo test --locked --offline --test action_admission_2031 durable_daemonless_replay_custody_rotation_and_forgery_refusal"
+      ],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M9YWHJ543T472P0CAG2KY73J",
-      "modified_files": [],
+      "evidence": [
+        "Regression on accepted 17a517289 showed zero expected execution links. Repeating the disposable RPC and Dactyl readback test after the projection change returned one verified reference, no unexpected fields and no adverse associations.",
+        "The existing mirror retains a receipt digest and operation ID but no durable reference to the causal witness or task revision."
+      ],
+      "inspected_files": [
+        "src/decapod/core/action_admission.rs",
+        "tests/action_admission_2031.rs"
+      ],
+      "intent_id": "intent:change_01M9ZHCE06X6H4NNG1CYYGY1ZD",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        "src/decapod/core/action_admission.rs",
+        "tests/action_admission_2031.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
+        "Local action reconciliation, receipt stream compatibility, tests and contracts",
         "root"
       ],
-      "run_id": "branch_01M9YWHJ8S485R516B96AG52D0",
+      "run_id": "branch_01M9ZHCE3Y58A44DRMMX1XAMNN",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01m9yw51e00ta0f9",
+      "task_id": "cicd_01m9zh911912c469",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

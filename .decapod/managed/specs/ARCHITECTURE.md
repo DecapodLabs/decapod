@@ -394,6 +394,14 @@ available bytes at that time, without reserving space.
 - **Authoritative Cloud security evidence stream (`src/decapod/core/action_admission.rs`, `src/decapod/core/dactyl.rs`, `src/decapod/core/cloud_client.rs`, `tests/cloud_security_evidence_2179.rs`)**: Cloud security readiness streams bounded, hash-chain-verified pages from `action_receipt_stream_id(org_id, repo_id)` (`action-receipts:<org>/<repo>`), decoding typed `CloudSecurityEvidencePayload` records (`ActionAdmission`, `ExecutionClaim`, `ExecutionWitness`, `ReconcileReceipt`, `FlowTaint`) while enforcing witness digest verification (`compute_kernel_execution_witness_digest`), envelope-status consistency, and fail-closed refusal (`SECURITY_CLOUD_EVIDENCE_UNAVAILABLE` when required Cloud evidence cannot be loaded or fails chain verification; `SECURITY_ADVERSE_RECEIPT` and `SECURITY_UNRECONCILED_EXECUTION` for adverse/unresolved Cloud envelopes) without discarding Local evidence or manufacturing positive proof.
 - **Cross-agent continuation, task-scoped flow taint & Dactyl receipt transport**: `admit_action_authoritative` persists durable flow taint under both worktree (`action_flow_taint:*`) and task (`action_task_flow_taint:*`) keys and derives canonical main-repo identity across worktrees (`derive_kernel_repo_identity`), while `reconcile_action_effect_authoritative` mirrors reconciled receipts onto `dactyl-db` `dactyl_action_receipts` append-only hash-chained streams.
 
+In `src/decapod/core/action_admission.rs`, authoritative reconciliation
+builds a redacted execution reference from the admission, verified witness
+and receipt within the successful transaction. It checks the selected task
+and live custody against the recorded operation. The existing best-effort
+local Dactyl mirror can carry this reference after commit. Its absence
+does not establish that no action occurred. The mirror supplies no new
+permission and cannot substitute for the canonical execution evidence.
+
 ## Historical task completion grants (#2065)
 
 The historical preparation path in `src/decapod/plugins/verify.rs` supplies a
@@ -2767,7 +2775,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `964165f92da14c15984bc2a4967ae8bd1085ea45a2b0c3c2fff3a99b86e34661`
+- Repository signal fingerprint: `01013a2669628b266bd79545435cecafc43c0987af929310714904cbef658d87`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
