@@ -1112,6 +1112,11 @@
       "id": "chk_2483_refresh_release_0_194_0",
       "summary": "Refresh managed specs manifest and Dockerfile release pin to Decapod 0.194.0 matching origin/master (65714c8f7)",
       "input_digest": "sha256:a8abd0add9e84c367554968f475f17e848e2c8b1df388f231e3db47324cea0c1"
+    },
+    {
+      "id": "chk_2483_rebind_spec_reviews_0_194_0",
+      "summary": "Rebind all 4 canonical spec reviews to final 0.194.0 diff fingerprint for #2483",
+      "input_digest": "sha256:a1720c884a0779aec19c454d91a8d50772341f1632c87b74cc0a91c7c9aa1235"
     }
   ],
   "intents": {
@@ -1164,33 +1169,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound #2483 enterprise auth & effective config architecture review after merging origin/master (65714c8f7, v0.194.0).",
+          "reason": "Updated ARCHITECTURE.md for #2483 enterprise workforce/non-human authentication and read-only effective config architecture; rebound after 0.194.0 projection refresh.",
           "reviewed_code_fingerprint": "928756e44d8672a2c8c7bff01179d6dc272434e272aa596d04a000289a43b0b7",
-          "reviewed_diff_fingerprint": "d96e2cdea09c0cfd26c167e42257e29ebb9d7a06970c655382efe13ae2afca14",
+          "reviewed_diff_fingerprint": "1006bd75e9a473050bcc5e55bdda86c1bf85ff62bc73f8dfc6f23a74c525e8cb",
           "spec_material_hash": "27fe176c84a274935b5d52146c84cbe5d80cad473211a58c69cf6bffda74dfce"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound #2483 CLI/RPC/docs interfaces review after merging origin/master (65714c8f7, v0.194.0).",
+          "reason": "Updated INTERFACES.md for #2483 decapod auth and config effective CLI/RPC contracts and schemas; rebound after 0.194.0 projection refresh.",
           "reviewed_code_fingerprint": "928756e44d8672a2c8c7bff01179d6dc272434e272aa596d04a000289a43b0b7",
-          "reviewed_diff_fingerprint": "d96e2cdea09c0cfd26c167e42257e29ebb9d7a06970c655382efe13ae2afca14",
+          "reviewed_diff_fingerprint": "1006bd75e9a473050bcc5e55bdda86c1bf85ff62bc73f8dfc6f23a74c525e8cb",
           "spec_material_hash": "126745cdeb6d7e5c13c36f38e91c504c28582d85a1474bd2e200782870813a37"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment, release workflow, or operational runbook procedures changed for #2483 after merging origin/master (65714c8f7).",
+          "reason": "Verified OPERATIONS.md requires no changes for #2483 local-first enterprise auth and read-only effective config; rebound after 0.194.0 projection refresh.",
           "reviewed_code_fingerprint": "928756e44d8672a2c8c7bff01179d6dc272434e272aa596d04a000289a43b0b7",
-          "reviewed_diff_fingerprint": "d96e2cdea09c0cfd26c167e42257e29ebb9d7a06970c655382efe13ae2afca14",
+          "reviewed_diff_fingerprint": "1006bd75e9a473050bcc5e55bdda86c1bf85ff62bc73f8dfc6f23a74c525e8cb",
           "spec_material_hash": "9415bcf2bacf4892b44e56f4a3ec954ce1d2c934e855510d1f77a3e69b760821"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound #2483 fail-closed security invariants review after merging origin/master (65714c8f7, v0.194.0).",
+          "reason": "Updated SECURITY.md for #2483 static-key refusal, 0600 outside-repo custody, AAL2 step-up, fail-closed revocation epochs, and zero-secret effective config; rebound after 0.194.0 projection refresh.",
           "reviewed_code_fingerprint": "928756e44d8672a2c8c7bff01179d6dc272434e272aa596d04a000289a43b0b7",
-          "reviewed_diff_fingerprint": "d96e2cdea09c0cfd26c167e42257e29ebb9d7a06970c655382efe13ae2afca14",
+          "reviewed_diff_fingerprint": "1006bd75e9a473050bcc5e55bdda86c1bf85ff62bc73f8dfc6f23a74c525e8cb",
           "spec_material_hash": "41c0d000e2920051ac561d0ecb8a2f8fe9ee6accba9cea38227fd43354cc4fe3"
         }
       ],
@@ -1202,7 +1207,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797446828Z"
+      "updated_at": "1797452698Z"
     },
     "trajectory": {
       "active_boundaries": [
