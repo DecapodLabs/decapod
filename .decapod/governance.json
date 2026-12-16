@@ -1135,6 +1135,11 @@
       "id": "align-release-fixture-v3",
       "summary": "Mirror docker/setup-qemu-action@v3 step in tests/fixtures/release_pinned_preparation.yml artifact_jobs",
       "input_digest": "sha256:fd3e0d55e702e6f5185f1cd906b82542ce2b940b50b2d21ac16e56a87b72a4c0"
+    },
+    {
+      "id": "test-release-v3-qemu-policy",
+      "summary": "Assert docker/setup-qemu-action@v3 (platforms: arm64) in tests/release_workflow_policy.rs (#2159)",
+      "input_digest": "sha256:7b65bf463d8f23de0f251e6522833b505c17418a4440e1b4e2ad688d8558c0b1"
     }
   ],
   "intents": {
