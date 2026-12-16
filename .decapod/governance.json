@@ -1115,6 +1115,11 @@
       "id": "regenerate-docs-command-contracts",
       "summary": "Regenerate docs/agent/command-contracts.md via docs build for combined 7-PR Train 2 CLI/RPC surface",
       "input_digest": "sha256:d2692fc8ef0d76284a53dd25e4ecd365f83ab001c2c4e5cc00b5da4423cf0aad"
+    },
+    {
+      "id": "merge-origin-master-v01933",
+      "summary": "Merge accepted origin/master (v0.193.3) into Train 2 branch before activating release.yml V3",
+      "input_digest": "sha256:1f981b758a44062c5dc0eb643755acad1c44e11670441302466bc3439570c196"
     }
   ],
   "intents": {
