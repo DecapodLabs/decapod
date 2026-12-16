@@ -1103,6 +1103,11 @@
       "id": "cp-wave4-reconcile-01932",
       "summary": "Merge origin/master (v0.193.2), refresh 0.193.2 projections, and rebind Wave 4 canonical spec reviews",
       "input_digest": "sha256:f6841997c00167b7d589da6532f0a2423505a2be729493249da90fedcd13af42"
+    },
+    {
+      "id": "cp-wave4-rebind-01932",
+      "summary": "Rebind Wave 4 canonical spec reviews against v0.193.2 merged HEAD",
+      "input_digest": "sha256:76c23b600b391fb3ca877d6ae912bff25be260be33f080d86e1bb8f5b3c5ac5d"
     }
   ],
   "intents": {
@@ -1148,7 +1153,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented decoupled core modules (federation_group, supply_chain, fleet_workforce, delivery_execution) and zero-write CLI/RPC dispatch architecture; rebound after v0.193.2 master merge.",
           "reviewed_code_fingerprint": "d9dbfdda1f7b22742e3020ab6ac6fc5df1f5539b0f6aefe214394e8aa5ef0d87",
-          "reviewed_diff_fingerprint": "f8e91f78b18b505d69afd03fcea62b628ac01fe8cf74c8e4f4e5fed0be2bca6c",
+          "reviewed_diff_fingerprint": "5bb164b429d31d876a368877fcf5fc10b71a91630fe4beef3cec868a73ef2577",
           "spec_material_hash": "4140ed67038ebb8232dc7ef59a443912afd8bde31e96e04d1309a46222bd36cf"
         },
         {
@@ -1156,7 +1161,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented group, supply-chain, fleet, and delivery CLI command groups, 14 read-only RPC ops, xrepo provenance refs, config sections, and generated agent docs; rebound after v0.193.2 master merge.",
           "reviewed_code_fingerprint": "d9dbfdda1f7b22742e3020ab6ac6fc5df1f5539b0f6aefe214394e8aa5ef0d87",
-          "reviewed_diff_fingerprint": "f8e91f78b18b505d69afd03fcea62b628ac01fe8cf74c8e4f4e5fed0be2bca6c",
+          "reviewed_diff_fingerprint": "5bb164b429d31d876a368877fcf5fc10b71a91630fe4beef3cec868a73ef2577",
           "spec_material_hash": "4d4ac49330880edea645580ac7207ca00fc7a9e8a349d8312ae7e0c08a9422e3"
         },
         {
@@ -1164,7 +1169,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Preserved origin/master Step-2 Wave 2 operations updates; Wave 4 adds daemonless read/verify CLI and RPC surfaces without changing existing repository operational runbooks.",
           "reviewed_code_fingerprint": "d9dbfdda1f7b22742e3020ab6ac6fc5df1f5539b0f6aefe214394e8aa5ef0d87",
-          "reviewed_diff_fingerprint": "f8e91f78b18b505d69afd03fcea62b628ac01fe8cf74c8e4f4e5fed0be2bca6c",
+          "reviewed_diff_fingerprint": "5bb164b429d31d876a368877fcf5fc10b71a91630fe4beef3cec868a73ef2577",
           "spec_material_hash": "fa6361f5a102741e6fb687b0759134a28787b16c3d7252bec94b4e83d1527b93"
         },
         {
@@ -1172,7 +1177,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented non-spoofing CrossRepoReceiptRef, 7-state supply-chain taxonomy, anti-flattening FleetDispute, bounded zero-transcript handoffs, and observe_only/kill-switch delivery guardrails; rebound after v0.193.2 master merge.",
           "reviewed_code_fingerprint": "d9dbfdda1f7b22742e3020ab6ac6fc5df1f5539b0f6aefe214394e8aa5ef0d87",
-          "reviewed_diff_fingerprint": "f8e91f78b18b505d69afd03fcea62b628ac01fe8cf74c8e4f4e5fed0be2bca6c",
+          "reviewed_diff_fingerprint": "5bb164b429d31d876a368877fcf5fc10b71a91630fe4beef3cec868a73ef2577",
           "spec_material_hash": "f073b9aeee9158c55860ce34a5ff444d6173f1cc0c09a94cca216bd66d1639ab"
         }
       ],
@@ -1184,7 +1189,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797404989Z"
+      "updated_at": "1797405095Z"
     },
     "trajectory": {
       "active_boundaries": [
