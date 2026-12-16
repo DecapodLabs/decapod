@@ -357,6 +357,36 @@ always stops at a decision gate; Decapod never force-pushes silently.
 ## `decapod action`
 - **Intent:** Independently authorized action admission, confined execution, causal witnesses, and security readiness (#2031, #2032, #2145)
 
+## `decapod secret`
+- **Intent:** Zero-plaintext secret reference registry (decapod.secret.ref.v1) and static-vs-target drift inspection (#2449)
+
+### Zero-Plaintext Secret Reference Registry (`decapod secret ref ...`, `#2449`)
+
+- Enforces `INV-ZERO-PLAINTEXT-SECRETS` across `decapod.secret.ref.v1` registries (rejects raw secret values, credential-bearing DSNs, PEM private keys, JWTs, and static tokens).
+- `decapod secret ref list|inspect|drift` (RPC: `secret.ref.list`, `secret.ref.inspect`, `secret.ref.drift`) operate strictly read-only on metadata and classify all 7 drift states (`undeclared`, `orphaned`, `missing_in_target`, `unrotated`, `expired`, `over_scoped`, `auth_unavailable`).
+
+## `decapod ext`
+- **Intent:** Universal Extension SDK manifest verification and provider-neutral infra catalog (#2450)
+
+### Universal Extension SDK & Target Infrastructure Taxonomy (`decapod ext ...`, `#2450`)
+
+- `decapod ext verify --manifest <PATH> [--artifact <PATH>]` (RPC: `ext.verify`) runs the adversarial conformance harness enforcing `grants_readiness: false`, `wasm32-wasip2` / scrubbed stdio JSON-RPC (`decapod.plugin.rpc.v1`) confinement bounds, default-deny HTTPS egress (SSRF/IP-literal/IMDS/redirect negative vectors), secret-canary redaction, and deterministic canonical digests.
+- `decapod ext providers` lists the open-source Tier-1 and Tier-2 read-only reference infrastructure providers anchored to `decapod.infra.graph.v1`.
+
+## `decapod crypto`
+- **Intent:** Post-Quantum crypto-agility descriptors and zero-write repository CBOM scanner (#2454)
+
+### Post-Quantum Crypto-Agility & CBOM (`decapod crypto cbom`, `#2454`)
+
+- `decapod crypto cbom [--path <DIR>] [--max-files <N>]` (RPC: `crypto.cbom`) executes a deterministic, zero-write static scan producing `decapod.cbom.v1` posture classifications (`weak_deprecated`, `classical`, `hybrid_post_quantum`, `post_quantum`) aligned with `decapod.crypto-agility.v1` (NIST FIPS 203/204/205 + SHA3-256 + dual-hash Git anchors).
+
+## `decapod compliance`
+- **Intent:** Deterministic Merkle compliance pack compiler and offline verifier (#2454)
+
+### Deterministic Merkle Compliance Packs (`decapod compliance ...`, `#2454`)
+
+- `decapod compliance check|compile-pack|verify-pack` (RPC: `compliance.check`, `compliance.verify_pack`) evaluates open declarative mappings (`soc2.v1`, `iso27001.v1`, `hipaa.v1`, `dora.v1`, `eu_ai_act.v1`), emits honest 5-state verdicts (`satisfied | partial | unsatisfied | unobserved | not_applicable` without fabricating satisfied on missing evidence), and compiles/verifies canonical Merkle roots and inclusion proofs completely offline.
+
 # RPC Operations (Auto-generated)
 
 ### Operation: `AgentInit`
@@ -393,6 +423,13 @@ always stops at a decision gate; Decapod never force-pushes silently.
 ### Operation: `ActionMatrix`
 ### Operation: `ActionStatus`
 ### Operation: `ActionAudit`
+### Operation: `SecretRefList`
+### Operation: `SecretRefInspect`
+### Operation: `SecretRefDrift`
+### Operation: `ExtVerify`
+### Operation: `CryptoCbom`
+### Operation: `ComplianceCheck`
+### Operation: `ComplianceVerifyPack`
 ### Operation: `IntentReconcile`
 ### Operation: `ConstitutionMigrate`
 ### Operation: `AgentRegistryQuery`

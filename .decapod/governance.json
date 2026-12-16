@@ -1085,6 +1085,11 @@
       "id": "merge-pr-2468",
       "summary": "Merge PR #2468 (Wave 2: #2446 causal graph, #2447 5 native inquisitions) preserving all 9 commits",
       "input_digest": "sha256:f123040c4e14adc8ed7ff72cdfbc6adf60e6fddc8f03dec5cc27d21474f7e2f7"
+    },
+    {
+      "id": "merge-pr-2467",
+      "summary": "Merge PR #2467 (Wave 3: #2449 secrets, #2450 extensions/infra, #2454 compliance/PQC) preserving all 6 commits",
+      "input_digest": "sha256:7e02a3f358ee452276158198eac4dcd2a15bda26bcb414c1c149b299e96efe72"
     }
   ],
   "intents": {

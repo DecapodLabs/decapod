@@ -678,6 +678,70 @@ pub struct ActionAuditParams {
     pub task_id: Option<String>,
 }
 
+/// Parameters for `secret.ref.list` (`#2449`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct SecretRefListParams {
+    pub registry_path: String,
+}
+
+/// Parameters for `secret.ref.inspect` (`#2449`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct SecretRefInspectParams {
+    pub registry_path: String,
+    pub secret_ref_id: String,
+}
+
+/// Parameters for `secret.ref.drift` (`#2449`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct SecretRefDriftParams {
+    pub registry_path: String,
+    #[serde(default)]
+    pub referenced_ids: Vec<String>,
+    #[serde(default)]
+    pub observations: Vec<crate::core::secret_registry::TargetSecretObservation>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub now_epoch: Option<u64>,
+}
+
+/// Parameters for `ext.verify` (`#2450`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExtVerifyParams {
+    pub manifest: crate::core::extension_sdk::ExtensionManifest,
+}
+
+/// Parameters for `crypto.cbom` (`#2454`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CryptoCbomParams {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_files: Option<usize>,
+}
+
+/// Parameters for `compliance.check` (`#2454`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ComplianceCheckParams {
+    pub framework_id: String,
+    pub revision_anchor: crate::core::crypto_agility::DualGitCommitAnchor,
+    #[serde(default)]
+    pub evidence: Vec<crate::core::compliance_pack::ComplianceEvidenceItem>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compiled_at_epoch: Option<u64>,
+}
+
+/// Parameters for `compliance.verify_pack` (`#2454`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ComplianceVerifyPackParams {
+    pub pack: crate::core::compliance_pack::CompliancePack,
+}
+
 fn default_counterexample_policy_mode() -> crate::core::counterexample::PolicyEnforcementMode {
     crate::core::counterexample::PolicyEnforcementMode::Informational
 }
@@ -1935,6 +1999,48 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "secret.ref.list".to_string(),
+                description: "List validated zero-plaintext decapod.secret.ref.v1 references (#2449)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "secret.ref.inspect".to_string(),
+                description: "Inspect metadata of one validated zero-plaintext secret reference (#2449)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "secret.ref.drift".to_string(),
+                description: "Classify static-vs-target secret drift across all 7 deterministic classes (#2449)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "ext.verify".to_string(),
+                description: "Verify decapod.extension-manifest.v1 manifests against adversarial SSRF, canary, and grants_readiness invariants (#2450)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "crypto.cbom".to_string(),
+                description: "Run a zero-write deterministic repository CBOM inventory (decapod.cbom.v1) for PQC readiness (#2454)".to_string(),
+                stability: "beta".to_string(),
+                cost: "bounded_scan".to_string(),
+            },
+            Capability {
+                name: "compliance.check".to_string(),
+                description: "Evaluate declarative framework controls into a Merkle-rooted decapod.compliance_pack.v1 (#2454)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "compliance.verify_pack".to_string(),
+                description: "Verify a decapod.compliance_pack.v1 bundle completely offline (#2454)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "verify.lane.capabilities".to_string(),
                 description:
                     "Offline capability discovery for optional pinned deterministic verification providers (Anneal/Tear) without altering ordinary validate (#2380)"
@@ -3029,6 +3135,13 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "action.matrix"
                 | "action.status"
                 | "action.audit"
+                | "secret.ref.list"
+                | "secret.ref.inspect"
+                | "secret.ref.drift"
+                | "ext.verify"
+                | "crypto.cbom"
+                | "compliance.check"
+                | "compliance.verify_pack"
                 | "verify.lane.capabilities"
                 | "verify.lane.inspect"
                 | "verify.lane.replay"
