@@ -1132,6 +1132,11 @@
       "id": "align-release-pinned-preparation-fixture",
       "summary": "Mirror activated #2159 ubuntu-22.04 and GLIBC_2.36 Debian 12 smoke step in release_pinned_preparation.yml artifact_jobs fixture",
       "input_digest": "sha256:46ed31f57686eae0c8fd320b250848eb4080d275bd4603b77bad960c3f2172a2"
+    },
+    {
+      "id": "refresh-specs-after-wave2-test-fixes",
+      "summary": "Refresh generated spec projections after Wave-2 test alignment",
+      "input_digest": "sha256:13994a81c1be6e02904f0ab6790ea2fa313cc2aeda6eead7254e45deb8905fbe"
     }
   ],
   "intents": {
