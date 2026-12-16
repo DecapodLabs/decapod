@@ -1,3 +1,12 @@
+## Historical evidence read boundaries
+
+A checkpoint identifier in text, a Git author, a recorded status and an
+assignment each have different scopes. Source traces keep free-text
+decision mentions provisional. Cursors contain an offset and digest
+without raw decision text. Work-claim details allow bounded identifiers
+and recorded SHA-256 digests only. Treat these digests as sensitive
+metadata under the enclosing artifact's access policy.
+
 ## Deterministic Verification Lane Anti-Self-Authorization, Provider Fail-Closed & Non-Conflation Boundaries (#2380, #2381, #2382)
 
 - **Fail-closed anti-self-authorization (`src/decapod/core/deterministic_verification.rs::evaluate_verification_run`, `run_verification_obligation_with_provider`)**:
@@ -1872,8 +1881,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `87164ebef5e622721b99628ea679bf1dd9c9158c6a1604ad2a9160c529c2cb45`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `1900b10676bca38b55cdae7ebf6529c46c721f14418d5c1909c08ffacdca458b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (319 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -27,10 +27,12 @@ use crate::core::observability_projections::snapshot::{
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+mod historical;
+pub use historical::{DecisionCoverage, ReceiptObservation};
 use std::collections::BTreeSet;
 use std::path::Path;
 
-pub const SOURCE_PROVENANCE_SCHEMA_VERSION: &str = "decapod.observe-source-provenance.v1";
+pub const SOURCE_PROVENANCE_SCHEMA_VERSION: &str = "decapod.observe-source-provenance.v2";
 pub const DEFAULT_SOURCE_PROVENANCE_LIMIT: usize = 16;
 pub const HARD_SOURCE_PROVENANCE_LIMIT: usize = 64;
 pub const DEFAULT_MAX_COMMITS_SCANNED: usize = 64;
@@ -87,7 +89,7 @@ pub enum SourceProvenanceStatus {
 }
 
 /// Strict separation of actor roles observed on a contribution or link.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ActorRoleAttribution {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub author: Option<String>,
@@ -158,6 +160,8 @@ pub struct SourceProvenanceLink {
 /// Historical validity vs current applicability separation (#2239 / #2394).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct SourceProvenanceApplicability {
+    #[serde(default)]
+    pub receipt: Option<ReceiptObservation>,
     /// Whether the requested revision carried recorded governance checkpoints or proof receipts.
     pub historical_governance_present: bool,
     pub historical_checkpoint_count: usize,
@@ -177,6 +181,8 @@ pub struct SourceProvenanceApplicability {
 /// Explicit coverage, multi-actor, revert, and gap disclosures.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct SourceProvenanceCoverage {
+    #[serde(default)]
+    pub decisions: Option<DecisionCoverage>,
     pub commits_scanned: usize,
     pub max_commits_scanned: usize,
     pub scan_truncated: bool,
@@ -286,14 +292,14 @@ fn validate_exact_source_path(raw: &str) -> Result<String, (&'static str, String
 }
 
 fn encode_cursor(offset: usize, watermark: &str) -> String {
-    format!("spv1:{offset}:{watermark}")
+    format!("spv2:{offset}:{watermark}")
 }
 
 fn decode_cursor(raw: &str) -> Result<(usize, String), String> {
     let trimmed = raw.trim();
     let rest = trimmed
-        .strip_prefix("spv1:")
-        .ok_or_else(|| "invalid cursor prefix; expected 'spv1:'".to_string())?;
+        .strip_prefix("spv2:")
+        .ok_or_else(|| "invalid cursor prefix; expected 'spv2:'".to_string())?;
     let (off_str, wm) = rest
         .split_once(':')
         .ok_or_else(|| "malformed cursor payload".to_string())?;
@@ -320,12 +326,6 @@ fn parse_checkpoint_trailers(body: &str) -> Vec<String> {
     ids
 }
 
-fn read_git_json_at_commit(repo_root: &Path, commit: &str, rel_path: &str) -> Option<Value> {
-    let spec = format!("{commit}:{rel_path}");
-    let bytes = run_git_readonly(repo_root, &["show", &spec])?;
-    serde_json::from_slice(&bytes).ok()
-}
-
 fn read_git_blob_sha256_at_commit(
     repo_root: &Path,
     commit: &str,
@@ -333,7 +333,7 @@ fn read_git_blob_sha256_at_commit(
 ) -> Option<String> {
     let spec = format!("{commit}:{rel_path}");
     let bytes = run_git_readonly(repo_root, &["show", &spec])?;
-    Some(format!("sha256:{}", sha256_hex(&bytes)))
+    Some(sha256_hex(&bytes))
 }
 
 fn build_denied_or_unavailable(
@@ -361,6 +361,7 @@ fn build_denied_or_unavailable(
         is_current_head: false,
     };
     let applicability = SourceProvenanceApplicability {
+        receipt: None,
         historical_governance_present: false,
         historical_checkpoint_count: 0,
         historical_proof_receipt_present: false,
@@ -376,6 +377,7 @@ fn build_denied_or_unavailable(
                 .to_string(),
     };
     let coverage = SourceProvenanceCoverage {
+        decisions: None,
         commits_scanned: 0,
         max_commits_scanned: max_commits,
         scan_truncated: false,
@@ -438,7 +440,7 @@ fn compute_projection_digest(proj: &SourceProvenanceProjection) -> String {
         &proj.links,
     ))
     .unwrap_or_default();
-    format!("sha256:{}", sha256_hex(&encoded))
+    sha256_hex(&encoded)
 }
 
 /// Project bounded, strictly read-only source-led provenance for `(commit, path)` (#2394).
@@ -502,19 +504,26 @@ pub fn project_source_provenance(
             };
 
             let observation_watermark = sha256_hex(
-                format!(
-                    "wm:{}:{}:{}:{}:{}",
-                    collected.commit_sha,
-                    collected.blob_oid,
-                    current_head.as_deref().unwrap_or("none"),
-                    collected.current_policy_sha256.as_deref().unwrap_or("none"),
-                    collected.links.len()
-                )
-                .as_bytes(),
-            )[..16]
-                .to_string();
+                &serde_json::to_vec(&(
+                    SOURCE_PROVENANCE_SCHEMA_VERSION,
+                    &snapshot.repository.repo_id,
+                    &collected.commit_sha,
+                    &collected.tree_sha,
+                    &collected.path,
+                    &collected.blob_oid,
+                    query.line_start,
+                    query.line_end,
+                    max_commits,
+                    &current_head,
+                    &collected.current_policy_sha256,
+                    &collected.decisions,
+                    &collected.decision_digest,
+                    &collected.links,
+                    &collected.missing_notes,
+                ))
+                .expect("serializable source observation"),
+            );
 
-            // Cursor validation & changed-observation restart detection.
             let mut offset = 0usize;
             if let Some(raw_cursor) = query.cursor.as_deref() {
                 match decode_cursor(raw_cursor) {
@@ -547,7 +556,7 @@ pub fn project_source_provenance(
             }
 
             let total_links = collected.links.len();
-            let page_end = (offset + limit).min(total_links);
+            let page_end = offset.saturating_add(limit).min(total_links);
             let page_links = if offset < total_links {
                 collected.links[offset..page_end].to_vec()
             } else {
@@ -630,6 +639,7 @@ pub fn project_source_provenance(
             };
 
             let applicability = SourceProvenanceApplicability {
+                receipt: Some(collected.receipt),
                 historical_governance_present: collected.historical_governance_present,
                 historical_checkpoint_count: collected.historical_checkpoint_count,
                 historical_proof_receipt_present: collected.historical_proof_receipt_present,
@@ -644,6 +654,7 @@ pub fn project_source_provenance(
             };
 
             let coverage = SourceProvenanceCoverage {
+                decisions: Some(collected.decisions),
                 commits_scanned: collected.commits_scanned,
                 max_commits_scanned: max_commits,
                 scan_truncated: collected.scan_truncated,
@@ -692,6 +703,9 @@ pub fn project_source_provenance(
 }
 
 struct CollectedProvenance {
+    receipt: ReceiptObservation,
+    decisions: DecisionCoverage,
+    decision_digest: String,
     commit_sha: String,
     tree_sha: String,
     path: String,
@@ -837,7 +851,7 @@ fn collect_source_provenance_inner(
         };
     };
     let content_byte_length = blob_bytes.len();
-    let content_sha256 = format!("sha256:{}", sha256_hex(&blob_bytes));
+    let content_sha256 = sha256_hex(&blob_bytes);
 
     if let Some(expected_digest) = query.content_sha256.as_deref() {
         if !is_valid_sha256_prefixed(expected_digest) {
@@ -892,13 +906,10 @@ fn collect_source_provenance_inner(
         raw_records.truncate(max_commits);
     }
 
-    let mut links: Vec<SourceProvenanceLink> = Vec::new();
+    let mut history = historical::History::default();
     let mut distinct_authors_set: BTreeSet<String> = BTreeSet::new();
     let mut revert_commits_observed = 0usize;
-    let mut explicit_task_ids: BTreeSet<String> = BTreeSet::new();
-    let mut explicit_checkpoint_ids: BTreeSet<String> = BTreeSet::new();
-    let mut missing_notes: Vec<String> = Vec::new();
-
+    let mut saw_target = false;
     for (depth, rec) in raw_records.iter().enumerate() {
         let mut fields = rec.splitn(5, '\x1f');
         let c_sha = fields.next().unwrap_or("").trim().to_string();
@@ -918,34 +929,17 @@ fn collect_source_provenance_inner(
             revert_commits_observed += 1;
         }
 
-        // Read historical `.decapod/governance.json` at THIS commit `c_sha` (never live HEAD).
-        let gov_at_c = read_git_json_at_commit(repo_root, &c_sha, GOVERNANCE_PATH);
-        let executor_at_c = gov_at_c
-            .as_ref()
-            .and_then(|g| {
-                g.pointer("/change/agent_id")
-                    .or_else(|| g.pointer("/change/actor"))
-            })
-            .and_then(|v| v.as_str())
-            .map(str::to_string);
-        let custody_at_c = gov_at_c
-            .as_ref()
-            .and_then(|g| {
-                g.pointer("/change/custody_holder")
-                    .or_else(|| g.pointer("/change/owner"))
-                    .or_else(|| g.pointer("/change/assigned_to"))
-            })
-            .and_then(|v| v.as_str())
-            .map(str::to_string);
-
+        let target = c_sha == commit_sha;
+        saw_target |= target;
+        history.collect(repo_root, &c_sha, &exact_path, depth, Some(body), target);
         let roles = ActorRoleAttribution {
             author: (!author.is_empty()).then_some(author),
             committer: (!committer.is_empty()).then_some(committer),
-            executor: executor_at_c,
-            custody_holder: custody_at_c,
+            executor: None,
+            custody_holder: None,
         };
 
-        links.push(SourceProvenanceLink {
+        history.links.push(SourceProvenanceLink {
             link_id: format!("contrib:{c_sha}"),
             link_class: ProvenanceLinkClass::Explicit,
             relationship_kind: if is_revert {
@@ -961,357 +955,36 @@ fn collect_source_provenance_inner(
             granularity: "file_level_only".to_string(),
             commit_sha: Some(c_sha.clone()),
             commit_depth_from_target: depth,
-            roles: roles.clone(),
+            roles,
             is_revert,
             summary: subject.clone(),
         });
-
-        // Parse explicit `Decapod-Checkpoint:` trailers on this commit.
-        let trailers = parse_checkpoint_trailers(body);
-        if let Some(gov) = gov_at_c.as_ref() {
-            if let Some(tid) = gov.pointer("/change/task_id").and_then(|v| v.as_str())
-                && !tid.trim().is_empty()
-            {
-                explicit_task_ids.insert(tid.trim().to_string());
-                links.push(SourceProvenanceLink {
-                    link_id: format!("task:{}:{c_sha}", tid.trim()),
-                    link_class: ProvenanceLinkClass::Explicit,
-                    relationship_kind: "task".to_string(),
-                    target_id: tid.trim().to_string(),
-                    basis: format!(
-                        "change.task_id recorded in .decapod/governance.json at commit {c_sha} touching '{exact_path}'"
-                    ),
-                    observation_scope: "historical_governance_json".to_string(),
-                    granularity: "commit_level_only".to_string(),
-                    commit_sha: Some(c_sha.clone()),
-                    commit_depth_from_target: depth,
-                    roles: roles.clone(),
-                    is_revert: false,
-                    summary: redact_provenance_text(
-                        repo_root,
-                        gov.pointer("/change/title")
-                            .and_then(|v| v.as_str())
-                            .unwrap_or("Recorded task change"),
-                        160,
-                    )
-                    .0,
-                });
-            }
-
-            if let Some(checkpoints) = gov.get("checkpoints").and_then(|v| v.as_array()) {
-                for cp in checkpoints {
-                    let cp_id = cp.get("id").and_then(|v| v.as_str()).unwrap_or("").trim();
-                    if cp_id.is_empty() {
-                        continue;
-                    }
-                    let trailer_matches = trailers.iter().any(|t| t == cp_id);
-                    let proof_refs: Vec<&str> = cp
-                        .get("proof_refs")
-                        .and_then(|v| v.as_array())
-                        .map(|arr| arr.iter().filter_map(|v| v.as_str()).collect())
-                        .unwrap_or_default();
-                    let path_in_proof_refs = proof_refs.contains(&exact_path.as_str());
-
-                    if trailer_matches || path_in_proof_refs {
-                        explicit_checkpoint_ids.insert(cp_id.to_string());
-                        let basis = match (trailer_matches, path_in_proof_refs) {
-                            (true, true) => format!(
-                                "Commit {c_sha} carries trailer Decapod-Checkpoint: {cp_id} and checkpoint proof_refs explicitly lists '{exact_path}'"
-                            ),
-                            (true, false) => format!(
-                                "Commit {c_sha} touching '{exact_path}' carries trailer Decapod-Checkpoint: {cp_id}"
-                            ),
-                            (false, true) => format!(
-                                "Checkpoint {cp_id} in {c_sha}:.decapod/governance.json explicitly cites '{exact_path}' in proof_refs"
-                            ),
-                            (false, false) => unreachable!(),
-                        };
-                        links.push(SourceProvenanceLink {
-                            link_id: format!("checkpoint:{cp_id}:{c_sha}"),
-                            link_class: ProvenanceLinkClass::Explicit,
-                            relationship_kind: "checkpoint".to_string(),
-                            target_id: cp_id.to_string(),
-                            basis,
-                            observation_scope: "historical_governance_json".to_string(),
-                            granularity: "file_level_only".to_string(),
-                            commit_sha: Some(c_sha.clone()),
-                            commit_depth_from_target: depth,
-                            roles: roles.clone(),
-                            is_revert: false,
-                            summary: redact_provenance_text(
-                                repo_root,
-                                cp.get("summary")
-                                    .and_then(|v| v.as_str())
-                                    .unwrap_or("Recorded governance checkpoint"),
-                                180,
-                            )
-                            .0,
-                        });
-                    }
-                }
-            }
-        }
     }
-
-    // 7. Inspect `.decapod/governance.json` strictly at target `<commit_sha>` for intents,
-    //    claims, and historical proof receipts.
-    let gov_at_target = read_git_json_at_commit(repo_root, &commit_sha, GOVERNANCE_PATH);
-    let historical_governance_present = gov_at_target.is_some();
-    let mut historical_checkpoint_count = 0usize;
-    let mut historical_proof_receipt_present = false;
-    let mut historical_proof_passed: Option<bool> = None;
-
-    if let Some(gov) = gov_at_target.as_ref() {
-        historical_checkpoint_count = gov
-            .get("checkpoints")
-            .and_then(|v| v.as_array())
-            .map_or(0, Vec::len);
-
-        let target_roles = ActorRoleAttribution {
-            author: None,
-            committer: None,
-            executor: gov
-                .pointer("/change/agent_id")
-                .or_else(|| gov.pointer("/change/actor"))
-                .and_then(|v| v.as_str())
-                .map(str::to_string),
-            custody_holder: gov
-                .pointer("/change/custody_holder")
-                .or_else(|| gov.pointer("/change/assigned_to"))
-                .and_then(|v| v.as_str())
-                .map(str::to_string),
-        };
-
-        // Intents recorded at target revision.
-        if let Some(intents) = gov.get("intents").and_then(|v| v.as_array()) {
-            for (idx, intent) in intents.iter().enumerate() {
-                let intent_id = intent
-                    .get("id")
-                    .and_then(|v| v.as_str())
-                    .map(str::to_string)
-                    .unwrap_or_else(|| format!("intent-{idx}"));
-                let text = intent
-                    .get("statement")
-                    .or_else(|| intent.get("intent"))
-                    .or_else(|| intent.get("summary"))
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("Recorded intent");
-                let explicit_path_mention = text.contains(&exact_path);
-                links.push(SourceProvenanceLink {
-                    link_id: format!("intent:{intent_id}:{commit_sha}"),
-                    link_class: if explicit_path_mention {
-                        ProvenanceLinkClass::Explicit
-                    } else {
-                        ProvenanceLinkClass::Candidate
-                    },
-                    relationship_kind: "intent".to_string(),
-                    target_id: intent_id,
-                    basis: if explicit_path_mention {
-                        format!("Intent in {commit_sha}:.decapod/governance.json explicitly names '{exact_path}'")
-                    } else {
-                        format!("Branch-level intent present in {commit_sha}:.decapod/governance.json (candidate only; does not explicitly name '{exact_path}')")
-                    },
-                    observation_scope: "historical_governance_json".to_string(),
-                    granularity: "commit_level_only".to_string(),
-                    commit_sha: Some(commit_sha.clone()),
-                    commit_depth_from_target: 0,
-                    roles: target_roles.clone(),
-                    is_revert: false,
-                    summary: redact_provenance_text(repo_root, text, 180).0,
-                });
-            }
-        }
-
-        // Claims recorded in `sections.claims` (or top-level `claims`) at target revision.
-        let claims_arr = gov
-            .pointer("/sections/claims/items")
-            .or_else(|| gov.pointer("/sections/claims"))
-            .or_else(|| gov.get("claims"))
-            .and_then(|v| v.as_array());
-        if let Some(claims) = claims_arr {
-            for (idx, claim) in claims.iter().enumerate() {
-                let claim_id = claim
-                    .get("id")
-                    .and_then(|v| v.as_str())
-                    .map(str::to_string)
-                    .unwrap_or_else(|| format!("claim-{idx}"));
-                let proof_refs: Vec<&str> = claim
-                    .get("proof_refs")
-                    .and_then(|v| v.as_array())
-                    .map(|arr| arr.iter().filter_map(|v| v.as_str()).collect())
-                    .unwrap_or_default();
-                let explicit = proof_refs.contains(&exact_path.as_str());
-                let statement = claim
-                    .get("statement")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("Recorded falsifiable claim");
-                links.push(SourceProvenanceLink {
-                    link_id: format!("claim:{claim_id}:{commit_sha}"),
-                    link_class: if explicit {
-                        ProvenanceLinkClass::Explicit
-                    } else {
-                        ProvenanceLinkClass::Candidate
-                    },
-                    relationship_kind: "claim".to_string(),
-                    target_id: claim_id,
-                    basis: if explicit {
-                        format!("Claim in {commit_sha}:.decapod/governance.json explicitly lists '{exact_path}' in proof_refs")
-                    } else {
-                        format!("Claim co-located in {commit_sha}:.decapod/governance.json without explicit '{exact_path}' proof_ref (candidate only)")
-                    },
-                    observation_scope: "historical_governance_json".to_string(),
-                    granularity: "file_level_only".to_string(),
-                    commit_sha: Some(commit_sha.clone()),
-                    commit_depth_from_target: 0,
-                    roles: target_roles.clone(),
-                    is_revert: false,
-                    summary: redact_provenance_text(repo_root, statement, 180).0,
-                });
-            }
-        }
-
-        // Historical validation/proof evidence recorded at target revision.
-        if let Some(val_sec) = gov.pointer("/sections/validation") {
-            let status_str = val_sec.get("status").and_then(|v| v.as_str()).unwrap_or("");
-            if !status_str.is_empty() {
-                historical_proof_receipt_present = true;
-                historical_proof_passed = match status_str {
-                    "passed" | "pass" | "verified" => Some(true),
-                    "failed" | "fail" => Some(false),
-                    _ => None,
-                };
-                links.push(SourceProvenanceLink {
-                    link_id: format!("proof:validation:{commit_sha}"),
-                    link_class: ProvenanceLinkClass::Explicit,
-                    relationship_kind: "proof_evidence".to_string(),
-                    target_id: format!("validation:{commit_sha}"),
-                    basis: format!(
-                        "Historical validation section recorded in {commit_sha}:.decapod/governance.json (historical result only; never current applicability)"
-                    ),
-                    observation_scope: "historical_governance_json".to_string(),
-                    granularity: "commit_level_only".to_string(),
-                    commit_sha: Some(commit_sha.clone()),
-                    commit_depth_from_target: 0,
-                    roles: target_roles,
-                    is_revert: false,
-                    summary: format!("Historical validation status={status_str} at {commit_sha}"),
-                });
-            }
-        }
-    } else {
-        missing_notes.push(format!(
-            "No .decapod/governance.json recorded at commit {commit_sha}."
+    if !saw_target {
+        history.collect(repo_root, &commit_sha, &exact_path, 0, None, true);
+    }
+    let (decisions, decision_digest) =
+        historical::decisions(repo_root, data_root, &commit_sha, &exact_path, &mut history);
+    if decisions.state != "complete" {
+        history.notes.push(format!(
+            "Decision coverage {} after {} rows. Link paging cannot extend this search.",
+            decisions.state, decisions.scanned
         ));
     }
-
-    // 8. Strictly read-only SQLite decision & custody lookup (Local backend only; zero SQLite in Cloud mode).
-    if !is_cloud_backend(repo_root) {
-        if let Ok(Some(conn)) = open_sqlite_readonly(data_root) {
-            // Query decisions that explicitly reference the exact path, target commit,
-            // or an explicit task/checkpoint ID linked to `<commit_sha>`.
-            if let Ok(mut stmt) = conn.prepare(
-                "SELECT id, question_text, chosen_label, COALESCE(rationale, ''), COALESCE(user_note, ''), COALESCE(actor, ''), created_at \
-                 FROM decisions ORDER BY created_at ASC, id ASC LIMIT ?1",
-            ) {
-                let rows = stmt
-                    .query_map(crate::core::db::params![MAX_DECISIONS_SCANNED as i64], |r| {
-                        Ok((
-                            r.get::<_, String>(0)?,
-                            r.get::<_, String>(1)?,
-                            r.get::<_, String>(2)?,
-                            r.get::<_, String>(3)?,
-                            r.get::<_, String>(4)?,
-                            r.get::<_, String>(5)?,
-                            r.get::<_, String>(6)?,
-                        ))
-                    })
-                    .ok();
-                if let Some(iter) = rows {
-                    for row in iter.flatten() {
-                        let (id, question, chosen, rationale, note, actor, _created_at) = row;
-                        let haystack = format!("{question}\n{chosen}\n{rationale}\n{note}");
-                        let matches_commit = haystack.contains(&commit_sha);
-                        let matches_path = haystack.contains(&exact_path);
-                        let matched_task = explicit_task_ids
-                            .iter()
-                            .find(|tid| haystack.contains(tid.as_str()));
-                        let matched_cp = explicit_checkpoint_ids
-                            .iter()
-                            .find(|cid| haystack.contains(cid.as_str()));
-
-                        if matches_commit || matches_path || matched_task.is_some() || matched_cp.is_some() {
-                            let (link_class, basis) = if matches_commit && matches_path {
-                                (
-                                    ProvenanceLinkClass::Explicit,
-                                    format!(
-                                        "Recorded decision {id} explicitly cites both commit {commit_sha} and path '{exact_path}'"
-                                    ),
-                                )
-                            } else if let Some(cid) = matched_cp {
-                                (
-                                    ProvenanceLinkClass::Explicit,
-                                    format!(
-                                        "Recorded decision {id} explicitly references checkpoint {cid} from commit history of '{exact_path}'"
-                                    ),
-                                )
-                            } else if let Some(tid) = matched_task {
-                                (
-                                    ProvenanceLinkClass::Explicit,
-                                    format!(
-                                        "Recorded decision {id} explicitly references task {tid} linked to '{exact_path}' at {commit_sha}"
-                                    ),
-                                )
-                            } else {
-                                // Path-only mention in a decision without commit/task/checkpoint binding
-                                // is surfaced strictly as an unverified candidate so reused paths cannot
-                                // falsely confer attribution!
-                                (
-                                    ProvenanceLinkClass::Candidate,
-                                    format!(
-                                        "Recorded decision {id} mentions path '{exact_path}' without commit/task/checkpoint binding (candidate only; path reuse may apply)"
-                                    ),
-                                )
-                            };
-
-                            links.push(SourceProvenanceLink {
-                                link_id: format!("decision:{id}"),
-                                link_class,
-                                relationship_kind: "decision".to_string(),
-                                target_id: id,
-                                basis,
-                                observation_scope: "local_sqlite_readonly".to_string(),
-                                granularity: "task_level_only".to_string(),
-                                commit_sha: if matches_commit {
-                                    Some(commit_sha.clone())
-                                } else {
-                                    None
-                                },
-                                commit_depth_from_target: 0,
-                                roles: ActorRoleAttribution {
-                                    author: (!actor.is_empty()).then_some(actor),
-                                    committer: None,
-                                    executor: None,
-                                    custody_holder: None,
-                                },
-                                is_revert: false,
-                                summary: redact_provenance_text(
-                                    repo_root,
-                                    &format!("{question} => {chosen}"),
-                                    180,
-                                )
-                                .0,
-                            });
-                        }
-                    }
-                }
-            }
-        }
-    } else {
-        missing_notes.push(
-            "Cloud backend configured: local SQLite decision/task lookup skipped to preserve zero-SQLite Cloud isolation."
-                .to_string(),
-        );
-    }
+    let historical::History {
+        mut links,
+        notes: missing_notes,
+        present: historical_governance_present,
+        count: historical_checkpoint_count,
+        receipt,
+    } = history;
+    let historical_proof_receipt_present = receipt.candidate.is_some();
+    let historical_proof_passed =
+        if receipt.candidate.as_ref() == Some(&commit_sha) && receipt.run_matches != Some(false) {
+            receipt.outcome
+        } else {
+            None
+        };
 
     // 9. Deterministic sort order: depth -> link_class (explicit before candidate) -> kind -> target_id -> link_id.
     links.sort_by(|a, b| {
@@ -1333,6 +1006,9 @@ fn collect_source_provenance_inner(
     let multi_actor_file = distinct_authors.len() > 1;
 
     InnerOutcome::Collected(Box::new(CollectedProvenance {
+        receipt,
+        decisions,
+        decision_digest,
         commit_sha,
         tree_sha,
         path: exact_path,

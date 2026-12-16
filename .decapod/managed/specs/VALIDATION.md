@@ -1,3 +1,12 @@
+## Historical source and work-claim observations
+
+Source investigation regression cases in `tests/observability_projections.rs`
+exercise inherited legacy declarations, independently checkpointed changes,
+status-only and earlier receipts, a decision scan with lookahead and cursor
+reuse across scopes. Work-claim unit cases cover terminal parity, conflict,
+truncation and legacy JSON. `tests/lease_fencing_consistency_1935.rs` compares
+CLI reads with the corresponding mutation and confirms the row is unchanged.
+
 ## Sender-Bound Cloud Consent Request and Readback Verification (#2322)
 
 - **Unit tests (`src/decapod/core/repository_policy_approval.rs`, `cargo test --lib transition_approval`, `7/7` passed)**: Covers `validate_consent_url` rejection of HTTP, userinfo, fragments, oversized URLs, credential/grant query parameters, and mismatched `request_id`; `extract_live_decision` attribution (`actor_account_id` and `approved_by`) and fail-closed checks on expiry, generation mismatch, and candidate commit mismatch; and `evaluate_poll_response` across `pending`, client-detected `expired`, `denied`, `superseded`, `authorized` (requiring independent live resolution), revoked authority (`live_valid = false`), and `uncertain`.
@@ -3077,8 +3086,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `87164ebef5e622721b99628ea679bf1dd9c9158c6a1604ad2a9160c529c2cb45`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `1900b10676bca38b55cdae7ebf6529c46c721f14418d5c1909c08ffacdca458b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (319 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

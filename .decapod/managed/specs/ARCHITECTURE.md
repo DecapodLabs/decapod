@@ -1,3 +1,19 @@
+## Historical source and work-claim observations
+
+The bounded source reader in `core/observability_projections/source_provenance`
+uses the governance parser, section expansion and material digest over immutable
+Git objects. Its history walk checks a fresh cumulative checkpoint or native one-file trailer
+and the exact material input before joining a trajectory that names the modified file.
+The observed tree and receipt target have independent identities. Textual
+decision references remain candidates. Link pagination binds to the repository,
+path, Git identities, requested range, scan bounds, ordered links and decision
+scan fingerprint. A partial decision scan stays partial on the last link page.
+
+The local work-claim reader selects lease fields with task identity and checks
+the connection data version around related reads. The task-only projection
+cannot claim graph readiness. The original proof reference index remains
+deduplicated while a bounded detail list retains per-row outcomes and conflicts.
+
 ## Same-Owner Expired-Lease Re-Claim Historical Completion & Stale Custody Remediation (#2390)
 
 - **Historical validation chronology replay (`src/decapod/core/task_journal.rs`)**: `check_validation_lifecycle_step` admits `same_owner_expired_reclaim` during historical completion replay (`allow_lifecycle_progress = true`) only when `current.operation == "todo.claim"`, `current.actor == binding.assignee`, both prior and current projections remain exclusively assigned to `binding.assignee` at `binding.lease_generation` with an exclusive `LeaseLifecycle`, `prior.lease_expires_at` is `LeaseState::Expired` at `current.ts` while `task.lease_expires_at` is `LeaseState::Active`, and `validation_contract_digest` is unchanged. Live archival (`allow_lifecycle_progress = false`), released/yielded reacquisition (`TASK_CUSTODY_REACQUIRED`), other claimants, explicit `todo.renew` generation increments, and active-lease re-claims continue to fail closed.
@@ -2767,8 +2783,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `87164ebef5e622721b99628ea679bf1dd9c9158c6a1604ad2a9160c529c2cb45`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `1900b10676bca38b55cdae7ebf6529c46c721f14418d5c1909c08ffacdca458b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (319 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

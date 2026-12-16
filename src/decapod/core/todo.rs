@@ -3434,6 +3434,9 @@ fn load_dependency_readiness(
     };
 
     let dependency_ids = parse_dependency_ids(&depends_on);
+    if dependency_ids.is_empty() {
+        return Ok(DependencyReadiness::ready());
+    }
     let mut dependencies = Vec::with_capacity(dependency_ids.len());
     for dependency_id in dependency_ids {
         let row: Option<(String, Option<String>, Option<String>, i64)> = conn
@@ -7620,66 +7623,80 @@ pub fn get_work_claim(
     Ok(None)
 }
 
+struct TaskObservation {
+    task: Task,
+    expires: Option<String>,
+    generation: Option<u32>,
+    lifecycle: Option<LeaseLifecycle>,
+}
+
+// Read lifecycle, last holder, expiry and generation in the same SQLite row. No
+// mutable task text, owner list, comments or tags are needed for this projection.
 fn load_task_on_conn(
-    conn: &crate::core::db::Connection,
+    conn: &Connection,
     id: &str,
-) -> Result<Option<Task>, error::DecapodError> {
+) -> Result<Option<TaskObservation>, error::DecapodError> {
     if !conn.has_table("tasks")? {
         return Ok(None);
     }
-    let mut stmt = conn.prepare("SELECT id,hash,title,description,tags,owner,due,ref,status,created_at,updated_at,completed_at,closed_at,dir_path,scope,parent_task_id,priority,depends_on,blocks,category,component,assigned_to,assigned_at,one_shot,revision FROM tasks WHERE id = ?1")?;
-    let mut rows = stmt.query(crate::core::db::params![id])?;
-    if let Some(row) = rows.next()? {
-        let task_id: String = row.get(0)?;
-        let owners = if conn.has_table("task_owners")? {
-            fetch_task_owners(conn, &task_id)?
+    let columns = conn.columns("tasks")?;
+    let field = |name: &'static str| {
+        if columns.iter().any(|column| column == name) {
+            name
         } else {
-            Vec::new()
-        };
-        let comments = if conn.has_table("task_comments")? {
-            fetch_task_comments(conn, &task_id)?
-        } else {
-            Vec::new()
-        };
-        let tags_fallback: String = row.get(4)?;
-        let tags = if conn.has_table("task_tags")? {
-            load_task_tags(conn, &task_id, &tags_fallback)?
-        } else {
-            tags_fallback
-        };
-        Ok(Some(Task {
-            id: task_id,
-            hash: row.get(1)?,
-            title: row.get(2)?,
-            description: row.get(3)?,
-            tags,
-            owner: primary_owner_from_owners(&owners)
-                .unwrap_or_else(|| row.get(5).unwrap_or_default()),
-            due: row.get(6)?,
-            r#ref: row.get(7)?,
-            status: row.get(8)?,
-            created_at: row.get(9)?,
-            updated_at: row.get(10)?,
-            completed_at: row.get(11)?,
-            closed_at: row.get(12)?,
-            dir_path: row.get(13)?,
-            scope: row.get(14)?,
-            parent_task_id: row.get(15)?,
-            priority: row.get(16)?,
-            depends_on: row.get(17)?,
-            blocks: row.get(18)?,
-            category: row.get(19)?,
-            component: row.get(20)?,
-            assigned_to: row.get(21).unwrap_or_default(),
-            assigned_at: row.get(22)?,
-            owners,
-            comments,
-            one_shot: row.get(23).unwrap_or(0),
-            revision: row.get(24).unwrap_or(0),
-        }))
-    } else {
-        Ok(None)
-    }
+            "NULL"
+        }
+    };
+    let sql = format!(
+        "SELECT id,ref,status,created_at,updated_at,dir_path,scope,assigned_to,revision,{},{},{} FROM tasks WHERE id=?1",
+        field("lease_expires_at"),
+        field("lease_generation"),
+        field("lease_lifecycle")
+    );
+    Ok(conn
+        .query_row(&sql, [id], |row| {
+            Ok(TaskObservation {
+                task: Task {
+                    id: row.get(0)?,
+                    r#ref: row.get(1)?,
+                    status: row.get(2)?,
+                    created_at: row.get(3)?,
+                    updated_at: row.get(4)?,
+                    dir_path: row.get(5)?,
+                    scope: row.get(6)?,
+                    assigned_to: row.get::<_, Option<String>>(7)?.unwrap_or_default(),
+                    revision: row.get(8)?,
+                    hash: String::new(),
+                    title: String::new(),
+                    description: String::new(),
+                    tags: String::new(),
+                    owner: String::new(),
+                    due: None,
+                    completed_at: None,
+                    closed_at: None,
+                    parent_task_id: None,
+                    priority: String::new(),
+                    depends_on: String::new(),
+                    blocks: String::new(),
+                    category: String::new(),
+                    component: String::new(),
+                    assigned_at: None,
+                    owners: Vec::new(),
+                    comments: Vec::new(),
+                    one_shot: 0,
+                },
+                expires: row.get(9)?,
+                generation: row
+                    .get::<_, Option<i64>>(10)?
+                    .and_then(|v| u32::try_from(v).ok())
+                    .filter(|v| *v > 0),
+                lifecycle: row
+                    .get::<_, Option<String>>(11)?
+                    .as_deref()
+                    .map(|s| LeaseLifecycle::parse(Some(s))),
+            })
+        })
+        .optional()?)
 }
 
 pub(crate) fn get_work_claim_local(
@@ -7707,7 +7724,19 @@ pub(crate) fn get_work_claim_local(
         "todo.work-claim",
         "Retry `decapod todo work-claim --id <id> --format json` after concurrent Local datastore transactions finish.",
         |conn| {
-            let Some(task) = load_task_on_conn(conn, id)? else {
+            let version = || {
+                conn.query_row("SELECT data_version FROM pragma_data_version", [], |r| {
+                    r.get::<_, i64>(0)
+                })
+            };
+            let before = version()?;
+            let Some(TaskObservation {
+                task,
+                expires: lease_expires_at,
+                generation,
+                lifecycle,
+            }) = load_task_on_conn(conn, id)?
+            else {
                 return Ok(None);
             };
             let verification = if conn.has_table("task_verification")? {
@@ -7733,15 +7762,6 @@ pub(crate) fn get_work_claim_local(
             } else {
                 WorkClaimVerification::default()
             };
-            let lease_expires_at = conn
-                .query_row(
-                    "SELECT lease_expires_at FROM tasks WHERE id = ?1",
-                    crate::core::db::params![id],
-                    |row| row.get::<_, Option<String>>(0),
-                )
-                .optional()
-                .map(|opt| opt.flatten())
-                .map_err(error::DecapodError::StorageError)?;
             let mut claim = work_claim::from_todo_with_lease(
                 &task,
                 &verification,
@@ -7750,6 +7770,21 @@ pub(crate) fn get_work_claim_local(
                 Some(&ts),
             );
             let dependency_readiness = load_dependency_readiness(conn, id)?;
+            if before != version()? {
+                return Err(error::DecapodError::ValidationError(
+                    "WORK_CLAIM_OBSERVATION_CHANGED: retry the read".into(),
+                ));
+            }
+            claim.lease_generation = generation;
+            claim.lease_lifecycle = lifecycle;
+            if let Some(
+                state @ (LeaseLifecycle::Yielded
+                | LeaseLifecycle::Expired
+                | LeaseLifecycle::Released),
+            ) = lifecycle
+            {
+                claim.lease_state = Some(state.as_str().into());
+            }
             work_claim::apply_dependency_readiness(&mut claim, dependency_readiness);
             Ok(Some(claim))
         },

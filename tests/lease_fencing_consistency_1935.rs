@@ -133,6 +133,28 @@ fn find_in_path(binary: &str) -> PathBuf {
 }
 
 impl FencingHarness {
+    fn assert_observation(&self, task_id: &str, pw_a: &str, mutation: &CmdResult) {
+        let prior = self.read_task_row(task_id);
+        let read = self.run_as(
+            "agent-a",
+            Some(pw_a),
+            &self.repo_root,
+            &["todo", "work-claim", "--id", task_id, "--format", "json"],
+        );
+        assert!(read.success(), "{}", read.combined);
+        let json = read.json();
+        let observed = &json["item"];
+        assert_eq!(
+            observed["lease_generation"],
+            mutation.json()["result"]["lease_generation"]
+        );
+        assert_eq!(observed["agent"], prior.1);
+        assert_eq!(observed["claim_id"], format!("todo:{task_id}"));
+        assert_eq!(observed["attempt_known"], false);
+        assert_eq!(observed["task_revision"], prior.5);
+        assert_eq!(prior, self.read_task_row(task_id));
+    }
+
     fn new() -> Self {
         let temp = tempfile::tempdir().expect("tempdir");
         let home = temp.path().join("home");
@@ -415,6 +437,7 @@ fn authoritative_lease_ordering_claim_heartbeat_renew_handoff_release_reclaim() 
     );
     assert!(claim_a.success(), "{}", claim_a.combined);
     assert_eq!(claim_a.json()["result"]["lease_generation"], 1);
+    h.assert_observation(&task_id, &pw_a, &claim_a);
     let (_, assignee, lease_gen, lifecycle, exp1, rev1) = h.read_task_row(&task_id);
     assert_eq!(assignee, "agent-a");
     assert_eq!(lease_gen, 1);
@@ -449,6 +472,7 @@ fn authoritative_lease_ordering_claim_heartbeat_renew_handoff_release_reclaim() 
     );
     assert!(hb.success(), "{}", hb.combined);
     assert_eq!(hb.json()["result"]["lease_generation"], 1);
+    h.assert_observation(&task_id, &pw_a, &hb);
     assert_eq!(hb.json()["result"]["extended"], true);
     let (_, assignee2, gen2, _, exp2, rev2) = h.read_task_row(&task_id);
     assert_eq!(assignee2, "agent-a");
@@ -474,6 +498,7 @@ fn authoritative_lease_ordering_claim_heartbeat_renew_handoff_release_reclaim() 
     );
     assert!(renew.success(), "{}", renew.combined);
     assert_eq!(renew.json()["result"]["lease_generation"], 2);
+    h.assert_observation(&task_id, &pw_a, &renew);
     let (_, _, gen3, lifecycle3, _, rev3) = h.read_task_row(&task_id);
     assert_eq!(gen3, 2);
     assert_eq!(lifecycle3, "extended");
@@ -689,6 +714,7 @@ fn delayed_owner_after_expiry_and_reclaim_is_fenced_across_os_processes() {
     );
     assert!(reclaim_b.success(), "reclaim_b:\n{}", reclaim_b.combined);
     assert_eq!(reclaim_b.json()["result"]["lease_generation"], 2);
+    h.assert_observation(&task_id, &pw_a, &reclaim_b);
     assert_eq!(reclaim_b.json()["result"]["lease_lifecycle"], "reclaimed");
 
     // Delayed agent-a attempts heartbeat, renew, release, and plain done -> all fenced.
