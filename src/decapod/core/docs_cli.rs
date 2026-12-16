@@ -719,6 +719,24 @@ from advisory `draft` inferred capabilities and non-blocking governance
 observations, and requires explicit promotion before any `GovernedChange`."#
                     )?;
                 }
+                "discover" => {
+                    writeln!(
+                        file,
+                        r#"
+### Zero-config committed-tree repository discovery (`decapod discover` / `observe.discover`)
+
+`decapod discover [--format text|json] [--rev <REV>] [--max-files N] [--max-bytes N] [PATH]`
+and allowlisted read-only RPC `observe.discover` scan committed Git trees using
+read-only Git commands (`GIT_OPTIONAL_LOCKS=0`, `--no-optional-locks`, `--no-renames`)
+before startup migrations, sessions, or storage locks. Discovery performs zero
+filesystem mutations and zero network egress, excludes sensitive files before reading,
+extracts declared environment key names only from `.env.example`-style templates
+(never secret values), detects languages, build systems, CI workflows, IaC/deployment
+definitions, database migrations, API specs, and baseline static CBOM algorithm
+occurrences, and anchors every observation explicitly to
+`(repo_id, commit_sha, hash_alg, branch, tag)`."#
+                    )?;
+                }
                 "validate" => {
                     writeln!(file, "{}", readiness_contract())?;
                     writeln!(

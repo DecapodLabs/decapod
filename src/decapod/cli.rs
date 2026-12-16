@@ -3399,6 +3399,10 @@ pub(crate) enum Command {
     #[clap(name = "analyze")]
     Analyze(AnalyzeCli),
 
+    /// Zero-config read-only committed-tree repository discovery (#2458).
+    #[clap(name = "discover")]
+    Discover(DiscoverCli),
+
     /// Activate local control plane state and run startup migrations
     #[clap(name = "activate")]
     Activate,
@@ -4543,6 +4547,24 @@ pub(crate) struct AnalyzeCli {
     /// Emit an advisory draft capability/spec report in output without writing files.
     #[clap(long = "draft-spec")]
     pub draft_spec: bool,
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct DiscoverCli {
+    /// Target Git repository path to discover (defaults to current working directory).
+    pub path: Option<PathBuf>,
+    /// Output format: text or json.
+    #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+    pub format: String,
+    /// Committed Git revision to inspect (defaults to HEAD).
+    #[clap(long, default_value = "HEAD")]
+    pub rev: String,
+    /// Maximum committed tree entries scanned (1..=200000).
+    #[clap(long, default_value_t = 50_000)]
+    pub max_files: usize,
+    /// Maximum cumulative committed blob bytes inspected (1..=67108864).
+    #[clap(long, default_value_t = 8 * 1024 * 1024)]
+    pub max_bytes: u64,
 }
 
 #[derive(clap::Args, Debug)]

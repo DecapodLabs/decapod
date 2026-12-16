@@ -58,6 +58,7 @@ pub const ALLOWLISTED_OBSERVE_RPC_OPS: &[&str] = &[
     "observe.telemetry",
     "observe.supervisory",
     "observe.evidence_ref",
+    "observe.discover",
 ];
 
 /// Data contract and least-privilege authorization policy for optional
@@ -446,6 +447,23 @@ pub fn dispatch_observe_http_request(
                     p.snapshot.snapshot_id.clone()
                 })
             }
+            "/observe/v1/discover" => {
+                let q = crate::core::discover::DiscoverQuery {
+                    rev: params.get("rev").cloned(),
+                    max_files: params
+                        .get("max_files")
+                        .and_then(|v| v.parse::<usize>().ok()),
+                    max_content_bytes: params
+                        .get("max_content_bytes")
+                        .and_then(|v| v.parse::<u64>().ok()),
+                    expected_schema_version: requested_schema_version,
+                    backend_profile,
+                };
+                encode_projection_result(
+                    crate::core::discover::project_discover(repo_root, &q),
+                    |p| p.snapshot.snapshot_id.clone(),
+                )
+            }
             _ => HttpResponse::json(
                 404,
                 error_code_json("unknown_projection", "unknown /observe/v1 projection route"),
@@ -632,6 +650,17 @@ pub fn dispatch_observe_rpc_op(
         "observe.evidence_ref" => {
             let q: EvidenceRefQuery = serde_json::from_value(params.clone()).unwrap_or_default();
             let proj = project_evidence_ref(repo_root, &q)?;
+            let snap = proj.snapshot.snapshot_id.clone();
+            Ok((
+                serde_json::to_value(proj)
+                    .map_err(|e| DecapodError::ValidationError(e.to_string()))?,
+                snap,
+            ))
+        }
+        "observe.discover" => {
+            let q: crate::core::discover::DiscoverQuery =
+                serde_json::from_value(params.clone()).unwrap_or_default();
+            let proj = crate::core::discover::project_discover(repo_root, &q)?;
             let snap = proj.snapshot.snapshot_id.clone();
             Ok((
                 serde_json::to_value(proj)

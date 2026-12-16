@@ -4226,6 +4226,7 @@ pub fn run() -> Result<(), error::DecapodError> {
     let command = match parsed_cli.command {
         Command::Eval(eval_cli) => return core::agent_eval::run_agent_eval_cli(eval_cli),
         Command::Analyze(analyze_cli) => return core::analyze::run_analyze_cli(analyze_cli),
+        Command::Discover(discover_cli) => return core::discover::run_discover_cli(discover_cli),
         Command::Validate(validate_cli) if validate_cli.pre_build => {
             let root = std::env::current_dir()?;
             return core::pre_build_validate::run(&root, &validate_cli.format);
@@ -5395,6 +5396,7 @@ fn should_auto_clock_in(command: &Command) -> bool {
         Command::Activate
         | Command::Eval(_)
         | Command::Analyze(_)
+        | Command::Discover(_)
         | Command::Init(_)
         | Command::Setup(_)
         | Command::Session(_)
@@ -5464,6 +5466,7 @@ fn is_cloud_file_only_command(
         | Command::Docs(_)
         | Command::Eval(_)
         | Command::Analyze(_)
+        | Command::Discover(_)
         | Command::Observe(_)
         | Command::Action(_)
         | Command::Validate(_)
@@ -5517,6 +5520,7 @@ fn is_cloud_file_only_command(
                     | "workspace.detach"
                     | "workspace.publish"
                     | "todo.add"
+                    | "intent.intake"
                     | "todo.claim"
                     | "workspace.gc"
                     | "workspace.storage"
@@ -5575,6 +5579,7 @@ fn is_cloud_file_only_command(
                     | "observe.telemetry"
                     | "observe.supervisory"
                     | "observe.evidence_ref"
+                    | "observe.discover"
                     | "cloud.orgs"
                     | "cloud.members"
                     | "cloud.invites"
@@ -5663,6 +5668,7 @@ fn command_requires_worktree(command: &Command) -> bool {
         | Command::Activate
         | Command::Eval(_)
         | Command::Analyze(_)
+        | Command::Discover(_)
         | Command::Setup(_)
         | Command::Session(_)
         | Command::Validate(_)
@@ -5706,6 +5712,7 @@ fn command_requires_todo_scoped_worktree(command: &Command) -> bool {
         Command::Validate(_)
             | Command::Eval(_)
             | Command::Analyze(_)
+            | Command::Discover(_)
             | Command::Activate
             | Command::Constitution(_)
             | Command::Docs(_)
@@ -5728,6 +5735,7 @@ fn command_requires_canonical_worktree_path(command: &Command) -> bool {
         Command::Validate(_)
             | Command::Eval(_)
             | Command::Analyze(_)
+            | Command::Discover(_)
             | Command::Activate
             | Command::Constitution(_)
             | Command::Docs(_)
@@ -5833,6 +5841,7 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "workspace.attach"
             | "workspace.detach"
             | "todo.add"
+            | "intent.intake"
             | "todo.claim"
             | "workspace.gc"
             | "workspace.storage"
@@ -5891,6 +5900,7 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "observe.telemetry"
             | "observe.supervisory"
             | "observe.evidence_ref"
+            | "observe.discover"
             | "cloud.orgs"
             | "cloud.members"
             | "cloud.invites"
@@ -6020,6 +6030,7 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "observe.telemetry"
             | "observe.supervisory"
             | "observe.evidence_ref"
+            | "observe.discover"
             | "cloud.orgs"
             | "cloud.members"
             | "cloud.invites"
@@ -6065,6 +6076,7 @@ fn requires_session_token(command: &Command) -> bool {
         Command::Init(_)
         | Command::Eval(_)
         | Command::Analyze(_)
+        | Command::Discover(_)
         | Command::Session(_)
         | Command::Activate
         | Command::Constitution(_)
@@ -7147,17 +7159,22 @@ fn ensure_session_valid_in_dir(
     let store_root = find_governance_root(project_root)
         .join(".decapod")
         .join("data");
+    let is_cloud = core::cloud_workspace::is_cloud_project(project_root);
     // An existing session authenticates through its own credentials. Consult
     // policy only for recovery and issuance so that valid requests can report
     // datastore contention from the operation that actually needs the store.
+    // On Cloud checkouts, never open retained local SQLite for policy lookup.
     let is_privileged = || {
-        matches!(
-            is_privileged_session_identity(&store_root, agent_id),
-            Ok(true)
-        )
+        if is_cloud {
+            matches!(agent_id, "operator" | "decapod" | "cli")
+        } else {
+            matches!(
+                is_privileged_session_identity(&store_root, agent_id),
+                Ok(true)
+            )
+        }
     };
     let strict_no_auto = !allow_process_cache || no_auto_acquire;
-    let is_cloud = core::cloud_workspace::is_cloud_project(project_root);
     let expired_local_agents = if is_cloud {
         cleanup_expired_sessions(project_root, None)?
     } else {
@@ -7290,7 +7307,12 @@ fn auto_acquire_session_with_cache(
     let store_root = find_governance_root(project_root)
         .join(".decapod")
         .join("data");
-    if is_privileged_session_identity(&store_root, agent_id)? {
+    let privileged = if core::cloud_workspace::is_cloud_project(project_root) {
+        matches!(agent_id, "operator" | "decapod" | "cli")
+    } else {
+        is_privileged_session_identity(&store_root, agent_id)?
+    };
+    if privileged {
         return Err(privileged_auto_acquire_denied(
             agent_id,
             "auto-acquisition is prohibited for privileged or reserved identities",
@@ -12358,6 +12380,7 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "observe.telemetry"
             | "observe.supervisory"
             | "observe.evidence_ref"
+            | "observe.discover"
             | "cloud.orgs"
             | "cloud.members"
             | "cloud.invites"
@@ -17919,6 +17942,49 @@ mod rpc_handlers {
                 "todo.add requires a non-empty title".to_string(),
             ));
         }
+        if params.sync_policy.is_some() && params.external_intent_uri.is_none() {
+            return Err(error::DecapodError::ValidationError(
+                "INTENT_INTAKE_SYNC_POLICY_REQUIRES_URI: sync_policy requires external_intent_uri"
+                    .to_string(),
+            ));
+        }
+        let mut effective_ref = params.ref_id;
+        let admitted_intake = if let Some(raw_uri) = params.external_intent_uri.as_deref() {
+            let sync_policy = match params.sync_policy.as_deref() {
+                Some(raw) => core::intent_intake::SyncPolicy::parse(raw)?,
+                None => core::intent_intake::SyncPolicy::IntakeOnly,
+            };
+            let prompt_text =
+                core::intent_intake::combine_task_prompt_text(&params.title, &params.description);
+            let principal = if !params.owner.trim().is_empty() {
+                params.owner.trim().to_string()
+            } else if !ctx.agent_id.trim().is_empty() && ctx.agent_id != "unknown" {
+                ctx.agent_id.to_string()
+            } else {
+                "human_operator".to_string()
+            };
+            let intake = core::intent_intake::admit_intent_intake(
+                &core::intent_intake::IntentIntakeRequest {
+                    external_intent_uri: raw_uri.to_string(),
+                    prompt_text,
+                    submitted_by_principal: principal,
+                    sync_policy,
+                },
+            )?;
+            if !effective_ref.trim().is_empty()
+                && effective_ref.trim() != intake.external_intent_uri
+            {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "INTENT_INTAKE_REF_CONFLICT: ref '{}' conflicts with external_intent_uri '{}'",
+                    effective_ref.trim(),
+                    intake.external_intent_uri
+                )));
+            }
+            effective_ref = intake.external_intent_uri.clone();
+            Some(intake)
+        } else {
+            None
+        };
         let target_dir = params
             .dir
             .clone()
@@ -17930,7 +17996,7 @@ mod rpc_handlers {
             tags: params.tags,
             owner: params.owner,
             due: params.due,
-            r#ref: params.ref_id,
+            r#ref: effective_ref,
             scope: params.scope,
             dir: Some(target_dir),
             depends_on: params.depends_on,
@@ -17941,7 +18007,22 @@ mod rpc_handlers {
         if !core::cloud_workspace::is_cloud_project(ctx.project_root) {
             subsystems::initialize_all_dbs(&ctx.store.root)?;
         }
-        let outcome = todo::add_task_for_actor(&ctx.store.root, &cmd, Some(ctx.agent_id))?;
+        let mut outcome = todo::add_task_for_actor(&ctx.store.root, &cmd, Some(ctx.agent_id))?;
+        if let Some(mut intake) = admitted_intake {
+            if let Some(id) = outcome.get("id").and_then(|v| v.as_str()) {
+                intake.bound_task_id = Some(id.to_string());
+                intake.bound_intent_anchor = Some(format!("intent:todo:{id}"));
+            }
+            if let Some(obj) = outcome.as_object_mut() {
+                obj.insert(
+                    "external_intent_uri".to_string(),
+                    serde_json::json!(intake.external_intent_uri),
+                );
+                if let Ok(val) = serde_json::to_value(&intake) {
+                    obj.insert("intent_intake".to_string(), val);
+                }
+            }
+        }
         Ok(success_response(
             ctx.request.id.clone(),
             ctx.request.op.clone(),
@@ -20282,6 +20363,101 @@ mod rpc_handlers {
                     error::DecapodError::ValidationError(format!("Serialization failed: {e}"))
                 })?,
             ),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_intent_intake(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let params: IntentIntakeParams = serde_json::from_value(ctx.request.params.clone())
+            .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?;
+        let sync_policy = match params.sync_policy.as_deref() {
+            Some(raw) => core::intent_intake::SyncPolicy::parse(raw)?,
+            None => core::intent_intake::SyncPolicy::IntakeOnly,
+        };
+        let principal = params
+            .submitted_by_principal
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(ToOwned::to_owned)
+            .unwrap_or_else(|| {
+                if !ctx.agent_id.trim().is_empty() && ctx.agent_id != "unknown" {
+                    ctx.agent_id.to_string()
+                } else {
+                    "human_operator".to_string()
+                }
+            });
+        let mut intake =
+            core::intent_intake::admit_intent_intake(&core::intent_intake::IntentIntakeRequest {
+                external_intent_uri: params.external_intent_uri,
+                prompt_text: params.prompt_text.clone(),
+                submitted_by_principal: principal,
+                sync_policy,
+            })?;
+        let task_result = if params.create_task {
+            let derived_title = params
+                .title
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(ToOwned::to_owned)
+                .unwrap_or_else(|| {
+                    params
+                        .prompt_text
+                        .lines()
+                        .next()
+                        .unwrap_or(&intake.external_intent_uri)
+                        .trim()
+                        .chars()
+                        .take(120)
+                        .collect()
+                });
+            let derived_desc = params
+                .description
+                .unwrap_or_else(|| params.prompt_text.clone());
+            let target_dir = params
+                .dir
+                .clone()
+                .unwrap_or_else(|| ctx.project_root.to_string_lossy().to_string());
+            let cmd = todo::TodoCommand::Add {
+                title: derived_title,
+                description: derived_desc,
+                priority: params.priority,
+                tags: params.tags,
+                owner: String::new(),
+                due: None,
+                r#ref: intake.external_intent_uri.clone(),
+                scope: params.scope,
+                dir: Some(target_dir),
+                depends_on: String::new(),
+                blocks: String::new(),
+                parent: None,
+                one_shot: 0,
+            };
+            if !core::cloud_workspace::is_cloud_project(ctx.project_root) {
+                subsystems::initialize_all_dbs(&ctx.store.root)?;
+            }
+            let created = todo::add_task_for_actor(&ctx.store.root, &cmd, Some(ctx.agent_id))?;
+            if let Some(id) = created.get("id").and_then(|v| v.as_str()) {
+                intake.bound_task_id = Some(id.to_string());
+                intake.bound_intent_anchor = Some(format!("intent:todo:{id}"));
+            }
+            Some(created)
+        } else {
+            None
+        };
+        let payload = serde_json::json!({
+            "intake": intake,
+            "task": task_result,
+        });
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
             vec![],
             None,
             vec![],
@@ -23456,7 +23632,7 @@ fn dispatch_rpc_request_internal(
         Vec::new()
     } else if matches!(
         request.op.as_str(),
-        "todo.add" | "todo.claim" | "todo.done" | "todo.list"
+        "todo.add" | "intent.intake" | "todo.claim" | "todo.done" | "todo.list"
     ) {
         // Creating, listing, claiming, and completing tasks do not authorize
         // source edits on protected refs; all other RPC mandates still apply.
@@ -23534,6 +23710,7 @@ fn dispatch_rpc_request_internal(
         "agent.registry.query" => rpc_handlers::handle_agent_registry_query(&rpc_ctx),
         "specs.refresh" => rpc_handlers::handle_specs_refresh(&rpc_ctx),
         "intent.reconcile" => rpc_handlers::handle_intent_reconcile(&rpc_ctx),
+        "intent.intake" => rpc_handlers::handle_intent_intake(&rpc_ctx),
         "schema.get" => rpc_handlers::handle_schema_get(&rpc_ctx),
         "store.upsert" => rpc_handlers::handle_store_upsert(&rpc_ctx),
         "store.query" => rpc_handlers::handle_store_query(&rpc_ctx),
@@ -23590,7 +23767,8 @@ fn dispatch_rpc_request_internal(
         | "observe.context_provenance"
         | "observe.telemetry"
         | "observe.supervisory"
-        | "observe.evidence_ref" => rpc_handlers::handle_observe(&rpc_ctx),
+        | "observe.evidence_ref"
+        | "observe.discover" => rpc_handlers::handle_observe(&rpc_ctx),
         "state.resolve" => rpc_handlers::handle_state_resolve(&rpc_ctx),
         "state.diff" => rpc_handlers::handle_state_diff(&rpc_ctx),
         "policy.grant.explain" => rpc_handlers::handle_policy_grant_explain(&rpc_ctx),

@@ -1075,6 +1075,11 @@
       "id": "merge-pr-2426",
       "summary": "Merge PR #2426 (#2415 eval judge timeouts and linked-worktree gates) preserving all 12 commits",
       "input_digest": "sha256:79c7fbf5a6425a7491cd0bc05accc97f34ce1674d4f949ceed9134ac1cc3e4af"
+    },
+    {
+      "id": "merge-pr-2469",
+      "summary": "Merge PR #2469 (Wave 1: #2445 remote todo parity, #2458 discover, #2464 intent intake) preserving all 8 commits",
+      "input_digest": "sha256:560121c7442eeaeac06587fe04963b49937714fe32ba1b7f85eca296dcc057f3"
     }
   ],
   "intents": {

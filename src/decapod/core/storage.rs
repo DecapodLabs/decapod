@@ -17,6 +17,16 @@ pub struct Task {
     pub priority: String,
     pub category: String,
     pub tags: Vec<String>,
+    #[serde(default, rename = "ref")]
+    pub r#ref: String,
+    #[serde(default)]
+    pub component: String,
+    #[serde(default)]
+    pub depends_on: Vec<String>,
+    #[serde(default)]
+    pub blocks: Vec<String>,
+    #[serde(default)]
+    pub intent_anchor: String,
     #[serde(with = "crate::core::time::serde_utc")]
     pub created_at: OffsetDateTime,
     #[serde(with = "crate::core::time::serde_utc")]

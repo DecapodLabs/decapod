@@ -5,8 +5,8 @@ use crate::core::error::DecapodError;
 use crate::core::governance_document::{self, GOVERNANCE_PATH};
 use crate::core::observability_projections::qualification::{
     AuthorityEvidenceClass, BoundedCoverage, EndpointSemantics, TotalsSemantics,
-    build_bounded_coverage, build_endpoint_semantics, resolve_and_validate_backend_profile,
-    validate_requested_schema_version,
+    apply_remote_task_read_outcome, build_bounded_coverage, build_endpoint_semantics,
+    resolve_and_validate_backend_profile, validate_requested_schema_version,
 };
 use crate::core::observability_projections::snapshot::{
     OBSERVE_SCHEMA_VERSION, ObservationSnapshot, capture_observation_with, is_cloud_backend,
@@ -94,6 +94,8 @@ pub struct TimelineEntry {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub intent_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub external_intent_uri: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lease_generation: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub policy_revision: Option<String>,
@@ -175,6 +177,8 @@ pub struct ActivityTimelineProjection {
     pub integrity_findings: Vec<TimelineIntegrityFinding>,
     pub entries: Vec<TimelineEntry>,
     pub objective_evidence_graph: Vec<ObjectiveEvidenceEdge>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub task_external_intent_uris: BTreeMap<String, String>,
     pub cursor: TimelineCursor,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub history_markers: Option<TimelineHistoryMarkers>,
@@ -355,7 +359,8 @@ pub fn project_activity_timeline(
                     .and_then(|t| serde_json::from_value::<TrajectoryArtifact>(t.clone()).ok())
             });
         let observed_path = load_observed_path_judgment(root);
-        let tasks = read_tasks_readonly_for_backend(data_root, is_cloud, 256);
+        let tasks_outcome = read_tasks_readonly_for_backend(root, data_root, is_cloud, 256);
+        let tasks = tasks_outcome.tasks.clone();
 
         let events_page = if is_cloud {
             None
@@ -369,10 +374,18 @@ pub fn project_activity_timeline(
             project_events_read_only(data_root, &ev_query).ok()
         };
 
-        Ok((doc, raw_gov, traj, observed_path, tasks, events_page))
+        Ok((
+            doc,
+            raw_gov,
+            traj,
+            observed_path,
+            tasks,
+            tasks_outcome,
+            events_page,
+        ))
     })?;
 
-    let (doc, raw_gov, traj, observed_path, tasks, events_page) = inner;
+    let (doc, raw_gov, traj, observed_path, tasks, tasks_outcome, events_page) = inner;
     let mut findings = Vec::new();
     let mut entries = Vec::new();
     let mut seq_counter: u64 = 1;
@@ -432,6 +445,7 @@ pub fn project_activity_timeline(
             source_ref: format!("{GOVERNANCE_PATH}#/sections/trajectory/original_intent"),
             temporal: Some(declared_temporal()),
             lineage: None,
+            external_intent_uri: None,
         });
         seq_counter += 1;
 
@@ -454,6 +468,7 @@ pub fn project_activity_timeline(
                 source_ref: format!("{GOVERNANCE_PATH}#/sections/trajectory/derived_intent"),
                 temporal: Some(declared_temporal()),
                 lineage: None,
+                external_intent_uri: None,
             });
             seq_counter += 1;
         }
@@ -504,6 +519,7 @@ pub fn project_activity_timeline(
                 ),
                 temporal: Some(declared_temporal()),
                 lineage: None,
+                external_intent_uri: None,
             });
             seq_counter += 1;
         }
@@ -591,6 +607,7 @@ pub fn project_activity_timeline(
                     task_revision: None,
                     custody_generation: binding_lease,
                 }),
+                external_intent_uri: None,
             });
             seq_counter += 1;
         }
@@ -734,6 +751,7 @@ pub fn project_activity_timeline(
                     task_revision: task_rev,
                     custody_generation: custody_gen,
                 }),
+                external_intent_uri: None,
             });
             seq_counter += 1;
         }
@@ -801,6 +819,7 @@ pub fn project_activity_timeline(
                         task_revision: None,
                         custody_generation: None,
                     }),
+                    external_intent_uri: None,
                 });
                 seq_counter += 1;
             }
@@ -871,6 +890,7 @@ pub fn project_activity_timeline(
             source_ref: format!("{GOVERNANCE_PATH}#/sections/validation"),
             temporal: Some(declared_temporal()),
             lineage: None,
+            external_intent_uri: None,
         });
     }
 
@@ -1004,7 +1024,7 @@ pub fn project_activity_timeline(
     } else {
         TotalsSemantics::Exact
     };
-    let coverage = build_bounded_coverage(
+    let mut coverage = build_bounded_coverage(
         &snapshot,
         format!("stream:{stream}"),
         entries.len(),
@@ -1016,6 +1036,23 @@ pub fn project_activity_timeline(
         totals_semantics,
         has_more,
     );
+    apply_remote_task_read_outcome(&mut coverage, &tasks_outcome, &snapshot.repository.repo_id);
+
+    let task_external_intent_uris: BTreeMap<String, String> = tasks
+        .iter()
+        .filter_map(|t| {
+            crate::core::intent_intake::try_extract_external_intent_uri(&t.r#ref)
+                .map(|parsed| (t.id.clone(), parsed.canonical_uri))
+        })
+        .collect();
+    for entry in &mut entries {
+        if entry.external_intent_uri.is_none()
+            && let Some(ref tid) = entry.task_id
+            && let Some(uri) = task_external_intent_uris.get(tid)
+        {
+            entry.external_intent_uri = Some(uri.clone());
+        }
+    }
 
     Ok(ActivityTimelineProjection {
         schema_version: OBSERVE_SCHEMA_VERSION.to_string(),
@@ -1031,6 +1068,7 @@ pub fn project_activity_timeline(
         integrity_findings: findings,
         entries,
         objective_evidence_graph,
+        task_external_intent_uris,
         cursor,
         history_markers,
     })

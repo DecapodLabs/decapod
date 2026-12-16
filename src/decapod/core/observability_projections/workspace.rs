@@ -9,8 +9,8 @@ use crate::core::fleet_coord::{
 use crate::core::governance_document::{self, GOVERNANCE_PATH};
 use crate::core::observability_projections::qualification::{
     AuthorityEvidenceClass, BoundedCoverage, EndpointSemantics, TotalsSemantics,
-    build_bounded_coverage, build_endpoint_semantics, resolve_and_validate_backend_profile,
-    validate_requested_schema_version,
+    apply_remote_task_read_outcome, build_bounded_coverage, build_endpoint_semantics,
+    resolve_and_validate_backend_profile, validate_requested_schema_version,
 };
 use crate::core::observability_projections::snapshot::{
     DEFAULT_MAX_ANCHOR_BYTES, DEFAULT_MAX_INVENTORY_FILES, LiveWorkspaceInventory,
@@ -345,7 +345,8 @@ pub fn project_workspace_observation(
     let (snapshot, inner) = capture_observation_with(repo_root, |root, data_root| {
         let doc = governance_document::load(root).ok().flatten();
         let traj = trajectory::load_trajectory_cookie(root).ok().flatten();
-        let tasks = read_tasks_readonly_for_backend(data_root, is_cloud, 256);
+        let tasks_outcome = read_tasks_readonly_for_backend(root, data_root, is_cloud, 256);
+        let tasks = tasks_outcome.tasks.clone();
         let worktrees = project_worktrees_read_only(
             root,
             &WorktreeProjectionQuery {
@@ -356,10 +357,10 @@ pub fn project_workspace_observation(
         )
         .map(|p| p.items)
         .unwrap_or_default();
-        Ok((doc, traj, tasks, worktrees))
+        Ok((doc, traj, tasks, tasks_outcome, worktrees))
     })?;
 
-    let (doc, traj, tasks, worktrees) = inner;
+    let (doc, traj, tasks, tasks_outcome, worktrees) = inner;
     let inventory = enumerate_live_workspace_inventory(
         repo_root,
         &snapshot.snapshot_id,
@@ -657,7 +658,7 @@ pub fn project_workspace_observation(
         "decapod::core::workspace + fleet_coord + git",
         AuthorityEvidenceClass::RecordedObservation,
     );
-    let coverage = build_bounded_coverage(
+    let mut coverage = build_bounded_coverage(
         &snapshot,
         "workspace_inventory",
         inventory.returned_count,
@@ -673,6 +674,7 @@ pub fn project_workspace_observation(
         },
         inventory.has_more,
     );
+    apply_remote_task_read_outcome(&mut coverage, &tasks_outcome, &snapshot.repository.repo_id);
 
     Ok(WorkspaceObservationProjection {
         schema_version: OBSERVE_SCHEMA_VERSION.to_string(),

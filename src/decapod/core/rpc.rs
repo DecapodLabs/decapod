@@ -186,6 +186,36 @@ pub struct TodoAddParams {
     pub parent: Option<String>,
     #[serde(default)]
     pub one_shot: i32,
+    #[serde(default)]
+    pub external_intent_uri: Option<String>,
+    #[serde(default)]
+    pub sync_policy: Option<String>,
+}
+
+/// Fail-closed intent intake (`decapod.intent.intake.v1`) with optional bound task creation (#2464).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct IntentIntakeParams {
+    pub external_intent_uri: String,
+    pub prompt_text: String,
+    #[serde(default)]
+    pub submitted_by_principal: Option<String>,
+    #[serde(default)]
+    pub sync_policy: Option<String>,
+    #[serde(default)]
+    pub create_task: bool,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub description: Option<String>,
+    #[serde(default = "default_todo_priority")]
+    pub priority: String,
+    #[serde(default)]
+    pub tags: String,
+    #[serde(default)]
+    pub scope: String,
+    #[serde(default)]
+    pub dir: Option<String>,
 }
 
 fn default_todo_priority() -> String {
@@ -1831,6 +1861,12 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "intent.intake".to_string(),
+                description: "Validate and admit a vendor-neutral external intent URI (decapod.intent.intake.v1) with fail-closed prompt-safety evaluation and optional task binding (#2464)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "validate.run".to_string(),
                 description: "Run deterministic validation gates".to_string(),
                 stability: "stable".to_string(),
@@ -2218,6 +2254,12 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
             Capability {
                 name: "observe.evidence_ref".to_string(),
                 description: "Read-only bounded logical evidence reference and historical accepted-branch revision resolution with fail-closed scope/authority checks (#2127)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "observe.discover".to_string(),
+                description: "Read-only zero-egress committed-tree repository discovery of languages, build systems, CI, IaC, migrations, API specs, secret key names, and baseline static CBOM (#2458)".to_string(),
                 stability: "beta".to_string(),
                 cost: "low".to_string(),
             },

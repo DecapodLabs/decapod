@@ -359,6 +359,12 @@ rpc_catalog![
         description: "Inspect recorded intent, living-spec references and advisory change impact",
     },
     OpMeta {
+        op: "intent.intake",
+        read_only: false,
+        session_required: true,
+        description: "Validate and admit an external intent URI (decapod.intent.intake.v1) with fail-closed prompt-safety evaluation and optional task binding (#2464)",
+    },
+    OpMeta {
         op: "schema.get",
         read_only: true,
         session_required: false,
@@ -633,6 +639,12 @@ rpc_catalog![
         read_only: true,
         session_required: false,
         description: "Read-only bounded logical evidence reference and historical accepted-branch revision resolution without granting authority or proof (#2127)",
+    },
+    OpMeta {
+        op: "observe.discover",
+        read_only: true,
+        session_required: false,
+        description: "Read-only zero-egress committed-tree repository discovery anchored to (repo_id, commit_sha, hash_alg, branch, tag) (#2458)",
     },
     OpMeta {
         op: "state.resolve",

@@ -27,13 +27,14 @@ use crate::core::error::DecapodError;
 use crate::core::governance_document::{self, GovernanceDocument};
 use crate::core::observability_projections::qualification::{
     AuthorityEvidenceClass, BoundedCoverage, EndpointSemantics, TotalsSemantics,
-    build_bounded_coverage, build_endpoint_semantics, resolve_and_validate_backend_profile,
-    validate_requested_schema_version,
+    apply_remote_task_read_outcome, build_bounded_coverage, build_endpoint_semantics,
+    resolve_and_validate_backend_profile, validate_requested_schema_version,
 };
 use crate::core::observability_projections::snapshot::{
-    OBSERVE_SCHEMA_VERSION, ObservationSnapshot, TaskRecordView, capture_observation_with,
-    is_cloud_backend, load_raw_governance_json_readonly, open_sqlite_readonly,
-    read_tasks_readonly_for_backend, run_git_readonly, run_git_stdout_trimmed, sha256_hex,
+    OBSERVE_SCHEMA_VERSION, ObservationSnapshot, ReadonlyTaskReadOutcome, TaskRecordView,
+    capture_observation_with, is_cloud_backend, load_raw_governance_json_readonly,
+    open_sqlite_readonly, read_tasks_readonly_for_backend, run_git_readonly,
+    run_git_stdout_trimmed, sha256_hex,
 };
 use crate::core::observability_projections::specs::{
     PaginationMetadata, ReceiptIntegrityProjection, extract_intent_lineage,
@@ -736,6 +737,7 @@ struct MidReadOutput {
     human_deps: Vec<ActionableHumanDependency>,
     non_human: NonHumanWorkSummary,
     epistemic: SupervisoryEpistemicSummary,
+    tasks_outcome: ReadonlyTaskReadOutcome,
 }
 
 fn query_sqlite_facts(
@@ -2236,8 +2238,8 @@ pub fn project_supervisory_reentry(
         }
 
         // 4. Classify tasks for non-human summary and collect governance human dependencies.
-        let tasks = read_tasks_readonly_for_backend(data_root, is_cloud, 512);
-        classify_tasks_for_summary(&tasks, &mut sql_facts.non_human);
+        let tasks_outcome = read_tasks_readonly_for_backend(root, data_root, is_cloud, 512);
+        classify_tasks_for_summary(&tasks_outcome.tasks, &mut sql_facts.non_human);
         collect_governance_human_dependencies(
             &GovernanceDependencyInputs {
                 doc: current_doc.as_ref(),
@@ -2313,6 +2315,7 @@ pub fn project_supervisory_reentry(
             human_deps: deduped_human_deps,
             non_human: sql_facts.non_human,
             epistemic,
+            tasks_outcome,
         })
     })?;
 
@@ -2369,7 +2372,7 @@ pub fn project_supervisory_reentry(
     let total_items = decisions_pagination.total + human_deps_pagination.total;
     let returned_items = decisions_page.len() + human_deps_page.len();
     let has_more = decisions_pagination.has_more || human_deps_pagination.has_more;
-    let coverage = build_bounded_coverage(
+    let mut coverage = build_bounded_coverage(
         &snapshot,
         "supervisory_reentry",
         returned_items,
@@ -2380,6 +2383,11 @@ pub fn project_supervisory_reentry(
             TotalsSemantics::Exact
         },
         has_more,
+    );
+    apply_remote_task_read_outcome(
+        &mut coverage,
+        &mid.tasks_outcome,
+        &snapshot.repository.repo_id,
     );
 
     Ok(SupervisoryReentryProjection {
