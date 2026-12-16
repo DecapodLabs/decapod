@@ -1065,6 +1065,11 @@
       "id": "activate-2159-release-glibc",
       "summary": "Activate #2159 release.yml pinning ubuntu-22.04 and verifying GLIBC_2.36 / Debian 12 smoke test (sha256:58fc4e99)",
       "input_digest": "sha256:f648a2a8e147fa80c6b775e7a5e7bc0ac01007dc3dc56ee5f6b84dfe1df5789a"
+    },
+    {
+      "id": "activate-2314-carrier-bash32",
+      "summary": "Activate #2314 Bash 3.2-safe non-commit base rejection in source-ci-profile action layered on #2241 (sha256:122c3553)",
+      "input_digest": "sha256:84592de8490d170bdf9cb73e99a56320a33d833f8151eee53ca3494c14279076"
     }
   ],
   "intents": {
