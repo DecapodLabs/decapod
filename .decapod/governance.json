@@ -1187,6 +1187,11 @@
       "id": "lock-dactyl-db-0290",
       "summary": "Lock dactyl-db 0.29.0 from crates.io in Cargo.lock",
       "input_digest": "sha256:a6aafa990d78e842992fddd25a7f5b9976fff5fdc035cec5ef59b98394d14918"
+    },
+    {
+      "id": "sync-module-bazel-lock-dactyl-0290",
+      "summary": "Sync MODULE.bazel.lock for dactyl-db 0.29.0 via bazel mod deps --lockfile_mode=update",
+      "input_digest": "sha256:af3a5ba960a8e680b2b92f872315a1f8049bed853a7bc16b5f142504dd444a73"
     }
   ],
   "intents": {
