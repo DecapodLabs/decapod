@@ -755,6 +755,18 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
                 "cloud" => {
                     writeln!(file, "\n{}", cloud_admin_command_contract())?;
                 }
+                "group" => {
+                    writeln!(file, "\n{}", federation_group_command_contract())?;
+                }
+                "supply-chain" => {
+                    writeln!(file, "\n{}", supply_chain_command_contract())?;
+                }
+                "fleet" => {
+                    writeln!(file, "\n{}", fleet_workforce_command_contract())?;
+                }
+                "delivery" => {
+                    writeln!(file, "\n{}", delivery_execution_command_contract())?;
+                }
                 _ => {}
             }
             writeln!(file)?;
@@ -815,6 +827,11 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
             legacy_todo_recovery_config_contract().trim_end()
         )?;
         writeln!(file, "\n{}", security_config_contract().trim_end())?;
+        writeln!(
+            file,
+            "\n{}",
+            supply_chain_and_delivery_config_contract().trim_end()
+        )?;
     }
 
     Ok(())
@@ -1459,4 +1476,45 @@ fn security_config_contract() -> &'static str {
 - `oci_image`: optional default OCI image for `oci_confined`.
 
 Accepted base policy is authoritative: candidate branches cannot weaken `security.enforcement_profile`, disable `require_causal_witness` or `require_forge_protection`, remove required action classes, widen `allowed_egress_hosts` or `allowed_write_subpaths`, weaken `custody.isolation`, remove `governance.protected_paths` / `governance.approval_categories`, or add `governance.rbac.validation_bypass_roles`."#
+}
+
+fn federation_group_command_contract() -> &'static str {
+    r#"### Federated Repository Groups (`decapod group`, `#2448`)
+
+- **Manifest (`decapod.federation.group.v1`):** Deterministic TOML/JSON manifest (`decapod-group.toml`, `.decapod/federation-group.toml`, or JSON parity, plus optional offline Ed25519-signed bundle verification) declaring member repositories, typed cross-repo edges (`contract`, `artifact`, `iac`, `runtime`), and ordered `release_trains`.
+- **Zero-Egress Read-Only Discovery:** `decapod group init|discover|status` scans local workspace checkouts strictly read-only, recording independent per-repo `(repo_id, commit_sha, hash_alg, branch, tag, tree_sha)` watermarks with `atomic_global_snapshot: false` and explicit `unobserved`/`stale` disclosures.
+- **Bounded Cross-Repo Inquisition:** `decapod group convergence|blast-radius|lineage` (RPC: `observe.group.convergence`, `observe.group.blast_radius`, `observe.group.lineage`) evaluate cross-repo drift, release-train stage readiness, and transitive impact across at most 4 hops.
+- **Non-Spoofing Provenance & Receipts:** Canonical `xrepo:<canonical_repo_id>:<kind>:<id>[@<sha256>]` refs and `decapod group verify-receipt` (RPC: `group.verify_receipt`) enforce `grants_downstream_readiness: false`; upstream receipts act strictly as input preconditions and never weaken downstream `decapod validate` or `CompositionalAuthority`."#
+}
+
+fn supply_chain_command_contract() -> &'static str {
+    r#"### Supply-Chain SBOM, Provenance & Runtime Digest Verification (`decapod supply-chain`, `#2451`)
+
+- **Zero-Egress Static SBOM (`supply_chain.sbom.v1`):** `decapod supply-chain sbom` (RPC: `observe.supply_chain`) performs a local-only read of `Cargo.lock`, `go.sum`, `package-lock.json`, and `Dockerfile` / `.decapod/managed/Dockerfile.decapod` digest pins, emitting bounded (`<= 256 KiB`) `ObservationUnitRequest` envelopes.
+- **Non-Collapsing 7-State Provenance Taxonomy:** `unverified_source_only`, `lockfile_sbom_only`, `build_witnessed`, `slsa_cosign_verified`, `runtime_digest_matched`, `runtime_drift_detected`, and `runtime_unobserved`. Missing, expired, or unverified provenance never upgrades to verified.
+- **Verification & Runtime Binding:** `decapod supply-chain verify|attest|bind-runtime|policy-check` (RPC: `supply_chain.verify`, `supply_chain.bind_runtime`) verify SLSA/in-toto/Sigstore envelopes, match expected vs observed runtime workload digests, and enforce repo-local `[supply_chain]` validation gates."#
+}
+
+fn fleet_workforce_command_contract() -> &'static str {
+    r#"### Heterogeneous Agent Fleet Custody & Zero-Transcript Handoffs (`decapod fleet`, `#2455`)
+
+- **Fleet Projection & Drift Receipts:** `decapod.fleet-projection.v1` binds harness-agnostic agent/reviewer presence to worktrees, leases, intent anchors, and consumed capsules; `decapod fleet capsule-drift` (RPC: `fleet.capsule_drift`) emits `ContextCapsuleDriftReceipt` (`decapod.context-capsule-drift.v1`) surfacing base-commit, living-spec, policy, and interface drift explicitly.
+- **Anti-Flattening `FleetDispute` Arena:** Conflicting claims, leases, or counterexamples on `(repo_id, candidate_sha, requirement_id)` preserve all competing positions without silent overwrite; resolution requires independent execution or distinct human adjudication (`DISPUTE_SELF_ADJUDICATION_FORBIDDEN`).
+- **Bounded Zero-Transcript Handoffs (`decapod.handoff-envelope.v2`):** `decapod fleet handoff-compile|handoff-verify` (RPC: `fleet.handoff.verify`) enforce `<= 256 KiB`, atomic `Yielded` lease-generation fencing (`next_minimum_lease_generation = source + 1`), strict `DelegationGrant` narrowing, zero raw conversation transcripts or secrets, and SHA-256 tamper verification.
+- **Postmortem Proposals (`decapod.postmortem.v1`):** `decapod fleet postmortem` (RPC: `fleet.postmortem.propose`) emits proposal-only (`auto_applied: false`) links to regression counterexamples, living-spec diff proposals, and remediation todos."#
+}
+
+fn delivery_execution_command_contract() -> &'static str {
+    r#"### Tri-Mode Delivery Policy, Lifecycle Hooks & BYO Executor Contract (`decapod delivery`, `#2457`)
+
+- **Tri-Mode Policy (`decapod.delivery.policy.v1`):** `decapod delivery policy-eval` (RPC: `delivery.policy.evaluate`) resolves per-`(repo, branch/tag pattern, environment)` delivery posture: `observe_only` (fail-closed default refusing all execution verbs with `DELIVERY_EXECUTION_DISABLED`), `operator_governed_execute` (authorized RBAC/step-up human operators + unexpired exact-SHA `decapod validate` proof + `action.admit`), and `autonomous_hook_delivery` (signed idempotent `decapod.delivery-hook.v1` envelopes strictly after deterministic proof verification, with instant kill-switch fallback to `observe_only`).
+- **BYO-Tooling Executor Contract (`decapod.delivery.executor.v1`):** `decapod delivery dispatch|readback` (RPC: `delivery.executor.dispatch`, `delivery.readback.reconcile`) standardize the 5-verb interface (`observe`, `plan`, `execute`, `abort_or_rollback`, `readback`), scrub ambient secret environment variables, and fail ambiguous readbacks closed to `unknown_outcome`.
+- **Hash-Chained Receipts (`decapod.delivery.receipt.v1`):** `decapod delivery verify-receipts` (RPC: `delivery.receipt.verify`) verifies unbroken SHA-256 receipt chains and enforces `grants_readiness: false` on every record."#
+}
+
+fn supply_chain_and_delivery_config_contract() -> &'static str {
+    r#"## Supply-Chain (`[supply_chain]`) and Delivery (`[delivery]`) Policy Sections
+
+- **`[supply_chain]` (`#2451`):** Optional repo-local validation gates (`enabled`, `denied_licenses`, `max_cve_severity` requiring signed VEX exceptions, `require_pinned_dockerfile_digests`, `required_provenance_tiers` per release branch/tag pattern, `provenance_file`, `runtime_binding_file`, `trusted_public_key_hex`). Evaluated during `decapod validate` when `enabled = true`.
+- **`[delivery]` (`#2457`):** Optional repo-local `decapod.delivery.policy.v1` declaration (`default_mode` must remain `observe_only`, `global_kill_switch`, and scoped `rules[]` per `(repo_id, ref_pattern, environment)`)."#
 }

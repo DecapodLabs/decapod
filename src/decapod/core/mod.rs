@@ -173,4 +173,8 @@ pub mod library_seam;
 #[cfg(unix)]
 pub(crate) mod local_socket;
 
+pub mod delivery_execution;
+pub mod federation_group;
+pub mod fleet_workforce;
 pub mod readiness_assessment;
+pub mod supply_chain;

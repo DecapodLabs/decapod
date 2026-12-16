@@ -1,3 +1,18 @@
+## Wave 4 Non-Spoofing, Fail-Closed Provenance, Anti-Flattening Dispute, and Delivery Execution Boundaries (#2448, #2451, #2455, #2457)
+
+- **Cross-Repo Non-Spoofing & Zero-Write Isolation (`#2448`, `src/decapod/core/federation_group.rs`)**:
+  - `FederationGroupManifest::validate` rejects `atomic_global_snapshot = true` (`ATOMIC_GLOBAL_SNAPSHOT_FORBIDDEN`), parent path traversal in `local_path`, self-loops, and hop bounds outside `1..=4` (`FEDERATION_HOP_LIMIT_EXCEEDED`).
+  - `verify_cross_repo_receipt_ref` fails closed with `XREPO_AUTHORITY_SPOOFING_REJECTED` whenever `grants_downstream_readiness = true`, rejects self-receipts (`XREPO_SELF_RECEIPT_REJECTED`), and strictly bounds verified upstream receipts as non-authorizing input preconditions (`grants_downstream_readiness = false`, `weakens_downstream_validate = false`, `weakens_compositional_authority = false`).
+- **Honest Non-Collapsing Supply-Chain Provenance (`#2451`, `src/decapod/core/supply_chain.rs`)**:
+  - `verify_provenance` never promotes missing, unsigned, expired, anchor-drifted, or key-mismatched provenance envelopes to `SlsaCosignVerified`.
+  - `verify_runtime_digest` refuses to upgrade matching digest strings to `RuntimeDigestMatched` when upstream provenance is `UnverifiedSourceOnly` or `LockfileSbomOnly`, preserves `RuntimeUnobserved` on absent digests, and flags `RuntimeDriftDetected` on mismatches.
+  - `evaluate_supply_chain_policy` enforces denied SPDX licenses, unpinned Dockerfile base images, required provenance tiers per branch/tag, and CVE severity ceilings where only cryptographically signed VEX (`signed = true` + valid 64-hex `signature_sha256` + `not_affected`/`fixed`) may waive a CVE.
+- **Anti-Flattening Disputes & Bounded Zero-Transcript Handoffs (`#2455`, `src/decapod/core/fleet_workforce.rs`)**:
+  - `FleetDisputeArena` rejects silent claim overwrites across principals (`DISPUTE_FLATTENING_FORBIDDEN`) and rejects self-adjudication by any disputing principal (`DISPUTE_SELF_ADJUDICATION_FORBIDDEN`), requiring an independent executor or distinct human adjudicator bound to exact `candidate_sha`.
+  - `compile_handoff_envelope_v2` and `verify_handoff_envelope_v2` enforce `<= 256 KiB` (`HANDOFF_SIZE_EXCEEDED`), `LeaseLifecycle::Yielded` (`HANDOFF_LEASE_NOT_YIELDED`), monotonic `next_minimum_lease_generation = source + 1` (`HANDOFF_LEASE_FENCE_INVALID`), strict `DelegationGrant` subset narrowing (`DELEGATION_WIDENING_FORBIDDEN`), zero raw chat transcripts (`HANDOFF_TRANSCRIPT_FORBIDDEN`), zero unredacted secrets (`HANDOFF_SECRET_LEAK_FORBIDDEN`), and exact SHA-256 tamper integrity (`HANDOFF_DIGEST_MISMATCH`).
+- **Fail-Closed Tri-Mode Delivery, Instant Kill-Switch & Credential Scrubbing (`#2457`, `src/decapod/core/delivery_execution.rs`)**:
+  - `DeliveryPolicyV1` requires `default_mode = ObserveOnly` (`DELIVERY_POLICY_DEFAULT_MUST_BE_OBSERVE_ONLY`), refuses mutating execution verbs in `ObserveOnly` or under active rule/global kill-switches with `DELIVERY_EXECUTION_DISABLED`, rejects self-certified proofs (`DELIVERY_SELF_CERTIFICATION_FORBIDDEN`), enforces exact `(repo_id, commit_sha, hash_alg, branch, tag)` + unexpired `decapod validate` proof + `ActionAdmissionRef` + RBAC/step-up auth for `OperatorGovernedExecute`, scrubs ambient secret environment keys (`scrub_executor_environment`) and plaintext secret parameters (`DELIVERY_PLAINTEXT_SECRET_FORBIDDEN`), fails ambiguous transport readbacks closed to `DeliveryReceiptOutcome::UnknownOutcome`, and rejects `grants_readiness = true` on hash-chained delivery receipts (`DELIVERY_RECEIPT_READINESS_SPOOFING`).
+
 ## Deterministic Verification Lane Anti-Self-Authorization, Provider Fail-Closed & Non-Conflation Boundaries (#2380, #2381, #2382)
 
 - **Fail-closed anti-self-authorization (`src/decapod/core/deterministic_verification.rs::evaluate_verification_run`, `run_verification_obligation_with_provider`)**:
@@ -1872,8 +1887,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `436df767e85df92b9af1fbf4125c46be4ceafd1e85b16352efa8eb5253158338`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (322 files), `tests/` (327 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

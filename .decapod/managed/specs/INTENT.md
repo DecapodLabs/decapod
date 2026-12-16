@@ -1,3 +1,12 @@
+## Federated Repo-Group Inquisition, Repo-Local Supply-Chain Provenance, Heterogeneous Agent Fleet Custody, and Tri-Mode Delivery Execution (#2448, #2451, #2455, #2457)
+
+Extends Decapod's open-source local-first governance kernel across four cohesive multi-repository, supply-chain, workforce, and delivery boundaries while preserving strict per-repository custody and zero self-certification:
+
+- **Federated Repository Groups & Cross-Repo Inquisition (`#2448`, `src/decapod/core/federation_group.rs`, `src/decapod/plugins/federation.rs`)**: Introduces deterministic TOML/JSON `decapod.federation.group.v1` manifests (with optional offline Ed25519-signed bundle parity), zero-egress read-only local discovery capturing independent per-repo `(repo_id, commit_sha, hash_alg, branch, tag, tree_sha)` watermarks with `atomic_global_snapshot: false` and explicit `unobserved`/`stale` disclosures, bounded `<= 4` hop read-only projections (`observe.group.convergence`, `observe.group.blast_radius`, `observe.group.lineage`), canonical `xrepo:<canonical_repo_id>:<kind>:<id>[@<sha256>]` provenance refs, and non-spoofing `CrossRepoReceiptRef` verification (`grants_downstream_readiness: false`).
+- **Repo-Local Supply-Chain SBOM, Provenance & Runtime-Digest Verification (`#2451`, `src/decapod/core/supply_chain.rs`, `src/decapod/core/validate.rs`)**: Introduces zero-egress static inventory over `Cargo.lock`, `go.sum`, `package-lock.json`, and `Dockerfile` pins (`supply_chain.sbom.v1`), SLSA/in-toto/Sigstore + `KernelExecutionWitness` envelope verification (`supply_chain.provenance.v1`), runtime-digest verification (`supply_chain.runtime_digest.v1` / `supply_chain.runtime_binding.v1`) enforcing a non-collapsing 7-state taxonomy (`unverified_source_only`, `lockfile_sbom_only`, `build_witnessed`, `slsa_cosign_verified`, `runtime_digest_matched`, `runtime_drift_detected`, `runtime_unobserved`), bounded `<= 256 KiB` observation units (`observe.supply_chain`), and opt-in `.decapod/config.toml` `[supply_chain]` validation gates.
+- **Heterogeneous Agent Fleet Custody, Drift Receipts, Dispute Arena & Zero-Transcript Handoffs (`#2455`, `src/decapod/core/fleet_workforce.rs`)**: Introduces harness-agnostic `FleetPresence` projections (`decapod.fleet-projection.v1`), explicit `ContextCapsuleDriftReceipt` (`decapod.context-capsule-drift.v1`) detection across base-commit, living-spec, policy, and interface changes, an anti-flattening `FleetDispute` arena preserving all conflicting claims/leases/counterexamples until independent execution or scoped human adjudication, bounded `<= 256 KiB` zero-transcript `decapod.handoff-envelope.v2` compilation/verification with atomic `Yielded` lease-generation fencing and narrowed `DelegationGrant`, and proposal-only `decapod.postmortem.v1` generation.
+- **Tri-Mode Delivery Policy, Lifecycle Hooks & BYO-Tooling Executor Contract (`#2457`, `src/decapod/core/delivery_execution.rs`)**: Introduces `decapod.delivery.policy.v1` supporting fail-closed `observe_only` default (`DELIVERY_EXECUTION_DISABLED`), `operator_governed_execute` (authorized RBAC/step-up human operators + unexpired exact-SHA `decapod validate` proof + `action.admit`), and `autonomous_hook_delivery` (signed idempotent `decapod.delivery-hook.v1` envelopes with instant kill-switch fallback to `observe_only`), alongside the provider-neutral 5-verb BYO executor contract (`decapod.delivery.executor.v1`: `observe`, `plan`, `execute`, `abort_or_rollback`, `readback`), ambient secret scrubbing, fail-closed `unknown_outcome` readback reconciliation, and hash-chained `decapod.delivery.receipt.v1` ledgers (`grants_readiness: false`).
+
 ## Bound MCP schema discovery (#2033)
 
 A host may request only the known tool schemas relevant to its current task.
@@ -1804,16 +1813,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 718 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (318), `tests/` (326)
-- Core modules: 177 | Workflows: 10 | Integration targets: 207
+- Tracked significant codebase files: 723 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (322), `tests/` (327)
+- Core modules: 181 | Workflows: 10 | Integration targets: 208
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `436df767e85df92b9af1fbf4125c46be4ceafd1e85b16352efa8eb5253158338`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (322 files), `tests/` (327 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

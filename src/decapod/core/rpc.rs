@@ -1292,6 +1292,123 @@ pub struct CloudUpgradesParams {
     pub upgrade_id: Option<String>,
 }
 
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ObserveGroupConvergenceParams {
+    #[serde(default)]
+    pub manifest_path: Option<String>,
+    #[serde(default)]
+    pub workspace_root: Option<String>,
+    #[serde(default)]
+    pub observed_edge_pins: std::collections::BTreeMap<String, String>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ObserveGroupBlastRadiusParams {
+    pub repo: String,
+    #[serde(default)]
+    pub max_hops: Option<usize>,
+    #[serde(default)]
+    pub manifest_path: Option<String>,
+    #[serde(default)]
+    pub workspace_root: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ObserveGroupLineageParams {
+    pub repo: String,
+    #[serde(default)]
+    pub max_hops: Option<usize>,
+    #[serde(default)]
+    pub manifest_path: Option<String>,
+    #[serde(default)]
+    pub workspace_root: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct GroupVerifyReceiptParams {
+    pub receipt: crate::core::federation_group::CrossRepoReceiptRef,
+    #[serde(default)]
+    pub upstream_payload_utf8: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ObserveSupplyChainParams {
+    #[serde(default)]
+    pub dir: Option<String>,
+    #[serde(default)]
+    pub repo_id: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct SupplyChainVerifyParams {
+    pub provenance: crate::core::supply_chain::SupplyChainProvenanceV1,
+    pub expected_anchor: crate::core::supply_chain::SupplyChainRepoAnchor,
+    #[serde(default)]
+    pub trusted_public_key_hex: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct SupplyChainBindRuntimeParams {
+    pub binding: crate::core::supply_chain::SupplyChainRuntimeDigestV1,
+    pub expected_anchor: crate::core::supply_chain::SupplyChainRepoAnchor,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct FleetCapsuleDriftParams {
+    pub hydrated: crate::core::fleet_workforce::HydratedCapsuleSnapshot,
+    pub current: crate::core::fleet_workforce::CurrentRepoContextState,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct FleetHandoffVerifyParams {
+    pub envelope: crate::core::fleet_workforce::HandoffEnvelopeV2,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct FleetPostmortemProposeParams {
+    pub incident: crate::core::fleet_workforce::IncidentRootCauseBundle,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct DeliveryPolicyEvaluateParams {
+    pub policy: crate::core::delivery_execution::DeliveryPolicyV1,
+    pub anchor: crate::core::delivery_execution::DeliveryRepoAnchor,
+    pub environment: String,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct DeliveryExecutorDispatchParams {
+    pub policy: crate::core::delivery_execution::DeliveryPolicyV1,
+    pub request: crate::core::delivery_execution::DeliveryExecutionRequest,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct DeliveryReadbackReconcileParams {
+    pub expected_anchor: crate::core::delivery_execution::DeliveryRepoAnchor,
+    #[serde(default)]
+    pub expected_artifact_digest: Option<String>,
+    pub observation: crate::core::delivery_execution::ReadbackTransportObservation,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct DeliveryReceiptVerifyParams {
+    pub receipts: Vec<crate::core::delivery_execution::DeliveryReceiptV1>,
+}
+
 pub fn default_request_id() -> String {
     crate::core::ulid::new_ulid()
 }
@@ -2222,6 +2339,90 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "observe.group.convergence".to_string(),
+                description: "Read-only local-first cross-repo contract convergence and release-train stage evaluation with independent per-repo watermarks (#2448)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "observe.group.blast_radius".to_string(),
+                description: "Read-only bounded (<= 4 hops) transitive cross-repo impact projection (#2448)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "observe.group.lineage".to_string(),
+                description: "Read-only bounded (<= 4 hops) upstream/downstream cross-repo dependency lineage projection (#2448)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "group.verify_receipt".to_string(),
+                description: "Verify a CrossRepoReceiptRef enforcing grants_downstream_readiness=false non-spoofing invariants (#2448)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "observe.supply_chain".to_string(),
+                description: "Zero-egress local static SBOM and bounded supply-chain observation unit emitter (#2451)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "supply_chain.verify".to_string(),
+                description: "Verify SLSA/in-toto/Sigstore provenance envelopes under non-collapsing 7-state provenance taxonomy (#2451)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "supply_chain.bind_runtime".to_string(),
+                description: "Verify observed runtime workload digest against expected accepted release digest (#2451)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "fleet.capsule_drift".to_string(),
+                description: "Emit a ContextCapsuleDriftReceipt detecting base-commit, living-spec, policy, and interface drift (#2455)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "fleet.handoff.verify".to_string(),
+                description: "Verify bounded (<= 256 KiB) zero-transcript decapod.handoff-envelope.v2 packets with Yielded lease fencing (#2455)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "fleet.postmortem.propose".to_string(),
+                description: "Generate a proposal-only decapod.postmortem.v1 linking incidents to counterexamples, spec diffs, and remediation todos (#2455)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "delivery.policy.evaluate".to_string(),
+                description: "Evaluate decapod.delivery.policy.v1 effective mode (observe_only | operator_governed_execute | autonomous_hook_delivery) with kill-switch (#2457)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "delivery.executor.dispatch".to_string(),
+                description: "Admit and scrub a 5-verb BYO delivery executor invocation enforcing observe_only refusal, validate proof, and action admission (#2457)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "delivery.readback.reconcile".to_string(),
+                description: "Reconcile independent executor readback failing closed to unknown_outcome on transport ambiguity (#2457)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "delivery.receipt.verify".to_string(),
+                description: "Verify hash-chained decapod.delivery.receipt.v1 ledgers enforcing grants_readiness=false (#2457)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "cloud.orgs".to_string(),
                 description: "List verified cloud organizations, org-admin roles vs paid repository seat access (#215), and paid repo counts".to_string(),
                 stability: "beta".to_string(),
@@ -2944,6 +3145,16 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "cloud.orgs"
                 | "cloud.projection.status"
                 | "cloud.projection.readback"
+                | "group.verify_receipt"
+                | "supply_chain.verify"
+                | "supply_chain.bind_runtime"
+                | "fleet.capsule_drift"
+                | "fleet.handoff.verify"
+                | "fleet.postmortem.propose"
+                | "delivery.policy.evaluate"
+                | "delivery.executor.dispatch"
+                | "delivery.readback.reconcile"
+                | "delivery.receipt.verify"
         )
 }
 

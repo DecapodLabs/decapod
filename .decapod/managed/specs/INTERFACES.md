@@ -1,3 +1,17 @@
+## Wave 4 CLI, RPC, Configuration, and Verification Interfaces (#2448, #2451, #2455, #2457)
+
+- **CLI Command Groups (`src/decapod/cli.rs::Command`, `src/decapod/lib.rs`)**:
+  - `decapod group init|discover|status|convergence|blast-radius|lineage|verify-receipt` (`src/decapod/core/federation_group.rs::GroupCli`).
+  - `decapod supply-chain sbom|verify|attest|bind-runtime|policy-check` (`src/decapod/core/supply_chain.rs::SupplyChainCli`).
+  - `decapod fleet capsule-drift|handoff-compile|handoff-verify|postmortem` (`src/decapod/core/fleet_workforce.rs::FleetCli`).
+  - `decapod delivery policy-eval|dispatch|readback|verify-receipts` (`src/decapod/core/delivery_execution.rs::DeliveryCli`).
+  - `decapod data federation add|sources-add` (`src/decapod/plugins/federation.rs`) now accepts canonical `xrepo:<canonical_repo_id>:<kind>:<id>[@<sha256>]` provenance references alongside `file:`, `url:`, `cmd:`, `commit:`, and `event:`.
+- **RPC & Capability Catalog (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:
+  - Registers 14 read-only, session-free RPC operations in `interop::rpc_catalog!`, `rpc::static_capabilities()`, `rpc::is_read_only_rpc_op()`, and `lib.rs::dispatch_wave4_kernel_rpc`: `observe.group.convergence`, `observe.group.blast_radius`, `observe.group.lineage`, `group.verify_receipt`, `observe.supply_chain`, `supply_chain.verify`, `supply_chain.bind_runtime`, `fleet.capsule_drift`, `fleet.handoff.verify`, `fleet.postmortem.propose`, `delivery.policy.evaluate`, `delivery.executor.dispatch`, `delivery.readback.reconcile`, and `delivery.receipt.verify`.
+- **Configuration & Generated Agent Docs (`src/decapod/cli.rs`, `src/decapod/core/docs_cli.rs`, `docs/agent/{command-contracts,config-schema}.md`)**:
+  - Adds opt-in `[supply_chain]` (`SupplyChainPolicyConfig`, skipped in serialized TOML when default) and `[delivery]` (`DeliveryPolicyV1`, skipped when default) sections to `DecapodProjectConfig` and regenerates `docs/agent/command-contracts.md` and `docs/agent/config-schema.md` via `decapod docs build`.
+- **Verification Coverage (`tests/horizon_wave4_federation_supplychain_fleet_delivery.rs` + module unit tests)**: Exercises positive flows, CLI/RPC real-binary dispatch, zero-write member-repo verification, and all required negative controls across `#2448`, `#2451`, `#2455`, and `#2457`.
+
 ## Bounded MCP tool schemas (#2033)
 
 `mcp serve --tool-list-bytes` caps successful `tools/list` JSON-RPC payloads.
@@ -3395,8 +3409,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `436df767e85df92b9af1fbf4125c46be4ceafd1e85b16352efa8eb5253158338`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (322 files), `tests/` (327 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

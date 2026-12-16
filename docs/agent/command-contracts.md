@@ -322,6 +322,44 @@ always stops at a decision gate; Decapod never force-pushes silently.
 ## `decapod action`
 - **Intent:** Independently authorized action admission, confined execution, causal witnesses, and security readiness (#2031, #2032, #2145)
 
+## `decapod group`
+- **Intent:** Federated repo-group manifest, local-first zero-egress discovery, and bounded cross-repo inquisition (#2448)
+
+### Federated Repository Groups (`decapod group`, `#2448`)
+
+- **Manifest (`decapod.federation.group.v1`):** Deterministic TOML/JSON manifest (`decapod-group.toml`, `.decapod/federation-group.toml`, or JSON parity, plus optional offline Ed25519-signed bundle verification) declaring member repositories, typed cross-repo edges (`contract`, `artifact`, `iac`, `runtime`), and ordered `release_trains`.
+- **Zero-Egress Read-Only Discovery:** `decapod group init|discover|status` scans local workspace checkouts strictly read-only, recording independent per-repo `(repo_id, commit_sha, hash_alg, branch, tag, tree_sha)` watermarks with `atomic_global_snapshot: false` and explicit `unobserved`/`stale` disclosures.
+- **Bounded Cross-Repo Inquisition:** `decapod group convergence|blast-radius|lineage` (RPC: `observe.group.convergence`, `observe.group.blast_radius`, `observe.group.lineage`) evaluate cross-repo drift, release-train stage readiness, and transitive impact across at most 4 hops.
+- **Non-Spoofing Provenance & Receipts:** Canonical `xrepo:<canonical_repo_id>:<kind>:<id>[@<sha256>]` refs and `decapod group verify-receipt` (RPC: `group.verify_receipt`) enforce `grants_downstream_readiness: false`; upstream receipts act strictly as input preconditions and never weaken downstream `decapod validate` or `CompositionalAuthority`.
+
+## `decapod supply-chain`
+- **Intent:** Repo-local zero-egress SBOM, SLSA/in-toto/Sigstore provenance, and runtime-digest verification (#2451)
+
+### Supply-Chain SBOM, Provenance & Runtime Digest Verification (`decapod supply-chain`, `#2451`)
+
+- **Zero-Egress Static SBOM (`supply_chain.sbom.v1`):** `decapod supply-chain sbom` (RPC: `observe.supply_chain`) performs a local-only read of `Cargo.lock`, `go.sum`, `package-lock.json`, and `Dockerfile` / `.decapod/managed/Dockerfile.decapod` digest pins, emitting bounded (`<= 256 KiB`) `ObservationUnitRequest` envelopes.
+- **Non-Collapsing 7-State Provenance Taxonomy:** `unverified_source_only`, `lockfile_sbom_only`, `build_witnessed`, `slsa_cosign_verified`, `runtime_digest_matched`, `runtime_drift_detected`, and `runtime_unobserved`. Missing, expired, or unverified provenance never upgrades to verified.
+- **Verification & Runtime Binding:** `decapod supply-chain verify|attest|bind-runtime|policy-check` (RPC: `supply_chain.verify`, `supply_chain.bind_runtime`) verify SLSA/in-toto/Sigstore envelopes, match expected vs observed runtime workload digests, and enforce repo-local `[supply_chain]` validation gates.
+
+## `decapod fleet`
+- **Intent:** Heterogeneous agent fleet presence, context-capsule drift receipts, FleetDispute arena, and zero-transcript handoffs (#2455)
+
+### Heterogeneous Agent Fleet Custody & Zero-Transcript Handoffs (`decapod fleet`, `#2455`)
+
+- **Fleet Projection & Drift Receipts:** `decapod.fleet-projection.v1` binds harness-agnostic agent/reviewer presence to worktrees, leases, intent anchors, and consumed capsules; `decapod fleet capsule-drift` (RPC: `fleet.capsule_drift`) emits `ContextCapsuleDriftReceipt` (`decapod.context-capsule-drift.v1`) surfacing base-commit, living-spec, policy, and interface drift explicitly.
+- **Anti-Flattening `FleetDispute` Arena:** Conflicting claims, leases, or counterexamples on `(repo_id, candidate_sha, requirement_id)` preserve all competing positions without silent overwrite; resolution requires independent execution or distinct human adjudication (`DISPUTE_SELF_ADJUDICATION_FORBIDDEN`).
+- **Bounded Zero-Transcript Handoffs (`decapod.handoff-envelope.v2`):** `decapod fleet handoff-compile|handoff-verify` (RPC: `fleet.handoff.verify`) enforce `<= 256 KiB`, atomic `Yielded` lease-generation fencing (`next_minimum_lease_generation = source + 1`), strict `DelegationGrant` narrowing, zero raw conversation transcripts or secrets, and SHA-256 tamper verification.
+- **Postmortem Proposals (`decapod.postmortem.v1`):** `decapod fleet postmortem` (RPC: `fleet.postmortem.propose`) emits proposal-only (`auto_applied: false`) links to regression counterexamples, living-spec diff proposals, and remediation todos.
+
+## `decapod delivery`
+- **Intent:** Tri-mode delivery policy (observe_only | operator_governed_execute | autonomous_hook_delivery), lifecycle hooks, and BYO executor contract (#2457)
+
+### Tri-Mode Delivery Policy, Lifecycle Hooks & BYO Executor Contract (`decapod delivery`, `#2457`)
+
+- **Tri-Mode Policy (`decapod.delivery.policy.v1`):** `decapod delivery policy-eval` (RPC: `delivery.policy.evaluate`) resolves per-`(repo, branch/tag pattern, environment)` delivery posture: `observe_only` (fail-closed default refusing all execution verbs with `DELIVERY_EXECUTION_DISABLED`), `operator_governed_execute` (authorized RBAC/step-up human operators + unexpired exact-SHA `decapod validate` proof + `action.admit`), and `autonomous_hook_delivery` (signed idempotent `decapod.delivery-hook.v1` envelopes strictly after deterministic proof verification, with instant kill-switch fallback to `observe_only`).
+- **BYO-Tooling Executor Contract (`decapod.delivery.executor.v1`):** `decapod delivery dispatch|readback` (RPC: `delivery.executor.dispatch`, `delivery.readback.reconcile`) standardize the 5-verb interface (`observe`, `plan`, `execute`, `abort_or_rollback`, `readback`), scrub ambient secret environment variables, and fail ambiguous readbacks closed to `unknown_outcome`.
+- **Hash-Chained Receipts (`decapod.delivery.receipt.v1`):** `decapod delivery verify-receipts` (RPC: `delivery.receipt.verify`) verifies unbroken SHA-256 receipt chains and enforces `grants_readiness: false` on every record.
+
 # RPC Operations (Auto-generated)
 
 ### Operation: `AgentInit`
@@ -400,6 +438,20 @@ always stops at a decision gate; Decapod never force-pushes silently.
 ### Operation: `CloudRecovery`
 ### Operation: `CloudPolicies`
 ### Operation: `CloudUpgrades`
+### Operation: `ObserveGroupConvergence`
+### Operation: `ObserveGroupBlastRadius`
+### Operation: `ObserveGroupLineage`
+### Operation: `GroupVerifyReceipt`
+### Operation: `ObserveSupplyChain`
+### Operation: `SupplyChainVerify`
+### Operation: `SupplyChainBindRuntime`
+### Operation: `FleetCapsuleDrift`
+### Operation: `FleetHandoffVerify`
+### Operation: `FleetPostmortemPropose`
+### Operation: `DeliveryPolicyEvaluate`
+### Operation: `DeliveryExecutorDispatch`
+### Operation: `DeliveryReadbackReconcile`
+### Operation: `DeliveryReceiptVerify`
 
 # Runtime Checkpoints and Recovery
 

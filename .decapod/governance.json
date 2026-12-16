@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "30a1cf26bc5d944b00c8f7f58f222da8a753540b",
+    "accepted_commit": "7b806557b89a26ab274cddb01d6ccef0ca4f9630",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -123,6 +123,11 @@
       "claim:claim-merge-train-28prs": {
         "falsifier": "Any checkpoint verification failure, compile/lint regression, or failed check in decapod validate against origin/master.",
         "statement": "All 28 consolidated PR branches (#2409-#2442) integrate cleanly onto origin/master (a6bb6d397), preserve complete checkpoint history, compile/lint cleanly, and pass full decapod validate together.",
+        "status": "open"
+      },
+      "claim:claim-step2-wave1-workflows": {
+        "falsifier": "Any CONTROLLER_CONTRACT_UNSUPPORTED, policy test failure, or failed check in decapod validate.",
+        "statement": "Step-2 Wave 1 activates the 4 v0.193.0-admitted workflows/actions (#2073, #2080, #2241, #2258), aligns policy tests and reviewed_sources_digest, and admits the 3 Wave-2 digests (#2159, #2314, #2064/#2071) while passing full decapod validate under v0.193.0.",
         "status": "open"
       },
       "claim:claim-v0170-gha-only-publication": {
@@ -1046,131 +1051,57 @@
     }
   },
   "change": {
-    "id": "change_01M9XGE5XAH36KJWBSSAFZ6SCT",
-    "base_commit": "30a1cf26bc5d944b00c8f7f58f222da8a753540b",
+    "id": "change_01M9Y7A8AFEDJKR8SMT64H3HV2",
+    "base_commit": "7b806557b89a26ab274cddb01d6ccef0ca4f9630",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-step2-wave1-workflows": {
-      "statement": "Step-2 Wave 1 activates the 4 v0.193.0-admitted workflows/actions (#2073, #2080, #2241, #2258), aligns policy tests and reviewed_sources_digest, and admits the 3 Wave-2 digests (#2159, #2314, #2064/#2071) while passing full decapod validate under v0.193.0.",
-      "falsifier": "Any CONTROLLER_CONTRACT_UNSUPPORTED, policy test failure, or failed check in decapod validate.",
-      "status": "open"
+    "claim:wave4-delivery-execution-2457": {
+      "statement": "decapod.delivery.policy.v1, signed idempotent decapod.delivery-hook.v1 envelopes, 5-verb BYO executor contract decapod.delivery.executor.v1, and hash-chained decapod.delivery.receipt.v1 fail closed to observe_only (DELIVERY_EXECUTION_DISABLED), honor instant kill-switches, scrub ambient secrets, map ambiguous readbacks to unknown_outcome, and enforce grants_readiness=false.",
+      "falsifier": "Execution succeeds in observe_only or under an active kill-switch, self-certified or mismatched-SHA proof is admitted, ambient secrets survive scrubbing, ambiguous readback yields reconciled_succeeded, or a receipt with grants_readiness=true passes verification.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/delivery_execution.rs",
+        "tests/horizon_wave4_federation_supplychain_fleet_delivery.rs"
+      ]
+    },
+    "claim:wave4-federation-group-2448": {
+      "statement": "decapod.federation.group.v1 TOML/JSON manifest, local-first zero-egress discovery, bounded <=4 hop inquisitions, canonical xrepo: refs, and CrossRepoReceiptRef verification preserve per-repo watermarks, zero member-repo writes, atomic_global_snapshot=false, and grants_downstream_readiness=false.",
+      "falsifier": "Discovery mutates any member repo, atomic_global_snapshot=true or max_hops>4 is admitted, or CrossRepoReceiptRef with grants_downstream_readiness=true succeeds.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/federation_group.rs",
+        "tests/horizon_wave4_federation_supplychain_fleet_delivery.rs"
+      ]
+    },
+    "claim:wave4-fleet-workforce-2455": {
+      "statement": "decapod.fleet-projection.v1, ContextCapsuleDriftReceipt, anti-flattening FleetDisputeArena, bounded <=256 KiB zero-transcript decapod.handoff-envelope.v2, and proposal-only decapod.postmortem.v1 preserve conflicting positions, detect drift/tampering/widening/transcripts, and enforce Yielded lease-generation fencing.",
+      "falsifier": "A competing agent overwrites or self-adjudicates a FleetDispute, or a non-yielded, widened, >256 KiB, transcript-bearing, or tampered handoff envelope passes verification.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/fleet_workforce.rs",
+        "tests/horizon_wave4_federation_supplychain_fleet_delivery.rs"
+      ]
+    },
+    "claim:wave4-supply-chain-2451": {
+      "statement": "supply_chain.{sbom,provenance,runtime_digest}.v1 provide deterministic zero-egress static lockfile/Dockerfile inventory, non-collapsing 7-state provenance verification, and opt-in [supply_chain] validation gates without marking missing, expired, or unverified provenance as verified.",
+      "falsifier": "Unsigned, expired, or anchor-drifted provenance resolves to slsa_cosign_verified, unverified upstream upgrades to runtime_digest_matched, or an unsigned VEX waives a policy-exceeding CVE.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/supply_chain.rs",
+        "tests/horizon_wave4_federation_supplychain_fleet_delivery.rs"
+      ]
     }
   },
   "checkpoints": [
     {
-      "id": "step2-w1-init",
-      "summary": "Initialize Step-2 Wave 1 governance journal and claim",
-      "input_digest": "sha256:5ab31402051cde4278d2df372e791fcf71ee4503d3a86851183da577643869c4"
-    },
-    {
-      "id": "step2-w1-2073",
-      "summary": "Activate reviewed docs_autosync.yml recovery workflow (#2073)",
-      "input_digest": "sha256:dad7f1c1efdb0c4704997e2b5e1b416b9974653385728343ed96b81c09b6e4a8"
-    },
-    {
-      "id": "step2-w1-2080",
-      "summary": "Activate reviewed constitution-sync.yml release-replacement push parent check (#2080)",
-      "input_digest": "sha256:2eb9b84fbdacbaedd155d2e32aa31e3ff10c275b2806287638dde6d0c97cbb1e"
-    },
-    {
-      "id": "step2-w1-2241",
-      "summary": "Activate reviewed Rustup transient download recovery in source-ci-profile/action.yml (#2241)",
-      "input_digest": "sha256:6cf3ea511ad7a92beb8685372aebe02df5a9be951c1d7b77aaa012060dddb4a6"
-    },
-    {
-      "id": "step2-w1-2258",
-      "summary": "Activate reviewed native amd64/arm64 release-images.yml workflow (#2258)",
-      "input_digest": "sha256:80a17e7a5817fd8258b741b68921851630d9b8b6ca5b78cbf58a557fcbb73d5d"
-    },
-    {
-      "id": "step2-w1-readiness-profile",
-      "summary": "Admit Wave-2 reviewed digests (#2159 fixed release.yml, #2314+#2241 carrier, #2064/#2071 current ci.yml)",
-      "input_digest": "sha256:43a4253835c85db78d44914b77866205d6fa93d8239d4cf939223b3ccb5e6a8d"
-    },
-    {
-      "id": "step2-w1-readiness-tests",
-      "summary": "Update readiness_profile tests for active native release-images.yml and Wave-2 digests",
-      "input_digest": "sha256:2b3336e9784bef6fb06f144194e1c29c5a45a633cf000d81edd9c77733aa7d8b"
-    },
-    {
-      "id": "step2-w1-release-policy-test",
-      "summary": "Update release_workflow_policy.rs expected jobs for native split release-images.yml (#2258)",
-      "input_digest": "sha256:52a7ee8992a3c00148769086a46907db841dbc8e5243ddd76fc89628ac416246"
-    },
-    {
-      "id": "step2-w1-source-ci-policy-test",
-      "summary": "Update source_ci_profile_policy.rs for build-decapod-image and merge-decapod-image (#2258)",
-      "input_digest": "sha256:2a6c221f6b5dd6da8ad778cfec134d89084544d44610f67925f033915796e611"
-    },
-    {
-      "id": "step2-w1-bazel-cache-test",
-      "summary": "Align bazel_repository_cache_test.py with Rustup retry step in source-ci-profile/action.yml (#2241)",
-      "input_digest": "sha256:75093c799041612ce1d51ab98fc51c24a23aad18aabf7818ed44ce7de48f98ac"
-    },
-    {
-      "id": "step2-w1-ops-spec",
-      "summary": "Document Step-2 Wave 1 workflow activations (#2073, #2080, #2241, #2258) and Wave-2 admissions in OPERATIONS.md",
-      "input_digest": "sha256:166272f5257fa9656c99968f124ba58f4e515b2a88d1040687252417d4bc3fcf"
-    },
-    {
-      "id": "step2-w1-config-digest",
-      "summary": "Update reviewed_sources_digest in .decapod/config.toml for Step-2 Wave 1 activations",
-      "input_digest": "sha256:611f71637bb63ff99a6eb0c7b0f16bf155413dfbd691c8d7e89b902316818158"
-    },
-    {
-      "id": "step2-w1-specs-refresh",
-      "summary": "Refresh managed projections and Dockerfile pin for decapod v0.193.0",
-      "input_digest": "sha256:14489ca87835ee2a7ff6bcd50382d0e827e1e60c47f3272bf4e2c03689b3b1e0"
-    },
-    {
-      "id": "step2-w1-spec-reviews",
-      "summary": "Bind canonical spec reviews for Step-2 Wave 1",
-      "input_digest": "sha256:43423d543286a3d9718c1942a553012dd87f0c9ee6cc85f53652900b1e3b4c43"
-    },
-    {
-      "id": "step2-w1-spec-reviews-0193",
-      "summary": "Re-bind canonical spec reviews after v0.193.0 Dockerfile pin refresh",
-      "input_digest": "sha256:f6a90a7314db6753a5d51d98f9c4f93aeda5e10945b1c4e27efb78df8727c95b"
-    },
-    {
-      "id": "step2-w1-dockerfile-0193",
-      "summary": "Update .decapod/managed/Dockerfile.decapod pin to Decapod v0.193.0",
-      "input_digest": "sha256:d9592ffabfd26bbb12d19b8d9a788060930ca53e0e344779c38f2cc84de4cb2c"
-    },
-    {
-      "id": "fix-wave2-baseline-test",
-      "summary": "Seed separate-consumer ci.yml baseline in wave2_attempt_scoped_ci_v2_and_combined_rustup_bash32_carrier_are_path_bound",
-      "input_digest": "sha256:251e09d41f8e50021b1dd085d8152bc8f17607d03efed34dba708d8e6dbf7f9e"
-    },
-    {
-      "id": "fix-created-branch-policy-test",
-      "summary": "Align NO_CHANGE env assertion with activated #2080 constitution-sync.yml replacement fallback",
-      "input_digest": "sha256:b1e10f0c60399d5db38e9149d8ba469caee9cacdf73d3e6869d9c84846a753bb"
-    },
-    {
-      "id": "fix-release-workflow-needs-test",
-      "summary": "Recognize multi-item needs list containing release-owner in release_workflow_policy test for #2258 merge-decapod-image",
-      "input_digest": "sha256:d9bda9e2725222cb6a729710ae680919b5f503611229300a8fabb79f625178ce"
-    },
-    {
-      "id": "fix-source-ci-profile-compile-step-extract",
-      "summary": "Anchor source_profile_compile_recipe on Compile shared source-CI profile step after #2241 added pinned Rust toolchain install step",
-      "input_digest": "sha256:690e9a4451bc05a9dc1e1068d28b10d5152a97d7532438126ccbaa2aca3878c2"
-    },
-    {
-      "id": "refresh-specs-after-test-fixes",
-      "summary": "Refresh generated spec projections and manifest after test fixes",
-      "input_digest": "sha256:e008c90fc63670452a232a6198ec0f8e9c2829ab05c5402e329c64f3edb4a6c3"
-    },
-    {
-      "id": "rebind-spec-reviews-final",
-      "summary": "Re-bind all 4 canonical spec reviews to final Step-2 Wave 1 diff fingerprint",
-      "input_digest": "sha256:2a8b14dc51b8c07bb64d8a35d991c76079df51fbff7a9c43259cae21adb23172"
+      "id": "cp-wave4-kernel-contracts",
+      "summary": "Implement Horizon-1/2 Wave 4 kernel contracts (#2448 federation groups, #2451 supply-chain provenance, #2455 fleet workforce and handoffs, #2457 tri-mode delivery), CLI/RPC wiring, regenerated agent docs, comprehensive tests, and living specs",
+      "input_digest": "sha256:b72fd6a5a15d8c756b408eb17c2ed4f8c6d2410b8f1e09158cbd7608d53c69a0"
     }
   ],
   "intents": {
-    "intent:change_01M9XGE5XAH36KJWBSSAFZ6SCT": {
+    "intent:change_01M9Y7A8AFEDJKR8SMT64H3HV2": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1180,14 +1111,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9XGE5XAH36KJWBSSAFZ6SCT",
+      "id": "intent:change_01M9Y7A8AFEDJKR8SMT64H3HV2",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Step-2 Wave 1: activate reviewed CI/Release workflows (#2073, #2080, #2241, #2258, #2159) and admit Wave-2 digests (#2314, #2064, #2071)",
-      "refined_intent": "Step-2 Wave 1: activate reviewed CI/Release workflows (#2073, #2080, #2241, #2258, #2159) and admit Wave-2 digests (#2314, #2064, #2071)",
+      "raw_intent": "Horizon-1/2 Wave 4: federation groups (#2448), supply-chain provenance (#2451), fleet custody/handoffs (#2455), and tri-mode delivery (#2457)",
+      "refined_intent": "Horizon-1/2 Wave 4: federation groups (#2448), supply-chain provenance (#2451), fleet custody/handoffs (#2455), and tri-mode delivery (#2457)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1200,7 +1131,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Step-2 Wave 1: activate reviewed CI/Release workflows (#2073, #2080, #2241, #2258, #2159) and admit Wave-2 digests (#2314, #2064, #2071)",
+      "intent": "Horizon-1/2 Wave 4: federation groups (#2448), supply-chain provenance (#2451), fleet custody/handoffs (#2455), and tri-mode delivery (#2457)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1208,91 +1139,204 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No authored semantic prose change in ARCHITECTURE.md for Step-2 Wave 1 workflow activation; only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451",
-          "reviewed_diff_fingerprint": "723e790203f579ba46963d0edb6b1b3c61fef428063839b736f42c884b1e1295",
-          "spec_material_hash": "f3ff97dfac6310c541a1d67f99ef8440acd84f2cc94a70d7b4f8dcb29f4373b9"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No authored semantic prose change in INTERFACES.md for Step-2 Wave 1 workflow activation; only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451",
-          "reviewed_diff_fingerprint": "723e790203f579ba46963d0edb6b1b3c61fef428063839b736f42c884b1e1295",
-          "spec_material_hash": "c8774e407ca43ea8afad4e8e8e90862c9046f58f2ff48505334acd956fbf7475"
+          "reason": "Documented decoupled core modules (federation_group, supply_chain, fleet_workforce, delivery_execution) and zero-write CLI/RPC dispatch architecture.",
+          "reviewed_code_fingerprint": "436df767e85df92b9af1fbf4125c46be4ceafd1e85b16352efa8eb5253158338",
+          "reviewed_diff_fingerprint": "14c650d254f3398893d801c1e4c3ae380807e5143785e27566de6f98a4b8afa9",
+          "spec_material_hash": "4140ed67038ebb8232dc7ef59a443912afd8bde31e96e04d1309a46222bd36cf"
         },
         {
           "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Authored operational documentation updated for Step-2 Wave 1 activations (#2073, #2080, #2241, #2258) and Wave-2 admissions (#2159, #2314, #2064, #2071).",
-          "reviewed_code_fingerprint": "814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451",
-          "reviewed_diff_fingerprint": "723e790203f579ba46963d0edb6b1b3c61fef428063839b736f42c884b1e1295",
-          "spec_material_hash": "99e0655f6e63370e7b8fd0d6b9bb93702e5128feab592b050b470b591d69e8c0"
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented group, supply-chain, fleet, and delivery CLI command groups, 14 read-only RPC ops, xrepo provenance refs, config sections, and generated agent docs.",
+          "reviewed_code_fingerprint": "436df767e85df92b9af1fbf4125c46be4ceafd1e85b16352efa8eb5253158338",
+          "reviewed_diff_fingerprint": "14c650d254f3398893d801c1e4c3ae380807e5143785e27566de6f98a4b8afa9",
+          "spec_material_hash": "4d4ac49330880edea645580ac7207ca00fc7a9e8a349d8312ae7e0c08a9422e3"
         },
         {
           "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Wave 4 adds daemonless read/verify CLI and RPC surfaces without changing existing repository operational runbooks.",
+          "reviewed_code_fingerprint": "436df767e85df92b9af1fbf4125c46be4ceafd1e85b16352efa8eb5253158338",
+          "reviewed_diff_fingerprint": "14c650d254f3398893d801c1e4c3ae380807e5143785e27566de6f98a4b8afa9",
+          "spec_material_hash": "99e0655f6e63370e7b8fd0d6b9bb93702e5128feab592b050b470b591d69e8c0"
+        },
+        {
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No authored semantic prose change in SECURITY.md for Step-2 Wave 1 workflow activation; only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451",
-          "reviewed_diff_fingerprint": "723e790203f579ba46963d0edb6b1b3c61fef428063839b736f42c884b1e1295",
-          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+          "reason": "Documented non-spoofing CrossRepoReceiptRef, 7-state supply-chain taxonomy, anti-flattening FleetDispute, bounded zero-transcript handoffs, and observe_only/kill-switch delivery guardrails.",
+          "reviewed_code_fingerprint": "436df767e85df92b9af1fbf4125c46be4ceafd1e85b16352efa8eb5253158338",
+          "reviewed_diff_fingerprint": "14c650d254f3398893d801c1e4c3ae380807e5143785e27566de6f98a4b8afa9",
+          "spec_material_hash": "f073b9aeee9158c55860ce34a5ff444d6173f1cc0c09a94cca216bd66d1639ab"
         }
       ],
-      "state": "DRAFT",
+      "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Step-2 Wave 1: activate reviewed CI/Release workflows (#2073, #2080, #2241, #2258, #2159) and admit Wave-2 digests (#2314, #2064, #2071)",
+      "title": "Horizon-1/2 Wave 4: federation groups (#2448), supply-chain provenance (#2451), fleet custody/handoffs (#2455), and tri-mode delivery (#2457)",
       "todo_ids": [
-        "cicd_01m9xg5st94gzz9x"
+        "code_01m9y6wydv26c3a4"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797363492Z"
+      "updated_at": "1797387242Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e825478f1a9d8139eebe9990463d99b4c87496434051691f3ada8c0ff6a59959",
-      "checks": [],
+      "artifact_hash": "sha256:5bb3977ee8f9edd797c7594b37746d96057af95dd3a2aa8911477739dd6c89ac",
+      "checks": [
+        {
+          "name": "cargo_clippy_all_targets",
+          "status": "passed"
+        },
+        {
+          "name": "docs_build_sync",
+          "status": "passed"
+        },
+        {
+          "name": "interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "plugins_federation_tests",
+          "status": "passed"
+        },
+        {
+          "name": "wave4_unit_and_integration_tests",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9XGE5XAH36KJWBSSAFZ6SCT",
+            "intent_id": "intent:change_01M9Y7A8AFEDJKR8SMT64H3HV2",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9XGE5XAH36KJWBSSAFZ6SCT",
+            "intent_id": "intent:change_01M9Y7A8AFEDJKR8SMT64H3HV2",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9Y7A8EQDYVR66R0RED45ESZ",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9Y7A8AFEDJKR8SMT64H3HV2",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9Y7A8EQDYVR66R0RED45ESZ": {
+            "evidence_only": true,
+            "id": "branch_01M9Y7A8EQDYVR66R0RED45ESZ",
+            "intent_id": "intent:change_01M9Y7A8AFEDJKR8SMT64H3HV2",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/plugins/federation.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/core/federation_group.rs",
+                  "src/decapod/core/supply_chain.rs",
+                  "src/decapod/core/fleet_workforce.rs",
+                  "src/decapod/core/delivery_execution.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/plugins/federation.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "docs/agent/command-contracts.md",
+                  "docs/agent/config-schema.md",
+                  "tests/horizon_wave4_federation_supplychain_fleet_delivery.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Unit tests (13 passed), Wave 4 integration + CLI/RPC suite (5 passed), federation plugin suite (24 passed), interop conformance (13 passed), cargo clippy --all-targets -- -D warnings (0 warnings), public-boundary leakage scan (0 hits)."
+                ],
+                "proof_refs": [
+                  "cargo_clippy_all_targets",
+                  "wave4_unit_and_integration_tests",
+                  "plugins_federation_tests",
+                  "interop_conformance",
+                  "docs_build_sync"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M9XGE5XAH36KJWBSSAFZ6SCT",
-      "modified_files": [],
+      "evidence": [
+        "Unit tests (13 passed), Wave 4 integration + CLI/RPC suite (5 passed), federation plugin suite (24 passed), interop conformance (13 passed), cargo clippy --all-targets -- -D warnings (0 warnings), public-boundary leakage scan (0 hits)."
+      ],
+      "inspected_files": [
+        "src/decapod/cli.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/federation.rs"
+      ],
+      "intent_id": "intent:change_01M9Y7A8AFEDJKR8SMT64H3HV2",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "docs/agent/command-contracts.md",
+        "docs/agent/config-schema.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/delivery_execution.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/federation_group.rs",
+        "src/decapod/core/fleet_workforce.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/supply_chain.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/federation.rs",
+        "tests/horizon_wave4_federation_supplychain_fleet_delivery.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9XGE61HD9P5CWAA39V07C0E",
+      "run_id": "branch_01M9Y7A8EQDYVR66R0RED45ESZ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9xg5st94gzz9x",
+      "task_id": "code_01m9y6wydv26c3a4",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
