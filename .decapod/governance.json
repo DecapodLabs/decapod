@@ -1222,6 +1222,11 @@
       "id": "cargo-line-tables-debuginfo",
       "summary": "Use debug = line-tables-only in [profile.dev] and [profile.test] to keep Workspace lifecycle (actual Docker) compilation well within its 15m CI budget while preserving panic backtraces",
       "input_digest": "sha256:87ac18360e860bf9ca02e8fb74b4585f07d7c9fa1e12d2a5396e67bcd4b4b75f"
+    },
+    {
+      "id": "reconcile-reviewed-sources-cargo-debug",
+      "summary": "Reconcile reviewed_sources_digest after .cargo/config.toml line-tables-only update",
+      "input_digest": "sha256:717e8cdecc99f3d81668811a95547ed776ffd63679943a348181ea828874ef18"
     }
   ],
   "intents": {
