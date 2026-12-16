@@ -1120,6 +1120,11 @@
       "id": "merge-origin-master-v01933",
       "summary": "Merge accepted origin/master (v0.193.3) into Train 2 branch before activating release.yml V3",
       "input_digest": "sha256:1f981b758a44062c5dc0eb643755acad1c44e11670441302466bc3439570c196"
+    },
+    {
+      "id": "activate-release-v3-qemu",
+      "summary": "Activate release.yml V3 (sha256:d3de67e9) registering docker/setup-qemu-action@v3 (platforms: arm64) before aarch64 Debian 12 smoke test (#2159)",
+      "input_digest": "sha256:dd5939b4fd7289b67a1dc915a30d6fcf334e0f2dfe8b617048ebbde3bc1a9269"
     }
   ],
   "intents": {
