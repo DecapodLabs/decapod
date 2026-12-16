@@ -1110,6 +1110,11 @@
       "id": "cp-wave5-reconcile-01932",
       "summary": "Merge origin/master (v0.193.2) and refresh 0.193.2 projections for Wave 5",
       "input_digest": "sha256:aee86baec76d36ce02b3c906f1e1288cb8c9902ae68f7f4c936439a2e5290a0d"
+    },
+    {
+      "id": "cp-wave5-rebind-01932",
+      "summary": "Rebind Wave 5 canonical spec reviews against v0.193.2 merged HEAD",
+      "input_digest": "sha256:9b44a68538d7a1ac06211814b5c90e6ea9c414339c2eaf01ed7ef8856ef0bbee"
     }
   ],
   "intents": {
@@ -1156,33 +1161,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented decoupled core modules (verification_envelopes, data_metering, principal_authz, scorecard) and zero-write CLI/RPC routing.",
-          "reviewed_code_fingerprint": "a7837d67e2e7ff625f6891983e4ea5a64bdddb9bdcb963af9fa59b6fee48a17d",
-          "reviewed_diff_fingerprint": "ed1265c0b20a3fac44ac6edcff274132ad7e3b567b1b0e44bc5b584eeb8dc140",
+          "reason": "Documented decoupled core modules (verification_envelopes, data_metering, principal_authz, scorecard) and zero-write CLI/RPC routing; rebound after v0.193.2 master merge.",
+          "reviewed_code_fingerprint": "d43ea6538d7ee6a5d7bc3cc4faaf36c7a98c33c92c118141337eecda84d4790f",
+          "reviewed_diff_fingerprint": "f5ccf433ca79c478305ec0687f8b372c50886b6117916b85dde3b99f84b7c839",
           "spec_material_hash": "519fdb80c666748edc5e1899b17741c5da5c07e2821b92c5cf6a6326fb60f359"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented new read-only CLI commands (verify-envelope, data-gov, meter, identity, scorecard) and RPC ops (verify.envelope.evaluate, data_gov.evaluate, observe.resource_accounting, identity.authz.evaluate, observe.scorecard).",
-          "reviewed_code_fingerprint": "a7837d67e2e7ff625f6891983e4ea5a64bdddb9bdcb963af9fa59b6fee48a17d",
-          "reviewed_diff_fingerprint": "ed1265c0b20a3fac44ac6edcff274132ad7e3b567b1b0e44bc5b584eeb8dc140",
+          "reason": "Documented new read-only CLI commands (verify-envelope, data-gov, meter, identity, scorecard) and RPC ops (verify.envelope.evaluate, data_gov.evaluate, observe.resource_accounting, identity.authz.evaluate, observe.scorecard); rebound after v0.193.2 master merge.",
+          "reviewed_code_fingerprint": "d43ea6538d7ee6a5d7bc3cc4faaf36c7a98c33c92c118141337eecda84d4790f",
+          "reviewed_diff_fingerprint": "f5ccf433ca79c478305ec0687f8b372c50886b6117916b85dde3b99f84b7c839",
           "spec_material_hash": "a18b9c5377efb8f307d46a8296a3b04f315ac9eb992098ea4171cf130d01a756"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operational runbooks and daemonless lifecycle remain unchanged; Wave 5 commands perform zero writes.",
-          "reviewed_code_fingerprint": "a7837d67e2e7ff625f6891983e4ea5a64bdddb9bdcb963af9fa59b6fee48a17d",
-          "reviewed_diff_fingerprint": "ed1265c0b20a3fac44ac6edcff274132ad7e3b567b1b0e44bc5b584eeb8dc140",
-          "spec_material_hash": "99e0655f6e63370e7b8fd0d6b9bb93702e5128feab592b050b470b591d69e8c0"
+          "reason": "Preserved origin/master Step-2 Wave 2 operations updates; operational runbooks and daemonless lifecycle remain unchanged as Wave 5 commands perform zero writes.",
+          "reviewed_code_fingerprint": "d43ea6538d7ee6a5d7bc3cc4faaf36c7a98c33c92c118141337eecda84d4790f",
+          "reviewed_diff_fingerprint": "f5ccf433ca79c478305ec0687f8b372c50886b6117916b85dde3b99f84b7c839",
+          "spec_material_hash": "fa6361f5a102741e6fb687b0759134a28787b16c3d7252bec94b4e83d1527b93"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed anti-masking, zero-row-sampling privacy, zero-static-key NHI, default-deny compositional authz, zero-secret federation, and anti-inflation scorecard invariants.",
-          "reviewed_code_fingerprint": "a7837d67e2e7ff625f6891983e4ea5a64bdddb9bdcb963af9fa59b6fee48a17d",
-          "reviewed_diff_fingerprint": "ed1265c0b20a3fac44ac6edcff274132ad7e3b567b1b0e44bc5b584eeb8dc140",
+          "reason": "Documented fail-closed anti-masking, zero-row-sampling privacy, zero-static-key NHI, default-deny compositional authz, zero-secret federation, and anti-inflation scorecard invariants; rebound after v0.193.2 master merge.",
+          "reviewed_code_fingerprint": "d43ea6538d7ee6a5d7bc3cc4faaf36c7a98c33c92c118141337eecda84d4790f",
+          "reviewed_diff_fingerprint": "f5ccf433ca79c478305ec0687f8b372c50886b6117916b85dde3b99f84b7c839",
           "spec_material_hash": "05f57df1c464b186ba29b06b6dfd3b99abbb76e30a6e0bfcb6b33d58894db09c"
         }
       ],
@@ -1194,7 +1199,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797390416Z"
+      "updated_at": "1797405417Z"
     },
     "trajectory": {
       "active_boundaries": [
