@@ -1122,6 +1122,14 @@
       "proof_refs": [
         ".decapod/managed/specs/OPERATIONS.md"
       ]
+    },
+    {
+      "id": "observation-7",
+      "summary": "Bind canonical spec reviews to the post-merge accepted-base comparison",
+      "input_digest": "sha256:586c426e00f0f69abf5a921cb9f0d0f5bfccd03da2b2ea8d0e7b41f685acf0f1",
+      "proof_refs": [
+        ".decapod/managed/specs/INTERFACES.md"
+      ]
     }
   ],
   "intents": {
@@ -1165,33 +1173,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The ARCHITECTURE contract now describes the applicable source-trace or work-claim read boundaries, evidence identity and response to missing inputs for #2475 through #2479.",
+          "reason": "Reviewed ARCHITECTURE after merging #2480. The accepted release guidance remains intact, and the observation contract still distinguishes scope, assignment, readiness and missing evidence for #2475 through #2479.",
           "reviewed_code_fingerprint": "2614788719c8b772a2f824bac8ea6b5c2fe37f1811aed3f3ed0794ff93e7d287",
-          "reviewed_diff_fingerprint": "205dfe9bd61a58ecc5457ca274183e166bfbb0d018906cea8705d3a6643ab566",
+          "reviewed_diff_fingerprint": "bfde4532486032265dad514b4d9e32eba6b4f41ff101c620afceb3443446cd16",
           "spec_material_hash": "16c2bdcbcefd059fd726efbb5c61edb38a237eaae6608df3fe05914101ea964d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The INTERFACES contract now describes the applicable source-trace or work-claim read boundaries, evidence identity and response to missing inputs for #2475 through #2479.",
+          "reason": "Reviewed INTERFACES after merging #2480. The accepted release guidance remains intact, and the observation contract still distinguishes scope, assignment, readiness and missing evidence for #2475 through #2479.",
           "reviewed_code_fingerprint": "2614788719c8b772a2f824bac8ea6b5c2fe37f1811aed3f3ed0794ff93e7d287",
-          "reviewed_diff_fingerprint": "205dfe9bd61a58ecc5457ca274183e166bfbb0d018906cea8705d3a6643ab566",
+          "reviewed_diff_fingerprint": "bfde4532486032265dad514b4d9e32eba6b4f41ff101c620afceb3443446cd16",
           "spec_material_hash": "09218f51fec5cb95012cd2c8fde2b3516e56519e929aebe2917963b430dd9dba"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The OPERATIONS contract now describes the applicable source-trace or work-claim read boundaries, evidence identity and response to missing inputs for #2475 through #2479.",
+          "reason": "Reviewed OPERATIONS after merging #2480. The accepted release guidance remains intact, and the observation contract still distinguishes scope, assignment, readiness and missing evidence for #2475 through #2479.",
           "reviewed_code_fingerprint": "2614788719c8b772a2f824bac8ea6b5c2fe37f1811aed3f3ed0794ff93e7d287",
-          "reviewed_diff_fingerprint": "205dfe9bd61a58ecc5457ca274183e166bfbb0d018906cea8705d3a6643ab566",
+          "reviewed_diff_fingerprint": "bfde4532486032265dad514b4d9e32eba6b4f41ff101c620afceb3443446cd16",
           "spec_material_hash": "a4ca7a1a9422377f9f0b63c39360d0adf0f322b6192ba9dad4b13ffcd0a1f47a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The SECURITY contract now describes the applicable source-trace or work-claim read boundaries, evidence identity and response to missing inputs for #2475 through #2479.",
+          "reason": "Reviewed SECURITY after merging #2480. The accepted release guidance remains intact, and the observation contract still distinguishes scope, assignment, readiness and missing evidence for #2475 through #2479.",
           "reviewed_code_fingerprint": "2614788719c8b772a2f824bac8ea6b5c2fe37f1811aed3f3ed0794ff93e7d287",
-          "reviewed_diff_fingerprint": "205dfe9bd61a58ecc5457ca274183e166bfbb0d018906cea8705d3a6643ab566",
+          "reviewed_diff_fingerprint": "bfde4532486032265dad514b4d9e32eba6b4f41ff101c620afceb3443446cd16",
           "spec_material_hash": "4308afae416c298094065465fe9e9f05875ff43107c16c510e44ee963f12aac2"
         }
       ],
@@ -1203,14 +1211,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797417620Z"
+      "updated_at": "1797418863Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Read-only observations only. No task mutation, no new authorities or historical readiness."
       ],
-      "artifact_hash": "sha256:f264b09eeaee316a0d792a70e52eaa6ea3730149b12daaa020b0cdd31b12de23",
+      "artifact_hash": "sha256:702bd02cd965620282945e3f834d0df848b1b2e50c2625beb85773ac733f366b",
       "checks": [
         {
           "name": "baseline_inherited_context",
@@ -1249,6 +1257,10 @@
           "status": "failed"
         },
         {
+          "name": "premerge_review_against_new_base",
+          "status": "failed"
+        },
+        {
           "name": "source_attestation_95be368",
           "status": "failed"
         },
@@ -1261,7 +1273,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "synchronize-base",
+      "current_phase": "post-merge-review",
       "custody": {
         "events": [
           {
@@ -1317,10 +1329,17 @@
             "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
             "kind": "trajectory_step_recorded",
             "sequence": 9
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:10",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 10
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 9,
+        "next_sequence": 10,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9Z1ZX9NMN3B2X85N37KD27J": {
@@ -1447,6 +1466,22 @@
                 ],
                 "sequence": 9,
                 "validation_findings": []
+              },
+              {
+                "action": "post-merge-review",
+                "custody_event_id": "event:10",
+                "observations": [
+                  "The four reviews recorded before the merge commit carried the earlier merge-base diff. After the merge, all four canonical spec reviews were repeated against the actual accepted-base comparison bfde4532 from the independent gate."
+                ],
+                "proof_refs": [
+                  "premerge_review_against_new_base"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 10,
+                "validation_findings": []
               }
             ]
           }
@@ -1466,6 +1501,7 @@
         "On e9b7fbe, the work_claim_trajectory_is_scoped_to_observed_store regression returned run_01 instead of None in a second synthetic repository. Check canonical store identity before attaching the caller's run. Recheck concurrent reassignment with a deterministic second connection.",
         "Reproduced with v0.193.2 in disposable history. Unbound child inherited parent task and status-only success.",
         "The 24 observation, 6 datastore, 33 selected library and 2 lease integration cases passed locally. The validation workflow found a stale codebase attestation after the one-file test cleanup. Refreshing the managed fingerprints and rerunning full validation.",
+        "The four reviews recorded before the merge commit carried the earlier merge-base diff. After the merge, all four canonical spec reviews were repeated against the actual accepted-base comparison bfde4532 from the independent gate.",
         "Two CLI lease tests passed. Both native checkpoint carriers, compact receipt and scan coverage tests passed. Corrected selector mismatch in parity fixture. Full qualification pending."
       ],
       "inspected_files": [
