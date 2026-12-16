@@ -372,6 +372,11 @@ jobs:
           # Use each runner's available CPU budget only for local artifacts.
           bash .github/scripts/release-build.sh ${{ needs.plan.outputs.tag-flag }} --print=linkage --output-format=json ${{ matrix.dist_args }} > dist-manifest.json
           echo "cargo dist ran successfully"
+      - name: Set up QEMU for aarch64 glibc smoke test
+        if: ${{ runner.os == 'Linux' && matrix.targets == 'aarch64-unknown-linux-gnu' }}
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
       - name: Verify GNU Linux glibc compatibility floor (GLIBC_2.36 / Debian 12)
         if: ${{ runner.os == 'Linux' && endsWith(matrix.targets, '-unknown-linux-gnu') }}
         shell: bash

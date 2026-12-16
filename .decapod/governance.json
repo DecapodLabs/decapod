@@ -1104,6 +1104,15 @@
         "src/decapod/core/repository_policy_approval.rs",
         "tests/action_admission_2031.rs"
       ]
+    },
+    {
+      "id": "reconcile-master-aa735381",
+      "summary": "Reconcile signed operation evidence with the accepted action policy and receipt updates.",
+      "input_digest": "sha256:e2a0520639b8b037faf0f8fa583d2a0b09e627ae4dd57857768aba8a451719bb",
+      "proof_refs": [
+        "src/decapod/core/action_admission/assignment.rs",
+        "tests/action_admission_2031.rs"
+      ]
     }
   ],
   "intents": {
@@ -1149,34 +1158,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing verifier, operation digest, nonce transaction and witnessed receipt now carry a narrowly scoped optional assignment.",
-          "reviewed_code_fingerprint": "12813d592758c75bd116e4e6779b98e5f48327842fdeb107e2cd436bd8340c47",
-          "reviewed_diff_fingerprint": "893c2837e7636f38583be671388916cbdd5ef54a75eae81996fa8a88b9caded3",
-          "spec_material_hash": "f3959feb8b6d2e46d1ff63c9d12f37bc5accd1df0591f762183340507e2686a0"
+          "reason": "The execution reference and signed assignment stay bounded to the existing authoritative admission and witnessed execution path after integrating master.",
+          "reviewed_code_fingerprint": "323e1325213c5d9f4dc0a15241cce93a1aab1e4b73e63a05afdacf4b9ccef33e",
+          "reviewed_diff_fingerprint": "22c5bc59900e1349291603c2531b4c5a4dec1f30881936bfeedf687801ca7b36",
+          "spec_material_hash": "2fe7d21d9e831757987a98ce2fad8b9ce8a77232c3adb11c3010daa179d5720b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document the exact signed JSON arrays, instruction and key digests, replay scope, and source-free mirrored fields.",
-          "reviewed_code_fingerprint": "12813d592758c75bd116e4e6779b98e5f48327842fdeb107e2cd436bd8340c47",
-          "reviewed_diff_fingerprint": "893c2837e7636f38583be671388916cbdd5ef54a75eae81996fa8a88b9caded3",
-          "spec_material_hash": "53304fa3034b7afb1e1fd0728991078a53ce0108b81b1e1d99590380f02edc15"
+          "reason": "Review the additive assignment and execution reference shapes against the expanded action RPC. Existing unsigned request semantics remain intact.",
+          "reviewed_code_fingerprint": "323e1325213c5d9f4dc0a15241cce93a1aab1e4b73e63a05afdacf4b9ccef33e",
+          "reviewed_diff_fingerprint": "22c5bc59900e1349291603c2531b4c5a4dec1f30881936bfeedf687801ca7b36",
+          "spec_material_hash": "1a35be7d68c82131a0ab724c27de6558fd7952cbb57743d44f204f5fe2a9e4a7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The optional assignment uses existing admission, confinement, trust and local receipt paths. No new operator workflow, service or database migration.",
-          "reviewed_code_fingerprint": "12813d592758c75bd116e4e6779b98e5f48327842fdeb107e2cd436bd8340c47",
-          "reviewed_diff_fingerprint": "893c2837e7636f38583be671388916cbdd5ef54a75eae81996fa8a88b9caded3",
-          "spec_material_hash": "697f209dd17ce88b9a33e623654823dc5ebc539e8232a300d6d49bc2206a2867"
+          "reason": "The optional signature check runs in the existing local operation transaction. There is no new service, build tool or release step.",
+          "reviewed_code_fingerprint": "323e1325213c5d9f4dc0a15241cce93a1aab1e4b73e63a05afdacf4b9ccef33e",
+          "reviewed_diff_fingerprint": "22c5bc59900e1349291603c2531b4c5a4dec1f30881936bfeedf687801ca7b36",
+          "spec_material_hash": "9415bcf2bacf4892b44e56f4a3ec954ce1d2c934e855510d1f77a3e69b760821"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Distinct signature domains, accepted pinned keys only, no human attribution or capability elevation, and live rechecks before execution.",
-          "reviewed_code_fingerprint": "12813d592758c75bd116e4e6779b98e5f48327842fdeb107e2cd436bd8340c47",
-          "reviewed_diff_fingerprint": "893c2837e7636f38583be671388916cbdd5ef54a75eae81996fa8a88b9caded3",
-          "spec_material_hash": "d619b46f2a3818e7ddfbe0a912d6a499043ed77cb2b3cbd7e1a93dad3a0e5eca"
+          "reason": "Retain repository-pinned signature validation, independent live policy checks and explicit limits on actor inference after the merge.",
+          "reviewed_code_fingerprint": "323e1325213c5d9f4dc0a15241cce93a1aab1e4b73e63a05afdacf4b9ccef33e",
+          "reviewed_diff_fingerprint": "22c5bc59900e1349291603c2531b4c5a4dec1f30881936bfeedf687801ca7b36",
+          "spec_material_hash": "7e10ae23d2f0f61cc533c4c4b23e5bac8d1abbe1b9e1e4aa7282c34510e163ed"
         }
       ],
       "state": "APPROVED",
@@ -1187,7 +1196,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797430267Z"
+      "updated_at": "1797443787Z"
     },
     "trajectory": {
       "active_boundaries": [
@@ -1195,10 +1204,18 @@
         "No grant inference, human approval gate, client-supplied witness, raw paths or session values",
         "Use only existing accepted repository signers with a distinct signed domain. No authorization inferred from signers or actor labels."
       ],
-      "artifact_hash": "sha256:94b1d4862ebc93356e772f6fe818f362f7f2df0ecdff0a0b96d5993d4fa9c398",
+      "artifact_hash": "sha256:f8c98acc750e359091fd33e0896a2dc61c852823a6e750371489cbf2380cacfa",
       "checks": [
         {
           "name": "action-admission-suite",
+          "status": "passed"
+        },
+        {
+          "name": "integrated-tests",
+          "status": "unavailable"
+        },
+        {
+          "name": "integration-delta",
           "status": "passed"
         },
         {
@@ -1222,7 +1239,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "qualification",
+      "current_phase": "integration",
       "custody": {
         "events": [
           {
@@ -1278,10 +1295,17 @@
             "intent_id": "intent:change_01M9ZHCE06X6H4NNG1CYYGY1ZD",
             "kind": "trajectory_step_recorded",
             "sequence": 9
+          },
+          {
+            "detail": "trajectory:branch_01M9ZHCE3Y58A44DRMMX1XAMNN",
+            "event_id": "event:10",
+            "intent_id": "intent:change_01M9ZHCE06X6H4NNG1CYYGY1ZD",
+            "kind": "trajectory_step_recorded",
+            "sequence": 10
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 9,
+        "next_sequence": 10,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9ZHCE3Y58A44DRMMX1XAMNN": {
@@ -1404,6 +1428,28 @@
                 ],
                 "sequence": 9,
                 "validation_findings": []
+              },
+              {
+                "action": "integration",
+                "command": "decapod govern artifacts reconcile-merge",
+                "custody_event_id": "event:10",
+                "observations": [
+                  "src/decapod/core/action_admission.rs",
+                  "src/decapod/core/action_admission/assignment.rs",
+                  "tests/action_admission_2031.rs",
+                  "The cumulative Rust source, test and authored spec deltas against aa735381 are unchanged from the original branch against 17a517289. Preserved both parents, reconciled the journal and regenerated the projections. Prior validation does not apply to this merge."
+                ],
+                "proof_refs": [
+                  "integration-delta",
+                  "integrated-tests"
+                ],
+                "scope": [
+                  "Local action reconciliation, receipt stream compatibility, tests and contracts",
+                  "Optional signed action subject, admission and witnessed receipt. Same local branch and policy verifier.",
+                  "root"
+                ],
+                "sequence": 10,
+                "validation_findings": []
               }
             ]
           }
@@ -1412,7 +1458,9 @@
       "declared_commands": [
         "cargo test --locked --offline --test action_admission_2031 --test plugins_policy_tests -- --test-threads=2",
         "cargo test --locked --offline --test action_admission_2031 durable_daemonless_replay_custody_rotation_and_forgery_refusal",
-        "cargo test --locked --offline --test action_admission_2031 signed_assignment_is_prospective_narrow_and_single_use"
+        "cargo test --locked --offline --test action_admission_2031 signed_assignment_is_prospective_narrow_and_single_use",
+        "decapod govern artifacts reconcile-merge",
+        "decapod rpc --op specs.refresh"
       ],
       "destination": "pull request",
       "evidence": [
@@ -1420,11 +1468,13 @@
         "Existing approval subjects only identify policy transitions. An independently signed pre-action instruction needs an isolated digest and cannot increase permissions.",
         "Passed the signed_assignment_is_prospective_narrow_and_single_use integration test against a disposable repository, including changed target, signer, expiry, simulated policy, replay and superseded base. The test checks all serialized assignment reference fields. All six read-only pre-build checks passed. Broader suites and exact validation remain separate.",
         "Regression on accepted 17a517289 showed zero expected execution links. Repeating the disposable RPC and Dactyl readback test after the projection change returned one verified reference, no unexpected fields and no adverse associations.",
+        "The cumulative Rust source, test and authored spec deltas against aa735381 are unchanged from the original branch against 17a517289. Preserved both parents, reconciled the journal and regenerated the projections. Prior validation does not apply to this merge.",
         "The existing mirror retains a receipt digest and operation ID but no durable reference to the causal witness or task revision.",
         "The previous RPC refused assignment as an unknown field. The initial compiler check required explicit JSON error conversion, now mapped to a scoped invalid-subject error. Signed test vectors use synthetic pinned keys only."
       ],
       "inspected_files": [
         "src/decapod/core/action_admission.rs",
+        "src/decapod/core/action_admission/assignment.rs",
         "src/decapod/core/repository_policy_approval.rs",
         "src/decapod/core/rpc.rs",
         "src/decapod/lib.rs",
@@ -1444,6 +1494,7 @@
         "tests/action_admission_2031.rs"
       ],
       "next_transitions": [
+        "Recheck the action admission and policy regressions on the merged commit.",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [

@@ -2195,6 +2195,41 @@ fn validate_project_config_toml(
     {
         fail(&err, ctx);
     }
+    if typed_config.supply_chain.enabled {
+        let now_unix = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_secs();
+        match crate::core::supply_chain::evaluate_repo_supply_chain_gates(
+            repo_root,
+            &typed_config.supply_chain,
+            now_unix,
+        ) {
+            Ok(eval) if eval.passed => {
+                pass(
+                    &format!(
+                        "Supply-chain policy gates passed (state={})",
+                        eval.effective_provenance_state.as_str()
+                    ),
+                    ctx,
+                );
+            }
+            Ok(eval) => {
+                fail(
+                    &format!("SUPPLY_CHAIN_POLICY_FAILED: {}", eval.violations.join("; ")),
+                    ctx,
+                );
+            }
+            Err(err) => {
+                fail(&format!("SUPPLY_CHAIN_POLICY_ERROR: {err}"), ctx);
+            }
+        }
+    }
+    if !typed_config.delivery.is_default()
+        && let Err(err) = typed_config.delivery.validate()
+    {
+        fail(&format!("DELIVERY_POLICY_INVALID: {err}"), ctx);
+    }
 
     let proof_names: Vec<_> = typed_config
         .proof

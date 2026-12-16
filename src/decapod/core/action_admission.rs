@@ -146,6 +146,11 @@ pub enum ActionClass {
     NetworkEgress,
     RemotePublication,
     CredentialAccess,
+    /// Strictly Enforced-mode governed delivery actions (#2450).
+    DeliveryRollback,
+    FeatureFlagKillSwitch,
+    SecretRotationTrigger,
+    ReleaseTrainPromote,
     Unknown,
 }
 
@@ -159,8 +164,22 @@ impl ActionClass {
             Self::NetworkEgress => "network_egress",
             Self::RemotePublication => "remote_publication",
             Self::CredentialAccess => "credential_access",
+            Self::DeliveryRollback => "delivery_rollback",
+            Self::FeatureFlagKillSwitch => "feature_flag_kill_switch",
+            Self::SecretRotationTrigger => "secret_rotation_trigger",
+            Self::ReleaseTrainPromote => "release_train_promote",
             Self::Unknown => "unknown",
         }
+    }
+
+    pub fn is_governed_delivery_action(self) -> bool {
+        matches!(
+            self,
+            Self::DeliveryRollback
+                | Self::FeatureFlagKillSwitch
+                | Self::SecretRotationTrigger
+                | Self::ReleaseTrainPromote
+        )
     }
 
     pub fn is_governed_mutation_or_egress(self) -> bool {
@@ -649,6 +668,10 @@ pub struct ActionAdmissionRequest {
     pub requested_cwd: PathBuf,
     #[serde(default)]
     pub target_resources: Vec<String>,
+    /// Opaque `decapod.secret.ref.v1` identifiers for `ActionClass::CredentialAccess` (#2449).
+    /// Plaintext secret values are unconditionally refused.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub secret_ref_ids: Vec<String>,
     pub normalized_argument_digest: String,
     #[serde(default)]
     pub argument_metadata: BTreeMap<String, String>,
@@ -815,6 +838,12 @@ pub struct ActionEffectReceipt {
     pub receipt_digest: String,
     #[serde(default)]
     pub provenance: AdmissionProvenance,
+    /// Metadata-only ephemeral secret lease receipts (`#2449`); never contains secret bytes.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub lease_receipts: Vec<crate::core::secret_registry::EphemeralLeaseReceipt>,
+    /// Optional explicit cryptographic agility descriptor (`#2454`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub crypto_agility: Option<crate::core::crypto_agility::CryptoAgilityDescriptor>,
 }
 
 /// Host enforcement conformance matrix row distinguishing observed enforcement from
@@ -1256,6 +1285,24 @@ pub fn admit_action(
         );
     }
 
+    // 4b. Enforce INV-ZERO-PLAINTEXT-SECRETS on `secret_ref_ids` (#2449).
+    for secret_ref_id in &request.secret_ref_ids {
+        if crate::core::secret_registry::detect_plaintext_secret_violation(
+            "action_admission.secret_ref_ids",
+            secret_ref_id,
+        )
+        .is_err()
+        {
+            return deny(
+                AdmissionVerdict::Deny,
+                AdmissionCauseCode::SecretCollectionRefused,
+                "secret_ref_ids must carry opaque decapod.secret.ref.v1 IDs only; raw credential material is refused"
+                    .to_string(),
+                "Register the secret reference and pass only its opaque secret_ref_id.",
+            );
+        }
+    }
+
     // 5. Reject unknown action class and never infer read-only admission from tool name alone.
     if request.action_class == ActionClass::Unknown {
         return deny(
@@ -1468,9 +1515,11 @@ pub fn admit_action(
         );
     }
 
-    if policy.require_mandatory_enforcement
+    if (policy.require_mandatory_enforcement
         && request.action_class.is_governed_mutation_or_egress()
-        && effective_mode != EnforcementMode::Enforced
+        && effective_mode != EnforcementMode::Enforced)
+        || (request.action_class.is_governed_delivery_action()
+            && effective_mode != EnforcementMode::Enforced)
     {
         return deny(
             AdmissionVerdict::UnsupportedEnforcement,
@@ -1787,6 +1836,8 @@ pub fn reconcile_action_effect(
             corrective_next_action: next.to_string(),
             receipt_digest: format!("sha256:{:x}", hasher.finalize()),
             provenance: AdmissionProvenance::default(),
+            lease_receipts: Vec::new(),
+            crypto_agility: None,
         }
     };
 
@@ -6578,6 +6629,7 @@ pub fn execute_mediated_workspace_write(
         action_class: ActionClass::WorkspaceWrite,
         requested_cwd: derived.canonical_root.clone(),
         target_resources: vec![target_norm.clone()],
+        secret_ref_ids: Vec::new(),
         normalized_argument_digest: spec_digest.clone(),
         argument_metadata: BTreeMap::new(),
         egress_host: None,
@@ -6729,6 +6781,7 @@ pub fn execute_mediated_oci_command(
         action_class,
         requested_cwd: derived.canonical_root.clone(),
         target_resources: norm_targets.clone(),
+        secret_ref_ids: Vec::new(),
         normalized_argument_digest: spec_digest.clone(),
         argument_metadata: BTreeMap::new(),
         egress_host: None,
@@ -6915,6 +6968,7 @@ mod tests {
             action_class: ActionClass::WorkspaceWrite,
             requested_cwd: workspace_root.to_path_buf(),
             target_resources: vec!["src/lib.rs".to_string()],
+            secret_ref_ids: Vec::new(),
             normalized_argument_digest: sha("args-v1"),
             argument_metadata: BTreeMap::new(),
             egress_host: None,

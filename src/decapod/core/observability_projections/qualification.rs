@@ -13,8 +13,8 @@ use crate::core::error::DecapodError;
 use crate::core::governance_document::{GOVERNANCE_PATH, GovernanceDocument};
 use crate::core::observability_projections::pr_manifest::PrCorrespondenceState;
 use crate::core::observability_projections::snapshot::{
-    OBSERVE_SCHEMA_VERSION, ObservationSnapshot, TaskRecordView, open_sqlite_readonly,
-    run_git_readonly, run_git_stdout_trimmed,
+    OBSERVE_SCHEMA_VERSION, ObservationSnapshot, ReadonlyTaskReadOutcome, RemoteReadDiagnosticKind,
+    TaskRecordView, open_sqlite_readonly, run_git_readonly, run_git_stdout_trimmed,
 };
 use crate::core::observability_projections::specs::ReceiptIntegrityProjection;
 use crate::core::observability_projections::validation_plan::OverallReadinessVerdict;
@@ -312,6 +312,55 @@ pub fn build_bounded_coverage(
         missing_fields,
         denial_reasons,
         staleness_reasons,
+    }
+}
+
+/// Apply the result of a strictly read-only remote task read (`#2445`) onto
+/// `BoundedCoverage`, surfacing explicit `BackendUnavailable` / `ScopeMismatch`
+/// diagnostics without duplicating placeholders or claiming local fallback.
+pub(crate) fn apply_remote_task_read_outcome(
+    coverage: &mut BoundedCoverage,
+    outcome: &ReadonlyTaskReadOutcome,
+    repo_id: &str,
+) {
+    if outcome.source == "remote_dactyl" {
+        coverage
+            .denial_reasons
+            .retain(|d| d.code != "CLOUD_DATASTORE_READBACK_UNAVAILABLE");
+        return;
+    }
+    if let Some(diag) = &outcome.diagnostic {
+        let category = match diag.kind {
+            RemoteReadDiagnosticKind::BackendUnavailable => DiagnosticCategory::BackendUnavailable,
+            RemoteReadDiagnosticKind::ScopeMismatch => DiagnosticCategory::ScopeMismatch,
+        };
+        if diag.code == "CLOUD_DATASTORE_READBACK_UNAVAILABLE" {
+            if let Some(existing) = coverage
+                .denial_reasons
+                .iter_mut()
+                .find(|d| d.code == "CLOUD_DATASTORE_READBACK_UNAVAILABLE")
+            {
+                existing.category = category;
+                existing.detail = diag.detail.clone();
+                return;
+            }
+        } else {
+            coverage
+                .denial_reasons
+                .retain(|d| d.code != "CLOUD_DATASTORE_READBACK_UNAVAILABLE");
+        }
+        if !coverage
+            .denial_reasons
+            .iter()
+            .any(|d| d.code == diag.code && d.detail == diag.detail)
+        {
+            coverage.denial_reasons.push(TypedObservationDiagnostic {
+                code: diag.code.clone(),
+                category,
+                subject_ref: Some(repo_id.to_string()),
+                detail: diag.detail.clone(),
+            });
+        }
     }
 }
 
@@ -667,6 +716,30 @@ pub fn build_observation_capability_matrix() -> ObservationCapabilityMatrix {
                 cloud_support: "git_and_governance_only_no_sqlite_fallback".to_string(),
                 pagination_mode: "offset_limit_exact".to_string(),
                 historical_subject_support: "baseline_relative_delta".to_string(),
+            },
+            ObservationCapabilityEntry {
+                operation_id: "observe.evidence_ref".to_string(),
+                cli_subcommand: "decapod observe evidence-ref".to_string(),
+                http_route: Some("GET /observe/v1/evidence-ref".to_string()),
+                schema_version: OBSERVE_SCHEMA_VERSION.to_string(),
+                read_only: true,
+                authoritative: false,
+                local_support: "supported".to_string(),
+                cloud_support: "git_and_governance_only_no_sqlite_fallback".to_string(),
+                pagination_mode: "bounded_batch_and_cursor".to_string(),
+                historical_subject_support: "immutable_commit_and_evidence_resolution".to_string(),
+            },
+            ObservationCapabilityEntry {
+                operation_id: "observe.discover".to_string(),
+                cli_subcommand: "decapod discover".to_string(),
+                http_route: Some("GET /observe/v1/discover".to_string()),
+                schema_version: OBSERVE_SCHEMA_VERSION.to_string(),
+                read_only: true,
+                authoritative: false,
+                local_support: "supported".to_string(),
+                cloud_support: "committed_git_tree_zero_egress_no_sqlite_fallback".to_string(),
+                pagination_mode: "bounded_tree_and_blob_budget".to_string(),
+                historical_subject_support: "commit_anchored_repo_inventory".to_string(),
             },
         ],
         unsupported_paths: vec![

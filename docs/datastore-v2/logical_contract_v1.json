@@ -16,7 +16,7 @@
     "storage_scope": 1
   },
   "inventory_blob_sha": "f409aa80ea5cfa17aa82365b2dab7c69ace15160",
-  "inventory_digest": "sha256:ea0d1b2a488e2fd819da976166970f462ed34bd8b76cbab16ef37c1d0c8199e6",
+  "inventory_digest": "sha256:b1ed96507cdb44514c35dc1df0e64d295262dc705adda550fb5812ccd205a5a3",
   "qualification_boundary": {
     "local_sqlite_runtime_catalog": "verified_against_live_initialized_decapod_db_v0_181_9",
     "remote_postgres_catalog": "pending_live_hosted_catalog_proof",
@@ -5087,6 +5087,12 @@
         "support_class": "supported_logical_parity",
         "local_carrier": "`.decapod/data/decapod.db` lease columns + monotonic `lease_generation` + `authoring_bindings`",
         "cloud_carrier": "Propodus `propodus_proof_acceptance_v1` (`custody_bind`/`custody_renew`/`custody_handoff`/`custody_release`) + `proof_task_fences`"
+      },
+      {
+        "operation_id": "observe.remote.read_bridge",
+        "support_class": "supported_logical_parity",
+        "local_carrier": "Read-only SQLite `PRAGMA query_only = ON` task projection (`observability_projections::snapshot::read_tasks_readonly`)",
+        "cloud_carrier": "Bounded read-only `DactylRemoteTaskReadAdapter` (`AccessMode::ReadOnly`, `LIMIT <= 1024`) scoped to expected repository"
       }
     ],
     "unsupported_cloud_operations": [
@@ -5324,6 +5330,59 @@
           "instruction_revision",
           "governance_doc_sha256",
           "tasks.revision"
+        ]
+      },
+      {
+        "operation_id": "observe.evidence_ref",
+        "schema_version": "decapod.observe.v1",
+        "projection_schema_version": "decapod.evidence-ref.v1",
+        "read_only": true,
+        "authoritative": false,
+        "session_required": false,
+        "requires_snapshot_consistency": true,
+        "local_support": "implemented_operational",
+        "cloud_support": "specified_pending_hosted_parity",
+        "canonical_tables_read": [
+          "tasks",
+          "events",
+          "obligations",
+          "decisions",
+          "approvals",
+          "claims",
+          "proof_events",
+          "nodes",
+          "node_edges"
+        ],
+        "non_db_artifacts_read": [
+          ".decapod/governance.json",
+          ".decapod/managed/.manifest.json",
+          "git_object_store"
+        ],
+        "temporal_and_revision_coordinates": [
+          "git_head_sha",
+          "target_commit_sha",
+          "events.seq",
+          "governance_doc_sha256"
+        ]
+      },
+      {
+        "operation_id": "observe.discover",
+        "schema_version": "decapod.observe.v1",
+        "projection_schema_version": "decapod.discover.v1",
+        "read_only": true,
+        "authoritative": false,
+        "session_required": false,
+        "requires_snapshot_consistency": true,
+        "local_support": "implemented_operational",
+        "cloud_support": "git_committed_tree_only_no_sqlite_fallback",
+        "canonical_tables_read": [],
+        "non_db_artifacts_read": [
+          "git_committed_tree"
+        ],
+        "temporal_and_revision_coordinates": [
+          "git_commit_sha",
+          "git_tree_sha",
+          "hash_alg"
         ]
       }
     ]

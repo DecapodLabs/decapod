@@ -8,9 +8,9 @@ use crate::core::error::DecapodError;
 use crate::core::governance_document::{self, GOVERNANCE_PATH};
 use crate::core::observability_projections::qualification::{
     BoundedCoverage, EndpointSemantics, EvidenceDispositions, ExactReceiptBinding,
-    QualificationEvalInput, TypedRelationshipEdge, evaluate_validation_plan_qualification,
-    load_qualification_db_state_readonly, resolve_and_validate_backend_profile,
-    validate_requested_schema_version,
+    QualificationEvalInput, TypedRelationshipEdge, apply_remote_task_read_outcome,
+    evaluate_validation_plan_qualification, load_qualification_db_state_readonly,
+    resolve_and_validate_backend_profile, validate_requested_schema_version,
 };
 use crate::core::observability_projections::snapshot::{
     OBSERVE_SCHEMA_VERSION, ObservationSnapshot, capture_observation_with,
@@ -472,14 +472,18 @@ pub fn project_validation_plan_with_detectors(
             .unwrap_or(0)
     });
 
-    let (snapshot, (doc, raw_gov, db_state)) =
+    let (snapshot, (doc, raw_gov, tasks_outcome, db_state)) =
         capture_observation_with(repo_root, |root, data_root| {
             let doc = governance_document::load(root).ok().flatten();
             let raw_gov = load_raw_governance_json_readonly(root);
-            let tasks = read_tasks_readonly_for_backend(data_root, is_cloud, 256);
-            let db_state =
-                load_qualification_db_state_readonly(data_root, is_cloud, tasks, now_epoch_s);
-            Ok((doc, raw_gov, db_state))
+            let tasks_outcome = read_tasks_readonly_for_backend(root, data_root, is_cloud, 256);
+            let db_state = load_qualification_db_state_readonly(
+                data_root,
+                is_cloud,
+                tasks_outcome.tasks.clone(),
+                now_epoch_s,
+            );
+            Ok((doc, raw_gov, tasks_outcome, db_state))
         })?;
 
     let inventory = enumerate_live_workspace_inventory(repo_root, &snapshot.snapshot_id, 0, 256);
@@ -1264,6 +1268,11 @@ pub fn project_validation_plan_with_detectors(
         OverallReadinessVerdict::NotReady
     };
     qual.dispositions.readiness = overall_readiness;
+    apply_remote_task_read_outcome(
+        &mut qual.coverage,
+        &tasks_outcome,
+        &snapshot.repository.repo_id,
+    );
 
     Ok(ValidationPlanProjection {
         schema_version: OBSERVE_SCHEMA_VERSION.to_string(),

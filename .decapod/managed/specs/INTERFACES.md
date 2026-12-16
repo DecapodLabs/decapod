@@ -3439,8 +3439,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `12813d592758c75bd116e4e6779b98e5f48327842fdeb107e2cd436bd8340c47`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (319 files), `tests/` (326 files)
+- Repository signal fingerprint: `323e1325213c5d9f4dc0a15241cce93a1aab1e4b73e63a05afdacf4b9ccef33e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (345 files), `tests/` (332 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3724,3 +3724,95 @@ the pinned Rust example, release evidence, and the scope of the Local proof.
 ## Cloud sign-in priority in workspace status
 
 Workspace status returns cloud_auth_required as the first blocker for a signed-out Cloud checkout. Its first required action is Cloud sign-in. The protected branch blocker remains available with follow-on worktree guidance.
+
+## Evaluation verdict, aggregate, and required gate schema contracts (#2415)
+
+- **`EvalVerdict` (`schema_version = "2.0.0"`, `src/decapod/plugins/eval.rs`)**: Persists `judge_outcome` (`judged` | `judge_timeout` | `malformed_input` | `pending_judgment` | `unavailable_evidence`), `plan_id`, `variant`, `task_ref`, `attempt_index`, `judge_attempt`, `supersedes_verdict_id`, `timeout_ms`, `observed_delay_ms`, `failure_code`, and `failure_reason`, archiving immutable history entries under `.decapod/data/eval/verdicts/history/{run_id}__attempt_{judge_attempt}.json`.
+- **`EvalAggregate` & `VariantEvalSummary` (`schema_version = "2.0.0"`)**: Exposes complete per-variant coverage (`baseline_summary`, `candidate_summary`), `coverage_complete`, `judge_timeout_failures`, `unresolved_runs`, `prior_timeout_history_runs`, `complete_baseline_success_rate`, `complete_candidate_success_rate`, `complete_delta_success_rate`, and `complete_delta_ci95` alongside existing judged-only fields.
+- **Typed fail-closed error codes**: `EVAL_RUN_IDENTITY_CONFLICT`, `EVAL_AGGREGATE_NO_JUDGED_RUNS`, `EVAL_AGGREGATE_COVERAGE_UNVERIFIABLE`, `EVAL_AGGREGATE_STALE_EVIDENCE`, `EVAL_AGGREGATE_STALE_PLAN`, `EVAL_AGGREGATE_HASH_MISMATCH`, `EVAL_JUDGE_TIMEOUT_PRESENT`, `EVAL_UNRESOLVED_RUNS_PRESENT`, `EVAL_COVERAGE_INCOMPLETE`, and `EVAL_GATE_REQUIRED_FAILED`.
+
+## Horizon-1 CLI, RPC, HTTP, and Contract Interfaces (#2445, #2458, #2464)
+
+- **Remote todo parity & read-only remote `observe.*` bridge (`#2445`)**:
+  - `storage::Task` and `TaskRecordView` (`src/decapod/core/storage.rs`, `src/decapod/core/observability_projections/snapshot.rs`) expose `ref`, `component`, `depends_on`, `blocks`, and `intent_anchor` (with `ref` and `component` projected on `TaskRecordView`).
+  - `DactylTodoStore::read_bridge()` and `DactylTodoStore::list_tasks_readonly_bounded(limit)` (`src/decapod/core/dactyl_todo.rs`) provide bounded read-only task listing; schema drift emits `REMOTE_TODO_SCHEMA_INCOMPATIBLE`.
+  - `read_tasks_readonly_for_backend` and `read_tasks_readonly_with_remote_adapter` return `ReadonlyTaskReadOutcome` carrying `tasks`, `source` (`local_sqlite | remote_dactyl | unavailable`), `implicit_fallback_occurred: false`, and typed `RemoteReadDiagnostic` (`BackendUnavailable | ScopeMismatch`, e.g., `CLOUD_DATASTORE_READBACK_UNAVAILABLE`, `REMOTE_OBSERVE_SCOPE_MISMATCH`).
+  - `cloud_parity_matrix::build_parity_matrix()` records `INV-TODO-METADATA-PARITY` and `observe.remote.read_bridge`, aligned 1-to-1 with `docs/datastore-v2/logical_contract_v1.json`.
+- **Zero-config discovery CLI, RPC, and loopback HTTP (`#2458`)**:
+  - CLI: `decapod discover [--format text|json] [--rev <REV>] [--max-files N] [--max-bytes N] [PATH]` (`src/decapod/cli.rs`, `src/decapod/core/discover.rs`, `docs/agent/command-contracts.md`), admitted before startup migrations, sessions, and worktree creation.
+  - Allowlisted read-only RPC: `observe.discover` (`src/decapod/core/observability_projections/server.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`) returning `DiscoverProjection` (`schema_version = "decapod.observe.v1"`, `projection_schema_version = "decapod.discover.v1"`, `read_only = true`, `authoritative = false`).
+  - Loopback HTTP: `GET /observe/v1/discover` accepting optional `rev`, `max_files`, `max_bytes`, `expected_repo_id`, and `schema_version` query parameters.
+- **Intent intake CLI, RPC, and timeline projection (`#2464`)**:
+  - CLI: `decapod todo --external-intent-uri <URI> [--sync-policy intake_only|mirror_verified_status] add ...` (`src/decapod/core/todo.rs`), attaching the validated canonical URI to the task's `ref` field and returning `external_intent_uri` and `intent_intake` (`decapod.intent.intake.v1`) in JSON output; `todo show` and `todo list` surface `external_intent_uri` whenever `ref` holds a recognized external intent URI.
+  - Mutating RPC: `intent.intake` (`IntentIntakeParams`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`) and additive optional `external_intent_uri` / `sync_policy` parameters on `todo.add`.
+  - Read-only timeline projection: `observe.timeline` (`src/decapod/core/observability_projections/timeline.rs`) projects `TimelineEntry.external_intent_uri` and `ActivityTimelineProjection.task_external_intent_uris` without mutating task or event state.
+  - Outward proof projection helper: `intent_intake::build_verified_status_projection` produces `VerifiedStatusProjection` (`decapod.intent.proof-projection.v1`) strictly read-only.
+
+## Causal SDLC Evidence Graph (`decapod.causal-graph.v1`) and Inquisition Engine (`decapod.inquisition.v1`) (#2446, #2447)
+
+- **CLI surfaces (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**:
+  - `decapod inquisition {impact, coverage, root-cause, delivery-chain, handoff} [--format json|text]` and equivalent `decapod observe inquisition ...` execute strictly read-only before startup migrations, session acquisition, or trace appends.
+  - `decapod observe graph [--commit <SHA>] [--stratum <STRATUM>] [--entity-kind <KIND>] [--format json|text]` projects `decapod.causal-graph.v1` strictly read-only.
+  - `decapod observe ingest (--file <PATH> | --stdin) [--format json|text]` ingests bounded (`<= 256 KiB`), secret-redacted, non-authoritative external SDLC observations locally with zero network egress, composite `(extension_id, subject_key)` idempotency, TTL bounds (`1..=31536000` seconds), and automatic `storage_components` externalization for payloads exceeding 4 KiB.
+- **RPC, HTTP observe, Capabilities & MCP surfaces (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/observability_projections/server.rs`, `src/decapod/core/observability_projections/qualification.rs`, `src/decapod/core/agent_interop/mcp.rs`)**:
+  - Registers and advertises read-only `observe.causal_graph`, `inquisition.impact`, `inquisition.coverage`, `inquisition.root_cause`, `inquisition.delivery_chain`, and `inquisition.handoff` across `RPC_OPS`, `ALLOWLISTED_OBSERVE_RPC_OPS`, `generate_capabilities()`, `build_observation_capability_matrix()`, and 5 read-only MCP stdio tools (`decapod_inquisition_impact`, `decapod_inquisition_coverage`, `decapod_inquisition_root_cause`, `decapod_inquisition_delivery_chain`, `decapod_inquisition_handoff`), plus session-gated `observe.ingest` RPC.
+  - Extends `ContextResolveParams` / `ContextResolveResult` and `DeterministicContextCapsule` (`query_embedded_capsule_with_inquisitions`) with optional bounded `inquisition_queries` / `inquisition_results` (omitted when absent to preserve legacy capsule canonical hashes).
+- **Receipts & schemas (`src/decapod/core/causal_graph.rs`, `src/decapod/core/inquisition/*`, `src/decapod/core/context_bundle.rs`)**:
+  - Every inquisition returns an `InquisitionEnvelope` (`decapod.inquisition.v1`) pairing an `InquisitionReceipt` (`query_digest`, `snapshot_id`, `snapshot_revision`, `revision_anchor`, `BoundedCoverage`, `SnapshotBudgetTelemetry`, `result_digest`, `blind_spots`, `abstentions`, `grants_current_readiness: false`) with its typed payload.
+  - `inquisition.handoff` produces `PortableContextBundleV2` (`decapod.portable-context-bundle.v2`, `transcript_included: false`, `grants_current_readiness: false`) with canonical `bundle_hash`.
+
+## Secret Reference, Extension Verification, PQC CBOM, and Merkle Compliance CLI/RPC Contracts (#2449, #2450, #2454)
+
+- **CLI surfaces (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/docs_cli.rs`, `docs/agent/command-contracts.md`)**:
+  - `decapod secret ref list --registry <PATH> [--format json|text]` / `inspect --registry <PATH> --id <ID>` / `drift --registry <PATH> [--observations <PATH>] [--referenced <ID>...]`: Strictly read-only, sessionless metadata operations enforcing `INV-ZERO-PLAINTEXT-SECRETS` and returning `decapod.secret.ref.v1` or `decapod.secret.drift.v1` JSON.
+  - `decapod ext verify --manifest <PATH> [--artifact <PATH>] [--format json|text]` / `decapod ext providers [--format json|text]`: Executes the adversarial conformance harness (`decapod.ext-verify-report.v1`, nonzero exit on any failed check) and exposes the open Tier-1/Tier-2 read-only reference provider catalog (`grants_readiness: false`).
+  - `decapod crypto cbom [--path <DIR>] [--max-files <N>] [--format json|text]`: Deterministic zero-write repository CBOM scan emitting `decapod.cbom.v1`.
+  - `decapod compliance check --framework <ID> [--evidence <PATH>] [--repo-id <ID>] [--commit-sha <SHA>]` / `compile-pack --framework <ID> [--hash-alg sha256|sha3_256] [--output <PATH>]` / `verify-pack --pack <PATH>`: Evaluates declarative framework controls (`soc2.v1`, `iso27001.v1`, `hipaa.v1`, `dora.v1`, `eu_ai_act.v1`), compiles Merkle-rooted `decapod.compliance_pack.v1` bundles, and verifies them completely offline (exiting nonzero on tampering or verdict fabrication).
+- **RPC & capability discovery (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:
+  - Registers 7 strictly read-only, sessionless operations (`secret.ref.list`, `secret.ref.inspect`, `secret.ref.drift`, `ext.verify`, `crypto.cbom`, `compliance.check`, `compliance.verify_pack`) in `interop::OP_META` / `RPC_OPS`, `rpc::static_capabilities()`, `rpc::is_read_only_rpc_op()`, `lib.rs` session/worktree/cloud allowlists, and `docs/agent/command-contracts.md`, preserving zero `interop.drift.check` drift.
+- **Additive envelope contracts (`src/decapod/core/action_admission.rs`, `src/decapod/core/confinement_assurance.rs`, `src/decapod/core/org_overlay.rs`, `src/decapod/core/proof_carrier.rs`, `src/decapod/core/cloud_dpop.rs`)**:
+  - Extends `ActionClass` with `DeliveryRollback`, `FeatureFlagKillSwitch`, `SecretRotationTrigger`, and `ReleaseTrainPromote`; extends `ActionAdmissionRequest` with optional `secret_ref_ids: Vec<String>` and `ActionEffectReceipt` with optional metadata-only `lease_receipts` and `crypto_agility`; extends `ConfinementDenialCode` with `SecretCanaryLeakedInOutput` and `SecretCanaryLeakedInWorkspace`; and adds optional `crypto_agility: Option<CryptoAgilityDescriptor>` onto `OrganizationOverlayBundle` and `CarrierProofEnvelope` plus `PublicEd25519Jwk::crypto_agility_descriptor()`.
+- **Verification suite (`tests/horizon1_wave3_secrets_ext_pqc.rs`)**: Exercises plaintext rejection (DSNs, PEMs, JWTs, static tokens, raw `value` keys), unconfined lease denial, OCI tmpfs `0400` lease + hex/UTF-8 canary redaction + emergency/RAII revocation, all 7 secret drift classes, `decapod.infra.graph.v1` fixtures & partial-coverage drift, `decapod.delivery.action.v1` enforcement, `grants_readiness: true` and SSRF/IMDS/redirect refusal, NIST FIPS 202 SHA3-256 KAT vectors, hybrid Ed25519+ML-DSA-65 / SLH-DSA / ML-KEM-768 custody round-trips, zero-write CBOM scans, offline Merkle compliance tamper/fabrication detection across all 5 frameworks, and real compiled CLI end-to-end execution.
+
+## Wave 4 CLI, RPC, Configuration, and Verification Interfaces (#2448, #2451, #2455, #2457)
+
+- **CLI Command Groups (`src/decapod/cli.rs::Command`, `src/decapod/lib.rs`)**:
+  - `decapod group init|discover|status|convergence|blast-radius|lineage|verify-receipt` (`src/decapod/core/federation_group.rs::GroupCli`).
+  - `decapod supply-chain sbom|verify|attest|bind-runtime|policy-check` (`src/decapod/core/supply_chain.rs::SupplyChainCli`).
+  - `decapod fleet capsule-drift|handoff-compile|handoff-verify|postmortem` (`src/decapod/core/fleet_workforce.rs::FleetCli`).
+  - `decapod delivery policy-eval|dispatch|readback|verify-receipts` (`src/decapod/core/delivery_execution.rs::DeliveryCli`).
+  - `decapod data federation add|sources-add` (`src/decapod/plugins/federation.rs`) now accepts canonical `xrepo:<canonical_repo_id>:<kind>:<id>[@<sha256>]` provenance references alongside `file:`, `url:`, `cmd:`, `commit:`, and `event:`.
+- **RPC & Capability Catalog (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:
+  - Registers 14 read-only, session-free RPC operations in `interop::rpc_catalog!`, `rpc::static_capabilities()`, `rpc::is_read_only_rpc_op()`, and `lib.rs::dispatch_wave4_kernel_rpc`: `observe.group.convergence`, `observe.group.blast_radius`, `observe.group.lineage`, `group.verify_receipt`, `observe.supply_chain`, `supply_chain.verify`, `supply_chain.bind_runtime`, `fleet.capsule_drift`, `fleet.handoff.verify`, `fleet.postmortem.propose`, `delivery.policy.evaluate`, `delivery.executor.dispatch`, `delivery.readback.reconcile`, and `delivery.receipt.verify`.
+- **Configuration & Generated Agent Docs (`src/decapod/cli.rs`, `src/decapod/core/docs_cli.rs`, `docs/agent/{command-contracts,config-schema}.md`)**:
+  - Adds opt-in `[supply_chain]` (`SupplyChainPolicyConfig`, skipped in serialized TOML when default) and `[delivery]` (`DeliveryPolicyV1`, skipped when default) sections to `DecapodProjectConfig` and regenerates `docs/agent/command-contracts.md` and `docs/agent/config-schema.md` via `decapod docs build`.
+- **Verification Coverage (`tests/horizon_wave4_federation_supplychain_fleet_delivery.rs` + module unit tests)**: Exercises positive flows, CLI/RPC real-binary dispatch, zero-write member-repo verification, and all required negative controls across `#2448`, `#2451`, `#2455`, and `#2457`.
+
+## Verification Envelopes, Data Governance, Metering, Principal Identity/Authz, and Maturity Scorecard CLI & RPC Contracts (#2452, #2453, #2456, #2459)
+
+- **Zero-write CLI surfaces (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/docs_cli.rs`, `docs/agent/command-contracts.md`)**:
+  - `decapod verify-envelope {evaluate, ai-lineage} --input <FILE> [--format json|text]`: Evaluates `decapod.verification-envelope.v1` and `decapod.ai-lineage.v1` payloads read-only (`grants_readiness: false`).
+  - `decapod data-gov {schema-diff, classify, egress-audit}`: Runs static schema compatibility classification (`data_lineage.schema_graph.v1`), field-name metadata classification, and sink/egress allowlist auditing (`data_lineage.privacy_map.v1`, `row_sampling_performed: false`).
+  - `decapod meter {record, ingest-focus, report, regression-check}`: Normalizes exact-integer commit-correlated counters (`decapod.resource-metering.v1`), ingests neutral FOCUS 1.0 usage feeds, and evaluates commit/IaC-correlated regressions.
+  - `decapod identity {principal, authz, federation}`: Validates `decapod.principal.v1` descriptors, evaluates fail-closed `decapod.authz.policy.v1` requests (`allow | deny | abstain_requires_authority`), and checks zero-secret `decapod.federation.claims.v1` descriptors.
+  - `decapod scorecard {evaluate|eval, explain, rubric} [--dir <PATH>] [--rubric <FILE>] [--evidence <FILE>] [--min-tier <TIER>] [--format json|text]`: Evaluates and explains declarative maturity rubrics (`decapod.scorecard.v1`, `decapod.scorecard-rubric.v1`) with exact integer ratios and `grants_readiness: false`.
+- **Read-only sessionless RPC surfaces (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:
+  - Registers `verify.envelope.evaluate`, `data_gov.evaluate`, `observe.resource_accounting`, `identity.authz.evaluate`, and `observe.scorecard` (`read_only: true`, `session_required: false`) in `interop::OP_META`/`RPC_OPS`, `rpc::generate_capabilities()`, `rpc::is_read_only_rpc_op()`, early zero-write RPC dispatch in `lib.rs::run()`, and `dispatch_rpc_request_internal`, keeping `advertised_rpc_sessions_match_the_actual_entry_guards` and `doc_alignment` drift-free.
+- **Verification suite (`tests/horizon_wave5_verification_data_identity_scorecard.rs`)**: Covers positive and negative controls across all four contracts plus black-box CLI and RPC zero-write filesystem byte-identity assertions.
+
+## Wave 6 CLI, RPC, and Interoperability Surfaces (#2460–#2463)
+
+All four Wave 6 CLI and RPC entrypoints dispatch through read-only zero-write paths before startup migrations, session writes, or `traces.jsonl` appends (verified by `tests/wave6_pinnacle_roadmap.rs` and `advertised_rpc_sessions_match_the_actual_entry_guards`), and are registered in `core::interop::OP_META`, `core::rpc::get_capabilities`, and `docs/agent/command-contracts.md` (`decapod docs build`):
+
+- **Counterfactual simulation (`#2460`)**:
+  - CLI: `decapod observe simulate [--dir <PATH>] [--base <REF> --head <REF>] [--patch <FILE>] [--request <JSON>] [--format json|text]` and `decapod observe simulate-verify --report <FILE> [--format json|text]`.
+  - RPC: `inquisition.simulate` (`read_only: true`, `session_required: false`, params `InquisitionSimulateParams`) returning `decapod.simulation-report.v1`.
+- **Policy-bounded autonomous maintenance (`#2461`)**:
+  - CLI: `decapod govern maintenance verify-contract --program <FILE> [--format json|text]` and `decapod govern maintenance evaluate --program <FILE> --state <FILE> --candidate <FILE> [--format json|text]`.
+  - RPC: `maintenance.evaluate` (`read_only: true`, `session_required: false`, params `MaintenanceEvaluateParams`) returning `decapod.maintenance-evaluation.v1`.
+- **Formal verification proof lane (`#2462`)**:
+  - CLI: `decapod govern formal verify --artifact <FILE> [--dir <PATH> | --context <FILE>] [--repo-id <ID>] [--commit <SHA>] [--hash-alg sha1|sha256] [--format json|text]`.
+  - RPC: `verify.lane.formal` (`read_only: true`, `session_required: false`, params `VerifyLaneFormalParams`) returning `decapod.formal-proof-evaluation.v1`.
+- **Federated post-quantum attestation & archival sealing (`#2463`)**:
+  - CLI: `decapod attest publish --input <JSON> [--seal] [--retention-years 30] [--key-id <ID>] [--out <FILE>]`, `decapod attest verify-upstream --artifact <FILE> [--policy <JSON>] [--expected-repo-id <ID>] [--expected-commit <SHA>]`, and `decapod attest renew --seal <FILE> --reason <REASON> --pq-alg <ALG> --pq-key-id <ID> --pq-public-key-sha256 <SHA256> [--out <FILE>]`.
+  - RPC: `attest.verify_upstream` (`read_only: true`, `session_required: false`, params `AttestVerifyUpstreamParams`) returning `decapod.archival-verify-verdict.v1`.

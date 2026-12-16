@@ -3416,6 +3416,8 @@ fn config_from_init_with(init: &InitWithCli, repo: RepoContext) -> DecapodProjec
             }
             sec
         },
+        supply_chain: Default::default(),
+        delivery: Default::default(),
     }
 }
 
@@ -4226,6 +4228,23 @@ pub fn run() -> Result<(), error::DecapodError> {
     let command = match parsed_cli.command {
         Command::Eval(eval_cli) => return core::agent_eval::run_agent_eval_cli(eval_cli),
         Command::Analyze(analyze_cli) => return core::analyze::run_analyze_cli(analyze_cli),
+        Command::Discover(discover_cli) => return core::discover::run_discover_cli(discover_cli),
+        Command::Group(group_cli) => {
+            let cwd = std::env::current_dir()?;
+            return core::federation_group::run_group_cli(group_cli, &cwd);
+        }
+        Command::SupplyChain(sc_cli) => {
+            let cwd = std::env::current_dir()?;
+            return core::supply_chain::run_supply_chain_cli(sc_cli, &cwd);
+        }
+        Command::Fleet(fleet_cli) => {
+            let cwd = std::env::current_dir()?;
+            return core::fleet_workforce::run_fleet_cli(fleet_cli, &cwd);
+        }
+        Command::Delivery(delivery_cli) => {
+            let cwd = std::env::current_dir()?;
+            return core::delivery_execution::run_delivery_cli(delivery_cli, &cwd);
+        }
         Command::Validate(validate_cli) if validate_cli.pre_build => {
             let root = std::env::current_dir()?;
             return core::pre_build_validate::run(&root, &validate_cli.format);
@@ -4359,8 +4378,41 @@ pub fn run() -> Result<(), error::DecapodError> {
         Command::Observe(observe_cli) => {
             return run_observe_command(observe_cli);
         }
+        Command::Inquisition(inquisition_cli) => {
+            return run_inquisition_command(inquisition_cli);
+        }
         Command::Action(action_cli) => {
             return run_action_command(action_cli);
+        }
+        Command::Secret(secret_cli) => {
+            return run_secret_command(secret_cli);
+        }
+        Command::Ext(ext_cli) => {
+            return run_ext_command(ext_cli);
+        }
+        Command::Crypto(crypto_cli) => {
+            return run_crypto_command(crypto_cli);
+        }
+        Command::Compliance(compliance_cli) => {
+            return run_compliance_command(compliance_cli);
+        }
+        Command::VerifyEnvelope(cli) => {
+            return run_verify_envelope_command(cli);
+        }
+        Command::DataGov(cli) => {
+            return run_data_gov_command(cli);
+        }
+        Command::Meter(cli) => {
+            return run_meter_command(cli);
+        }
+        Command::Identity(cli) => {
+            return run_identity_command(cli);
+        }
+        Command::Scorecard(cli) => {
+            return run_scorecard_command(cli);
+        }
+        Command::Attest(attest_cli) => {
+            return run_attest_command(attest_cli);
         }
         command => command,
     };
@@ -4375,6 +4427,16 @@ pub fn run() -> Result<(), error::DecapodError> {
             let workspace = find_decapod_project_root(&std::env::current_dir()?)?;
             let canonical_store = find_governance_root(&workspace).join(".decapod/data");
             return health::run_health_inspection(health_cli.command, &workspace, &canonical_store);
+        }
+        Command::Govern(GovernCli {
+            command: GovernCommand::Maintenance(maintenance_cli),
+        }) => {
+            return run_maintenance_command(maintenance_cli);
+        }
+        Command::Govern(GovernCli {
+            command: GovernCommand::Formal(formal_cli),
+        }) => {
+            return run_formal_proof_command(formal_cli);
         }
         Command::Todo(todo_cli) if todo_cli.legacy_reconciliation_request().is_some() => {
             let request = todo_cli.legacy_reconciliation_request().ok_or_else(|| {
@@ -4509,6 +4571,89 @@ pub fn run() -> Result<(), error::DecapodError> {
         return Ok(());
     }
     if let Some(request) = predecoded_rpc_request.as_ref()
+        && matches!(
+            request.op.as_str(),
+            "verify.envelope.evaluate"
+                | "data_gov.evaluate"
+                | "observe.resource_accounting"
+                | "identity.authz.evaluate"
+                | "observe.scorecard"
+        )
+    {
+        // Pure zero-write read/verify operations: never initialize `.decapod/data/` or mutate repo state.
+        let cwd = std::env::current_dir()?;
+        let root = find_decapod_project_root(&cwd).unwrap_or(cwd);
+        let store = Store {
+            kind: StoreKind::Repo,
+            root: root.join(".decapod/data"),
+        };
+        let rpc_ctx = RpcCtx {
+            project_root: &root,
+            store: &store,
+            request,
+            mandates: vec![],
+            agent_id: "cli",
+            session_password: None,
+            allow_process_session_cache: true,
+            cancelled: None,
+        };
+        let response = match request.op.as_str() {
+            "verify.envelope.evaluate" => rpc_handlers::handle_verify_envelope_evaluate(&rpc_ctx)?,
+            "data_gov.evaluate" => rpc_handlers::handle_data_gov_evaluate(&rpc_ctx)?,
+            "observe.resource_accounting" => {
+                rpc_handlers::handle_observe_resource_accounting(&rpc_ctx)?
+            }
+            "identity.authz.evaluate" => rpc_handlers::handle_identity_authz_evaluate(&rpc_ctx)?,
+            "observe.scorecard" => rpc_handlers::handle_observe_scorecard(&rpc_ctx)?,
+            _ => unreachable!(),
+        };
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&response).map_err(io::Error::other)?
+        );
+        return Ok(());
+    }
+    if let Some(request) = predecoded_rpc_request.as_ref()
+        && matches!(
+            request.op.as_str(),
+            "inquisition.simulate"
+                | "maintenance.evaluate"
+                | "verify.lane.formal"
+                | "attest.verify_upstream"
+        )
+    {
+        // Physically zero-write Wave 6 simulation/evaluation/verification RPCs:
+        // bypass startup migrations, locks, and traces.jsonl appends completely.
+        let cwd = std::env::current_dir()?;
+        let root = find_decapod_project_root(&cwd).unwrap_or(cwd);
+        let store = Store {
+            kind: StoreKind::Repo,
+            root: root.join(".decapod/data"),
+        };
+        let rpc_ctx = RpcCtx {
+            project_root: &root,
+            store: &store,
+            request,
+            mandates: vec![],
+            agent_id: "cli",
+            session_password: None,
+            allow_process_session_cache: true,
+            cancelled: None,
+        };
+        let response = match request.op.as_str() {
+            "inquisition.simulate" => rpc_handlers::handle_inquisition_simulate(&rpc_ctx)?,
+            "maintenance.evaluate" => rpc_handlers::handle_maintenance_evaluate(&rpc_ctx)?,
+            "verify.lane.formal" => rpc_handlers::handle_verify_lane_formal(&rpc_ctx)?,
+            "attest.verify_upstream" => rpc_handlers::handle_attest_verify_upstream(&rpc_ctx)?,
+            _ => unreachable!(),
+        };
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&response).map_err(io::Error::other)?
+        );
+        return rpc_validation_exit_status(&request.op, response.success);
+    }
+    if let Some(request) = predecoded_rpc_request.as_ref()
         && request.op == "data.database.inspect"
     {
         let root = find_decapod_project_root(&std::env::current_dir()?)?;
@@ -4535,6 +4680,33 @@ pub fn run() -> Result<(), error::DecapodError> {
         && is_cloud_admin_rpc_op(&request.op)
     {
         return run_cloud_admin_rpc(&std::env::current_dir()?, request);
+    }
+    if let Some(request) = predecoded_rpc_request.as_ref()
+        && matches!(
+            request.op.as_str(),
+            "observe.group.convergence"
+                | "observe.group.blast_radius"
+                | "observe.group.lineage"
+                | "group.verify_receipt"
+                | "observe.supply_chain"
+                | "supply_chain.verify"
+                | "supply_chain.bind_runtime"
+                | "fleet.capsule_drift"
+                | "fleet.handoff.verify"
+                | "fleet.postmortem.propose"
+                | "delivery.policy.evaluate"
+                | "delivery.executor.dispatch"
+                | "delivery.readback.reconcile"
+                | "delivery.receipt.verify"
+        )
+    {
+        let root = std::env::current_dir()?;
+        let response = dispatch_wave4_kernel_rpc(&root, request, vec![])?;
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&response).map_err(io::Error::other)?
+        );
+        return Ok(());
     }
     let cli = Cli {
         headless: parsed_cli.headless,
@@ -5395,6 +5567,11 @@ fn should_auto_clock_in(command: &Command) -> bool {
         Command::Activate
         | Command::Eval(_)
         | Command::Analyze(_)
+        | Command::Discover(_)
+        | Command::Group(_)
+        | Command::SupplyChain(_)
+        | Command::Fleet(_)
+        | Command::Delivery(_)
         | Command::Init(_)
         | Command::Setup(_)
         | Command::Session(_)
@@ -5464,8 +5641,24 @@ fn is_cloud_file_only_command(
         | Command::Docs(_)
         | Command::Eval(_)
         | Command::Analyze(_)
+        | Command::Discover(_)
         | Command::Observe(_)
+        | Command::Inquisition(_)
         | Command::Action(_)
+        | Command::Secret(_)
+        | Command::Ext(_)
+        | Command::Crypto(_)
+        | Command::Compliance(_)
+        | Command::Group(_)
+        | Command::SupplyChain(_)
+        | Command::Fleet(_)
+        | Command::Delivery(_)
+        | Command::VerifyEnvelope(_)
+        | Command::DataGov(_)
+        | Command::Meter(_)
+        | Command::Identity(_)
+        | Command::Scorecard(_)
+        | Command::Attest(_)
         | Command::Validate(_)
         | Command::Session(_)
         | Command::Mcp(_)
@@ -5517,6 +5710,7 @@ fn is_cloud_file_only_command(
                     | "workspace.detach"
                     | "workspace.publish"
                     | "todo.add"
+                    | "intent.intake"
                     | "todo.claim"
                     | "workspace.gc"
                     | "workspace.storage"
@@ -5544,10 +5738,21 @@ fn is_cloud_file_only_command(
                     | "action.matrix"
                     | "action.status"
                     | "action.audit"
+                    | "secret.ref.list"
+                    | "secret.ref.inspect"
+                    | "secret.ref.drift"
+                    | "ext.verify"
+                    | "crypto.cbom"
+                    | "compliance.check"
+                    | "compliance.verify_pack"
                     | "verify.lane.capabilities"
                     | "verify.lane.run"
                     | "verify.lane.inspect"
                     | "verify.lane.replay"
+                    | "verify.lane.formal"
+                    | "inquisition.simulate"
+                    | "maintenance.evaluate"
+                    | "attest.verify_upstream"
                     | "standards.resolve"
                     | "mentor.obligations"
                     | "assurance.evaluate"
@@ -5575,6 +5780,32 @@ fn is_cloud_file_only_command(
                     | "observe.telemetry"
                     | "observe.supervisory"
                     | "observe.evidence_ref"
+                    | "observe.discover"
+                    | "observe.causal_graph"
+                    | "inquisition.impact"
+                    | "inquisition.coverage"
+                    | "inquisition.root_cause"
+                    | "inquisition.delivery_chain"
+                    | "inquisition.handoff"
+                    | "observe.group.convergence"
+                    | "observe.group.blast_radius"
+                    | "observe.group.lineage"
+                    | "group.verify_receipt"
+                    | "observe.supply_chain"
+                    | "supply_chain.verify"
+                    | "supply_chain.bind_runtime"
+                    | "fleet.capsule_drift"
+                    | "fleet.handoff.verify"
+                    | "fleet.postmortem.propose"
+                    | "delivery.policy.evaluate"
+                    | "delivery.executor.dispatch"
+                    | "delivery.readback.reconcile"
+                    | "delivery.receipt.verify"
+                    | "observe.resource_accounting"
+                    | "observe.scorecard"
+                    | "verify.envelope.evaluate"
+                    | "data_gov.evaluate"
+                    | "identity.authz.evaluate"
                     | "cloud.orgs"
                     | "cloud.members"
                     | "cloud.invites"
@@ -5663,6 +5894,7 @@ fn command_requires_worktree(command: &Command) -> bool {
         | Command::Activate
         | Command::Eval(_)
         | Command::Analyze(_)
+        | Command::Discover(_)
         | Command::Setup(_)
         | Command::Session(_)
         | Command::Validate(_)
@@ -5677,7 +5909,22 @@ fn command_requires_worktree(command: &Command) -> bool {
         | Command::Integration(_)
         | Command::Houseboat(_)
         | Command::Observe(_)
+        | Command::Inquisition(_)
         | Command::Action(_)
+        | Command::Secret(_)
+        | Command::Ext(_)
+        | Command::Crypto(_)
+        | Command::Compliance(_)
+        | Command::Group(_)
+        | Command::SupplyChain(_)
+        | Command::Fleet(_)
+        | Command::Delivery(_)
+        | Command::VerifyEnvelope(_)
+        | Command::DataGov(_)
+        | Command::Meter(_)
+        | Command::Identity(_)
+        | Command::Scorecard(_)
+        | Command::Attest(_)
         | Command::Qa(_) => false,
         Command::Data(data_cli) => !matches!(
             &data_cli.command,
@@ -5706,6 +5953,7 @@ fn command_requires_todo_scoped_worktree(command: &Command) -> bool {
         Command::Validate(_)
             | Command::Eval(_)
             | Command::Analyze(_)
+            | Command::Discover(_)
             | Command::Activate
             | Command::Constitution(_)
             | Command::Docs(_)
@@ -5714,7 +5962,22 @@ fn command_requires_todo_scoped_worktree(command: &Command) -> bool {
             | Command::Capabilities(_)
             | Command::System(_)
             | Command::Observe(_)
+            | Command::Inquisition(_)
             | Command::Action(_)
+            | Command::Secret(_)
+            | Command::Ext(_)
+            | Command::Crypto(_)
+            | Command::Compliance(_)
+            | Command::Group(_)
+            | Command::SupplyChain(_)
+            | Command::Fleet(_)
+            | Command::Delivery(_)
+            | Command::VerifyEnvelope(_)
+            | Command::DataGov(_)
+            | Command::Meter(_)
+            | Command::Identity(_)
+            | Command::Scorecard(_)
+            | Command::Attest(_)
             | Command::Qa(_)
     )
 }
@@ -5728,6 +5991,7 @@ fn command_requires_canonical_worktree_path(command: &Command) -> bool {
         Command::Validate(_)
             | Command::Eval(_)
             | Command::Analyze(_)
+            | Command::Discover(_)
             | Command::Activate
             | Command::Constitution(_)
             | Command::Docs(_)
@@ -5736,7 +6000,22 @@ fn command_requires_canonical_worktree_path(command: &Command) -> bool {
             | Command::Capabilities(_)
             | Command::System(_)
             | Command::Observe(_)
+            | Command::Inquisition(_)
             | Command::Action(_)
+            | Command::Secret(_)
+            | Command::Ext(_)
+            | Command::Crypto(_)
+            | Command::Compliance(_)
+            | Command::Group(_)
+            | Command::SupplyChain(_)
+            | Command::Fleet(_)
+            | Command::Delivery(_)
+            | Command::VerifyEnvelope(_)
+            | Command::DataGov(_)
+            | Command::Meter(_)
+            | Command::Identity(_)
+            | Command::Scorecard(_)
+            | Command::Attest(_)
             | Command::Qa(_)
     )
 }
@@ -5833,6 +6112,7 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "workspace.attach"
             | "workspace.detach"
             | "todo.add"
+            | "intent.intake"
             | "todo.claim"
             | "workspace.gc"
             | "workspace.storage"
@@ -5866,10 +6146,21 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "action.matrix"
             | "action.status"
             | "action.audit"
+            | "secret.ref.list"
+            | "secret.ref.inspect"
+            | "secret.ref.drift"
+            | "ext.verify"
+            | "crypto.cbom"
+            | "compliance.check"
+            | "compliance.verify_pack"
             | "verify.lane.capabilities"
             | "verify.lane.run"
             | "verify.lane.inspect"
             | "verify.lane.replay"
+            | "verify.lane.formal"
+            | "inquisition.simulate"
+            | "maintenance.evaluate"
+            | "attest.verify_upstream"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -5891,6 +6182,32 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "observe.telemetry"
             | "observe.supervisory"
             | "observe.evidence_ref"
+            | "observe.discover"
+            | "observe.causal_graph"
+            | "inquisition.impact"
+            | "inquisition.coverage"
+            | "inquisition.root_cause"
+            | "inquisition.delivery_chain"
+            | "inquisition.handoff"
+            | "observe.group.convergence"
+            | "observe.group.blast_radius"
+            | "observe.group.lineage"
+            | "group.verify_receipt"
+            | "observe.supply_chain"
+            | "supply_chain.verify"
+            | "supply_chain.bind_runtime"
+            | "fleet.capsule_drift"
+            | "fleet.handoff.verify"
+            | "fleet.postmortem.propose"
+            | "delivery.policy.evaluate"
+            | "delivery.executor.dispatch"
+            | "delivery.readback.reconcile"
+            | "delivery.receipt.verify"
+            | "observe.resource_accounting"
+            | "observe.scorecard"
+            | "verify.envelope.evaluate"
+            | "data_gov.evaluate"
+            | "identity.authz.evaluate"
             | "cloud.orgs"
             | "cloud.members"
             | "cloud.invites"
@@ -5995,10 +6312,21 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "action.matrix"
             | "action.status"
             | "action.audit"
+            | "secret.ref.list"
+            | "secret.ref.inspect"
+            | "secret.ref.drift"
+            | "ext.verify"
+            | "crypto.cbom"
+            | "compliance.check"
+            | "compliance.verify_pack"
             | "verify.lane.capabilities"
             | "verify.lane.run"
             | "verify.lane.inspect"
             | "verify.lane.replay"
+            | "verify.lane.formal"
+            | "inquisition.simulate"
+            | "maintenance.evaluate"
+            | "attest.verify_upstream"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -6020,6 +6348,32 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "observe.telemetry"
             | "observe.supervisory"
             | "observe.evidence_ref"
+            | "observe.discover"
+            | "observe.causal_graph"
+            | "inquisition.impact"
+            | "inquisition.coverage"
+            | "inquisition.root_cause"
+            | "inquisition.delivery_chain"
+            | "inquisition.handoff"
+            | "observe.group.convergence"
+            | "observe.group.blast_radius"
+            | "observe.group.lineage"
+            | "group.verify_receipt"
+            | "observe.supply_chain"
+            | "supply_chain.verify"
+            | "supply_chain.bind_runtime"
+            | "fleet.capsule_drift"
+            | "fleet.handoff.verify"
+            | "fleet.postmortem.propose"
+            | "delivery.policy.evaluate"
+            | "delivery.executor.dispatch"
+            | "delivery.readback.reconcile"
+            | "delivery.receipt.verify"
+            | "observe.resource_accounting"
+            | "observe.scorecard"
+            | "verify.envelope.evaluate"
+            | "data_gov.evaluate"
+            | "identity.authz.evaluate"
             | "cloud.orgs"
             | "cloud.members"
             | "cloud.invites"
@@ -6065,6 +6419,7 @@ fn requires_session_token(command: &Command) -> bool {
         Command::Init(_)
         | Command::Eval(_)
         | Command::Analyze(_)
+        | Command::Discover(_)
         | Command::Session(_)
         | Command::Activate
         | Command::Constitution(_)
@@ -6078,7 +6433,22 @@ fn requires_session_token(command: &Command) -> bool {
         | Command::Mcp(_)
         | Command::A2a(_)
         | Command::Observe(_)
-        | Command::Action(_) => false,
+        | Command::Inquisition(_)
+        | Command::Action(_)
+        | Command::Secret(_)
+        | Command::Ext(_)
+        | Command::Crypto(_)
+        | Command::Compliance(_)
+        | Command::Group(_)
+        | Command::SupplyChain(_)
+        | Command::Fleet(_)
+        | Command::Delivery(_)
+        | Command::VerifyEnvelope(_)
+        | Command::DataGov(_)
+        | Command::Meter(_)
+        | Command::Identity(_)
+        | Command::Scorecard(_)
+        | Command::Attest(_) => false,
         Command::Context(ContextGroupCli {
             command: ContextGroupCommand::Preflight(_) | ContextGroupCommand::Impact(_),
         }) => false,
@@ -7147,17 +7517,22 @@ fn ensure_session_valid_in_dir(
     let store_root = find_governance_root(project_root)
         .join(".decapod")
         .join("data");
+    let is_cloud = core::cloud_workspace::is_cloud_project(project_root);
     // An existing session authenticates through its own credentials. Consult
     // policy only for recovery and issuance so that valid requests can report
     // datastore contention from the operation that actually needs the store.
+    // On Cloud checkouts, never open retained local SQLite for policy lookup.
     let is_privileged = || {
-        matches!(
-            is_privileged_session_identity(&store_root, agent_id),
-            Ok(true)
-        )
+        if is_cloud {
+            matches!(agent_id, "operator" | "decapod" | "cli")
+        } else {
+            matches!(
+                is_privileged_session_identity(&store_root, agent_id),
+                Ok(true)
+            )
+        }
     };
     let strict_no_auto = !allow_process_cache || no_auto_acquire;
-    let is_cloud = core::cloud_workspace::is_cloud_project(project_root);
     let expired_local_agents = if is_cloud {
         cleanup_expired_sessions(project_root, None)?
     } else {
@@ -7290,7 +7665,12 @@ fn auto_acquire_session_with_cache(
     let store_root = find_governance_root(project_root)
         .join(".decapod")
         .join("data");
-    if is_privileged_session_identity(&store_root, agent_id)? {
+    let privileged = if core::cloud_workspace::is_cloud_project(project_root) {
+        matches!(agent_id, "operator" | "decapod" | "cli")
+    } else {
+        is_privileged_session_identity(&store_root, agent_id)?
+    };
+    if privileged {
         return Err(privileged_auto_acquire_denied(
             agent_id,
             "auto-acquisition is prohibited for privileged or reserved identities",
@@ -12333,10 +12713,21 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "action.matrix"
             | "action.status"
             | "action.audit"
+            | "secret.ref.list"
+            | "secret.ref.inspect"
+            | "secret.ref.drift"
+            | "ext.verify"
+            | "crypto.cbom"
+            | "compliance.check"
+            | "compliance.verify_pack"
             | "verify.lane.capabilities"
             | "verify.lane.run"
             | "verify.lane.inspect"
             | "verify.lane.replay"
+            | "verify.lane.formal"
+            | "inquisition.simulate"
+            | "maintenance.evaluate"
+            | "attest.verify_upstream"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -12358,6 +12749,32 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "observe.telemetry"
             | "observe.supervisory"
             | "observe.evidence_ref"
+            | "observe.discover"
+            | "observe.causal_graph"
+            | "inquisition.impact"
+            | "inquisition.coverage"
+            | "inquisition.root_cause"
+            | "inquisition.delivery_chain"
+            | "inquisition.handoff"
+            | "observe.group.convergence"
+            | "observe.group.blast_radius"
+            | "observe.group.lineage"
+            | "group.verify_receipt"
+            | "observe.supply_chain"
+            | "supply_chain.verify"
+            | "supply_chain.bind_runtime"
+            | "fleet.capsule_drift"
+            | "fleet.handoff.verify"
+            | "fleet.postmortem.propose"
+            | "delivery.policy.evaluate"
+            | "delivery.executor.dispatch"
+            | "delivery.readback.reconcile"
+            | "delivery.receipt.verify"
+            | "observe.resource_accounting"
+            | "observe.scorecard"
+            | "verify.envelope.evaluate"
+            | "data_gov.evaluate"
+            | "identity.authz.evaluate"
             | "cloud.orgs"
             | "cloud.members"
             | "cloud.invites"
@@ -12900,6 +13317,8 @@ fn run_govern_command(
             run_capsule_command(capsule_cli, project_store, workspace_root)?
         }
         GovernCommand::StateCommit(sc_cli) => run_state_commit_command(sc_cli, workspace_root)?,
+        GovernCommand::Maintenance(maintenance_cli) => run_maintenance_command(maintenance_cli)?,
+        GovernCommand::Formal(formal_cli) => run_formal_proof_command(formal_cli)?,
     }
 
     Ok(())
@@ -15929,6 +16348,941 @@ fn resolve_active_agent_session_token(
     Ok(None)
 }
 
+fn run_secret_command(cli: SecretCli) -> Result<(), error::DecapodError> {
+    match cli.command {
+        SecretCommand::Ref(ref_cli) => match ref_cli.command {
+            SecretRefCommand::List { registry, format } => {
+                let raw = fs::read_to_string(&registry).map_err(error::DecapodError::IoError)?;
+                let reg = core::secret_registry::SecretRefRegistry::from_json_str(&raw)
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+                if format == "json" {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&serde_json::json!({
+                            "schema": core::secret_registry::SECRET_REF_SCHEMA,
+                            "count": reg.refs.len(),
+                            "refs": reg.list(),
+                        }))
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                    );
+                } else {
+                    println!("Secret references ({}):", reg.refs.len());
+                    for sref in reg.list() {
+                        println!(
+                            "- {} [{} | {} | {}]",
+                            sref.secret_ref_id,
+                            sref.provider_kind.as_str(),
+                            sref.environment,
+                            sref.owning_component
+                        );
+                    }
+                }
+                Ok(())
+            }
+            SecretRefCommand::Inspect {
+                registry,
+                id,
+                format,
+            } => {
+                let raw = fs::read_to_string(&registry).map_err(error::DecapodError::IoError)?;
+                let reg = core::secret_registry::SecretRefRegistry::from_json_str(&raw)
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+                let item = reg.inspect(&id).ok_or_else(|| {
+                    error::DecapodError::NotFound(format!("SECRET_REF_NOT_FOUND: `{id}`"))
+                })?;
+                if format == "json" {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(item)
+                            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                    );
+                } else {
+                    println!(
+                        "SecretRef: {}\nProvider: {}\nLocator: {}\nEnvironment: {}\nComponent: {}\nKeys: {}",
+                        item.secret_ref_id,
+                        item.provider_kind.as_str(),
+                        item.locator_uri,
+                        item.environment,
+                        item.owning_component,
+                        item.expected_key_names.join(", ")
+                    );
+                }
+                Ok(())
+            }
+            SecretRefCommand::Drift {
+                registry,
+                observations,
+                referenced,
+                format,
+            } => {
+                let raw = fs::read_to_string(&registry).map_err(error::DecapodError::IoError)?;
+                let reg = core::secret_registry::SecretRefRegistry::from_json_str(&raw)
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+                let obs: Vec<core::secret_registry::TargetSecretObservation> = match observations {
+                    Some(path) => {
+                        let obs_raw =
+                            fs::read_to_string(&path).map_err(error::DecapodError::IoError)?;
+                        serde_json::from_str(&obs_raw)
+                            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                    }
+                    None => Vec::new(),
+                };
+                let now = SystemTime::now()
+                    .duration_since(UNIX_EPOCH)
+                    .map(|d| d.as_secs())
+                    .unwrap_or(0);
+                let ref_set: std::collections::BTreeSet<String> = referenced.into_iter().collect();
+                let report =
+                    core::secret_registry::classify_secret_drift(&reg, &ref_set, &obs, now)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+                if format == "json" {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&report)
+                            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                    );
+                } else {
+                    println!(
+                        "Secret Drift Report (clean={}, findings={}, auth_unavailable={}):",
+                        report.clean,
+                        report.findings.len(),
+                        report.auth_unavailable_count
+                    );
+                    for f in &report.findings {
+                        println!("- [{}] {:?}: {}", f.secret_ref_id, f.drift_class, f.detail);
+                    }
+                }
+                Ok(())
+            }
+        },
+    }
+}
+
+fn run_ext_command(cli: ExtCli) -> Result<(), error::DecapodError> {
+    match cli.command {
+        ExtCommand::Verify {
+            manifest,
+            artifact,
+            format,
+        } => {
+            let raw = fs::read_to_string(&manifest).map_err(error::DecapodError::IoError)?;
+            let parsed: core::extension_sdk::ExtensionManifest = serde_json::from_str(&raw)
+                .map_err(|e| {
+                    error::DecapodError::ValidationError(format!("EXT_MANIFEST_PARSE_ERROR: {e}"))
+                })?;
+            let artifact_bytes = match artifact {
+                Some(p) => Some(fs::read(&p).map_err(error::DecapodError::IoError)?),
+                None => None,
+            };
+            let report =
+                core::extension_sdk::verify_extension_manifest(&parsed, artifact_bytes.as_deref());
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Extension Verify: {}@{} (passed={}, grants_readiness={})",
+                    report.extension_id, report.version, report.passed, report.grants_readiness
+                );
+                for c in &report.checks {
+                    println!(
+                        "- [{}] {}: {}",
+                        if c.passed { "PASS" } else { "FAIL" },
+                        c.check_id,
+                        c.detail
+                    );
+                }
+            }
+            if !report.passed {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "EXT_VERIFY_FAILED: extension `{}` failed adversarial conformance checks",
+                    report.extension_id
+                )));
+            }
+            Ok(())
+        }
+        ExtCommand::Providers { format } => {
+            let catalog = core::infra_taxonomy::reference_infra_provider_catalog();
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&serde_json::json!({
+                        "schema": core::infra_taxonomy::INFRA_GRAPH_SCHEMA,
+                        "providers": catalog,
+                    }))
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                for p in &catalog {
+                    println!(
+                        "- [Tier {}] {} ({}) mode={} grants_readiness={}",
+                        p.tier,
+                        p.provider_id,
+                        p.display_name,
+                        p.default_execution_mode,
+                        p.grants_readiness
+                    );
+                }
+            }
+            Ok(())
+        }
+    }
+}
+
+fn run_crypto_command(cli: CryptoCli) -> Result<(), error::DecapodError> {
+    match cli.command {
+        CryptoCommand::Cbom {
+            path,
+            max_files,
+            format,
+        } => {
+            let target = match path {
+                Some(p) => p,
+                None => std::env::current_dir()?,
+            };
+            let report = core::crypto_agility::scan_repository_cbom(&target, max_files, None)
+                .map_err(error::DecapodError::ValidationError)?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "CBOM ({}): scanned={} assets={} weak={} classical={} hybrid={} pq={} readiness={:?}",
+                    report.root_label,
+                    report.summary.files_scanned,
+                    report.summary.total_assets,
+                    report.summary.weak_deprecated_count,
+                    report.summary.classical_count,
+                    report.summary.hybrid_post_quantum_count,
+                    report.summary.post_quantum_count,
+                    report.summary.pqc_migration_readiness
+                );
+            }
+            Ok(())
+        }
+    }
+}
+
+fn parse_commit_anchor_for_cli(
+    repo_id: String,
+    commit_sha: Option<String>,
+) -> Result<core::crypto_agility::DualGitCommitAnchor, error::DecapodError> {
+    let sha = commit_sha.unwrap_or_else(|| "a".repeat(40));
+    let alg = if sha.len() == 64 {
+        core::crypto_agility::GitHashAlgorithm::Sha256
+    } else {
+        core::crypto_agility::GitHashAlgorithm::Sha1
+    };
+    core::crypto_agility::DualGitCommitAnchor::from_commit(repo_id, &sha, alg, None, None)
+        .map_err(error::DecapodError::ValidationError)
+}
+
+fn run_compliance_command(cli: ComplianceCli) -> Result<(), error::DecapodError> {
+    match cli.command {
+        ComplianceCommand::Check {
+            framework,
+            evidence,
+            repo_id,
+            commit_sha,
+            format,
+        } => {
+            let anchor = parse_commit_anchor_for_cli(repo_id, commit_sha)?;
+            let ev_items: Vec<core::compliance_pack::ComplianceEvidenceItem> = match evidence {
+                Some(path) => {
+                    let raw = fs::read_to_string(&path).map_err(error::DecapodError::IoError)?;
+                    serde_json::from_str(&raw)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                }
+                None => Vec::new(),
+            };
+            let now = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(0);
+            let pack = core::compliance_pack::compile_compliance_pack(
+                &framework,
+                anchor,
+                core::crypto_agility::CryptoAgilityDescriptor::hybrid_ed25519_mldsa65_sha3_256(),
+                ev_items,
+                now,
+            )
+            .map_err(error::DecapodError::ValidationError)?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&pack)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Compliance Check [{}] root={} satisfied={} partial={} unsatisfied={} unobserved={} n/a={}",
+                    pack.framework_id,
+                    pack.merkle_root_hex,
+                    pack.summary.satisfied,
+                    pack.summary.partial,
+                    pack.summary.unsatisfied,
+                    pack.summary.unobserved,
+                    pack.summary.not_applicable
+                );
+                for c in &pack.controls {
+                    println!(
+                        "- {} {:?} ({:?}): {}",
+                        c.control_id, c.verdict, c.detailed_state, c.rationale
+                    );
+                }
+            }
+            Ok(())
+        }
+        ComplianceCommand::CompilePack {
+            framework,
+            evidence,
+            repo_id,
+            commit_sha,
+            hash_alg,
+            output,
+        } => {
+            let anchor = parse_commit_anchor_for_cli(repo_id, commit_sha)?;
+            let ev_items: Vec<core::compliance_pack::ComplianceEvidenceItem> = match evidence {
+                Some(path) => {
+                    let raw = fs::read_to_string(&path).map_err(error::DecapodError::IoError)?;
+                    serde_json::from_str(&raw)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                }
+                None => Vec::new(),
+            };
+            let alg = match hash_alg.as_str() {
+                "sha256" => core::crypto_agility::HashAlgorithm::Sha256,
+                _ => core::crypto_agility::HashAlgorithm::Sha3_256,
+            };
+            let descriptor = core::crypto_agility::CryptoAgilityDescriptor::new(
+                core::crypto_agility::SignatureAlgorithm::HybridEd25519MlDsa65,
+                alg,
+                core::crypto_agility::KemAlgorithm::HybridX25519MlKem768,
+            )
+            .map_err(error::DecapodError::ValidationError)?;
+            let now = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(0);
+            let pack = core::compliance_pack::compile_compliance_pack(
+                &framework, anchor, descriptor, ev_items, now,
+            )
+            .map_err(error::DecapodError::ValidationError)?;
+            let rendered = serde_json::to_string_pretty(&pack)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+            if let Some(out_path) = output {
+                fs::write(&out_path, &rendered).map_err(error::DecapodError::IoError)?;
+            }
+            println!("{rendered}");
+            Ok(())
+        }
+        ComplianceCommand::VerifyPack { pack, format } => {
+            let raw = fs::read_to_string(&pack).map_err(error::DecapodError::IoError)?;
+            let parsed: core::compliance_pack::CompliancePack = serde_json::from_str(&raw)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+            let result = core::compliance_pack::verify_compliance_pack_offline(&parsed, None, None);
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&result)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Compliance Pack Offline Verify: valid={} merkle_root_verified={} proofs={} honesty={}",
+                    result.valid,
+                    result.merkle_root_verified,
+                    result.proofs_verified_count,
+                    result.verdict_honesty_verified
+                );
+                for err in &result.errors {
+                    println!("- ERROR: {err}");
+                }
+            }
+            if !result.valid {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "COMPLIANCE_PACK_VERIFY_FAILED: {}",
+                    result.errors.join("; ")
+                )));
+            }
+            Ok(())
+        }
+    }
+}
+
+fn run_verify_envelope_command(cli: VerifyEnvelopeCli) -> Result<(), error::DecapodError> {
+    match cli.command {
+        VerifyEnvelopeCommand::Evaluate { input, format } => {
+            let raw = fs::read_to_string(&input).map_err(error::DecapodError::IoError)?;
+            let parsed: core::verification_envelopes::VerificationEnvelopeInput =
+                serde_json::from_str(&raw).map_err(|e| {
+                    error::DecapodError::ValidationError(format!(
+                        "VERIFICATION_ENVELOPE_JSON_INVALID: {e}"
+                    ))
+                })?;
+            let verdict = core::verification_envelopes::evaluate_verification_envelope(&parsed);
+            if format == "text" {
+                println!(
+                    "verification-envelope ({}) overall={} flakiness={} mutation_fuzz={} perf={} chaos_dr={} violations={} grants_readiness={}",
+                    verdict.schema_version,
+                    verdict.overall_status.as_str(),
+                    verdict.flakiness_status.as_str(),
+                    verdict.mutation_fuzz_status.as_str(),
+                    verdict.perf_status.as_str(),
+                    verdict.chaos_dr_status.as_str(),
+                    verdict.violations.len(),
+                    verdict.grants_readiness
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&verdict).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        VerifyEnvelopeCommand::AiLineage { input, format } => {
+            let raw = fs::read_to_string(&input).map_err(error::DecapodError::IoError)?;
+            let manifest: core::verification_envelopes::AiLineageManifest =
+                serde_json::from_str(&raw).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("AI_LINEAGE_JSON_INVALID: {e}"))
+                })?;
+            let verdict = core::verification_envelopes::evaluate_ai_lineage(&manifest);
+            if format == "text" {
+                println!(
+                    "ai-lineage ({}) status={} silent_model_routing={} auto_promotion_enabled={} stale_vectors={} violations={} grants_readiness={}",
+                    verdict.schema_version,
+                    verdict.status.as_str(),
+                    verdict.silent_model_routing,
+                    verdict.auto_promotion_enabled,
+                    verdict.stale_vector_indexes.len(),
+                    verdict.violations.len(),
+                    verdict.grants_readiness
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&verdict).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+    }
+}
+
+fn load_data_gov_policy_read_only(
+    explicit_catalog: Option<&Path>,
+) -> Result<core::data_metering::DataGovernancePolicy, error::DecapodError> {
+    if let Some(path) = explicit_catalog {
+        let raw = fs::read_to_string(path).map_err(error::DecapodError::IoError)?;
+        return core::data_metering::parse_data_governance_toml(&raw);
+    }
+    let cwd = std::env::current_dir()?;
+    let root = find_decapod_project_root(&cwd).unwrap_or(cwd);
+    let default_path = root.join(".decapod/data-catalog.toml");
+    if default_path.is_file() {
+        let raw = fs::read_to_string(&default_path).map_err(error::DecapodError::IoError)?;
+        return core::data_metering::parse_data_governance_toml(&raw);
+    }
+    Ok(core::data_metering::DataGovernancePolicy::default())
+}
+
+fn run_data_gov_command(cli: DataGovCli) -> Result<(), error::DecapodError> {
+    match cli.command {
+        DataGovCommand::SchemaDiff {
+            schema_format,
+            before,
+            after,
+            approval_digest,
+            backup_receipt_digest,
+            expand_contract_id,
+            format,
+        } => {
+            let fmt = core::data_metering::SchemaFormat::parse(&schema_format)?;
+            let before_src = fs::read_to_string(&before).map_err(error::DecapodError::IoError)?;
+            let after_src = fs::read_to_string(&after).map_err(error::DecapodError::IoError)?;
+            let evidence = core::data_metering::SchemaGateEvidence {
+                approval_digest,
+                backup_receipt_digest,
+                expand_contract_obligation_id: expand_contract_id,
+            };
+            let report =
+                core::data_metering::classify_schema_diff(fmt, &before_src, &after_src, &evidence);
+            if format == "text" {
+                println!(
+                    "schema-diff ({}) compat={:?} severity={:?} gate_admitted={} missing_obligations={} findings={}",
+                    report.schema_version,
+                    report.compat_class,
+                    report.severity,
+                    report.gate_admitted,
+                    report.missing_obligations.len(),
+                    report.findings.len()
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        DataGovCommand::Classify {
+            catalog,
+            fields,
+            format,
+        } => {
+            let policy = load_data_gov_policy_read_only(catalog.as_deref())?;
+            let names: Vec<String> = fields
+                .split(',')
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+                .collect();
+            let report = core::data_metering::audit_data_governance(&policy, &names, &[]);
+            if format == "text" {
+                println!(
+                    "data-gov classify ({}) passed={} row_sampling_performed={} fields={} violations={}",
+                    report.schema_version,
+                    report.passed,
+                    report.row_sampling_performed,
+                    report.classifications.len(),
+                    report.violations.len()
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        DataGovCommand::EgressAudit {
+            catalog,
+            sinks,
+            format,
+        } => {
+            let policy = load_data_gov_policy_read_only(catalog.as_deref())?;
+            let raw_sinks = fs::read_to_string(&sinks).map_err(error::DecapodError::IoError)?;
+            let sink_list: Vec<core::data_metering::SinkBinding> = serde_json::from_str(&raw_sinks)
+                .map_err(|e| {
+                    error::DecapodError::ValidationError(format!("SINKS_JSON_INVALID: {e}"))
+                })?;
+            let report = core::data_metering::audit_data_governance(&policy, &[], &sink_list);
+            if format == "text" {
+                println!(
+                    "data-gov egress-audit ({}) passed={} row_sampling_performed={} violations={}",
+                    report.schema_version,
+                    report.passed,
+                    report.row_sampling_performed,
+                    report.violations.len()
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+    }
+}
+
+#[derive(Deserialize)]
+struct MeterRecordPayload {
+    correlation: core::data_metering::CommitCorrelationRef,
+    counters: Vec<core::data_metering::ResourceCounterInput>,
+}
+
+fn run_meter_command(cli: MeterCli) -> Result<(), error::DecapodError> {
+    match cli.command {
+        MeterCommand::Record { input, format } => {
+            let raw = fs::read_to_string(&input).map_err(error::DecapodError::IoError)?;
+            let payload: MeterRecordPayload = serde_json::from_str(&raw).map_err(|e| {
+                error::DecapodError::ValidationError(format!("METER_RECORD_JSON_INVALID: {e}"))
+            })?;
+            let report = core::data_metering::build_resource_metering_report(
+                payload.correlation,
+                &payload.counters,
+            );
+            if format == "text" {
+                println!(
+                    "meter record ({}) commit={} counters={} violations={} vendor_neutral={}",
+                    report.schema_version,
+                    report.correlation.commit_sha,
+                    report.counters.len(),
+                    report.violations.len(),
+                    report.vendor_neutral
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        MeterCommand::IngestFocus {
+            input,
+            commit_sha,
+            branch,
+            tag,
+            iac_apply_ref,
+            format,
+        } => {
+            let raw = fs::read_to_string(&input).map_err(error::DecapodError::IoError)?;
+            let records: Vec<core::data_metering::FocusUsageRecord> = serde_json::from_str(&raw)
+                .map_err(|e| {
+                    error::DecapodError::ValidationError(format!("FOCUS_JSON_INVALID: {e}"))
+                })?;
+            let correlation = core::data_metering::CommitCorrelationRef {
+                commit_sha,
+                branch,
+                tag,
+                iac_apply_ref,
+            };
+            let report = core::data_metering::ingest_focus_usage_records(correlation, &records);
+            if format == "text" {
+                println!(
+                    "meter ingest-focus ({}) commit={} counters={} vendor_neutral={}",
+                    report.schema_version,
+                    report.correlation.commit_sha,
+                    report.counters.len(),
+                    report.vendor_neutral
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        MeterCommand::Report { input, format } => {
+            let raw = fs::read_to_string(&input).map_err(error::DecapodError::IoError)?;
+            let report: core::data_metering::ResourceMeteringReport = serde_json::from_str(&raw)
+                .map_err(|e| {
+                    error::DecapodError::ValidationError(format!("METER_REPORT_JSON_INVALID: {e}"))
+                })?;
+            if format == "text" {
+                println!(
+                    "meter report ({}) commit={} counters={} digest={}",
+                    report.schema_version,
+                    report.correlation.commit_sha,
+                    report.counters.len(),
+                    report.report_digest
+                );
+                for c in &report.counters {
+                    println!(
+                        "  {} status={:?} value={:?} denom={:?} per_unit_milli={:?}",
+                        c.metric_name, c.status, c.value, c.denominator, c.per_unit_milli
+                    );
+                }
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        MeterCommand::RegressionCheck {
+            base,
+            candidate,
+            max_regression_bps,
+            format,
+        } => {
+            let base_raw = fs::read_to_string(&base).map_err(error::DecapodError::IoError)?;
+            let cand_raw = fs::read_to_string(&candidate).map_err(error::DecapodError::IoError)?;
+            let base_rep: core::data_metering::ResourceMeteringReport =
+                serde_json::from_str(&base_raw).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("BASE_METER_JSON_INVALID: {e}"))
+                })?;
+            let cand_rep: core::data_metering::ResourceMeteringReport =
+                serde_json::from_str(&cand_raw).map_err(|e| {
+                    error::DecapodError::ValidationError(format!(
+                        "CANDIDATE_METER_JSON_INVALID: {e}"
+                    ))
+                })?;
+            let verdict = core::data_metering::check_resource_regression(
+                &base_rep,
+                &cand_rep,
+                max_regression_bps,
+            );
+            if format == "text" {
+                println!(
+                    "meter regression-check ({}) state={:?} metrics={}",
+                    verdict.schema_version,
+                    verdict.overall_state,
+                    verdict.metrics.len()
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&verdict).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+    }
+}
+
+fn run_identity_command(cli: IdentityCli) -> Result<(), error::DecapodError> {
+    match cli.command {
+        IdentityCommand::Principal {
+            input,
+            now_unix,
+            min_revocation_epoch,
+            format,
+        } => {
+            let raw = fs::read_to_string(&input).map_err(error::DecapodError::IoError)?;
+            let principal: core::principal_authz::PrincipalDescriptor = serde_json::from_str(&raw)
+                .map_err(|e| {
+                    error::DecapodError::ValidationError(format!("PRINCIPAL_JSON_INVALID: {e}"))
+                })?;
+            let result = core::principal_authz::validate_principal(
+                &principal,
+                now_unix,
+                min_revocation_epoch,
+                &std::collections::BTreeSet::new(),
+            );
+            if format == "text" {
+                println!(
+                    "identity principal ({}) id={} class={:?} valid={} zero_static_keys_enforced={} lease_active={} revocation_fenced={} violations={}",
+                    result.schema_version,
+                    result.principal_id,
+                    result.class,
+                    result.valid,
+                    result.zero_static_keys_enforced,
+                    result.lease_active,
+                    result.revocation_fenced,
+                    result.violations.len()
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&result).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        IdentityCommand::Authz { input, format } => {
+            let raw = fs::read_to_string(&input).map_err(error::DecapodError::IoError)?;
+            let req: core::principal_authz::CompositionalAuthzRequest = serde_json::from_str(&raw)
+                .map_err(|e| {
+                    error::DecapodError::ValidationError(format!("AUTHZ_REQUEST_JSON_INVALID: {e}"))
+                })?;
+            let verdict = core::principal_authz::evaluate_compositional_authz(&req);
+            if format == "text" {
+                println!(
+                    "identity authz ({}) decision={:?} principal={} action={} rbac={} abac={} rebac={} violations={}",
+                    verdict.schema_version,
+                    verdict.decision,
+                    verdict.principal_id,
+                    verdict.action,
+                    verdict.rbac_satisfied,
+                    verdict.abac_satisfied,
+                    verdict.rebac_satisfied,
+                    verdict.violations.len()
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&verdict).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        IdentityCommand::Federation {
+            input,
+            now_unix,
+            format,
+        } => {
+            let raw = fs::read_to_string(&input).map_err(error::DecapodError::IoError)?;
+            let desc: core::principal_authz::FederationDescriptor = serde_json::from_str(&raw)
+                .map_err(|e| {
+                    error::DecapodError::ValidationError(format!("FEDERATION_JSON_INVALID: {e}"))
+                })?;
+            let result = core::principal_authz::validate_federation_descriptor(&desc, now_unix);
+            if format == "text" {
+                println!(
+                    "identity federation ({}) direction={:?} protocol={:?} valid={} zero_static_secrets={} violations={}",
+                    result.schema_version,
+                    result.direction,
+                    result.protocol,
+                    result.valid,
+                    result.zero_static_secrets_verified,
+                    result.violations.len()
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&result).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+    }
+}
+
+fn load_scorecard_evidence_file(
+    path: Option<&Path>,
+) -> Result<Vec<core::scorecard::RuleEvidenceInput>, error::DecapodError> {
+    let Some(p) = path else {
+        return Ok(Vec::new());
+    };
+    let raw = fs::read_to_string(p).map_err(error::DecapodError::IoError)?;
+    serde_json::from_str(&raw).map_err(|e| {
+        error::DecapodError::ValidationError(format!("SCORECARD_EVIDENCE_JSON_INVALID: {e}"))
+    })
+}
+
+fn run_scorecard_command(cli: ScorecardCli) -> Result<(), error::DecapodError> {
+    match cli.command {
+        ScorecardCommand::Evaluate {
+            dir,
+            rubric,
+            evidence,
+            min_tier,
+            format,
+        } => {
+            let target = match dir {
+                Some(d) => d,
+                None => std::env::current_dir()?,
+            };
+            let repo_root = find_decapod_project_root(&target).unwrap_or(target);
+            let extra = load_scorecard_evidence_file(evidence.as_deref())?;
+            let required_min = match min_tier.as_deref() {
+                Some(t) => Some(core::scorecard::MaturityTier::parse(t)?),
+                None => None,
+            };
+            let report = core::scorecard::evaluate_repo_scorecard_read_only(
+                &repo_root,
+                rubric.as_deref(),
+                &extra,
+                required_min,
+            )?;
+            if format == "text" {
+                println!(
+                    "scorecard ({}) rubric={} overall_tier={} ratio={} grants_readiness={}",
+                    report.schema_version,
+                    report.rubric_id,
+                    report.overall_tier.as_str(),
+                    report.overall_ratio.display,
+                    report.grants_readiness
+                );
+                for grp in &report.groups {
+                    println!(
+                        "  domain={} tier={} ratio={} failed={} stale={} unobserved={}",
+                        grp.domain.as_str(),
+                        grp.tier.as_str(),
+                        grp.ratio.display,
+                        grp.failed_count,
+                        grp.stale_count,
+                        grp.unobserved_count
+                    );
+                }
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        ScorecardCommand::Explain {
+            dir,
+            rubric,
+            evidence,
+            rule,
+            format,
+        } => {
+            let target = match dir {
+                Some(d) => d,
+                None => std::env::current_dir()?,
+            };
+            let repo_root = find_decapod_project_root(&target).unwrap_or(target);
+            let extra = load_scorecard_evidence_file(evidence.as_deref())?;
+            let mut report = core::scorecard::evaluate_repo_scorecard_read_only(
+                &repo_root,
+                rubric.as_deref(),
+                &extra,
+                None,
+            )?;
+            if let Some(ref filter) = rule {
+                report.rules.retain(|r| &r.rule_id == filter);
+            }
+            if format == "text" {
+                println!(
+                    "scorecard explain ({}) overall_tier={} ratio={} grants_readiness={}",
+                    report.schema_version,
+                    report.overall_tier.as_str(),
+                    report.overall_ratio.display,
+                    report.grants_readiness
+                );
+                for r in &report.rules {
+                    println!(
+                        "  [{}] ({}/{}) status={:?} digest={} hint={}",
+                        r.rule_id,
+                        r.domain.as_str(),
+                        r.required_tier.as_str(),
+                        r.status,
+                        r.evidence_digest.as_deref().unwrap_or("none"),
+                        r.remediation_hint.as_deref().unwrap_or("none")
+                    );
+                }
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        ScorecardCommand::Rubric {
+            dir,
+            rubric,
+            format,
+        } => {
+            let target = match dir {
+                Some(d) => d,
+                None => std::env::current_dir()?,
+            };
+            let repo_root = find_decapod_project_root(&target).unwrap_or(target);
+            let active =
+                core::scorecard::resolve_repo_rubric_read_only(&repo_root, rubric.as_deref())?;
+            if format == "text" {
+                println!(
+                    "scorecard rubric ({}) id={} version={} rules={}",
+                    active.schema_version,
+                    active.rubric_id,
+                    active.version,
+                    active.rules.len()
+                );
+                for r in &active.rules {
+                    println!(
+                        "  {} [{} / {}]: {}",
+                        r.rule_id,
+                        r.domain.as_str(),
+                        r.required_tier.as_str(),
+                        r.title
+                    );
+                }
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&active).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+    }
+}
+
 fn run_action_command(cli: ActionCli) -> Result<(), error::DecapodError> {
     let cwd = std::env::current_dir()?;
     let project_root = find_decapod_project_root(&cwd).unwrap_or(cwd);
@@ -16518,6 +17872,711 @@ fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
             options.policy.allowed_repo_ids = allowed_repo_ids;
             options.policy.revoked_token_ids = revoked_token_ids;
             obs::serve_observe_http(&root, options)?;
+            Ok(())
+        }
+        ObserveCommand::Graph {
+            dir,
+            commit,
+            strata,
+            entity_kinds,
+            max_nodes,
+            max_edges,
+            format,
+        } => {
+            let root = resolve_observe_root(dir)?;
+            let mut parsed_strata = Vec::new();
+            for s in strata {
+                let st =
+                    core::evidence_query::CausalStratum::from_str_loose(&s).ok_or_else(|| {
+                        error::DecapodError::ValidationError(format!(
+                            "INVALID_STRATUM: unknown causal stratum '{s}'"
+                        ))
+                    })?;
+                parsed_strata.push(st);
+            }
+            let mut parsed_kinds = Vec::new();
+            for k in entity_kinds {
+                let ek = core::evidence_query::SemanticEntityKind::from_str_loose(&k).ok_or_else(
+                    || {
+                        error::DecapodError::ValidationError(format!(
+                            "INVALID_ENTITY_KIND: unknown semantic entity kind '{k}'"
+                        ))
+                    },
+                )?;
+                parsed_kinds.push(ek);
+            }
+            let (_snap, graph) = core::causal_graph::project_causal_graph_readonly(
+                &root,
+                &core::causal_graph::CausalGraphQuery {
+                    target_commit: commit,
+                    strata: parsed_strata,
+                    entity_kinds: parsed_kinds,
+                    max_nodes,
+                    max_edges,
+                    ..Default::default()
+                },
+            )?;
+            if format == "text" {
+                print!("{}", core::causal_graph::render_causal_graph_human(&graph));
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&graph).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        ObserveCommand::Ingest {
+            dir,
+            file,
+            stdin,
+            format,
+        } => {
+            use std::io::Read;
+            let root = resolve_observe_root(dir)?;
+            let raw = if let Some(path) = file {
+                fs::read_to_string(&path).map_err(error::DecapodError::IoError)?
+            } else if stdin {
+                let mut buf = String::new();
+                io::stdin()
+                    .read_to_string(&mut buf)
+                    .map_err(error::DecapodError::IoError)?;
+                buf
+            } else {
+                return Err(error::DecapodError::ValidationError(
+                    "OBSERVATION_INPUT_REQUIRED: specify --file <PATH> or --stdin".to_string(),
+                ));
+            };
+            let data_root = obs::resolve_data_root_readonly(&root);
+            let actor = std::env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "cli".to_string());
+            let receipt = core::cloud_observation::ingest_local_observation_json(
+                &root, &data_root, &raw, &actor,
+            )?;
+            if format == "text" {
+                println!(
+                    "Ingested external observation {} (domain={} kind={} anchor={} grants_readiness={})",
+                    receipt.observation_id,
+                    receipt.domain,
+                    receipt.entity_kind.as_str(),
+                    receipt.revision_anchor.anchor_status.as_str(),
+                    receipt.grants_readiness,
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&receipt).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        ObserveCommand::Inquisition(inquisition_cli) => run_inquisition_command(inquisition_cli),
+        ObserveCommand::Simulate {
+            dir,
+            base,
+            head,
+            patch,
+            request,
+            format,
+        } => {
+            let root = match dir {
+                Some(d) => Some(d),
+                None => std::env::current_dir().ok(),
+            };
+            let mut req = if let Some(req_path) = request {
+                let raw = fs::read_to_string(&req_path)?;
+                serde_json::from_str::<core::counterfactual_sim::SimulationRequest>(&raw).map_err(
+                    |e| {
+                        error::DecapodError::ValidationError(format!(
+                            "SIMULATION_REQUEST_INVALID: {e}"
+                        ))
+                    },
+                )?
+            } else {
+                core::counterfactual_sim::SimulationRequest::default()
+            };
+            if let Some(b) = base {
+                req.base_ref = Some(b);
+            }
+            if let Some(h) = head {
+                req.head_ref = Some(h);
+            }
+            if let Some(patch_path) = patch {
+                req.patch_text = Some(fs::read_to_string(&patch_path)?);
+            }
+            let report = core::counterfactual_sim::simulate_counterfactual(root.as_deref(), &req)?;
+            if format == "text" {
+                println!(
+                    "Simulation ({}, authoritative={}, grants_readiness={}, mutates_repository={}): tier={}, blast_radius={}bps, risk_delta={}bps, disclosures={}",
+                    report.epistemic_label,
+                    report.authoritative,
+                    report.grants_readiness,
+                    report.mutates_repository,
+                    report.risk_delta.risk_tier.as_str(),
+                    report.blast_radius.blast_radius_score_bps,
+                    report.risk_delta.risk_delta_bps,
+                    report.unobserved_disclosures.len()
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        ObserveCommand::SimulateVerify { report, format } => {
+            let raw = fs::read_to_string(&report)?;
+            let parsed: core::counterfactual_sim::SimulationReport = serde_json::from_str(&raw)
+                .map_err(|e| {
+                    error::DecapodError::ValidationError(format!("SIMULATION_REPORT_INVALID: {e}"))
+                })?;
+            let result = core::counterfactual_sim::verify_simulation_report(&parsed);
+            if format == "text" {
+                println!(
+                    "Simulation report valid={} violations={}",
+                    result.valid,
+                    result.violations.len()
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&result).map_err(io::Error::other)?
+                );
+            }
+            if !result.valid {
+                return Err(error::DecapodError::ValidationError(
+                    result.violations.join("; "),
+                ));
+            }
+            Ok(())
+        }
+    }
+}
+
+fn run_inquisition_command(cli: InquisitionCli) -> Result<(), error::DecapodError> {
+    use core::inquisition as inq;
+
+    match cli.command {
+        InquisitionCommand::Impact {
+            dir,
+            targets,
+            base,
+            head,
+            max_hops,
+            format,
+        } => {
+            let root = resolve_observe_root(dir)?;
+            let query = inq::ImpactInquisitionQuery {
+                targets,
+                base_ref: base,
+                head_ref: head,
+                max_hops,
+                ..Default::default()
+            };
+            let env = inq::dispatch_inquisition_rpc_op(
+                &root,
+                "inquisition.impact",
+                &serde_json::to_value(&query).map_err(io::Error::other)?,
+            )?;
+            if format == "text" {
+                print!("{}", inq::render_inquisition_human(&env));
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&env).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        InquisitionCommand::Coverage {
+            dir,
+            strata,
+            entity_kinds,
+            commit,
+            scope_paths,
+            format,
+        } => {
+            let root = resolve_observe_root(dir)?;
+            let mut parsed_strata = Vec::new();
+            for s in strata {
+                let st =
+                    core::evidence_query::CausalStratum::from_str_loose(&s).ok_or_else(|| {
+                        error::DecapodError::ValidationError(format!(
+                            "INVALID_STRATUM: unknown causal stratum '{s}'"
+                        ))
+                    })?;
+                parsed_strata.push(st);
+            }
+            let mut parsed_kinds = Vec::new();
+            for k in entity_kinds {
+                let ek = core::evidence_query::SemanticEntityKind::from_str_loose(&k).ok_or_else(
+                    || {
+                        error::DecapodError::ValidationError(format!(
+                            "INVALID_ENTITY_KIND: unknown semantic entity kind '{k}'"
+                        ))
+                    },
+                )?;
+                parsed_kinds.push(ek);
+            }
+            let query = inq::CoverageInquisitionQuery {
+                strata: parsed_strata,
+                entity_kinds: parsed_kinds,
+                target_commit: commit,
+                scope_paths,
+            };
+            let env = inq::dispatch_inquisition_rpc_op(
+                &root,
+                "inquisition.coverage",
+                &serde_json::to_value(&query).map_err(io::Error::other)?,
+            )?;
+            if format == "text" {
+                print!("{}", inq::render_inquisition_human(&env));
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&env).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        InquisitionCommand::RootCause {
+            dir,
+            baseline,
+            failure,
+            subject,
+            baseline_epoch,
+            failure_epoch,
+            scope,
+            metric,
+            format,
+        } => {
+            let root = resolve_observe_root(dir)?;
+            let claimed_scope = core::causal_attribution::SdlcAttributionScope::from_str_loose(
+                &scope,
+            )
+            .ok_or_else(|| {
+                error::DecapodError::ValidationError(format!(
+                    "INVALID_CAUSAL_SCOPE: unknown SDLC scope '{scope}'"
+                ))
+            })?;
+            let claimed_metric =
+                core::causal_attribution::SdlcAttributionMetric::from_str_loose(&metric);
+            let query = inq::RootCauseInquisitionQuery {
+                baseline_ref: baseline,
+                failure_ref: failure,
+                failure_subject: subject,
+                baseline_epoch,
+                failure_epoch,
+                claimed_scope,
+                claimed_metric,
+                ..Default::default()
+            };
+            let env = inq::dispatch_inquisition_rpc_op(
+                &root,
+                "inquisition.root_cause",
+                &serde_json::to_value(&query).map_err(io::Error::other)?,
+            )?;
+            if format == "text" {
+                print!("{}", inq::render_inquisition_human(&env));
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&env).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        InquisitionCommand::DeliveryChain {
+            dir,
+            commit,
+            task_id,
+            environment,
+            format,
+        } => {
+            let root = resolve_observe_root(dir)?;
+            let query = inq::DeliveryChainInquisitionQuery {
+                target_commit: commit,
+                task_id,
+                environment,
+            };
+            let env = inq::dispatch_inquisition_rpc_op(
+                &root,
+                "inquisition.delivery_chain",
+                &serde_json::to_value(&query).map_err(io::Error::other)?,
+            )?;
+            if format == "text" {
+                print!("{}", inq::render_inquisition_human(&env));
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&env).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        InquisitionCommand::Handoff {
+            dir,
+            task_id,
+            session_id,
+            environment,
+            format,
+        } => {
+            let root = resolve_observe_root(dir)?;
+            let query = inq::HandoffInquisitionQuery {
+                task_id,
+                session_id,
+                environment,
+            };
+            let env = inq::dispatch_inquisition_rpc_op(
+                &root,
+                "inquisition.handoff",
+                &serde_json::to_value(&query).map_err(io::Error::other)?,
+            )?;
+            if format == "text" {
+                print!("{}", inq::render_inquisition_human(&env));
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&env).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+    }
+}
+
+fn run_maintenance_command(cli: MaintenanceCli) -> Result<(), error::DecapodError> {
+    match cli.command {
+        MaintenanceCommand::VerifyContract { program, format } => {
+            let raw = fs::read_to_string(&program)?;
+            let contract: core::maintenance_program::MaintenanceProgramContract =
+                serde_json::from_str(&raw).map_err(|e| {
+                    error::DecapodError::ValidationError(format!(
+                        "MAINTENANCE_CONTRACT_PARSE_ERROR: {e}"
+                    ))
+                })?;
+            let violations = core::maintenance_program::validate_program_contract(&contract);
+            let out = serde_json::json!({
+                "schema": core::maintenance_program::MAINTENANCE_PROGRAM_SCHEMA,
+                "program_id": contract.program_id,
+                "class": contract.class,
+                "valid": violations.is_empty(),
+                "auto_merged": contract.auto_merged,
+                "violations": violations,
+            });
+            if format == "text" {
+                println!(
+                    "Maintenance contract '{}' valid={} violations={}",
+                    contract.program_id,
+                    violations.is_empty(),
+                    violations.len()
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&out).map_err(io::Error::other)?
+                );
+            }
+            if !violations.is_empty() {
+                return Err(error::DecapodError::ValidationError(violations.join("; ")));
+            }
+            Ok(())
+        }
+        MaintenanceCommand::Evaluate {
+            program,
+            state,
+            candidate,
+            format,
+        } => {
+            let contract: core::maintenance_program::MaintenanceProgramContract =
+                serde_json::from_str(&fs::read_to_string(&program)?).map_err(|e| {
+                    error::DecapodError::ValidationError(format!(
+                        "MAINTENANCE_CONTRACT_PARSE_ERROR: {e}"
+                    ))
+                })?;
+            let exec_state: core::maintenance_program::MaintenanceExecutionState =
+                serde_json::from_str(&fs::read_to_string(&state)?).map_err(|e| {
+                    error::DecapodError::ValidationError(format!(
+                        "MAINTENANCE_STATE_PARSE_ERROR: {e}"
+                    ))
+                })?;
+            let proposal: core::maintenance_program::MaintenanceCandidateProposal =
+                serde_json::from_str(&fs::read_to_string(&candidate)?).map_err(|e| {
+                    error::DecapodError::ValidationError(format!(
+                        "MAINTENANCE_CANDIDATE_PARSE_ERROR: {e}"
+                    ))
+                })?;
+            let verdict = core::maintenance_program::evaluate_maintenance_candidate(
+                &contract,
+                &exec_state,
+                &proposal,
+            )?;
+            if format == "text" {
+                println!(
+                    "Maintenance verdict '{}': decision={:?} circuit_breaker={} can_promote_to_pr={}",
+                    verdict.program_id,
+                    verdict.decision,
+                    verdict.circuit_breaker_tripped,
+                    verdict.can_promote_to_pr
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&verdict).map_err(io::Error::other)?
+                );
+            }
+            if verdict.decision
+                != core::maintenance_program::MaintenanceDecision::AdmitForCandidateExecution
+            {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "MAINTENANCE_POLICY_BLOCKED: {:?}",
+                    verdict.decision
+                )));
+            }
+            Ok(())
+        }
+    }
+}
+
+fn run_formal_proof_command(cli: FormalProofCli) -> Result<(), error::DecapodError> {
+    match cli.command {
+        FormalProofCommand::Verify {
+            artifact,
+            repo_id,
+            commit,
+            hash_alg,
+            dir,
+            context,
+            format,
+        } => {
+            let parsed_artifact: core::formal_proof::FormalProofArtifact =
+                serde_json::from_str(&fs::read_to_string(&artifact)?).map_err(|e| {
+                    error::DecapodError::ValidationError(format!(
+                        "FORMAL_ARTIFACT_PARSE_ERROR: {e}"
+                    ))
+                })?;
+            let ctx = if let Some(ctx_path) = context {
+                serde_json::from_str::<core::formal_proof::FormalVerificationContext>(
+                    &fs::read_to_string(&ctx_path)?,
+                )
+                .map_err(|e| {
+                    error::DecapodError::ValidationError(format!("FORMAL_CONTEXT_PARSE_ERROR: {e}"))
+                })?
+            } else {
+                let root = match dir {
+                    Some(d) => d,
+                    None => std::env::current_dir()?,
+                };
+                let alg = match hash_alg.as_str() {
+                    "sha256" => core::formal_proof::GitHashAlgorithm::Sha256,
+                    _ => core::formal_proof::GitHashAlgorithm::Sha1,
+                };
+                let live_digests = core::formal_proof::collect_guarded_file_digests_read_only(
+                    &root,
+                    &parsed_artifact,
+                );
+                core::formal_proof::FormalVerificationContext {
+                    expected_repo_id: repo_id
+                        .unwrap_or_else(|| parsed_artifact.anchor.repo_id.clone()),
+                    expected_commit_sha: commit
+                        .unwrap_or_else(|| parsed_artifact.anchor.commit_sha.clone()),
+                    expected_hash_alg: alg,
+                    current_file_digests: live_digests,
+                }
+            };
+            let verdict = core::formal_proof::verify_formal_proof(&parsed_artifact, &ctx)?;
+            if format == "text" {
+                println!(
+                    "Formal proof '{}': prover={} reported={} effective={} discharged={} drift={}",
+                    verdict.proof_id,
+                    verdict.prover.as_str(),
+                    verdict.reported_outcome.as_str(),
+                    verdict.effective_outcome.as_str(),
+                    verdict.discharged,
+                    verdict.invalidated_by_file_drift
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&verdict).map_err(io::Error::other)?
+                );
+            }
+            if !verdict.valid || !verdict.discharged {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "FORMAL_PROOF_NOT_DISCHARGED: effective_outcome={}",
+                    verdict.effective_outcome.as_str()
+                )));
+            }
+            Ok(())
+        }
+    }
+}
+
+fn run_attest_command(cli: AttestCli) -> Result<(), error::DecapodError> {
+    match cli.command {
+        AttestCommand::Publish {
+            input,
+            out,
+            seal,
+            retention_years,
+            key_id,
+            format,
+        } => {
+            let req: core::pq_archival_seal::PublishAttestationInput =
+                serde_json::from_str(&fs::read_to_string(&input)?).map_err(|e| {
+                    error::DecapodError::ValidationError(format!(
+                        "ATTESTATION_INPUT_PARSE_ERROR: {e}"
+                    ))
+                })?;
+            let signing_key = core::pq_archival_seal::CustodySigningKey::generate(key_id)?;
+            let envelope =
+                core::pq_archival_seal::publish_federated_attestation(&req, &signing_key)?;
+            let rendered = if seal {
+                let archival = core::pq_archival_seal::create_archival_custody_seal(
+                    format!("seal-{}", envelope.attestation_id),
+                    envelope,
+                    retention_years,
+                    req.issued_at_unix,
+                )?;
+                serde_json::to_string_pretty(&archival).map_err(io::Error::other)?
+            } else {
+                serde_json::to_string_pretty(&envelope).map_err(io::Error::other)?
+            };
+            if let Some(out_path) = out {
+                fs::write(&out_path, &rendered)?;
+            }
+            if format == "text" {
+                println!("Published attestation artifact (sealed={seal})");
+            } else {
+                println!("{rendered}");
+            }
+            Ok(())
+        }
+        AttestCommand::VerifyUpstream {
+            artifact,
+            policy,
+            expected_repo_id,
+            expected_commit,
+            format,
+        } => {
+            let raw = fs::read_to_string(&artifact)?;
+            let mut trust_policy = if let Some(pol_path) = policy {
+                serde_json::from_str::<core::pq_archival_seal::OfflineTrustPolicy>(
+                    &fs::read_to_string(&pol_path)?,
+                )
+                .map_err(|e| {
+                    error::DecapodError::ValidationError(format!(
+                        "ATTESTATION_POLICY_PARSE_ERROR: {e}"
+                    ))
+                })?
+            } else {
+                core::pq_archival_seal::OfflineTrustPolicy::default()
+            };
+            if let Some(r) = expected_repo_id {
+                trust_policy.expected_repo_id = Some(r);
+            }
+            if let Some(c) = expected_commit {
+                trust_policy.expected_commit_sha = Some(c);
+            }
+            let val: serde_json::Value = serde_json::from_str(&raw).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "ATTESTATION_ARTIFACT_PARSE_ERROR: {e}"
+                ))
+            })?;
+            let verdict = if val.get("schema").and_then(|s| s.as_str())
+                == Some(core::pq_archival_seal::ARCHIVAL_SEAL_SCHEMA)
+            {
+                let seal: core::pq_archival_seal::ArchivalCustodySeal = serde_json::from_value(val)
+                    .map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "ARCHIVAL_SEAL_PARSE_ERROR: {e}"
+                        ))
+                    })?;
+                core::pq_archival_seal::verify_archival_seal_offline(&seal, &trust_policy)
+            } else {
+                let env: core::pq_archival_seal::FederatedAttestationEnvelope =
+                    serde_json::from_value(val).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "FEDERATED_ATTESTATION_PARSE_ERROR: {e}"
+                        ))
+                    })?;
+                core::pq_archival_seal::verify_federated_attestation_offline(&env, &trust_policy)
+            };
+            if format == "text" {
+                println!(
+                    "Upstream attestation valid={} offline={} ed25519={} pq={} chain_len={}",
+                    verdict.valid,
+                    verdict.offline_verified,
+                    verdict.classical_ed25519_verified,
+                    verdict.pq_descriptors_verified,
+                    verdict.renewal_chain_length
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&verdict).map_err(io::Error::other)?
+                );
+            }
+            if !verdict.valid {
+                return Err(error::DecapodError::ValidationError(
+                    verdict.violations.join("; "),
+                ));
+            }
+            Ok(())
+        }
+        AttestCommand::Renew {
+            seal,
+            reason,
+            pq_alg,
+            pq_key_id,
+            pq_public_key_sha256,
+            key_id,
+            out,
+            format,
+        } => {
+            let mut current: core::pq_archival_seal::ArchivalCustodySeal =
+                serde_json::from_str(&fs::read_to_string(&seal)?).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("ARCHIVAL_SEAL_PARSE_ERROR: {e}"))
+                })?;
+            let renewal_reason = core::pq_archival_seal::ArchivalRenewalReason::parse(&reason)?;
+            let parsed_pq = core::pq_archival_seal::PostQuantumSignatureAlg::parse(&pq_alg)?;
+            let mut suite = current.attestation.hybrid_suite.clone();
+            suite.pq_signature_alg = parsed_pq;
+            let signing_key = core::pq_archival_seal::CustodySigningKey::generate(key_id)?;
+            let now_unix = current
+                .renewal_chain
+                .last()
+                .map(|l| l.renewed_at_unix)
+                .unwrap_or(current.created_at_unix)
+                .max(
+                    std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .map(|d| d.as_secs())
+                        .unwrap_or(0),
+                );
+            let _link = core::pq_archival_seal::append_archival_renewal(
+                &mut current,
+                now_unix,
+                renewal_reason,
+                suite,
+                &signing_key,
+                pq_key_id,
+                pq_public_key_sha256,
+            )?;
+            let rendered = serde_json::to_string_pretty(&current).map_err(io::Error::other)?;
+            if let Some(out_path) = out {
+                fs::write(&out_path, &rendered)?;
+            }
+            if format == "text" {
+                println!(
+                    "Renewed archival seal '{}' chain_len={} head={}",
+                    current.seal_id,
+                    current.renewal_chain.len(),
+                    current.current_head_seal_digest
+                );
+            } else {
+                println!("{rendered}");
+            }
             Ok(())
         }
     }
@@ -17919,6 +19978,49 @@ mod rpc_handlers {
                 "todo.add requires a non-empty title".to_string(),
             ));
         }
+        if params.sync_policy.is_some() && params.external_intent_uri.is_none() {
+            return Err(error::DecapodError::ValidationError(
+                "INTENT_INTAKE_SYNC_POLICY_REQUIRES_URI: sync_policy requires external_intent_uri"
+                    .to_string(),
+            ));
+        }
+        let mut effective_ref = params.ref_id;
+        let admitted_intake = if let Some(raw_uri) = params.external_intent_uri.as_deref() {
+            let sync_policy = match params.sync_policy.as_deref() {
+                Some(raw) => core::intent_intake::SyncPolicy::parse(raw)?,
+                None => core::intent_intake::SyncPolicy::IntakeOnly,
+            };
+            let prompt_text =
+                core::intent_intake::combine_task_prompt_text(&params.title, &params.description);
+            let principal = if !params.owner.trim().is_empty() {
+                params.owner.trim().to_string()
+            } else if !ctx.agent_id.trim().is_empty() && ctx.agent_id != "unknown" {
+                ctx.agent_id.to_string()
+            } else {
+                "human_operator".to_string()
+            };
+            let intake = core::intent_intake::admit_intent_intake(
+                &core::intent_intake::IntentIntakeRequest {
+                    external_intent_uri: raw_uri.to_string(),
+                    prompt_text,
+                    submitted_by_principal: principal,
+                    sync_policy,
+                },
+            )?;
+            if !effective_ref.trim().is_empty()
+                && effective_ref.trim() != intake.external_intent_uri
+            {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "INTENT_INTAKE_REF_CONFLICT: ref '{}' conflicts with external_intent_uri '{}'",
+                    effective_ref.trim(),
+                    intake.external_intent_uri
+                )));
+            }
+            effective_ref = intake.external_intent_uri.clone();
+            Some(intake)
+        } else {
+            None
+        };
         let target_dir = params
             .dir
             .clone()
@@ -17930,7 +20032,7 @@ mod rpc_handlers {
             tags: params.tags,
             owner: params.owner,
             due: params.due,
-            r#ref: params.ref_id,
+            r#ref: effective_ref,
             scope: params.scope,
             dir: Some(target_dir),
             depends_on: params.depends_on,
@@ -17941,7 +20043,22 @@ mod rpc_handlers {
         if !core::cloud_workspace::is_cloud_project(ctx.project_root) {
             subsystems::initialize_all_dbs(&ctx.store.root)?;
         }
-        let outcome = todo::add_task_for_actor(&ctx.store.root, &cmd, Some(ctx.agent_id))?;
+        let mut outcome = todo::add_task_for_actor(&ctx.store.root, &cmd, Some(ctx.agent_id))?;
+        if let Some(mut intake) = admitted_intake {
+            if let Some(id) = outcome.get("id").and_then(|v| v.as_str()) {
+                intake.bound_task_id = Some(id.to_string());
+                intake.bound_intent_anchor = Some(format!("intent:todo:{id}"));
+            }
+            if let Some(obj) = outcome.as_object_mut() {
+                obj.insert(
+                    "external_intent_uri".to_string(),
+                    serde_json::json!(intake.external_intent_uri),
+                );
+                if let Ok(val) = serde_json::to_value(&intake) {
+                    obj.insert("intent_intake".to_string(), val);
+                }
+            }
+        }
         Ok(success_response(
             ctx.request.id.clone(),
             ctx.request.op.clone(),
@@ -18647,6 +20764,16 @@ mod rpc_handlers {
             )
         };
 
+        let inquisition_results = match params.inquisition_queries.as_deref() {
+            Some(queries) if !queries.is_empty() => {
+                crate::core::inquisition::execute_bounded_inquisition_batch(
+                    ctx.project_root,
+                    queries,
+                )?
+            }
+            _ => Vec::new(),
+        };
+
         let result = ContextResolveResult {
             tier: Some(tier),
             governed_plan: governed_plan_context(ctx.project_root, params.task_id.as_deref())?,
@@ -18665,6 +20792,7 @@ mod rpc_handlers {
             resolved_authority,
             authority_chain: result_authority_chain,
             evidence_query,
+            inquisition_results,
             omitted_sections,
             drill_down_ops,
             runtime_administered_duties,
@@ -20289,6 +22417,101 @@ mod rpc_handlers {
         ))
     }
 
+    pub(crate) fn handle_intent_intake(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let params: IntentIntakeParams = serde_json::from_value(ctx.request.params.clone())
+            .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?;
+        let sync_policy = match params.sync_policy.as_deref() {
+            Some(raw) => core::intent_intake::SyncPolicy::parse(raw)?,
+            None => core::intent_intake::SyncPolicy::IntakeOnly,
+        };
+        let principal = params
+            .submitted_by_principal
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(ToOwned::to_owned)
+            .unwrap_or_else(|| {
+                if !ctx.agent_id.trim().is_empty() && ctx.agent_id != "unknown" {
+                    ctx.agent_id.to_string()
+                } else {
+                    "human_operator".to_string()
+                }
+            });
+        let mut intake =
+            core::intent_intake::admit_intent_intake(&core::intent_intake::IntentIntakeRequest {
+                external_intent_uri: params.external_intent_uri,
+                prompt_text: params.prompt_text.clone(),
+                submitted_by_principal: principal,
+                sync_policy,
+            })?;
+        let task_result = if params.create_task {
+            let derived_title = params
+                .title
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(ToOwned::to_owned)
+                .unwrap_or_else(|| {
+                    params
+                        .prompt_text
+                        .lines()
+                        .next()
+                        .unwrap_or(&intake.external_intent_uri)
+                        .trim()
+                        .chars()
+                        .take(120)
+                        .collect()
+                });
+            let derived_desc = params
+                .description
+                .unwrap_or_else(|| params.prompt_text.clone());
+            let target_dir = params
+                .dir
+                .clone()
+                .unwrap_or_else(|| ctx.project_root.to_string_lossy().to_string());
+            let cmd = todo::TodoCommand::Add {
+                title: derived_title,
+                description: derived_desc,
+                priority: params.priority,
+                tags: params.tags,
+                owner: String::new(),
+                due: None,
+                r#ref: intake.external_intent_uri.clone(),
+                scope: params.scope,
+                dir: Some(target_dir),
+                depends_on: String::new(),
+                blocks: String::new(),
+                parent: None,
+                one_shot: 0,
+            };
+            if !core::cloud_workspace::is_cloud_project(ctx.project_root) {
+                subsystems::initialize_all_dbs(&ctx.store.root)?;
+            }
+            let created = todo::add_task_for_actor(&ctx.store.root, &cmd, Some(ctx.agent_id))?;
+            if let Some(id) = created.get("id").and_then(|v| v.as_str()) {
+                intake.bound_task_id = Some(id.to_string());
+                intake.bound_intent_anchor = Some(format!("intent:todo:{id}"));
+            }
+            Some(created)
+        } else {
+            None
+        };
+        let payload = serde_json::json!({
+            "intake": intake,
+            "task": task_result,
+        });
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
     pub(crate) fn handle_specs_refresh(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
         let _params: SpecsRefreshParams = serde_json::from_value(ctx.request.params.clone())
             .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?;
@@ -20754,6 +22977,219 @@ mod rpc_handlers {
         ))
     }
 
+    pub(crate) fn handle_secret_ref_list(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::SecretRefListParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!("Invalid secret.ref.list params: {e}"))
+            })?;
+        let raw =
+            fs::read_to_string(&params.registry_path).map_err(error::DecapodError::IoError)?;
+        let registry = crate::core::secret_registry::SecretRefRegistry::from_json_str(&raw)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        let payload = serde_json::json!({
+            "schema": crate::core::secret_registry::SECRET_REF_SCHEMA,
+            "count": registry.refs.len(),
+            "refs": registry.list(),
+        });
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_secret_ref_inspect(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::SecretRefInspectParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid secret.ref.inspect params: {e}"
+                ))
+            })?;
+        let raw =
+            fs::read_to_string(&params.registry_path).map_err(error::DecapodError::IoError)?;
+        let registry = crate::core::secret_registry::SecretRefRegistry::from_json_str(&raw)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        let item = registry.inspect(&params.secret_ref_id).ok_or_else(|| {
+            error::DecapodError::NotFound(format!(
+                "SECRET_REF_NOT_FOUND: `{}`",
+                params.secret_ref_id
+            ))
+        })?;
+        let payload = serde_json::to_value(item)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_secret_ref_drift(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::SecretRefDriftParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid secret.ref.drift params: {e}"
+                ))
+            })?;
+        let raw =
+            fs::read_to_string(&params.registry_path).map_err(error::DecapodError::IoError)?;
+        let registry = crate::core::secret_registry::SecretRefRegistry::from_json_str(&raw)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        let now = params.now_epoch.unwrap_or_else(|| {
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(0)
+        });
+        let referenced: std::collections::BTreeSet<String> =
+            params.referenced_ids.into_iter().collect();
+        let report = crate::core::secret_registry::classify_secret_drift(
+            &registry,
+            &referenced,
+            &params.observations,
+            now,
+        )
+        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        let payload = serde_json::to_value(&report)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_ext_verify(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::ExtVerifyParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!("Invalid ext.verify params: {e}"))
+            })?;
+        let report = crate::core::extension_sdk::verify_extension_manifest(&params.manifest, None);
+        let payload = serde_json::to_value(&report)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_crypto_cbom(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::CryptoCbomParams = if ctx.request.params.is_null() {
+            crate::core::rpc::CryptoCbomParams::default()
+        } else {
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!("Invalid crypto.cbom params: {e}"))
+            })?
+        };
+        let target = params
+            .path
+            .as_deref()
+            .map(PathBuf::from)
+            .unwrap_or_else(|| ctx.project_root.to_path_buf());
+        let report =
+            crate::core::crypto_agility::scan_repository_cbom(&target, params.max_files, None)
+                .map_err(error::DecapodError::ValidationError)?;
+        let payload = serde_json::to_value(&report)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_compliance_check(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::ComplianceCheckParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid compliance.check params: {e}"
+                ))
+            })?;
+        let now = params.compiled_at_epoch.unwrap_or_else(|| {
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(0)
+        });
+        let pack = crate::core::compliance_pack::compile_compliance_pack(
+            &params.framework_id,
+            params.revision_anchor,
+            crate::core::crypto_agility::CryptoAgilityDescriptor::hybrid_ed25519_mldsa65_sha3_256(),
+            params.evidence,
+            now,
+        )
+        .map_err(error::DecapodError::ValidationError)?;
+        let payload = serde_json::to_value(&pack)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_compliance_verify_pack(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::ComplianceVerifyPackParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid compliance.verify_pack params: {e}"
+                ))
+            })?;
+        let verdict =
+            crate::core::compliance_pack::verify_compliance_pack_offline(&params.pack, None, None);
+        let payload = serde_json::to_value(&verdict)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
     pub(crate) fn handle_verify_lane_capabilities(
         ctx: &RpcCtx,
     ) -> Result<RpcResponse, error::DecapodError> {
@@ -20873,6 +23309,133 @@ mod rpc_handlers {
         ))
     }
 
+    pub(crate) fn handle_inquisition_simulate(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::InquisitionSimulateParams = if ctx.request.params.is_null() {
+            crate::core::rpc::InquisitionSimulateParams::default()
+        } else {
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid inquisition.simulate params: {e}"
+                ))
+            })?
+        };
+        let root = if params.scan_workspace
+            || (params.request.base_ref.is_some() && params.request.head_ref.is_some())
+        {
+            Some(ctx.project_root)
+        } else {
+            None
+        };
+        let report =
+            crate::core::counterfactual_sim::simulate_counterfactual(root, &params.request)?;
+        let payload = serde_json::to_value(&report)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_maintenance_evaluate(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::MaintenanceEvaluateParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid maintenance.evaluate params: {e}"
+                ))
+            })?;
+        let verdict = crate::core::maintenance_program::evaluate_maintenance_candidate(
+            &params.contract,
+            &params.state,
+            &params.candidate,
+        )?;
+        let payload = serde_json::to_value(&verdict)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_verify_lane_formal(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::VerifyLaneFormalParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid verify.lane.formal params: {e}"
+                ))
+            })?;
+        let verdict =
+            crate::core::formal_proof::verify_formal_proof(&params.artifact, &params.context)?;
+        let payload = serde_json::to_value(&verdict)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_attest_verify_upstream(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::AttestVerifyUpstreamParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid attest.verify_upstream params: {e}"
+                ))
+            })?;
+        let verdict = match (params.archival_seal, params.attestation) {
+            (Some(seal), None) => {
+                crate::core::pq_archival_seal::verify_archival_seal_offline(&seal, &params.policy)
+            }
+            (None, Some(att)) => {
+                crate::core::pq_archival_seal::verify_federated_attestation_offline(
+                    &att,
+                    &params.policy,
+                )
+            }
+            _ => {
+                return Err(error::DecapodError::ValidationError(
+                    "ATTESTATION_RPC_PARAMS_INVALID: specify exactly one of archival_seal or attestation".into(),
+                ));
+            }
+        };
+        let payload = serde_json::to_value(&verdict)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
     pub(crate) fn handle_observe(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
         match crate::core::observability_projections::dispatch_observe_rpc_op(
             ctx.project_root,
@@ -20899,6 +23462,513 @@ mod rpc_handlers {
                 ctx.mandates.clone(),
             )),
         }
+    }
+
+    pub(crate) fn handle_observe_ingest(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let input: crate::core::cloud_observation::ExternalObservationIngestInput =
+            match serde_json::from_value(ctx.request.params.clone()) {
+                Ok(v) => v,
+                Err(e) => {
+                    return Ok(error_response(
+                        ctx.request.id.clone(),
+                        ctx.request.op.clone(),
+                        ctx.request.params.clone(),
+                        "invalid_params".to_string(),
+                        format!("Invalid observe.ingest params: {e}"),
+                        None,
+                        ctx.mandates.clone(),
+                    ));
+                }
+            };
+        match crate::core::cloud_observation::ingest_local_observation(
+            ctx.project_root,
+            &ctx.store.root,
+            &input,
+            ctx.agent_id,
+        ) {
+            Ok(receipt) => Ok(success_response(
+                ctx.request.id.clone(),
+                ctx.request.op.clone(),
+                ctx.request.params.clone(),
+                Some(serde_json::to_value(receipt).unwrap()),
+                vec![],
+                None,
+                vec![],
+                ctx.mandates.clone(),
+            )),
+            Err(err) => Ok(error_response(
+                ctx.request.id.clone(),
+                ctx.request.op.clone(),
+                ctx.request.params.clone(),
+                "observe_ingest_error".to_string(),
+                err.to_string(),
+                None,
+                ctx.mandates.clone(),
+            )),
+        }
+    }
+
+    pub(crate) fn handle_verify_envelope_evaluate(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let mode = ctx
+            .request
+            .params
+            .get("mode")
+            .and_then(|v| v.as_str())
+            .unwrap_or("envelope");
+        let payload_val = ctx
+            .request
+            .params
+            .get("payload")
+            .cloned()
+            .unwrap_or_else(|| ctx.request.params.clone());
+        let data = match mode {
+            "ai_lineage" => {
+                let manifest: crate::core::verification_envelopes::AiLineageManifest =
+                    serde_json::from_value(payload_val).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "Invalid verify.envelope.evaluate ai_lineage params: {e}"
+                        ))
+                    })?;
+                serde_json::to_value(
+                    crate::core::verification_envelopes::evaluate_ai_lineage(&manifest),
+                )
+            }
+            "envelope" => {
+                let input: crate::core::verification_envelopes::VerificationEnvelopeInput =
+                    serde_json::from_value(payload_val).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "Invalid verify.envelope.evaluate envelope params: {e}"
+                        ))
+                    })?;
+                serde_json::to_value(
+                    crate::core::verification_envelopes::evaluate_verification_envelope(&input),
+                )
+            }
+            other => {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "Unsupported verify.envelope.evaluate mode '{other}' (expected envelope|ai_lineage)"
+                )));
+            }
+        }
+        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(data),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_data_gov_evaluate(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let mode = ctx
+            .request
+            .params
+            .get("mode")
+            .and_then(|v| v.as_str())
+            .unwrap_or("schema_diff");
+        let data = match mode {
+            "schema_diff" => {
+                let format_raw = ctx
+                    .request
+                    .params
+                    .get("schema_format")
+                    .and_then(|v| v.as_str())
+                    .ok_or_else(|| {
+                        error::DecapodError::ValidationError(
+                            "data_gov.evaluate schema_diff requires 'schema_format'".into(),
+                        )
+                    })?;
+                let fmt = crate::core::data_metering::SchemaFormat::parse(format_raw)?;
+                let before = ctx
+                    .request
+                    .params
+                    .get("before")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("");
+                let after = ctx
+                    .request
+                    .params
+                    .get("after")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("");
+                let evidence: crate::core::data_metering::SchemaGateEvidence = ctx
+                    .request
+                    .params
+                    .get("evidence")
+                    .cloned()
+                    .map(serde_json::from_value)
+                    .transpose()
+                    .map_err(|e| {
+                        error::DecapodError::ValidationError(format!("Invalid evidence: {e}"))
+                    })?
+                    .unwrap_or_default();
+                serde_json::to_value(crate::core::data_metering::classify_schema_diff(
+                    fmt, before, after, &evidence,
+                ))
+            }
+            "privacy_audit" => {
+                let policy: crate::core::data_metering::DataGovernancePolicy = ctx
+                    .request
+                    .params
+                    .get("policy")
+                    .cloned()
+                    .map(serde_json::from_value)
+                    .transpose()
+                    .map_err(|e| {
+                        error::DecapodError::ValidationError(format!("Invalid policy: {e}"))
+                    })?
+                    .unwrap_or_default();
+                let fields: Vec<String> = ctx
+                    .request
+                    .params
+                    .get("fields")
+                    .cloned()
+                    .map(serde_json::from_value)
+                    .transpose()
+                    .map_err(|e| {
+                        error::DecapodError::ValidationError(format!("Invalid fields: {e}"))
+                    })?
+                    .unwrap_or_default();
+                let sinks: Vec<crate::core::data_metering::SinkBinding> = ctx
+                    .request
+                    .params
+                    .get("sinks")
+                    .cloned()
+                    .map(serde_json::from_value)
+                    .transpose()
+                    .map_err(|e| {
+                        error::DecapodError::ValidationError(format!("Invalid sinks: {e}"))
+                    })?
+                    .unwrap_or_default();
+                serde_json::to_value(crate::core::data_metering::audit_data_governance(
+                    &policy, &fields, &sinks,
+                ))
+            }
+            other => {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "Unsupported data_gov.evaluate mode '{other}' (expected schema_diff|privacy_audit)"
+                )));
+            }
+        }
+        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(data),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_observe_resource_accounting(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let mode = ctx
+            .request
+            .params
+            .get("mode")
+            .and_then(|v| v.as_str())
+            .unwrap_or("record");
+        let data = match mode {
+            "record" => {
+                let correlation: crate::core::data_metering::CommitCorrelationRef =
+                    serde_json::from_value(
+                        ctx.request
+                            .params
+                            .get("correlation")
+                            .cloned()
+                            .unwrap_or(serde_json::Value::Null),
+                    )
+                    .map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "Invalid observe.resource_accounting correlation: {e}"
+                        ))
+                    })?;
+                let counters: Vec<crate::core::data_metering::ResourceCounterInput> =
+                    serde_json::from_value(
+                        ctx.request
+                            .params
+                            .get("counters")
+                            .cloned()
+                            .unwrap_or_else(|| serde_json::json!([])),
+                    )
+                    .map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "Invalid observe.resource_accounting counters: {e}"
+                        ))
+                    })?;
+                serde_json::to_value(crate::core::data_metering::build_resource_metering_report(
+                    correlation,
+                    &counters,
+                ))
+            }
+            "ingest_focus" => {
+                let correlation: crate::core::data_metering::CommitCorrelationRef =
+                    serde_json::from_value(
+                        ctx.request
+                            .params
+                            .get("correlation")
+                            .cloned()
+                            .unwrap_or(serde_json::Value::Null),
+                    )
+                    .map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "Invalid observe.resource_accounting correlation: {e}"
+                        ))
+                    })?;
+                let records: Vec<crate::core::data_metering::FocusUsageRecord> =
+                    serde_json::from_value(
+                        ctx.request
+                            .params
+                            .get("records")
+                            .cloned()
+                            .unwrap_or_else(|| serde_json::json!([])),
+                    )
+                    .map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "Invalid observe.resource_accounting records: {e}"
+                        ))
+                    })?;
+                serde_json::to_value(crate::core::data_metering::ingest_focus_usage_records(
+                    correlation,
+                    &records,
+                ))
+            }
+            "regression_check" => {
+                let base: crate::core::data_metering::ResourceMeteringReport =
+                    serde_json::from_value(
+                        ctx.request
+                            .params
+                            .get("base")
+                            .cloned()
+                            .unwrap_or(serde_json::Value::Null),
+                    )
+                    .map_err(|e| {
+                        error::DecapodError::ValidationError(format!("Invalid base report: {e}"))
+                    })?;
+                let candidate: crate::core::data_metering::ResourceMeteringReport =
+                    serde_json::from_value(
+                        ctx.request
+                            .params
+                            .get("candidate")
+                            .cloned()
+                            .unwrap_or(serde_json::Value::Null),
+                    )
+                    .map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "Invalid candidate report: {e}"
+                        ))
+                    })?;
+                let max_regression_bps = ctx
+                    .request
+                    .params
+                    .get("max_regression_bps")
+                    .and_then(|v| v.as_u64())
+                    .unwrap_or(1_000) as u32;
+                serde_json::to_value(crate::core::data_metering::check_resource_regression(
+                    &base,
+                    &candidate,
+                    max_regression_bps,
+                ))
+            }
+            other => {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "Unsupported observe.resource_accounting mode '{other}' (expected record|ingest_focus|regression_check)"
+                )));
+            }
+        }
+        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(data),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_identity_authz_evaluate(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let mode = ctx
+            .request
+            .params
+            .get("mode")
+            .and_then(|v| v.as_str())
+            .unwrap_or("authz");
+        let data = match mode {
+            "principal" => {
+                let principal: crate::core::principal_authz::PrincipalDescriptor =
+                    serde_json::from_value(
+                        ctx.request
+                            .params
+                            .get("principal")
+                            .cloned()
+                            .unwrap_or(serde_json::Value::Null),
+                    )
+                    .map_err(|e| {
+                        error::DecapodError::ValidationError(format!("Invalid principal: {e}"))
+                    })?;
+                let now_unix = ctx
+                    .request
+                    .params
+                    .get("now_unix")
+                    .and_then(|v| v.as_u64())
+                    .unwrap_or(0);
+                let min_epoch = ctx
+                    .request
+                    .params
+                    .get("min_valid_revocation_epoch")
+                    .and_then(|v| v.as_u64())
+                    .unwrap_or(0);
+                let revoked: std::collections::BTreeSet<String> = ctx
+                    .request
+                    .params
+                    .get("revoked_principals")
+                    .cloned()
+                    .map(serde_json::from_value)
+                    .transpose()
+                    .map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "Invalid revoked_principals: {e}"
+                        ))
+                    })?
+                    .unwrap_or_default();
+                serde_json::to_value(crate::core::principal_authz::validate_principal(
+                    &principal, now_unix, min_epoch, &revoked,
+                ))
+            }
+            "authz" => {
+                let payload = ctx
+                    .request
+                    .params
+                    .get("request")
+                    .cloned()
+                    .unwrap_or_else(|| ctx.request.params.clone());
+                let req: crate::core::principal_authz::CompositionalAuthzRequest =
+                    serde_json::from_value(payload).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "Invalid compositional authz request: {e}"
+                        ))
+                    })?;
+                serde_json::to_value(crate::core::principal_authz::evaluate_compositional_authz(
+                    &req,
+                ))
+            }
+            "federation" => {
+                let desc: crate::core::principal_authz::FederationDescriptor =
+                    serde_json::from_value(
+                        ctx.request
+                            .params
+                            .get("descriptor")
+                            .cloned()
+                            .unwrap_or(serde_json::Value::Null),
+                    )
+                    .map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "Invalid federation descriptor: {e}"
+                        ))
+                    })?;
+                let now_unix = ctx
+                    .request
+                    .params
+                    .get("now_unix")
+                    .and_then(|v| v.as_u64())
+                    .unwrap_or(0);
+                serde_json::to_value(
+                    crate::core::principal_authz::validate_federation_descriptor(&desc, now_unix),
+                )
+            }
+            other => {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "Unsupported identity.authz.evaluate mode '{other}' (expected principal|authz|federation)"
+                )));
+            }
+        }
+        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(data),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_observe_scorecard(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let dir = ctx
+            .request
+            .params
+            .get("dir")
+            .and_then(|v| v.as_str())
+            .map(PathBuf::from)
+            .unwrap_or_else(|| ctx.project_root.to_path_buf());
+        let rubric_path = ctx
+            .request
+            .params
+            .get("rubric_path")
+            .and_then(|v| v.as_str())
+            .map(PathBuf::from);
+        let extra_evidence: Vec<crate::core::scorecard::RuleEvidenceInput> = ctx
+            .request
+            .params
+            .get("evidence")
+            .cloned()
+            .map(serde_json::from_value)
+            .transpose()
+            .map_err(|e| {
+                error::DecapodError::ValidationError(format!("Invalid scorecard evidence: {e}"))
+            })?
+            .unwrap_or_default();
+        let min_tier = match ctx.request.params.get("min_tier").and_then(|v| v.as_str()) {
+            Some(t) => Some(crate::core::scorecard::MaturityTier::parse(t)?),
+            None => None,
+        };
+        let report = if let Some(rubric_val) = ctx.request.params.get("rubric") {
+            let rubric: crate::core::scorecard::ScorecardRubric =
+                serde_json::from_value(rubric_val.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("Invalid scorecard rubric: {e}"))
+                })?;
+            crate::core::scorecard::evaluate_scorecard(&rubric, &extra_evidence, min_tier)
+        } else {
+            crate::core::scorecard::evaluate_repo_scorecard_read_only(
+                &dir,
+                rubric_path.as_deref(),
+                &extra_evidence,
+                min_tier,
+            )?
+        };
+        let data = serde_json::to_value(&report)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(data),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
     }
 
     pub(crate) fn handle_interop_manifest(
@@ -22688,6 +25758,7 @@ fn emit_rpc_error_response(
 
 fn is_allowlisted_readonly_observe_rpc(op: &str) -> bool {
     core::observability_projections::ALLOWLISTED_OBSERVE_RPC_OPS.contains(&op)
+        || core::observability_projections::ALLOWLISTED_INQUISITION_RPC_OPS.contains(&op)
 }
 
 pub use core::library_seam::{
@@ -23463,7 +26534,7 @@ fn dispatch_rpc_request_internal(
         Vec::new()
     } else if matches!(
         request.op.as_str(),
-        "todo.add" | "todo.claim" | "todo.done" | "todo.list"
+        "todo.add" | "intent.intake" | "todo.claim" | "todo.done" | "todo.list"
     ) {
         // Creating, listing, claiming, and completing tasks do not authorize
         // source edits on protected refs; all other RPC mandates still apply.
@@ -23541,6 +26612,7 @@ fn dispatch_rpc_request_internal(
         "agent.registry.query" => rpc_handlers::handle_agent_registry_query(&rpc_ctx),
         "specs.refresh" => rpc_handlers::handle_specs_refresh(&rpc_ctx),
         "intent.reconcile" => rpc_handlers::handle_intent_reconcile(&rpc_ctx),
+        "intent.intake" => rpc_handlers::handle_intent_intake(&rpc_ctx),
         "schema.get" => rpc_handlers::handle_schema_get(&rpc_ctx),
         "store.upsert" => rpc_handlers::handle_store_upsert(&rpc_ctx),
         "store.query" => rpc_handlers::handle_store_query(&rpc_ctx),
@@ -23597,7 +26669,31 @@ fn dispatch_rpc_request_internal(
         | "observe.context_provenance"
         | "observe.telemetry"
         | "observe.supervisory"
-        | "observe.evidence_ref" => rpc_handlers::handle_observe(&rpc_ctx),
+        | "observe.evidence_ref"
+        | "observe.discover"
+        | "observe.causal_graph"
+        | "inquisition.impact"
+        | "inquisition.coverage"
+        | "inquisition.root_cause"
+        | "inquisition.delivery_chain"
+        | "inquisition.handoff" => rpc_handlers::handle_observe(&rpc_ctx),
+        "observe.ingest" => rpc_handlers::handle_observe_ingest(&rpc_ctx),
+        "observe.group.convergence"
+        | "observe.group.blast_radius"
+        | "observe.group.lineage"
+        | "group.verify_receipt"
+        | "observe.supply_chain"
+        | "supply_chain.verify"
+        | "supply_chain.bind_runtime"
+        | "fleet.capsule_drift"
+        | "fleet.handoff.verify"
+        | "fleet.postmortem.propose"
+        | "delivery.policy.evaluate"
+        | "delivery.executor.dispatch"
+        | "delivery.readback.reconcile"
+        | "delivery.receipt.verify" => {
+            dispatch_wave4_kernel_rpc(project_root, request, mandates.clone())
+        }
         "state.resolve" => rpc_handlers::handle_state_resolve(&rpc_ctx),
         "state.diff" => rpc_handlers::handle_state_diff(&rpc_ctx),
         "policy.grant.explain" => rpc_handlers::handle_policy_grant_explain(&rpc_ctx),
@@ -23609,10 +26705,26 @@ fn dispatch_rpc_request_internal(
         "action.matrix" => rpc_handlers::handle_action_matrix(&rpc_ctx),
         "action.status" => rpc_handlers::handle_action_status(&rpc_ctx),
         "action.audit" => rpc_handlers::handle_action_audit(&rpc_ctx),
+        "secret.ref.list" => rpc_handlers::handle_secret_ref_list(&rpc_ctx),
+        "secret.ref.inspect" => rpc_handlers::handle_secret_ref_inspect(&rpc_ctx),
+        "secret.ref.drift" => rpc_handlers::handle_secret_ref_drift(&rpc_ctx),
+        "ext.verify" => rpc_handlers::handle_ext_verify(&rpc_ctx),
+        "crypto.cbom" => rpc_handlers::handle_crypto_cbom(&rpc_ctx),
+        "compliance.check" => rpc_handlers::handle_compliance_check(&rpc_ctx),
+        "compliance.verify_pack" => rpc_handlers::handle_compliance_verify_pack(&rpc_ctx),
         "verify.lane.capabilities" => rpc_handlers::handle_verify_lane_capabilities(&rpc_ctx),
         "verify.lane.run" => rpc_handlers::handle_verify_lane_run(&rpc_ctx),
         "verify.lane.inspect" => rpc_handlers::handle_verify_lane_inspect(&rpc_ctx),
         "verify.lane.replay" => rpc_handlers::handle_verify_lane_replay(&rpc_ctx),
+        "verify.envelope.evaluate" => rpc_handlers::handle_verify_envelope_evaluate(&rpc_ctx),
+        "data_gov.evaluate" => rpc_handlers::handle_data_gov_evaluate(&rpc_ctx),
+        "observe.resource_accounting" => rpc_handlers::handle_observe_resource_accounting(&rpc_ctx),
+        "identity.authz.evaluate" => rpc_handlers::handle_identity_authz_evaluate(&rpc_ctx),
+        "observe.scorecard" => rpc_handlers::handle_observe_scorecard(&rpc_ctx),
+        "verify.lane.formal" => rpc_handlers::handle_verify_lane_formal(&rpc_ctx),
+        "inquisition.simulate" => rpc_handlers::handle_inquisition_simulate(&rpc_ctx),
+        "maintenance.evaluate" => rpc_handlers::handle_maintenance_evaluate(&rpc_ctx),
+        "attest.verify_upstream" => rpc_handlers::handle_attest_verify_upstream(&rpc_ctx),
         "cloud.orgs" | "cloud.members" | "cloud.invites" | "cloud.identity" | "cloud.billing" => {
             let outcome = execute_cloud_admin_rpc(project_root, request);
             Ok(cloud_admin_rpc_response(
@@ -23663,6 +26775,283 @@ fn dispatch_rpc_request_internal(
 
     core::library_seam::check_cancelled_post_effect(cancelled, op_is_mutating)?;
     Ok(response)
+}
+
+fn dispatch_wave4_kernel_rpc(
+    project_root: &Path,
+    request: &core::rpc::RpcRequest,
+    mandates: Vec<core::docs::Mandate>,
+) -> Result<core::rpc::RpcResponse, error::DecapodError> {
+    let now_unix = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs();
+
+    let payload_result: Result<serde_json::Value, error::DecapodError> = match request.op.as_str() {
+        "observe.group.convergence" => {
+            let params: core::rpc::ObserveGroupConvergenceParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let ws_root = params
+                .workspace_root
+                .as_deref()
+                .map(PathBuf::from)
+                .unwrap_or_else(|| project_root.to_path_buf());
+            let manifest_path =
+                core::federation_group::FederationGroupManifest::resolve_manifest_path(
+                    &ws_root,
+                    params.manifest_path.as_deref().map(Path::new),
+                )?;
+            let manifest =
+                core::federation_group::FederationGroupManifest::load_from_path(&manifest_path)?;
+            let discovery =
+                core::federation_group::discover_group_local(&ws_root, &manifest, None, now_unix)?;
+            let proj = core::federation_group::observe_group_convergence(
+                &manifest,
+                &discovery,
+                &params.observed_edge_pins,
+            )?;
+            serde_json::to_value(proj)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "observe.group.blast_radius" => {
+            let params: core::rpc::ObserveGroupBlastRadiusParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let ws_root = params
+                .workspace_root
+                .as_deref()
+                .map(PathBuf::from)
+                .unwrap_or_else(|| project_root.to_path_buf());
+            let manifest_path =
+                core::federation_group::FederationGroupManifest::resolve_manifest_path(
+                    &ws_root,
+                    params.manifest_path.as_deref().map(Path::new),
+                )?;
+            let manifest =
+                core::federation_group::FederationGroupManifest::load_from_path(&manifest_path)?;
+            let discovery =
+                core::federation_group::discover_group_local(&ws_root, &manifest, None, now_unix)?;
+            let max_hops = params
+                .max_hops
+                .unwrap_or(core::federation_group::MAX_FEDERATION_HOPS);
+            let proj = core::federation_group::observe_group_blast_radius(
+                &manifest,
+                &discovery,
+                &params.repo,
+                max_hops,
+            )?;
+            serde_json::to_value(proj)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "observe.group.lineage" => {
+            let params: core::rpc::ObserveGroupLineageParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let ws_root = params
+                .workspace_root
+                .as_deref()
+                .map(PathBuf::from)
+                .unwrap_or_else(|| project_root.to_path_buf());
+            let manifest_path =
+                core::federation_group::FederationGroupManifest::resolve_manifest_path(
+                    &ws_root,
+                    params.manifest_path.as_deref().map(Path::new),
+                )?;
+            let manifest =
+                core::federation_group::FederationGroupManifest::load_from_path(&manifest_path)?;
+            let discovery =
+                core::federation_group::discover_group_local(&ws_root, &manifest, None, now_unix)?;
+            let max_hops = params
+                .max_hops
+                .unwrap_or(core::federation_group::MAX_FEDERATION_HOPS);
+            let proj = core::federation_group::observe_group_lineage(
+                &manifest,
+                &discovery,
+                &params.repo,
+                max_hops,
+            )?;
+            serde_json::to_value(proj)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "group.verify_receipt" => {
+            let params: core::rpc::GroupVerifyReceiptParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let verified = core::federation_group::verify_cross_repo_receipt_ref(
+                &params.receipt,
+                params.upstream_payload_utf8.as_deref().map(str::as_bytes),
+            )?;
+            serde_json::to_value(verified)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "observe.supply_chain" => {
+            let params: core::rpc::ObserveSupplyChainParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let target_dir = params
+                .dir
+                .as_deref()
+                .map(PathBuf::from)
+                .unwrap_or_else(|| project_root.to_path_buf());
+            let anchor = core::supply_chain::SupplyChainRepoAnchor::discover_local(
+                &target_dir,
+                params.repo_id.as_deref(),
+            )?;
+            let sbom = core::supply_chain::generate_local_sbom(
+                &target_dir,
+                anchor.clone(),
+                Vec::new(),
+                now_unix,
+            )?;
+            let unit = core::supply_chain::build_supply_chain_observation_unit(
+                core::supply_chain::SUPPLY_CHAIN_SBOM_SCHEMA,
+                anchor,
+                sbom.provenance_state,
+                &sbom,
+            )?;
+            serde_json::to_value(unit)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "supply_chain.verify" => {
+            let params: core::rpc::SupplyChainVerifyParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let report = core::supply_chain::verify_provenance(
+                &params.provenance,
+                &params.expected_anchor,
+                params.trusted_public_key_hex.as_deref(),
+                now_unix,
+            )?;
+            serde_json::to_value(report)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "supply_chain.bind_runtime" => {
+            let params: core::rpc::SupplyChainBindRuntimeParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let report = core::supply_chain::verify_runtime_digest(
+                &params.binding,
+                &params.expected_anchor,
+            )?;
+            serde_json::to_value(report)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "fleet.capsule_drift" => {
+            let params: core::rpc::FleetCapsuleDriftParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let receipt = core::fleet_workforce::evaluate_context_capsule_drift(
+                &params.hydrated,
+                &params.current,
+            )?;
+            serde_json::to_value(receipt)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "fleet.handoff.verify" => {
+            let params: core::rpc::FleetHandoffVerifyParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let verified =
+                core::fleet_workforce::verify_handoff_envelope_v2(&params.envelope, now_unix)?;
+            serde_json::to_value(verified)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "fleet.postmortem.propose" => {
+            let params: core::rpc::FleetPostmortemProposeParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let proposal =
+                core::fleet_workforce::generate_postmortem_proposal(&params.incident, now_unix)?;
+            serde_json::to_value(proposal)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "delivery.policy.evaluate" => {
+            let params: core::rpc::DeliveryPolicyEvaluateParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let posture = params
+                .policy
+                .resolve_effective_mode(&params.anchor, &params.environment)?;
+            serde_json::to_value(posture)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "delivery.executor.dispatch" => {
+            let params: core::rpc::DeliveryExecutorDispatchParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let inv = core::delivery_execution::admit_executor_dispatch(
+                &params.policy,
+                &params.request,
+                now_unix,
+            )?;
+            serde_json::to_value(inv)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        "delivery.readback.reconcile" => {
+            let params: core::rpc::DeliveryReadbackReconcileParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let (outcome, detail) = core::delivery_execution::reconcile_independent_readback(
+                &params.expected_anchor,
+                params.expected_artifact_digest.as_deref(),
+                &params.observation,
+            );
+            Ok(serde_json::json!({
+                "outcome": outcome,
+                "detail": detail,
+                "grants_readiness": false,
+            }))
+        }
+        "delivery.receipt.verify" => {
+            let params: core::rpc::DeliveryReceiptVerifyParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid params: {e}"))
+                })?;
+            let verified =
+                core::delivery_execution::verify_delivery_receipt_chain(&params.receipts)?;
+            serde_json::to_value(verified)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))
+        }
+        other => Err(error::DecapodError::ValidationError(format!(
+            "unknown wave4 op: {other}"
+        ))),
+    };
+
+    match payload_result {
+        Ok(payload) => Ok(core::rpc::success_response(
+            request.id.clone(),
+            request.op.clone(),
+            request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            mandates,
+        )),
+        Err(err) => Ok(core::rpc::error_response(
+            request.id.clone(),
+            request.op.clone(),
+            request.params.clone(),
+            "wave4_contract_refused".to_string(),
+            err.to_string(),
+            None,
+            mandates,
+        )),
+    }
 }
 
 fn run_rpc_command(
