@@ -1080,6 +1080,11 @@
       "id": "update-operations-spec-release-v3",
       "summary": "Document GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 admission in .decapod/managed/specs/OPERATIONS.md",
       "input_digest": "sha256:27dd6cfd88185cad8359efb44269d61f30f469093b6837505e51e94cfff8f386"
+    },
+    {
+      "id": "refresh-specs-release-v3",
+      "summary": "Refresh generated spec projections and manifest after release.yml V3 admission",
+      "input_digest": "sha256:ebb8ae8bd5d59952eca05992a220d46576f2212d68e839454465957833c60ea8"
     }
   ],
   "intents": {
