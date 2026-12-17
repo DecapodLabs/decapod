@@ -1092,6 +1092,15 @@
         "tests/fixtures/ci_musl_timeout_2487.patch",
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "refresh-v01940-projections-2487",
+      "summary": "Refresh managed .manifest.json and Dockerfile.decapod to Decapod v0.194.0 and rebind canonical spec reviews (#2487)",
+      "input_digest": "sha256:d07fcd3c211399d5d92b6718c53f44ffe9bb1272e9541d483f24ceac58703edf",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod"
+      ]
     }
   ],
   "intents": {
@@ -1139,33 +1148,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented MUSL_TIMEOUT_WORKFLOW_DIGEST in reviewed_next_hop_workflow_digests and SourceInventory::consumer_proof plus Step-2 fixture regression coverage (#2487).",
+          "reason": "Documented MUSL_TIMEOUT_WORKFLOW_DIGEST in reviewed_next_hop_workflow_digests and SourceInventory::consumer_proof plus Step-2 fixture regression coverage (#2487; rebound after v0.194.0 projection refresh).",
           "reviewed_code_fingerprint": "210f732c84a78f5f47e6fa0bb288375a4b606b4e62fcb8b18faed65b6c6ddaae",
-          "reviewed_diff_fingerprint": "fb70e82f89f3e0c100e3b447fe04a582bdc8349022cc324fabc1367bfb34d300",
+          "reviewed_diff_fingerprint": "c784566d0598a89e3e7d717edd3a6f3800160939f96de97349e30587b9822d1a",
           "spec_material_hash": "37178343d6e4d4dea0893c8523f8da223670463c9d33540f4a49571e54d6d9c6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented readiness_profile::MUSL_TIMEOUT_WORKFLOW_DIGEST, reviewed_next_hop_workflow_digests admission, ConsumerProof::Separate preservation, and zero CLI/RPC schema changes (#2487).",
+          "reason": "Documented readiness_profile::MUSL_TIMEOUT_WORKFLOW_DIGEST, reviewed_next_hop_workflow_digests admission, ConsumerProof::Separate preservation, and zero CLI/RPC schema changes (#2487; rebound after v0.194.0 projection refresh).",
           "reviewed_code_fingerprint": "210f732c84a78f5f47e6fa0bb288375a4b606b4e62fcb8b18faed65b6c6ddaae",
-          "reviewed_diff_fingerprint": "fb70e82f89f3e0c100e3b447fe04a582bdc8349022cc324fabc1367bfb34d300",
+          "reviewed_diff_fingerprint": "c784566d0598a89e3e7d717edd3a6f3800160939f96de97349e30587b9822d1a",
           "spec_material_hash": "8aefb5f21334a68d4d92e128c01f26980c09f97debe94edb03de67a106b1b0d4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented observed v0.194.0 musl-publication 20m timeout ceiling, Step-1 controller admission digest, and pending Step-2 workflow activation boundary (#2487).",
+          "reason": "Documented observed v0.194.0 musl-publication 20m timeout ceiling, Step-1 controller admission digest, and pending Step-2 workflow activation boundary (#2487; rebound after v0.194.0 projection refresh).",
           "reviewed_code_fingerprint": "210f732c84a78f5f47e6fa0bb288375a4b606b4e62fcb8b18faed65b6c6ddaae",
-          "reviewed_diff_fingerprint": "fb70e82f89f3e0c100e3b447fe04a582bdc8349022cc324fabc1367bfb34d300",
+          "reviewed_diff_fingerprint": "c784566d0598a89e3e7d717edd3a6f3800160939f96de97349e30587b9822d1a",
           "spec_material_hash": "b7ce2915024414cad938b5d7be137a864e5fe7b22b91ce95f8203d0e4ff561a4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Step-1 admits only one exact path-bound SHA-256 workflow digest raising musl-publication timeout-minutes from 20 to 40; .github/workflows/ci.yml is untouched, zero checks or permissions are weakened, and unreviewed workflows or cross-path digests still fail closed with ControllerContractUnsupported.",
+          "reason": "Step-1 admits only one exact path-bound SHA-256 workflow digest raising musl-publication timeout-minutes from 20 to 40; .github/workflows/ci.yml is untouched, zero checks or permissions are weakened, and unreviewed workflows or cross-path digests still fail closed with ControllerContractUnsupported (rebound after v0.194.0 projection refresh).",
           "reviewed_code_fingerprint": "210f732c84a78f5f47e6fa0bb288375a4b606b4e62fcb8b18faed65b6c6ddaae",
-          "reviewed_diff_fingerprint": "fb70e82f89f3e0c100e3b447fe04a582bdc8349022cc324fabc1367bfb34d300",
+          "reviewed_diff_fingerprint": "c784566d0598a89e3e7d717edd3a6f3800160939f96de97349e30587b9822d1a",
           "spec_material_hash": "005abe14396baad3d6d9c9269b7fc03301a1cfef7db4e85e414d448abe31854f"
         }
       ],
@@ -1177,13 +1186,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797484137Z"
+      "updated_at": "1797485636Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4c256057991f392824faf0dd647dbfafc35ad2a975d69028e2ab73962886f5db",
+      "artifact_hash": "sha256:ef4fb0e7393b224873ca6768ddd85756c5778dbbccc380a1968beabbfe02a84f",
       "checks": [
         {
           "name": "cargo-fmt-check",
@@ -1203,6 +1212,10 @@
         },
         {
           "name": "source-ci-profile-policy-tests",
+          "status": "passed"
+        },
+        {
+          "name": "v0.194.0-projection-refresh",
           "status": "passed"
         }
       ],
@@ -1227,10 +1240,17 @@
             "intent_id": "intent:change_01MA12ZAQ92M58HH78CE6ZPVXE",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MA12ZAV683R6PPKHNDJAZ1TE",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MA12ZAQ92M58HH78CE6ZPVXE",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MA12ZAV683R6PPKHNDJAZ1TE": {
@@ -1276,6 +1296,24 @@
                   "Step-2 activation applying tests/fixtures/ci_musl_timeout_2487.patch to .github/workflows/ci.yml and reconciling .decapod/config.toml reviewed_sources_digest waits for a released Decapod controller containing MUSL_TIMEOUT_WORKFLOW_DIGEST.",
                   "Host decapod binary is 0.193.3 while origin/master Cargo.toml is 0.194.0; full decapod validate will verify whether RELEASE_PROJECTION_DRIFT blocks publication on host 0.193.3."
                 ]
+              },
+              {
+                "action": "verification",
+                "command": "decapod govern project-check --refresh-specs",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
+                  "Refreshed .decapod/managed/.manifest.json (decapod_release=0.194.0) and .decapod/managed/Dockerfile.decapod (DECAPOD_VERSION=0.194.0) with host decapod v0.194.0 and rebound all four canonical spec reviews."
+                ],
+                "proof_refs": [
+                  "v0.194.0-projection-refresh"
+                ],
+                "scope": [
+                  "ci"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1286,10 +1324,12 @@
         "cargo fmt --check",
         "cargo test --lib core::readiness_profile",
         "cargo test --test release_metadata_policy",
-        "cargo test --test source_ci_profile_policy"
+        "cargo test --test source_ci_profile_policy",
+        "decapod govern project-check --refresh-specs"
       ],
       "destination": "pull request",
       "evidence": [
+        "Refreshed .decapod/managed/.manifest.json (decapod_release=0.194.0) and .decapod/managed/Dockerfile.decapod (DECAPOD_VERSION=0.194.0) with host decapod v0.194.0 and rebound all four canonical spec reviews.",
         "core::readiness_profile: 62 passed, 0 failed including musl_timeout_workflow_admits_only_the_reviewed_patch_and_preserves_checks",
         "source_ci_profile_policy: 60 passed, 0 failed; release_metadata_policy: all passed; clippy -D warnings: exit 0"
       ],
@@ -1304,6 +1344,8 @@
       ],
       "intent_id": "intent:change_01MA12ZAQ92M58HH78CE6ZPVXE",
       "modified_files": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
