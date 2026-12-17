@@ -134,6 +134,10 @@ identity, and repair after the child exits.
 - `tests/source_ci_profile_policy.rs` (`required_test_source_changes_retain_the_complete_owning_recipe`) enforces exact 12-target core shard completeness (including `//:core_tests` without drops or duplicates), exact 10-target CLI shard completeness, and explicit input selection for all nine `//:core_tests` files and compile-data inputs.
 - `.config/build/decapod.BUILD.bzl` (`rust_test(name = "core_tests")`) declares `crate_root = "tests/core/core.rs"`, `timeout = "long"`, `tags = ["exclusive"]`, `env = {"RUST_TEST_THREADS": "1"}`, and runtime `data = ["//:decapod"] + native.glob(["tests/fixtures/migration/**"])`, `tests/core/core.rs`, `tests/crash_durability_1934.rs`, `tests/datastore_encoding_compat_1937.rs`, and `tests/lease_fencing_consistency_1935.rs` resolve the `decapod` binary via `RUNFILES_DIR` / `current_exe().parent()` / canonicalized `CARGO_BIN_EXE_decapod` before `.current_dir(...)`, and `tests/crash_durability_1934.rs` sets `DECAPOD_CLAIM_AUTORUN=0` so `todo claim` does not spawn rootless container storage under `XDG_DATA_HOME/containers/storage` that blocks `build_lifecycle` cleanup—fixing every `Tests (core 2/3)` failure exposed on release PR `#2489`.
 
+## `#2048` Task-claim conflict coordination & complementary-work recovery verification
+
+- `tests/claim_conflict_coordination_2048.rs` verifies all six negative-first coordination scenarios end-to-end against real `decapod` CLI (JSON + text `stderr`), RPC `todo.claim`, concurrent `workspace ensure`, barrier-synchronized CAS claim races, blocked-sibling yield/wait remediation, non-blocking `advisory_overlap` vs blocking `exclusive_task`/`shared_resource` distinction, and mock Cloud `TodoStore` conflict parity with zero local SQLite files.
+
 ## `#1672` Hop 1 shard unbundling, `#1400` batch custody download & next-hop workflow digest verification
 
 Verified in `WT_B` (`agent/decapod-ci-seo/test_01m8fksbstm838m1-ci-sharding-latency` off `origin/master@78b9c0f18a`, `CARGO_BUILD_JOBS=2`):
@@ -3085,15 +3089,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (10): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (214): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/causal_graph_inquisition_2446_2447.rs`, `tests/chaos_replay.rs`, (+198 more)
+- Integration test targets (215): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/causal_graph_inquisition_2446_2447.rs`, `tests/chaos_replay.rs`, (+199 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `a6c0a286200cc194a27d1e2ea651a0ec9dc5cd9c4e4b672c0aab12bce36c779a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -243,6 +243,16 @@ registry digest. Empty, repeated, or unknown names and stale cursors produce
   - Emits typed RPC error `code: "revision_conflict"` with `details.{resource_id, expected_revision, observed_revision, failure_class: "stale_state_reread_required", retry_safe: false}` and fail-closed `CLOUD_CONDITIONAL_REVISION_UNSUPPORTED` on unvalidated Cloud `todo done --expected-revision`.
 - **Verification (`tests/concurrency_state_machine_2174.rs`, `tests/cloud_command_path.rs`)**: Covers barrier-synchronized concurrent conditional todo/knowledge mutations (exactly 1 accepted + 1 `REVISION_CONFLICT`), non-conflicting parallel work, valid re-observation + retry, real-binary CLI/RPC parity, lost-ack `DECAPOD_GROUP_BROKER_REQUEST_ID` idempotent replay vs `BROKER_DEDUPE_PAYLOAD_MISMATCH`, `interop.drift.check`, and Cloud fail-closed refusal.
 
+## Task-Claim Conflict Coordination & Complementary-Work Recovery Contract (#2048)
+
+- **Local & Cloud conflict envelopes (`src/decapod/core/todo.rs::exclusive_claim_conflict_with_context`, `load_exclusive_claim_conflict_context`, `claim_task_with_lease_local`, `run_cloud_todo_command_with_factory`)**:
+  - Preserves first-come-first-served exclusive CAS ownership and existing `conflict_class: "exclusive_task"` / `"shared_resource"` compatibility while adding explicit `authority_granted: false` and `blocking: true` on denied claims and `overlap_class: "advisory_overlap"`, `blocking: false`, `authority_granted: true` on non-blocking path overlaps.
+  - Enriches `exclusive_task` conflicts (including post-UPDATE CAS races and Cloud `AdapterErrorKind::Conflict` parity without SQLite fallback) with minimum authorized context (`declared_paths`, `dependencies`, `blocks`, `parent_task_id`, `accepted_obligations`) and structured `remediation` (`action: "find_complementary_work"`, `fallback_action: "yield_or_wait"`, `recommended_next_action: "claim_existing_complementary_todo" | "carve_complementary_slice_or_yield"`, `retry_policy: { max_attempts: 3, advisory_is_not_reservation: true, re_read_canonical_state: true, stop_on_no_progress: true }`, bounded `complementary_candidates` up to 5 unclaimed open tasks annotated with `claimable_now`, `unclaimed_open_count`, `claimable_unclaimed_count`, and `recommended_commands`).
+- **CLI & RPC surfaces (`src/decapod/core/todo.rs::format_claim_conflict_stderr`, `src/decapod/lib.rs::rpc_handlers::handle_todo_claim`)**:
+  - `OutputFormat::Text` on `decapod todo claim` preserves JSON stdout compatibility while emitting human-readable conflict and complementary-work remediation to `stderr` when `status == "conflict"`.
+  - RPC `todo.claim` preserves `error.details.claim` and lifts `conflict_class`, `authority_granted`, `blocking`, and `remediation` directly onto `error.details`.
+- **Verification (`tests/claim_conflict_coordination_2048.rs`, `tests/plugins/todo.rs`, `tests/cloud_command_path.rs`)**: Negative-first integration tests covering CLI JSON/text + RPC structured conflict recovery, concurrent independent workspace execution, existing unclaimed candidate reuse vs carve-out, barrier-synchronized CAS races, blocked-sibling yield-or-wait guidance, advisory overlap vs blocking conflict separation, and Cloud conflict parity with zero SQLite creation.
+
 ## Bounded Typed Evidence-Query Plan & Deterministic Replay RPC Contract (#2050)
 
 - **Versioned AST & receipt schemas (`src/decapod/core/evidence_query.rs`)**:
@@ -3410,8 +3420,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `a6c0a286200cc194a27d1e2ea651a0ec9dc5cd9c4e4b672c0aab12bce36c779a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
