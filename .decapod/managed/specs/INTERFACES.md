@@ -1,3 +1,9 @@
+## Source-Merge Full GitHub Actions Verdict Gate Contracts (#2248)
+
+- **Core merge-verdict API (`src/decapod/core/source_merge_verdict.rs`)**:
+  - Exports `SOURCE_MERGE_VERDICT_SCHEMA_VERSION` (`"decapod.source-merge-verdict.v1"`), `GITHUB_ACTIONS_APP_ID` (`15368`), `WorkflowTriggerEvent` (`push | pull_request`), `CandidateWorkflowClassification` (`source_change | metadata_only`), `MergeRoute` (`ordinary_source_merge | manual_merge | metadata_publication`), `ActionsJobStatus`, `ActionsJobConclusion`, `SourceMergeBlockerCode`, `ObservedActionsJob`, `WorkflowRunObservation`, `BranchRuleCheckSnapshot`, `WorkflowTimingRecord`, `SourceMergeVerdictRequest`, `SourceMergeVerdict`, and `evaluate_source_merge_verdict(request)`.
+  - Retains exact `(head_sha, base_sha, attempt, completed_at)` provenance separately for `push` and `pull_request` workflows, verifies branch-rule coverage against the full applicable GitHub Actions check set (including `Tests (integration)`), preserves `MetadataOnly` classification so skipped source-only jobs do not block metadata publication, and binds a 64-hex SHA-256 `verdict_digest`.
+
 ## Enterprise Auth & Read-Only Effective Config CLI, RPC, and Docs Contracts (#2483)
 
 - **CLI surfaces (`src/decapod/cli.rs::AuthCli`, `AuthCommand`, `ConfigCli`, `ConfigCommand`, `src/decapod/lib.rs::run_auth_command`, `run_config_command`)**:
@@ -3410,8 +3416,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `c2bc790c53350e764d731a087e735bf551db91a735a8e01bae402399484dafd8`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

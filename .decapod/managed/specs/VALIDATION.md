@@ -1,3 +1,10 @@
+## Source-Merge Full GitHub Actions Verdict Verification (#2248)
+
+- **Regression & negative-control suite (`tests/source_merge_full_actions_verdict_2248.rs`)**:
+  - `pr_2243_scenario_blocks_source_merge_when_integration_job_unassigned_and_branch_rules_narrow`: reproduces the exact PR `#2243` gap (all 5 push workflows green, narrow `master` branch rules green on `Tests (core)` and `Supabase consumer (offline fixtures)`, while PR workflow `Tests (integration)` is unassigned/queued) across both `OrdinarySourceMerge` and `ManualMerge`, verifying `merge_admitted = false`, `branch_rules_cover_full_actions_gate = false`, preserved `push`/`pull_request` timing records, and `UnassignedOrQueuedRequiredJob` + `BranchRuleGapBeforeFullVerdict` + `IncompletePullRequestWorkflow` blockers.
+  - `full_github_actions_verdict_admits_source_merge_and_rejects_unrelated_provider`: verifies complete App `15368` PR workflow completion with exact `(head_sha, base_sha, attempt, completed_at)` admits source merge cleanly (`merge_admitted = true`, 0 blockers) while substituting an unrelated provider app (`99999`) fails closed (`UnrelatedCheckProviderRejected`).
+  - `metadata_only_classification_admits_skipped_source_only_jobs_without_weakening_source_prs`: confirms `MetadataOnly` publication succeeds when source-only jobs are `Skipped` while the identical skipped jobs fail closed (`SkippedRequiredSourceJob`) when classified as `SourceChange`.
+
 ## Linux OverlayFS Kernel Mount-ID Scratch Retirement Verification (#2396)
 
 - **Unit & negative-control suite (`src/decapod/core/workspace_gc/scratch_driver.rs`, `core::workspace_gc::scratch_driver::tests`)**:
@@ -3085,15 +3092,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (10): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (214): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/causal_graph_inquisition_2446_2447.rs`, `tests/chaos_replay.rs`, (+198 more)
+- Integration test targets (215): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/causal_graph_inquisition_2446_2447.rs`, `tests/chaos_replay.rs`, (+199 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `c2bc790c53350e764d731a087e735bf551db91a735a8e01bae402399484dafd8`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
