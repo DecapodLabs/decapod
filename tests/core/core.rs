@@ -1202,7 +1202,23 @@ Project override.
     )
     .expect("write OVERRIDE.md");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_decapod"))
+    let decapod_bin = std::env::var("RUNFILES_DIR")
+        .ok()
+        .map(|dir| std::path::Path::new(&dir).join("_main").join("decapod"))
+        .filter(|path| path.is_file())
+        .or_else(|| {
+            std::env::current_exe()
+                .ok()
+                .and_then(|exe| exe.parent().map(|p| p.join("decapod")))
+                .filter(|path| path.is_file())
+        })
+        .unwrap_or_else(|| {
+            let cargo_bin = env!("CARGO_BIN_EXE_decapod");
+            std::path::Path::new(cargo_bin)
+                .canonicalize()
+                .unwrap_or_else(|_| std::path::PathBuf::from(cargo_bin))
+        });
+    let output = Command::new(decapod_bin)
         .arg("docs")
         .arg("list")
         .current_dir(root)

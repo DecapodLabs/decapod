@@ -64,7 +64,7 @@
 
 ## Selective Core & CLI CI Shard Inventory (`#1672`)
 
-- **Complete `//:core_tests` selector closure**: Any change to `tests/datastore_contract.rs`, `tests/core/core.rs`, the durability/fencing/compaction/workload suites (`1934`–`1938`), `docs/datastore-v2/logical_contract_v1.json`, `docs/encoding-compatibility.md`, or `tests/fixtures/migration/` triggers `core_full` across `selective-core-1..3` and executes `//:core_tests` inside `selective-core-2`.
+- **Complete `//:core_tests` selector closure & Bazel target contract**: Any change to `tests/datastore_contract.rs`, `tests/core/core.rs`, the durability/fencing/compaction/workload suites (`1934`–`1938`), `docs/datastore-v2/logical_contract_v1.json`, `docs/encoding-compatibility.md`, or `tests/fixtures/migration/` triggers `core_full` across `selective-core-1..3` and executes `//:core_tests` inside `selective-core-2`. In `.config/build/decapod.BUILD.bzl`, `rust_test(name = "core_tests")` explicitly sets `crate_root = "tests/core/core.rs"`, `timeout = "long"`, `tags = ["exclusive"]`, `env = {"RUST_TEST_THREADS": "1"}`, and `data = ["//:decapod"] + native.glob(["tests/fixtures/migration/**"])`, its CLI-spawning suites (`tests/core/core.rs`, `tests/crash_durability_1934.rs`, `tests/datastore_encoding_compat_1937.rs`, `tests/lease_fencing_consistency_1935.rs`) resolve the `decapod` binary CWD-independently via `RUNFILES_DIR` / `current_exe()` / canonicalized `CARGO_BIN_EXE_decapod`, and `tests/crash_durability_1934.rs` sets `DECAPOD_CLAIM_AUTORUN=0` (matching `tests/lease_fencing_consistency_1935.rs`) so local worktree fixtures do not initialize rootless `containers/storage` overlay trees owned by foreign subuids inside `build_lifecycle` scratch directories.
 - **Balanced 3-way core and CLI shard partitioning**: `selective-core-1` runs `validate_termination`, `group_broker`, and `group_broker_strict`; `selective-core-2` runs `workspace_interlock`, `spec_workspace_ownership`, `workspace_prune_regression`, `hermes_governance_substrate`, and `core_tests`; `selective-core-3` runs `todo_enforcement`, `workunit_cli`, `context_capsule_cli`, and `interop_conformance`. `selective-cli-1` runs `cli_contract_enforcement`, `entrypoint_correctness`, and `infer_precision`; `selective-cli-2` runs `entrypoint_validation_contracts`, `init_ci_scaffolding`, and `init_config_behavior`; `selective-cli-3` runs `cli_contracts`, `effective_grant_cli_contracts`, `consumer_readiness`, and `sqlite_maintenance`.
 
 ## Attaching & Detaching Externally Provisioned Worktrees via RPC and Native Boundary (#2270)
@@ -714,7 +714,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `29a6aa72213184aaf0f15cb0c20abcd6aeac8d404f8f00bc7456d2f0f9951ce7`
+- Repository signal fingerprint: `4f80ad7519fe3c0adeb58b72faffada5d1f42168105b95328bd367c107882f44`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
