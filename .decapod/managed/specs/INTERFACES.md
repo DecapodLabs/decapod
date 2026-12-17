@@ -1,3 +1,15 @@
+## Typed Cloud Shared-Resource Contention & Scope Refusal Contracts (#2067)
+
+- **Structured refusal contract (`src/decapod/core/error.rs::CloudResourceContentionDiagnostic`, `CloudResourceContentionCode`, `CloudResourceContentionPhase`, `DecapodError::CloudResourceContention`)**:
+  - Schema `decapod.cloud-resource-contention.v1` emits typed, redacted JSON on `decapod todo claim --format json` (stdout) alongside a non-zero exit and `SHARED_RESOURCE_OCCUPIED` / `CLOUD_RESOURCE_SCOPE_INVALID` stderr diagnostic whenever a hosted Cloud `resource:<name>` claim is refused.
+  - Distinguishes `error_code = "resource_occupied"` vs `"invalid_resource_scope"` and `phase = "preflight"` vs `"commit_race"`, always setting `conflict_class = "shared_resource"`, `blocking = true`, `authority_granted = false`, and `local_fallback = false`.
+- **Preflight & commit-race classification (`src/decapod/core/dactyl_todo.rs::parse_and_validate_resource_scopes`, `classify_cloud_claim_mutation_error`, `DactylTodoStore::claim_task_with_lease_inner`)**:
+  - Validates comma/pipe-delimited `resource:<name>` tokens before submitting any mutation batch, refusing malformed/empty/whitespace/control-character scopes with zero write batches.
+  - Converts both preflight `check_shared_resources` occupancy and commit-time `AdapterErrorKind::Conflict` (`resource_occupied` or post-conflict read-only verification) into `DecapodError::CloudResourceContention` without retrying writes or falling back to local SQLite.
+  - Preserves distinct `Authorization`, `Authentication`, `Unavailable`, and `Timeout` / dropped-response (`OutcomeUnknown`) failures without misclassifying them as resource contention.
+- **CLI & RPC integration (`src/decapod/core/todo.rs::run_todo_cli_with_cloud_factory_in_workspace`, `src/decapod/core/cloud_todo_operation.rs::failure_kind`, `src/decapod/lib.rs`)**:
+  - Prints typed JSON on `--format json` / non-TTY / headless runs, preserves `SHARED_RESOURCE_OCCUPIED` stderr compatibility, and maps RPC error envelopes to `resource_occupied` / `invalid_resource_scope` with structured details.
+
 ## Enterprise Auth & Read-Only Effective Config CLI, RPC, and Docs Contracts (#2483)
 
 - **CLI surfaces (`src/decapod/cli.rs::AuthCli`, `AuthCommand`, `ConfigCli`, `ConfigCommand`, `src/decapod/lib.rs::run_auth_command`, `run_config_command`)**:
@@ -3410,8 +3422,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `0b2449f690514064c161061c8b31ef7447ae47347ab7cd87a468204f2c089448`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

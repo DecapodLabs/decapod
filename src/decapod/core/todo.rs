@@ -10630,6 +10630,20 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                 }
                 return Err(error);
             }
+            Err(error @ error::DecapodError::CloudResourceContention(_)) => {
+                if (matches!(cli.format, OutputFormat::Json)
+                    || !std::io::stdin().is_terminal()
+                    || crate::core::headless::is_headless()
+                    || std::env::var_os("GITHUB_ACTIONS").is_some())
+                    && let error::DecapodError::CloudResourceContention(diagnostic) = &error
+                {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(diagnostic).expect("diagnostic serializes")
+                    );
+                }
+                return Err(error);
+            }
             Err(error) => return Err(error),
         };
         attach_intent_intake_metadata(&mut out, admitted_intake.clone());

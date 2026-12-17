@@ -1,3 +1,9 @@
+## Typed Cloud Shared-Resource Contention Verification (#2067)
+
+- **Integration & negative-control suite (`tests/cloud_resource_contention_2067.rs`, `cargo test --test cloud_resource_contention_2067`, `2/2` passed; `CLIPPY_CONF_DIR=.config cargo clippy --test cloud_resource_contention_2067 -- -D warnings`, `0` warnings)**:
+  - `preflight_incumbent_malformed_scope_and_disjoint_claims_preserve_typed_outcomes`: exercises a held `resource:integration:master` reservation, proves contending claims emit typed `CloudResourceContentionDiagnostic` (`error_code = resource_occupied`, `phase = preflight`, `conflict_class = shared_resource`, `blocking = true`, `authority_granted = false`, `local_fallback = false`, `SHARED_RESOURCE_OCCUPIED` in `Display`) with `0` extra mutation batches and unchanged reservation/event counts, proves malformed `resource:` scopes fail closed with `invalid_resource_scope` and `0` mutation batches, proves disjoint resource claims succeed independently, and verifies zero `.decapod/data/decapod.db` creation.
+  - `commit_time_race_redacts_remote_details_and_preserves_distinct_non_conflict_outcomes`: forces a commit-time HTTP 409 `resource_occupied` race and HTTP 400 `invalid_resource_scope` error with private remote detail strings, proving typed `phase = commit_race` classification, single-batch execution, zero second claim events, complete redaction of arbitrary remote detail text, and distinct non-contention preservation for `Authorization`, `Unavailable`, and dropped-response `Timeout` (`OutcomeUnknown`) failures with zero silent replay and zero local SQLite fallback.
+
 ## Linux OverlayFS Kernel Mount-ID Scratch Retirement Verification (#2396)
 
 - **Unit & negative-control suite (`src/decapod/core/workspace_gc/scratch_driver.rs`, `core::workspace_gc::scratch_driver::tests`)**:
@@ -3085,15 +3091,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (10): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (214): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/causal_graph_inquisition_2446_2447.rs`, `tests/chaos_replay.rs`, (+198 more)
+- Integration test targets (215): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/causal_graph_inquisition_2446_2447.rs`, `tests/chaos_replay.rs`, (+199 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `0b2449f690514064c161061c8b31ef7447ae47347ab7cd87a468204f2c089448`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
