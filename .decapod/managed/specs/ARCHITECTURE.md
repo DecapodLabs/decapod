@@ -8,6 +8,30 @@
 - **Zero-write early CLI & RPC routing (`src/decapod/lib.rs`, `src/decapod/cli.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`)**:
   - Dispatches `Command::Auth`, `Command::Config`, and read-only session-free RPCs (`auth.status`, `auth.whoami`, `config.effective`) prior to `.decapod/data` initialization, startup migrations, session auto-acquisition, presence refresh, or RPC trace appends so read-only calls preserve physical zero-write invariance across CLI, stdin RPC, HTTP RPC, and library dispatch.
 
+## Historical source and work-claim observations
+
+The bounded source reader in `core/observability_projections/source_provenance`
+uses the governance parser, section expansion and material digest over immutable
+Git objects. It requests literal Git paths and NUL-delimited fields so punctuation
+in filenames and imported commit messages cannot introduce unrelated contributions.
+Its history walk checks a fresh cumulative checkpoint or native one-file trailer
+and the exact material input before joining a trajectory that names the modified file.
+The observed tree and receipt target have independent identities.
+The project-check writer records its phase, command, successful check and
+epoch together. The v1 receipt binds the trajectory hash without changing
+the receipt encoding. The reader expands compact sections and recomputes
+both hashes before associating a project prerequisite scope. Textual
+decision references remain candidates. Link pagination binds to the repository,
+path, Git identities, requested range, scan bounds, ordered links and decision
+scan fingerprint. A partial decision scan stays partial on the last link page.
+
+The local work-claim reader selects lease fields with task identity and checks
+the connection data version around related reads. A trajectory cookie is
+considered only when the workspace's governance store matches the observed
+canonical store path. The task-only projection
+cannot claim graph readiness. The original proof reference index remains
+deduplicated while a bounded detail list retains per-row outcomes and conflicts.
+
 ## Same-Owner Expired-Lease Re-Claim Historical Completion & Stale Custody Remediation (#2390)
 
 - **Historical validation chronology replay (`src/decapod/core/task_journal.rs`)**: `check_validation_lifecycle_step` admits `same_owner_expired_reclaim` during historical completion replay (`allow_lifecycle_progress = true`) only when `current.operation == "todo.claim"`, `current.actor == binding.assignee`, both prior and current projections remain exclusively assigned to `binding.assignee` at `binding.lease_generation` with an exclusive `LeaseLifecycle`, `prior.lease_expires_at` is `LeaseState::Expired` at `current.ts` while `task.lease_expires_at` is `LeaseState::Active`, and `validation_contract_digest` is unchanged. Live archival (`allow_lifecycle_progress = false`), released/yielded reacquisition (`TASK_CUSTODY_REACQUIRED`), other claimants, explicit `todo.renew` generation increments, and active-lease re-claims continue to fail closed.
@@ -2783,8 +2807,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8eeb29cf31b41e4f5da5744fee541f7d0110056f15d94207078cc4e6df5cabb6`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `8fe9357b990a8473c49ce2c9a6212d742c147b87a3941950943b9d4ef83063e9`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -157,6 +157,22 @@ async fn mutations_use_dactyl_atomic_write_and_observation() {
         .await
         .expect("complete");
     assert_eq!(completed.status, "completed");
+    // A terminal assignment survives adapter conversion but grants no proof or graph read.
+    let stored = store.get_task(&added.id).await.unwrap().unwrap();
+    let mut task = crate::core::todo::task_from_cloud_storage_task(&stored);
+    let claim = crate::core::todo::task_only_work_claim(&task);
+    assert_eq!(
+        claim.status,
+        crate::core::work_claim::WorkClaimStatus::Blocked
+    );
+    assert_eq!(
+        claim.validation_status,
+        crate::core::work_claim::WorkClaimValidationStatus::Unknown
+    );
+    assert!(!claim.dependency_readiness.is_ready());
+    assert!(claim.lease_state.is_none() && claim.lease_generation.is_none());
+    task.status = "done".into();
+    assert_eq!(crate::core::todo::task_only_work_claim(&task), claim);
     assert_eq!(event_count(&store), 5);
 }
 

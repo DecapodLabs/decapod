@@ -6,6 +6,32 @@
   - `real_local_scratch_driver_retires_ordinary_host_scratch_through_wrapper` and `rust_worker_leaves_registered_scratch_for_daemonless_reconciliation` (`src/decapod/core/validation_runtime/rust_worker.rs`): verify ordinary host scratch retirement and daemonless `RustWorkerScratch` reconciliation end-to-end.
   - `linux_statx_reports_consistent_mount_id_across_dirs_and_files` (`#[cfg(target_os = "linux")]`): verifies live Linux `SYS_statx` UAPI layout (`size_of == 256`, `offset_of!(stx_mnt_id) == 144`) and consistent kernel mount IDs across directories and regular files on Linux CI runners (including Buildkite Hosted Agents on OverlayFS).
 
+## Historical source and work-claim observations
+
+Source investigation regression cases in `tests/observability_projections.rs`
+exercise inherited legacy declarations, independently checkpointed changes,
+status-only and earlier receipts, a decision scan with lookahead and cursor
+reuse across scopes. Distinct commits introduce a bracketed path and a matching
+sibling with identical bytes. The tests require one exact contribution per path,
+reject padded selectors and check record separators inside Git messages.
+The compact receipt test compares a bound project check with legacy data,
+a modified phase retaining the old hash and a different epoch with valid hashes.
+`tests/workbranch_governance.rs` and `tests/validate_termination.rs` exercise
+the CLI writer, stale evidence refusal and unchanged receipt reuse. A project
+check must never append a successful full validation or a publish transition.
+Work-claim unit cases cover terminal parity, conflict,
+truncation and legacy JSON. `tests/lease_fencing_consistency_1935.rs` compares
+CLI reads with the corresponding mutation and confirms the row is unchanged.
+The isolated-store regression runs the same task and run IDs in two repositories.
+It expects a trajectory only for the workspace connected to the observed store.
+The reassignment regression commits through a second connection after loading
+the task. The first observation must report a restart, and the next must show
+the new generation. Editing the title alone must leave that generation intact.
+The linked-session fixture in `tests/entrypoint_correctness.rs` compares each
+CLI lease generation and lifecycle with the stored row after session expiry,
+while a peer is still active, and after explicit session release. A cleared
+deadline never erases a known terminal state.
+
 ## Sender-Bound Cloud Consent Request and Readback Verification (#2322)
 
 - **Unit tests (`src/decapod/core/repository_policy_approval.rs`, `cargo test --lib transition_approval`, `7/7` passed)**: Covers `validate_consent_url` rejection of HTTP, userinfo, fragments, oversized URLs, credential/grant query parameters, and mismatched `request_id`; `extract_live_decision` attribution (`actor_account_id` and `approved_by`) and fail-closed checks on expiry, generation mismatch, and candidate commit mismatch; and `evaluate_poll_response` across `pending`, client-detected `expired`, `denied`, `superseded`, `authorized` (requiring independent live resolution), revoked authority (`live_valid = false`), and `uncertain`.
@@ -3085,8 +3111,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8eeb29cf31b41e4f5da5744fee541f7d0110056f15d94207078cc4e6df5cabb6`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `8fe9357b990a8473c49ce2c9a6212d742c147b87a3941950943b9d4ef83063e9`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

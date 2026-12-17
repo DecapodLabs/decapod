@@ -19,6 +19,7 @@ pub enum WorkClaimStatus {
     Blocked,
     Complete,
     Abandoned,
+    Unknown,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -47,6 +48,17 @@ pub struct WorkClaim {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub loop_id: Option<String>,
     pub attempt: u32,
+    /// The compatibility value in attempt is not a measured attempt.
+    #[serde(default)]
+    pub attempt_known: bool,
+    #[serde(default)]
+    pub task_revision: Option<i64>,
+    #[serde(default)]
+    pub lease_generation: Option<u32>,
+    #[serde(default)]
+    pub lease_lifecycle: Option<crate::core::fleet_coord::LeaseLifecycle>,
+    #[serde(default)]
+    pub verification_details: Option<VerificationDetails>,
     pub scope: String,
     pub paths: Vec<String>,
     /// Workspace owns these fields; TODO does not infer them from task text.
@@ -60,7 +72,7 @@ pub struct WorkClaim {
     pub proof_refs: Vec<String>,
     pub validation_status: WorkClaimValidationStatus,
     /// Typed prerequisite and proof compatibility gate from the TODO graph.
-    #[serde(default)]
+    #[serde(default = "unobserved_dependencies")]
     pub dependency_readiness: DependencyReadiness,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub external_ref: Option<String>,
@@ -103,14 +115,16 @@ pub fn from_todo_with_lease(
     ));
     let status = match task.status.as_str() {
         "archived" => WorkClaimStatus::Abandoned,
-        "done" if validation_status == WorkClaimValidationStatus::Passed => {
+        "done" | "completed" if validation_status == WorkClaimValidationStatus::Passed => {
             WorkClaimStatus::Complete
         }
-        "done" => WorkClaimStatus::Blocked,
-        "blocked" => WorkClaimStatus::Blocked,
+        "done" | "completed" | "blocked" => WorkClaimStatus::Blocked,
         _ if validation_status == WorkClaimValidationStatus::Failed => WorkClaimStatus::Blocked,
-        _ if task.assigned_to.is_empty() => WorkClaimStatus::Claimed,
-        _ => WorkClaimStatus::Active,
+        "open" | "pending" | "in_progress" if task.assigned_to.is_empty() => {
+            WorkClaimStatus::Claimed
+        }
+        "open" | "pending" | "in_progress" => WorkClaimStatus::Active,
+        _ => WorkClaimStatus::Unknown,
     };
 
     let paths = if task.dir_path.trim().is_empty() {
@@ -135,6 +149,11 @@ pub fn from_todo_with_lease(
         trajectory_id,
         loop_id: None,
         attempt: 1,
+        attempt_known: false,
+        task_revision: Some(task.revision),
+        lease_generation: None,
+        lease_lifecycle: None,
+        verification_details: details(task, verification.verification_artifacts.as_ref()),
         scope: if task.scope.trim().is_empty() {
             "repo".to_string()
         } else {
@@ -147,7 +166,7 @@ pub fn from_todo_with_lease(
         status,
         proof_refs: proof_refs(&task.id, verification.verification_artifacts.as_ref()),
         validation_status,
-        dependency_readiness: DependencyReadiness::ready(),
+        dependency_readiness: unobserved_dependencies(),
         external_ref: (!task.r#ref.is_empty()).then(|| task.r#ref.clone()),
         lease_expires_at,
         lease_state,
@@ -175,6 +194,133 @@ fn validation_status(status: Option<&str>) -> WorkClaimValidationStatus {
         Some(_) => WorkClaimValidationStatus::Unknown,
         None => WorkClaimValidationStatus::Missing,
     }
+}
+
+fn unobserved_dependencies() -> DependencyReadiness {
+    DependencyReadiness {
+        state: crate::core::fleet_coord::DependencyReadinessState::Unobserved,
+        ..Default::default()
+    }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct VerificationDetails {
+    pub task_revision: Option<i64>,
+    pub binding: String,
+    pub rows: Vec<RecordedResult>,
+    pub truncated: bool,
+    pub malformed_rows: usize,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+pub struct RecordedResult {
+    pub run_id: Option<String>,
+    pub gate: String,
+    pub input_digest: Option<String>,
+    pub output_hash: String,
+    pub outcome: Option<bool>,
+    pub conflicting: bool,
+}
+
+fn identifier(v: &Value) -> Option<String> {
+    v.as_str()
+        .filter(|s| {
+            !s.is_empty()
+                && s.len() <= 96
+                && s.bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"_-.:".contains(&b))
+        })
+        .map(String::from)
+}
+
+fn digest(v: &Value) -> Option<String> {
+    let s = v.as_str()?;
+    let hex = s.strip_prefix("sha256:")?;
+    (hex.len() == 64
+        && hex
+            .bytes()
+            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase()))
+    .then(|| s.to_string())
+}
+
+fn details(task: &Task, value: Option<&Value>) -> Option<VerificationDetails> {
+    let artifact = value?;
+    let rows = artifact.get("proof_plan_results")?;
+    let revision = artifact["task_revision"].as_i64().filter(|r| *r >= 0);
+    let binding = match (artifact["task_id"].as_str(), revision) {
+        (Some(id), _) if id != task.id => "wrong_task",
+        (Some(_), Some(r)) if r == task.revision => "matching",
+        (Some(_), Some(_)) => "stale",
+        _ => "unknown",
+    };
+    let mut result = VerificationDetails {
+        task_revision: revision,
+        binding: binding.into(),
+        rows: Vec::new(),
+        truncated: false,
+        malformed_rows: 0,
+    };
+    let Some(rows) = rows.as_array() else {
+        result.malformed_rows = 1;
+        return Some(result);
+    };
+    // Cap response rows and bytes. The legacy reference index still processes every row.
+    // Keep only the first 32 in canonical order, checking conflicts across the full input.
+    // Ordered run ID first, so only runs still represented by a retained
+    // row need a conflict bit. Earlier evictions cannot re-enter the prefix.
+    let mut conflicts = std::collections::BTreeSet::new();
+    for row in rows {
+        let (Some(gate), Some(output_hash)) =
+            (identifier(&row["proof_gate"]), digest(&row["output_hash"]))
+        else {
+            result.malformed_rows += 1;
+            continue;
+        };
+        let run_id = identifier(&row["run_id"]);
+        let input_digest = digest(&row["input_digest"]);
+        let outcome = match row["status"].as_str() {
+            Some("pass") => Some(true),
+            Some("fail") => Some(false),
+            _ => None,
+        };
+        if (row.get("input_digest").is_some() && input_digest.is_none())
+            || (row.get("run_id").is_some() && run_id.is_none())
+            || (row.get("status").is_some() && outcome.is_none())
+        {
+            result.malformed_rows += 1;
+        }
+        let entry = RecordedResult {
+            run_id,
+            gate,
+            input_digest,
+            output_hash,
+            outcome,
+            conflicting: false,
+        };
+        if let Some(run) = &entry.run_id {
+            if result.rows.contains(&entry) {
+                continue;
+            }
+            if result.rows.iter().any(|r| r.run_id.as_ref() == Some(run)) {
+                conflicts.insert(run.clone());
+            }
+        }
+        let index = result.rows.partition_point(|other| other < &entry);
+        result.rows.insert(index, entry);
+        if result.rows.len() > 32 {
+            let removed = result.rows.pop().expect("over bound");
+            if let Some(id) = removed.run_id
+                && !result.rows.iter().any(|r| r.run_id.as_ref() == Some(&id))
+            {
+                conflicts.remove(&id);
+            }
+            result.truncated = true;
+        }
+    }
+    for row in &mut result.rows {
+        row.conflicting = row.run_id.as_ref().is_some_and(|id| conflicts.contains(id));
+    }
+    Some(result)
 }
 
 pub(crate) fn proof_refs(todo_id: &str, artifacts: Option<&Value>) -> Vec<String> {

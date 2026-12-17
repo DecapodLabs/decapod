@@ -216,7 +216,7 @@ pub struct AccountableClaimInput {
     pub candidate_revision: Option<String>,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Checkpoint {
     pub id: String,
@@ -297,7 +297,7 @@ fn bytes_digest(bytes: &[u8]) -> String {
     format!("sha256:{:x}", Sha256::digest(bytes))
 }
 
-fn parse(bytes: &[u8]) -> Result<GovernanceDocument, DecapodError> {
+pub(crate) fn parse(bytes: &[u8]) -> Result<GovernanceDocument, DecapodError> {
     let value: Value = serde_json::from_slice(bytes)
         .map_err(|e| invalid(format!("Invalid governance document: {e}")))?;
     if value.get("schema_version").and_then(Value::as_str) != Some(SCHEMA_VERSION) {
@@ -687,7 +687,7 @@ fn set_section(
     Ok(())
 }
 
-fn get_section(
+pub(crate) fn get_section(
     document: &GovernanceDocument,
     section: &str,
 ) -> Result<Option<Value>, DecapodError> {
@@ -2871,6 +2871,7 @@ pub fn verify_staged_checkpoint(root: &Path) -> Result<(), DecapodError> {
 
 #[path = "governance_document/checkpoint_history.rs"]
 mod checkpoint_history;
+pub(crate) use checkpoint_history::observed_edit_checkpoints;
 pub use checkpoint_history::{
     CheckpointHistoryReport, HistoryDisposition, HistoryFinding, HistoryObligation,
     checkpoint_trailer, inspect_checkpoint_history,

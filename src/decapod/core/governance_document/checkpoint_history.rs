@@ -130,7 +130,7 @@ fn validate_commit_trailer(
     document: &GovernanceDocument,
     change: &ChangeIdentity,
     expected: &str,
-) -> Result<bool, HistoryFault> {
+) -> Result<Option<Checkpoint>, HistoryFault> {
     let format = format!("--format=%(trailers:key={CHECKPOINT_TRAILER_KEY},valueonly)");
     let encoded = git(
         root,
@@ -145,7 +145,7 @@ fn validate_commit_trailer(
         ],
     )?;
     if encoded.is_empty() {
-        return Ok(false);
+        return Ok(None);
     }
     let invalid_trailer = || {
         HistoryFault::invalid(
@@ -181,7 +181,7 @@ fn validate_commit_trailer(
     {
         return Err(invalid_trailer());
     }
-    Ok(true)
+    Ok(Some(recorded.checkpoint))
 }
 
 #[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
@@ -466,7 +466,8 @@ fn inspect_commit(
     let expected = material_digest(root, &document, Some(commit))?;
     if !document.checkpoints.iter().any(|entry| {
         entry.input_digest == expected && (unchanged_transport || !prior_ids.contains(&entry.id))
-    }) && !validate_commit_trailer(root, commit, &parents, &document, change, &expected)?
+    }) && validate_commit_trailer(root, commit, &parents, &document, change, &expected)?
+        .is_none()
     {
         return Err(HistoryFault::missing_checkpoint(commit, expected));
     }
@@ -681,4 +682,54 @@ fn incomplete_report(
         verified_commits: Vec::new(),
         findings: vec![finding(root, head, fault)?],
     })
+}
+
+/// Observe one material edit, without walking or authorizing the branch.
+/// A fresh cumulative entry and the supported one-file trailer are separate carriers.
+pub(crate) fn observed_edit_checkpoints(
+    root: &Path,
+    commit: &str,
+    document: &GovernanceDocument,
+    path: &str,
+) -> Result<Vec<String>, DecapodError> {
+    let Some(change) = document.change.as_ref() else {
+        return Ok(Vec::new());
+    };
+    crate::core::entrypoint_integrity::ensure_ungrafted(root).map_err(invalid)?;
+    let line = git(root, &["rev-list", "--parents", "-n", "1", commit])?;
+    let parents: Vec<_> = line.split_whitespace().skip(1).collect();
+    let failure = || invalid("Cannot verify one historical edit");
+    let mut previous = BTreeSet::new();
+    for parent in &parents {
+        if let Some(text) = committed_record(root, parent).map_err(|_| failure())? {
+            let prior = parse(text.as_bytes())?;
+            if prior.change.as_ref().is_some_and(|c| c.id == change.id) {
+                for old in prior.checkpoints {
+                    if !document.checkpoints.contains(&old) {
+                        return Err(failure());
+                    }
+                    previous.insert(old.id);
+                }
+            }
+        }
+    }
+    let expected = material_digest(root, document, Some(commit))?;
+    let mut matches: Vec<String> = document
+        .checkpoints
+        .iter()
+        .filter(|cp| {
+            !previous.contains(&cp.id)
+                && cp.input_digest == expected
+                && cp.proof_refs.iter().any(|p| p == path)
+        })
+        .map(|cp| cp.id.clone())
+        .collect();
+    if matches.is_empty()
+        && let Some(cp) =
+            validate_commit_trailer(root, commit, &parents, document, change, &expected)
+                .map_err(|_| failure())?
+    {
+        matches.push(cp.id);
+    }
+    Ok(matches)
 }

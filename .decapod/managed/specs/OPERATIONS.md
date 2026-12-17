@@ -1,3 +1,20 @@
+## Historical evidence read boundaries
+
+When a source trace requires a restart, discard earlier pages and run
+the original immutable selector with no cursor. Inspect decision coverage
+even if link paging finished. A bounded partial scan does not justify a
+negative result. To cross-check file contributions at a selected revision,
+use `git --literal-pathspecs log --no-renames "$commit" -- "$path"`.
+If Git history is incomplete, withhold conclusions about who changed the file.
+On WORK_CLAIM_OBSERVATION_CHANGED, repeat the read after
+concurrent updates settle. If the run is absent, check the
+workspace and store association before looking for a missing task. Never renew a lease to refresh a read.
+
+A successful `decapod govern project-check` records only prerequisites.
+For STALE_VALIDATION_EVIDENCE preserve the prior trajectory and follow
+the reported recovery to start a fresh run. Publication still requires
+`decapod validate` against the accepted target and exact candidate.
+
 # Operations
 
 ## Operating the Independent Deterministic Verification Lane & Anneal/Tear Pilots (#2380, #2381, #2382)
@@ -709,8 +726,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8eeb29cf31b41e4f5da5744fee541f7d0110056f15d94207078cc4e6df5cabb6`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `8fe9357b990a8473c49ce2c9a6212d742c147b87a3941950943b9d4ef83063e9`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

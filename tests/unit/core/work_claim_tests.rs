@@ -350,3 +350,94 @@ fn dependency_readiness_blocks_active_work_claims() {
         crate::core::fleet_coord::DependencyReadinessState::ProofBlocked
     );
 }
+
+#[test]
+fn completed_is_terminal_and_an_unobserved_graph_cannot_be_ready() {
+    for assigned in ["", "agent"] {
+        let done = task("done", assigned);
+        for status in [
+            None,
+            Some("failed"),
+            Some("pass"),
+            Some("stale"),
+            Some("unknown"),
+        ] {
+            let mut proof = bound_verification(&done);
+            proof.last_verified_status = status.map(String::from);
+            let claim = from_todo(&task("completed", assigned), &proof, None);
+            assert_eq!(claim.status, from_todo(&done, &proof, None).status);
+            assert!(!claim.dependency_readiness.is_ready());
+        }
+    }
+}
+
+#[test]
+fn distinguish_recorded_runs_without_changing_reference_identity() {
+    let t = task("done", "agent");
+    let mut p = bound_verification(&t);
+    let row = |run: &str, status: &str, input: &str| {
+        serde_json::json!({
+            "proof_gate":"parser", "input_digest":format!("sha256:{}",input.repeat(64)),
+            "output_hash":format!("sha256:{}","d".repeat(64)),"run_id":run,"status":status,
+            "command":"sensitive-test-data"
+        })
+    };
+    let a = row("a", "pass", "a");
+    let b = row("b", "fail", "b");
+    p.verification_artifacts =
+        Some(serde_json::json!({"task_id":t.id,"task_revision":0,"proof_plan_results":[a,b,a]}));
+    let claim = from_todo(&t, &p, None);
+    assert_eq!(claim.proof_refs.len(), 1);
+    let d = claim.verification_details.unwrap();
+    assert_eq!(d.rows.len(), 2);
+    assert_eq!(d.rows[0].outcome, Some(true));
+    assert_eq!(d.rows[1].outcome, Some(false));
+    assert_ne!(d.rows[0].input_digest, d.rows[1].input_digest);
+    assert!(
+        !serde_json::to_string(&d)
+            .unwrap()
+            .contains("sensitive-test-data")
+    );
+    p.verification_artifacts.as_mut().unwrap()["proof_plan_results"] = serde_json::json!([b, a]);
+    assert_eq!(from_todo(&t, &p, None).verification_details.unwrap(), d);
+    let mut old = t.clone();
+    old.revision += 1;
+    p.verification_artifacts.as_mut().unwrap()["proof_plan_results"] =
+        serde_json::json!([a, row("a", "fail", "a")]);
+    let result = from_todo(&old, &p, None).verification_details.unwrap();
+    assert!(result.rows.iter().all(|row| row.conflicting));
+    assert_eq!(result.binding, "stale");
+    let mut legacy = a;
+    legacy.as_object_mut().unwrap().remove("run_id");
+    legacy.as_object_mut().unwrap().remove("input_digest");
+    let mut rows = vec![legacy; 40];
+    rows.push(serde_json::json!({"proof_gate":"bad","output_hash":"/secret"}));
+    p.verification_artifacts.as_mut().unwrap()["proof_plan_results"] = serde_json::json!(rows);
+    let result = from_todo(&t, &p, None).verification_details.unwrap();
+    assert!(result.truncated);
+    assert_eq!(result.malformed_rows, 1);
+    assert_eq!(result.rows.len(), 32);
+    assert!(
+        result
+            .rows
+            .iter()
+            .all(|row| row.run_id.is_none() && row.input_digest.is_none())
+    );
+    let mut old_json = serde_json::to_value(from_todo(&t, &p, None)).unwrap();
+    for key in [
+        "lease_generation",
+        "attempt_known",
+        "dependency_readiness",
+        "verification_details",
+        "task_revision",
+        "lease_lifecycle",
+    ] {
+        old_json.as_object_mut().unwrap().remove(key);
+    }
+    let read = serde_json::from_value::<WorkClaim>(old_json).unwrap();
+    assert!(
+        !read.attempt_known
+            && read.lease_generation.is_none()
+            && !read.dependency_readiness.is_ready()
+    );
+}

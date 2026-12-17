@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "65714c8f75bc9f54af26030882ff8e5669b88a44",
+    "accepted_commit": "b50a8fdf2dc701051f948e698335bbf2f3f620b2",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1066,52 +1066,208 @@
     }
   },
   "change": {
-    "id": "change_01MA05Z9TR6SHBS5DW3E8G2MMH",
-    "base_commit": "65714c8f75bc9f54af26030882ff8e5669b88a44",
+    "id": "change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+    "base_commit": "b50a8fdf2dc701051f948e698335bbf2f3f620b2",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:overlayfs-mount-id-scratch-retirement-2396": {
-      "statement": "OverlayFsAwareLocalScratchDriver retires owned same-mount Linux OverlayFS BuildScratch directories through dactyl_db::retire_owned_resource while refusing real bind-mounted files/directories, non-OverlayFS mount crossings, unavailable kernel mount IDs, TOCTOU mount swaps, and .git/lock/ownership violations.",
-      "falsifier": "Any bind-mounted file or directory, non-OverlayFS mount crossing, missing statx mount ID, TOCTOU mount swap, or .git/lock/sidecar violation succeeds, or owned same-mount OverlayFS scratch still fails with false mount_crossing.",
-      "status": "open",
+    "K1": {
+      "statement": "Source history distinguishes context from edit-specific evidence and bounded decision scans.",
+      "falsifier": "Reused history gains actor or proof links or a stale page can continue.",
+      "status": "open"
+    },
+    "K2": {
+      "statement": "Work claims describe one observation with scoped lease and verification evidence.",
+      "falsifier": "Unobserved prerequisites appear ready, mixed lease fields or lost run distinctions.",
+      "status": "open"
+    },
+    "K3": {
+      "statement": "Source contribution history matches only the exact Git filename and preserves commit record boundaries, including punctuation in real tracked paths.",
+      "falsifier": "A bracketed filename selects a sibling commit, a whitespace-padded query selects another path, or metadata separators create a phantom contribution.",
+      "status": "supported",
       "proof_refs": [
-        "src/decapod/core/validation_runtime/rust_worker.rs",
-        "src/decapod/core/workspace_gc/scratch_driver.rs"
+        "src/decapod/core/observability_projections/source_provenance.rs",
+        "tests/observability_projections.rs"
+      ]
+    },
+    "K4": {
+      "statement": "A project prerequisite run records its own command, check, and scope without asserting full validation or publication readiness.",
+      "falsifier": "A project-only result adds a completed publication check, claims publish as its next step, or an old unscoped receipt is promoted beyond its evidence.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/observability_projections.rs",
+        "tests/validate_termination.rs",
+        "tests/workbranch_governance.rs"
+      ]
+    },
+    "K5": {
+      "statement": "Work-claim reports persisted expiration and release independently of cleared owners or deadlines. Only the active peer retains current custody.",
+      "falsifier": "The CLI discards a persisted terminal lifecycle, retains a holder after expiry or release, or loses the independently active peer.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/todo.rs",
+        "tests/entrypoint_correctness.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-2396-overlayfs-mount-id-v4",
-      "summary": "Implement OverlayFsAwareLocalScratchDriver with Linux statfs/SYS_statx mount-ID verification, negative controls, Living Specs updates, and Decapod 0.194.0 release projections (#2396)",
-      "input_digest": "sha256:7d8e1ffea7570e0673734d961620fb2f04406bb21f80783d21dd9005553dc164",
+      "id": "observation-1",
+      "summary": "Bind historical source and work-claim observations to recorded evidence",
+      "input_digest": "sha256:3d1739882e17cff58c1e169cff0ffb3e2c1e74fdab0add8c91c7a466f30d0431",
       "proof_refs": [
-        "src/decapod/core/validation_runtime/rust_worker.rs",
-        "src/decapod/core/workspace_gc/scratch_driver.rs"
+        "src/decapod/core/observability_projections/source_provenance.rs",
+        "src/decapod/core/work_claim.rs",
+        "tests/lease_fencing_consistency_1935.rs",
+        "tests/observability_projections.rs",
+        "tests/unit/core/work_claim_tests.rs"
       ]
     },
     {
-      "id": "reconcile-origin-master-c55a780cc",
-      "summary": "Reconcile origin/master c55a780cc (PR #2488), refresh v0.194.0 specs, and rebind canonical spec reviews (#2396)",
-      "input_digest": "sha256:1087df3c89da7e7010c097d09d1452194db4709770ccc5414c2ad86b3c66e5a0",
+      "id": "observation-2",
+      "summary": "Align observation inventory and qualify terminal task adapter semantics",
+      "input_digest": "sha256:76ffd3e245cfee1147e82784ae6fd2a8e398d77359e09b96763235cfef673e6d",
       "proof_refs": [
-        ".decapod/managed/.manifest.json",
-        "src/decapod/core/workspace_gc/scratch_driver.rs"
+        "src/decapod/core/observability_projections/qualification.rs",
+        "src/decapod/core/todo.rs",
+        "tests/datastore_contract.rs",
+        "tests/unit/core/dactyl_todo_tests.rs"
       ]
     },
     {
-      "id": "rebind-spec-reviews-c55a780cc",
-      "summary": "Rebind canonical spec reviews against committed post-merge diff atop c55a780cc (#2396)",
-      "input_digest": "sha256:9bbdfd1784fc7264ce27375dbd22fac8450eb2b6caad170f623cc2809db58077",
+      "id": "observation-3",
+      "summary": "Reject cross-store trajectory links and exercise the reassignment barrier",
+      "input_digest": "sha256:857e37cf40a75d048ebf85f2cc81dbc94b0a0986417c13ffc0e509c43c3308c7",
+      "proof_refs": [
+        "src/decapod/core/todo.rs",
+        "tests/lease_fencing_consistency_1935.rs",
+        "tests/observability_projections.rs",
+        "tests/unit/core/todo_tests.rs"
+      ]
+    },
+    {
+      "id": "observation-5",
+      "summary": "Document the store collision and reassignment checks and refresh the test fingerprint",
+      "input_digest": "sha256:84b35ba22f6c1a3f0c46055d3f5a83d5ae7cc9445d8262a4cfdac258771cccd0",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
+    },
+    {
+      "id": "observation-6",
+      "summary": "Integrate accepted readiness changes while preserving observation and release guidance",
+      "input_digest": "sha256:5037689e67d6a597a560f84c49e968ced217a709b831d9178d7817b589aa330f",
+      "proof_refs": [
+        ".decapod/managed/specs/OPERATIONS.md"
+      ]
+    },
+    {
+      "id": "observation-7",
+      "summary": "Bind canonical spec reviews to the post-merge accepted-base comparison",
+      "input_digest": "sha256:586c426e00f0f69abf5a921cb9f0d0f5bfccd03da2b2ea8d0e7b41f685acf0f1",
+      "proof_refs": [
+        ".decapod/managed/specs/INTERFACES.md"
+      ]
+    },
+    {
+      "id": "observation-8",
+      "summary": "merge: reconcile origin/master (17a517289188) managed spec projections and governance journal",
+      "input_digest": "sha256:8dfcfb3e46f662d11eec6a5c64ef805af37a478ac2654355f1a145b6894ebbad"
+    },
+    {
+      "id": "observation-9",
+      "summary": "Refresh v0.193.3 release projections and bind spec reviews to the accepted comparison",
+      "input_digest": "sha256:8b08c4c71e171f6b1b11a2e2b1c9a502ac2d11914f7202056f943b239493dae0",
       "proof_refs": [
         ".decapod/managed/.manifest.json",
-        "src/decapod/core/workspace_gc/scratch_driver.rs"
+        ".decapod/managed/Dockerfile.decapod"
+      ]
+    },
+    {
+      "id": "literal-history",
+      "summary": "fix(observe): keep literal source paths and Git history records distinct",
+      "input_digest": "sha256:451b8323f44820ecda2f7a660505541380c3694b6e56b1e012c32bc12c98016a",
+      "proof_refs": [
+        "src/decapod/core/observability_projections/source_provenance.rs",
+        "tests/observability_projections.rs"
+      ]
+    },
+    {
+      "id": "registry-merge",
+      "summary": "merge: reconcile source evidence with the accepted observation registry and task adapter",
+      "input_digest": "sha256:d838c7a5261bb0ababf8de2f8d8749f4949e4b84e4c1228c767304b355c595fb",
+      "proof_refs": [
+        "docs/datastore-v2/logical_contract_v1.json",
+        "src/decapod/core/observability_projections/qualification.rs",
+        "src/decapod/core/todo.rs",
+        "tests/unit/core/dactyl_todo_tests.rs"
+      ]
+    },
+    {
+      "id": "release-2486",
+      "summary": "merge: refresh source-history qualification against the accepted release",
+      "input_digest": "sha256:e09fb562159ebda63a45e21abecee91db46b6847dfebde55081bf8ac87ecfae4",
+      "proof_refs": [
+        "CHANGELOG.md",
+        "Cargo.lock",
+        "Cargo.toml"
+      ]
+    },
+    {
+      "id": "project-prerequisite-scope",
+      "summary": "fix(validation): bind tracked receipts to project prerequisites",
+      "input_digest": "sha256:9f5b84f0fd38cfb9164facd6f3bbe55b4835b9f3c0e7690fefb53f48781e5e74",
+      "proof_refs": [
+        "src/decapod/core/observability_projections/source_provenance.rs",
+        "tests/observability_projections.rs",
+        "tests/validate_termination.rs",
+        "tests/workbranch_governance.rs"
+      ]
+    },
+    {
+      "id": "linked-session-lifecycle",
+      "summary": "test(claim): compare linked-session custody with persisted lease transitions",
+      "input_digest": "sha256:56be42ba1ddf39f095f8a4c6ea18e503993616a87be584f3438a5001f78f47cf",
+      "proof_refs": [
+        "src/decapod/core/todo.rs",
+        "tests/entrypoint_correctness.rs"
+      ]
+    },
+    {
+      "id": "merge-enterprise-82",
+      "summary": "Preserve the change and its original evidence while integrating the accepted enterprise authentication and configuration specifications.",
+      "input_digest": "sha256:a6a6d9297354ca00c6ec54cf194958eb990951e38bda5224d5addd9c0b3aec34",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "merge-base-review-82",
+      "summary": "Bind the review to the integrated comparison after resolving the merge base.",
+      "input_digest": "sha256:a8cd661a3d3df5624d9af0ae6418d3504b4f71b678c9dc638ba1157a3bcb110a",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "merge-scratch-82",
+      "summary": "Preserve the change and its original evidence while integrating the accepted OverlayFS scratch validation specifications.",
+      "input_digest": "sha256:93e6fc32741df047089f6fd4e58b1659849f64f3025455c33094612d87107451",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "merge-scratch-review-82",
+      "summary": "Bind the review to the integrated comparison after resolving the merge base.",
+      "input_digest": "sha256:6f7261c0e0625e469e47b477a1baf5d9ed869dde1e2c721c801acc312f569261",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MA05Z9TR6SHBS5DW3E8G2MMH": {
+    "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1121,191 +1277,27 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA05Z9TR6SHBS5DW3E8G2MMH",
+      "id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Verify Linux OverlayFS kernel mount IDs in workspace_gc scratch retirement to fix Buildkite mount_crossing (#2396)",
-      "refined_intent": "Verify Linux OverlayFS kernel mount IDs in workspace_gc scratch retirement to fix Buildkite mount_crossing (#2396)",
+      "raw_intent": "Correct historical source attribution, decision coverage and local work-claim evidence #2475 #2476 #2477 #2478 #2479",
+      "refined_intent": "Correct historical source attribution, decision coverage and local work-claim evidence #2475 #2476 #2477 #2478 #2479",
       "status": "refined",
       "updated_sequence": 3
     }
   },
   "sections": {
     "plan": {
-      "accepted_user_outcome": "update github issues with next steps --> then, continue working to knock them out; keep going",
       "constraints": {
         "file_touch_budget": null,
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
-          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:ux_problem_acceptance",
-          "evidence_kind": "interactive_observation",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "update github issues with next steps --> then, continue working to knock them out; keep going | Verify Linux OverlayFS kernel mount IDs in workspace_gc scratch retirement (#2396) | Resolve Buildkite Tests (Rust library) false mount_crossing failure on Linux OverlayFS by verifying Linux statfs(OVERLAYFS_SUPER_MAGIC) + statx(STATX_MNT_ID_UNIQUE|STATX_MNT_ID) inside an OverlayFS-aware RunnerBackendDriver wrapper around dactyl_db::LocalScratchDriver while preserving and strengthening genuine mount-crossing refusal.",
-          "owner": "antigravity-decapod-2396",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "65714c8f75bc9f54af26030882ff8e5669b88a44"
-        },
-        {
-          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
-          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ux:spatial_discoverability_context",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "update github issues with next steps --> then, continue working to knock them out; keep going | Verify Linux OverlayFS kernel mount IDs in workspace_gc scratch retirement (#2396) | Resolve Buildkite Tests (Rust library) false mount_crossing failure on Linux OverlayFS by verifying Linux statfs(OVERLAYFS_SUPER_MAGIC) + statx(STATX_MNT_ID_UNIQUE|STATX_MNT_ID) inside an OverlayFS-aware RunnerBackendDriver wrapper around dactyl_db::LocalScratchDriver while preserving and strengthening genuine mount-crossing refusal.",
-          "owner": "antigravity-decapod-2396",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "65714c8f75bc9f54af26030882ff8e5669b88a44"
-        },
-        {
-          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
-          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:ux_implementation_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "update github issues with next steps --> then, continue working to knock them out; keep going | Verify Linux OverlayFS kernel mount IDs in workspace_gc scratch retirement (#2396) | Resolve Buildkite Tests (Rust library) false mount_crossing failure on Linux OverlayFS by verifying Linux statfs(OVERLAYFS_SUPER_MAGIC) + statx(STATX_MNT_ID_UNIQUE|STATX_MNT_ID) inside an OverlayFS-aware RunnerBackendDriver wrapper around dactyl_db::LocalScratchDriver while preserving and strengthening genuine mount-crossing refusal.",
-          "owner": "antigravity-decapod-2396",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "65714c8f75bc9f54af26030882ff8e5669b88a44"
-        },
-        {
-          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
-          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_negative_control_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "update github issues with next steps --> then, continue working to knock them out; keep going | Verify Linux OverlayFS kernel mount IDs in workspace_gc scratch retirement (#2396) | Resolve Buildkite Tests (Rust library) false mount_crossing failure on Linux OverlayFS by verifying Linux statfs(OVERLAYFS_SUPER_MAGIC) + statx(STATX_MNT_ID_UNIQUE|STATX_MNT_ID) inside an OverlayFS-aware RunnerBackendDriver wrapper around dactyl_db::LocalScratchDriver while preserving and strengthening genuine mount-crossing refusal.",
-          "owner": "antigravity-decapod-2396",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "65714c8f75bc9f54af26030882ff8e5669b88a44"
-        },
-        {
-          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
-          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_ux_guidance",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "update github issues with next steps --> then, continue working to knock them out; keep going | Verify Linux OverlayFS kernel mount IDs in workspace_gc scratch retirement (#2396) | Resolve Buildkite Tests (Rust library) false mount_crossing failure on Linux OverlayFS by verifying Linux statfs(OVERLAYFS_SUPER_MAGIC) + statx(STATX_MNT_ID_UNIQUE|STATX_MNT_ID) inside an OverlayFS-aware RunnerBackendDriver wrapper around dactyl_db::LocalScratchDriver while preserving and strengthening genuine mount-crossing refusal.",
-          "owner": "antigravity-decapod-2396",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "65714c8f75bc9f54af26030882ff8e5669b88a44"
-        },
-        {
-          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
-          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ops:ux_runtime_reliability",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "update github issues with next steps --> then, continue working to knock them out; keep going | Verify Linux OverlayFS kernel mount IDs in workspace_gc scratch retirement (#2396) | Resolve Buildkite Tests (Rust library) false mount_crossing failure on Linux OverlayFS by verifying Linux statfs(OVERLAYFS_SUPER_MAGIC) + statx(STATX_MNT_ID_UNIQUE|STATX_MNT_ID) inside an OverlayFS-aware RunnerBackendDriver wrapper around dactyl_db::LocalScratchDriver while preserving and strengthening genuine mount-crossing refusal.",
-          "owner": "antigravity-decapod-2396",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "65714c8f75bc9f54af26030882ff8e5669b88a44"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "update github issues with next steps --> then, continue working to knock them out; keep going | Verify Linux OverlayFS kernel mount IDs in workspace_gc scratch retirement (#2396) | Resolve Buildkite Tests (Rust library) false mount_crossing failure on Linux OverlayFS by verifying Linux statfs(OVERLAYFS_SUPER_MAGIC) + statx(STATX_MNT_ID_UNIQUE|STATX_MNT_ID) inside an OverlayFS-aware RunnerBackendDriver wrapper around dactyl_db::LocalScratchDriver while preserving and strengthening genuine mount-crossing refusal.",
-          "owner": "antigravity-decapod-2396",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "65714c8f75bc9f54af26030882ff8e5669b88a44"
-        }
-      ],
       "human_questions": [],
-      "intent": "Resolve Buildkite Tests (Rust library) false mount_crossing failure on Linux OverlayFS by verifying Linux statfs(OVERLAYFS_SUPER_MAGIC) + statx(STATX_MNT_ID_UNIQUE|STATX_MNT_ID) inside an OverlayFS-aware RunnerBackendDriver wrapper around dactyl_db::LocalScratchDriver while preserving and strengthening genuine mount-crossing refusal.",
-      "original_request": "update github issues with next steps --> then, continue working to knock them out; keep going",
+      "intent": "Correct historical source attribution, decision coverage and local work-claim evidence #2475 #2476 #2477 #2478 #2479",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1315,106 +1307,669 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented OverlayFsAwareLocalScratchDriver and LinuxKernelMountInspector statfs/SYS_statx architecture for #2396 (final merged diff atop c55a780cc).",
-          "reviewed_code_fingerprint": "8eeb29cf31b41e4f5da5744fee541f7d0110056f15d94207078cc4e6df5cabb6",
-          "reviewed_diff_fingerprint": "d23c3394114c0efc72ec3038ae3f95a69c6f23abc5012866bfa03e6a84078b29",
-          "spec_material_hash": "c79a309e6ba67bbf2088861c3211a6b10bdd831c02664d218379a1826c4facc4"
+          "reason": "The source reader and task lease projection remain independent of the newly accepted OverlayFS retirement configuration.",
+          "reviewed_code_fingerprint": "8fe9357b990a8473c49ce2c9a6212d742c147b87a3941950943b9d4ef83063e9",
+          "reviewed_diff_fingerprint": "aa3529259c0301d166fdc412582a8ecbb7ddaff6cab093128e05d14682f37e05",
+          "spec_material_hash": "08f28718694f5eb9c1fbee4589a94793273574f0f642d4647a0aee9cdec36bb9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated retire_scratch_via_dactyl_driver interface and sanitized mount_boundary_diagnostic reporting for #2396 (final merged diff atop c55a780cc).",
-          "reviewed_code_fingerprint": "8eeb29cf31b41e4f5da5744fee541f7d0110056f15d94207078cc4e6df5cabb6",
-          "reviewed_diff_fingerprint": "d23c3394114c0efc72ec3038ae3f95a69c6f23abc5012866bfa03e6a84078b29",
-          "spec_material_hash": "45f35d753a5a648faed28349606a56c3da0834931994f3860fb955e4ac208a22"
+          "reason": "Historical source and claim outputs retain their existing identities alongside the Linux scratch driver.",
+          "reviewed_code_fingerprint": "8fe9357b990a8473c49ce2c9a6212d742c147b87a3941950943b9d4ef83063e9",
+          "reviewed_diff_fingerprint": "aa3529259c0301d166fdc412582a8ecbb7ddaff6cab093128e05d14682f37e05",
+          "spec_material_hash": "f6c6c5ff79ec4e11506b33231ecd4d082c9c44a1b38f32ab544fb437b90676a7"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No CLI flags, daemonless operational workflows, or runbook steps changed (#2396; final merged diff atop c55a780cc).",
-          "reviewed_code_fingerprint": "8eeb29cf31b41e4f5da5744fee541f7d0110056f15d94207078cc4e6df5cabb6",
-          "reviewed_diff_fingerprint": "d23c3394114c0efc72ec3038ae3f95a69c6f23abc5012866bfa03e6a84078b29",
-          "spec_material_hash": "9415bcf2bacf4892b44e56f4a3ec954ce1d2c934e855510d1f77a3e69b760821"
+          "reason": "Literal path reads and linked checkout recovery remain scoped to the observed commit and task lease after integrating OverlayFS retirement.",
+          "reviewed_code_fingerprint": "8fe9357b990a8473c49ce2c9a6212d742c147b87a3941950943b9d4ef83063e9",
+          "reviewed_diff_fingerprint": "aa3529259c0301d166fdc412582a8ecbb7ddaff6cab093128e05d14682f37e05",
+          "spec_material_hash": "53c5749c13dbc9812b514b1cce5acd7a0bdf99d8c6406a53edb8af08121021a9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed Linux OverlayFS kernel mount-ID enforcement and negative controls for #2396 (final merged diff atop c55a780cc).",
-          "reviewed_code_fingerprint": "8eeb29cf31b41e4f5da5744fee541f7d0110056f15d94207078cc4e6df5cabb6",
-          "reviewed_diff_fingerprint": "d23c3394114c0efc72ec3038ae3f95a69c6f23abc5012866bfa03e6a84078b29",
-          "spec_material_hash": "22038c87194e9c106ebb8bc1a0dcf9f8e35c6e8fe599dac19f59993f584989fc"
+          "reason": "A filesystem mount identifier cannot infer historical authorship or extend an expired lease.",
+          "reviewed_code_fingerprint": "8fe9357b990a8473c49ce2c9a6212d742c147b87a3941950943b9d4ef83063e9",
+          "reviewed_diff_fingerprint": "aa3529259c0301d166fdc412582a8ecbb7ddaff6cab093128e05d14682f37e05",
+          "spec_material_hash": "6af45846f4c740dd34f95fec7b774fac591491723b605a39fe13c297baddcd95"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Verify Linux OverlayFS kernel mount IDs in workspace_gc scratch retirement (#2396)",
+      "title": "Correct historical source attribution, decision coverage and local work-claim evidence #2475 #2476 #2477 #2478 #2479",
       "todo_ids": [
-        "bugs_01m9zvxxd5kbsk4d"
+        "cicd_01m9z1rxjazxrcd2"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797486665Z"
+      "updated_at": "1797495586Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
-        "Zero new Cargo dependencies; preserve all LocalScratchDriver safety guards; never bypass non-OverlayFS mount_crossing or unavailable kernel mount IDs."
+        "Read-only observations only. No task mutation, no new authorities or historical readiness."
       ],
-      "artifact_hash": "sha256:e117154dd37aa0aa36a43472d0479978829ddbe97365ade43496c650ee281814",
-      "checks": [],
-      "current_phase": "verification",
+      "artifact_hash": "sha256:07e5be6bb654ece671c66d7cc39c7d348f9f77f90de9a75637759dcae6efe2aa",
+      "checks": [
+        {
+          "name": "baseline_inherited_context",
+          "status": "failed"
+        },
+        {
+          "name": "cli_lease_generation",
+          "status": "passed"
+        },
+        {
+          "name": "cli_rpc_parity",
+          "status": "passed"
+        },
+        {
+          "name": "decision_coverage",
+          "status": "passed"
+        },
+        {
+          "name": "focused_suite_6c2d126",
+          "status": "passed"
+        },
+        {
+          "name": "focused_suite_789602f",
+          "status": "passed"
+        },
+        {
+          "name": "focused_suite_95be368",
+          "status": "passed"
+        },
+        {
+          "name": "foreign_store_regression_reproduced",
+          "status": "passed"
+        },
+        {
+          "name": "formatting",
+          "status": "passed"
+        },
+        {
+          "name": "historical_checkpoint_and_receipt",
+          "status": "passed"
+        },
+        {
+          "name": "linked_session_after",
+          "status": "passed"
+        },
+        {
+          "name": "linked_session_before",
+          "status": "failed"
+        },
+        {
+          "name": "linked_session_formatting",
+          "status": "passed"
+        },
+        {
+          "name": "literal_history_after",
+          "status": "passed"
+        },
+        {
+          "name": "literal_history_before",
+          "status": "failed"
+        },
+        {
+          "name": "literal_history_reproduction",
+          "status": "passed"
+        },
+        {
+          "name": "merge_patch_comparison",
+          "status": "passed"
+        },
+        {
+          "name": "observation_suite",
+          "status": "passed"
+        },
+        {
+          "name": "observations_before_alignment",
+          "status": "failed"
+        },
+        {
+          "name": "premerge_review_against_new_base",
+          "status": "failed"
+        },
+        {
+          "name": "project_candidate_comparison",
+          "status": "passed"
+        },
+        {
+          "name": "project_prerequisites_after",
+          "status": "passed"
+        },
+        {
+          "name": "project_prerequisites_before",
+          "status": "failed"
+        },
+        {
+          "name": "release_pin_after",
+          "status": "passed"
+        },
+        {
+          "name": "release_pin_before",
+          "status": "failed"
+        },
+        {
+          "name": "scope_formatting",
+          "status": "passed"
+        },
+        {
+          "name": "source_attestation_95be368",
+          "status": "failed"
+        },
+        {
+          "name": "transport_parity",
+          "status": "partial"
+        },
+        {
+          "name": "work_claim",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "Verify linked session expiry and explicit release",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA05Z9TR6SHBS5DW3E8G2MMH",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA05Z9TR6SHBS5DW3E8G2MMH",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MA05Z9ZV8ZRF2PH73X1ENZ17",
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MA05Z9TR6SHBS5DW3E8G2MMH",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:10",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 10
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:11",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 11
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:12",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 12
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:13",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 13
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:14",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 14
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:15",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 15
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:16",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 16
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:17",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 17
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:18",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 18
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:19",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 19
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:20",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 20
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:21",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 21
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 21,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MA05Z9ZV8ZRF2PH73X1ENZ17": {
+          "branch_01M9Z1ZX9NMN3B2X85N37KD27J": {
             "evidence_only": true,
-            "id": "branch_01MA05Z9ZV8ZRF2PH73X1ENZ17",
-            "intent_id": "intent:change_01MA05Z9TR6SHBS5DW3E8G2MMH",
+            "id": "branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
             "steps": [
               {
-                "action": "verification",
-                "command": "cargo test --locked --features supabase-cloud --lib workspace_gc::scratch_driver::tests",
+                "action": "implementation",
+                "command": "decapod observe evidence-ref --source-commit <child> --source-path f.rs",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/workspace_gc.rs",
-                  "src/decapod/core/validation_runtime/rust_worker.rs",
-                  ".config/build/decapod.BUILD.bzl",
-                  "src/decapod/core/workspace_gc.rs",
-                  "src/decapod/core/workspace_gc/scratch_driver.rs",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md"
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/governance_document.rs",
+                  "src/decapod/core/observability_projections/source_provenance.rs",
+                  "src/decapod/core/observability_projections/source_provenance/historical.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/work_claim.rs",
+                  "tests/observability_projections.rs",
+                  "tests/unit/core/work_claim_tests.rs",
+                  "tests/lease_fencing_consistency_1935.rs",
+                  "Reproduced with v0.193.2 in disposable history. Unbound child inherited parent task and status-only success."
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "baseline_inherited_context"
+                ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "focused-regression",
+                "command": "cargo test --test observability_projections source_provenance",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/governance_document/checkpoint_history.rs",
+                  "src/decapod/core/fleet_coord.rs",
+                  "src/decapod/core/governance_document.rs",
+                  "Two CLI lease tests passed. Both native checkpoint carriers, compact receipt and scan coverage tests passed. Corrected selector mismatch in parity fixture. Full qualification pending."
+                ],
+                "proof_refs": [
+                  "cli_lease_generation",
+                  "historical_checkpoint_and_receipt",
+                  "decision_coverage",
+                  "transport_parity"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "integration",
+                "command": "cargo test --test observability_projections",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/core/observability_projections/qualification.rs",
+                  "docs/datastore-v2/logical_contract_v1.json",
+                  "tests/unit/core/dactyl_todo_tests.rs",
+                  "All four source-provenance regressions and 13 work-claim tests pass. Full observations 22/23 before matrix repair. Reused evidence-ref entries from #2469 at c84cbbe8, added source and decision coordinates, added actual task-only adapter coverage."
+                ],
+                "proof_refs": [
+                  "cli_rpc_parity",
+                  "work_claim",
+                  "observations_before_alignment"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
+              },
+              {
+                "action": "scoped-qualification",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "tests/unit/core/todo_tests.rs",
+                  "On e9b7fbe, the work_claim_trajectory_is_scoped_to_observed_store regression returned run_01 instead of None in a second synthetic repository. Check canonical store identity before attaching the caller's run. Recheck concurrent reassignment with a deterministic second connection."
+                ],
+                "proof_refs": [
+                  "foreign_store_regression_reproduced"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
+              },
+              {
+                "action": "qualification",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "The 24 observation, 6 datastore, 33 selected library and 2 lease integration cases passed locally. The validation workflow found a stale codebase attestation after the one-file test cleanup. Refreshing the managed fingerprints and rerunning full validation."
+                ],
+                "proof_refs": [
+                  "focused_suite_95be368",
+                  "source_attestation_95be368"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
+              },
+              {
+                "action": "synchronize-base",
+                "custody_event_id": "event:9",
+                "observations": [
+                  "All 65 focused cases passed. Preflight 49775075210 stopped on STALE_ACCEPTED_BASE after #2480 merged. Both branches' authored operations guidance retained, generated attestations refreshed and journal reconciled against 3f0b9be70ed97484b9a06d9b0ac62fde7b96e299."
+                ],
+                "proof_refs": [
+                  "focused_suite_6c2d126"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 9,
+                "validation_findings": []
+              },
+              {
+                "action": "post-merge-review",
+                "custody_event_id": "event:10",
+                "observations": [
+                  "The four reviews recorded before the merge commit carried the earlier merge-base diff. After the merge, all four canonical spec reviews were repeated against the actual accepted-base comparison bfde4532 from the independent gate."
+                ],
+                "proof_refs": [
+                  "premerge_review_against_new_base"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 10,
+                "validation_findings": []
+              },
+              {
+                "action": "release-base-alignment",
+                "custody_event_id": "event:11",
+                "observations": [
+                  "At 789602f, all 65 focused tests passed. Supplemental CLI checks confirmed same-actor yield and reclaim and a changed decision on the next page. CI rejected a stale base after release PR #2481. Reconciled 17a517289188b3eb7773d41e1a1fc41e7310d998 and refreshed managed surfaces using the v0.193.3 arm64 release artifact 16995892936, verified against the release tag and artifact digest."
+                ],
+                "proof_refs": [
+                  "focused_suite_789602f"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 11,
+                "validation_findings": []
+              },
+              {
+                "action": "Verify exact source history against synthetic commit boundaries",
+                "custody_event_id": "event:12",
+                "observations": [
+                  "src/decapod/core/observability_projections/source_provenance.rs",
+                  "tests/observability_projections.rs",
+                  "The pre-fix CLI attributed a sibling edit to a bracketed filename. The independent literal Git walk returned only the original file commit. The source-provenance implementation is unchanged across the previously validated release merge."
+                ],
+                "proof_refs": [
+                  "literal_history_reproduction"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 12,
+                "validation_findings": []
+              },
+              {
+                "action": "Check literal path and commit record boundaries",
+                "command": "cargo test --locked --offline --test observability_projections -- --test-threads=2",
+                "custody_event_id": "event:13",
+                "observations": [
+                  "src/decapod/core/observability_projections/source_provenance.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "The two focused regressions failed on the prior implementation. A bracketed file selected both commits instead of one. A record separator in an ordinary commit message created two observed rows for one Git commit."
+                ],
+                "proof_refs": [
+                  "literal_history_before"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 13,
+                "validation_findings": []
+              },
+              {
+                "action": "Verify complete source observation suite and governed candidate",
+                "custody_event_id": "event:14",
+                "observations": [
+                  "Before the reader correction both literal-path and message-boundary cases failed. Afterward all 26 observation tests passed, including both regressions, canonical receipts, cursor changes, CLI and RPC. The earlier failure is recorded in the previous trajectory steps."
+                ],
+                "proof_refs": [
+                  "literal_history_reproduction",
+                  "literal_history_after",
+                  "observation_suite",
+                  "formatting"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 14,
+                "validation_findings": []
+              },
+              {
+                "action": "Qualify project-check scope and historical receipt binding",
+                "command": "cargo test --locked --offline --test workbranch_governance --test validate_termination --test observability_projections --no-fail-fast -- successful_validation_issues_new_bound_receipt_after_template_generation validate_json_reports_self_heal_and_structured_summary source_provenance --test-threads=1",
+                "custody_event_id": "event:15",
+                "observations": [
+                  "src/decapod/validation_scope.rs",
+                  "src/decapod/core/governance_document.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/observability_projections/source_provenance.rs",
+                  "src/decapod/core/observability_projections/source_provenance/historical.rs",
+                  "tests/workbranch_governance.rs",
+                  "tests/validate_termination.rs",
+                  "tests/observability_projections.rs",
+                  ".decapod/managed/Dockerfile.decapod",
+                  "Before the change, project-check returned publication_ready=false but all five command, check, phase and transition assertions failed against the resulting trajectory. It incorrectly declared a full validation and added publish.",
+                  "The CLI project-check tests passed, including stale refusal, recovery and unchanged reuse. All six focused source trace tests passed with compact, unscoped, forged and mismatched histories.",
+                  "The accepted release still tracked the earlier manifest version and Dockerfile header. The 0.194.0 workspace attach operation refreshed these projections without changing the governance document."
+                ],
+                "proof_refs": [
+                  "project_prerequisites_before",
+                  "project_prerequisites_after",
+                  "release_pin_before",
+                  "release_pin_after"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 15,
+                "validation_findings": []
+              },
+              {
+                "action": "Verify accepted comparison, release projections and publication material",
+                "command": "cargo fmt --all -- --check",
+                "custody_event_id": "event:16",
+                "observations": [
+                  "Final receipt test independently freezes the prior candidate, compares the recorded revision with the Git parent and reads the earlier tree without importing the later receipt. The focused native run disabled debug symbols and optimization for the application crate."
+                ],
+                "proof_refs": [
+                  "project_candidate_comparison",
+                  "scope_formatting"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 16,
+                "validation_findings": []
+              },
+              {
+                "action": "Verify linked session expiry and explicit release",
+                "command": "cargo test --locked --offline --test entrypoint_correctness -- test_expired_linked_session_preserves_other_worktree_custody --exact --test-threads=1",
+                "custody_event_id": "event:17",
+                "observations": [
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/work_claim.rs",
+                  "tests/entrypoint_correctness.rs",
+                  "On 691d4dcca the CLI correctly returned expired for the cleared expired lease, contradicting the old unspecified expectation. The corrected regression compares persisted lifecycle and generation for expiry, the active peer and both explicit releases. The raw no-lifecycle fallback remains unchanged."
+                ],
+                "proof_refs": [
+                  "linked_session_before",
+                  "linked_session_after",
+                  "linked_session_formatting"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 17,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:18",
+                "observations": [
+                  "Merged accepted enterprise authentication base c55a780cc563c72efae937c7ec451ff6eff5ea91. Non-governance patch ID e10eabe1ccf5645bf11d610a0a10a59989b2c02b equals the prior branch patch. No fresh provider validation is claimed."
+                ],
+                "proof_refs": [
+                  "merge_patch_comparison"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 18,
+                "tool": "decapod workspace reconcile --base-branch master --dry-run",
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:19",
+                "observations": [
+                  "After integration the diff fingerprint changed. Re-reviewed the accepted enterprise authentication base c55a780cc563c72efae937c7ec451ff6eff5ea91. Non-governance patch ID e10eabe1ccf5645bf11d610a0a10a59989b2c02b equals the prior branch patch. No fresh provider validation is claimed."
+                ],
+                "proof_refs": [
+                  "merge_patch_comparison"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 19,
+                "tool": "decapod workspace reconcile --base-branch master --dry-run",
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:20",
+                "observations": [
+                  "Merged accepted OverlayFS retirement base 7dcfa7dd00650875509a9f7d45159a129c765f39. Non-governance patch ID e10eabe1ccf5645bf11d610a0a10a59989b2c02b equals the prior branch patch. No fresh provider validation is claimed."
+                ],
+                "proof_refs": [
+                  "merge_patch_comparison"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 20,
+                "tool": "decapod workspace reconcile --base-branch master --dry-run",
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:21",
+                "observations": [
+                  "After integration the diff fingerprint changed. Re-reviewed the accepted OverlayFS retirement base 7dcfa7dd00650875509a9f7d45159a129c765f39. Non-governance patch ID e10eabe1ccf5645bf11d610a0a10a59989b2c02b equals the prior branch patch. No fresh provider validation is claimed."
+                ],
+                "proof_refs": [
+                  "merge_patch_comparison"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 21,
+                "tool": "decapod workspace reconcile --base-branch master --dry-run",
                 "validation_findings": []
               }
             ]
@@ -1422,38 +1977,91 @@
         }
       },
       "declared_commands": [
-        "cargo test --locked --features supabase-cloud --lib rust_worker_leaves_registered_scratch_for_daemonless_reconciliation",
-        "cargo test --locked --features supabase-cloud --lib workspace_gc::scratch_driver::tests"
+        "cargo fmt --all -- --check",
+        "cargo test --lib core::work_claim",
+        "cargo test --locked --offline --test entrypoint_correctness -- test_expired_linked_session_preserves_other_worktree_custody --exact --test-threads=1",
+        "cargo test --locked --offline --test observability_projections -- --test-threads=2",
+        "cargo test --locked --offline --test observability_projections -- source_provenance_compact_receipt_and_mismatch --exact --test-threads=1",
+        "cargo test --locked --offline --test workbranch_governance --test validate_termination --test observability_projections --no-fail-fast -- successful_validation_issues_new_bound_receipt_after_template_generation validate_json_reports_self_heal_and_structured_summary source_provenance --test-threads=1",
+        "cargo test --test lease_fencing_consistency_1935 -- authoritative_lease_ordering delayed_owner",
+        "cargo test --test observability_projections",
+        "cargo test --test observability_projections source_provenance",
+        "decapod observe evidence-ref --source-commit <child> --source-path f.rs"
       ],
-      "destination": "pull_request",
-      "evidence": [],
+      "destination": "pull request",
+      "evidence": [
+        "After integration the diff fingerprint changed. Re-reviewed the accepted OverlayFS retirement base 7dcfa7dd00650875509a9f7d45159a129c765f39. Non-governance patch ID e10eabe1ccf5645bf11d610a0a10a59989b2c02b equals the prior branch patch. No fresh provider validation is claimed.",
+        "After integration the diff fingerprint changed. Re-reviewed the accepted enterprise authentication base c55a780cc563c72efae937c7ec451ff6eff5ea91. Non-governance patch ID e10eabe1ccf5645bf11d610a0a10a59989b2c02b equals the prior branch patch. No fresh provider validation is claimed.",
+        "All 65 focused cases passed. Preflight 49775075210 stopped on STALE_ACCEPTED_BASE after #2480 merged. Both branches' authored operations guidance retained, generated attestations refreshed and journal reconciled against 3f0b9be70ed97484b9a06d9b0ac62fde7b96e299.",
+        "All four source-provenance regressions and 13 work-claim tests pass. Full observations 22/23 before matrix repair. Reused evidence-ref entries from #2469 at c84cbbe8, added source and decision coordinates, added actual task-only adapter coverage.",
+        "At 789602f, all 65 focused tests passed. Supplemental CLI checks confirmed same-actor yield and reclaim and a changed decision on the next page. CI rejected a stale base after release PR #2481. Reconciled 17a517289188b3eb7773d41e1a1fc41e7310d998 and refreshed managed surfaces using the v0.193.3 arm64 release artifact 16995892936, verified against the release tag and artifact digest.",
+        "Before the change, project-check returned publication_ready=false but all five command, check, phase and transition assertions failed against the resulting trajectory. It incorrectly declared a full validation and added publish.",
+        "Before the reader correction both literal-path and message-boundary cases failed. Afterward all 26 observation tests passed, including both regressions, canonical receipts, cursor changes, CLI and RPC. The earlier failure is recorded in the previous trajectory steps.",
+        "Final receipt test independently freezes the prior candidate, compares the recorded revision with the Git parent and reads the earlier tree without importing the later receipt. The focused native run disabled debug symbols and optimization for the application crate.",
+        "Merged accepted OverlayFS retirement base 7dcfa7dd00650875509a9f7d45159a129c765f39. Non-governance patch ID e10eabe1ccf5645bf11d610a0a10a59989b2c02b equals the prior branch patch. No fresh provider validation is claimed.",
+        "Merged accepted enterprise authentication base c55a780cc563c72efae937c7ec451ff6eff5ea91. Non-governance patch ID e10eabe1ccf5645bf11d610a0a10a59989b2c02b equals the prior branch patch. No fresh provider validation is claimed.",
+        "On 691d4dcca the CLI correctly returned expired for the cleared expired lease, contradicting the old unspecified expectation. The corrected regression compares persisted lifecycle and generation for expiry, the active peer and both explicit releases. The raw no-lifecycle fallback remains unchanged.",
+        "On e9b7fbe, the work_claim_trajectory_is_scoped_to_observed_store regression returned run_01 instead of None in a second synthetic repository. Check canonical store identity before attaching the caller's run. Recheck concurrent reassignment with a deterministic second connection.",
+        "Reproduced with v0.193.2 in disposable history. Unbound child inherited parent task and status-only success.",
+        "The 24 observation, 6 datastore, 33 selected library and 2 lease integration cases passed locally. The validation workflow found a stale codebase attestation after the one-file test cleanup. Refreshing the managed fingerprints and rerunning full validation.",
+        "The CLI project-check tests passed, including stale refusal, recovery and unchanged reuse. All six focused source trace tests passed with compact, unscoped, forged and mismatched histories.",
+        "The accepted release still tracked the earlier manifest version and Dockerfile header. The 0.194.0 workspace attach operation refreshed these projections without changing the governance document.",
+        "The four reviews recorded before the merge commit carried the earlier merge-base diff. After the merge, all four canonical spec reviews were repeated against the actual accepted-base comparison bfde4532 from the independent gate.",
+        "The pre-fix CLI attributed a sibling edit to a bracketed filename. The independent literal Git walk returned only the original file commit. The source-provenance implementation is unchanged across the previously validated release merge.",
+        "The two focused regressions failed on the prior implementation. A bracketed file selected both commits instead of one. A record separator in an ordinary commit message created two observed rows for one Git commit.",
+        "Two CLI lease tests passed. Both native checkpoint carriers, compact receipt and scan coverage tests passed. Corrected selector mismatch in parity fixture. Full qualification pending."
+      ],
       "inspected_files": [
-        ".config/build/decapod.BUILD.bzl",
-        "src/decapod/core/validation_runtime/rust_worker.rs",
-        "src/decapod/core/workspace_gc.rs"
+        "src/decapod/core/governance_document.rs",
+        "src/decapod/core/observability_projections/source_provenance.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/core/work_claim.rs",
+        "src/decapod/validation_scope.rs"
       ],
-      "intent_id": "intent:change_01MA05Z9TR6SHBS5DW3E8G2MMH",
+      "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
       "modified_files": [
+        ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
         ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/workspace_gc.rs",
-        "src/decapod/core/workspace_gc/scratch_driver.rs"
+        "docs/datastore-v2/logical_contract_v1.json",
+        "src/decapod/core/fleet_coord.rs",
+        "src/decapod/core/governance_document.rs",
+        "src/decapod/core/governance_document/checkpoint_history.rs",
+        "src/decapod/core/observability_projections/qualification.rs",
+        "src/decapod/core/observability_projections/source_provenance.rs",
+        "src/decapod/core/observability_projections/source_provenance/historical.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/work_claim.rs",
+        "src/decapod/lib.rs",
+        "tests/entrypoint_correctness.rs",
+        "tests/lease_fencing_consistency_1935.rs",
+        "tests/observability_projections.rs",
+        "tests/unit/core/dactyl_todo_tests.rs",
+        "tests/unit/core/todo_tests.rs",
+        "tests/unit/core/work_claim_tests.rs",
+        "tests/validate_termination.rs",
+        "tests/workbranch_governance.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root",
-        "src/decapod/core/workspace_gc.rs,src/decapod/core/workspace_gc/scratch_driver.rs,.decapod/managed/specs/"
+        "Local source provenance and work-claim observations",
+        "root"
       ],
-      "run_id": "branch_01MA05Z9ZV8ZRF2PH73X1ENZ17",
+      "run_id": "branch_01M9Z1ZX9NMN3B2X85N37KD27J",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m9zvxxd5kbsk4d",
-      "tool_calls": [],
+      "task_id": "cicd_01m9z1rxjazxrcd2",
+      "tool_calls": [
+        "decapod govern artifacts reconcile-merge",
+        "decapod rpc --op specs.refresh",
+        "decapod workspace reconcile --base-branch master --dry-run",
+        "git patch-id --stable"
+      ],
       "unresolved_assumptions": []
     }
   },

@@ -13,6 +13,40 @@
 - **Documentation & tests (`src/decapod/core/docs_cli.rs`, `docs/agent/command-contracts.md`, `tests/enterprise_auth_effective_config_2483.rs`)**:
   - Synchronizes `docs/agent/command-contracts.md` via source-built `decapod docs build` and verifies positive flows plus negative controls across CLI, RPC, interop manifest, and library boundaries.
 
+## Historical source and work-claim observations
+
+The read-side capability matrix and logical contract both list the existing
+`observe.evidence_ref` operation. The nested `decapod.observe-source-provenance.v2` object exposes
+`coverage.decisions` independently of `pagination.has_more`. The scan reads at
+most 256 rows plus one lookahead. Consumers must restart a changed observation
+and cannot extend the scan by paging links. `applicability.receipt` records
+status, candidate, integrity, trajectory comparison and historical outcome.
+Its optional `scope` is `project_prerequisites` only for a matching scoped
+trajectory and epoch. A legacy outcome with absent scope cannot establish
+what ran. Only a matching candidate, bound run and known scope can supply
+`historical_proof_passed`, which refers to that scope alone. No source
+trace proves line authorship or current readiness. The source path is literal.
+Brackets, question marks and asterisks are ordinary filename characters. Selectors
+with surrounding whitespace are rejected to avoid silently selecting another file.
+Incomplete Git history output is reported as a coverage gap.
+
+For `todo work-claim --id <id> --format json`, a typical additive fragment is
+`{"attempt":1,"attempt_known":false,"lease_generation":2,"lease_lifecycle":"extended"}`.
+An absent generation is unknown. A recorded generation alone does not imply an
+active lease. When local custody records persist an expired or released
+lease, the CLI reports that terminal state even after clearing the owner and
+deadline. A missing deadline alone does not identify which transition occurred.
+An omitted trajectory can indicate a different store, a
+missing cookie or a different task. The legacy attempt is a compatibility placeholder. A task-only
+read has `dependency_readiness.state=unobserved` and `validation_status=unknown`. Both completed and done need
+applicable proof. Unknown task states stay unknown.
+`verification_details` carries the task revision binding and up to 32 ordered
+rows, each with bounded identifiers, optional SHA-256 input digest, output
+digest, nullable recorded outcome and conflict marker. Missing run IDs denote
+recorded rows with unknown execution count. Existing verification producers
+can omit both run and input. Malformed counts and truncation limit coverage.
+This detail object excludes command lines and raw fixture inputs.
+
 ## Bounded MCP tool schemas (#2033)
 
 `mcp serve --tool-list-bytes` caps successful `tools/list` JSON-RPC payloads.
@@ -3410,8 +3444,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8eeb29cf31b41e4f5da5744fee541f7d0110056f15d94207078cc4e6df5cabb6`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `8fe9357b990a8473c49ce2c9a6212d742c147b87a3941950943b9d4ef83063e9`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -269,6 +269,7 @@ fn successful_validation_issues_new_bound_receipt_after_template_generation() {
     );
     let result: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(result["scope"], "project_prerequisites");
+    assert_eq!(result["publication_ready"], false);
     assert!(result["readiness"].is_null());
     let doc = governance::load(&path).unwrap().unwrap();
     assert_eq!(
@@ -286,12 +287,40 @@ fn successful_validation_issues_new_bound_receipt_after_template_generation() {
         .unwrap();
     assert_eq!(trajectory["task_id"], id);
     assert_eq!(trajectory["proof_status"], "passed");
+    assert_eq!(trajectory["current_phase"], result["scope"]);
+    assert_eq!(
+        receipt.trajectory_run_id.as_deref(),
+        trajectory["run_id"].as_str()
+    );
+    assert_eq!(
+        receipt.trajectory_artifact_hash.as_deref(),
+        trajectory["artifact_hash"].as_str()
+    );
+    let statement = format!(
+        "project_prerequisites epoch {} completed with zero failures",
+        receipt.validation_epoch.epoch_id
+    );
     assert!(
-        trajectory["checks"]
+        trajectory["evidence"]
             .as_array()
             .unwrap()
+            .contains(&json!(statement))
+    );
+    let commands = trajectory["declared_commands"].as_array().unwrap();
+    assert!(commands.contains(&json!("decapod govern project-check")));
+    assert!(!commands.contains(&json!("decapod validate")));
+    let checks = trajectory["checks"].as_array().unwrap();
+    assert!(
+        checks
             .iter()
-            .any(|check| check["name"] == "decapod validate" && check["status"] == "passed")
+            .any(|c| c["name"] == "decapod govern project-check" && c["status"] == "passed")
+    );
+    assert!(!checks.iter().any(|c| c["name"] == "decapod validate"));
+    assert!(
+        !trajectory["next_transitions"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("publish"))
     );
 }
 

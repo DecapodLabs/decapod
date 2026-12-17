@@ -171,6 +171,7 @@ pub struct FleetHealthProjection {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum DependencyReadinessState {
+    Unobserved,
     #[default]
     Ready,
     Waiting,

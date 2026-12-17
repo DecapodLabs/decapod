@@ -12034,7 +12034,7 @@ fn run_validation_bounded_with_receipt_for_actor_and_snapshot(
         Ok(mut report) if report.fail_count == 0 => {
             report.temporary_artifacts_cleaned = validate::cleanup_validation_temp_paths()?;
             if record_receipt {
-                record_validation_proof_for_actor(workspace_root, agent_id, &report)?;
+                record_project_check_for_actor(workspace_root, agent_id, &report)?;
                 write_validation_receipt(workspace_root, &report)?;
             }
             Ok(report)
@@ -12518,18 +12518,30 @@ fn run_validation_worker_command(validate_cli: ValidateCli) -> Result<(), error:
     Ok(())
 }
 
-/// Every successful validation completion must leave a fresh, bound pair of
-/// tracked proof artifacts. The trajectory is the durable run record; the
-/// validation receipt binds the evaluator result to that trajectory hash.
-#[allow(dead_code)]
-fn record_validation_proof(
-    project_root: &Path,
-    report: &validate::ValidationReport,
-) -> Result<core::trajectory::TrajectoryArtifact, error::DecapodError> {
-    record_validation_proof_for_actor(project_root, &current_agent_id(), report)
+const PROJECT_CHECK_COMMAND: &str = "decapod govern project-check";
+
+/// The tracked v1 receipt only records project prerequisites. Its bound
+/// trajectory must identify that scope without rewriting legacy receipts.
+fn matches_project_check(
+    trajectory: &core::trajectory::TrajectoryArtifact,
+    epoch_id: &str,
+) -> bool {
+    trajectory.current_phase.as_deref() == Some(ValidationScope::ProjectPrerequisites.label())
+        && trajectory
+            .declared_commands
+            .iter()
+            .any(|c| c == PROJECT_CHECK_COMMAND)
+        && trajectory.checks.iter().any(|check| {
+            check.name == PROJECT_CHECK_COMMAND
+                && matches!(
+                    check.status,
+                    core::trajectory::TrajectoryCheckStatus::Passed
+                )
+        })
+        && trajectory_has_validation_epoch(&trajectory.evidence, epoch_id)
 }
 
-fn record_validation_proof_for_actor(
+fn record_project_check_for_actor(
     project_root: &Path,
     agent_id: &str,
     report: &validate::ValidationReport,
@@ -12559,19 +12571,18 @@ fn record_validation_proof_for_actor(
                 run_id,
                 task_id: task_id.clone(),
                 intent_id: None,
-                original_intent:
-                    "Produce proof artifacts for a repository validation completion.".to_string(),
-                derived_intent:
-                    "Run the bounded validation gates and bind the successful receipt to a trajectory."
-                        .to_string(),
-                active_boundaries: vec!["Repository validation and tracked proof artifacts".to_string()],
+                original_intent: "Record the repository project prerequisites.".to_string(),
+                derived_intent: "Bind the successful project check to its trajectory.".to_string(),
+                active_boundaries: vec![
+                    "Project prerequisites and tracked proof artifacts".to_string(),
+                ],
                 repo_scope: vec![
                     core::trajectory::TRAJECTORY_PATH.to_string(),
                     validate::VALIDATION_RECEIPT_PATH.to_string(),
                 ],
-                destination: Some("validation completion".to_string()),
-                current_phase: Some("validation".to_string()),
-                next_transitions: vec!["publish".to_string()],
+                destination: Some("project prerequisites".to_string()),
+                current_phase: Some(ValidationScope::ProjectPrerequisites.label().to_string()),
+                next_transitions: vec!["decapod validate".to_string()],
                 blockers: vec![],
             },
         )?
@@ -12579,18 +12590,17 @@ fn record_validation_proof_for_actor(
         let existing =
             existing.expect("existing trajectory is present when a fresh one is not required");
         let has_successful_validation = existing.checks.iter().any(|check| {
-            check.name == "decapod validate"
-                && matches!(
-                    check.status,
-                    core::trajectory::TrajectoryCheckStatus::Passed
-                )
+            matches!(
+                check.name.as_str(),
+                PROJECT_CHECK_COMMAND | "decapod validate"
+            ) && matches!(
+                check.status,
+                core::trajectory::TrajectoryCheckStatus::Passed
+            )
         });
         if has_successful_validation && existing.task_id == task_id {
-            if trajectory_has_validation_epoch(
-                &existing.evidence,
-                &report.validation_epoch.epoch_id,
-            ) {
-                // Do not re-record a duplicate successful validate: that would
+            if matches_project_check(&existing, &report.validation_epoch.epoch_id) {
+                // Do not re-record a duplicate successful project check: that would
                 // change the trajectory hash and force a receipt rewrite (#1259).
                 return Ok(existing);
             }
@@ -12599,7 +12609,7 @@ fn record_validation_proof_for_actor(
                 .map(|id| format!(" --task-id {id}"))
                 .unwrap_or_default();
             return Err(error::DecapodError::ValidationError(format!(
-                "STALE_VALIDATION_EVIDENCE: active validation epoch '{}' is not recorded in bound trajectory '{}'. Existing proof is preserved for audit. Start a new run with `decapod govern trajectory init --run-id <new-run-id>{task_recovery}`, then rerun `decapod validate`.",
+                "STALE_VALIDATION_EVIDENCE: active project prerequisite epoch '{}' is not recorded in bound trajectory '{}'. Existing proof is preserved for audit. Start a new run with `decapod govern trajectory init --run-id <new-run-id>{task_recovery}`, then rerun `decapod govern project-check`.",
                 report.validation_epoch.epoch_id, existing.run_id
             )));
         }
@@ -12611,15 +12621,15 @@ fn record_validation_proof_for_actor(
         &trajectory.run_id,
         core::trajectory::TrajectoryUpdate {
             task_id,
-            current_phase: Some("validation".to_string()),
-            next_transitions: vec!["publish".to_string()],
-            declared_commands: vec!["decapod validate".to_string()],
+            current_phase: Some(ValidationScope::ProjectPrerequisites.label().to_string()),
+            next_transitions: vec!["decapod validate".to_string()],
+            declared_commands: vec![PROJECT_CHECK_COMMAND.to_string()],
             modified_files: vec![
                 core::trajectory::TRAJECTORY_PATH.to_string(),
                 validate::VALIDATION_RECEIPT_PATH.to_string(),
             ],
             checks: vec![core::trajectory::TrajectoryCheck {
-                name: "decapod validate".to_string(),
+                name: PROJECT_CHECK_COMMAND.to_string(),
                 status: core::trajectory::TrajectoryCheckStatus::Passed,
             }],
             evidence: vec![validation_epoch_evidence(&report.validation_epoch.epoch_id)],
@@ -12629,7 +12639,10 @@ fn record_validation_proof_for_actor(
 }
 
 fn validation_epoch_evidence(epoch_id: &str) -> String {
-    format!("validation epoch {epoch_id} completed with zero failures")
+    format!(
+        "{} epoch {epoch_id} completed with zero failures",
+        ValidationScope::ProjectPrerequisites.label()
+    )
 }
 
 fn trajectory_has_validation_epoch(evidence: &[String], epoch_id: &str) -> bool {
@@ -12668,6 +12681,7 @@ fn write_validation_receipt(
     let path = project_root.join(validate::VALIDATION_RECEIPT_PATH);
     if let Some(value) = core::governance_document::read_section(project_root, "validation")?
         && let Ok(existing) = serde_json::from_value::<validate::ValidationReceipt>(value)
+        && existing.validation_epoch == report.validation_epoch
         && validate::receipt_is_reusable(project_root, &existing, &trajectory)
     {
         return Ok(path);

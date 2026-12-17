@@ -3667,7 +3667,12 @@ fn source_provenance_2394_traces_immutable_revisions_across_rename_path_reuse_ac
     assert!(!sp_a.target.line_granularity_supported);
     assert!(!sp_a.target.is_current_head);
     assert!(sp_a.applicability.historical_governance_present);
-    assert_eq!(sp_a.applicability.historical_proof_passed, Some(true));
+    assert_eq!(sp_a.applicability.historical_proof_passed, None);
+    assert_eq!(
+        sp_a.applicability.receipt.as_ref().unwrap().state,
+        "status_only"
+    );
+    assert!(!sp_a.applicability.historical_proof_receipt_present);
     assert!(sp_a.applicability.superseded_by_current_head);
     assert!(sp_a.applicability.policy_changed_since_revision);
     assert!(!sp_a.applicability.grants_current_readiness);
@@ -3682,21 +3687,21 @@ fn source_provenance_2394_traces_immutable_revisions_across_rename_path_reuse_ac
         contrib_a.roles.author.as_deref(),
         Some("Alice Author <alice@example.com>")
     );
+    assert_eq!(contrib_a.roles.executor, None);
+    assert_eq!(contrib_a.roles.custody_holder, None);
+    let declaration = sp_a
+        .links
+        .iter()
+        .find(|l| l.relationship_kind == "checkpoint" && l.target_id == "cp-2394-rev-a")
+        .unwrap();
+    assert_eq!(declaration.link_class, obs::ProvenanceLinkClass::Candidate);
     assert_eq!(
-        contrib_a.roles.executor.as_deref(),
+        declaration.roles.executor.as_deref(),
         Some("executor-agent-a")
     );
     assert_eq!(
-        contrib_a.roles.custody_holder.as_deref(),
+        declaration.roles.custody_holder.as_deref(),
         Some("custody-owner-a")
-    );
-    assert!(
-        sp_a.links.iter().any(|l| {
-            l.relationship_kind == "checkpoint"
-                && l.target_id == "cp-2394-rev-a"
-                && l.link_class == obs::ProvenanceLinkClass::Explicit
-        }),
-        "A must carry explicit checkpoint cp-2394-rev-a"
     );
     assert!(
         !sp_a.links.iter().any(|l| l.target_id == "cp-2394-rev-b"),
@@ -3706,9 +3711,9 @@ fn source_provenance_2394_traces_immutable_revisions_across_rename_path_reuse_ac
         sp_a.links.iter().any(|l| {
             l.relationship_kind == "decision"
                 && l.target_id == "dec-2394-explicit"
-                && l.link_class == obs::ProvenanceLinkClass::Explicit
+                && l.link_class == obs::ProvenanceLinkClass::Candidate
         }),
-        "Explicit decision bound to cp-2394-rev-a must be classified Explicit"
+        "Text citing an invalid declaration is only a candidate"
     );
     assert!(
         sp_a.links.iter().any(|l| {
@@ -3781,6 +3786,19 @@ fn source_provenance_2394_traces_immutable_revisions_across_rename_path_reuse_ac
             .any(|l| l.relationship_kind == "revert" && l.is_revert && l.target_id == commit_c)
     );
 
+    assert!(
+        sp_c.links
+            .iter()
+            .any(|l| l.commit_sha.as_ref() == Some(&commit_b) && l.target_id == "cp-2394-rev-b")
+    );
+    assert!(
+        sp_c.links
+            .iter()
+            .filter(|l| l.commit_sha.as_ref() == Some(&commit_c))
+            .all(|l| l.roles.executor.is_none()
+                && l.roles.custody_holder.is_none()
+                && l.relationship_kind == "revert")
+    );
     // 4. Deterministic pagination + repeat read stability + CLI & RPC parity.
     let page1 = obs::project_evidence_ref(
         &root,
@@ -3861,6 +3879,10 @@ fn source_provenance_2394_traces_immutable_revisions_across_rename_path_reuse_ac
             &commit_a,
             "--source-path",
             "src/target.rs",
+            "--source-line-start",
+            "1",
+            "--source-line-end",
+            "1",
             "--format",
             "json",
         ])
@@ -3881,6 +3903,32 @@ fn source_provenance_2394_traces_immutable_revisions_across_rename_path_reuse_ac
         false
     );
 
+    let mut q = trace_query(&commit_a, "src/target.rs");
+    q.line_start = Some(1);
+    q.line_end = Some(1);
+    let params = json!({"source_trace":q});
+    let rpc_out = Command::new(&bin)
+        .current_dir(&root)
+        .args([
+            "rpc",
+            "--op",
+            "observe.evidence_ref",
+            "--params",
+            &params.to_string(),
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        rpc_out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&rpc_out.stderr)
+    );
+    let rpc: serde_json::Value = serde_json::from_slice(&rpc_out.stdout).unwrap();
+    let expected = serde_json::to_value(sp_a).unwrap();
+    for key in ["target", "links", "applicability", "coverage"] {
+        assert_eq!(rpc["result"]["source_provenance"][key], expected[key]);
+        assert_eq!(cli_json["source_provenance"][key], expected[key]);
+    }
     // 5. Fail-closed selector refusals: partial SHA, branch ref, traversal, pathspec magic,
     //    secret path, content digest mismatch, and unavailable 40-char commit.
     for (bad_commit, bad_path, expected_code) in [
@@ -3980,4 +4028,357 @@ fn source_provenance_2394_traces_immutable_revisions_across_rename_path_reuse_ac
         "SOURCE_PROVENANCE_OBSERVATION_CHANGED"
     );
     assert!(sp_stale.pagination.restart_required);
+}
+
+fn trace_query(commit: &str, path: &str) -> obs::SourceProvenanceQuery {
+    obs::SourceProvenanceQuery {
+        commit: commit.into(),
+        path: path.into(),
+        content_sha256: None,
+        line_start: None,
+        line_end: None,
+        expected_repo_id: None,
+        limit: 64,
+        cursor: None,
+        max_commits_scanned: 64,
+    }
+}
+
+#[test]
+fn source_provenance_resolves_only_the_literal_git_path_and_real_commits() {
+    let (_tmp, root, _) = init_fixture_repo();
+    // These are distinct tracked files, even when a path also spells a Git glob.
+    let paths = ["src/[id].rs", "src/i.rs"];
+    let mut commits = Vec::new();
+    for path in paths {
+        fs::write(root.join(path), "// identical bytes\n").unwrap();
+        git(&root, &["--literal-pathspecs", "add", "--", path]);
+        git(&root, &["commit", "-m", path]);
+        commits.push(git(&root, &["rev-parse", "HEAD"]));
+    }
+    let head = &commits[1];
+    let read = |path| obs::project_source_provenance(&root, &trace_query(head, path)).unwrap();
+    for (path, expected) in paths.into_iter().zip(&commits) {
+        let trace = read(path);
+        let contributors: Vec<_> = trace
+            .links
+            .iter()
+            .filter(|link| link.relationship_kind == "contribution")
+            .map(|link| link.commit_sha.as_deref())
+            .collect();
+        assert_eq!(contributors, [Some(expected.as_str())], "{path}");
+        assert_eq!(trace.coverage.commits_scanned, 1);
+    }
+    // A padded selector must never silently resolve a different file.
+    assert!(read("src/i.rs ").links.is_empty());
+}
+
+#[test]
+fn source_provenance_commit_metadata_does_not_create_history_rows() {
+    let (_tmp, root, _) = init_fixture_repo();
+    let path = "src/only.rs";
+    fs::write(root.join(path), "// one edit\n").unwrap();
+    git(&root, &["add", "--", path]);
+    git(
+        &root,
+        &["commit", "-m", "import", "-m", "row A\x1erow B\x1fcolumn"],
+    );
+    let head = git(&root, &["rev-parse", "HEAD"]);
+    let trace = obs::project_source_provenance(&root, &trace_query(&head, path)).unwrap();
+    assert_eq!(trace.coverage.commits_scanned, 1);
+    assert!(
+        trace
+            .links
+            .iter()
+            .any(|link| link.relationship_kind == "contribution"
+                && link.commit_sha.as_ref() == Some(&head))
+    );
+}
+
+#[test]
+fn source_provenance_canonical_and_inherited() {
+    let (_tmp, root, _) = init_fixture_repo();
+    let head = git(&root, &["rev-parse", "HEAD"]);
+    let query = trace_query(&head, "src/lib.rs");
+    let p = obs::project_source_provenance(&root, &query).unwrap();
+    for id in ["intent:1", "R1", "R2", "run_01", "task_01"] {
+        assert!(
+            p.links
+                .iter()
+                .any(|l| l.target_id == id && l.link_class == obs::ProvenanceLinkClass::Candidate),
+            "{id}"
+        );
+    }
+    assert!(p.applicability.historical_proof_receipt_present);
+    assert_eq!(p.applicability.historical_proof_passed, None);
+    let evaluated = git(&root, &["rev-parse", "HEAD^"]);
+    assert!(
+        p.links
+            .iter()
+            .any(|l| l.relationship_kind == "proof_evidence" && l.target_id == evaluated)
+    );
+    fs::write(
+        root.join(".git/info/exclude"),
+        "/.decapod/data/\n/.decapod/managed/governance-document.lock\n",
+    )
+    .unwrap();
+    for i in 1..=2 {
+        fs::write(root.join("src/lib.rs"), format!("// change {i}")).unwrap();
+        git(&root, &["add", "src/lib.rs"]);
+        let checkpoint = format!("bind-{i}");
+        let refs = vec!["src/lib.rs".into()];
+        if i == 1 {
+            decapod::core::governance_document::checkpoint(
+                &root,
+                &checkpoint,
+                "test material",
+                refs,
+            )
+            .unwrap();
+            git(&root, &["add", GOVERNANCE_PATH]);
+            git(&root, &["commit", "-m", "change"]);
+        } else {
+            let trailer = decapod::core::governance_document::checkpoint_trailer(
+                &root,
+                &checkpoint,
+                "change",
+                refs,
+            )
+            .unwrap();
+            git(&root, &["commit", "-m", "change", "-m", &trailer]);
+        }
+        let commit = git(&root, &["rev-parse", "HEAD"]);
+        let p = obs::project_source_provenance(&root, &trace_query(&commit, "src/lib.rs")).unwrap();
+        for id in ["run_01", "task_01", &checkpoint] {
+            assert!(
+                p.links.iter().any(|l| l.target_id == id
+                    && l.commit_sha.as_ref() == Some(&commit)
+                    && l.link_class == obs::ProvenanceLinkClass::Explicit),
+                "{id}"
+            );
+        }
+    }
+    fs::write(root.join("src/lib.rs"), "// other").unwrap();
+    git(
+        &root,
+        &[
+            "commit",
+            "-am",
+            "unbound",
+            "-m",
+            "Decapod-Checkpoint: bind-2",
+        ],
+    );
+    let commit = git(&root, &["rev-parse", "HEAD"]);
+    let p = obs::project_source_provenance(&root, &trace_query(&commit, "src/lib.rs")).unwrap();
+    assert!(
+        !p.links
+            .iter()
+            .any(|l| l.commit_sha.as_ref() == Some(&commit)
+                && l.link_class == obs::ProvenanceLinkClass::Explicit
+                && l.relationship_kind != "contribution")
+    );
+}
+
+#[test]
+fn source_provenance_scan_coverage_and_cursor_fences() {
+    let (_tmp, root, _) = init_fixture_repo();
+    fs::copy(root.join("src/lib.rs"), root.join("src/copy.rs")).unwrap();
+    git(&root, &["add", "src/copy.rs"]);
+    git(&root, &["commit", "-m", "copy"]);
+    let head = git(&root, &["rev-parse", "HEAD"]);
+    let mut q = trace_query(&head, "src/lib.rs");
+    q.limit = 1;
+    let read = |q: &obs::SourceProvenanceQuery| obs::project_source_provenance(&root, q).unwrap();
+    assert_eq!(read(&q).coverage.decisions.unwrap().state, "missing_table");
+    let write = |sql: &str| {
+        let db_path = root.join(".decapod/data/decapod.db");
+        let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+        conn.execute_batch(sql).unwrap()
+    };
+    write("CREATE TABLE decisions(id TEXT PRIMARY KEY)");
+    assert_eq!(read(&q).coverage.decisions.unwrap().state, "query_failed");
+    write(
+        "DROP TABLE decisions; CREATE TABLE decisions(id TEXT PRIMARY KEY, question_text TEXT, chosen_label TEXT, rationale TEXT, user_note TEXT, actor TEXT, created_at TEXT)",
+    );
+    for n in [0, 255, 256, 257] {
+        if n > 0 {
+            write(&format!(
+                "DELETE FROM decisions; WITH RECURSIVE seq(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM seq WHERE i<{n}) INSERT INTO decisions SELECT printf('d-%03d',i),'question','answer',CASE WHEN i=257 THEN 'src/lib.rs' ELSE 'neutral' END,'','actor','1' FROM seq"
+            ));
+        }
+        let mut full = q.clone();
+        full.limit = 64;
+        let p = read(&full);
+        let c = p.coverage.decisions.unwrap();
+        assert_eq!(c.scanned, n.min(256));
+        assert_eq!(c.truncated, n == 257);
+        assert_eq!(c.state == "complete", n <= 256);
+        assert!(!p.links.iter().any(|l| l.relationship_kind == "decision"));
+    }
+    write("UPDATE decisions SET rationale='src/lib.rs' WHERE id='d-001'");
+    q.cursor = read(&q).pagination.next_cursor;
+    assert!(q.cursor.is_some());
+    let mut changed = q.clone();
+    changed.limit = 3;
+    assert!(!read(&changed).pagination.restart_required);
+    for change in ["path", "range", "budget", "content"] {
+        let mut altered = q.clone();
+        match change {
+            "path" => altered.path = "src/copy.rs".into(),
+            "range" => altered.line_start = Some(1),
+            "budget" => altered.max_commits_scanned = 3,
+            _ => write("UPDATE decisions SET rationale='src/lib.rs new basis' WHERE id='d-001'"),
+        }
+        assert!(read(&altered).pagination.restart_required, "{change}");
+    }
+    write("UPDATE decisions SET question_text=NULL WHERE id='d-001'");
+    q.cursor = None;
+    assert_eq!(read(&q).coverage.decisions.unwrap().malformed, 1);
+}
+
+#[test]
+fn source_provenance_compact_receipt_and_mismatch() {
+    let (_tmp, root, _) = init_fixture_repo();
+    let mut doc: serde_json::Value =
+        serde_json::from_slice(&fs::read(root.join(GOVERNANCE_PATH)).unwrap()).unwrap();
+    let original: ValidationReceipt =
+        serde_json::from_value(doc["sections"]["validation"].clone()).unwrap();
+    let read = |doc: &serde_json::Value| {
+        fs::write(root.join(GOVERNANCE_PATH), serde_json::to_vec(doc).unwrap()).unwrap();
+        git(&root, &["commit", "-am", "receipt"]);
+        let sha = git(&root, &["rev-parse", "HEAD"]);
+        let q = trace_query(&sha, "src/lib.rs");
+        let p = obs::project_source_provenance(&root, &q).unwrap();
+        assert!(!p.applicability.grants_current_readiness);
+        assert_eq!(p.applicability.historical_proof_passed, None);
+        p.applicability.receipt.unwrap()
+    };
+    let compact = |r: ValidationReceipt| {
+        let mut v = serde_json::to_value(r).unwrap();
+        v.as_object_mut().unwrap().remove("validation_epoch");
+        v["epoch_ref"] = json!("ep_01");
+        v
+    };
+    doc["sections"]["validation"] = compact(original.clone());
+    let t = doc["sections"]["trajectory"].as_object_mut().unwrap();
+    t.remove("original_intent");
+    t.remove("derived_intent");
+    let receipt = read(&doc);
+    assert_eq!(receipt.outcome, Some(true));
+    assert_eq!(receipt.run_matches, Some(true));
+    assert_eq!(
+        receipt.candidate.as_deref(),
+        Some(original.git_revision.as_str())
+    );
+    // A legacy outcome does not say which validation ran.
+    assert_eq!(receipt.scope, None);
+
+    // The command, check, phase and epoch travel together in the exact
+    // hash-bound trajectory. A later document cannot relabel that receipt.
+    let mut t: TrajectoryArtifact = decapod::core::trajectory::load_trajectory_cookie(&root)
+        .unwrap()
+        .unwrap();
+    t.current_phase = Some("project_prerequisites".into());
+    t.declared_commands
+        .push("decapod govern project-check".into());
+    t.next_transitions = vec!["decapod validate".into()];
+    t.checks.push(decapod::core::trajectory::TrajectoryCheck {
+        name: "decapod govern project-check".into(),
+        status: decapod::core::trajectory::TrajectoryCheckStatus::Passed,
+    });
+    t.evidence
+        .push("project_prerequisites epoch ep_01 completed with zero failures".into());
+    let t = t.with_recomputed_hash().unwrap();
+    doc["sections"]["trajectory"] = serde_json::to_value(&t).unwrap();
+    // A receipt cannot embed the ID of the commit that will store it.
+    // Freeze the tested candidate first and independently identify it from Git.
+    doc["sections"]
+        .as_object_mut()
+        .unwrap()
+        .remove("validation");
+    fs::write(
+        root.join(GOVERNANCE_PATH),
+        serde_json::to_vec(&doc).unwrap(),
+    )
+    .unwrap();
+    git(&root, &["commit", "-am", "freeze project check inputs"]);
+    let mut r = original;
+    r.git_revision = git(&root, &["rev-parse", "HEAD"]);
+    r.trajectory_artifact_hash = Some(t.artifact_hash.clone());
+    doc["sections"]["validation"] = compact(r.with_recomputed_hash().unwrap());
+    let scoped = read(&doc);
+    assert_eq!(scoped.run_matches, Some(true));
+    assert_eq!(scoped.scope.as_deref(), Some("project_prerequisites"));
+    assert_eq!(scoped.outcome, Some(true));
+    let tested = git(&root, &["rev-parse", "HEAD^"]);
+    assert_eq!(scoped.candidate.as_deref(), Some(tested.as_str()));
+    assert_ne!(tested, git(&root, &["rev-parse", "HEAD"]));
+    let prior = obs::project_source_provenance(&root, &trace_query(&tested, "src/lib.rs")).unwrap();
+    assert!(!prior.applicability.historical_proof_receipt_present);
+    assert_eq!(prior.applicability.historical_proof_passed, None);
+    assert!(!prior.applicability.grants_current_readiness);
+
+    doc["sections"]["trajectory"]["current_phase"] = json!("publication_readiness");
+    let forged = read(&doc);
+    assert_eq!(forged.run_matches, Some(false));
+    assert_eq!(forged.scope, None);
+    let mut stale = t.clone();
+    stale.evidence = vec!["project_prerequisites epoch ep_02 completed with zero failures".into()];
+    let stale = stale.with_recomputed_hash().unwrap();
+    let mut wrong_epoch = r.clone();
+    wrong_epoch.trajectory_artifact_hash = Some(stale.artifact_hash.clone());
+    doc["sections"]["trajectory"] = serde_json::to_value(&stale).unwrap();
+    doc["sections"]["validation"] = compact(wrong_epoch.with_recomputed_hash().unwrap());
+    let unrelated = read(&doc);
+    assert_eq!(unrelated.run_matches, Some(true));
+    assert_eq!(unrelated.scope, None);
+
+    doc["sections"]["trajectory"] = serde_json::to_value(&t).unwrap();
+    r.trajectory_run_id = Some("other".into());
+    doc["sections"]["validation"] = compact(r.with_recomputed_hash().unwrap());
+    assert_eq!(read(&doc).run_matches, Some(false));
+    r.status = "failed".into();
+    r.fail_count = 1;
+    doc["sections"]["validation"] = compact(r.with_recomputed_hash().unwrap());
+    assert_eq!(read(&doc).outcome, Some(false));
+    doc["sections"]["validation"]["receipt_hash"] = json!("malformed");
+    assert_eq!(read(&doc).integrity, Some(false));
+    doc["sections"]["validation"]["epoch_ref"] = json!("missing");
+    assert_eq!(read(&doc).state, "invalid_reference");
+}
+
+#[test]
+fn work_claim_trajectory_is_scoped_to_observed_store() {
+    // Isolate CWD without touching parallel tests. The historical task ID and even
+    // the run ID collide, so neither is evidence that the stores match.
+    if let Some(other) = std::env::var_os("TEST_CLAIM_OTHER_PROJECT") {
+        let get = |project: &Path| {
+            decapod::core::todo::get_work_claim(&project.join(".decapod/data"), "task_01")
+                .unwrap()
+                .unwrap()
+                .trajectory_id
+        };
+        assert_eq!(get(Path::new(".")).as_deref(), Some("run_01"));
+        assert_eq!(get(Path::new(&other)), None);
+        return;
+    }
+    let (_first, here, _) = init_fixture_repo();
+    let (_second, other, _) = init_fixture_repo();
+    let out = Command::new(std::env::current_exe().unwrap())
+        .current_dir(here)
+        .env("TEST_CLAIM_OTHER_PROJECT", other)
+        .args([
+            "--exact",
+            "work_claim_trajectory_is_scoped_to_observed_store",
+            "--nocapture",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(String::from_utf8_lossy(&out.stdout).contains("1 passed"));
 }

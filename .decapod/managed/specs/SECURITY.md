@@ -5,6 +5,21 @@
 - **Fail-closed AAL2 step-up & delegator revocation (`auth_step_up`, `require_aal2`, `auth_verify_revocation`)**: Elevated AAL2 assurance automatically downgrades back to `aal1` upon bounded window expiry (`AUTH_AAL2_REQUIRED`). Any observed advancement in principal or delegating-human/SCIM revocation epochs, explicit subject revocation, or session expiry fails closed (`AUTH_PRINCIPAL_REVOKED` / `AUTH_SESSION_EXPIRED`) and immediately deletes local session custody and bound DPoP key material; unavailable revocation feeds fail closed (`AUTH_REVOCATION_UNAVAILABLE`) for active sessions.
 - **Zero plaintext secret leakage & physical zero-write read-only boundary (`assert_output_clean`, `parse_remote_policy_snapshot`, `src/decapod/lib.rs`)**: All CLI, JSON, RPC, and human outputs are screened against forbidden secret keys and token canaries; remote effective-config snapshots containing plaintext secret values or JWTs fail closed with `EFFECTIVE_CONFIG_SECRET_LEAK_REJECTED` (`decapod.secret.ref.v1` carries slot names only). Read-only `auth status`, `auth whoami`, `config effective`, and their RPC equivalents incur zero filesystem writes and zero network egress in local-first mode.
 
+## Historical evidence read boundaries
+
+A checkpoint identifier in text, a Git author, a recorded status and an
+assignment each have different scopes. Source traces keep free-text
+decision mentions provisional. Cursors contain an offset and digest
+without raw decision text. Work-claim details allow bounded identifiers
+and recorded SHA-256 digests only. Treat these digests as sensitive
+metadata under the enclosing artifact's access policy. Equal task and run
+identifiers across repositories never establish shared custody. Treat filenames
+as literal data. Reject padded selectors and withhold contribution links when
+Git returns incomplete records or malformed object IDs.
+A receipt hash alone cannot attest to a phase stored in a different section.
+Verify the run ID, recomputed trajectory hash and exact project-check epoch.
+Never infer a publication decision from a legacy validation label.
+
 ## Deterministic Verification Lane Anti-Self-Authorization, Provider Fail-Closed & Non-Conflation Boundaries (#2380, #2381, #2382)
 
 - **Fail-closed anti-self-authorization (`src/decapod/core/deterministic_verification.rs::evaluate_verification_run`, `run_verification_obligation_with_provider`)**:
@@ -1880,8 +1895,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8eeb29cf31b41e4f5da5744fee541f7d0110056f15d94207078cc4e6df5cabb6`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `8fe9357b990a8473c49ce2c9a6212d742c147b87a3941950943b9d4ef83063e9`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
