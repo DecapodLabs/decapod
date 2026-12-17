@@ -1094,6 +1094,15 @@
         "tests/validate_termination.rs",
         "tests/workbranch_governance.rs"
       ]
+    },
+    "K5": {
+      "statement": "Work-claim reports persisted expiration and release independently of cleared owners or deadlines. Only the active peer retains current custody.",
+      "falsifier": "The CLI discards a persisted terminal lifecycle, retains a holder after expiry or release, or loses the independently active peer.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/todo.rs",
+        "tests/entrypoint_correctness.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1209,6 +1218,15 @@
         "tests/validate_termination.rs",
         "tests/workbranch_governance.rs"
       ]
+    },
+    {
+      "id": "linked-session-lifecycle",
+      "summary": "test(claim): compare linked-session custody with persisted lease transitions",
+      "input_digest": "sha256:56be42ba1ddf39f095f8a4c6ea18e503993616a87be584f3438a5001f78f47cf",
+      "proof_refs": [
+        "src/decapod/core/todo.rs",
+        "tests/entrypoint_correctness.rs"
+      ]
     }
   ],
   "intents": {
@@ -1252,33 +1270,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified that only project prerequisites produce tracked receipts. Their epoch and command travel in the canonical trajectory and its existing digest. Full candidate readiness stays external.",
-          "reviewed_code_fingerprint": "383e641c37197df3b68cb2ff3bdcf597d51997a1df19a25077d06746fd3384dc",
-          "reviewed_diff_fingerprint": "1a0e894040520b0d189e82adda699a95b1850a3efad51070ef43d8f5269d4642",
+          "reason": "The new test reads the existing task table and the public CLI independently. No new data source, state transition or actor association is introduced.",
+          "reviewed_code_fingerprint": "fe9c3ea21c0767c46d674cb990f137066ef9b7c910c02b9bd32a2e52d6ce3e9c",
+          "reviewed_diff_fingerprint": "79986fdd8e337b4111b8651678e800458aaab01f13272a3e1ef29b73c337545f",
           "spec_material_hash": "e78668cf1ddec69624f69a77a6dee63e976ad12b41abc1b52e2ae06b6167b830"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The CLI records the actual project check and phase. Source traces report optional scope for the exact bound run, preserving v1 receipt bytes and legacy outcome diagnostics.",
-          "reviewed_code_fingerprint": "383e641c37197df3b68cb2ff3bdcf597d51997a1df19a25077d06746fd3384dc",
-          "reviewed_diff_fingerprint": "1a0e894040520b0d189e82adda699a95b1850a3efad51070ef43d8f5269d4642",
-          "spec_material_hash": "fd824db365ba71ce4588d2ca276b102832366e9d2b9b927472ca44b8f5eab714"
+          "reason": "Documented that observed expiry and release survive cleared deadlines. The linked-worktree test compares both lifecycle and generation to persisted observations.",
+          "reviewed_code_fingerprint": "fe9c3ea21c0767c46d674cb990f137066ef9b7c910c02b9bd32a2e52d6ce3e9c",
+          "reviewed_diff_fingerprint": "79986fdd8e337b4111b8651678e800458aaab01f13272a3e1ef29b73c337545f",
+          "spec_material_hash": "5b8e639f2cc9a2ee020183ad94b48929958dae2005d49347252401b8d4246bfe"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The stale epoch recovery now names the actual command. A separate publication check is still needed after prerequisites, and release projections must match the candidate evaluator.",
-          "reviewed_code_fingerprint": "383e641c37197df3b68cb2ff3bdcf597d51997a1df19a25077d06746fd3384dc",
-          "reviewed_diff_fingerprint": "1a0e894040520b0d189e82adda699a95b1850a3efad51070ef43d8f5269d4642",
+          "reason": "The real CLI fixture covers expiry, reacquisition and release. Operation and recovery paths remain identical. A retained generation never renews or restores an owner.",
+          "reviewed_code_fingerprint": "fe9c3ea21c0767c46d674cb990f137066ef9b7c910c02b9bd32a2e52d6ce3e9c",
+          "reviewed_diff_fingerprint": "79986fdd8e337b4111b8651678e800458aaab01f13272a3e1ef29b73c337545f",
           "spec_material_hash": "53c5749c13dbc9812b514b1cce5acd7a0bdf99d8c6406a53edb8af08121021a9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The source reader recomputes trajectory and receipt hashes before exposing a project prerequisite scope. Missing scope and altered phase or epoch cannot establish readiness or authority.",
-          "reviewed_code_fingerprint": "383e641c37197df3b68cb2ff3bdcf597d51997a1df19a25077d06746fd3384dc",
-          "reviewed_diff_fingerprint": "1a0e894040520b0d189e82adda699a95b1850a3efad51070ef43d8f5269d4642",
+          "reason": "Expiry clears only the affected assignment, preserving the active peer. Explicit release clears both. The test checks cleared holders and deadlines separately from retained lifecycle history.",
+          "reviewed_code_fingerprint": "fe9c3ea21c0767c46d674cb990f137066ef9b7c910c02b9bd32a2e52d6ce3e9c",
+          "reviewed_diff_fingerprint": "79986fdd8e337b4111b8651678e800458aaab01f13272a3e1ef29b73c337545f",
           "spec_material_hash": "052adfb1cbe763dba8a8c796d64bd736625e18360213851248907ed66d591596"
         }
       ],
@@ -1290,14 +1308,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797447011Z"
+      "updated_at": "1797480066Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Read-only observations only. No task mutation, no new authorities or historical readiness."
       ],
-      "artifact_hash": "sha256:e74e0bc3eddf073684618dd6ee8f87784d601f4de9db8a835e1592d0ff5067b0",
+      "artifact_hash": "sha256:ffff500007f9383886b16a29c03eff48819f27c9b4799d27982f64b2b43ac068",
       "checks": [
         {
           "name": "baseline_inherited_context",
@@ -1337,6 +1355,18 @@
         },
         {
           "name": "historical_checkpoint_and_receipt",
+          "status": "passed"
+        },
+        {
+          "name": "linked_session_after",
+          "status": "passed"
+        },
+        {
+          "name": "linked_session_before",
+          "status": "failed"
+        },
+        {
+          "name": "linked_session_formatting",
           "status": "passed"
         },
         {
@@ -1400,7 +1430,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "Verify accepted comparison, release projections and publication material",
+      "current_phase": "Verify linked session expiry and explicit release",
       "custody": {
         "events": [
           {
@@ -1505,10 +1535,17 @@
             "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
             "kind": "trajectory_step_recorded",
             "sequence": 16
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:17",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 17
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 16,
+        "next_sequence": 17,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9Z1ZX9NMN3B2X85N37KD27J": {
@@ -1775,6 +1812,28 @@
                 ],
                 "sequence": 16,
                 "validation_findings": []
+              },
+              {
+                "action": "Verify linked session expiry and explicit release",
+                "command": "cargo test --locked --offline --test entrypoint_correctness -- test_expired_linked_session_preserves_other_worktree_custody --exact --test-threads=1",
+                "custody_event_id": "event:17",
+                "observations": [
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/work_claim.rs",
+                  "tests/entrypoint_correctness.rs",
+                  "On 691d4dcca the CLI correctly returned expired for the cleared expired lease, contradicting the old unspecified expectation. The corrected regression compares persisted lifecycle and generation for expiry, the active peer and both explicit releases. The raw no-lifecycle fallback remains unchanged."
+                ],
+                "proof_refs": [
+                  "linked_session_before",
+                  "linked_session_after",
+                  "linked_session_formatting"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 17,
+                "validation_findings": []
               }
             ]
           }
@@ -1783,6 +1842,7 @@
       "declared_commands": [
         "cargo fmt --all -- --check",
         "cargo test --lib core::work_claim",
+        "cargo test --locked --offline --test entrypoint_correctness -- test_expired_linked_session_preserves_other_worktree_custody --exact --test-threads=1",
         "cargo test --locked --offline --test observability_projections -- --test-threads=2",
         "cargo test --locked --offline --test observability_projections -- source_provenance_compact_receipt_and_mismatch --exact --test-threads=1",
         "cargo test --locked --offline --test workbranch_governance --test validate_termination --test observability_projections --no-fail-fast -- successful_validation_issues_new_bound_receipt_after_template_generation validate_json_reports_self_heal_and_structured_summary source_provenance --test-threads=1",
@@ -1799,6 +1859,7 @@
         "Before the change, project-check returned publication_ready=false but all five command, check, phase and transition assertions failed against the resulting trajectory. It incorrectly declared a full validation and added publish.",
         "Before the reader correction both literal-path and message-boundary cases failed. Afterward all 26 observation tests passed, including both regressions, canonical receipts, cursor changes, CLI and RPC. The earlier failure is recorded in the previous trajectory steps.",
         "Final receipt test independently freezes the prior candidate, compares the recorded revision with the Git parent and reads the earlier tree without importing the later receipt. The focused native run disabled debug symbols and optimization for the application crate.",
+        "On 691d4dcca the CLI correctly returned expired for the cleared expired lease, contradicting the old unspecified expectation. The corrected regression compares persisted lifecycle and generation for expiry, the active peer and both explicit releases. The raw no-lifecycle fallback remains unchanged.",
         "On e9b7fbe, the work_claim_trajectory_is_scoped_to_observed_store regression returned run_01 instead of None in a second synthetic repository. Check canonical store identity before attaching the caller's run. Recheck concurrent reassignment with a deterministic second connection.",
         "Reproduced with v0.193.2 in disposable history. Unbound child inherited parent task and status-only success.",
         "The 24 observation, 6 datastore, 33 selected library and 2 lease integration cases passed locally. The validation workflow found a stale codebase attestation after the one-file test cleanup. Refreshing the managed fingerprints and rerunning full validation.",
@@ -1812,7 +1873,9 @@
       "inspected_files": [
         "src/decapod/core/governance_document.rs",
         "src/decapod/core/observability_projections/source_provenance.rs",
+        "src/decapod/core/todo.rs",
         "src/decapod/core/validate.rs",
+        "src/decapod/core/work_claim.rs",
         "src/decapod/validation_scope.rs"
       ],
       "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
@@ -1832,6 +1895,7 @@
         "src/decapod/core/todo.rs",
         "src/decapod/core/work_claim.rs",
         "src/decapod/lib.rs",
+        "tests/entrypoint_correctness.rs",
         "tests/lease_fencing_consistency_1935.rs",
         "tests/observability_projections.rs",
         "tests/unit/core/dactyl_todo_tests.rs",

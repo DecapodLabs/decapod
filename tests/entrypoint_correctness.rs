@@ -688,27 +688,34 @@ fn test_expired_linked_session_preserves_other_worktree_custody() {
         observed["item"].clone()
     };
     let db = decapod::core::db::Connection::open(repo.join(".decapod/data/decapod.db")).unwrap();
-    let persisted_lease = |id: &str| -> (Option<String>, String) {
+    let persisted_lease = |id: &str| -> (Option<String>, String, i64) {
         db.query_row(
-            "SELECT lease_expires_at, lease_lifecycle FROM tasks WHERE id = ?1",
+            "SELECT lease_expires_at, lease_lifecycle, lease_generation FROM tasks WHERE id = ?1",
             [id],
-            |row| Ok((row.get(0)?, row.get(1)?)),
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )
         .unwrap()
     };
-    assert_eq!(persisted_lease(&expired_id), (None, "expired".into()));
-    let (peer_deadline, peer_lifecycle) = persisted_lease(&peer_id);
+    let (deadline, lifecycle, generation) = persisted_lease(&expired_id);
+    assert_eq!(deadline, None);
+    assert_eq!(lifecycle, "expired");
+    let (peer_deadline, peer_lifecycle, peer_generation) = persisted_lease(&peer_id);
     assert!(peer_deadline.is_some());
     assert_eq!(peer_lifecycle, "claimed");
 
-    let released = claim(&expired_id);
-    assert!(released["agent"].is_null());
-    assert!(released["lease_expires_at"].is_null());
-    assert_eq!(released["lease_state"], "unspecified");
+    // Clearing a deadline does not erase the recorded reason custody ended.
+    let expired = claim(&expired_id);
+    assert!(expired["agent"].is_null());
+    assert!(expired["lease_expires_at"].is_null());
+    assert_eq!(expired["lease_state"], "expired");
+    assert_eq!(expired["lease_lifecycle"], lifecycle);
+    assert_eq!(expired["lease_generation"], generation);
     let peer = claim(&peer_id);
     assert_eq!(peer["agent"], actor);
     assert!(!peer["lease_expires_at"].is_null());
     assert_eq!(peer["lease_state"], "active");
+    assert_eq!(peer["lease_lifecycle"], peer_lifecycle);
+    assert_eq!(peer["lease_generation"], peer_generation);
 
     invoke(&repo, &["todo", "claim", "--id", &expired_id]);
     assert_eq!(owner(&expired_id), actor);
@@ -716,11 +723,15 @@ fn test_expired_linked_session_preserves_other_worktree_custody() {
     assert_eq!(owner(&expired_id), "");
     assert_eq!(owner(&peer_id), "");
     for id in [&expired_id, &peer_id] {
-        assert_eq!(persisted_lease(id), (None, "released".into()));
+        let (deadline, lifecycle, generation) = persisted_lease(id);
+        assert_eq!(deadline, None);
+        assert_eq!(lifecycle, "released");
         let revoked = claim(id);
         assert!(revoked["agent"].is_null());
         assert!(revoked["lease_expires_at"].is_null());
-        assert_eq!(revoked["lease_state"], "unspecified");
+        assert_eq!(revoked["lease_state"], "released");
+        assert_eq!(revoked["lease_lifecycle"], lifecycle);
+        assert_eq!(revoked["lease_generation"], generation);
     }
 }
 
