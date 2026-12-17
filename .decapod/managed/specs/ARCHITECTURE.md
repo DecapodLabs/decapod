@@ -1,3 +1,16 @@
+## Full-Payload, Session-Bound Ed25519 DPoP Request Signing & Dactyl Transport Binding (#2041)
+
+- **Versioned `decapod_req` v1 integrity & deterministic verification (`src/decapod/core/cloud_dpop.rs`)**:
+  - Introduces `DpopRequestIntegrity` (`version = 1`, `target_sha256`, `body_sha256`, optional immutable `scope`), `DpopSigningRequest`, `DpopFullRequest`, `DpopRequestExpectation`, `DpopReplayGuard` (bounded deterministic `BTreeMap` `jti` replay cache with skew-window expiry eviction), and `verify_dpop_request_proof`.
+  - Normalizes canonical origin and `htu` authority (lowercasing scheme/host, stripping default `:443`/`:80` ports, rejecting userinfo/whitespace/control characters) and computes `dpop_target_sha256` (`SHA-256(canonical_htu [+ "?" + query])`) and `dpop_body_sha256` (`SHA-256(exact_body_bytes)`) identically to `dactyl-db 0.29.0::RequestProofIntegrity`.
+  - Extends `DeviceKeyMaterial::{sign_dpop_request_proof, sign_dpop_proof_with_integrity}` and `VerifiedDpopClaims.decapod_req`, performing constant-time comparison across `jkt`, `ath`, `target_sha256`, and `body_sha256` and recording `jti` in `DpopReplayGuard` strictly after cryptographic and claim checks succeed.
+- **Least-authority `DeviceDpopSigner` & `ContainerBrokerDpopSigner` (`src/decapod/core/cloud_dpop.rs`, `src/decapod/core/container_signer.rs`)**:
+  - `scoped_device_dpop_signer` binds `DeviceDpopSigner` to exact `bound_origin`, immutable `bound_repository`, active session `expected_ath` (without retaining raw token bytes), `require_request_integrity = true`, and `require_session_binding = true`, consuming finalized `dactyl_db::RequestProofInput::request_integrity()` digests and never returning `RequestProof::bearer()`.
+  - `ContainerSignRequest` adds optional `request_integrity: Option<DpopRequestIntegrity>`, forwarded by `ContainerBrokerDpopSigner` over the Unix socket; `ContainerSignerPolicy::sign_request` enforces audience pinning (`CONTAINER_SIGNER_AUDIENCE_MISMATCH`), session `ath` anti-substitution (`CONTAINER_SIGNER_SESSION_MISMATCH`), immutable `decapod_req.scope == allowed_repository` (`CONTAINER_SIGNER_WRONG_REPOSITORY`), version/digest validation (`CONTAINER_SIGNER_INVALID_INTEGRITY`), and mandatory integrity + session binding on `FIRST_PARTY_CLOUD_ORIGIN` (`CONTAINER_SIGNER_INTEGRITY_REQUIRED`, `CONTAINER_SIGNER_SESSION_REQUIRED`).
+- **Fail-closed Decapod→Dactyl transport handoff (`src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_proof.rs`, `src/decapod/core/dactyl.rs`, `src/decapod/core/error.rs`)**:
+  - `resolve_request_proof_signer_for_bearer` fails closed with `CloudAuthErrorCode::DeviceProofRequired` before network I/O when `FIRST_PARTY_CLOUD_ORIGIN`, strict policy, or a `dpc_at_` token lacks a device signing key or encounters a `DECAPOD_CLOUD_AUTH_SCHEME=bearer` downgrade attempt.
+  - `cloud_client::{enroll_device_raw, exchange_device_session_raw, refresh_device_session_with_connector, resolve_operational_session, revoke}`, `DactylProofControlTransport::from_storage_context`, and `DactylBridge::from_storage_context` attach scoped signers alongside `CloudConnector::with_strict_request_proof()` so Dactyl enforces fail-closed anti-downgrade across initial requests and `401 use_dpop_nonce` retries while preserving first-login PKCE/OAuth bootstrap and local SQLite routes.
+
 ## Enterprise Authentication & Read-Only Effective Config Architecture (#2483)
 
 - **Core engine (`src/decapod/core/enterprise_auth.rs`, exported via `src/decapod/core/mod.rs`)**:
@@ -2783,8 +2796,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5ab427ab05fb07d4145bf5fdd763bf8e57f456faeb5eca5a6a8f6e1a2713cad2`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `54c03ab8f07f6154a7daa8ea606cd26beb6686f06948ee40dd402fdcbe80d760`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

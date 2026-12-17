@@ -1,3 +1,15 @@
+## Full-Payload Session-Bound DPoP Signer, Verifier, and Error Contracts (#2041)
+
+- **DPoP signing & deterministic verification Rust APIs (`src/decapod/core/cloud_dpop.rs`)**:
+  - Exports `DPOP_REQUEST_INTEGRITY_VERSION` (`1`), `MAX_DPOP_REPLAY_CACHE_ENTRIES` (`4096`), `MAX_DPOP_SCOPE_LEN` (`256`), `FIRST_PARTY_CLOUD_ORIGIN` (`"https://api.decapodlabs.ai"`), `DpopRequestIntegrity::{version_1, from_request, from_dactyl, with_scope, validate}`, `DpopSigningRequest`, `DpopFullRequest`, `DpopRequestExpectation`, `DpopReplayGuard::{new, with_capacity, check_and_record}`, `dpop_target_sha256`, `dpop_body_sha256`, `validate_base64url_sha256`, `validate_dpop_scope`, `canonical_origin`, `is_first_party_cloud_origin`, `url_matches_bound_origin`, `DeviceKeyMaterial::{sign_dpop_request_proof, sign_dpop_proof_with_integrity}`, and `verify_dpop_request_proof` (returning `VerifiedDpopClaims` including `decapod_req: Option<DpopRequestIntegrity>`).
+  - Exports least-authority signer builders on `DeviceDpopSigner` and `ContainerBrokerDpopSigner` (`with_bound_origin`, `with_repository_scope`, `with_expected_access_token`, `with_expected_ath`, `with_strict_request_integrity`, `with_strict_session_binding`) plus `scoped_device_dpop_signer`, `requires_strict_request_proof`, and fail-closed `resolve_request_proof_signer_for_bearer`.
+- **Container signer IPC extension (`src/decapod/core/container_signer.rs`)**:
+  - Extends `ContainerSignRequest` with backward-compatible `#[serde(default, skip_serializing_if = "Option::is_none")] pub request_integrity: Option<DpopRequestIntegrity>` and structured denial codes `CONTAINER_SIGNER_AUDIENCE_MISMATCH`, `CONTAINER_SIGNER_INVALID_ATH`, `CONTAINER_SIGNER_SESSION_MISMATCH`, `CONTAINER_SIGNER_SESSION_REQUIRED`, `CONTAINER_SIGNER_INVALID_INTEGRITY`, and `CONTAINER_SIGNER_INTEGRITY_REQUIRED`.
+- **Typed cloud auth error codes (`src/decapod/core/error.rs::CloudAuthErrorCode`, `src/decapod/core/cloud_client.rs::diagnostic_for_status_code`)**:
+  - Adds `DeviceProofRequired`, `DpopBodyMismatch`, `DpopTargetMismatch`, `DpopRequestIntegrityMismatch`, `DpopRequestIntegrityRequired`, `InvalidRequestIntegrity`, `DpopOriginMismatch`, `DpopScopeMismatch`, and `DpopSessionBindingRequired` mapped to actionable `CloudAuthDiagnostic` guidance.
+- **Verification suites (`tests/unit/core/cloud_dpop_tests.rs`, `tests/unit/core/container_signer_tests.rs`, `tests/cloud_dpop_full_payload_2041.rs`, `tests/cloud_dpop_e2e_1878.rs`)**:
+  - Covers unit roundtrips, empty vs JSON body digests, query/path/method/body/ath/jkt/scope/skew/replay/version negative controls, Unix-socket container signer enforcement, and real loopback wire verification across Dactyl `CloudConnector` (`control_request_with_attempt`, `revoke_session`, `DeviceRefresh`, `401 use_dpop_nonce` retry, `RequestProof::bearer()` anti-downgrade, `DactylBridge`, `DactylProofControlTransport`, and local SQLite preservation).
+
 ## Enterprise Auth & Read-Only Effective Config CLI, RPC, and Docs Contracts (#2483)
 
 - **CLI surfaces (`src/decapod/cli.rs::AuthCli`, `AuthCommand`, `ConfigCli`, `ConfigCommand`, `src/decapod/lib.rs::run_auth_command`, `run_config_command`)**:
@@ -3410,8 +3422,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5ab427ab05fb07d4145bf5fdd763bf8e57f456faeb5eca5a6a8f6e1a2713cad2`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `54c03ab8f07f6154a7daa8ea606cd26beb6686f06948ee40dd402fdcbe80d760`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

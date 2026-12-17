@@ -7,7 +7,10 @@
 //! repository scope, actor identity, device revocation, and target origin on
 //! every signing request.
 
-use crate::core::cloud_dpop::{DeviceKeyMaterial, DeviceKeyStore, dpop_access_token_hash};
+use crate::core::cloud_dpop::{
+    DeviceKeyMaterial, DeviceKeyStore, DpopRequestIntegrity, DpopSigningRequest, canonical_origin,
+    dpop_access_token_hash, is_first_party_cloud_origin, validate_base64url_sha256,
+};
 use crate::core::error::DecapodError;
 use serde::{Deserialize, Serialize};
 use std::io::{BufRead, BufReader, Write};
@@ -83,6 +86,8 @@ pub struct ContainerSignRequest {
     pub aud: Option<String>,
     #[serde(default)]
     pub access_token_sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub request_integrity: Option<DpopRequestIntegrity>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -289,6 +294,92 @@ impl ContainerSignerPolicy {
             );
         }
 
+        if let Some(aud) = req.aud.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+            let aud_matches = canonical_origin(aud)
+                .ok()
+                .zip(canonical_origin(allowed_origin).ok())
+                .is_some_and(|(a, b)| a == b);
+            if !aud_matches {
+                return deny(
+                    "CONTAINER_SIGNER_AUDIENCE_MISMATCH",
+                    "container signer refused DPoP audience outside the bound Cloud origin",
+                );
+            }
+        }
+
+        let strict_first_party = is_first_party_cloud_origin(allowed_origin);
+        let bound_ath = self
+            .access_token_digest
+            .as_deref()
+            .and_then(|tok| dpop_access_token_hash(tok).ok());
+        let requested_ath = match req
+            .access_token_sha256
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            Some(raw) => {
+                if strict_first_party || req.request_integrity.is_some() {
+                    if let Err(err) = validate_base64url_sha256("access_token_sha256", raw) {
+                        return deny("CONTAINER_SIGNER_INVALID_ATH", &err.to_string());
+                    }
+                } else if raw.len() > 256 || !raw.bytes().all(|b| b.is_ascii_graphic()) {
+                    return deny(
+                        "CONTAINER_SIGNER_INVALID_ATH",
+                        "access_token_sha256 must be printable ASCII without whitespace or control characters",
+                    );
+                }
+                if let Some(expected) = bound_ath.as_deref()
+                    && raw != expected
+                {
+                    return deny(
+                        "CONTAINER_SIGNER_SESSION_MISMATCH",
+                        "container signer refused signature for a substituted session token (ath)",
+                    );
+                }
+                Some(raw.to_string())
+            }
+            None => None,
+        };
+        let ath_value = requested_ath.or(bound_ath);
+        if strict_first_party && ath_value.is_none() {
+            return deny(
+                "CONTAINER_SIGNER_SESSION_REQUIRED",
+                "first-party signed Cloud origin requires an active session access-token hash (ath)",
+            );
+        }
+
+        let signed_integrity = match &req.request_integrity {
+            Some(integrity) => {
+                if let Err(err) = integrity.validate() {
+                    return deny("CONTAINER_SIGNER_INVALID_INTEGRITY", &err.to_string());
+                }
+                if let Some(scope) = integrity.scope.as_deref()
+                    && scope != self.allowed_repository
+                {
+                    return deny(
+                        "CONTAINER_SIGNER_WRONG_REPOSITORY",
+                        "decapod_req.scope does not match the container signer's bound repository",
+                    );
+                }
+                match integrity.clone().with_scope(&self.allowed_repository) {
+                    Ok(bound) => Some(bound),
+                    Err(err) => {
+                        return deny("CONTAINER_SIGNER_INVALID_INTEGRITY", &err.to_string());
+                    }
+                }
+            }
+            None => {
+                if strict_first_party {
+                    return deny(
+                        "CONTAINER_SIGNER_INTEGRITY_REQUIRED",
+                        "first-party signed Cloud origin requires finalized decapod_req target/body digests",
+                    );
+                }
+                None
+            }
+        };
+
         let loaded_key;
         let key = match key_override {
             Some(k) => k,
@@ -317,19 +408,15 @@ impl ContainerSignerPolicy {
             }
         };
 
-        let ath_value = req.access_token_sha256.clone().or_else(|| {
-            self.access_token_digest
-                .as_deref()
-                .and_then(|tok| dpop_access_token_hash(tok).ok())
-        });
-        match key.sign_dpop_proof_with_ath(
-            &req.method,
-            &req.url,
-            ath_value.as_deref(),
-            req.nonce.as_deref(),
-            req.aud.as_deref(),
-            Some(now_secs),
-        ) {
+        match key.sign_dpop_proof_with_integrity(&DpopSigningRequest {
+            method: &req.method,
+            url: &req.url,
+            ath: ath_value.as_deref(),
+            nonce: req.nonce.as_deref(),
+            audience: req.aud.as_deref(),
+            request_integrity: signed_integrity.as_ref(),
+            now_secs: Some(now_secs),
+        }) {
             Ok(proof) => ContainerSignResponse {
                 ok: true,
                 code: None,
