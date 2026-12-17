@@ -683,6 +683,12 @@ pub(crate) fn diagnostic_for_status_code(
             "The pending sign-in can no longer be completed.",
             RESTART,
         ),
+        "device_proof_required" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::KeyLost,
+            "Strict request proof policy requires an active local device proof signer.",
+            "Retry with an enrolled device key or run `decapod cloud login --restart`.",
+        )
+        .with_error_code(CloudAuthErrorCode::DpopProofRequired),
         "invalid_dpop_proof"
         | "use_dpop_nonce"
         | "dpop_replay"
@@ -1834,6 +1840,74 @@ pub fn local_session_ready_for_workspace(_project_root: &Path) -> Result<bool, D
     Ok(false)
 }
 
+/// Attach a DPoP `RequestProofSigner` to human-bearer `AccountOperation`
+/// connectors when strict first-party request proof policy is active (`#2499`).
+///
+/// Uses the container signer broker when configured, then any locally enrolled
+/// device key for `scope`, and otherwise generates an ephemeral in-memory
+/// Ed25519 key without writing an unenrolled key into `DeviceKeyStore`.
+#[cfg(feature = "supabase-cloud")]
+fn attach_account_request_proof_signer(
+    connector: dactyl_db::CloudConnector,
+    project_root: &Path,
+    scope: &str,
+) -> Result<dactyl_db::CloudConnector, DecapodError> {
+    let connector = connector.with_device_gateway();
+    if !connector.requires_request_proof() {
+        return Ok(connector);
+    }
+    if let Ok(socket) = std::env::var("DECAPOD_CONTAINER_SIGNER_SOCKET") {
+        let trimmed = socket.trim();
+        if !trimmed.is_empty() {
+            let repo = std::env::var("DECAPOD_CONTAINER_SIGNER_REPO")
+                .ok()
+                .filter(|v| !v.trim().is_empty())
+                .unwrap_or_else(|| scope.to_string());
+            let agent_id = std::env::var("DECAPOD_AGENT_ID")
+                .ok()
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+                .unwrap_or_else(|| "container".to_string());
+            let signer: std::sync::Arc<dyn dactyl_db::RequestProofSigner> =
+                std::sync::Arc::new(crate::core::cloud_dpop::ContainerBrokerDpopSigner::new(
+                    std::path::PathBuf::from(trimmed),
+                    repo,
+                    agent_id,
+                ));
+            return Ok(connector.with_proof_signer(signer));
+        }
+    }
+    let key_store = crate::core::cloud_dpop::DeviceKeyStore::for_project(
+        connector.origin(),
+        scope,
+        project_root,
+    )?;
+    let key = match key_store.load()? {
+        Some(existing) => existing,
+        None => crate::core::cloud_dpop::DeviceKeyMaterial::generate(
+            crate::core::cloud_dpop::DeviceKeyStorageBackend::PrivateFile0600,
+        )?,
+    };
+    let signer: std::sync::Arc<dyn dactyl_db::RequestProofSigner> =
+        std::sync::Arc::new(crate::core::cloud_dpop::DeviceDpopSigner::new(key));
+    Ok(connector.with_proof_signer(signer))
+}
+
+#[cfg(feature = "supabase-cloud")]
+fn attach_account_request_proof_signer_for_guard(
+    connector: dactyl_db::CloudConnector,
+    project_root: &Path,
+    guard: &SessionGuard,
+    identity: &RepositoryIdentity,
+) -> Result<dactyl_db::CloudConnector, DecapodError> {
+    let scope = guard
+        .device_session_repository()
+        .ok()
+        .flatten()
+        .unwrap_or_else(|| identity.canonical_name.clone());
+    attach_account_request_proof_signer(connector, project_root, &scope)
+}
+
 #[cfg(feature = "supabase-cloud")]
 pub(crate) fn with_admin_session<T, F>(
     project_root: &Path,
@@ -1850,7 +1924,8 @@ where
 {
     let (connector, mut guard, discover_meta) =
         acquire_with_metadata(project_root, identity, false)?;
-    let connector = connector.with_device_gateway();
+    let connector =
+        attach_account_request_proof_signer_for_guard(connector, project_root, &guard, identity)?;
     let bearer = guard
         .state()
         .session
@@ -2003,7 +2078,12 @@ fn connect_for_journey(
         acquire_for_journey(project_root, identity, restart, contributor)?;
     let state = guard.state().clone();
     let human_session = state.session.as_ref().ok_or_else(restart_required)?.clone();
-    let control_connector = connector.clone().with_device_gateway();
+    let control_connector = attach_account_request_proof_signer_for_guard(
+        connector.clone(),
+        project_root,
+        &guard,
+        identity,
+    )?;
     let result = route_project(
         &control_connector,
         &guard,
@@ -2082,7 +2162,8 @@ pub fn projects(
     operation: crate::core::cloud_project::Operation,
 ) -> Result<crate::core::cloud_project::ProjectOutput, DecapodError> {
     let (connector, mut guard) = acquire(project_root, identity, false)?;
-    let connector = connector.with_device_gateway();
+    let connector =
+        attach_account_request_proof_signer_for_guard(connector, project_root, &guard, identity)?;
     let bearer = guard
         .state()
         .session
@@ -2224,7 +2305,12 @@ pub fn status_live(
         })?;
     let (connector, discover_meta) = CloudConnector::discover_with_metadata(&origin)
         .map_err(|error| transport_error_for_read(error, Some(&identity.canonical_name)))?;
-    let connector = attach_read_retry_budget(connector).with_device_gateway();
+    let connector = attach_account_request_proof_signer_for_guard(
+        attach_read_retry_budget(connector),
+        project_root,
+        &guard,
+        identity,
+    )?;
     let mut warnings = crate::core::propodus::warnings_from_cloud_metadata(&discover_meta);
     let selected =
         crate::core::cloud_project::route(&connector, &guard, &session.access_token, identity)?;
@@ -2330,7 +2416,12 @@ pub fn devices(
             })?;
         let (connector, discover_meta) = CloudConnector::discover_with_metadata(&origin)
             .map_err(|error| transport_error_for_read(error, Some(&identity.canonical_name)))?;
-        let connector = attach_read_retry_budget(connector).with_device_gateway();
+        let connector = attach_account_request_proof_signer_for_guard(
+            attach_read_retry_budget(connector),
+            project_root,
+            &guard,
+            identity,
+        )?;
         warnings.extend(crate::core::propodus::warnings_from_cloud_metadata(
             &discover_meta,
         ));
@@ -2503,9 +2594,13 @@ fn enroll_device_raw(
     identity: &RepositoryIdentity,
     label: &str,
 ) -> Result<serde_json::Value, DpopStepError> {
-    let challenge = connector
-        .clone()
-        .with_device_gateway()
+    let challenge_connector = attach_account_request_proof_signer(
+        connector.clone(),
+        project_root,
+        &identity.canonical_name,
+    )
+    .map_err(DpopStepError::Decapod)?;
+    let challenge = challenge_connector
         .account_request(
             dactyl_db::AccountOperation::DeviceChallenge,
             &serde_json::json!({
@@ -2538,7 +2633,15 @@ fn enroll_device_raw(
         project_root,
     )
     .map_err(DpopStepError::Decapod)?;
-    let key = std::sync::Arc::new(key_store.load_or_create().map_err(DpopStepError::Decapod)?);
+    let existing_key = key_store.load().map_err(DpopStepError::Decapod)?;
+    let should_persist_key = existing_key.is_none();
+    let key = std::sync::Arc::new(match existing_key {
+        Some(existing) => existing,
+        None => crate::core::cloud_dpop::DeviceKeyMaterial::generate(
+            crate::core::cloud_dpop::DeviceKeyStorageBackend::PrivateFile0600,
+        )
+        .map_err(DpopStepError::Decapod)?,
+    });
     let signer = std::sync::Arc::new(
         crate::core::cloud_dpop::DeviceDpopSigner::from_arc_with_audience(
             std::sync::Arc::clone(&key),
@@ -2568,6 +2671,11 @@ fn enroll_device_raw(
             None,
         )
         .map_err(DpopStepError::Dactyl)?;
+    if should_persist_key {
+        key_store
+            .save(key.as_ref())
+            .map_err(DpopStepError::Decapod)?;
+    }
     if let Some(device_key_id) = response
         .get("device_key_id")
         .or_else(|| response.pointer("/device_key/id"))
@@ -2685,6 +2793,7 @@ fn resolve_operational_session(
     }
     if crate::core::cloud_dpop::cloud_auth_scheme_override() == Some("bearer")
         && !crate::core::cloud_dpop::is_dpop_access_token(&human_session.access_token)
+        && !connector.requires_request_proof()
     {
         return Ok((connector.clone(), human_session.clone()));
     }
@@ -2711,7 +2820,8 @@ fn resolve_operational_session(
         ));
     }
 
-    let strict_dpop = crate::core::cloud_dpop::cloud_auth_scheme_override() == Some("dpop");
+    let strict_dpop = crate::core::cloud_dpop::cloud_auth_scheme_override() == Some("dpop")
+        || connector.requires_request_proof();
     let key_store = crate::core::cloud_dpop::DeviceKeyStore::for_project(
         connector.origin(),
         &routed.canonical_name,
@@ -2823,14 +2933,17 @@ fn resolve_operational_session(
                 ));
             }
             Err(DpopStepError::Dactyl(err)) => {
-                if err.adapter_kind() == Some(dactyl_db::AdapterErrorKind::NotFound) && !strict_dpop
+                let is_unenrolled_device_error = matches!(
+                    err.adapter_code(),
+                    Some("device_not_enrolled" | "device_key_not_found" | "invalid_dpop_proof")
+                );
+                if !is_unenrolled_device_error
+                    && err.adapter_kind() == Some(dactyl_db::AdapterErrorKind::NotFound)
+                    && !strict_dpop
                 {
                     return Ok((connector.clone(), human_session.clone()));
                 }
-                if !matches!(
-                    err.adapter_code(),
-                    Some("device_not_enrolled" | "device_key_not_found" | "invalid_dpop_proof")
-                ) {
+                if !is_unenrolled_device_error {
                     return Err(transport_error_for_repository(
                         err,
                         Some(&routed.canonical_name),
@@ -2955,7 +3068,12 @@ pub fn connect_control(
         acquire_for_journey(project_root, identity, false, contributor)?;
     let state = guard.state().clone();
     let human_session = state.session.as_ref().ok_or_else(restart_required)?.clone();
-    let control_connector = connector.clone().with_device_gateway();
+    let control_connector = attach_account_request_proof_signer_for_guard(
+        connector.clone(),
+        project_root,
+        &guard,
+        identity,
+    )?;
     let result = route_project(
         &control_connector,
         &guard,
@@ -3104,7 +3222,12 @@ pub(crate) fn connect_existing_read_only(
     }
     let human_session = state.session.as_ref().ok_or_else(restart_required)?.clone();
     let contributor = uses_contributor_admission(project_root);
-    let control_connector = connector.clone().with_device_gateway();
+    let control_connector = attach_account_request_proof_signer_for_guard(
+        connector.clone(),
+        project_root,
+        &guard,
+        identity,
+    )?;
     let result = route_project(
         &control_connector,
         &guard,
@@ -3151,10 +3274,12 @@ pub fn request_mfa_step_up(
     project_root: &Path,
     identity: &RepositoryIdentity,
 ) -> Result<serde_json::Value, DecapodError> {
-    let _ = project_root;
+    let connector = attach_account_request_proof_signer(
+        connector.clone(),
+        project_root,
+        &identity.canonical_name,
+    )?;
     connector
-        .clone()
-        .with_device_gateway()
         .account_request(
             dactyl_db::AccountOperation::DeviceStepUp,
             &serde_json::json!({
@@ -3334,7 +3459,12 @@ pub fn revoke(
                     "Run `decapod cloud login` first, or use `--session-logout` / `--local-only`.",
                 )
             })?;
-            connector = connector.with_device_gateway();
+            connector = attach_account_request_proof_signer_for_guard(
+                connector,
+                project_root,
+                &guard,
+                identity,
+            )?;
             operation = "revoke_all";
             (
                 human_session.access_token,
@@ -3353,7 +3483,12 @@ pub fn revoke(
                     "Run `decapod cloud login` first, or use `--session-logout` / `--local-only`.",
                 )
             })?;
-            connector = connector.with_device_gateway();
+            connector = attach_account_request_proof_signer_for_guard(
+                connector,
+                project_root,
+                &guard,
+                identity,
+            )?;
             operation = "revoke_key";
             let target_key_id = requested_device_id
                 .filter(|t| existing_jkt.as_deref() != Some(*t))
@@ -3896,5 +4031,568 @@ mod cloud_admin_client_tests {
                 "retired /admin in {generated}"
             );
         }
+    }
+
+    #[test]
+    fn device_proof_required_maps_to_key_lost_and_preserves_ready_session() {
+        let diag = diagnostic_for_status_code("device_proof_required", Some("DecapodLabs/decapod"))
+            .expect("device_proof_required diagnostic");
+        assert_eq!(diag.status, CloudAuthStatus::KeyLost);
+        assert_eq!(diag.error_code_str(), Some("dpop_proof_required"));
+
+        let temp = tempfile::TempDir::new().expect("tempdir");
+        let repo_root = temp.path().join("repo");
+        let xdg_root = temp.path().join("xdg");
+        std::fs::create_dir_all(&repo_root).expect("repo dir");
+        std::fs::create_dir_all(&xdg_root).expect("xdg dir");
+        assert!(
+            std::process::Command::new("git")
+                .args(["init", "-q"])
+                .current_dir(&repo_root)
+                .status()
+                .expect("git init")
+                .success()
+        );
+
+        let _env_guard = StrictTestEnvGuard::set(&[
+            ("XDG_DATA_HOME", Some(xdg_root.to_str().unwrap())),
+            ("DECAPOD_CLOUD_KEYSTORE_POLICY", Some("file")),
+            ("DECAPOD_CONTAINER_SIGNER_SOCKET", None),
+        ]);
+
+        let store =
+            SessionStore::for_project(FIRST_PARTY_CLOUD_ORIGIN, "DecapodLabs/decapod", &repo_root)
+                .expect("session store");
+        let mut guard = store.lock(LOCK_TIMEOUT).expect("lock");
+        let mut ready = SessionState::default();
+        ready.phase = Phase::Ready;
+        ready.session = Some(Session {
+            access_token: fake_jwt(serde_json::json!({ "sub": "u1", "aal": "aal2" })),
+            refresh_token: Some("refresh_fixture".into()),
+            expires_at: now() + 3600,
+        });
+        guard.replace(ready).expect("seed ready session");
+
+        let preflight_err = transport_error_for_read(
+            DactylError::Adapter {
+                kind: AdapterErrorKind::Authentication,
+                code: Some("device_proof_required".into()),
+                message: "local preflight: operation requires a DPoP proof signer".into(),
+            },
+            Some("DecapodLabs/decapod"),
+        );
+        let res: Result<(), DecapodError> = account_result(&mut guard, Err(preflight_err));
+        match res {
+            Err(DecapodError::CloudAuth(err_diag)) => {
+                assert_eq!(err_diag.status, CloudAuthStatus::KeyLost);
+                assert_eq!(err_diag.error_code_str(), Some("dpop_proof_required"));
+            }
+            other => panic!("expected CloudAuth KeyLost, got {other:?}"),
+        }
+        assert_eq!(
+            guard.state().phase,
+            Phase::Ready,
+            "local device_proof_required preflight failure must not wipe a valid saved human session"
+        );
+        assert!(guard.state().session.is_some());
+
+        // First-party origin defaults to strict request proof and attaches an
+        // ephemeral signer without writing an unenrolled key to DeviceKeyStore.
+        let cfg =
+            dactyl_db::SupabaseRpcConfig::v1(FIRST_PARTY_CLOUD_ORIGIN, "sb_publishable_fixture");
+        let first_party = dactyl_db::CloudConnector::with_config(cfg).expect("connector");
+        assert!(first_party.requires_request_proof());
+        let attached =
+            attach_account_request_proof_signer(first_party, &repo_root, "DecapodLabs/decapod")
+                .expect("attach strict account signer");
+        assert!(attached.requires_request_proof());
+        let key_store = crate::core::cloud_dpop::DeviceKeyStore::for_project(
+            FIRST_PARTY_CLOUD_ORIGIN,
+            "DecapodLabs/decapod",
+            &repo_root,
+        )
+        .expect("key store");
+        assert!(
+            key_store.load().expect("load").is_none(),
+            "ephemeral pre-enrollment account proof must not persist an unenrolled device key"
+        );
+    }
+
+    static STRICT_TEST_ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    struct StrictTestEnvGuard {
+        _lock: std::sync::MutexGuard<'static, ()>,
+        saved: Vec<(&'static str, Option<std::ffi::OsString>)>,
+    }
+
+    impl StrictTestEnvGuard {
+        fn set(vars: &[(&'static str, Option<&str>)]) -> Self {
+            let lock = STRICT_TEST_ENV_LOCK
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
+            let mut saved = Vec::with_capacity(vars.len());
+            for (key, value) in vars {
+                saved.push((*key, std::env::var_os(key)));
+                unsafe {
+                    match value {
+                        Some(v) => std::env::set_var(key, v),
+                        None => std::env::remove_var(key),
+                    }
+                }
+            }
+            Self { _lock: lock, saved }
+        }
+    }
+
+    impl Drop for StrictTestEnvGuard {
+        fn drop(&mut self) {
+            for (key, value) in self.saved.drain(..).rev() {
+                unsafe {
+                    match value {
+                        Some(v) => std::env::set_var(key, v),
+                        None => std::env::remove_var(key),
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn strict_request_proof_account_ops_and_cold_start_enrollment_round_trip() {
+        use std::collections::BTreeMap;
+        use std::io::{Read, Write};
+        use std::net::TcpListener;
+        use std::sync::atomic::{AtomicBool, Ordering};
+        use std::sync::{Arc, Mutex};
+
+        const REPO: &str = "DecapodLabs/strict-proof-fixture";
+        const CHALLENGE_ID: &str = "11111111-1111-4111-8111-111111111111";
+        const DEVICE_KEY_ID: &str = "22222222-2222-4222-8222-222222222222";
+
+        struct ServerState {
+            origin: String,
+            human_jwt: String,
+            fail_challenge_with_mfa: bool,
+            require_dpop_on_account_ops: bool,
+            nonce_challenges_issued: usize,
+            enrolled_jkt: Option<String>,
+            verified_paths: Vec<String>,
+        }
+
+        let human_jwt = fake_jwt(serde_json::json!({ "sub": "user-2499", "aal": "aal2" }));
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind loopback");
+        listener.set_nonblocking(true).expect("nonblocking");
+        let origin = format!("http://{}", listener.local_addr().unwrap());
+
+        let state = Arc::new(Mutex::new(ServerState {
+            origin: origin.clone(),
+            human_jwt: human_jwt.clone(),
+            fail_challenge_with_mfa: true,
+            require_dpop_on_account_ops: true,
+            nonce_challenges_issued: 0,
+            enrolled_jkt: None,
+            verified_paths: Vec::new(),
+        }));
+        let stop = Arc::new(AtomicBool::new(false));
+        let state_bg = Arc::clone(&state);
+        let stop_bg = Arc::clone(&stop);
+
+        let server_handle = std::thread::spawn(move || {
+            while !stop_bg.load(Ordering::SeqCst) {
+                let Ok((mut stream, _)) = listener.accept() else {
+                    std::thread::sleep(Duration::from_millis(5));
+                    continue;
+                };
+                let _ = stream.set_nonblocking(false);
+                let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+                let mut bytes = Vec::new();
+                let body_start = loop {
+                    let mut buf = [0u8; 4096];
+                    let Ok(n) = stream.read(&mut buf) else {
+                        break 0;
+                    };
+                    if n == 0 {
+                        break 0;
+                    }
+                    bytes.extend_from_slice(&buf[..n]);
+                    if let Some(pos) = bytes.windows(4).position(|w| w == b"\r\n\r\n") {
+                        break pos + 4;
+                    }
+                };
+                if body_start == 0 {
+                    continue;
+                }
+                let header_raw = String::from_utf8_lossy(&bytes[..body_start]).to_string();
+                let mut headers = BTreeMap::new();
+                for line in header_raw.lines().skip(1) {
+                    if let Some((k, v)) = line.split_once(':') {
+                        headers.insert(k.trim().to_ascii_lowercase(), v.trim().to_string());
+                    }
+                }
+                let content_len: usize = headers
+                    .get("content-length")
+                    .and_then(|v| v.parse().ok())
+                    .unwrap_or(0);
+                while bytes.len() < body_start + content_len {
+                    let mut buf = [0u8; 4096];
+                    let Ok(n) = stream.read(&mut buf) else {
+                        break;
+                    };
+                    if n == 0 {
+                        break;
+                    }
+                    bytes.extend_from_slice(&buf[..n]);
+                }
+                let first_line = header_raw.lines().next().unwrap_or("");
+                let mut parts = first_line.split_whitespace();
+                let method = parts.next().unwrap_or("POST");
+                let path = parts.next().unwrap_or("");
+                let auth = headers.get("authorization").cloned().unwrap_or_default();
+                let dpop = headers.get("dpop").cloned();
+                let now_secs = now();
+
+                let mut st = state_bg.lock().unwrap();
+                let expected_url = format!("{}{}", st.origin, path);
+                let expected_auth = if path.ends_with("/device-revoke") {
+                    format!("DPoP {}", st.human_jwt)
+                } else {
+                    format!("Bearer {}", st.human_jwt)
+                };
+                let mut extra_headers = String::new();
+
+                let (status, resp) = if auth != expected_auth {
+                    (401, serde_json::json!({"error": {"code": "invalid_token"}}))
+                } else if !st.require_dpop_on_account_ops
+                    && path == "/functions/v1/decapod-onboarding/device-challenge"
+                    && dpop.is_none()
+                {
+                    (
+                        200,
+                        serde_json::json!({
+                            "version": 1,
+                            "challenge_id": CHALLENGE_ID,
+                            "nonce": "strict-challenge-nonce-2499",
+                            "audience": st.origin,
+                        }),
+                    )
+                } else if let Some(proof_jwt) = dpop.as_deref() {
+                    let expected_nonce = if path.ends_with("/device-enroll") {
+                        Some("strict-challenge-nonce-2499")
+                    } else {
+                        None
+                    };
+                    let expected_aud = if path.ends_with("/device-enroll") {
+                        Some(st.origin.as_str())
+                    } else {
+                        None
+                    };
+                    match crate::core::cloud_dpop::verify_dpop_proof(
+                        proof_jwt,
+                        method,
+                        &expected_url,
+                        Some(&st.human_jwt),
+                        expected_nonce,
+                        expected_aud,
+                        now_secs,
+                    ) {
+                        Err(err) => (
+                            401,
+                            serde_json::json!({
+                                "error": {
+                                    "code": "invalid_dpop_proof",
+                                    "message": err.to_string(),
+                                }
+                            }),
+                        ),
+                        Ok(claims) => {
+                            st.verified_paths.push(path.to_string());
+                            match path {
+                                "/functions/v1/decapod-onboarding/account-status" => (
+                                    200,
+                                    serde_json::json!({
+                                        "version": 1,
+                                        "account_id": "00000000-0000-4000-8000-000000000404",
+                                        "project_id": REPO,
+                                        "repository": REPO,
+                                        "organization_id": "00000000-0000-4000-8000-000000000001",
+                                        "status": "active",
+                                        "backend_authorized": true,
+                                    }),
+                                ),
+                                "/functions/v1/decapod-onboarding/device-challenge" => {
+                                    if st.fail_challenge_with_mfa {
+                                        (
+                                            403,
+                                            serde_json::json!({
+                                                "error": {"code": "mfa_step_up_required"}
+                                            }),
+                                        )
+                                    } else {
+                                        (
+                                            200,
+                                            serde_json::json!({
+                                                "version": 1,
+                                                "challenge_id": CHALLENGE_ID,
+                                                "nonce": "strict-challenge-nonce-2499",
+                                                "audience": st.origin,
+                                            }),
+                                        )
+                                    }
+                                }
+                                "/functions/v1/decapod-onboarding/device-enroll" => {
+                                    st.enrolled_jkt = Some(claims.jkt);
+                                    (
+                                        200,
+                                        serde_json::json!({
+                                            "version": 1,
+                                            "device_key_id": DEVICE_KEY_ID,
+                                        }),
+                                    )
+                                }
+                                "/functions/v1/decapod-onboarding/device-session" => {
+                                    if claims.nonce.as_deref() != Some("server-session-nonce-2499")
+                                    {
+                                        st.nonce_challenges_issued += 1;
+                                        extra_headers
+                                            .push_str("DPoP-Nonce: server-session-nonce-2499\r\n");
+                                        (
+                                            401,
+                                            serde_json::json!({
+                                                "error": {"code": "use_dpop_nonce"}
+                                            }),
+                                        )
+                                    } else if st.enrolled_jkt.as_deref()
+                                        != Some(claims.jkt.as_str())
+                                    {
+                                        (
+                                            404,
+                                            serde_json::json!({
+                                                "error": {"code": "device_key_not_found"}
+                                            }),
+                                        )
+                                    } else {
+                                        (
+                                            200,
+                                            serde_json::json!({
+                                                "version": 1,
+                                                "device_key_id": DEVICE_KEY_ID,
+                                                "token_type": "DPoP",
+                                                "access_token": "dpc_at_strict_fixture_2499",
+                                                "refresh_token": "dpc_rt_strict_fixture_2499",
+                                                "expires_in": 900,
+                                            }),
+                                        )
+                                    }
+                                }
+                                "/functions/v1/decapod-onboarding/device-step-up" => (
+                                    200,
+                                    serde_json::json!({
+                                        "version": 1,
+                                        "status": "step_up_required",
+                                    }),
+                                ),
+                                "/functions/v1/decapod-onboarding/device-revoke" => (
+                                    200,
+                                    serde_json::json!({
+                                        "version": 1,
+                                        "status": "revoked",
+                                    }),
+                                ),
+                                _ => (404, serde_json::json!({"error": {"code": "not_found"}})),
+                            }
+                        }
+                    }
+                } else {
+                    (
+                        401,
+                        serde_json::json!({"error": {"code": "dpop_proof_required"}}),
+                    )
+                };
+                drop(st);
+
+                let body_str = resp.to_string();
+                let raw = format!(
+                    "HTTP/1.1 {status} OK\r\nContent-Type: application/json\r\n{extra_headers}Content-Length: {}\r\nConnection: close\r\n\r\n{body_str}",
+                    body_str.len()
+                );
+                let _ = stream.write_all(raw.as_bytes());
+                let _ = stream.flush();
+            }
+        });
+
+        let temp = tempfile::TempDir::new().expect("tempdir");
+        let repo_root = temp.path().join("repo");
+        let xdg_root = temp.path().join("xdg");
+        std::fs::create_dir_all(&repo_root).expect("repo dir");
+        std::fs::create_dir_all(&xdg_root).expect("xdg dir");
+        assert!(
+            std::process::Command::new("git")
+                .args(["init", "-q"])
+                .current_dir(&repo_root)
+                .status()
+                .expect("git init")
+                .success()
+        );
+
+        let _env_guard = StrictTestEnvGuard::set(&[
+            ("XDG_DATA_HOME", Some(xdg_root.to_str().unwrap())),
+            ("DECAPOD_CLOUD_KEYSTORE_POLICY", Some("file")),
+            ("DECAPOD_CONTAINER_SIGNER_SOCKET", None),
+            // Must NOT downgrade strict-proof origins to bearer-only.
+            ("DECAPOD_CLOUD_AUTH_SCHEME", Some("bearer")),
+        ]);
+
+        let identity = RepositoryIdentity {
+            owner: "DecapodLabs".to_string(),
+            repository: "strict-proof-fixture".to_string(),
+            canonical_name: REPO.to_string(),
+            remote_url: "https://github.com/DecapodLabs/strict-proof-fixture.git".to_string(),
+        };
+        let cfg = dactyl_db::SupabaseRpcConfig::v1(&origin, "sb_publishable_fixture");
+        let connector = dactyl_db::CloudConnector::with_config(cfg)
+            .expect("connector")
+            .with_strict_request_proof();
+        assert!(connector.requires_request_proof());
+
+        let store = SessionStore::for_project(&origin, REPO, &repo_root).expect("store");
+        let mut guard = store.lock(LOCK_TIMEOUT).expect("lock");
+        let human_session = Session {
+            access_token: human_jwt.clone(),
+            refresh_token: Some("refresh_2499".to_string()),
+            expires_at: now() + 3600,
+        };
+        let mut seeded = SessionState::default();
+        seeded.phase = Phase::Ready;
+        seeded.session = Some(human_session.clone());
+        guard.replace(seeded).expect("seed session");
+
+        // 1. Cold-start route_project passes strict DPoP preflight and does not write an unenrolled key.
+        let control_connector = attach_account_request_proof_signer_for_guard(
+            connector.clone(),
+            &repo_root,
+            &guard,
+            &identity,
+        )
+        .expect("attach control signer");
+        let routed = route_project(
+            &control_connector,
+            &guard,
+            &human_session.access_token,
+            &identity,
+            false,
+        )
+        .expect("strict route_project must succeed");
+        assert_eq!(routed.canonical_name, REPO);
+
+        let key_store = crate::core::cloud_dpop::DeviceKeyStore::for_project(
+            &origin,
+            &routed.canonical_name,
+            &repo_root,
+        )
+        .expect("key store");
+        assert!(
+            key_store.load().expect("load").is_none(),
+            "route_project must not persist an unenrolled key"
+        );
+
+        // 2. Failed DeviceChallenge (MFA step-up) must pass strict DPoP preflight and leave key store clean.
+        let mfa_err = resolve_operational_session(
+            &connector,
+            &mut guard,
+            &repo_root,
+            &human_session,
+            &routed,
+        );
+        match mfa_err {
+            Err(DecapodError::CloudAuth(diag)) => {
+                assert_eq!(diag.status, CloudAuthStatus::MfaRequired);
+            }
+            other => panic!("expected MfaRequired from DeviceChallenge, got {other:?}"),
+        }
+        assert!(
+            key_store.load().expect("load").is_none(),
+            "failed DeviceChallenge must not persist an unenrolled key"
+        );
+
+        // 3. request_mfa_step_up passes strict DPoP preflight.
+        let step_up = request_mfa_step_up(&connector, &human_jwt, &repo_root, &identity)
+            .expect("strict request_mfa_step_up");
+        assert_eq!(step_up["status"], "step_up_required");
+        assert!(key_store.load().expect("load").is_none());
+
+        // 4. DeviceRevoke via attach_account_request_proof_signer works with no local key and leaves zero key behind.
+        let revoke_conn = attach_account_request_proof_signer(connector.clone(), &repo_root, REPO)
+            .expect("attach revoke signer");
+        let revoke_resp = revoke_conn
+            .account_request(
+                dactyl_db::AccountOperation::DeviceRevoke,
+                &serde_json::json!({"version": 1, "project_id": REPO, "action": "revoke_all", "revoke_all": true}),
+                &human_jwt,
+                None,
+            )
+            .expect("strict device-revoke");
+        assert_eq!(revoke_resp["status"], "revoked");
+        assert!(key_store.load().expect("load").is_none());
+
+        // 5. Complete cold-start DeviceChallenge -> DeviceEnroll -> DeviceSession (with nonce retry)
+        //    under strict proof even when DECAPOD_CLOUD_AUTH_SCHEME=bearer is set.
+        state.lock().unwrap().fail_challenge_with_mfa = false;
+        let (_active_connector, active_session) = resolve_operational_session(
+            &connector,
+            &mut guard,
+            &repo_root,
+            &human_session,
+            &routed,
+        )
+        .expect("strict cold-start enrollment + session exchange");
+        assert_eq!(active_session.access_token, "dpc_at_strict_fixture_2499");
+        let persisted = key_store
+            .load()
+            .expect("load persisted")
+            .expect("enrolled key must be persisted after DeviceEnroll succeeds");
+        assert_eq!(
+            state.lock().unwrap().enrolled_jkt.as_deref(),
+            Some(persisted.jkt.as_str())
+        );
+
+        let paths = state.lock().unwrap().verified_paths.clone();
+        assert!(paths.iter().any(|p| p.ends_with("/account-status")));
+        assert!(paths.iter().any(|p| p.ends_with("/device-challenge")));
+        assert!(paths.iter().any(|p| p.ends_with("/device-enroll")));
+        assert!(paths.iter().any(|p| p.ends_with("/device-session")));
+        assert!(paths.iter().any(|p| p.ends_with("/device-step-up")));
+        assert!(paths.iter().any(|p| p.ends_with("/device-revoke")));
+
+        // 6. Non-strict connector receiving 404 device_key_not_found on /device-session
+        //    must still fall through to enrollment instead of downgrading to bearer-only.
+        assert!(state.lock().unwrap().nonce_challenges_issued >= 1);
+        state.lock().unwrap().enrolled_jkt = None;
+        state.lock().unwrap().require_dpop_on_account_ops = false;
+        guard.clear_device_session().expect("clear sidecar");
+        let non_strict = dactyl_db::CloudConnector::with_config(dactyl_db::SupabaseRpcConfig::v1(
+            &origin,
+            "sb_publishable_fixture",
+        ))
+        .expect("non-strict connector");
+        assert!(!non_strict.requires_request_proof());
+        unsafe {
+            std::env::remove_var("DECAPOD_CLOUD_AUTH_SCHEME");
+        }
+        let (_re_conn, re_session) = resolve_operational_session(
+            &non_strict,
+            &mut guard,
+            &repo_root,
+            &human_session,
+            &routed,
+        )
+        .expect("non-strict re-enrollment after 404 device_key_not_found");
+        assert_eq!(re_session.access_token, "dpc_at_strict_fixture_2499");
+        assert_eq!(
+            state.lock().unwrap().enrolled_jkt.as_deref(),
+            Some(persisted.jkt.as_str())
+        );
+
+        stop.store(true, Ordering::SeqCst);
+        let _ = server_handle.join();
     }
 }
