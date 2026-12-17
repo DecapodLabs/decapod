@@ -89,6 +89,12 @@ offset under a fresh per-initialization HMAC key.
   - Updates `rpc::classify_failure` so `cursor_scope_mismatch` and `reference_redacted` map to `AuthorityRequired`, stale cursor/snapshot/generation/reference-expiry codes and `receipt_cursor_mismatch` map to `StaleState`, `reference_digest_mismatch` maps to `FailedProof`, `reference_not_found` maps to `InvalidInput`, and `capability_unsupported` maps to `Unsupported`, all with `retry_safe = false`.
   - Updates `cloud_proof::map_dactyl_control_error` to map all 12 portable codes into typed `CloudControlError` responses (`Conflict` 409, `EntitlementForbidden` 403, `InvalidRequest` 404/501).
 
+## Linux OverlayFS Kernel Mount-ID Scratch Retirement Guard (`src/decapod/core/workspace_gc/scratch_driver.rs`, `src/decapod/core/workspace_gc.rs`, #2396)
+
+- **Delegation-first `RunnerBackendDriver` wrapper (`OverlayFsAwareScratchDriver`, `OverlayFsAwareLocalScratchDriver`)**: `retire_scratch_via_dactyl_driver` executes through `dactyl_db::retire_owned_resource` backed by `OverlayFsAwareLocalScratchDriver`, which always delegates `inspect_target`, `stop_target`, `delete_target`, and `check_storage_headroom` to `dactyl_db::LocalScratchDriver` first. Any success or any refusal other than `RefusedPathBoundaryViolation` with `reason_code == "mount_crossing"` is returned untouched.
+- **Linux `statfs` + `SYS_statx` kernel mount-ID verification (`LinuxKernelMountInspector`, `KernelMountId`)**: Only on `target_os = "linux"`, when `LocalScratchDriver` refuses with `mount_crossing`, the wrapper checks `libc::statfs(canon_root).f_type == OVERLAYFS_SUPER_MAGIC` (`0x794c7630`) and queries `libc::syscall(libc::SYS_statx, AT_FDCWD, path, AT_SYMLINK_NOFOLLOW, ...)` using an explicit 256-byte UAPI `LinuxStatx` struct (glibc and musl portable). It prefers `STATX_MNT_ID_UNIQUE` (Linux 6.8+) and falls back to `STATX_MNT_ID` (Linux 5.8+), failing closed with `mount_crossing` on non-OverlayFS roots or when no kernel mount ID is returned.
+- **Full path, sidecar, scan, and post-order deletion re-verification**: On a verified OverlayFS root, the wrapper re-enforces authorized-root allowlist membership, absolute path and `..` traversal rejection, `.git` and `.dactyl-active.lock` protection, non-symlink `.dactyl-ownership.json` sidecar verification on the same kernel mount ID, iterative no-follow subtree scanning, and per-entry mount-ID verification immediately before unlinking files or removing directories. Refusal errors from `retire_scratch_via_dactyl_driver` preserve `raw_receipt.detail` and emit sanitized non-path mount diagnostics (`mount_boundary_diagnostic`).
+
 ## Cooperative Single-Candidate Wall-Clock Budget & Batched Ref Uniqueness in Workspace GC (#2281)
 
 - **Shared planning deadline & lazy context initialization (`src/decapod/core/workspace_gc.rs`)**: `run_gc_inner` and `run_gc_with_providers` compute one `started: Instant` and `deadline = deadline_from_options(started, options)` shared across `GitHubCliMergeProvider`, `collect_workspaces`, `evaluate_checkout_candidate`, `reclaim_build_scratch_candidate`, `evaluate_staleness_and_merge`, `verify_merge_checked`, `check_uniqueness_preservation`, `build_legacy_backfill_entry_until`, and `load_worktree_index_bounded`. `GitHubCliMergeProvider` resolves repository/base metadata lazily via `OnceLock`, and `collect_workspaces` initializes `CheckoutEvaluationContext` (worktrees, Local tasks, base branch, canonical refs) lazily on the first checkout candidate so pure scratch passes and short budgets do not spend wall-clock time on unused Git subprocesses.
@@ -2777,8 +2783,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4fe1d783d4a0a0e164cedca18d66482d4838f7c1af399cedfbe128e6cc8c41af`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (345 files), `tests/` (333 files)
+- Repository signal fingerprint: `ddbf880906cee692352eebeecdd5ec99ab749f6b32f1359a3fee3aa4b1729d71`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

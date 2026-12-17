@@ -1100,6 +1100,11 @@
       "id": "chk-1672-rebind-reviews",
       "summary": "Rebind canonical spec reviews against post-merge diff fingerprint for #1672",
       "input_digest": "sha256:90e9df765017129c5c879150fe07e86fb55f910e269e4b50798d0dfae28084f5"
+    },
+    {
+      "id": "chk-1672-merge-7dcfa7dd0",
+      "summary": "Merge origin/master (#2490 / #2396) and refresh 0.194.0 projections for #1672",
+      "input_digest": "sha256:706a0b4d3347fc6dbdf3290b37d16de4179ccfa0f6a313026c095cc2daa9d9e9"
     }
   ],
   "intents": {
