@@ -351,17 +351,40 @@ impl DactylBridge {
                             if crate::core::cloud_dpop::is_dpop_access_token(bearer) {
                                 connector = connector.with_device_gateway();
                             }
-                            if let Ok(cwd) = std::env::current_dir()
-                                && let Some(signer) =
-                                    crate::core::cloud_dpop::request_proof_signer_for_bearer(
-                                        connector.origin(),
-                                        &repository.canonical_name,
-                                        &cwd,
-                                        bearer,
+                            let strict_proof = connector.requires_request_proof()
+                                || crate::core::cloud_dpop::requires_strict_request_proof(
+                                    connector.origin(),
+                                    bearer,
+                                );
+                            let cwd = std::env::current_dir().map_err(|err| {
+                                if strict_proof {
+                                    DecapodError::CloudAuth(
+                                        CloudAuthDiagnostic::new(
+                                            CloudAuthStatus::KeyLost,
+                                            "Unable to determine working directory to locate enrolled device signing key.",
+                                            "Run from a valid repository checkout or re-enroll with `decapod cloud login --restart`.",
+                                        )
+                                        .with_error_code(
+                                            crate::core::error::CloudAuthErrorCode::DeviceProofRequired,
+                                        ),
                                     )
+                                } else {
+                                    DecapodError::IoError(err)
+                                }
+                            })?;
+                            if let Some(signer) =
+                                crate::core::cloud_dpop::resolve_request_proof_signer_for_bearer(
+                                    connector.origin(),
+                                    &repository.canonical_name,
+                                    &cwd,
+                                    bearer,
+                                    connector.requires_request_proof(),
+                                )?
                             {
-                                connector =
-                                    connector.with_device_gateway().with_proof_signer(signer);
+                                connector = connector
+                                    .with_device_gateway()
+                                    .with_strict_request_proof()
+                                    .with_proof_signer(signer);
                             }
                             connector.route(Some(bearer.to_owned()))
                         }
@@ -379,6 +402,18 @@ impl DactylBridge {
                     CloudDatastore::Supabase => {
                         #[cfg(feature = "supabase-cloud")]
                         {
+                            if crate::core::cloud_dpop::requires_strict_request_proof(uri, bearer) {
+                                return Err(DecapodError::CloudAuth(
+                                    CloudAuthDiagnostic::new(
+                                        CloudAuthStatus::Unauthorized,
+                                        "Unsigned raw Supabase route cannot satisfy required DPoP request signing.",
+                                        "Route signed Cloud requests through `CloudDatastore::Managed` with an enrolled device signing key (`decapod cloud login`).",
+                                    )
+                                    .with_error_code(
+                                        crate::core::error::CloudAuthErrorCode::DeviceProofRequired,
+                                    ),
+                                ));
+                            }
                             dactyl_db::DatastoreRoute::supabase(uri, Some(bearer.to_string()))
                         }
                         #[cfg(not(feature = "supabase-cloud"))]

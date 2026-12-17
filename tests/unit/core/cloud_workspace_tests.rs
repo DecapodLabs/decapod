@@ -847,6 +847,7 @@ fn two_distinct_uuid_routed_projects_cannot_exchange_device_signer_scope() {
             nonce: None,
             aud: None,
             access_token_sha256: None,
+            request_integrity: None,
         },
     )
     .expect("socket call succeeds");
@@ -874,6 +875,7 @@ fn two_distinct_uuid_routed_projects_cannot_exchange_device_signer_scope() {
             nonce: None,
             aud: None,
             access_token_sha256: None,
+            request_integrity: None,
         },
     )
     .expect("socket call returns structured denial");
@@ -896,6 +898,7 @@ fn two_distinct_uuid_routed_projects_cannot_exchange_device_signer_scope() {
             nonce: None,
             aud: None,
             access_token_sha256: None,
+            request_integrity: None,
         },
     )
     .expect("socket call returns structured denial");

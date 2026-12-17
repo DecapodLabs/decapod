@@ -1,3 +1,11 @@
+## Full-Payload, Session-Bound Ed25519 DPoP Request Signing & Dactyl Transport Handoff (#2041)
+
+Extends Decapod's enrolled per-device Ed25519 DPoP signer, host container signer broker, deterministic request verifier, and Decapod-to-Dactyl transport boundary so every protected Cloud request carries one fresh cryptographic proof bound to the active human-authenticated device session and the exact finalized outbound HTTP request, with zero static client secrets and zero new Cargo dependencies:
+
+- **Full finalized request binding (`src/decapod/core/cloud_dpop.rs`, `DpopRequestIntegrity`)**: Preserves mandatory RFC 9449 DPoP claims (`htm`, `htu`, `ath`, `iat`, `jti`, `nonce`, `aud`) and adds the versioned `decapod_req` v1 application extension (`version: 1`, `target_sha256` covering canonical target + exact serialized query, `body_sha256` covering exact serialized outbound body bytes including empty bodies, and optional immutable repository `scope`), matching `dactyl-db 0.29.0` (`RequestProofIntegrity`, companion public contract Dactyl `#167`) byte-for-byte.
+- **Least-authority local & container signing (`DeviceDpopSigner`, `ContainerBrokerDpopSigner`, `src/decapod/core/container_signer.rs`)**: Constrains signers to exact normalized origin, immutable repository scope, active session `ath`, and finalized `decapod_req` digests so neither agents nor containers can sign foreign origins, swap repository scopes, substitute another user's session token, or extract private key material.
+- **Fail-closed anti-downgrade with preserved bootstrap & offline flows (`src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_proof.rs`, `src/decapod/core/dactyl.rs`)**: Refuses unsigned `Bearer` downgrade or silent fallback when targeting `FIRST_PARTY_CLOUD_ORIGIN` (`https://api.decapodlabs.ai`), active `dpc_at_` device sessions, or strict DPoP mode (`CloudAuthErrorCode::DeviceProofRequired`), while preserving existing working first-login OAuth/PKCE bootstrap routes and local/offline SQLite operation. Client and loopback wire tests verify Decapod→Dactyl proof construction and refusal semantics; independent hosted server enforcement remains separately scoped.
+
 ## Enterprise Workforce & Non-Human Agent Authentication and Read-Only Effective Config (#2483)
 
 Provides vendor-neutral enterprise workforce and non-human agent authentication (`decapod auth`) alongside a thin, strictly read-only effective runtime configuration view (`decapod config effective`) so operators and coding agents running Decapod gain cryptographic principal identity, instant revocation enforcement, and visibility into active repository and backend policy without turning Decapod into an administrative console:
@@ -1813,16 +1821,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 753 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (346), `tests/` (333)
-- Core modules: 199 | Workflows: 10 | Integration targets: 214
+- Tracked significant codebase files: 754 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (346), `tests/` (334)
+- Core modules: 199 | Workflows: 10 | Integration targets: 215
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8eeb29cf31b41e4f5da5744fee541f7d0110056f15d94207078cc4e6df5cabb6`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `174cff631c145aef5b54680c69bd47e972aab76cd967e19a6608a12f0248426d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

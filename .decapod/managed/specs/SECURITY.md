@@ -1,3 +1,15 @@
+## Full-Payload, Session-Bound DPoP Request Integrity & Anti-Downgrade Invariants (#2041)
+
+- **Cryptographic full-request binding with zero static client secrets (`src/decapod/core/cloud_dpop.rs`)**:
+  - Every DPoP proof minted via `DeviceDpopSigner` or `ContainerBrokerDpopSigner` binds Ed25519 proof-of-possession over RFC 9449 claims (`typ = "dpop+jwt"`, `alg = "EdDSA"`, public-only OKP `jwk` with private JWK parameters rejected, `jti`, `htm`, `htu`, `iat` within `±300s`, `ath`, `nonce`, `aud`) together with version-1 `decapod_req` (`version = 1`, `target_sha256` over canonical target and exact serialized query, `body_sha256` over exact finalized outbound body bytes including empty `b""`, and immutable repository `scope`). Zero static client secrets or shared signing keys exist (`INV-ZERO-PLAINTEXT-SECRETS`).
+  - `verify_dpop_request_proof` uses constant-time comparisons for `jkt`, `ath`, `target_sha256`, and `body_sha256`, rejects unsupported `decapod_req` versions or malformed base64url SHA-256 digests fail-closed, and records accepted `jti` values in bounded `DpopReplayGuard` only after full cryptographic and claim verification succeeds so forged proofs cannot poison the replay cache.
+- **Least-authority signer & container broker confinement (`src/decapod/core/cloud_dpop.rs`, `src/decapod/core/container_signer.rs`)**:
+  - `DeviceDpopSigner` enforces exact canonical origin matching (`dpop_origin_mismatch` blocking suffix, port, scheme, and userinfo smuggling), active session `ath` pinning (`dpop_ath_mismatch`, `dpop_session_binding_required`), immutable repository scope stamping, and mandatory finalized `decapod_req` digests (`dpop_request_integrity_required`).
+  - `ContainerSignerPolicy::sign_request` refuses foreign audiences (`CONTAINER_SIGNER_AUDIENCE_MISMATCH`), cross-session `ath` substitution against host-bound session digests (`CONTAINER_SIGNER_SESSION_MISMATCH`), cross-repository `decapod_req.scope` elevation (`CONTAINER_SIGNER_WRONG_REPOSITORY`), invalid/unsupported integrity payloads (`CONTAINER_SIGNER_INVALID_INTEGRITY`), and missing `decapod_req`/`ath` on `FIRST_PARTY_CLOUD_ORIGIN` (`CONTAINER_SIGNER_INTEGRITY_REQUIRED`, `CONTAINER_SIGNER_SESSION_REQUIRED`), keeping private key bytes strictly off container filesystems and environments.
+- **No-downgrade transport enforcement & honest verification boundary (`src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_proof.rs`, `src/decapod/core/dactyl.rs`, `tests/cloud_dpop_full_payload_2041.rs`)**:
+  - `resolve_request_proof_signer_for_bearer`, `DactylBridge::from_storage_context` (including rejecting unsigned `CloudDatastore::Supabase` routes whenever `requires_strict_request_proof` applies), `DactylProofControlTransport::from_storage_context`, and `CloudConnector::with_strict_request_proof()` fail closed with `CloudAuthErrorCode::DeviceProofRequired` before any protected HTTP bytes are transmitted when a required device key is absent, when `DECAPOD_CLOUD_AUTH_SCHEME=bearer` is attempted against `FIRST_PARTY_CLOUD_ORIGIN` or a `dpc_at_` session, or when a signer returns `RequestProof::bearer()`—with zero fallback to unsigned Bearer or local SQLite.
+  - First-login PKCE/OAuth bootstrap routes and local/offline SQLite workflows remain unaffected. Client unit tests and loopback wire tests verify Decapod signer construction, Dactyl handoff, and client/verifier negative controls; independent hosted origin verification/enforcement remains separately owned and is not claimed as proven by offline fixtures.
+
 ## Enterprise Auth & Effective Config Fail-Closed Security Invariants (#2483)
 
 - **Static long-lived API key prohibition (`src/decapod/core/enterprise_auth.rs::auth_login`, `parse_and_validate_assertion`)**: Non-human agents (`NonHumanAgent`) and workloads (`Workload`) strictly enforce `zero_static_keys = true`, bounded short-lived lifetimes (`<= 8h`), `--mode workload`, and Ed25519 RFC 9449 DPoP proof-of-possession binding (`dpop_jkt`). Static API key credential types, static token prefixes (`sk-`, `ghp_`, `pat_`, `ak_live_`, etc.), `zero_static_keys = false` overrides, and oversized non-human TTLs fail closed with `AUTH_STATIC_KEY_FORBIDDEN`. `NonHumanAgent` logins without a bound `--delegating-human` fail closed with `AUTH_DELEGATING_HUMAN_REQUIRED`.
@@ -1880,8 +1892,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8eeb29cf31b41e4f5da5744fee541f7d0110056f15d94207078cc4e6df5cabb6`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `174cff631c145aef5b54680c69bd47e972aab76cd967e19a6608a12f0248426d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -54,6 +54,7 @@ fn container_signer_enforces_scope_capability_separation_and_revocation() {
             nonce: Some("nonce-1".to_string()),
             aud: Some("https://cloud.example.invalid".to_string()),
             access_token_sha256: None,
+            request_integrity: None,
         },
         now,
         Some(&key),
@@ -84,6 +85,7 @@ fn container_signer_enforces_scope_capability_separation_and_revocation() {
             nonce: None,
             aud: None,
             access_token_sha256: None,
+            request_integrity: None,
         },
         now,
         Some(&key),
@@ -106,6 +108,7 @@ fn container_signer_enforces_scope_capability_separation_and_revocation() {
             nonce: None,
             aud: None,
             access_token_sha256: None,
+            request_integrity: None,
         },
         now,
         Some(&key),
@@ -128,6 +131,7 @@ fn container_signer_enforces_scope_capability_separation_and_revocation() {
             nonce: None,
             aud: None,
             access_token_sha256: None,
+            request_integrity: None,
         },
         now,
         Some(&key),
@@ -150,6 +154,7 @@ fn container_signer_enforces_scope_capability_separation_and_revocation() {
             nonce: None,
             aud: None,
             access_token_sha256: None,
+            request_integrity: None,
         },
         now,
         Some(&key),
@@ -174,6 +179,7 @@ fn container_signer_enforces_scope_capability_separation_and_revocation() {
             nonce: None,
             aud: None,
             access_token_sha256: None,
+            request_integrity: None,
         },
     )
     .expect("socket IPC");
@@ -237,6 +243,7 @@ fn container_signer_allows_cloud_control_gateway_path_and_denies_019_admin_ops()
             nonce: Some("nonce-1".to_string()),
             aud: Some("https://cloud.example.invalid".to_string()),
             access_token_sha256: Some("ath_test".to_string()),
+            request_integrity: None,
         },
         now,
         Some(&key),
@@ -265,6 +272,7 @@ fn container_signer_allows_cloud_control_gateway_path_and_denies_019_admin_ops()
                 nonce: None,
                 aud: Some("https://cloud.example.invalid".to_string()),
                 access_token_sha256: Some("ath_test".to_string()),
+                request_integrity: None,
             },
             now,
             Some(&key),
@@ -341,6 +349,7 @@ fn container_signer_rejects_origin_suffix_port_userinfo_fragment_and_path_smuggl
                 nonce: None,
                 aud: Some("https://cloud.example.invalid".to_string()),
                 access_token_sha256: Some("ath_test".to_string()),
+                request_integrity: None,
             },
             now,
             Some(&key),
@@ -398,5 +407,202 @@ fn signer_reads_a_nonblocking_accepted_stream_in_blocking_mode() {
     assert_eq!(
         response.code.as_deref(),
         Some("CONTAINER_SIGNER_INVALID_REQUEST")
+    );
+}
+
+#[test]
+fn container_signer_binds_decapod_req_and_blocks_session_or_scope_substitution() {
+    use crate::core::cloud_dpop::{
+        DpopRequestExpectation, DpopRequestIntegrity, FIRST_PARTY_CLOUD_ORIGIN,
+        verify_dpop_request_proof,
+    };
+
+    let tmp = TempDir::new().expect("tempdir");
+    let repo = tmp.path().join("repo");
+    std::fs::create_dir_all(&repo).expect("repo dir");
+    let now = 1_790_000_000;
+    let key_store = DeviceKeyStore::with_root_dir(
+        FIRST_PARTY_CLOUD_ORIGIN,
+        "DecapodLabs/decapod",
+        &repo,
+        &tmp.path().join("keys"),
+    )
+    .expect("keystore")
+    .with_os_keychain(false);
+    let key = key_store.load_or_create().expect("key");
+    let session_tok = "dpc_at_container_session_2041";
+    let session_ath = dpop_access_token_hash(session_tok).expect("ath");
+    let other_ath = dpop_access_token_hash("dpc_at_other_user_2041").expect("other ath");
+
+    let policy = ContainerSignerPolicy {
+        allowed_repository: "DecapodLabs/decapod".to_string(),
+        allowed_origin: FIRST_PARTY_CLOUD_ORIGIN.to_string(),
+        allowed_agent_id: "container-agent-2041".to_string(),
+        credentials: WorkspaceCredentialsConfig {
+            propodus_cloud: Some("signer-broker".to_string()),
+            ..Default::default()
+        },
+        session_expires_at: now + 600,
+        revoked: Arc::new(AtomicBool::new(false)),
+        device_key_store: Some(key_store),
+        access_token_digest: Some(session_tok.to_string()),
+    };
+
+    let url = format!("{FIRST_PARTY_CLOUD_ORIGIN}/functions/v1/decapod-onboarding/cloud-query");
+    let full_url = format!("{url}?limit=10");
+    let body = br#"{"version":1,"project_id":"DecapodLabs/decapod"}"#;
+    let integrity = DpopRequestIntegrity::from_request(&full_url, body).expect("integrity");
+
+    // 1. Valid request on first-party origin binds decapod_req + host-enforced repository scope + ath.
+    let ok_resp = policy.sign_request(
+        &ContainerSignRequest {
+            capability: SignerCapabilityKind::PropodusCloud,
+            repository: "DecapodLabs/decapod".to_string(),
+            agent_id: "container-agent-2041".to_string(),
+            method: "POST".to_string(),
+            url: url.clone(),
+            nonce: Some("srv-nonce-2041".to_string()),
+            aud: Some(FIRST_PARTY_CLOUD_ORIGIN.to_string()),
+            access_token_sha256: Some(session_ath.clone()),
+            request_integrity: Some(integrity.clone()),
+        },
+        now,
+        Some(&key),
+    );
+    assert!(ok_resp.ok, "valid first-party request failed: {ok_resp:?}");
+    let proof = ok_resp.dpop_proof.expect("dpop_proof");
+    let verified = verify_dpop_request_proof(
+        &proof,
+        &DpopRequestExpectation::new("POST", &full_url, now)
+            .with_body(body)
+            .with_access_token(session_tok)
+            .with_expected_jkt(&key.jkt)
+            .with_nonce("srv-nonce-2041")
+            .with_audience(FIRST_PARTY_CLOUD_ORIGIN)
+            .with_scope("DecapodLabs/decapod")
+            .require_request_integrity()
+            .require_session_binding(),
+        None,
+    )
+    .expect("container-signed proof must verify with decapod_req");
+    assert_eq!(verified.jkt, key.jkt);
+
+    // 2. Missing decapod_req on FIRST_PARTY_CLOUD_ORIGIN MUST fail closed.
+    let missing_integrity = policy.sign_request(
+        &ContainerSignRequest {
+            capability: SignerCapabilityKind::PropodusCloud,
+            repository: "DecapodLabs/decapod".to_string(),
+            agent_id: "container-agent-2041".to_string(),
+            method: "POST".to_string(),
+            url: url.clone(),
+            nonce: None,
+            aud: None,
+            access_token_sha256: Some(session_ath.clone()),
+            request_integrity: None,
+        },
+        now,
+        Some(&key),
+    );
+    assert!(!missing_integrity.ok);
+    assert_eq!(
+        missing_integrity.code.as_deref(),
+        Some("CONTAINER_SIGNER_INTEGRITY_REQUIRED")
+    );
+
+    // 3. Substituted session ath MUST fail closed with CONTAINER_SIGNER_SESSION_MISMATCH.
+    let wrong_session = policy.sign_request(
+        &ContainerSignRequest {
+            capability: SignerCapabilityKind::PropodusCloud,
+            repository: "DecapodLabs/decapod".to_string(),
+            agent_id: "container-agent-2041".to_string(),
+            method: "POST".to_string(),
+            url: url.clone(),
+            nonce: None,
+            aud: None,
+            access_token_sha256: Some(other_ath),
+            request_integrity: Some(integrity.clone()),
+        },
+        now,
+        Some(&key),
+    );
+    assert!(!wrong_session.ok);
+    assert_eq!(
+        wrong_session.code.as_deref(),
+        Some("CONTAINER_SIGNER_SESSION_MISMATCH")
+    );
+
+    // 4. Elevated/swapped decapod_req.scope MUST fail closed with CONTAINER_SIGNER_WRONG_REPOSITORY.
+    let elevated_scope = integrity
+        .clone()
+        .with_scope("OtherOrg/target-repo")
+        .expect("scope");
+    let bad_scope = policy.sign_request(
+        &ContainerSignRequest {
+            capability: SignerCapabilityKind::PropodusCloud,
+            repository: "DecapodLabs/decapod".to_string(),
+            agent_id: "container-agent-2041".to_string(),
+            method: "POST".to_string(),
+            url: url.clone(),
+            nonce: None,
+            aud: None,
+            access_token_sha256: Some(session_ath.clone()),
+            request_integrity: Some(elevated_scope),
+        },
+        now,
+        Some(&key),
+    );
+    assert!(!bad_scope.ok);
+    assert_eq!(
+        bad_scope.code.as_deref(),
+        Some("CONTAINER_SIGNER_WRONG_REPOSITORY")
+    );
+
+    // 5. Foreign audience MUST fail closed with CONTAINER_SIGNER_AUDIENCE_MISMATCH.
+    let bad_aud = policy.sign_request(
+        &ContainerSignRequest {
+            capability: SignerCapabilityKind::PropodusCloud,
+            repository: "DecapodLabs/decapod".to_string(),
+            agent_id: "container-agent-2041".to_string(),
+            method: "POST".to_string(),
+            url: url.clone(),
+            nonce: None,
+            aud: Some("https://evil.invalid".to_string()),
+            access_token_sha256: Some(session_ath.clone()),
+            request_integrity: Some(integrity),
+        },
+        now,
+        Some(&key),
+    );
+    assert!(!bad_aud.ok);
+    assert_eq!(
+        bad_aud.code.as_deref(),
+        Some("CONTAINER_SIGNER_AUDIENCE_MISMATCH")
+    );
+
+    // 6. Unsupported decapod_req version MUST fail closed with CONTAINER_SIGNER_INVALID_INTEGRITY.
+    let bad_ver = policy.sign_request(
+        &ContainerSignRequest {
+            capability: SignerCapabilityKind::PropodusCloud,
+            repository: "DecapodLabs/decapod".to_string(),
+            agent_id: "container-agent-2041".to_string(),
+            method: "POST".to_string(),
+            url,
+            nonce: None,
+            aud: None,
+            access_token_sha256: Some(session_ath),
+            request_integrity: Some(DpopRequestIntegrity {
+                version: 99,
+                target_sha256: dpop_access_token_hash("t").unwrap(),
+                body_sha256: dpop_access_token_hash("b").unwrap(),
+                scope: None,
+            }),
+        },
+        now,
+        Some(&key),
+    );
+    assert!(!bad_ver.ok);
+    assert_eq!(
+        bad_ver.code.as_deref(),
+        Some("CONTAINER_SIGNER_INVALID_INTEGRITY")
     );
 }

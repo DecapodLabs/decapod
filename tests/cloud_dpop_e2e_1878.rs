@@ -869,6 +869,7 @@ fn dpop_device_lifecycle_routes_query_batch_control_container_refresh_and_logout
             nonce: None,
             aud: None,
             access_token_sha256: None,
+            request_integrity: None,
         },
         now_secs,
         None,
