@@ -64,7 +64,7 @@
 
 ## Selective Core & CLI CI Shard Inventory (`#1672`)
 
-- **Complete `//:core_tests` selector closure**: Any change to `tests/datastore_contract.rs`, `tests/core/core.rs`, the durability/fencing/compaction/workload suites (`1934`–`1938`), `docs/datastore-v2/logical_contract_v1.json`, `docs/encoding-compatibility.md`, or `tests/fixtures/migration/` triggers `core_full` across `selective-core-1..3` and executes `//:core_tests` inside `selective-core-2`.
+- **Complete `//:core_tests` selector closure & Bazel target contract**: Any change to `tests/datastore_contract.rs`, `tests/core/core.rs`, the durability/fencing/compaction/workload suites (`1934`–`1938`), `docs/datastore-v2/logical_contract_v1.json`, `docs/encoding-compatibility.md`, or `tests/fixtures/migration/` triggers `core_full` across `selective-core-1..3` and executes `//:core_tests` inside `selective-core-2`. In `.config/build/decapod.BUILD.bzl`, `rust_test(name = "core_tests")` explicitly sets `crate_root = "tests/core/core.rs"`, `timeout = "long"`, `tags = ["exclusive"]`, and `data = ["//:decapod"] + native.glob(["tests/fixtures/migration/**"])`, and its CLI-spawning suites (`tests/core/core.rs`, `tests/crash_durability_1934.rs`, `tests/datastore_encoding_compat_1937.rs`, `tests/lease_fencing_consistency_1935.rs`) resolve the `decapod` binary CWD-independently via `RUNFILES_DIR` / `current_exe()` / canonicalized `CARGO_BIN_EXE_decapod` so Bazel analysis, migration-fixture reads, and subprocess execution succeed inside the sandbox without sibling-target contention.
 - **Balanced 3-way core and CLI shard partitioning**: `selective-core-1` runs `validate_termination`, `group_broker`, and `group_broker_strict`; `selective-core-2` runs `workspace_interlock`, `spec_workspace_ownership`, `workspace_prune_regression`, `hermes_governance_substrate`, and `core_tests`; `selective-core-3` runs `todo_enforcement`, `workunit_cli`, `context_capsule_cli`, and `interop_conformance`. `selective-cli-1` runs `cli_contract_enforcement`, `entrypoint_correctness`, and `infer_precision`; `selective-cli-2` runs `entrypoint_validation_contracts`, `init_ci_scaffolding`, and `init_config_behavior`; `selective-cli-3` runs `cli_contracts`, `effective_grant_cli_contracts`, `consumer_readiness`, and `sqlite_maintenance`.
 
 ## Attaching & Detaching Externally Provisioned Worktrees via RPC and Native Boundary (#2270)
@@ -707,15 +707,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Operational/deployment/workflow surfaces (13): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`, `flake.nix`, `src/decapod/plugins/container/Dockerfile.template`, `tests/unit/lib_generated_dockerfile_heal_tests.rs`
+- Operational/deployment/workflow surfaces (14): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`, `bazel-antigravity-train3-todo-01ma1r-agent-antigravity-train3-bugs_01ma1r67d7ampkqy-fix-core-tests-bazel/tests/unit/lib_generated_dockerfile_heal_tests.rs`, `flake.nix`, `src/decapod/plugins/container/Dockerfile.template`, `tests/unit/lib_generated_dockerfile_heal_tests.rs`
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ddbf880906cee692352eebeecdd5ec99ab749f6b32f1359a3fee3aa4b1729d71`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `97ba2caadcc94c62a6ef8a6d9cb889b76cf32c15f8899a387a6bf620900dda75`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bazel-antigravity-train3-todo-01ma1r-agent-antigravity-train3-bugs_01ma1r67d7ampkqy-fix-core-tests-bazel/` (8937 files), `bazel-bin/` (10 files), `bazel-out/` (16 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

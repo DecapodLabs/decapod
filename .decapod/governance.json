@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "65714c8f75bc9f54af26030882ff8e5669b88a44",
+    "accepted_commit": "3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -118,6 +118,14 @@
           "src/decapod/core/trajectory/scope.rs"
         ],
         "statement": "Existing bounded task scope parser preserves JSON paths and only exact archived legacy projection fragments receive deterministic repair with history retained and approval revoked.",
+        "status": "open"
+      },
+      "claim:claim-1672-core-tests-selector-sharding": {
+        "falsifier": "Any change to tests/datastore_contract.rs or other //:core_tests inputs failing to select selective-core-1..3 and emit //:core_tests, or any target drop/duplicate in tests/source_ci_profile_policy.rs",
+        "proof_refs": [
+          "tests/source_ci_profile_policy.rs::required_test_source_changes_retain_the_complete_owning_recipe"
+        ],
+        "statement": "assets/tools/source_ci_profile.rs selects and runs //:core_tests on all 9 core_tests sources and compile_data (including tests/datastore_contract.rs) and balances the 12 core targets and 10 cli targets across the 3 core and 3 cli shards without drops or duplicates",
         "status": "open"
       },
       "claim:claim-merge-train-28prs": {
@@ -1066,54 +1074,29 @@
     }
   },
   "change": {
-    "id": "change_01MA01YDGNSV40N9TSQYD2D67M",
-    "base_commit": "65714c8f75bc9f54af26030882ff8e5669b88a44",
+    "id": "change_01MA1RRDFVWB7CXQMDY73632A0",
+    "base_commit": "3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-1672-core-tests-selector-sharding": {
-      "statement": "assets/tools/source_ci_profile.rs selects and runs //:core_tests on all 9 core_tests sources and compile_data (including tests/datastore_contract.rs) and balances the 12 core targets and 10 cli targets across the 3 core and 3 cli shards without drops or duplicates",
-      "falsifier": "Any change to tests/datastore_contract.rs or other //:core_tests inputs failing to select selective-core-1..3 and emit //:core_tests, or any target drop/duplicate in tests/source_ci_profile_policy.rs",
+    "claim-2489-core-tests-bazel-crate-root": {
+      "statement": "rust_test(name = \"core_tests\") in .config/build/decapod.BUILD.bzl declares crate_root = \"tests/core/core.rs\", timeout = \"long\", and runtime migration fixture data so //:core_tests analyzes, builds, and passes in Bazel and unblocks Tests (core 2/3) on PR #2489",
+      "falsifier": "bazelisk test //:core_tests fails Bazel analysis, compilation, or runtime execution in the sandbox",
       "status": "open",
       "proof_refs": [
-        "tests/source_ci_profile_policy.rs::required_test_source_changes_retain_the_complete_owning_recipe"
+        ".config/build/decapod.BUILD.bzl"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-1672-core-tests-sharding",
-      "summary": "Add //:core_tests and datastore_contract selector coverage and rebalance core/cli CI shards (#1672)",
-      "input_digest": "sha256:8f109c9b9f9d79b085e76f6815f80a3f49fd80993253f51e9d0350dbcb1f06a2"
-    },
-    {
-      "id": "chk-1672-refresh-0194",
-      "summary": "Refresh .decapod/managed projections and canonical spec reviews under decapod v0.194.0",
-      "input_digest": "sha256:766449abb1de4822bbbac47282db5d902beaf60e888ddb7c91a9dc87c58056d8"
-    },
-    {
-      "id": "chk-1672-merge-c55a780cc",
-      "summary": "Merge origin/master (#2488) and rebind 0.194.0 projections and canonical spec reviews for #1672",
-      "input_digest": "sha256:b49ef8d0d4b8dbe1159828ab2f5c35b3ff39ebc7889dd056e90a1cd2916e191f"
-    },
-    {
-      "id": "chk-1672-rebind-reviews",
-      "summary": "Rebind canonical spec reviews against post-merge diff fingerprint for #1672",
-      "input_digest": "sha256:90e9df765017129c5c879150fe07e86fb55f910e269e4b50798d0dfae28084f5"
-    },
-    {
-      "id": "chk-1672-merge-7dcfa7dd0",
-      "summary": "Merge origin/master (#2490 / #2396) and refresh 0.194.0 projections for #1672",
-      "input_digest": "sha256:706a0b4d3347fc6dbdf3290b37d16de4179ccfa0f6a313026c095cc2daa9d9e9"
-    },
-    {
-      "id": "chk-1672-rebind-7dcfa7dd0",
-      "summary": "Rebind canonical spec reviews against post-merge diff (#2490) for #1672",
-      "input_digest": "sha256:5e1d4a7ede970f5e4f38ba7d8ed7293504265a8baa0ced91ab9bca66e105b4cb"
+      "id": "cp-2489-core-tests-bazel-fix",
+      "summary": "Fix //:core_tests Bazel crate_root, exclusive timeout, runtime migration fixture data, and CWD-independent decapod binary resolution to unblock Tests (core 2/3) on PR #2489",
+      "input_digest": "sha256:93bda49a8a1995d5e2e5565c905681f0abcfc7e7f18a7aa882e07f69b7f57c72"
     }
   ],
   "intents": {
-    "intent:change_01MA01YDGNSV40N9TSQYD2D67M": {
+    "intent:change_01MA1RRDFVWB7CXQMDY73632A0": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1123,14 +1106,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA01YDGNSV40N9TSQYD2D67M",
+      "id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix #1672 core_tests/datastore_contract selector coverage and rebalance core/cli CI shards",
-      "refined_intent": "Fix #1672 core_tests/datastore_contract selector coverage and rebalance core/cli CI shards",
+      "raw_intent": "Fix //:core_tests Bazel crate_root and runtime migration fixture data in decapod.BUILD.bzl to unblock PR #2489 (v0.194.1)",
+      "refined_intent": "Fix //:core_tests Bazel crate_root and runtime migration fixture data in decapod.BUILD.bzl to unblock PR #2489 (v0.194.1)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1143,7 +1126,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix #1672 core_tests/datastore_contract selector coverage and rebalance core/cli CI shards",
+      "intent": "Fix //:core_tests Bazel crate_root and runtime migration fixture data in decapod.BUILD.bzl to unblock PR #2489 (v0.194.1)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1153,54 +1136,58 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architectural boundary or crate module changes beyond merged origin/master (#2490); #1672 modifies only CI test-input selector closure and core/cli shard distribution in assets/tools/source_ci_profile.rs.",
-          "reviewed_code_fingerprint": "ddbf880906cee692352eebeecdd5ec99ab749f6b32f1359a3fee3aa4b1729d71",
-          "reviewed_diff_fingerprint": "9b2eb88afdd43eef62e7823410fe0b207461b34da23ccc03bd83d23e35816c2b",
+          "reason": "No architectural boundary or storage contract changed; only Bazel test target wiring and test binary lookup fixed",
+          "reviewed_code_fingerprint": "97ba2caadcc94c62a6ef8a6d9cb889b76cf32c15f8899a387a6bf620900dda75",
+          "reviewed_diff_fingerprint": "c6096fa7aeede5774827614d45ac4b9bc824ec4a267677317c9c18af4475cb43",
           "spec_material_hash": "c79a309e6ba67bbf2088861c3211a6b10bdd831c02664d218379a1826c4facc4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No CLI, RPC, schema, or public Rust API surface changed beyond merged origin/master (#2490); selective-core-1..3 and selective-cli-1..3 check IDs remain stable.",
-          "reviewed_code_fingerprint": "ddbf880906cee692352eebeecdd5ec99ab749f6b32f1359a3fee3aa4b1729d71",
-          "reviewed_diff_fingerprint": "9b2eb88afdd43eef62e7823410fe0b207461b34da23ccc03bd83d23e35816c2b",
+          "reason": "No public CLI, RPC, or API interface changed",
+          "reviewed_code_fingerprint": "97ba2caadcc94c62a6ef8a6d9cb889b76cf32c15f8899a387a6bf620900dda75",
+          "reviewed_diff_fingerprint": "c6096fa7aeede5774827614d45ac4b9bc824ec4a267677317c9c18af4475cb43",
           "spec_material_hash": "45f35d753a5a648faed28349606a56c3da0834931994f3860fb955e4ac208a22"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserved #2490 prose and documented complete //:core_tests selector closure (tests/datastore_contract.rs and durability/fencing suites) plus rebalanced 3-way core/cli shard inventory for #1672.",
-          "reviewed_code_fingerprint": "ddbf880906cee692352eebeecdd5ec99ab749f6b32f1359a3fee3aa4b1729d71",
-          "reviewed_diff_fingerprint": "9b2eb88afdd43eef62e7823410fe0b207461b34da23ccc03bd83d23e35816c2b",
-          "spec_material_hash": "1936b49f09be21cac0c08a08be91d30901e80ef0f85785a470f886ef3ed20623"
+          "reason": "Documented core_tests crate_root, exclusive timeout, runtime migration fixture data, and CWD-safe binary lookup",
+          "reviewed_code_fingerprint": "97ba2caadcc94c62a6ef8a6d9cb889b76cf32c15f8899a387a6bf620900dda75",
+          "reviewed_diff_fingerprint": "c6096fa7aeede5774827614d45ac4b9bc824ec4a267677317c9c18af4475cb43",
+          "spec_material_hash": "67c87e3ccc3927f1f90b4e91e48adf05193a4fa47ff310a6200716147185c1a3"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security, auth, custody, or confinement boundary changed beyond merged origin/master (#2490); reviewed_sources_digest reconciled explicitly after source_ci_profile.rs update.",
-          "reviewed_code_fingerprint": "ddbf880906cee692352eebeecdd5ec99ab749f6b32f1359a3fee3aa4b1729d71",
-          "reviewed_diff_fingerprint": "9b2eb88afdd43eef62e7823410fe0b207461b34da23ccc03bd83d23e35816c2b",
+          "reason": "No security, auth, or custody boundary changed; test binary resolution stays confined to Bazel runfiles/build outputs",
+          "reviewed_code_fingerprint": "97ba2caadcc94c62a6ef8a6d9cb889b76cf32c15f8899a387a6bf620900dda75",
+          "reviewed_diff_fingerprint": "c6096fa7aeede5774827614d45ac4b9bc824ec4a267677317c9c18af4475cb43",
           "spec_material_hash": "22038c87194e9c106ebb8bc1a0dcf9f8e35c6e8fe599dac19f59993f584989fc"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Fix #1672 core_tests/datastore_contract selector coverage and rebalance core/cli CI shards",
+      "title": "Fix //:core_tests Bazel crate_root and runtime migration fixture data in decapod.BUILD.bzl to unblock PR #2489 (v0.194.1)",
       "todo_ids": [
-        "bugs_01ma01e0kxy0m226"
+        "bugs_01ma1r67d7ampkqy"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797492949Z"
+      "updated_at": "1797505610Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:3443cb73a762ee23c99e342815ed06684f9772962c47aae41fea194b8c64aee3",
+      "artifact_hash": "sha256:0f10922964473ac97c0330cf0ea2235a631429c64d09b8a7ac60cbdf62957deb",
       "checks": [
         {
-          "name": "rustc_source_ci_profile",
+          "name": "bazel_core_tests_analysis",
+          "status": "passed"
+        },
+        {
+          "name": "rustfmt_core_tests",
           "status": "passed"
         }
       ],
@@ -1209,20 +1196,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA01YDGNSV40N9TSQYD2D67M",
+            "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA01YDGNSV40N9TSQYD2D67M",
+            "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MA01YDRD1KC6H9SG2J7H7D9C",
+            "detail": "trajectory:branch_01MA1RRDMJXW3B89KDP7CE2PC1",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MA01YDGNSV40N9TSQYD2D67M",
+            "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1231,26 +1218,33 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MA01YDRD1KC6H9SG2J7H7D9C": {
+          "branch_01MA1RRDMJXW3B89KDP7CE2PC1": {
             "evidence_only": true,
-            "id": "branch_01MA01YDRD1KC6H9SG2J7H7D9C",
-            "intent_id": "intent:change_01MA01YDGNSV40N9TSQYD2D67M",
+            "id": "branch_01MA1RRDMJXW3B89KDP7CE2PC1",
+            "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "assets/tools/source_ci_profile.rs",
-                  "tests/source_ci_profile_policy.rs",
                   ".config/build/decapod.BUILD.bzl",
-                  "assets/tools/source_ci_profile.rs",
-                  "tests/source_ci_profile_policy.rs",
+                  "tests/core/core.rs",
+                  "tests/crash_durability_1934.rs",
+                  "tests/datastore_encoding_compat_1937.rs",
+                  "tests/lease_fencing_consistency_1935.rs",
+                  "tests/kernel_workload_1938.rs",
+                  ".config/build/decapod.BUILD.bzl",
                   ".decapod/config.toml",
                   ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/VALIDATION.md"
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "tests/core/core.rs",
+                  "tests/crash_durability_1934.rs",
+                  "tests/datastore_encoding_compat_1937.rs",
+                  "tests/lease_fencing_consistency_1935.rs"
                 ],
                 "proof_refs": [
-                  "rustc_source_ci_profile"
+                  "bazel_core_tests_analysis",
+                  "rustfmt_core_tests"
                 ],
                 "scope": [
                   "root"
@@ -1267,16 +1261,22 @@
       "evidence": [],
       "inspected_files": [
         ".config/build/decapod.BUILD.bzl",
-        "assets/tools/source_ci_profile.rs",
-        "tests/source_ci_profile_policy.rs"
+        "tests/core/core.rs",
+        "tests/crash_durability_1934.rs",
+        "tests/datastore_encoding_compat_1937.rs",
+        "tests/kernel_workload_1938.rs",
+        "tests/lease_fencing_consistency_1935.rs"
       ],
-      "intent_id": "intent:change_01MA01YDGNSV40N9TSQYD2D67M",
+      "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
       "modified_files": [
+        ".config/build/decapod.BUILD.bzl",
         ".decapod/config.toml",
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/VALIDATION.md",
-        "assets/tools/source_ci_profile.rs",
-        "tests/source_ci_profile_policy.rs"
+        "tests/core/core.rs",
+        "tests/crash_durability_1934.rs",
+        "tests/datastore_encoding_compat_1937.rs",
+        "tests/lease_fencing_consistency_1935.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1284,10 +1284,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MA01YDRD1KC6H9SG2J7H7D9C",
+      "run_id": "branch_01MA1RRDMJXW3B89KDP7CE2PC1",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01ma01e0kxy0m226",
+      "task_id": "bugs_01ma1r67d7ampkqy",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
