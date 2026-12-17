@@ -120,6 +120,14 @@
         "statement": "Existing bounded task scope parser preserves JSON paths and only exact archived legacy projection fragments receive deterministic repair with history retained and approval revoked.",
         "status": "open"
       },
+      "claim:claim-1672-core-tests-selector-sharding": {
+        "falsifier": "Any change to tests/datastore_contract.rs or other //:core_tests inputs failing to select selective-core-1..3 and emit //:core_tests, or any target drop/duplicate in tests/source_ci_profile_policy.rs",
+        "proof_refs": [
+          "tests/source_ci_profile_policy.rs::required_test_source_changes_retain_the_complete_owning_recipe"
+        ],
+        "statement": "assets/tools/source_ci_profile.rs selects and runs //:core_tests on all 9 core_tests sources and compile_data (including tests/datastore_contract.rs) and balances the 12 core targets and 10 cli targets across the 3 core and 3 cli shards without drops or duplicates",
+        "status": "open"
+      },
       "claim:claim-merge-train-28prs": {
         "falsifier": "Any checkpoint verification failure, compile/lint regression, or failed check in decapod validate against origin/master.",
         "statement": "All 28 consolidated PR branches (#2409-#2442) integrate cleanly onto origin/master (a6bb6d397), preserve complete checkpoint history, compile/lint cleanly, and pass full decapod validate together.",
@@ -1160,6 +1168,15 @@
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md"
+      ]
+    },
+    {
+      "id": "reconcile-origin-master-20085bec8",
+      "summary": "Reconcile origin/master 20085bec8 (v0.194.1 + #2498) and refresh v0.194.1 managed projections (#2487)",
+      "input_digest": "sha256:59a8a2e0407d5af6321f9190a7ae536d6e6a8bffaacb684949e208cc8540f110",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod"
       ]
     }
   ],
