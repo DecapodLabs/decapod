@@ -1,5 +1,9 @@
 # Semantics
 
+## How agents use the project record
+
+The public mental model distinguishes the requested outcome, the agent’s interpretation, the authority for an action, and the evidence for a particular revision. A recorded business rule can explain why code changed. An earlier exception remains limited to its original scope. A later agent checks the current requirement and verifies the new candidate before claiming that the change satisfies it. Darkmatter exposes recorded work for inspection. Observing a decision grants no authority to repeat it.
+
 ## Lease custody authority vs checkpoint identity and crash recovery (#1892, #1935, #1934, #1763)
 
 - **Custody continuity across active heartbeat extension (`#1892`)**: Extending an active lease via `todo.heartbeat` (`todo renew --heartbeat` or `DECAPOD_VALIDATE_LEASE_TTL=renew`) preserves exclusive custody (`assignee`, `lease_generation`, `revision`, `contract_digest`) while updating `lease_expires_at` and journaling a new `checkpoint_digest`. Validation archival (`finish_archive`), current workunit proof lookup (`lookup_current_workunit`, `current_workunit_proof`), and publication readiness (`PublicationReadiness::verify_current`) treat unchanged custody with a same-generation active heartbeat as continuous custody (`same_custody_authority` / `matches_custody_authority`), whereas `todo renew` without `--heartbeat`, expiry, release, takeover, or contract mutation rotates/revokes custody and invalidates prior proof (`VALIDATION_HISTORY_TASK_STALE` / `PUBLICATION_CUSTODY_CHANGED`).

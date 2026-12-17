@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "65714c8f75bc9f54af26030882ff8e5669b88a44",
+    "accepted_commit": "3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -118,6 +118,14 @@
           "src/decapod/core/trajectory/scope.rs"
         ],
         "statement": "Existing bounded task scope parser preserves JSON paths and only exact archived legacy projection fragments receive deterministic repair with history retained and approval revoked.",
+        "status": "open"
+      },
+      "claim:claim-1672-core-tests-selector-sharding": {
+        "falsifier": "Any change to tests/datastore_contract.rs or other //:core_tests inputs failing to select selective-core-1..3 and emit //:core_tests, or any target drop/duplicate in tests/source_ci_profile_policy.rs",
+        "proof_refs": [
+          "tests/source_ci_profile_policy.rs::required_test_source_changes_retain_the_complete_owning_recipe"
+        ],
+        "statement": "assets/tools/source_ci_profile.rs selects and runs //:core_tests on all 9 core_tests sources and compile_data (including tests/datastore_contract.rs) and balances the 12 core targets and 10 cli targets across the 3 core and 3 cli shards without drops or duplicates",
         "status": "open"
       },
       "claim:claim-merge-train-28prs": {
@@ -680,6 +688,83 @@
         "statement": "Workunit generation-fenced mutations have durable event snapshots before JSON publication; interrupted projection publication is explicitly recoverable without inventing current proof.",
         "status": "open"
       },
+      "history-recovery:0e529a82741d37af273c6a3b8e1346b6d7ba9091": {
+        "actor": "antigravity-decapod-2496",
+        "assessment": {
+          "base_commit": "65714c8f75bc9f54af26030882ff8e5669b88a44",
+          "disposition": "invalid_history",
+          "findings": [
+            {
+              "code": "GOVERNANCE_HISTORY_INVALID",
+              "commit": "c55a780cc563c72efae937c7ec451ff6eff5ea91",
+              "detail": "GOVERNANCE_PR_IDENTITY_CONFLICT: commit c55a780cc563c72efae937c7ec451ff6eff5ea91 belongs to a different PR",
+              "disposition": "invalid_history",
+              "obligation": "workstream_identity",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "Preserve the invalid commit and genuine prior evidence. Do not overwrite checkpoints or relabel provenance; inspect the affected obligation and reauthor in a fresh governed workspace if authentic historical evidence is unavailable.",
+              "tree": "1a1397b6be2669386131ad093ea59154cabc3dd6"
+            },
+            {
+              "code": "GOVERNANCE_HISTORY_INVALID",
+              "commit": "7dcfa7dd00650875509a9f7d45159a129c765f39",
+              "detail": "GOVERNANCE_PR_IDENTITY_CONFLICT: commit 7dcfa7dd00650875509a9f7d45159a129c765f39 changed identity inside an unaccepted lineage",
+              "disposition": "invalid_history",
+              "obligation": "workstream_identity",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "Preserve the invalid commit and genuine prior evidence. Do not overwrite checkpoints or relabel provenance; inspect the affected obligation and reauthor in a fresh governed workspace if authentic historical evidence is unavailable.",
+              "tree": "251884bf7f56f47f1a34dde4a229fc66c706bcc5"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "79637e067ea30cac218245171407b336a1e94784",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 79637e067ea30cac218245171407b336a1e94784 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:b2954c4b45aa1752381c80afeccb1780f99d9d5775d00a81b35ec641866e5a68",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "b5bd529115d4e2818430f9aad86b1219586ca3a3"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "0e529a82741d37af273c6a3b8e1346b6d7ba9091",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 0e529a82741d37af273c6a3b8e1346b6d7ba9091 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:c748c8ca4fd9ed634c9a1ca5d7e1d149af82bc4f57a5b6c246a33888a41f15cf",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "7a10608df3adc431c4c3be40f1bc6baafb304592"
+            }
+          ],
+          "head_commit": "0e529a82741d37af273c6a3b8e1346b6d7ba9091",
+          "history_proven": false,
+          "inspection_complete": true,
+          "publication_ready": false,
+          "schema": "decapod.checkpoint-history.v1",
+          "scope": "checkpoint_history",
+          "verified_commits": [
+            "a8cb8e8a39f88dce15ed861024841261a53fb543",
+            "ba2aa2b38e68dbab706b08b2b8956e3069d582f1",
+            "bb2f0b61fdc83662d0330326309cd99cfe76bc75",
+            "44431c6798181ee9783d3b8061bd9499485724dc"
+          ]
+        },
+        "authority": "current_task_custody_only",
+        "destination_base": "3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f",
+        "destination_change": "change_01MA1Y4R64QARQ9ETS1PPM7VV2",
+        "exception_authorized": false,
+        "exception_identity_assurance": "none",
+        "historical_proof": "not_proven",
+        "history_proven": false,
+        "policy_permits_exceptional_admission": false,
+        "reason": "Preserve original PR #2496 (0e529a82741d37af273c6a3b8e1346b6d7ba9091) history-gap observation: commits 79637e067 and 0e529a827 lacked contemporaneous .decapod/governance.json checkpoints (GOVERNANCE_CHECKPOINT_MISSING) and conflicted on .decapod/managed/.manifest.json against current master (PUBLICATION_MATERIAL_BASE_CHANGED). Reapply the reviewed documentation and SEMANTICS.md edits cleanly on current master with contemporaneous checkpoints and fresh independent validation.",
+        "recovery": "reauthor_and_obtain_fresh_proof",
+        "schema": "decapod.history-recovery.v1",
+        "source_commit": "0e529a82741d37af273c6a3b8e1346b6d7ba9091",
+        "source_governance_blob": "dd27b54aa38e9211931a6b3d375fa8eb134f0dd4",
+        "source_tree": "7a10608df3adc431c4c3be40f1bc6baafb304592"
+      },
       "history-recovery:97f56f7c946281b1cc6d3a310920de04ba0d0c27": {
         "actor": "codex-issue-iteration",
         "assessment": {
@@ -1066,54 +1151,38 @@
     }
   },
   "change": {
-    "id": "change_01MA01YDGNSV40N9TSQYD2D67M",
-    "base_commit": "65714c8f75bc9f54af26030882ff8e5669b88a44",
+    "id": "change_01MA1Y4R64QARQ9ETS1PPM7VV2",
+    "base_commit": "3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-1672-core-tests-selector-sharding": {
-      "statement": "assets/tools/source_ci_profile.rs selects and runs //:core_tests on all 9 core_tests sources and compile_data (including tests/datastore_contract.rs) and balances the 12 core targets and 10 cli targets across the 3 core and 3 cli shards without drops or duplicates",
-      "falsifier": "Any change to tests/datastore_contract.rs or other //:core_tests inputs failing to select selective-core-1..3 and emit //:core_tests, or any target drop/duplicate in tests/source_ci_profile_policy.rs",
+    "claim-pr2496-governed-docs-recovery": {
+      "statement": "The replacement branch cleanly reapplies the reviewed public documentation updates (docs/book/src/index.md, docs/book/src/mental-model.md) and material living-spec update (.decapod/managed/specs/SEMANTICS.md) from PR #2496 on current origin/master with refreshed manifest projections, complete per-commit governance checkpoints, and passing full decapod validate including Deploy Docs build and SEO verification.",
+      "falsifier": "Any divergence from the reviewed PR #2496 prose in docs/book/src/index.md, docs/book/src/mental-model.md, or .decapod/managed/specs/SEMANTICS.md; any stale manifest/entrypoint fingerprint; any GOVERNANCE_CHECKPOINT_MISSING or FINGERPRINT_ONLY_SPECS error; or any failed required check in decapod validate or CI.",
       "status": "open",
       "proof_refs": [
-        "tests/source_ci_profile_policy.rs::required_test_source_changes_retain_the_complete_owning_recipe"
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/SEMANTICS.md",
+        "docs/book/src/index.md",
+        "docs/book/src/mental-model.md"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-1672-core-tests-sharding",
-      "summary": "Add //:core_tests and datastore_contract selector coverage and rebalance core/cli CI shards (#1672)",
-      "input_digest": "sha256:8f109c9b9f9d79b085e76f6815f80a3f49fd80993253f51e9d0350dbcb1f06a2"
-    },
-    {
-      "id": "chk-1672-refresh-0194",
-      "summary": "Refresh .decapod/managed projections and canonical spec reviews under decapod v0.194.0",
-      "input_digest": "sha256:766449abb1de4822bbbac47282db5d902beaf60e888ddb7c91a9dc87c58056d8"
-    },
-    {
-      "id": "chk-1672-merge-c55a780cc",
-      "summary": "Merge origin/master (#2488) and rebind 0.194.0 projections and canonical spec reviews for #1672",
-      "input_digest": "sha256:b49ef8d0d4b8dbe1159828ab2f5c35b3ff39ebc7889dd056e90a1cd2916e191f"
-    },
-    {
-      "id": "chk-1672-rebind-reviews",
-      "summary": "Rebind canonical spec reviews against post-merge diff fingerprint for #1672",
-      "input_digest": "sha256:90e9df765017129c5c879150fe07e86fb55f910e269e4b50798d0dfae28084f5"
-    },
-    {
-      "id": "chk-1672-merge-7dcfa7dd0",
-      "summary": "Merge origin/master (#2490 / #2396) and refresh 0.194.0 projections for #1672",
-      "input_digest": "sha256:706a0b4d3347fc6dbdf3290b37d16de4179ccfa0f6a313026c095cc2daa9d9e9"
-    },
-    {
-      "id": "chk-1672-rebind-7dcfa7dd0",
-      "summary": "Rebind canonical spec reviews against post-merge diff (#2490) for #1672",
-      "input_digest": "sha256:5e1d4a7ede970f5e4f38ba7d8ed7293504265a8baa0ced91ab9bca66e105b4cb"
+      "id": "cp-pr2496-docs-knowledge-01",
+      "summary": "Reapply PR #2496 repository-knowledge docs (index.md, mental-model.md) and SEMANTICS.md living-spec prose on current master with refreshed manifest",
+      "input_digest": "sha256:2ea68167db66d1c54583dc42d26caa4d291b10633a94016aa7165076bbefadfb",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/SEMANTICS.md",
+        "docs/book/src/index.md",
+        "docs/book/src/mental-model.md"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MA01YDGNSV40N9TSQYD2D67M": {
+    "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1123,14 +1192,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA01YDGNSV40N9TSQYD2D67M",
+      "id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix #1672 core_tests/datastore_contract selector coverage and rebalance core/cli CI shards",
-      "refined_intent": "Fix #1672 core_tests/datastore_contract selector coverage and rebalance core/cli CI shards",
+      "raw_intent": "Recover governed repository-knowledge documentation update from PR #2496",
+      "refined_intent": "Recover governed repository-knowledge documentation update from PR #2496",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1143,7 +1212,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix #1672 core_tests/datastore_contract selector coverage and rebalance core/cli CI shards",
+      "intent": "Reapply the reviewed repository-knowledge documentation updates from PR #2496 (docs/book/src/index.md, docs/book/src/mental-model.md) and the corresponding material living-spec update in .decapod/managed/specs/SEMANTICS.md cleanly onto current origin/master (3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f), refresh Decapod managed spec projections, record contemporaneous governance checkpoints for every authored commit, and pass full decapod validate before opening a replacement PR.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1153,76 +1222,85 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architectural boundary or crate module changes beyond merged origin/master (#2490); #1672 modifies only CI test-input selector closure and core/cli shard distribution in assets/tools/source_ci_profile.rs.",
+          "reason": "Scoped recovery of PR #2496 public docs (docs/book/src/index.md, docs/book/src/mental-model.md) and SEMANTICS.md prose; no changes to runtime code, architecture, interfaces, security, or operations contracts.",
           "reviewed_code_fingerprint": "ddbf880906cee692352eebeecdd5ec99ab749f6b32f1359a3fee3aa4b1729d71",
-          "reviewed_diff_fingerprint": "9b2eb88afdd43eef62e7823410fe0b207461b34da23ccc03bd83d23e35816c2b",
+          "reviewed_diff_fingerprint": "64a32064736c423c79a1ddb145ee96bb48906a1428761a1b2b4837cae8af17f2",
           "spec_material_hash": "c79a309e6ba67bbf2088861c3211a6b10bdd831c02664d218379a1826c4facc4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No CLI, RPC, schema, or public Rust API surface changed beyond merged origin/master (#2490); selective-core-1..3 and selective-cli-1..3 check IDs remain stable.",
+          "reason": "Scoped recovery of PR #2496 public docs (docs/book/src/index.md, docs/book/src/mental-model.md) and SEMANTICS.md prose; no changes to runtime code, architecture, interfaces, security, or operations contracts.",
           "reviewed_code_fingerprint": "ddbf880906cee692352eebeecdd5ec99ab749f6b32f1359a3fee3aa4b1729d71",
-          "reviewed_diff_fingerprint": "9b2eb88afdd43eef62e7823410fe0b207461b34da23ccc03bd83d23e35816c2b",
+          "reviewed_diff_fingerprint": "64a32064736c423c79a1ddb145ee96bb48906a1428761a1b2b4837cae8af17f2",
           "spec_material_hash": "45f35d753a5a648faed28349606a56c3da0834931994f3860fb955e4ac208a22"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserved #2490 prose and documented complete //:core_tests selector closure (tests/datastore_contract.rs and durability/fencing suites) plus rebalanced 3-way core/cli shard inventory for #1672.",
+          "reason": "Scoped recovery of PR #2496 public docs (docs/book/src/index.md, docs/book/src/mental-model.md) and SEMANTICS.md prose; no changes to runtime code, architecture, interfaces, security, or operations contracts.",
           "reviewed_code_fingerprint": "ddbf880906cee692352eebeecdd5ec99ab749f6b32f1359a3fee3aa4b1729d71",
-          "reviewed_diff_fingerprint": "9b2eb88afdd43eef62e7823410fe0b207461b34da23ccc03bd83d23e35816c2b",
+          "reviewed_diff_fingerprint": "64a32064736c423c79a1ddb145ee96bb48906a1428761a1b2b4837cae8af17f2",
           "spec_material_hash": "1936b49f09be21cac0c08a08be91d30901e80ef0f85785a470f886ef3ed20623"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security, auth, custody, or confinement boundary changed beyond merged origin/master (#2490); reviewed_sources_digest reconciled explicitly after source_ci_profile.rs update.",
+          "reason": "Scoped recovery of PR #2496 public docs (docs/book/src/index.md, docs/book/src/mental-model.md) and SEMANTICS.md prose; no changes to runtime code, architecture, interfaces, security, or operations contracts.",
           "reviewed_code_fingerprint": "ddbf880906cee692352eebeecdd5ec99ab749f6b32f1359a3fee3aa4b1729d71",
-          "reviewed_diff_fingerprint": "9b2eb88afdd43eef62e7823410fe0b207461b34da23ccc03bd83d23e35816c2b",
+          "reviewed_diff_fingerprint": "64a32064736c423c79a1ddb145ee96bb48906a1428761a1b2b4837cae8af17f2",
           "spec_material_hash": "22038c87194e9c106ebb8bc1a0dcf9f8e35c6e8fe599dac19f59993f584989fc"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Fix #1672 core_tests/datastore_contract selector coverage and rebalance core/cli CI shards",
+      "title": "Explain how coding agents build and reuse project knowledge (governed recovery of PR #2496)",
       "todo_ids": [
-        "bugs_01ma01e0kxy0m226"
+        "docs_01ma1vt3mf7en41m"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797492949Z"
+      "updated_at": "1797509705Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        ".decapod/governance.json",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/SEMANTICS.md",
+        "Current claimed task and isolated work branch",
+        "docs/book/src/index.md",
+        "docs/book/src/mental-model.md"
       ],
-      "artifact_hash": "sha256:3443cb73a762ee23c99e342815ed06684f9772962c47aae41fea194b8c64aee3",
+      "artifact_hash": "sha256:f25ac47933ef2004326cdb37c90b0295368f4b46998d3f174ca0fabd9cb27868",
       "checks": [
         {
-          "name": "rustc_source_ci_profile",
+          "name": "docs_seo_syntax",
           "status": "passed"
+        },
+        {
+          "name": "local_mdbook_build",
+          "status": "unavailable"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA01YDGNSV40N9TSQYD2D67M",
+            "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA01YDGNSV40N9TSQYD2D67M",
+            "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MA01YDRD1KC6H9SG2J7H7D9C",
+            "detail": "trajectory:branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MA01YDGNSV40N9TSQYD2D67M",
+            "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1231,29 +1309,22 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MA01YDRD1KC6H9SG2J7H7D9C": {
+          "branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4": {
             "evidence_only": true,
-            "id": "branch_01MA01YDRD1KC6H9SG2J7H7D9C",
-            "intent_id": "intent:change_01MA01YDGNSV40N9TSQYD2D67M",
+            "id": "branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
+            "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "loop:reapply_pr2496_docs:1",
                 "custody_event_id": "event:4",
-                "observations": [
-                  "assets/tools/source_ci_profile.rs",
-                  "tests/source_ci_profile_policy.rs",
-                  ".config/build/decapod.BUILD.bzl",
-                  "assets/tools/source_ci_profile.rs",
-                  "tests/source_ci_profile_policy.rs",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/VALIDATION.md"
-                ],
-                "proof_refs": [
-                  "rustc_source_ci_profile"
-                ],
+                "observations": [],
+                "proof_refs": [],
                 "scope": [
-                  "root"
+                  "root",
+                  "docs/book/src/index.md",
+                  "docs/book/src/mental-model.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/.manifest.json"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1262,34 +1333,65 @@
           }
         }
       },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        ".config/build/decapod.BUILD.bzl",
-        "assets/tools/source_ci_profile.rs",
-        "tests/source_ci_profile_policy.rs"
+      "declared_commands": [
+        "decapod rpc --op specs.refresh",
+        "python3 -m py_compile assets/tools/docs_seo.py"
       ],
-      "intent_id": "intent:change_01MA01YDGNSV40N9TSQYD2D67M",
-      "modified_files": [
+      "destination": "pull request",
+      "evidence": [
+        "Byte-for-byte parity verified for docs/book/src/index.md, docs/book/src/mental-model.md, and SEMANTICS.md authored section against PR #2496 commit 0e529a82741d37af273c6a3b8e1346b6d7ba9091; decapod rpc --op specs.refresh succeeded under v0.194.0."
+      ],
+      "inspected_files": [
+        ".decapod/OVERRIDE.md",
         ".decapod/config.toml",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "assets/tools/source_ci_profile.rs",
-        "tests/source_ci_profile_policy.rs"
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/SEMANTICS.md",
+        ".github/workflows/docs.yml",
+        "assets/tools/docs_seo.py",
+        "assets/tools/source_ci/pre-build-validate.sh",
+        "docs/book/src/index.md",
+        "docs/book/src/mental-model.md"
+      ],
+      "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
+      "loops": [
+        {
+          "attempt": 1,
+          "custody_event_id": "event:4",
+          "grader_result": "skipped",
+          "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
+          "loop_id": "reapply_pr2496_docs",
+          "loop_type": "agent",
+          "mutation_proposal": "none",
+          "status": "open",
+          "trajectory_id": "branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
+          "trigger": "human"
+        }
+      ],
+      "modified_files": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/SEMANTICS.md",
+        "docs/book/src/index.md",
+        "docs/book/src/mental-model.md"
       ],
       "next_transitions": [
+        "Checkpoint staged material, commit signed candidate, verify checkpoints, and run plain decapod validate",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/SEMANTICS.md",
+        "docs/book/src/index.md",
+        "docs/book/src/mental-model.md",
         "root"
       ],
-      "run_id": "branch_01MA01YDRD1KC6H9SG2J7H7D9C",
+      "run_id": "branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01ma01e0kxy0m226",
+      "task_id": "docs_01ma1vt3mf7en41m",
       "tool_calls": [],
-      "unresolved_assumptions": []
+      "unresolved_assumptions": [
+        "mdbook is not installed locally; full mdBook build and docs_seo.py execution plus all required source-CI gates remain pending exact-candidate decapod validate via GitHub Actions."
+      ]
     }
   },
   "legacy_digests": {
