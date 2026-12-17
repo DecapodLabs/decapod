@@ -3602,6 +3602,14 @@ pub(crate) enum Command {
     #[clap(name = "action")]
     Action(ActionCli),
 
+    /// Enterprise workforce and non-human agent authentication (OIDC/SAML/SPIFFE/DPoP/AAL2) (#2483)
+    #[clap(name = "auth")]
+    Auth(AuthCli),
+
+    /// Strictly read-only effective runtime configuration view (#2483)
+    #[clap(name = "config")]
+    Config(ConfigCli),
+
     /// Zero-plaintext secret reference registry (decapod.secret.ref.v1) and static-vs-target drift inspection (#2449)
     #[clap(name = "secret")]
     Secret(SecretCli),
@@ -3808,6 +3816,175 @@ pub(crate) enum ActionCommand {
         /// Command and arguments to execute inside the confined OCI container.
         #[clap(last = true, required = true)]
         argv: Vec<String>,
+    },
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct AuthCli {
+    #[clap(subcommand)]
+    pub command: AuthCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum AuthCommand {
+    /// Inspect enterprise auth session status read-only (zero-write, zero plaintext tokens, zero egress).
+    Status {
+        /// Output format: 'text' or 'json'.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+        /// Shorthand for --format json.
+        #[clap(long, conflicts_with = "format")]
+        json: bool,
+    },
+    /// Inspect canonical decapod.principal.v1 identity read-only (zero-write, fail-closed on expired/revoked/mismatched sessions).
+    Whoami {
+        /// Output format: 'text' or 'json'.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+        /// Shorthand for --format json.
+        #[clap(long, conflicts_with = "format")]
+        json: bool,
+    },
+    /// Authenticate a workforce human (OIDC/SAML PKCE/device) or non-human agent/workload (short-lived OIDC/SPIFFE/X.509 + DPoP; static keys forbidden).
+    Login {
+        /// Identity provider identifier (e.g. oidc, saml, okta, entra, spiffe).
+        #[clap(long, default_value = "oidc")]
+        idp: String,
+        /// Authentication flow mode: device, pkce, or workload.
+        #[clap(long, value_enum, default_value_t = crate::core::enterprise_auth::AuthFlowMode::Pkce)]
+        mode: crate::core::enterprise_auth::AuthFlowMode,
+        /// Principal kind override: human, non-human-agent, or workload.
+        #[clap(long, value_enum)]
+        principal_kind: Option<crate::core::enterprise_auth::PrincipalKind>,
+        /// Principal subject identifier (e.g. OIDC sub, SAML NameID, or SPIFFE ID).
+        #[clap(long)]
+        subject: Option<String>,
+        /// Delegating human principal subject ID (required for non-human-agent sessions).
+        #[clap(long)]
+        delegating_human: Option<String>,
+        /// Principal role scope: admin, contributor, or observer.
+        #[clap(long, value_enum, default_value_t = crate::core::enterprise_auth::PrincipalRole::Contributor)]
+        role: crate::core::enterprise_auth::PrincipalRole,
+        /// Organization scope grants (repeatable).
+        #[clap(long = "org-scope")]
+        org_scopes: Vec<String>,
+        /// Repository scope grants (repeatable).
+        #[clap(long = "repo-scope")]
+        repo_scopes: Vec<String>,
+        /// Initial assurance level: aal1 or aal2.
+        #[clap(long, value_enum, default_value_t = crate::core::enterprise_auth::AssuranceLevel::Aal1)]
+        aal: crate::core::enterprise_auth::AssuranceLevel,
+        /// Bounded session lifetime in seconds (short-lived cap enforced for non-human principals).
+        #[clap(long, default_value_t = crate::core::enterprise_auth::DEFAULT_SESSION_TTL_SECONDS)]
+        ttl_seconds: i64,
+        /// Principal revocation epoch at issuance.
+        #[clap(long, default_value_t = 1)]
+        revocation_epoch: u64,
+        /// Delegating human SCIM/directory revocation epoch at issuance.
+        #[clap(long)]
+        delegator_revocation_epoch: Option<u64>,
+        /// Credential assertion class (static-api-key is explicitly rejected with AUTH_STATIC_KEY_FORBIDDEN).
+        #[clap(long, value_enum)]
+        credential_type: Option<crate::core::enterprise_auth::AuthCredentialType>,
+        /// Read credential/token assertion payload from stdin instead of argv.
+        #[clap(long)]
+        assertion_stdin: bool,
+        /// Optional origin scope override (must be `local` or clean https:// origin).
+        #[clap(long)]
+        origin: Option<String>,
+        /// Optional non-secret remote effective-policy snapshot JSON file to bind to this session.
+        #[clap(long)]
+        remote_snapshot: Option<PathBuf>,
+        /// Output format: 'text' or 'json'.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+        /// Shorthand for --format json.
+        #[clap(long, conflicts_with = "format")]
+        json: bool,
+    },
+    /// Elevate an active session to AAL2 for a bounded window when required by governed operations.
+    #[clap(name = "step-up")]
+    StepUp {
+        /// Optional step-up challenge identifier.
+        #[clap(long)]
+        challenge_id: Option<String>,
+        /// Step-up verification method: webauthn, fido2, totp, hardware_key, or passkey.
+        #[clap(long, default_value = "webauthn")]
+        method: String,
+        /// Read step-up verification assertion from stdin (never echoed or logged).
+        #[clap(long)]
+        assertion_stdin: bool,
+        /// Bounded AAL2 elevation lifetime in seconds.
+        #[clap(long, default_value_t = crate::core::enterprise_auth::DEFAULT_STEP_UP_TTL_SECONDS)]
+        ttl_seconds: i64,
+        /// Output format: 'text' or 'json'.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+        /// Shorthand for --format json.
+        #[clap(long, conflicts_with = "format")]
+        json: bool,
+    },
+    /// Verify active session against principal and delegating-human/SCIM revocation epochs (fail-closed; invalidates local custody on revocation).
+    #[clap(name = "verify-revocation")]
+    VerifyRevocation {
+        /// Observed authoritative principal revocation epoch.
+        #[clap(long)]
+        principal_epoch: Option<u64>,
+        /// Observed authoritative delegating-human / SCIM revocation epoch.
+        #[clap(long)]
+        delegator_epoch: Option<u64>,
+        /// Explicitly revoked subject identifiers (repeatable).
+        #[clap(long = "revoked-subject")]
+        revoked_subjects: Vec<String>,
+        /// Path to authoritative JSON revocation feed file.
+        #[clap(long)]
+        epoch_file: Option<PathBuf>,
+        /// Mark remote revocation authority explicitly offline/unavailable (fail-closed for active sessions).
+        #[clap(long)]
+        offline: bool,
+        /// Output format: 'text' or 'json'.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+        /// Shorthand for --format json.
+        #[clap(long, conflicts_with = "format")]
+        json: bool,
+    },
+    /// Immediately invalidate local enterprise auth session custody and bound device key.
+    Logout {
+        /// Retain the bound Ed25519 DPoP device signing key while deleting the session record.
+        #[clap(long)]
+        keep_device_key: bool,
+        /// Output format: 'text' or 'json'.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+        /// Shorthand for --format json.
+        #[clap(long, conflicts_with = "format")]
+        json: bool,
+    },
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct ConfigCli {
+    #[clap(subcommand)]
+    pub command: ConfigCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum ConfigCommand {
+    /// Inspect merged, strictly read-only effective runtime configuration (decapod.effective-config.v1) with zero writes and zero secrets.
+    Effective {
+        /// Output format: 'text' or 'json'.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+        /// Shorthand for --format json.
+        #[clap(long, conflicts_with = "format")]
+        json: bool,
+        /// Skip remote policy observation and report remote status honestly as unobserved/unavailable.
+        #[clap(long)]
+        offline: bool,
+        /// Optional path to a non-secret remote effective-config snapshot JSON file.
+        #[clap(long)]
+        remote_snapshot: Option<PathBuf>,
     },
 }
 
