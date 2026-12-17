@@ -1,3 +1,9 @@
+## Governed Local-to-Cloud Cutover State Convergence & Non-Fabrication Invariants (#2176)
+
+- **No silent migration & fail-closed authorization (`src/decapod/core/cloud_cutover_convergence.rs::validate_cutover_authorization`, `execute_authorized_local_to_cloud_replay`)**: Local-to-Cloud history replay requires an explicit, active, non-revoked, non-expired `CutoverTransitionAuthorization` pinned to exact 40-hex `source_commit`, 64-hex `source_db_sha256`, canonical `owner/repo`, and `Local -> Cloud` direction. Missing, revoked, expired, or wrong-direction authorizations fail closed with `CutoverDisposition::TransitionUnauthorized` before reading or mutating any target state.
+- **Historical SQLite byte immutability & zero fabrication (`extract_recoverable_local_history_readonly`, `file_sha256_hex`)**: Historical `.decapod/data/decapod.db` paths reject symlinks (`CUTOVER_SOURCE_DB_SYMLINK_REJECTED`), open strictly via `DactylBridge::open_local(..., AccessMode::ReadOnly)`, and assert before-and-after SHA-256 byte identity (`source_db_preserved == true`). Snapshot hash drift (`CUTOVER_SOURCE_DB_DIGEST_MISMATCH`), corrupt SQLite files, missing canonical tables, foreign repository records (`CUTOVER_FOREIGN_REPOSITORY_RECORD`), and unsupported event streams (`CUTOVER_UNSUPPORTED_EVENT_STREAM`) fail closed with `CutoverDisposition::UnsupportedHistory` rather than silently dropping or fabricating state.
+- **Ordinary Local isolation & distinct unavailable-backend retryability (`probe_explicit_backend_selection`, `BackendSelection::route`)**: Ordinary Local repositories remain strictly Local across worktrees and clones and continue rejecting remote datastore URIs fail-closed. Unavailable or mid-replay interrupted Cloud targets return `CutoverDisposition::BackendUnavailable` (`retryable = true`), never claim `CutoverConverged`, leave historical SQLite bytes untouched, and converge cleanly without duplicates upon idempotent retry.
+
 ## Enterprise Auth & Effective Config Fail-Closed Security Invariants (#2483)
 
 - **Static long-lived API key prohibition (`src/decapod/core/enterprise_auth.rs::auth_login`, `parse_and_validate_assertion`)**: Non-human agents (`NonHumanAgent`) and workloads (`Workload`) strictly enforce `zero_static_keys = true`, bounded short-lived lifetimes (`<= 8h`), `--mode workload`, and Ed25519 RFC 9449 DPoP proof-of-possession binding (`dpop_jkt`). Static API key credential types, static token prefixes (`sk-`, `ghp_`, `pat_`, `ak_live_`, etc.), `zero_static_keys = false` overrides, and oversized non-human TTLs fail closed with `AUTH_STATIC_KEY_FORBIDDEN`. `NonHumanAgent` logins without a bound `--delegating-human` fail closed with `AUTH_DELEGATING_HUMAN_REQUIRED`.
@@ -1880,8 +1886,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `328a4651ac76368e93e241fbb020c6bf70e1857144bcd6fd7dad590827dd4797`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

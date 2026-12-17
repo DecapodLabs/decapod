@@ -1,3 +1,10 @@
+## Explicit Backend Selection Continuity & Local-to-Cloud Cutover Replay Verification (#2176)
+
+- **Integration & adversarial suite (`tests/cloud_cutover_state_convergence_2176.rs`, `cargo test --test cloud_cutover_state_convergence_2176`, `3/3` passed in `0.93s`; `CLIPPY_CONF_DIR=.config cargo clippy --test cloud_cutover_state_convergence_2176 -- -D warnings`, `0` warnings)**:
+  - `explicit_backend_selection_survives_accepted_worktree_clone_resumed_and_fresh_session`: exercises canonical `backend = "darkmatter"`, supported legacy `backend = "cloud"`, and ordinary `backend = "local"` across accepted roots, linked Git worktrees, standalone Git clones, resumed runtimes, and fresh sessions; verifies ordinary Local stays Local and refuses remote URIs (`local backend must not receive a remote datastore route`), verifies Local-to-Cloud cutover worktree config root resolution (`resolve_cloud_config_root`), and verifies `verify_backend_selection_continuity` rejects silent backend drift (`CUTOVER_BACKEND_DRIFT_DETECTED`).
+  - `authorized_local_to_cloud_replay_is_provenance_bound_idempotent_and_preserves_sqlite`: populates a real Local `.decapod/data/decapod.db` through canonical `todo::add_task` and `todo::claim_task`, simulates a mid-replay `BackendUnavailable` outage, resumes cleanly to `CutoverDisposition::CutoverConverged` with exact provenance fields (`authorization_id`, `approved_by`, `repository`, `source_commit`, `source_db_sha256`, 64-hex `idempotency_key`), verifies strict repeat idempotency (`tasks_imported == 0`, `events_imported == 0`, zero duplicates), and proves historical SQLite byte-hash immutability (`source_db_preserved == true`).
+  - `fail_closed_distinguishes_unauthorized_unsupported_history_and_unavailable_backend`: proves distinct fail-closed dispositions for missing/revoked/expired authorization (`TransitionUnauthorized`), unavailable Cloud target (`BackendUnavailable`, `retryable = true`), drifted snapshot SHA-256 (`CUTOVER_SOURCE_DB_DIGEST_MISMATCH`), corrupt non-SQLite database (`UnsupportedHistory`), and unsupported event stream (`CUTOVER_UNSUPPORTED_EVENT_STREAM`, zero silent drops or fabricated records).
+
 ## Linux OverlayFS Kernel Mount-ID Scratch Retirement Verification (#2396)
 
 - **Unit & negative-control suite (`src/decapod/core/workspace_gc/scratch_driver.rs`, `core::workspace_gc::scratch_driver::tests`)**:
@@ -3085,15 +3092,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (10): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (214): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/causal_graph_inquisition_2446_2447.rs`, `tests/chaos_replay.rs`, (+198 more)
+- Integration test targets (215): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/causal_graph_inquisition_2446_2447.rs`, `tests/chaos_replay.rs`, (+199 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `328a4651ac76368e93e241fbb020c6bf70e1857144bcd6fd7dad590827dd4797`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

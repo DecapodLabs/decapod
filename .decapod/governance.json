@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f",
+    "accepted_commit": "20085bec8a6f9f59a52fe4d1cb2ee81ffc63b261",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -126,6 +126,14 @@
           "tests/source_ci_profile_policy.rs::required_test_source_changes_retain_the_complete_owning_recipe"
         ],
         "statement": "assets/tools/source_ci_profile.rs selects and runs //:core_tests on all 9 core_tests sources and compile_data (including tests/datastore_contract.rs) and balances the 12 core targets and 10 cli targets across the 3 core and 3 cli shards without drops or duplicates",
+        "status": "open"
+      },
+      "claim:claim-2489-core-tests-bazel-crate-root": {
+        "falsifier": "bazelisk test //:core_tests fails Bazel analysis, compilation, or runtime execution in the sandbox",
+        "proof_refs": [
+          ".config/build/decapod.BUILD.bzl"
+        ],
+        "statement": "rust_test(name = \"core_tests\") in .config/build/decapod.BUILD.bzl declares crate_root = \"tests/core/core.rs\", timeout = \"long\", and runtime migration fixture data so //:core_tests analyzes, builds, and passes in Bazel and unblocks Tests (core 2/3) on PR #2489",
         "status": "open"
       },
       "claim:claim-merge-train-28prs": {
@@ -1074,39 +1082,30 @@
     }
   },
   "change": {
-    "id": "change_01MA1RRDFVWB7CXQMDY73632A0",
-    "base_commit": "3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f",
+    "id": "change_01MA28R1Q9T0RH9FP7CXJ5PAS5",
+    "base_commit": "20085bec8a6f9f59a52fe4d1cb2ee81ffc63b261",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2489-core-tests-bazel-crate-root": {
-      "statement": "rust_test(name = \"core_tests\") in .config/build/decapod.BUILD.bzl declares crate_root = \"tests/core/core.rs\", timeout = \"long\", and runtime migration fixture data so //:core_tests analyzes, builds, and passes in Bazel and unblocks Tests (core 2/3) on PR #2489",
-      "falsifier": "bazelisk test //:core_tests fails Bazel analysis, compilation, or runtime execution in the sandbox",
-      "status": "open",
-      "proof_refs": [
-        ".config/build/decapod.BUILD.bzl"
-      ]
+    "claim-2176-cutover-convergence": {
+      "statement": "Explicit Local/Cloud backend selection survives accepted config, canonical/legacy selectors, linked worktrees, standalone clones, resumed runtimes, and fresh sessions; authorized Local-to-Cloud history replay is provenance-bound, read-only on historical SQLite bytes, strictly idempotent, and distinguishes unsupported history and unavailable backend from converged cutover (#2176)",
+      "falsifier": "Any test in tests/cloud_cutover_state_convergence_2176.rs fails or shows backend drift, SQLite byte mutation, duplicate replay records, silent unauthorized migration, or conflated failure dispositions",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "cp-2489-core-tests-bazel-fix",
-      "summary": "Fix //:core_tests Bazel crate_root, exclusive timeout, runtime migration fixture data, and CWD-independent decapod binary resolution to unblock Tests (core 2/3) on PR #2489",
-      "input_digest": "sha256:93bda49a8a1995d5e2e5565c905681f0abcfc7e7f18a7aa882e07f69b7f57c72"
-    },
-    {
-      "id": "cp-2489-core-tests-serial-threads",
-      "summary": "Serialize //:core_tests with RUST_TEST_THREADS=1 to eliminate intra-binary contention on kernel_workload_1938 and refresh specs cleanly without Bazel symlinks",
-      "input_digest": "sha256:b38843dfbeb6765295f936450ecf8ae419d5a364f81764decc4322d6765dd811"
-    },
-    {
-      "id": "cp-2489-crash-durability-no-autorun",
-      "summary": "Set DECAPOD_CLAIM_AUTORUN=0 in crash_durability_1934 RepoFixture so todo claim does not spawn rootless container storage under XDG_DATA_HOME and fail build_lifecycle cleanup",
-      "input_digest": "sha256:7e67c42d8b645ebc9cbef2a6c56828e077114604f7e854447813a00ffe231d4d"
+      "id": "cp-2176-cutover-convergence",
+      "summary": "Implement explicit backend selection continuity and provenance-bound idempotent Local-to-Cloud cutover history replay with living specs and 3/3 passing tests (#2176)",
+      "input_digest": "sha256:f5c9a5c38a05d4ce036c7e23e638d9b093906d601ea0ba05fe1b1208a165a4ac",
+      "proof_refs": [
+        "cargo_clippy_cloud_cutover_state_convergence_2176=0_warnings",
+        "cargo_test_cloud_cutover_state_convergence_2176=3/3_passed"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MA1RRDFVWB7CXQMDY73632A0": {
+    "intent:change_01MA28R1Q9T0RH9FP7CXJ5PAS5": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1116,14 +1115,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+      "id": "intent:change_01MA28R1Q9T0RH9FP7CXJ5PAS5",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix //:core_tests Bazel crate_root and runtime migration fixture data in decapod.BUILD.bzl to unblock PR #2489 (v0.194.1)",
-      "refined_intent": "Fix //:core_tests Bazel crate_root and runtime migration fixture data in decapod.BUILD.bzl to unblock PR #2489 (v0.194.1)",
+      "raw_intent": "Converge Local-to-Cloud backend selection and provenance-bound idempotent cutover replay (#2176)",
+      "refined_intent": "Converge Local-to-Cloud backend selection and provenance-bound idempotent cutover replay (#2176)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1136,7 +1135,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix //:core_tests Bazel crate_root and runtime migration fixture data in decapod.BUILD.bzl to unblock PR #2489 (v0.194.1)",
+      "intent": "Converge Local-to-Cloud backend selection and provenance-bound idempotent cutover replay (#2176)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1146,58 +1145,58 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architectural boundary or storage contract changed",
-          "reviewed_code_fingerprint": "cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0",
-          "reviewed_diff_fingerprint": "92292ec3ee37ad9127c74ac6315a5ccca08ee510b4534a2cb8d5cad470067f82",
+          "reason": "Cutover convergence builds directly on existing BackendSelection, cloud_workspace, and DactylBridge boundaries without altering system architecture.",
+          "reviewed_code_fingerprint": "328a4651ac76368e93e241fbb020c6bf70e1857144bcd6fd7dad590827dd4797",
+          "reviewed_diff_fingerprint": "3d903d6ff9039d1b4c0d4878914e35d7fca3aa897ed88ac0f8eeaadef99a6021",
           "spec_material_hash": "c79a309e6ba67bbf2088861c3211a6b10bdd831c02664d218379a1826c4facc4"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No public CLI, RPC, or API interface changed",
-          "reviewed_code_fingerprint": "cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0",
-          "reviewed_diff_fingerprint": "92292ec3ee37ad9127c74ac6315a5ccca08ee510b4534a2cb8d5cad470067f82",
-          "spec_material_hash": "45f35d753a5a648faed28349606a56c3da0834931994f3860fb955e4ac208a22"
+          "reason": "Documented cloud_cutover_convergence API for explicit backend selection probing, continuity verification, read-only Dactyl SQLite extraction, and provenance-bound idempotent Local-to-Cloud replay (#2176).",
+          "reviewed_code_fingerprint": "328a4651ac76368e93e241fbb020c6bf70e1857144bcd6fd7dad590827dd4797",
+          "reviewed_diff_fingerprint": "3d903d6ff9039d1b4c0d4878914e35d7fca3aa897ed88ac0f8eeaadef99a6021",
+          "spec_material_hash": "0e230fe8ff78cbe06356928cecfe380a372a68d07c9b19b94a8575668ee6a1c6"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented DECAPOD_CLAIM_AUTORUN=0 in crash_durability_1934.rs to prevent rootless containers/storage subuid leaks in build_lifecycle scratch dirs",
-          "reviewed_code_fingerprint": "cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0",
-          "reviewed_diff_fingerprint": "92292ec3ee37ad9127c74ac6315a5ccca08ee510b4534a2cb8d5cad470067f82",
+          "reason": "Operational runbooks and deployment topology are unchanged; cutover replay is an explicit governed transition boundary.",
+          "reviewed_code_fingerprint": "328a4651ac76368e93e241fbb020c6bf70e1857144bcd6fd7dad590827dd4797",
+          "reviewed_diff_fingerprint": "3d903d6ff9039d1b4c0d4878914e35d7fca3aa897ed88ac0f8eeaadef99a6021",
           "spec_material_hash": "46dfcf4ce66e2b0653e23c39160b3390f08db97c7ae875d7ab35da1a398fea7a"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security, auth, or custody boundary changed",
-          "reviewed_code_fingerprint": "cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0",
-          "reviewed_diff_fingerprint": "92292ec3ee37ad9127c74ac6315a5ccca08ee510b4534a2cb8d5cad470067f82",
-          "spec_material_hash": "22038c87194e9c106ebb8bc1a0dcf9f8e35c6e8fe599dac19f59993f584989fc"
+          "reason": "Documented no-silent-migration authorization, historical SQLite byte immutability, zero fabrication, and fail-closed disposition separation invariants (#2176).",
+          "reviewed_code_fingerprint": "328a4651ac76368e93e241fbb020c6bf70e1857144bcd6fd7dad590827dd4797",
+          "reviewed_diff_fingerprint": "3d903d6ff9039d1b4c0d4878914e35d7fca3aa897ed88ac0f8eeaadef99a6021",
+          "spec_material_hash": "180e4f605a47c10ed2597c893438fcab00e5c55c8a7ce6c811a6bddd713114c8"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Fix //:core_tests Bazel crate_root and runtime migration fixture data in decapod.BUILD.bzl to unblock PR #2489 (v0.194.1)",
+      "title": "Converge Local-to-Cloud backend selection and provenance-bound idempotent cutover replay (#2176)",
       "todo_ids": [
-        "bugs_01ma1r67d7ampkqy"
+        "bend_01ma28h2b4rnr1b2"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797508583Z"
+      "updated_at": "1797521572Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0f10922964473ac97c0330cf0ea2235a631429c64d09b8a7ac60cbdf62957deb",
+      "artifact_hash": "sha256:4b49547c69793f7711e246e171da073be425961aaac162392a6f5b82347ccf24",
       "checks": [
         {
-          "name": "bazel_core_tests_analysis",
+          "name": "cargo_clippy_cloud_cutover_state_convergence_2176",
           "status": "passed"
         },
         {
-          "name": "rustfmt_core_tests",
+          "name": "cargo_test_cloud_cutover_state_convergence_2176",
           "status": "passed"
         }
       ],
@@ -1206,20 +1205,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+            "intent_id": "intent:change_01MA28R1Q9T0RH9FP7CXJ5PAS5",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+            "intent_id": "intent:change_01MA28R1Q9T0RH9FP7CXJ5PAS5",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MA1RRDMJXW3B89KDP7CE2PC1",
+            "detail": "trajectory:branch_01MA28R1VS3HNCZP5QEP38HXJC",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+            "intent_id": "intent:change_01MA28R1Q9T0RH9FP7CXJ5PAS5",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1228,33 +1227,26 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MA1RRDMJXW3B89KDP7CE2PC1": {
+          "branch_01MA28R1VS3HNCZP5QEP38HXJC": {
             "evidence_only": true,
-            "id": "branch_01MA1RRDMJXW3B89KDP7CE2PC1",
-            "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+            "id": "branch_01MA28R1VS3HNCZP5QEP38HXJC",
+            "intent_id": "intent:change_01MA28R1Q9T0RH9FP7CXJ5PAS5",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".config/build/decapod.BUILD.bzl",
-                  "tests/core/core.rs",
-                  "tests/crash_durability_1934.rs",
-                  "tests/datastore_encoding_compat_1937.rs",
-                  "tests/lease_fencing_consistency_1935.rs",
-                  "tests/kernel_workload_1938.rs",
-                  ".config/build/decapod.BUILD.bzl",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/OPERATIONS.md",
+                  "src/decapod/core/cloud_cutover_convergence.rs",
+                  "src/decapod/core/mod.rs",
+                  "tests/cloud_cutover_state_convergence_2176.rs",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
                   ".decapod/managed/specs/VALIDATION.md",
-                  "tests/core/core.rs",
-                  "tests/crash_durability_1934.rs",
-                  "tests/datastore_encoding_compat_1937.rs",
-                  "tests/lease_fencing_consistency_1935.rs"
+                  "3/3 tests passed in tests/cloud_cutover_state_convergence_2176.rs (explicit backend selection continuity across canonical/legacy selectors and topologies, provenance-bound idempotent Local->Cloud replay preserving SQLite bytes, and fail-closed unauthorized/unsupported/unavailable controls) and clippy -D warnings clean"
                 ],
                 "proof_refs": [
-                  "bazel_core_tests_analysis",
-                  "rustfmt_core_tests"
+                  "cargo_test_cloud_cutover_state_convergence_2176",
+                  "cargo_clippy_cloud_cutover_state_convergence_2176"
                 ],
                 "scope": [
                   "root"
@@ -1268,25 +1260,18 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        ".config/build/decapod.BUILD.bzl",
-        "tests/core/core.rs",
-        "tests/crash_durability_1934.rs",
-        "tests/datastore_encoding_compat_1937.rs",
-        "tests/kernel_workload_1938.rs",
-        "tests/lease_fencing_consistency_1935.rs"
+      "evidence": [
+        "3/3 tests passed in tests/cloud_cutover_state_convergence_2176.rs (explicit backend selection continuity across canonical/legacy selectors and topologies, provenance-bound idempotent Local->Cloud replay preserving SQLite bytes, and fail-closed unauthorized/unsupported/unavailable controls) and clippy -D warnings clean"
       ],
-      "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+      "inspected_files": [],
+      "intent_id": "intent:change_01MA28R1Q9T0RH9FP7CXJ5PAS5",
       "modified_files": [
-        ".config/build/decapod.BUILD.bzl",
-        ".decapod/config.toml",
-        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
         ".decapod/managed/specs/VALIDATION.md",
-        "tests/core/core.rs",
-        "tests/crash_durability_1934.rs",
-        "tests/datastore_encoding_compat_1937.rs",
-        "tests/lease_fencing_consistency_1935.rs"
+        "src/decapod/core/cloud_cutover_convergence.rs",
+        "src/decapod/core/mod.rs",
+        "tests/cloud_cutover_state_convergence_2176.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1294,10 +1279,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MA1RRDMJXW3B89KDP7CE2PC1",
+      "run_id": "branch_01MA28R1VS3HNCZP5QEP38HXJC",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01ma1r67d7ampkqy",
+      "task_id": "bend_01ma28h2b4rnr1b2",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
