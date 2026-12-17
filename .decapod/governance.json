@@ -1087,6 +1087,16 @@
     "target_base": "origin/master"
   },
   "claims": {
+    "ci-musl-timeout-step1-2487": {
+      "statement": "Admitting MUSL_TIMEOUT_WORKFLOW_DIGEST in readiness_profile::reviewed_next_hop_workflow_digests and SourceInventory::consumer_proof binds only the exact Step-2 patch raising musl-publication timeout-minutes from 20 to 40 on .github/workflows/ci.yml, preserves ConsumerProof::Separate and every required obligation key/kind/role unchanged, and rejects applying that digest to any other workflow path.",
+      "falsifier": "The Step-2 fixture patch fails to apply cleanly to current .github/workflows/ci.yml or yields a different SHA-256; any line other than musl-publication timeout-minutes changes; any required check obligation is dropped, altered, or loses ConsumerProof::Separate; or MUSL_TIMEOUT_WORKFLOW_DIGEST is accepted for another workflow path.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/fixtures/ci_musl_timeout_2487.patch",
+        "tests/source_ci_profile_policy.rs"
+      ]
+    },
     "claim:dpop-full-payload-session-binding-2041": {
       "statement": "Every Decapod DeviceDpopSigner and ContainerBrokerDpopSigner proof emitted through Dactyl binds RFC 9449 claims (htm, htu, ath, iat, jti, nonce, aud) plus version-1 decapod_req (target_sha256 covering canonical target+query, body_sha256 covering exact serialized request bytes, and immutable repository scope) and verifies deterministically with bounded replay protection.",
       "falsifier": "Any mutated or truncated request body byte, altered HTTP method/path/query, mismatched session ath, wrong device key jkt, replayed jti, expired iat, or unsupported decapod_req version verifies as valid or emits an unbound proof under strict integrity.",
@@ -1149,6 +1159,17 @@
         "src/decapod/core/cloud_dpop.rs",
         "src/decapod/core/container_signer.rs",
         "tests/cloud_dpop_full_payload_2041.rs"
+      ]
+    },
+    {
+      "id": "chk-merge-2487",
+      "summary": "Merge #2487 (37a86ad18, Step-1 musl-publication 40m timeout admission) with --no-ff preserving all 10 commits and all merged specs",
+      "input_digest": "sha256:64c854b6e82e8cb8b5fc648874e4310aca44746da7120740121ef4f338778e74",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/fixtures/ci_musl_timeout_2487.patch",
+        "tests/source_ci_profile_policy.rs"
       ]
     }
   ],

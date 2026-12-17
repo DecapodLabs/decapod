@@ -1,0 +1,11 @@
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -422,7 +422,7 @@
+     name: Musl build and atomic publication (${{ matrix.target }}, ${{ matrix.execution }})
+     needs: [release-metadata, pre-build-validate]
+     runs-on: ubuntu-latest
+-    timeout-minutes: 20
++    timeout-minutes: 40
+     permissions:
+       contents: read
+     strategy:

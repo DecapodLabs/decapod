@@ -1829,7 +1829,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `54c03ab8f07f6154a7daa8ea606cd26beb6686f06948ee40dd402fdcbe80d760`
+- Repository signal fingerprint: `3fa3de932085bae6db3ae4629d0362f7c6c0a9465af580e2c2f90a0e545912bd`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2042,3 +2042,9 @@ Preserves mandatory `Golden Vectors (macos-latest)` and all required platform ch
 
 - **Strict unacquired-runner distinction (`src/decapod/core/snapshot_provider/github_artifacts.rs`, `src/decapod/core/snapshot_provider/automatic.rs`)**: Distinguishes unacquired GitHub-hosted capacity cancellations (`status == "completed"`, `conclusion == "cancelled"`, `runner_id == 0`/absent, empty `runner_name`, `0` executed steps, non-`self-hosted`) from genuine failures, post-acquisition cancellations (`runner_id != 0`, non-empty `runner_name`, or `steps.len() > 0`), and mixed failures containing any real failing or acquired-cancelled job. Only pure unacquired capacity attempts are eligible for bounded retry; genuine and mixed failures fail closed immediately without masking real test failures.
 - **Exact-candidate bounded retry & fail-closed exhaustion (`src/decapod/core/snapshot_provider/read_authorization.rs`, `src/decapod/core/external_action.rs`, `src/decapod/core/validation_runtime/snapshot.rs`, `src/decapod/plugins/verify.rs`)**: Rechecks cancellation/deadline, accepted target (`STALE_ACCEPTED_BASE`), and remote candidate binding before every bounded backoff rerun (`DEFAULT_MAX_HOSTED_RUNNER_CAPACITY_RETRIES = 3`, ceiling `10`), issues a sealed exact-run `POST /actions/runs/{run_id}/rerun` under `ExternalCapability::PreflightRetry` so every attempt maintains single-attempt custody binding, persists complete attempt/queue-time custody (`github-runner-capacity-retries.json`), and fails closed with typed `HOSTED_RUNNER_CAPACITY_EXHAUSTED` and actionable `ValidationGuidance` when retries are exhausted—never admitting unexecuted jobs as passed.
+
+## Two-Step CI `musl-publication` Timeout Admission (`#2487`, Step 1)
+
+Prevents false CI cancellations on `ubuntu-latest` runners after `v0.194.0` compile-time growth without weakening any required check or bypassing Decapod's reviewed-workflow controller contract:
+
+- **Step-1 controller admission (`src/decapod/core/readiness_profile.rs`, `tests/fixtures/ci_musl_timeout_2487.patch`, `src/decapod/core/readiness_profile/tests.rs`, `tests/source_ci_profile_policy.rs`)**: Admits the exact path-bound next-hop `.github/workflows/ci.yml` SHA-256 digest `MUSL_TIMEOUT_WORKFLOW_DIGEST` (`sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6`) corresponding to raising `musl-publication` `timeout-minutes` from `20` to `40` while leaving `.github/workflows/ci.yml`, `assets/tools/source_ci_profile.rs`, and `.decapod/config.toml` untouched in Step 1. Preserves `ConsumerProof::Separate`, every required obligation, and fail-closed rejection on unreviewed workflows or mismatched paths; live Step-2 activation applies `tests/fixtures/ci_musl_timeout_2487.patch` and reconciles `proof.required_profile.reviewed_sources_digest` after this controller prerequisite ships.

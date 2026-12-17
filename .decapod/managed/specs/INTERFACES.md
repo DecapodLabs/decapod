@@ -3422,7 +3422,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `54c03ab8f07f6154a7daa8ea606cd26beb6686f06948ee40dd402fdcbe80d760`
+- Repository signal fingerprint: `3fa3de932085bae6db3ae4629d0362f7c6c0a9465af580e2c2f90a0e545912bd`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3812,3 +3812,9 @@ All four Wave 6 CLI and RPC entrypoints dispatch through read-only zero-write pa
 - **External-action capability & rerun HTTP contract (`src/decapod/core/external_action.rs`, `src/decapod/core/snapshot_provider/mod.rs`)**:
   - Adds `ExternalCapability::PreflightRetry` (`"preflight_retry"`), rejected by generic `authorize`/`execute` and admitted solely through `authorize_github_workflow_rerun` with an installed absolute `gh` executable and `AuthorizedGithubWorkflowRerun` seal (respecting explicit `.decapod/EXTERNAL_ACTIONS.json` allowlists/denies).
   - `OfficialCli::execute_github_rerun` classifies GitHub API rerun responses without leaking response bodies: `200..=202` succeeds, `401`/`403` (or `gh` exit `4`) fails with `PermissionDenied`, `408`/`500`/`502..=504` fails closed with `ConnectionAborted` preserving the HTTP status, and other non-`200..=202` responses fail closed with `InvalidData` preserving the HTTP status.
+
+## Readiness Profile Next-Hop Workflow Contract (`#2487`, Step 1)
+
+- **`readiness_profile::MUSL_TIMEOUT_WORKFLOW_DIGEST` & `reviewed_next_hop_workflow_digests()` (`src/decapod/core/readiness_profile.rs`)**:
+  - Admits `(".github/workflows/ci.yml", "sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6")` through `is_reviewed_workflow_digest` and maps it to `source::ConsumerProof::Separate` inside `SourceInventory::consumer_proof()`.
+  - No public CLI flags, RPC schemas, or `.decapod/config.toml` keys change in Step 1; `tests/fixtures/ci_musl_timeout_2487.patch` defines the exact reviewed Step-2 `.github/workflows/ci.yml` diff (`musl-publication` `timeout-minutes: 20` -> `40`), and `tests/source_ci_profile_policy.rs::workflow_consumer_proof()` recognizes the admitted digest alongside `ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2`.
