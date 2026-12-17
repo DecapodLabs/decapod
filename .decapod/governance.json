@@ -1090,7 +1090,7 @@
     "strict-account-request-proof-2499": {
       "statement": "Strict-proof first-party Cloud account operations and cold-start device enrollment attach valid Ed25519 DPoP signers without persisting unenrolled keys, downgrading strict proof, or wiping saved human sessions on local preflight failure.",
       "falsifier": "Any strict-proof AccountOperation fails locally with device_proof_required, writes an unenrolled key to DeviceKeyStore before DeviceEnroll succeeds, downgrades to bearer-only under DECAPOD_CLOUD_AUTH_SCHEME=bearer or 404 device_key_not_found, or wipes a Phase::Ready session on device_proof_required.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
         "src/decapod/core/cloud_client.rs"
       ]
@@ -1101,6 +1101,14 @@
       "id": "cp-strict-account-dpop-2499-v1",
       "summary": "Attach DPoP request proof signer across strict-proof first-party Cloud account operations and device enrollment without persisting unenrolled keys or wiping valid sessions (#2499)",
       "input_digest": "sha256:76b3ffeab4f6fc08856f9f86b74577cf1ac90ca454207cbaf17d70e62f121c92",
+      "proof_refs": [
+        "src/decapod/core/cloud_client.rs"
+      ]
+    },
+    {
+      "id": "cp-strict-account-dpop-2499-v2",
+      "summary": "Fix clippy::field_reassign_with_default in cloud_client strict-proof unit tests (#2499)",
+      "input_digest": "sha256:ec1f1d4322140becee8bdae303dd473f0d3aa41c7edf878c91e21ca7b4f5de90",
       "proof_refs": [
         "src/decapod/core/cloud_client.rs"
       ]
@@ -1148,32 +1156,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented attach_account_request_proof_signer, commit-on-success DeviceEnroll key persistence, and strict_dpop resolution in cloud_client.rs.",
-          "reviewed_code_fingerprint": "d76ad54c0cd9b17a103a7f704338dbdc89aebd678797ec6bb84da3167edb84be",
-          "reviewed_diff_fingerprint": "3324f4c274647c76283d3b24561320caef7e860853fc3a10a7b39e8b3a90bb8e",
+          "reviewed_code_fingerprint": "cc1384ac887a0320af1fc1fb547c947bda878981d6a2a4ec8a978fd7fde7fc84",
+          "reviewed_diff_fingerprint": "ae8e1b41ce0bb2c6b6d53714d96e647e1aa420a0b0c8e72682da996f40ce27ea",
           "spec_material_hash": "2eedbb1e33a23a4f619747072cc1feb6b7b0e45729f5117733db419412de4c39"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented device_proof_required diagnostic mapping to KeyLost/DpopProofRequired and loopback test boundary.",
-          "reviewed_code_fingerprint": "d76ad54c0cd9b17a103a7f704338dbdc89aebd678797ec6bb84da3167edb84be",
-          "reviewed_diff_fingerprint": "3324f4c274647c76283d3b24561320caef7e860853fc3a10a7b39e8b3a90bb8e",
+          "reviewed_code_fingerprint": "cc1384ac887a0320af1fc1fb547c947bda878981d6a2a4ec8a978fd7fde7fc84",
+          "reviewed_diff_fingerprint": "ae8e1b41ce0bb2c6b6d53714d96e647e1aa420a0b0c8e72682da996f40ce27ea",
           "spec_material_hash": "4e7b4e597e99deaab1e3a0ed8167c8b43b8cb4ef8489f908648cb2d24ab0f541"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Deployment and runtime operational procedures unchanged; fix restores existing decapod cloud login workflow on first-party strict-proof origins.",
-          "reviewed_code_fingerprint": "d76ad54c0cd9b17a103a7f704338dbdc89aebd678797ec6bb84da3167edb84be",
-          "reviewed_diff_fingerprint": "3324f4c274647c76283d3b24561320caef7e860853fc3a10a7b39e8b3a90bb8e",
+          "reviewed_code_fingerprint": "cc1384ac887a0320af1fc1fb547c947bda878981d6a2a4ec8a978fd7fde7fc84",
+          "reviewed_diff_fingerprint": "ae8e1b41ce0bb2c6b6d53714d96e647e1aa420a0b0c8e72682da996f40ce27ea",
           "spec_material_hash": "46dfcf4ce66e2b0653e23c39160b3390f08db97c7ae875d7ab35da1a398fea7a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented strict request-proof non-downgrade, zero unenrolled key persistence, and saved session preservation invariants.",
-          "reviewed_code_fingerprint": "d76ad54c0cd9b17a103a7f704338dbdc89aebd678797ec6bb84da3167edb84be",
-          "reviewed_diff_fingerprint": "3324f4c274647c76283d3b24561320caef7e860853fc3a10a7b39e8b3a90bb8e",
+          "reviewed_code_fingerprint": "cc1384ac887a0320af1fc1fb547c947bda878981d6a2a4ec8a978fd7fde7fc84",
+          "reviewed_diff_fingerprint": "ae8e1b41ce0bb2c6b6d53714d96e647e1aa420a0b0c8e72682da996f40ce27ea",
           "spec_material_hash": "93edbf4786bd590cd415e26217dea01b4638a63ff1ee7c3f8ac3d4d51061d8e3"
         }
       ],
@@ -1185,16 +1193,20 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797534569Z"
+      "updated_at": "1797540912Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e93a44f0debd577d39968276c07b6977e2bd9696f22e69aa96863495da70ebf9",
+      "artifact_hash": "sha256:13bad4adf05c0e35ec6e9a78228b3bb0e1b541bdea26e676707c59e9b5a1ce0e",
       "checks": [
         {
           "name": "cargo-fmt",
+          "status": "passed"
+        },
+        {
+          "name": "ci-core-tests",
           "status": "passed"
         }
       ],
@@ -1219,10 +1231,17 @@
             "intent_id": "intent:change_01MA2F6VCTRBVQA9GFF3FDGRC9",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MA2F6VK32SEE27CYZX70RMS7",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MA2F6VCTRBVQA9GFF3FDGRC9",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MA2F6VK32SEE27CYZX70RMS7": {
@@ -1252,6 +1271,23 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/cloud_client.rs",
+                  "Fixed clippy::field_reassign_with_default in cloud_client.rs unit tests after CI run 50134963782 passed all core/plugin/cli/integration/supabase-consumer tests."
+                ],
+                "proof_refs": [
+                  "ci-core-tests",
+                  "cargo-fmt"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1260,7 +1296,8 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Attached scoped/ephemeral DPoP signer on strict-proof AccountOperation call sites, deferred key persistence until DeviceEnroll succeeds, prevented bearer downgrade and 404 device_key_not_found short-circuit, and mapped device_proof_required to KeyLost without wiping ready sessions."
+        "Attached scoped/ephemeral DPoP signer on strict-proof AccountOperation call sites, deferred key persistence until DeviceEnroll succeeds, prevented bearer downgrade and 404 device_key_not_found short-circuit, and mapped device_proof_required to KeyLost without wiping ready sessions.",
+        "Fixed clippy::field_reassign_with_default in cloud_client.rs unit tests after CI run 50134963782 passed all core/plugin/cli/integration/supabase-consumer tests."
       ],
       "inspected_files": [
         "src/decapod/core/cloud_client.rs",

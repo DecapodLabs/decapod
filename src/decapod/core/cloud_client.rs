@@ -4064,13 +4064,15 @@ mod cloud_admin_client_tests {
             SessionStore::for_project(FIRST_PARTY_CLOUD_ORIGIN, "DecapodLabs/decapod", &repo_root)
                 .expect("session store");
         let mut guard = store.lock(LOCK_TIMEOUT).expect("lock");
-        let mut ready = SessionState::default();
-        ready.phase = Phase::Ready;
-        ready.session = Some(Session {
-            access_token: fake_jwt(serde_json::json!({ "sub": "u1", "aal": "aal2" })),
-            refresh_token: Some("refresh_fixture".into()),
-            expires_at: now() + 3600,
-        });
+        let ready = SessionState {
+            phase: Phase::Ready,
+            session: Some(Session {
+                access_token: fake_jwt(serde_json::json!({ "sub": "u1", "aal": "aal2" })),
+                refresh_token: Some("refresh_fixture".into()),
+                expires_at: now() + 3600,
+            }),
+            ..Default::default()
+        };
         guard.replace(ready).expect("seed ready session");
 
         let preflight_err = transport_error_for_read(
@@ -4461,9 +4463,11 @@ mod cloud_admin_client_tests {
             refresh_token: Some("refresh_2499".to_string()),
             expires_at: now() + 3600,
         };
-        let mut seeded = SessionState::default();
-        seeded.phase = Phase::Ready;
-        seeded.session = Some(human_session.clone());
+        let seeded = SessionState {
+            phase: Phase::Ready,
+            session: Some(human_session.clone()),
+            ..Default::default()
+        };
         guard.replace(seeded).expect("seed session");
 
         // 1. Cold-start route_project passes strict DPoP preflight and does not write an unenrolled key.
