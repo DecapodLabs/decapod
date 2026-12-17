@@ -1,3 +1,9 @@
+## Zero-Setup Authorized Contributor Cloud Onboarding & Resumption Contracts (#1896)
+
+- **Core onboarding API (`src/decapod/core/cloud_zero_setup_onboarding.rs`)**:
+  - Exports `CLOUD_ZERO_SETUP_ONBOARDING_SCHEMA_VERSION` (`"decapod.cloud-zero-setup-onboarding.v1"`), `CommittedRepoBackend` (`local | cloud`), `ContributorCustodyState`, `ServerRepositoryGrant`, `PendingContributorAction`, `OnboardingBlockerCode`, `CloudOnboardingDisposition` (`local_backend_no_cloud_egress | ready_to_execute | minimal_git_hub_sign_in_required | blocked`), `ZeroSetupOnboardingRequest`, `ZeroSetupOnboardingVerdict`, `normalize_github_repo_slug`, `discover_committed_repo_backend`, `evaluate_zero_setup_onboarding`, and `resume_after_minimal_github_signin`.
+  - Discovers committed `[repo].backend = "cloud"` and normalized `owner/repo` slug directly from a fresh clone without contributor `init`, config edits, org/project selection, or invitation links; reuses valid trusted identity custody with zero human handoff for already-registered contributors, or emits a minimal GitHub sign-in handoff preserving exact `(operation_id, original_prompt_digest)` for automatic resumption.
+
 ## Enterprise Auth & Read-Only Effective Config CLI, RPC, and Docs Contracts (#2483)
 
 - **CLI surfaces (`src/decapod/cli.rs::AuthCli`, `AuthCommand`, `ConfigCli`, `ConfigCommand`, `src/decapod/lib.rs::run_auth_command`, `run_config_command`)**:
@@ -3410,8 +3416,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `e872947803805eac14eda462225ca7c7974e63da0275fe69c0dfcfb93bee77cd`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

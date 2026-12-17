@@ -1,3 +1,10 @@
+## Zero-Setup Cloud Contributor Scope Isolation, Anti-Tamper Resumption & Zero-SQLite Boundaries (#1896)
+
+- **Fail-closed authorization & zero local SQLite fallback (`src/decapod/core/cloud_zero_setup_onboarding.rs`)**:
+  - Local-backend repositories short-circuit with `LocalBackendNoCloudEgress` and `network_egress_performed = false`.
+  - Cloud-backend repositories verify exact normalized `owner/repo` scope (`RepositoryScopeMismatch`), active server-issued per-repository GitHub handle authorization (`ContributorUnauthorizedForRepository`), revocation lists (`ContributorRevoked`), session expiry (`SessionExpiredOrRevoked`), and purchased seat capacity (`PurchasedSeatCapacityExhausted`), always preserving `local_sqlite_created = false`.
+  - `resume_after_minimal_github_signin` verifies exact `(operation_id, original_prompt_digest)` parity (`PendingOperationMismatch`) so post-signin resumption cannot substitute a different request.
+
 ## Enterprise Auth & Effective Config Fail-Closed Security Invariants (#2483)
 
 - **Static long-lived API key prohibition (`src/decapod/core/enterprise_auth.rs::auth_login`, `parse_and_validate_assertion`)**: Non-human agents (`NonHumanAgent`) and workloads (`Workload`) strictly enforce `zero_static_keys = true`, bounded short-lived lifetimes (`<= 8h`), `--mode workload`, and Ed25519 RFC 9449 DPoP proof-of-possession binding (`dpop_jkt`). Static API key credential types, static token prefixes (`sk-`, `ghp_`, `pat_`, `ak_live_`, etc.), `zero_static_keys = false` overrides, and oversized non-human TTLs fail closed with `AUTH_STATIC_KEY_FORBIDDEN`. `NonHumanAgent` logins without a bound `--delegating-human` fail closed with `AUTH_DELEGATING_HUMAN_REQUIRED`.
@@ -1880,8 +1887,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `e872947803805eac14eda462225ca7c7974e63da0275fe69c0dfcfb93bee77cd`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

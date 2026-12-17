@@ -36,6 +36,7 @@ pub mod cloud_proof;
 pub mod cloud_session;
 pub mod cloud_todo_operation;
 pub mod cloud_workspace;
+pub mod cloud_zero_setup_onboarding;
 pub mod completion_evidence;
 pub mod compliance_pack;
 pub mod compositional_authority;
