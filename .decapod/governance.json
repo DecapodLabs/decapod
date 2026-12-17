@@ -1160,6 +1160,22 @@
       "proof_refs": [
         ".decapod/managed/specs/ARCHITECTURE.md"
       ]
+    },
+    {
+      "id": "merge-scratch-84",
+      "summary": "Preserve the change and its original evidence while integrating the accepted OverlayFS scratch validation specifications.",
+      "input_digest": "sha256:468831ee9a0f6ca94200f016319fbbb34fcefd8688e2973b7c6675b41cc38ebe",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "merge-scratch-review-84",
+      "summary": "Bind the review to the integrated comparison after resolving the merge base.",
+      "input_digest": "sha256:cf8f0d45a83a30af47592353381223d106e24757d02c5e6ed6c0b093849f0a77",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
@@ -1205,34 +1221,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The enterprise authentication module leaves the signed local action path and transactional receipt reference intact.",
-          "reviewed_code_fingerprint": "f5ca6f9e6ecd8ad1525d9b205eda9e437ba7f1bd8caf75193d4b050617f1f853",
-          "reviewed_diff_fingerprint": "14d60188d21ca958c8610c15e2550f6823997a5e20ffe7be64f72c275fd557f6",
-          "spec_material_hash": "47d6394ea0ace7873faea08e960caf9c3f87b994ad6e6f5808bb15b5fc7fae6c"
+          "reason": "The OverlayFS retirement module leaves the signed local action path and transactional receipt reference intact.",
+          "reviewed_code_fingerprint": "0cb367701d909025c970e40ce555b6550d3e009ec868c6f5ae6d9a5d2b869106",
+          "reviewed_diff_fingerprint": "ccb239f59f81e619a196f0d635aa680906966f025e7c107736963d1d2425961e",
+          "spec_material_hash": "45d0092e4c9e6f294affa736d721dbe21cf961b8bf80f8f6e91be409931bcad5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Enterprise identity and effective-config discovery are separate from optional signed assignment input and the redacted receipt.",
-          "reviewed_code_fingerprint": "f5ca6f9e6ecd8ad1525d9b205eda9e437ba7f1bd8caf75193d4b050617f1f853",
-          "reviewed_diff_fingerprint": "14d60188d21ca958c8610c15e2550f6823997a5e20ffe7be64f72c275fd557f6",
-          "spec_material_hash": "1ec5185187c1db602704648fd82e8b305db2dea6d01b96e5376902bbb144abba"
+          "reason": "Scratch lifecycle operations are separate from optional signed assignment input and the redacted receipt.",
+          "reviewed_code_fingerprint": "0cb367701d909025c970e40ce555b6550d3e009ec868c6f5ae6d9a5d2b869106",
+          "reviewed_diff_fingerprint": "ccb239f59f81e619a196f0d635aa680906966f025e7c107736963d1d2425961e",
+          "spec_material_hash": "052d645e977bd807c320cdd8adcb91cef7d011cafe21c42eb156d6ad0b0456c6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No change to the existing workflow for pinned keys and action execution follows from adding read-only effective configuration.",
-          "reviewed_code_fingerprint": "f5ca6f9e6ecd8ad1525d9b205eda9e437ba7f1bd8caf75193d4b050617f1f853",
-          "reviewed_diff_fingerprint": "14d60188d21ca958c8610c15e2550f6823997a5e20ffe7be64f72c275fd557f6",
+          "reason": "No change to the existing workflow for pinned keys and action execution follows from checking scratch mount IDs.",
+          "reviewed_code_fingerprint": "0cb367701d909025c970e40ce555b6550d3e009ec868c6f5ae6d9a5d2b869106",
+          "reviewed_diff_fingerprint": "ccb239f59f81e619a196f0d635aa680906966f025e7c107736963d1d2425961e",
           "spec_material_hash": "9415bcf2bacf4892b44e56f4a3ec954ce1d2c934e855510d1f77a3e69b760821"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Effective configuration grants no execution authority. The signed subject, live custody and canonical target must still match.",
-          "reviewed_code_fingerprint": "f5ca6f9e6ecd8ad1525d9b205eda9e437ba7f1bd8caf75193d4b050617f1f853",
-          "reviewed_diff_fingerprint": "14d60188d21ca958c8610c15e2550f6823997a5e20ffe7be64f72c275fd557f6",
-          "spec_material_hash": "1e0578e1f977a7ff4521c7682e88fa9105312e7d744eee37e102b724ba9e9af8"
+          "reason": "A mount identity grants no execution authority. The signed subject, live custody and canonical target must still match.",
+          "reviewed_code_fingerprint": "0cb367701d909025c970e40ce555b6550d3e009ec868c6f5ae6d9a5d2b869106",
+          "reviewed_diff_fingerprint": "ccb239f59f81e619a196f0d635aa680906966f025e7c107736963d1d2425961e",
+          "spec_material_hash": "871beda8d181256a767886cba6ea5830e8ef3f18ee26a94e39c0af0769add3da"
         }
       ],
       "state": "APPROVED",
@@ -1243,7 +1259,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797492377Z"
+      "updated_at": "1797495586Z"
     },
     "trajectory": {
       "active_boundaries": [
@@ -1251,7 +1267,7 @@
         "No grant inference, human approval gate, client-supplied witness, raw paths or session values",
         "Use only existing accepted repository signers with a distinct signed domain. No authorization inferred from signers or actor labels."
       ],
-      "artifact_hash": "sha256:93be89f3cb0b8323539e3d4024ca4ff073da53f47fad5cde9f1fa3d7d8d64c37",
+      "artifact_hash": "sha256:d7843ee00e0a543a90b43d4ac2b884a50b4f53c8a83a9d3cb6110c69cb4c8593",
       "checks": [
         {
           "name": "action-admission-suite",
@@ -1404,10 +1420,24 @@
             "intent_id": "intent:change_01M9ZHCE06X6H4NNG1CYYGY1ZD",
             "kind": "trajectory_step_recorded",
             "sequence": 15
+          },
+          {
+            "detail": "trajectory:branch_01M9ZHCE3Y58A44DRMMX1XAMNN",
+            "event_id": "event:16",
+            "intent_id": "intent:change_01M9ZHCE06X6H4NNG1CYYGY1ZD",
+            "kind": "trajectory_step_recorded",
+            "sequence": 16
+          },
+          {
+            "detail": "trajectory:branch_01M9ZHCE3Y58A44DRMMX1XAMNN",
+            "event_id": "event:17",
+            "intent_id": "intent:change_01M9ZHCE06X6H4NNG1CYYGY1ZD",
+            "kind": "trajectory_step_recorded",
+            "sequence": 17
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 15,
+        "next_sequence": 17,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9ZHCE3Y58A44DRMMX1XAMNN": {
@@ -1644,6 +1674,42 @@
                 "sequence": 15,
                 "tool": "decapod workspace reconcile --base-branch master --dry-run",
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:16",
+                "observations": [
+                  "Merged accepted OverlayFS retirement base 7dcfa7dd00650875509a9f7d45159a129c765f39. Non-governance patch ID 26a418f97a293f5daf1fce814a7818b4654589c5 equals the prior branch patch. No fresh provider validation is claimed."
+                ],
+                "proof_refs": [
+                  "merge_patch_comparison"
+                ],
+                "scope": [
+                  "Local action reconciliation, receipt stream compatibility, tests and contracts",
+                  "Optional signed action subject, admission and witnessed receipt. Same local branch and policy verifier.",
+                  "root"
+                ],
+                "sequence": 16,
+                "tool": "decapod workspace reconcile --base-branch master --dry-run",
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:17",
+                "observations": [
+                  "After integration the diff fingerprint changed. Re-reviewed the accepted OverlayFS retirement base 7dcfa7dd00650875509a9f7d45159a129c765f39. Non-governance patch ID 26a418f97a293f5daf1fce814a7818b4654589c5 equals the prior branch patch. No fresh provider validation is claimed."
+                ],
+                "proof_refs": [
+                  "merge_patch_comparison"
+                ],
+                "scope": [
+                  "Local action reconciliation, receipt stream compatibility, tests and contracts",
+                  "Optional signed action subject, admission and witnessed receipt. Same local branch and policy verifier.",
+                  "root"
+                ],
+                "sequence": 17,
+                "tool": "decapod workspace reconcile --base-branch master --dry-run",
+                "validation_findings": []
               }
             ]
           }
@@ -1661,9 +1727,11 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "After integration the diff fingerprint changed. Re-reviewed the accepted OverlayFS retirement base 7dcfa7dd00650875509a9f7d45159a129c765f39. Non-governance patch ID 26a418f97a293f5daf1fce814a7818b4654589c5 equals the prior branch patch. No fresh provider validation is claimed.",
         "After integration the diff fingerprint changed. Re-reviewed the accepted enterprise authentication base c55a780cc563c72efae937c7ec451ff6eff5ea91. Non-governance patch ID 26a418f97a293f5daf1fce814a7818b4654589c5 equals the prior branch patch. No fresh provider validation is claimed.",
         "All 10 action integration tests and all 25 policy tests passed with zero ignored or filtered tests. The disposable signing case verified the exact serialized assignment reference. A signer is a key identity only.",
         "Existing approval subjects only identify policy transitions. An independently signed pre-action instruction needs an isolated digest and cannot increase permissions.",
+        "Merged accepted OverlayFS retirement base 7dcfa7dd00650875509a9f7d45159a129c765f39. Non-governance patch ID 26a418f97a293f5daf1fce814a7818b4654589c5 equals the prior branch patch. No fresh provider validation is claimed.",
         "Merged accepted enterprise authentication base c55a780cc563c72efae937c7ec451ff6eff5ea91. Non-governance patch ID 26a418f97a293f5daf1fce814a7818b4654589c5 equals the prior branch patch. No fresh provider validation is claimed.",
         "Passed the signed_assignment_is_prospective_narrow_and_single_use integration test against a disposable repository, including changed target, signer, expiry, simulated policy, replay and superseded base. The test checks all serialized assignment reference fields. All six read-only pre-build checks passed. Broader suites and exact validation remain separate.",
         "Regression on accepted 17a517289 showed zero expected execution links. Repeating the disposable RPC and Dactyl readback test after the projection change returned one verified reference, no unexpected fields and no adverse associations.",
