@@ -1127,6 +1127,15 @@
         "cargo test 13 integration suites (134/134 passed) + 7 lib unit suites (114/114 passed)",
         "decapod rpc --op specs.refresh (repo_signal_fingerprint b6cb7bfafde7c2c556ec79580283d8b155d29b205679891243572519d6c3421f)"
       ]
+    },
+    {
+      "id": "chk-kernel-evidence-train-r2",
+      "summary": "Refresh managed Dockerfile.decapod pin to Decapod 0.194.1 and rebind canonical spec reviews",
+      "input_digest": "sha256:870dd788ed65595f035cb9f1cb0d89fb57f6d3d96e84714ee122d6744ddfe050",
+      "proof_refs": [
+        "decapod govern project-check --refresh-specs (Dockerfile.decapod updated to v0.194.1)",
+        "decapod rpc --op specs.refresh"
+      ]
     }
   ],
   "intents": {
@@ -1173,33 +1182,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with unified knowledge event projection and scope canonicalization (#2493), eval observation_digest and evidence_manifest_digest recheck (#2495), order-invariant 4-disposition dependent-proof invalidation and reverse-trace architecture (#2492, #2494), v0.194.1 logical contract reconciliation (#2277), and kernel baseline denial readback, 5-layer R0 archival verification, and subject-scoped revocation coverage (#2145, #2483).",
+          "reason": "Updated ARCHITECTURE.md with unified knowledge event projection and scope canonicalization (#2493), eval observation_digest and evidence_manifest_digest recheck (#2495), order-invariant 4-disposition dependent-proof invalidation and reverse-trace architecture (#2492, #2494), v0.194.1 logical contract reconciliation (#2277), and kernel baseline denial readback, 5-layer R0 archival verification, and subject-scoped revocation coverage (#2145, #2483), refreshed alongside Decapod 0.194.1 managed Dockerfile pin.",
           "reviewed_code_fingerprint": "b6cb7bfafde7c2c556ec79580283d8b155d29b205679891243572519d6c3421f",
-          "reviewed_diff_fingerprint": "f2260a03ca7f53ed8de28724f9918d063574fbd0c9edc2cce4d88ccc3f4f0755",
+          "reviewed_diff_fingerprint": "3add82cbc4a4992901a101ae3ec4aa58aeccabe686ead566fe3b7e60da1287c5",
           "spec_material_hash": "c4c1d08bd3174ce81071544d93c63c8787fcf58006f1f2752e2b282d82c5a16d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with additive Rust, CLI, and JSON contracts for knowledge attribution/conflicts (#2493), eval required cases and observation-bound verdicts (#2495), dependent-proof invalidation and zero-task-ID adopted-decision reverse trace plus observe supervisory smallest_actionable_discrepancy JSON output (#2492, #2494), v0.194.1 38-table logical contract (#2277), and 3-way post-denial reconciliation, R0 archival succession, and fail-closed revocation coverage (#2145, #2483).",
+          "reason": "Updated INTERFACES.md with additive Rust, CLI, and JSON contracts for knowledge attribution/conflicts (#2493), eval required cases and observation-bound verdicts (#2495), dependent-proof invalidation and zero-task-ID adopted-decision reverse trace plus observe supervisory smallest_actionable_discrepancy JSON output (#2492, #2494), v0.194.1 38-table logical contract (#2277), and 3-way post-denial reconciliation, R0 archival succession, and fail-closed revocation coverage (#2145, #2483), refreshed alongside Decapod 0.194.1 managed Dockerfile pin.",
           "reviewed_code_fingerprint": "b6cb7bfafde7c2c556ec79580283d8b155d29b205679891243572519d6c3421f",
-          "reviewed_diff_fingerprint": "f2260a03ca7f53ed8de28724f9918d063574fbd0c9edc2cce4d88ccc3f4f0755",
+          "reviewed_diff_fingerprint": "3add82cbc4a4992901a101ae3ec4aa58aeccabe686ead566fe3b7e60da1287c5",
           "spec_material_hash": "cca66760565972e4bad84506c88751bee296069dc01d7ee6f7a4a1353c939b57"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No CI workflows, container definitions, deployment targets, or runtime operational topologies changed; all additions live in existing Rust library/CLI modules, docs/datastore-v2/logical_contract_v1.json, and Cargo/Bazel test suites.",
+          "reason": "No CI workflows, custom Dockerfiles, deployment targets, or runtime operational topologies changed; only the release-bound managed projection .decapod/managed/Dockerfile.decapod was refreshed to Decapod 0.194.1.",
           "reviewed_code_fingerprint": "b6cb7bfafde7c2c556ec79580283d8b155d29b205679891243572519d6c3421f",
-          "reviewed_diff_fingerprint": "f2260a03ca7f53ed8de28724f9918d063574fbd0c9edc2cce4d88ccc3f4f0755",
+          "reviewed_diff_fingerprint": "3add82cbc4a4992901a101ae3ec4aa58aeccabe686ead566fe3b7e60da1287c5",
           "spec_material_hash": "46dfcf4ce66e2b0653e23c39160b3390f08db97c7ae875d7ab35da1a398fea7a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md with post-denial enforcement honesty and residual trust assumptions (#2145), R0-only succession 5-layer separation and negative controls (#2145), fail-closed principal/delegator revocation coverage without scalar fallback (#2483), and advisory isolation, observation-bound eval verdicts, and proof-credit withholding boundaries (#2492-#2495).",
+          "reason": "Updated SECURITY.md with post-denial enforcement honesty and residual trust assumptions (#2145), R0-only succession 5-layer separation and negative controls (#2145), fail-closed principal/delegator revocation coverage without scalar fallback (#2483), and advisory isolation, observation-bound eval verdicts, and proof-credit withholding boundaries (#2492-#2495), refreshed alongside Decapod 0.194.1 managed Dockerfile pin.",
           "reviewed_code_fingerprint": "b6cb7bfafde7c2c556ec79580283d8b155d29b205679891243572519d6c3421f",
-          "reviewed_diff_fingerprint": "f2260a03ca7f53ed8de28724f9918d063574fbd0c9edc2cce4d88ccc3f4f0755",
+          "reviewed_diff_fingerprint": "3add82cbc4a4992901a101ae3ec4aa58aeccabe686ead566fe3b7e60da1287c5",
           "spec_material_hash": "d77307bac7b5b9c2abce6e01b40368dbfb27cfffb4139618c703bea6204fce8b"
         }
       ],
@@ -1211,7 +1220,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797520511Z"
+      "updated_at": "1797520812Z"
     },
     "trajectory": {
       "active_boundaries": [
