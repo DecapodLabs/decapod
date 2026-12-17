@@ -1200,6 +1200,14 @@
         ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/SEMANTICS.md"
       ]
+    },
+    {
+      "id": "cp-pr2496-record-ci-50081310538-cancel",
+      "summary": "Record observed CI 50081310538 macOS runner pre-start cancellation and rerun HTTP 500 in trajectory before fresh decapod validate",
+      "input_digest": "sha256:5a5fbb3e5dc018dd7062d9babe82ccdc8e27288700b0e774616e41f1b154b738",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/actions/runs/50081310538/attempts/1"
+      ]
     }
   ],
   "intents": {
@@ -1292,10 +1300,30 @@
         "docs/book/src/index.md",
         "docs/book/src/mental-model.md"
       ],
-      "artifact_hash": "sha256:e4010e9f3cdfe125bd9b60e6814768cdbbe807843c7f7fa33c61ae9f6ca0e81a",
+      "artifact_hash": "sha256:67114039466b0f8eea3db3036df562497714e1a7fa285cd6dc62ed4ac2a5b75f",
       "checks": [
         {
+          "name": "ci_50081310538_attempt1",
+          "status": "failed"
+        },
+        {
+          "name": "constitution_sync_50081310534",
+          "status": "passed"
+        },
+        {
+          "name": "decapod_validate_50081310595",
+          "status": "passed"
+        },
+        {
+          "name": "deploy_docs_50081310378",
+          "status": "passed"
+        },
+        {
           "name": "docs_seo_syntax",
+          "status": "passed"
+        },
+        {
+          "name": "docs_sync_50081310520",
           "status": "passed"
         },
         {
@@ -1335,10 +1363,17 @@
             "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4": {
@@ -1375,6 +1410,25 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "loop:validate_v01941:1",
+                "custody_event_id": "event:6",
+                "observations": [],
+                "proof_refs": [
+                  "https://github.com/DecapodLabs/decapod/actions/runs/50081310538/attempts/1"
+                ],
+                "scope": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  "docs/book/src/index.md",
+                  "docs/book/src/mental-model.md",
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": [
+                  "CI run 50081310538 attempt 1 failed only because Golden Vectors (macos-latest) job 154408462932 was cancelled by GitHub before starting; 40/40 executed CI jobs and 4/4 sibling workflows passed. GitHub rerun endpoint returned HTTP 500 twice; recording failure in trajectory for clean fresh push validation."
+                ]
               }
             ]
           }
@@ -1383,12 +1437,15 @@
       "declared_commands": [
         "decapod govern artifacts reconcile-merge",
         "decapod rpc --op specs.refresh",
+        "decapod validate --format json",
+        "gh run rerun 50081310538 --repo DecapodLabs/decapod",
         "git merge --no-commit --no-ff origin/master",
         "python3 -m py_compile assets/tools/docs_seo.py"
       ],
       "destination": "pull request",
       "evidence": [
         "Byte-for-byte parity verified for docs/book/src/index.md, docs/book/src/mental-model.md, and SEMANTICS.md authored section against PR #2496 commit 0e529a82741d37af273c6a3b8e1346b6d7ba9091; decapod rpc --op specs.refresh succeeded under v0.194.0.",
+        "On 34fba7f9bc8e47577a3f386066877937f124e851, Deploy Docs (50081310378), Decapod Validate (50081310595), Documentation Sync (50081310520), Constitution Sync (50081310534), and 40/40 executed jobs in CI (50081310538) passed; Golden Vectors (macos-latest) job 154408462932 was cancelled before start (log not found), and GitHub rerun API returned HTTP 500 twice.",
         "Reconciled origin/master 20085bec8 (PR #2498 + v0.194.1 release PR #2489) via decapod govern artifacts reconcile-merge and refreshed specs under official v0.194.1 binary; rebound all 4 canonical spec reviews."
       ],
       "inspected_files": [
@@ -1427,6 +1484,22 @@
           "status": "open",
           "trajectory_id": "branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
           "trigger": "human"
+        },
+        {
+          "attempt": 1,
+          "custody_event_id": "event:6",
+          "feedback": "CI run 50081310538 attempt 1 failed only because Golden Vectors (macos-latest) job 154408462932 was cancelled by GitHub before starting; 40/40 executed CI jobs and 4/4 sibling workflows passed. GitHub rerun endpoint returned HTTP 500 twice; recording failure in trajectory for clean fresh push validation.",
+          "grader_result": "fail",
+          "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
+          "loop_id": "validate_v01941",
+          "loop_type": "verification",
+          "mutation_proposal": "none",
+          "proof_refs": [
+            "https://github.com/DecapodLabs/decapod/actions/runs/50081310538/attempts/1"
+          ],
+          "status": "retrying",
+          "trajectory_id": "branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
+          "trigger": "grader"
         }
       ],
       "modified_files": [
@@ -1437,6 +1510,7 @@
       ],
       "next_transitions": [
         "Checkpoint merge commit, commit signed merge, verify checkpoints, and run plain decapod validate under v0.194.1",
+        "Checkpoint observed CI failure trajectory and rerun plain decapod validate on exact new commit",
         "Checkpoint staged material, commit signed candidate, verify checkpoints, and run plain decapod validate",
         "Refine plan and declare falsifiable checks"
       ],
