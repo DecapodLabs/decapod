@@ -1,3 +1,11 @@
+## Lossless Storage Compaction Growth, Tail-Latency, and Backup/Restore Parity Contracts (#1630)
+
+- **Measured growth and latency APIs (`src/decapod/core/storage_compaction.rs`)**:
+  - Exports `DATA_GROWTH_MEASUREMENT_SCHEMA_VERSION` (`"decapod.data-growth-measurement.v1"`), `STORAGE_COMPACTION_CODEC_VERSION` (`1`), `MeasurementFidelity` (`exact | sampled | estimated | unavailable`), `LatencyPercentilesUs`, `compute_latency_percentiles_us(samples_us)`, `GrowthRateMeasurement` (deterministic fixed-point `x100` bytes per operation/task/event and live bytes per operation), `ResourceObservation`, `DatastoreGrowthSnapshot`, `DataGrowthComparisonReport`, `measure_datastore_growth_snapshot(store_root, workload_label, task_count, operation_count)`, and `build_data_growth_comparison_report(...)`.
+  - Pins exact `binary_version`, `storage_format_version` (`schemas::STORAGE_FORMAT_VERSION`), `codec_version`, `backend_scope = "local_sqlite"`, and `hosted_backend_status = "unavailable_local_only"`, preserves exact `MeasurementFidelity::Unavailable` markers for unmeasured host CPU/RSS counters and empty latency sample slices, and fails closed with `DATA_COMPACT_CLOUD_UNSUPPORTED` on Cloud repositories and `RELATIONAL_COMPACTION_UNSAFE` on any before/after logical event digest divergence.
+- **Backup/restore parity verification (`src/decapod/core/storage_compaction.rs`)**:
+  - Exports `BackupRestoreParityReport` and `verify_backup_restore_compaction_parity(source_store_root, restored_store_root)`, verifying read-only format compatibility, restored `PRAGMA integrity_check == "ok"`, zero `pragma_foreign_key_check` violations, byte-exact `logical_events_inventory` count and SHA-256 parity, exact `tasks` projection digest parity, identical `storage_components` / `storage_component_refs` inventories, and matching `storage.format_version`, `min_reader_version`, and `min_writer_version` metadata.
+
 ## Enterprise Auth & Read-Only Effective Config CLI, RPC, and Docs Contracts (#2483)
 
 - **CLI surfaces (`src/decapod/cli.rs::AuthCli`, `AuthCommand`, `ConfigCli`, `ConfigCommand`, `src/decapod/lib.rs::run_auth_command`, `run_config_command`)**:
@@ -3410,8 +3418,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `250f860b2be0ddd8386212fb175bd0e7d69ac109e2125a6ba12568753e301e01`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

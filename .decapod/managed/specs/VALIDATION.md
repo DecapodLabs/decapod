@@ -1,3 +1,11 @@
+## Lossless Data Compaction Growth, Tail-Latency, and Resilience Verification (#1630)
+
+- **Integration & adversarial proof suite (`tests/compaction_growth_and_resilience_1630.rs`)**:
+  - `measured_before_after_lifecycle_growth_and_latency_report_is_lossless_and_pinned`: seeds a 16-task, 192-event legacy verbose store with 60 duplicate prompts, verifies non-mutating dry-run candidate accounting, executes `compact_datastore_lossless(..., false, true)` with explicit page reclamation, and proves `schema_version = "decapod.data-growth-measurement.v1"`, pinned binary/format/codec versions, byte-exact `events_logical_sha256`, measured physical `main_db_bytes_delta < 0` and lower `bytes_per_operation_x100`, monotonic `MeasurementFidelity::Exact` p50/p95/p99 latency percentiles, explicit `MeasurementFidelity::Unavailable` host CPU/RSS and `hosted_backend_status = "unavailable_local_only"`, plus fail-closed `RELATIONAL_COMPACTION_UNSAFE` rejection on digest tampering.
+  - `interrupted_migration_rolls_back_atomically_and_recovers_idempotently`: injects a real `BEFORE INSERT ON storage_migration_manifests` SQLite abort trigger to simulate mid-migration interruption, proves complete atomic rollback (autocommit restored, no partial `format_version` stamp, zero lost prompts/events, identical logical SHA-256), and verifies clean recovery plus idempotent re-execution after fault clearance.
+  - `backup_restore_compaction_parity_and_tamper_detection`: backs up a compacted canonical store via `VACUUM INTO`, verifies exact event/task/component/metadata/integrity/FK parity via `verify_backup_restore_compaction_parity`, and proves fail-closed `RELATIONAL_COMPACTION_UNSAFE` rejection when a restored task row is tampered.
+  - `old_reader_writer_compatibility_floor_and_reachable_history_gc_preservation`: verifies `check_storage_format_compatibility_for_version` rejects legacy `"0.140.0"` readers and writers fail-closed (`STORAGE_FORMAT_INCOMPATIBLE`) while admitting the current binary, and proves `gc_unreferenced_components` (dry-run, live, and idempotent second pass) deletes only unreferenced orphan components while preserving components reachable via `storage_component_refs` and historical `task.journal.checkpoint` events.
+
 ## Linux OverlayFS Kernel Mount-ID Scratch Retirement Verification (#2396)
 
 - **Unit & negative-control suite (`src/decapod/core/workspace_gc/scratch_driver.rs`, `core::workspace_gc::scratch_driver::tests`)**:
@@ -3085,15 +3093,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (10): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (214): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/causal_graph_inquisition_2446_2447.rs`, `tests/chaos_replay.rs`, (+198 more)
+- Integration test targets (215): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/causal_graph_inquisition_2446_2447.rs`, `tests/chaos_replay.rs`, (+199 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `250f860b2be0ddd8386212fb175bd0e7d69ac109e2125a6ba12568753e301e01`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

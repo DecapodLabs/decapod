@@ -1,3 +1,10 @@
+## Lossless Compaction Integrity, Epistemic Honesty, and Downgrade/GC Safety Boundaries (#1630)
+
+- **Fail-closed lossless parity and anti-fabrication guarantees (`src/decapod/core/storage_compaction.rs`)**:
+  - `measure_datastore_growth_snapshot` opens `.decapod/data/decapod.db` strictly read-only (`db_connect_readonly_bounded`), refuses Cloud repositories with `DATA_COMPACT_CLOUD_UNSUPPORTED`, and marks unmeasured host CPU (`cpu_time_us`), peak RSS (`peak_rss_bytes`), empty latency inputs, and hosted backend coverage explicitly `MeasurementFidelity::Unavailable` / `"unavailable_local_only"` rather than estimating or omitting gaps.
+  - `build_data_growth_comparison_report` and `verify_backup_restore_compaction_parity` fail closed with `RELATIONAL_COMPACTION_UNSAFE` on any logical event count/SHA-256 mismatch, task projection tamper, component/ref inventory drift, SQLite integrity/FK violation, or storage format metadata divergence.
+  - Interrupted `apply_v2_compaction_migration` transactions roll back atomically without leaving partial `storage.format_version` stamps or altered event/prompt rows; stamped `min_reader_version` / `min_writer_version` floors reject older binaries fail-closed (`STORAGE_FORMAT_INCOMPATIBLE`); and `gc_unreferenced_components` preserves every component reachable from either `storage_component_refs` or historical `task.journal.checkpoint` / transfer events.
+
 ## Enterprise Auth & Effective Config Fail-Closed Security Invariants (#2483)
 
 - **Static long-lived API key prohibition (`src/decapod/core/enterprise_auth.rs::auth_login`, `parse_and_validate_assertion`)**: Non-human agents (`NonHumanAgent`) and workloads (`Workload`) strictly enforce `zero_static_keys = true`, bounded short-lived lifetimes (`<= 8h`), `--mode workload`, and Ed25519 RFC 9449 DPoP proof-of-possession binding (`dpop_jkt`). Static API key credential types, static token prefixes (`sk-`, `ghp_`, `pat_`, `ak_live_`, etc.), `zero_static_keys = false` overrides, and oversized non-human TTLs fail closed with `AUTH_STATIC_KEY_FORBIDDEN`. `NonHumanAgent` logins without a bound `--delegating-human` fail closed with `AUTH_DELEGATING_HUMAN_REQUIRED`.
@@ -1880,8 +1887,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `250f860b2be0ddd8386212fb175bd0e7d69ac109e2125a6ba12568753e301e01`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

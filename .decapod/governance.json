@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f",
+    "accepted_commit": "20085bec8a6f9f59a52fe4d1cb2ee81ffc63b261",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -126,6 +126,14 @@
           "tests/source_ci_profile_policy.rs::required_test_source_changes_retain_the_complete_owning_recipe"
         ],
         "statement": "assets/tools/source_ci_profile.rs selects and runs //:core_tests on all 9 core_tests sources and compile_data (including tests/datastore_contract.rs) and balances the 12 core targets and 10 cli targets across the 3 core and 3 cli shards without drops or duplicates",
+        "status": "open"
+      },
+      "claim:claim-2489-core-tests-bazel-crate-root": {
+        "falsifier": "bazelisk test //:core_tests fails Bazel analysis, compilation, or runtime execution in the sandbox",
+        "proof_refs": [
+          ".config/build/decapod.BUILD.bzl"
+        ],
+        "statement": "rust_test(name = \"core_tests\") in .config/build/decapod.BUILD.bzl declares crate_root = \"tests/core/core.rs\", timeout = \"long\", and runtime migration fixture data so //:core_tests analyzes, builds, and passes in Bazel and unblocks Tests (core 2/3) on PR #2489",
         "status": "open"
       },
       "claim:claim-merge-train-28prs": {
@@ -1074,39 +1082,29 @@
     }
   },
   "change": {
-    "id": "change_01MA1RRDFVWB7CXQMDY73632A0",
-    "base_commit": "3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f",
+    "id": "change_01MA2FEHWGJW1XRFEFQXH7HAXS",
+    "base_commit": "20085bec8a6f9f59a52fe4d1cb2ee81ffc63b261",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2489-core-tests-bazel-crate-root": {
-      "statement": "rust_test(name = \"core_tests\") in .config/build/decapod.BUILD.bzl declares crate_root = \"tests/core/core.rs\", timeout = \"long\", and runtime migration fixture data so //:core_tests analyzes, builds, and passes in Bazel and unblocks Tests (core 2/3) on PR #2489",
-      "falsifier": "bazelisk test //:core_tests fails Bazel analysis, compilation, or runtime execution in the sandbox",
-      "status": "open",
+    "claim-1630-compaction-growth-resilience": {
+      "statement": "Lossless decapod data compaction emits schema-versioned before/after growth and tail-latency measurement reports with explicit fidelity markers and preserves exact logical history across interrupted migration rollback, backup/restore parity, reader/writer compatibility floors, and reachable-history component GC (#1630)",
+      "falsifier": "Any failure in cargo test --test compaction_growth_and_resilience_1630, CLIPPY_CONF_DIR=.config cargo clippy --test compaction_growth_and_resilience_1630 -- -D warnings, or logical event digest divergence across compaction or backup/restore",
+      "status": "supported",
       "proof_refs": [
-        ".config/build/decapod.BUILD.bzl"
+        "cargo test --test compaction_growth_and_resilience_1630 (4/4 passed)"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-2489-core-tests-bazel-fix",
-      "summary": "Fix //:core_tests Bazel crate_root, exclusive timeout, runtime migration fixture data, and CWD-independent decapod binary resolution to unblock Tests (core 2/3) on PR #2489",
-      "input_digest": "sha256:93bda49a8a1995d5e2e5565c905681f0abcfc7e7f18a7aa882e07f69b7f57c72"
-    },
-    {
-      "id": "cp-2489-core-tests-serial-threads",
-      "summary": "Serialize //:core_tests with RUST_TEST_THREADS=1 to eliminate intra-binary contention on kernel_workload_1938 and refresh specs cleanly without Bazel symlinks",
-      "input_digest": "sha256:b38843dfbeb6765295f936450ecf8ae419d5a364f81764decc4322d6765dd811"
-    },
-    {
-      "id": "cp-2489-crash-durability-no-autorun",
-      "summary": "Set DECAPOD_CLAIM_AUTORUN=0 in crash_durability_1934 RepoFixture so todo claim does not spawn rootless container storage under XDG_DATA_HOME and fail build_lifecycle cleanup",
-      "input_digest": "sha256:7e67c42d8b645ebc9cbef2a6c56828e077114604f7e854447813a00ffe231d4d"
+      "id": "ckpt-1630-compaction-growth-resilience",
+      "summary": "Add measured before/after growth, latency, and interruption/restore/compatibility/GC proofs for lossless storage compaction (#1630)",
+      "input_digest": "sha256:d9844f9939fa9156d52fba7f0074d9a2f78016429ccc24de511b67362a1c9182"
     }
   ],
   "intents": {
-    "intent:change_01MA1RRDFVWB7CXQMDY73632A0": {
+    "intent:change_01MA2FEHWGJW1XRFEFQXH7HAXS": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1116,14 +1114,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+      "id": "intent:change_01MA2FEHWGJW1XRFEFQXH7HAXS",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix //:core_tests Bazel crate_root and runtime migration fixture data in decapod.BUILD.bzl to unblock PR #2489 (v0.194.1)",
-      "refined_intent": "Fix //:core_tests Bazel crate_root and runtime migration fixture data in decapod.BUILD.bzl to unblock PR #2489 (v0.194.1)",
+      "raw_intent": "Add measured before/after storage growth, tail-latency, and interruption/restore/GC compaction proof (#1630)",
+      "refined_intent": "Add measured before/after storage growth, tail-latency, and interruption/restore/GC compaction proof (#1630)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1136,7 +1134,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix //:core_tests Bazel crate_root and runtime migration fixture data in decapod.BUILD.bzl to unblock PR #2489 (v0.194.1)",
+      "intent": "Add measured before/after storage growth, tail-latency, and interruption/restore/GC compaction proof (#1630)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1146,58 +1144,54 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architectural boundary or storage contract changed",
-          "reviewed_code_fingerprint": "cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0",
-          "reviewed_diff_fingerprint": "92292ec3ee37ad9127c74ac6315a5ccca08ee510b4534a2cb8d5cad470067f82",
+          "reason": "Extends existing core::storage_compaction module without changing component topology or adding storage backends",
+          "reviewed_code_fingerprint": "250f860b2be0ddd8386212fb175bd0e7d69ac109e2125a6ba12568753e301e01",
+          "reviewed_diff_fingerprint": "98efaa1dec80b7d1c7d702e5843681d25c4353e5a9340e18db8b7deeae48a4ec",
           "spec_material_hash": "c79a309e6ba67bbf2088861c3211a6b10bdd831c02664d218379a1826c4facc4"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No public CLI, RPC, or API interface changed",
-          "reviewed_code_fingerprint": "cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0",
-          "reviewed_diff_fingerprint": "92292ec3ee37ad9127c74ac6315a5ccca08ee510b4534a2cb8d5cad470067f82",
-          "spec_material_hash": "45f35d753a5a648faed28349606a56c3da0834931994f3860fb955e4ac208a22"
+          "reason": "Documented DATA_GROWTH_MEASUREMENT_SCHEMA_VERSION, MeasurementFidelity, LatencyPercentilesUs, DatastoreGrowthSnapshot, DataGrowthComparisonReport, and BackupRestoreParityReport APIs (#1630)",
+          "reviewed_code_fingerprint": "250f860b2be0ddd8386212fb175bd0e7d69ac109e2125a6ba12568753e301e01",
+          "reviewed_diff_fingerprint": "98efaa1dec80b7d1c7d702e5843681d25c4353e5a9340e18db8b7deeae48a4ec",
+          "spec_material_hash": "1d90e62246b2cb74f37bf8f1a3b844c5f8d68815795d0cb4a323114c385bd555"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented DECAPOD_CLAIM_AUTORUN=0 in crash_durability_1934.rs to prevent rootless containers/storage subuid leaks in build_lifecycle scratch dirs",
-          "reviewed_code_fingerprint": "cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0",
-          "reviewed_diff_fingerprint": "92292ec3ee37ad9127c74ac6315a5ccca08ee510b4534a2cb8d5cad470067f82",
+          "reason": "Preserves explicit-only page reclamation and local-only compaction operational boundaries with no new daemons or background jobs",
+          "reviewed_code_fingerprint": "250f860b2be0ddd8386212fb175bd0e7d69ac109e2125a6ba12568753e301e01",
+          "reviewed_diff_fingerprint": "98efaa1dec80b7d1c7d702e5843681d25c4353e5a9340e18db8b7deeae48a4ec",
           "spec_material_hash": "46dfcf4ce66e2b0653e23c39160b3390f08db97c7ae875d7ab35da1a398fea7a"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security, auth, or custody boundary changed",
-          "reviewed_code_fingerprint": "cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0",
-          "reviewed_diff_fingerprint": "92292ec3ee37ad9127c74ac6315a5ccca08ee510b4534a2cb8d5cad470067f82",
-          "spec_material_hash": "22038c87194e9c106ebb8bc1a0dcf9f8e35c6e8fe599dac19f59993f584989fc"
+          "reason": "Documented fail-closed lossless digest parity, explicit Unavailable fidelity markers, atomic rollback, downgrade refusal, and reachable-history GC invariants (#1630)",
+          "reviewed_code_fingerprint": "250f860b2be0ddd8386212fb175bd0e7d69ac109e2125a6ba12568753e301e01",
+          "reviewed_diff_fingerprint": "98efaa1dec80b7d1c7d702e5843681d25c4353e5a9340e18db8b7deeae48a4ec",
+          "spec_material_hash": "051b166684241c535e6368274f69b39aace62eefa1f61260b2f5ab7e754b5094"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Fix //:core_tests Bazel crate_root and runtime migration fixture data in decapod.BUILD.bzl to unblock PR #2489 (v0.194.1)",
+      "title": "Add measured before/after storage growth, tail-latency, and interruption/restore/GC compaction proof (#1630)",
       "todo_ids": [
-        "bugs_01ma1r67d7ampkqy"
+        "feat_01ma2f6whgzr1dn4"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797508583Z"
+      "updated_at": "1797534273Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0f10922964473ac97c0330cf0ea2235a631429c64d09b8a7ac60cbdf62957deb",
+      "artifact_hash": "sha256:3e46a416caae941fde56bac4a058cc4081f4bf9bd1a8bd4a638d6448ddbb5c0a",
       "checks": [
         {
-          "name": "bazel_core_tests_analysis",
-          "status": "passed"
-        },
-        {
-          "name": "rustfmt_core_tests",
+          "name": "cargo_test_compaction_growth_and_resilience_1630",
           "status": "passed"
         }
       ],
@@ -1206,20 +1200,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+            "intent_id": "intent:change_01MA2FEHWGJW1XRFEFQXH7HAXS",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+            "intent_id": "intent:change_01MA2FEHWGJW1XRFEFQXH7HAXS",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MA1RRDMJXW3B89KDP7CE2PC1",
+            "detail": "trajectory:branch_01MA2FEJ1EYMY1M8YZ24WVE57C",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+            "intent_id": "intent:change_01MA2FEHWGJW1XRFEFQXH7HAXS",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1228,33 +1222,25 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MA1RRDMJXW3B89KDP7CE2PC1": {
+          "branch_01MA2FEJ1EYMY1M8YZ24WVE57C": {
             "evidence_only": true,
-            "id": "branch_01MA1RRDMJXW3B89KDP7CE2PC1",
-            "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+            "id": "branch_01MA2FEJ1EYMY1M8YZ24WVE57C",
+            "intent_id": "intent:change_01MA2FEHWGJW1XRFEFQXH7HAXS",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".config/build/decapod.BUILD.bzl",
-                  "tests/core/core.rs",
-                  "tests/crash_durability_1934.rs",
-                  "tests/datastore_encoding_compat_1937.rs",
-                  "tests/lease_fencing_consistency_1935.rs",
-                  "tests/kernel_workload_1938.rs",
-                  ".config/build/decapod.BUILD.bzl",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "tests/core/core.rs",
-                  "tests/crash_durability_1934.rs",
-                  "tests/datastore_encoding_compat_1937.rs",
-                  "tests/lease_fencing_consistency_1935.rs"
+                  "src/decapod/core/storage_compaction.rs",
+                  "src/decapod/core/schemas.rs",
+                  "src/decapod/core/storage_compaction.rs",
+                  "tests/compaction_growth_and_resilience_1630.rs",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/VALIDATION.md"
                 ],
                 "proof_refs": [
-                  "bazel_core_tests_analysis",
-                  "rustfmt_core_tests"
+                  "cargo_test_compaction_growth_and_resilience_1630"
                 ],
                 "scope": [
                   "root"
@@ -1270,23 +1256,16 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
-        ".config/build/decapod.BUILD.bzl",
-        "tests/core/core.rs",
-        "tests/crash_durability_1934.rs",
-        "tests/datastore_encoding_compat_1937.rs",
-        "tests/kernel_workload_1938.rs",
-        "tests/lease_fencing_consistency_1935.rs"
+        "src/decapod/core/schemas.rs",
+        "src/decapod/core/storage_compaction.rs"
       ],
-      "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+      "intent_id": "intent:change_01MA2FEHWGJW1XRFEFQXH7HAXS",
       "modified_files": [
-        ".config/build/decapod.BUILD.bzl",
-        ".decapod/config.toml",
-        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
         ".decapod/managed/specs/VALIDATION.md",
-        "tests/core/core.rs",
-        "tests/crash_durability_1934.rs",
-        "tests/datastore_encoding_compat_1937.rs",
-        "tests/lease_fencing_consistency_1935.rs"
+        "src/decapod/core/storage_compaction.rs",
+        "tests/compaction_growth_and_resilience_1630.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1294,10 +1273,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MA1RRDMJXW3B89KDP7CE2PC1",
+      "run_id": "branch_01MA2FEJ1EYMY1M8YZ24WVE57C",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01ma1r67d7ampkqy",
+      "task_id": "feat_01ma2f6whgzr1dn4",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
