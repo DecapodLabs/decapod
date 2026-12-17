@@ -1,3 +1,8 @@
+## Cloud Routing Zero-SQLite Fallback, Secret Hygiene & Environment Separation Invariants (#1369)
+
+- **Strict no-fallback and independent readback guarantees (`src/decapod/core/cloud_routing_conformance.rs::evaluate_cloud_routing_conformance`)**: Any Cloud scenario that touches or creates a local shadow SQLite file (`CLOUD_SHADOW_LOCAL_SQLITE_TOUCHED`), leaks raw credentials or commercial internals (`CLOUD_CREDENTIAL_OR_SECRET_LEAKED`), omits independent persisted-state readback (`CLOUD_INDEPENDENT_READBACK_MISSING`), or fails to invalidate commit-bound proof upon commit/policy drift (`CLOUD_COMMIT_PROOF_DRIFT_INVALIDATION_UNPROVEN`) fails closed with `CloudRoutingConformanceVerdict::FailedInvariant`.
+- **Three-tier evidence separation**: `IsolatedLocalFixture`, `RealLocalPostgres`, and `ActualHostedSupabase` pass flags remain strictly separated so local fixture checks can never claim hosted Supabase PostgreSQL proof.
+
 ## Enterprise Auth & Effective Config Fail-Closed Security Invariants (#2483)
 
 - **Static long-lived API key prohibition (`src/decapod/core/enterprise_auth.rs::auth_login`, `parse_and_validate_assertion`)**: Non-human agents (`NonHumanAgent`) and workloads (`Workload`) strictly enforce `zero_static_keys = true`, bounded short-lived lifetimes (`<= 8h`), `--mode workload`, and Ed25519 RFC 9449 DPoP proof-of-possession binding (`dpop_jkt`). Static API key credential types, static token prefixes (`sk-`, `ghp_`, `pat_`, `ak_live_`, etc.), `zero_static_keys = false` overrides, and oversized non-human TTLs fail closed with `AUTH_STATIC_KEY_FORBIDDEN`. `NonHumanAgent` logins without a bound `--delegating-human` fail closed with `AUTH_DELEGATING_HUMAN_REQUIRED`.
@@ -1880,8 +1885,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `32b69f7450691e64b66bc79bdef72fa8f72b2de8cb18985e5b26667fdd67d674`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

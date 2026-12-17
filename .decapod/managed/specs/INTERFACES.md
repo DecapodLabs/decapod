@@ -1,3 +1,9 @@
+## Source-Bound Cloud Routing 1:1 Operation Parity Matrix & Supabase Conformance Contracts (#1369)
+
+- **Parity matrix & conformance verifier (`src/decapod/core/cloud_routing_conformance.rs`)**:
+  - Exports `CLOUD_ROUTING_CONFORMANCE_SCHEMA_VERSION` (`"decapod.cloud-routing-conformance.v1"`), `LogicalDatastoreOperation`, `CloudOperationParityStatus`, `OperationParityEntry`, `canonical_cloud_operation_parity_matrix()`, `ExecutionEnvironmentClass` (`IsolatedLocalFixture`, `RealLocalPostgres`, `ActualHostedSupabase`), `CloudRoutingScenarioKind` (all 12 required hosted/local/fixture proof scenarios), `required_cloud_routing_scenarios()`, `CloudRoutingScenarioObservation`, `CloudRoutingConformanceVerdict`, `CloudRoutingConformanceReport`, and `evaluate_cloud_routing_conformance`.
+  - Enumerates every logical Decapod datastore operation with explicit fencing/CAS requirements, explicit typed refusal codes for unsupported Cloud operations (`CLOUD_DIRECT_SQLITE_FORBIDDEN`), and `permits_local_sqlite_fallback = false` across all operations.
+
 ## Enterprise Auth & Read-Only Effective Config CLI, RPC, and Docs Contracts (#2483)
 
 - **CLI surfaces (`src/decapod/cli.rs::AuthCli`, `AuthCommand`, `ConfigCli`, `ConfigCommand`, `src/decapod/lib.rs::run_auth_command`, `run_config_command`)**:
@@ -3410,8 +3416,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `32b69f7450691e64b66bc79bdef72fa8f72b2de8cb18985e5b26667fdd67d674`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
