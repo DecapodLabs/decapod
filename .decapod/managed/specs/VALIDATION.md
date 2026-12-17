@@ -1,3 +1,12 @@
+## Admin-Approved Non-Interactive Cloud SSH Auth & Seat Session Verification (#2497)
+
+- **End-to-end & negative-control integration suite (`tests/cloud_noninteractive_ssh_auth_2497.rs`, `cargo test --test cloud_noninteractive_ssh_auth_2497`, `4/4` passed; `CLIPPY_CONF_DIR=.config cargo clippy --test cloud_noninteractive_ssh_auth_2497 -- -D warnings`, `0` warnings)**:
+  - `ssh_challenge_response_enrollment_refresh_revocation_and_zero_secret_leakage`: generates a real OpenSSH Ed25519 keypair, verifies `ssh-keygen -Y sign` / `ssh-keygen -Y verify` challenge-response authentication against an admin-approved transport, persists private mode-`0600` seat custody, verifies read-only `inspect_seat_session_readonly`, rotates tokens across refresh, preserves existing custody on `transient_transport_failure`, revokes immediately (clearing local custody), and asserts zero access/refresh secret leakage across JSON summaries and `Debug` output.
+  - `fail_closed_enforcement_for_approval_revocation_expiry_scope_rogue_key_and_replay`: proves fail-closed refusal for missing admin approval (`approval_required`), revoked approval (`revoked`), expired approval (`expired`), unauthorized repository (`scope_denied`), unregistered/rogue SSH key (`challenge_invalid`), and replayed challenge (`challenge_invalid`).
+  - `private_custody_refuses_in_repo_symlink_and_world_readable_session_files`: verifies `SeatSessionStore` rejects inside-repository custody paths (`CLOUD_SEAT_SESSION_PATH_FORBIDDEN`), symlink substitution (`CLOUD_SEAT_SESSION_SYMLINK_REJECTED`), and world-readable (`0644`) custody files (`CLOUD_SEAT_SESSION_INSECURE_PERMISSIONS`).
+  - `real_cli_noninteractive_login_seat_token_stdin_status_and_logout_emit_zero_secrets`: exercises the compiled `decapod` CLI binary across `decapod cloud --format json login --non-interactive --ssh-key <path>` (`approval_required` fail-closed), `decapod cloud --format json login --non-interactive --seat-token-stdin` (zero secret leakage on stdout/stderr), `decapod cloud --format json status` (secret-free `seat_session` readback), and `decapod cloud logout` (custody purge), verifying zero `.decapod/data/decapod.db` creation.
+- **Docs synchronization**: Verified `./target/debug/decapod docs build` updates `docs/agent/command-contracts.md` cleanly for the new `decapod cloud login` non-interactive flags.
+
 ## Linux OverlayFS Kernel Mount-ID Scratch Retirement Verification (#2396)
 
 - **Unit & negative-control suite (`src/decapod/core/workspace_gc/scratch_driver.rs`, `core::workspace_gc::scratch_driver::tests`)**:
@@ -3085,15 +3094,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (10): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (214): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/causal_graph_inquisition_2446_2447.rs`, `tests/chaos_replay.rs`, (+198 more)
+- Integration test targets (215): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/causal_graph_inquisition_2446_2447.rs`, `tests/chaos_replay.rs`, (+199 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `7e96529eb48275a4b86ee5767575347f7491e16ee4390f5ecb8e4ba89ab6b348`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

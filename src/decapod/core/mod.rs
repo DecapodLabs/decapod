@@ -34,6 +34,7 @@ pub mod cloud_parity_matrix;
 pub mod cloud_project;
 pub mod cloud_proof;
 pub mod cloud_session;
+pub mod cloud_ssh_auth;
 pub mod cloud_todo_operation;
 pub mod cloud_workspace;
 pub mod completion_evidence;

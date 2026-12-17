@@ -1,3 +1,15 @@
+## Admin-Approved Non-Interactive Cloud Authentication via SSH Challenge-Response & Seat-Scoped Session Tokens (#2497)
+
+- **CLI surfaces (`src/decapod/cli.rs::CloudCommand::Login`, `src/decapod/lib.rs::run_cloud_command`)**:
+  - `decapod cloud login --non-interactive [--ssh-key <PATH>] [--seat-token-stdin] [--format text|json]`:
+    - `--non-interactive`: Authenticates a headless or container cloud workspace without opening a browser or waiting for an interactive login page. Resolves the SSH private key (`--ssh-key`, `DECAPOD_CLOUD_SSH_KEY`, or standard `~/.ssh/id_ed25519` / `~/.ssh/id_ecdsa` / `~/.ssh/id_rsa`) and drives the challenge-response exchange against the configured Cloud origin when administrator non-interactive approval is active; fails closed with structured `NonInteractiveAuthDiagnostic` JSON (`approval_required`, `revoked`, `scope_denied`, `expired`, `challenge_invalid`, `transient_transport_failure`) without creating local SQLite state.
+    - `--seat-token-stdin`: Reads a bounded UTF-8 JSON `SeatSessionGrant` payload (`<= 16384` bytes) from stdin, verifies administrator `approval_id`, expiration, and repository scope, persists it into private outside-repository mode-`0600` local custody, zeroizes the input buffer, and prints only a secret-free `SeatSessionSummary` (`session_id`, `organization_id`, `seat_id`, `principal_id`, `approval_id`, `ssh_key_fingerprint`, `allowed_repositories`, `expires_at_epoch`, `remaining_seconds`, `refresh_count`, `revoked`).
+  - `decapod cloud status [--format text|json]`: Includes read-only `seat_session` (`Option<SeatSessionSummary>`) in JSON and text output via `core::cloud_ssh_auth::inspect_seat_session_readonly` with zero filesystem writes and zero token material exposed.
+  - `decapod cloud logout` / `decapod cloud revoke`: Purges the local seat-scoped session file alongside standard device custody (`SeatSessionStore::delete`) so revoked/logged-out sessions cannot be silently reused.
+- **Core Rust API (`src/decapod/core/cloud_ssh_auth.rs`)**:
+  - Exposes `AdminNonInteractiveApproval`, `validate_admin_approval`, `SshChallenge`, `SshChallengeRequest`, `SshChallengeResponse`, `sign_ssh_challenge_with_keygen`, `verify_ssh_challenge_signature`, `ssh_public_key_fingerprint`, `ChallengeReplayGuard`, `SeatSessionGrant`, `SeatSessionRecord`, `SeatSessionSummary`, `SeatSessionStore`, `NonInteractiveAuthTransport`, `authenticate_noninteractive_with_transport`, `revoke_noninteractive_session_with_transport`, `inspect_seat_session_readonly`, `ingest_approved_seat_token_from_stdin`, `ingest_approved_seat_token_json`, `resolve_default_ssh_key_path`, and `NonInteractiveAuthDiagnostic`.
+  - Default interactive `decapod cloud login` browser/device-code flow remains untouched when none of `--non-interactive`, `--ssh-key`, or `--seat-token-stdin` are supplied.
+
 ## Enterprise Auth & Read-Only Effective Config CLI, RPC, and Docs Contracts (#2483)
 
 - **CLI surfaces (`src/decapod/cli.rs::AuthCli`, `AuthCommand`, `ConfigCli`, `ConfigCommand`, `src/decapod/lib.rs::run_auth_command`, `run_config_command`)**:
@@ -3410,8 +3422,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `7e96529eb48275a4b86ee5767575347f7491e16ee4390f5ecb8e4ba89ab6b348`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
