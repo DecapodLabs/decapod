@@ -1090,6 +1090,15 @@
         "src/decapod/core/validation_runtime/rust_worker.rs",
         "src/decapod/core/workspace_gc/scratch_driver.rs"
       ]
+    },
+    {
+      "id": "reconcile-origin-master-c55a780cc",
+      "summary": "Reconcile origin/master c55a780cc (PR #2488), refresh v0.194.0 specs, and rebind canonical spec reviews (#2396)",
+      "input_digest": "sha256:1087df3c89da7e7010c097d09d1452194db4709770ccc5414c2ad86b3c66e5a0",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        "src/decapod/core/workspace_gc/scratch_driver.rs"
+      ]
     }
   ],
   "intents": {
@@ -1297,34 +1306,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented OverlayFsAwareLocalScratchDriver and LinuxKernelMountInspector statfs/SYS_statx architecture for #2396.",
-          "reviewed_code_fingerprint": "424e03008e7d33032899b8ff67b3414cdc2a86f399d570147ccc287ae75263ca",
-          "reviewed_diff_fingerprint": "94dee7b8b66d6500e940658ebc5a2eb7c2bda71d8c136284efeea573e09c5310",
-          "spec_material_hash": "28a1add5035cae52c31701b0d18b6d9e4a009c49fa7cfe2abec87117a48c3fc8"
+          "reason": "Documented OverlayFsAwareLocalScratchDriver and LinuxKernelMountInspector statfs/SYS_statx architecture for #2396 (reconciled with origin/master c55a780cc).",
+          "reviewed_code_fingerprint": "8eeb29cf31b41e4f5da5744fee541f7d0110056f15d94207078cc4e6df5cabb6",
+          "reviewed_diff_fingerprint": "8802a07d3357eede4aa15f5007b852f084fd25d89427f5d2274b0cc49c15c398",
+          "spec_material_hash": "c79a309e6ba67bbf2088861c3211a6b10bdd831c02664d218379a1826c4facc4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated retire_scratch_via_dactyl_driver interface and sanitized mount_boundary_diagnostic reporting for #2396.",
-          "reviewed_code_fingerprint": "424e03008e7d33032899b8ff67b3414cdc2a86f399d570147ccc287ae75263ca",
-          "reviewed_diff_fingerprint": "94dee7b8b66d6500e940658ebc5a2eb7c2bda71d8c136284efeea573e09c5310",
-          "spec_material_hash": "fca413044a41e37467260eb15703fab54c7242104b5cdacc5379d0a3afa8d8e1"
+          "reason": "Updated retire_scratch_via_dactyl_driver interface and sanitized mount_boundary_diagnostic reporting for #2396 (reconciled with origin/master c55a780cc).",
+          "reviewed_code_fingerprint": "8eeb29cf31b41e4f5da5744fee541f7d0110056f15d94207078cc4e6df5cabb6",
+          "reviewed_diff_fingerprint": "8802a07d3357eede4aa15f5007b852f084fd25d89427f5d2274b0cc49c15c398",
+          "spec_material_hash": "45f35d753a5a648faed28349606a56c3da0834931994f3860fb955e4ac208a22"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No CLI flags, daemonless operational workflows, or runbook steps changed.",
-          "reviewed_code_fingerprint": "424e03008e7d33032899b8ff67b3414cdc2a86f399d570147ccc287ae75263ca",
-          "reviewed_diff_fingerprint": "94dee7b8b66d6500e940658ebc5a2eb7c2bda71d8c136284efeea573e09c5310",
+          "reason": "No CLI flags, daemonless operational workflows, or runbook steps changed (#2396; reconciled with origin/master c55a780cc).",
+          "reviewed_code_fingerprint": "8eeb29cf31b41e4f5da5744fee541f7d0110056f15d94207078cc4e6df5cabb6",
+          "reviewed_diff_fingerprint": "8802a07d3357eede4aa15f5007b852f084fd25d89427f5d2274b0cc49c15c398",
           "spec_material_hash": "9415bcf2bacf4892b44e56f4a3ec954ce1d2c934e855510d1f77a3e69b760821"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed Linux OverlayFS kernel mount-ID enforcement and negative controls for #2396.",
-          "reviewed_code_fingerprint": "424e03008e7d33032899b8ff67b3414cdc2a86f399d570147ccc287ae75263ca",
-          "reviewed_diff_fingerprint": "94dee7b8b66d6500e940658ebc5a2eb7c2bda71d8c136284efeea573e09c5310",
-          "spec_material_hash": "c7d9a7994d3b7e14cbb6bcaddb1d5cad15e5987dbe5575818a05a470f5d9a2c7"
+          "reason": "Documented fail-closed Linux OverlayFS kernel mount-ID enforcement and negative controls for #2396 (reconciled with origin/master c55a780cc).",
+          "reviewed_code_fingerprint": "8eeb29cf31b41e4f5da5744fee541f7d0110056f15d94207078cc4e6df5cabb6",
+          "reviewed_diff_fingerprint": "8802a07d3357eede4aa15f5007b852f084fd25d89427f5d2274b0cc49c15c398",
+          "spec_material_hash": "22038c87194e9c106ebb8bc1a0dcf9f8e35c6e8fe599dac19f59993f584989fc"
         }
       ],
       "state": "APPROVED",
@@ -1335,7 +1344,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797450377Z"
+      "updated_at": "1797486613Z"
     },
     "trajectory": {
       "active_boundaries": [

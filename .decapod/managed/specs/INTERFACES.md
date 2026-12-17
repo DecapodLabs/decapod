@@ -1,3 +1,18 @@
+## Enterprise Auth & Read-Only Effective Config CLI, RPC, and Docs Contracts (#2483)
+
+- **CLI surfaces (`src/decapod/cli.rs::AuthCli`, `AuthCommand`, `ConfigCli`, `ConfigCommand`, `src/decapod/lib.rs::run_auth_command`, `run_config_command`)**:
+  - `decapod auth status [--format text|json] [--json]`: Read-only zero-write session and custody inspection returning `decapod.auth-session.v1` with zero plaintext tokens and zero network egress.
+  - `decapod auth whoami [--format text|json] [--json]`: Read-only zero-write principal identity returning `decapod.principal.v1` (`human | non_human_agent | workload`, subject ID, delegating human, role, org/repo scopes, `aal1 | aal2`, expiration, revocation epoch, DPoP thumbprint); fails closed on expired, revoked, or scope-mismatched credentials.
+  - `decapod auth login [--idp <provider>] [--mode device|pkce|workload] ...`: Authenticates human workforce sessions (OIDC/SAML PKCE or device flow) or short-lived non-human agent/workload sessions (OIDC/SPIFFE/X.509 + Ed25519 DPoP) with stdin assertion support (`--assertion-stdin`) and strict static-key refusal (`AUTH_STATIC_KEY_FORBIDDEN`).
+  - `decapod auth step-up [--method webauthn|fido2|totp|hardware_key|passkey] [--challenge-id <id>] [--ttl-seconds <n>] [--assertion-stdin]`: Elevates an active session to `aal2` for a bounded window without echoing assertions.
+  - `decapod auth verify-revocation [--principal-epoch <n>] [--delegator-epoch <n>] [--revoked-subject <id>] [--epoch-file <path>] [--offline]`: Fail-closed verification against principal and delegating-human/SCIM revocation epochs, immediately deleting local custody on expiry or revocation.
+  - `decapod auth logout [--keep-device-key]`: Immediately invalidates local enterprise session custody and bound device key (idempotent).
+  - `decapod config effective [--format text|json] [--json] [--offline] [--remote-snapshot <path>]`: Strictly read-only zero-write merged runtime policy envelope (`decapod.effective-config.v1`). No org, billing, or IdP mutation subcommands exist under `decapod config`.
+- **Read-only session-free RPCs (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**:
+  - Registers `auth.status`, `auth.whoami`, and `config.effective` (`read_only: true`, `session_required: false`) in `OP_META` / `RPC_OPS`, `static_capabilities()`, `is_read_only_rpc_op()`, `rpc_op_bypasses_session()`, and zero-write early RPC dispatch.
+- **Documentation & tests (`src/decapod/core/docs_cli.rs`, `docs/agent/command-contracts.md`, `tests/enterprise_auth_effective_config_2483.rs`)**:
+  - Synchronizes `docs/agent/command-contracts.md` via source-built `decapod docs build` and verifies positive flows plus negative controls across CLI, RPC, interop manifest, and library boundaries.
+
 ## Bounded MCP tool schemas (#2033)
 
 `mcp serve --tool-list-bytes` caps successful `tools/list` JSON-RPC payloads.
@@ -3395,8 +3410,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `424e03008e7d33032899b8ff67b3414cdc2a86f399d570147ccc287ae75263ca`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (345 files), `tests/` (332 files)
+- Repository signal fingerprint: `8eeb29cf31b41e4f5da5744fee541f7d0110056f15d94207078cc4e6df5cabb6`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
