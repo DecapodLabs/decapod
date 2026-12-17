@@ -3410,7 +3410,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `98b08d2223935943e9d5e12f88f9d0147a73009392b5fc2abb9279f6ff77cdf0`
+- Repository signal fingerprint: `5ab427ab05fb07d4145bf5fdd763bf8e57f456faeb5eca5a6a8f6e1a2713cad2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3787,3 +3787,16 @@ All four Wave 6 CLI and RPC entrypoints dispatch through read-only zero-write pa
 - **Federated post-quantum attestation & archival sealing (`#2463`)**:
   - CLI: `decapod attest publish --input <JSON> [--seal] [--retention-years 30] [--key-id <ID>] [--out <FILE>]`, `decapod attest verify-upstream --artifact <FILE> [--policy <JSON>] [--expected-repo-id <ID>] [--expected-commit <SHA>]`, and `decapod attest renew --seal <FILE> --reason <REASON> --pq-alg <ALG> --pq-key-id <ID> --pq-public-key-sha256 <SHA256> [--out <FILE>]`.
   - RPC: `attest.verify_upstream` (`read_only: true`, `session_required: false`, params `AttestVerifyUpstreamParams`) returning `decapod.archival-verify-verdict.v1`.
+
+## Hosted-Runner Capacity Retry & Evidence Contracts (#2069)
+
+- **Blocker & guidance surface (`src/decapod/core/validation_runtime/snapshot.rs`, `src/decapod/core/validation_runtime.rs`, `src/decapod/plugins/verify.rs`)**:
+  - Typed blocker code `HOSTED_RUNNER_CAPACITY_EXHAUSTED` (registered in `SAFE_BLOCKER_LABELS`) emitted strictly when bounded retries for unacquired hosted-runner capacity cancellations are exhausted; genuine job failures, acquired cancellations, and mixed failures continue to emit `SNAPSHOT_NOT_READY` without masking failing job names.
+  - `ValidationGuidance::for_hosted_runner_capacity_exhausted()` emits `next_action = "retry_after_hosted_runner_capacity_recovery"`, directing inspection of `github-runner-capacity-retries.json` and re-running `decapod validate` without weakening required platform checks.
+- **Evidence schema (`decapod.github-runner-capacity-retries.v1`)**:
+  - Written to `github-runner-capacity-retries.json` in the validation evidence directory whenever one or more unacquired hosted-runner capacity cancellations occur (copied into the final `decapod-readiness-*` directory alongside `github-stage-timing.json`).
+  - Records `policy` (`max_retries`, `initial_backoff_ms`, `max_backoff_ms`), `source_head`, `accepted_base`, `retries_triggered`, `exhausted`, and per-attempt `attempts[]` entries (`workflow`, `run_id`, `failed_attempt`, `run_conclusion`, `classification`, `action`, `retry_number`, `backoff_ms`, `expected_next_attempt`, `recovered_attempt`, `url`, and `unacquired_jobs[]` with `job_id`, `job_name`, `labels`, `runner_id`, `runner_name`, `steps_count`, `created_at`, `started_at`, `completed_at`, `queued_duration_secs`).
+  - `github-stage-timing.json` (`decapod.github-stage-timing.v1`) adds integer field `hosted_runner_capacity_retries`.
+- **External-action capability & rerun HTTP contract (`src/decapod/core/external_action.rs`, `src/decapod/core/snapshot_provider/mod.rs`)**:
+  - Adds `ExternalCapability::PreflightRetry` (`"preflight_retry"`), rejected by generic `authorize`/`execute` and admitted solely through `authorize_github_workflow_rerun` with an installed absolute `gh` executable and `AuthorizedGithubWorkflowRerun` seal (respecting explicit `.decapod/EXTERNAL_ACTIONS.json` allowlists/denies).
+  - `OfficialCli::execute_github_rerun` classifies GitHub API rerun responses without leaking response bodies: `200..=202` succeeds, `401`/`403` (or `gh` exit `4`) fails with `PermissionDenied`, `408`/`500`/`502..=504` fails closed with `ConnectionAborted` preserving the HTTP status, and other non-`200..=202` responses fail closed with `InvalidData` preserving the HTTP status.

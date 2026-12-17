@@ -16,6 +16,7 @@ pub enum ExternalCapability {
     SystemInspect,
     PreflightProbe,
     PreflightRead,
+    PreflightRetry,
 }
 
 impl ExternalCapability {
@@ -29,6 +30,7 @@ impl ExternalCapability {
             ExternalCapability::SystemInspect => "system_inspect",
             ExternalCapability::PreflightProbe => "preflight_probe",
             ExternalCapability::PreflightRead => "preflight_read",
+            ExternalCapability::PreflightRetry => "preflight_retry",
         }
     }
 }
@@ -190,7 +192,9 @@ pub fn authorize(
     }
     if matches!(
         capability,
-        ExternalCapability::PreflightProbe | ExternalCapability::PreflightRead
+        ExternalCapability::PreflightProbe
+            | ExternalCapability::PreflightRead
+            | ExternalCapability::PreflightRetry
     ) {
         return Err(error::DecapodError::ValidationError(
             "Preflight operations require the sealed argument-aware authorization path".into(),
@@ -315,7 +319,9 @@ fn authorize_binary(
     let sealed_default = !explicitly_configured
         && matches!(
             capability,
-            ExternalCapability::PreflightProbe | ExternalCapability::PreflightRead
+            ExternalCapability::PreflightProbe
+                | ExternalCapability::PreflightRead
+                | ExternalCapability::PreflightRetry
         );
     // Nix's makeWrapper executes bin/.decapod-wrapped. Permit exactly the
     // running Decapod executable for self-verification, irrespective of its
@@ -515,6 +521,36 @@ pub fn authorize_official_github_read(
     )
 }
 
+/// Authorize only a sealed bounded GitHub Actions workflow rerun through an
+/// already configured installed official `gh` CLI when a terminal attempt failed
+/// exclusively due to unacquired hosted-runner capacity cancellations.
+/// Generic `authorize`/`execute` reject `PreflightRetry`; this never grants
+/// arbitrary POST endpoints, cancels, or credential extraction.
+pub fn authorize_github_workflow_rerun(
+    store_root: &Path,
+    program: &Path,
+    request: &crate::core::snapshot_provider::read_authorization::AuthorizedGithubWorkflowRerun,
+) -> Result<(), error::DecapodError> {
+    if !program.is_absolute()
+        || program.file_name().and_then(|p| p.to_str()) != Some("gh")
+        || request.method() != "POST"
+        || !request
+            .initial_url()
+            .starts_with("https://api.github.com/repos/")
+        || !request.initial_url().ends_with("/rerun")
+    {
+        return Err(error::DecapodError::ValidationError(
+            "PREFLIGHT_RETRY_REJECTED".into(),
+        ));
+    }
+    authorize_checked(
+        store_root,
+        ExternalCapability::PreflightRetry,
+        request.scope(),
+        &program.to_string_lossy(),
+    )
+}
+
 pub fn execute(
     store_root: &Path,
     capability: ExternalCapability,
@@ -659,10 +695,50 @@ mod preflight_authorization_tests {
         for capability in [
             ExternalCapability::PreflightProbe,
             ExternalCapability::PreflightRead,
+            ExternalCapability::PreflightRetry,
         ] {
             assert!(authorize(root, capability, "readiness", "cargo").is_err());
             assert!(execute(root, capability, "readiness", "cargo", &["--version"], root).is_err());
         }
+    }
+    #[test]
+    fn github_workflow_rerun_requires_sealed_post_and_installed_gh() {
+        use crate::core::snapshot_provider::Repository;
+        let tmp = tempfile::tempdir().unwrap();
+        let store = tmp.path().join(".decapod/data");
+        std::fs::create_dir_all(&store).unwrap();
+        let auth =
+            crate::core::snapshot_provider::read_authorization::AuthorizedGithubWorkflowRerun::new(
+                tmp.path().to_path_buf(),
+                Repository::new("owner", "repo").unwrap(),
+                ".github/workflows/ci.yml".into(),
+                77,
+                1,
+                "a".repeat(40),
+                "refs/heads/work".into(),
+                "b".repeat(40),
+            )
+            .unwrap();
+        authorize_github_workflow_rerun(&store, Path::new("/usr/bin/gh"), &auth).unwrap();
+        for program in ["gh", "/usr/bin/curl", "/usr/bin/git", "/usr/bin/sh"] {
+            assert!(authorize_github_workflow_rerun(&store, Path::new(program), &auth).is_err());
+        }
+        assert!(
+            authorize(
+                &store,
+                ExternalCapability::PreflightRetry,
+                "github:owner/repo",
+                "/usr/bin/gh"
+            )
+            .is_err()
+        );
+        // Explicit authored EXTERNAL_ACTIONS.json deny policy remains authoritative.
+        std::fs::write(
+            tmp.path().join(".decapod/EXTERNAL_ACTIONS.json"),
+            r#"{"rules":[{"capability":"preflight_retry","allowed_bins":[]}]}"#,
+        )
+        .unwrap();
+        assert!(authorize_github_workflow_rerun(&store, Path::new("/usr/bin/gh"), &auth).is_err());
     }
 }
 

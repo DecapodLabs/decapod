@@ -1086,6 +1086,19 @@
     "base_commit": "20085bec8a6f9f59a52fe4d1cb2ee81ffc63b261",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:hosted-runner-capacity-retry": {
+      "statement": "GitHub Actions preflight polling retries a terminal non-success workflow run only when every non-success non-skipped job is an unacquired hosted-runner cancellation (runner_id=0/null, empty runner_name, 0 steps, non-self-hosted), enforces bounded max retries with backoff and exact source/target rechecks, persists full attempt custody, and fails closed with HOSTED_RUNNER_CAPACITY_EXHAUSTED when exhausted or immediately on genuine failures and post-acquisition cancellations without weakening any required check.",
+      "falsifier": "An acquired job that ran >=1 step or failed/cancelled, a mixed failure containing any real test failure, or an exhausted capacity retry budget is misclassified as capacity retryable or admitted as publication_ready; or a rerun mutates candidate SHA, skips macOS Golden Vectors, or runs without sealed authorization.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/external_action.rs",
+        "src/decapod/core/snapshot_provider/automatic/tests.rs",
+        "src/decapod/core/snapshot_provider/read_authorization.rs",
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "chk-stack-init-01941",
@@ -1094,6 +1107,16 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json",
         ".decapod/managed/Dockerfile.decapod"
+      ]
+    },
+    {
+      "id": "chk-merge-2069",
+      "summary": "Merge #2069 (3573ef8fe, unacquired hosted macOS runner capacity retry) with --no-ff preserving all 9 commits",
+      "input_digest": "sha256:fa42321621b51d3b6d992cc44bcb7ae0f52a1b8fd7a9e79942f4093e4a335367",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/automatic.rs",
+        "src/decapod/core/snapshot_provider/automatic/tests.rs",
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ]
     }
   ],

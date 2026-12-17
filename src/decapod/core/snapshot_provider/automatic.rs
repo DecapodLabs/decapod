@@ -11,6 +11,207 @@ use std::collections::{BTreeMap, BTreeSet};
 
 const ACCEPTED_TARGET_RECHECK_INTERVAL: Duration = Duration::from_secs(60);
 
+/// Typed blocker/error prefix emitted when every bounded automatic retry for an
+/// unacquired hosted-runner capacity cancellation is exhausted.
+pub const HOSTED_RUNNER_CAPACITY_EXHAUSTED_CODE: &str = "HOSTED_RUNNER_CAPACITY_EXHAUSTED";
+
+/// Default bounded automatic workflow reruns per GitHub Actions workflow when a
+/// terminal attempt fails exclusively due to unacquired hosted-runner capacity.
+pub const DEFAULT_MAX_HOSTED_RUNNER_CAPACITY_RETRIES: u32 = 3;
+pub const MAX_HOSTED_RUNNER_CAPACITY_RETRIES_CEILING: u32 = 10;
+pub const DEFAULT_HOSTED_RUNNER_RETRY_INITIAL_BACKOFF: Duration = Duration::from_secs(15);
+pub const DEFAULT_HOSTED_RUNNER_RETRY_MAX_BACKOFF: Duration = Duration::from_secs(60);
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HostedRunnerRetryPolicy {
+    pub max_retries: u32,
+    pub initial_backoff: Duration,
+    pub max_backoff: Duration,
+}
+impl Default for HostedRunnerRetryPolicy {
+    fn default() -> Self {
+        Self {
+            max_retries: DEFAULT_MAX_HOSTED_RUNNER_CAPACITY_RETRIES,
+            initial_backoff: DEFAULT_HOSTED_RUNNER_RETRY_INITIAL_BACKOFF,
+            max_backoff: DEFAULT_HOSTED_RUNNER_RETRY_MAX_BACKOFF,
+        }
+    }
+}
+impl HostedRunnerRetryPolicy {
+    pub fn validate(&self) -> Result<()> {
+        ensure(
+            self.max_retries <= MAX_HOSTED_RUNNER_CAPACITY_RETRIES_CEILING
+                && self.initial_backoff <= Duration::from_secs(300)
+                && self.max_backoff <= Duration::from_secs(300)
+                && self.initial_backoff <= self.max_backoff,
+            "invalid hosted-runner retry policy bounds",
+        )
+    }
+    pub fn backoff_for_retry(&self, retries_already_used: u32) -> Duration {
+        let factor = 1u32 << retries_already_used.min(4);
+        self.initial_backoff
+            .saturating_mul(factor)
+            .min(self.max_backoff)
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct UnacquiredRunnerJobEvidence {
+    pub job_id: u64,
+    pub job_name: String,
+    pub labels: Vec<String>,
+    pub runner_id: u64,
+    pub runner_name: String,
+    pub steps_count: usize,
+    pub created_at: Option<String>,
+    pub started_at: Option<String>,
+    pub completed_at: Option<String>,
+    pub queued_duration_secs: Option<u64>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct ObservedJobFailureSummary {
+    pub job_id: u64,
+    pub job_name: String,
+    pub status: String,
+    pub conclusion: String,
+    pub runner_id: Option<u64>,
+    pub runner_name: Option<String>,
+    pub steps_count: usize,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum GithubWorkflowFailureClassification {
+    /// Every non-success, non-skipped job in the terminal attempt was cancelled
+    /// before any hosted runner acquired it (`runner_id == 0`/absent, empty
+    /// `runner_name`, `0` executed steps, not `self-hosted`).
+    UnacquiredHostedRunnerCapacity {
+        jobs: Vec<UnacquiredRunnerJobEvidence>,
+    },
+    /// At least one job failed genuinely, was cancelled after runner acquisition
+    /// or step execution, or no unacquired hosted-runner cancellation was observed.
+    GenuineFailure {
+        non_capacity_jobs: Vec<ObservedJobFailureSummary>,
+        unacquired_jobs: Vec<UnacquiredRunnerJobEvidence>,
+    },
+}
+
+/// Strictly classify a terminal non-success GitHub Actions workflow attempt from
+/// its authenticated job list. Fails closed on any genuine failure, any job with
+/// an assigned runner (`runner_id != 0` or non-empty `runner_name`), any job with
+/// executed steps, any self-hosted job, or an empty/unrecognized job set.
+pub fn classify_github_workflow_failure(
+    run_conclusion: Option<&str>,
+    jobs: &[github::GithubObservedJob],
+) -> GithubWorkflowFailureClassification {
+    let mut unacquired_jobs = Vec::new();
+    let mut non_capacity_jobs = Vec::new();
+    for job in jobs {
+        if job.status() == "completed" && matches!(job.conclusion(), Some("success" | "skipped")) {
+            continue;
+        }
+        if job.is_unacquired_hosted_runner_cancellation() {
+            unacquired_jobs.push(UnacquiredRunnerJobEvidence {
+                job_id: job.id(),
+                job_name: job.name().to_string(),
+                labels: job.labels().to_vec(),
+                runner_id: job.runner_id().unwrap_or(0),
+                runner_name: job.runner_name().unwrap_or("").to_string(),
+                steps_count: job.steps().len(),
+                created_at: job.created_at().map(str::to_string),
+                started_at: job.started_at().map(str::to_string),
+                completed_at: job.completed_at().map(str::to_string),
+                queued_duration_secs: job.queued_duration_secs(),
+            });
+        } else {
+            non_capacity_jobs.push(ObservedJobFailureSummary {
+                job_id: job.id(),
+                job_name: job.name().to_string(),
+                status: job.status().to_string(),
+                conclusion: job.conclusion().unwrap_or("absent").to_string(),
+                runner_id: job.runner_id(),
+                runner_name: job.runner_name().map(str::to_string),
+                steps_count: job.steps().len(),
+            });
+        }
+    }
+    let eligible_run_conclusion = matches!(run_conclusion, Some("failure" | "cancelled"));
+    if eligible_run_conclusion && non_capacity_jobs.is_empty() && !unacquired_jobs.is_empty() {
+        GithubWorkflowFailureClassification::UnacquiredHostedRunnerCapacity {
+            jobs: unacquired_jobs,
+        }
+    } else {
+        GithubWorkflowFailureClassification::GenuineFailure {
+            non_capacity_jobs,
+            unacquired_jobs,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct HostedRunnerRetryAttemptRecord {
+    pub workflow: String,
+    pub run_id: u64,
+    pub failed_attempt: u32,
+    pub run_conclusion: String,
+    pub classification: &'static str,
+    pub action: &'static str,
+    pub retry_number: Option<u32>,
+    pub max_retries: u32,
+    pub backoff_ms: Option<u64>,
+    pub expected_next_attempt: Option<u32>,
+    pub recovered_attempt: Option<u32>,
+    pub url: String,
+    pub unacquired_jobs: Vec<UnacquiredRunnerJobEvidence>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct HostedRunnerRetryLog {
+    attempts: Vec<HostedRunnerRetryAttemptRecord>,
+    exhausted: bool,
+}
+impl HostedRunnerRetryLog {
+    pub fn attempts(&self) -> &[HostedRunnerRetryAttemptRecord] {
+        &self.attempts
+    }
+    pub fn retries_triggered(&self) -> usize {
+        self.attempts
+            .iter()
+            .filter(|record| record.action == "rerun_requested")
+            .count()
+    }
+    pub fn is_exhausted(&self) -> bool {
+        self.exhausted
+    }
+    fn mark_recovered(&mut self, workflow: &str, run_id: u64, recovered_attempt: u32) {
+        for record in &mut self.attempts {
+            if record.workflow == workflow && record.run_id == run_id {
+                record.recovered_attempt = Some(recovered_attempt);
+            }
+        }
+    }
+    pub fn to_evidence_json(
+        &self,
+        policy: HostedRunnerRetryPolicy,
+        source_head: &str,
+        accepted_base: &str,
+    ) -> serde_json::Value {
+        serde_json::json!({
+            "schema": "decapod.github-runner-capacity-retries.v1",
+            "policy": {
+                "max_retries": policy.max_retries,
+                "initial_backoff_ms": u64::try_from(policy.initial_backoff.as_millis()).unwrap_or(u64::MAX),
+                "max_backoff_ms": u64::try_from(policy.max_backoff.as_millis()).unwrap_or(u64::MAX),
+            },
+            "source_head": source_head,
+            "accepted_base": accepted_base,
+            "retries_triggered": self.retries_triggered(),
+            "exhausted": self.exhausted,
+            "attempts": self.attempts,
+        })
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct ImportedPipeline {
     pub organization: String,
@@ -155,6 +356,8 @@ fn plan_binding(plan: &SourceRunPlan) -> String {
 struct PollState {
     github: BTreeMap<String, GithubRunIdentity>,
     github_successful: BTreeSet<String>,
+    github_retries_used: BTreeMap<String, u32>,
+    github_awaiting_attempt: BTreeMap<String, u32>,
     buildkite: BTreeMap<(String, String, String), ImportedBuildIdentity>,
 }
 #[derive(Deserialize)]
@@ -283,6 +486,63 @@ fn poll(
     state: &mut PollState,
     budget: &Budget<'_>,
 ) -> Result<bool> {
+    poll_inner(runner, reader, snapshot, plan, state, None, budget)
+}
+
+fn format_github_failure_target(
+    snapshot: &snapshot::PreparedSnapshot,
+    path: &str,
+    run: &github::GithubWorkflowStatus,
+) -> String {
+    format!(
+        "workflow={path} run={} attempt={} status={} conclusion={} url=https://github.com/{}/actions/runs/{}/attempts/{}",
+        run.run_id(),
+        run.run_attempt(),
+        run.status(),
+        run.conclusion().unwrap_or("absent"),
+        snapshot.request().repository.full_name(),
+        run.run_id(),
+        run.run_attempt(),
+    )
+}
+
+fn format_unacquired_jobs(jobs: &[UnacquiredRunnerJobEvidence]) -> String {
+    jobs.iter()
+        .map(|job| match job.queued_duration_secs {
+            Some(secs) => format!(
+                "{} (job_id={}, runner_id={}, steps={}, queued={}s)",
+                job.job_name, job.job_id, job.runner_id, job.steps_count, secs
+            ),
+            None => format!(
+                "{} (job_id={}, runner_id={}, steps={})",
+                job.job_name, job.job_id, job.runner_id, job.steps_count
+            ),
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+fn format_non_capacity_jobs(jobs: &[ObservedJobFailureSummary]) -> String {
+    jobs.iter()
+        .map(|job| {
+            format!(
+                "{} (job_id={}, conclusion={}, runner_id={:?}, steps={})",
+                job.job_name, job.job_id, job.conclusion, job.runner_id, job.steps_count
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+fn poll_inner(
+    runner: &mut impl Runner,
+    reader: &mut impl buildkite::PublicReader,
+    snapshot: &snapshot::PreparedSnapshot,
+    plan: &SourceRunPlan,
+    state: &mut PollState,
+    mut retry_context: Option<(HostedRunnerRetryPolicy, &mut HostedRunnerRetryLog)>,
+    budget: &Budget<'_>,
+) -> Result<bool> {
     budget.remaining()?;
     let mut complete = true;
     for path in &plan.github_workflows {
@@ -302,26 +562,158 @@ fn poll(
             run_id: run.run_id(),
             attempt: run.run_attempt(),
         };
-        ensure(
-            state.github.get(path).is_none_or(|old| old == &identity),
-            "GitHub run/attempt changed while polling",
-        )?;
-        state.github.insert(path.clone(), identity);
+        if let Some(&expected_attempt) = state.github_awaiting_attempt.get(path) {
+            let previous = state
+                .github
+                .get(path)
+                .ok_or_else(|| invalid("missing previous GitHub run before capacity retry"))?;
+            ensure(
+                identity.run_id == previous.run_id,
+                "GitHub run/attempt changed while polling",
+            )?;
+            if identity.attempt == previous.attempt {
+                // Provider eventual consistency: rerun was accepted, waiting for
+                // GitHub to surface the new attempt number.
+                complete = false;
+                continue;
+            }
+            ensure(
+                identity.attempt == expected_attempt,
+                "GitHub run/attempt changed while polling",
+            )?;
+            state.github_awaiting_attempt.remove(path);
+            state.github.insert(path.clone(), identity);
+        } else {
+            ensure(
+                state.github.get(path).is_none_or(|old| old == &identity),
+                "GitHub run/attempt changed while polling",
+            )?;
+            state.github.insert(path.clone(), identity);
+        }
         if run.status() == "completed" {
             if run.conclusion() != Some("success") {
-                return Err(io::Error::new(
-                    io::ErrorKind::InvalidData,
-                    format!(
-                        "source GitHub workflow completed without success: workflow={path} run={} attempt={} status={} conclusion={} url=https://github.com/{}/actions/runs/{}/attempts/{}",
-                        run.run_id(),
-                        run.run_attempt(),
-                        run.status(),
-                        run.conclusion().unwrap_or("absent"),
-                        snapshot.request().repository.full_name(),
-                        run.run_id(),
-                        run.run_attempt(),
-                    ),
-                ));
+                let target = format_github_failure_target(snapshot, path, &run);
+                let Some((policy, retry_log)) = retry_context.as_mut() else {
+                    return Err(io::Error::new(
+                        io::ErrorKind::InvalidData,
+                        format!("source GitHub workflow completed without success: {target}"),
+                    ));
+                };
+                if !matches!(run.conclusion(), Some("failure" | "cancelled")) {
+                    return Err(io::Error::new(
+                        io::ErrorKind::InvalidData,
+                        format!("source GitHub workflow completed without success: {target}"),
+                    ));
+                }
+                let jobs = run.read_jobs(runner, snapshot, budget)?;
+                match classify_github_workflow_failure(run.conclusion(), &jobs) {
+                    GithubWorkflowFailureClassification::GenuineFailure {
+                        non_capacity_jobs,
+                        unacquired_jobs,
+                    } => {
+                        let detail = if non_capacity_jobs.is_empty() {
+                            format!("source GitHub workflow completed without success: {target}")
+                        } else if unacquired_jobs.is_empty() {
+                            format!(
+                                "source GitHub workflow completed without success: {target}; failing_jobs=[{}]",
+                                format_non_capacity_jobs(&non_capacity_jobs)
+                            )
+                        } else {
+                            format!(
+                                "source GitHub workflow completed without success (mixed genuine failure not masked by unacquired runner cancellation): {target}; failing_jobs=[{}]; unacquired_jobs=[{}]",
+                                format_non_capacity_jobs(&non_capacity_jobs),
+                                format_unacquired_jobs(&unacquired_jobs)
+                            )
+                        };
+                        return Err(io::Error::new(io::ErrorKind::InvalidData, detail));
+                    }
+                    GithubWorkflowFailureClassification::UnacquiredHostedRunnerCapacity {
+                        jobs: unacquired_jobs,
+                    } => {
+                        let retries_used =
+                            state.github_retries_used.get(path).copied().unwrap_or(0);
+                        let run_url = format!(
+                            "https://github.com/{}/actions/runs/{}/attempts/{}",
+                            snapshot.request().repository.full_name(),
+                            run.run_id(),
+                            run.run_attempt()
+                        );
+                        let job_summary = format_unacquired_jobs(&unacquired_jobs);
+                        if retries_used >= policy.max_retries {
+                            retry_log.exhausted = true;
+                            retry_log.attempts.push(HostedRunnerRetryAttemptRecord {
+                                workflow: path.clone(),
+                                run_id: run.run_id(),
+                                failed_attempt: run.run_attempt(),
+                                run_conclusion: run.conclusion().unwrap_or("absent").to_string(),
+                                classification: "unacquired_hosted_runner_capacity",
+                                action: "retries_exhausted",
+                                retry_number: None,
+                                max_retries: policy.max_retries,
+                                backoff_ms: None,
+                                expected_next_attempt: None,
+                                recovered_attempt: None,
+                                url: run_url,
+                                unacquired_jobs,
+                            });
+                            return Err(io::Error::new(
+                                io::ErrorKind::InvalidData,
+                                format!(
+                                    "{HOSTED_RUNNER_CAPACITY_EXHAUSTED_CODE}: {target}; unacquired_jobs=[{job_summary}]; retries_used={retries_used}/{}",
+                                    policy.max_retries
+                                ),
+                            ));
+                        }
+                        let next_attempt = run
+                            .run_attempt()
+                            .checked_add(1)
+                            .ok_or_else(|| invalid("GitHub run attempt overflow"))?;
+                        // Recheck cancellation/deadline, accepted target, and exact
+                        // remote candidate binding before every automatic rerun.
+                        budget.remaining()?;
+                        verify_pending_accepted_target(runner, snapshot, budget)?;
+                        provider::verify_remote_binding(runner, snapshot, budget)?;
+                        let backoff = policy.backoff_for_retry(retries_used);
+                        let backoff_ms = u64::try_from(backoff.as_millis()).unwrap_or(u64::MAX);
+                        let retry_number = retries_used + 1;
+                        eprintln!(
+                            "GitHub Actions validation: stage=hosted_runner_capacity_retry workflow={path} run={} failed_attempt={} retry={retry_number}/{} backoff_ms={backoff_ms} unacquired_jobs=[{job_summary}]",
+                            run.run_id(),
+                            run.run_attempt(),
+                            policy.max_retries,
+                        );
+                        if !backoff.is_zero() {
+                            budget.wait(backoff)?;
+                        }
+                        github::rerun_workflow(runner, snapshot, &run, budget)?;
+                        state.github_retries_used.insert(path.clone(), retry_number);
+                        state
+                            .github_awaiting_attempt
+                            .insert(path.clone(), next_attempt);
+                        retry_log.attempts.push(HostedRunnerRetryAttemptRecord {
+                            workflow: path.clone(),
+                            run_id: run.run_id(),
+                            failed_attempt: run.run_attempt(),
+                            run_conclusion: run.conclusion().unwrap_or("absent").to_string(),
+                            classification: "unacquired_hosted_runner_capacity",
+                            action: "rerun_requested",
+                            retry_number: Some(retry_number),
+                            max_retries: policy.max_retries,
+                            backoff_ms: Some(backoff_ms),
+                            expected_next_attempt: Some(next_attempt),
+                            recovered_attempt: None,
+                            url: run_url,
+                            unacquired_jobs,
+                        });
+                        complete = false;
+                        continue;
+                    }
+                }
+            }
+            if let Some((_, retry_log)) = retry_context.as_mut()
+                && state.github_retries_used.get(path).copied().unwrap_or(0) > 0
+            {
+                retry_log.mark_recovered(path, run.run_id(), run.run_attempt());
             }
             state.github_successful.insert(path.clone());
         } else {
@@ -479,9 +871,11 @@ fn verify_pending_accepted_target(
     )
 }
 
-/// Wait without materializing artifacts/evidence or mutating any provider state.
-/// One deadline covers all workflows, calls and sleeps. Authorization errors are
-/// returned immediately; there is no fallback, credential extraction or retry.
+/// Wait for the complete planned source suite to reach terminal success.
+/// One deadline covers all workflows, calls, bounded capacity retries, and sleeps.
+/// Authorization errors and genuine job failures are returned immediately without
+/// retry; only strictly verified unacquired hosted-runner capacity cancellations
+/// may trigger a bounded exact-candidate workflow rerun.
 pub fn wait_for_source_runs(
     runner: &mut impl Runner,
     reader: &mut impl buildkite::PublicReader,
@@ -490,7 +884,32 @@ pub fn wait_for_source_runs(
     interval: Duration,
     budget: &Budget<'_>,
 ) -> Result<TerminalSourceRuns> {
+    let mut retry_log = HostedRunnerRetryLog::default();
+    wait_for_source_runs_with_retry_policy(
+        runner,
+        reader,
+        snapshot,
+        plan,
+        interval,
+        HostedRunnerRetryPolicy::default(),
+        &mut retry_log,
+        budget,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn wait_for_source_runs_with_retry_policy(
+    runner: &mut impl Runner,
+    reader: &mut impl buildkite::PublicReader,
+    snapshot: &snapshot::PreparedSnapshot,
+    plan: &SourceRunPlan,
+    interval: Duration,
+    retry_policy: HostedRunnerRetryPolicy,
+    retry_log: &mut HostedRunnerRetryLog,
+    budget: &Budget<'_>,
+) -> Result<TerminalSourceRuns> {
     plan.validate()?;
+    retry_policy.validate()?;
     ensure(
         (Duration::from_secs(1)..=Duration::from_secs(60)).contains(&interval),
         "invalid metadata poll interval",
@@ -504,7 +923,15 @@ pub fn wait_for_source_runs(
             next_target_check = Instant::now() + ACCEPTED_TARGET_RECHECK_INTERVAL;
         }
         let requests_before = budget.public_github_requests()?;
-        if poll(runner, reader, snapshot, plan, &mut state, budget)? {
+        if poll_inner(
+            runner,
+            reader,
+            snapshot,
+            plan,
+            &mut state,
+            Some((retry_policy, retry_log)),
+            budget,
+        )? {
             break;
         }
         // Pace only a poll that actually used the anonymous GitHub reader.
