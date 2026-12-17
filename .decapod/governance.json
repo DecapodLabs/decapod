@@ -1113,6 +1113,15 @@
         "src/decapod/core/snapshot_provider/automatic/tests.rs",
         "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ]
+    },
+    {
+      "id": "cp-2069-merge-3cba60ee4",
+      "summary": "Merge origin/master 3cba60ee4 (#2491), reconcile governance journal, and refresh spec attestations for #2069.",
+      "input_digest": "sha256:908d97bb49193a1daadd5877757b3c1da4f4b1bd1c0b98055be8068d000fe87f",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/automatic/tests.rs",
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     }
   ],
   "intents": {
