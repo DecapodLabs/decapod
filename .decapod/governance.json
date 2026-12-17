@@ -1167,6 +1167,11 @@
       "id": "chk_2069_rerun_http_status_reviews",
       "summary": "Rebind canonical spec reviews for #2069 rerun HTTP status classification commit 8e3bd317d",
       "input_digest": "sha256:0b4af8343e04a81798d6b5a8262da9d02cea1dacfe00ee64691316f8e9548e28"
+    },
+    {
+      "id": "chk_2069_rerun_http_status_bound",
+      "summary": "Bind all 4 canonical spec reviews to commit 8e3bd317d for #2069",
+      "input_digest": "sha256:f13520d348938e370a89806a861de773cf21f1bc760018e42547d984b9bba1dd"
     }
   ],
   "intents": {
@@ -1214,33 +1219,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound ARCHITECTURE.md after merging origin/master 20085bec8 (v0.194.1) for #2069 job-level capacity classifier, AuthorizedGithubWorkflowRerun seal, attempt fencing, and custody persistence.",
-          "reviewed_code_fingerprint": "4f80ad7519fe3c0adeb58b72faffada5d1f42168105b95328bd367c107882f44",
-          "reviewed_diff_fingerprint": "f4c6d9c50c81b605b7bcec2697f6e5c855b3e414ad3d927b425d7fe21e921f13",
+          "reason": "Updated ARCHITECTURE.md for #2069 bounded hosted-runner capacity retry recovery and rerun HTTP status handling.",
+          "reviewed_code_fingerprint": "5ab427ab05fb07d4145bf5fdd763bf8e57f456faeb5eca5a6a8f6e1a2713cad2",
+          "reviewed_diff_fingerprint": "bdd7689a30b0a4f632fdab6222a565a6df7d5e3317f0965e1eef67c02e3bf1ce",
           "spec_material_hash": "727f6e1d1657dc6c33b7dfe71342dd9badfd6881c231d089c6ddcbaef9c538d0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound INTERFACES.md after merging origin/master 20085bec8 (v0.194.1) for #2069 HOSTED_RUNNER_CAPACITY_EXHAUSTED blocker, ValidationGuidance, decapod.github-runner-capacity-retries.v1 schema, and ExternalCapability::PreflightRetry.",
-          "reviewed_code_fingerprint": "4f80ad7519fe3c0adeb58b72faffada5d1f42168105b95328bd367c107882f44",
-          "reviewed_diff_fingerprint": "f4c6d9c50c81b605b7bcec2697f6e5c855b3e414ad3d927b425d7fe21e921f13",
-          "spec_material_hash": "37819d6bf6625166a463ae377a6cdfec62335db6f60b1853d732799b320f8c5c"
+          "reason": "Updated INTERFACES.md for #2069 retry contracts, evidence schema, and OfficialCli::execute_github_rerun HTTP status classification without body leakage.",
+          "reviewed_code_fingerprint": "5ab427ab05fb07d4145bf5fdd763bf8e57f456faeb5eca5a6a8f6e1a2713cad2",
+          "reviewed_diff_fingerprint": "bdd7689a30b0a4f632fdab6222a565a6df7d5e3317f0965e1eef67c02e3bf1ce",
+          "spec_material_hash": "e313f77ec1b1c2942d79da777896ee0e3b0d88d03d9e14c3155e2c51e644a2ee"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebound OPERATIONS.md after merging origin/master 20085bec8 (v0.194.1) for #2069 automatic backoff retry recovery operations, fail-closed boundaries, and EXTERNAL_ACTIONS.json opt-out.",
-          "reviewed_code_fingerprint": "4f80ad7519fe3c0adeb58b72faffada5d1f42168105b95328bd367c107882f44",
-          "reviewed_diff_fingerprint": "f4c6d9c50c81b605b7bcec2697f6e5c855b3e414ad3d927b425d7fe21e921f13",
+          "reason": "Updated OPERATIONS.md for #2069 bounded automatic hosted-runner retry recovery and HOSTED_RUNNER_CAPACITY_EXHAUSTED operator guidance.",
+          "reviewed_code_fingerprint": "5ab427ab05fb07d4145bf5fdd763bf8e57f456faeb5eca5a6a8f6e1a2713cad2",
+          "reviewed_diff_fingerprint": "bdd7689a30b0a4f632fdab6222a565a6df7d5e3317f0965e1eef67c02e3bf1ce",
           "spec_material_hash": "ef070737c230d4c0a3ae95b87c731687a443804b088cdc60097d6d6fa86d8290"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified SECURITY.md after merging origin/master 20085bec8 (v0.194.1): sealed AuthorizedGithubWorkflowRerun POST and ExternalCapability::PreflightRetry preserve default-deny authorization, zero credential extraction, and read-only PublicGithubReads.",
-          "reviewed_code_fingerprint": "4f80ad7519fe3c0adeb58b72faffada5d1f42168105b95328bd367c107882f44",
-          "reviewed_diff_fingerprint": "f4c6d9c50c81b605b7bcec2697f6e5c855b3e414ad3d927b425d7fe21e921f13",
+          "reason": "Reviewed SECURITY.md: #2069 preserves sealed AuthorizedGithubWorkflowRerun, ExternalCapability::PreflightRetry allowlisting, fail-closed classification, and secret-free HTTP error reporting without weakening any security invariant.",
+          "reviewed_code_fingerprint": "5ab427ab05fb07d4145bf5fdd763bf8e57f456faeb5eca5a6a8f6e1a2713cad2",
+          "reviewed_diff_fingerprint": "bdd7689a30b0a4f632fdab6222a565a6df7d5e3317f0965e1eef67c02e3bf1ce",
           "spec_material_hash": "22038c87194e9c106ebb8bc1a0dcf9f8e35c6e8fe599dac19f59993f584989fc"
         }
       ],
@@ -1252,7 +1257,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797515579Z"
+      "updated_at": "1797524598Z"
     },
     "trajectory": {
       "active_boundaries": [
