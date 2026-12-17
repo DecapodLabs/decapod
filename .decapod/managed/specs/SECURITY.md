@@ -1,3 +1,10 @@
+## Enterprise Auth & Effective Config Fail-Closed Security Invariants (#2483)
+
+- **Static long-lived API key prohibition (`src/decapod/core/enterprise_auth.rs::auth_login`, `parse_and_validate_assertion`)**: Non-human agents (`NonHumanAgent`) and workloads (`Workload`) strictly enforce `zero_static_keys = true`, bounded short-lived lifetimes (`<= 8h`), `--mode workload`, and Ed25519 RFC 9449 DPoP proof-of-possession binding (`dpop_jkt`). Static API key credential types, static token prefixes (`sk-`, `ghp_`, `pat_`, `ak_live_`, etc.), `zero_static_keys = false` overrides, and oversized non-human TTLs fail closed with `AUTH_STATIC_KEY_FORBIDDEN`. `NonHumanAgent` logins without a bound `--delegating-human` fail closed with `AUTH_DELEGATING_HUMAN_REQUIRED`.
+- **Outside-repository `0600` session custody & anti-replay (`EnterpriseSessionStore`)**: Session records and bound Ed25519 DPoP keys are strictly prohibited inside repository trees (`AUTH_SESSION_PATH_FORBIDDEN`), created atomically with mode `0600` and `O_NOFOLLOW`, verified on every read against symlink substitution (`AUTH_SESSION_SYMLINK_REJECTED`), wide permissions (`AUTH_SESSION_INSECURE_PERMISSIONS`), and origin/repository scope mismatch (`AUTH_SCOPE_MISMATCH`). Transient token buffers are zeroized on drop and redacted in `Debug`.
+- **Fail-closed AAL2 step-up & delegator revocation (`auth_step_up`, `require_aal2`, `auth_verify_revocation`)**: Elevated AAL2 assurance automatically downgrades back to `aal1` upon bounded window expiry (`AUTH_AAL2_REQUIRED`). Any observed advancement in principal or delegating-human/SCIM revocation epochs, explicit subject revocation, or session expiry fails closed (`AUTH_PRINCIPAL_REVOKED` / `AUTH_SESSION_EXPIRED`) and immediately deletes local session custody and bound DPoP key material; unavailable revocation feeds fail closed (`AUTH_REVOCATION_UNAVAILABLE`) for active sessions.
+- **Zero plaintext secret leakage & physical zero-write read-only boundary (`assert_output_clean`, `parse_remote_policy_snapshot`, `src/decapod/lib.rs`)**: All CLI, JSON, RPC, and human outputs are screened against forbidden secret keys and token canaries; remote effective-config snapshots containing plaintext secret values or JWTs fail closed with `EFFECTIVE_CONFIG_SECRET_LEAK_REJECTED` (`decapod.secret.ref.v1` carries slot names only). Read-only `auth status`, `auth whoami`, `config effective`, and their RPC equivalents incur zero filesystem writes and zero network egress in local-first mode.
+
 ## Deterministic Verification Lane Anti-Self-Authorization, Provider Fail-Closed & Non-Conflation Boundaries (#2380, #2381, #2382)
 
 - **Fail-closed anti-self-authorization (`src/decapod/core/deterministic_verification.rs::evaluate_verification_run`, `run_verification_obligation_with_provider`)**:
@@ -1865,15 +1872,15 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Contract Snapshot
 
-- Security/policy/auth surfaces (42): `.config/build/cargo_inputs_policy.py`, `.github/workflows/security-audit.yml`, `src/decapod/core/agent_eval.rs`, `src/decapod/core/auth.rs`, `src/decapod/core/authoring.rs`, `src/decapod/core/capsule_policy.rs`, `src/decapod/core/compositional_authority.rs`, `src/decapod/core/path_policy.rs`, `src/decapod/core/principal_authz.rs`, `src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/retrieval_attribution.rs`, `src/decapod/core/snapshot_provider/read_authorization.rs`, `src/decapod/core/trust_egress.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy/real_compiler_tests.rs`, `src/decapod/plugins/eval.rs`, (+26 more)
+- Security/policy/auth surfaces (44): `.config/build/cargo_inputs_policy.py`, `.github/workflows/security-audit.yml`, `src/decapod/core/agent_eval.rs`, `src/decapod/core/auth.rs`, `src/decapod/core/authoring.rs`, `src/decapod/core/capsule_policy.rs`, `src/decapod/core/compositional_authority.rs`, `src/decapod/core/enterprise_auth.rs`, `src/decapod/core/path_policy.rs`, `src/decapod/core/principal_authz.rs`, `src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/retrieval_attribution.rs`, `src/decapod/core/snapshot_provider/read_authorization.rs`, `src/decapod/core/trust_egress.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy/real_compiler_tests.rs`, (+28 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e08dc4e0a5521baacedbe4c20afd18b573e5d8171aad732ba92de808cdd3b82b`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (345 files), `tests/` (332 files)
+- Repository signal fingerprint: `f5ca6f9e6ecd8ad1525d9b205eda9e437ba7f1bd8caf75193d4b050617f1f853`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

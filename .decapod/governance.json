@@ -185,6 +185,11 @@
         "statement": "Activated #2159 release.yml ubuntu-22.04 + GLIBC_2.36 Debian 12 smoke test, #2314 Bash 3.2-safe source-ci-profile base guard, and #2064/#2071 ci.yml --retry-all-errors + attempt-scoped integration artifacts match v0.193.1 controller digests and pass all policy tests.",
         "status": "open"
       },
+      "claim:claim:train2-7prs-and-release-v3": {
+        "falsifier": "Any merged PR commit is dropped, pre-build-validate or verify-checkpoints fails, docs/agent or logical_contract_v1.json drifts, or full decapod validate under v0.193.3 fails.",
+        "statement": "Consolidated Train 2 preserves every commit across #2426, #2467, #2468, #2469, #2471, #2472, and #2473, activates v0.193.3-admitted release.yml V3 QEMU arm64 setup (#2159), reconciles logical_contract_v1.json and command-contracts.md, and passes full GitHub Actions validation under decapod v0.193.3.",
+        "status": "open"
+      },
       "claim:committed-scope-enforcement": {
         "falsifier": "A clean committed forbidden edit, deletion, rename source or over-budget delta reaches provider execution or readiness",
         "proof_refs": [
@@ -1139,6 +1144,22 @@
       "proof_refs": [
         ".decapod/managed/Dockerfile.decapod"
       ]
+    },
+    {
+      "id": "merge-enterprise-84",
+      "summary": "Preserve the change and its original evidence while integrating the accepted enterprise authentication and configuration specifications.",
+      "input_digest": "sha256:fc7e468e0e22a83354232143a66b9bd95580bb04cb379db0000b09ef5b13e479",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "merge-base-review-84",
+      "summary": "Bind the review to the integrated comparison after resolving the merge base.",
+      "input_digest": "sha256:7fec03686ebcb2f1186b44ce4d87908fdb9c7603d0f9832033e9dc891679e6d7",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
@@ -1184,34 +1205,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The 0.194.0 projection updates managed release metadata only. The operation witness still originates in the authoritative transaction.",
-          "reviewed_code_fingerprint": "e08dc4e0a5521baacedbe4c20afd18b573e5d8171aad732ba92de808cdd3b82b",
-          "reviewed_diff_fingerprint": "0f92139aaaa9d292600b4f22e403aa0ad25be8ec8db1ad1b896e0c50eb3d6afd",
-          "spec_material_hash": "2fe7d21d9e831757987a98ce2fad8b9ce8a77232c3adb11c3010daa179d5720b"
+          "reason": "The enterprise authentication module leaves the signed local action path and transactional receipt reference intact.",
+          "reviewed_code_fingerprint": "f5ca6f9e6ecd8ad1525d9b205eda9e437ba7f1bd8caf75193d4b050617f1f853",
+          "reviewed_diff_fingerprint": "14d60188d21ca958c8610c15e2550f6823997a5e20ffe7be64f72c275fd557f6",
+          "spec_material_hash": "47d6394ea0ace7873faea08e960caf9c3f87b994ad6e6f5808bb15b5fc7fae6c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The active release pin leaves the optional RPC input and redacted receipt schemas unchanged.",
-          "reviewed_code_fingerprint": "e08dc4e0a5521baacedbe4c20afd18b573e5d8171aad732ba92de808cdd3b82b",
-          "reviewed_diff_fingerprint": "0f92139aaaa9d292600b4f22e403aa0ad25be8ec8db1ad1b896e0c50eb3d6afd",
-          "spec_material_hash": "1a35be7d68c82131a0ab724c27de6558fd7952cbb57743d44f204f5fe2a9e4a7"
+          "reason": "Enterprise identity and effective-config discovery are separate from optional signed assignment input and the redacted receipt.",
+          "reviewed_code_fingerprint": "f5ca6f9e6ecd8ad1525d9b205eda9e437ba7f1bd8caf75193d4b050617f1f853",
+          "reviewed_diff_fingerprint": "14d60188d21ca958c8610c15e2550f6823997a5e20ffe7be64f72c275fd557f6",
+          "spec_material_hash": "1ec5185187c1db602704648fd82e8b305db2dea6d01b96e5376902bbb144abba"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The release generator aligned the managed container pin and manifest with the 0.194.0 package metadata. Existing operational requirements already cover the refresh.",
-          "reviewed_code_fingerprint": "e08dc4e0a5521baacedbe4c20afd18b573e5d8171aad732ba92de808cdd3b82b",
-          "reviewed_diff_fingerprint": "0f92139aaaa9d292600b4f22e403aa0ad25be8ec8db1ad1b896e0c50eb3d6afd",
+          "reason": "No change to the existing workflow for pinned keys and action execution follows from adding read-only effective configuration.",
+          "reviewed_code_fingerprint": "f5ca6f9e6ecd8ad1525d9b205eda9e437ba7f1bd8caf75193d4b050617f1f853",
+          "reviewed_diff_fingerprint": "14d60188d21ca958c8610c15e2550f6823997a5e20ffe7be64f72c275fd557f6",
           "spec_material_hash": "9415bcf2bacf4892b44e56f4a3ec954ce1d2c934e855510d1f77a3e69b760821"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The generated release header does not establish assignment authority. Repository-signed decisions remain subordinate to live admission and execution checks.",
-          "reviewed_code_fingerprint": "e08dc4e0a5521baacedbe4c20afd18b573e5d8171aad732ba92de808cdd3b82b",
-          "reviewed_diff_fingerprint": "0f92139aaaa9d292600b4f22e403aa0ad25be8ec8db1ad1b896e0c50eb3d6afd",
-          "spec_material_hash": "7e10ae23d2f0f61cc533c4c4b23e5bac8d1abbe1b9e1e4aa7282c34510e163ed"
+          "reason": "Effective configuration grants no execution authority. The signed subject, live custody and canonical target must still match.",
+          "reviewed_code_fingerprint": "f5ca6f9e6ecd8ad1525d9b205eda9e437ba7f1bd8caf75193d4b050617f1f853",
+          "reviewed_diff_fingerprint": "14d60188d21ca958c8610c15e2550f6823997a5e20ffe7be64f72c275fd557f6",
+          "spec_material_hash": "1e0578e1f977a7ff4521c7682e88fa9105312e7d744eee37e102b724ba9e9af8"
         }
       ],
       "state": "APPROVED",
@@ -1222,7 +1243,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797447053Z"
+      "updated_at": "1797492377Z"
     },
     "trajectory": {
       "active_boundaries": [
@@ -1230,7 +1251,7 @@
         "No grant inference, human approval gate, client-supplied witness, raw paths or session values",
         "Use only existing accepted repository signers with a distinct signed domain. No authorization inferred from signers or actor labels."
       ],
-      "artifact_hash": "sha256:e2da2053747d5f11bfec49719e3afc35b0d016d0460878962cbd4750a1024fe4",
+      "artifact_hash": "sha256:93be89f3cb0b8323539e3d4024ca4ff073da53f47fad5cde9f1fa3d7d8d64c37",
       "checks": [
         {
           "name": "action-admission-suite",
@@ -1247,6 +1268,10 @@
         {
           "name": "merge-review-comparison",
           "status": "failed"
+        },
+        {
+          "name": "merge_patch_comparison",
+          "status": "passed"
         },
         {
           "name": "policy-suite",
@@ -1365,10 +1390,24 @@
             "intent_id": "intent:change_01M9ZHCE06X6H4NNG1CYYGY1ZD",
             "kind": "trajectory_step_recorded",
             "sequence": 13
+          },
+          {
+            "detail": "trajectory:branch_01M9ZHCE3Y58A44DRMMX1XAMNN",
+            "event_id": "event:14",
+            "intent_id": "intent:change_01M9ZHCE06X6H4NNG1CYYGY1ZD",
+            "kind": "trajectory_step_recorded",
+            "sequence": 14
+          },
+          {
+            "detail": "trajectory:branch_01M9ZHCE3Y58A44DRMMX1XAMNN",
+            "event_id": "event:15",
+            "intent_id": "intent:change_01M9ZHCE06X6H4NNG1CYYGY1ZD",
+            "kind": "trajectory_step_recorded",
+            "sequence": 15
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 13,
+        "next_sequence": 15,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9ZHCE3Y58A44DRMMX1XAMNN": {
@@ -1569,6 +1608,42 @@
                 ],
                 "sequence": 13,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:14",
+                "observations": [
+                  "Merged accepted enterprise authentication base c55a780cc563c72efae937c7ec451ff6eff5ea91. Non-governance patch ID 26a418f97a293f5daf1fce814a7818b4654589c5 equals the prior branch patch. No fresh provider validation is claimed."
+                ],
+                "proof_refs": [
+                  "merge_patch_comparison"
+                ],
+                "scope": [
+                  "Local action reconciliation, receipt stream compatibility, tests and contracts",
+                  "Optional signed action subject, admission and witnessed receipt. Same local branch and policy verifier.",
+                  "root"
+                ],
+                "sequence": 14,
+                "tool": "decapod workspace reconcile --base-branch master --dry-run",
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:15",
+                "observations": [
+                  "After integration the diff fingerprint changed. Re-reviewed the accepted enterprise authentication base c55a780cc563c72efae937c7ec451ff6eff5ea91. Non-governance patch ID 26a418f97a293f5daf1fce814a7818b4654589c5 equals the prior branch patch. No fresh provider validation is claimed."
+                ],
+                "proof_refs": [
+                  "merge_patch_comparison"
+                ],
+                "scope": [
+                  "Local action reconciliation, receipt stream compatibility, tests and contracts",
+                  "Optional signed action subject, admission and witnessed receipt. Same local branch and policy verifier.",
+                  "root"
+                ],
+                "sequence": 15,
+                "tool": "decapod workspace reconcile --base-branch master --dry-run",
+                "validation_findings": []
               }
             ]
           }
@@ -1586,8 +1661,10 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "After integration the diff fingerprint changed. Re-reviewed the accepted enterprise authentication base c55a780cc563c72efae937c7ec451ff6eff5ea91. Non-governance patch ID 26a418f97a293f5daf1fce814a7818b4654589c5 equals the prior branch patch. No fresh provider validation is claimed.",
         "All 10 action integration tests and all 25 policy tests passed with zero ignored or filtered tests. The disposable signing case verified the exact serialized assignment reference. A signer is a key identity only.",
         "Existing approval subjects only identify policy transitions. An independently signed pre-action instruction needs an isolated digest and cannot increase permissions.",
+        "Merged accepted enterprise authentication base c55a780cc563c72efae937c7ec451ff6eff5ea91. Non-governance patch ID 26a418f97a293f5daf1fce814a7818b4654589c5 equals the prior branch patch. No fresh provider validation is claimed.",
         "Passed the signed_assignment_is_prospective_narrow_and_single_use integration test against a disposable repository, including changed target, signer, expiry, simulated policy, replay and superseded base. The test checks all serialized assignment reference fields. All six read-only pre-build checks passed. Broader suites and exact validation remain separate.",
         "Regression on accepted 17a517289 showed zero expected execution links. Repeating the disposable RPC and Dactyl readback test after the projection change returned one verified reference, no unexpected fields and no adverse associations.",
         "The 0.194.0 generator updated only the managed release pin and manifest, preserving the generation 2 lease and journal. The independent installed CLI retains checkpoint and admission review. On 5ed3c9a15, the two offline integration suites passed 10 and 25 tests. Those results belong to the previous package version.",
@@ -1634,7 +1711,12 @@
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
       "task_id": "cicd_01m9zh911912c469",
-      "tool_calls": [],
+      "tool_calls": [
+        "decapod govern artifacts reconcile-merge",
+        "decapod rpc --op specs.refresh",
+        "decapod workspace reconcile --base-branch master --dry-run",
+        "git patch-id --stable"
+      ],
       "unresolved_assumptions": []
     }
   },
