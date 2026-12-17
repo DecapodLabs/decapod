@@ -173,55 +173,6 @@ fn read_lcm_summary_handles_readonly(conn: &crate::core::db::Connection) -> Vec<
     rows.flatten().collect()
 }
 
-fn handoff_intent<'a>(
-    repo_root: &Path,
-    governance: &'a JsonValue,
-    task_id: Option<&str>,
-) -> Option<(&'a str, &'a JsonValue)> {
-    let intents = governance.get("intents")?.as_object()?;
-    let Some(task_id) = task_id else {
-        return intents
-            .iter()
-            .next()
-            .map(|(id, record)| (id.as_str(), record));
-    };
-    let plan = governance.pointer("/sections/plan")?;
-    if !matches!(
-        plan.get("state")?.as_str()?,
-        "APPROVED" | "EXECUTING" | "DONE"
-    ) || !plan
-        .get("todo_ids")?
-        .as_array()?
-        .iter()
-        .any(|id| id.as_str() == Some(task_id))
-    {
-        return None;
-    }
-
-    let stored = governance.pointer("/sections/trajectory")?;
-    let id = stored.get("intent_id")?.as_str()?;
-    let trajectory = crate::core::trajectory::load_trajectory_cookie(repo_root).ok()??;
-    if trajectory.task_id.as_deref() != Some(task_id)
-        || trajectory.intent_id.as_deref() != Some(id)
-        || stored.get("artifact_hash")?.as_str()? != trajectory.artifact_hash
-    {
-        return None;
-    }
-    let record = intents.get(id)?;
-    if trajectory.custody.intents.get(id)?.raw_intent != record.get("raw_intent")?.as_str()?
-        || trajectory
-            .custody
-            .intents
-            .get(id)?
-            .refined_intent
-            .as_deref()
-            != record.get("refined_intent").and_then(JsonValue::as_str)
-    {
-        return None;
-    }
-    Some((id, record))
-}
-
 pub fn run_handoff_inquisition(
     repo_root: &Path,
     query: &HandoffInquisitionQuery,
@@ -263,10 +214,9 @@ pub fn run_handoff_inquisition(
         boundaries: Vec::new(),
         constraints: Vec::new(),
     };
-    if let Some((iid, iobj)) = gov
-        .as_ref()
-        .and_then(|gov| handoff_intent(repo_root, gov, query.task_id.as_deref()))
-    {
+    if let Some((iid, iobj)) = gov.as_ref().and_then(|gov| {
+        crate::core::causal_graph::adopted_intent(repo_root, gov, query.task_id.as_deref())
+    }) {
         converged_intent.intent_id = Some(iid.to_string());
         converged_intent.original_intent = iobj
             .get("raw_intent")
@@ -316,6 +266,33 @@ pub fn run_handoff_inquisition(
     let mut verified_claims = Vec::new();
     let mut unproven_claims = Vec::new();
     let mut open_obligations = Vec::new();
+    let mut scoped = BTreeSet::new();
+    if let Some(intent) = converged_intent.intent_id.as_deref() {
+        for node in &graph.nodes {
+            if node.entity_kind == SemanticEntityKind::Obligation
+                && node
+                    .attributes
+                    .get("intent_ref")
+                    .and_then(JsonValue::as_str)
+                    == Some(intent)
+            {
+                scoped.insert(node.node_id.as_str());
+            }
+        }
+    }
+    let mut pending: Vec<_> = scoped.iter().copied().collect();
+    while let Some(source) = pending.pop() {
+        for edge in &graph.edges {
+            if edge.from_node_id == source
+                && edge.edge_kind == crate::core::causal_graph::CausalEdgeKind::DependsOn
+                && edge.relationship_basis
+                    == crate::core::evidence_query::RelationshipBasis::ExplicitFk
+                && scoped.insert(edge.to_node_id.as_str())
+            {
+                pending.push(&edge.to_node_id);
+            }
+        }
+    }
 
     for node in &graph.nodes {
         match node.entity_kind {
@@ -351,21 +328,23 @@ pub fn run_handoff_inquisition(
             SemanticEntityKind::Obligation
                 if node.status != "met"
                     && node.status != "closed"
-                    && (query.task_id.is_none()
-                        || converged_intent
-                            .intent_id
-                            .as_deref()
-                            .is_some_and(|intent_id| {
-                                node.attributes
-                                    .get("intent_ref")
-                                    .and_then(JsonValue::as_str)
-                                    == Some(intent_id)
-                            })) =>
+                    && (query.task_id.is_none() || scoped.contains(node.node_id.as_str())) =>
             {
+                let shared = query.task_id.is_some()
+                    && node
+                        .attributes
+                        .get("intent_ref")
+                        .and_then(JsonValue::as_str)
+                        != converged_intent.intent_id.as_deref();
+                let detail = sanitize_text(&node.title);
                 open_obligations.push(ObligationSummaryItem {
                     obligation_id: node.entity_id.clone(),
                     status: node.status.clone(),
-                    detail: sanitize_text(&node.title),
+                    detail: if shared {
+                        format!("Shared prerequisite: {detail}")
+                    } else {
+                        detail
+                    },
                 });
             }
             _ => {}
@@ -448,6 +427,21 @@ pub fn run_handoff_inquisition(
             scope: "task_intent".to_string(),
             detail: "The requested task has no observable adopted plan and trajectory binding."
                 .to_string(),
+        });
+    }
+    if graph.truncated_nodes
+        || graph.truncated_edges
+        || is_cloud
+        || graph
+            .blind_spots
+            .iter()
+            .any(|code| code.starts_with("OBLIGATIONS_"))
+    {
+        risk_signals.insert("handoff_obligations_incomplete".to_string());
+        blind_spots.push(InquisitionBlindSpot {
+            code: "HANDOFF_OBLIGATIONS_INCOMPLETE".to_string(),
+            scope: "open_obligations".to_string(),
+            detail: "The available projection cannot establish all pending checks.".to_string(),
         });
     }
     if !graph.revision_anchor.is_anchored() {

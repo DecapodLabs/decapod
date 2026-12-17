@@ -1098,6 +1098,14 @@
       "id": "handoff-task-intent",
       "summary": "Select task-scoped intent from an adopted plan and canonical trajectory, with missing-binding evidence.",
       "input_digest": "sha256:4907fd9d7f2115d9683cbe0449007f817f5ee3b216af4e3db845afe11b6f87c6"
+    },
+    {
+      "id": "shared-ledger-task-handoff",
+      "summary": "Bind task intent and named checks to shared custody with explicit prerequisite links and ordering regressions.",
+      "input_digest": "sha256:996f80142cad77b5024cb32d717bba395e2421eadb8f644ab337d9568fa2656c",
+      "proof_refs": [
+        "tests/causal_graph_inquisition_2446_2447.rs"
+      ]
     }
   ],
   "intents": {
@@ -1141,25 +1149,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The handoff composition uses the existing canonical trajectory and obligation projection. No new store, transport, service, or dependency participates in the read.",
-          "reviewed_code_fingerprint": "a7fe09dc51d19ba776c4b8a8ea9829c942206f1d0728177eb4fa22773c1d5f5f",
-          "reviewed_diff_fingerprint": "d3e80f08a3581cc676c2a76718d7c133fc3b6d2bcd4f6c00260301a2d0864d51",
+          "reason": "Reuses the existing trajectory, obligation ledger and graph projection. No new dependency or store is needed.",
+          "reviewed_code_fingerprint": "8049c319048a92ca4428510a3c7183b46cb094db6f9b3516ac901463acc82651",
+          "reviewed_diff_fingerprint": "9bd49c0ba96f28dd346715298c6db35bc96d2bc51b6435ff1f9523d4dd105eaa",
           "spec_material_hash": "c79a309e6ba67bbf2088861c3211a6b10bdd831c02664d218379a1826c4facc4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The requested task is resolved by adopted plan membership and trajectory identity, with an explicit unavailable state for an absent binding. The test covers unrelated intent ordering and missing task selection.",
-          "reviewed_code_fingerprint": "a7fe09dc51d19ba776c4b8a8ea9829c942206f1d0728177eb4fa22773c1d5f5f",
-          "reviewed_diff_fingerprint": "d3e80f08a3581cc676c2a76718d7c133fc3b6d2bcd4f6c00260301a2d0864d51",
-          "spec_material_hash": "991fb7565fb487371f34abdf996da2b12c955e10de85735cc2dde4eaffe362e5"
+          "reason": "Document checkout-local intent, shared ledger resolution, named checks, dependency labels and explicit projection gaps.",
+          "reviewed_code_fingerprint": "8049c319048a92ca4428510a3c7183b46cb094db6f9b3516ac901463acc82651",
+          "reviewed_diff_fingerprint": "9bd49c0ba96f28dd346715298c6db35bc96d2bc51b6435ff1f9523d4dd105eaa",
+          "spec_material_hash": "da524875895f183298c516b19f4aed01cd53b8da828b84d24fbabda124b623cf"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Existing local observation and validation commands apply without any new service or deployment procedure.",
+          "reviewed_code_fingerprint": "8049c319048a92ca4428510a3c7183b46cb094db6f9b3516ac901463acc82651",
+          "reviewed_diff_fingerprint": "9bd49c0ba96f28dd346715298c6db35bc96d2bc51b6435ff1f9523d4dd105eaa",
+          "spec_material_hash": "46dfcf4ce66e2b0653e23c39160b3390f08db97c7ae875d7ab35da1a398fea7a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The observer only narrows the displayed intent and obligations; it reads the existing governed artifact and never grants execution, readiness, or custody. The redaction path and response boundaries remain in effect.",
-          "reviewed_code_fingerprint": "a7fe09dc51d19ba776c4b8a8ea9829c942206f1d0728177eb4fa22773c1d5f5f",
-          "reviewed_diff_fingerprint": "d3e80f08a3581cc676c2a76718d7c133fc3b6d2bcd4f6c00260301a2d0864d51",
+          "reason": "The existing redacted read-only surface does not grant custody or readiness. Cloud observations retain their isolation.",
+          "reviewed_code_fingerprint": "8049c319048a92ca4428510a3c7183b46cb094db6f9b3516ac901463acc82651",
+          "reviewed_diff_fingerprint": "9bd49c0ba96f28dd346715298c6db35bc96d2bc51b6435ff1f9523d4dd105eaa",
           "spec_material_hash": "22038c87194e9c106ebb8bc1a0dcf9f8e35c6e8fe599dac19f59993f584989fc"
         }
       ],
@@ -1171,15 +1187,24 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797533169Z"
+      "updated_at": "1797547497Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:05b2bc796196de26de62eed3fc14e20f95017f51fed94454c65476bbe7ca76a7",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:7b60667767147a16a5be1503d73d04ec8d0b734d7639a60277577ade8fcb593a",
+      "checks": [
+        {
+          "name": "cargo-fmt",
+          "status": "passed"
+        },
+        {
+          "name": "local-offline-graph-and-inquisition-7",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verify",
       "custody": {
         "events": [
           {
@@ -1200,10 +1225,17 @@
             "intent_id": "intent:change_01MA2MYXS28X3JJA19RNZ2WZ46",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MA2MYY3ARH8XGW3G13CJSMVP",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MA2MYXS28X3JJA19RNZ2WZ46",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MA2MYY3ARH8XGW3G13CJSMVP": {
@@ -1225,6 +1257,26 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verify",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/causal_graph.rs",
+                  "src/decapod/core/inquisition/handoff.rs",
+                  "src/decapod/core/observability_projections/snapshot.rs",
+                  "tests/causal_graph_inquisition_2446_2447.rs",
+                  "The linked checkout regression now resolves shared custody and named proof dependencies across opposing rules and distinct owners. The first shared prerequisite test failed until explicit dependency projection was added. All seven offline no-default-feature tests passed. Full validation remains required."
+                ],
+                "proof_refs": [
+                  "local-offline-graph-and-inquisition-7",
+                  "cargo-fmt"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1232,12 +1284,16 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "The linked checkout regression now resolves shared custody and named proof dependencies across opposing rules and distinct owners. The first shared prerequisite test failed until explicit dependency projection was added. All seven offline no-default-feature tests passed. Full validation remains required."
+      ],
       "inspected_files": [],
       "intent_id": "intent:change_01MA2MYXS28X3JJA19RNZ2WZ46",
       "modified_files": [
         ".decapod/managed/specs/INTERFACES.md",
+        "src/decapod/core/causal_graph.rs",
         "src/decapod/core/inquisition/handoff.rs",
+        "src/decapod/core/observability_projections/snapshot.rs",
         "tests/causal_graph_inquisition_2446_2447.rs"
       ],
       "next_transitions": [

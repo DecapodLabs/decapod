@@ -437,17 +437,9 @@ pub(crate) fn load_raw_governance_json_readonly(repo_root: &Path) -> Option<serd
 /// Resolve the `.decapod/data` root for read-only SQLite reads without creating
 /// any directories or mutating state.
 pub fn resolve_data_root_readonly(repo_root: &Path) -> PathBuf {
-    let local_db = repo_root.join(".decapod/data/decapod.db");
-    if local_db.exists() {
-        return repo_root.join(".decapod/data");
-    }
-    if let Ok(main_root) = crate::core::workspace::get_main_repo_root(repo_root) {
-        let main_data = main_root.join(".decapod/data");
-        if main_data.join("decapod.db").exists() {
-            return main_data;
-        }
-    }
-    repo_root.join(".decapod/data")
+    // A linked checkout can have a local event database without the repository's
+    // task ledger. Resolve the same governance root as the task writer.
+    crate::core::store::find_governance_root(repo_root).join(".decapod/data")
 }
 
 pub(crate) fn run_git_readonly(repo_root: &Path, args: &[&str]) -> Option<Vec<u8>> {

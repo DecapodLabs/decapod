@@ -1041,6 +1041,118 @@ fn causal_graph_and_all_five_inquisitions_cover_honesty_abstention_and_first_bro
 }
 
 #[test]
+fn linked_checkout_uses_shared_custody_even_with_a_local_event_database() {
+    let (repo, _) = init_test_repo();
+    let root = repo.path();
+    let parent = TempDir::new().unwrap();
+    let checkout = parent.path().join("successor");
+    git(
+        root,
+        &[
+            "worktree",
+            "add",
+            "--detach",
+            checkout.to_str().unwrap(),
+            "HEAD",
+        ],
+    );
+    fs::copy(
+        root.join(".decapod/governance.json"),
+        checkout.join(".decapod/governance.json"),
+    )
+    .unwrap();
+    let local_data = checkout.join(".decapod/data");
+    fs::create_dir_all(&local_data).unwrap();
+    let local = Connection::open(local_data.join(schemas::LOCAL_DB_NAME)).unwrap();
+    local
+        .execute("CREATE TABLE events (seq INTEGER)", [])
+        .unwrap();
+    drop(local);
+
+    let conn = Connection::open(root.join(".decapod/data").join(schemas::LOCAL_DB_NAME)).unwrap();
+    conn.execute_batch(r#"
+        INSERT INTO tasks(id, hash, title, status, owner, assigned_to, created_at, updated_at, dir_path, scope)
+        SELECT 'feat_test_00000002','02test','Allow writes','open','agent-b','agent-b',created_at,updated_at,'','src/main.rs'
+        FROM tasks WHERE id='feat_test_00000001';
+        INSERT INTO obligations(id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
+        SELECT 'obl_test_02','intent:write','low','["claim:write"]','open',created_at,updated_at
+        FROM obligations WHERE id='obl_test_01';
+        INSERT INTO obligations(id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
+        SELECT 'shared','intent:common','low','["claim:build"]','open',created_at,updated_at
+        FROM obligations WHERE id='obl_test_01';
+        INSERT INTO obligation_edges(edge_id, from_id, to_id, kind, created_at)
+        SELECT id,id,'shared','depends_on',created_at FROM obligations WHERE id IN ('obl_test_01','obl_test_02');
+    "#).unwrap();
+    drop(conn);
+    let path = checkout.join(".decapod/governance.json");
+    let mut document: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    let mut second = document["intents"]["intent:change_test_01"].clone();
+    second["id"] = json!("intent:write");
+    second["raw_intent"] = json!("Write the output.");
+    second["refined_intent"] = json!("Write the output.");
+    document["intents"]["intent:write"] = second;
+    document["sections"]["plan"]["todo_ids"] = json!(["feat_test_00000002"]);
+    let mut trajectory = document["sections"]["trajectory"].clone();
+    trajectory["task_id"] = json!("feat_test_00000002");
+    trajectory["intent_id"] = json!("intent:write");
+    trajectory["original_intent"] = json!("Write the output.");
+    trajectory["derived_intent"] = json!("Write the output.");
+    trajectory["custody"]["intents"] = document["intents"].clone();
+    let adopted: decapod::core::trajectory::TrajectoryArtifact =
+        serde_json::from_value(trajectory.clone()).unwrap();
+    trajectory["artifact_hash"] = json!(adopted.computed_hash_hex().unwrap());
+    trajectory["custody"]
+        .as_object_mut()
+        .unwrap()
+        .remove("intents");
+    document["sections"]["trajectory"] = trajectory;
+    fs::write(&path, serde_json::to_vec(&document).unwrap()).unwrap();
+
+    for (workspace, task, other, owner, check) in [
+        (
+            root,
+            "feat_test_00000001",
+            "feat_test_00000002",
+            "agent-a",
+            "claim:zero-write",
+        ),
+        (
+            checkout.as_path(),
+            "feat_test_00000002",
+            "feat_test_00000001",
+            "agent-b",
+            "claim:write",
+        ),
+    ] {
+        let query = |id: &str| HandoffInquisitionQuery {
+            task_id: Some(id.to_owned()),
+            ..Default::default()
+        };
+        let (receipt, result) = run_handoff_inquisition(workspace, &query(task)).unwrap();
+        assert!(!receipt.grants_current_readiness);
+        assert_eq!(result.bundle.active_custody.len(), 1);
+        assert_eq!(result.bundle.active_custody[0].owner, owner);
+        let checks = &result.bundle.open_obligations;
+        assert_eq!(checks.len(), 2);
+        assert!(checks.iter().any(|item| item.detail.contains(check)));
+        assert!(
+            checks
+                .iter()
+                .any(|item| item.detail.starts_with("Shared prerequisite:")
+                    && item.detail.contains("claim:build"))
+        );
+        let (gap, cross) = run_handoff_inquisition(workspace, &query(other)).unwrap();
+        assert!(cross.bundle.converged_intent.intent_id.is_none());
+        assert!(cross.bundle.open_obligations.is_empty());
+        assert!(
+            gap.blind_spots
+                .iter()
+                .any(|gap| gap.code == "HANDOFF_TASK_INTENT_UNAVAILABLE")
+        );
+    }
+}
+
+#[test]
 fn handoff_keeps_the_requested_tasks_intent_and_obligation() {
     let (repo, _) = init_test_repo();
     let root = repo.path();
@@ -1058,6 +1170,13 @@ fn handoff_keeps_the_requested_tasks_intent_and_obligation() {
     }
 
     for unrelated_id in ["intent:aaa", "intent:zzz"] {
+        Connection::open(root.join(".decapod/data").join(schemas::LOCAL_DB_NAME))
+            .unwrap()
+            .execute(
+                "UPDATE obligations SET intent_ref=?1 WHERE id='obl_unrelated'",
+                [unrelated_id],
+            )
+            .unwrap();
         let mut document = baseline.clone();
         let mut unrelated = document["intents"]["intent:change_test_01"].clone();
         unrelated["id"] = json!(unrelated_id);
@@ -1070,25 +1189,63 @@ fn handoff_keeps_the_requested_tasks_intent_and_obligation() {
             serde_json::from_value(trajectory).unwrap();
         document["sections"]["trajectory"]["artifact_hash"] =
             json!(trajectory.computed_hash_hex().unwrap());
-        fs::write(&path, serde_json::to_vec(&document).unwrap()).unwrap();
+        // Reverse the serialized members too, even when serde_json sorts object keys.
+        let encoded = serde_json::to_string(&document).unwrap();
+        let intents = document["intents"].as_object().unwrap();
+        let reversed = intents
+            .iter()
+            .rev()
+            .map(|(id, value)| format!(r#""{id}":{value}"#))
+            .collect::<Vec<_>>()
+            .join(",");
+        let alternate = encoded.replacen(
+            &document["intents"].to_string(),
+            &format!("{{{reversed}}}"),
+            1,
+        );
+        assert_ne!(encoded, alternate);
+        for contents in [encoded, alternate] {
+            fs::write(&path, contents).unwrap();
 
-        let (_, observed) = run_handoff_inquisition(
-            root,
-            &HandoffInquisitionQuery {
-                task_id: Some("feat_test_00000001".into()),
-                ..Default::default()
-            },
-        )
-        .unwrap();
-        assert_eq!(
-            observed.bundle.converged_intent.intent_id.as_deref(),
-            Some("intent:change_test_01")
-        );
-        assert_eq!(observed.bundle.open_obligations.len(), 1);
-        assert_eq!(
-            observed.bundle.open_obligations[0].obligation_id,
-            "obl_test_01"
-        );
+            let (_, observed) = run_handoff_inquisition(
+                root,
+                &HandoffInquisitionQuery {
+                    task_id: Some("feat_test_00000001".into()),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            assert_eq!(
+                observed.bundle.converged_intent.intent_id.as_deref(),
+                Some("intent:change_test_01")
+            );
+            let (_, graph) =
+                project_causal_graph_readonly(root, &CausalGraphQuery::default()).unwrap();
+            for evidence in ["task:feat_test_00000001", "obligation:obl_test_01"] {
+                let edge = graph
+                    .edges
+                    .iter()
+                    .find(|edge| edge.evidence_ref.as_deref() == Some(evidence))
+                    .unwrap();
+                assert!(edge.to_node_id.ends_with(":intent:change_test_01"));
+            }
+            let other = graph
+                .edges
+                .iter()
+                .find(|edge| edge.evidence_ref.as_deref() == Some("obligation:obl_unrelated"))
+                .unwrap();
+            assert!(other.to_node_id.ends_with(unrelated_id));
+            assert_eq!(observed.bundle.open_obligations.len(), 1);
+            assert!(
+                observed.bundle.open_obligations[0]
+                    .detail
+                    .contains("claim:zero-write")
+            );
+            assert_eq!(
+                observed.bundle.open_obligations[0].obligation_id,
+                "obl_test_01"
+            );
+        }
     }
 
     let (receipt, observed) = run_handoff_inquisition(
