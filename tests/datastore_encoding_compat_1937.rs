@@ -1056,7 +1056,23 @@ fn local_and_hosted_logical_schema_parity_preserves_semantics_without_engine_byt
     );
 
     // Cloud backend refuses local SQLite compaction without creating local SQLite files.
-    let init_out = std::process::Command::new(env!("CARGO_BIN_EXE_decapod"))
+    let decapod_bin = std::env::var("RUNFILES_DIR")
+        .ok()
+        .map(|dir| Path::new(&dir).join("_main").join("decapod"))
+        .filter(|path| path.is_file())
+        .or_else(|| {
+            std::env::current_exe()
+                .ok()
+                .and_then(|exe| exe.parent().map(|p| p.join("decapod")))
+                .filter(|path| path.is_file())
+        })
+        .unwrap_or_else(|| {
+            let cargo_bin = env!("CARGO_BIN_EXE_decapod");
+            Path::new(cargo_bin)
+                .canonicalize()
+                .unwrap_or_else(|_| std::path::PathBuf::from(cargo_bin))
+        });
+    let init_out = std::process::Command::new(decapod_bin)
         .args(["init", "--backend", "cloud", "--force", "--proof"])
         .current_dir(temp.path())
         .output()
