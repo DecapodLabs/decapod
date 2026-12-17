@@ -1,3 +1,13 @@
+## Enterprise Authentication & Read-Only Effective Config Architecture (#2483)
+
+- **Core engine (`src/decapod/core/enterprise_auth.rs`, exported via `src/decapod/core/mod.rs`)**:
+  - Defines canonical versioned schemas `decapod.principal.v1` (`PrincipalV1`), `decapod.auth-session.v1` (`StoredAuthSession`, `AuthStatusReport`, `AuthLoginReport`, `AuthStepUpReport`, `AuthRevocationReport`, `AuthLogoutReport`), `decapod.effective-config.v1` (`EffectiveConfigV1`), and `decapod.secret.ref.v1` (`SecretRefV1`) with zero new Cargo dependencies.
+  - Reuses Decapod's existing Ed25519 RFC 9449 DPoP custody (`crate::core::cloud_dpop::DeviceKeyStore`, `verify_dpop_proof`), private directory enforcement (`crate::core::fs_permissions::ensure_private_dir`), repository identity resolution (`crate::core::repo_identity::resolve_repository_identity`), and credential canary scanning (`crate::core::trust_egress::scan_for_credential_leaks`).
+  - `EnterpriseSessionStore` scopes session files by SHA-256 `(scope_origin, scope_repository)` strictly outside repository checkouts (verified via `verify_outside_repository`), persists atomically with mode `0600` + `O_NOFOLLOW`, zeroizes transient credential buffers on drop, and exposes `load_readonly` / `posture` without creating directories or mutating state.
+  - `resolve_effective_config` merges local `DecapodProjectConfig` with validated authenticated `RemoteEffectivePolicySnapshot` data conservatively (minimum privilege on `DeliveryPolicyMode`, `observer` role and unauthenticated remote backends narrow to `observe_only`, offline mode surfaces `unobserved | unavailable` honestly).
+- **Zero-write early CLI & RPC routing (`src/decapod/lib.rs`, `src/decapod/cli.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`)**:
+  - Dispatches `Command::Auth`, `Command::Config`, and read-only session-free RPCs (`auth.status`, `auth.whoami`, `config.effective`) prior to `.decapod/data` initialization, startup migrations, session auto-acquisition, presence refresh, or RPC trace appends so read-only calls preserve physical zero-write invariance across CLI, stdin RPC, HTTP RPC, and library dispatch.
+
 ## Historical source and work-claim observations
 
 The bounded source reader in `core/observability_projections/source_provenance`
@@ -2782,7 +2792,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (198): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+182 more)
+- Core modules (199): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+183 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2791,8 +2801,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fe9c3ea21c0767c46d674cb990f137066ef9b7c910c02b9bd32a2e52d6ce3e9c`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (345 files), `tests/` (332 files)
+- Repository signal fingerprint: `281f8c2b76432c07d86c94a3af6167fad42e465964550cce6b726bb08598120b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
