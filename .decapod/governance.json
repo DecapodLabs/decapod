@@ -1118,6 +1118,11 @@
       "id": "chk-2041-merge-3cba60ee4",
       "summary": "merge: reconcile origin/master (3cba60ee4c97) managed spec projections and governance journal",
       "input_digest": "sha256:0b88b5a9f84a3889a66e01106b4159ebdbfbd989578b4f2e4672e396248d9d46"
+    },
+    {
+      "id": "chk-2041-specs-3cba60ee4",
+      "summary": "Rebind canonical spec reviews against post-merge origin/master 3cba60ee4 diff (#2041)",
+      "input_digest": "sha256:f5c5bb765a11875b535d961d0ffdc7beed81d70f9400e2fd082101041955d129"
     }
   ],
   "intents": {
@@ -1172,33 +1177,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented version-1 decapod_req full-payload/query/scope DPoP integrity, DpopReplayGuard, least-authority DeviceDpopSigner/ContainerBrokerDpopSigner/ContainerSignerPolicy confinement, and fail-closed Decapod-to-Dactyl transport handoff for #2041.",
-          "reviewed_code_fingerprint": "174cff631c145aef5b54680c69bd47e972aab76cd967e19a6608a12f0248426d",
-          "reviewed_diff_fingerprint": "480661793b82fc5c2c55eeb2430f587d315aa7078a922f44595947e7827bd2aa",
+          "reason": "Preserved #2491/#2490 prose and documented version-1 decapod_req full-payload/query/scope DPoP integrity, DpopReplayGuard, least-authority DeviceDpopSigner/ContainerBrokerDpopSigner/ContainerSignerPolicy confinement, and fail-closed Decapod-to-Dactyl transport handoff for #2041.",
+          "reviewed_code_fingerprint": "27f1272142350f0daee35278b88a64d757c131e55ffdbaadc3529cd2aaeed94b",
+          "reviewed_diff_fingerprint": "577cc6cc438da9fa2a6579e63b3c14ce6e96cb076b01472e173e3f238d20b587",
           "spec_material_hash": "bbcb87ae954b33d0f99373a6ca3c5821a87d016609d61bf56e737f0df4cbbf10"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented new cloud_dpop.rs signing/verification/replay APIs, ContainerSignRequest.request_integrity IPC extension, typed #2041 CloudAuthErrorCode variants, and unit/wire test coverage for #2041.",
-          "reviewed_code_fingerprint": "174cff631c145aef5b54680c69bd47e972aab76cd967e19a6608a12f0248426d",
-          "reviewed_diff_fingerprint": "480661793b82fc5c2c55eeb2430f587d315aa7078a922f44595947e7827bd2aa",
+          "reason": "Preserved #2491/#2490 prose and documented new cloud_dpop.rs signing/verification/replay APIs, ContainerSignRequest.request_integrity IPC extension, typed #2041 CloudAuthErrorCode variants, and unit/wire test coverage for #2041.",
+          "reviewed_code_fingerprint": "27f1272142350f0daee35278b88a64d757c131e55ffdbaadc3529cd2aaeed94b",
+          "reviewed_diff_fingerprint": "577cc6cc438da9fa2a6579e63b3c14ce6e96cb076b01472e173e3f238d20b587",
           "spec_material_hash": "44b857f16aaa54b360d2e10f143711b0a6a8ff8967dc3c4cdf1328142c7ce801"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No CLI command syntax, daemonless lifecycle ceremony, or operational runbook procedures changed for #2041; existing first-login PKCE/OAuth bootstrap and local SQLite operations remain unchanged.",
-          "reviewed_code_fingerprint": "174cff631c145aef5b54680c69bd47e972aab76cd967e19a6608a12f0248426d",
-          "reviewed_diff_fingerprint": "480661793b82fc5c2c55eeb2430f587d315aa7078a922f44595947e7827bd2aa",
-          "spec_material_hash": "9415bcf2bacf4892b44e56f4a3ec954ce1d2c934e855510d1f77a3e69b760821"
+          "reason": "Preserved #2491 CI shard updates verbatim; no CLI command syntax, daemonless lifecycle ceremony, or operational runbook procedures changed for #2041.",
+          "reviewed_code_fingerprint": "27f1272142350f0daee35278b88a64d757c131e55ffdbaadc3529cd2aaeed94b",
+          "reviewed_diff_fingerprint": "577cc6cc438da9fa2a6579e63b3c14ce6e96cb076b01472e173e3f238d20b587",
+          "spec_material_hash": "1936b49f09be21cac0c08a08be91d30901e80ef0f85785a470f886ef3ed20623"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented full-payload and session-bound Ed25519 DPoP integrity invariants, constant-time verification and replay-cache non-pollution, least-authority signer and container broker anti-substitution rules, fail-closed anti-downgrade boundaries (including unsigned CloudDatastore::Supabase refusal), and offline-vs-hosted verification scope for #2041.",
-          "reviewed_code_fingerprint": "174cff631c145aef5b54680c69bd47e972aab76cd967e19a6608a12f0248426d",
-          "reviewed_diff_fingerprint": "480661793b82fc5c2c55eeb2430f587d315aa7078a922f44595947e7827bd2aa",
+          "reason": "Preserved #2491/#2490 prose and documented full-payload and session-bound Ed25519 DPoP integrity invariants, constant-time verification and replay-cache non-pollution, least-authority signer and container broker anti-substitution rules, fail-closed anti-downgrade boundaries (including unsigned CloudDatastore::Supabase refusal), and offline-vs-hosted verification scope for #2041.",
+          "reviewed_code_fingerprint": "27f1272142350f0daee35278b88a64d757c131e55ffdbaadc3529cd2aaeed94b",
+          "reviewed_diff_fingerprint": "577cc6cc438da9fa2a6579e63b3c14ce6e96cb076b01472e173e3f238d20b587",
           "spec_material_hash": "516c4eb76efb70ab7c84b554fcf59f46895b13ee1aa472b54fca3c9259349e4e"
         }
       ],
@@ -1210,7 +1215,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797494383Z"
+      "updated_at": "1797499424Z"
     },
     "trajectory": {
       "active_boundaries": [
