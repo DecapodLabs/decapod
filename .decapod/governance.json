@@ -1121,6 +1121,15 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "reconcile-origin-master-7dcfa7dd0",
+      "summary": "Reconcile origin/master 7dcfa7dd0 (PR #2490) and refresh v0.194.0 specs (#2487)",
+      "input_digest": "sha256:d12e3e69f72b8f278d4967e41117433956088686d7f2f85a4cb4e269c9ae825d",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/OPERATIONS.md"
+      ]
     }
   ],
   "intents": {

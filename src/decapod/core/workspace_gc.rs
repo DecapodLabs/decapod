@@ -25,6 +25,8 @@
 //! - Bounded wall-clock budget and debounce state prevent timeout storms on 150+
 //!   workspaces without introducing any background daemon.
 
+mod scratch_driver;
+
 use crate::core::bounded_process::{BoundedCommand, CONTROL_TIMEOUT};
 use crate::core::cloud_workspace::{CloudCustodyRecord, CloudCustodyStore};
 use crate::core::error::DecapodError;
@@ -875,9 +877,10 @@ pub fn retire_scratch_via_dactyl_driver(
         })?
         .canonicalize()
         .map_err(DecapodError::IoError)?;
-    let driver = dactyl_db::LocalScratchDriver::new(vec![parent.clone()]).map_err(|e| {
-        DecapodError::ValidationError(format!("DACTYL_SCRATCH_DRIVER_INIT_FAILED: {e}"))
-    })?;
+    let driver = scratch_driver::OverlayFsAwareLocalScratchDriver::new(vec![parent.clone()])
+        .map_err(|e| {
+            DecapodError::ValidationError(format!("DACTYL_SCRATCH_DRIVER_INIT_FAILED: {e}"))
+        })?;
     let ownership = workspace_ledger::ownership_tag_for_record(rec);
     let target = dactyl_db::CleanupTarget {
         backend: dactyl_db::RunnerBackendKind::LocalScratchFs,
@@ -907,9 +910,17 @@ pub fn retire_scratch_via_dactyl_driver(
         dactyl_db::CleanupEffectOutcome::CompletedVerified
             | dactyl_db::CleanupEffectOutcome::AlreadyAbsentIdempotent
     ) {
+        let diag = if raw_receipt.reason_code.as_deref() == Some("mount_crossing") {
+            format!(
+                " ({})",
+                scratch_driver::mount_boundary_diagnostic(&parent, &rec.canonical_path)
+            )
+        } else {
+            String::new()
+        };
         return Err(DecapodError::ValidationError(format!(
-            "DACTYL_SCRATCH_RETIRE_REFUSED: outcome={:?} reason={:?}",
-            raw_receipt.outcome, raw_receipt.reason_code
+            "DACTYL_SCRATCH_RETIRE_REFUSED: outcome={:?} reason={:?} detail={:?}{diag}",
+            raw_receipt.outcome, raw_receipt.reason_code, raw_receipt.detail
         )));
     }
     let physical = raw_receipt

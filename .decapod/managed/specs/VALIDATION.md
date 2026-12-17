@@ -1,3 +1,11 @@
+## Linux OverlayFS Kernel Mount-ID Scratch Retirement Verification (#2396)
+
+- **Unit & negative-control suite (`src/decapod/core/workspace_gc/scratch_driver.rs`, `core::workspace_gc::scratch_driver::tests`)**:
+  - `overlayfs_uniform_kernel_mount_id_retires_owned_scratch_cleanly`: verifies that when `LocalScratchDriver` refuses with `mount_crossing` on a genuine OverlayFS root whose entries share one kernel mount ID, `OverlayFsAwareScratchDriver` retires the owned directory through `dactyl_db::retire_owned_resource`, seals a `CompletedVerified` receipt with `independent_readback_performed == true`, and leaves the authorized root intact.
+  - `overlayfs_refuses_bind_mounted_file_with_distinct_mount_id`, `overlayfs_refuses_bind_mounted_subdirectory_with_distinct_mount_id`, `non_overlayfs_root_never_overrides_mount_crossing_refusal`, `overlayfs_fails_closed_when_kernel_mount_id_is_unavailable`, `overlayfs_preserves_git_lock_ownership_and_sidecar_mount_guards`, and `overlayfs_delete_refuses_toctou_mount_crossing_and_preserves_target`: negative controls verifying bind-mounted files, bind-mounted subdirectories, bind-mounted ownership sidecars, non-OverlayFS roots, missing kernel mount IDs, `.git` metadata, active locks, and TOCTOU delete-time mount swaps all remain strictly refused with disk state preserved.
+  - `real_local_scratch_driver_retires_ordinary_host_scratch_through_wrapper` and `rust_worker_leaves_registered_scratch_for_daemonless_reconciliation` (`src/decapod/core/validation_runtime/rust_worker.rs`): verify ordinary host scratch retirement and daemonless `RustWorkerScratch` reconciliation end-to-end.
+  - `linux_statx_reports_consistent_mount_id_across_dirs_and_files` (`#[cfg(target_os = "linux")]`): verifies live Linux `SYS_statx` UAPI layout (`size_of == 256`, `offset_of!(stx_mnt_id) == 144`) and consistent kernel mount IDs across directories and regular files on Linux CI runners (including Buildkite Hosted Agents on OverlayFS).
+
 ## Sender-Bound Cloud Consent Request and Readback Verification (#2322)
 
 - **Unit tests (`src/decapod/core/repository_policy_approval.rs`, `cargo test --lib transition_approval`, `7/7` passed)**: Covers `validate_consent_url` rejection of HTTP, userinfo, fragments, oversized URLs, credential/grant query parameters, and mismatched `request_id`; `extract_live_decision` attribution (`actor_account_id` and `approved_by`) and fail-closed checks on expiry, generation mismatch, and candidate commit mismatch; and `evaluate_poll_response` across `pending`, client-detected `expired`, `denied`, `superseded`, `authorized` (requiring independent live resolution), revoked authority (`live_valid = false`), and `uncertain`.
@@ -3077,8 +3085,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `531e81d9a270961424a8017d12834e4140f3add2c5ad0fddb79d68154fe49ed6`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (345 files), `tests/` (333 files)
+- Repository signal fingerprint: `dc675bc1df79871328d21337739e0ef4ea10e5977e8d264f71b1a578c6303f6f`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
