@@ -50,8 +50,26 @@ impl CmdResult {
     }
 }
 
-fn decapod_bin() -> &'static str {
-    env!("CARGO_BIN_EXE_decapod")
+fn decapod_bin() -> PathBuf {
+    if let Ok(runfiles_dir) = std::env::var("RUNFILES_DIR") {
+        let path = Path::new(&runfiles_dir).join("_main").join("decapod");
+        if path.is_file() {
+            return path;
+        }
+    }
+    if let Some(parent) = std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(Path::to_path_buf))
+    {
+        let path = parent.join("decapod");
+        if path.is_file() {
+            return path;
+        }
+    }
+    let cargo_bin = env!("CARGO_BIN_EXE_decapod");
+    Path::new(cargo_bin)
+        .canonicalize()
+        .unwrap_or_else(|_| PathBuf::from(cargo_bin))
 }
 
 fn scrub_env(cmd: &mut Command, home: Option<&Path>, xdg: Option<[&Path; 4]>) {
@@ -184,7 +202,9 @@ impl RepoFixture {
             self.xdg[3].as_path(),
         ];
         scrub_env(&mut cmd, Some(&self.home), Some(xdg_refs));
-        cmd.current_dir(dir).env("DECAPOD_AGENT_ID", agent_id);
+        cmd.current_dir(dir)
+            .env("DECAPOD_AGENT_ID", agent_id)
+            .env("DECAPOD_CLAIM_AUTORUN", "0");
         if let Some(pw) = password {
             cmd.env("DECAPOD_SESSION_PASSWORD", pw);
         }
