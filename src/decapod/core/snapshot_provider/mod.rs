@@ -594,13 +594,21 @@ impl OfficialCli {
                 "configured GitHub CLI is not authorized to rerun workflow",
             ));
         }
-        if reply.exit_code != 0 || !matches!(status, 200..=202) {
+        if matches!(status, 408 | 500 | 502..=504) {
+            return Err(io::Error::new(
+                io::ErrorKind::ConnectionAborted,
+                format!("GitHub workflow rerun failed with transient HTTP {status}"),
+            ));
+        }
+        if !matches!(status, 200..=202) {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                format!("GitHub workflow rerun rejected with HTTP {status}"),
+            ));
+        }
+        if reply.exit_code != 0 {
             return Ok(Reply {
-                exit_code: if reply.exit_code == 0 {
-                    1
-                } else {
-                    reply.exit_code
-                },
+                exit_code: reply.exit_code,
                 stdout: Vec::new(),
             });
         }
@@ -1580,5 +1588,82 @@ mod request_failure_tests {
                 .to_string()
                 .contains("rate_limit_reset_unix=1899999999")
         );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn official_cli_github_rerun_classifies_http_status_without_leaking_body() {
+        let temp = tempfile::tempdir().unwrap();
+        let git = temp.path().join("fake-git");
+        let gh = temp.path().join("fake-gh");
+        write_executable_fixture(&git, "#!/bin/sh\nexit 0\n");
+
+        let repo = Repository::new("org", "repo").unwrap();
+        let sha = "a".repeat(40);
+        let base = "b".repeat(40);
+        let rerun = read_authorization::AuthorizedGithubWorkflowRerun::new(
+            temp.path().to_path_buf(),
+            repo,
+            ".github/workflows/ci.yml".to_string(),
+            77,
+            1,
+            sha,
+            "refs/heads/agent/test/branch".to_string(),
+            base,
+        )
+        .unwrap();
+        let spec = rerun.command();
+        let cancel = Cancellation::default();
+        let budget = Budget::new(Duration::from_secs(2), 65536, &cancel).unwrap();
+
+        for (http_line, exit_code, expected) in [
+            ("HTTP/2.0 201 Created", 0, None),
+            (
+                "HTTP/2.0 403 Forbidden",
+                1,
+                Some((io::ErrorKind::PermissionDenied, "not authorized")),
+            ),
+            (
+                "HTTP/2.0 500 Internal Server Error",
+                1,
+                Some((io::ErrorKind::ConnectionAborted, "transient HTTP 500")),
+            ),
+            (
+                "HTTP/2.0 422 Unprocessable Entity",
+                1,
+                Some((io::ErrorKind::InvalidData, "rejected with HTTP 422")),
+            ),
+        ] {
+            write_executable_fixture(
+                &gh,
+                &format!(
+                    "#!/bin/sh\nprintf '{http_line}\\r\\n\\r\\n{{\"secret\":\"private-body\"}}'\nexit {exit_code}\n"
+                ),
+            );
+            let mut runner = OfficialCli::new(git.clone(), gh.clone(), None, |s, _| {
+                s.authorize_github_workflow_rerun()?;
+                Ok(())
+            })
+            .unwrap();
+            let result = runner.execute(&spec, &budget);
+            match expected {
+                None => {
+                    let reply = result.unwrap();
+                    assert_eq!(reply.exit_code, 0);
+                }
+                Some((kind, snippet)) => {
+                    let err = result.unwrap_err();
+                    assert_eq!(err.kind(), kind, "unexpected kind for {http_line}: {err}");
+                    assert!(
+                        err.to_string().contains(snippet),
+                        "missing '{snippet}' in error for {http_line}: {err}"
+                    );
+                    assert!(
+                        !err.to_string().contains("private-body"),
+                        "leaked body for {http_line}: {err}"
+                    );
+                }
+            }
+        }
     }
 }

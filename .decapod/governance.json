@@ -1157,6 +1157,11 @@
         "src/decapod/core/snapshot_provider/automatic/tests.rs",
         "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ]
+    },
+    {
+      "id": "chk_2069_rerun_http_status",
+      "summary": "Classify transient/rejection HTTP status codes in OfficialCli::execute_github_rerun without leaking response bodies and update INTERFACES spec",
+      "input_digest": "sha256:0b4af8343e04a81798d6b5a8262da9d02cea1dacfe00ee64691316f8e9548e28"
     }
   ],
   "intents": {
@@ -1248,10 +1253,14 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:8979cee46643f7c5e06c801786dcf9ed97d74be6892f7e543bafaf4e2579b566",
+      "artifact_hash": "sha256:3be3bd91fd99052f85792722a75bccb5d19d17ba153fec386aea0d118ccaf1a9",
       "checks": [
         {
           "name": "cargo_clippy_all_lib_tests",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_clippy_lib_tests",
           "status": "passed"
         },
         {
@@ -1260,6 +1269,10 @@
         },
         {
           "name": "cargo_test_359_snapshot_validation_external_action_verify",
+          "status": "passed"
+        },
+        {
+          "name": "targeted_unit_tests_360",
           "status": "passed"
         }
       ],
@@ -1291,10 +1304,17 @@
             "intent_id": "intent:change_01MA18XKM91A24G38ZYTR0PEBM",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MA18XKSZJVDG0PDY0E5SFS5K",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MA18XKM91A24G38ZYTR0PEBM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MA18XKSZJVDG0PDY0E5SFS5K": {
@@ -1355,6 +1375,25 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/core/snapshot_provider/mod.rs",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "OfficialCli::execute_github_rerun classifies HTTP 401/403 (PermissionDenied), 408/500/502..504 (ConnectionAborted), and other non-200..=202 (InvalidData) without leaking response bodies; verified via official_cli_github_rerun_classifies_http_status_without_leaking_body and 360 targeted lib tests"
+                ],
+                "proof_refs": [
+                  "cargo_fmt_check",
+                  "cargo_clippy_lib_tests",
+                  "targeted_unit_tests_360"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1363,6 +1402,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "OfficialCli::execute_github_rerun classifies HTTP 401/403 (PermissionDenied), 408/500/502..504 (ConnectionAborted), and other non-200..=202 (InvalidData) without leaking response bodies; verified via official_cli_github_rerun_classifies_http_status_without_leaking_body and 360 targeted lib tests",
         "cargo fmt --check exited 0; cargo clippy --lib --tests -- -D warnings exited 0; cargo test --lib -- core::snapshot_provider:: core::validation_runtime::snapshot:: core::external_action:: plugins::verify:: passed 359/359 tests (0 failed)."
       ],
       "inspected_files": [
