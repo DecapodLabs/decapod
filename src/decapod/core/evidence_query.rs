@@ -341,6 +341,30 @@ pub enum TraversalDirection {
     Inbound,
 }
 
+/// Traversal support classification advertised in the semantic inventory contract (#2277, #2394, #2494).
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[serde(rename_all = "snake_case")]
+pub enum TraversalSupportClass {
+    ReverseTraversable,
+    DirectionalOnly,
+    Unsupported,
+}
+
+/// Classify a [`SemanticRelationDescriptor`]'s traversal directionality support.
+pub fn descriptor_traversal_support(desc: &SemanticRelationDescriptor) -> TraversalSupportClass {
+    let has_out = desc
+        .admissible_directions
+        .contains(&TraversalDirection::Outbound);
+    let has_in = desc
+        .admissible_directions
+        .contains(&TraversalDirection::Inbound);
+    match (has_out, has_in) {
+        (true, true) => TraversalSupportClass::ReverseTraversable,
+        (true, false) | (false, true) => TraversalSupportClass::DirectionalOnly,
+        (false, false) => TraversalSupportClass::Unsupported,
+    }
+}
+
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
 pub struct SemanticRelationDescriptor {
     pub id: &'static str,
@@ -539,6 +563,46 @@ pub fn semantic_relation_descriptors() -> &'static [SemanticRelationDescriptor] 
             relationship_basis: RelationshipBasis::ValidatedRef,
             cross_namespace_auto_link: false,
             authority_semantics: "Closed-loop feedback edge binding an institutional lesson or postmortem finding to a governed regression task.",
+        },
+        SemanticRelationDescriptor {
+            id: "external_source_advisory_retrieval",
+            from_entity: SemanticEntityKind::KnowledgeEntry,
+            to_entity: SemanticEntityKind::Decision,
+            admissible_directions: OUTBOUND_ONLY,
+            cycles_allowed: false,
+            relationship_basis: RelationshipBasis::ExternalObservation,
+            cross_namespace_auto_link: false,
+            authority_semantics: "Advisory retrieval or citation of a local document or external search result; strictly non-authoritative and never creates an adopted repository decision (#2494).",
+        },
+        SemanticRelationDescriptor {
+            id: "adopted_decision_supersession",
+            from_entity: SemanticEntityKind::Decision,
+            to_entity: SemanticEntityKind::Decision,
+            admissible_directions: OUTBOUND_AND_INBOUND,
+            cycles_allowed: false,
+            relationship_basis: RelationshipBasis::ValidatedRef,
+            cross_namespace_auto_link: false,
+            authority_semantics: "Authorized repository-scoped decision version supersession lineage across independent sessions within the same (repo_id, decision_id, scope) (#2494).",
+        },
+        SemanticRelationDescriptor {
+            id: "adopted_decision_bound_check",
+            from_entity: SemanticEntityKind::ProofEvent,
+            to_entity: SemanticEntityKind::Decision,
+            admissible_directions: OUTBOUND_AND_INBOUND,
+            cycles_allowed: false,
+            relationship_basis: RelationshipBasis::CryptographicBinding,
+            cross_namespace_auto_link: false,
+            authority_semantics: "Reverse-traversable check binding to an exact adopted (decision_id, decision_version, decision_digest, scope) and pinned (commit, tree); preserves historical pass separately from current applicability (#2494).",
+        },
+        SemanticRelationDescriptor {
+            id: "bound_check_dependent_obligation",
+            from_entity: SemanticEntityKind::Obligation,
+            to_entity: SemanticEntityKind::ProofEvent,
+            admissible_directions: OUTBOUND_AND_INBOUND,
+            cycles_allowed: true,
+            relationship_basis: RelationshipBasis::ValidatedRef,
+            cross_namespace_auto_link: false,
+            authority_semantics: "Reverse-traversable obligation dependency on a bound check; invalidation marks dependent obligations as reassessment_required without fabricating a test failure (#2494).",
         },
     ]
 }

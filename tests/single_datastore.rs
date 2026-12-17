@@ -702,6 +702,10 @@ fn all_subsystems_share_single_db_with_reconciled_table_inventory() {
         "exercise lazy request_dedupe table creation",
         None,
     );
+    {
+        let conn = Connection::open(data.join(schemas::LOCAL_DB_NAME)).unwrap();
+        decapod::core::causal_graph::ensure_causal_graph_tables(&conn).unwrap();
+    }
 
     let full_runtime_tables = discover_runtime_tables();
     assert_eq!(

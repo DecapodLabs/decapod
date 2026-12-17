@@ -1,8 +1,8 @@
 {
   "schema": "decapod.logical-storage-inventory.v1",
   "status": "local_runtime_catalog_verified_remote_postgres_catalog_pending",
-  "release": "0.182.2",
-  "pinned_source_sha": "1d24fd26d53e168dd9a3ad5197ba8c27b43e4557",
+  "release": "0.194.1",
+  "pinned_source_sha": "20085bec8a6f9f59a52fe4d1cb2ee81ffc63b261",
   "abi_version": "decapod.logical_storage_abi.v1",
   "storage_format_version": 2,
   "storage_min_reader_version": "0.144.2",
@@ -16,9 +16,9 @@
     "storage_scope": 1
   },
   "inventory_blob_sha": "f409aa80ea5cfa17aa82365b2dab7c69ace15160",
-  "inventory_digest": "sha256:b1ed96507cdb44514c35dc1df0e64d295262dc705adda550fb5812ccd205a5a3",
+  "inventory_digest": "sha256:c0ae970d8008114fa0e6c83c6f0eec118ec97070f8c667b749154b2d030653f4",
   "qualification_boundary": {
-    "local_sqlite_runtime_catalog": "verified_against_live_initialized_decapod_db_v0_181_9",
+    "local_sqlite_runtime_catalog": "verified_against_live_initialized_decapod_db_v0_194_1",
     "remote_postgres_catalog": "pending_live_hosted_catalog_proof",
     "new_graph_db_introduced": false,
     "new_event_store_introduced": false,
@@ -144,7 +144,7 @@
   "ambiguity_notes": [
     "SQLite rowid TEXT PRIMARY KEY columns report PRAGMA table_info notnull=0 unless declared NOT NULL or WITHOUT ROWID; verify historical rows before tightening.",
     "Local SQLite sessions stores decision-tree session history; machine-private cloud-sessions and Propodus authentication sessions are physically disjoint.",
-    "All 36 active and lazy runtime tables (including lazily initialized request_dedupe, repository_scope, storage_components, storage_component_refs, storage_migration_manifests, and legacy_event_imports) are verified against a live initialized SQLite catalog; hosted PostgreSQL catalog verification remains separate.",
+    "All 38 active and lazy runtime tables (including lazily initialized causal_edges, external_observations, request_dedupe, repository_scope, storage_components, storage_component_refs, storage_migration_manifests, and legacy_event_imports) are verified against a live initialized SQLite catalog; hosted PostgreSQL catalog verification remains separate.",
     "Five legacy redundant non-unique indexes (idx_categories_name, idx_risk_zones_name, idx_task_owners_task, idx_task_dependencies_task, idx_preferences_category) are retired in runtime and dropped by migrate_compact_redundant_relational_indexes because covering UNIQUE constraints exist.",
     "Retired compatibility DDL constants in src/decapod/core/schemas.rs are migration inputs only, not active runtime authorities.",
     "Production cardinalities and per-column value distributions remain environment-dependent and unmeasured in static source fixtures."
@@ -786,6 +786,218 @@
       }
     },
     {
+      "logical_name": "causal_edges",
+      "authority": "derived_advisory",
+      "columns": [
+        {
+          "name": "edge_id",
+          "sqlite_type": "TEXT",
+          "not_null": false,
+          "pk_ordinal": 1,
+          "default_sql": null
+        },
+        {
+          "name": "repo_id",
+          "sqlite_type": "TEXT",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "from_kind",
+          "sqlite_type": "TEXT",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "from_id",
+          "sqlite_type": "TEXT",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "to_kind",
+          "sqlite_type": "TEXT",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "to_id",
+          "sqlite_type": "TEXT",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "edge_kind",
+          "sqlite_type": "TEXT",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "relationship_basis",
+          "sqlite_type": "TEXT",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "commit_sha",
+          "sqlite_type": "TEXT",
+          "not_null": false,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "hash_alg",
+          "sqlite_type": "TEXT",
+          "not_null": false,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "branch",
+          "sqlite_type": "TEXT",
+          "not_null": false,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "tag",
+          "sqlite_type": "TEXT",
+          "not_null": false,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "valid_from",
+          "sqlite_type": "TEXT",
+          "not_null": false,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "valid_until",
+          "sqlite_type": "TEXT",
+          "not_null": false,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "observed_at",
+          "sqlite_type": "TEXT",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "recorded_at",
+          "sqlite_type": "TEXT",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "evidence_ref",
+          "sqlite_type": "TEXT",
+          "not_null": false,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "grants_readiness",
+          "sqlite_type": "INTEGER",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": "0"
+        },
+        {
+          "name": "metadata_json",
+          "sqlite_type": "TEXT",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": "'{}'"
+        }
+      ],
+      "primary_key": [
+        "edge_id"
+      ],
+      "unique": [],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "name": "idx_causal_edges_commit",
+          "columns": [
+            "repo_id",
+            "commit_sha"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_causal_edges_from",
+          "columns": [
+            "repo_id",
+            "from_kind",
+            "from_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_causal_edges_kind",
+          "columns": [
+            "edge_kind"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_causal_edges_to",
+          "columns": [
+            "repo_id",
+            "to_kind",
+            "to_id"
+          ],
+          "unique": false
+        }
+      ],
+      "without_rowid": false,
+      "bootstrap": "lazy",
+      "semantic": {
+        "entity_kind": "causal_edge",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "edge_id"
+        ],
+        "authority_class": "derived_advisory",
+        "field_authority_overrides": {
+          "grants_readiness": "ddl_enforced_zero_non_authoritative_projection",
+          "relationship_basis": "typed_causal_projection_basis_never_elevates_advisory_to_proof"
+        },
+        "codec": {
+          "encoding": "json",
+          "encoded_columns": [
+            "metadata_json"
+          ],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "git_sha",
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_rebuildable_non_authoritative_projection",
+        "supported_read_operations": [
+          "observe.causal_graph",
+          "inquisition.impact",
+          "inquisition.root_cause",
+          "inquisition.delivery_chain",
+          "data.database.inspect"
+        ]
+      }
+    },
+    {
       "logical_name": "claims",
       "authority": "authoritative_claim_definition",
       "columns": [
@@ -1282,6 +1494,273 @@
           "observe.telemetry",
           "observe.context_provenance",
           "observe.supervisory",
+          "data.database.inspect"
+        ]
+      }
+    },
+    {
+      "logical_name": "external_observations",
+      "authority": "advisory_knowledge",
+      "columns": [
+        {
+          "name": "observation_id",
+          "sqlite_type": "TEXT",
+          "not_null": false,
+          "pk_ordinal": 1,
+          "default_sql": null
+        },
+        {
+          "name": "repo_id",
+          "sqlite_type": "TEXT",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "extension_id",
+          "sqlite_type": "TEXT",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "subject_key",
+          "sqlite_type": "TEXT",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "domain",
+          "sqlite_type": "TEXT",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "entity_kind",
+          "sqlite_type": "TEXT",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "schema_version",
+          "sqlite_type": "TEXT",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "commit_sha",
+          "sqlite_type": "TEXT",
+          "not_null": false,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "hash_alg",
+          "sqlite_type": "TEXT",
+          "not_null": false,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "branch",
+          "sqlite_type": "TEXT",
+          "not_null": false,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "tag",
+          "sqlite_type": "TEXT",
+          "not_null": false,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "anchor_status",
+          "sqlite_type": "TEXT",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "unanchored_reason",
+          "sqlite_type": "TEXT",
+          "not_null": false,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "valid_from",
+          "sqlite_type": "TEXT",
+          "not_null": false,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "valid_until",
+          "sqlite_type": "TEXT",
+          "not_null": false,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "observed_at",
+          "sqlite_type": "TEXT",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "recorded_at",
+          "sqlite_type": "TEXT",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "fresh_until",
+          "sqlite_type": "TEXT",
+          "not_null": false,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "expires_at",
+          "sqlite_type": "TEXT",
+          "not_null": false,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "ttl_seconds",
+          "sqlite_type": "INTEGER",
+          "not_null": false,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "content_sha256",
+          "sqlite_type": "TEXT",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "payload_bytes",
+          "sqlite_type": "INTEGER",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "component_kind",
+          "sqlite_type": "TEXT",
+          "not_null": false,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "component_codec_version",
+          "sqlite_type": "INTEGER",
+          "not_null": false,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "inline_payload_json",
+          "sqlite_type": "TEXT",
+          "not_null": false,
+          "pk_ordinal": 0,
+          "default_sql": null
+        },
+        {
+          "name": "grants_readiness",
+          "sqlite_type": "INTEGER",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": "0"
+        }
+      ],
+      "primary_key": [
+        "observation_id"
+      ],
+      "unique": [
+        [
+          "repo_id",
+          "extension_id",
+          "subject_key",
+          "content_sha256"
+        ]
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "name": "idx_ext_obs_commit",
+          "columns": [
+            "repo_id",
+            "commit_sha"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_ext_obs_domain_kind",
+          "columns": [
+            "domain",
+            "entity_kind"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_ext_obs_expires",
+          "columns": [
+            "expires_at"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_ext_obs_ext_subject",
+          "columns": [
+            "repo_id",
+            "extension_id",
+            "subject_key"
+          ],
+          "unique": false
+        }
+      ],
+      "without_rowid": false,
+      "bootstrap": "lazy",
+      "semantic": {
+        "entity_kind": "external_observation",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "observation_id"
+        ],
+        "authority_class": "advisory_knowledge",
+        "field_authority_overrides": {
+          "grants_readiness": "ddl_enforced_zero_external_observations_never_grant_readiness",
+          "anchor_status": "explicit_anchored_or_unanchored_sha_honesty_marker",
+          "content_sha256": "byte_identity_digest_only_never_confers_authority",
+          "inline_payload_json": "bounded_secret_redacted_advisory_payload_or_component_ref"
+        },
+        "codec": {
+          "encoding": "json_or_storage_component_ref",
+          "encoded_columns": [
+            "inline_payload_json"
+          ],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "git_sha",
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_secret_redacted_bounded_advisory_ttl",
+        "supported_read_operations": [
+          "observe.causal_graph",
+          "inquisition.delivery_chain",
           "data.database.inspect"
         ]
       }
@@ -4254,7 +4733,11 @@
       "relationship_basis": "explicit_fk",
       "orphaned_ref_policy": "fk_cascade_delete",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "Resolved relational FK edge between existing tasks inside one repository; enforced transactionally on task completion."
+      "authority_semantics": "Resolved relational FK edge between existing tasks inside one repository; enforced transactionally on task completion.",
+      "traversal_directionality": "reverse_traversable",
+      "granularity": "task_edge_fk_exact",
+      "effective_time_coordinate": "wall_clock_rfc3339",
+      "pagination_coverage_disclosure": "exact_indexed_fk_lookup"
     },
     {
       "id": "task_depends_on_authored_ref",
@@ -4274,7 +4757,11 @@
       "relationship_basis": "recorded_assertion",
       "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "Authored canonical CSV dependency declarations; intentionally preserves unresolved future or historical task IDs distinct from FK-resolved task_dependencies."
+      "authority_semantics": "Authored canonical CSV dependency declarations; intentionally preserves unresolved future or historical task IDs distinct from FK-resolved task_dependencies.",
+      "traversal_directionality": "directional_only",
+      "granularity": "task_authored_csv_ref",
+      "effective_time_coordinate": "task_revision",
+      "pagination_coverage_disclosure": "bounded_task_scan_preserves_unresolved_refs"
     },
     {
       "id": "task_parent_hierarchy",
@@ -4294,7 +4781,11 @@
       "relationship_basis": "recorded_assertion",
       "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "Optional parent task pointer; never creates implicit primary custody or proof inheritance."
+      "authority_semantics": "Optional parent task pointer; never creates implicit primary custody or proof inheritance.",
+      "traversal_directionality": "directional_only",
+      "granularity": "task_parent_pointer",
+      "effective_time_coordinate": "task_revision",
+      "pagination_coverage_disclosure": "bounded_task_scan_never_infers_custody"
     },
     {
       "id": "task_owner_membership",
@@ -4314,7 +4805,11 @@
       "relationship_basis": "explicit_fk",
       "orphaned_ref_policy": "fk_cascade_delete",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "Primary or secondary task ownership record; secondary claim_type NEVER grants primary custody or exclusive lease rights held on tasks.assigned_to."
+      "authority_semantics": "Primary or secondary task ownership record; secondary claim_type NEVER grants primary custody or exclusive lease rights held on tasks.assigned_to.",
+      "traversal_directionality": "reverse_traversable",
+      "granularity": "task_owner_row_fk",
+      "effective_time_coordinate": "wall_clock_rfc3339",
+      "pagination_coverage_disclosure": "exact_indexed_fk_lookup"
     },
     {
       "id": "task_owner_agent_ref",
@@ -4334,7 +4829,11 @@
       "relationship_basis": "recorded_assertion",
       "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "Links task ownership to agent registry identity without requiring presence row retention."
+      "authority_semantics": "Links task ownership to agent registry identity without requiring presence row retention.",
+      "traversal_directionality": "directional_only",
+      "granularity": "agent_identity_ref",
+      "effective_time_coordinate": "wall_clock_rfc3339",
+      "pagination_coverage_disclosure": "bounded_scan_preserves_historical_agent_ids"
     },
     {
       "id": "task_tag_projection",
@@ -4354,7 +4853,11 @@
       "relationship_basis": "explicit_fk",
       "orphaned_ref_policy": "fk_cascade_delete",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "Normalized junction table converged atomically on write with tasks.tags canonical sorted unique CSV."
+      "authority_semantics": "Normalized junction table converged atomically on write with tasks.tags canonical sorted unique CSV.",
+      "traversal_directionality": "reverse_traversable",
+      "granularity": "task_tag_junction_exact",
+      "effective_time_coordinate": "task_revision",
+      "pagination_coverage_disclosure": "exact_indexed_junction_lookup"
     },
     {
       "id": "task_verification_binding",
@@ -4374,7 +4877,11 @@
       "relationship_basis": "explicit_fk",
       "orphaned_ref_policy": "fk_cascade_delete",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "Binds proof_plan and verification_artifacts to a task; last_verified_status alone is never standalone proof without bound revision/policy/artifacts."
+      "authority_semantics": "Binds proof_plan and verification_artifacts to a task; last_verified_status alone is never standalone proof without bound revision/policy/artifacts.",
+      "traversal_directionality": "reverse_traversable",
+      "granularity": "task_verification_row_fk",
+      "effective_time_coordinate": "wall_clock_rfc3339",
+      "pagination_coverage_disclosure": "exact_pk_lookup_never_standalone_proof"
     },
     {
       "id": "authoring_binding_task_custody",
@@ -4398,7 +4905,11 @@
       "relationship_basis": "validated_ref",
       "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "Enforces 1-to-1 worktree-to-task custody fence verified against matching task_id, primary holder agent_id, and monotonic lease_generation."
+      "authority_semantics": "Enforces 1-to-1 worktree-to-task custody fence verified against matching task_id, primary holder agent_id, and monotonic lease_generation.",
+      "traversal_directionality": "reverse_traversable",
+      "granularity": "worktree_task_lease_fence",
+      "effective_time_coordinate": "lease_generation",
+      "pagination_coverage_disclosure": "exact_indexed_custody_fence_lookup"
     },
     {
       "id": "obligation_dependency_edge",
@@ -4419,7 +4930,11 @@
       "relationship_basis": "explicit_fk",
       "orphaned_ref_policy": "fk_cascade_delete",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "Authoritative operational dependency graph between obligations (cycles permitted in multigraph storage; traversal must terminate cleanly without infinite recursion). Distinct from advisory node_edges."
+      "authority_semantics": "Authoritative operational dependency graph between obligations (cycles permitted in multigraph storage; traversal must terminate cleanly without infinite recursion). Distinct from advisory node_edges.",
+      "traversal_directionality": "reverse_traversable",
+      "granularity": "obligation_edge_fk_exact",
+      "effective_time_coordinate": "wall_clock_rfc3339",
+      "pagination_coverage_disclosure": "bounded_reverse_bfs_with_cycle_and_truncation_disclosure"
     },
     {
       "id": "obligation_intent_binding",
@@ -4439,7 +4954,11 @@
       "relationship_basis": "validated_ref",
       "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "Binds obligations to canonical intent anchors (intent:todo:<id> or governance.json intent IDs) without cross-namespace auto-linking."
+      "authority_semantics": "Binds obligations to canonical intent anchors (intent:todo:<id> or governance.json intent IDs) without cross-namespace auto-linking.",
+      "traversal_directionality": "reverse_traversable",
+      "granularity": "obligation_intent_anchor",
+      "effective_time_coordinate": "wall_clock_rfc3339",
+      "pagination_coverage_disclosure": "indexed_intent_ref_lookup_scoped_single_repo"
     },
     {
       "id": "obligation_required_proof_ref",
@@ -4459,7 +4978,11 @@
       "relationship_basis": "recorded_assertion",
       "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "JSON array of required claim IDs or proof labels; obligation status alone does not satisfy missing proof_events."
+      "authority_semantics": "JSON array of required claim IDs or proof labels; obligation status alone does not satisfy missing proof_events.",
+      "traversal_directionality": "directional_only",
+      "granularity": "obligation_required_proof_json_ref",
+      "effective_time_coordinate": "wall_clock_rfc3339",
+      "pagination_coverage_disclosure": "bounded_scan_obligation_status_never_replaces_proof"
     },
     {
       "id": "proof_event_claim_fk",
@@ -4479,7 +5002,11 @@
       "relationship_basis": "explicit_fk",
       "orphaned_ref_policy": "fk_no_action",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "Immutable historical proof evidence bound to a health claim."
+      "authority_semantics": "Immutable historical proof evidence bound to a health claim.",
+      "traversal_directionality": "reverse_traversable",
+      "granularity": "claim_and_proof_event_fk",
+      "effective_time_coordinate": "wall_clock_rfc3339",
+      "pagination_coverage_disclosure": "exact_indexed_fk_lookup_immutable_history"
     },
     {
       "id": "health_cache_claim_fk",
@@ -4499,7 +5026,11 @@
       "relationship_basis": "explicit_fk",
       "orphaned_ref_policy": "fk_no_action",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "Derived cache row recomputable from claims + proof_events + evaluation time; stale health_cache never confers proof."
+      "authority_semantics": "Derived cache row recomputable from claims + proof_events + evaluation time; stale health_cache never confers proof.",
+      "traversal_directionality": "directional_only",
+      "granularity": "derived_cache_row_fk",
+      "effective_time_coordinate": "wall_clock_rfc3339",
+      "pagination_coverage_disclosure": "non_authoritative_cache_excluded_from_proof"
     },
     {
       "id": "decision_session_fk",
@@ -4519,7 +5050,11 @@
       "relationship_basis": "explicit_fk",
       "orphaned_ref_policy": "fk_no_action",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "Binds a recorded architectural/product decision to its local decision-tree session (never an authentication session)."
+      "authority_semantics": "Binds a recorded architectural/product decision to its local decision-tree session (never an authentication session).",
+      "traversal_directionality": "reverse_traversable",
+      "granularity": "decision_row_session_fk",
+      "effective_time_coordinate": "wall_clock_rfc3339",
+      "pagination_coverage_disclosure": "exact_indexed_fk_lookup_local_decision_history"
     },
     {
       "id": "decision_federation_node_link",
@@ -4539,7 +5074,11 @@
       "relationship_basis": "advisory_link",
       "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "Optional advisory projection from a recorded decision to a federation knowledge node."
+      "authority_semantics": "Optional advisory projection from a recorded decision to a federation knowledge node.",
+      "traversal_directionality": "directional_only",
+      "granularity": "decision_advisory_node_ref",
+      "effective_time_coordinate": "wall_clock_rfc3339",
+      "pagination_coverage_disclosure": "advisory_only_optional_projection"
     },
     {
       "id": "federation_node_edge_advisory",
@@ -4560,7 +5099,11 @@
       "relationship_basis": "advisory_link",
       "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "Advisory typed multigraph edge between federation nodes (or source URIs for edge_type='source'); cycles allowed; NEVER confers authoritative obligation or proof status."
+      "authority_semantics": "Advisory typed multigraph edge between federation nodes (or source URIs for edge_type='source'); cycles allowed; NEVER confers authoritative obligation or proof status.",
+      "traversal_directionality": "reverse_traversable",
+      "granularity": "advisory_multigraph_edge",
+      "effective_time_coordinate": "effective_from",
+      "pagination_coverage_disclosure": "bounded_traversal_advisory_only_cycles_allowed"
     },
     {
       "id": "knowledge_supersession_link",
@@ -4580,7 +5123,11 @@
       "relationship_basis": "advisory_link",
       "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "Advisory replacement lineage between repository knowledge records; preserves historical superseded rows by ID."
+      "authority_semantics": "Advisory replacement lineage between repository knowledge records; preserves historical superseded rows by ID.",
+      "traversal_directionality": "reverse_traversable",
+      "granularity": "knowledge_entry_version_chain",
+      "effective_time_coordinate": "wall_clock_rfc3339",
+      "pagination_coverage_disclosure": "bounded_chain_preserves_superseded_rows"
     },
     {
       "id": "knowledge_claim_advisory_link",
@@ -4600,7 +5147,11 @@
       "relationship_basis": "advisory_link",
       "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "Optional advisory citation from a knowledge entry to a health claim; never auto-links across namespaces."
+      "authority_semantics": "Optional advisory citation from a knowledge entry to a health claim; never auto-links across namespaces.",
+      "traversal_directionality": "directional_only",
+      "granularity": "knowledge_advisory_citation",
+      "effective_time_coordinate": "wall_clock_rfc3339",
+      "pagination_coverage_disclosure": "advisory_citation_never_confers_proof"
     },
     {
       "id": "event_polymorphic_subject_ref",
@@ -4621,7 +5172,11 @@
       "relationship_basis": "recorded_assertion",
       "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "Generic stream event subject scoped strictly by (repository, subject_kind, subject_id); never forced to reference tasks and never auto-joined across distinct subject_kind namespaces."
+      "authority_semantics": "Generic stream event subject scoped strictly by (repository, subject_kind, subject_id); never forced to reference tasks and never auto-joined across distinct subject_kind namespaces.",
+      "traversal_directionality": "reverse_traversable",
+      "granularity": "stream_subject_kind_id_exact",
+      "effective_time_coordinate": "event_seq",
+      "pagination_coverage_disclosure": "bounded_stream_seq_cursor_with_watermark_and_restart_required"
     },
     {
       "id": "action_admission_witnessed_effect",
@@ -4642,7 +5197,11 @@
       "relationship_basis": "witnessed_effect",
       "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "Kernel-recorded execution witness, reconcile receipt, and durable flow taint linking admitted confined actions to observed filesystem/process effects and audit events."
+      "authority_semantics": "Kernel-recorded execution witness, reconcile receipt, and durable flow taint linking admitted confined actions to observed filesystem/process effects and audit events.",
+      "traversal_directionality": "reverse_traversable",
+      "granularity": "confined_action_witness_receipt",
+      "effective_time_coordinate": "event_seq",
+      "pagination_coverage_disclosure": "exact_dedupe_and_event_seq_witness_lookup"
     },
     {
       "id": "storage_component_ref_fk",
@@ -4668,7 +5227,11 @@
       "relationship_basis": "explicit_fk",
       "orphaned_ref_policy": "fk_restrict_delete",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "Reference-counted content-addressed reachability edge preventing GC deletion of live compacted components."
+      "authority_semantics": "Reference-counted content-addressed reachability edge preventing GC deletion of live compacted components.",
+      "traversal_directionality": "reverse_traversable",
+      "granularity": "content_addressed_component_fk",
+      "effective_time_coordinate": "wall_clock_rfc3339",
+      "pagination_coverage_disclosure": "exact_fk_reference_count_lookup"
     },
     {
       "id": "lcm_original_event_ref",
@@ -4688,7 +5251,11 @@
       "relationship_basis": "validated_ref",
       "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "Links indexed LCM original content hash to its immutable events(stream='lcm') ingest record."
+      "authority_semantics": "Links indexed LCM original content hash to its immutable events(stream='lcm') ingest record.",
+      "traversal_directionality": "reverse_traversable",
+      "granularity": "lcm_content_hash_event_ref",
+      "effective_time_coordinate": "event_seq",
+      "pagination_coverage_disclosure": "exact_event_id_lookup"
     },
     {
       "id": "lcm_summary_original_hashes_ref",
@@ -4708,7 +5275,88 @@
       "relationship_basis": "advisory_link",
       "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
       "cross_namespace_auto_link": false,
-      "authority_semantics": "Advisory summary lineage referencing one or more LCM original content hashes."
+      "authority_semantics": "Advisory summary lineage referencing one or more LCM original content hashes.",
+      "traversal_directionality": "directional_only",
+      "granularity": "lcm_advisory_summary_hash_list",
+      "effective_time_coordinate": "wall_clock_rfc3339",
+      "pagination_coverage_disclosure": "advisory_summary_lineage_only"
+    },
+    {
+      "id": "decision_adopted_supersession",
+      "from_entity": "decision",
+      "from_table": "decisions",
+      "from_columns": [
+        "rationale"
+      ],
+      "to_entity": "decision",
+      "to_table": "decisions",
+      "to_columns": [
+        "id"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_one",
+      "cycles_allowed": false,
+      "relationship_basis": "validated_ref",
+      "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
+      "cross_namespace_auto_link": false,
+      "traversal_directionality": "reverse_traversable",
+      "granularity": "decision_version_scoped",
+      "effective_time_coordinate": "effective_at_rfc3339_and_governance_revision",
+      "pagination_coverage_disclosure": "bounded_snapshot_with_watermark_and_restart_required",
+      "authority_semantics": "Authorized cross-session repository decision version supersession scoped strictly by (repo_id, decision_id, scope); upstream advisory edits never silently replace pinned local adoptions (#2494)."
+    },
+    {
+      "id": "causal_edge_projection_link",
+      "from_entity": "causal_edge",
+      "from_table": "causal_edges",
+      "from_columns": [
+        "from_kind",
+        "from_id",
+        "to_kind",
+        "to_id"
+      ],
+      "to_entity": "polymorphic_subject",
+      "to_table": "*",
+      "to_columns": [
+        "id"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_many",
+      "cycles_allowed": true,
+      "relationship_basis": "advisory_link",
+      "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
+      "cross_namespace_auto_link": false,
+      "traversal_directionality": "reverse_traversable",
+      "granularity": "typed_entity_id_and_commit_anchor",
+      "effective_time_coordinate": "valid_from_valid_until_and_observed_at",
+      "pagination_coverage_disclosure": "bounded_scan_with_truncation_disclosure",
+      "authority_semantics": "Rebuildable non-authoritative causal projection edge (CHECK(grants_readiness = 0)); never elevates advisory links into proof or authorization."
+    },
+    {
+      "id": "external_observation_commit_anchor",
+      "from_entity": "external_observation",
+      "from_table": "external_observations",
+      "from_columns": [
+        "extension_id",
+        "subject_key",
+        "commit_sha"
+      ],
+      "to_entity": "polymorphic_subject",
+      "to_table": "*",
+      "to_columns": [
+        "id"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_one",
+      "cycles_allowed": false,
+      "relationship_basis": "advisory_link",
+      "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
+      "cross_namespace_auto_link": false,
+      "traversal_directionality": "directional_only",
+      "granularity": "subject_key_and_commit_anchor",
+      "effective_time_coordinate": "valid_from_valid_until_observed_at_and_expires_at",
+      "pagination_coverage_disclosure": "bounded_scan_with_ttl_and_unanchored_disclosure",
+      "authority_semantics": "Bounded, secret-redacted advisory external observation (CHECK(grants_readiness = 0)); byte digest establishes identity only and never grants readiness or adoption."
     }
   ],
   "non_db_artifacts_and_exclusions": {
@@ -5002,6 +5650,176 @@
         "Missing, unresolvable, gapped, or inconsistent history reports partial/unavailable completeness with explicit unknowns, never an empty delta.",
         "Observed recorded facts, agent-declared rationales, supported potential consequences, and unknowns remain distinct; no causal links are fabricated from names or timestamps.",
         "Actionable human dependencies contain zero routine Decapod kernel administration, zero human CLI commands, and zero manual receipt IDs (P0 #1949/#2294)."
+      ]
+    },
+    {
+      "path_id": "source_led_reverse_provenance_2394",
+      "description": "Strictly read-only reverse provenance starting from an immutable (commit_sha, path, content_sha256) target without task IDs (#2394, #2277).",
+      "starts_without_task_ids": true,
+      "steps": [
+        {
+          "node": "immutable_source_target",
+          "carrier": "git:<commit_sha>:<exact_path> resolved to (tree_sha, blob_oid, content_sha256)",
+          "relationship_basis": "validated_ref",
+          "traversal_directionality": "reverse_traversable",
+          "authority_class": "immutable_git_object",
+          "granularity": "file_level_only",
+          "effective_time_coordinate": "git_sha",
+          "coverage_disclosure": "exact_path_no_renames_duplicate_blobs_stay_distinct"
+        },
+        {
+          "node": "git_contribution_or_revert",
+          "carrier": "git log --no-renames --max-count=(N+1) <commit_sha> -- <exact_path>",
+          "relationship_basis": "witnessed_effect",
+          "traversal_directionality": "reverse_traversable",
+          "authority_class": "immutable_git_history",
+          "granularity": "file_level_only",
+          "effective_time_coordinate": "git_sha",
+          "coverage_disclosure": "bounded_commit_scan_with_scan_truncated_flag"
+        },
+        {
+          "node": "governance_checkpoint_and_task",
+          "carrier": "git:<commit_sha>:.decapod/governance.json (Decapod-Checkpoint trailer + proof_refs + change.task_id)",
+          "relationship_basis": "validated_ref",
+          "traversal_directionality": "reverse_traversable",
+          "authority_class": "authoritative_pr_governance_journal",
+          "granularity": "commit_level_only",
+          "effective_time_coordinate": "git_sha",
+          "coverage_disclosure": "explicit_vs_candidate_link_class_distinction"
+        },
+        {
+          "node": "historical_proof_receipt",
+          "carrier": "git:<commit_sha>:.decapod/governance.json#/sections/validation",
+          "relationship_basis": "recorded_assertion",
+          "traversal_directionality": "reverse_traversable",
+          "authority_class": "historical_validation_receipt",
+          "granularity": "commit_level_only",
+          "effective_time_coordinate": "git_sha_and_policy_sha256",
+          "coverage_disclosure": "historical_validity_strictly_separate_from_current_readiness"
+        },
+        {
+          "node": "decision_path_mention",
+          "carrier": "decisions (local_sqlite_readonly, path-only mention downgraded to candidate link_class)",
+          "relationship_basis": "advisory_link",
+          "traversal_directionality": "directional_only",
+          "authority_class": "advisory_candidate_mention",
+          "granularity": "task_level_only",
+          "effective_time_coordinate": "wall_clock_rfc3339",
+          "coverage_disclosure": "path_only_mention_never_confers_explicit_proof_attribution"
+        }
+      ],
+      "unsupported_hops": [
+        {
+          "hop_id": "line_level_proof_attribution",
+          "traversal_directionality": "unsupported",
+          "reason": "Recorded checkpoints, decisions, and historical validation receipts attest file/commit/task scope only; line-range queries return partial status with line_granularity_supported=false."
+        },
+        {
+          "hop_id": "rename_and_duplicate_blob_inheritance",
+          "traversal_directionality": "unsupported",
+          "reason": "Source-led reverse trace enforces --no-renames and path identity so renamed paths and identical blob copies at distinct paths never inherit attribution."
+        }
+      ],
+      "pagination_and_coverage_contract": {
+        "cursor_binds_watermark": true,
+        "observation_drift_disposition": "restart_required",
+        "truncation_disclosed": true,
+        "discloses_file_contents": false,
+        "grants_current_readiness": false
+      },
+      "invariants": [
+        "Distinguishes explicit commit/checkpoint/proof_ref bindings from candidate file mentions.",
+        "Enforces --no-renames and preserves separate attribution for identical blobs at distinct paths.",
+        "Historical proof receipt presence never grants current validation readiness."
+      ]
+    },
+    {
+      "path_id": "adopted_decision_reverse_trace_2494",
+      "description": "Five-step offline reverse trace from an adopted repository decision version (decision_id, decision_version) without task IDs or unrestricted scans (#2494, #2277, #2478).",
+      "starts_without_task_ids": true,
+      "steps": [
+        {
+          "node": "external_source_version",
+          "carrier": "AdvisorySourceRef (source_namespace, stable_id, observation_granularity, observed_version_or_digest, observed_digest, scope, observed_at, authority_class='advisory')",
+          "relationship_basis": "advisory_link",
+          "traversal_directionality": "directional_only",
+          "authority_class": "advisory_knowledge",
+          "granularity": "document_or_search_item_bytes",
+          "effective_time_coordinate": "observed_at_rfc3339",
+          "coverage_disclosure": "partial_observation_and_version_missing_explicit_digest_is_identity_only"
+        },
+        {
+          "node": "retrieval",
+          "carrier": "events(stream='federation', event_type='advisory.source.retrieved') with creates_adoption=false",
+          "relationship_basis": "advisory_link",
+          "traversal_directionality": "directional_only",
+          "authority_class": "advisory_knowledge",
+          "granularity": "retrieval_event_non_adoptive",
+          "effective_time_coordinate": "event_seq_and_observed_at",
+          "coverage_disclosure": "citation_or_retrieval_never_creates_adoption_or_bound_check"
+        },
+        {
+          "node": "explicit_repository_adoption",
+          "carrier": "decisions (ADOPTED_DECISION_MARKER) + events(event_type IN ('decision.adopted','decision.adopted.superseded')) + node_edges(edge_type='supersedes')",
+          "relationship_basis": "validated_ref",
+          "traversal_directionality": "reverse_traversable",
+          "authority_class": "authoritative_repository_decision",
+          "granularity": "decision_version_scoped",
+          "effective_time_coordinate": "effective_at_rfc3339_and_governance_revision",
+          "coverage_disclosure": "scoped_by_repo_id_decision_id_scope_ambiguous_scope_fails_closed"
+        },
+        {
+          "node": "bound_check",
+          "carrier": "events(stream='verification', event_type IN ('decision.check.bound','decision.check.observed')) + .decapod/governance.json#/sections/trajectory/dependent_proofs",
+          "relationship_basis": "validated_ref",
+          "traversal_directionality": "reverse_traversable",
+          "authority_class": "historical_binding_and_independent_observation",
+          "granularity": "check_bound_to_decision_version_and_pinned_commit_tree",
+          "effective_time_coordinate": "event_seq_and_evaluated_commit_tree",
+          "coverage_disclosure": "preserves_historical_pass_separately_shows_successor_failure_only_when_observed"
+        },
+        {
+          "node": "dependent_obligation",
+          "carrier": "obligations + obligation_edges(kind='depends_on') reverse BFS + trajectory dependent proofs",
+          "relationship_basis": "explicit_fk",
+          "traversal_directionality": "reverse_traversable",
+          "authority_class": "authoritative_operational",
+          "granularity": "obligation_level_reassessment_without_fabricated_failure",
+          "effective_time_coordinate": "event_seq_and_obligation_revision",
+          "coverage_disclosure": "bounded_reverse_bfs_marks_reassessment_required_never_fabricates_test_failure"
+        }
+      ],
+      "unsupported_hops": [
+        {
+          "hop_id": "automatic_upstream_edit_to_adoption",
+          "traversal_directionality": "unsupported",
+          "reason": "Upstream version publication, title-only edits, duplicate feedback replays, and visibility loss never silently mutate or revoke pinned local adoptions."
+        },
+        {
+          "hop_id": "cross_scope_or_citation_only_reverse_join",
+          "traversal_directionality": "unsupported",
+          "reason": "Same-named definitions in another scope and citation-only tasks are structurally excluded; omitting scope across colliding definitions fails closed with DECISION_TRACE_AMBIGUOUS_SCOPE."
+        },
+        {
+          "hop_id": "hosted_cloud_decision_version_reverse_trace",
+          "traversal_directionality": "unsupported",
+          "reason": "Offline adopted-decision reverse trace reads Local SQLite read-only without Cloud fallback (cloud_support != implemented_operational)."
+        }
+      ],
+      "pagination_and_coverage_contract": {
+        "starts_without_task_ids": true,
+        "unrestricted_scan_forbidden": true,
+        "cursor_binds_watermark_and_event_seq": true,
+        "out_of_order_replay_disposition": "restart_required",
+        "empty_partial_page_concludes_no_dependents": false,
+        "totals_semantics_on_truncation": "lower_bound",
+        "grants_current_readiness": false
+      },
+      "invariants": [
+        "Retrieval or citation never creates an adopted repository decision.",
+        "Evaluated software (commit_sha, tree_sha) and governance revision remain independent axes.",
+        "Historical pass under the bound decision version is preserved while dependents require reassessment rather than fabricated failure.",
+        "Partial, truncated, or out-of-order paginated responses disclose incomplete coverage or restart_required and NEVER establish that nothing depends on a decision version (#2478)."
       ]
     }
   ],
@@ -5346,6 +6164,7 @@
           "tasks",
           "events",
           "obligations",
+          "obligation_edges",
           "decisions",
           "approvals",
           "claims",

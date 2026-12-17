@@ -61,6 +61,7 @@ pub const MAX_NON_HUMAN_TTL_SECONDS: i64 = 8 * 3_600;
 pub const MAX_HUMAN_TTL_SECONDS: i64 = 24 * 3_600;
 pub const DEFAULT_STEP_UP_TTL_SECONDS: i64 = 900;
 pub const MAX_STEP_UP_TTL_SECONDS: i64 = 3_600;
+pub const DEFAULT_REVOCATION_MAX_STALENESS_SECONDS: i64 = 300;
 
 pub const ERR_STATIC_KEY_FORBIDDEN: &str = "AUTH_STATIC_KEY_FORBIDDEN";
 pub const ERR_PRINCIPAL_REVOKED: &str = "AUTH_PRINCIPAL_REVOKED";
@@ -75,6 +76,10 @@ pub const ERR_DPOP_BINDING_REQUIRED: &str = "AUTH_DPOP_BINDING_REQUIRED";
 pub const ERR_AAL2_REQUIRED: &str = "AUTH_AAL2_REQUIRED";
 pub const ERR_STEP_UP_FAILED: &str = "AUTH_STEP_UP_FAILED";
 pub const ERR_REVOCATION_UNAVAILABLE: &str = "AUTH_REVOCATION_UNAVAILABLE";
+pub const ERR_REVOCATION_SUBJECT_COVERAGE_MISSING: &str = "REVOCATION_SUBJECT_COVERAGE_MISSING";
+pub const ERR_REVOCATION_DELEGATOR_COVERAGE_MISSING: &str = "REVOCATION_DELEGATOR_COVERAGE_MISSING";
+pub const ERR_REVOCATION_COVERAGE_STALE_OR_REGRESSED: &str =
+    "REVOCATION_COVERAGE_STALE_OR_REGRESSED";
 pub const ERR_EFFECTIVE_CONFIG_SECRET_LEAK: &str = "EFFECTIVE_CONFIG_SECRET_LEAK_REJECTED";
 
 const STATIC_API_KEY_PREFIXES: &[&str] = &[
@@ -601,6 +606,10 @@ pub struct AuthRevocationReport {
     pub observed_principal_epoch: Option<u64>,
     pub delegator_revocation_epoch: Option<u64>,
     pub observed_delegator_epoch: Option<u64>,
+    #[serde(default)]
+    pub coverage_complete: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observed_at_epoch: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason_code: Option<String>,
     pub message: String,
@@ -751,6 +760,14 @@ pub struct RevocationFeed {
     pub observed_at_epoch: Option<i64>,
     #[serde(default)]
     pub authority_observed: bool,
+    /// When true, subject-scoped epoch maps are strictly required and unscoped scalar
+    /// fallback fields cannot satisfy missing per-subject coverage (#2483).
+    #[serde(default)]
+    pub require_subject_scoped_coverage: bool,
+    /// Optional maximum age in seconds for `observed_at_epoch` relative to current time.
+    /// Defaults to `DEFAULT_REVOCATION_MAX_STALENESS_SECONDS` when `observed_at_epoch` is set.
+    #[serde(default)]
+    pub max_staleness_seconds: Option<i64>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -1603,6 +1620,8 @@ pub fn auth_verify_revocation(
                 observed_principal_epoch: None,
                 delegator_revocation_epoch: None,
                 observed_delegator_epoch: None,
+                coverage_complete: false,
+                observed_at_epoch: feed.observed_at_epoch,
                 reason_code: None,
                 message: "Local-first offline mode active with no enterprise session to verify."
                     .to_string(),
@@ -1637,6 +1656,37 @@ pub fn auth_verify_revocation(
         )));
     }
 
+    // Never allow unscoped scalar fallback fields to silently mask missing per-subject
+    // entries when subject-scoped maps are supplied or explicitly required (#2483).
+    let scoped_maps_required = feed.require_subject_scoped_coverage
+        || !feed.principal_epochs.is_empty()
+        || !feed.delegator_epochs.is_empty();
+
+    let scoped_principal_epoch = feed
+        .principal_epochs
+        .get(&session.principal.subject_id)
+        .copied();
+    let observed_principal_epoch = if scoped_maps_required {
+        scoped_principal_epoch
+    } else {
+        scoped_principal_epoch.or(feed.principal_epoch)
+    };
+
+    let scoped_delegator_epoch = session
+        .principal
+        .delegating_human
+        .as_ref()
+        .and_then(|dh| feed.delegator_epochs.get(dh).copied());
+    let observed_delegator_epoch = if session.principal.delegating_human.is_some() {
+        if scoped_maps_required {
+            scoped_delegator_epoch
+        } else {
+            scoped_delegator_epoch.or(feed.delegator_epoch)
+        }
+    } else {
+        None
+    };
+
     let subject_revoked = feed
         .revoked_subjects
         .iter()
@@ -1647,25 +1697,19 @@ pub fn auth_verify_revocation(
         .as_ref()
         .is_some_and(|dh| feed.revoked_subjects.iter().any(|s| s == dh));
 
-    let observed_principal_epoch = feed
-        .principal_epochs
-        .get(&session.principal.subject_id)
-        .copied()
-        .or(feed.principal_epoch);
     let principal_epoch_advanced = observed_principal_epoch
+        .or(feed.principal_epoch)
         .is_some_and(|observed| observed > session.principal.revocation_epoch);
 
-    let observed_delegator_epoch = session
-        .principal
-        .delegating_human
-        .as_ref()
-        .and_then(|dh| feed.delegator_epochs.get(dh).copied())
-        .or(feed.delegator_epoch);
     let delegator_epoch_advanced = session.principal.delegating_human.is_some()
-        && observed_delegator_epoch.is_some_and(|observed| {
-            observed > session.principal.delegator_revocation_epoch.unwrap_or(0)
-        });
+        && observed_delegator_epoch
+            .or(feed.delegator_epoch)
+            .is_some_and(|observed| {
+                observed > session.principal.delegator_revocation_epoch.unwrap_or(0)
+            });
 
+    // Explicit revocation or advanced revocation epoch always dominates and immediately
+    // invalidates local custody, even on a partial feed.
     if subject_revoked || delegator_revoked || principal_epoch_advanced || delegator_epoch_advanced
     {
         let _ = store.delete();
@@ -1674,17 +1718,71 @@ pub fn auth_verify_revocation(
             format!(
                 "delegating human revocation epoch advanced (session={}, observed={:?})",
                 session.principal.delegator_revocation_epoch.unwrap_or(0),
-                observed_delegator_epoch
+                observed_delegator_epoch.or(feed.delegator_epoch)
             )
         } else {
             format!(
                 "principal revocation epoch advanced (session={}, observed={:?})",
-                session.principal.revocation_epoch, observed_principal_epoch
+                session.principal.revocation_epoch,
+                observed_principal_epoch.or(feed.principal_epoch)
             )
         };
         return Err(DecapodError::ValidationError(format!(
             "{ERR_PRINCIPAL_REVOKED}: {detail}; local session custody immediately invalidated"
         )));
+    }
+
+    // Strictly distinguish a complete authoritative negative from missing principal coverage.
+    let Some(obs_principal) = observed_principal_epoch else {
+        return Err(DecapodError::ValidationError(format!(
+            "{ERR_REVOCATION_SUBJECT_COVERAGE_MISSING}: authoritative revocation feed lacks principal coverage for subject '{}' (missing coverage cannot prove valid)",
+            session.principal.subject_id
+        )));
+    };
+
+    // Delegated sessions require explicit delegator coverage in addition to principal coverage.
+    if let Some(ref delegating_human) = session.principal.delegating_human
+        && observed_delegator_epoch.is_none()
+    {
+        return Err(DecapodError::ValidationError(format!(
+            "{ERR_REVOCATION_DELEGATOR_COVERAGE_MISSING}: authoritative revocation feed lacks delegator coverage for delegating_human '{}' (missing coverage cannot prove valid)",
+            delegating_human
+        )));
+    }
+
+    // Reject regressed/older principal or delegator epoch observations (observed < session epoch).
+    if obs_principal < session.principal.revocation_epoch {
+        return Err(DecapodError::ValidationError(format!(
+            "{ERR_REVOCATION_COVERAGE_STALE_OR_REGRESSED}: observed principal revocation epoch ({obs_principal}) regressed below session revocation epoch ({}) for subject '{}'",
+            session.principal.revocation_epoch, session.principal.subject_id
+        )));
+    }
+
+    if let (Some(delegating_human), Some(obs_delegator)) = (
+        session.principal.delegating_human.as_deref(),
+        observed_delegator_epoch,
+    ) {
+        let session_delegator_epoch = session.principal.delegator_revocation_epoch.unwrap_or(0);
+        if obs_delegator < session_delegator_epoch {
+            return Err(DecapodError::ValidationError(format!(
+                "{ERR_REVOCATION_COVERAGE_STALE_OR_REGRESSED}: observed delegator revocation epoch ({obs_delegator}) regressed below session delegator revocation epoch ({session_delegator_epoch}) for delegating_human '{delegating_human}'"
+            )));
+        }
+    }
+
+    // Reject stale observed_at_epoch (predating session issuance or exceeding freshness bound).
+    if let Some(observed_at) = feed.observed_at_epoch {
+        let max_staleness = feed
+            .max_staleness_seconds
+            .unwrap_or(DEFAULT_REVOCATION_MAX_STALENESS_SECONDS)
+            .max(0);
+        if observed_at < session.issued_at_epoch || now.saturating_sub(observed_at) > max_staleness
+        {
+            return Err(DecapodError::ValidationError(format!(
+                "{ERR_REVOCATION_COVERAGE_STALE_OR_REGRESSED}: revocation feed observed_at_epoch ({observed_at}) is stale relative to session issued_at_epoch ({}) / now ({now}) with max_staleness={max_staleness}s",
+                session.issued_at_epoch
+            )));
+        }
     }
 
     Ok(AuthRevocationReport {
@@ -1696,8 +1794,12 @@ pub fn auth_verify_revocation(
         observed_principal_epoch,
         delegator_revocation_epoch: session.principal.delegator_revocation_epoch,
         observed_delegator_epoch,
+        coverage_complete: true,
+        observed_at_epoch: feed.observed_at_epoch,
         reason_code: None,
-        message: "Principal and delegator revocation epochs verified valid.".to_string(),
+        message:
+            "Principal and delegator revocation epochs verified valid with complete fresh coverage."
+                .to_string(),
     })
 }
 

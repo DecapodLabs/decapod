@@ -11,7 +11,8 @@
 
 use crate::core::effective_grant::{EffectiveOperationGrant, GrantDecision, GrantRejectionReason};
 use crate::core::obligation_ledger::{
-    AsyncEffectState, DerivedObligationLedger, DerivedObligationStatus,
+    AsyncEffectState, DependencyDriftDisposition, DependentProofInvalidationReport,
+    DerivedObligationLedger, DerivedObligationStatus,
 };
 use crate::core::rpc::{AllowedOp, Blocker, BlockerKind};
 use serde::{Deserialize, Serialize};
@@ -2344,4 +2345,128 @@ pub fn derive_recovery_plan_from_obligation_ledger(
 
     let input = build_recovery_input_from_symptoms("obligation.verify", &symptoms, binding);
     solve_minimal_recovery_plan(&input)
+}
+
+/// Smallest actionable discrepancy + canonical source reference extracted from a
+/// dependent-proof invalidation report to drive bounded self-correction (#2492, #2494).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BoundedDiscrepancyReturn {
+    pub proof_id: String,
+    pub obligation_id: String,
+    pub disposition: DependencyDriftDisposition,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dependency_id: Option<String>,
+    pub summary: String,
+    pub source_ref: String,
+    pub report_digest: String,
+    pub recommended_op: String,
+}
+
+/// Extract the rank-0 smallest actionable discrepancy and solve the minimal lawful
+/// recovery plan for a [`DependentProofInvalidationReport`] (#2492, #2494).
+///
+/// Strictly preserves recovery-plan guardrails: never grants authority or authorizes mutation.
+pub fn derive_bounded_discrepancy_recovery(
+    report: &DependentProofInvalidationReport,
+    binding: RecoveryBinding,
+) -> (Option<BoundedDiscrepancyReturn>, MinimalRecoveryPlan) {
+    if report.invalidated_proofs.is_empty() {
+        let plan = solve_minimal_recovery_plan(&RecoveryPlanInput {
+            binding,
+            predicates: vec![],
+            candidates: vec![],
+        });
+        return (None, plan);
+    }
+
+    let symptoms: Vec<RefusalSymptom> = report
+        .invalidated_proofs
+        .iter()
+        .map(|inv| {
+            let primary_disp = inv
+                .invalidating_dependencies
+                .iter()
+                .map(|d| d.disposition)
+                .min()
+                .unwrap_or(DependencyDriftDisposition::MaterialDependencyDrift);
+            let code = match primary_disp {
+                DependencyDriftDisposition::MissingDependencyCoverage => "stale_target_read",
+                DependencyDriftDisposition::ConflictingDependencyRevision => "irreducible_unknown",
+                DependencyDriftDisposition::OpenBlockingDefect
+                | DependencyDriftDisposition::MaterialDependencyDrift => "validation_failed",
+            };
+            let dep_summary: Vec<String> = inv
+                .invalidating_dependencies
+                .iter()
+                .map(|d| format!("{}({:?})", d.dependency_id, d.disposition))
+                .collect();
+            RefusalSymptom {
+                code: code.to_string(),
+                message: format!(
+                    "proof '{}' for obligation '{}' withheld current credit: {}",
+                    inv.proof_id,
+                    inv.obligation_id,
+                    dep_summary.join(", ")
+                ),
+                source: Some(format!("obligation:{}", inv.obligation_id)),
+                current_revision: Some(report.current_candidate_revision.clone()),
+                blocker: None,
+            }
+        })
+        .collect();
+
+    let input = build_recovery_input_from_symptoms("proof.revalidate", &symptoms, binding);
+    let plan = solve_minimal_recovery_plan(&input);
+
+    let first_inv = report
+        .rerun_order
+        .first()
+        .and_then(|obl_id| {
+            report
+                .invalidated_proofs
+                .iter()
+                .find(|inv| &inv.obligation_id == obl_id)
+        })
+        .unwrap_or(&report.invalidated_proofs[0]);
+
+    let first_drift = first_inv.invalidating_dependencies.first();
+    let disposition = first_drift
+        .map(|d| d.disposition)
+        .unwrap_or(DependencyDriftDisposition::MaterialDependencyDrift);
+    let dependency_id = first_drift.map(|d| d.dependency_id.clone());
+    let source_ref = if !first_inv
+        .preserved_historical_evidence_ref
+        .trim()
+        .is_empty()
+    {
+        first_inv.preserved_historical_evidence_ref.clone()
+    } else if let Some(ref dep_id) = dependency_id {
+        dep_id.clone()
+    } else {
+        format!(
+            "obligation:{}:proof:{}",
+            first_inv.obligation_id, first_inv.proof_id
+        )
+    };
+    let recommended_op = plan
+        .ordered_steps
+        .first()
+        .map(|s| s.op.clone())
+        .unwrap_or_else(|| "observe.supervisory".to_string());
+
+    let discrepancy = BoundedDiscrepancyReturn {
+        proof_id: first_inv.proof_id.clone(),
+        obligation_id: first_inv.obligation_id.clone(),
+        disposition,
+        dependency_id,
+        summary: format!(
+            "Rank-{} discrepancy on proof '{}' (obligation '{}'): {:?}",
+            first_inv.rerun_order_rank, first_inv.proof_id, first_inv.obligation_id, disposition
+        ),
+        source_ref,
+        report_digest: report.report_digest.clone(),
+        recommended_op,
+    };
+
+    (Some(discrepancy), plan)
 }

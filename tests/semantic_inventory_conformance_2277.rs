@@ -882,3 +882,381 @@ fn read_only_cli_and_library_reconstruction_parity_without_datastore_mutation() 
     assert_eq!(ob_count_before, ob_count_after);
     let _ = todo_event_count_before;
 }
+
+/// 11. #2277 / #2394 source-led conformance: renamed path (`--no-renames`) and duplicate blob
+///     copies at distinct paths never inherit attribution across paths.
+#[test]
+fn renamed_path_and_duplicate_blob_copy_never_inherit_source_provenance_2277() {
+    use decapod::core::observability_projections::source_provenance::{
+        SourceProvenanceQuery, SourceProvenanceStatus, project_source_provenance,
+    };
+
+    let tmp = tempdir().unwrap();
+    let root = tmp.path();
+    let run_git = |args: &[&str]| -> String {
+        let out = Command::new("git")
+            .current_dir(root)
+            .args(args)
+            .output()
+            .expect("git");
+        assert!(
+            out.status.success(),
+            "git {:?} failed: {}",
+            args,
+            String::from_utf8_lossy(&out.stderr)
+        );
+        String::from_utf8_lossy(&out.stdout).trim().to_string()
+    };
+
+    run_git(&["init", "-q"]);
+    run_git(&["config", "user.name", "Conformance Author"]);
+    run_git(&["config", "user.email", "conf@example.invalid"]);
+
+    let blob_body = "pub fn stable_rule(x: u32) -> bool { x <= 30 }\n";
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    std::fs::write(root.join("src/original.rs"), blob_body).unwrap();
+    std::fs::create_dir_all(root.join(".decapod")).unwrap();
+    std::fs::write(
+        root.join(".decapod/governance.json"),
+        serde_json::to_string_pretty(&json!({
+            "schema_version": "1.1.0",
+            "change": { "task_id": "task_orig_2277", "title": "Original file commit" },
+            "checkpoints": [{
+                "id": "chk-orig-2277",
+                "summary": "Original file checkpoint",
+                "proof_refs": ["src/original.rs"]
+            }]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    run_git(&["add", "."]);
+    run_git(&[
+        "commit",
+        "-qm",
+        "Add original file\n\nDecapod-Checkpoint: chk-orig-2277",
+    ]);
+    let orig_commit = run_git(&["rev-parse", "HEAD"]);
+
+    // Rename src/original.rs -> src/renamed.rs AND create an identical byte copy at src/copy.rs.
+    run_git(&["mv", "src/original.rs", "src/renamed.rs"]);
+    std::fs::write(root.join("src/copy.rs"), blob_body).unwrap();
+    std::fs::write(
+        root.join(".decapod/governance.json"),
+        serde_json::to_string_pretty(&json!({
+            "schema_version": "1.1.0",
+            "change": { "task_id": "task_rename_2277", "title": "Rename and duplicate blob" },
+            "checkpoints": [{
+                "id": "chk-rename-2277",
+                "summary": "Rename commit checkpoint",
+                "proof_refs": ["src/renamed.rs"]
+            }]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    run_git(&["add", "."]);
+    run_git(&[
+        "commit",
+        "-qm",
+        "Rename and duplicate blob\n\nDecapod-Checkpoint: chk-rename-2277",
+    ]);
+    let head_commit = run_git(&["rev-parse", "HEAD"]);
+
+    let renamed_proj = project_source_provenance(
+        root,
+        &SourceProvenanceQuery {
+            commit: head_commit.clone(),
+            path: "src/renamed.rs".to_string(),
+            content_sha256: None,
+            line_start: None,
+            line_end: None,
+            expected_repo_id: None,
+            limit: 32,
+            cursor: None,
+            max_commits_scanned: 32,
+        },
+    )
+    .unwrap();
+    let copy_proj = project_source_provenance(
+        root,
+        &SourceProvenanceQuery {
+            commit: head_commit.clone(),
+            path: "src/copy.rs".to_string(),
+            content_sha256: None,
+            line_start: None,
+            line_end: None,
+            expected_repo_id: None,
+            limit: 32,
+            cursor: None,
+            max_commits_scanned: 32,
+        },
+    )
+    .unwrap();
+
+    assert!(matches!(
+        renamed_proj.status,
+        SourceProvenanceStatus::Resolved | SourceProvenanceStatus::Partial
+    ));
+    // Identical content_sha256 & blob_oid, yet strictly distinct path & checkpoint attribution!
+    assert_eq!(renamed_proj.target.blob_oid, copy_proj.target.blob_oid);
+    assert_eq!(
+        renamed_proj.target.content_sha256,
+        copy_proj.target.content_sha256
+    );
+    // --no-renames: renamed path MUST NOT inherit pre-rename commit or chk-orig-2277!
+    assert!(
+        !renamed_proj
+            .links
+            .iter()
+            .any(|l| l.target_id == orig_commit || l.target_id == "chk-orig-2277"),
+        "renamed path must not inherit pre-rename history under --no-renames: {:?}",
+        renamed_proj.links
+    );
+    // Duplicate copy at src/copy.rs MUST NOT inherit src/original.rs checkpoint either!
+    assert!(
+        !copy_proj
+            .links
+            .iter()
+            .any(|l| l.target_id == orig_commit || l.target_id == "chk-orig-2277"),
+        "duplicate blob copy must not inherit attribution from distinct path: {:?}",
+        copy_proj.links
+    );
+}
+
+/// 12. #2277 Dec 17 conformance: same-name source vs explicit adoption, citation-only task
+///     isolation, and paginated omission (#2478) never concluding absence of dependents.
+#[test]
+fn same_name_source_citation_only_task_and_paginated_omission_conform_to_2277_contract() {
+    use decapod::core::observability_projections::snapshot::compute_repo_id;
+    use decapod::core::observability_projections::source_provenance::{
+        DecisionVersionTraceQuery, SourceProvenanceStatus, project_decision_version_trace,
+    };
+
+    let tmp = tempdir().unwrap();
+    let root = tmp.path();
+    let run_git = |args: &[&str]| -> String {
+        let out = Command::new("git")
+            .current_dir(root)
+            .args(args)
+            .output()
+            .expect("git");
+        assert!(out.status.success());
+        String::from_utf8_lossy(&out.stdout).trim().to_string()
+    };
+    run_git(&["init", "-q"]);
+    run_git(&["config", "user.name", "Conformance"]);
+    run_git(&["config", "user.email", "conf@example.invalid"]);
+    std::fs::write(root.join("rule.txt"), "days <= 30\n").unwrap();
+    run_git(&["add", "rule.txt"]);
+    run_git(&["commit", "-qm", "Init rule"]);
+    let head = run_git(&["rev-parse", "HEAD"]);
+    let tree = run_git(&["rev-parse", "HEAD^{tree}"]);
+
+    let data = root.join(".decapod/data");
+    std::fs::create_dir_all(&data).unwrap();
+    todo::initialize_todo_db(&data).unwrap();
+    federation::initialize_federation_db(&data).unwrap();
+    decide::initialize_decide_db(&data).unwrap();
+    obligation::initialize_obligation_db(&data).unwrap();
+    {
+        let conn = Connection::open(data.join(schemas::LOCAL_DB_NAME)).unwrap();
+        storage_scope::ensure(&conn, &data).unwrap();
+        events::ensure_tables(&conn).unwrap();
+    }
+    let store = make_store(&data);
+    let repo_id = compute_repo_id(root);
+
+    // Same-name advisory source retrieval by a citation-only task NEVER creates an adoption.
+    let citation_task = add_basic_task(&data, root, "Citation-only task", "");
+    let advisory = decide::AdvisorySourceRef {
+        source_namespace: "external_catalog".to_string(),
+        stable_id: "rule.paid_window".to_string(),
+        observation_granularity: "document_version".to_string(),
+        observed_version_or_digest: Some("D1".to_string()),
+        observed_digest: "sha256:advisory-same-name".to_string(),
+        scope: "billing".to_string(),
+        observed_at: "2026-12-17T08:00:00Z".to_string(),
+        authority_class: "advisory".to_string(),
+        partial_observation: false,
+        version_missing: false,
+        title: Some("Same-name advisory source".to_string()),
+    };
+    let ret = decide::record_advisory_source_retrieval(
+        &store,
+        Some(&citation_task),
+        "agent-reader",
+        &advisory,
+    )
+    .unwrap();
+    assert!(!ret.creates_adoption);
+
+    // Tracing before explicit adoption returns Unavailable (never mistakes same-name advisory source for adoption!).
+    let missing_adoption = project_decision_version_trace(
+        root,
+        &DecisionVersionTraceQuery {
+            decision_id: "rule.paid_window".to_string(),
+            decision_version: "D1".to_string(),
+            scope: Some("billing".to_string()),
+            expected_repo_id: Some(repo_id.clone()),
+            evaluated_commit_sha: Some(head.clone()),
+            evaluated_tree_sha: Some(tree.clone()),
+            limit: 16,
+            cursor: None,
+            expected_min_event_seq: None,
+            max_rows_scanned: 64,
+        },
+    )
+    .unwrap();
+    assert_eq!(missing_adoption.status, SourceProvenanceStatus::Unavailable);
+    assert_eq!(
+        missing_adoption.reason_code,
+        "DECISION_TRACE_TARGET_NOT_FOUND"
+    );
+    assert!(!missing_adoption.coverage.can_conclude_no_dependents);
+
+    // Now adopt D1 explicitly, seed an unrelated check first and D1's bound check second.
+    let sess =
+        decide::start_session(&store, "microservice", "Adopt D1", "2277", "operator").unwrap();
+    let d1_digest = decide::compute_adopted_decision_digest(
+        &repo_id,
+        "rule.paid_window",
+        "D1",
+        "billing",
+        "paid_and_days_lte_30",
+    );
+    let d1 = decide::record_adopted_decision(
+        &store,
+        &sess.id,
+        "operator",
+        &decide::AdoptedDecisionAccount {
+            schema_version: decide::ADOPTED_DECISION_SCHEMA_VERSION.to_string(),
+            repo_id: repo_id.clone(),
+            decision_id: "rule.paid_window".to_string(),
+            decision_version: "D1".to_string(),
+            decision_digest: d1_digest.clone(),
+            scope: "billing".to_string(),
+            status: decide::AdoptedDecisionStatus::Active,
+            effective_at: "2026-12-17T08:05:00Z".to_string(),
+            expiry: None,
+            supersedes_decision_id: None,
+            supersedes_version: None,
+            issuer_principal: "maintainer".to_string(),
+            authority_domain: "repository_policy".to_string(),
+            criterion_summary: "paid_and_days_lte_30".to_string(),
+            visibility_policy: decide::UpstreamVisibilityPolicy::PinnedLocal,
+            advisory_source: Some(advisory),
+            governance_revision: Some("gov-1".to_string()),
+        },
+    )
+    .unwrap();
+
+    let ob_other = obligation::add_obligation(&store, "intent:other", "low", "", "[]").unwrap();
+    let ob_bound = obligation::add_obligation(&store, "intent:bound", "high", "", "[]").unwrap();
+    decide::record_decision_check_binding(
+        &store,
+        &decide::DecisionCheckBindingEvent {
+            check_id: "chk-other".to_string(),
+            proof_id: "prf-other".to_string(),
+            obligation_id: ob_other,
+            decision_record_id: "DD_OTHER".to_string(),
+            decision_id: "other.rule".to_string(),
+            decision_version: "O1".to_string(),
+            decision_digest: "sha256:other".to_string(),
+            scope: "other".to_string(),
+            candidate_commit: head.clone(),
+            candidate_tree: tree.clone(),
+            governance_revision: Some("gov-1".to_string()),
+            definition_digest: "sha256:def-o".to_string(),
+            invocation_digest: "sha256:inv-o".to_string(),
+            observation_digest: "sha256:obs-o".to_string(),
+            verdict_hash: "sha256:vh-o".to_string(),
+            input_scope: "rule.txt".to_string(),
+            historical_passed: true,
+            evidence_ref: "receipt://other".to_string(),
+            recorded_at: "2026-12-17T08:06:00Z".to_string(),
+        },
+        "tester",
+    )
+    .unwrap();
+    decide::record_decision_check_binding(
+        &store,
+        &decide::DecisionCheckBindingEvent {
+            check_id: "chk-bound".to_string(),
+            proof_id: "prf-bound".to_string(),
+            obligation_id: ob_bound,
+            decision_record_id: d1.record_id,
+            decision_id: "rule.paid_window".to_string(),
+            decision_version: "D1".to_string(),
+            decision_digest: d1_digest,
+            scope: "billing".to_string(),
+            candidate_commit: head.clone(),
+            candidate_tree: tree.clone(),
+            governance_revision: Some("gov-1".to_string()),
+            definition_digest: "sha256:def-b".to_string(),
+            invocation_digest: "sha256:inv-b".to_string(),
+            observation_digest: "sha256:obs-b".to_string(),
+            verdict_hash: "sha256:vh-b".to_string(),
+            input_scope: "rule.txt".to_string(),
+            historical_passed: true,
+            evidence_ref: "receipt://bound".to_string(),
+            recorded_at: "2026-12-17T08:07:00Z".to_string(),
+        },
+        "tester",
+    )
+    .unwrap();
+
+    // Paginated/truncated omission (#2478): max_rows_scanned=1 omits chk-bound and returns empty dependents,
+    // yet MUST disclose scan_truncated=true and can_conclude_no_dependents=false!
+    let omitted = project_decision_version_trace(
+        root,
+        &DecisionVersionTraceQuery {
+            decision_id: "rule.paid_window".to_string(),
+            decision_version: "D1".to_string(),
+            scope: Some("billing".to_string()),
+            expected_repo_id: Some(repo_id.clone()),
+            evaluated_commit_sha: Some(head.clone()),
+            evaluated_tree_sha: Some(tree.clone()),
+            limit: 16,
+            cursor: None,
+            expected_min_event_seq: None,
+            max_rows_scanned: 1,
+        },
+    )
+    .unwrap();
+    assert!(omitted.dependents.is_empty());
+    assert!(omitted.coverage.scan_truncated);
+    assert!(!omitted.coverage.coverage_complete);
+    assert!(!omitted.coverage.can_conclude_no_dependents);
+
+    // Complete scan recovers exact bound check while excluding citation-only task!
+    let complete = project_decision_version_trace(
+        root,
+        &DecisionVersionTraceQuery {
+            decision_id: "rule.paid_window".to_string(),
+            decision_version: "D1".to_string(),
+            scope: Some("billing".to_string()),
+            expected_repo_id: Some(repo_id),
+            evaluated_commit_sha: Some(head),
+            evaluated_tree_sha: Some(tree),
+            limit: 16,
+            cursor: None,
+            expected_min_event_seq: None,
+            max_rows_scanned: 64,
+        },
+    )
+    .unwrap();
+    assert_eq!(complete.status, SourceProvenanceStatus::Resolved);
+    assert!(complete.coverage.coverage_complete);
+    assert_eq!(complete.dependents.len(), 1);
+    assert_eq!(
+        complete.dependents[0].check_id.as_deref(),
+        Some("chk-bound")
+    );
+    assert!(
+        !complete
+            .dependents
+            .iter()
+            .any(|d| d.item_id.contains(&citation_task))
+    );
+}

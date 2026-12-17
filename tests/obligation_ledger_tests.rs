@@ -2400,3 +2400,617 @@ fn issue_2036_completion_report_green_but_wrong_non_coverage_and_unresolved_ques
             .contains(&"unstated_human_semantic_preferences".to_string())
     );
 }
+
+#[test]
+fn issue_2492_counterexample_missing_and_conflicting_rows_withhold_credit() {
+    let proofs_v1 = vec![DependentProofRecord {
+        proof_id: "proof-contract".into(),
+        obligation_id: "ob-contract".into(),
+        task_id: "task-2492".into(),
+        candidate_revision: "cand-v1".into(),
+        passed: true,
+        evidence_ref: "receipt://cand-v1/contract".into(),
+        dependency_bindings: vec![DependencyProofBinding {
+            dependency_id: "spec:INTERFACES.md".into(),
+            bound_revision: "spec-rev-1".into(),
+            bound_digest: "sha256:spec-v1".into(),
+        }],
+        historical_preserved: true,
+    }];
+
+    let v2 = CurrentDependencyRevision {
+        dependency_id: "spec:INTERFACES.md".into(),
+        current_revision: "spec-rev-2".into(),
+        current_digest: "sha256:spec-v2".into(),
+        change_reason: Some(InvalidationReason::ContractOrSpecRevised),
+        upstream_satisfied: true,
+    };
+    let mut v1 = v2.clone();
+    v1.current_revision = "spec-rev-1".into();
+    v1.current_digest = "sha256:spec-v1".into();
+    v1.change_reason = None;
+
+    let check = |rows: &[CurrentDependencyRevision]| {
+        evaluate_dependent_proof_invalidation("cand-v1", &BTreeMap::new(), rows, &[], &proofs_v1)
+    };
+    assert_eq!(
+        check(&[v1.clone()]).still_applicable_proofs,
+        vec!["proof-contract"]
+    );
+    assert_eq!(
+        check(&[v1.clone(), v1.clone()]).still_applicable_proofs,
+        vec!["proof-contract"]
+    );
+    let r_missing = check(&[]);
+    let r_conflict_12 = check(&[v1.clone(), v2.clone()]);
+    let r_conflict_21 = check(&[v2.clone(), v1.clone()]);
+    for report in [&r_missing, &r_conflict_12, &r_conflict_21] {
+        assert!(
+            report.readiness_blocked,
+            "missing/conflicting binding must block readiness: {report:?}"
+        );
+        assert!(
+            report.still_applicable_proofs.is_empty(),
+            "missing/conflicting binding must withhold still_applicable_proofs: {report:?}"
+        );
+    }
+    assert_eq!(r_conflict_12.report_digest, r_conflict_21.report_digest);
+    assert_eq!(r_conflict_12.rerun_order, r_conflict_21.rerun_order);
+    assert_eq!(
+        r_conflict_12.invalidated_proofs,
+        r_conflict_21.invalidated_proofs
+    );
+}
+
+#[test]
+fn issue_2492_counterexample_cross_obligation_open_defect_invalidates_direct_and_transitive() {
+    let mut deps = BTreeMap::new();
+    deps.insert("ob-service".to_string(), vec!["ob-contract".to_string()]);
+    deps.insert("ob-e2e".to_string(), vec!["ob-service".to_string()]);
+
+    let proofs_v1 = vec![
+        DependentProofRecord {
+            proof_id: "proof-contract".into(),
+            obligation_id: "ob-contract".into(),
+            task_id: "task-2492".into(),
+            candidate_revision: "cand-v1".into(),
+            passed: true,
+            evidence_ref: "receipt://cand-v1/contract".into(),
+            dependency_bindings: vec![DependencyProofBinding {
+                dependency_id: "spec:INTERFACES.md".into(),
+                bound_revision: "spec-rev-1".into(),
+                bound_digest: "sha256:spec-v1".into(),
+            }],
+            historical_preserved: true,
+        },
+        DependentProofRecord {
+            proof_id: "proof-service".into(),
+            obligation_id: "ob-service".into(),
+            task_id: "task-2492".into(),
+            candidate_revision: "cand-v1".into(),
+            passed: true,
+            evidence_ref: "receipt://cand-v1/service".into(),
+            dependency_bindings: vec![DependencyProofBinding {
+                dependency_id: "ob-contract".into(),
+                bound_revision: "contract-rev-1".into(),
+                bound_digest: "sha256:contract-v1".into(),
+            }],
+            historical_preserved: true,
+        },
+        DependentProofRecord {
+            proof_id: "proof-e2e".into(),
+            obligation_id: "ob-e2e".into(),
+            task_id: "task-2492".into(),
+            candidate_revision: "cand-v1".into(),
+            passed: true,
+            evidence_ref: "receipt://cand-v1/e2e".into(),
+            dependency_bindings: vec![DependencyProofBinding {
+                dependency_id: "obs:host-probe".into(),
+                bound_revision: "obs-rev-1".into(),
+                bound_digest: "sha256:obs-v1".into(),
+            }],
+            historical_preserved: true,
+        },
+        DependentProofRecord {
+            proof_id: "proof-unrelated".into(),
+            obligation_id: "ob-unrelated".into(),
+            task_id: "task-unrelated".into(),
+            candidate_revision: "cand-v1".into(),
+            passed: true,
+            evidence_ref: "receipt://cand-v1/unrelated".into(),
+            dependency_bindings: vec![DependencyProofBinding {
+                dependency_id: "spec:UNRELATED.md".into(),
+                bound_revision: "unrel-1".into(),
+                bound_digest: "sha256:unrel-1".into(),
+            }],
+            historical_preserved: true,
+        },
+    ];
+
+    let all_matching_revs = vec![
+        CurrentDependencyRevision {
+            dependency_id: "spec:INTERFACES.md".into(),
+            current_revision: "spec-rev-1".into(),
+            current_digest: "sha256:spec-v1".into(),
+            change_reason: None,
+            upstream_satisfied: true,
+        },
+        CurrentDependencyRevision {
+            dependency_id: "ob-contract".into(),
+            current_revision: "contract-rev-1".into(),
+            current_digest: "sha256:contract-v1".into(),
+            change_reason: None,
+            upstream_satisfied: true,
+        },
+        CurrentDependencyRevision {
+            dependency_id: "obs:host-probe".into(),
+            current_revision: "obs-rev-1".into(),
+            current_digest: "sha256:obs-v1".into(),
+            change_reason: None,
+            upstream_satisfied: true,
+        },
+        CurrentDependencyRevision {
+            dependency_id: "spec:UNRELATED.md".into(),
+            current_revision: "unrel-1".into(),
+            current_digest: "sha256:unrel-1".into(),
+            change_reason: None,
+            upstream_satisfied: true,
+        },
+    ];
+    let cross_ob_defect = DefectDispositionRecord {
+        defect_id: "def-cross-ob-2492".into(),
+        originating_obligation_id: "ob-other".into(),
+        originating_task_id: "task-other".into(),
+        diagnosing_actor: "agent-auditor".into(),
+        disposition: DefectScopeDisposition::StructuralBoundary,
+        boundary_kind: DefectBoundaryKind::AuthoritativeContract,
+        violated_requirement: "REQ-INTERFACE-SOUND".into(),
+        affected_dependency: "spec:INTERFACES.md".into(),
+        owning_boundary: "boundary:interfaces".into(),
+        authorized_owner: "agent-contract-owner".into(),
+        supporting_evidence: vec!["audit://cross-ob-defect".into()],
+        proposed_correction: "Reconcile interface defect before granting current credit.".into(),
+        unresolved_authority: None,
+        impact: sample_impact(None),
+        handoff_state: DefectHandoffState::RoutedToBoundaryOwner,
+        supersedes_accepted_policy: false,
+        model_rating_only: false,
+    };
+    let defect_report = evaluate_dependent_proof_invalidation(
+        "cand-v1",
+        &deps,
+        &all_matching_revs,
+        &[cross_ob_defect],
+        &proofs_v1,
+    );
+    assert!(defect_report.readiness_blocked);
+    assert_eq!(
+        defect_report.still_applicable_proofs,
+        vec!["proof-unrelated"],
+        "direct proof-contract must NOT leak into still_applicable_proofs when its dependency has an open blocking defect: {defect_report:?}"
+    );
+    assert_eq!(
+        defect_report.falsely_green_refused,
+        vec!["proof-contract", "proof-e2e", "proof-service"]
+    );
+    assert_eq!(
+        defect_report.rerun_order,
+        vec!["ob-contract", "ob-service", "ob-e2e"]
+    );
+}
+
+#[test]
+fn issue_2492_counterexample_trajectory_canonicalized_preserves_distinct_same_id_records() {
+    use decapod::core::custody::CustodyState;
+    use decapod::core::trajectory::{
+        TrajectoryArtifact, TrajectoryProofStatus, TrajectoryVerdict, TrajectoryVerdicts,
+    };
+
+    let proof_a = DependentProofRecord {
+        proof_id: "proof-contract".into(),
+        obligation_id: "ob-contract".into(),
+        task_id: "task-2492".into(),
+        candidate_revision: "cand-v1".into(),
+        passed: true,
+        evidence_ref: "receipt://cand-v1/contract".into(),
+        dependency_bindings: vec![DependencyProofBinding {
+            dependency_id: "spec:INTERFACES.md".into(),
+            bound_revision: "spec-rev-1".into(),
+            bound_digest: "sha256:spec-v1".into(),
+        }],
+        historical_preserved: true,
+    };
+    let mut proof_b = proof_a.clone();
+    proof_b.evidence_ref = "receipt://cand-v1/contract-conflicting".into();
+    proof_b.passed = false;
+
+    let defect_a = DefectDispositionRecord {
+        defect_id: "def-cross-ob-2492".into(),
+        originating_obligation_id: "ob-other".into(),
+        originating_task_id: "task-other".into(),
+        diagnosing_actor: "agent-auditor".into(),
+        disposition: DefectScopeDisposition::StructuralBoundary,
+        boundary_kind: DefectBoundaryKind::AuthoritativeContract,
+        violated_requirement: "REQ-INTERFACE-SOUND".into(),
+        affected_dependency: "spec:INTERFACES.md".into(),
+        owning_boundary: "boundary:interfaces".into(),
+        authorized_owner: "agent-contract-owner".into(),
+        supporting_evidence: vec!["audit://cross-ob-defect".into()],
+        proposed_correction: "Reconcile interface defect before granting current credit.".into(),
+        unresolved_authority: None,
+        impact: sample_impact(None),
+        handoff_state: DefectHandoffState::RoutedToBoundaryOwner,
+        supersedes_accepted_policy: false,
+        model_rating_only: false,
+    };
+    let mut defect_b = defect_a.clone();
+    defect_b.proposed_correction = "Alternate conflicting defect disposition".into();
+
+    let make_traj =
+        |dp: Vec<DependentProofRecord>, dd: Vec<DefectDispositionRecord>| TrajectoryArtifact {
+            schema_version: "1.1.0".into(),
+            run_id: "run-2492-canon".into(),
+            intent_id: Some("intent:2492".into()),
+            task_id: Some("task-2492".into()),
+            original_intent: "Test canonicalization conflict preservation".into(),
+            derived_intent: "Test canonicalization conflict preservation".into(),
+            destination: None,
+            current_phase: None,
+            next_transitions: vec![],
+            blockers: vec![],
+            active_boundaries: vec![],
+            repo_scope: vec![],
+            inspected_files: vec![],
+            modified_files: vec![],
+            declared_commands: vec![],
+            tool_calls: vec![],
+            loops: vec![],
+            checks: vec![],
+            evidence: vec![],
+            shortcut_risk_signals: vec![],
+            unresolved_assumptions: vec![],
+            completion_claim: None,
+            proof_status: TrajectoryProofStatus::Passed,
+            verdicts: TrajectoryVerdicts {
+                intent_alignment: TrajectoryVerdict::Supported,
+                boundary_discipline: TrajectoryVerdict::Supported,
+                shortcut_risk: TrajectoryVerdict::Supported,
+                completion_proof: TrajectoryVerdict::Supported,
+            },
+            artifact_hash: String::new(),
+            custody: CustodyState::default(),
+            execution_checkpoints: vec![],
+            defect_dispositions: dd,
+            dependent_proofs: dp,
+            check_disclosures: vec![],
+        };
+
+    let t1 = make_traj(
+        vec![proof_a.clone(), proof_b.clone()],
+        vec![defect_a.clone(), defect_b.clone()],
+    )
+    .canonicalized();
+    let t2 = make_traj(vec![proof_b, proof_a], vec![defect_b, defect_a]).canonicalized();
+    assert_eq!(
+        t1.dependent_proofs.len(),
+        2,
+        "distinct same-ID dependent_proofs must not be silently discarded"
+    );
+    assert_eq!(
+        t1.defect_dispositions.len(),
+        2,
+        "distinct same-ID defect_dispositions must not be silently discarded"
+    );
+    assert_eq!(t1, t2, "canonicalized trajectory must be order-invariant");
+    assert_eq!(
+        t1.conflicting_dependent_proof_ids(),
+        vec!["proof-contract".to_string()]
+    );
+    assert_eq!(
+        t1.conflicting_defect_disposition_ids(),
+        vec!["def-cross-ob-2492".to_string()]
+    );
+    assert_eq!(t1.verdicts.completion_proof, TrajectoryVerdict::Unsupported);
+}
+
+#[test]
+fn issue_2492_four_dispositions_supersession_complete_base_permutations_and_bounded_recovery() {
+    use decapod::core::obligation_ledger::{
+        CompleteDependencyRevisionBase, DependencyDriftDisposition, DependencyRevisionSupersession,
+        evaluate_dependent_proof_invalidation_with_options,
+    };
+    use decapod::core::recovery_plan::{RecoveryBinding, derive_bounded_discrepancy_recovery};
+
+    let mut deps = BTreeMap::new();
+    deps.insert("ob-service".to_string(), vec!["ob-contract".to_string()]);
+
+    let proof_contract = DependentProofRecord {
+        proof_id: "proof-contract".into(),
+        obligation_id: "ob-contract".into(),
+        task_id: "task-2492".into(),
+        candidate_revision: "cand-v1".into(),
+        passed: true,
+        evidence_ref: "receipt://cand-v1/contract".into(),
+        dependency_bindings: vec![DependencyProofBinding {
+            dependency_id: "spec:INTERFACES.md".into(),
+            bound_revision: "v1".into(),
+            bound_digest: "sha256:v1".into(),
+        }],
+        historical_preserved: true,
+    };
+    let proof_service = DependentProofRecord {
+        proof_id: "proof-service".into(),
+        obligation_id: "ob-service".into(),
+        task_id: "task-2492".into(),
+        candidate_revision: "cand-v1".into(),
+        passed: true,
+        evidence_ref: "receipt://cand-v1/service".into(),
+        dependency_bindings: vec![DependencyProofBinding {
+            dependency_id: "ob-contract".into(),
+            bound_revision: "c1".into(),
+            bound_digest: "sha256:c1".into(),
+        }],
+        historical_preserved: true,
+    };
+    // Citation-only negative control: proof has NO adopted DependencyProofBinding on spec:INTERFACES.md
+    // (only binds its own independent dependency).
+    let proof_citation_only = DependentProofRecord {
+        proof_id: "proof-citation-only".into(),
+        obligation_id: "ob-citation-only".into(),
+        task_id: "task-citation-only".into(),
+        candidate_revision: "cand-v1".into(),
+        passed: true,
+        evidence_ref: "receipt://cand-v1/citation-only".into(),
+        dependency_bindings: vec![DependencyProofBinding {
+            dependency_id: "spec:OWN_UNRELATED.md".into(),
+            bound_revision: "u1".into(),
+            bound_digest: "sha256:u1".into(),
+        }],
+        historical_preserved: true,
+    };
+    let all_proofs = vec![
+        proof_contract.clone(),
+        proof_service.clone(),
+        proof_citation_only.clone(),
+    ];
+
+    let row_v1 = CurrentDependencyRevision {
+        dependency_id: "spec:INTERFACES.md".into(),
+        current_revision: "v1".into(),
+        current_digest: "sha256:v1".into(),
+        change_reason: None,
+        upstream_satisfied: true,
+    };
+    let row_v2 = CurrentDependencyRevision {
+        dependency_id: "spec:INTERFACES.md".into(),
+        current_revision: "v2".into(),
+        current_digest: "sha256:v2".into(),
+        change_reason: Some(InvalidationReason::ContractOrSpecRevised),
+        upstream_satisfied: true,
+    };
+    let row_c1 = CurrentDependencyRevision {
+        dependency_id: "ob-contract".into(),
+        current_revision: "c1".into(),
+        current_digest: "sha256:c1".into(),
+        change_reason: None,
+        upstream_satisfied: true,
+    };
+    let row_u1 = CurrentDependencyRevision {
+        dependency_id: "spec:OWN_UNRELATED.md".into(),
+        current_revision: "u1".into(),
+        current_digest: "sha256:u1".into(),
+        change_reason: None,
+        upstream_satisfied: true,
+    };
+
+    // 1. Missing coverage disposition explicitly recorded (not collapsed to material drift).
+    let r_missing = evaluate_dependent_proof_invalidation(
+        "cand-v1",
+        &deps,
+        &[row_c1.clone(), row_u1.clone()],
+        &[],
+        &all_proofs,
+    );
+    assert!(r_missing.readiness_blocked);
+    assert_eq!(
+        r_missing.still_applicable_proofs,
+        vec!["proof-citation-only"]
+    );
+    let missing_entry = r_missing
+        .invalidated_proofs
+        .iter()
+        .find(|e| e.proof_id == "proof-contract")
+        .unwrap();
+    assert_eq!(
+        missing_entry.invalidating_dependencies[0].disposition,
+        DependencyDriftDisposition::MissingDependencyCoverage
+    );
+    assert_eq!(
+        missing_entry.invalidating_dependencies[0].reason,
+        InvalidationReason::MissingDependencyCoverage
+    );
+
+    // Restoring the missing matching coverage restores credit WITHOUT inventing a new run!
+    let r_restored_cov = evaluate_dependent_proof_invalidation(
+        "cand-v1",
+        &deps,
+        &[row_v1.clone(), row_c1.clone(), row_u1.clone()],
+        &[],
+        &all_proofs,
+    );
+    assert!(!r_restored_cov.readiness_blocked);
+    assert_eq!(r_restored_cov.still_applicable_proofs.len(), 3);
+
+    // Exact duplicate repeats are idempotent (never flagged as conflicting).
+    let r_dup = evaluate_dependent_proof_invalidation(
+        "cand-v1",
+        &deps,
+        &[
+            row_v1.clone(),
+            row_v1.clone(),
+            row_c1.clone(),
+            row_u1.clone(),
+        ],
+        &[],
+        &all_proofs,
+    );
+    assert_eq!(r_dup.report_digest, r_restored_cov.report_digest);
+    assert!(!r_dup.readiness_blocked);
+
+    // 2. Conflicting revisions without supersession: explicit ConflictingDependencyRevision, 100% permutation-invariant.
+    let perms = [
+        vec![
+            row_v1.clone(),
+            row_v2.clone(),
+            row_c1.clone(),
+            row_u1.clone(),
+        ],
+        vec![
+            row_v2.clone(),
+            row_v1.clone(),
+            row_u1.clone(),
+            row_c1.clone(),
+        ],
+        vec![
+            row_c1.clone(),
+            row_v2.clone(),
+            row_u1.clone(),
+            row_v1.clone(),
+        ],
+    ];
+    let conflict_reports: Vec<_> = perms
+        .iter()
+        .map(|rows| evaluate_dependent_proof_invalidation("cand-v1", &deps, rows, &[], &all_proofs))
+        .collect();
+    for r in &conflict_reports {
+        assert!(r.readiness_blocked);
+        assert_eq!(r.still_applicable_proofs, vec!["proof-citation-only"]);
+        assert_eq!(r.report_digest, conflict_reports[0].report_digest);
+        assert_eq!(r.rerun_order, conflict_reports[0].rerun_order);
+        let entry = r
+            .invalidated_proofs
+            .iter()
+            .find(|e| e.proof_id == "proof-contract")
+            .unwrap();
+        assert_eq!(
+            entry.invalidating_dependencies[0].disposition,
+            DependencyDriftDisposition::ConflictingDependencyRevision
+        );
+        assert_eq!(
+            entry.invalidating_dependencies[0].reason,
+            InvalidationReason::ConflictingDependencyRevision
+        );
+    }
+
+    // 3. Explicit authorized supersession (v1 -> v2) takes precedence over delivery order ([v1,v2] == [v2,v1])
+    //    and yields MaterialDependencyDrift (NOT ConflictingDependencyRevision!).
+    let supersessions = vec![DependencyRevisionSupersession {
+        dependency_id: "spec:INTERFACES.md".into(),
+        superseded_revision: "v1".into(),
+        superseded_digest: "sha256:v1".into(),
+        superseding_revision: "v2".into(),
+        superseding_digest: "sha256:v2".into(),
+        authority_ref: "decision:DD_AUTH_V2".into(),
+    }];
+    let sup_12 = evaluate_dependent_proof_invalidation_with_options(
+        "cand-v1",
+        &deps,
+        &[
+            row_v1.clone(),
+            row_v2.clone(),
+            row_c1.clone(),
+            row_u1.clone(),
+        ],
+        &[],
+        &all_proofs,
+        None,
+        &supersessions,
+    );
+    let sup_21 = evaluate_dependent_proof_invalidation_with_options(
+        "cand-v1",
+        &deps,
+        &[
+            row_v2.clone(),
+            row_v1.clone(),
+            row_u1.clone(),
+            row_c1.clone(),
+        ],
+        &[],
+        &all_proofs,
+        None,
+        &supersessions,
+    );
+    assert_eq!(sup_12.report_digest, sup_21.report_digest);
+    assert_eq!(sup_12.rerun_order, vec!["ob-contract", "ob-service"]);
+    let sup_entry = sup_12
+        .invalidated_proofs
+        .iter()
+        .find(|e| e.proof_id == "proof-contract")
+        .unwrap();
+    assert_eq!(
+        sup_entry.invalidating_dependencies[0].disposition,
+        DependencyDriftDisposition::MaterialDependencyDrift
+    );
+    assert_eq!(
+        sup_entry.invalidating_dependencies[0].current_revision,
+        "v2"
+    );
+
+    // 4. Delta against a demonstrably complete base snapshot resolves untouched bindings;
+    //    delta against an incomplete base (`complete: false`) withholds credit!
+    let complete_base = CompleteDependencyRevisionBase {
+        snapshot_id: "snap-complete-1".into(),
+        complete: true,
+        revisions: vec![row_v1.clone(), row_c1.clone(), row_u1.clone()],
+    };
+    let delta_complete = evaluate_dependent_proof_invalidation_with_options(
+        "cand-v1",
+        &deps,
+        std::slice::from_ref(&row_v2),
+        &[],
+        &all_proofs,
+        Some(&complete_base),
+        &[],
+    );
+    assert_eq!(
+        delta_complete.still_applicable_proofs,
+        vec!["proof-citation-only"],
+        "untouched proof inherits complete base while drifted spec invalidates ob-contract & ob-service"
+    );
+    let mut incomplete_base = complete_base.clone();
+    incomplete_base.complete = false;
+    let delta_incomplete = evaluate_dependent_proof_invalidation_with_options(
+        "cand-v1",
+        &deps,
+        std::slice::from_ref(&row_v2),
+        &[],
+        &all_proofs,
+        Some(&incomplete_base),
+        &[],
+    );
+    assert!(
+        delta_incomplete.still_applicable_proofs.is_empty(),
+        "incomplete base snapshot must NEVER grant credit to omitted dependencies"
+    );
+
+    // 5. Bounded discrepancy return via recovery_plan.rs returns rank-0 smallest discrepancy + source_ref
+    //    without ever granting authority or authorizing mutation.
+    let (discrepancy, plan) = derive_bounded_discrepancy_recovery(
+        &sup_12,
+        RecoveryBinding {
+            task_id: Some("task-2492".into()),
+            candidate_sha: Some("cand-v1".into()),
+            ..RecoveryBinding::default()
+        },
+    );
+    let disc = discrepancy.expect("bounded discrepancy returned");
+    assert_eq!(disc.obligation_id, "ob-contract");
+    assert_eq!(disc.proof_id, "proof-contract");
+    assert_eq!(
+        disc.disposition,
+        DependencyDriftDisposition::MaterialDependencyDrift
+    );
+    assert_eq!(disc.source_ref, "receipt://cand-v1/contract");
+    assert!(!plan.grants_authority);
+    assert!(!plan.authorizes_mutation);
+}
