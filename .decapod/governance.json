@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "65714c8f75bc9f54af26030882ff8e5669b88a44",
+    "accepted_commit": "c55a780cc563c72efae937c7ec451ff6eff5ea91",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -293,6 +293,16 @@
           "tests/unit/core/events_tests.rs"
         ],
         "statement": "Unix atomic artifact publication requires file and containing-directory synchronization; an error after rename reports unconfirmed durability without claiming rollback, and bounded journal admission cannot append an unreadable head.",
+        "status": "open"
+      },
+      "claim:enterprise-auth-effective-config-2483": {
+        "falsifier": "Any non-human static API key is admitted, a revoked or expired principal/delegator epoch succeeds, plaintext tokens or secret values appear in stdout/JSON/logs/debug output, session files are written inside a repository or wider than 0600, read-only status/whoami/config-effective mutates any file or triggers network egress in local mode, or docs/interop drift checks fail.",
+        "proof_refs": [
+          "tests/agent_interop_conformance.rs",
+          "tests/doc_alignment.rs",
+          "tests/enterprise_auth_effective_config_2483.rs"
+        ],
+        "statement": "decapod auth and decapod config effective (plus session-free read-only RPCs auth.status, auth.whoami, config.effective) enforce zero_static_keys with AUTH_STATIC_KEY_FORBIDDEN for non-human principals, DPoP key binding, 0600 outside-repo custody, fail-closed revocation epoch invalidation (AUTH_PRINCIPAL_REVOKED), AAL1/AAL2 step-up expiry, zero plaintext token/secret leakage, physical zero-write invariance for read-only surfaces, and offline local-first zero-egress operation with zero new Cargo dependencies.",
         "status": "open"
       },
       "claim:fresh-provider-metadata-batching": {
@@ -1066,56 +1076,55 @@
     }
   },
   "change": {
-    "id": "change_01MA0N7C1Q30F0PHWQTFXH38HG",
-    "base_commit": "65714c8f75bc9f54af26030882ff8e5669b88a44",
+    "id": "change_01MA18XKM91A24G38ZYTR0PEBM",
+    "base_commit": "c55a780cc563c72efae937c7ec451ff6eff5ea91",
     "target_base": "origin/master"
   },
   "claims": {
-    "enterprise-auth-effective-config-2483": {
-      "statement": "decapod auth and decapod config effective (plus session-free read-only RPCs auth.status, auth.whoami, config.effective) enforce zero_static_keys with AUTH_STATIC_KEY_FORBIDDEN for non-human principals, DPoP key binding, 0600 outside-repo custody, fail-closed revocation epoch invalidation (AUTH_PRINCIPAL_REVOKED), AAL1/AAL2 step-up expiry, zero plaintext token/secret leakage, physical zero-write invariance for read-only surfaces, and offline local-first zero-egress operation with zero new Cargo dependencies.",
-      "falsifier": "Any non-human static API key is admitted, a revoked or expired principal/delegator epoch succeeds, plaintext tokens or secret values appear in stdout/JSON/logs/debug output, session files are written inside a repository or wider than 0600, read-only status/whoami/config-effective mutates any file or triggers network egress in local mode, or docs/interop drift checks fail.",
-      "status": "open",
+    "claim:hosted-runner-capacity-retry": {
+      "statement": "GitHub Actions preflight polling retries a terminal non-success workflow run only when every non-success non-skipped job is an unacquired hosted-runner cancellation (runner_id=0/null, empty runner_name, 0 steps, non-self-hosted), enforces bounded max retries with backoff and exact source/target rechecks, persists full attempt custody, and fails closed with HOSTED_RUNNER_CAPACITY_EXHAUSTED when exhausted or immediately on genuine failures and post-acquisition cancellations without weakening any required check.",
+      "falsifier": "An acquired job that ran >=1 step or failed/cancelled, a mixed failure containing any real test failure, or an exhausted capacity retry budget is misclassified as capacity retryable or admitted as publication_ready; or a rerun mutates candidate SHA, skips macOS Golden Vectors, or runs without sealed authorization.",
+      "status": "supported",
       "proof_refs": [
-        "tests/agent_interop_conformance.rs",
-        "tests/doc_alignment.rs",
-        "tests/enterprise_auth_effective_config_2483.rs"
+        "src/decapod/core/external_action.rs",
+        "src/decapod/core/snapshot_provider/automatic/tests.rs",
+        "src/decapod/core/snapshot_provider/read_authorization.rs",
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_2483_enterprise_auth_effective_config_0_194_0",
-      "summary": "Implement enterprise auth (decapod auth) and read-only effective config (decapod config effective) with 0.194.0 projections and complete scope (#2483)",
-      "input_digest": "sha256:e04490d8679108acb4525297bb235f6901576080ab136af0831c0813d15c735b"
+      "id": "cp-2069-hosted-macos-retry",
+      "summary": "Implement strict unacquired hosted-runner capacity classifier, sealed GitHub workflow rerun authorization (ExternalCapability::PreflightRetry), bounded backoff retry recovery with pre-retry source/target rechecks, attempt custody persistence (decapod.github-runner-capacity-retries.v1), typed HOSTED_RUNNER_CAPACITY_EXHAUSTED fail-closed diagnostics, living spec updates, and 359 passing affected unit/host tests (#2069).",
+      "input_digest": "sha256:95e855db822f0dd488ac2b931dc138411fe5ab1667ac6196bc758ad6dfe7dbf1",
+      "proof_refs": [
+        "src/decapod/core/external_action.rs",
+        "src/decapod/core/snapshot_provider/automatic/tests.rs",
+        "src/decapod/core/snapshot_provider/read_authorization.rs",
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MA0N7C1Q30F0PHWQTFXH38HG": {
+    "intent:change_01MA18XKM91A24G38ZYTR0PEBM": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "src/decapod/core/enterprise_auth.rs",
-        "src/decapod/core/docs_cli.rs",
-        "src/decapod/core/mod.rs",
-        "src/decapod/cli.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/core/interop.rs",
-        "src/decapod/lib.rs",
-        "docs/agent/command-contracts.md",
-        "tests/enterprise_auth_effective_config_2483.rs"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA0N7C1Q30F0PHWQTFXH38HG",
+      "id": "intent:change_01MA18XKM91A24G38ZYTR0PEBM",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement enterprise auth (decapod auth) and read-only effective config (decapod config effective) for #2483",
-      "refined_intent": "Implement enterprise auth (decapod auth) and read-only effective config (decapod config effective) for #2483",
+      "raw_intent": "Issue #2069: Bounded automatic retry recovery for unacquired hosted macOS runner capacity cancellations in decapod validate",
+      "refined_intent": "Issue #2069: Bounded automatic retry recovery for unacquired hosted macOS runner capacity cancellations in decapod validate",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1128,166 +1137,170 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement vendor-neutral decapod auth ({status,whoami,login,step-up,verify-revocation,logout}), decapod config effective, and read-only session-free RPCs (auth.status, auth.whoami, config.effective) with fail-closed static-key refusal, DPoP binding, AAL2 step-up, revocation epoch verification, 0600 outside-repo custody, offline local-first zero-egress preservation, and zero-write read-only invariance (#2483).",
+      "intent": "Implement strict job-level classification of unacquired hosted-runner capacity cancellations (status=completed, conclusion=cancelled, runner_id=0/empty, runner_name empty, 0 executed steps, non-self-hosted) in GitHub Actions preflight polling, bounded observable automatic exact-candidate workflow reruns with backoff and pre-retry source/target rechecks, full attempt custody persistence, and typed HOSTED_RUNNER_CAPACITY_EXHAUSTED fail-closed diagnostics while preserving all required macOS Golden Vectors checks and failing closed immediately on genuine test failures or post-acquisition cancellations.",
       "phases": [],
       "proof_hooks": [
         "decapod validate",
-        "cargo test --test enterprise_auth_effective_config_2483",
-        "cargo test --test agent_interop_conformance",
-        "cargo test --test doc_alignment"
+        "cargo test --lib core::snapshot_provider::",
+        "cargo test --lib core::validation_runtime::snapshot::automatic_tests",
+        "cargo test --lib core::external_action::preflight_authorization_tests",
+        "cargo clippy --all-targets -- -D warnings"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for #2483 enterprise workforce/non-human authentication and read-only effective config architecture.",
-          "reviewed_code_fingerprint": "928756e44d8672a2c8c7bff01179d6dc272434e272aa596d04a000289a43b0b7",
-          "reviewed_diff_fingerprint": "1006bd75e9a473050bcc5e55bdda86c1bf85ff62bc73f8dfc6f23a74c525e8cb",
-          "spec_material_hash": "27fe176c84a274935b5d52146c84cbe5d80cad473211a58c69cf6bffda74dfce"
+          "reason": "Updated ARCHITECTURE.md for #2069 job-level capacity classifier, AuthorizedGithubWorkflowRerun seal, attempt fencing, and custody persistence.",
+          "reviewed_code_fingerprint": "dba3994b34078380bb989d57c5b5feeabb72b0127292093ee3d70368414d9631",
+          "reviewed_diff_fingerprint": "fb13bf805aee51c15d37cc18de2358522cb7d11045cd0a11f4070381194ebacb",
+          "spec_material_hash": "949704e67379a9c2424e2b0b8b431315a2421b8a21bc4c7b4d4ec44e45beab9b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for #2483 decapod auth and config effective CLI/RPC contracts and schemas.",
-          "reviewed_code_fingerprint": "928756e44d8672a2c8c7bff01179d6dc272434e272aa596d04a000289a43b0b7",
-          "reviewed_diff_fingerprint": "1006bd75e9a473050bcc5e55bdda86c1bf85ff62bc73f8dfc6f23a74c525e8cb",
-          "spec_material_hash": "126745cdeb6d7e5c13c36f38e91c504c28582d85a1474bd2e200782870813a37"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified OPERATIONS.md requires no changes for #2483 local-first enterprise auth and read-only effective config.",
-          "reviewed_code_fingerprint": "928756e44d8672a2c8c7bff01179d6dc272434e272aa596d04a000289a43b0b7",
-          "reviewed_diff_fingerprint": "1006bd75e9a473050bcc5e55bdda86c1bf85ff62bc73f8dfc6f23a74c525e8cb",
-          "spec_material_hash": "9415bcf2bacf4892b44e56f4a3ec954ce1d2c934e855510d1f77a3e69b760821"
+          "reason": "Updated INTERFACES.md for #2069 HOSTED_RUNNER_CAPACITY_EXHAUSTED blocker, ValidationGuidance, decapod.github-runner-capacity-retries.v1 schema, and ExternalCapability::PreflightRetry.",
+          "reviewed_code_fingerprint": "dba3994b34078380bb989d57c5b5feeabb72b0127292093ee3d70368414d9631",
+          "reviewed_diff_fingerprint": "fb13bf805aee51c15d37cc18de2358522cb7d11045cd0a11f4070381194ebacb",
+          "spec_material_hash": "39c20f6e1ca1e9538ff7f2b113b2cad0b1a6f2986c2074f09ab8a6d54462c7c8"
         },
         {
           "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Updated OPERATIONS.md for #2069 automatic backoff retry recovery operations, fail-closed boundaries, and EXTERNAL_ACTIONS.json opt-out.",
+          "reviewed_code_fingerprint": "dba3994b34078380bb989d57c5b5feeabb72b0127292093ee3d70368414d9631",
+          "reviewed_diff_fingerprint": "fb13bf805aee51c15d37cc18de2358522cb7d11045cd0a11f4070381194ebacb",
+          "spec_material_hash": "5942a4afb85c0f594264dd79b0110e8f7098213776840b379ba5d006ce0c61b9"
+        },
+        {
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md for #2483 static-key refusal, 0600 outside-repo custody, AAL2 step-up, fail-closed revocation epochs, and zero-secret effective config.",
-          "reviewed_code_fingerprint": "928756e44d8672a2c8c7bff01179d6dc272434e272aa596d04a000289a43b0b7",
-          "reviewed_diff_fingerprint": "1006bd75e9a473050bcc5e55bdda86c1bf85ff62bc73f8dfc6f23a74c525e8cb",
+          "reason": "Verified SECURITY.md requires no semantic changes: sealed AuthorizedGithubWorkflowRerun POST and ExternalCapability::PreflightRetry preserve default-deny authorization, zero credential extraction, and read-only PublicGithubReads.",
+          "reviewed_code_fingerprint": "dba3994b34078380bb989d57c5b5feeabb72b0127292093ee3d70368414d9631",
+          "reviewed_diff_fingerprint": "fb13bf805aee51c15d37cc18de2358522cb7d11045cd0a11f4070381194ebacb",
           "spec_material_hash": "41c0d000e2920051ac561d0ecb8a2f8fe9ee6accba9cea38227fd43354cc4fe3"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Enterprise workforce & non-human agent authentication and read-only effective config (#2483)",
+      "title": "Issue #2069: Bounded automatic retry recovery for unacquired hosted macOS runner capacity cancellations",
       "todo_ids": [
-        "feat_01ma0n23enc0592z"
+        "bugs_01ma18268wws0w24"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797466161Z"
+      "updated_at": "1797490017Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a5f3277d08ebc7a2d88a75fb338361916112ce34d37c69d8d3c9aa3e2d04ea74",
+      "artifact_hash": "sha256:8979cee46643f7c5e06c801786dcf9ed97d74be6892f7e543bafaf4e2579b566",
       "checks": [
         {
-          "name": "agent_interop_conformance",
+          "name": "cargo_clippy_all_lib_tests",
           "status": "passed"
         },
         {
-          "name": "cargo_clippy",
+          "name": "cargo_fmt_check",
           "status": "passed"
         },
         {
-          "name": "cargo_fmt",
-          "status": "passed"
-        },
-        {
-          "name": "doc_alignment",
-          "status": "passed"
-        },
-        {
-          "name": "enterprise_auth_effective_config_2483",
+          "name": "cargo_test_359_snapshot_validation_external_action_verify",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA0N7C1Q30F0PHWQTFXH38HG",
+            "intent_id": "intent:change_01MA18XKM91A24G38ZYTR0PEBM",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA0N7C1Q30F0PHWQTFXH38HG",
+            "intent_id": "intent:change_01MA18XKM91A24G38ZYTR0PEBM",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MA0N7C5N2DNW8K8K47M16D37",
+            "detail": "trajectory:branch_01MA18XKSZJVDG0PDY0E5SFS5K",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MA0N7C1Q30F0PHWQTFXH38HG",
+            "intent_id": "intent:change_01MA18XKM91A24G38ZYTR0PEBM",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MA18XKSZJVDG0PDY0E5SFS5K",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MA18XKM91A24G38ZYTR0PEBM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MA0N7C5N2DNW8K8K47M16D37": {
+          "branch_01MA18XKSZJVDG0PDY0E5SFS5K": {
             "evidence_only": true,
-            "id": "branch_01MA0N7C5N2DNW8K8K47M16D37",
-            "intent_id": "intent:change_01MA0N7C1Q30F0PHWQTFXH38HG",
+            "id": "branch_01MA18XKSZJVDG0PDY0E5SFS5K",
+            "intent_id": "intent:change_01MA18XKM91A24G38ZYTR0PEBM",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "research",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/auth.rs",
-                  "src/decapod/core/backend.rs",
-                  "src/decapod/core/cloud_dpop.rs",
-                  "src/decapod/core/cloud_mfa.rs",
-                  "src/decapod/core/docs_cli.rs",
-                  "src/decapod/core/interop.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/core/trust_egress.rs",
+                  "src/decapod/core/snapshot_provider/automatic.rs",
+                  "src/decapod/core/snapshot_provider/github_artifacts.rs",
+                  "src/decapod/core/snapshot_provider/read_authorization.rs",
+                  "src/decapod/core/snapshot_provider/mod.rs",
+                  "src/decapod/core/validation_runtime/snapshot.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/external_action.rs",
+                  "src/decapod/plugins/verify.rs",
+                  "src/decapod/lib.rs"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/snapshot_provider/read_authorization.rs",
+                  "src/decapod/core/snapshot_provider/mod.rs",
+                  "src/decapod/core/snapshot_provider/github_artifacts.rs",
+                  "src/decapod/core/snapshot_provider/automatic.rs",
+                  "src/decapod/core/snapshot_provider/automatic/tests.rs",
+                  "src/decapod/core/external_action.rs",
+                  "src/decapod/core/validation_runtime/snapshot.rs",
+                  "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/plugins/verify.rs",
                   "src/decapod/lib.rs",
-                  "docs/agent/command-contracts.md",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/docs_cli.rs",
-                  "src/decapod/core/enterprise_auth.rs",
-                  "src/decapod/core/interop.rs",
-                  "src/decapod/core/mod.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/lib.rs",
-                  "tests/enterprise_auth_effective_config_2483.rs",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  "Implemented #2483 with zero new Cargo dependencies, regenerated docs/agent/command-contracts.md via source-built decapod docs build, refreshed 0.194.0 projections, verified full 9-file task scope grant, and preparing full decapod validate."
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/.manifest.json",
+                  "cargo fmt --check exited 0; cargo clippy --lib --tests -- -D warnings exited 0; cargo test --lib -- core::snapshot_provider:: core::validation_runtime::snapshot:: core::external_action:: plugins::verify:: passed 359/359 tests (0 failed)."
                 ],
                 "proof_refs": [
-                  "cargo_fmt",
-                  "cargo_clippy",
-                  "enterprise_auth_effective_config_2483",
-                  "doc_alignment",
-                  "agent_interop_conformance"
+                  "cargo_fmt_check",
+                  "cargo_clippy_all_lib_tests",
+                  "cargo_test_359_snapshot_validation_external_action_verify"
                 ],
                 "scope": [
-                  "docs/agent/command-contracts.md",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/docs_cli.rs",
-                  "src/decapod/core/enterprise_auth.rs",
-                  "src/decapod/core/interop.rs",
-                  "src/decapod/core/mod.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/lib.rs",
-                  "tests/enterprise_auth_effective_config_2483.rs"
+                  "root"
                 ],
-                "sequence": 4,
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -1297,54 +1310,48 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Implemented #2483 with zero new Cargo dependencies, regenerated docs/agent/command-contracts.md via source-built decapod docs build, refreshed 0.194.0 projections, verified full 9-file task scope grant, and preparing full decapod validate."
+        "cargo fmt --check exited 0; cargo clippy --lib --tests -- -D warnings exited 0; cargo test --lib -- core::snapshot_provider:: core::validation_runtime::snapshot:: core::external_action:: plugins::verify:: passed 359/359 tests (0 failed)."
       ],
       "inspected_files": [
-        "src/decapod/cli.rs",
-        "src/decapod/core/auth.rs",
-        "src/decapod/core/backend.rs",
-        "src/decapod/core/cloud_dpop.rs",
-        "src/decapod/core/cloud_mfa.rs",
-        "src/decapod/core/docs_cli.rs",
-        "src/decapod/core/interop.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/core/trust_egress.rs",
-        "src/decapod/lib.rs"
+        "src/decapod/core/external_action.rs",
+        "src/decapod/core/snapshot_provider/automatic.rs",
+        "src/decapod/core/snapshot_provider/github_artifacts.rs",
+        "src/decapod/core/snapshot_provider/mod.rs",
+        "src/decapod/core/snapshot_provider/read_authorization.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/core/validation_runtime/snapshot.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/verify.rs"
       ],
-      "intent_id": "intent:change_01MA0N7C1Q30F0PHWQTFXH38HG",
+      "intent_id": "intent:change_01MA18XKM91A24G38ZYTR0PEBM",
       "modified_files": [
+        ".decapod/managed/.manifest.json",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        "docs/agent/command-contracts.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/docs_cli.rs",
-        "src/decapod/core/enterprise_auth.rs",
-        "src/decapod/core/interop.rs",
-        "src/decapod/core/mod.rs",
-        "src/decapod/core/rpc.rs",
+        ".decapod/managed/specs/OPERATIONS.md",
+        "src/decapod/core/external_action.rs",
+        "src/decapod/core/snapshot_provider/automatic.rs",
+        "src/decapod/core/snapshot_provider/automatic/tests.rs",
+        "src/decapod/core/snapshot_provider/github_artifacts.rs",
+        "src/decapod/core/snapshot_provider/mod.rs",
+        "src/decapod/core/snapshot_provider/read_authorization.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/core/validation_runtime/snapshot.rs",
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs",
         "src/decapod/lib.rs",
-        "tests/enterprise_auth_effective_config_2483.rs"
+        "src/decapod/plugins/verify.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "docs/agent/command-contracts.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/docs_cli.rs",
-        "src/decapod/core/enterprise_auth.rs",
-        "src/decapod/core/interop.rs",
-        "src/decapod/core/mod.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/lib.rs",
-        "tests/enterprise_auth_effective_config_2483.rs"
+        "root"
       ],
-      "run_id": "branch_01MA0N7C5N2DNW8K8K47M16D37",
+      "run_id": "branch_01MA18XKSZJVDG0PDY0E5SFS5K",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01ma0n23enc0592z",
+      "task_id": "bugs_01ma18268wws0w24",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

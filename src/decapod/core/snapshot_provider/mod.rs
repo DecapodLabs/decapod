@@ -184,6 +184,7 @@ pub enum ProviderRequest {
         repository: Repository,
         job_id: u64,
     },
+    GithubRerunWorkflow(Box<read_authorization::AuthorizedGithubWorkflowRerun>),
     BuildkiteGet {
         organization: String,
         path: String,
@@ -324,6 +325,12 @@ impl OfficialCli {
             Some(ProviderRequest::WorkspaceBranchPush(_))
         ) {
             spec.authorize_workspace_branch_push()?;
+        }
+        if matches!(
+            spec.provider_request(),
+            Some(ProviderRequest::GithubRerunWorkflow(_))
+        ) {
+            spec.authorize_github_workflow_rerun()?;
         }
         (self.authorize)(spec, program)?;
         let mut c = Command::new(program);
@@ -537,6 +544,71 @@ impl OfficialCli {
             stdout: body.to_vec(),
         })
     }
+
+    fn execute_github_rerun(&mut self, spec: &CommandSpec, budget: &Budget<'_>) -> Result<Reply> {
+        spec.authorize_github_workflow_rerun()?;
+        let program = self.gh.as_ref().ok_or_else(|| {
+            io::Error::new(io::ErrorKind::NotFound, "configured GitHub CLI unavailable")
+        })?;
+        ensure(
+            spec.args.first().map(String::as_str) == Some("api"),
+            "unexpected official GitHub API argv",
+        )?;
+        budget.wait_for_public_github_quota()?;
+        (self.authorize)(spec, program)?;
+        let mut c = Command::new(program);
+        c.current_dir(&spec.cwd);
+        c.env("GH_PROMPT_DISABLED", "1")
+            .env("GH_PAGER", "cat")
+            .env("PAGER", "cat")
+            .env_remove("GH_DEBUG")
+            .env_remove("DEBUG")
+            .env_remove("GH_FORCE_TTY");
+        c.arg("api").arg("-i").args(&spec.args[1..]);
+        let limits = ProcessLimits {
+            timeout: budget.remaining()?.min(Duration::from_secs(30)),
+            max_output_bytes: budget.max_bytes,
+        };
+        let capture = c.bounded_capture(limits, budget.cancel)?;
+        let reply = Self::cli_reply(capture)?;
+        let Ok((status, header_bytes, body)) = parse_github_cli_http_response(&reply.stdout) else {
+            if reply.exit_code == 4 {
+                return Err(io::Error::new(
+                    io::ErrorKind::PermissionDenied,
+                    "configured GitHub CLI authentication is required to rerun workflow",
+                ));
+            }
+            return Ok(Reply {
+                exit_code: if reply.exit_code == 0 {
+                    1
+                } else {
+                    reply.exit_code
+                },
+                stdout: Vec::new(),
+            });
+        };
+        budget.observe_public_github_quota(header_bytes)?;
+        if matches!(status, 401 | 403) || reply.exit_code == 4 {
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "configured GitHub CLI is not authorized to rerun workflow",
+            ));
+        }
+        if reply.exit_code != 0 || !matches!(status, 200..=202) {
+            return Ok(Reply {
+                exit_code: if reply.exit_code == 0 {
+                    1
+                } else {
+                    reply.exit_code
+                },
+                stdout: Vec::new(),
+            });
+        }
+        Ok(Reply {
+            exit_code: 0,
+            stdout: body.to_vec(),
+        })
+    }
 }
 
 fn github_metadata_retry_reason(capture: &ProcessCapture, endpoint: &str) -> Option<io::ErrorKind> {
@@ -582,6 +654,14 @@ impl Runner for OfficialCli {
             && let Some(ProviderRequest::GithubGet { path }) = spec.provider_request()
         {
             return self.execute_github_get(spec, path, budget);
+        }
+        if spec.program == Program::Github
+            && matches!(
+                spec.provider_request(),
+                Some(ProviderRequest::GithubRerunWorkflow(_))
+            )
+        {
+            return self.execute_github_rerun(spec, budget);
         }
         let (cmd, limits, is_artifact_zip) = self.prepare_command(spec, budget)?;
         Self::run_prepared_command(cmd, limits, is_artifact_zip, budget.cancel)
