@@ -1104,6 +1104,15 @@
         "src/decapod/core/snapshot_provider/read_authorization.rs",
         "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ]
+    },
+    {
+      "id": "cp-2069-merge-7dcfa7dd0",
+      "summary": "Merge origin/master 7dcfa7dd0 (#2396), reconcile governance journal, refresh spec attestations, and rebind canonical spec reviews for #2069.",
+      "input_digest": "sha256:40bb6c08f45af97454e0a8323eb0d97de9f0511640c5ef1e972361c43b8ec3b6",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/automatic/tests.rs",
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1151,34 +1160,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for #2069 job-level capacity classifier, AuthorizedGithubWorkflowRerun seal, attempt fencing, and custody persistence.",
-          "reviewed_code_fingerprint": "dba3994b34078380bb989d57c5b5feeabb72b0127292093ee3d70368414d9631",
-          "reviewed_diff_fingerprint": "fb13bf805aee51c15d37cc18de2358522cb7d11045cd0a11f4070381194ebacb",
-          "spec_material_hash": "949704e67379a9c2424e2b0b8b431315a2421b8a21bc4c7b4d4ec44e45beab9b"
+          "reason": "Rebound ARCHITECTURE.md after merging origin/master 7dcfa7dd0 for #2069 job-level capacity classifier, AuthorizedGithubWorkflowRerun seal, attempt fencing, and custody persistence.",
+          "reviewed_code_fingerprint": "9fe50bac87ae00d9e264140627147062f9a19bbff0d614b2128ed66da62d2abb",
+          "reviewed_diff_fingerprint": "4d193aac6a2b92f5e3bd041500bda4feb14b8546fb79e4ec478af190b8e92250",
+          "spec_material_hash": "727f6e1d1657dc6c33b7dfe71342dd9badfd6881c231d089c6ddcbaef9c538d0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for #2069 HOSTED_RUNNER_CAPACITY_EXHAUSTED blocker, ValidationGuidance, decapod.github-runner-capacity-retries.v1 schema, and ExternalCapability::PreflightRetry.",
-          "reviewed_code_fingerprint": "dba3994b34078380bb989d57c5b5feeabb72b0127292093ee3d70368414d9631",
-          "reviewed_diff_fingerprint": "fb13bf805aee51c15d37cc18de2358522cb7d11045cd0a11f4070381194ebacb",
-          "spec_material_hash": "39c20f6e1ca1e9538ff7f2b113b2cad0b1a6f2986c2074f09ab8a6d54462c7c8"
+          "reason": "Rebound INTERFACES.md after merging origin/master 7dcfa7dd0 for #2069 HOSTED_RUNNER_CAPACITY_EXHAUSTED blocker, ValidationGuidance, decapod.github-runner-capacity-retries.v1 schema, and ExternalCapability::PreflightRetry.",
+          "reviewed_code_fingerprint": "9fe50bac87ae00d9e264140627147062f9a19bbff0d614b2128ed66da62d2abb",
+          "reviewed_diff_fingerprint": "4d193aac6a2b92f5e3bd041500bda4feb14b8546fb79e4ec478af190b8e92250",
+          "spec_material_hash": "37819d6bf6625166a463ae377a6cdfec62335db6f60b1853d732799b320f8c5c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md for #2069 automatic backoff retry recovery operations, fail-closed boundaries, and EXTERNAL_ACTIONS.json opt-out.",
-          "reviewed_code_fingerprint": "dba3994b34078380bb989d57c5b5feeabb72b0127292093ee3d70368414d9631",
-          "reviewed_diff_fingerprint": "fb13bf805aee51c15d37cc18de2358522cb7d11045cd0a11f4070381194ebacb",
+          "reason": "Rebound OPERATIONS.md after merging origin/master 7dcfa7dd0 for #2069 automatic backoff retry recovery operations, fail-closed boundaries, and EXTERNAL_ACTIONS.json opt-out.",
+          "reviewed_code_fingerprint": "9fe50bac87ae00d9e264140627147062f9a19bbff0d614b2128ed66da62d2abb",
+          "reviewed_diff_fingerprint": "4d193aac6a2b92f5e3bd041500bda4feb14b8546fb79e4ec478af190b8e92250",
           "spec_material_hash": "5942a4afb85c0f594264dd79b0110e8f7098213776840b379ba5d006ce0c61b9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md requires no semantic changes: sealed AuthorizedGithubWorkflowRerun POST and ExternalCapability::PreflightRetry preserve default-deny authorization, zero credential extraction, and read-only PublicGithubReads.",
-          "reviewed_code_fingerprint": "dba3994b34078380bb989d57c5b5feeabb72b0127292093ee3d70368414d9631",
-          "reviewed_diff_fingerprint": "fb13bf805aee51c15d37cc18de2358522cb7d11045cd0a11f4070381194ebacb",
-          "spec_material_hash": "41c0d000e2920051ac561d0ecb8a2f8fe9ee6accba9cea38227fd43354cc4fe3"
+          "reason": "Re-verified SECURITY.md after merging origin/master 7dcfa7dd0: sealed AuthorizedGithubWorkflowRerun POST and ExternalCapability::PreflightRetry preserve default-deny authorization, zero credential extraction, and read-only PublicGithubReads.",
+          "reviewed_code_fingerprint": "9fe50bac87ae00d9e264140627147062f9a19bbff0d614b2128ed66da62d2abb",
+          "reviewed_diff_fingerprint": "4d193aac6a2b92f5e3bd041500bda4feb14b8546fb79e4ec478af190b8e92250",
+          "spec_material_hash": "22038c87194e9c106ebb8bc1a0dcf9f8e35c6e8fe599dac19f59993f584989fc"
         }
       ],
       "state": "APPROVED",
@@ -1189,7 +1198,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797490017Z"
+      "updated_at": "1797493042Z"
     },
     "trajectory": {
       "active_boundaries": [
