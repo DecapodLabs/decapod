@@ -202,7 +202,9 @@ impl RepoFixture {
             self.xdg[3].as_path(),
         ];
         scrub_env(&mut cmd, Some(&self.home), Some(xdg_refs));
-        cmd.current_dir(dir).env("DECAPOD_AGENT_ID", agent_id);
+        cmd.current_dir(dir)
+            .env("DECAPOD_AGENT_ID", agent_id)
+            .env("DECAPOD_CLAIM_AUTORUN", "0");
         if let Some(pw) = password {
             cmd.env("DECAPOD_SESSION_PASSWORD", pw);
         }

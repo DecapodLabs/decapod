@@ -1098,6 +1098,11 @@
       "id": "cp-2489-core-tests-serial-threads",
       "summary": "Serialize //:core_tests with RUST_TEST_THREADS=1 to eliminate intra-binary contention on kernel_workload_1938 and refresh specs cleanly without Bazel symlinks",
       "input_digest": "sha256:b38843dfbeb6765295f936450ecf8ae419d5a364f81764decc4322d6765dd811"
+    },
+    {
+      "id": "cp-2489-crash-durability-no-autorun",
+      "summary": "Set DECAPOD_CLAIM_AUTORUN=0 in crash_durability_1934 RepoFixture so todo claim does not spawn rootless container storage under XDG_DATA_HOME and fail build_lifecycle cleanup",
+      "input_digest": "sha256:7e67c42d8b645ebc9cbef2a6c56828e077114604f7e854447813a00ffe231d4d"
     }
   ],
   "intents": {
@@ -1141,33 +1146,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architectural boundary or storage contract changed; only Bazel core_tests thread serialization and clean spec fingerprint refresh",
-          "reviewed_code_fingerprint": "5acbdcc362e8386c6e5c3399763b1914f6f1d8c6a48ae51c77a1d0545263177d",
-          "reviewed_diff_fingerprint": "bde7a8bbf5ecc64330fa050bd31c0d1a6054a6e9e4b80cc955362912fddf085a",
+          "reason": "No architectural boundary or storage contract changed",
+          "reviewed_code_fingerprint": "cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0",
+          "reviewed_diff_fingerprint": "92292ec3ee37ad9127c74ac6315a5ccca08ee510b4534a2cb8d5cad470067f82",
           "spec_material_hash": "c79a309e6ba67bbf2088861c3211a6b10bdd831c02664d218379a1826c4facc4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "No public CLI, RPC, or API interface changed",
-          "reviewed_code_fingerprint": "5acbdcc362e8386c6e5c3399763b1914f6f1d8c6a48ae51c77a1d0545263177d",
-          "reviewed_diff_fingerprint": "bde7a8bbf5ecc64330fa050bd31c0d1a6054a6e9e4b80cc955362912fddf085a",
+          "reviewed_code_fingerprint": "cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0",
+          "reviewed_diff_fingerprint": "92292ec3ee37ad9127c74ac6315a5ccca08ee510b4534a2cb8d5cad470067f82",
           "spec_material_hash": "45f35d753a5a648faed28349606a56c3da0834931994f3860fb955e4ac208a22"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented RUST_TEST_THREADS=1 serialization for core_tests alongside crate_root, exclusive timeout, migration fixture data, and CWD-safe binary lookup",
-          "reviewed_code_fingerprint": "5acbdcc362e8386c6e5c3399763b1914f6f1d8c6a48ae51c77a1d0545263177d",
-          "reviewed_diff_fingerprint": "bde7a8bbf5ecc64330fa050bd31c0d1a6054a6e9e4b80cc955362912fddf085a",
-          "spec_material_hash": "162578a6c961b53ec6c1bbe79fa9a1cb4c6f2305da7ed9fdde8dd31bfa34821a"
+          "reason": "Documented DECAPOD_CLAIM_AUTORUN=0 in crash_durability_1934.rs to prevent rootless containers/storage subuid leaks in build_lifecycle scratch dirs",
+          "reviewed_code_fingerprint": "cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0",
+          "reviewed_diff_fingerprint": "92292ec3ee37ad9127c74ac6315a5ccca08ee510b4534a2cb8d5cad470067f82",
+          "spec_material_hash": "46dfcf4ce66e2b0653e23c39160b3390f08db97c7ae875d7ab35da1a398fea7a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "No security, auth, or custody boundary changed",
-          "reviewed_code_fingerprint": "5acbdcc362e8386c6e5c3399763b1914f6f1d8c6a48ae51c77a1d0545263177d",
-          "reviewed_diff_fingerprint": "bde7a8bbf5ecc64330fa050bd31c0d1a6054a6e9e4b80cc955362912fddf085a",
+          "reviewed_code_fingerprint": "cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0",
+          "reviewed_diff_fingerprint": "92292ec3ee37ad9127c74ac6315a5ccca08ee510b4534a2cb8d5cad470067f82",
           "spec_material_hash": "22038c87194e9c106ebb8bc1a0dcf9f8e35c6e8fe599dac19f59993f584989fc"
         }
       ],
@@ -1179,7 +1184,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797506771Z"
+      "updated_at": "1797508583Z"
     },
     "trajectory": {
       "active_boundaries": [
