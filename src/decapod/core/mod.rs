@@ -65,6 +65,7 @@ pub mod discover;
 pub mod docs;
 pub mod docs_cli;
 pub mod effective_grant;
+pub mod enterprise_auth;
 pub mod entrypoint_integrity;
 pub mod epistemic_claims;
 pub mod error;

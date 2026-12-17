@@ -1,3 +1,13 @@
+## Enterprise Authentication & Read-Only Effective Config Architecture (#2483)
+
+- **Core engine (`src/decapod/core/enterprise_auth.rs`, exported via `src/decapod/core/mod.rs`)**:
+  - Defines canonical versioned schemas `decapod.principal.v1` (`PrincipalV1`), `decapod.auth-session.v1` (`StoredAuthSession`, `AuthStatusReport`, `AuthLoginReport`, `AuthStepUpReport`, `AuthRevocationReport`, `AuthLogoutReport`), `decapod.effective-config.v1` (`EffectiveConfigV1`), and `decapod.secret.ref.v1` (`SecretRefV1`) with zero new Cargo dependencies.
+  - Reuses Decapod's existing Ed25519 RFC 9449 DPoP custody (`crate::core::cloud_dpop::DeviceKeyStore`, `verify_dpop_proof`), private directory enforcement (`crate::core::fs_permissions::ensure_private_dir`), repository identity resolution (`crate::core::repo_identity::resolve_repository_identity`), and credential canary scanning (`crate::core::trust_egress::scan_for_credential_leaks`).
+  - `EnterpriseSessionStore` scopes session files by SHA-256 `(scope_origin, scope_repository)` strictly outside repository checkouts (verified via `verify_outside_repository`), persists atomically with mode `0600` + `O_NOFOLLOW`, zeroizes transient credential buffers on drop, and exposes `load_readonly` / `posture` without creating directories or mutating state.
+  - `resolve_effective_config` merges local `DecapodProjectConfig` with validated authenticated `RemoteEffectivePolicySnapshot` data conservatively (minimum privilege on `DeliveryPolicyMode`, `observer` role and unauthenticated remote backends narrow to `observe_only`, offline mode surfaces `unobserved | unavailable` honestly).
+- **Zero-write early CLI & RPC routing (`src/decapod/lib.rs`, `src/decapod/cli.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`)**:
+  - Dispatches `Command::Auth`, `Command::Config`, and read-only session-free RPCs (`auth.status`, `auth.whoami`, `config.effective`) prior to `.decapod/data` initialization, startup migrations, session auto-acquisition, presence refresh, or RPC trace appends so read-only calls preserve physical zero-write invariance across CLI, stdin RPC, HTTP RPC, and library dispatch.
+
 ## Same-Owner Expired-Lease Re-Claim Historical Completion & Stale Custody Remediation (#2390)
 
 - **Historical validation chronology replay (`src/decapod/core/task_journal.rs`)**: `check_validation_lifecycle_step` admits `same_owner_expired_reclaim` during historical completion replay (`allow_lifecycle_progress = true`) only when `current.operation == "todo.claim"`, `current.actor == binding.assignee`, both prior and current projections remain exclusively assigned to `binding.assignee` at `binding.lease_generation` with an exclusive `LeaseLifecycle`, `prior.lease_expires_at` is `LeaseState::Expired` at `current.ts` while `task.lease_expires_at` is `LeaseState::Active`, and `validation_contract_digest` is unchanged. Live archival (`allow_lifecycle_progress = false`), released/yielded reacquisition (`TASK_CUSTODY_REACQUIRED`), other claimants, explicit `todo.renew` generation increments, and active-lease re-claims continue to fail closed.
@@ -2758,7 +2768,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (198): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+182 more)
+- Core modules (199): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+183 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2767,8 +2777,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `210f732c84a78f5f47e6fa0bb288375a4b606b4e62fcb8b18faed65b6c6ddaae`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (344 files), `tests/` (332 files)
+- Repository signal fingerprint: `531e81d9a270961424a8017d12834e4140f3add2c5ad0fddb79d68154fe49ed6`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (345 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
