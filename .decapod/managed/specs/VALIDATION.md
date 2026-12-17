@@ -1,6 +1,6 @@
 ## Multi-Org Cloud Tenancy Isolation & Service-Transition Parity Verification (#1895)
 
-- **Integration & negative-control suite (`tests/cloud_tenancy_parity_1895.rs`)**:
+- **Integration & negative-control suite (`tests/cloud_tenancy_state_convergence_1895.rs`, additive alongside existing `tests/cloud_tenancy_parity_1895.rs`)**:
   - `multi_org_isolation_two_client_multipage_readback_and_outage_recovery_pass`: verifies two distinct organizations (`org_alpha` vs `org_beta`) on isolated namespaces, two distinct clients/workspaces reading 15 entities across 3 pages with exact revision/sequence/relationship/effect parity, outage-injected service transition with reconciled unknown outcome `op_a_015`, preserved claims, zero SQLite fallback, and explicit `disposable_offline_parity_fixture` scope.
   - `cross_org_leak_sqlite_fallback_single_page_and_outage_regressions_fail_closed`: independently verifies fail-closed refusal on cross-org entity leaks, shared tenant namespaces, Local SQLite fallback during outage, single-page/truncated readback, lost acknowledged effects, duplicate effects, and unreconciled unknown outcomes.
 
@@ -3091,15 +3091,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (10): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (214): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/causal_graph_inquisition_2446_2447.rs`, `tests/chaos_replay.rs`, (+198 more)
+- Integration test targets (215): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/causal_graph_inquisition_2446_2447.rs`, `tests/chaos_replay.rs`, (+199 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `621c018971edabdf9f48db12c3406c16485f5c7a9aecceace3ed5222804a3959`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (333 files)
+- Repository signal fingerprint: `47c7c6577838b9c6a39b70183d0d7d71e2dbad33c87e4fb075752a65d6443d63`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1101,6 +1101,11 @@
       "id": "ckpt-1895-cloud-tenancy-parity",
       "summary": "Add multi-org Cloud tenancy isolation, two-client paginated readback convergence, and service-transition parity proof (#1895)",
       "input_digest": "sha256:d8339b885dce291a8a1905d834aae26e5877e7828e72894508aff2de73bb0a3d"
+    },
+    {
+      "id": "ckpt-1895-restore-existing-suite-additive-tests",
+      "summary": "Restore existing tests/cloud_tenancy_parity_1895.rs verbatim and move new #1895 convergence proofs into additive tests/cloud_tenancy_state_convergence_1895.rs",
+      "input_digest": "sha256:1903fb321401b550ba226a4f646810e4d4b26913ecf8658d85bd84fa766131eb"
     }
   ],
   "intents": {
@@ -1145,32 +1150,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Adds pure core cloud_tenancy_parity evaluator without introducing new storage engines or background processes",
-          "reviewed_code_fingerprint": "621c018971edabdf9f48db12c3406c16485f5c7a9aecceace3ed5222804a3959",
-          "reviewed_diff_fingerprint": "9ef6c7e5727c2d3b63111dd9f032c0c4e57a927830bc5c4b438aeb58abb76849",
+          "reviewed_code_fingerprint": "47c7c6577838b9c6a39b70183d0d7d71e2dbad33c87e4fb075752a65d6443d63",
+          "reviewed_diff_fingerprint": "c7fb4c63d224b7cd9a203547d2cb96b23d919e0e1e16cafb03b9bd817726cc1c",
           "spec_material_hash": "c79a309e6ba67bbf2088861c3211a6b10bdd831c02664d218379a1826c4facc4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented cloud_tenancy_parity schema, multi-page two-client readback convergence, and service-transition parity APIs (#1895)",
-          "reviewed_code_fingerprint": "621c018971edabdf9f48db12c3406c16485f5c7a9aecceace3ed5222804a3959",
-          "reviewed_diff_fingerprint": "9ef6c7e5727c2d3b63111dd9f032c0c4e57a927830bc5c4b438aeb58abb76849",
+          "reviewed_code_fingerprint": "47c7c6577838b9c6a39b70183d0d7d71e2dbad33c87e4fb075752a65d6443d63",
+          "reviewed_diff_fingerprint": "c7fb4c63d224b7cd9a203547d2cb96b23d919e0e1e16cafb03b9bd817726cc1c",
           "spec_material_hash": "172a8f207a054bac441c86459323dc724a327dd6266bbfccc204c50dc4834735"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Preserves truthful separation of disposable offline parity fixtures vs authorized hosted Cloud execution",
-          "reviewed_code_fingerprint": "621c018971edabdf9f48db12c3406c16485f5c7a9aecceace3ed5222804a3959",
-          "reviewed_diff_fingerprint": "9ef6c7e5727c2d3b63111dd9f032c0c4e57a927830bc5c4b438aeb58abb76849",
+          "reviewed_code_fingerprint": "47c7c6577838b9c6a39b70183d0d7d71e2dbad33c87e4fb075752a65d6443d63",
+          "reviewed_diff_fingerprint": "c7fb4c63d224b7cd9a203547d2cb96b23d919e0e1e16cafb03b9bd817726cc1c",
           "spec_material_hash": "46dfcf4ce66e2b0653e23c39160b3390f08db97c7ae875d7ab35da1a398fea7a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented cross-org isolation, shared-namespace refusal, zero-SQLite outage guard, and lost/duplicate effect fail-closed invariants (#1895)",
-          "reviewed_code_fingerprint": "621c018971edabdf9f48db12c3406c16485f5c7a9aecceace3ed5222804a3959",
-          "reviewed_diff_fingerprint": "9ef6c7e5727c2d3b63111dd9f032c0c4e57a927830bc5c4b438aeb58abb76849",
+          "reviewed_code_fingerprint": "47c7c6577838b9c6a39b70183d0d7d71e2dbad33c87e4fb075752a65d6443d63",
+          "reviewed_diff_fingerprint": "c7fb4c63d224b7cd9a203547d2cb96b23d919e0e1e16cafb03b9bd817726cc1c",
           "spec_material_hash": "60c95aaa93d302b4bb56cd132147bc96b53996ed3545f34f4f3a15d77bb15d8b"
         }
       ],
@@ -1182,7 +1187,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797544438Z"
+      "updated_at": "1797544840Z"
     },
     "trajectory": {
       "active_boundaries": [
