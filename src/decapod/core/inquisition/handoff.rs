@@ -173,6 +173,55 @@ fn read_lcm_summary_handles_readonly(conn: &crate::core::db::Connection) -> Vec<
     rows.flatten().collect()
 }
 
+fn handoff_intent<'a>(
+    repo_root: &Path,
+    governance: &'a JsonValue,
+    task_id: Option<&str>,
+) -> Option<(&'a str, &'a JsonValue)> {
+    let intents = governance.get("intents")?.as_object()?;
+    let Some(task_id) = task_id else {
+        return intents
+            .iter()
+            .next()
+            .map(|(id, record)| (id.as_str(), record));
+    };
+    let plan = governance.pointer("/sections/plan")?;
+    if !matches!(
+        plan.get("state")?.as_str()?,
+        "APPROVED" | "EXECUTING" | "DONE"
+    ) || !plan
+        .get("todo_ids")?
+        .as_array()?
+        .iter()
+        .any(|id| id.as_str() == Some(task_id))
+    {
+        return None;
+    }
+
+    let stored = governance.pointer("/sections/trajectory")?;
+    let id = stored.get("intent_id")?.as_str()?;
+    let trajectory = crate::core::trajectory::load_trajectory_cookie(repo_root).ok()??;
+    if trajectory.task_id.as_deref() != Some(task_id)
+        || trajectory.intent_id.as_deref() != Some(id)
+        || stored.get("artifact_hash")?.as_str()? != trajectory.artifact_hash
+    {
+        return None;
+    }
+    let record = intents.get(id)?;
+    if trajectory.custody.intents.get(id)?.raw_intent != record.get("raw_intent")?.as_str()?
+        || trajectory
+            .custody
+            .intents
+            .get(id)?
+            .refined_intent
+            .as_deref()
+            != record.get("refined_intent").and_then(JsonValue::as_str)
+    {
+        return None;
+    }
+    Some((id, record))
+}
+
 pub fn run_handoff_inquisition(
     repo_root: &Path,
     query: &HandoffInquisitionQuery,
@@ -214,13 +263,11 @@ pub fn run_handoff_inquisition(
         boundaries: Vec::new(),
         constraints: Vec::new(),
     };
-    if let Some(gov_val) = &gov
-        && let Some((iid, iobj)) = gov_val
-            .get("intents")
-            .and_then(JsonValue::as_object)
-            .and_then(|m| m.iter().next())
+    if let Some((iid, iobj)) = gov
+        .as_ref()
+        .and_then(|gov| handoff_intent(repo_root, gov, query.task_id.as_deref()))
     {
-        converged_intent.intent_id = Some(iid.clone());
+        converged_intent.intent_id = Some(iid.to_string());
         converged_intent.original_intent = iobj
             .get("raw_intent")
             .and_then(JsonValue::as_str)
@@ -301,7 +348,20 @@ pub fn run_handoff_inquisition(
                     unproven_claims.push(item);
                 }
             }
-            SemanticEntityKind::Obligation if node.status != "met" && node.status != "closed" => {
+            SemanticEntityKind::Obligation
+                if node.status != "met"
+                    && node.status != "closed"
+                    && (query.task_id.is_none()
+                        || converged_intent
+                            .intent_id
+                            .as_deref()
+                            .is_some_and(|intent_id| {
+                                node.attributes
+                                    .get("intent_ref")
+                                    .and_then(JsonValue::as_str)
+                                    == Some(intent_id)
+                            })) =>
+            {
                 open_obligations.push(ObligationSummaryItem {
                     obligation_id: node.entity_id.clone(),
                     status: node.status.clone(),
@@ -381,6 +441,15 @@ pub fn run_handoff_inquisition(
     let mut blind_spots = Vec::new();
     let mut abstentions = Vec::new();
 
+    if query.task_id.is_some() && converged_intent.intent_id.is_none() {
+        risk_signals.insert("handoff_task_intent_unavailable".to_string());
+        blind_spots.push(InquisitionBlindSpot {
+            code: "HANDOFF_TASK_INTENT_UNAVAILABLE".to_string(),
+            scope: "task_intent".to_string(),
+            detail: "The requested task has no observable adopted plan and trajectory binding."
+                .to_string(),
+        });
+    }
     if !graph.revision_anchor.is_anchored() {
         risk_signals.insert("unanchored_sha: repository HEAD commit SHA unavailable".to_string());
         blind_spots.push(InquisitionBlindSpot {

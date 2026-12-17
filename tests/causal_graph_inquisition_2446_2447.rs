@@ -1041,6 +1041,75 @@ fn causal_graph_and_all_five_inquisitions_cover_honesty_abstention_and_first_bro
 }
 
 #[test]
+fn handoff_keeps_the_requested_tasks_intent_and_obligation() {
+    let (repo, _) = init_test_repo();
+    let root = repo.path();
+    let path = root.join(".decapod/governance.json");
+    let baseline: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    {
+        let conn =
+            Connection::open(root.join(".decapod/data").join(schemas::LOCAL_DB_NAME)).unwrap();
+        conn.execute(
+            "INSERT INTO obligations(id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
+             VALUES('obl_unrelated', 'intent:aaa', 'low', '[]', 'open', '2026-12-15T00:00:00Z', '2026-12-15T00:00:00Z')",
+            [],
+        )
+        .unwrap();
+    }
+
+    for unrelated_id in ["intent:aaa", "intent:zzz"] {
+        let mut document = baseline.clone();
+        let mut unrelated = document["intents"]["intent:change_test_01"].clone();
+        unrelated["id"] = json!(unrelated_id);
+        unrelated["raw_intent"] = json!("An unrelated rule");
+        unrelated["refined_intent"] = json!("An unrelated rule");
+        document["intents"][unrelated_id] = unrelated;
+        let mut trajectory = document["sections"]["trajectory"].clone();
+        trajectory["custody"]["intents"] = document["intents"].clone();
+        let trajectory: decapod::core::trajectory::TrajectoryArtifact =
+            serde_json::from_value(trajectory).unwrap();
+        document["sections"]["trajectory"]["artifact_hash"] =
+            json!(trajectory.computed_hash_hex().unwrap());
+        fs::write(&path, serde_json::to_vec(&document).unwrap()).unwrap();
+
+        let (_, observed) = run_handoff_inquisition(
+            root,
+            &HandoffInquisitionQuery {
+                task_id: Some("feat_test_00000001".into()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            observed.bundle.converged_intent.intent_id.as_deref(),
+            Some("intent:change_test_01")
+        );
+        assert_eq!(observed.bundle.open_obligations.len(), 1);
+        assert_eq!(
+            observed.bundle.open_obligations[0].obligation_id,
+            "obl_test_01"
+        );
+    }
+
+    let (receipt, observed) = run_handoff_inquisition(
+        root,
+        &HandoffInquisitionQuery {
+            task_id: Some("fixture-task-absent".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(observed.bundle.converged_intent.intent_id.is_none());
+    assert!(observed.bundle.open_obligations.is_empty());
+    assert!(
+        receipt
+            .blind_spots
+            .iter()
+            .any(|gap| gap.code == "HANDOFF_TASK_INTENT_UNAVAILABLE")
+    );
+}
+
+#[test]
 fn strict_zero_write_invariance_across_cli_rpc_mcp_capabilities_and_capsule() {
     let (tmp, _head_sha) = init_test_repo();
     let root = tmp.path();
