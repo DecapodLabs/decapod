@@ -1042,6 +1042,24 @@ rpc_catalog![
         session_required: false,
         description: "Offline cryptographic verification of federated post-quantum attestations and 30-year hash-chained archival custody seals (#2463)",
     },
+    OpMeta {
+        op: "auth.status",
+        read_only: true,
+        session_required: false,
+        description: "Inspect enterprise workforce and non-human agent authentication posture read-only with zero writes, zero egress, and zero plaintext tokens (#2483)",
+    },
+    OpMeta {
+        op: "auth.whoami",
+        read_only: true,
+        session_required: false,
+        description: "Inspect canonical decapod.principal.v1 principal identity read-only with fail-closed expiry, revocation, and scope enforcement (#2483)",
+    },
+    OpMeta {
+        op: "config.effective",
+        read_only: true,
+        session_required: false,
+        description: "Inspect merged, strictly read-only effective runtime configuration (decapod.effective-config.v1) with non-secret slot references only (#2483)",
+    },
 ];
 
 /// Source coverage in the black-box suite, independent of whether it ran.
