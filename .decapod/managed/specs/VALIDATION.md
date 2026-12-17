@@ -1,3 +1,10 @@
+## Harness-Native Discovery, Conflict-Safe Packaging & Host-Switch Verification (#875)
+
+- **Integration & negative-control suite (`tests/harness_native_discovery_875.rs`)**:
+  - `integration_matrix_covers_all_six_harnesses_and_separates_enforcement_boundaries`: verifies all six tracked hosts (`Codex`, `ClaudeCode`, `Antigravity`, `OpenCode`, `GrokBuild`, `Pi`), `vendor_prebundled == false`, `automatic_arbitrary_skill_trust == false`, explicit non-empty `known_bypass_paths`, and independent reporting of tool availability, cooperative hooks, and OS/forge enforcement.
+  - `conflict_safe_manifest_install_update_health_skew_and_safe_removal_preserve_authored_config`: exercises install, idempotent re-install, version skew (`VersionSkew`), disabled integration (`DisabledIntegration`), missing binary (`MissingBinary`), safe removal preserving user-authored keys and sibling MCP servers, and fail-closed `HARNESS_CONFIG_CONFLICT` refusal on corrupt files without overwriting disk.
+  - `host_switching_preserves_canonical_state_and_rejects_stale_inputs`: verifies valid `Codex -> ClaudeCode` continuity with 64-hex `continuity_digest` and fail-closed rejection of stale intent revision, stale custody generation, dropped obligations, and dropped proof references on `ClaudeCode -> Pi`.
+
 ## Linux OverlayFS Kernel Mount-ID Scratch Retirement Verification (#2396)
 
 - **Unit & negative-control suite (`src/decapod/core/workspace_gc/scratch_driver.rs`, `core::workspace_gc::scratch_driver::tests`)**:
@@ -3085,15 +3092,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (10): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (214): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/causal_graph_inquisition_2446_2447.rs`, `tests/chaos_replay.rs`, (+198 more)
+- Integration test targets (215): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/causal_graph_inquisition_2446_2447.rs`, `tests/chaos_replay.rs`, (+199 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `1ff3d3db9c4d689b164896c99679c05e2ebdfedcf6c656f175dd083f3d1f52fd`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

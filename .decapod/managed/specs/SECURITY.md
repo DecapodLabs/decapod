@@ -1,3 +1,10 @@
+## Harness Discovery Trust, Conflict-Safe Config & Anti-Stale Host-Switch Boundaries (#875)
+
+- **No arbitrary skill auto-trust, no config overwrite, and separate enforcement reporting (`src/decapod/core/harness_packaging.rs`)**:
+  - Every `HarnessIntegrationRow` pins `automatic_arbitrary_skill_trust = false` (`#672`), `vendor_prebundled = false` unless backed by shipped artifacts, and explicit `known_bypass_paths`, never conflating cooperative hooks or tool discovery with OS/forge enforcement.
+  - `install_or_update_harness_manifest` and `remove_harness_manifest` mutate exclusively `mcpServers.decapod` via atomic temp-file rename, preserve all user-authored keys and sibling MCP servers, and fail closed with `HARNESS_CONFIG_CONFLICT` on non-object or corrupt host configuration files without touching disk.
+  - `evaluate_harness_switch` rejects stale intent revisions (`StaleIntentRevision`), regressed custody generations (`StaleCustodyGeneration`), dropped pending obligations (`PendingObligationDropped`), and dropped proof references (`ProofReferenceDropped`) fail-closed across host transitions.
+
 ## Enterprise Auth & Effective Config Fail-Closed Security Invariants (#2483)
 
 - **Static long-lived API key prohibition (`src/decapod/core/enterprise_auth.rs::auth_login`, `parse_and_validate_assertion`)**: Non-human agents (`NonHumanAgent`) and workloads (`Workload`) strictly enforce `zero_static_keys = true`, bounded short-lived lifetimes (`<= 8h`), `--mode workload`, and Ed25519 RFC 9449 DPoP proof-of-possession binding (`dpop_jkt`). Static API key credential types, static token prefixes (`sk-`, `ghp_`, `pat_`, `ak_live_`, etc.), `zero_static_keys = false` overrides, and oversized non-human TTLs fail closed with `AUTH_STATIC_KEY_FORBIDDEN`. `NonHumanAgent` logins without a bound `--delegating-human` fail closed with `AUTH_DELEGATING_HUMAN_REQUIRED`.
@@ -1880,8 +1887,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `1ff3d3db9c4d689b164896c99679c05e2ebdfedcf6c656f175dd083f3d1f52fd`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

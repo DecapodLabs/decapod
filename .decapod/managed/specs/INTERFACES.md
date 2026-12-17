@@ -1,3 +1,9 @@
+## Harness-Native Discovery Matrix, Conflict-Safe Manifest Packaging & Host-Switch Continuity (#875)
+
+- **Core harness packaging API (`src/decapod/core/harness_packaging.rs`)**:
+  - Exports `HARNESS_INTEGRATION_MATRIX_SCHEMA_VERSION` (`"decapod.harness-integration-matrix.v1"`), `HARNESS_MANIFEST_SCHEMA_VERSION` (`"decapod.harness-manifest.v1"`), `HARNESS_SWITCH_CONTINUITY_SCHEMA_VERSION` (`"decapod.harness-switch-continuity.v1"`), `HarnessKind` (`codex | claude_code | antigravity | opencode | grok_build | pi`), `HarnessSupportTier`, `EnforcementStatus`, `HarnessIntegrationRow`, `HarnessIntegrationMatrix`, and `default_harness_integration_matrix()` separating tool availability, cooperative hooks, and OS/forge enforcement alongside explicit `known_bypass_paths`.
+  - Exports conflict-safe project-local manifest operations `install_or_update_harness_manifest`, `remove_harness_manifest`, and read-only `inspect_harness_health` (`Healthy | VersionSkew | MissingBinary | DisabledIntegration | NotInstalled | CorruptManifest`), plus `CanonicalTaskContinuity`, `HarnessSwitchRequest`, `HarnessSwitchBlockerCode`, `HarnessSwitchVerdict`, and `evaluate_harness_switch`.
+
 ## Enterprise Auth & Read-Only Effective Config CLI, RPC, and Docs Contracts (#2483)
 
 - **CLI surfaces (`src/decapod/cli.rs::AuthCli`, `AuthCommand`, `ConfigCli`, `ConfigCommand`, `src/decapod/lib.rs::run_auth_command`, `run_config_command`)**:
@@ -3410,8 +3416,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `1ff3d3db9c4d689b164896c99679c05e2ebdfedcf6c656f175dd083f3d1f52fd`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

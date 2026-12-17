@@ -83,6 +83,7 @@ pub mod governance_artifacts;
 pub mod governance_document;
 pub mod governed_transition;
 pub mod group_broker;
+pub mod harness_packaging;
 pub mod headless;
 pub mod houseboat;
 pub mod http_transport;
