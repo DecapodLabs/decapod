@@ -1102,6 +1102,11 @@
       "id": "cp-2048-claim-conflict-remediation",
       "summary": "Enrich exclusive task-claim conflicts with minimum authorized context and bounded complementary-work remediation across CLI, RPC, and Cloud (#2048)",
       "input_digest": "sha256:c9d8884e12ee009b976a25c1cb4a6f663be423ea8936b8560dcdbc89ca8a4410"
+    },
+    {
+      "id": "cp-2048-v01941-dockerfile",
+      "summary": "Refresh managed Dockerfile pin to Decapod v0.194.1",
+      "input_digest": "sha256:5a34e6aad89fbcad40496f52d616451eac86e6ef93c568610ab6fd69ab9dd750"
     }
   ],
   "intents": {
@@ -1145,33 +1150,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserved existing CAS ownership, lease custody, and storage boundaries; enriched conflict payloads within existing todo/RPC/Cloud layers",
+          "reason": "Re-verified ARCHITECTURE.md after v0.194.1 Dockerfile projection refresh",
           "reviewed_code_fingerprint": "a6c0a286200cc194a27d1e2ea651a0ec9dc5cd9c4e4b672c0aab12bce36c779a",
-          "reviewed_diff_fingerprint": "ee7a7bbc218d613bc1f19b431c122c3325438dcbb44eee4f0577fc7676c2b203",
+          "reviewed_diff_fingerprint": "dd2134cedcd856b8d093f419044ecef8e62344498e49a516125f53e70d4f33bd",
           "spec_material_hash": "c79a309e6ba67bbf2088861c3211a6b10bdd831c02664d218379a1826c4facc4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2048 task-claim conflict minimum authorized context, bounded complementary-work remediation, advisory overlap distinction, CLI stderr summary, RPC lifted details, and Cloud parity",
+          "reason": "Re-verified INTERFACES.md after v0.194.1 Dockerfile projection refresh for #2048",
           "reviewed_code_fingerprint": "a6c0a286200cc194a27d1e2ea651a0ec9dc5cd9c4e4b672c0aab12bce36c779a",
-          "reviewed_diff_fingerprint": "ee7a7bbc218d613bc1f19b431c122c3325438dcbb44eee4f0577fc7676c2b203",
+          "reviewed_diff_fingerprint": "dd2134cedcd856b8d093f419044ecef8e62344498e49a516125f53e70d4f33bd",
           "spec_material_hash": "fad07529d923c91fda83a4a010686adbffd828511b0244accafc3e98f0816c07"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment, build, or operational topology changed; existing claim remediation workflow remains local-first and offline",
+          "reason": "Re-verified OPERATIONS.md after v0.194.1 Dockerfile projection refresh",
           "reviewed_code_fingerprint": "a6c0a286200cc194a27d1e2ea651a0ec9dc5cd9c4e4b672c0aab12bce36c779a",
-          "reviewed_diff_fingerprint": "ee7a7bbc218d613bc1f19b431c122c3325438dcbb44eee4f0577fc7676c2b203",
+          "reviewed_diff_fingerprint": "dd2134cedcd856b8d093f419044ecef8e62344498e49a516125f53e70d4f33bd",
           "spec_material_hash": "46dfcf4ce66e2b0653e23c39160b3390f08db97c7ae875d7ab35da1a398fea7a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Denied claims explicitly emit authority_granted=false and confer zero mutation or workspace custody; read-access boundaries preserved",
+          "reason": "Re-verified SECURITY.md after v0.194.1 Dockerfile projection refresh",
           "reviewed_code_fingerprint": "a6c0a286200cc194a27d1e2ea651a0ec9dc5cd9c4e4b672c0aab12bce36c779a",
-          "reviewed_diff_fingerprint": "ee7a7bbc218d613bc1f19b431c122c3325438dcbb44eee4f0577fc7676c2b203",
+          "reviewed_diff_fingerprint": "dd2134cedcd856b8d093f419044ecef8e62344498e49a516125f53e70d4f33bd",
           "spec_material_hash": "22038c87194e9c106ebb8bc1a0dcf9f8e35c6e8fe599dac19f59993f584989fc"
         }
       ],
@@ -1183,7 +1188,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797517322Z"
+      "updated_at": "1797517586Z"
     },
     "trajectory": {
       "active_boundaries": [
