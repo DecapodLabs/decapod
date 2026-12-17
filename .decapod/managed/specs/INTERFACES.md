@@ -1,3 +1,9 @@
+## Multi-Org Cloud Tenancy Isolation & Two-Client Paginated Convergence Contracts (#1895)
+
+- **Core tenancy parity API (`src/decapod/core/cloud_tenancy_parity.rs`)**:
+  - Exports `CLOUD_TENANCY_PARITY_SCHEMA_VERSION` (`"decapod.cloud-tenancy-parity.v1"`), `TenantDatabaseBinding`, `PaginatedClientReadback`, `ServiceTransitionObservation`, `TenancyParityBlockerCode`, `CloudTenancyParityRequest`, `CloudTenancyParityVerdict`, and `evaluate_cloud_tenancy_parity(request)`.
+  - Separates configured vs effective backend, explicit Local history vs authorized hosted state, and `disposable_offline_parity_fixture` vs `authorized_hosted_execution` scope while proving independent multi-page (`pages_fetched >= 2`) readback convergence across two distinct clients/workspaces and service-transition outage/recovery continuity.
+
 ## Enterprise Auth & Read-Only Effective Config CLI, RPC, and Docs Contracts (#2483)
 
 - **CLI surfaces (`src/decapod/cli.rs::AuthCli`, `AuthCommand`, `ConfigCli`, `ConfigCommand`, `src/decapod/lib.rs::run_auth_command`, `run_config_command`)**:
@@ -3410,8 +3416,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `621c018971edabdf9f48db12c3406c16485f5c7a9aecceace3ed5222804a3959`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

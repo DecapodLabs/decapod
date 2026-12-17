@@ -1,3 +1,9 @@
+## Multi-Org Cloud Tenancy Isolation & Service-Transition Parity Verification (#1895)
+
+- **Integration & negative-control suite (`tests/cloud_tenancy_parity_1895.rs`)**:
+  - `multi_org_isolation_two_client_multipage_readback_and_outage_recovery_pass`: verifies two distinct organizations (`org_alpha` vs `org_beta`) on isolated namespaces, two distinct clients/workspaces reading 15 entities across 3 pages with exact revision/sequence/relationship/effect parity, outage-injected service transition with reconciled unknown outcome `op_a_015`, preserved claims, zero SQLite fallback, and explicit `disposable_offline_parity_fixture` scope.
+  - `cross_org_leak_sqlite_fallback_single_page_and_outage_regressions_fail_closed`: independently verifies fail-closed refusal on cross-org entity leaks, shared tenant namespaces, Local SQLite fallback during outage, single-page/truncated readback, lost acknowledged effects, duplicate effects, and unreconciled unknown outcomes.
+
 ## Linux OverlayFS Kernel Mount-ID Scratch Retirement Verification (#2396)
 
 - **Unit & negative-control suite (`src/decapod/core/workspace_gc/scratch_driver.rs`, `core::workspace_gc::scratch_driver::tests`)**:
@@ -3092,8 +3098,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `621c018971edabdf9f48db12c3406c16485f5c7a9aecceace3ed5222804a3959`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
