@@ -1248,6 +1248,22 @@
       "proof_refs": [
         ".decapod/managed/specs/ARCHITECTURE.md"
       ]
+    },
+    {
+      "id": "merge-scratch-82",
+      "summary": "Preserve the change and its original evidence while integrating the accepted OverlayFS scratch validation specifications.",
+      "input_digest": "sha256:93e6fc32741df047089f6fd4e58b1659849f64f3025455c33094612d87107451",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "merge-scratch-review-82",
+      "summary": "Bind the review to the integrated comparison after resolving the merge base.",
+      "input_digest": "sha256:6f7261c0e0625e469e47b477a1baf5d9ed869dde1e2c721c801acc312f569261",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
@@ -1291,34 +1307,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The source reader and task lease projection remain independent of the newly accepted enterprise authentication configuration.",
-          "reviewed_code_fingerprint": "281f8c2b76432c07d86c94a3af6167fad42e465964550cce6b726bb08598120b",
-          "reviewed_diff_fingerprint": "e9981dfb06bc3e939589dee886f7026ad8d6ca4ebe8e3220b2d3b48f677df2ca",
-          "spec_material_hash": "9b2e100790090503e41668b8858f11273668a76d66e6784c3542b63bdaf8fccb"
+          "reason": "The source reader and task lease projection remain independent of the newly accepted OverlayFS retirement configuration.",
+          "reviewed_code_fingerprint": "8fe9357b990a8473c49ce2c9a6212d742c147b87a3941950943b9d4ef83063e9",
+          "reviewed_diff_fingerprint": "aa3529259c0301d166fdc412582a8ecbb7ddaff6cab093128e05d14682f37e05",
+          "spec_material_hash": "08f28718694f5eb9c1fbee4589a94793273574f0f642d4647a0aee9cdec36bb9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Historical source and claim outputs retain their existing identities alongside the new read-only effective-config command.",
-          "reviewed_code_fingerprint": "281f8c2b76432c07d86c94a3af6167fad42e465964550cce6b726bb08598120b",
-          "reviewed_diff_fingerprint": "e9981dfb06bc3e939589dee886f7026ad8d6ca4ebe8e3220b2d3b48f677df2ca",
-          "spec_material_hash": "4db339eda714bf4ff2e4669d9fca269372197b32a7314b05d17b63da660058ff"
+          "reason": "Historical source and claim outputs retain their existing identities alongside the Linux scratch driver.",
+          "reviewed_code_fingerprint": "8fe9357b990a8473c49ce2c9a6212d742c147b87a3941950943b9d4ef83063e9",
+          "reviewed_diff_fingerprint": "aa3529259c0301d166fdc412582a8ecbb7ddaff6cab093128e05d14682f37e05",
+          "spec_material_hash": "f6c6c5ff79ec4e11506b33231ecd4d082c9c44a1b38f32ab544fb437b90676a7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Literal path reads and linked checkout recovery remain scoped to the observed commit and task lease after integrating enterprise authentication.",
-          "reviewed_code_fingerprint": "281f8c2b76432c07d86c94a3af6167fad42e465964550cce6b726bb08598120b",
-          "reviewed_diff_fingerprint": "e9981dfb06bc3e939589dee886f7026ad8d6ca4ebe8e3220b2d3b48f677df2ca",
+          "reason": "Literal path reads and linked checkout recovery remain scoped to the observed commit and task lease after integrating OverlayFS retirement.",
+          "reviewed_code_fingerprint": "8fe9357b990a8473c49ce2c9a6212d742c147b87a3941950943b9d4ef83063e9",
+          "reviewed_diff_fingerprint": "aa3529259c0301d166fdc412582a8ecbb7ddaff6cab093128e05d14682f37e05",
           "spec_material_hash": "53c5749c13dbc9812b514b1cce5acd7a0bdf99d8c6406a53edb8af08121021a9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Current provider identity and configuration cannot infer historical authorship or extend an expired lease.",
-          "reviewed_code_fingerprint": "281f8c2b76432c07d86c94a3af6167fad42e465964550cce6b726bb08598120b",
-          "reviewed_diff_fingerprint": "e9981dfb06bc3e939589dee886f7026ad8d6ca4ebe8e3220b2d3b48f677df2ca",
-          "spec_material_hash": "590089748eff6a57934c8cbb615fb6ff09a8b2a6d92089059bafb33193b3efae"
+          "reason": "A filesystem mount identifier cannot infer historical authorship or extend an expired lease.",
+          "reviewed_code_fingerprint": "8fe9357b990a8473c49ce2c9a6212d742c147b87a3941950943b9d4ef83063e9",
+          "reviewed_diff_fingerprint": "aa3529259c0301d166fdc412582a8ecbb7ddaff6cab093128e05d14682f37e05",
+          "spec_material_hash": "6af45846f4c740dd34f95fec7b774fac591491723b605a39fe13c297baddcd95"
         }
       ],
       "state": "APPROVED",
@@ -1329,14 +1345,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797492370Z"
+      "updated_at": "1797495586Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Read-only observations only. No task mutation, no new authorities or historical readiness."
       ],
-      "artifact_hash": "sha256:fb7e7a7f8155997e0966173c7cd9a136cb4f8b9243992e29735538bd4e075286",
+      "artifact_hash": "sha256:07e5be6bb654ece671c66d7cc39c7d348f9f77f90de9a75637759dcae6efe2aa",
       "checks": [
         {
           "name": "baseline_inherited_context",
@@ -1581,10 +1597,24 @@
             "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
             "kind": "trajectory_step_recorded",
             "sequence": 19
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:20",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 20
+          },
+          {
+            "detail": "trajectory:branch_01M9Z1ZX9NMN3B2X85N37KD27J",
+            "event_id": "event:21",
+            "intent_id": "intent:change_01M9Z1ZX55HCD3KK8VZTE78WA3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 21
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 19,
+        "next_sequence": 21,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9Z1ZX9NMN3B2X85N37KD27J": {
@@ -1907,6 +1937,40 @@
                 "sequence": 19,
                 "tool": "decapod workspace reconcile --base-branch master --dry-run",
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:20",
+                "observations": [
+                  "Merged accepted OverlayFS retirement base 7dcfa7dd00650875509a9f7d45159a129c765f39. Non-governance patch ID e10eabe1ccf5645bf11d610a0a10a59989b2c02b equals the prior branch patch. No fresh provider validation is claimed."
+                ],
+                "proof_refs": [
+                  "merge_patch_comparison"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 20,
+                "tool": "decapod workspace reconcile --base-branch master --dry-run",
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:21",
+                "observations": [
+                  "After integration the diff fingerprint changed. Re-reviewed the accepted OverlayFS retirement base 7dcfa7dd00650875509a9f7d45159a129c765f39. Non-governance patch ID e10eabe1ccf5645bf11d610a0a10a59989b2c02b equals the prior branch patch. No fresh provider validation is claimed."
+                ],
+                "proof_refs": [
+                  "merge_patch_comparison"
+                ],
+                "scope": [
+                  "Local source provenance and work-claim observations",
+                  "root"
+                ],
+                "sequence": 21,
+                "tool": "decapod workspace reconcile --base-branch master --dry-run",
+                "validation_findings": []
               }
             ]
           }
@@ -1926,6 +1990,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "After integration the diff fingerprint changed. Re-reviewed the accepted OverlayFS retirement base 7dcfa7dd00650875509a9f7d45159a129c765f39. Non-governance patch ID e10eabe1ccf5645bf11d610a0a10a59989b2c02b equals the prior branch patch. No fresh provider validation is claimed.",
         "After integration the diff fingerprint changed. Re-reviewed the accepted enterprise authentication base c55a780cc563c72efae937c7ec451ff6eff5ea91. Non-governance patch ID e10eabe1ccf5645bf11d610a0a10a59989b2c02b equals the prior branch patch. No fresh provider validation is claimed.",
         "All 65 focused cases passed. Preflight 49775075210 stopped on STALE_ACCEPTED_BASE after #2480 merged. Both branches' authored operations guidance retained, generated attestations refreshed and journal reconciled against 3f0b9be70ed97484b9a06d9b0ac62fde7b96e299.",
         "All four source-provenance regressions and 13 work-claim tests pass. Full observations 22/23 before matrix repair. Reused evidence-ref entries from #2469 at c84cbbe8, added source and decision coordinates, added actual task-only adapter coverage.",
@@ -1933,6 +1998,7 @@
         "Before the change, project-check returned publication_ready=false but all five command, check, phase and transition assertions failed against the resulting trajectory. It incorrectly declared a full validation and added publish.",
         "Before the reader correction both literal-path and message-boundary cases failed. Afterward all 26 observation tests passed, including both regressions, canonical receipts, cursor changes, CLI and RPC. The earlier failure is recorded in the previous trajectory steps.",
         "Final receipt test independently freezes the prior candidate, compares the recorded revision with the Git parent and reads the earlier tree without importing the later receipt. The focused native run disabled debug symbols and optimization for the application crate.",
+        "Merged accepted OverlayFS retirement base 7dcfa7dd00650875509a9f7d45159a129c765f39. Non-governance patch ID e10eabe1ccf5645bf11d610a0a10a59989b2c02b equals the prior branch patch. No fresh provider validation is claimed.",
         "Merged accepted enterprise authentication base c55a780cc563c72efae937c7ec451ff6eff5ea91. Non-governance patch ID e10eabe1ccf5645bf11d610a0a10a59989b2c02b equals the prior branch patch. No fresh provider validation is claimed.",
         "On 691d4dcca the CLI correctly returned expired for the cleared expired lease, contradicting the old unspecified expectation. The corrected regression compares persisted lifecycle and generation for expiry, the active peer and both explicit releases. The raw no-lifecycle fallback remains unchanged.",
         "On e9b7fbe, the work_claim_trajectory_is_scoped_to_observed_store regression returned run_01 instead of None in a second synthetic repository. Check canonical store identity before attaching the caller's run. Recheck concurrent reassignment with a deterministic second connection.",

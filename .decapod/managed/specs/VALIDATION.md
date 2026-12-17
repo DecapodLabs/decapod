@@ -1,3 +1,11 @@
+## Linux OverlayFS Kernel Mount-ID Scratch Retirement Verification (#2396)
+
+- **Unit & negative-control suite (`src/decapod/core/workspace_gc/scratch_driver.rs`, `core::workspace_gc::scratch_driver::tests`)**:
+  - `overlayfs_uniform_kernel_mount_id_retires_owned_scratch_cleanly`: verifies that when `LocalScratchDriver` refuses with `mount_crossing` on a genuine OverlayFS root whose entries share one kernel mount ID, `OverlayFsAwareScratchDriver` retires the owned directory through `dactyl_db::retire_owned_resource`, seals a `CompletedVerified` receipt with `independent_readback_performed == true`, and leaves the authorized root intact.
+  - `overlayfs_refuses_bind_mounted_file_with_distinct_mount_id`, `overlayfs_refuses_bind_mounted_subdirectory_with_distinct_mount_id`, `non_overlayfs_root_never_overrides_mount_crossing_refusal`, `overlayfs_fails_closed_when_kernel_mount_id_is_unavailable`, `overlayfs_preserves_git_lock_ownership_and_sidecar_mount_guards`, and `overlayfs_delete_refuses_toctou_mount_crossing_and_preserves_target`: negative controls verifying bind-mounted files, bind-mounted subdirectories, bind-mounted ownership sidecars, non-OverlayFS roots, missing kernel mount IDs, `.git` metadata, active locks, and TOCTOU delete-time mount swaps all remain strictly refused with disk state preserved.
+  - `real_local_scratch_driver_retires_ordinary_host_scratch_through_wrapper` and `rust_worker_leaves_registered_scratch_for_daemonless_reconciliation` (`src/decapod/core/validation_runtime/rust_worker.rs`): verify ordinary host scratch retirement and daemonless `RustWorkerScratch` reconciliation end-to-end.
+  - `linux_statx_reports_consistent_mount_id_across_dirs_and_files` (`#[cfg(target_os = "linux")]`): verifies live Linux `SYS_statx` UAPI layout (`size_of == 256`, `offset_of!(stx_mnt_id) == 144`) and consistent kernel mount IDs across directories and regular files on Linux CI runners (including Buildkite Hosted Agents on OverlayFS).
+
 ## Historical source and work-claim observations
 
 Source investigation regression cases in `tests/observability_projections.rs`
@@ -3103,8 +3111,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `281f8c2b76432c07d86c94a3af6167fad42e465964550cce6b726bb08598120b`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `8fe9357b990a8473c49ce2c9a6212d742c147b87a3941950943b9d4ef83063e9`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
