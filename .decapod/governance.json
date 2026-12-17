@@ -1113,6 +1113,11 @@
         "tests/unit/core/cloud_dpop_tests.rs",
         "tests/unit/core/container_signer_tests.rs"
       ]
+    },
+    {
+      "id": "chk-2041-merge-3cba60ee4",
+      "summary": "merge: reconcile origin/master (3cba60ee4c97) managed spec projections and governance journal",
+      "input_digest": "sha256:0b88b5a9f84a3889a66e01106b4159ebdbfbd989578b4f2e4672e396248d9d46"
     }
   ],
   "intents": {
