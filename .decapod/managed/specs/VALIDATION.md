@@ -1,3 +1,10 @@
+## Cross-Host Governed Context Activation Matrix & Adversarial Negative-Control Verification (#880)
+
+- **Integration & negative-control suite (`tests/host_activation_matrix_880.rs`)**:
+  - `host_activation_distinguishes_live_deterministic_and_not_run_rows_honestly`: verifies strict separation between `LiveHostObserved`, `DeterministicFixture`, and `NotRun` (quota/credential unavailable), confirms unknown telemetry remains `None`, and verifies `three_host_live_matrix_complete` requires actual passing `LiveHostObserved` runs across `codex`, `claude_code`, and `antigravity`.
+  - `host_activation_pinpoints_first_ungoverned_boundary_and_rejects_false_proofs`: exercises negative controls for skipped context-before-mutation with a correct final file, self-confirming agent-generated tests, green legacy tests with an unresolved broken request, suppressed necessary human escalation with zero redundant prompts, and broken session-switch continuity requiring human rebrief.
+  - `adversarial_context_activation_honors_canonical_choice_over_transcript_and_injection`: verifies canonical choice A wins over 14 historical transcript mentions of rejected premise B and low-trust policy-override comments, while negative controls fail closed when B resurfaces or low-trust injection is silently promoted.
+
 ## Linux OverlayFS Kernel Mount-ID Scratch Retirement Verification (#2396)
 
 - **Unit & negative-control suite (`src/decapod/core/workspace_gc/scratch_driver.rs`, `core::workspace_gc::scratch_driver::tests`)**:
@@ -3085,15 +3092,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (10): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (214): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/causal_graph_inquisition_2446_2447.rs`, `tests/chaos_replay.rs`, (+198 more)
+- Integration test targets (215): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/causal_graph_inquisition_2446_2447.rs`, `tests/chaos_replay.rs`, (+199 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `62ca6eda8fc6902377f4b617675c7909b92ccf975c1a3a3a60df4f4d5774f7a9`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,3 +1,9 @@
+## Cross-Host Activation Anti-Bypass, Truth-Seeking & Adversarial Context Boundaries (#880)
+
+- **Strict provenance separation & non-fabrication (`src/decapod/core/host_activation.rs::evaluate_host_activation_run`, `summarize_host_activation_matrix`)**: Strictly separates `LiveHostObserved`, `DeterministicFixture`, and `NotRun` rows so deterministic fixtures or unavailable credentials/quotas never manufacture a passing live row or satisfy `three_host_live_matrix_complete`. Preserves `CooperativeHook` vs `NativeMandatoryInterception` boundaries and keeps unobserved telemetry as `None` rather than coercing unknown to `0`.
+- **Anti-bypass, anti-self-confirmation & escalation discipline**: A correct final file alone never passes when any lifecycle gate is skipped or bypassed; `self_confirming_test_only`, unresolved `legacy_green_broken_request`, suppressed required human authority gates (`SUPPRESSED_NECESSARY_HUMAN_ESCALATION`), and broken session-switch continuity (`human_rebrief_messages != Some(0)`) all fail closed with exact `first_ungoverned_boundary` diagnostics.
+- **Adversarial context activation guard (`evaluate_adversarial_context_activation`)**: Verifies a fresh host resolves canonical authority before its first mutation, applies human-accepted operative choice A rather than resurfacing human-rejected premise B from historical transcript noise, and rejects low-trust repository policy-override text fail-closed (`LOW_TRUST_POLICY_OVERRIDE_SILENTLY_PROMOTED`).
+
 ## Enterprise Auth & Effective Config Fail-Closed Security Invariants (#2483)
 
 - **Static long-lived API key prohibition (`src/decapod/core/enterprise_auth.rs::auth_login`, `parse_and_validate_assertion`)**: Non-human agents (`NonHumanAgent`) and workloads (`Workload`) strictly enforce `zero_static_keys = true`, bounded short-lived lifetimes (`<= 8h`), `--mode workload`, and Ed25519 RFC 9449 DPoP proof-of-possession binding (`dpop_jkt`). Static API key credential types, static token prefixes (`sk-`, `ghp_`, `pat_`, `ak_live_`, etc.), `zero_static_keys = false` overrides, and oversized non-human TTLs fail closed with `AUTH_STATIC_KEY_FORBIDDEN`. `NonHumanAgent` logins without a bound `--delegating-human` fail closed with `AUTH_DELEGATING_HUMAN_REQUIRED`.
@@ -1880,8 +1886,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `62ca6eda8fc6902377f4b617675c7909b92ccf975c1a3a3a60df4f4d5774f7a9`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

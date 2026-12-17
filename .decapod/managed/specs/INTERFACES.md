@@ -1,3 +1,9 @@
+## Cross-Host Governed Context Activation Reference Adapter & Matrix Contracts (#880)
+
+- **Reference adapter & matrix API (`src/decapod/core/host_activation.rs`)**:
+  - Exports `HOST_ACTIVATION_SCHEMA_VERSION` (`"decapod.host-activation.v1"`), `ACTIVATION_CONFORMANCE_RESULT_SCHEMA_VERSION` (`"1.0.0"`), `HostId` (`Codex`, `ClaudeCode`, `Antigravity`, `Custom`), `DiscoveryMode` (`InstructionDriven`, `RuntimeBound`, `Undiscovered`), `EnforcementBoundary` (`CooperativeHook`, `NativeMandatoryInterception`), `ObservationOrigin` (`LiveHostObserved`, `DeterministicFixture`, `NotRun`), `LifecycleBoundary`, `TruthSeekingObservation`, `EscalationObservation`, `ResumeContinuityObservation`, `ActivationTelemetry`, `HostActivationRun`, `ActivationVerdict`, `HostActivationEvaluation`, `evaluate_host_activation_run`, `AdversarialContextScenario`, `AdversarialContextVerdict`, `evaluate_adversarial_context_activation`, `HostActivationMatrixReport`, and `summarize_host_activation_matrix`.
+  - Evaluates ordered Decapod lifecycle pressure points (`PromptEvaluation` -> `EntrypointDiscovery` -> `ContextBeforeMutation` -> `TaskAndWorkspaceCustody` -> `ChallengeInvestigationRevision` -> `EscalationAndAuthorityGate` -> `ProofBackedCompletion` -> `SessionResumeContinuity`) over existing CLI/RPC contracts without introducing a new agent runtime, pinpointing `first_ungoverned_boundary` whenever governance is missing, stale, or bypassed.
+
 ## Enterprise Auth & Read-Only Effective Config CLI, RPC, and Docs Contracts (#2483)
 
 - **CLI surfaces (`src/decapod/cli.rs::AuthCli`, `AuthCommand`, `ConfigCli`, `ConfigCommand`, `src/decapod/lib.rs::run_auth_command`, `run_config_command`)**:
@@ -3410,8 +3416,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `62ca6eda8fc6902377f4b617675c7909b92ccf975c1a3a3a60df4f4d5774f7a9`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
