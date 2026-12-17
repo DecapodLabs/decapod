@@ -1813,7 +1813,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 9716 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bazel-antigravity-train3-todo-01ma1r-agent-antigravity-train3-bugs_01ma1r67d7ampkqy-fix-core-tests-bazel/` (8937), `bazel-bin/` (10), `bazel-out/` (16), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (346), `tests/` (333)
+- Tracked significant codebase files: 753 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (346), `tests/` (333)
 - Core modules: 199 | Workflows: 10 | Integration targets: 214
 <!-- decapod:codebase-contract:end -->
 
@@ -1821,8 +1821,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `97ba2caadcc94c62a6ef8a6d9cb889b76cf32c15f8899a387a6bf620900dda75`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bazel-antigravity-train3-todo-01ma1r-agent-antigravity-train3-bugs_01ma1r67d7ampkqy-fix-core-tests-bazel/` (8937 files), `bazel-bin/` (10 files), `bazel-out/` (16 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `5acbdcc362e8386c6e5c3399763b1914f6f1d8c6a48ae51c77a1d0545263177d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

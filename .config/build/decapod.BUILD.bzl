@@ -223,6 +223,9 @@ def decapod_targets():
         name = "core_tests",
         timeout = "long",
         tags = ["exclusive"],
+        env = {
+            "RUST_TEST_THREADS": "1",
+        },
         crate_root = "tests/core/core.rs",
         srcs = ["tests/core/core.rs", "tests/datastore_encoding_compat_1937.rs", "tests/datastore_relational_compaction.rs", "tests/datastore_contract.rs", "tests/datastore_scope.rs", "tests/lease_fencing_consistency_1935.rs", "tests/crash_durability_1934.rs", "tests/derived_replay_1936.rs", "tests/kernel_workload_1938.rs"],
         edition = "2024",

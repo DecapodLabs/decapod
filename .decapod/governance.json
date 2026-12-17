@@ -1093,6 +1093,11 @@
       "id": "cp-2489-core-tests-bazel-fix",
       "summary": "Fix //:core_tests Bazel crate_root, exclusive timeout, runtime migration fixture data, and CWD-independent decapod binary resolution to unblock Tests (core 2/3) on PR #2489",
       "input_digest": "sha256:93bda49a8a1995d5e2e5565c905681f0abcfc7e7f18a7aa882e07f69b7f57c72"
+    },
+    {
+      "id": "cp-2489-core-tests-serial-threads",
+      "summary": "Serialize //:core_tests with RUST_TEST_THREADS=1 to eliminate intra-binary contention on kernel_workload_1938 and refresh specs cleanly without Bazel symlinks",
+      "input_digest": "sha256:b38843dfbeb6765295f936450ecf8ae419d5a364f81764decc4322d6765dd811"
     }
   ],
   "intents": {
@@ -1136,33 +1141,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architectural boundary or storage contract changed; only Bazel test target wiring and test binary lookup fixed",
-          "reviewed_code_fingerprint": "97ba2caadcc94c62a6ef8a6d9cb889b76cf32c15f8899a387a6bf620900dda75",
-          "reviewed_diff_fingerprint": "c6096fa7aeede5774827614d45ac4b9bc824ec4a267677317c9c18af4475cb43",
+          "reason": "No architectural boundary or storage contract changed; only Bazel core_tests thread serialization and clean spec fingerprint refresh",
+          "reviewed_code_fingerprint": "5acbdcc362e8386c6e5c3399763b1914f6f1d8c6a48ae51c77a1d0545263177d",
+          "reviewed_diff_fingerprint": "bde7a8bbf5ecc64330fa050bd31c0d1a6054a6e9e4b80cc955362912fddf085a",
           "spec_material_hash": "c79a309e6ba67bbf2088861c3211a6b10bdd831c02664d218379a1826c4facc4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "No public CLI, RPC, or API interface changed",
-          "reviewed_code_fingerprint": "97ba2caadcc94c62a6ef8a6d9cb889b76cf32c15f8899a387a6bf620900dda75",
-          "reviewed_diff_fingerprint": "c6096fa7aeede5774827614d45ac4b9bc824ec4a267677317c9c18af4475cb43",
+          "reviewed_code_fingerprint": "5acbdcc362e8386c6e5c3399763b1914f6f1d8c6a48ae51c77a1d0545263177d",
+          "reviewed_diff_fingerprint": "bde7a8bbf5ecc64330fa050bd31c0d1a6054a6e9e4b80cc955362912fddf085a",
           "spec_material_hash": "45f35d753a5a648faed28349606a56c3da0834931994f3860fb955e4ac208a22"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented core_tests crate_root, exclusive timeout, runtime migration fixture data, and CWD-safe binary lookup",
-          "reviewed_code_fingerprint": "97ba2caadcc94c62a6ef8a6d9cb889b76cf32c15f8899a387a6bf620900dda75",
-          "reviewed_diff_fingerprint": "c6096fa7aeede5774827614d45ac4b9bc824ec4a267677317c9c18af4475cb43",
-          "spec_material_hash": "67c87e3ccc3927f1f90b4e91e48adf05193a4fa47ff310a6200716147185c1a3"
+          "reason": "Documented RUST_TEST_THREADS=1 serialization for core_tests alongside crate_root, exclusive timeout, migration fixture data, and CWD-safe binary lookup",
+          "reviewed_code_fingerprint": "5acbdcc362e8386c6e5c3399763b1914f6f1d8c6a48ae51c77a1d0545263177d",
+          "reviewed_diff_fingerprint": "bde7a8bbf5ecc64330fa050bd31c0d1a6054a6e9e4b80cc955362912fddf085a",
+          "spec_material_hash": "162578a6c961b53ec6c1bbe79fa9a1cb4c6f2305da7ed9fdde8dd31bfa34821a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security, auth, or custody boundary changed; test binary resolution stays confined to Bazel runfiles/build outputs",
-          "reviewed_code_fingerprint": "97ba2caadcc94c62a6ef8a6d9cb889b76cf32c15f8899a387a6bf620900dda75",
-          "reviewed_diff_fingerprint": "c6096fa7aeede5774827614d45ac4b9bc824ec4a267677317c9c18af4475cb43",
+          "reason": "No security, auth, or custody boundary changed",
+          "reviewed_code_fingerprint": "5acbdcc362e8386c6e5c3399763b1914f6f1d8c6a48ae51c77a1d0545263177d",
+          "reviewed_diff_fingerprint": "bde7a8bbf5ecc64330fa050bd31c0d1a6054a6e9e4b80cc955362912fddf085a",
           "spec_material_hash": "22038c87194e9c106ebb8bc1a0dcf9f8e35c6e8fe599dac19f59993f584989fc"
         }
       ],
@@ -1174,7 +1179,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797505610Z"
+      "updated_at": "1797506771Z"
     },
     "trajectory": {
       "active_boundaries": [
