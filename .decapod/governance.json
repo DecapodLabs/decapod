@@ -1179,6 +1179,17 @@
         "docs/book/src/index.md",
         "docs/book/src/mental-model.md"
       ]
+    },
+    {
+      "id": "cp-pr2496-reconcile-master-v01941",
+      "summary": "Reconcile origin/master 20085bec8 (v0.194.1), refresh specs manifest under decapod v0.194.1, and rebind canonical spec reviews",
+      "input_digest": "sha256:9a0fbf603ddef267dedf06b683fe175917dfa6260074b4383c545a0130ab0960",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/SEMANTICS.md",
+        "docs/book/src/index.md",
+        "docs/book/src/mental-model.md"
+      ]
     }
   ],
   "intents": {
@@ -1222,33 +1233,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Scoped recovery of PR #2496 public docs (docs/book/src/index.md, docs/book/src/mental-model.md) and SEMANTICS.md prose; no changes to runtime code, architecture, interfaces, security, or operations contracts.",
-          "reviewed_code_fingerprint": "ddbf880906cee692352eebeecdd5ec99ab749f6b32f1359a3fee3aa4b1729d71",
-          "reviewed_diff_fingerprint": "64a32064736c423c79a1ddb145ee96bb48906a1428761a1b2b4837cae8af17f2",
+          "reason": "Rebound after reconciling origin/master 20085bec8 (PR #2498 and release v0.194.1) under decapod v0.194.1; candidate changes remain strictly scoped to PR #2496 public docs (index.md, mental-model.md), SEMANTICS.md prose, and refreshed manifest.",
+          "reviewed_code_fingerprint": "98b08d2223935943e9d5e12f88f9d0147a73009392b5fc2abb9279f6ff77cdf0",
+          "reviewed_diff_fingerprint": "a05e7050de8a82cbd75380da12034ac1bb8cc27fac9e05ddbbd076e600634853",
           "spec_material_hash": "c79a309e6ba67bbf2088861c3211a6b10bdd831c02664d218379a1826c4facc4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Scoped recovery of PR #2496 public docs (docs/book/src/index.md, docs/book/src/mental-model.md) and SEMANTICS.md prose; no changes to runtime code, architecture, interfaces, security, or operations contracts.",
-          "reviewed_code_fingerprint": "ddbf880906cee692352eebeecdd5ec99ab749f6b32f1359a3fee3aa4b1729d71",
-          "reviewed_diff_fingerprint": "64a32064736c423c79a1ddb145ee96bb48906a1428761a1b2b4837cae8af17f2",
+          "reason": "Rebound after reconciling origin/master 20085bec8 (PR #2498 and release v0.194.1) under decapod v0.194.1; candidate changes remain strictly scoped to PR #2496 public docs (index.md, mental-model.md), SEMANTICS.md prose, and refreshed manifest.",
+          "reviewed_code_fingerprint": "98b08d2223935943e9d5e12f88f9d0147a73009392b5fc2abb9279f6ff77cdf0",
+          "reviewed_diff_fingerprint": "a05e7050de8a82cbd75380da12034ac1bb8cc27fac9e05ddbbd076e600634853",
           "spec_material_hash": "45f35d753a5a648faed28349606a56c3da0834931994f3860fb955e4ac208a22"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Scoped recovery of PR #2496 public docs (docs/book/src/index.md, docs/book/src/mental-model.md) and SEMANTICS.md prose; no changes to runtime code, architecture, interfaces, security, or operations contracts.",
-          "reviewed_code_fingerprint": "ddbf880906cee692352eebeecdd5ec99ab749f6b32f1359a3fee3aa4b1729d71",
-          "reviewed_diff_fingerprint": "64a32064736c423c79a1ddb145ee96bb48906a1428761a1b2b4837cae8af17f2",
-          "spec_material_hash": "1936b49f09be21cac0c08a08be91d30901e80ef0f85785a470f886ef3ed20623"
+          "reason": "Rebound after reconciling origin/master 20085bec8 (PR #2498 and release v0.194.1) under decapod v0.194.1; candidate changes remain strictly scoped to PR #2496 public docs (index.md, mental-model.md), SEMANTICS.md prose, and refreshed manifest.",
+          "reviewed_code_fingerprint": "98b08d2223935943e9d5e12f88f9d0147a73009392b5fc2abb9279f6ff77cdf0",
+          "reviewed_diff_fingerprint": "a05e7050de8a82cbd75380da12034ac1bb8cc27fac9e05ddbbd076e600634853",
+          "spec_material_hash": "46dfcf4ce66e2b0653e23c39160b3390f08db97c7ae875d7ab35da1a398fea7a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Scoped recovery of PR #2496 public docs (docs/book/src/index.md, docs/book/src/mental-model.md) and SEMANTICS.md prose; no changes to runtime code, architecture, interfaces, security, or operations contracts.",
-          "reviewed_code_fingerprint": "ddbf880906cee692352eebeecdd5ec99ab749f6b32f1359a3fee3aa4b1729d71",
-          "reviewed_diff_fingerprint": "64a32064736c423c79a1ddb145ee96bb48906a1428761a1b2b4837cae8af17f2",
+          "reason": "Rebound after reconciling origin/master 20085bec8 (PR #2498 and release v0.194.1) under decapod v0.194.1; candidate changes remain strictly scoped to PR #2496 public docs (index.md, mental-model.md), SEMANTICS.md prose, and refreshed manifest.",
+          "reviewed_code_fingerprint": "98b08d2223935943e9d5e12f88f9d0147a73009392b5fc2abb9279f6ff77cdf0",
+          "reviewed_diff_fingerprint": "a05e7050de8a82cbd75380da12034ac1bb8cc27fac9e05ddbbd076e600634853",
           "spec_material_hash": "22038c87194e9c106ebb8bc1a0dcf9f8e35c6e8fe599dac19f59993f584989fc"
         }
       ],
@@ -1260,7 +1271,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797509705Z"
+      "updated_at": "1797518859Z"
     },
     "trajectory": {
       "active_boundaries": [
@@ -1271,7 +1282,7 @@
         "docs/book/src/index.md",
         "docs/book/src/mental-model.md"
       ],
-      "artifact_hash": "sha256:f25ac47933ef2004326cdb37c90b0295368f4b46998d3f174ca0fabd9cb27868",
+      "artifact_hash": "sha256:e4010e9f3cdfe125bd9b60e6814768cdbbe807843c7f7fa33c61ae9f6ca0e81a",
       "checks": [
         {
           "name": "docs_seo_syntax",
@@ -1280,9 +1291,13 @@
         {
           "name": "local_mdbook_build",
           "status": "unavailable"
+        },
+        {
+          "name": "pre_build_validate",
+          "status": "passed"
         }
       ],
-      "current_phase": "implementation",
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
@@ -1303,10 +1318,17 @@
             "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4": {
@@ -1328,18 +1350,36 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "loop:reconcile_v01941_master:1",
+                "custody_event_id": "event:5",
+                "observations": [],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  "docs/book/src/index.md",
+                  "docs/book/src/mental-model.md",
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
+        "decapod govern artifacts reconcile-merge",
         "decapod rpc --op specs.refresh",
+        "git merge --no-commit --no-ff origin/master",
         "python3 -m py_compile assets/tools/docs_seo.py"
       ],
       "destination": "pull request",
       "evidence": [
-        "Byte-for-byte parity verified for docs/book/src/index.md, docs/book/src/mental-model.md, and SEMANTICS.md authored section against PR #2496 commit 0e529a82741d37af273c6a3b8e1346b6d7ba9091; decapod rpc --op specs.refresh succeeded under v0.194.0."
+        "Byte-for-byte parity verified for docs/book/src/index.md, docs/book/src/mental-model.md, and SEMANTICS.md authored section against PR #2496 commit 0e529a82741d37af273c6a3b8e1346b6d7ba9091; decapod rpc --op specs.refresh succeeded under v0.194.0.",
+        "Reconciled origin/master 20085bec8 (PR #2498 + v0.194.1 release PR #2489) via decapod govern artifacts reconcile-merge and refreshed specs under official v0.194.1 binary; rebound all 4 canonical spec reviews."
       ],
       "inspected_files": [
         ".decapod/OVERRIDE.md",
@@ -1365,6 +1405,18 @@
           "status": "open",
           "trajectory_id": "branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
           "trigger": "human"
+        },
+        {
+          "attempt": 1,
+          "custody_event_id": "event:5",
+          "grader_result": "skipped",
+          "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
+          "loop_id": "reconcile_v01941_master",
+          "loop_type": "agent",
+          "mutation_proposal": "none",
+          "status": "open",
+          "trajectory_id": "branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
+          "trigger": "human"
         }
       ],
       "modified_files": [
@@ -1374,6 +1426,7 @@
         "docs/book/src/mental-model.md"
       ],
       "next_transitions": [
+        "Checkpoint merge commit, commit signed merge, verify checkpoints, and run plain decapod validate under v0.194.1",
         "Checkpoint staged material, commit signed candidate, verify checkpoints, and run plain decapod validate",
         "Refine plan and declare falsifiable checks"
       ],
@@ -1390,6 +1443,7 @@
       "task_id": "docs_01ma1vt3mf7en41m",
       "tool_calls": [],
       "unresolved_assumptions": [
+        "Full exact-candidate GitHub Actions validation under official decapod v0.194.1 remains pending plain decapod validate execution on the committed merge candidate.",
         "mdbook is not installed locally; full mdBook build and docs_seo.py execution plus all required source-CI gates remain pending exact-candidate decapod validate via GitHub Actions."
       ]
     }

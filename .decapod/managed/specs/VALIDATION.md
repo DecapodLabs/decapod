@@ -132,6 +132,7 @@ identity, and repair after the child exits.
 - `assets/tools/source_ci_profile.rs` (`core_tests_inputs`, `core_test_inputs`, `commands`) now includes all nine `//:core_tests` sources (`tests/core/core.rs`, `tests/crash_durability_1934.rs`, `tests/datastore_contract.rs`, `tests/datastore_encoding_compat_1937.rs`, `tests/datastore_relational_compaction.rs`, `tests/datastore_scope.rs`, `tests/derived_replay_1936.rs`, `tests/kernel_workload_1938.rs`, `tests/lease_fencing_consistency_1935.rs`) and its `compile_data` (`docs/datastore-v2/logical_contract_v1.json`, `docs/encoding-compatibility.md`, `tests/fixtures/migration/`), and wires `//:core_tests` into `selective-core-2` when `core_full` matches so datastore-contract-only edits cannot bypass required core verification.
 - Rebalanced the three core shards and three CLI shards by measured GitHub Actions runtimes (`49828708017`): moved `//:todo_enforcement` from overloaded `selective-core-1` to `selective-core-3` (retaining `//:group_broker`, `//:group_broker_strict`, and `//:validate_termination` on `selective-core-1`), and moved `//:entrypoint_correctness` and `//:infer_precision` from overloaded `selective-cli-2` (`438s` test CPU) into `selective-cli-1` (`59s` -> `242s`, reducing `selective-cli-2` to `256s`).
 - `tests/source_ci_profile_policy.rs` (`required_test_source_changes_retain_the_complete_owning_recipe`) enforces exact 12-target core shard completeness (including `//:core_tests` without drops or duplicates), exact 10-target CLI shard completeness, and explicit input selection for all nine `//:core_tests` files and compile-data inputs.
+- `.config/build/decapod.BUILD.bzl` (`rust_test(name = "core_tests")`) declares `crate_root = "tests/core/core.rs"`, `timeout = "long"`, `tags = ["exclusive"]`, `env = {"RUST_TEST_THREADS": "1"}`, and runtime `data = ["//:decapod"] + native.glob(["tests/fixtures/migration/**"])`, `tests/core/core.rs`, `tests/crash_durability_1934.rs`, `tests/datastore_encoding_compat_1937.rs`, and `tests/lease_fencing_consistency_1935.rs` resolve the `decapod` binary via `RUNFILES_DIR` / `current_exe().parent()` / canonicalized `CARGO_BIN_EXE_decapod` before `.current_dir(...)`, and `tests/crash_durability_1934.rs` sets `DECAPOD_CLAIM_AUTORUN=0` so `todo claim` does not spawn rootless container storage under `XDG_DATA_HOME/containers/storage` that blocks `build_lifecycle` cleanup—fixing every `Tests (core 2/3)` failure exposed on release PR `#2489`.
 
 ## `#1672` Hop 1 shard unbundling, `#1400` batch custody download & next-hop workflow digest verification
 
@@ -3091,7 +3092,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ddbf880906cee692352eebeecdd5ec99ab749f6b32f1359a3fee3aa4b1729d71`
+- Repository signal fingerprint: `98b08d2223935943e9d5e12f88f9d0147a73009392b5fc2abb9279f6ff77cdf0`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

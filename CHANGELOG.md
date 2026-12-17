@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.194.1](https://github.com/DecapodLabs/decapod/compare/v0.194.0...v0.194.1) - 2026-12-17
+
+### Added
+
+- *(auth,config)* add enterprise auth and read-only effective config ([#2483](https://github.com/DecapodLabs/decapod/pull/2483))
+
+### Fixed
+
+- *(test)* set DECAPOD_CLAIM_AUTORUN=0 in crash_durability_1934 fixture
+- *(bazel)* serialize core_tests via RUST_TEST_THREADS=1 and refresh specs cleanly
+- *(bazel)* set core_tests crate_root, migration fixture data, and CWD-safe binary lookup
+- *(workspace-gc)* verify Linux OverlayFS kernel mount IDs during scratch retirement ([#2396](https://github.com/DecapodLabs/decapod/pull/2396))
+
+### Other
+
+- *(governance)* rebind canonical spec reviews after #2490 merge ([#1672](https://github.com/DecapodLabs/decapod/pull/1672))
+- *(merge)* reconcile origin/master ([#2490](https://github.com/DecapodLabs/decapod/pull/2490)) into #1672 core/cli sharding PR
+- *(governance)* rebind canonical spec reviews against post-merge diff ([#1672](https://github.com/DecapodLabs/decapod/pull/1672))
+- *(governance)* rebind canonical spec reviews after merge ([#2396](https://github.com/DecapodLabs/decapod/pull/2396))
+- *(merge)* reconcile origin/master c55a780cc and rebind spec reviews ([#2396](https://github.com/DecapodLabs/decapod/pull/2396))
+- *(merge)* reconcile origin/master ([#2488](https://github.com/DecapodLabs/decapod/pull/2488)) into #1672 core/cli sharding candidate
+- *(specs)* refresh managed projections and spec reviews under decapod v0.194.0
+- *(profile)* add core_tests/datastore_contract selector coverage and rebalance core/cli shards ([#1672](https://github.com/DecapodLabs/decapod/pull/1672))
+
 ## [0.194.0](https://github.com/DecapodLabs/decapod/compare/v0.193.3...v0.194.0) - 2026-12-16
 
 ### Added

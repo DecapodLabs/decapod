@@ -132,6 +132,28 @@ fn find_in_path(binary: &str) -> PathBuf {
     panic!("could not find {binary} in PATH");
 }
 
+fn resolve_decapod_bin() -> PathBuf {
+    if let Ok(runfiles_dir) = std::env::var("RUNFILES_DIR") {
+        let path = Path::new(&runfiles_dir).join("_main").join("decapod");
+        if path.is_file() {
+            return path;
+        }
+    }
+    if let Some(parent) = std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(Path::to_path_buf))
+    {
+        let path = parent.join("decapod");
+        if path.is_file() {
+            return path;
+        }
+    }
+    let cargo_bin = env!("CARGO_BIN_EXE_decapod");
+    Path::new(cargo_bin)
+        .canonicalize()
+        .unwrap_or_else(|_| PathBuf::from(cargo_bin))
+}
+
 impl FencingHarness {
     fn new() -> Self {
         let temp = tempfile::tempdir().expect("tempdir");
@@ -334,7 +356,7 @@ impl FencingHarness {
         args: &[&str],
         extra: &[(&str, &str)],
     ) -> CmdResult {
-        let mut cmd = Command::new(env!("CARGO_BIN_EXE_decapod"));
+        let mut cmd = Command::new(resolve_decapod_bin());
         scrub_env(&mut cmd, Some(&self.home), Some(self.xdg_refs()));
         cmd.current_dir(dir)
             .args(args)
@@ -748,7 +770,8 @@ fn suspended_process_sigstop_sigcont_cannot_corrupt_reclaimed_custody() {
 
     // Child OS process claims as agent-a, signals ready_flag, waits for go_flag
     // (while suspended via SIGSTOP and resumed via SIGCONT), then tries heartbeat.
-    let bin = env!("CARGO_BIN_EXE_decapod");
+    let bin = resolve_decapod_bin();
+    let bin = bin.display();
     let script = format!(
         "set -e\n\
          \"{bin}\" todo claim --id \"{task_id}\" --lease-seconds 1 --format json >/dev/null\n\
@@ -1046,7 +1069,7 @@ fn duplicate_completion_race_across_competing_processes_admits_at_most_once() {
         let tid = task_b.clone();
         handles.push(std::thread::spawn(move || {
             b.wait();
-            let mut cmd = Command::new(env!("CARGO_BIN_EXE_decapod"));
+            let mut cmd = Command::new(resolve_decapod_bin());
             scrub_env(
                 &mut cmd,
                 Some(&home),
