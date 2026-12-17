@@ -1,3 +1,8 @@
+## Credential-Gated Cloud E2E Smoke & Zero-SQLite Guarantee Contracts (#2037)
+
+- **Core Cloud E2E verifier (`src/decapod/core/cloud_e2e_smoke.rs`)**:
+  - Exports `CLOUD_E2E_SMOKE_SCHEMA_VERSION` (`"decapod.cloud-e2e-smoke.v1"`), `DEFAULT_CLOUD_API_ORIGIN` (`"https://api.decapodlabs.ai"`), `CloudE2ePhase` (`init_cloud_backend | interactive_auth_and_activation | workspace_and_agent_init | cloud_todo_round_trip | workspace_ensure_cloud`), `ZeroSqliteAudit`, `CloudE2eStepObservation`, `CloudE2eDisposition` (`verified_live | skipped_missing_credentials | failed`), `CloudE2eBlockerCode`, `CloudE2eSmokeInput`, `CloudE2eSmokeReport`, `scan_forbidden_local_sqlite_files(repo_root)`, and `evaluate_cloud_e2e_smoke(input)`.
+
 ## Enterprise Auth & Read-Only Effective Config CLI, RPC, and Docs Contracts (#2483)
 
 - **CLI surfaces (`src/decapod/cli.rs::AuthCli`, `AuthCommand`, `ConfigCli`, `ConfigCommand`, `src/decapod/lib.rs::run_auth_command`, `run_config_command`)**:
@@ -3410,8 +3415,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `38d4a3b9841b37cf40b21a2bf1b610f474588f76aba02ecae0893604a354fa83`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -27,6 +27,7 @@ pub mod cloud_backend;
 pub mod cloud_client;
 pub mod cloud_context;
 pub mod cloud_dpop;
+pub mod cloud_e2e_smoke;
 pub mod cloud_mfa;
 pub mod cloud_observation;
 pub mod cloud_parity_matrix;
