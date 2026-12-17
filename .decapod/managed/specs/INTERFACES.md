@@ -1,3 +1,9 @@
+## Protected Remote Delivery Qualification Contracts (#2044)
+
+- **Core qualification API (`src/decapod/core/protected_remote_delivery.rs`)**:
+  - Exports `PROTECTED_REMOTE_DELIVERY_SCHEMA_VERSION` (`"decapod.protected-remote-delivery.v1"`), `AssuranceOutcome` (`verified | blocked | unmediated_external_action | not_observed | unsupported_not_run`), `MergeMethod` (`merge_commit | squash | rebase`), `RemoteOperationKind`, `CheckConclusion`, `DeliveryBlockerCode`, `DistinctDeliveryAssurances`, `ForgeProtectionProfile`, `ForgeObservedCheck`, `FourQuestionRemoteBinding`, `ProtectedRemoteDeliveryRequest`, `OperationEnforcementRecord`, `ProtectedRemoteDeliveryVerdict`, and `evaluate_protected_remote_delivery(request)`.
+  - Separates all five delivery assurances (`local_governed_transition`, `push_or_pr_publication`, `forge_required_checks`, `permitted_target_merge`, `deployed_or_released_outcome`), asserts `git_push_is_not_merged_completion = true` and `local_receipt_is_not_remote_completion = true`, emits a per-operation enforcement matrix (`DirectPushProtectedBranch`, `DirectPushUnprotectedBranch`, `PullRequestCreate`, `PullRequestMerge(MergeCommit | Squash | Rebase)`), binds a 64-hex SHA-256 `verdict_digest`, and reports `live_forge_qualification_status = "unsupported/not_run"` or `"unsupported/not_enforceable"` when live disposable forge execution is unavailable or the ruleset is agent-editable.
+
 ## Enterprise Auth & Read-Only Effective Config CLI, RPC, and Docs Contracts (#2483)
 
 - **CLI surfaces (`src/decapod/cli.rs::AuthCli`, `AuthCommand`, `ConfigCli`, `ConfigCommand`, `src/decapod/lib.rs::run_auth_command`, `run_config_command`)**:
@@ -3410,8 +3416,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `a49f395e245c1a737d0fb1ed65d77ad1c59228261761f12cf78a8636cd7a1cb4`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

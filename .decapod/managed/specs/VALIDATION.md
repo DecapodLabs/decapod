@@ -1,3 +1,9 @@
+## Protected Remote Delivery & Unmediated Git Bypass Verification (#2044)
+
+- **Disposable protected-remote & adversarial suite (`tests/protected_remote_delivery_2044.rs`)**:
+  - `two_clean_agents_real_protected_bare_remote_rejects_unmediated_bypass_and_admits_governed_merge`: provisions a real local bare Git remote with an independently enforced server-side `pre-receive` hook outside task clones blocking direct pushes to `refs/heads/master`; verifies Agent B's unmediated direct push is rejected with `REMOTE_RULESET_REJECTED` while `refs/heads/master` stays at `base_sha` and an unprotected `refs/heads/scratch/unmediated` push records `UnmediatedExternalAction` without satisfying `governed_protected_merge_satisfied`; verifies Agent A's governed work-branch push + trusted checks + mediated witness + authorized `Squash` merge satisfies `permitted_target_merge = Verified` with independent remote SHA readback while `deployed_or_released_outcome` remains `NotObserved` and offline live-forge status remains `"unsupported/not_run"`.
+  - `enumerated_negative_controls_block_remote_merge_or_mark_profile_unenforceable`: independently verifies all 11 negative controls (head drift, base drift, skipped required check, spoofed untrusted contributor check, unaccepted candidate test-plan change, disabled local hook + missing observed execution, advisory/local-hook check, green source checks with stale/missing mediated effect witness, agent-editable ruleset marking profile unenforceable, disallowed `Rebase` merge method, and PR creation alone never satisfying target merge).
+
 ## Linux OverlayFS Kernel Mount-ID Scratch Retirement Verification (#2396)
 
 - **Unit & negative-control suite (`src/decapod/core/workspace_gc/scratch_driver.rs`, `core::workspace_gc::scratch_driver::tests`)**:
@@ -3085,15 +3091,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (10): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (214): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/causal_graph_inquisition_2446_2447.rs`, `tests/chaos_replay.rs`, (+198 more)
+- Integration test targets (215): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/causal_graph_inquisition_2446_2447.rs`, `tests/chaos_replay.rs`, (+199 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `a49f395e245c1a737d0fb1ed65d77ad1c59228261761f12cf78a8636cd7a1cb4`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

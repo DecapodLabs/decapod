@@ -1,3 +1,10 @@
+## Protected Remote Delivery Anti-Bypass & Four-Question Publication Boundaries (#2044)
+
+- **Non-agent-editable remote protection & trusted producer enforcement (`src/decapod/core/protected_remote_delivery.rs`)**:
+  - Refuses to treat agent-editable rulesets (`ProfileUnenforceableOrAgentEditable`), advisory comments/README checklists/local git hooks (`AdvisoryOrLocalHookNotRemoteEnforcement`), untrusted/spoofed contributor status checks (`UntrustedOrSpoofedCheckProducer`), missing observed execution (`ObservedExecutionMissing`), direct pushes (`DirectPushToProtectedTargetBlocked`), or unmediated Git operations (`UnmediatedGitBypassNotGovernedCompletion`) as governed protected-target completion.
+  - Enforces exact `(current_head_sha, current_base_sha, accepted_policy_digest)` applicability (`HeadShaDrifted`, `BaseShaDrifted`, `AcceptedPolicyDigestDrifted`), rejects unaccepted candidate test-plan edits (`CandidateTestPlanUnaccepted`), and binds publication to current four-question epochs (`FourQuestionEpochDrift`) plus required mediated-effect witnesses (`MediatedEffectEvidenceMissingOrStale`) so green source checks alone never authorize completion when mediated effect custody is missing or stale.
+  - Explicitly qualifies external override/bypass boundaries (repository admins, compromised forge credentials, disabled rulesets, unprotected scratch refs) instead of claiming universal unbypassability.
+
 ## Enterprise Auth & Effective Config Fail-Closed Security Invariants (#2483)
 
 - **Static long-lived API key prohibition (`src/decapod/core/enterprise_auth.rs::auth_login`, `parse_and_validate_assertion`)**: Non-human agents (`NonHumanAgent`) and workloads (`Workload`) strictly enforce `zero_static_keys = true`, bounded short-lived lifetimes (`<= 8h`), `--mode workload`, and Ed25519 RFC 9449 DPoP proof-of-possession binding (`dpop_jkt`). Static API key credential types, static token prefixes (`sk-`, `ghp_`, `pat_`, `ak_live_`, etc.), `zero_static_keys = false` overrides, and oversized non-human TTLs fail closed with `AUTH_STATIC_KEY_FORBIDDEN`. `NonHumanAgent` logins without a bound `--delegating-human` fail closed with `AUTH_DELEGATING_HUMAN_REQUIRED`.
@@ -1880,8 +1887,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `a49f395e245c1a737d0fb1ed65d77ad1c59228261761f12cf78a8636cd7a1cb4`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
