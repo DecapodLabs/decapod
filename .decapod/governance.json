@@ -1090,6 +1090,11 @@
       "id": "chk-1672-refresh-0194",
       "summary": "Refresh .decapod/managed projections and canonical spec reviews under decapod v0.194.0",
       "input_digest": "sha256:766449abb1de4822bbbac47282db5d902beaf60e888ddb7c91a9dc87c58056d8"
+    },
+    {
+      "id": "chk-1672-merge-c55a780cc",
+      "summary": "Merge origin/master (#2488) and rebind 0.194.0 projections and canonical spec reviews for #1672",
+      "input_digest": "sha256:b49ef8d0d4b8dbe1159828ab2f5c35b3ff39ebc7889dd056e90a1cd2916e191f"
     }
   ],
   "intents": {
@@ -1133,34 +1138,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architectural boundary or crate module changes; #1672 modifies only CI test-input selector closure and core/cli shard distribution in assets/tools/source_ci_profile.rs (rebound after 0.194.0 projection refresh).",
-          "reviewed_code_fingerprint": "4d7251b7adbaed6a5e054f88eafe5f8699247cff189970f207630898ff23560a",
-          "reviewed_diff_fingerprint": "4aae70aec8c73fe3dee87acdd733e1a39eee8f35a7910242f3d24a65820b23ca",
-          "spec_material_hash": "e76b0af4e24136fe2753c3c82f53ef9648ce41a4d7b430fd1788a66aae514609"
+          "reason": "No architectural boundary or crate module changes beyond merged origin/master (#2488); #1672 modifies only CI test-input selector closure and core/cli shard distribution in assets/tools/source_ci_profile.rs.",
+          "reviewed_code_fingerprint": "4fe1d783d4a0a0e164cedca18d66482d4838f7c1af399cedfbe128e6cc8c41af",
+          "reviewed_diff_fingerprint": "2b1c6e2c8a306e47c929e70c755a83e9ba369f4d6e0f1ad68a027312c0b8c81f",
+          "spec_material_hash": "27fe176c84a274935b5d52146c84cbe5d80cad473211a58c69cf6bffda74dfce"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No CLI, RPC, schema, or public Rust API surface changed; existing selective-core-1..3 and selective-cli-1..3 check IDs remain stable (rebound after 0.194.0 projection refresh).",
-          "reviewed_code_fingerprint": "4d7251b7adbaed6a5e054f88eafe5f8699247cff189970f207630898ff23560a",
-          "reviewed_diff_fingerprint": "4aae70aec8c73fe3dee87acdd733e1a39eee8f35a7910242f3d24a65820b23ca",
-          "spec_material_hash": "a9d94b0acdeb6622f1b69efd71cc0536586da99191c275fad27e7df6b0f406a2"
+          "reason": "No CLI, RPC, schema, or public Rust API surface changed beyond merged origin/master (#2488); selective-core-1..3 and selective-cli-1..3 check IDs remain stable.",
+          "reviewed_code_fingerprint": "4fe1d783d4a0a0e164cedca18d66482d4838f7c1af399cedfbe128e6cc8c41af",
+          "reviewed_diff_fingerprint": "2b1c6e2c8a306e47c929e70c755a83e9ba369f4d6e0f1ad68a027312c0b8c81f",
+          "spec_material_hash": "126745cdeb6d7e5c13c36f38e91c504c28582d85a1474bd2e200782870813a37"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented complete //:core_tests selector closure (tests/datastore_contract.rs and durability/fencing suites) and rebalanced 3-way core/cli shard inventory for #1672 (rebound after 0.194.0 projection refresh).",
-          "reviewed_code_fingerprint": "4d7251b7adbaed6a5e054f88eafe5f8699247cff189970f207630898ff23560a",
-          "reviewed_diff_fingerprint": "4aae70aec8c73fe3dee87acdd733e1a39eee8f35a7910242f3d24a65820b23ca",
+          "reason": "Preserved #2488 prose and documented complete //:core_tests selector closure (tests/datastore_contract.rs and durability/fencing suites) plus rebalanced 3-way core/cli shard inventory for #1672.",
+          "reviewed_code_fingerprint": "4fe1d783d4a0a0e164cedca18d66482d4838f7c1af399cedfbe128e6cc8c41af",
+          "reviewed_diff_fingerprint": "2b1c6e2c8a306e47c929e70c755a83e9ba369f4d6e0f1ad68a027312c0b8c81f",
           "spec_material_hash": "1936b49f09be21cac0c08a08be91d30901e80ef0f85785a470f886ef3ed20623"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security, auth, custody, or confinement boundary changed; reviewed_sources_digest reconciled explicitly after source_ci_profile.rs update (rebound after 0.194.0 projection refresh).",
-          "reviewed_code_fingerprint": "4d7251b7adbaed6a5e054f88eafe5f8699247cff189970f207630898ff23560a",
-          "reviewed_diff_fingerprint": "4aae70aec8c73fe3dee87acdd733e1a39eee8f35a7910242f3d24a65820b23ca",
-          "spec_material_hash": "005abe14396baad3d6d9c9269b7fc03301a1cfef7db4e85e414d448abe31854f"
+          "reason": "No security, auth, custody, or confinement boundary changed beyond merged origin/master (#2488); reviewed_sources_digest reconciled explicitly after source_ci_profile.rs update.",
+          "reviewed_code_fingerprint": "4fe1d783d4a0a0e164cedca18d66482d4838f7c1af399cedfbe128e6cc8c41af",
+          "reviewed_diff_fingerprint": "2b1c6e2c8a306e47c929e70c755a83e9ba369f4d6e0f1ad68a027312c0b8c81f",
+          "spec_material_hash": "41c0d000e2920051ac561d0ecb8a2f8fe9ee6accba9cea38227fd43354cc4fe3"
         }
       ],
       "state": "APPROVED",
@@ -1171,7 +1176,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797486048Z"
+      "updated_at": "1797486457Z"
     },
     "trajectory": {
       "active_boundaries": [

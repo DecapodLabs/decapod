@@ -1,3 +1,12 @@
+## Enterprise Workforce & Non-Human Agent Authentication and Read-Only Effective Config (#2483)
+
+Provides vendor-neutral enterprise workforce and non-human agent authentication (`decapod auth`) alongside a thin, strictly read-only effective runtime configuration view (`decapod config effective`) so operators and coding agents running Decapod gain cryptographic principal identity, instant revocation enforcement, and visibility into active repository and backend policy without turning Decapod into an administrative console:
+
+- **Cryptographic workforce & workload identity (`src/decapod/core/enterprise_auth.rs`, `decapod auth`)**: Supports human workforce authentication (OIDC/SAML PKCE and device flows) and short-lived non-human agent/workload credentials (OIDC/SPIFFE/X.509 bound with RFC 9449 Ed25519 DPoP proof-of-possession), strictly enforcing `zero_static_keys = true` and rejecting static long-lived API keys (`AUTH_STATIC_KEY_FORBIDDEN`).
+- **AAL2 step-up & fail-closed revocation custody**: Provides bounded AAL1-to-AAL2 step-up elevation (`decapod auth step-up`), fail-closed principal and delegating-human/SCIM revocation epoch verification (`decapod auth verify-revocation`, rejecting advanced epochs with `AUTH_PRINCIPAL_REVOKED` and immediately invalidating local custody), and mode-`0600` outside-repository session storage.
+- **Strictly read-only effective configuration (`decapod config effective`, RPC `config.effective`)**: Merges local `.decapod/config.toml` with optional authenticated remote effective-policy snapshots into a single non-secret `decapod.effective-config.v1` envelope reporting backend mode (`local | remote`), principal role/AAL, delivery policy mode (`observe_only | operator_governed_execute | autonomous_hook_delivery`), egress/PII guard posture, non-secret `decapod.secret.ref.v1` slot names only, and explicit `observed | unobserved | unavailable` honesty without exposing administrative org/billing/IdP mutations.
+- **Offline local-first preservation**: Local-mode repositories continue operating with zero account requirement, zero network egress, and physical zero-write invariance across read-only `auth status`, `auth whoami`, and `config effective` CLI and RPC surfaces.
+
 ## Bound MCP schema discovery (#2033)
 
 A host may request only the known tool schemas relevant to its current task.
@@ -1804,16 +1813,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 750 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (344), `tests/` (332)
-- Core modules: 198 | Workflows: 10 | Integration targets: 213
+- Tracked significant codebase files: 752 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (345), `tests/` (333)
+- Core modules: 199 | Workflows: 10 | Integration targets: 214
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4d7251b7adbaed6a5e054f88eafe5f8699247cff189970f207630898ff23560a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (344 files), `tests/` (332 files)
+- Repository signal fingerprint: `4fe1d783d4a0a0e164cedca18d66482d4838f7c1af399cedfbe128e6cc8c41af`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (345 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
