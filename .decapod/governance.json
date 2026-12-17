@@ -1150,6 +1150,17 @@
         ".decapod/managed/.manifest.json",
         ".decapod/managed/specs/OPERATIONS.md"
       ]
+    },
+    {
+      "id": "rebind-spec-reviews-3cba60ee4",
+      "summary": "Rebind canonical spec reviews against post-merge origin/master 3cba60ee4 diff fingerprint (#2487)",
+      "input_digest": "sha256:e7394523920f6564d7ee44c47c0da18eb82051ab69a3c47eea9a0ec56c17bf93",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     }
   ],
   "intents": {
@@ -1197,33 +1208,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented MUSL_TIMEOUT_WORKFLOW_DIGEST in reviewed_next_hop_workflow_digests and SourceInventory::consumer_proof plus Step-2 fixture regression coverage (#2487; post-merge candidate bound to origin/master 7dcfa7dd0).",
-          "reviewed_code_fingerprint": "dc675bc1df79871328d21337739e0ef4ea10e5977e8d264f71b1a578c6303f6f",
-          "reviewed_diff_fingerprint": "6abfa460868a72b557b27ba707aaf8e611d92892a0d6a97ef4be26a19f81fa85",
+          "reason": "Documented MUSL_TIMEOUT_WORKFLOW_DIGEST in reviewed_next_hop_workflow_digests and SourceInventory::consumer_proof plus Step-2 fixture regression coverage (#2487; post-merge candidate bound to origin/master 3cba60ee4).",
+          "reviewed_code_fingerprint": "653ffdec558676f33aff1f918cc98d1cd71cdab9c311b884ce97a59db32e638c",
+          "reviewed_diff_fingerprint": "7324915b9d5837338fb74cbd99a7a637161913e14ec2022aae327d6d6b3698d1",
           "spec_material_hash": "44469383f323bc4c04073e74c29bf83ca062f507506892caa8f82f402e620001"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented readiness_profile::MUSL_TIMEOUT_WORKFLOW_DIGEST, reviewed_next_hop_workflow_digests admission, ConsumerProof::Separate preservation, and zero CLI/RPC schema changes (#2487; post-merge candidate bound to origin/master 7dcfa7dd0).",
-          "reviewed_code_fingerprint": "dc675bc1df79871328d21337739e0ef4ea10e5977e8d264f71b1a578c6303f6f",
-          "reviewed_diff_fingerprint": "6abfa460868a72b557b27ba707aaf8e611d92892a0d6a97ef4be26a19f81fa85",
+          "reason": "Documented readiness_profile::MUSL_TIMEOUT_WORKFLOW_DIGEST, reviewed_next_hop_workflow_digests admission, ConsumerProof::Separate preservation, and zero CLI/RPC schema changes (#2487; post-merge candidate bound to origin/master 3cba60ee4).",
+          "reviewed_code_fingerprint": "653ffdec558676f33aff1f918cc98d1cd71cdab9c311b884ce97a59db32e638c",
+          "reviewed_diff_fingerprint": "7324915b9d5837338fb74cbd99a7a637161913e14ec2022aae327d6d6b3698d1",
           "spec_material_hash": "c4b12cf42af91c3fb870577b061695e9e32bfb71986b0e4f779aeba2f9561803"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented observed v0.194.0 musl-publication 20m timeout ceiling, Step-1 controller admission digest, and pending Step-2 workflow activation boundary (#2487; post-merge candidate bound to origin/master 7dcfa7dd0).",
-          "reviewed_code_fingerprint": "dc675bc1df79871328d21337739e0ef4ea10e5977e8d264f71b1a578c6303f6f",
-          "reviewed_diff_fingerprint": "6abfa460868a72b557b27ba707aaf8e611d92892a0d6a97ef4be26a19f81fa85",
-          "spec_material_hash": "b7ce2915024414cad938b5d7be137a864e5fe7b22b91ce95f8203d0e4ff561a4"
+          "reason": "Documented observed v0.194.0 musl-publication 20m timeout ceiling, Step-1 controller admission digest, and pending Step-2 workflow activation boundary (#2487; post-merge candidate bound to origin/master 3cba60ee4).",
+          "reviewed_code_fingerprint": "653ffdec558676f33aff1f918cc98d1cd71cdab9c311b884ce97a59db32e638c",
+          "reviewed_diff_fingerprint": "7324915b9d5837338fb74cbd99a7a637161913e14ec2022aae327d6d6b3698d1",
+          "spec_material_hash": "294412c991963077273dae0709000b1f32f71e33ab1070a2e3c41cc4f9a45232"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Step-1 admits only one exact path-bound SHA-256 workflow digest raising musl-publication timeout-minutes from 20 to 40; .github/workflows/ci.yml is untouched, zero checks or permissions are weakened, and unreviewed workflows or cross-path digests still fail closed with ControllerContractUnsupported (post-merge candidate bound to origin/master 7dcfa7dd0).",
-          "reviewed_code_fingerprint": "dc675bc1df79871328d21337739e0ef4ea10e5977e8d264f71b1a578c6303f6f",
-          "reviewed_diff_fingerprint": "6abfa460868a72b557b27ba707aaf8e611d92892a0d6a97ef4be26a19f81fa85",
+          "reason": "Step-1 admits only one exact path-bound SHA-256 workflow digest raising musl-publication timeout-minutes from 20 to 40; .github/workflows/ci.yml is untouched, zero checks or permissions are weakened, and unreviewed workflows or cross-path digests still fail closed with ControllerContractUnsupported (post-merge candidate bound to origin/master 3cba60ee4).",
+          "reviewed_code_fingerprint": "653ffdec558676f33aff1f918cc98d1cd71cdab9c311b884ce97a59db32e638c",
+          "reviewed_diff_fingerprint": "7324915b9d5837338fb74cbd99a7a637161913e14ec2022aae327d6d6b3698d1",
           "spec_material_hash": "22038c87194e9c106ebb8bc1a0dcf9f8e35c6e8fe599dac19f59993f584989fc"
         }
       ],
@@ -1235,7 +1246,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797493009Z"
+      "updated_at": "1797499370Z"
     },
     "trajectory": {
       "active_boundaries": [
