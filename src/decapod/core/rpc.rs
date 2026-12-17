@@ -675,6 +675,9 @@ pub struct ConfigEffectiveParams {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ActionAdmitParams {
+    /// Optional repository-signed instruction. It may narrow but cannot admit a forbidden action.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub assignment: Option<crate::core::action_admission::SignedAssignment>,
     pub request: crate::core::action_admission::ActionAdmissionRequest,
     /// Optional caller-supplied policy for explicit simulated/dry-run evaluation only.
     /// Omit to run authoritative kernel-derived policy, custody, and durable replay.

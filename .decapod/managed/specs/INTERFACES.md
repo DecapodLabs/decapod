@@ -427,6 +427,50 @@ or zero floor leaves the check disabled.
 - **CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds `decapod init --security-profile <cooperative|host_mediated|oci_confined>` and `decapod action <matrix|status|audit|write|exec>`. `decapod action write` and `decapod action exec` execute the exact authoritative three-step kernel pipeline (`admit_action_authoritative` -> `execute_admitted_action_confined` -> `reconcile_action_effect_authoritative`) with governance-root session fallback across worktrees.
 - **RPC & capabilities (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`)**: Exposes read-only `action.status` and `action.audit` alongside `action.matrix`, `action.admit`, `action.execute_confined`, and `action.reconcile`; registers all six operations in `static_capabilities()`, populates `ContextCapsule.security` in `agent.init` / `context.resolve`, attaches `OrientationPacket.security` in `infer orientation`, and keeps `docs/agent/{command-contracts,config-schema,api-index,payload-examples,error-recovery,state-model}.md` synchronized via `decapod docs build`.
 
+The local action receipt payload may include `execution_ref` with
+`schema_version = decapod.action.execution_ref.v1`. The reference carries
+`org_id`, `repo_id`, `task_id`, `principal_id`, `operation_id`, `action_class`,
+`admission_id`, `admitted_digest`, `witness_id`, `witness_digest`,
+`receipt_digest` and `effect_digest` as strings. The integers `task_revision`,
+`custody_generation` and `executed_at_epoch` (seconds) describe that
+operation at execution. Consumers must verify the envelope and match the
+stream, attempt ID, generation, admission and effect digests before following
+the reference. Missing, older, rejected or contradictory observations cannot
+supply a verified link. The envelope attempt ID denotes an operation within
+a lease. One lease may span multiple operations.
+
+Authoritative `action.admit` accepts an optional `assignment` object with
+`assignment_id`, `base_commit`, `instruction_ref`, `instruction_version`
+and `approval`. Both identifiers are 1–256 ASCII letters, digits or
+`._:-`. The base is the exact accepted commit. The positive integer version
+identifies the referenced document. The caller supplies the original words
+as `request.stated_purpose`, within existing length and secret checks.
+Version 1 permits exactly one repository-relative workspace write.
+
+The subject is a compact UTF-8 JSON array in this order.
+
+```text
+["decapod.action-assignment.v1",assignment_id,org_id,repo_id,base_commit,task_id,task_revision,assignee_id,"workspace_write",canonical_target,instruction_ref,instruction_version,instruction_digest]
+```
+
+Use positive JSON integers for both revisions. All other values are strings.
+`instruction_digest` is `sha256:` followed by lowercase hex over the exact
+UTF-8 words. Set `transition_id` to lowercase SHA-256 hex of the subject
+bytes and `operation_id` to `assignment-` followed by that ID.
+The approval object contains `schema`, `key_id`, `transition_id`, `issued_at`,
+`expires_at` and `signature`. The Ed25519 signature covers the compact JSON
+array of the first five values in that order. Use schema
+`decapod.action-assignment-approval.v1`, integer Unix seconds and hex
+signature bytes. Signatures are valid from issuance until expiry, exclusive,
+for at most 24 hours. A new nonce cannot reuse the same assignment.
+
+The optional `execution_ref.assignment_ref` includes the subject schema as
+`schema_version`, `transition_id`, `base_commit`, `instruction_digest`,
+`instruction_version`, `key_id`, `issued_at`, `expires_at`,
+`verification_key_digest` and `signature_digest`. The last two are prefixed
+SHA-256 digests of decoded key and signature bytes. A claimed operation ID
+on its own supplies no assignment evidence.
+
 ## Remote validation provider text (#2058)
 
 The text output of `decapod validate` names the configured remote preflight
@@ -3410,8 +3454,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8eeb29cf31b41e4f5da5744fee541f7d0110056f15d94207078cc4e6df5cabb6`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `0cb367701d909025c970e40ce555b6550d3e009ec868c6f5ae6d9a5d2b869106`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

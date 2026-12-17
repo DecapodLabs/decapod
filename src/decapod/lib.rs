@@ -22750,6 +22750,12 @@ mod rpc_handlers {
             })?;
         let ambient_env: std::collections::BTreeMap<String, String> = std::env::vars().collect();
         let now_epoch = now_epoch_secs();
+        if params.assignment.is_some() && params.policy.is_some() {
+            return Err(error::DecapodError::ValidationError(
+                "ACTION_ASSIGNMENT_UNTRUSTED: simulated policy cannot consume a signed assignment"
+                    .into(),
+            ));
+        }
         let decision = match params.policy {
             Some(caller_policy) => {
                 if params.require_authoritative {
@@ -22777,8 +22783,9 @@ mod rpc_handlers {
                     task_id: params.task_id.clone(),
                     now_epoch,
                 };
-                crate::core::action_admission::admit_action_authoritative(
+                crate::core::action_admission::admit_with_assignment(
                     &kernel_ctx,
+                    params.assignment.as_ref(),
                     &params.request,
                     &ambient_env,
                 )?
