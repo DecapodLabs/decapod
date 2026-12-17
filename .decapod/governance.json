@@ -1141,6 +1141,15 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "reconcile-origin-master-3cba60ee4",
+      "summary": "Reconcile origin/master 3cba60ee4 (PR #2491) and refresh v0.194.0 specs (#2487)",
+      "input_digest": "sha256:98950d117ee759da8f28bbd9068adc2e9ddea9c5c957121be59b1b214306b989",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/OPERATIONS.md"
+      ]
     }
   ],
   "intents": {
