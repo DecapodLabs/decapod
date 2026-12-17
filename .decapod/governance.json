@@ -1162,6 +1162,11 @@
       "id": "chk_2069_rerun_http_status",
       "summary": "Classify transient/rejection HTTP status codes in OfficialCli::execute_github_rerun without leaking response bodies and update INTERFACES spec",
       "input_digest": "sha256:0b4af8343e04a81798d6b5a8262da9d02cea1dacfe00ee64691316f8e9548e28"
+    },
+    {
+      "id": "chk_2069_rerun_http_status_reviews",
+      "summary": "Rebind canonical spec reviews for #2069 rerun HTTP status classification commit 8e3bd317d",
+      "input_digest": "sha256:0b4af8343e04a81798d6b5a8262da9d02cea1dacfe00ee64691316f8e9548e28"
     }
   ],
   "intents": {
