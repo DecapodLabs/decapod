@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3f0b9be70ed97484b9a06d9b0ac62fde7b96e299",
+    "accepted_commit": "65714c8f75bc9f54af26030882ff8e5669b88a44",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -183,6 +183,11 @@
       "claim:claim:step2-wave2-workflow-activations": {
         "falsifier": "Any activated workflow digest drifts from v0.193.1 admissions, reviewed_sources_digest mismatches discovered sources, or release/integration/carrier policy tests fail.",
         "statement": "Activated #2159 release.yml ubuntu-22.04 + GLIBC_2.36 Debian 12 smoke test, #2314 Bash 3.2-safe source-ci-profile base guard, and #2064/#2071 ci.yml --retry-all-errors + attempt-scoped integration artifacts match v0.193.1 controller digests and pass all policy tests.",
+        "status": "open"
+      },
+      "claim:claim:train2-7prs-and-release-v3": {
+        "falsifier": "Any merged PR commit is dropped, pre-build-validate or verify-checkpoints fails, docs/agent or logical_contract_v1.json drifts, or full decapod validate under v0.193.3 fails.",
+        "statement": "Consolidated Train 2 preserves every commit across #2426, #2467, #2468, #2469, #2471, #2472, and #2473, activates v0.193.3-admitted release.yml V3 QEMU arm64 setup (#2159), reconciles logical_contract_v1.json and command-contracts.md, and passes full GitHub Actions validation under decapod v0.193.3.",
         "status": "open"
       },
       "claim:committed-scope-enforcement": {
@@ -1061,203 +1066,53 @@
     }
   },
   "change": {
-    "id": "change_01M9Z8D4774PR2JFTS6HBVYR7X",
-    "base_commit": "3f0b9be70ed97484b9a06d9b0ac62fde7b96e299",
+    "id": "change_01MA12ZAQ92M58HH78CE6ZPVXE",
+    "base_commit": "65714c8f75bc9f54af26030882ff8e5669b88a44",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:train2-7prs-and-release-v3": {
-      "statement": "Consolidated Train 2 preserves every commit across #2426, #2467, #2468, #2469, #2471, #2472, and #2473, activates v0.193.3-admitted release.yml V3 QEMU arm64 setup (#2159), reconciles logical_contract_v1.json and command-contracts.md, and passes full GitHub Actions validation under decapod v0.193.3.",
-      "falsifier": "Any merged PR commit is dropped, pre-build-validate or verify-checkpoints fails, docs/agent or logical_contract_v1.json drifts, or full decapod validate under v0.193.3 fails.",
-      "status": "open"
+    "ci-musl-timeout-step1-2487": {
+      "statement": "Admitting MUSL_TIMEOUT_WORKFLOW_DIGEST in readiness_profile::reviewed_next_hop_workflow_digests and SourceInventory::consumer_proof binds only the exact Step-2 patch raising musl-publication timeout-minutes from 20 to 40 on .github/workflows/ci.yml, preserves ConsumerProof::Separate and every required obligation key/kind/role unchanged, and rejects applying that digest to any other workflow path.",
+      "falsifier": "The Step-2 fixture patch fails to apply cleanly to current .github/workflows/ci.yml or yields a different SHA-256; any line other than musl-publication timeout-minutes changes; any required check obligation is dropped, altered, or loses ConsumerProof::Separate; or MUSL_TIMEOUT_WORKFLOW_DIGEST is accepted for another workflow path.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/fixtures/ci_musl_timeout_2487.patch",
+        "tests/source_ci_profile_policy.rs"
+      ]
     }
   },
   "checkpoints": [
     {
-      "id": "train2-init-projections",
-      "summary": "Commit v0.193.2 refreshed projections before merging 7 PR branches",
-      "input_digest": "sha256:aea0cedab58938d2448ced2e2c2013d6329ac87a08d76a17bef00787b5ce0764"
-    },
-    {
-      "id": "merge-pr-2426",
-      "summary": "Merge PR #2426 (#2415 eval judge timeouts and linked-worktree gates) preserving all 12 commits",
-      "input_digest": "sha256:79c7fbf5a6425a7491cd0bc05accc97f34ce1674d4f949ceed9134ac1cc3e4af"
-    },
-    {
-      "id": "merge-pr-2469",
-      "summary": "Merge PR #2469 (Wave 1: #2445 remote todo parity, #2458 discover, #2464 intent intake) preserving all 8 commits",
-      "input_digest": "sha256:560121c7442eeaeac06587fe04963b49937714fe32ba1b7f85eca296dcc057f3"
-    },
-    {
-      "id": "merge-pr-2468",
-      "summary": "Merge PR #2468 (Wave 2: #2446 causal graph, #2447 5 native inquisitions) preserving all 9 commits",
-      "input_digest": "sha256:f123040c4e14adc8ed7ff72cdfbc6adf60e6fddc8f03dec5cc27d21474f7e2f7"
-    },
-    {
-      "id": "merge-pr-2467",
-      "summary": "Merge PR #2467 (Wave 3: #2449 secrets, #2450 extensions/infra, #2454 compliance/PQC) preserving all 6 commits",
-      "input_digest": "sha256:7e02a3f358ee452276158198eac4dcd2a15bda26bcb414c1c149b299e96efe72"
-    },
-    {
-      "id": "merge-pr-2471",
-      "summary": "Merge PR #2471 (Wave 4: #2448 federation groups, #2451 supply-chain, #2455 fleet workforce, #2457 tri-mode delivery) preserving all 3 commits",
-      "input_digest": "sha256:b0b796bd7e8eb8ceee11f23a60a70e6baf6ea5e9305d2540213051fdba99d5e2"
-    },
-    {
-      "id": "merge-pr-2472",
-      "summary": "Merge PR #2472 (Wave 5: #2452 verification envelopes, #2453 data/metering, #2456 principal authz, #2459 scorecards) preserving all 3 commits",
-      "input_digest": "sha256:8b3f7ffdba6964f173a6bf72691f64d06f40b906aadcf85be12b7cbaf8ef559a"
-    },
-    {
-      "id": "merge-pr-2473",
-      "summary": "Merge PR #2473 (Wave 6: #2460 counterfactual simulation, #2461 autonomous maintenance, #2462 formal proof lane, #2463 PQ archival custody) preserving all 3 commits",
-      "input_digest": "sha256:0200fa7f20f91fabdf545ee13dade2f2e2d92d614390a62205f2befdf2164cae"
-    },
-    {
-      "id": "train2-integration-fixes-and-specs",
-      "summary": "Align Wave 2 readonly task reads with Wave 1 signature, merge observe docs_cli arm, and preserve all unique authored spec prose from 7 PRs",
-      "input_digest": "sha256:44208228cc679825980952a558556ac497c3b02645e856329322d4c8452c0079"
-    },
-    {
-      "id": "regenerate-docs-command-contracts",
-      "summary": "Regenerate docs/agent/command-contracts.md via docs build for combined 7-PR Train 2 CLI/RPC surface",
-      "input_digest": "sha256:d2692fc8ef0d76284a53dd25e4ecd365f83ab001c2c4e5cc00b5da4423cf0aad"
-    },
-    {
-      "id": "merge-origin-master-v01933",
-      "summary": "Merge accepted origin/master (v0.193.3) into Train 2 branch before activating release.yml V3",
-      "input_digest": "sha256:1f981b758a44062c5dc0eb643755acad1c44e11670441302466bc3439570c196"
-    },
-    {
-      "id": "activate-release-v3-qemu",
-      "summary": "Activate release.yml V3 (sha256:d3de67e9) registering docker/setup-qemu-action@v3 (platforms: arm64) before aarch64 Debian 12 smoke test (#2159)",
-      "input_digest": "sha256:dd5939b4fd7289b67a1dc915a30d6fcf334e0f2dfe8b617048ebbde3bc1a9269"
-    },
-    {
-      "id": "update-config-reviewed-sources-v3",
-      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for activated release.yml V3 (sha256:12b82474)",
-      "input_digest": "sha256:6b3268638e689731dd5c95331092d3d10180e44a2e9d50272ca12f57e7c54903"
-    },
-    {
-      "id": "align-release-fixture-v3",
-      "summary": "Mirror docker/setup-qemu-action@v3 step in tests/fixtures/release_pinned_preparation.yml artifact_jobs",
-      "input_digest": "sha256:fd3e0d55e702e6f5185f1cd906b82542ce2b940b50b2d21ac16e56a87b72a4c0"
-    },
-    {
-      "id": "test-release-v3-qemu-policy",
-      "summary": "Assert docker/setup-qemu-action@v3 (platforms: arm64) in tests/release_workflow_policy.rs (#2159)",
-      "input_digest": "sha256:7b65bf463d8f23de0f251e6522833b505c17418a4440e1b4e2ad688d8558c0b1"
-    },
-    {
-      "id": "update-operations-spec-release-v3-active",
-      "summary": "Document release.yml V3 QEMU activation under v0.193.3 and deduplicate Step-2 summary in OPERATIONS.md",
-      "input_digest": "sha256:b07372c182ca2476a976d4eaf51a85fc72f52df57fc1e8c02411bc62aaf7410e"
-    },
-    {
-      "id": "refresh-v01933-train2-projections",
-      "summary": "Refresh managed Dockerfile, entrypoints, and spec projections under decapod v0.193.3",
-      "input_digest": "sha256:8d94bdbe7bbebf6a1811edcb81e7befc21a6bac42284b2db7f7b8fe3488b175f"
-    },
-    {
-      "id": "bind-train2-spec-reviews-final",
-      "summary": "Record falsifiable Train 2 claim and bind all 4 canonical spec reviews to final candidate diff",
-      "input_digest": "sha256:38a39a680b0493e55c4adbada96bf4751add543d6d4e39bade5006d474abd99f"
-    },
-    {
-      "id": "raise-mcp-default-max-response-256kib",
-      "summary": "Raise mcp::DEFAULT_MAX_RESPONSE_BYTES from 128 KiB to 256 KiB (matching DEFAULT_MAX_FRAME_BYTES) and update mcp docs so combined 7-PR decapod_interop_manifest (148 KiB) fits within bounded MCP cap",
-      "input_digest": "sha256:e62889405540b269e62c20498175aeeb368df5cb7881575a61aae673b73e3643"
-    },
-    {
-      "id": "refresh-specs-after-mcp-cap",
-      "summary": "Refresh generated spec projections after MCP default response cap update",
-      "input_digest": "sha256:be3e6b93a9b1af0f51667a68149f5f8b28947ac7bb8c535c6d6c01d72e0dc712"
-    },
-    {
-      "id": "rebind-train2-spec-reviews-mcp-fix",
-      "summary": "Re-bind all 4 canonical spec reviews to final Train 2 diff fingerprint after MCP response cap fix",
-      "input_digest": "sha256:0d9768486d13cbc3ce11ccd8bd046c6a714bfea5bc45bc2cd2917280ad306e66"
-    },
-    {
-      "id": "bump-dactyl-db-cargo-toml-0290",
-      "summary": "Bump dactyl-db pin in Cargo.toml from =0.26.0 to =0.29.0",
-      "input_digest": "sha256:47b83570cb451a529534642d832991127cbf94eeed80a82380944c941bf382b8"
-    },
-    {
-      "id": "lock-dactyl-db-0290",
-      "summary": "Lock dactyl-db 0.29.0 from crates.io in Cargo.lock",
-      "input_digest": "sha256:a6aafa990d78e842992fddd25a7f5b9976fff5fdc035cec5ef59b98394d14918"
-    },
-    {
-      "id": "sync-module-bazel-lock-dactyl-0290",
-      "summary": "Sync MODULE.bazel.lock for dactyl-db 0.29.0 via bazel mod deps --lockfile_mode=update",
-      "input_digest": "sha256:af3a5ba960a8e680b2b92f872315a1f8049bed853a7bc16b5f142504dd444a73"
-    },
-    {
-      "id": "pin-dactyl-0290-dependency-policy",
-      "summary": "Pin dactyl-db =0.29.0 and crates.io SHA-256 212dd32b in tests/release_dependency_policy.rs",
-      "input_digest": "sha256:224c9cf8feda6bac2e1998b7190343be40b70c9548939427c640308b1250fe5a"
-    },
-    {
-      "id": "reconcile-reviewed-sources-dactyl-0290",
-      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for dactyl-db 0.29.0 (sha256:c59c516b)",
-      "input_digest": "sha256:eaf7bef217aee005bce16d31f2a9484cd857484757873442b3855f2b77ace40d"
-    },
-    {
-      "id": "update-arch-spec-dactyl-0290",
-      "summary": "Document dactyl-db =0.29.0 registry pin, SHA-256, and MODULE.bazel.lock sync in ARCHITECTURE.md",
-      "input_digest": "sha256:acbad5c6c9aac08fe3ef5ebe33ad1aea0c27be4e1596db317a730cecbfd8944e"
-    },
-    {
-      "id": "refresh-specs-after-dactyl-0290",
-      "summary": "Refresh generated spec projections and manifest after dactyl-db 0.29.0 upgrade",
-      "input_digest": "sha256:4d6356a3891f29e92fe29ac5535f1a9295f282e9affcf03fc0a453d49cb0352a"
-    },
-    {
-      "id": "rebind-train2-spec-reviews-dactyl-0290",
-      "summary": "Re-bind all 4 canonical spec reviews to final Train 2 diff fingerprint with dactyl-db 0.29.0",
-      "input_digest": "sha256:7f7c8fdb09627c272441fb1a9249ea0e31a1791f827d7cc128647613b43ccb70"
-    },
-    {
-      "id": "cargo-line-tables-debuginfo",
-      "summary": "Use debug = line-tables-only in [profile.dev] and [profile.test] to keep Workspace lifecycle (actual Docker) compilation well within its 15m CI budget while preserving panic backtraces",
-      "input_digest": "sha256:87ac18360e860bf9ca02e8fb74b4585f07d7c9fa1e12d2a5396e67bcd4b4b75f"
-    },
-    {
-      "id": "reconcile-reviewed-sources-cargo-debug",
-      "summary": "Reconcile reviewed_sources_digest after .cargo/config.toml line-tables-only update",
-      "input_digest": "sha256:717e8cdecc99f3d81668811a95547ed776ffd63679943a348181ea828874ef18"
-    },
-    {
-      "id": "refresh-specs-after-cargo-debug",
-      "summary": "Refresh generated spec projections after .cargo/config.toml line-tables-only update",
-      "input_digest": "sha256:cabedf22d1a95c5baf6c4afd9cd2d7ced00b9925bd5cdaf38a775f7b8d9069a6"
-    },
-    {
-      "id": "rebind-train2-spec-reviews-cargo-debug",
-      "summary": "Re-bind all 4 canonical spec reviews to final Train 2 diff fingerprint",
-      "input_digest": "sha256:3a14ffb5b33dff9b07a6e1e51547ea9b12e7bc814dfbe990d29558d14df35a5e"
+      "id": "step1-musl-timeout-2487",
+      "summary": "Admit MUSL_TIMEOUT_WORKFLOW_DIGEST in readiness_profile.rs with Step-2 patch fixture, unit/policy tests, and living specs (Refs #2487)",
+      "input_digest": "sha256:bfcd769f24b7f26d5fdc0b6348673dddb7700bc52459ef84b04b851eda49e498",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/fixtures/ci_musl_timeout_2487.patch",
+        "tests/source_ci_profile_policy.rs"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01M9Z8D4774PR2JFTS6HBVYR7X": {
+    "intent:change_01MA12ZAQ92M58HH78CE6ZPVXE": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "ci"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9Z8D4774PR2JFTS6HBVYR7X",
+      "id": "intent:change_01MA12ZAQ92M58HH78CE6ZPVXE",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Consolidate 7 validated PRs (#2426, #2467, #2468, #2469, #2471, #2472, #2473) + release.yml V3 QEMU activation (#2159)",
-      "refined_intent": "Consolidate 7 validated PRs (#2426, #2467, #2468, #2469, #2471, #2472, #2473) + release.yml V3 QEMU activation (#2159)",
+      "raw_intent": "CI: Step-1 workflow digest admission for musl-publication 40m timeout (#2487)\n\nAdmit reviewed next-hop .github/workflows/ci.yml digest raising musl-publication timeout-minutes from 20 to 40 with exact Step-2 patch fixture and policy tests (Refs #2487)",
+      "refined_intent": "CI: Step-1 workflow digest admission for musl-publication 40m timeout (#2487)\n\nAdmit reviewed next-hop .github/workflows/ci.yml digest raising musl-publication timeout-minutes from 20 to 40 with exact Step-2 patch fixture and policy tests (Refs #2487)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1270,9 +1125,13 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Consolidate 7 validated PRs (#2426, #2467, #2468, #2469, #2471, #2472, #2473) + release.yml V3 QEMU activation (#2159)",
+      "intent": "Admit the reviewed next-hop .github/workflows/ci.yml SHA-256 digest (MUSL_TIMEOUT_WORKFLOW_DIGEST) in readiness_profile.rs raising musl-publication timeout-minutes from 20 to 40, ship the exact Step-2 patch fixture tests/fixtures/ci_musl_timeout_2487.patch, preserve ConsumerProof::Separate and the complete independent check plan, and keep .github/workflows/ci.yml untouched in Step 1 so accepted-base readiness validates cleanly (Refs #2487).",
       "phases": [],
       "proof_hooks": [
+        "cargo test --lib core::readiness_profile",
+        "cargo test --test source_ci_profile_policy --test release_metadata_policy --test governance_fault_detection_1795",
+        "cargo fmt --check",
+        "cargo clippy --all-targets -- -D warnings",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
@@ -1280,91 +1139,195 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Authored architecture prose updated across merged roadmap waves 1-6, eval PR #2426, and dactyl-db =0.29.0 upgrade.",
-          "reviewed_code_fingerprint": "da23744542225ce36ce419b56e4c2926503d88bd550fb852beb4a66ef4e395aa",
-          "reviewed_diff_fingerprint": "21e579a6eb118b11aad6d869f975ab29c08c9b6da2d860214fc362555314e6fb",
-          "spec_material_hash": "e76b0af4e24136fe2753c3c82f53ef9648ce41a4d7b430fd1788a66aae514609"
+          "reason": "Documented MUSL_TIMEOUT_WORKFLOW_DIGEST in reviewed_next_hop_workflow_digests and SourceInventory::consumer_proof plus Step-2 fixture regression coverage (#2487).",
+          "reviewed_code_fingerprint": "210f732c84a78f5f47e6fa0bb288375a4b606b4e62fcb8b18faed65b6c6ddaae",
+          "reviewed_diff_fingerprint": "fb70e82f89f3e0c100e3b447fe04a582bdc8349022cc324fabc1367bfb34d300",
+          "spec_material_hash": "37178343d6e4d4dea0893c8523f8da223670463c9d33540f4a49571e54d6d9c6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Authored CLI/RPC interface prose updated across merged roadmap waves 1-6 and eval PR #2426.",
-          "reviewed_code_fingerprint": "da23744542225ce36ce419b56e4c2926503d88bd550fb852beb4a66ef4e395aa",
-          "reviewed_diff_fingerprint": "21e579a6eb118b11aad6d869f975ab29c08c9b6da2d860214fc362555314e6fb",
-          "spec_material_hash": "a9d94b0acdeb6622f1b69efd71cc0536586da99191c275fad27e7df6b0f406a2"
+          "reason": "Documented readiness_profile::MUSL_TIMEOUT_WORKFLOW_DIGEST, reviewed_next_hop_workflow_digests admission, ConsumerProof::Separate preservation, and zero CLI/RPC schema changes (#2487).",
+          "reviewed_code_fingerprint": "210f732c84a78f5f47e6fa0bb288375a4b606b4e62fcb8b18faed65b6c6ddaae",
+          "reviewed_diff_fingerprint": "fb70e82f89f3e0c100e3b447fe04a582bdc8349022cc324fabc1367bfb34d300",
+          "spec_material_hash": "8aefb5f21334a68d4d92e128c01f26980c09f97debe94edb03de67a106b1b0d4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Authored operational prose updated for Horizon-1 waves and v0.193.3 release.yml V3 QEMU arm64 activation.",
-          "reviewed_code_fingerprint": "da23744542225ce36ce419b56e4c2926503d88bd550fb852beb4a66ef4e395aa",
-          "reviewed_diff_fingerprint": "21e579a6eb118b11aad6d869f975ab29c08c9b6da2d860214fc362555314e6fb",
-          "spec_material_hash": "9415bcf2bacf4892b44e56f4a3ec954ce1d2c934e855510d1f77a3e69b760821"
+          "reason": "Documented observed v0.194.0 musl-publication 20m timeout ceiling, Step-1 controller admission digest, and pending Step-2 workflow activation boundary (#2487).",
+          "reviewed_code_fingerprint": "210f732c84a78f5f47e6fa0bb288375a4b606b4e62fcb8b18faed65b6c6ddaae",
+          "reviewed_diff_fingerprint": "fb70e82f89f3e0c100e3b447fe04a582bdc8349022cc324fabc1367bfb34d300",
+          "spec_material_hash": "b7ce2915024414cad938b5d7be137a864e5fe7b22b91ce95f8203d0e4ff561a4"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Authored security prose updated across merged waves 3-6 (secrets, confinement, PQC CBOM, authz, archival custody).",
-          "reviewed_code_fingerprint": "da23744542225ce36ce419b56e4c2926503d88bd550fb852beb4a66ef4e395aa",
-          "reviewed_diff_fingerprint": "21e579a6eb118b11aad6d869f975ab29c08c9b6da2d860214fc362555314e6fb",
+          "reason": "Step-1 admits only one exact path-bound SHA-256 workflow digest raising musl-publication timeout-minutes from 20 to 40; .github/workflows/ci.yml is untouched, zero checks or permissions are weakened, and unreviewed workflows or cross-path digests still fail closed with ControllerContractUnsupported.",
+          "reviewed_code_fingerprint": "210f732c84a78f5f47e6fa0bb288375a4b606b4e62fcb8b18faed65b6c6ddaae",
+          "reviewed_diff_fingerprint": "fb70e82f89f3e0c100e3b447fe04a582bdc8349022cc324fabc1367bfb34d300",
           "spec_material_hash": "005abe14396baad3d6d9c9269b7fc03301a1cfef7db4e85e414d448abe31854f"
         }
       ],
-      "state": "DRAFT",
+      "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Consolidate 7 validated PRs (#2426, #2467, #2468, #2469, #2471, #2472, #2473) + release.yml V3 QEMU activation (#2159)",
+      "title": "CI: Step-1 workflow digest admission for musl-publication 40m timeout (#2487)",
       "todo_ids": [
-        "code_01m9z7c5k4gvwx7c"
+        "cicd_01ma12r6ntmqvxws"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797433694Z"
+      "updated_at": "1797484137Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ee4c1926dd34b6b70706fe492e57186f1ac60a6f9ae3b3da9c8128cc6830f172",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:4c256057991f392824faf0dd647dbfafc35ad2a975d69028e2ab73962886f5db",
+      "checks": [
+        {
+          "name": "cargo-fmt-check",
+          "status": "passed"
+        },
+        {
+          "name": "clippy-deny-warnings",
+          "status": "passed"
+        },
+        {
+          "name": "readiness-profile-tests",
+          "status": "passed"
+        },
+        {
+          "name": "release-metadata-policy-tests",
+          "status": "passed"
+        },
+        {
+          "name": "source-ci-profile-policy-tests",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9Z8D4774PR2JFTS6HBVYR7X",
+            "intent_id": "intent:change_01MA12ZAQ92M58HH78CE6ZPVXE",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9Z8D4774PR2JFTS6HBVYR7X",
+            "intent_id": "intent:change_01MA12ZAQ92M58HH78CE6ZPVXE",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MA12ZAV683R6PPKHNDJAZ1TE",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MA12ZAQ92M58HH78CE6ZPVXE",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MA12ZAV683R6PPKHNDJAZ1TE": {
+            "evidence_only": true,
+            "id": "branch_01MA12ZAV683R6PPKHNDJAZ1TE",
+            "intent_id": "intent:change_01MA12ZAQ92M58HH78CE6ZPVXE",
+            "steps": [
+              {
+                "action": "verification",
+                "command": "cargo fmt --check",
+                "custody_event_id": "event:4",
+                "observations": [
+                  ".github/workflows/ci.yml",
+                  ".decapod/config.toml",
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  "tests/source_ci_profile_policy.rs",
+                  "tests/release_metadata_policy.rs",
+                  "assets/tools/source_ci_profile.rs",
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  "tests/source_ci_profile_policy.rs",
+                  "tests/fixtures/ci_musl_timeout_2487.patch",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "core::readiness_profile: 62 passed, 0 failed including musl_timeout_workflow_admits_only_the_reviewed_patch_and_preserves_checks",
+                  "source_ci_profile_policy: 60 passed, 0 failed; release_metadata_policy: all passed; clippy -D warnings: exit 0"
+                ],
+                "proof_refs": [
+                  "cargo-fmt-check",
+                  "readiness-profile-tests",
+                  "source-ci-profile-policy-tests",
+                  "release-metadata-policy-tests",
+                  "clippy-deny-warnings"
+                ],
+                "scope": [
+                  "ci"
+                ],
+                "sequence": 4,
+                "validation_findings": [
+                  "Step-2 activation applying tests/fixtures/ci_musl_timeout_2487.patch to .github/workflows/ci.yml and reconciling .decapod/config.toml reviewed_sources_digest waits for a released Decapod controller containing MUSL_TIMEOUT_WORKFLOW_DIGEST.",
+                  "Host decapod binary is 0.193.3 while origin/master Cargo.toml is 0.194.0; full decapod validate will verify whether RELEASE_PROJECTION_DRIFT blocks publication on host 0.193.3."
+                ]
+              }
+            ]
+          }
+        }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "cargo clippy --profile test --lib --test source_ci_profile_policy -- -D warnings",
+        "cargo fmt --check",
+        "cargo test --lib core::readiness_profile",
+        "cargo test --test release_metadata_policy",
+        "cargo test --test source_ci_profile_policy"
+      ],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M9Z8D4774PR2JFTS6HBVYR7X",
-      "modified_files": [],
+      "evidence": [
+        "core::readiness_profile: 62 passed, 0 failed including musl_timeout_workflow_admits_only_the_reviewed_patch_and_preserves_checks",
+        "source_ci_profile_policy: 60 passed, 0 failed; release_metadata_policy: all passed; clippy -D warnings: exit 0"
+      ],
+      "inspected_files": [
+        ".decapod/config.toml",
+        ".github/workflows/ci.yml",
+        "assets/tools/source_ci_profile.rs",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/release_metadata_policy.rs",
+        "tests/source_ci_profile_policy.rs"
+      ],
+      "intent_id": "intent:change_01MA12ZAQ92M58HH78CE6ZPVXE",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/fixtures/ci_musl_timeout_2487.patch",
+        "tests/source_ci_profile_policy.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        "ci"
       ],
-      "run_id": "branch_01M9Z8D4E849WXS5SPS5K6GZ8W",
+      "run_id": "branch_01MA12ZAV683R6PPKHNDJAZ1TE",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9z7c5k4gvwx7c",
+      "task_id": "cicd_01ma12r6ntmqvxws",
       "tool_calls": [],
-      "unresolved_assumptions": []
+      "unresolved_assumptions": [
+        "Host decapod binary is 0.193.3 while origin/master Cargo.toml is 0.194.0; full decapod validate will verify whether RELEASE_PROJECTION_DRIFT blocks publication on host 0.193.3.",
+        "Step-2 activation applying tests/fixtures/ci_musl_timeout_2487.patch to .github/workflows/ci.yml and reconciling .decapod/config.toml reviewed_sources_digest waits for a released Decapod controller containing MUSL_TIMEOUT_WORKFLOW_DIGEST."
+      ]
     }
   },
   "legacy_digests": {

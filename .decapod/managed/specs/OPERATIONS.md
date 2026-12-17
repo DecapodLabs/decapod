@@ -709,7 +709,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `da23744542225ce36ce419b56e4c2926503d88bd550fb852beb4a66ef4e395aa`
+- Repository signal fingerprint: `210f732c84a78f5f47e6fa0bb288375a4b606b4e62fcb8b18faed65b6c6ddaae`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (344 files), `tests/` (332 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -877,3 +877,9 @@ after the allocation lease is released.
 - **Remote `observe.*` readback diagnostics (`#2445`)**: In Cloud-configured checkouts without an active read-only remote session, `observe.*` projections return explicit `CLOUD_DATASTORE_READBACK_UNAVAILABLE` diagnostics with `implicit_fallback_occurred = false` rather than hanging on interactive login or silently reading local `.decapod/data/decapod.db`. Operators remediate missing remote schema columns by applying the remote `tasks` parity migration (`ref`, `component`, `depends_on`, `blocks`, `intent_anchor`) before retrying writes or reads.
 - **Bounded `decapod discover` resource limits (`#2458`)**: Discovery runs daemonless with per-command Git timeouts (`12s`), default caps (`max_files = 50_000`, `max_content_files = 1_024`, `max_content_bytes = 8 MiB`, `64 KiB` per blob), prioritized manifest/template blob reads before general CBOM source scans, and explicit `bounds.truncated` / `bounds.truncation_reasons` reporting so large monorepos remain deterministic and bounded without mutating working trees or Git locks (`GIT_OPTIONAL_LOCKS=0`).
 - **Intent intake operational boundary (`#2464`)**: `sync_policy = "intake_only"` (default) binds external URIs on task creation without emitting status projections; `sync_policy = "mirror_verified_status"` enables read-only `decapod.intent.proof-projection.v1` generation from verified proof receipts for operator/pipeline consumption while keeping outbound forge mutations outside the Decapod kernel.
+
+### CI `musl-publication` 40-Minute Timeout — Step-1 Controller Admission (`#2487`)
+
+- **Observed operational bottleneck**: Following `v0.194.0` compile-time growth, `.github/workflows/ci.yml` job `musl-publication` (`timeout-minutes: 20` on `ubuntu-latest`) regularly hits the 20-minute ceiling during `Run musl no-replace publication regressions` after ~6m 45s in `Compile the release CLI for musl`, canceling green runs and blocking attempt-scoped custody collection.
+- **Step-1 controller admission (`src/decapod/core/readiness_profile.rs`, `tests/fixtures/ci_musl_timeout_2487.patch`)**: Admits `MUSL_TIMEOUT_WORKFLOW_DIGEST` (`sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6`) strictly for `.github/workflows/ci.yml` in `reviewed_next_hop_workflow_digests()` and `SourceInventory::consumer_proof()`, verified by `src/decapod/core/readiness_profile/tests.rs::musl_timeout_workflow_admits_only_the_reviewed_patch_and_preserves_checks` and `tests/source_ci_profile_policy.rs`. `.github/workflows/ci.yml`, `assets/tools/source_ci_profile.rs`, and `.decapod/config.toml` remain unchanged in Step 1.
+- **Step-2 activation boundary (pending next release)**: Once a Decapod controller release includes `MUSL_TIMEOUT_WORKFLOW_DIGEST`, the follow-up Step-2 PR applies `tests/fixtures/ci_musl_timeout_2487.patch` to `.github/workflows/ci.yml` (`musl-publication` `timeout-minutes: 20` -> `40`) and reconciles `.decapod/config.toml` `proof.required_profile.reviewed_sources_digest`.

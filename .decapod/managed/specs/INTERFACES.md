@@ -3395,7 +3395,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `da23744542225ce36ce419b56e4c2926503d88bd550fb852beb4a66ef4e395aa`
+- Repository signal fingerprint: `210f732c84a78f5f47e6fa0bb288375a4b606b4e62fcb8b18faed65b6c6ddaae`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (344 files), `tests/` (332 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3772,3 +3772,9 @@ All four Wave 6 CLI and RPC entrypoints dispatch through read-only zero-write pa
 - **Federated post-quantum attestation & archival sealing (`#2463`)**:
   - CLI: `decapod attest publish --input <JSON> [--seal] [--retention-years 30] [--key-id <ID>] [--out <FILE>]`, `decapod attest verify-upstream --artifact <FILE> [--policy <JSON>] [--expected-repo-id <ID>] [--expected-commit <SHA>]`, and `decapod attest renew --seal <FILE> --reason <REASON> --pq-alg <ALG> --pq-key-id <ID> --pq-public-key-sha256 <SHA256> [--out <FILE>]`.
   - RPC: `attest.verify_upstream` (`read_only: true`, `session_required: false`, params `AttestVerifyUpstreamParams`) returning `decapod.archival-verify-verdict.v1`.
+
+## Readiness Profile Next-Hop Workflow Contract (`#2487`, Step 1)
+
+- **`readiness_profile::MUSL_TIMEOUT_WORKFLOW_DIGEST` & `reviewed_next_hop_workflow_digests()` (`src/decapod/core/readiness_profile.rs`)**:
+  - Admits `(".github/workflows/ci.yml", "sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6")` through `is_reviewed_workflow_digest` and maps it to `source::ConsumerProof::Separate` inside `SourceInventory::consumer_proof()`.
+  - No public CLI flags, RPC schemas, or `.decapod/config.toml` keys change in Step 1; `tests/fixtures/ci_musl_timeout_2487.patch` defines the exact reviewed Step-2 `.github/workflows/ci.yml` diff (`musl-publication` `timeout-minutes: 20` -> `40`), and `tests/source_ci_profile_policy.rs::workflow_consumer_proof()` recognizes the admitted digest alongside `ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2`.
