@@ -127,6 +127,12 @@ owned by the test. Waiting closes the pipe and reaps the child even when an
 assertion unwinds. The fixture checks live-writer refusal, reused process
 identity, and repair after the child exits.
 
+## `#1672` Core `//:core_tests` / `tests/datastore_contract.rs` selector coverage & measured shard rebalancing
+
+- `assets/tools/source_ci_profile.rs` (`core_tests_inputs`, `core_test_inputs`, `commands`) now includes all nine `//:core_tests` sources (`tests/core/core.rs`, `tests/crash_durability_1934.rs`, `tests/datastore_contract.rs`, `tests/datastore_encoding_compat_1937.rs`, `tests/datastore_relational_compaction.rs`, `tests/datastore_scope.rs`, `tests/derived_replay_1936.rs`, `tests/kernel_workload_1938.rs`, `tests/lease_fencing_consistency_1935.rs`) and its `compile_data` (`docs/datastore-v2/logical_contract_v1.json`, `docs/encoding-compatibility.md`, `tests/fixtures/migration/`), and wires `//:core_tests` into `selective-core-2` when `core_full` matches so datastore-contract-only edits cannot bypass required core verification.
+- Rebalanced the three core shards and three CLI shards by measured GitHub Actions runtimes (`49828708017`): moved `//:todo_enforcement` from overloaded `selective-core-1` to `selective-core-3` (retaining `//:group_broker`, `//:group_broker_strict`, and `//:validate_termination` on `selective-core-1`), and moved `//:entrypoint_correctness` and `//:infer_precision` from overloaded `selective-cli-2` (`438s` test CPU) into `selective-cli-1` (`59s` -> `242s`, reducing `selective-cli-2` to `256s`).
+- `tests/source_ci_profile_policy.rs` (`required_test_source_changes_retain_the_complete_owning_recipe`) enforces exact 12-target core shard completeness (including `//:core_tests` without drops or duplicates), exact 10-target CLI shard completeness, and explicit input selection for all nine `//:core_tests` files and compile-data inputs.
+
 ## `#1672` Hop 1 shard unbundling, `#1400` batch custody download & next-hop workflow digest verification
 
 Verified in `WT_B` (`agent/decapod-ci-seo/test_01m8fksbstm838m1-ci-sharding-latency` off `origin/master@78b9c0f18a`, `CARGO_BUILD_JOBS=2`):
@@ -3085,7 +3091,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8eeb29cf31b41e4f5da5744fee541f7d0110056f15d94207078cc4e6df5cabb6`
+- Repository signal fingerprint: `ddbf880906cee692352eebeecdd5ec99ab749f6b32f1359a3fee3aa4b1729d71`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

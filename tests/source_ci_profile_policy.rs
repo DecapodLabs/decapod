@@ -2556,26 +2556,34 @@ fn required_test_source_changes_retain_the_complete_owning_recipe() {
         .iter()
         .map(|c| commands(c, &paths(&["src/decapod/lib.rs"])).unwrap())
         .collect();
-    // Verify all 11 core targets and 10 unbundled cli targets appear in exact shard partition (no drops or duplicates).
+    // Verify all 12 core targets (including //:core_tests for datastore/durability/fencing suites)
+    // and all 10 unbundled cli targets appear in exact shard partition (no drops or duplicates).
     let core_all_targets: Vec<&str> = core_recipes
         .iter()
         .flat_map(|r| r.iter())
         .flat_map(|inv| inv.args.iter().copied())
         .filter(|arg| arg.starts_with("//:"))
         .collect();
-    for target in [
+    let expected_core_targets = [
         "//:todo_enforcement",
         "//:validate_termination",
         "//:workspace_interlock",
         "//:spec_workspace_ownership",
         "//:workspace_prune_regression",
         "//:hermes_governance_substrate",
+        "//:core_tests",
         "//:group_broker",
         "//:group_broker_strict",
         "//:workunit_cli",
         "//:context_capsule_cli",
         "//:interop_conformance",
-    ] {
+    ];
+    assert_eq!(
+        core_all_targets.len(),
+        expected_core_targets.len(),
+        "core shard partition must contain each target exactly once: {core_all_targets:?}"
+    );
+    for target in expected_core_targets {
         assert!(
             core_all_targets.contains(&target),
             "missing core target {target}"
@@ -2592,8 +2600,8 @@ fn required_test_source_changes_retain_the_complete_owning_recipe() {
         vec![
             "//:cli_contract_enforcement",
             "//:entrypoint_correctness",
-            "//:entrypoint_validation_contracts",
             "//:infer_precision",
+            "//:entrypoint_validation_contracts",
             "//:init_ci_scaffolding",
             "//:init_config_behavior",
             "//:cli_contracts",
@@ -2607,6 +2615,18 @@ fn required_test_source_changes_retain_the_complete_owning_recipe() {
             &core_checks[..],
             &core_recipes,
             vec![
+                "tests/core/core.rs",
+                "tests/crash_durability_1934.rs",
+                "tests/datastore_contract.rs",
+                "tests/datastore_encoding_compat_1937.rs",
+                "tests/datastore_relational_compaction.rs",
+                "tests/datastore_scope.rs",
+                "tests/derived_replay_1936.rs",
+                "tests/kernel_workload_1938.rs",
+                "tests/lease_fencing_consistency_1935.rs",
+                "docs/datastore-v2/logical_contract_v1.json",
+                "docs/encoding-compatibility.md",
+                "tests/fixtures/migration/v1.sql",
                 "tests/todo_enforcement.rs",
                 "tests/validate_termination.rs",
                 "tests/workspace_interlock.rs",

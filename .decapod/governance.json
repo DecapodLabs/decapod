@@ -1066,52 +1066,54 @@
     }
   },
   "change": {
-    "id": "change_01MA05Z9TR6SHBS5DW3E8G2MMH",
+    "id": "change_01MA01YDGNSV40N9TSQYD2D67M",
     "base_commit": "65714c8f75bc9f54af26030882ff8e5669b88a44",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:overlayfs-mount-id-scratch-retirement-2396": {
-      "statement": "OverlayFsAwareLocalScratchDriver retires owned same-mount Linux OverlayFS BuildScratch directories through dactyl_db::retire_owned_resource while refusing real bind-mounted files/directories, non-OverlayFS mount crossings, unavailable kernel mount IDs, TOCTOU mount swaps, and .git/lock/ownership violations.",
-      "falsifier": "Any bind-mounted file or directory, non-OverlayFS mount crossing, missing statx mount ID, TOCTOU mount swap, or .git/lock/sidecar violation succeeds, or owned same-mount OverlayFS scratch still fails with false mount_crossing.",
+    "claim-1672-core-tests-selector-sharding": {
+      "statement": "assets/tools/source_ci_profile.rs selects and runs //:core_tests on all 9 core_tests sources and compile_data (including tests/datastore_contract.rs) and balances the 12 core targets and 10 cli targets across the 3 core and 3 cli shards without drops or duplicates",
+      "falsifier": "Any change to tests/datastore_contract.rs or other //:core_tests inputs failing to select selective-core-1..3 and emit //:core_tests, or any target drop/duplicate in tests/source_ci_profile_policy.rs",
       "status": "open",
       "proof_refs": [
-        "src/decapod/core/validation_runtime/rust_worker.rs",
-        "src/decapod/core/workspace_gc/scratch_driver.rs"
+        "tests/source_ci_profile_policy.rs::required_test_source_changes_retain_the_complete_owning_recipe"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-2396-overlayfs-mount-id-v4",
-      "summary": "Implement OverlayFsAwareLocalScratchDriver with Linux statfs/SYS_statx mount-ID verification, negative controls, Living Specs updates, and Decapod 0.194.0 release projections (#2396)",
-      "input_digest": "sha256:7d8e1ffea7570e0673734d961620fb2f04406bb21f80783d21dd9005553dc164",
-      "proof_refs": [
-        "src/decapod/core/validation_runtime/rust_worker.rs",
-        "src/decapod/core/workspace_gc/scratch_driver.rs"
-      ]
+      "id": "chk-1672-core-tests-sharding",
+      "summary": "Add //:core_tests and datastore_contract selector coverage and rebalance core/cli CI shards (#1672)",
+      "input_digest": "sha256:8f109c9b9f9d79b085e76f6815f80a3f49fd80993253f51e9d0350dbcb1f06a2"
     },
     {
-      "id": "reconcile-origin-master-c55a780cc",
-      "summary": "Reconcile origin/master c55a780cc (PR #2488), refresh v0.194.0 specs, and rebind canonical spec reviews (#2396)",
-      "input_digest": "sha256:1087df3c89da7e7010c097d09d1452194db4709770ccc5414c2ad86b3c66e5a0",
-      "proof_refs": [
-        ".decapod/managed/.manifest.json",
-        "src/decapod/core/workspace_gc/scratch_driver.rs"
-      ]
+      "id": "chk-1672-refresh-0194",
+      "summary": "Refresh .decapod/managed projections and canonical spec reviews under decapod v0.194.0",
+      "input_digest": "sha256:766449abb1de4822bbbac47282db5d902beaf60e888ddb7c91a9dc87c58056d8"
     },
     {
-      "id": "rebind-spec-reviews-c55a780cc",
-      "summary": "Rebind canonical spec reviews against committed post-merge diff atop c55a780cc (#2396)",
-      "input_digest": "sha256:9bbdfd1784fc7264ce27375dbd22fac8450eb2b6caad170f623cc2809db58077",
-      "proof_refs": [
-        ".decapod/managed/.manifest.json",
-        "src/decapod/core/workspace_gc/scratch_driver.rs"
-      ]
+      "id": "chk-1672-merge-c55a780cc",
+      "summary": "Merge origin/master (#2488) and rebind 0.194.0 projections and canonical spec reviews for #1672",
+      "input_digest": "sha256:b49ef8d0d4b8dbe1159828ab2f5c35b3ff39ebc7889dd056e90a1cd2916e191f"
+    },
+    {
+      "id": "chk-1672-rebind-reviews",
+      "summary": "Rebind canonical spec reviews against post-merge diff fingerprint for #1672",
+      "input_digest": "sha256:90e9df765017129c5c879150fe07e86fb55f910e269e4b50798d0dfae28084f5"
+    },
+    {
+      "id": "chk-1672-merge-7dcfa7dd0",
+      "summary": "Merge origin/master (#2490 / #2396) and refresh 0.194.0 projections for #1672",
+      "input_digest": "sha256:706a0b4d3347fc6dbdf3290b37d16de4179ccfa0f6a313026c095cc2daa9d9e9"
+    },
+    {
+      "id": "chk-1672-rebind-7dcfa7dd0",
+      "summary": "Rebind canonical spec reviews against post-merge diff (#2490) for #1672",
+      "input_digest": "sha256:5e1d4a7ede970f5e4f38ba7d8ed7293504265a8baa0ced91ab9bca66e105b4cb"
     }
   ],
   "intents": {
-    "intent:change_01MA05Z9TR6SHBS5DW3E8G2MMH": {
+    "intent:change_01MA01YDGNSV40N9TSQYD2D67M": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1121,191 +1123,27 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA05Z9TR6SHBS5DW3E8G2MMH",
+      "id": "intent:change_01MA01YDGNSV40N9TSQYD2D67M",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Verify Linux OverlayFS kernel mount IDs in workspace_gc scratch retirement to fix Buildkite mount_crossing (#2396)",
-      "refined_intent": "Verify Linux OverlayFS kernel mount IDs in workspace_gc scratch retirement to fix Buildkite mount_crossing (#2396)",
+      "raw_intent": "Fix #1672 core_tests/datastore_contract selector coverage and rebalance core/cli CI shards",
+      "refined_intent": "Fix #1672 core_tests/datastore_contract selector coverage and rebalance core/cli CI shards",
       "status": "refined",
       "updated_sequence": 3
     }
   },
   "sections": {
     "plan": {
-      "accepted_user_outcome": "update github issues with next steps --> then, continue working to knock them out; keep going",
       "constraints": {
         "file_touch_budget": null,
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
-          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:ux_problem_acceptance",
-          "evidence_kind": "interactive_observation",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "update github issues with next steps --> then, continue working to knock them out; keep going | Verify Linux OverlayFS kernel mount IDs in workspace_gc scratch retirement (#2396) | Resolve Buildkite Tests (Rust library) false mount_crossing failure on Linux OverlayFS by verifying Linux statfs(OVERLAYFS_SUPER_MAGIC) + statx(STATX_MNT_ID_UNIQUE|STATX_MNT_ID) inside an OverlayFS-aware RunnerBackendDriver wrapper around dactyl_db::LocalScratchDriver while preserving and strengthening genuine mount-crossing refusal.",
-          "owner": "antigravity-decapod-2396",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "65714c8f75bc9f54af26030882ff8e5669b88a44"
-        },
-        {
-          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
-          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ux:spatial_discoverability_context",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "update github issues with next steps --> then, continue working to knock them out; keep going | Verify Linux OverlayFS kernel mount IDs in workspace_gc scratch retirement (#2396) | Resolve Buildkite Tests (Rust library) false mount_crossing failure on Linux OverlayFS by verifying Linux statfs(OVERLAYFS_SUPER_MAGIC) + statx(STATX_MNT_ID_UNIQUE|STATX_MNT_ID) inside an OverlayFS-aware RunnerBackendDriver wrapper around dactyl_db::LocalScratchDriver while preserving and strengthening genuine mount-crossing refusal.",
-          "owner": "antigravity-decapod-2396",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "65714c8f75bc9f54af26030882ff8e5669b88a44"
-        },
-        {
-          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
-          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:ux_implementation_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "update github issues with next steps --> then, continue working to knock them out; keep going | Verify Linux OverlayFS kernel mount IDs in workspace_gc scratch retirement (#2396) | Resolve Buildkite Tests (Rust library) false mount_crossing failure on Linux OverlayFS by verifying Linux statfs(OVERLAYFS_SUPER_MAGIC) + statx(STATX_MNT_ID_UNIQUE|STATX_MNT_ID) inside an OverlayFS-aware RunnerBackendDriver wrapper around dactyl_db::LocalScratchDriver while preserving and strengthening genuine mount-crossing refusal.",
-          "owner": "antigravity-decapod-2396",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "65714c8f75bc9f54af26030882ff8e5669b88a44"
-        },
-        {
-          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
-          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_negative_control_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "update github issues with next steps --> then, continue working to knock them out; keep going | Verify Linux OverlayFS kernel mount IDs in workspace_gc scratch retirement (#2396) | Resolve Buildkite Tests (Rust library) false mount_crossing failure on Linux OverlayFS by verifying Linux statfs(OVERLAYFS_SUPER_MAGIC) + statx(STATX_MNT_ID_UNIQUE|STATX_MNT_ID) inside an OverlayFS-aware RunnerBackendDriver wrapper around dactyl_db::LocalScratchDriver while preserving and strengthening genuine mount-crossing refusal.",
-          "owner": "antigravity-decapod-2396",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "65714c8f75bc9f54af26030882ff8e5669b88a44"
-        },
-        {
-          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
-          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_ux_guidance",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "update github issues with next steps --> then, continue working to knock them out; keep going | Verify Linux OverlayFS kernel mount IDs in workspace_gc scratch retirement (#2396) | Resolve Buildkite Tests (Rust library) false mount_crossing failure on Linux OverlayFS by verifying Linux statfs(OVERLAYFS_SUPER_MAGIC) + statx(STATX_MNT_ID_UNIQUE|STATX_MNT_ID) inside an OverlayFS-aware RunnerBackendDriver wrapper around dactyl_db::LocalScratchDriver while preserving and strengthening genuine mount-crossing refusal.",
-          "owner": "antigravity-decapod-2396",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "65714c8f75bc9f54af26030882ff8e5669b88a44"
-        },
-        {
-          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
-          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ops:ux_runtime_reliability",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "update github issues with next steps --> then, continue working to knock them out; keep going | Verify Linux OverlayFS kernel mount IDs in workspace_gc scratch retirement (#2396) | Resolve Buildkite Tests (Rust library) false mount_crossing failure on Linux OverlayFS by verifying Linux statfs(OVERLAYFS_SUPER_MAGIC) + statx(STATX_MNT_ID_UNIQUE|STATX_MNT_ID) inside an OverlayFS-aware RunnerBackendDriver wrapper around dactyl_db::LocalScratchDriver while preserving and strengthening genuine mount-crossing refusal.",
-          "owner": "antigravity-decapod-2396",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "65714c8f75bc9f54af26030882ff8e5669b88a44"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "update github issues with next steps --> then, continue working to knock them out; keep going | Verify Linux OverlayFS kernel mount IDs in workspace_gc scratch retirement (#2396) | Resolve Buildkite Tests (Rust library) false mount_crossing failure on Linux OverlayFS by verifying Linux statfs(OVERLAYFS_SUPER_MAGIC) + statx(STATX_MNT_ID_UNIQUE|STATX_MNT_ID) inside an OverlayFS-aware RunnerBackendDriver wrapper around dactyl_db::LocalScratchDriver while preserving and strengthening genuine mount-crossing refusal.",
-          "owner": "antigravity-decapod-2396",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "65714c8f75bc9f54af26030882ff8e5669b88a44"
-        }
-      ],
       "human_questions": [],
-      "intent": "Resolve Buildkite Tests (Rust library) false mount_crossing failure on Linux OverlayFS by verifying Linux statfs(OVERLAYFS_SUPER_MAGIC) + statx(STATX_MNT_ID_UNIQUE|STATX_MNT_ID) inside an OverlayFS-aware RunnerBackendDriver wrapper around dactyl_db::LocalScratchDriver while preserving and strengthening genuine mount-crossing refusal.",
-      "original_request": "update github issues with next steps --> then, continue working to knock them out; keep going",
+      "intent": "Fix #1672 core_tests/datastore_contract selector coverage and rebalance core/cli CI shards",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1313,74 +1151,78 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented OverlayFsAwareLocalScratchDriver and LinuxKernelMountInspector statfs/SYS_statx architecture for #2396 (final merged diff atop c55a780cc).",
-          "reviewed_code_fingerprint": "8eeb29cf31b41e4f5da5744fee541f7d0110056f15d94207078cc4e6df5cabb6",
-          "reviewed_diff_fingerprint": "d23c3394114c0efc72ec3038ae3f95a69c6f23abc5012866bfa03e6a84078b29",
+          "reason": "No architectural boundary or crate module changes beyond merged origin/master (#2490); #1672 modifies only CI test-input selector closure and core/cli shard distribution in assets/tools/source_ci_profile.rs.",
+          "reviewed_code_fingerprint": "ddbf880906cee692352eebeecdd5ec99ab749f6b32f1359a3fee3aa4b1729d71",
+          "reviewed_diff_fingerprint": "9b2eb88afdd43eef62e7823410fe0b207461b34da23ccc03bd83d23e35816c2b",
           "spec_material_hash": "c79a309e6ba67bbf2088861c3211a6b10bdd831c02664d218379a1826c4facc4"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated retire_scratch_via_dactyl_driver interface and sanitized mount_boundary_diagnostic reporting for #2396 (final merged diff atop c55a780cc).",
-          "reviewed_code_fingerprint": "8eeb29cf31b41e4f5da5744fee541f7d0110056f15d94207078cc4e6df5cabb6",
-          "reviewed_diff_fingerprint": "d23c3394114c0efc72ec3038ae3f95a69c6f23abc5012866bfa03e6a84078b29",
+          "reason": "No CLI, RPC, schema, or public Rust API surface changed beyond merged origin/master (#2490); selective-core-1..3 and selective-cli-1..3 check IDs remain stable.",
+          "reviewed_code_fingerprint": "ddbf880906cee692352eebeecdd5ec99ab749f6b32f1359a3fee3aa4b1729d71",
+          "reviewed_diff_fingerprint": "9b2eb88afdd43eef62e7823410fe0b207461b34da23ccc03bd83d23e35816c2b",
           "spec_material_hash": "45f35d753a5a648faed28349606a56c3da0834931994f3860fb955e4ac208a22"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No CLI flags, daemonless operational workflows, or runbook steps changed (#2396; final merged diff atop c55a780cc).",
-          "reviewed_code_fingerprint": "8eeb29cf31b41e4f5da5744fee541f7d0110056f15d94207078cc4e6df5cabb6",
-          "reviewed_diff_fingerprint": "d23c3394114c0efc72ec3038ae3f95a69c6f23abc5012866bfa03e6a84078b29",
-          "spec_material_hash": "9415bcf2bacf4892b44e56f4a3ec954ce1d2c934e855510d1f77a3e69b760821"
+          "reason": "Preserved #2490 prose and documented complete //:core_tests selector closure (tests/datastore_contract.rs and durability/fencing suites) plus rebalanced 3-way core/cli shard inventory for #1672.",
+          "reviewed_code_fingerprint": "ddbf880906cee692352eebeecdd5ec99ab749f6b32f1359a3fee3aa4b1729d71",
+          "reviewed_diff_fingerprint": "9b2eb88afdd43eef62e7823410fe0b207461b34da23ccc03bd83d23e35816c2b",
+          "spec_material_hash": "1936b49f09be21cac0c08a08be91d30901e80ef0f85785a470f886ef3ed20623"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed Linux OverlayFS kernel mount-ID enforcement and negative controls for #2396 (final merged diff atop c55a780cc).",
-          "reviewed_code_fingerprint": "8eeb29cf31b41e4f5da5744fee541f7d0110056f15d94207078cc4e6df5cabb6",
-          "reviewed_diff_fingerprint": "d23c3394114c0efc72ec3038ae3f95a69c6f23abc5012866bfa03e6a84078b29",
+          "reason": "No security, auth, custody, or confinement boundary changed beyond merged origin/master (#2490); reviewed_sources_digest reconciled explicitly after source_ci_profile.rs update.",
+          "reviewed_code_fingerprint": "ddbf880906cee692352eebeecdd5ec99ab749f6b32f1359a3fee3aa4b1729d71",
+          "reviewed_diff_fingerprint": "9b2eb88afdd43eef62e7823410fe0b207461b34da23ccc03bd83d23e35816c2b",
           "spec_material_hash": "22038c87194e9c106ebb8bc1a0dcf9f8e35c6e8fe599dac19f59993f584989fc"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Verify Linux OverlayFS kernel mount IDs in workspace_gc scratch retirement (#2396)",
+      "title": "Fix #1672 core_tests/datastore_contract selector coverage and rebalance core/cli CI shards",
       "todo_ids": [
-        "bugs_01m9zvxxd5kbsk4d"
+        "bugs_01ma01e0kxy0m226"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797486665Z"
+      "updated_at": "1797492949Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch",
-        "Zero new Cargo dependencies; preserve all LocalScratchDriver safety guards; never bypass non-OverlayFS mount_crossing or unavailable kernel mount IDs."
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e117154dd37aa0aa36a43472d0479978829ddbe97365ade43496c650ee281814",
-      "checks": [],
-      "current_phase": "verification",
+      "artifact_hash": "sha256:3443cb73a762ee23c99e342815ed06684f9772962c47aae41fea194b8c64aee3",
+      "checks": [
+        {
+          "name": "rustc_source_ci_profile",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA05Z9TR6SHBS5DW3E8G2MMH",
+            "intent_id": "intent:change_01MA01YDGNSV40N9TSQYD2D67M",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA05Z9TR6SHBS5DW3E8G2MMH",
+            "intent_id": "intent:change_01MA01YDGNSV40N9TSQYD2D67M",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MA05Z9ZV8ZRF2PH73X1ENZ17",
+            "detail": "trajectory:branch_01MA01YDRD1KC6H9SG2J7H7D9C",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MA05Z9TR6SHBS5DW3E8G2MMH",
+            "intent_id": "intent:change_01MA01YDGNSV40N9TSQYD2D67M",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1389,28 +1231,27 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MA05Z9ZV8ZRF2PH73X1ENZ17": {
+          "branch_01MA01YDRD1KC6H9SG2J7H7D9C": {
             "evidence_only": true,
-            "id": "branch_01MA05Z9ZV8ZRF2PH73X1ENZ17",
-            "intent_id": "intent:change_01MA05Z9TR6SHBS5DW3E8G2MMH",
+            "id": "branch_01MA01YDRD1KC6H9SG2J7H7D9C",
+            "intent_id": "intent:change_01MA01YDGNSV40N9TSQYD2D67M",
             "steps": [
               {
-                "action": "verification",
-                "command": "cargo test --locked --features supabase-cloud --lib workspace_gc::scratch_driver::tests",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/workspace_gc.rs",
-                  "src/decapod/core/validation_runtime/rust_worker.rs",
+                  "assets/tools/source_ci_profile.rs",
+                  "tests/source_ci_profile_policy.rs",
                   ".config/build/decapod.BUILD.bzl",
-                  "src/decapod/core/workspace_gc.rs",
-                  "src/decapod/core/workspace_gc/scratch_driver.rs",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
+                  "assets/tools/source_ci_profile.rs",
+                  "tests/source_ci_profile_policy.rs",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/OPERATIONS.md",
                   ".decapod/managed/specs/VALIDATION.md"
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "rustc_source_ci_profile"
+                ],
                 "scope": [
                   "root"
                 ],
@@ -1421,38 +1262,32 @@
           }
         }
       },
-      "declared_commands": [
-        "cargo test --locked --features supabase-cloud --lib rust_worker_leaves_registered_scratch_for_daemonless_reconciliation",
-        "cargo test --locked --features supabase-cloud --lib workspace_gc::scratch_driver::tests"
-      ],
-      "destination": "pull_request",
+      "declared_commands": [],
+      "destination": "pull request",
       "evidence": [],
       "inspected_files": [
         ".config/build/decapod.BUILD.bzl",
-        "src/decapod/core/validation_runtime/rust_worker.rs",
-        "src/decapod/core/workspace_gc.rs"
+        "assets/tools/source_ci_profile.rs",
+        "tests/source_ci_profile_policy.rs"
       ],
-      "intent_id": "intent:change_01MA05Z9TR6SHBS5DW3E8G2MMH",
+      "intent_id": "intent:change_01MA01YDGNSV40N9TSQYD2D67M",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
+        ".decapod/config.toml",
+        ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/workspace_gc.rs",
-        "src/decapod/core/workspace_gc/scratch_driver.rs"
+        "assets/tools/source_ci_profile.rs",
+        "tests/source_ci_profile_policy.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root",
-        "src/decapod/core/workspace_gc.rs,src/decapod/core/workspace_gc/scratch_driver.rs,.decapod/managed/specs/"
+        "root"
       ],
-      "run_id": "branch_01MA05Z9ZV8ZRF2PH73X1ENZ17",
+      "run_id": "branch_01MA01YDRD1KC6H9SG2J7H7D9C",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m9zvxxd5kbsk4d",
+      "task_id": "bugs_01ma01e0kxy0m226",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
