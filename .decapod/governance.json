@@ -1176,6 +1176,11 @@
       "id": "chk-collapse-18-2524",
       "summary": "Merge PR #2524: feat(harness) Claude Code activation pilot verifier and redacted telemetry guard (#1888)",
       "input_digest": "sha256:888fa37da39d9a96001cd94f540e117b9fd19c0b18ac45a9e5025ac61a53b691"
+    },
+    {
+      "id": "chk-collapse-19-2527",
+      "summary": "Merge PR #2527: feat(release) derived release candidate four-platform archive parity verifier (#1399)",
+      "input_digest": "sha256:e42dea463c113ea8769e58733fb70b4ddab1fff32c62844d94c463a2adaf8fdf"
     }
   ],
   "intents": {
