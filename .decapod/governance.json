@@ -1101,6 +1101,11 @@
       "id": "chk-collapse-03-2515",
       "summary": "Merge PR #2515: feat(todo) actionable claim-conflict UX diagnostics and lease recovery (#2048)",
       "input_digest": "sha256:3813434dd1a40050251833f8ce2d5a1dbffe82e0d88b984d4a1f80fdcd647824"
+    },
+    {
+      "id": "chk-collapse-04-2505",
+      "summary": "Merge PR #2505: feat(harness) versioned discovery matrix, conflict-safe manifest packaging & host-switch (#875)",
+      "input_digest": "sha256:4bc7e3aefec6953ff56314bfe363813c59c2e97476e7a89438f4947b3387e846"
     }
   ],
   "intents": {
