@@ -1183,6 +1183,11 @@
       "id": "handoff-release-projection",
       "summary": "Refresh the two managed release projections for Decapod 0.195.0",
       "input_digest": "sha256:a4fb74f9c6339726c4a2798d189aecf9a11b96fabe169e1b58287a64eb0790fc"
+    },
+    {
+      "id": "handoff-release-review",
+      "summary": "Bind handoff spec reviews to the managed release refresh",
+      "input_digest": "sha256:032c3bcf90030b823c0e87cd90a353c227533547652276fbea8f5acb63a6a246"
     }
   ],
   "intents": {
@@ -1229,33 +1234,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing zero-write inquisition and graph architecture remains in force. Shared ledger selection and task intent binding refine the existing read projection.",
+          "reason": "The existing zero-write inquisition and graph architecture remains in force. Shared ledger selection and task intent binding refine the existing read projection. Rechecked against the 0.195.0 managed release refresh, which preserves source and authored prose.",
           "reviewed_code_fingerprint": "b1b32a5b84201b325f2ee370a4b5f147a16a90dd27a8a876dace7857c59a18d4",
-          "reviewed_diff_fingerprint": "e9484bc0424400584df7e9dcfd5e13083b26ded338b6e8e4832274b1eeb2d0ee",
+          "reviewed_diff_fingerprint": "774eecb279ecc6b49a83c8a6c59efff8e7dd62b652cc821aaade19df5cf5cbd2",
           "spec_material_hash": "d8cd8824cfb2a7b05c18524f87114e3b6f8625d96011f5dc77fbcb2ec6ce56b0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The handoff contract now describes repository ledger precedence, task-scoped adopted intent, shared prerequisites, named checks and missing bindings.",
+          "reason": "The handoff contract now describes repository ledger precedence, task-scoped adopted intent, shared prerequisites, named checks and missing bindings. Rechecked against the 0.195.0 managed release refresh, which preserves source and authored prose.",
           "reviewed_code_fingerprint": "b1b32a5b84201b325f2ee370a4b5f147a16a90dd27a8a876dace7857c59a18d4",
-          "reviewed_diff_fingerprint": "e9484bc0424400584df7e9dcfd5e13083b26ded338b6e8e4832274b1eeb2d0ee",
+          "reviewed_diff_fingerprint": "774eecb279ecc6b49a83c8a6c59efff8e7dd62b652cc821aaade19df5cf5cbd2",
           "spec_material_hash": "6af54032c8e9645fd6e42d332dfd130979fbcc3492cf4ff060df1dffc92c8848"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The same read-only CLI, RPC and MCP paths apply. No migration, provider, release or operational changes are required.",
+          "reason": "The same read-only CLI, RPC and MCP paths apply. No migration, provider, release or operational changes are required. Rechecked against the 0.195.0 managed release refresh, which preserves source and authored prose.",
           "reviewed_code_fingerprint": "b1b32a5b84201b325f2ee370a4b5f147a16a90dd27a8a876dace7857c59a18d4",
-          "reviewed_diff_fingerprint": "e9484bc0424400584df7e9dcfd5e13083b26ded338b6e8e4832274b1eeb2d0ee",
+          "reviewed_diff_fingerprint": "774eecb279ecc6b49a83c8a6c59efff8e7dd62b652cc821aaade19df5cf5cbd2",
           "spec_material_hash": "46dfcf4ce66e2b0653e23c39160b3390f08db97c7ae875d7ab35da1a398fea7a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The handoff remains non-authoritative with no transcript, readiness grant or cloud fallback. Missing task intent abstains and dependencies require explicit links.",
+          "reason": "The handoff remains non-authoritative with no transcript, readiness grant or cloud fallback. Missing task intent abstains and dependencies require explicit links. Rechecked against the 0.195.0 managed release refresh, which preserves source and authored prose.",
           "reviewed_code_fingerprint": "b1b32a5b84201b325f2ee370a4b5f147a16a90dd27a8a876dace7857c59a18d4",
-          "reviewed_diff_fingerprint": "e9484bc0424400584df7e9dcfd5e13083b26ded338b6e8e4832274b1eeb2d0ee",
+          "reviewed_diff_fingerprint": "774eecb279ecc6b49a83c8a6c59efff8e7dd62b652cc821aaade19df5cf5cbd2",
           "spec_material_hash": "a97e9675b063d5db6fca3b17c026a864303796eef8e8d19ff061a6848a0ccccc"
         }
       ],
@@ -1267,7 +1272,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797614080Z"
+      "updated_at": "1797614537Z"
     },
     "trajectory": {
       "active_boundaries": [
