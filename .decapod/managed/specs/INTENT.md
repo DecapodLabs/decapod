@@ -1,3 +1,10 @@
+## Repository-Level Agent Harness & Model Routing Preferences (`[agent.routing]`, #2567)
+
+Allows repository maintainers to declare optional default primary, secondary, and tertiary agent harness and model routes in `.decapod/config.toml` under `[agent.routing]` while preserving local user overrides in Darkmatter UI or inline in prompts (e.g. `"with antigravity"`):
+
+- **Sensible zero-breakage defaults (`src/decapod/cli.rs`)**: Omitting `[agent]` or `[agent.routing]` remains completely valid with zero warnings and defaults to `orchestrator_policy = "primary_first"` so Darkmatter/Amnion/Pincher route prompts straight to the repo's primary orchestrator agent instead of relying on brittle heuristics, while `"explicit_only"` supports explicit per-prompt or local UI selection.
+- **Extensible strict schema validation (`src/decapod/cli.rs`, `src/decapod/core/validate.rs`)**: Validates `orchestrator_policy` (`"primary_first"` | `"explicit_only"`), optional `primary`/`secondary`/`tertiary` `AgentRouteTarget` slots with non-empty lowercase ASCII slug `harness` (`[a-z0-9._-]+`, covering canonical harnesses `antigravity`, `claude`, `codex`, and `pincher` plus future custom slugs) and optional non-empty trimmed `model`, rejecting invalid values or unknown keys fail-closed with actionable `INVALID_CONFIG_SCHEMA` diagnostics.
+
 ## Strict-Proof First-Party Cloud Account Operations and Cold-Start Device Enrollment (#2499)
 
 Unblocks `decapod cloud login` and human-bearer Cloud account operations (`projects`, `status --live`, `devices --live`, admin commands, `connect_control`, `connect_existing_read_only`, `request_mfa_step_up`, and `revoke`) against first-party strict-proof origins (`https://api.decapodlabs.ai`) after `dactyl-db 0.29.0` enabled `requires_request_proof() == true` on all `AccountOperation` requests:
@@ -1828,7 +1835,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a45fbdf1fb8e37081cfa24b022956e0a0853ec5ab65834e7f54cf712bc9e6d03`
+- Repository signal fingerprint: `d8687143e53775bbdcc1b539549b74dbdd272ce3464d04bd5bb9ad43426f0bce`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (355 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

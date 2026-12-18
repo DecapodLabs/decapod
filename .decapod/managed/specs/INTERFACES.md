@@ -1,3 +1,12 @@
+## `.decapod/config.toml` `[agent.routing]` Schema & Validation Contract (#2567)
+
+- **Configuration types & validation (`src/decapod/cli.rs::AgentConfig`, `AgentRoutingConfig`, `AgentRouteTarget`, `DEFAULT_ORCHESTRATOR_POLICY`, `ALLOWED_ORCHESTRATOR_POLICIES`)**:
+  - `DecapodProjectConfig.agent.routing` accepts `orchestrator_policy` (`"primary_first"` default or `"explicit_only"`) and optional `primary`, `secondary`, `tertiary` route targets `{ harness: String, model: Option<String> }`.
+  - `AgentRouteTarget::validate` enforces non-empty lowercase ASCII slug `[a-z0-9._-]+` for `harness` (canonical harnesses: `antigravity`, `claude`, `codex`, `pincher`; extensible for custom lowercase ASCII slugs) and non-empty trimmed strings when `model` is provided.
+  - Both `DecapodProjectConfig::parse` (`src/decapod/cli.rs`) and `validate_project_config_toml` (`src/decapod/core/validate.rs`) reject unknown keys, invalid `orchestrator_policy`, empty/invalid `harness`, or blank/untrimmed `model` with `INVALID_CONFIG_SCHEMA` diagnostics pointing to `decapod docs show config-schema --source embedded`.
+- **Verification (`tests/unit/cli_tests.rs`, `tests/unit/core/validate_tests.rs`)**:
+  - Permanent unit tests verify omitted `[agent.routing]` defaults and zero-warning validation, valid `primary`/`secondary`/`tertiary` configurations across `antigravity`, `claude`, `codex`, `pincher`, and custom slugs, and fail-closed `INVALID_CONFIG_SCHEMA` rejection for invalid policies, empty/invalid harnesses, blank/untrimmed models, and unknown fields.
+
 ## Strict-Proof Account Operation Diagnostic and Enrollment Contract (#2499)
 
 - **Diagnostic classification (`src/decapod/core/cloud_client.rs::diagnostic_for_status_code`, `account_result`)**:
@@ -3557,7 +3566,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a45fbdf1fb8e37081cfa24b022956e0a0853ec5ab65834e7f54cf712bc9e6d03`
+- Repository signal fingerprint: `d8687143e53775bbdcc1b539549b74dbdd272ce3464d04bd5bb9ad43426f0bce`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (355 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
