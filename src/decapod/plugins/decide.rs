@@ -7,6 +7,7 @@ use crate::core::todo;
 use crate::plugins::federation;
 use clap::{Parser, Subcommand};
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 
 // --- Decision Tree Data Model (compiled into binary) ---
@@ -1884,7 +1885,11 @@ pub fn parse_material_decision(decision: &Decision) -> Option<MaterialDecisionAc
 }
 
 /// Record a consequential delegated decision with explicit provenance, alternatives,
-/// falsifier/evidence, scope reversibility checks, and optional supersession link (#2053).
+/// falsifier/evidence, scope reversibility checks, and optional supersession link (#2053, #2494).
+///
+/// Cross-session supersession within the same repository store is permitted when
+/// `prev.question_id == question_id`, preserving immutable lineage across independent
+/// sessions while recording an audit event and advisory `supersedes` edge.
 pub fn record_material_decision(
     store: &Store,
     session_id: &str,
@@ -1894,22 +1899,19 @@ pub fn record_material_decision(
     account: &MaterialDecisionAccount,
 ) -> Result<Decision, error::DecapodError> {
     let encoded_rationale = validate_material_decision_account(account)?;
-    if let Some(ref prev_id) = account.supersedes_decision_id {
+    let prev_decision = if let Some(ref prev_id) = account.supersedes_decision_id {
         let prev = get_decision(store, prev_id)?;
-        if prev.session_id != session_id {
-            return Err(error::DecapodError::ValidationError(format!(
-                "MATERIAL_DECISION_CROSS_SESSION_SUPERSESSION_DENIED: decision '{prev_id}' belongs to session '{}', not '{session_id}'",
-                prev.session_id
-            )));
-        }
         if prev.question_id != question_id {
             return Err(error::DecapodError::ValidationError(format!(
                 "MATERIAL_DECISION_QUESTION_MISMATCH: decision '{prev_id}' belongs to question '{}', not '{question_id}'",
                 prev.question_id
             )));
         }
-    }
-    record_decision_internal(
+        Some(prev)
+    } else {
+        None
+    };
+    let decision = record_decision_internal(
         store,
         session_id,
         question_id,
@@ -1917,26 +1919,69 @@ pub fn record_material_decision(
         &encoded_rationale,
         actor,
         account.supersedes_decision_id.is_some(),
-    )
+    )?;
+    if let Some(prev) = prev_decision {
+        if let (Some(new_fed), Some(prev_fed)) = (
+            decision.federation_node_id.as_deref(),
+            prev.federation_node_id.as_deref(),
+        ) {
+            let _ = federation::add_edge(store, new_fed, prev_fed, "supersedes");
+        }
+        let db_path = decide_db_path(&store.root);
+        let broker = DbBroker::new(&store.root);
+        let new_id = decision.id.clone();
+        let prev_id = prev.id.clone();
+        let prev_session = prev.session_id.clone();
+        let cur_session = session_id.to_string();
+        let q_id = question_id.to_string();
+        let actor_owned = actor.to_string();
+        let ts = decision.created_at.clone();
+        let _ = broker.with_conn(
+            &db_path,
+            actor,
+            None,
+            "decide.material.superseded_event",
+            move |conn| {
+                crate::core::events::ensure_tables(conn)?;
+                crate::core::events::append_on_conn(
+                    conn,
+                    crate::core::events::FEDERATION,
+                    &serde_json::json!({
+                        "event_id": format!("ev_dsup_{}", crate::core::ulid::new_ulid()),
+                        "event_type": "decision.superseded",
+                        "node_id": new_id,
+                        "decision_id": new_id,
+                        "supersedes_decision_id": prev_id,
+                        "previous_session_id": prev_session,
+                        "session_id": cur_session,
+                        "question_id": q_id,
+                        "cross_session": prev_session != cur_session,
+                        "ts": ts,
+                        "actor": actor_owned,
+                    }),
+                )?;
+                Ok(())
+            },
+        );
+    }
+    Ok(decision)
 }
 
-/// Reconstruct active material decisions, immutable superseded/abandoned history,
-/// unresolved assumptions, and proposal-only follow-ups across agent handoffs (#2053).
-pub fn reconstruct_material_decision_lineage(
-    store: &Store,
-    session_id: &str,
-) -> Result<MaterialDecisionHandoffLineage, error::DecapodError> {
-    let decisions = list_decisions(store, Some(session_id), None)?;
-    let mut parsed: Vec<(Decision, MaterialDecisionAccount)> = Vec::new();
+fn build_material_decision_lineage(
+    scope_label: &str,
+    all_decisions: Vec<Decision>,
+    filter_session_id: Option<&str>,
+) -> MaterialDecisionHandoffLineage {
+    let mut parsed_all: Vec<(Decision, MaterialDecisionAccount)> = Vec::new();
     let mut superseded_by_map: std::collections::BTreeMap<String, String> =
         std::collections::BTreeMap::new();
 
-    for d in decisions {
+    for d in all_decisions {
         if let Some(acc) = parse_material_decision(&d) {
             if let Some(ref prev_id) = acc.supersedes_decision_id {
                 superseded_by_map.insert(prev_id.clone(), d.id.clone());
             }
-            parsed.push((d, acc));
+            parsed_all.push((d, acc));
         }
     }
 
@@ -1945,7 +1990,12 @@ pub fn reconstruct_material_decision_lineage(
     let mut unresolved_assumptions = Vec::new();
     let mut proposal_only_followups = Vec::new();
 
-    for (d, acc) in parsed {
+    for (d, acc) in parsed_all {
+        if let Some(sid) = filter_session_id
+            && d.session_id != sid
+        {
+            continue;
+        }
         let superseded_by = superseded_by_map.get(&d.id).cloned();
         let effective_disposition = if superseded_by.is_some() {
             MaterialDecisionDisposition::Superseded
@@ -1983,15 +2033,862 @@ pub fn reconstruct_material_decision_lineage(
         }
     }
 
-    Ok(MaterialDecisionHandoffLineage {
+    MaterialDecisionHandoffLineage {
         schema_version: MATERIAL_DECISION_SCHEMA_VERSION.to_string(),
-        session_id: session_id.to_string(),
+        session_id: scope_label.to_string(),
         active_decisions,
         historical_superseded_or_abandoned,
         unresolved_assumptions,
         proposal_only_followups,
         followups_auto_authorized: false,
+    }
+}
+
+/// Reconstruct active material decisions, immutable superseded/abandoned history
+/// (including cross-session supersession within the same repository), unresolved
+/// assumptions, and proposal-only follow-ups across agent handoffs (#2053, #2494).
+pub fn reconstruct_material_decision_lineage(
+    store: &Store,
+    session_id: &str,
+) -> Result<MaterialDecisionHandoffLineage, error::DecapodError> {
+    let all_decisions = list_decisions(store, None, None)?;
+    Ok(build_material_decision_lineage(
+        session_id,
+        all_decisions,
+        Some(session_id),
+    ))
+}
+
+/// Reconstruct repository-wide material decision lineage across all local sessions (#2494).
+pub fn reconstruct_repository_decision_lineage(
+    store: &Store,
+) -> Result<MaterialDecisionHandoffLineage, error::DecapodError> {
+    let all_decisions = list_decisions(store, None, None)?;
+    Ok(build_material_decision_lineage(
+        "repository",
+        all_decisions,
+        None,
+    ))
+}
+
+// ============================================================================
+// Adopted Repository Decisions, Advisory Source Retrievals & Check Bindings (#2494)
+//
+// Built directly on existing `sessions`, `decisions`, `nodes`, `node_edges`,
+// and `events` tables (zero new tables or stores). Keeps external source
+// retrieval strictly advisory (`authority_class = "advisory"`) and separates
+// repository-authorized decision adoption (`D1`, `D2`, ...) from upstream edits
+// or visibility loss.
+// ============================================================================
+
+pub const ADOPTED_DECISION_SCHEMA_VERSION: &str = "decapod.adopted-decision.v1";
+pub const ADOPTED_DECISION_MARKER: &str = "<!-- decapod:adopted-decision:v1 -->\n";
+pub const MAX_ADOPTED_DECISION_BYTES: usize = 8_192;
+
+/// Explicit local policy governing how upstream source visibility loss affects a
+/// pinned repository decision (#2494).
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum UpstreamVisibilityPolicy {
+    /// Local adoption remains pinned and valid even when the upstream reference
+    /// changes, edits its title, replays feedback, or becomes unavailable.
+    #[default]
+    PinnedLocal,
+    /// An explicit existing repository rule requires revalidation/review when
+    /// upstream data loses visibility, while keeping the local decision pinned
+    /// rather than revoked.
+    RevalidationRequiredOnVisibilityLoss,
+}
+
+/// Lifecycle status of an authorized repository-adopted decision (#2494).
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum AdoptedDecisionStatus {
+    Active,
+    Superseded,
+    Revoked,
+    ReviewRequired,
+}
+
+/// Strictly advisory reference to a local document or external search result (#2494).
+/// Preserves namespace, stable ID, granularity, optional version, observed byte digest,
+/// scope, and observation time. Never confers repository authority or creates adoption.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AdvisorySourceRef {
+    pub source_namespace: String,
+    pub stable_id: String,
+    pub observation_granularity: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observed_version_or_digest: Option<String>,
+    /// Content digest of observed bytes — establishes byte identity only, never authority.
+    pub observed_digest: String,
+    pub scope: String,
+    pub observed_at: String,
+    /// Must be `"advisory"` (enforced fail-closed).
+    pub authority_class: String,
+    #[serde(default)]
+    pub partial_observation: bool,
+    #[serde(default)]
+    pub version_missing: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+}
+
+/// Structured repository-adopted decision payload stored inside `decisions.rationale`
+/// using `ADOPTED_DECISION_MARKER` (#2494).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AdoptedDecisionAccount {
+    pub schema_version: String,
+    pub repo_id: String,
+    pub decision_id: String,
+    pub decision_version: String,
+    pub decision_digest: String,
+    pub scope: String,
+    pub status: AdoptedDecisionStatus,
+    pub effective_at: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expiry: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supersedes_decision_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supersedes_version: Option<String>,
+    pub issuer_principal: String,
+    pub authority_domain: String,
+    pub criterion_summary: String,
+    #[serde(default)]
+    pub visibility_policy: UpstreamVisibilityPolicy,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub advisory_source: Option<AdvisorySourceRef>,
+    /// Independent governance revision coordinate (separate from evaluated software commit+tree).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub governance_revision: Option<String>,
+}
+
+/// Materialized adopted decision record paired with repository-wide supersession state (#2494).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AdoptedDecisionRecord {
+    pub record_id: String,
+    pub session_id: String,
+    pub question_id: String,
+    pub chosen_value: String,
+    pub actor: String,
+    pub created_at: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub superseded_by_record_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub superseded_by_version: Option<String>,
+    pub effective_status: AdoptedDecisionStatus,
+    pub account: AdoptedDecisionAccount,
+}
+
+/// Recorded advisory retrieval/citation event — strictly non-authoritative (#2494).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AdvisoryRetrievalRecord {
+    pub event_id: String,
+    pub retrieval_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_id: Option<String>,
+    pub actor: String,
+    pub recorded_at: String,
+    pub source: AdvisorySourceRef,
+    /// Always `false`: retrieval or citation never creates repository adoption.
+    pub creates_adoption: bool,
+}
+
+/// Upstream perturbations that must never silently replace or revoke a pinned local adoption (#2494).
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum UpstreamPerturbationKind {
+    UpstreamVersionPublished,
+    TitleOnlyEdit,
+    DuplicateFeedbackReplay,
+    UpstreamVisibilityLost,
+}
+
+/// Deterministic evaluation of an upstream perturbation against a pinned local adoption (#2494).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct UpstreamVisibilityEvaluation {
+    pub decision_record_id: String,
+    pub decision_id: String,
+    pub decision_version: String,
+    pub perturbation: UpstreamPerturbationKind,
+    pub local_adoption_remains_pinned: bool,
+    pub local_decision_revoked: bool,
+    pub review_required: bool,
+    /// Always `false`: never invents a live upstream dependency.
+    pub live_dependency_invented: bool,
+    pub reason: String,
+}
+
+/// Structured check-to-adopted-decision binding event persisted in `events(stream='verification')` (#2494).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DecisionCheckBindingEvent {
+    pub check_id: String,
+    pub proof_id: String,
+    pub obligation_id: String,
+    pub decision_record_id: String,
+    pub decision_id: String,
+    pub decision_version: String,
+    pub decision_digest: String,
+    pub scope: String,
+    pub candidate_commit: String,
+    pub candidate_tree: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub governance_revision: Option<String>,
+    pub definition_digest: String,
+    pub invocation_digest: String,
+    pub observation_digest: String,
+    pub verdict_hash: String,
+    pub input_scope: String,
+    pub historical_passed: bool,
+    pub evidence_ref: String,
+    pub recorded_at: String,
+}
+
+/// Independent check execution observation under a specific adopted decision version (#2494).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DecisionCheckObservationEvent {
+    pub observation_id: String,
+    pub check_id: String,
+    pub proof_id: String,
+    pub obligation_id: String,
+    pub decision_record_id: String,
+    pub decision_id: String,
+    pub decision_version: String,
+    pub decision_digest: String,
+    pub scope: String,
+    pub candidate_commit: String,
+    pub candidate_tree: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub governance_revision: Option<String>,
+    pub passed: bool,
+    #[serde(default)]
+    pub mismatch_details: Vec<String>,
+    pub observation_digest: String,
+    pub verdict_hash: String,
+    pub evidence_ref: String,
+    pub observed_at: String,
+}
+
+/// Compute the canonical SHA-256 identity digest for an adopted decision version (#2494).
+pub fn compute_adopted_decision_digest(
+    repo_id: &str,
+    decision_id: &str,
+    decision_version: &str,
+    scope: &str,
+    criterion_summary: &str,
+) -> String {
+    let payload = format!(
+        "adopted-decision:v1\nrepo={}\nid={}\nversion={}\nscope={}\ncriterion={}",
+        repo_id.trim(),
+        decision_id.trim(),
+        decision_version.trim(),
+        scope.trim(),
+        criterion_summary.trim()
+    );
+    let mut hasher = Sha256::new();
+    hasher.update(payload.as_bytes());
+    format!("sha256:{:x}", hasher.finalize())
+}
+
+fn validate_advisory_source_ref(source: &AdvisorySourceRef) -> Result<(), error::DecapodError> {
+    if source.authority_class.trim() != "advisory" {
+        return Err(error::DecapodError::ValidationError(format!(
+            "ADVISORY_SOURCE_AUTHORITY_DENIED: external/document sources must have authority_class='advisory', got '{}'",
+            source.authority_class
+        )));
+    }
+    if source.source_namespace.trim().is_empty()
+        || source.stable_id.trim().is_empty()
+        || source.observation_granularity.trim().is_empty()
+        || source.observed_digest.trim().is_empty()
+        || source.scope.trim().is_empty()
+        || source.observed_at.trim().is_empty()
+    {
+        return Err(error::DecapodError::ValidationError(
+            "ADVISORY_SOURCE_FIELDS_REQUIRED: source_namespace, stable_id, observation_granularity, observed_digest, scope, and observed_at are required".into(),
+        ));
+    }
+    Ok(())
+}
+
+pub fn validate_adopted_decision_account(
+    account: &AdoptedDecisionAccount,
+) -> Result<String, error::DecapodError> {
+    if account.schema_version != ADOPTED_DECISION_SCHEMA_VERSION {
+        return Err(error::DecapodError::ValidationError(format!(
+            "ADOPTED_DECISION_SCHEMA_UNSUPPORTED: expected '{ADOPTED_DECISION_SCHEMA_VERSION}', got '{}'",
+            account.schema_version
+        )));
+    }
+    if account.repo_id.trim().is_empty()
+        || account.decision_id.trim().is_empty()
+        || account.decision_version.trim().is_empty()
+        || account.scope.trim().is_empty()
+        || account.effective_at.trim().is_empty()
+        || account.issuer_principal.trim().is_empty()
+        || account.authority_domain.trim().is_empty()
+        || account.criterion_summary.trim().is_empty()
+    {
+        return Err(error::DecapodError::ValidationError(
+            "ADOPTED_DECISION_FIELDS_REQUIRED: repo_id, decision_id, decision_version, scope, effective_at, issuer_principal, authority_domain, and criterion_summary are required".into(),
+        ));
+    }
+    let expected_digest = compute_adopted_decision_digest(
+        &account.repo_id,
+        &account.decision_id,
+        &account.decision_version,
+        &account.scope,
+        &account.criterion_summary,
+    );
+    if account.decision_digest != expected_digest {
+        return Err(error::DecapodError::ValidationError(format!(
+            "ADOPTED_DECISION_DIGEST_MISMATCH: expected '{expected_digest}', got '{}'",
+            account.decision_digest
+        )));
+    }
+    if let Some(ref src) = account.advisory_source {
+        validate_advisory_source_ref(src)?;
+    }
+    let serialized = serde_json::to_string(account).map_err(|e| {
+        error::DecapodError::ValidationError(format!("failed to serialize adopted decision: {e}"))
+    })?;
+    if serialized.len() > MAX_ADOPTED_DECISION_BYTES {
+        return Err(error::DecapodError::ValidationError(format!(
+            "ADOPTED_DECISION_BUDGET_EXCEEDED: serialized payload ({} bytes) exceeds {} byte limit",
+            serialized.len(),
+            MAX_ADOPTED_DECISION_BYTES
+        )));
+    }
+    Ok(format!("{ADOPTED_DECISION_MARKER}{serialized}"))
+}
+
+/// Parse an [`AdoptedDecisionAccount`] from an existing [`Decision`].
+pub fn parse_adopted_decision(decision: &Decision) -> Option<AdoptedDecisionAccount> {
+    let raw = decision.rationale.strip_prefix(ADOPTED_DECISION_MARKER)?;
+    serde_json::from_str::<AdoptedDecisionAccount>(raw).ok()
+}
+
+/// Record an authorized repository-adopted decision version (`D1`, `D2`, ...) inside an
+/// active decision session, allowing authorized cross-session supersession within the
+/// same `(repo_id, decision_id, scope)` lineage (#2494).
+pub fn record_adopted_decision(
+    store: &Store,
+    session_id: &str,
+    actor: &str,
+    account: &AdoptedDecisionAccount,
+) -> Result<AdoptedDecisionRecord, error::DecapodError> {
+    let encoded_rationale = validate_adopted_decision_account(account)?;
+    crate::core::storage_contracts::validate_decide_record_write(
+        session_id,
+        &account.decision_id,
+        &account.decision_version,
+        &encoded_rationale,
+        actor,
+    )?;
+
+    let prev_record = if let Some(ref prev_id) = account.supersedes_decision_id {
+        let prev = get_decision(store, prev_id)?;
+        let prev_acc = parse_adopted_decision(&prev).ok_or_else(|| {
+            error::DecapodError::ValidationError(format!(
+                "ADOPTED_DECISION_SUPERSEDE_TARGET_INVALID: decision '{prev_id}' is not an adopted repository decision"
+            ))
+        })?;
+        if prev_acc.repo_id != account.repo_id
+            || prev_acc.decision_id != account.decision_id
+            || prev_acc.scope != account.scope
+        {
+            return Err(error::DecapodError::ValidationError(format!(
+                "ADOPTED_DECISION_SCOPE_MISMATCH: cannot supersede ({}, {}, {}) with ({}, {}, {})",
+                prev_acc.repo_id,
+                prev_acc.decision_id,
+                prev_acc.scope,
+                account.repo_id,
+                account.decision_id,
+                account.scope
+            )));
+        }
+        if prev_acc.decision_version == account.decision_version {
+            return Err(error::DecapodError::ValidationError(format!(
+                "ADOPTED_DECISION_VERSION_CONFLICT: superseding decision must advance version beyond '{}'",
+                prev_acc.decision_version
+            )));
+        }
+        Some((prev, prev_acc))
+    } else {
+        None
+    };
+
+    let broker = DbBroker::new(&store.root);
+    let db_path = decide_db_path(&store.root);
+    let (tree_id, session_fed_node_id) =
+        broker.with_conn(&db_path, actor, None, "decide.adopted.lookup", |conn| {
+            let mut stmt = conn.prepare(
+                "SELECT tree_id, federation_node_id, status FROM sessions WHERE id = ?1",
+            )?;
+            let row = stmt
+                .query_row(params![session_id], |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, Option<String>>(1)?,
+                        row.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|_| {
+                    error::DecapodError::NotFound(format!("Session '{session_id}' not found"))
+                })?;
+            if row.2 != "active" {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "Session '{}' is '{}', not 'active'",
+                    session_id, row.2
+                )));
+            }
+            Ok((row.0, row.1))
+        })?;
+
+    let now = now_ts();
+    let record_id = format!("DD_{}", crate::core::ulid::new_ulid());
+    let question_text = format!(
+        "Adopt repository decision '{}' in scope '{}'",
+        account.decision_id, account.scope
+    );
+
+    let fed_node_id = if let Some(ref session_fed_id) = session_fed_node_id {
+        Some(create_decision_federation_node(
+            store,
+            &record_id,
+            session_fed_id,
+            &question_text,
+            &account.criterion_summary,
+            &tree_id,
+            actor,
+        )?)
+    } else {
+        None
+    };
+
+    let record_id_db = record_id.clone();
+    let session_id_db = session_id.to_string();
+    let question_id_db = account.decision_id.clone();
+    let tree_id_db = tree_id.clone();
+    let question_text_db = question_text.clone();
+    let chosen_value_db = account.decision_version.clone();
+    let chosen_label_db = account.criterion_summary.clone();
+    let rationale_db = encoded_rationale.clone();
+    let fed_node_db = fed_node_id.clone();
+    let now_db = now.clone();
+    let actor_db = actor.to_string();
+    let account_ev = account.clone();
+    let prev_id_ev = prev_record.as_ref().map(|(p, _)| p.id.clone());
+    let prev_session_ev = prev_record.as_ref().map(|(p, _)| p.session_id.clone());
+
+    broker.with_conn(&db_path, actor, None, "decide.adopted.record", move |conn| {
+        conn.execute(
+            "INSERT INTO decisions(id, session_id, question_id, tree_id, question_text, chosen_value, chosen_label, rationale, federation_node_id, created_at, actor)
+             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+            params![
+                record_id_db,
+                session_id_db,
+                question_id_db,
+                tree_id_db,
+                question_text_db,
+                chosen_value_db,
+                chosen_label_db,
+                rationale_db,
+                fed_node_db,
+                now_db,
+                actor_db,
+            ],
+        )?;
+        conn.execute(
+            "UPDATE sessions SET updated_at = ?1 WHERE id = ?2",
+            params![now_db, session_id_db],
+        )?;
+        crate::core::events::ensure_tables(conn)?;
+        crate::core::events::append_on_conn(
+            conn,
+            crate::core::events::FEDERATION,
+            &serde_json::json!({
+                "event_id": format!("ev_ad_{}", crate::core::ulid::new_ulid()),
+                "event_type": if prev_id_ev.is_some() { "decision.adopted.superseded" } else { "decision.adopted" },
+                "node_id": record_id_db,
+                "decision_record_id": record_id_db,
+                "repo_id": account_ev.repo_id,
+                "decision_id": account_ev.decision_id,
+                "decision_version": account_ev.decision_version,
+                "decision_digest": account_ev.decision_digest,
+                "scope": account_ev.scope,
+                "effective_at": account_ev.effective_at,
+                "supersedes_decision_id": prev_id_ev,
+                "previous_session_id": prev_session_ev,
+                "session_id": session_id_db,
+                "issuer_principal": account_ev.issuer_principal,
+                "authority_domain": account_ev.authority_domain,
+                "governance_revision": account_ev.governance_revision,
+                "ts": now_db,
+                "actor": actor_db,
+            }),
+        )?;
+        Ok(())
+    })?;
+
+    if let (Some((prev_d, _)), Some(new_fed)) = (prev_record.as_ref(), fed_node_id.as_deref())
+        && let Some(prev_fed) = prev_d.federation_node_id.as_deref()
+    {
+        let _ = federation::add_edge(store, new_fed, prev_fed, "supersedes");
+    }
+
+    Ok(AdoptedDecisionRecord {
+        record_id,
+        session_id: session_id.to_string(),
+        question_id: account.decision_id.clone(),
+        chosen_value: account.decision_version.clone(),
+        actor: actor.to_string(),
+        created_at: now,
+        superseded_by_record_id: None,
+        superseded_by_version: None,
+        effective_status: account.status,
+        account: account.clone(),
     })
+}
+
+/// Strictly read-only reconstruction of repository-adopted decisions across all sessions
+/// from an open `PRAGMA query_only = ON` SQLite snapshot (#2494).
+pub fn read_adopted_decisions_readonly(
+    conn: &crate::core::db::Connection,
+    scope_filter: Option<&str>,
+) -> Vec<AdoptedDecisionRecord> {
+    let has_table = conn
+        .query_row(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'decisions' LIMIT 1",
+            [],
+            |r| r.get::<_, i64>(0),
+        )
+        .ok()
+        .is_some();
+    if !has_table {
+        return Vec::new();
+    }
+    let Ok(mut stmt) = conn.prepare(
+        "SELECT id, session_id, question_id, tree_id, question_text, chosen_value, chosen_label,
+                COALESCE(rationale, ''), COALESCE(user_note, ''), federation_node_id, created_at, actor
+         FROM decisions ORDER BY created_at ASC, id ASC LIMIT 512",
+    ) else {
+        return Vec::new();
+    };
+    let rows: Vec<Decision> = stmt
+        .query_map([], |row| {
+            Ok(Decision {
+                id: row.get(0)?,
+                session_id: row.get(1)?,
+                question_id: row.get(2)?,
+                tree_id: row.get(3)?,
+                question_text: row.get(4)?,
+                chosen_value: row.get(5)?,
+                chosen_label: row.get(6)?,
+                rationale: row.get(7)?,
+                user_note: row.get(8)?,
+                federation_node_id: row.get(9)?,
+                created_at: row.get(10)?,
+                actor: row.get(11)?,
+            })
+        })
+        .map(|it| it.flatten().collect())
+        .unwrap_or_default();
+
+    let mut superseded_by: std::collections::BTreeMap<String, (String, String)> =
+        std::collections::BTreeMap::new();
+    let mut parsed: Vec<(Decision, AdoptedDecisionAccount)> = Vec::new();
+    for d in rows {
+        if let Some(acc) = parse_adopted_decision(&d) {
+            if let Some(ref prev_id) = acc.supersedes_decision_id {
+                superseded_by.insert(
+                    prev_id.clone(),
+                    (d.id.clone(), acc.decision_version.clone()),
+                );
+            }
+            parsed.push((d, acc));
+        }
+    }
+
+    parsed
+        .into_iter()
+        .filter(|(_, acc)| scope_filter.is_none_or(|s| acc.scope == s))
+        .map(|(d, acc)| {
+            let sup = superseded_by.get(&d.id).cloned();
+            let effective_status = if sup.is_some() {
+                AdoptedDecisionStatus::Superseded
+            } else {
+                acc.status
+            };
+            AdoptedDecisionRecord {
+                record_id: d.id,
+                session_id: d.session_id,
+                question_id: d.question_id,
+                chosen_value: d.chosen_value,
+                actor: d.actor,
+                created_at: d.created_at,
+                superseded_by_record_id: sup.as_ref().map(|(id, _)| id.clone()),
+                superseded_by_version: sup.map(|(_, ver)| ver),
+                effective_status,
+                account: acc,
+            }
+        })
+        .collect()
+}
+
+/// Record an advisory retrieval or citation of a local document or external search result.
+/// Strictly writes an advisory event only and NEVER creates an adopted repository decision (#2494).
+pub fn record_advisory_source_retrieval(
+    store: &Store,
+    task_id: Option<&str>,
+    actor: &str,
+    source: &AdvisorySourceRef,
+) -> Result<AdvisoryRetrievalRecord, error::DecapodError> {
+    validate_advisory_source_ref(source)?;
+    let db_path = decide_db_path(&store.root);
+    let broker = DbBroker::new(&store.root);
+    let event_id = format!("ev_adv_{}", crate::core::ulid::new_ulid());
+    let retrieval_id = format!("AR_{}", crate::core::ulid::new_ulid());
+    let recorded_at = crate::core::time::now_epoch_z();
+    let rec = AdvisoryRetrievalRecord {
+        event_id: event_id.clone(),
+        retrieval_id: retrieval_id.clone(),
+        task_id: task_id.map(str::to_string),
+        actor: actor.to_string(),
+        recorded_at: recorded_at.clone(),
+        source: source.clone(),
+        creates_adoption: false,
+    };
+    let rec_for_db = rec.clone();
+    broker.with_conn(
+        &db_path,
+        actor,
+        None,
+        "decide.advisory_source_retrieval",
+        move |conn| {
+            crate::core::events::ensure_tables(conn)?;
+            crate::core::events::append_on_conn(
+                conn,
+                crate::core::events::FEDERATION,
+                &serde_json::json!({
+                    "event_id": rec_for_db.event_id,
+                    "event_type": "advisory.source.retrieved",
+                    "retrieval_id": rec_for_db.retrieval_id,
+                    "task_id": rec_for_db.task_id,
+                    "creates_adoption": false,
+                    "source": rec_for_db.source,
+                    "ts": rec_for_db.recorded_at,
+                    "actor": rec_for_db.actor,
+                }),
+            )?;
+            Ok(())
+        },
+    )?;
+    Ok(rec)
+}
+
+/// Evaluate how an upstream source perturbation affects a pinned local repository adoption (#2494).
+/// Upstream v2 publication, title-only edits, duplicate feedback replays, and visibility loss
+/// NEVER silently replace or revoke a pinned local decision and NEVER invent a live dependency.
+pub fn evaluate_upstream_perturbation(
+    record: &AdoptedDecisionRecord,
+    perturbation: UpstreamPerturbationKind,
+) -> UpstreamVisibilityEvaluation {
+    match perturbation {
+        UpstreamPerturbationKind::UpstreamVersionPublished => UpstreamVisibilityEvaluation {
+            decision_record_id: record.record_id.clone(),
+            decision_id: record.account.decision_id.clone(),
+            decision_version: record.account.decision_version.clone(),
+            perturbation,
+            local_adoption_remains_pinned: true,
+            local_decision_revoked: false,
+            review_required: false,
+            live_dependency_invented: false,
+            reason: "Upstream version publication is advisory only and never replaces pinned local adoption without authorized repository supersession.".to_string(),
+        },
+        UpstreamPerturbationKind::TitleOnlyEdit => UpstreamVisibilityEvaluation {
+            decision_record_id: record.record_id.clone(),
+            decision_id: record.account.decision_id.clone(),
+            decision_version: record.account.decision_version.clone(),
+            perturbation,
+            local_adoption_remains_pinned: true,
+            local_decision_revoked: false,
+            review_required: false,
+            live_dependency_invented: false,
+            reason: "Upstream title-only edit does not alter or replace the pinned local adopted decision.".to_string(),
+        },
+        UpstreamPerturbationKind::DuplicateFeedbackReplay => UpstreamVisibilityEvaluation {
+            decision_record_id: record.record_id.clone(),
+            decision_id: record.account.decision_id.clone(),
+            decision_version: record.account.decision_version.clone(),
+            perturbation,
+            local_adoption_remains_pinned: true,
+            local_decision_revoked: false,
+            review_required: false,
+            live_dependency_invented: false,
+            reason: "Duplicate advisory feedback replay is idempotent/non-authoritative and does not replace pinned local adoption.".to_string(),
+        },
+        UpstreamPerturbationKind::UpstreamVisibilityLost => match record.account.visibility_policy {
+            UpstreamVisibilityPolicy::PinnedLocal => UpstreamVisibilityEvaluation {
+                decision_record_id: record.record_id.clone(),
+                decision_id: record.account.decision_id.clone(),
+                decision_version: record.account.decision_version.clone(),
+                perturbation,
+                local_adoption_remains_pinned: true,
+                local_decision_revoked: false,
+                review_required: false,
+                live_dependency_invented: false,
+                reason: "Upstream visibility loss does not revoke pinned local adoption and never invents a live dependency.".to_string(),
+            },
+            UpstreamVisibilityPolicy::RevalidationRequiredOnVisibilityLoss => {
+                UpstreamVisibilityEvaluation {
+                    decision_record_id: record.record_id.clone(),
+                    decision_id: record.account.decision_id.clone(),
+                    decision_version: record.account.decision_version.clone(),
+                    perturbation,
+                    local_adoption_remains_pinned: true,
+                    local_decision_revoked: false,
+                    review_required: true,
+                    live_dependency_invented: false,
+                    reason: "Existing repository rule requires review when upstream data loses visibility; local adoption remains pinned and is NOT revoked.".to_string(),
+                }
+            }
+        },
+    }
+}
+
+/// Record an explicit check binding to a specific adopted repository decision version
+/// on `events(stream='verification', event_type='decision.check.bound')` (#2494).
+pub fn record_decision_check_binding(
+    store: &Store,
+    binding: &DecisionCheckBindingEvent,
+    actor: &str,
+) -> Result<String, error::DecapodError> {
+    if binding.check_id.trim().is_empty()
+        || binding.obligation_id.trim().is_empty()
+        || binding.decision_id.trim().is_empty()
+        || binding.decision_version.trim().is_empty()
+        || binding.decision_digest.trim().is_empty()
+        || binding.scope.trim().is_empty()
+        || binding.candidate_commit.trim().is_empty()
+        || binding.candidate_tree.trim().is_empty()
+    {
+        return Err(error::DecapodError::ValidationError(
+            "DECISION_CHECK_BINDING_INVALID: check_id, obligation_id, decision coordinates, scope, and pinned commit/tree are required".into(),
+        ));
+    }
+    let db_path = decide_db_path(&store.root);
+    let broker = DbBroker::new(&store.root);
+    let event_id = format!("ev_dcb_{}", crate::core::ulid::new_ulid());
+    let ev_id_db = event_id.clone();
+    let binding_db = binding.clone();
+    let actor_db = actor.to_string();
+    broker.with_conn(
+        &db_path,
+        actor,
+        None,
+        "decide.check_binding.record",
+        move |conn| {
+            crate::core::events::ensure_tables(conn)?;
+            crate::core::events::append_on_conn(
+                conn,
+                crate::core::events::VERIFICATION,
+                &serde_json::json!({
+                    "event_id": ev_id_db,
+                    "event_type": "decision.check.bound",
+                    "check_id": binding_db.check_id,
+                    "proof_id": binding_db.proof_id,
+                    "obligation_id": binding_db.obligation_id,
+                    "decision_record_id": binding_db.decision_record_id,
+                    "decision_id": binding_db.decision_id,
+                    "decision_version": binding_db.decision_version,
+                    "decision_digest": binding_db.decision_digest,
+                    "scope": binding_db.scope,
+                    "candidate_commit": binding_db.candidate_commit,
+                    "candidate_tree": binding_db.candidate_tree,
+                    "governance_revision": binding_db.governance_revision,
+                    "definition_digest": binding_db.definition_digest,
+                    "invocation_digest": binding_db.invocation_digest,
+                    "observation_digest": binding_db.observation_digest,
+                    "verdict_hash": binding_db.verdict_hash,
+                    "input_scope": binding_db.input_scope,
+                    "historical_passed": binding_db.historical_passed,
+                    "evidence_ref": binding_db.evidence_ref,
+                    "ts": binding_db.recorded_at,
+                    "actor": actor_db,
+                }),
+            )?;
+            Ok(())
+        },
+    )?;
+    Ok(event_id)
+}
+
+/// Record an independent check observation evaluated against an adopted repository
+/// decision version on `events(stream='verification', event_type='decision.check.observed')` (#2494).
+pub fn record_decision_check_observation(
+    store: &Store,
+    observation: &DecisionCheckObservationEvent,
+    actor: &str,
+) -> Result<String, error::DecapodError> {
+    if observation.observation_id.trim().is_empty()
+        || observation.check_id.trim().is_empty()
+        || observation.decision_id.trim().is_empty()
+        || observation.decision_version.trim().is_empty()
+        || observation.decision_digest.trim().is_empty()
+        || observation.scope.trim().is_empty()
+        || observation.candidate_commit.trim().is_empty()
+        || observation.candidate_tree.trim().is_empty()
+    {
+        return Err(error::DecapodError::ValidationError(
+            "DECISION_CHECK_OBSERVATION_INVALID: observation_id, check_id, decision coordinates, scope, and pinned commit/tree are required".into(),
+        ));
+    }
+    let db_path = decide_db_path(&store.root);
+    let broker = DbBroker::new(&store.root);
+    let event_id = format!("ev_dco_{}", crate::core::ulid::new_ulid());
+    let ev_id_db = event_id.clone();
+    let obs_db = observation.clone();
+    let actor_db = actor.to_string();
+    broker.with_conn(
+        &db_path,
+        actor,
+        None,
+        "decide.check_observation.record",
+        move |conn| {
+            crate::core::events::ensure_tables(conn)?;
+            crate::core::events::append_on_conn(
+                conn,
+                crate::core::events::VERIFICATION,
+                &serde_json::json!({
+                    "event_id": ev_id_db,
+                    "event_type": "decision.check.observed",
+                    "observation_id": obs_db.observation_id,
+                    "check_id": obs_db.check_id,
+                    "proof_id": obs_db.proof_id,
+                    "obligation_id": obs_db.obligation_id,
+                    "decision_record_id": obs_db.decision_record_id,
+                    "decision_id": obs_db.decision_id,
+                    "decision_version": obs_db.decision_version,
+                    "decision_digest": obs_db.decision_digest,
+                    "scope": obs_db.scope,
+                    "candidate_commit": obs_db.candidate_commit,
+                    "candidate_tree": obs_db.candidate_tree,
+                    "governance_revision": obs_db.governance_revision,
+                    "passed": obs_db.passed,
+                    "mismatch_details": obs_db.mismatch_details,
+                    "observation_digest": obs_db.observation_digest,
+                    "verdict_hash": obs_db.verdict_hash,
+                    "evidence_ref": obs_db.evidence_ref,
+                    "ts": obs_db.observed_at,
+                    "actor": actor_db,
+                }),
+            )?;
+            Ok(())
+        },
+    )?;
+    Ok(event_id)
 }
 
 /// Close the institutional feedback loop by binding a recorded lesson to a
@@ -2068,57 +2965,32 @@ pub fn read_material_decisions_readonly(
     if !has_table {
         return Vec::new();
     }
-    let rows: Vec<Decision> = if let Some(sid) = session_id {
-        let Ok(mut stmt) = conn.prepare(
-            "SELECT id, session_id, question_id, tree_id, question_text, chosen_value, chosen_label,
-                    COALESCE(rationale, ''), COALESCE(user_note, ''), federation_node_id, created_at, actor
-             FROM decisions WHERE session_id = ?1 ORDER BY created_at ASC, id ASC LIMIT 256",
-        ) else {
-            return Vec::new();
-        };
-        let mapped = stmt.query_map(params![sid], |row| {
-            Ok(Decision {
-                id: row.get(0)?,
-                session_id: row.get(1)?,
-                question_id: row.get(2)?,
-                tree_id: row.get(3)?,
-                question_text: row.get(4)?,
-                chosen_value: row.get(5)?,
-                chosen_label: row.get(6)?,
-                rationale: row.get(7)?,
-                user_note: row.get(8)?,
-                federation_node_id: row.get(9)?,
-                created_at: row.get(10)?,
-                actor: row.get(11)?,
-            })
-        });
-        mapped.map(|it| it.flatten().collect()).unwrap_or_default()
-    } else {
-        let Ok(mut stmt) = conn.prepare(
-            "SELECT id, session_id, question_id, tree_id, question_text, chosen_value, chosen_label,
-                    COALESCE(rationale, ''), COALESCE(user_note, ''), federation_node_id, created_at, actor
-             FROM decisions ORDER BY created_at ASC, id ASC LIMIT 256",
-        ) else {
-            return Vec::new();
-        };
-        let mapped = stmt.query_map([], |row| {
-            Ok(Decision {
-                id: row.get(0)?,
-                session_id: row.get(1)?,
-                question_id: row.get(2)?,
-                tree_id: row.get(3)?,
-                question_text: row.get(4)?,
-                chosen_value: row.get(5)?,
-                chosen_label: row.get(6)?,
-                rationale: row.get(7)?,
-                user_note: row.get(8)?,
-                federation_node_id: row.get(9)?,
-                created_at: row.get(10)?,
-                actor: row.get(11)?,
-            })
-        });
-        mapped.map(|it| it.flatten().collect()).unwrap_or_default()
+    let Ok(mut stmt) = conn.prepare(
+        "SELECT id, session_id, question_id, tree_id, question_text, chosen_value, chosen_label,
+                COALESCE(rationale, ''), COALESCE(user_note, ''), federation_node_id, created_at, actor
+         FROM decisions ORDER BY created_at ASC, id ASC LIMIT 512",
+    ) else {
+        return Vec::new();
     };
+    let rows: Vec<Decision> = stmt
+        .query_map([], |row| {
+            Ok(Decision {
+                id: row.get(0)?,
+                session_id: row.get(1)?,
+                question_id: row.get(2)?,
+                tree_id: row.get(3)?,
+                question_text: row.get(4)?,
+                chosen_value: row.get(5)?,
+                chosen_label: row.get(6)?,
+                rationale: row.get(7)?,
+                user_note: row.get(8)?,
+                federation_node_id: row.get(9)?,
+                created_at: row.get(10)?,
+                actor: row.get(11)?,
+            })
+        })
+        .map(|it| it.flatten().collect())
+        .unwrap_or_default();
 
     let mut superseded_by = std::collections::BTreeMap::<String, String>::new();
     let mut parsed = Vec::new();
@@ -2132,6 +3004,7 @@ pub fn read_material_decisions_readonly(
     }
     parsed
         .into_iter()
+        .filter(|(d, _)| session_id.is_none_or(|sid| d.session_id == sid))
         .map(|(d, acc)| {
             let sup = superseded_by.get(&d.id).cloned();
             let eff = if sup.is_some() {

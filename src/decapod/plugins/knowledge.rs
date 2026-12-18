@@ -156,6 +156,34 @@ pub struct KnowledgeContext {
     pub cloud_observation: Option<crate::core::cloud_context::CloudContextObservation>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cloud_unavailable_reason: Option<String>,
+    /// Result-set-level / unattributed feedback counts from events without
+    /// unambiguous single-entry attribution or explicit per-item ratings (#2493).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unattributed_feedback: Option<KnowledgeFeedbackSummary>,
+}
+
+/// Separate counter for explicit per-item ratings declared on feedback events (#2493).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
+pub struct ExplicitItemFeedbackSummary {
+    pub helped: usize,
+    pub neutral: usize,
+    pub hurt: usize,
+    pub unknown: usize,
+}
+
+impl ExplicitItemFeedbackSummary {
+    fn is_empty(&self) -> bool {
+        self.helped == 0 && self.neutral == 0 && self.hurt == 0 && self.unknown == 0
+    }
+
+    fn record(&mut self, outcome: &str) {
+        match outcome {
+            "helped" => self.helped += 1,
+            "neutral" => self.neutral += 1,
+            "hurt" => self.hurt += 1,
+            _ => self.unknown += 1,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
@@ -164,6 +192,30 @@ pub struct KnowledgeFeedbackSummary {
     pub neutral: usize,
     pub hurt: usize,
     pub unknown: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub explicit_item_ratings: Option<ExplicitItemFeedbackSummary>,
+}
+
+impl KnowledgeFeedbackSummary {
+    fn is_empty(&self) -> bool {
+        self.helped == 0
+            && self.neutral == 0
+            && self.hurt == 0
+            && self.unknown == 0
+            && self
+                .explicit_item_ratings
+                .as_ref()
+                .is_none_or(ExplicitItemFeedbackSummary::is_empty)
+    }
+
+    fn record(&mut self, outcome: &str) {
+        match outcome {
+            "helped" => self.helped += 1,
+            "neutral" => self.neutral += 1,
+            "hurt" => self.hurt += 1,
+            _ => self.unknown += 1,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -565,7 +617,11 @@ pub fn resolve_context(
         temporal_assertions,
         decision_revocations,
         feedback: feedback_by_entry,
+        unattributed_feedback,
     } = event_projections;
+    if !unattributed_feedback.is_empty() {
+        packet.unattributed_feedback = Some(unattributed_feedback);
+    }
 
     let mut candidates: Vec<CandidateMeta> = Vec::new();
     let mut historical_refs_raw: Vec<(TemporalContextReference, String)> = Vec::new();
@@ -1674,6 +1730,128 @@ struct KnowledgeEventProjections {
     temporal_assertions: BTreeMap<String, TemporalAssertionMeta>,
     decision_revocations: BTreeMap<String, DecisionRevocationMeta>,
     feedback: FeedbackSummaryMap,
+    unattributed_feedback: KnowledgeFeedbackSummary,
+}
+
+fn is_valid_feedback_outcome(outcome: &str) -> bool {
+    matches!(outcome, "helped" | "neutral" | "hurt" | "unknown")
+}
+
+fn is_wildcard_feedback_id(id: &str) -> bool {
+    let trimmed = id.trim();
+    trimmed.is_empty() || trimmed == "*" || trimmed.eq_ignore_ascii_case("all")
+}
+
+/// Unified retrieval feedback attribution rule shared across `resolve_context`
+/// and `resolve_applicable_lessons` (#2493):
+/// - Empty or ambiguous `used_ids` NEVER falls back to `returned_ids`; it stays
+///   unattributed at the individual entry level and is recorded in `unattributed`.
+/// - Repeated IDs within a single event are deduplicated and counted once.
+/// - Out-of-result IDs (absent from non-empty `returned_ids`) are ignored.
+/// - Explicit per-item ratings (`item_ratings`) are attributed per item and
+///   preserved separately without double-counting against the event outcome.
+/// - Multi-item `used_ids` without explicit `item_ratings` stays unattributed
+///   to avoid blaming/crediting individual entries ambiguously.
+fn apply_retrieval_feedback_event(
+    effective_type: &str,
+    val: &serde_json::Value,
+    by_entry: &mut FeedbackSummaryMap,
+    unattributed: &mut KnowledgeFeedbackSummary,
+) {
+    if matches!(
+        effective_type,
+        "knowledge.write_attestation"
+            | "knowledge.temporal_assertion"
+            | "knowledge.decision_revoked"
+            | "knowledge.promotion"
+            | "knowledge.add"
+            | "knowledge.update"
+            | "knowledge.supersede"
+    ) {
+        return;
+    }
+
+    let outcome_opt = val
+        .get("outcome")
+        .and_then(serde_json::Value::as_str)
+        .filter(|o| is_valid_feedback_outcome(o));
+    let item_ratings_obj = val
+        .get("item_ratings")
+        .and_then(serde_json::Value::as_object);
+    let has_feedback_shape = item_ratings_obj.is_some()
+        || (outcome_opt.is_some()
+            && (val.get("used_ids").is_some() || val.get("returned_ids").is_some()));
+    if !has_feedback_shape {
+        return;
+    }
+
+    let returned_set: Option<BTreeSet<&str>> = val
+        .get("returned_ids")
+        .and_then(serde_json::Value::as_array)
+        .map(|arr| {
+            arr.iter()
+                .filter_map(serde_json::Value::as_str)
+                .map(str::trim)
+                .filter(|id| !is_wildcard_feedback_id(id))
+                .collect::<BTreeSet<_>>()
+        })
+        .filter(|set| !set.is_empty());
+
+    let in_result_set =
+        |id: &str| -> bool { returned_set.as_ref().is_none_or(|set| set.contains(id)) };
+
+    let mut explicitly_rated: BTreeSet<String> = BTreeSet::new();
+    if let Some(ratings) = item_ratings_obj {
+        for (raw_id, rating_val) in ratings {
+            let id = raw_id.trim();
+            if is_wildcard_feedback_id(id) || !in_result_set(id) {
+                continue;
+            }
+            let Some(rating) = rating_val.as_str().filter(|o| is_valid_feedback_outcome(o)) else {
+                continue;
+            };
+            explicitly_rated.insert(id.to_string());
+            let summary = by_entry.entry(id.to_string()).or_default();
+            summary.record(rating);
+            summary
+                .explicit_item_ratings
+                .get_or_insert_with(ExplicitItemFeedbackSummary::default)
+                .record(rating);
+        }
+    }
+
+    if let Some(outcome) = outcome_opt {
+        let mut ambiguous_wildcard = false;
+        let mut all_in_result_used: BTreeSet<String> = BTreeSet::new();
+        if let Some(used_arr) = val.get("used_ids").and_then(serde_json::Value::as_array) {
+            for id_val in used_arr {
+                let Some(raw_id) = id_val.as_str() else {
+                    continue;
+                };
+                let id = raw_id.trim();
+                if id == "*" || id.eq_ignore_ascii_case("all") {
+                    ambiguous_wildcard = true;
+                    continue;
+                }
+                if id.is_empty() || !in_result_set(id) {
+                    continue;
+                }
+                all_in_result_used.insert(id.to_string());
+            }
+        }
+
+        if !ambiguous_wildcard && all_in_result_used.len() == 1 {
+            let target_id = all_in_result_used
+                .into_iter()
+                .next()
+                .expect("single used id");
+            if !explicitly_rated.contains(&target_id) {
+                by_entry.entry(target_id).or_default().record(outcome);
+            }
+        } else if explicitly_rated.is_empty() {
+            unattributed.record(outcome);
+        }
+    }
 }
 
 fn read_knowledge_event_projections_on_conn(
@@ -1825,35 +2003,12 @@ fn read_knowledge_event_projections_on_conn(
                 }
                 continue;
             }
-            if let (Some(outcome), Some(used_ids)) = (
-                val.get("outcome").and_then(serde_json::Value::as_str),
-                val.get("used_ids")
-                    .and_then(serde_json::Value::as_array)
-                    .filter(|arr| !arr.is_empty()),
-            ) {
-                let returned_set: Option<BTreeSet<&str>> = val
-                    .get("returned_ids")
-                    .and_then(serde_json::Value::as_array)
-                    .filter(|arr| !arr.is_empty())
-                    .map(|arr| arr.iter().filter_map(serde_json::Value::as_str).collect());
-                let mut seen_used = BTreeSet::new();
-                for id_val in used_ids {
-                    if let Some(id) = id_val.as_str()
-                        && seen_used.insert(id)
-                        && returned_set
-                            .as_ref()
-                            .is_none_or(|returned| returned.contains(id))
-                    {
-                        let summary = out.feedback.entry(id.to_string()).or_default();
-                        match outcome {
-                            "helped" => summary.helped += 1,
-                            "neutral" => summary.neutral += 1,
-                            "hurt" => summary.hurt += 1,
-                            _ => summary.unknown += 1,
-                        }
-                    }
-                }
-            }
+            apply_retrieval_feedback_event(
+                effective_type,
+                &val,
+                &mut out.feedback,
+                &mut out.unattributed_feedback,
+            );
         }
     }
     Ok(out)
@@ -2958,11 +3113,15 @@ fn canonical_lesson_scope(raw: &str) -> Result<String, &'static str> {
     if has_glob_metachar(trimmed) {
         return Err("touched_path_ambiguous_glob");
     }
-    let lowered = trimmed.replace('\\', "/").to_ascii_lowercase();
+    let lowered_raw = trimmed.replace('\\', "/").to_ascii_lowercase();
+    let lowered = lowered_raw.strip_prefix("path:").unwrap_or(&lowered_raw);
+    if lowered.is_empty() {
+        return Err("touched_path_invalid");
+    }
     if lowered.contains('/') || lowered.contains('.') {
-        normalize_relative_scope_pattern(&lowered)
+        normalize_relative_scope_pattern(lowered)
     } else {
-        Ok(lowered)
+        Ok(lowered.to_string())
     }
 }
 
@@ -3114,7 +3273,29 @@ pub fn log_retrieval_feedback(
     outcome: &str,
     source: &str,
 ) -> Result<RetrievalFeedbackResult, error::DecapodError> {
-    if !matches!(outcome, "helped" | "neutral" | "hurt" | "unknown") {
+    log_retrieval_feedback_with_item_ratings(
+        store,
+        query,
+        returned_ids,
+        used_ids,
+        outcome,
+        source,
+        None,
+    )
+}
+
+/// Log a retrieval feedback event with optional explicit per-item ratings
+/// (`entry_id -> helped|neutral|hurt|unknown`), append-only (#2493).
+pub fn log_retrieval_feedback_with_item_ratings(
+    store: &Store,
+    query: &str,
+    returned_ids: &[String],
+    used_ids: &[String],
+    outcome: &str,
+    source: &str,
+    item_ratings: Option<&BTreeMap<String, String>>,
+) -> Result<RetrievalFeedbackResult, error::DecapodError> {
+    if !is_valid_feedback_outcome(outcome) {
         return Err(error::DecapodError::ValidationError(format!(
             "Invalid retrieval outcome '{outcome}'. Expected helped|neutral|hurt|unknown"
         )));
@@ -3124,9 +3305,23 @@ pub fn log_retrieval_feedback(
             "Invalid retrieval source '{source}'. Expected invocation|manual_feedback"
         )));
     }
+    if let Some(ratings) = item_ratings {
+        for (id, rating) in ratings {
+            if is_wildcard_feedback_id(id) {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "Invalid item rating target '{id}'"
+                )));
+            }
+            if !is_valid_feedback_outcome(rating) {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "Invalid item rating '{rating}' for '{id}'. Expected helped|neutral|hurt|unknown"
+                )));
+            }
+        }
+    }
 
     let event_id = crate::core::ulid::new_ulid();
-    let event = serde_json::json!({
+    let mut event = serde_json::json!({
         "event_id": event_id,
         "ts": now_iso(),
         "query": query,
@@ -3135,6 +3330,15 @@ pub fn log_retrieval_feedback(
         "outcome": outcome,
         "source": source,
     });
+    if let Some(ratings) = item_ratings
+        && !ratings.is_empty()
+        && let Some(obj) = event.as_object_mut()
+    {
+        obj.insert(
+            "item_ratings".to_string(),
+            serde_json::to_value(ratings).unwrap_or_else(|_| serde_json::json!({})),
+        );
+    }
 
     events::append(&store.root, events::KNOWLEDGE, &event)?;
 
@@ -3609,6 +3813,20 @@ pub struct LessonFeedbackCounts {
     pub neutral: usize,
     pub hurt: usize,
     pub unknown: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub explicit_item_ratings: Option<ExplicitItemFeedbackSummary>,
+}
+
+impl From<KnowledgeFeedbackSummary> for LessonFeedbackCounts {
+    fn from(summary: KnowledgeFeedbackSummary) -> Self {
+        Self {
+            helped: summary.helped,
+            neutral: summary.neutral,
+            hurt: summary.hurt,
+            unknown: summary.unknown,
+            explicit_item_ratings: summary.explicit_item_ratings,
+        }
+    }
 }
 
 /// One selected advisory lesson returned within the bounded capsule.
@@ -3648,7 +3866,7 @@ pub struct LessonConflict {
     pub detail: String,
 }
 
-/// Measured capsule size, candidate scan count, omissions, and retrieval latency (#2401).
+/// Measured capsule size, candidate scan count, omissions, and retrieval latency (#2401, #2493).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct LessonRetrievalMetrics {
     pub capsule_bytes: usize,
@@ -3658,6 +3876,16 @@ pub struct LessonRetrievalMetrics {
     pub omitted_count: usize,
     pub conflict_count: usize,
     pub retrieval_latency_us: u64,
+    #[serde(default)]
+    pub coverage_incomplete: bool,
+    #[serde(default)]
+    pub omissions_truncated: bool,
+    #[serde(default)]
+    pub conflicts_truncated: bool,
+    #[serde(default)]
+    pub emitted_omitted_count: usize,
+    #[serde(default)]
+    pub emitted_conflict_count: usize,
 }
 
 /// Top-level bounded lesson & recipe retrieval result.
@@ -3670,6 +3898,63 @@ pub struct LessonRetrievalResult {
     pub metrics: LessonRetrievalMetrics,
     /// Guardrail flag: past experience guides decisions, never certifies new results.
     pub certifies_new_candidate: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unattributed_feedback: Option<LessonFeedbackCounts>,
+}
+
+const MAX_LESSON_CONFLICTS: usize = 16;
+const MAX_CONFLICT_ENTRY_IDS: usize = 8;
+const MAX_OMITTED_DIAGNOSTICS: usize = 16;
+const MAX_OMITTED_TITLE_BYTES: usize = 96;
+const MAX_OMITTED_DETAIL_BYTES: usize = 160;
+
+fn truncate_utf8_bytes(raw: &str, max_bytes: usize) -> String {
+    if raw.len() <= max_bytes {
+        return raw.to_string();
+    }
+    let mut out = String::new();
+    let target = max_bytes.saturating_sub(3);
+    for ch in raw.chars() {
+        if out.len() + ch.len_utf8() > target {
+            break;
+        }
+        out.push(ch);
+    }
+    out.push_str("...");
+    out
+}
+
+fn canonicalize_applicability_scopes(scopes: &[String]) -> Vec<String> {
+    let mut unique: BTreeSet<String> = BTreeSet::new();
+    for raw in scopes {
+        if let Ok(norm) = canonical_lesson_scope(raw) {
+            unique.insert(norm);
+        }
+    }
+    unique.into_iter().collect()
+}
+
+fn normalize_scope_for_match(raw: &str) -> String {
+    let lower = raw.trim().to_ascii_lowercase();
+    let stripped = lower.strip_prefix("path:").unwrap_or(&lower);
+    stripped.trim_end_matches('/').to_string()
+}
+
+/// Path-boundary scope matcher: allows exact normalized match or parent-directory
+/// prefix match on `'/'` segment boundaries. Prevents bare suffix-only filenames
+/// (such as `workspace.rs` matching `src/decapod/core/workspace.rs`) or arbitrary
+/// substring spoofing without breaking valid directory/file path scopes (#2493).
+fn scope_matches_target(app_scope: &str, target_scope: &str) -> bool {
+    let a = normalize_scope_for_match(app_scope);
+    let t = normalize_scope_for_match(target_scope);
+    if a.is_empty() || t.is_empty() {
+        return false;
+    }
+    if a == t {
+        return true;
+    }
+    (t.starts_with(&a) && t.as_bytes().get(a.len()) == Some(&b'/'))
+        || (a.starts_with(&t) && a.as_bytes().get(t.len()) == Some(&b'/'))
 }
 
 fn contains_forbidden_lesson_material(text: &str) -> Option<&'static str> {
@@ -3768,7 +4053,10 @@ fn validate_lesson_record(lesson: &EngineeringLessonRecord) -> Result<String, er
         }
     }
 
-    let serialized = serde_json::to_string(lesson).map_err(|e| {
+    let mut canonical_lesson = lesson.clone();
+    canonical_lesson.applicability_scope =
+        canonicalize_applicability_scopes(&lesson.applicability_scope);
+    let serialized = serde_json::to_string(&canonical_lesson).map_err(|e| {
         error::DecapodError::ValidationError(format!("failed to serialize lesson record: {e}"))
     })?;
     if serialized.len() > MAX_LESSON_SERIALIZED_BYTES {
@@ -3834,8 +4122,14 @@ fn tokenize_lesson_terms(raw: &str) -> BTreeSet<String> {
         .collect()
 }
 
-fn load_feedback_counts_by_entry(store: &Store) -> BTreeMap<String, LessonFeedbackCounts> {
-    let mut counts: BTreeMap<String, LessonFeedbackCounts> = BTreeMap::new();
+fn load_feedback_counts_by_entry(
+    store: &Store,
+) -> (
+    BTreeMap<String, LessonFeedbackCounts>,
+    KnowledgeFeedbackSummary,
+) {
+    let mut raw_counts: FeedbackSummaryMap = BTreeMap::new();
+    let mut unattributed = KnowledgeFeedbackSummary::default();
     let db_path = knowledge_db_path(&store.root);
     let broker = DbBroker::new(&store.root);
     let _ = broker.with_conn(
@@ -3844,49 +4138,31 @@ fn load_feedback_counts_by_entry(store: &Store) -> BTreeMap<String, LessonFeedba
         None,
         "knowledge.lesson.feedback_read",
         |conn| {
-            let mut stmt =
-                conn.prepare("SELECT payload FROM events WHERE stream = ?1 ORDER BY seq ASC")?;
-            let rows = stmt.query_map([events::KNOWLEDGE], |r| r.get::<_, String>(0))?;
-            for payload_str in rows.flatten() {
-                if let Ok(v) = serde_json::from_str::<serde_json::Value>(&payload_str)
-                    && let Some(outcome) = v.get("outcome").and_then(|o| o.as_str())
-                    && let Some(used) = v
-                        .get("used_ids")
-                        .and_then(|u| u.as_array())
-                        .filter(|arr| !arr.is_empty())
-                {
-                    let returned_set: Option<BTreeSet<&str>> = v
-                        .get("returned_ids")
-                        .and_then(|r| r.as_array())
-                        .filter(|arr| !arr.is_empty())
-                        .map(|arr| arr.iter().filter_map(|id| id.as_str()).collect());
-                    let mut seen_used = BTreeSet::new();
-                    for id_val in used {
-                        if let Some(id) = id_val.as_str()
-                            && seen_used.insert(id)
-                            && returned_set
-                                .as_ref()
-                                .is_none_or(|returned| returned.contains(id))
-                        {
-                            let entry = counts.entry(id.to_string()).or_default();
-                            match outcome {
-                                "helped" => entry.helped += 1,
-                                "neutral" => entry.neutral += 1,
-                                "hurt" => entry.hurt += 1,
-                                _ => entry.unknown += 1,
-                            }
-                        }
-                    }
-                }
+            let has_events = conn
+                .query_row(
+                    "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='events'",
+                    [],
+                    |r| r.get::<_, i64>(0),
+                )
+                .map(|c| c == 1)?;
+            if !has_events {
+                return Ok(());
             }
+            let projections = read_knowledge_event_projections_on_conn(conn)?;
+            raw_counts = projections.feedback;
+            unattributed = projections.unattributed_feedback;
             Ok(())
         },
     );
-    counts
+    let converted = raw_counts
+        .into_iter()
+        .map(|(id, summary)| (id, LessonFeedbackCounts::from(summary)))
+        .collect();
+    (converted, unattributed)
 }
 
 /// Resolve relevant prior engineering lessons and verification recipes within
-/// explicit capsule byte & result bounds (#2401).
+/// explicit capsule byte & result bounds (#2401, #2493).
 pub fn resolve_applicable_lessons(
     store: &Store,
     query: &LessonQuery,
@@ -3918,7 +4194,7 @@ pub fn resolve_applicable_lessons(
             let mut stmt = conn.prepare(
                 "SELECT id, title, content, provenance, claim_id, merge_key, status,
                         ttl_policy, expires_ts, supersedes_id, created_at, updated_at
-                 FROM knowledge ORDER BY created_at DESC, id ASC",
+                 FROM knowledge ORDER BY id ASC",
             )?;
             let rows = stmt.query_map([], |row| {
                 Ok(KnowledgeEntry {
@@ -3941,10 +4217,12 @@ pub fn resolve_applicable_lessons(
         },
     )?;
 
-    let feedback_map = load_feedback_counts_by_entry(store);
+    let (feedback_map, unattributed_raw) = load_feedback_counts_by_entry(store);
+    let unattributed_feedback =
+        (!unattributed_raw.is_empty()).then(|| LessonFeedbackCounts::from(unattributed_raw));
     let query_terms = tokenize_lesson_terms(&query.symptom_or_query);
     let mut target_scopes_lower_set: BTreeSet<String> = BTreeSet::new();
-    let mut excluded_or_omitted: Vec<OmittedLesson> = Vec::new();
+    let mut all_omitted: Vec<OmittedLesson> = Vec::new();
     let mut invalid_target_scopes: BTreeSet<String> = BTreeSet::new();
     for raw_scope in &query.target_scopes {
         if raw_scope.trim().is_empty() {
@@ -3956,12 +4234,15 @@ pub fn resolve_applicable_lessons(
             }
             Err(reason) => {
                 if invalid_target_scopes.insert(raw_scope.clone()) {
-                    excluded_or_omitted.push(OmittedLesson {
+                    all_omitted.push(OmittedLesson {
                         entry_id: format!("target_scope:{raw_scope}"),
-                        title: raw_scope.clone(),
+                        title: truncate_utf8_bytes(raw_scope, MAX_OMITTED_TITLE_BYTES),
                         reason_code: "INVALID_OR_UNBOUNDED_TARGET_SCOPE".to_string(),
-                        detail: format!(
-                            "Target scope '{raw_scope}' rejected ({reason}); coverage for this target is omitted/unknown."
+                        detail: truncate_utf8_bytes(
+                            &format!(
+                                "Target scope '{raw_scope}' rejected ({reason}); coverage for this target is omitted/unknown."
+                            ),
+                            MAX_OMITTED_DETAIL_BYTES,
                         ),
                     });
                 }
@@ -3971,58 +4252,86 @@ pub fn resolve_applicable_lessons(
     let target_scopes_lower: Vec<String> = target_scopes_lower_set.into_iter().collect();
 
     let mut total_candidates_scanned = 0usize;
-    let mut scored: Vec<(u32, SelectedLesson)> = Vec::new();
+    let mut scored: Vec<(bool, u32, SelectedLesson)> = Vec::new();
 
     for entry in all_entries {
-        let Some(lesson) = parse_lesson_from_entry(&entry) else {
+        let Some(mut lesson) = parse_lesson_from_entry(&entry) else {
             continue;
         };
         total_candidates_scanned += 1;
 
+        // Read-time scope canonicalization guarantees legacy rows with repeated
+        // exact, whitespace-varied, or case-varied scopes still evaluate safely (#2493).
+        lesson.applicability_scope = canonicalize_applicability_scopes(&lesson.applicability_scope);
+
         // 1. Exclude non-active (superseded, deprecated, stale, revoked) entries explicitly.
         if entry.status != "active" {
-            excluded_or_omitted.push(OmittedLesson {
+            all_omitted.push(OmittedLesson {
                 entry_id: entry.id.clone(),
-                title: entry.title.clone(),
+                title: truncate_utf8_bytes(&entry.title, MAX_OMITTED_TITLE_BYTES),
                 reason_code: format!("STATUS_{}", entry.status.to_ascii_uppercase()),
-                detail: format!(
-                    "Lesson entry has status '{}' and is preserved as history, not active guidance.",
-                    entry.status
+                detail: truncate_utf8_bytes(
+                    &format!(
+                        "Lesson entry has status '{}' and is preserved as history, not active guidance.",
+                        entry.status
+                    ),
+                    MAX_OMITTED_DETAIL_BYTES,
                 ),
             });
             continue;
         }
 
-        // 2. Exclude expired TTL entries explicitly — never silently reuse expired guidance.
+        // 2. Exclude inaccessible / unsafe stored records before ranking or conflict detection.
+        if entry.provenance.trim().is_empty()
+            || !is_valid_provenance(&entry.provenance)
+            || [&entry.id, &entry.title, &entry.content, &entry.provenance]
+                .into_iter()
+                .any(|text| crate::core::gatekeeper::contains_secret_material(text))
+        {
+            all_omitted.push(OmittedLesson {
+                entry_id: entry.id.clone(),
+                title: truncate_utf8_bytes(&entry.title, MAX_OMITTED_TITLE_BYTES),
+                reason_code: "INACCESSIBLE_OR_UNSAFE_SOURCE".to_string(),
+                detail:
+                    "Excluded due to missing/malformed provenance or forbidden secret material."
+                        .to_string(),
+            });
+            continue;
+        }
+
+        // 3. Exclude expired TTL entries explicitly — never silently reuse expired guidance.
         if let Some(ref exp_str) = entry.expires_ts
             && let Ok(exp_secs) = parse_epoch_z(exp_str)
             && exp_secs <= as_of_secs
         {
-            excluded_or_omitted.push(OmittedLesson {
+            all_omitted.push(OmittedLesson {
                 entry_id: entry.id.clone(),
-                title: entry.title.clone(),
+                title: truncate_utf8_bytes(&entry.title, MAX_OMITTED_TITLE_BYTES),
                 reason_code: "EXPIRED_SOURCE".to_string(),
-                detail: format!(
-                    "Lesson expired at {exp_str} (as_of={as_of_secs}Z); excluded from active guidance."
+                detail: truncate_utf8_bytes(
+                    &format!(
+                        "Lesson expired at {exp_str} (as_of={as_of_secs}Z); excluded from active guidance."
+                    ),
+                    MAX_OMITTED_DETAIL_BYTES,
                 ),
             });
             continue;
         }
 
-        // 3. Respect external advisory opt-out.
+        // 4. Respect external advisory opt-out before conflict detection.
         if !query.include_external_advisory
             && lesson.provenance_class == LessonProvenanceClass::ExternalReference
         {
-            excluded_or_omitted.push(OmittedLesson {
+            all_omitted.push(OmittedLesson {
                 entry_id: entry.id.clone(),
-                title: entry.title.clone(),
+                title: truncate_utf8_bytes(&entry.title, MAX_OMITTED_TITLE_BYTES),
                 reason_code: "EXTERNAL_ADVISORY_EXCLUDED".to_string(),
                 detail: "Caller disabled external advisory references.".to_string(),
             });
             continue;
         }
 
-        // 4. Negative-scope exclusion check (canonicalized & path-boundary safe).
+        // 5. Negative-scope exclusion check (canonicalized & path-boundary safe).
         let negative_hit = lesson.negative_scope.iter().find(|neg| {
             let Ok(nl) = canonical_lesson_scope(neg) else {
                 return false;
@@ -4033,30 +4342,27 @@ pub fn resolve_applicable_lessons(
                 || (!nl.contains('/') && query.symptom_or_query.to_ascii_lowercase().contains(&nl))
         });
         if let Some(neg) = negative_hit {
-            excluded_or_omitted.push(OmittedLesson {
+            all_omitted.push(OmittedLesson {
                 entry_id: entry.id.clone(),
-                title: entry.title.clone(),
+                title: truncate_utf8_bytes(&entry.title, MAX_OMITTED_TITLE_BYTES),
                 reason_code: "NEGATIVE_SCOPE_EXCLUDED".to_string(),
-                detail: format!("Matched declared negative scope '{neg}'."),
+                detail: truncate_utf8_bytes(
+                    &format!("Matched declared negative scope '{neg}'."),
+                    MAX_OMITTED_DETAIL_BYTES,
+                ),
             });
             continue;
         }
 
-        // 5. Compute applicability scope & symptom overlap using deduplicated canonical scopes
-        //    and strict path-boundary matching so repeated entries never inflate relevance.
-        let mut canonical_app_scopes: BTreeSet<String> = BTreeSet::new();
+        // 6. Compute canonicalized applicability scope & symptom overlap using deduplicated
+        //    canonical scopes and strict path-boundary matching (#2493/#2522).
+        let mut scope_matches: Vec<String> = Vec::new();
         for app in &lesson.applicability_scope {
-            if let Ok(al) = canonical_lesson_scope(app) {
-                canonical_app_scopes.insert(al);
-            }
-        }
-        let mut scope_matches = Vec::new();
-        for al in &canonical_app_scopes {
             if target_scopes_lower
                 .iter()
-                .any(|ts| path_boundary_matches(ts, al))
+                .any(|ts| scope_matches_target(app, ts))
             {
-                scope_matches.push(al.clone());
+                scope_matches.push(app.clone());
             }
         }
         let lesson_terms = tokenize_lesson_terms(&format!(
@@ -4066,9 +4372,9 @@ pub fn resolve_applicable_lessons(
         let term_hits: Vec<String> = query_terms.intersection(&lesson_terms).cloned().collect();
 
         if scope_matches.is_empty() && term_hits.is_empty() {
-            excluded_or_omitted.push(OmittedLesson {
+            all_omitted.push(OmittedLesson {
                 entry_id: entry.id.clone(),
-                title: entry.title.clone(),
+                title: truncate_utf8_bytes(&entry.title, MAX_OMITTED_TITLE_BYTES),
                 reason_code: "UNRELATED_SCOPE_AND_SYMPTOM".to_string(),
                 detail: "No applicability scope or symptom overlap with requested task."
                     .to_string(),
@@ -4076,9 +4382,9 @@ pub fn resolve_applicable_lessons(
             continue;
         }
         if !target_scopes_lower.is_empty() && scope_matches.is_empty() && term_hits.len() < 2 {
-            excluded_or_omitted.push(OmittedLesson {
+            all_omitted.push(OmittedLesson {
                 entry_id: entry.id.clone(),
-                title: entry.title.clone(),
+                title: truncate_utf8_bytes(&entry.title, MAX_OMITTED_TITLE_BYTES),
                 reason_code: "SCOPE_MISMATCH".to_string(),
                 detail: "Requested target_scopes did not match lesson applicability_scope."
                     .to_string(),
@@ -4118,8 +4424,10 @@ pub fn resolve_applicable_lessons(
             lesson.provenance_class.as_str()
         );
 
-        let advisory_only = lesson.provenance_class != LessonProvenanceClass::ApprovedPolicy;
+        let is_policy = lesson.provenance_class == LessonProvenanceClass::ApprovedPolicy;
+        let advisory_only = !is_policy;
         scored.push((
+            is_policy,
             relevance_score,
             SelectedLesson {
                 entry_id: entry.id,
@@ -4140,92 +4448,277 @@ pub fn resolve_applicable_lessons(
         ));
     }
 
-    // Deterministic ranking: ApprovedPolicy first (non-vetoable by advisory entries),
-    // then highest relevance score, then entry_id.
+    // Deterministic, insertion-order-invariant ranking: ApprovedPolicy first, then relevance_score DESC, then entry_id ASC.
     scored.sort_by(|a, b| {
-        let a_policy = a.1.lesson.provenance_class == LessonProvenanceClass::ApprovedPolicy;
-        let b_policy = b.1.lesson.provenance_class == LessonProvenanceClass::ApprovedPolicy;
-        b_policy
-            .cmp(&a_policy)
-            .then_with(|| b.0.cmp(&a.0))
-            .then_with(|| a.1.entry_id.cmp(&b.1.entry_id))
+        b.0.cmp(&a.0)
+            .then_with(|| b.1.cmp(&a.1))
+            .then_with(|| a.2.entry_id.cmp(&b.2.entry_id))
     });
 
-    // Detect conflicting active advice over ALL eligible matched candidates BEFORE
-    // budget truncation so small retrieval budgets never hide material conflicts (#2493/#2522).
-    let mut scope_to_entries: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
-    for (_, item) in &scored {
-        let mut canonical_scopes: BTreeSet<String> = BTreeSet::new();
+    // Detect conflicts across ALL eligible active alternatives BEFORE truncation (#2493).
+    // Advisory entries may never veto or manufacture a conflict against binding ApprovedPolicy.
+    let mut scope_to_entries: BTreeMap<String, Vec<(String, LessonProvenanceClass, String)>> =
+        BTreeMap::new();
+    for (_, _, item) in &scored {
+        let resolution = item.lesson.accepted_resolution.trim().to_string();
         for sc in &item.lesson.applicability_scope {
-            if let Ok(norm) = canonical_lesson_scope(sc) {
-                canonical_scopes.insert(norm);
-            }
-        }
-        for norm_sc in canonical_scopes {
-            scope_to_entries.entry(norm_sc).or_default().insert(
+            scope_to_entries.entry(sc.clone()).or_default().push((
                 item.entry_id.clone(),
-                item.lesson.accepted_resolution.trim().to_string(),
-            );
+                item.lesson.provenance_class,
+                resolution.clone(),
+            ));
         }
     }
-    let mut conflicts: Vec<LessonConflict> = Vec::new();
-    for (shared_scope, entries) in scope_to_entries {
-        let distinct_resolutions: BTreeSet<&str> = entries.values().map(String::as_str).collect();
+    let mut all_conflicts: Vec<LessonConflict> = Vec::new();
+    for (shared_scope, mut entries) in scope_to_entries {
+        entries.sort_by(|a, b| a.0.cmp(&b.0));
+        entries.dedup_by(|a, b| a.0 == b.0);
+        let has_approved_policy = entries
+            .iter()
+            .any(|(_, cls, _)| *cls == LessonProvenanceClass::ApprovedPolicy);
+        let effective_entries: Vec<&(String, LessonProvenanceClass, String)> =
+            if has_approved_policy {
+                entries
+                    .iter()
+                    .filter(|(_, cls, _)| *cls == LessonProvenanceClass::ApprovedPolicy)
+                    .collect()
+            } else {
+                entries.iter().collect()
+            };
+        let distinct_resolutions: BTreeSet<&str> = effective_entries
+            .iter()
+            .map(|(_, _, res)| res.as_str())
+            .collect();
         if distinct_resolutions.len() > 1 {
-            conflicts.push(LessonConflict {
-                shared_scope: shared_scope.clone(),
-                entry_ids: entries.keys().cloned().collect(),
-                detail: format!(
+            let total_ids = effective_entries.len();
+            let mut entry_ids: Vec<String> = effective_entries
+                .iter()
+                .take(MAX_CONFLICT_ENTRY_IDS)
+                .map(|(id, _, _)| id.clone())
+                .collect();
+            entry_ids.sort();
+            entry_ids.dedup();
+            let detail = if total_ids > MAX_CONFLICT_ENTRY_IDS {
+                format!(
+                    "Multiple active lessons ({total_ids} total; showing {MAX_CONFLICT_ENTRY_IDS}) for scope '{shared_scope}' propose differing resolutions; inspect counterevidence and reconcile explicitly."
+                )
+            } else {
+                format!(
                     "Multiple active lessons for scope '{shared_scope}' propose differing resolutions; inspect counterevidence and reconcile explicitly."
-                ),
+                )
+            };
+            all_conflicts.push(LessonConflict {
+                shared_scope,
+                entry_ids,
+                detail,
             });
         }
     }
 
-    // Enforce bounded result count and capsule byte budget honestly.
+    let total_conflict_count = all_conflicts.len();
+    let mut conflicts_truncated = total_conflict_count > MAX_LESSON_CONFLICTS;
+    let candidate_conflicts: Vec<LessonConflict> = all_conflicts
+        .into_iter()
+        .take(MAX_LESSON_CONFLICTS)
+        .collect();
+
+    let measure_result_bytes = |selected: &[SelectedLesson],
+                                omitted: &[OmittedLesson],
+                                conflicts: &[LessonConflict],
+                                total_omitted: usize,
+                                coverage_incomplete: bool,
+                                omissions_truncated: bool,
+                                conflicts_truncated: bool|
+     -> usize {
+        let probe = LessonRetrievalResult {
+            schema_version: LESSON_SCHEMA_VERSION.to_string(),
+            selected: selected.to_vec(),
+            excluded_or_omitted: omitted.to_vec(),
+            conflicts: conflicts.to_vec(),
+            metrics: LessonRetrievalMetrics {
+                capsule_bytes: max_capsule_bytes,
+                max_capsule_bytes,
+                total_candidates_scanned,
+                selected_count: selected.len(),
+                omitted_count: total_omitted,
+                conflict_count: total_conflict_count,
+                retrieval_latency_us: 999_999,
+                coverage_incomplete,
+                omissions_truncated,
+                conflicts_truncated,
+                emitted_omitted_count: omitted.len(),
+                emitted_conflict_count: conflicts.len(),
+            },
+            certifies_new_candidate: false,
+            unattributed_feedback: unattributed_feedback.clone(),
+        };
+        serde_json::to_vec(&probe)
+            .map(|b| b.len())
+            .unwrap_or(usize::MAX)
+    };
+
+    // Reserve budget for pre-truncation conflict diagnostics first so selection or
+    // omitted diagnostics never crowd out visible conflict warnings (#2493).
+    let mut conflicts: Vec<LessonConflict> = Vec::new();
+    for conflict in candidate_conflicts {
+        let mut trial = conflicts.clone();
+        trial.push(conflict.clone());
+        let trial_bytes = measure_result_bytes(
+            &[],
+            &[],
+            &trial,
+            all_omitted.len() + scored.len(),
+            true,
+            true,
+            conflicts_truncated,
+        );
+        if trial_bytes <= max_capsule_bytes {
+            conflicts.push(conflict);
+        } else {
+            // Try a compact conflict detail so tight budgets still carry the warning.
+            let compact = LessonConflict {
+                shared_scope: conflict.shared_scope.clone(),
+                entry_ids: conflict.entry_ids.iter().take(4).cloned().collect(),
+                detail: "Conflicting active guidance; reconcile.".to_string(),
+            };
+            let mut compact_trial = conflicts.clone();
+            compact_trial.push(compact.clone());
+            let compact_bytes = measure_result_bytes(
+                &[],
+                &[],
+                &compact_trial,
+                all_omitted.len() + scored.len(),
+                true,
+                true,
+                conflicts_truncated,
+            );
+            if compact_bytes <= max_capsule_bytes {
+                conflicts.push(compact);
+            } else {
+                conflicts_truncated = true;
+            }
+        }
+    }
+
+    // Select ranked lessons strictly within both `max_results` and serialized `max_capsule_bytes`.
+    let total_scored_count = scored.len();
+    let max_possible_omitted = all_omitted.len() + total_scored_count;
     let mut selected: Vec<SelectedLesson> = Vec::new();
-    let mut capsule_bytes = 0usize;
-    for (_, item) in scored {
-        let item_bytes = serde_json::to_vec(&item).map(|b| b.len()).unwrap_or(512);
-        if selected.len() >= max_results || capsule_bytes + item_bytes > max_capsule_bytes {
-            excluded_or_omitted.push(OmittedLesson {
+    let mut selection_truncated = false;
+    for (_, _, item) in scored {
+        if selected.len() >= max_results {
+            selection_truncated = true;
+            all_omitted.push(OmittedLesson {
                 entry_id: item.entry_id,
-                title: item.title,
+                title: truncate_utf8_bytes(&item.title, MAX_OMITTED_TITLE_BYTES),
                 reason_code: "CAPSULE_BUDGET_EXCEEDED".to_string(),
-                detail: format!(
-                    "Omitted to preserve bounded capsule limits (max_results={max_results}, max_capsule_bytes={max_capsule_bytes})."
+                detail: truncate_utf8_bytes(
+                    &format!(
+                        "Omitted to preserve bounded capsule limits (max_results={max_results}, max_capsule_bytes={max_capsule_bytes})."
+                    ),
+                    MAX_OMITTED_DETAIL_BYTES,
                 ),
             });
             continue;
         }
-        capsule_bytes += item_bytes;
+        let mut trial_selected = selected.clone();
+        trial_selected.push(item.clone());
+        let trial_bytes = measure_result_bytes(
+            &trial_selected,
+            &[],
+            &conflicts,
+            max_possible_omitted,
+            false,
+            false,
+            false,
+        );
+        if trial_bytes > max_capsule_bytes {
+            selection_truncated = true;
+            all_omitted.push(OmittedLesson {
+                entry_id: item.entry_id,
+                title: truncate_utf8_bytes(&item.title, MAX_OMITTED_TITLE_BYTES),
+                reason_code: "CAPSULE_BUDGET_EXCEEDED".to_string(),
+                detail: truncate_utf8_bytes(
+                    &format!(
+                        "Omitted to preserve bounded capsule limits (max_results={max_results}, max_capsule_bytes={max_capsule_bytes})."
+                    ),
+                    MAX_OMITTED_DETAIL_BYTES,
+                ),
+            });
+            continue;
+        }
         selected.push(item);
     }
 
-    excluded_or_omitted.sort_by(|a, b| {
+    // Sort omitted diagnostics deterministically and admit only within budget & count cap.
+    all_omitted.sort_by(|a, b| {
         a.entry_id
             .cmp(&b.entry_id)
             .then_with(|| a.reason_code.cmp(&b.reason_code))
     });
+    let total_omitted_count = all_omitted.len();
+    let mut excluded_or_omitted: Vec<OmittedLesson> = Vec::new();
+    let mut omissions_truncated = false;
+    for omitted in all_omitted {
+        if excluded_or_omitted.len() >= MAX_OMITTED_DIAGNOSTICS {
+            omissions_truncated = true;
+            break;
+        }
+        let mut trial_omitted = excluded_or_omitted.clone();
+        trial_omitted.push(omitted.clone());
+        let remaining_would_truncate = trial_omitted.len() < total_omitted_count
+            && trial_omitted.len() >= MAX_OMITTED_DIAGNOSTICS;
+        let trial_bytes = measure_result_bytes(
+            &selected,
+            &trial_omitted,
+            &conflicts,
+            total_omitted_count,
+            selection_truncated || conflicts_truncated || remaining_would_truncate,
+            remaining_would_truncate,
+            conflicts_truncated,
+        );
+        if trial_bytes <= max_capsule_bytes {
+            excluded_or_omitted.push(omitted);
+        } else {
+            omissions_truncated = true;
+        }
+    }
+    if excluded_or_omitted.len() < total_omitted_count {
+        omissions_truncated = true;
+    }
 
-    let metrics = LessonRetrievalMetrics {
-        capsule_bytes,
-        max_capsule_bytes,
-        total_candidates_scanned,
-        selected_count: selected.len(),
-        omitted_count: excluded_or_omitted.len(),
-        conflict_count: conflicts.len(),
-        retrieval_latency_us: started.elapsed().as_micros() as u64,
-    };
-
-    Ok(LessonRetrievalResult {
+    let coverage_incomplete = selection_truncated || omissions_truncated || conflicts_truncated;
+    let latency_us = started.elapsed().as_micros() as u64;
+    let mut result = LessonRetrievalResult {
         schema_version: LESSON_SCHEMA_VERSION.to_string(),
+        metrics: LessonRetrievalMetrics {
+            capsule_bytes: 0,
+            max_capsule_bytes,
+            total_candidates_scanned,
+            selected_count: selected.len(),
+            omitted_count: total_omitted_count,
+            conflict_count: total_conflict_count,
+            retrieval_latency_us: latency_us,
+            coverage_incomplete,
+            omissions_truncated,
+            conflicts_truncated,
+            emitted_omitted_count: excluded_or_omitted.len(),
+            emitted_conflict_count: conflicts.len(),
+        },
         selected,
         excluded_or_omitted,
         conflicts,
-        metrics,
         certifies_new_candidate: false,
-    })
+        unattributed_feedback,
+    };
+    let pass1_bytes = serde_json::to_vec(&result).map(|b| b.len()).unwrap_or(0);
+    result.metrics.capsule_bytes = pass1_bytes;
+    let pass2_bytes = serde_json::to_vec(&result)
+        .map(|b| b.len())
+        .unwrap_or(pass1_bytes);
+    result.metrics.capsule_bytes = pass2_bytes;
+
+    Ok(result)
 }
 
 /// Guarded promotion from advisory lesson to procedural/policy class (#2401).

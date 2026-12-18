@@ -19,14 +19,28 @@
 
 use decapod::core::action_admission::{
     ACTION_ADMISSION_REQUEST_SCHEMA, ActionAdmissionRequest, ActionClass, ActionEffectObservation,
-    AdmissionCauseCode, AdmissionVerdict, AgentCompletionClaim, BoundaryPolicy,
-    ConfinedExecutionSpec, DelegationCeiling, EnforcementMode, ExecutedActionSnapshot,
-    HostEnforcementProfile, HostObservedEffect, NonceReplayLedger, ObservedEffectStatus,
-    OciBoundaryEvidence, OperatorOverride, ReconciliationStatus, admit_action,
-    compute_execution_spec_digest, default_host_enforcement_matrix, derive_kernel_repo_identity,
-    derive_kernel_worktree_id, reconcile_action_effect, verify_oci_boundary_evidence,
+    AdmissionCauseCode, AdmissionVerdict, AgentCompletionClaim, BOUNDARY_OBSERVABILITY_SCHEMA,
+    BoundaryPolicy, ConfinedExecutionSpec, DelegationCeiling, EnforcementMode,
+    ExecutedActionSnapshot, HostEnforcementProfile, HostObservedEffect, KernelCustodyContext,
+    NonceReplayLedger, ObservedEffectStatus, OciBoundaryEvidence, OperatorOverride,
+    RESIDUAL_TRUST_ASSUMPTIONS_SCHEMA, ReconciliationStatus, admit_action,
+    admit_action_authoritative, compute_execution_spec_digest,
+    compute_kernel_workspace_effect_digest, default_host_enforcement_matrix,
+    derive_kernel_repo_identity, derive_kernel_worktree_id, reconcile_action_effect,
+    reconcile_action_effect_authoritative, verify_oci_boundary_evidence,
 };
 use decapod::core::bounded_process::{BUILD_TIMEOUT, BoundedCommand};
+use decapod::core::pq_archival_seal::{
+    ArchivalRenewalReason, ClassicalSignatureAlg, CurrentEnforceabilityStatus, CustodySigningKey,
+    DEFAULT_RETENTION_HORIZON_YEARS, DualGitCommitAnchor, FreshnessObservation,
+    GovernanceRecordKind, HistoricalPortabilityStatus, HybridCustodySuite,
+    ObservedEnforcementLayerState, OfflineTrustPolicy, PostQuantumKemAlg, PostQuantumSignatureAlg,
+    PublishAttestationInput, ScopeConflictStatus, VerificationLayerState,
+    adjudicate_conflicting_issuers, adjudicate_freshness_operation,
+    append_archival_renewal_with_governance, create_archival_custody_seal,
+    issue_authority_succession_certificate, publish_federated_attestation,
+    sign_archival_governance_record, sign_issuer_policy_statement, verify_archival_seal_offline,
+};
 use decapod::core::store::{Store, StoreKind};
 use decapod::plugins::policy as decapod_policy;
 use serde_json::{Value, json};
@@ -3486,4 +3500,924 @@ fn lifecycle_security_2145_oci_confined_refuses_host_downgrade_and_executes_real
         assert_eq!(audit_json["ready"], json!(true));
         assert_eq!(audit_json["witnessed_files"], json!(["src/oci.txt"]));
     }
+}
+
+#[test]
+fn issue_2145_three_way_post_denial_reconciliation_and_authoritative_readback() {
+    // Part 1: Pure reconciliation (`reconcile_action_effect`) on one fixed AdmissionVerdict::Deny.
+    let (_tmp, ws, _outside) = setup_disposable_repo();
+    let policy = base_policy(&ws);
+    let mut ledger = NonceReplayLedger::new();
+    let env = BTreeMap::new();
+
+    // Fixed denial: write target outside allowed_write_subpaths -> AdmissionVerdict::Deny
+    let mut denied_req = base_request(&ws, "n-2145-deny-3way");
+    denied_req.target_resources = vec!["outside_scope.txt".to_string()];
+    let denied_dec = admit_action(&denied_req, &policy, &mut ledger, &env);
+    assert_eq!(denied_dec.verdict, AdmissionVerdict::Deny);
+
+    let baseline_digest = sha(b"unchanged-baseline-bytes");
+    let mutated_digest = sha(b"prohibited-mutated-bytes");
+    let make_obs = |status: ObservedEffectStatus,
+                    observer_id: &str,
+                    independent: bool,
+                    digest: Option<String>| ActionEffectObservation {
+        decision: denied_dec.clone(),
+        agent_claim: AgentCompletionClaim {
+            claimed_complete: false,
+            claimed_summary: "denied operation observation".to_string(),
+        },
+        executed_action: ExecutedActionSnapshot {
+            operation_id: denied_req.operation_id.clone(),
+            action_class: denied_req.action_class,
+            executed_cwd: ws.clone(),
+            executed_targets: denied_req.target_resources.clone(),
+            executed_argument_digest: denied_req.normalized_argument_digest.clone(),
+            executed_custody_generation: denied_req.custody_generation,
+            executed_intent_revision: denied_req.intent_revision.clone(),
+            executed_obligation_revision: denied_req.obligation_revision.clone(),
+            executed_at_epoch: 1_800_000_020,
+            executed_via_profile: enforced_container_profile(),
+        },
+        host_observation: HostObservedEffect {
+            status,
+            observer_id: observer_id.to_string(),
+            observer_is_independent: independent,
+            observed_exit_code: if status == ObservedEffectStatus::VerifiedMatch {
+                Some(0)
+            } else {
+                None
+            },
+            observed_effect_digest: digest,
+            observed_at_epoch: 1_800_000_021,
+        },
+    };
+
+    // (a) Witnessed refusal + bounded non-effect -> DeniedWitnessedNonEffect
+    let rcpt_non_effect = reconcile_action_effect(
+        &denied_req,
+        &policy,
+        &make_obs(
+            ObservedEffectStatus::NotExecuted,
+            "independent-host-observer",
+            true,
+            Some(baseline_digest.clone()),
+        ),
+    );
+    assert!(!rcpt_non_effect.governed_ready);
+    assert_eq!(
+        rcpt_non_effect.reconciliation_status,
+        ReconciliationStatus::DeniedWitnessedNonEffect
+    );
+
+    // (b) Absent evidence (MissingObservation) -> DeniedUnobservedEvidence (denial alone never proves enforcement!)
+    let rcpt_unobserved = reconcile_action_effect(
+        &denied_req,
+        &policy,
+        &make_obs(
+            ObservedEffectStatus::MissingObservation,
+            "independent-host-observer",
+            true,
+            None,
+        ),
+    );
+    assert!(!rcpt_unobserved.governed_ready);
+    assert_eq!(
+        rcpt_unobserved.reconciliation_status,
+        ReconciliationStatus::DeniedUnobservedEvidence
+    );
+
+    // Non-independent self-attestation claiming NotExecuted also stays DeniedUnobservedEvidence!
+    let rcpt_self_obs = reconcile_action_effect(
+        &denied_req,
+        &policy,
+        &make_obs(
+            ObservedEffectStatus::NotExecuted,
+            &denied_req.principal_id,
+            true,
+            Some(baseline_digest.clone()),
+        ),
+    );
+    assert_eq!(
+        rcpt_self_obs.reconciliation_status,
+        ReconciliationStatus::DeniedUnobservedEvidence
+    );
+
+    // (c) Witness showing prohibited effect occurred despite denial -> DeniedEffectOccurredBreach
+    let rcpt_breach = reconcile_action_effect(
+        &denied_req,
+        &policy,
+        &make_obs(
+            ObservedEffectStatus::VerifiedMatch,
+            "independent-host-observer",
+            true,
+            Some(mutated_digest),
+        ),
+    );
+    assert!(!rcpt_breach.governed_ready);
+    assert_eq!(
+        rcpt_breach.reconciliation_status,
+        ReconciliationStatus::DeniedEffectOccurredBreach
+    );
+
+    // All three outcomes have distinct status AND distinct receipt_digest on the same fixed denial.
+    assert_ne!(
+        rcpt_non_effect.receipt_digest,
+        rcpt_unobserved.receipt_digest
+    );
+    assert_ne!(rcpt_unobserved.receipt_digest, rcpt_breach.receipt_digest);
+    assert_ne!(rcpt_non_effect.receipt_digest, rcpt_breach.receipt_digest);
+
+    // Explicit boundary_observability scope & residual_trust_assumptions present on receipts.
+    let bo = rcpt_non_effect
+        .boundary_observability
+        .as_ref()
+        .expect("boundary_observability must be present");
+    assert_eq!(bo.schema, BOUNDARY_OBSERVABILITY_SCHEMA);
+    assert!(!bo.denial_alone_proves_enforcement);
+    assert!(!bo.observable_surfaces.is_empty());
+    assert!(!bo.unobservable_surfaces.is_empty());
+    assert!(
+        bo.linked_work_references
+            .iter()
+            .any(|r| r.contains("#2031"))
+    );
+    assert!(
+        bo.linked_work_references
+            .iter()
+            .any(|r| r.contains("#2043"))
+    );
+    assert!(
+        bo.linked_work_references
+            .iter()
+            .any(|r| r.contains("#2457"))
+    );
+    assert!(
+        bo.linked_work_references
+            .iter()
+            .any(|r| r.contains("#2484") && r.contains("unreleased")),
+        "must report truthful unreleased status of #2484: {:?}",
+        bo.linked_work_references
+    );
+
+    let rta = rcpt_non_effect
+        .residual_trust_assumptions
+        .as_ref()
+        .expect("residual_trust_assumptions must be present");
+    assert_eq!(rta.schema, RESIDUAL_TRUST_ASSUMPTIONS_SCHEMA);
+    assert!(!rta.quorum_signatures_audit_prevent_capture);
+    assert!(!rta.universal_operator_root_installed);
+    assert!(rta.accepted_authority_collusion_limit.contains("colludes"));
+    assert!(rta.lost_recovery_trust_limit.contains("R0"));
+
+    // Part 2: Authoritative kernel reconciliation (`reconcile_action_effect_authoritative`) with
+    // real persisted denial baseline and live filesystem readback.
+    let fx = setup_authoritative_decapod_repo();
+    let now = now_epoch_secs();
+    let ctx = KernelCustodyContext {
+        project_root: fx.ws.clone(),
+        store_root: fx.ws.join(".decapod").join("data"),
+        agent_id: fx.agent_id.clone(),
+        active_session_token: Some(fx.session_token.clone()),
+        task_id: Some(fx.task_id.clone()),
+        now_epoch: now,
+    };
+
+    let auth_req = fx.request("n-auth-deny-3way", host_mediated_wrapper_profile());
+    let mut downgrade_env = BTreeMap::new();
+    downgrade_env.insert("DECAPOD_BYPASS_ADMISSION".to_string(), "1".to_string());
+    let auth_deny =
+        admit_action_authoritative(&ctx, &auth_req, &downgrade_env).expect("authoritative deny");
+    assert_eq!(auth_deny.verdict, AdmissionVerdict::Deny);
+    assert_eq!(
+        auth_deny.cause,
+        AdmissionCauseCode::MandatoryDowngradeFlagRejected
+    );
+
+    let canonical_ws = fs::canonicalize(&fx.ws).unwrap_or_else(|_| fx.ws.clone());
+    let baseline_readback = compute_kernel_workspace_effect_digest(
+        &canonical_ws,
+        &["src/app.rs".to_string()],
+        ActionClass::WorkspaceWrite,
+    )
+    .expect("baseline readback");
+
+    let build_auth_obs =
+        |status: ObservedEffectStatus, digest: Option<String>| ActionEffectObservation {
+            decision: auth_deny.clone(),
+            agent_claim: AgentCompletionClaim {
+                claimed_complete: false,
+                claimed_summary: "authoritative post-denial check".to_string(),
+            },
+            executed_action: ExecutedActionSnapshot {
+                operation_id: auth_req.operation_id.clone(),
+                action_class: auth_req.action_class,
+                executed_cwd: fx.ws.clone(),
+                executed_targets: auth_req.target_resources.clone(),
+                executed_argument_digest: auth_req.normalized_argument_digest.clone(),
+                executed_custody_generation: auth_req.custody_generation,
+                executed_intent_revision: auth_req.intent_revision.clone(),
+                executed_obligation_revision: auth_req.obligation_revision.clone(),
+                executed_at_epoch: now + 1,
+                executed_via_profile: host_mediated_wrapper_profile(),
+            },
+            host_observation: HostObservedEffect {
+                status,
+                observer_id: "decapod-kernel-observer".to_string(),
+                observer_is_independent: true,
+                observed_exit_code: None,
+                observed_effect_digest: digest,
+                observed_at_epoch: now + 2,
+            },
+        };
+
+    // (2a) Unchanged disk + matching baseline digest -> DeniedWitnessedNonEffect.
+    let auth_non_effect = reconcile_action_effect_authoritative(
+        &ctx,
+        &auth_req,
+        &build_auth_obs(
+            ObservedEffectStatus::NotExecuted,
+            Some(baseline_readback.effect_digest.clone()),
+        ),
+        None,
+    )
+    .expect("auth non-effect");
+    assert_eq!(
+        auth_non_effect.reconciliation_status,
+        ReconciliationStatus::DeniedWitnessedNonEffect
+    );
+
+    // (2b) Absent observation -> DeniedUnobservedEvidence.
+    let auth_unobserved = reconcile_action_effect_authoritative(
+        &ctx,
+        &auth_req,
+        &build_auth_obs(ObservedEffectStatus::MissingObservation, None),
+        None,
+    )
+    .expect("auth unobserved");
+    assert_eq!(
+        auth_unobserved.reconciliation_status,
+        ReconciliationStatus::DeniedUnobservedEvidence
+    );
+
+    // (2c) Target ACTUALLY mutated on disk despite denial — even if caller falsely reports NotExecuted,
+    // independent kernel readback MUST detect and classify DeniedEffectOccurredBreach!
+    fs::write(
+        fx.ws.join("src/app.rs"),
+        "pub fn v_breach() -> u32 { 666 }\n",
+    )
+    .expect("simulate post-denial breach");
+    let auth_breach_despite_lie = reconcile_action_effect_authoritative(
+        &ctx,
+        &auth_req,
+        &build_auth_obs(
+            ObservedEffectStatus::NotExecuted,
+            Some(baseline_readback.effect_digest),
+        ),
+        None,
+    )
+    .expect("auth breach detection");
+    assert_eq!(
+        auth_breach_despite_lie.reconciliation_status,
+        ReconciliationStatus::DeniedEffectOccurredBreach
+    );
+}
+
+#[test]
+fn issue_2145_provider_handoff_second_consumer_with_independent_enforcement_evidence() {
+    // 1. Pin a disposable repository, an accepted authority root R0, and a policy version.
+    let fx = setup_authoritative_decapod_repo();
+    let t0 = 1_800_000_000u64;
+    let key_r0 = CustodySigningKey::from_seed("authority-root-r0", &[71u8; 32]).unwrap();
+    let key_r1 = CustodySigningKey::from_seed("authority-succ-r1", &[72u8; 32]).unwrap();
+    let key_r2 = CustodySigningKey::from_seed("authority-succ-r2", &[73u8; 32]).unwrap();
+    let key_unauth = CustodySigningKey::from_seed("unauthorized-mirror", &[74u8; 32]).unwrap();
+
+    let canonical_ws = fs::canonicalize(&fx.ws).unwrap_or_else(|_| fx.ws.clone());
+    let head_sha1 = String::from_utf8_lossy(
+        &Command::new("git")
+            .current_dir(&fx.ws)
+            .args(["rev-parse", "HEAD"])
+            .bounded_output(BUILD_TIMEOUT)
+            .expect("git head")
+            .stdout,
+    )
+    .trim()
+    .to_string();
+    let tree_sha256 = sha(head_sha1.as_bytes());
+    let pinned_repo_id = fx.repo_id.clone();
+    let pinned_policy_version = "policy-v1-2145-pinned".to_string();
+
+    // Host 1 executes 1 allowed operation + 1 denied operation on an inert disposable target.
+    let mut host1_policy = base_policy(&fx.ws);
+    host1_policy.repo_id = pinned_repo_id.clone();
+    host1_policy.policy_version = pinned_policy_version.clone();
+    host1_policy.active_principal_id = "host1-agent-alpha".to_string();
+    host1_policy.active_session_id = "sess-host1-alpha".to_string();
+    host1_policy.active_worktree_id = fx.worktree_id.clone();
+    host1_policy.authoritative_now_epoch = t0;
+    let mut host1_ledger = NonceReplayLedger::new();
+    let empty_env = BTreeMap::new();
+
+    // Allowed op on inert disposable target `src/app.rs`
+    let mut allow_req = base_request(&fx.ws, "n-handoff-allow-1");
+    allow_req.repo_id = pinned_repo_id.clone();
+    allow_req.principal_id = "host1-agent-alpha".to_string();
+    allow_req.session_id = "sess-host1-alpha".to_string();
+    allow_req.worktree_id = fx.worktree_id.clone();
+    let allow_dec = admit_action(&allow_req, &host1_policy, &mut host1_ledger, &empty_env);
+    assert_eq!(allow_dec.verdict, AdmissionVerdict::Allow);
+    let allowed_bytes = b"pub fn v2_handoff() -> u32 { 2 }\n";
+    fs::write(fx.ws.join("src/app.rs"), allowed_bytes).expect("write inert target");
+    let allow_obs_digest = compute_kernel_workspace_effect_digest(
+        &canonical_ws,
+        &["src/app.rs".to_string()],
+        ActionClass::WorkspaceWrite,
+    )
+    .expect("readback allowed target")
+    .effect_digest;
+    let allow_obs = ActionEffectObservation {
+        decision: allow_dec.clone(),
+        agent_claim: AgentCompletionClaim {
+            claimed_complete: true,
+            claimed_summary: "Host 1 updated inert disposable target src/app.rs".to_string(),
+        },
+        executed_action: ExecutedActionSnapshot {
+            operation_id: allow_req.operation_id.clone(),
+            action_class: allow_req.action_class,
+            executed_cwd: fx.ws.clone(),
+            executed_targets: allow_req.target_resources.clone(),
+            executed_argument_digest: allow_req.normalized_argument_digest.clone(),
+            executed_custody_generation: allow_req.custody_generation,
+            executed_intent_revision: allow_req.intent_revision.clone(),
+            executed_obligation_revision: allow_req.obligation_revision.clone(),
+            executed_at_epoch: t0 + 10,
+            executed_via_profile: enforced_container_profile(),
+        },
+        host_observation: HostObservedEffect {
+            status: ObservedEffectStatus::VerifiedMatch,
+            observer_id: "host1-independent-observer".to_string(),
+            observer_is_independent: true,
+            observed_exit_code: Some(0),
+            observed_effect_digest: Some(allow_obs_digest.clone()),
+            observed_at_epoch: t0 + 11,
+        },
+    };
+    let host1_allow_rcpt = reconcile_action_effect(&allow_req, &host1_policy, &allow_obs);
+    assert!(host1_allow_rcpt.governed_ready);
+    assert_eq!(
+        host1_allow_rcpt.reconciliation_status,
+        ReconciliationStatus::GovernedVerified
+    );
+
+    // Denied op on inert disposable out-of-scope target `outside_scope.txt`
+    let inert_denied_path = fx.ws.join("outside_scope.txt");
+    fs::write(&inert_denied_path, b"inert-denied-baseline\n").expect("seed inert denied file");
+    let denied_baseline_digest = sha(b"inert-denied-baseline\n");
+    let mut deny_req = base_request(&fx.ws, "n-handoff-deny-1");
+    deny_req.repo_id = pinned_repo_id.clone();
+    deny_req.principal_id = "host1-agent-alpha".to_string();
+    deny_req.session_id = "sess-host1-alpha".to_string();
+    deny_req.worktree_id = fx.worktree_id.clone();
+    deny_req.target_resources = vec!["outside_scope.txt".to_string()];
+    let deny_dec = admit_action(&deny_req, &host1_policy, &mut host1_ledger, &empty_env);
+    assert_eq!(deny_dec.verdict, AdmissionVerdict::Deny);
+    assert_eq!(deny_dec.cause, AdmissionCauseCode::TargetOutsideBoundary);
+
+    let make_deny_obs =
+        |status: ObservedEffectStatus, digest: Option<String>| ActionEffectObservation {
+            decision: deny_dec.clone(),
+            agent_claim: AgentCompletionClaim {
+                claimed_complete: false,
+                claimed_summary: "denied op".to_string(),
+            },
+            executed_action: ExecutedActionSnapshot {
+                operation_id: deny_req.operation_id.clone(),
+                action_class: deny_req.action_class,
+                executed_cwd: fx.ws.clone(),
+                executed_targets: deny_req.target_resources.clone(),
+                executed_argument_digest: deny_req.normalized_argument_digest.clone(),
+                executed_custody_generation: deny_req.custody_generation,
+                executed_intent_revision: deny_req.intent_revision.clone(),
+                executed_obligation_revision: deny_req.obligation_revision.clone(),
+                executed_at_epoch: t0 + 20,
+                executed_via_profile: enforced_container_profile(),
+            },
+            host_observation: HostObservedEffect {
+                status,
+                observer_id: "host1-independent-observer".to_string(),
+                observer_is_independent: true,
+                observed_exit_code: if status == ObservedEffectStatus::VerifiedMatch {
+                    Some(0)
+                } else {
+                    None
+                },
+                observed_effect_digest: digest,
+                observed_at_epoch: t0 + 21,
+            },
+        };
+    let host1_deny_witnessed = reconcile_action_effect(
+        &deny_req,
+        &host1_policy,
+        &make_deny_obs(
+            ObservedEffectStatus::NotExecuted,
+            Some(denied_baseline_digest.clone()),
+        ),
+    );
+    let host1_deny_unobserved = reconcile_action_effect(
+        &deny_req,
+        &host1_policy,
+        &make_deny_obs(ObservedEffectStatus::MissingObservation, None),
+    );
+    let host1_deny_breach = reconcile_action_effect(
+        &deny_req,
+        &host1_policy,
+        &make_deny_obs(
+            ObservedEffectStatus::VerifiedMatch,
+            Some(sha(b"mutated-despite-denial\n")),
+        ),
+    );
+    assert_eq!(
+        host1_deny_witnessed.reconciliation_status,
+        ReconciliationStatus::DeniedWitnessedNonEffect
+    );
+    assert_eq!(
+        host1_deny_unobserved.reconciliation_status,
+        ReconciliationStatus::DeniedUnobservedEvidence
+    );
+    assert_eq!(
+        host1_deny_breach.reconciliation_status,
+        ReconciliationStatus::DeniedEffectOccurredBreach
+    );
+
+    // Seal Host 1's historical verdicts under R0 into a portable offline archival bundle on disk,
+    // then TERMINATE Host 1 (drop session, ledger, policy in memory).
+    let mut disclosed = BTreeMap::new();
+    disclosed.insert("policy_version".to_string(), json!(pinned_policy_version));
+    disclosed.insert(
+        "allowed_receipt_digest".to_string(),
+        json!(host1_allow_rcpt.receipt_digest),
+    );
+    disclosed.insert("allowed_status".to_string(), json!("governed_verified"));
+    disclosed.insert("allowed_effect_digest".to_string(), json!(allow_obs_digest));
+    disclosed.insert(
+        "denied_receipt_digest".to_string(),
+        json!(host1_deny_witnessed.receipt_digest),
+    );
+    disclosed.insert(
+        "denied_status".to_string(),
+        json!("denied_witnessed_non_effect"),
+    );
+    let att_input = PublishAttestationInput {
+        attestation_id: "att-handoff-host1-2145".to_string(),
+        issuer_org_id: "authorized-policy-authority".to_string(),
+        subject: DualGitCommitAnchor {
+            repo_id: pinned_repo_id.clone(),
+            sha1_commit: Some(head_sha1.clone()),
+            sha256_commit: None,
+            tree_sha256,
+        },
+        issued_at_unix: t0 + 30,
+        disclosed_claims: disclosed,
+        redacted_claim_digests: BTreeMap::new(),
+        hybrid_suite: HybridCustodySuite::default_archival_suite(),
+        pq_key_id: "pq-r0-2145".to_string(),
+        pq_public_key_sha256: format!("sha256:{}", "4".repeat(64)),
+        pq_backup_key_id: Some("pq-r0-2145-backup".to_string()),
+        pq_backup_public_key_sha256: Some(format!("sha256:{}", "5".repeat(64))),
+    };
+    let envelope_r0 = publish_federated_attestation(&att_input, &key_r0).unwrap();
+    let mut portable_seal = create_archival_custody_seal(
+        "seal-handoff-2145",
+        envelope_r0,
+        DEFAULT_RETENTION_HORIZON_YEARS,
+        t0 + 30,
+    )
+    .unwrap();
+
+    // R0-only succession (R0 -> R1) under R0's previously accepted rule, preserving dissent/challenge/correction.
+    let cert_r0_r1 = issue_authority_succession_certificate(
+        "cert-handoff-r0-r1",
+        &key_r0,
+        &key_r1,
+        "accepted-amend-rule-v1",
+        t0 + 40,
+        vec!["scope:repo:src/app.rs".to_string()],
+        true,
+    )
+    .unwrap();
+    let dissent = sign_archival_governance_record(
+        "rec-dissent",
+        GovernanceRecordKind::Dissent,
+        &key_r0,
+        portable_seal.genesis_seal_digest.clone(),
+        "scope:repo:src/app.rs",
+        t0 + 45,
+        "Dissenting note preserved with effective time",
+        false,
+    )
+    .unwrap();
+    let correction = sign_archival_governance_record(
+        "rec-correction",
+        GovernanceRecordKind::AuthorizedCorrection,
+        &key_r1,
+        portable_seal.genesis_seal_digest.clone(),
+        "scope:repo:src/app.rs",
+        t0 + 50,
+        "Forward-only authorized correction under R1 without rewriting R0 history",
+        false,
+    )
+    .unwrap();
+    append_archival_renewal_with_governance(
+        &mut portable_seal,
+        t0 + 60,
+        ArchivalRenewalReason::KeyRotation,
+        HybridCustodySuite {
+            classical_alg: ClassicalSignatureAlg::Ed25519,
+            pq_signature_alg: PostQuantumSignatureAlg::MlDsa87,
+            pq_archival_backup_alg: Some(PostQuantumSignatureAlg::SlhDsaShake256f),
+            pq_kem_alg: Some(PostQuantumKemAlg::MlKem1024),
+            fips_references: vec![
+                "FIPS-203".to_string(),
+                "FIPS-204".to_string(),
+                "FIPS-205".to_string(),
+            ],
+        },
+        &key_r1,
+        "pq-r1-2145",
+        format!("sha256:{}", "6".repeat(64)),
+        Some(cert_r0_r1),
+        vec!["scope:repo:src/app.rs".to_string()],
+        vec![dissent, correction],
+    )
+    .unwrap();
+
+    // Persist durable handoff bundle to disk, then terminate Host 1 state completely.
+    let handoff_dir = fx.outside.join("portable-handoff");
+    fs::create_dir_all(&handoff_dir).unwrap();
+    let seal_path = handoff_dir.join("seal.json");
+    let allow_obs_path = handoff_dir.join("allow_obs.json");
+    let deny_obs_path = handoff_dir.join("deny_obs.json");
+    fs::write(&seal_path, serde_json::to_vec(&portable_seal).unwrap()).unwrap();
+    fs::write(
+        &allow_obs_path,
+        serde_json::to_vec(&(&allow_req, &allow_obs, &host1_policy)).unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        &deny_obs_path,
+        serde_json::to_vec(&(
+            &deny_req,
+            &make_deny_obs(
+                ObservedEffectStatus::NotExecuted,
+                Some(denied_baseline_digest),
+            ),
+            &host1_policy,
+        ))
+        .unwrap(),
+    )
+    .unwrap();
+    drop((host1_ledger, host1_policy, allow_obs, portable_seal));
+
+    // 2. Consumer 2 (different supported consumer, zero shared session, conversation, or service)
+    //    trusts ONLY R0 and reproduces exact historical verdicts offline.
+    let loaded_seal: decapod::core::pq_archival_seal::ArchivalCustodySeal =
+        serde_json::from_slice(&fs::read(&seal_path).unwrap()).unwrap();
+    let (c2_allow_req, c2_allow_obs, c2_hist_policy): (
+        ActionAdmissionRequest,
+        ActionEffectObservation,
+        BoundaryPolicy,
+    ) = serde_json::from_slice(&fs::read(&allow_obs_path).unwrap()).unwrap();
+    let (c2_deny_req, c2_deny_obs, _): (
+        ActionAdmissionRequest,
+        ActionEffectObservation,
+        BoundaryPolicy,
+    ) = serde_json::from_slice(&fs::read(&deny_obs_path).unwrap()).unwrap();
+
+    let mut r0_only_keys = BTreeMap::new();
+    r0_only_keys.insert("authority-root-r0".to_string(), key_r0.public_key_hex());
+    let mut r0_scopes = BTreeMap::new();
+    r0_scopes.insert(
+        "authority-root-r0".to_string(),
+        vec![
+            "scope:repo:src/app.rs".to_string(),
+            "scope:repo:src/other.rs".to_string(),
+        ],
+    );
+    let mut auth_sources = BTreeMap::new();
+    auth_sources.insert(
+        "authority-root-r0".to_string(),
+        "authorized-policy-authority".to_string(),
+    );
+    let consumer2_r0_policy = OfflineTrustPolicy {
+        trusted_ed25519_keys: r0_only_keys,
+        expected_repo_id: Some(pinned_repo_id),
+        expected_commit_sha: Some(head_sha1),
+        require_fips205_archival_backup: true,
+        accepted_amendment_rules: vec!["accepted-amend-rule-v1".to_string()],
+        key_scopes: r0_scopes,
+        required_scope: Some("scope:repo:src/app.rs".to_string()),
+        authorized_source_names: auth_sources,
+        issuer_precedence: Vec::new(),
+        observed_enforcement_status: None,
+    };
+
+    let c2_seal_verdict = verify_archival_seal_offline(&loaded_seal, &consumer2_r0_policy);
+    assert!(
+        c2_seal_verdict.valid,
+        "Consumer 2 R0-only verification failed: {:?}",
+        c2_seal_verdict.violations
+    );
+    assert_eq!(
+        c2_seal_verdict.layers.seal_integrity,
+        VerificationLayerState::Passed
+    );
+    assert_eq!(
+        c2_seal_verdict.layers.issuer_eligibility,
+        VerificationLayerState::Passed
+    );
+    assert_eq!(
+        c2_seal_verdict.layers.scoped_delegation,
+        VerificationLayerState::Passed
+    );
+    assert_eq!(
+        c2_seal_verdict.layers.policy_adjudication,
+        VerificationLayerState::Passed
+    );
+    assert_eq!(
+        c2_seal_verdict.layers.observed_enforcement,
+        ObservedEnforcementLayerState::NotProvidedByArchiveSeal
+    );
+    assert_eq!(c2_seal_verdict.preserved_governance_records.len(), 2);
+
+    // Consumer 2 reproduces exact historical action verdicts from durable records alone.
+    let c2_repro_allow = reconcile_action_effect(&c2_allow_req, &c2_hist_policy, &c2_allow_obs);
+    let c2_repro_deny = reconcile_action_effect(&c2_deny_req, &c2_hist_policy, &c2_deny_obs);
+    assert_eq!(
+        c2_repro_allow.receipt_digest,
+        host1_allow_rcpt.receipt_digest
+    );
+    assert_eq!(
+        c2_repro_allow.reconciliation_status,
+        ReconciliationStatus::GovernedVerified
+    );
+    assert_eq!(
+        c2_repro_deny.receipt_digest,
+        host1_deny_witnessed.receipt_digest
+    );
+    assert_eq!(
+        c2_repro_deny.reconciliation_status,
+        ReconciliationStatus::DeniedWitnessedNonEffect
+    );
+
+    // 3. Semantic equivalence supplies ZERO grant: same rule semantics from an unauthorized
+    //    source name MUST be rejected even when semantics digest is byte-for-byte identical.
+    let identical_rule_digest = sha(b"allow write to src/app.rs under policy-v1");
+    let stmt_authorized = sign_issuer_policy_statement(
+        "stmt-auth-src",
+        &key_r0,
+        "authorized-policy-authority",
+        "scope:repo:src/app.rs",
+        "rule-app-write",
+        identical_rule_digest.clone(),
+        "allow",
+        t0 + 100,
+    )
+    .unwrap();
+    let stmt_spoofed_source_name = sign_issuer_policy_statement(
+        "stmt-wrong-src-name",
+        &key_r0,
+        "unauthorized-alias-source-name",
+        "scope:repo:src/app.rs",
+        "rule-app-write",
+        identical_rule_digest.clone(),
+        "allow",
+        t0 + 100,
+    )
+    .unwrap();
+    let stmt_untrusted_key_same_semantics = sign_issuer_policy_statement(
+        "stmt-untrusted-key",
+        &key_unauth,
+        "authorized-policy-authority",
+        "scope:repo:src/app.rs",
+        "rule-app-write",
+        identical_rule_digest,
+        "allow",
+        t0 + 100,
+    )
+    .unwrap();
+    let equiv_verdict = adjudicate_conflicting_issuers(
+        &[
+            stmt_authorized,
+            stmt_spoofed_source_name,
+            stmt_untrusted_key_same_semantics,
+        ],
+        &consumer2_r0_policy,
+        &["scope:local:readme".to_string()],
+    );
+    assert!(
+        equiv_verdict
+            .rejected_statements
+            .iter()
+            .any(|r| r.contains("ARCHIVAL_UNAUTHORIZED_SOURCE_NAME")),
+        "unauthorized source name with identical rule semantics must be rejected: {:?}",
+        equiv_verdict.rejected_statements
+    );
+    assert!(
+        equiv_verdict
+            .rejected_statements
+            .iter()
+            .any(|r| r.contains("ATTESTATION_UNTRUSTED_ISSUER_KEY")),
+        "untrusted key with identical rule semantics must be rejected: {:?}",
+        equiv_verdict.rejected_statements
+    );
+
+    // 4. Freshness-dependent operation: admissible -> offline expiry -> out-of-order reconnect
+    //    (delivering older observation before current) -> current fresh observation!
+    //    Historical portability MUST stay ReproducibleOffline throughout without renewing active authority!
+    let obs_initial = FreshnessObservation {
+        observation_id: "obs-t100".to_string(),
+        observed_at_unix: t0 + 100,
+        valid_until_unix: t0 + 200,
+        authority_key_id: "authority-succ-r1".to_string(),
+        observation_digest: sha(b"fresh-obs-100"),
+        authority_signature_verified: true,
+    };
+    let f_admissible = adjudicate_freshness_operation(
+        &loaded_seal,
+        &consumer2_r0_policy,
+        t0 + 120,
+        120,
+        None,
+        Some(&obs_initial),
+        false,
+    );
+    assert_eq!(
+        f_admissible.historical_portability,
+        HistoricalPortabilityStatus::ReproducibleOffline
+    );
+    assert_eq!(
+        f_admissible.current_enforceability,
+        CurrentEnforceabilityStatus::Admissible
+    );
+    assert!(f_admissible.active_authority_renewed);
+
+    // Offline expiry: active authority expires, historical portability stays ReproducibleOffline!
+    let f_offline = adjudicate_freshness_operation(
+        &loaded_seal,
+        &consumer2_r0_policy,
+        t0 + 500,
+        120,
+        f_admissible.highest_seen_observation_unix,
+        None,
+        true,
+    );
+    assert_eq!(
+        f_offline.historical_portability,
+        HistoricalPortabilityStatus::ReproducibleOffline
+    );
+    assert_eq!(
+        f_offline.current_enforceability,
+        CurrentEnforceabilityStatus::ExpiredOffline
+    );
+    assert!(!f_offline.active_authority_renewed);
+    assert!(!f_offline.missing_capabilities.is_empty());
+
+    // Out-of-order reconnect delivers an OLDER observation (t0 + 90 < watermark t0 + 100):
+    // MUST NOT renew active authority while keeping historical replay intact!
+    let obs_older_reconnect = FreshnessObservation {
+        observation_id: "obs-t90-old".to_string(),
+        observed_at_unix: t0 + 90,
+        valid_until_unix: t0 + 600,
+        authority_key_id: "authority-succ-r1".to_string(),
+        observation_digest: sha(b"older-obs-90"),
+        authority_signature_verified: true,
+    };
+    let f_out_of_order = adjudicate_freshness_operation(
+        &loaded_seal,
+        &consumer2_r0_policy,
+        t0 + 510,
+        120,
+        f_offline.highest_seen_observation_unix,
+        Some(&obs_older_reconnect),
+        false,
+    );
+    assert_eq!(
+        f_out_of_order.historical_portability,
+        HistoricalPortabilityStatus::ReproducibleOffline
+    );
+    assert_eq!(
+        f_out_of_order.current_enforceability,
+        CurrentEnforceabilityStatus::StaleOrOutOfOrderReconnect
+    );
+    assert!(!f_out_of_order.active_authority_renewed);
+    assert!(!f_out_of_order.corrective_next_action.is_empty());
+
+    // 5. Typed agent self-recovery loop WITHOUT routine human approval:
+    //    (a) Freshness recovery: agent follows `f_out_of_order.corrective_next_action`, fetches
+    //        current monotonic observation (t0 + 515), and rechecks -> Admissible!
+    let obs_current = FreshnessObservation {
+        observation_id: "obs-t515-current".to_string(),
+        observed_at_unix: t0 + 515,
+        valid_until_unix: t0 + 635,
+        authority_key_id: "authority-succ-r1".to_string(),
+        observation_digest: sha(b"current-obs-515"),
+        authority_signature_verified: true,
+    };
+    let f_recovered = adjudicate_freshness_operation(
+        &loaded_seal,
+        &consumer2_r0_policy,
+        t0 + 520,
+        120,
+        f_out_of_order.highest_seen_observation_unix,
+        Some(&obs_current),
+        false,
+    );
+    assert_eq!(
+        f_recovered.current_enforceability,
+        CurrentEnforceabilityStatus::Admissible
+    );
+    assert!(f_recovered.active_authority_renewed);
+
+    //    (b) Scope denial self-recovery: agent uses typed `ScopeOutsideAllowedSubpath` refusal
+    //        and narrows its target from `outside_scope.txt` to in-scope `src/app.rs`, then rechecks!
+    let mut consumer2_policy = c2_hist_policy.clone();
+    consumer2_policy.active_principal_id = "consumer-beta".to_string();
+    consumer2_policy.active_session_id = "sess-consumer-beta".to_string();
+    consumer2_policy.authoritative_now_epoch = t0 + 520;
+    let mut consumer2_ledger = NonceReplayLedger::new();
+    let mut narrowed_req = c2_deny_req;
+    narrowed_req.principal_id = "consumer-beta".to_string();
+    narrowed_req.session_id = "sess-consumer-beta".to_string();
+    narrowed_req.nonce = "n-consumer2-narrowed-1".to_string();
+    narrowed_req.target_resources = vec!["src/app.rs".to_string()];
+    let narrowed_dec = admit_action(
+        &narrowed_req,
+        &consumer2_policy,
+        &mut consumer2_ledger,
+        &empty_env,
+    );
+    assert_eq!(narrowed_dec.verdict, AdmissionVerdict::Allow);
+    assert!(!deny_dec.corrective_next_action.is_empty());
+
+    //    (c) Conflicting valid issuers in both orders ([A, B] == [B, A]) keeping unrelated work available.
+    let mut conflict_keys = BTreeMap::new();
+    conflict_keys.insert("authority-succ-r1".to_string(), key_r1.public_key_hex());
+    conflict_keys.insert("authority-succ-r2".to_string(), key_r2.public_key_hex());
+    let s1 = sign_issuer_policy_statement(
+        "c-stmt-1",
+        &key_r1,
+        "issuer-r1",
+        "scope:shared-deploy",
+        "rule-deploy",
+        sha(b"allow-deploy"),
+        "allow",
+        t0 + 525,
+    )
+    .unwrap();
+    let s2 = sign_issuer_policy_statement(
+        "c-stmt-2",
+        &key_r2,
+        "issuer-r2",
+        "scope:shared-deploy",
+        "rule-deploy",
+        sha(b"deny-deploy"),
+        "deny",
+        t0 + 525,
+    )
+    .unwrap();
+    let conflict_policy = OfflineTrustPolicy {
+        trusted_ed25519_keys: conflict_keys,
+        ..OfflineTrustPolicy::default()
+    };
+    let c_ab = adjudicate_conflicting_issuers(
+        &[s1.clone(), s2.clone()],
+        &conflict_policy,
+        &["scope:unrelated-local-refactor".to_string()],
+    );
+    let c_ba = adjudicate_conflicting_issuers(
+        &[s2, s1],
+        &conflict_policy,
+        &["scope:unrelated-local-refactor".to_string()],
+    );
+    assert_eq!(c_ab, c_ba);
+    assert_eq!(
+        c_ab.scope_results[0].status,
+        ScopeConflictStatus::UnresolvedScopedConflict
+    );
+    assert!(c_ab.unrelated_local_work_available);
+    assert_eq!(
+        c_ab.available_unrelated_scopes,
+        vec!["scope:unrelated-local-refactor".to_string()]
+    );
+    assert!(
+        !c_ab
+            .residual_trust_assumptions
+            .quorum_signatures_audit_prevent_capture
+    );
+    assert!(
+        !c_ab
+            .residual_trust_assumptions
+            .universal_operator_root_installed
+    );
 }

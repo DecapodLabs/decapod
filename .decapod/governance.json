@@ -1285,6 +1285,16 @@
         "cargo fmt --check (pass)",
         "cargo test --lib (434/434 pass) + 7 integration suites (92/92 pass)"
       ]
+    },
+    {
+      "id": "cp-reconcile-master-v01960-504c34d25",
+      "summary": "Reconciled origin/master 504c34d25 (v0.196.0) into PR #2533 preserving full commit history; merged #2492/#2493/#2048/aebdae5cf/49d5d62f1 cleanly with #2522/#2523/#2526; verified cargo fmt --check, cargo clippy -D warnings (0 warnings), 68/68 targeted unit tests, and 10/10 integration conformance tests (#2048/#2522/#2523/#2526); refreshed living specs and manifest.",
+      "input_digest": "sha256:91fcdb942c62d481dfa877f09b057c13971b356fae139d00e46e69bb5c107ec0",
+      "proof_refs": [
+        "cargo clippy --lib --test claim_conflict_coordination_2048 --test coordination_contention_conformance_2523 --test path_scoped_guidance_conformance_2522 --test working_state_evidence_applicability_2526 -- -D warnings (0 warnings)",
+        "cargo fmt --check (pass)",
+        "cargo test --lib (57 core + 11 #2493/#2522 unit tests pass) + 4 conformance suites (10/10 pass)"
+      ]
     }
   ],
   "intents": {
@@ -1374,8 +1384,16 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:c1a08ce670396de0183810b2e980db54b6038201d0623b28a0e608203f46784b",
+      "artifact_hash": "sha256:95c666b33d44548d5ccba95ce951b96255239d2a6142b911192a2a61c9964213",
       "checks": [
+        {
+          "name": "cargo-clippy",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-fmt-check",
+          "status": "passed"
+        },
         {
           "name": "cargo_clippy_lib_tests_d_warnings",
           "status": "passed"
@@ -1406,6 +1424,10 @@
         },
         {
           "name": "superstack_unit_and_integration_526",
+          "status": "passed"
+        },
+        {
+          "name": "unit-and-conformance-tests",
           "status": "passed"
         },
         {
@@ -1455,10 +1477,17 @@
             "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01MA415R9RNBCR8HVGBA187ERX",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MA415R9RNBCR8HVGBA187ERX": {
@@ -1563,6 +1592,28 @@
                   "root"
                 ],
                 "sequence": 7,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/core/obligation_ledger.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/trajectory.rs",
+                  "src/decapod/plugins/knowledge.rs",
+                  "tests/unit/plugins/knowledge_tests.rs"
+                ],
+                "proof_refs": [
+                  "cargo-fmt-check",
+                  "cargo-clippy",
+                  "unit-and-conformance-tests"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 8,
                 "validation_findings": []
               }
             ]

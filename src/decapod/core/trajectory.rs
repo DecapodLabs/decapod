@@ -315,32 +315,83 @@ impl TrajectoryArtifact {
         });
         out.loops
             .dedup_by(|left, right| left.loop_id == right.loop_id && left.attempt == right.attempt);
+        for defect in &mut out.defect_dispositions {
+            defect.supporting_evidence.sort();
+            defect.supporting_evidence.dedup();
+        }
         out.defect_dispositions.sort_by(|left, right| {
-            left.defect_id
-                .cmp(&right.defect_id)
-                .then(
-                    left.originating_obligation_id
-                        .cmp(&right.originating_obligation_id),
-                )
-                .then(left.affected_dependency.cmp(&right.affected_dependency))
-                .then(left.owning_boundary.cmp(&right.owning_boundary))
-                .then(left.violated_requirement.cmp(&right.violated_requirement))
+            left.defect_id.cmp(&right.defect_id).then_with(|| {
+                let lj = serde_json::to_string(left).unwrap_or_default();
+                let rj = serde_json::to_string(right).unwrap_or_default();
+                lj.cmp(&rj)
+            })
         });
         out.defect_dispositions.dedup();
+
+        for proof in &mut out.dependent_proofs {
+            proof.dependency_bindings.sort_by(|left, right| {
+                left.dependency_id
+                    .cmp(&right.dependency_id)
+                    .then_with(|| left.bound_revision.cmp(&right.bound_revision))
+                    .then_with(|| left.bound_digest.cmp(&right.bound_digest))
+            });
+            proof.dependency_bindings.dedup();
+        }
         out.dependent_proofs.sort_by(|left, right| {
-            left.proof_id
-                .cmp(&right.proof_id)
-                .then(left.obligation_id.cmp(&right.obligation_id))
-                .then(left.task_id.cmp(&right.task_id))
-                .then(left.candidate_revision.cmp(&right.candidate_revision))
-                .then(left.passed.cmp(&right.passed))
-                .then(left.evidence_ref.cmp(&right.evidence_ref))
+            left.proof_id.cmp(&right.proof_id).then_with(|| {
+                let lj = serde_json::to_string(left).unwrap_or_default();
+                let rj = serde_json::to_string(right).unwrap_or_default();
+                lj.cmp(&rj)
+            })
         });
         out.dependent_proofs.dedup();
         out.proof_status = compute_proof_status(&out.checks);
         out.verdicts = compute_verdicts(&out);
         out.artifact_hash.clear();
         out
+    }
+
+    /// Return sorted `proof_id`s that have multiple distinct `DependentProofRecord` entries (#2492).
+    pub fn conflicting_dependent_proof_ids(&self) -> Vec<String> {
+        let mut by_id: std::collections::BTreeMap<&str, std::collections::BTreeSet<String>> =
+            std::collections::BTreeMap::new();
+        for proof in &self.dependent_proofs {
+            let mut norm = proof.clone();
+            norm.dependency_bindings.sort_by(|a, b| {
+                a.dependency_id
+                    .cmp(&b.dependency_id)
+                    .then_with(|| a.bound_revision.cmp(&b.bound_revision))
+                    .then_with(|| a.bound_digest.cmp(&b.bound_digest))
+            });
+            norm.dependency_bindings.dedup();
+            by_id
+                .entry(proof.proof_id.as_str())
+                .or_default()
+                .insert(serde_json::to_string(&norm).unwrap_or_default());
+        }
+        by_id
+            .into_iter()
+            .filter_map(|(id, variants)| (variants.len() > 1).then_some(id.to_string()))
+            .collect()
+    }
+
+    /// Return sorted `defect_id`s that have multiple distinct `DefectDispositionRecord` entries (#2492).
+    pub fn conflicting_defect_disposition_ids(&self) -> Vec<String> {
+        let mut by_id: std::collections::BTreeMap<&str, std::collections::BTreeSet<String>> =
+            std::collections::BTreeMap::new();
+        for defect in &self.defect_dispositions {
+            let mut norm = defect.clone();
+            norm.supporting_evidence.sort();
+            norm.supporting_evidence.dedup();
+            by_id
+                .entry(defect.defect_id.as_str())
+                .or_default()
+                .insert(serde_json::to_string(&norm).unwrap_or_default());
+        }
+        by_id
+            .into_iter()
+            .filter_map(|(id, variants)| (variants.len() > 1).then_some(id.to_string()))
+            .collect()
     }
 
     /// Evaluate all dependency-bound proof records carried on this trajectory against
@@ -1207,13 +1258,19 @@ fn compute_verdicts(artifact: &TrajectoryArtifact) -> TrajectoryVerdicts {
     } else {
         TrajectoryVerdict::Caution
     };
-    let completion_proof = match artifact.proof_status {
-        TrajectoryProofStatus::Passed => TrajectoryVerdict::Supported,
-        TrajectoryProofStatus::Partial | TrajectoryProofStatus::Unavailable => {
-            TrajectoryVerdict::Caution
-        }
-        TrajectoryProofStatus::Failed | TrajectoryProofStatus::NoChecksRun => {
-            TrajectoryVerdict::Unsupported
+    let has_record_conflict = !artifact.conflicting_dependent_proof_ids().is_empty()
+        || !artifact.conflicting_defect_disposition_ids().is_empty();
+    let completion_proof = if has_record_conflict {
+        TrajectoryVerdict::Unsupported
+    } else {
+        match artifact.proof_status {
+            TrajectoryProofStatus::Passed => TrajectoryVerdict::Supported,
+            TrajectoryProofStatus::Partial | TrajectoryProofStatus::Unavailable => {
+                TrajectoryVerdict::Caution
+            }
+            TrajectoryProofStatus::Failed | TrajectoryProofStatus::NoChecksRun => {
+                TrajectoryVerdict::Unsupported
+            }
         }
     };
     TrajectoryVerdicts {

@@ -1876,19 +1876,13 @@ fn attach_account_request_proof_signer(
                 .map(|s| s.trim().to_string())
                 .filter(|s| !s.is_empty())
                 .unwrap_or_else(|| "container".to_string());
-            let signer: std::sync::Arc<dyn dactyl_db::RequestProofSigner> = std::sync::Arc::new(
-                crate::core::cloud_dpop::ContainerBrokerDpopSigner::new(
+            let signer: std::sync::Arc<dyn dactyl_db::RequestProofSigner> =
+                std::sync::Arc::new(crate::core::cloud_dpop::ContainerBrokerDpopSigner::new(
                     std::path::PathBuf::from(trimmed),
                     repo,
                     agent_id,
-                )
-                .with_bound_origin(connector.origin())?
-                .with_strict_request_integrity(true)
-                .with_strict_session_binding(true),
-            );
-            return Ok(connector
-                .with_strict_request_proof()
-                .with_proof_signer(signer));
+                ));
+            return Ok(connector.with_proof_signer(signer));
         }
     }
     let key_store = crate::core::cloud_dpop::DeviceKeyStore::for_project(
@@ -1902,17 +1896,9 @@ fn attach_account_request_proof_signer(
             crate::core::cloud_dpop::DeviceKeyStorageBackend::PrivateFile0600,
         )?,
     };
-    let mut signer = crate::core::cloud_dpop::DeviceDpopSigner::new(key)
-        .with_bound_origin(connector.origin())?
-        .with_strict_request_integrity(true)
-        .with_strict_session_binding(true);
-    if !scope.trim().is_empty() {
-        signer = signer.with_repository_scope(scope)?;
-    }
-    let signer: std::sync::Arc<dyn dactyl_db::RequestProofSigner> = std::sync::Arc::new(signer);
-    Ok(connector
-        .with_strict_request_proof()
-        .with_proof_signer(signer))
+    let signer: std::sync::Arc<dyn dactyl_db::RequestProofSigner> =
+        std::sync::Arc::new(crate::core::cloud_dpop::DeviceDpopSigner::new(key));
+    Ok(connector.with_proof_signer(signer))
 }
 
 #[cfg(feature = "supabase-cloud")]
@@ -2840,20 +2826,11 @@ fn resolve_operational_session(
         }
         return Ok((active_connector, active));
     }
-    if crate::core::cloud_dpop::cloud_auth_scheme_override() == Some("bearer") {
-        if crate::core::cloud_dpop::is_dpop_access_token(&human_session.access_token) {
-            return Err(DecapodError::CloudAuth(
-                CloudAuthDiagnostic::new(
-                    CloudAuthStatus::Unauthorized,
-                    "Cannot downgrade a DPoP device session to Bearer-only authentication.",
-                    "Unset `DECAPOD_CLOUD_AUTH_SCHEME=bearer` and ensure an enrolled device signing key is present (`decapod cloud login`).",
-                )
-                .with_error_code(CloudAuthErrorCode::DeviceProofRequired),
-            ));
-        }
-        if !connector.requires_request_proof() {
-            return Ok((connector.clone(), human_session.clone()));
-        }
+    if crate::core::cloud_dpop::cloud_auth_scheme_override() == Some("bearer")
+        && !crate::core::cloud_dpop::is_dpop_access_token(&human_session.access_token)
+        && !connector.requires_request_proof()
+    {
+        return Ok((connector.clone(), human_session.clone()));
     }
     if crate::core::cloud_dpop::is_dpop_access_token(&human_session.access_token) {
         let signer = crate::core::cloud_dpop::resolve_request_proof_signer_for_bearer(

@@ -7,7 +7,7 @@
 
 ## Multi-Agent Contention Recovery and Bounded Shared Context Operations (#2523)
 
-- **Claim contention & lease recovery**: When `decapod todo claim` returns `status = "conflict"`, inspect `result.complementary_candidates` (non-reservation suggestions ordered with disjoint scopes first) and claim an eligible complementary task atomically via `decapod todo claim`, stopping cleanly when no independent work remains rather than spinning indefinitely. Expired leases reclaim with monotonic `lease_generation` increments fencing out stale owners.
+- **Claim contention & lease recovery**: When `decapod todo claim` returns `status = "conflict"`, inspect `result.complementary_candidates` (non-reservation suggestions ordered with disjoint scopes first, scanned within a bounded 32-row window) alongside `result.remediation.complementary_candidates` (`#2048`) and claim an eligible complementary task atomically via `decapod todo claim`, stopping cleanly when no independent work remains rather than spinning indefinitely. Expired leases reclaim with monotonic `lease_generation` increments fencing out stale owners.
 - **Shared-invariant verification**: Locally green per-slice checks never authorize publication of a composed candidate that violates a cross-slice invariant; run joint checks and resolve open cross-obligation dependency defects or missing/conflicting dependency observations before claiming readiness.
 
 ## Operating the Independent Deterministic Verification Lane & Anneal/Tear Pilots (#2380, #2381, #2382)
@@ -724,8 +724,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a154cee47eb06f61c662be9af5ec3e596777f30a09dedc3660c0b71ac358f16a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (337 files)
+- Repository signal fingerprint: `0cf941149a415334ef6ba4ae132b6350e1b4532c72f1028aece74057cbdce010`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (358 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -894,13 +894,10 @@ after the allocation lease is released.
 - **Intent intake operational boundary (`#2464`)**: `sync_policy = "intake_only"` (default) binds external URIs on task creation without emitting status projections; `sync_policy = "mirror_verified_status"` enables read-only `decapod.intent.proof-projection.v1` generation from verified proof receipts for operator/pipeline consumption while keeping outbound forge mutations outside the Decapod kernel.
 
 ### Hosted macOS Unacquired-Runner Capacity Recovery Operations (#2069)
-
 - **Automatic bounded recovery during `decapod validate`**: When a GitHub Actions preflight workflow finishes with `conclusion` in `{failure, cancelled}` and every non-success, non-skipped job in that attempt is an unacquired hosted-runner cancellation (`runner_id == 0`/absent, empty `runner_name`, `0` executed steps, non-`self-hosted` — e.g., `Golden Vectors (macos-latest)` during macOS arm64 capacity constraints), `decapod validate` rechecks cancellation/deadline, `accepted_base`, and remote candidate binding, waits bounded exponential backoff (`15s -> 30s -> 60s`, default max `3` automatic retries), and triggers a sealed exact-run `POST /actions/runs/{run_id}/rerun` so all attempt-scoped source-CI custody artifacts remain bound to one attempt (`#2071`).
 - **Fail-closed operational boundaries**: Any genuine test/build failure, acquired job cancellation (`runner_id != 0`, non-empty `runner_name`, or `steps.len() > 0`), mixed failure combining an unacquired job with a real failure, remote `accepted_base` movement (`STALE_ACCEPTED_BASE`), or `gh` rerun permission denial stops immediately with zero further retries. Exhausting the bounded retry budget emits `HOSTED_RUNNER_CAPACITY_EXHAUSTED`, preserves `github-runner-capacity-retries.json` in the evidence directory with recorded job IDs and queue durations, and keeps `publication_ready = false` until a subsequent exact-candidate attempt actually acquires a macOS runner and passes all required checks.
 - **Repository policy opt-out**: Repositories using `.decapod/EXTERNAL_ACTIONS.json` can explicitly disable automatic workflow reruns by configuring `{"capability": "preflight_retry", "allowed_bins": []}`. Live hosted-runner recovery behavior beyond deterministic unit/host-fixture suites is observed whenever GitHub Actions exercises the released controller binary during a real macOS capacity event.
-
 ### CI `musl-publication` 40-Minute Timeout — Step-1 Controller Admission (`#2487`)
-
 - **Observed operational bottleneck**: Following `v0.194.0` compile-time growth, `.github/workflows/ci.yml` job `musl-publication` (`timeout-minutes: 20` on `ubuntu-latest`) regularly hits the 20-minute ceiling during `Run musl no-replace publication regressions` after ~6m 45s in `Compile the release CLI for musl`, canceling green runs and blocking attempt-scoped custody collection.
 - **Step-1 controller admission (`src/decapod/core/readiness_profile.rs`, `tests/fixtures/ci_musl_timeout_2487.patch`)**: Admits `MUSL_TIMEOUT_WORKFLOW_DIGEST` (`sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6`) strictly for `.github/workflows/ci.yml` in `reviewed_next_hop_workflow_digests()` and `SourceInventory::consumer_proof()`, verified by `src/decapod/core/readiness_profile/tests.rs::musl_timeout_workflow_admits_only_the_reviewed_patch_and_preserves_checks` and `tests/source_ci_profile_policy.rs`. `.github/workflows/ci.yml`, `assets/tools/source_ci_profile.rs`, and `.decapod/config.toml` remain unchanged in Step 1.
 - **Step-2 activation boundary (pending next release)**: Once a Decapod controller release includes `MUSL_TIMEOUT_WORKFLOW_DIGEST`, the follow-up Step-2 PR applies `tests/fixtures/ci_musl_timeout_2487.patch` to `.github/workflows/ci.yml` (`musl-publication` `timeout-minutes: 20` -> `40`) and reconciles `.decapod/config.toml` `proof.required_profile.reviewed_sources_digest`.

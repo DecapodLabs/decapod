@@ -100,6 +100,25 @@ pub enum InvalidationReason {
     ObservationChanged,
     ContractOrSpecRevised,
     OwningBoundaryDefectOpen,
+    /// Bound dependency had no authoritative current observation (unknown coverage, #2492).
+    MissingDependencyCoverage,
+    /// Multiple distinct current observations for the same dependency without valid supersession (#2492).
+    ConflictingDependencyRevision,
+    /// Authoritative current revision/digest drifted or upstream prerequisite is unsatisfied (#2492).
+    MaterialDependencyDrift,
+    /// Active open blocking defect targets a bound dependency or obligation (#2492).
+    OpenBlockingDefect,
+}
+
+/// Non-collapsing 4-way disposition for dependent proof invalidation (#2492).
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum DependencyDriftDisposition {
+    MissingDependencyCoverage,
+    ConflictingDependencyRevision,
+    #[default]
+    MaterialDependencyDrift,
+    OpenBlockingDefect,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -2265,6 +2284,27 @@ fn default_true() -> bool {
     true
 }
 
+/// Explicit authorized supersession ordering between two revisions of the same
+/// `dependency_id` (#2492). Valid supersession has precedence over input delivery order.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+pub struct DependencyRevisionSupersession {
+    pub dependency_id: String,
+    pub superseded_revision: String,
+    pub superseded_digest: String,
+    pub superseding_revision: String,
+    pub superseding_digest: String,
+    pub authority_ref: String,
+}
+
+/// Demonstrably complete base snapshot of dependency revisions against which a
+/// partial delta may be resolved before judging missing coverage (#2492).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct CompleteDependencyRevisionBase {
+    pub snapshot_id: String,
+    pub complete: bool,
+    pub revisions: Vec<CurrentDependencyRevision>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 pub struct DependencyDriftDetail {
     pub dependency_id: String,
@@ -2273,6 +2313,8 @@ pub struct DependencyDriftDetail {
     pub current_revision: String,
     pub current_digest: String,
     pub reason: InvalidationReason,
+    #[serde(default)]
+    pub disposition: DependencyDriftDisposition,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -2382,14 +2424,151 @@ fn topological_rerun_ranks(
         .collect()
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+struct CanonicalRevisionRow {
+    current_revision: String,
+    current_digest: String,
+    change_reason: Option<InvalidationReason>,
+    upstream_satisfied: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum ResolvedDependencyObservation {
+    Unique(CanonicalRevisionRow),
+    Conflicting(Vec<CanonicalRevisionRow>),
+}
+
+fn resolve_grouped_dependency_rows(
+    dependency_id: &str,
+    rows: &BTreeSet<CanonicalRevisionRow>,
+    supersessions: &[DependencyRevisionSupersession],
+) -> Option<ResolvedDependencyObservation> {
+    if rows.is_empty() {
+        return None;
+    }
+    let ordered: Vec<CanonicalRevisionRow> = rows.iter().cloned().collect();
+    if ordered.len() == 1 {
+        return Some(ResolvedDependencyObservation::Unique(ordered[0].clone()));
+    }
+
+    // Build authorized supersession adjacency over observed rows for this dependency_id.
+    // An edge `u -> v` means row `u` is explicitly superseded by row `v` with non-blank authority.
+    let n = ordered.len();
+    let mut adj: Vec<BTreeSet<usize>> = vec![BTreeSet::new(); n];
+    for sup in supersessions {
+        if sup.dependency_id != dependency_id || !non_blank(&sup.authority_ref) {
+            continue;
+        }
+        let from_indices: Vec<usize> = ordered
+            .iter()
+            .enumerate()
+            .filter_map(|(i, r)| {
+                (r.current_revision == sup.superseded_revision
+                    && r.current_digest == sup.superseded_digest)
+                    .then_some(i)
+            })
+            .collect();
+        let to_indices: Vec<usize> = ordered
+            .iter()
+            .enumerate()
+            .filter_map(|(i, r)| {
+                (r.current_revision == sup.superseding_revision
+                    && r.current_digest == sup.superseding_digest)
+                    .then_some(i)
+            })
+            .collect();
+        for &u in &from_indices {
+            for &v in &to_indices {
+                if u != v {
+                    adj[u].insert(v);
+                }
+            }
+        }
+    }
+
+    // Detect cycles in the supersession graph; cyclic supersession is a contradiction.
+    // Also verify there is a UNIQUE maximal (non-superseded) element reachable from every other row.
+    let maximal: Vec<usize> = (0..n).filter(|&i| adj[i].is_empty()).collect();
+    if maximal.len() == 1 {
+        let winner = maximal[0];
+        let mut all_reach_winner = true;
+        for start in 0..n {
+            if start == winner {
+                continue;
+            }
+            let mut visited = BTreeSet::new();
+            let mut stack = vec![start];
+            let mut reaches = false;
+            let mut cycle = false;
+            while let Some(curr) = stack.pop() {
+                if curr == winner {
+                    reaches = true;
+                    continue;
+                }
+                if !visited.insert(curr) {
+                    continue;
+                }
+                for &nxt in &adj[curr] {
+                    if nxt == start {
+                        cycle = true;
+                    }
+                    if !visited.contains(&nxt) {
+                        stack.push(nxt);
+                    }
+                }
+            }
+            if !reaches || cycle {
+                all_reach_winner = false;
+                break;
+            }
+        }
+        if all_reach_winner {
+            return Some(ResolvedDependencyObservation::Unique(
+                ordered[winner].clone(),
+            ));
+        }
+    }
+
+    Some(ResolvedDependencyObservation::Conflicting(ordered))
+}
+
+fn format_conflict_summary(rows: &[CanonicalRevisionRow]) -> (String, String) {
+    let mut revs: Vec<String> = rows.iter().map(|r| r.current_revision.clone()).collect();
+    revs.sort();
+    revs.dedup();
+    let mut digs: Vec<String> = rows.iter().map(|r| r.current_digest.clone()).collect();
+    digs.sort();
+    digs.dedup();
+    (
+        format!("conflict:[{}]", revs.join("|")),
+        format!("conflict:[{}]", digs.join("|")),
+    )
+}
+
+fn normalized_proof_record(proof: &DependentProofRecord) -> DependentProofRecord {
+    let mut out = proof.clone();
+    out.dependency_bindings.sort_by(|a, b| {
+        a.dependency_id
+            .cmp(&b.dependency_id)
+            .then_with(|| a.bound_revision.cmp(&b.bound_revision))
+            .then_with(|| a.bound_digest.cmp(&b.bound_digest))
+    });
+    out.dependency_bindings.dedup();
+    out
+}
+
 /// Deterministically evaluate dependent proof invalidation across direct bindings and
-/// transitive obligation dependencies (#2146).
+/// transitive obligation dependencies (#2146, hardened by #2492).
 ///
-/// - Invalidates any proof whose bound dependency revision/digest drifted, whose upstream
-///   prerequisite is unsatisfied, whose candidate revision moved, or whose dependency/boundary
-///   has an open blocking defect disposition.
-/// - Refuses falsely green downstream checks (`passed == true` with drifted/unsatisfied upstream).
-/// - Preserves historical evidence references and leaves unaffected/unrelated proofs intact.
+/// - Distinguishes unknown coverage (`MissingDependencyCoverage`), contradiction
+///   (`ConflictingDependencyRevision`), material drift (`MaterialDependencyDrift`), and
+///   open blocking defect (`OpenBlockingDefect`).
+/// - Order-invariant across all permutations of `current_revisions`, `open_defects`, and `proofs`.
+/// - Exact repeats remain idempotent; valid explicit supersession takes precedence over delivery order.
+/// - Withholds current credit (`still_applicable_proofs`) whenever any bound dependency is missing,
+///   conflicting, drifted, unsatisfied, or targeted by an open blocking defect (even from another
+///   `originating_obligation_id`), invalidating both direct and transitive obligations while
+///   preserving historical evidence and unrelated proofs.
 pub fn evaluate_dependent_proof_invalidation(
     current_candidate_revision: &str,
     obligation_dependencies: &BTreeMap<String, Vec<String>>,
@@ -2397,38 +2576,81 @@ pub fn evaluate_dependent_proof_invalidation(
     open_defects: &[DefectDispositionRecord],
     proofs: &[DependentProofRecord],
 ) -> DependentProofInvalidationReport {
-    // Group current dependency observations per dependency_id canonically so exact repeats
-    // are idempotent and conflicting rows fail closed identically under any input permutation (#2492).
-    #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
-    struct CanonicalDepState<'a> {
-        current_revision: &'a str,
-        current_digest: &'a str,
-        upstream_satisfied: bool,
-    }
-    let mut rev_groups: BTreeMap<
-        &str,
-        BTreeMap<CanonicalDepState<'_>, Option<InvalidationReason>>,
-    > = BTreeMap::new();
-    for row in current_revisions {
-        let key = CanonicalDepState {
-            current_revision: row.current_revision.as_str(),
-            current_digest: row.current_digest.as_str(),
-            upstream_satisfied: row.upstream_satisfied,
-        };
-        let slot = rev_groups
-            .entry(row.dependency_id.as_str())
+    evaluate_dependent_proof_invalidation_with_options(
+        current_candidate_revision,
+        obligation_dependencies,
+        current_revisions,
+        open_defects,
+        proofs,
+        None,
+        &[],
+    )
+}
+
+/// Extended evaluator supporting delta resolution against a demonstrably complete base snapshot
+/// and explicit authorized revision supersession precedence (#2492).
+pub fn evaluate_dependent_proof_invalidation_with_options(
+    current_candidate_revision: &str,
+    obligation_dependencies: &BTreeMap<String, Vec<String>>,
+    current_revisions: &[CurrentDependencyRevision],
+    open_defects: &[DefectDispositionRecord],
+    proofs: &[DependentProofRecord],
+    complete_base: Option<&CompleteDependencyRevisionBase>,
+    supersessions: &[DependencyRevisionSupersession],
+) -> DependentProofInvalidationReport {
+    // 1. Group current observations by dependency_id in a BTreeSet so exact repeats are
+    //    idempotent and delivery order never alters resolution.
+    let mut delta_grouped: BTreeMap<&str, BTreeSet<CanonicalRevisionRow>> = BTreeMap::new();
+    for r in current_revisions {
+        delta_grouped
+            .entry(r.dependency_id.as_str())
             .or_default()
-            .entry(key)
-            .or_insert(None);
-        if let Some(reason) = row.change_reason {
-            *slot = Some(match *slot {
-                Some(existing) if existing <= reason => existing,
-                _ => reason,
+            .insert(CanonicalRevisionRow {
+                current_revision: r.current_revision.clone(),
+                current_digest: r.current_digest.clone(),
+                change_reason: r.change_reason,
+                upstream_satisfied: r.upstream_satisfied,
             });
+    }
+
+    let mut base_grouped: BTreeMap<&str, BTreeSet<CanonicalRevisionRow>> = BTreeMap::new();
+    if let Some(base) = complete_base
+        && base.complete
+    {
+        for r in &base.revisions {
+            base_grouped
+                .entry(r.dependency_id.as_str())
+                .or_default()
+                .insert(CanonicalRevisionRow {
+                    current_revision: r.current_revision.clone(),
+                    current_digest: r.current_digest.clone(),
+                    change_reason: r.change_reason,
+                    upstream_satisfied: r.upstream_satisfied,
+                });
         }
     }
 
-    // Dependencies directly impacted by an open blocking defect disposition.
+    // Merge demonstrably complete base with delta: keys present in delta override base
+    // (still checked for internal contradiction or supersession); untouched keys inherit base.
+    let mut all_dep_ids: BTreeSet<&str> = BTreeSet::new();
+    all_dep_ids.extend(base_grouped.keys().copied());
+    all_dep_ids.extend(delta_grouped.keys().copied());
+
+    let mut resolved_revs: BTreeMap<String, ResolvedDependencyObservation> = BTreeMap::new();
+    for dep_id in all_dep_ids {
+        let rows = if let Some(d_rows) = delta_grouped.get(dep_id) {
+            d_rows
+        } else if let Some(b_rows) = base_grouped.get(dep_id) {
+            b_rows
+        } else {
+            continue;
+        };
+        if let Some(obs) = resolve_grouped_dependency_rows(dep_id, rows, supersessions) {
+            resolved_revs.insert(dep_id.to_string(), obs);
+        }
+    }
+
+    // 2. Dependencies and obligations directly impacted by open blocking defects (order-invariant).
     let mut defect_impacted_deps: BTreeSet<String> = BTreeSet::new();
     let mut defect_impacted_obligations: BTreeSet<String> = BTreeSet::new();
     for defect in open_defects {
@@ -2445,38 +2667,63 @@ pub fn evaluate_dependent_proof_invalidation(
         }
     }
 
-    // Track obligations whose own latest proof failed or is invalidated so transitive dependents
-    // cannot remain falsely green.
+    // 3. Normalize proofs deterministically and detect same-ID conflicting proof records (#2492).
+    let mut normalized_proofs: Vec<DependentProofRecord> =
+        proofs.iter().map(normalized_proof_record).collect();
+    normalized_proofs.sort_by(|a, b| {
+        a.proof_id.cmp(&b.proof_id).then_with(|| {
+            let aj = serde_json::to_string(a).unwrap_or_default();
+            let bj = serde_json::to_string(b).unwrap_or_default();
+            aj.cmp(&bj)
+        })
+    });
+    normalized_proofs.dedup();
+
+    let mut proof_id_counts: BTreeMap<&str, usize> = BTreeMap::new();
+    for p in &normalized_proofs {
+        *proof_id_counts.entry(p.proof_id.as_str()).or_insert(0) += 1;
+    }
+    let conflicting_proof_ids: BTreeSet<String> = proof_id_counts
+        .into_iter()
+        .filter_map(|(pid, count)| (count > 1).then_some(pid.to_string()))
+        .collect();
+
+    // 4. Identify directly invalidated obligations so transitive dependents cannot remain green.
     let mut directly_drifted_obligations: BTreeSet<String> = defect_impacted_obligations.clone();
-    for (dep_id, states) in &rev_groups {
-        if states.len() > 1 || states.keys().any(|s| !s.upstream_satisfied) {
-            directly_drifted_obligations.insert((*dep_id).to_string());
+    for (dep_id, obs) in &resolved_revs {
+        match obs {
+            ResolvedDependencyObservation::Unique(r) if !r.upstream_satisfied => {
+                directly_drifted_obligations.insert(dep_id.clone());
+            }
+            ResolvedDependencyObservation::Conflicting(_) => {
+                directly_drifted_obligations.insert(dep_id.clone());
+            }
+            ResolvedDependencyObservation::Unique(_) => {}
         }
     }
-    for proof in proofs {
-        if !proof.passed || proof.candidate_revision != current_candidate_revision {
+    for proof in &normalized_proofs {
+        if !proof.passed
+            || proof.candidate_revision != current_candidate_revision
+            || conflicting_proof_ids.contains(&proof.proof_id)
+        {
             directly_drifted_obligations.insert(proof.obligation_id.clone());
         }
         for binding in &proof.dependency_bindings {
             if defect_impacted_deps.contains(&binding.dependency_id) {
                 directly_drifted_obligations.insert(proof.obligation_id.clone());
             }
-            match rev_groups.get(binding.dependency_id.as_str()) {
-                None => {
+            match resolved_revs.get(&binding.dependency_id) {
+                None | Some(ResolvedDependencyObservation::Conflicting(_)) => {
                     directly_drifted_obligations.insert(proof.obligation_id.clone());
                 }
-                Some(states) if states.len() != 1 => {
+                Some(ResolvedDependencyObservation::Unique(current))
+                    if !current.upstream_satisfied
+                        || current.current_revision != binding.bound_revision
+                        || current.current_digest != binding.bound_digest =>
+                {
                     directly_drifted_obligations.insert(proof.obligation_id.clone());
                 }
-                Some(states) => {
-                    let only = states.keys().next().expect("len == 1");
-                    if !only.upstream_satisfied
-                        || only.current_revision != binding.bound_revision
-                        || only.current_digest != binding.bound_digest
-                    {
-                        directly_drifted_obligations.insert(proof.obligation_id.clone());
-                    }
-                }
+                Some(ResolvedDependencyObservation::Unique(_)) => {}
             }
         }
     }
@@ -2485,8 +2732,21 @@ pub fn evaluate_dependent_proof_invalidation(
     let mut still_applicable_proofs = Vec::new();
     let mut falsely_green_refused = Vec::new();
 
-    for proof in proofs {
+    for proof in &normalized_proofs {
         let mut drifts: Vec<DependencyDriftDetail> = Vec::new();
+
+        // 0. Conflicting distinct proof records sharing the same proof_id cannot earn current credit.
+        if conflicting_proof_ids.contains(&proof.proof_id) {
+            drifts.push(DependencyDriftDetail {
+                dependency_id: format!("proof:{}", proof.proof_id),
+                bound_revision: proof.candidate_revision.clone(),
+                bound_digest: proof.evidence_ref.clone(),
+                current_revision: "conflicting_proof_records".to_string(),
+                current_digest: "conflicting_proof_records".to_string(),
+                reason: InvalidationReason::ConflictingDependencyRevision,
+                disposition: DependencyDriftDisposition::ConflictingDependencyRevision,
+            });
+        }
 
         // 1. Candidate revision movement invalidates proof earned on a prior candidate.
         if proof.candidate_revision != current_candidate_revision {
@@ -2497,75 +2757,87 @@ pub fn evaluate_dependent_proof_invalidation(
                 current_revision: current_candidate_revision.to_string(),
                 current_digest: current_candidate_revision.to_string(),
                 reason: InvalidationReason::SourceChanged,
+                disposition: DependencyDriftDisposition::MaterialDependencyDrift,
             });
         }
 
-        // 2. Direct dependency coverage, contradiction, revision/digest drift, or open
-        //    blocking defect on bound dependencies (#2146 / #2492).
+        // 2. Direct dependency bindings: missing coverage, contradiction, material drift,
+        //    AND open blocking defect (even when v1 matches and originating obligation differs!).
         for binding in &proof.dependency_bindings {
             let has_open_defect = defect_impacted_deps.contains(&binding.dependency_id);
-            match rev_groups.get(binding.dependency_id.as_str()) {
+            match resolved_revs.get(&binding.dependency_id) {
                 None => {
                     drifts.push(DependencyDriftDetail {
                         dependency_id: binding.dependency_id.clone(),
                         bound_revision: binding.bound_revision.clone(),
                         bound_digest: binding.bound_digest.clone(),
-                        current_revision: if has_open_defect {
-                            "defect_open".to_string()
-                        } else {
-                            "missing_coverage".to_string()
-                        },
-                        current_digest: if has_open_defect {
-                            "defect_open".to_string()
-                        } else {
-                            "missing_coverage".to_string()
-                        },
-                        reason: if has_open_defect {
-                            InvalidationReason::OwningBoundaryDefectOpen
-                        } else {
-                            InvalidationReason::DependencyRevisionChanged
-                        },
+                        current_revision: "missing_coverage".to_string(),
+                        current_digest: "missing_coverage".to_string(),
+                        reason: InvalidationReason::MissingDependencyCoverage,
+                        disposition: DependencyDriftDisposition::MissingDependencyCoverage,
                     });
-                }
-                Some(states) if states.len() > 1 => {
-                    drifts.push(DependencyDriftDetail {
-                        dependency_id: binding.dependency_id.clone(),
-                        bound_revision: binding.bound_revision.clone(),
-                        bound_digest: binding.bound_digest.clone(),
-                        current_revision: "conflicting_revisions".to_string(),
-                        current_digest: "conflicting_revisions".to_string(),
-                        reason: InvalidationReason::DependencyRevisionChanged,
-                    });
-                }
-                Some(states) => {
-                    let (current, change_reason) = states.iter().next().expect("len == 1");
-                    let drifted = current.current_revision != binding.bound_revision
-                        || current.current_digest != binding.bound_digest
-                        || !current.upstream_satisfied;
-                    if drifted {
-                        let reason = change_reason.unwrap_or_else(|| {
-                            if has_open_defect {
-                                InvalidationReason::OwningBoundaryDefectOpen
-                            } else {
-                                InvalidationReason::DependencyRevisionChanged
-                            }
-                        });
-                        drifts.push(DependencyDriftDetail {
-                            dependency_id: binding.dependency_id.clone(),
-                            bound_revision: binding.bound_revision.clone(),
-                            bound_digest: binding.bound_digest.clone(),
-                            current_revision: current.current_revision.to_string(),
-                            current_digest: current.current_digest.to_string(),
-                            reason,
-                        });
-                    } else if has_open_defect {
+                    if has_open_defect {
                         drifts.push(DependencyDriftDetail {
                             dependency_id: binding.dependency_id.clone(),
                             bound_revision: binding.bound_revision.clone(),
                             bound_digest: binding.bound_digest.clone(),
                             current_revision: "defect_open".to_string(),
                             current_digest: "defect_open".to_string(),
-                            reason: InvalidationReason::OwningBoundaryDefectOpen,
+                            reason: InvalidationReason::OpenBlockingDefect,
+                            disposition: DependencyDriftDisposition::OpenBlockingDefect,
+                        });
+                    }
+                }
+                Some(ResolvedDependencyObservation::Conflicting(rows)) => {
+                    let (conflict_rev, conflict_dig) = format_conflict_summary(rows);
+                    drifts.push(DependencyDriftDetail {
+                        dependency_id: binding.dependency_id.clone(),
+                        bound_revision: binding.bound_revision.clone(),
+                        bound_digest: binding.bound_digest.clone(),
+                        current_revision: conflict_rev.clone(),
+                        current_digest: conflict_dig.clone(),
+                        reason: InvalidationReason::ConflictingDependencyRevision,
+                        disposition: DependencyDriftDisposition::ConflictingDependencyRevision,
+                    });
+                    if has_open_defect {
+                        drifts.push(DependencyDriftDetail {
+                            dependency_id: binding.dependency_id.clone(),
+                            bound_revision: binding.bound_revision.clone(),
+                            bound_digest: binding.bound_digest.clone(),
+                            current_revision: conflict_rev,
+                            current_digest: conflict_dig,
+                            reason: InvalidationReason::OpenBlockingDefect,
+                            disposition: DependencyDriftDisposition::OpenBlockingDefect,
+                        });
+                    }
+                }
+                Some(ResolvedDependencyObservation::Unique(current)) => {
+                    let drifted = current.current_revision != binding.bound_revision
+                        || current.current_digest != binding.bound_digest
+                        || !current.upstream_satisfied;
+                    if drifted {
+                        let reason = current
+                            .change_reason
+                            .unwrap_or(InvalidationReason::MaterialDependencyDrift);
+                        drifts.push(DependencyDriftDetail {
+                            dependency_id: binding.dependency_id.clone(),
+                            bound_revision: binding.bound_revision.clone(),
+                            bound_digest: binding.bound_digest.clone(),
+                            current_revision: current.current_revision.clone(),
+                            current_digest: current.current_digest.clone(),
+                            reason,
+                            disposition: DependencyDriftDisposition::MaterialDependencyDrift,
+                        });
+                    }
+                    if has_open_defect {
+                        drifts.push(DependencyDriftDetail {
+                            dependency_id: binding.dependency_id.clone(),
+                            bound_revision: binding.bound_revision.clone(),
+                            bound_digest: binding.bound_digest.clone(),
+                            current_revision: current.current_revision.clone(),
+                            current_digest: current.current_digest.clone(),
+                            reason: InvalidationReason::OpenBlockingDefect,
+                            disposition: DependencyDriftDisposition::OpenBlockingDefect,
                         });
                     }
                 }
@@ -2580,7 +2852,8 @@ pub fn evaluate_dependent_proof_invalidation(
                 bound_digest: proof.evidence_ref.clone(),
                 current_revision: "defect_open".to_string(),
                 current_digest: "defect_open".to_string(),
-                reason: InvalidationReason::OwningBoundaryDefectOpen,
+                reason: InvalidationReason::OpenBlockingDefect,
+                disposition: DependencyDriftDisposition::OpenBlockingDefect,
             });
         }
 
@@ -2591,39 +2864,56 @@ pub fn evaluate_dependent_proof_invalidation(
             if directly_drifted_obligations.contains(&upstream)
                 || defect_impacted_deps.contains(&upstream)
             {
-                let (cur_rev, cur_dig, reason) = match rev_groups.get(upstream.as_str()) {
-                    Some(states) if states.len() > 1 => (
-                        "conflicting_revisions".to_string(),
-                        "conflicting_revisions".to_string(),
-                        InvalidationReason::DependencyRevisionChanged,
-                    ),
-                    Some(states) if states.len() == 1 => {
-                        let (r, change_reason) = states.iter().next().expect("len == 1");
+                let has_upstream_defect = defect_impacted_deps.contains(&upstream)
+                    || defect_impacted_obligations.contains(&upstream);
+                let (cur_rev, cur_dig, reason, disposition) = match resolved_revs.get(&upstream) {
+                    Some(ResolvedDependencyObservation::Unique(r)) => {
+                        let (rsn, disp) = if has_upstream_defect {
+                            (
+                                r.change_reason
+                                    .unwrap_or(InvalidationReason::OpenBlockingDefect),
+                                DependencyDriftDisposition::OpenBlockingDefect,
+                            )
+                        } else {
+                            (
+                                r.change_reason
+                                    .unwrap_or(InvalidationReason::MaterialDependencyDrift),
+                                DependencyDriftDisposition::MaterialDependencyDrift,
+                            )
+                        };
                         (
-                            r.current_revision.to_string(),
-                            r.current_digest.to_string(),
-                            change_reason.unwrap_or_else(|| {
-                                if defect_impacted_deps.contains(&upstream)
-                                    || defect_impacted_obligations.contains(&upstream)
-                                {
-                                    InvalidationReason::OwningBoundaryDefectOpen
-                                } else {
-                                    InvalidationReason::DependencyRevisionChanged
-                                }
-                            }),
+                            r.current_revision.clone(),
+                            r.current_digest.clone(),
+                            rsn,
+                            disp,
                         )
                     }
-                    _ => (
-                        "upstream_unsatisfied".to_string(),
-                        "upstream_unsatisfied".to_string(),
-                        if defect_impacted_deps.contains(&upstream)
-                            || defect_impacted_obligations.contains(&upstream)
-                        {
-                            InvalidationReason::OwningBoundaryDefectOpen
+                    Some(ResolvedDependencyObservation::Conflicting(rows)) => {
+                        let (c_rev, c_dig) = format_conflict_summary(rows);
+                        (
+                            c_rev,
+                            c_dig,
+                            InvalidationReason::ConflictingDependencyRevision,
+                            DependencyDriftDisposition::ConflictingDependencyRevision,
+                        )
+                    }
+                    None => {
+                        if has_upstream_defect {
+                            (
+                                "defect_open".to_string(),
+                                "defect_open".to_string(),
+                                InvalidationReason::OpenBlockingDefect,
+                                DependencyDriftDisposition::OpenBlockingDefect,
+                            )
                         } else {
-                            InvalidationReason::DependencyRevisionChanged
-                        },
-                    ),
+                            (
+                                "upstream_unsatisfied".to_string(),
+                                "upstream_unsatisfied".to_string(),
+                                InvalidationReason::MaterialDependencyDrift,
+                                DependencyDriftDisposition::MaterialDependencyDrift,
+                            )
+                        }
+                    }
                 };
                 if !drifts.iter().any(|d| d.dependency_id == upstream) {
                     drifts.push(DependencyDriftDetail {
@@ -2633,6 +2923,7 @@ pub fn evaluate_dependent_proof_invalidation(
                         current_revision: cur_rev,
                         current_digest: cur_dig,
                         reason,
+                        disposition,
                     });
                 }
             }
@@ -2679,6 +2970,10 @@ pub fn evaluate_dependent_proof_invalidation(
             .cmp(&b.rerun_order_rank)
             .then(a.obligation_id.cmp(&b.obligation_id))
             .then(a.proof_id.cmp(&b.proof_id))
+            .then(
+                a.preserved_historical_evidence_ref
+                    .cmp(&b.preserved_historical_evidence_ref),
+            )
     });
 
     still_applicable_proofs.sort();
@@ -2699,7 +2994,8 @@ pub fn evaluate_dependent_proof_invalidation(
         .count();
 
     let readiness_blocked = !invalidated_proofs.is_empty()
-        || proofs.iter().any(|p| !p.passed)
+        || !conflicting_proof_ids.is_empty()
+        || normalized_proofs.iter().any(|p| !p.passed)
         || open_defects
             .iter()
             .any(DefectDispositionRecord::is_open_blocking);
