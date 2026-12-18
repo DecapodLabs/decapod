@@ -1151,6 +1151,11 @@
       "id": "chk-collapse-13-2516",
       "summary": "Merge PR #2516: feat(storage) compaction growth bounds, migration parity, and lossless replay (#1630)",
       "input_digest": "sha256:4a9e990fb4041edbce705c01693028b25a21d155e26b45ed8935017fa05fabf2"
+    },
+    {
+      "id": "chk-collapse-14-2517",
+      "summary": "Merge PR #2517: feat(harness) host-activation matrix and honest unsupported-enforcement verifier (#880)",
+      "input_digest": "sha256:fb19d861c71b350ae059dc2b3e2744b78c10dd024f3adf76567f43fe778028c4"
     }
   ],
   "intents": {
