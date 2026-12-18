@@ -17,6 +17,7 @@ pub mod auth;
 pub mod backend;
 pub mod bounded_process;
 pub mod broker;
+pub mod buildkite_native_parity;
 pub mod capabilities;
 pub mod capability_contract;
 pub mod capsule_policy;

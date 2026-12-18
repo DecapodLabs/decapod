@@ -1,3 +1,7 @@
+## Buildkite Preflight CI-Only Selector & Non-Substitution Security Boundaries (#779)
+
+- **Fail-closed parity & custody boundaries (`src/decapod/core/buildkite_native_parity.rs::evaluate_buildkite_native_parity`)**: Refuses stale merge-parity proof when the accepted target tip advances (`VALIDATION_STALE_ACCEPTED_TARGET_DRIFT`), refuses unverified CI-only selectors or reachable release/deploy paths (`VALIDATION_CI_ONLY_SELECTOR_UNVERIFIED`, `VALIDATION_RELEASE_OR_DEPLOY_PATH_FORBIDDEN`), rejects green-label-only status without verified custody artifacts (`VALIDATION_GREEN_LABEL_WITHOUT_CUSTODY_FORBIDDEN`), rejects substituting GitHub Actions status when Buildkite is enabled (`BUILDKITE_PROFILE_CANNOT_ACCEPT_GITHUB_ACTIONS_SUBSTITUTE`), and refuses disabling compile/test proof in native mode (`NATIVE_PROFILE_CANNOT_DISABLE_FULL_SUITE_PROOF`).
+
 ## Enterprise Auth & Effective Config Fail-Closed Security Invariants (#2483)
 
 - **Static long-lived API key prohibition (`src/decapod/core/enterprise_auth.rs::auth_login`, `parse_and_validate_assertion`)**: Non-human agents (`NonHumanAgent`) and workloads (`Workload`) strictly enforce `zero_static_keys = true`, bounded short-lived lifetimes (`<= 8h`), `--mode workload`, and Ed25519 RFC 9449 DPoP proof-of-possession binding (`dpop_jkt`). Static API key credential types, static token prefixes (`sk-`, `ghp_`, `pat_`, `ak_live_`, etc.), `zero_static_keys = false` overrides, and oversized non-human TTLs fail closed with `AUTH_STATIC_KEY_FORBIDDEN`. `NonHumanAgent` logins without a bound `--delegating-human` fail closed with `AUTH_DELEGATING_HUMAN_REQUIRED`.
@@ -1880,8 +1884,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `082c6fc185bd4cad947549f23c7491bbe7f8777c25f4674a3bc7e7ce6a78662c`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
