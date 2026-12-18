@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.195.0](https://github.com/DecapodLabs/decapod/compare/v0.194.2...v0.195.0) - 2026-12-18
+
+### Added
+
+- *(kernel,plugins,security)* integrate proof invalidation, knowledge/eval hardening, decision trace, semantic inventory, and handoff/revocation coverage (#2492, #2493, #2494, #2495, #2277, #2145, #2483)
+
+### Other
+
+- *(governance)* rebind canonical spec reviews against post-merge base 76357c16a
+- *(merge)* reconcile origin/master 76357c16a (v0.194.2) and refresh specs for PR #2501
+- *(specs)* refresh managed manifest and Dockerfile pins to v0.194.2
+- *(merge)* reconcile origin/master 39eb5e312 and refresh specs for PR #2510
+- *(governance)* record CI 50081310538 macOS cancellation for fresh validation
+- *(decapod)* refresh managed Dockerfile.decapod pin to v0.194.1
+- *(specs)* refresh managed Dockerfile pin to v0.194.1 and rebind spec reviews
+- *(merge)* reconcile origin/master (v0.194.1) and refresh specs for PR #2496 recovery
+- explain how coding agents build and reuse project knowledge
+
 ## [0.194.2](https://github.com/DecapodLabs/decapod/compare/v0.194.1...v0.194.2) - 2026-12-18
 
 ### Fixed
