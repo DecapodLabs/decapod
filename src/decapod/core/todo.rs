@@ -4970,6 +4970,83 @@ pub fn claim_task_with_lease(
     claim_task_with_lease_local(root, id, agent_id, mode, lease_seconds, intent_anchor)
 }
 
+fn find_complementary_claim_candidates(
+    conn: &Connection,
+    conflicting_id: &str,
+    agent_id: &str,
+    conflicting_scope: &str,
+    now_ts: &str,
+    limit: usize,
+) -> Result<Vec<JsonValue>, error::DecapodError> {
+    let active_claims = list_active_exclusive_claims(conn, now_ts)?;
+    let mut stmt = conn
+        .prepare(
+            "SELECT id, title, scope, category, dir_path, status
+             FROM tasks
+             WHERE status = 'open'
+               AND (assigned_to IS NULL OR assigned_to = '')
+               AND id != ?1
+             ORDER BY id ASC
+             LIMIT 64",
+        )
+        .map_err(error::DecapodError::StorageError)?;
+    let rows = stmt
+        .query_map([conflicting_id], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, String>(3)?,
+                row.get::<_, String>(4)?,
+                row.get::<_, String>(5)?,
+            ))
+        })
+        .map_err(error::DecapodError::StorageError)?;
+
+    let mut ranked: Vec<(bool, String, JsonValue)> = Vec::new();
+    for row in rows {
+        let (cand_id, title, scope, category, dir_path, status) =
+            row.map_err(error::DecapodError::StorageError)?;
+        let dep_ready = load_dependency_readiness(conn, &cand_id)?;
+        if !dep_ready.is_ready() {
+            continue;
+        }
+        let overlaps = fleet_coord::detect_overlaps(
+            &cand_id,
+            agent_id,
+            &scope,
+            &category,
+            &dir_path,
+            &active_claims,
+            now_ts,
+        );
+        if overlaps.iter().any(|o| o.enforced) {
+            continue;
+        }
+        let disjoint_scope = !fleet_coord::scopes_overlap(conflicting_scope, &scope);
+        ranked.push((
+            !disjoint_scope, // false (disjoint) sorts before true (overlapping)
+            cand_id.clone(),
+            serde_json::json!({
+                "id": cand_id,
+                "title": title,
+                "scope": scope,
+                "dir_path": dir_path,
+                "status": status,
+                "disjoint_scope": disjoint_scope,
+                "claimable": true,
+                "is_reservation": false,
+            }),
+        ));
+    }
+    ranked.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+    Ok(ranked
+        .into_iter()
+        .take(limit)
+        .map(|(_, _, val)| val)
+        .collect())
+}
+
 fn exclusive_claim_conflict(id: &str, assignee: &str, task_status: &str, scope: &str) -> JsonValue {
     serde_json::json!({
         "status": "conflict",
@@ -5255,6 +5332,10 @@ pub(crate) fn claim_task_with_lease_local(
                             conflict["lease_state"] = serde_json::json!("active");
                             conflict["dependency_readiness"] =
                                 serde_json::json!(dependency_readiness);
+                            conflict["complementary_candidates"] =
+                                serde_json::json!(find_complementary_claim_candidates(
+                                    conn, id, agent_id, &scope, &ts, 5
+                                )?);
                             return Ok(conflict);
                         }
                     }
@@ -5267,6 +5348,9 @@ pub(crate) fn claim_task_with_lease_local(
                         let blocking: Vec<_> =
                             overlaps.iter().filter(|o| o.enforced).cloned().collect();
                         if !blocking.is_empty() {
+                            let complementary = find_complementary_claim_candidates(
+                                conn, id, agent_id, &scope, &ts, 5,
+                            )?;
                             return Ok(serde_json::json!({
                                 "status": "conflict",
                                 "mode": "exclusive",
@@ -5282,7 +5366,8 @@ pub(crate) fn claim_task_with_lease_local(
                                     blocking.len()
                                 ),
                                 "overlap": true,
-                                "overlaps": blocking
+                                "overlaps": blocking,
+                                "complementary_candidates": complementary
                             }));
                         }
                         advisory_overlaps = overlaps;
@@ -5340,7 +5425,13 @@ pub(crate) fn claim_task_with_lease_local(
                             })
                         }
                         Some((status, assignee, scope)) => {
-                            exclusive_claim_conflict(id, &assignee, &status, &scope)
+                            let mut conflict =
+                                exclusive_claim_conflict(id, &assignee, &status, &scope);
+                            conflict["complementary_candidates"] =
+                                serde_json::json!(find_complementary_claim_candidates(
+                                    conn, id, agent_id, &scope, &ts, 5
+                                )?);
+                            conflict
                         }
                     });
                 }

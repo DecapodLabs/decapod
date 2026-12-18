@@ -1,3 +1,11 @@
+## Bounded Shared Context and Complementary Task Claims Under Contention (#2523)
+
+Qualifies Decapod's task-claim conflict recovery, bounded knowledge retrieval, dependency-bound proof evaluation, and joint invariant validation contracts together under deterministic multi-agent contention without introducing a scheduler or replacement harness:
+
+- **Actionable complementary work on claim conflicts (`src/decapod/core/todo.rs`)**: Exclusive task and enforced shared-resource claim conflicts preserve first-come-first-served incumbent custody while surfacing bounded, read-only, non-reservation `complementary_candidates` (open unclaimed tasks with satisfied dependencies and zero enforced resource collisions) so contending agents converge on disjoint complementary slices within bounded retries without starvation.
+- **Anti-crowding bounded shared context (`src/decapod/plugins/knowledge.rs`)**: Prioritizes distinct guidance bodies ahead of repetitious copies under output budgets, tags repetitious copies explicitly (`repetitious_guidance_deprioritized`), preserves conflicts and unresolved prerequisites, distinguishes budget truncation from negative evidence, and handles contribution revocation, reordered insertion, and late corrections deterministically.
+- **Dependency-bound proof credit & shared-invariant qualification (`src/decapod/core/obligation_ledger.rs`, `src/decapod/core/trajectory.rs`, `tests/coordination_contention_conformance_2523.rs`)**: Withholds current proof credit identically across input permutations when dependency coverage is missing, conflicting, or subject to a cross-obligation open blocking defect; preserves distinct same-ID trajectory records; and proves that two locally passing effects violating a shared invariant keep the composed candidate unqualified.
+
 ## Path-Scoped Guidance Conformance Through Edits and Context Renewal (#2522)
 
 Qualifies and hardens Decapod's existing scoped knowledge, convention, and orientation surfaces without introducing a duplicate skill store, host-specific format, automatic skill trust, or arbitrary repository script execution:
@@ -1821,16 +1829,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 754 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (346), `tests/` (334)
-- Core modules: 199 | Workflows: 10 | Integration targets: 215
+- Tracked significant codebase files: 755 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (346), `tests/` (335)
+- Core modules: 199 | Workflows: 10 | Integration targets: 216
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `544adf1700c1c4f4f3b31132772c79535af0f704c5f0979e0c5fa47a6d0176a9`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
+- Repository signal fingerprint: `3aaaa49c7e53d5296ccd61fc9e5406aa841f97df63f95c0c66595d3df7e03faf`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (335 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

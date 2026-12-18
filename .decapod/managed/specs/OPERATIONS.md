@@ -1,5 +1,10 @@
 # Operations
 
+## Multi-Agent Contention Recovery and Bounded Shared Context Operations (#2523)
+
+- **Claim contention & lease recovery**: When `decapod todo claim` returns `status = "conflict"`, inspect `result.complementary_candidates` (non-reservation suggestions ordered with disjoint scopes first) and claim an eligible complementary task atomically via `decapod todo claim`, stopping cleanly when no independent work remains rather than spinning indefinitely. Expired leases reclaim with monotonic `lease_generation` increments fencing out stale owners.
+- **Shared-invariant verification**: Locally green per-slice checks never authorize publication of a composed candidate that violates a cross-slice invariant; run joint checks and resolve open cross-obligation dependency defects or missing/conflicting dependency observations before claiming readiness.
+
 ## Operating the Independent Deterministic Verification Lane & Anneal/Tear Pilots (#2380, #2381, #2382)
 
 - **Zero-impact local-first default**: Repositories without explicit verification-lane configuration experience zero change to `decapod init`, `decapod validate`, CI discovery, or release readiness. `decapod qa verify lane capabilities --json` (and RPC `verify.lane.capabilities`) executes completely offline with live adapter probes (`anneal_pilot::discover_anneal_capability`, `tear_pilot::discover_tear_capability`), performs no tool installation, creates no database on unconfigured repos, and reports `ordinary_validate_impact = "none"` and `grants_validation_or_release_readiness = false`.
@@ -714,8 +719,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `544adf1700c1c4f4f3b31132772c79535af0f704c5f0979e0c5fa47a6d0176a9`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
+- Repository signal fingerprint: `3aaaa49c7e53d5296ccd61fc9e5406aa841f97df63f95c0c66595d3df7e03faf`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (335 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

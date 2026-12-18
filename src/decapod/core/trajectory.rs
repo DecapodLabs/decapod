@@ -315,14 +315,28 @@ impl TrajectoryArtifact {
         });
         out.loops
             .dedup_by(|left, right| left.loop_id == right.loop_id && left.attempt == right.attempt);
-        out.defect_dispositions
-            .sort_by(|left, right| left.defect_id.cmp(&right.defect_id));
-        out.defect_dispositions
-            .dedup_by(|left, right| left.defect_id == right.defect_id);
-        out.dependent_proofs
-            .sort_by(|left, right| left.proof_id.cmp(&right.proof_id));
-        out.dependent_proofs
-            .dedup_by(|left, right| left.proof_id == right.proof_id);
+        out.defect_dispositions.sort_by(|left, right| {
+            left.defect_id
+                .cmp(&right.defect_id)
+                .then(
+                    left.originating_obligation_id
+                        .cmp(&right.originating_obligation_id),
+                )
+                .then(left.affected_dependency.cmp(&right.affected_dependency))
+                .then(left.owning_boundary.cmp(&right.owning_boundary))
+                .then(left.violated_requirement.cmp(&right.violated_requirement))
+        });
+        out.defect_dispositions.dedup();
+        out.dependent_proofs.sort_by(|left, right| {
+            left.proof_id
+                .cmp(&right.proof_id)
+                .then(left.obligation_id.cmp(&right.obligation_id))
+                .then(left.task_id.cmp(&right.task_id))
+                .then(left.candidate_revision.cmp(&right.candidate_revision))
+                .then(left.passed.cmp(&right.passed))
+                .then(left.evidence_ref.cmp(&right.evidence_ref))
+        });
+        out.dependent_proofs.dedup();
         out.proof_status = compute_proof_status(&out.checks);
         out.verdicts = compute_verdicts(&out);
         out.artifact_hash.clear();

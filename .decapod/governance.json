@@ -1090,7 +1090,12 @@
     "claim:bounded-coordination-conformance-2523": {
       "statement": "Under contention and tight retrieval budgets, exclusive claim conflicts preserve incumbent custody while guiding toward independently claimable complementary work without starvation; duplicate or repetitious guidance cannot crowd out conflicts or settle uncertain advice; and current proof credit requires exact candidate, valid dependency bindings, and composed shared-invariant validation.",
       "falsifier": "A conflicting claim steals custody or deadlocks without bounded recovery, duplicate references suppress a relevant conflict or penalize unused entries, or two locally valid effects violating a shared invariant or disputed/missing dependency earn current readiness.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "tests/coordination_contention_conformance_2523.rs",
+        "tests/obligation_ledger_tests.rs",
+        "tests/unit/plugins/knowledge_tests.rs"
+      ]
     },
     "claim:path-scoped-guidance-conformance-2522": {
       "statement": "Bounded context and scoped guidance normalize reads, proposed edits, renames, observed edits, nested cwd, and worktree paths; return current adopted rules with relevant conflicts, exact provenance, and omitted/unknown coverage; refuse repeated-path or prior-summary adoption/inflation, traversal, symlink escapes, ambiguous globs, unrelated scopes, and stale guidance after version change or context renewal.",
@@ -1118,6 +1123,15 @@
         "tests/path_scoped_guidance_conformance_2522.rs",
         "tests/unit/core/docs_tests.rs",
         "tests/unit/plugins/knowledge_tests.rs"
+      ]
+    },
+    {
+      "id": "cp-2523-coordination-contention",
+      "summary": "Exercise bounded shared context, complementary task claims under contention, and dependency/invariant proof credit (#2523)",
+      "input_digest": "sha256:0fa31546895e123f86dc53aa368eb14ad40345d52cba43e3726f6a0701bcef5e",
+      "proof_refs": [
+        "tests/coordination_contention_conformance_2523.rs",
+        "tests/obligation_ledger_tests.rs"
       ]
     }
   ],
@@ -1174,7 +1188,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:015d1391408b6e478cc3d2f24bcd38f025c8bc166f08e70af666df1d02b9a96b",
+      "artifact_hash": "sha256:b2b115a18cb8960c2ad7eb0a2183f23a1c29d67f083060932474388e7369fd6b",
       "checks": [
         {
           "name": "issue-2522-e2e-conformance",
@@ -1183,9 +1197,17 @@
         {
           "name": "issue-2522-unit-tests",
           "status": "passed"
+        },
+        {
+          "name": "issue-2523-adjacent-suites",
+          "status": "passed"
+        },
+        {
+          "name": "issue-2523-coordination-conformance",
+          "status": "passed"
         }
       ],
-      "current_phase": "commit-1-2522",
+      "current_phase": "commit-2-2523",
       "custody": {
         "events": [
           {
@@ -1206,10 +1228,17 @@
             "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MA415R9RNBCR8HVGBA187ERX",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MA415R9RNBCR8HVGBA187ERX": {
@@ -1242,28 +1271,63 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "commit-2-2523",
+                "command": "cargo test --test coordination_contention_conformance_2523 && cargo test --test obligation_ledger_tests && cargo test --lib plugins::knowledge::tests && cargo test --lib core::trajectory::tests",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/obligation_ledger.rs",
+                  "src/decapod/core/trajectory.rs",
+                  "src/decapod/plugins/knowledge.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/obligation_ledger.rs",
+                  "src/decapod/core/trajectory.rs",
+                  "src/decapod/plugins/knowledge.rs",
+                  "tests/coordination_contention_conformance_2523.rs",
+                  "Reproduced 3 baseline coordination/dependency/crowding gaps; repaired todo.rs complementary_candidates, obligation_ledger.rs permutation-invariant missing/conflicting/defect invalidation, trajectory.rs non-lossy canonicalization, and knowledge.rs distinct-first budget ordering; verified 3/3 coordination_contention_conformance_2523, 18/18 obligation_ledger_tests, 22/22 knowledge, and 26/26 trajectory."
+                ],
+                "proof_refs": [
+                  "issue-2523-coordination-conformance",
+                  "issue-2523-adjacent-suites"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
-        "cargo test --lib plugins::knowledge::tests && cargo test --lib plugins::aptitude::correction_convention_tests && cargo test --lib core::docs::tests && cargo test --test path_scoped_guidance_conformance_2522"
+        "cargo test --lib plugins::knowledge::tests && cargo test --lib plugins::aptitude::correction_convention_tests && cargo test --lib core::docs::tests && cargo test --test path_scoped_guidance_conformance_2522",
+        "cargo test --test coordination_contention_conformance_2523 && cargo test --test obligation_ledger_tests && cargo test --lib plugins::knowledge::tests && cargo test --lib core::trajectory::tests"
       ],
       "destination": "pull request",
       "evidence": [
+        "Reproduced 3 baseline coordination/dependency/crowding gaps; repaired todo.rs complementary_candidates, obligation_ledger.rs permutation-invariant missing/conflicting/defect invalidation, trajectory.rs non-lossy canonicalization, and knowledge.rs distinct-first budget ordering; verified 3/3 coordination_contention_conformance_2523, 18/18 obligation_ledger_tests, 22/22 knowledge, and 26/26 trajectory.",
         "Reproduced 4 baseline path-boundary/normalization/omission failures on origin/master (20085bec8); repaired knowledge.rs, aptitude.rs, docs.rs; verified 22/22 knowledge, 3/3 aptitude, 10/10 docs, and 1/1 real-binary path_scoped_guidance_conformance_2522."
       ],
       "inspected_files": [
         "src/decapod/core/docs.rs",
+        "src/decapod/core/obligation_ledger.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/trajectory.rs",
         "src/decapod/plugins/aptitude.rs",
         "src/decapod/plugins/knowledge.rs"
       ],
       "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
       "modified_files": [
         "src/decapod/core/docs.rs",
+        "src/decapod/core/obligation_ledger.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/trajectory.rs",
         "src/decapod/plugins/aptitude.rs",
         "src/decapod/plugins/knowledge.rs",
+        "tests/coordination_contention_conformance_2523.rs",
         "tests/path_scoped_guidance_conformance_2522.rs",
         "tests/unit/core/docs_tests.rs",
         "tests/unit/plugins/knowledge_tests.rs"

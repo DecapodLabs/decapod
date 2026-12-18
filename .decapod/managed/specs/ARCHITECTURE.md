@@ -1,3 +1,10 @@
+## Contention-Resilient Complementary Claims, Anti-Crowding Context, and Dependency-Bound Proof Architecture (#2523)
+
+- **Complementary candidate discovery in claim transactions (`src/decapod/core/todo.rs`)**: `find_complementary_claim_candidates` executes inside `claim_task_with_lease_local`'s read-consistent SQLite transaction on `exclusive_task` and `shared_resource` conflicts, scanning up to 64 open unclaimed tasks, filtering out dependency-blocked or enforced-resource-colliding tasks, ranking disjoint scopes ahead of overlapping scopes, and returning up to 5 non-reservation candidates (`is_reservation: false`).
+- **Distinct-first budget ordering (`src/decapod/plugins/knowledge.rs`)**: `resolve_context` partitions remaining records into first-seen distinct `(canonical_scope, normalized_body)` entries followed by repetitious copies tagged `repetitious_guidance_deprioritized`, ensuring repetitious guidance cannot crowd out distinct rules or conflicts within the 8-record / 4096-byte budget while retaining deterministic budget-fill semantics.
+- **Permutation-invariant dependency invalidation & non-lossy trajectory canonicalization (`src/decapod/core/obligation_ledger.rs`, `src/decapod/core/trajectory.rs`)**: `evaluate_dependent_proof_invalidation` canonically groups `current_revisions` by `dependency_id` (deduplicating exact identical states), fails closed on `missing_coverage`, `conflicting_revisions`, and cross-obligation `OwningBoundaryDefectOpen` across both direct and transitive obligations while retaining historical receipt refs and unrelated proofs. `TrajectoryArtifact::canonicalized()` sorts and deduplicates `defect_dispositions` and `dependent_proofs` by full record equality so distinct same-ID records are never silently dropped.
+- **Conformance coverage (`tests/coordination_contention_conformance_2523.rs`, `tests/obligation_ledger_tests.rs`)**: Exercises 4-worker barrier contention, disjoint/overlapping/shared-resource/stale/expired scopes, small-budget conflict retention, `#2050` read-only evidence queries, `#2492` dependency counterexamples, and two-slice shared-budget invariant failure via `evaluate_constraint_relations` and `project_validation_plan`.
+
 ## Path-Scoped Guidance Normalization, Conflict Preservation, and Renewal Architecture (#2522)
 
 - **Repository-bounded path normalization (`src/decapod/plugins/knowledge.rs`)**: `normalize_repo_scoped_path`, `normalize_relative_scope_pattern`, and `check_no_symlink_escape` normalize relative, nested-cwd, and absolute worktree paths into canonical `path:<rel>` ancestor sets inside `resolve_context` while deduplicating aliases and categorizing traversal/external paths, symlink escapes, ambiguous globs, invalid inputs, and >64 path overflow into explicit `KnowledgeContext.excluded` counters.
@@ -2790,8 +2797,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `544adf1700c1c4f4f3b31132772c79535af0f704c5f0979e0c5fa47a6d0176a9`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
+- Repository signal fingerprint: `3aaaa49c7e53d5296ccd61fc9e5406aa841f97df63f95c0c66595d3df7e03faf`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (335 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

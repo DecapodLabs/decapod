@@ -1,3 +1,9 @@
+## Coordination Contention, Complementary Claims, and Dependency Proof Contracts (#2523)
+
+- **`todo.claim` conflict payloads (`src/decapod/core/todo.rs`)**: Preserves all existing conflict fields (`status = "conflict"`, `conflict_class`, `assigned_to`, `scope`, `remediation`) and adds bounded `complementary_candidates` (up to 5 entries with `id`, `title`, `scope`, `dir_path`, `status`, `disjoint_scope`, `claimable: true`, `is_reservation: false`) on both `exclusive_task` and `shared_resource` refusals.
+- **`knowledge::resolve_context` & `evidence_query`**: Retains conflicts and distinct entries ahead of repetitious guidance tagged `repetitious_guidance_deprioritized`, explicitly distinguishes `output_budget_exceeded` / `CAPSULE_BUDGET_EXCEEDED` / `source_unavailable` incomplete coverage from negative evidence, and preserves deterministic read-only replay under `evaluate_evidence_query_value`.
+- **`obligation_ledger::evaluate_dependent_proof_invalidation` & `observability_projections::project_validation_plan`**: Requires complete, unambiguous, defect-free dependency bindings at the exact candidate revision and keeps composed candidates unqualified (`OverallReadinessVerdict != Ready`, `ConstraintConsistencyReport.status = "failed"`) when locally passing slices violate a shared invariant.
+
 ## Path-Scoped Guidance and Context Renewal Contract Details (#2522)
 
 - **`context.resolve` (`touched_paths`) & `knowledge::resolve_context`**: Accepts normalized relative, nested-cwd, proposed, rename-pair, and absolute worktree paths; deduplicates equivalent paths deterministically; preserves exact `file:` SHA-256 `source_observation` and `source_unavailable` / `source_changed_since_write` freshness; discloses rejected paths in `knowledge.excluded` (`touched_path_traversal_or_external`, `touched_path_symlink_escape`, `touched_path_ambiguous_glob`, `touched_path_invalid`, `touched_path_budget_exceeded`); and surfaces overlapping in-scope `merge_key` contradictions via `knowledge.status = "unresolved_conflict"` and `knowledge.conflicts`.
@@ -3416,8 +3422,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `544adf1700c1c4f4f3b31132772c79535af0f704c5f0979e0c5fa47a6d0176a9`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
+- Repository signal fingerprint: `3aaaa49c7e53d5296ccd61fc9e5406aa841f97df63f95c0c66595d3df7e03faf`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (335 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

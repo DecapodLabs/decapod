@@ -1427,7 +1427,26 @@ pub fn resolve_context(
             .then_with(|| b_net.cmp(&a_net))
             .then_with(|| a.id.cmp(&b.id))
     });
+    // Prioritize first occurrence of each distinct (scope, body) ahead of repetitious copies
+    // so repeated guidance cannot crowd out distinct applicable entries or conflicts under
+    // bounded output limits (#2493 / #2523) while keeping budget-fill determinism intact.
+    let mut seen_distinct_bodies: BTreeSet<(String, String)> = BTreeSet::new();
+    let mut primary_distinct: Vec<KnowledgeContextRecord> = Vec::new();
+    let mut repetitious_tail: Vec<KnowledgeContextRecord> = Vec::new();
     for mut record in remaining_records {
+        let body_key = (
+            canonical_conflict_scope(&record.scope).to_string(),
+            record.excerpt.trim().to_ascii_lowercase(),
+        );
+        if seen_distinct_bodies.insert(body_key) {
+            primary_distinct.push(record);
+        } else {
+            push_unique(&mut record.reasons, "repetitious_guidance_deprioritized");
+            repetitious_tail.push(record);
+        }
+    }
+    let ordered_records = primary_distinct.into_iter().chain(repetitious_tail);
+    for mut record in ordered_records {
         let excluded = if record.status == "disputed" || conflict_ids.contains(&record.id) {
             Some("unresolved_conflict")
         } else if record

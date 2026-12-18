@@ -2397,10 +2397,36 @@ pub fn evaluate_dependent_proof_invalidation(
     open_defects: &[DefectDispositionRecord],
     proofs: &[DependentProofRecord],
 ) -> DependentProofInvalidationReport {
-    let rev_map: BTreeMap<&str, &CurrentDependencyRevision> = current_revisions
-        .iter()
-        .map(|r| (r.dependency_id.as_str(), r))
-        .collect();
+    // Group current dependency observations per dependency_id canonically so exact repeats
+    // are idempotent and conflicting rows fail closed identically under any input permutation (#2492).
+    #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+    struct CanonicalDepState<'a> {
+        current_revision: &'a str,
+        current_digest: &'a str,
+        upstream_satisfied: bool,
+    }
+    let mut rev_groups: BTreeMap<
+        &str,
+        BTreeMap<CanonicalDepState<'_>, Option<InvalidationReason>>,
+    > = BTreeMap::new();
+    for row in current_revisions {
+        let key = CanonicalDepState {
+            current_revision: row.current_revision.as_str(),
+            current_digest: row.current_digest.as_str(),
+            upstream_satisfied: row.upstream_satisfied,
+        };
+        let slot = rev_groups
+            .entry(row.dependency_id.as_str())
+            .or_default()
+            .entry(key)
+            .or_insert(None);
+        if let Some(reason) = row.change_reason {
+            *slot = Some(match *slot {
+                Some(existing) if existing <= reason => existing,
+                _ => reason,
+            });
+        }
+    }
 
     // Dependencies directly impacted by an open blocking defect disposition.
     let mut defect_impacted_deps: BTreeSet<String> = BTreeSet::new();
@@ -2422,9 +2448,9 @@ pub fn evaluate_dependent_proof_invalidation(
     // Track obligations whose own latest proof failed or is invalidated so transitive dependents
     // cannot remain falsely green.
     let mut directly_drifted_obligations: BTreeSet<String> = defect_impacted_obligations.clone();
-    for rev in current_revisions {
-        if !rev.upstream_satisfied {
-            directly_drifted_obligations.insert(rev.dependency_id.clone());
+    for (dep_id, states) in &rev_groups {
+        if states.len() > 1 || states.keys().any(|s| !s.upstream_satisfied) {
+            directly_drifted_obligations.insert((*dep_id).to_string());
         }
     }
     for proof in proofs {
@@ -2435,12 +2461,22 @@ pub fn evaluate_dependent_proof_invalidation(
             if defect_impacted_deps.contains(&binding.dependency_id) {
                 directly_drifted_obligations.insert(proof.obligation_id.clone());
             }
-            if let Some(current) = rev_map.get(binding.dependency_id.as_str())
-                && (!current.upstream_satisfied
-                    || current.current_revision != binding.bound_revision
-                    || current.current_digest != binding.bound_digest)
-            {
-                directly_drifted_obligations.insert(proof.obligation_id.clone());
+            match rev_groups.get(binding.dependency_id.as_str()) {
+                None => {
+                    directly_drifted_obligations.insert(proof.obligation_id.clone());
+                }
+                Some(states) if states.len() != 1 => {
+                    directly_drifted_obligations.insert(proof.obligation_id.clone());
+                }
+                Some(states) => {
+                    let only = states.keys().next().expect("len == 1");
+                    if !only.upstream_satisfied
+                        || only.current_revision != binding.bound_revision
+                        || only.current_digest != binding.bound_digest
+                    {
+                        directly_drifted_obligations.insert(proof.obligation_id.clone());
+                    }
+                }
             }
         }
     }
@@ -2464,38 +2500,75 @@ pub fn evaluate_dependent_proof_invalidation(
             });
         }
 
-        // 2. Direct dependency revision/digest drift or open boundary defect on bound dependencies.
+        // 2. Direct dependency coverage, contradiction, revision/digest drift, or open
+        //    blocking defect on bound dependencies (#2146 / #2492).
         for binding in &proof.dependency_bindings {
-            if let Some(current) = rev_map.get(binding.dependency_id.as_str()) {
-                let drifted = current.current_revision != binding.bound_revision
-                    || current.current_digest != binding.bound_digest
-                    || !current.upstream_satisfied;
-                if drifted {
-                    let reason = current.change_reason.unwrap_or_else(|| {
-                        if defect_impacted_deps.contains(&binding.dependency_id) {
-                            InvalidationReason::OwningBoundaryDefectOpen
-                        } else {
-                            InvalidationReason::DependencyRevisionChanged
-                        }
-                    });
+            let has_open_defect = defect_impacted_deps.contains(&binding.dependency_id);
+            match rev_groups.get(binding.dependency_id.as_str()) {
+                None => {
                     drifts.push(DependencyDriftDetail {
                         dependency_id: binding.dependency_id.clone(),
                         bound_revision: binding.bound_revision.clone(),
                         bound_digest: binding.bound_digest.clone(),
-                        current_revision: current.current_revision.clone(),
-                        current_digest: current.current_digest.clone(),
-                        reason,
+                        current_revision: if has_open_defect {
+                            "defect_open".to_string()
+                        } else {
+                            "missing_coverage".to_string()
+                        },
+                        current_digest: if has_open_defect {
+                            "defect_open".to_string()
+                        } else {
+                            "missing_coverage".to_string()
+                        },
+                        reason: if has_open_defect {
+                            InvalidationReason::OwningBoundaryDefectOpen
+                        } else {
+                            InvalidationReason::DependencyRevisionChanged
+                        },
                     });
                 }
-            } else if defect_impacted_deps.contains(&binding.dependency_id) {
-                drifts.push(DependencyDriftDetail {
-                    dependency_id: binding.dependency_id.clone(),
-                    bound_revision: binding.bound_revision.clone(),
-                    bound_digest: binding.bound_digest.clone(),
-                    current_revision: "defect_open".to_string(),
-                    current_digest: "defect_open".to_string(),
-                    reason: InvalidationReason::OwningBoundaryDefectOpen,
-                });
+                Some(states) if states.len() > 1 => {
+                    drifts.push(DependencyDriftDetail {
+                        dependency_id: binding.dependency_id.clone(),
+                        bound_revision: binding.bound_revision.clone(),
+                        bound_digest: binding.bound_digest.clone(),
+                        current_revision: "conflicting_revisions".to_string(),
+                        current_digest: "conflicting_revisions".to_string(),
+                        reason: InvalidationReason::DependencyRevisionChanged,
+                    });
+                }
+                Some(states) => {
+                    let (current, change_reason) = states.iter().next().expect("len == 1");
+                    let drifted = current.current_revision != binding.bound_revision
+                        || current.current_digest != binding.bound_digest
+                        || !current.upstream_satisfied;
+                    if drifted {
+                        let reason = change_reason.unwrap_or_else(|| {
+                            if has_open_defect {
+                                InvalidationReason::OwningBoundaryDefectOpen
+                            } else {
+                                InvalidationReason::DependencyRevisionChanged
+                            }
+                        });
+                        drifts.push(DependencyDriftDetail {
+                            dependency_id: binding.dependency_id.clone(),
+                            bound_revision: binding.bound_revision.clone(),
+                            bound_digest: binding.bound_digest.clone(),
+                            current_revision: current.current_revision.to_string(),
+                            current_digest: current.current_digest.to_string(),
+                            reason,
+                        });
+                    } else if has_open_defect {
+                        drifts.push(DependencyDriftDetail {
+                            dependency_id: binding.dependency_id.clone(),
+                            bound_revision: binding.bound_revision.clone(),
+                            bound_digest: binding.bound_digest.clone(),
+                            current_revision: "defect_open".to_string(),
+                            current_digest: "defect_open".to_string(),
+                            reason: InvalidationReason::OwningBoundaryDefectOpen,
+                        });
+                    }
+                }
             }
         }
 
@@ -2518,21 +2591,29 @@ pub fn evaluate_dependent_proof_invalidation(
             if directly_drifted_obligations.contains(&upstream)
                 || defect_impacted_deps.contains(&upstream)
             {
-                let (cur_rev, cur_dig, reason) = match rev_map.get(upstream.as_str()) {
-                    Some(r) => (
-                        r.current_revision.clone(),
-                        r.current_digest.clone(),
-                        r.change_reason.unwrap_or_else(|| {
-                            if defect_impacted_deps.contains(&upstream)
-                                || defect_impacted_obligations.contains(&upstream)
-                            {
-                                InvalidationReason::OwningBoundaryDefectOpen
-                            } else {
-                                InvalidationReason::DependencyRevisionChanged
-                            }
-                        }),
+                let (cur_rev, cur_dig, reason) = match rev_groups.get(upstream.as_str()) {
+                    Some(states) if states.len() > 1 => (
+                        "conflicting_revisions".to_string(),
+                        "conflicting_revisions".to_string(),
+                        InvalidationReason::DependencyRevisionChanged,
                     ),
-                    None => (
+                    Some(states) if states.len() == 1 => {
+                        let (r, change_reason) = states.iter().next().expect("len == 1");
+                        (
+                            r.current_revision.to_string(),
+                            r.current_digest.to_string(),
+                            change_reason.unwrap_or_else(|| {
+                                if defect_impacted_deps.contains(&upstream)
+                                    || defect_impacted_obligations.contains(&upstream)
+                                {
+                                    InvalidationReason::OwningBoundaryDefectOpen
+                                } else {
+                                    InvalidationReason::DependencyRevisionChanged
+                                }
+                            }),
+                        )
+                    }
+                    _ => (
                         "upstream_unsatisfied".to_string(),
                         "upstream_unsatisfied".to_string(),
                         if defect_impacted_deps.contains(&upstream)
