@@ -20427,7 +20427,20 @@ mod rpc_handlers {
             .as_mut()
             .and_then(|error| error.details.as_mut())
         {
-            details["claim"] = crate::core::trace::redact(claim.clone());
+            let redacted_claim = crate::core::trace::redact(claim.clone());
+            if let Some(conflict_class) = redacted_claim.get("conflict_class").cloned() {
+                details["conflict_class"] = conflict_class;
+            }
+            if let Some(authority_granted) = redacted_claim.get("authority_granted").cloned() {
+                details["authority_granted"] = authority_granted;
+            }
+            if let Some(blocking) = redacted_claim.get("blocking").cloned() {
+                details["blocking"] = blocking;
+            }
+            if let Some(remediation) = redacted_claim.get("remediation").cloned() {
+                details["remediation"] = remediation;
+            }
+            details["claim"] = redacted_claim;
         }
         Ok(response)
     }

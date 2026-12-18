@@ -1096,6 +1096,11 @@
       "id": "chk-collapse-02-2504",
       "summary": "Merge PR #2504: fix(cloud) preserve typed resource contention through released cloud todo claim (#2067)",
       "input_digest": "sha256:4b357f3f4c6d5eac7208d1351c54a428846abf5c79673fd3f148c3ed008733d8"
+    },
+    {
+      "id": "chk-collapse-03-2515",
+      "summary": "Merge PR #2515: feat(todo) actionable claim-conflict UX diagnostics and lease recovery (#2048)",
+      "input_digest": "sha256:3813434dd1a40050251833f8ce2d5a1dbffe82e0d88b984d4a1f80fdcd647824"
     }
   ],
   "intents": {

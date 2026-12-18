@@ -4970,22 +4970,319 @@ pub fn claim_task_with_lease(
     claim_task_with_lease_local(root, id, agent_id, mode, lease_seconds, intent_anchor)
 }
 
-fn exclusive_claim_conflict(id: &str, assignee: &str, task_status: &str, scope: &str) -> JsonValue {
+const CLAIM_CONFLICT_MAX_CANDIDATES: usize = 5;
+const CLAIM_CONFLICT_MAX_RETRY_ATTEMPTS: u32 = 3;
+
+#[derive(Debug, Clone, Serialize)]
+struct ComplementaryTodoCandidate {
+    id: String,
+    title: String,
+    scope: String,
+    priority: String,
+    depends_on: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    parent_task_id: Option<String>,
+    claimable_now: bool,
+}
+
+#[derive(Debug, Clone, Default)]
+struct ExclusiveConflictContext {
+    dependencies: Vec<String>,
+    blocks: Vec<String>,
+    parent_task_id: Option<String>,
+    accepted_obligations: Vec<String>,
+    complementary_candidates: Vec<ComplementaryTodoCandidate>,
+    unclaimed_open_count: u64,
+    claimable_unclaimed_count: u64,
+}
+
+fn parse_csv_tokens(raw: &str) -> Vec<String> {
+    raw.split(',')
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(ToOwned::to_owned)
+        .collect()
+}
+
+fn exclusive_claim_conflict_with_context(
+    id: &str,
+    assignee: &str,
+    task_status: &str,
+    scope: &str,
+    ctx: &ExclusiveConflictContext,
+) -> JsonValue {
+    let declared_paths = fleet_coord::declared_paths(scope)
+        .ok()
+        .flatten()
+        .unwrap_or_default();
+    let recommended_next_action = if ctx.claimable_unclaimed_count > 0 {
+        "claim_existing_complementary_todo"
+    } else {
+        "carve_complementary_slice_or_yield"
+    };
+    let mut recommended_commands = vec![
+        format!("decapod todo get --id {id}"),
+        "decapod todo list --status open".to_string(),
+    ];
+    if let Some(first) = ctx
+        .complementary_candidates
+        .iter()
+        .find(|cand| cand.claimable_now)
+    {
+        recommended_commands.push(format!("decapod todo claim --id {}", first.id));
+    } else {
+        recommended_commands.push(format!(
+            "decapod todo add \"<complementary slice>\" --parent {id} --scope <disjoint-scope>"
+        ));
+        recommended_commands.push("decapod todo claim --id <new-task-id>".to_string());
+    }
+
+    let retry_policy = serde_json::json!({
+        "max_attempts": CLAIM_CONFLICT_MAX_RETRY_ATTEMPTS,
+        "advisory_is_not_reservation": true,
+        "re_read_canonical_state": true,
+        "stop_on_no_progress": true
+    });
+
     serde_json::json!({
         "status": "conflict",
         "mode": "exclusive",
         "conflict_class": "exclusive_task",
+        "blocking": true,
+        "authority_granted": false,
         "message": format!("Task {id} is already claimed by {assignee}"),
         "resolution": "none",
         "task_id": id,
         "task_status": task_status,
         "assigned_to": assignee,
         "scope": scope,
+        "declared_paths": declared_paths,
+        "dependencies": ctx.dependencies,
+        "blocks": ctx.blocks,
+        "parent_task_id": ctx.parent_task_id,
+        "accepted_obligations": ctx.accepted_obligations,
         "remediation": {
             "action": "find_complementary_work",
-            "message": "Inspect the current owner's scope and accepted outcome with `decapod todo get`. Search for a relevant unclaimed task with `decapod todo list`. If none exists, identify useful independent work within the same intent and create a linked TODO with its scope, dependencies, and proof requirements. Attempt a new claim through `decapod todo claim`. Respect the incumbent's ownership and wait if all useful work is owned or dependent."
+            "fallback_action": "yield_or_wait",
+            "recommended_next_action": recommended_next_action,
+            "message": format!(
+                "Inspect the current owner's scope and accepted outcome with `decapod todo get` (`decapod todo get --id {id}`). Search for an existing relevant unclaimed task with `decapod todo list` (`decapod todo list --status open`) and reuse it instead of duplicating. If none exists, carve out a genuinely useful, less-contending complementary slice within the original human intent (such as a disjoint component, test or documentation contract, or independent sub-obligation—not busywork or filename-only splitting), record its explicit scope, dependencies, and proof requirements via `decapod todo add`, and attempt a new claim through `decapod todo claim`. Re-read canonical state before retrying (advisory snapshots are not reservations), bound retries, do not duplicate or interfere with the owned work, and yield or wait if all remaining necessary work is owned or dependent."
+            ),
+            "retry_policy": retry_policy,
+            "unclaimed_open_count": ctx.unclaimed_open_count,
+            "claimable_unclaimed_count": ctx.claimable_unclaimed_count,
+            "complementary_candidates": ctx.complementary_candidates,
+            "recommended_commands": recommended_commands
         }
     })
+}
+
+fn load_exclusive_claim_conflict_context(
+    conn: &Connection,
+    id: &str,
+    assignee: &str,
+    task_status: &str,
+    scope: &str,
+) -> Result<JsonValue, error::DecapodError> {
+    let meta: Option<(String, String, Option<String>, String, String)> = conn
+        .query_row(
+            "SELECT COALESCE(depends_on, ''), COALESCE(blocks, ''), parent_task_id,
+                    COALESCE(ref, ''), COALESCE(intent_anchor, '')
+             FROM tasks WHERE id = ?1",
+            [id],
+            |row| {
+                Ok((
+                    row.get(0)?,
+                    row.get(1)?,
+                    row.get(2)?,
+                    row.get(3)?,
+                    row.get(4)?,
+                ))
+            },
+        )
+        .optional()
+        .map_err(error::DecapodError::StorageError)?;
+
+    let mut ctx = ExclusiveConflictContext::default();
+    if let Some((depends_on, blocks, parent_task_id, task_ref, intent_anchor)) = meta {
+        ctx.dependencies = parse_csv_tokens(&depends_on);
+        ctx.blocks = parse_csv_tokens(&blocks);
+        ctx.parent_task_id = parent_task_id.filter(|value| !value.trim().is_empty());
+        if !intent_anchor.trim().is_empty() {
+            ctx.accepted_obligations.push(intent_anchor);
+        }
+        if !task_ref.trim().is_empty()
+            && !ctx
+                .accepted_obligations
+                .iter()
+                .any(|existing| existing == &task_ref)
+        {
+            ctx.accepted_obligations.push(task_ref);
+        }
+    }
+
+    if let Ok(Some(proof_plan)) = conn
+        .query_row(
+            "SELECT proof_plan FROM task_verification WHERE todo_id = ?1",
+            [id],
+            |row| row.get::<_, String>(0),
+        )
+        .optional()
+        && let Ok(parsed) = serde_json::from_str::<Vec<String>>(&proof_plan)
+    {
+        for obligation in parsed {
+            let trimmed = obligation.trim();
+            if !trimmed.is_empty()
+                && !ctx
+                    .accepted_obligations
+                    .iter()
+                    .any(|existing| existing == trimmed)
+            {
+                ctx.accepted_obligations.push(trimmed.to_string());
+            }
+        }
+    }
+
+    let unclaimed_total: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM tasks WHERE id != ?1 AND status = 'open' AND COALESCE(assigned_to, '') = ''",
+            [id],
+            |row| row.get(0),
+        )
+        .unwrap_or(0);
+    ctx.unclaimed_open_count = unclaimed_total.max(0) as u64;
+
+    let parent_match = ctx.parent_task_id.clone().unwrap_or_default();
+    let mut stmt = conn
+        .prepare(
+            "SELECT id, title, COALESCE(scope, 'root'), COALESCE(priority, 'medium'),
+                    COALESCE(depends_on, ''), parent_task_id
+             FROM tasks
+             WHERE id != ?1 AND status = 'open' AND COALESCE(assigned_to, '') = ''
+             ORDER BY
+               CASE WHEN (?2 != '' AND parent_task_id = ?2) OR parent_task_id = ?1 THEN 0 ELSE 1 END,
+               CASE priority
+                 WHEN 'critical' THEN 0
+                 WHEN 'high' THEN 1
+                 WHEN 'medium' THEN 2
+                 ELSE 3
+               END,
+               id ASC",
+        )
+        .map_err(error::DecapodError::StorageError)?;
+    let rows = stmt
+        .query_map(crate::core::db::params![id, parent_match], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, String>(3)?,
+                row.get::<_, String>(4)?,
+                row.get::<_, Option<String>>(5)?,
+            ))
+        })
+        .map_err(error::DecapodError::StorageError)?;
+
+    let mut raw_candidates = Vec::new();
+    for row in rows {
+        raw_candidates.push(row.map_err(error::DecapodError::StorageError)?);
+    }
+    drop(stmt);
+
+    for (cand_id, title, cand_scope, priority, depends_on, cand_parent) in raw_candidates {
+        let claimable_now = load_dependency_readiness(conn, &cand_id)
+            .map(|readiness| readiness.is_ready())
+            .unwrap_or(false);
+        if claimable_now {
+            ctx.claimable_unclaimed_count += 1;
+        }
+        if ctx.complementary_candidates.len() < CLAIM_CONFLICT_MAX_CANDIDATES {
+            ctx.complementary_candidates
+                .push(ComplementaryTodoCandidate {
+                    id: cand_id,
+                    title,
+                    scope: cand_scope,
+                    priority,
+                    depends_on: parse_csv_tokens(&depends_on),
+                    parent_task_id: cand_parent.filter(|value| !value.trim().is_empty()),
+                    claimable_now,
+                });
+        }
+    }
+
+    Ok(exclusive_claim_conflict_with_context(
+        id,
+        assignee,
+        task_status,
+        scope,
+        &ctx,
+    ))
+}
+
+fn format_claim_conflict_stderr(out: &JsonValue) -> Option<String> {
+    if out.get("status").and_then(|v| v.as_str()) != Some("conflict") {
+        return None;
+    }
+    let detail = out.get("result").unwrap_or(out);
+    let conflict_class = detail
+        .get("conflict_class")
+        .and_then(|v| v.as_str())
+        .unwrap_or("claim_conflict");
+    let task_id = detail
+        .get("task_id")
+        .or_else(|| out.get("id"))
+        .and_then(|v| v.as_str())
+        .unwrap_or("<unknown>");
+    let message = detail
+        .get("message")
+        .and_then(|v| v.as_str())
+        .unwrap_or("Task claim conflicted; no mutation authority granted.");
+    let mut lines = vec![format!(
+        "Claim conflict [{conflict_class}] on {task_id} (authority_granted=false): {message}"
+    )];
+    if let Some(scope) = detail.get("scope").and_then(|v| v.as_str()) {
+        lines.push(format!("  Owner scope: {scope}"));
+    }
+    if let Some(remediation) = detail.get("remediation") {
+        if let Some(next_action) = remediation
+            .get("recommended_next_action")
+            .and_then(|v| v.as_str())
+        {
+            lines.push(format!("  Recommended next action: {next_action}"));
+        }
+        if let Some(candidates) = remediation
+            .get("complementary_candidates")
+            .and_then(|v| v.as_array())
+            .filter(|arr| !arr.is_empty())
+        {
+            let summary: Vec<String> = candidates
+                .iter()
+                .filter_map(|cand| {
+                    let cid = cand.get("id").and_then(|v| v.as_str())?;
+                    let ctitle = cand.get("title").and_then(|v| v.as_str()).unwrap_or("");
+                    let ready = cand
+                        .get("claimable_now")
+                        .and_then(|v| v.as_bool())
+                        .unwrap_or(false);
+                    Some(format!(
+                        "{cid} ({}) {}",
+                        if ready { "claimable" } else { "blocked" },
+                        ctitle
+                    ))
+                })
+                .collect();
+            if !summary.is_empty() {
+                lines.push(format!(
+                    "  Unclaimed complementary candidates: {}",
+                    summary.join("; ")
+                ));
+            }
+        }
+        if let Some(rem_msg) = remediation.get("message").and_then(|v| v.as_str()) {
+            lines.push(format!("  Remediation: {rem_msg}"));
+        }
+    }
+    Some(lines.join("\n"))
 }
 
 pub(crate) fn claim_task_with_lease_local(
@@ -5249,8 +5546,13 @@ pub(crate) fn claim_task_with_lease_local(
                             )?;
                             reclaimed_from = Some(assigned_to);
                         } else {
-                            let mut conflict =
-                                exclusive_claim_conflict(id, &assigned_to, &status, &scope);
+                            let mut conflict = load_exclusive_claim_conflict_context(
+                                conn,
+                                id,
+                                &assigned_to,
+                                &status,
+                                &scope,
+                            )?;
                             conflict["lease_expires_at"] = serde_json::json!(existing_lease);
                             conflict["lease_state"] = serde_json::json!("active");
                             conflict["dependency_readiness"] =
@@ -5271,6 +5573,8 @@ pub(crate) fn claim_task_with_lease_local(
                                 "status": "conflict",
                                 "mode": "exclusive",
                                 "conflict_class": "shared_resource",
+                                "blocking": true,
+                                "authority_granted": false,
                                 "predicate": "resource_reservation",
                                 "affected_operation": "shared_resource_mutation",
                                 "authoring_permission": "isolated_source_authoring_unaffected",
@@ -5339,9 +5643,9 @@ pub(crate) fn claim_task_with_lease_local(
                                 "message": format!("Task {} is already {}", id, status)
                             })
                         }
-                        Some((status, assignee, scope)) => {
-                            exclusive_claim_conflict(id, &assignee, &status, &scope)
-                        }
+                        Some((status, assignee, scope)) => load_exclusive_claim_conflict_context(
+                            conn, id, &assignee, &status, &scope,
+                        )?,
                     });
                 }
             } else {
@@ -5426,9 +5730,14 @@ pub(crate) fn claim_task_with_lease_local(
             }
             if !advisory_overlaps.is_empty() {
                 ok["advisory_overlaps"] = serde_json::json!(advisory_overlaps);
+                ok["overlap_class"] = serde_json::json!("advisory_overlap");
+                ok["blocking"] = serde_json::json!(false);
+                ok["authority_granted"] = serde_json::json!(true);
                 ok["integration_readiness"] =
                     serde_json::json!("combined_candidate_reconciliation_required");
             } else {
+                ok["blocking"] = serde_json::json!(false);
+                ok["authority_granted"] = serde_json::json!(true);
                 ok["integration_readiness"] = serde_json::json!("validation_required");
             }
             ok["authoring_permission"] =
@@ -6756,6 +7065,8 @@ fn handoff_task_impl(
                     serde_json::json!({
                         "status": "conflict",
                         "conflict_class": "shared_resource",
+                        "blocking": true,
+                        "authority_granted": false,
                         "predicate": "resource_reservation",
                         "affected_operation": "shared_resource_mutation",
                         "authoring_permission": "isolated_source_authoring_unaffected",
@@ -9659,7 +9970,7 @@ async fn run_cloud_todo_command_with_store_async(
                 .map(str::trim)
                 .filter(|s| !s.is_empty())
                 .map(ToOwned::to_owned);
-            let task = store
+            match store
                 .claim_task_with_options(
                     id,
                     effective_actor,
@@ -9667,19 +9978,116 @@ async fn run_cloud_todo_command_with_store_async(
                     resolved_anchor.clone(),
                 )
                 .await
-                .map_err(|error| cloud_error(error, Some(repo_id)))?;
-            serde_json::json!({
-                "ts": now_iso(),
-                "cmd": "todo.claim",
-                "status": "ok",
-                "root": root.to_string_lossy(),
-                "backend": "dactyl",
-                "id": id,
-                "mode": "exclusive",
-                "lease_seconds": lease_seconds.unwrap_or(1800),
-                "intent_anchor": resolved_anchor,
-                "item": task,
-            })
+            {
+                Ok(task) => serde_json::json!({
+                    "ts": now_iso(),
+                    "cmd": "todo.claim",
+                    "status": "ok",
+                    "root": root.to_string_lossy(),
+                    "backend": "dactyl",
+                    "id": id,
+                    "mode": "exclusive",
+                    "lease_seconds": lease_seconds.unwrap_or(1800),
+                    "intent_anchor": resolved_anchor,
+                    "authority_granted": true,
+                    "blocking": false,
+                    "item": task,
+                }),
+                Err(error) => {
+                    let mapped = cloud_error(error, Some(repo_id));
+                    let is_conflict = matches!(
+                        &mapped,
+                        error::DecapodError::DactylError(dactyl_err)
+                            if dactyl_err.adapter_kind()
+                                == Some(dactyl_db::AdapterErrorKind::Conflict)
+                    );
+                    if is_conflict
+                        && let Ok(Some(existing)) = store.get_task(id).await
+                        && let Some(assignee) = existing
+                            .assignee
+                            .as_deref()
+                            .map(str::trim)
+                            .filter(|value| !value.is_empty())
+                        && existing.status != "done"
+                        && existing.status != "completed"
+                        && existing.status != "archived"
+                    {
+                        let mut ctx = ExclusiveConflictContext {
+                            dependencies: existing.depends_on.clone(),
+                            blocks: existing.blocks.clone(),
+                            parent_task_id: None,
+                            accepted_obligations: if existing.r#ref.trim().is_empty() {
+                                Vec::new()
+                            } else {
+                                vec![existing.r#ref.clone()]
+                            },
+                            complementary_candidates: Vec::new(),
+                            unclaimed_open_count: 0,
+                            claimable_unclaimed_count: 0,
+                        };
+                        if let Ok(all_tasks) = store.list_tasks().await {
+                            let done_ids: std::collections::BTreeSet<&str> = all_tasks
+                                .iter()
+                                .filter(|task| matches!(task.status.as_str(), "done" | "completed"))
+                                .map(|task| task.id.as_str())
+                                .collect();
+                            for cand in &all_tasks {
+                                if cand.id == *id || cand.status != "open" {
+                                    continue;
+                                }
+                                let unassigned = cand
+                                    .assignee
+                                    .as_deref()
+                                    .map(str::trim)
+                                    .is_none_or(str::is_empty);
+                                if !unassigned {
+                                    continue;
+                                }
+                                ctx.unclaimed_open_count += 1;
+                                let claimable_now = cand
+                                    .depends_on
+                                    .iter()
+                                    .all(|dep| done_ids.contains(dep.as_str()));
+                                if claimable_now {
+                                    ctx.claimable_unclaimed_count += 1;
+                                }
+                                if ctx.complementary_candidates.len()
+                                    < CLAIM_CONFLICT_MAX_CANDIDATES
+                                {
+                                    ctx.complementary_candidates
+                                        .push(ComplementaryTodoCandidate {
+                                            id: cand.id.clone(),
+                                            title: cand.title.clone(),
+                                            scope: cand.scope.clone(),
+                                            priority: cand.priority.clone(),
+                                            depends_on: cand.depends_on.clone(),
+                                            parent_task_id: None,
+                                            claimable_now,
+                                        });
+                                }
+                            }
+                        }
+                        let conflict = exclusive_claim_conflict_with_context(
+                            id,
+                            assignee,
+                            &existing.status,
+                            &existing.scope,
+                            &ctx,
+                        );
+                        serde_json::json!({
+                            "ts": now_iso(),
+                            "cmd": "todo.claim",
+                            "status": "conflict",
+                            "root": root.to_string_lossy(),
+                            "backend": "dactyl",
+                            "id": id,
+                            "result": conflict,
+                        })
+                    } else {
+                        return Err(mapped);
+                    }
+                }
+            }
         }
         TodoCommand::ClaimStatus { id } => {
             let item = store
@@ -11391,6 +11799,12 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                         }
                     }
                 }
+            }
+            TodoCommand::Claim { .. } => {
+                if let Some(summary) = format_claim_conflict_stderr(&out) {
+                    eprintln!("{summary}");
+                }
+                println!("{}", serde_json::to_string(&out).unwrap());
             }
             _ => {
                 // For non-list commands, text mode prints the minimal envelope.
