@@ -1337,6 +1337,14 @@
       "proof_refs": [
         "review-spec bound for ARCHITECTURE.md, INTERFACES.md, OPERATIONS.md, SECURITY.md"
       ]
+    },
+    {
+      "id": "cp-reconcile-v01950-controller-contract",
+      "summary": "Keep .github/workflows/ci.yml at origin/master digest (v0.195.0 does not yet include #2487 MUSL_TIMEOUT_WORKFLOW_DIGEST; Step-2 activates once v0.196.x publishes) and reconcile reviewed_sources_digest for Cargo.toml [package].include (3.8 MiB).",
+      "input_digest": "sha256:065d880a731ad51d3ae4a0b1f61d1bf92138952f1dd494646cc1f901f9ea44c6",
+      "proof_refs": [
+        "reviewed_sources_digest sha256:21aca1eca457c9cdc841dadbb0ad9124f90ff120871808a9ff3b4bedc3a3fc03"
+      ]
     }
   ],
   "intents": {
