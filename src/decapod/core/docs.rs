@@ -107,6 +107,37 @@ pub fn resolve_scoped_fragments(
     .fragments
 }
 
+fn normalize_binding_path(raw: &str) -> Option<String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty()
+        || trimmed.bytes().any(|b| {
+            b == 0 || b < 0x20 || b == 0x7f || matches!(b, b'*' | b'?' | b'[' | b']' | b'{' | b'}')
+        })
+    {
+        return None;
+    }
+    let replaced = trimmed.replace('\\', "/");
+    if replaced.starts_with('/')
+        || (replaced.len() >= 2
+            && replaced.as_bytes()[0].is_ascii_alphabetic()
+            && replaced.as_bytes()[1] == b':')
+    {
+        return None;
+    }
+    let mut parts: Vec<&str> = Vec::new();
+    for seg in replaced.split('/') {
+        if seg.is_empty() || seg == "." {
+            continue;
+        }
+        if seg == ".." {
+            parts.pop()?;
+            continue;
+        }
+        parts.push(seg);
+    }
+    (!parts.is_empty()).then(|| parts.join("/"))
+}
+
 /// Filter the namespace before ranking, so unrelated high scores cannot starve
 /// an applicable in-scope reference. Explicit bindings precede lexical matches.
 pub fn resolve_scoped_context(
@@ -139,8 +170,25 @@ pub fn resolve_scoped_context(
     }
 
     for touched in touched_paths {
+        let Some(norm_touched) = normalize_binding_path(touched) else {
+            continue;
+        };
         for (prefix, doc_ref) in &bindings.paths {
-            if touched.contains(prefix) {
+            let clean_prefix = prefix.trim().trim_matches('/');
+            if clean_prefix.is_empty() {
+                continue;
+            }
+            let matched = if clean_prefix.contains('/') {
+                norm_touched == clean_prefix
+                    || norm_touched.starts_with(&format!("{clean_prefix}/"))
+            } else {
+                norm_touched.split('/').any(|seg| {
+                    seg == clean_prefix
+                        || seg.strip_suffix(".rs") == Some(clean_prefix)
+                        || seg.strip_suffix(".md") == Some(clean_prefix)
+                })
+            };
+            if matched {
                 let (path, anchor) = split_doc_ref(doc_ref);
                 reasons
                     .entry(path.to_string())

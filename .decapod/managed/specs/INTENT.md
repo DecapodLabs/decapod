@@ -1,3 +1,27 @@
+## Pre-Commit Working-State Evidence Applicability and Cross-Session Operation Identity (#2526)
+
+Qualifies and hardens Decapod's existing pre-commit working-state observation, completion-evidence, and mediated action-reconciliation contracts without introducing a second runtime, host hook, or parallel evidence store:
+
+- **Pre-commit working-state applicability at unchanged `HEAD` (`src/decapod/core/completion_evidence.rs`, `src/decapod/core/observability_projections/`)**: Distinguishes staged index blobs from unstaged working-tree bytes (`WorkingTreeEntry.{git_status, index_sha256}`) and eliminates leading-space truncation on unstaged `git status --porcelain` lines so relevant edits, staged-vs-unstaged (`MM`) splits, partial observations, and changed check requirements immediately withhold current completion credit while fresh independent verification of the updated state succeeds cleanly.
+- **Cross-session operation identity and reconciliation before retry (`src/decapod/core/action_admission.rs`, `tests/working_state_evidence_applicability_2526.rs`)**: Verifies that an admitted mediated operation executed before an uncertain acknowledgment preserves operation, scope, custody, and observed effect identity across independent sessions; refuses replay, wrong-session, late previous-attempt, revoked/expired custody, and wrong-scope claims; and keeps cooperative adapters explicitly distinct from independently enforced boundaries.
+- **Historical validity vs current applicability controls**: Verifies identical committed candidates with differing check histories, false-success tampering, failed or zero-assertion checks, and changed test dependencies or evaluation criteria so historical receipts remain preserved without granting current applicability.
+
+## Bounded Shared Context and Complementary Task Claims Under Contention (#2523)
+
+Qualifies Decapod's task-claim conflict recovery, bounded knowledge retrieval, dependency-bound proof evaluation, and joint invariant validation contracts together under deterministic multi-agent contention without introducing a scheduler or replacement harness:
+
+- **Actionable complementary work on claim conflicts (`src/decapod/core/todo.rs`)**: Exclusive task and enforced shared-resource claim conflicts preserve first-come-first-served incumbent custody and `#2048` structured remediation while surfacing bounded, read-only, non-reservation `complementary_candidates` (scanning up to 32 open unclaimed tasks with satisfied dependencies and zero enforced resource collisions) so contending agents converge on disjoint complementary slices within bounded retries without lock starvation.
+- **Anti-crowding bounded shared context (`src/decapod/plugins/knowledge.rs`)**: Prioritizes distinct guidance bodies ahead of repetitious copies under output budgets, tags repetitious copies explicitly (`repetitious_guidance_deprioritized`), preserves conflicts and unresolved prerequisites, distinguishes budget truncation from negative evidence, and handles contribution revocation, reordered insertion, and late corrections deterministically.
+- **Dependency-bound proof credit & shared-invariant qualification (`src/decapod/core/obligation_ledger.rs`, `src/decapod/core/trajectory.rs`, `tests/coordination_contention_conformance_2523.rs`)**: Withholds current proof credit identically across input permutations when dependency coverage is missing, conflicting, or subject to a cross-obligation open blocking defect; preserves distinct same-ID trajectory records; and proves that two locally passing effects violating a shared invariant keep the composed candidate unqualified.
+
+## Path-Scoped Guidance Conformance Through Edits and Context Renewal (#2522)
+
+Qualifies and hardens Decapod's existing scoped knowledge, convention, and orientation surfaces without introducing a duplicate skill store, host-specific format, automatic skill trust, or arbitrary repository script execution:
+
+- **Canonical normalized path resolution (`src/decapod/plugins/knowledge.rs`, `src/decapod/plugins/aptitude.rs`, `src/decapod/core/docs.rs`)**: Normalizes reads, proposed modifications, renames, observed modifications, nested working directories, and linked worktree paths onto strict `/` path boundaries while explicitly disclosing traversal attempts, symlink escapes, ambiguous globs, invalid paths, and path-budget overflow as omitted/unknown coverage (`excluded`).
+- **Overlapping conflict & adoption boundaries**: Surfaces contradictory guidance across overlapping applicable scopes sharing a `merge_key` and computes lesson conflicts prior to capsule budget truncation alongside `#2493` unified feedback attribution, while preventing repeated paths, duplicate/unattributed feedback, or prior summaries from inflating evidence or establishing adoption without explicit authorization.
+- **Context renewal & affected-only recheck (`tests/path_scoped_guidance_conformance_2522.rs`)**: Verifies interruption and independent-session renewal after a failed check via released CLI/RPC interfaces (`todo get`, `infer orientation`, `context.resolve`, `govern trajectory status`) and confirms newly applicable rule versions at unchanged source revisions recheck only affected obligations while preserving historical receipts.
+
 ## Strict-Proof First-Party Cloud Account Operations and Cold-Start Device Enrollment (#2499)
 
 Unblocks `decapod cloud login` and human-bearer Cloud account operations (`projects`, `status --live`, `devices --live`, admin commands, `connect_control`, `connect_existing_read_only`, `request_mfa_step_up`, and `revoke`) against first-party strict-proof origins (`https://api.decapodlabs.ai`) after `dactyl-db 0.29.0` enabled `requires_request_proof() == true` on all `AccountOperation` requests:
@@ -1820,16 +1844,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 792 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (363), `tests/` (355)
-- Core modules: 216 | Workflows: 10 | Integration targets: 236
+- Tracked significant codebase files: 795 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (363), `tests/` (358)
+- Core modules: 216 | Workflows: 10 | Integration targets: 239
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a45fbdf1fb8e37081cfa24b022956e0a0853ec5ab65834e7f54cf712bc9e6d03`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (355 files)
+- Repository signal fingerprint: `eb35acee158d7c2c35db3d8b67201b22eb41bad312caa6d5f3bbf14e50bedb2b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (358 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

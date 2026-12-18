@@ -1,3 +1,20 @@
+## Working-State Evidence Applicability and Cross-Session Reconciliation Contracts (#2526)
+
+- **`completion_evidence::WorkingTreeEntry` & `capture_working_tree_entries` (`src/decapod/core/completion_evidence.rs`)**: Additively extends `WorkingTreeEntry` with optional `#[serde(default, skip_serializing_if = "Option::is_none")]` fields `git_status` (exact two-character porcelain XY code) and `index_sha256` (SHA-256 of the staged Git index blob when index status differs from `' '` and `'?'`), preserving compatibility with prior serialized records while binding staged and unstaged state distinctly.
+- **Ordinary agent observation & reconciliation interfaces (`tests/working_state_evidence_applicability_2526.rs`)**: Exercises `decapod observe workspace --format json`, `decapod action status --format json`, `project_validation_plan`, `read_source_anchor` / `verify_anchor_freshness`, `admit_action_authoritative`, `execute_admitted_action_confined`, and `reconcile_action_effect_authoritative` to separate `HistoricalValidity` (`ValidOnImmutableSubject`, `Tampered`, `Failed`) from `CurrentApplicability` (`DirtyWorktree`, `Tampered`, `Failed`) and `ReconciliationStatus` (`GovernedVerified`, `CooperativeOnly`, `StaleOrExpiredCustody`, `PostAdmissionMutation`).
+
+## Coordination Contention, Complementary Claims, and Dependency Proof Contracts (#2523)
+
+- **`todo.claim` conflict payloads (`src/decapod/core/todo.rs`)**: Preserves all existing `#2048` conflict and structured `remediation` fields (`status = "conflict"`, `conflict_class`, `assigned_to`, `scope`, `remediation.complementary_candidates`) and exposes bounded top-level `complementary_candidates` (up to 5 entries with `id`, `title`, `scope`, `dir_path`, `status`, `disjoint_scope`, `claimable: true`, `is_reservation: false`) on both `exclusive_task` and `shared_resource` refusals using a bounded 32-row scan.
+- **`knowledge::resolve_context` & `evidence_query`**: Retains conflicts and distinct entries ahead of repetitious guidance tagged `repetitious_guidance_deprioritized`, explicitly distinguishes `output_budget_exceeded` / `CAPSULE_BUDGET_EXCEEDED` / `source_unavailable` incomplete coverage from negative evidence, and preserves deterministic read-only replay under `evaluate_evidence_query_value`.
+- **`obligation_ledger::evaluate_dependent_proof_invalidation` & `observability_projections::project_validation_plan`**: Requires complete, unambiguous, defect-free dependency bindings at the exact candidate revision and keeps composed candidates unqualified (`OverallReadinessVerdict != Ready`, `ConstraintConsistencyReport.status = "failed"`) when locally passing slices violate a shared invariant.
+
+## Path-Scoped Guidance and Context Renewal Contract Details (#2522)
+
+- **`context.resolve` (`touched_paths`) & `knowledge::resolve_context`**: Accepts normalized relative, nested-cwd, proposed, rename-pair, and absolute worktree paths; deduplicates equivalent paths deterministically; preserves exact `file:` SHA-256 `source_observation` and `source_unavailable` / `source_changed_since_write` freshness; discloses rejected paths in `knowledge.excluded` (`touched_path_traversal_or_external`, `touched_path_symlink_escape`, `touched_path_ambiguous_glob`, `touched_path_invalid`, `touched_path_budget_exceeded`); and surfaces overlapping in-scope `merge_key` contradictions via `knowledge.status = "unresolved_conflict"` and `knowledge.conflicts`.
+- **`knowledge::resolve_applicable_lessons` & `aptitude::resolve_task_conventions_for_host`**: Enforces canonical `/` path-boundary matching (supporting optional `path:` prefixes alongside `#2493`), rejects invalid/glob/traversal target scopes with `INVALID_OR_UNBOUNDED_TARGET_SCOPE` omission entries, preserves pre-truncation conflict visibility under tight budgets, and never grants execution permission or automatic adoption from repeated paths, recurrence, or prior summaries.
+- **Context interruption & renewal interfaces**: Independent sessions recover task custody (`decapod todo get`), orientation (`decapod infer orientation --task-id`), current adopted path-scoped guidance (`decapod rpc --op context.resolve`), and pending failed obligations (`decapod govern trajectory status`) without new authority mechanisms or host dependencies.
+
 ## Strict-Proof Account Operation Diagnostic and Enrollment Contract (#2499)
 
 - **Diagnostic classification (`src/decapod/core/cloud_client.rs::diagnostic_for_status_code`, `account_result`)**:
@@ -3557,8 +3574,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a45fbdf1fb8e37081cfa24b022956e0a0853ec5ab65834e7f54cf712bc9e6d03`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (355 files)
+- Repository signal fingerprint: `eb35acee158d7c2c35db3d8b67201b22eb41bad312caa6d5f3bbf14e50bedb2b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (358 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

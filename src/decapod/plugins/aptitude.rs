@@ -1922,6 +1922,37 @@ pub fn record_correction_outcome(
     Ok(record)
 }
 
+fn normalize_convention_path(raw: &str) -> Option<String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty()
+        || trimmed.bytes().any(|b| {
+            b == 0 || b < 0x20 || b == 0x7f || matches!(b, b'*' | b'?' | b'[' | b']' | b'{' | b'}')
+        })
+    {
+        return None;
+    }
+    let replaced = trimmed.replace('\\', "/");
+    if replaced.starts_with('/')
+        || (replaced.len() >= 2
+            && replaced.as_bytes()[0].is_ascii_alphabetic()
+            && replaced.as_bytes()[1] == b':')
+    {
+        return None;
+    }
+    let mut parts: Vec<&str> = Vec::new();
+    for seg in replaced.split('/') {
+        if seg.is_empty() || seg == "." {
+            continue;
+        }
+        if seg == ".." {
+            parts.pop()?;
+            continue;
+        }
+        parts.push(seg);
+    }
+    (!parts.is_empty()).then(|| parts.join("/"))
+}
+
 fn scope_matches(record: &CorrectionConventionRecord, query: &TaskConventionQuery) -> bool {
     // 1. One-off task preference applies ONLY to its exact task_id in its own repo.
     if record.authority_tier == CorrectionAuthorityTier::OneOffTaskPreference {
@@ -1949,14 +1980,17 @@ fn scope_matches(record: &CorrectionConventionRecord, query: &TaskConventionQuer
         return false;
     }
 
-    // 3. Path-prefix scope (if declared, at least one target path must match a prefix).
+    // 3. Path-prefix scope (normalized and strictly `/` path-boundary matched).
     if !record.path_prefixes.is_empty() {
         let path_hit = query.target_paths.iter().any(|tp| {
-            let norm = tp.trim();
+            let Some(norm) = normalize_convention_path(tp) else {
+                return false;
+            };
             record.path_prefixes.iter().any(|prefix| {
-                norm == prefix
-                    || norm.starts_with(&format!("{prefix}/"))
-                    || norm.starts_with(prefix)
+                let Some(norm_prefix) = normalize_convention_path(prefix) else {
+                    return false;
+                };
+                norm == norm_prefix || norm.starts_with(&format!("{norm_prefix}/"))
             })
         });
         if !path_hit {
@@ -2470,5 +2504,78 @@ mod correction_convention_tests {
             revoked.lifecycle,
             CorrectionLifecycleState::Revoked { .. }
         ));
+    }
+
+    #[test]
+    fn issue_2522_path_prefix_matching_enforces_path_boundaries_normalization_and_rejects_traversal()
+     {
+        let (_tmp, store) = test_store();
+        record_correction_convention(
+            &store,
+            CorrectionConventionInput {
+                repo_id: "repo-paths".into(),
+                org_id: Some("org-decapod".into()),
+                task_id: None,
+                authority_tier: CorrectionAuthorityTier::AuthorizedConvention,
+                rejected_property: "billing-currency".into(),
+                path_prefixes: vec!["./src/billing/".into()],
+                task_tags: vec![],
+                cross_repo_inheritable: false,
+                stated_reason: "Require integer minor units".into(),
+                proposed_correction: "Represent amounts as integer minor units".into(),
+                recorded_by: "eng-alice".into(),
+                origin_host: "codex".into(),
+                cited_sources: vec!["file:docs/billing.md".into()],
+                supersedes_id: None,
+                verifier_ref: None,
+                approval_receipt_id: Some("receipt-2522".into()),
+                approver_actor: Some("eng-alice".into()),
+            },
+        )
+        .expect("record billing convention");
+
+        // Normalized relative path hits `src/billing`.
+        let hit = resolve_task_conventions_for_host(
+            &store,
+            &TaskConventionQuery {
+                host_name: "codex".into(),
+                org_id: Some("org-decapod".into()),
+                repo_id: "repo-paths".into(),
+                task_id: None,
+                target_paths: vec!["./src//billing/sub/../charge.rs".into()],
+                task_tags: vec![],
+                include_candidates: false,
+                budget_limit: 8,
+            },
+        )
+        .expect("resolve normalized hit");
+        assert_eq!(hit.items.len(), 1);
+
+        // Unrelated sibling directory, traversal, and ambiguous glob MUST NOT match `src/billing`.
+        for hostile in [
+            "src/billing_v2/charge.rs",
+            "../src/billing/charge.rs",
+            "src/billing/*.rs",
+        ] {
+            let miss = resolve_task_conventions_for_host(
+                &store,
+                &TaskConventionQuery {
+                    host_name: "codex".into(),
+                    org_id: Some("org-decapod".into()),
+                    repo_id: "repo-paths".into(),
+                    task_id: None,
+                    target_paths: vec![hostile.into()],
+                    task_tags: vec![],
+                    include_candidates: false,
+                    budget_limit: 8,
+                },
+            )
+            .expect("resolve hostile miss");
+            assert!(
+                miss.items.is_empty(),
+                "hostile or sibling path '{hostile}' must not match src/billing, got {:?}",
+                miss.items
+            );
+        }
     }
 }

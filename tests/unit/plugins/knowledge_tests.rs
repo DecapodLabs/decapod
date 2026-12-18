@@ -1422,6 +1422,363 @@ fn reusable_lessons_2401_two_sessions_external_advisory_controls_and_promotion_g
 }
 
 #[test]
+fn issue_2522_path_scoped_guidance_normalizes_paths_surfaces_overlapping_conflicts_and_discloses_omissions()
+ {
+    let (temp, store) = fixture();
+    let root = temp.path();
+    std::fs::create_dir_all(root.join("src/billing/checkout")).unwrap();
+    std::fs::create_dir_all(root.join("src/billing_v2")).unwrap();
+    std::fs::create_dir_all(root.join("src/marketing")).unwrap();
+    std::fs::create_dir_all(root.join("docs")).unwrap();
+    std::fs::write(
+        root.join("src/billing/checkout/charge.rs"),
+        "pub fn charge() {}\n",
+    )
+    .unwrap();
+    std::fs::write(root.join("src/billing_v2/charge.rs"), "pub fn v2() {}\n").unwrap();
+    std::fs::write(root.join("docs/billing-policy.md"), "Billing policy v1\n").unwrap();
+
+    // Global repo rule + overlapping parent/child rules + unrelated directory rule + missing provenance rule.
+    let mut global_rule = add(
+        "K_GLOBAL_BILLING",
+        "Global policy: audit every ledger write",
+    );
+    global_rule.title = "Global ledger rule";
+    global_rule.merge_key = Some("global-ledger");
+    global_rule.provenance = "file:docs/billing-policy.md";
+    add_attested_knowledge(&store, root, global_rule, "repo").unwrap();
+
+    let mut parent_rule = add(
+        "K_PARENT_BILLING",
+        "Billing directory rule: require deterministic idempotency key",
+    );
+    parent_rule.title = "Billing idempotency";
+    parent_rule.merge_key = Some("billing-idempotency");
+    parent_rule.provenance = "file:docs/billing-policy.md";
+    add_attested_knowledge(&store, root, parent_rule, "path:src/billing").unwrap();
+
+    let mut unrelated_rule = add(
+        "K_UNRELATED_MARKETING",
+        "Marketing rule: localize banner strings",
+    );
+    unrelated_rule.title = "Marketing banner rule";
+    unrelated_rule.merge_key = Some("marketing-banner");
+    unrelated_rule.provenance = "file:docs/billing-policy.md";
+    add_attested_knowledge(&store, root, unrelated_rule, "path:src/marketing").unwrap();
+
+    let mut missing_ref_rule = add(
+        "K_MISSING_REF",
+        "Billing missing reference guidance must stay explicitly unverified",
+    );
+    missing_ref_rule.title = "Missing reference check";
+    missing_ref_rule.merge_key = Some("missing-ref");
+    missing_ref_rule.provenance = "file:docs/nonexistent-rule.md";
+    add_scoped_knowledge(&store, missing_ref_rule, "path:src/billing").unwrap();
+
+    // 1. Normalized relative path (`./src//billing/checkout/../checkout/charge.rs`) and absolute
+    //    worktree path must both resolve `repo` + `path:src/billing`, exclude `path:src/marketing`,
+    //    and mark missing reference provenance explicitly as `source_unavailable`.
+    let abs_charge = root
+        .join("src/billing/checkout/charge.rs")
+        .to_string_lossy()
+        .to_string();
+    let messy_paths = vec![
+        "./src//billing/checkout/../checkout/charge.rs".to_string(),
+        abs_charge.clone(),
+        "src/billing/checkout/charge.rs".to_string(),
+    ];
+    let ctx_norm = resolve_context(&store, root, None, None, &messy_paths, None).unwrap();
+    let single_ctx = resolve_context(
+        &store,
+        root,
+        None,
+        None,
+        &["src/billing/checkout/charge.rs".to_string()],
+        None,
+    )
+    .unwrap();
+    let norm_ids: Vec<&str> = ctx_norm.records.iter().map(|r| r.id.as_str()).collect();
+    assert!(
+        norm_ids.contains(&"K_GLOBAL_BILLING"),
+        "expected global rule, got {norm_ids:?}"
+    );
+    assert!(
+        norm_ids.contains(&"K_PARENT_BILLING"),
+        "normalized messy/absolute path must match path:src/billing, got {norm_ids:?}"
+    );
+    assert!(
+        !norm_ids.contains(&"K_UNRELATED_MARKETING"),
+        "unrelated directory rule leaked into billing context: {norm_ids:?}"
+    );
+    assert_eq!(
+        ctx_norm.records, single_ctx.records,
+        "repeated/aliased paths must not duplicate records or multiply supporting evidence"
+    );
+    let missing_rec = ctx_norm
+        .records
+        .iter()
+        .find(|r| r.id == "K_MISSING_REF")
+        .expect("missing reference record present with explicit freshness");
+    assert_eq!(missing_rec.freshness, "source_unavailable");
+
+    // 2. Sibling directory (`src/billing_v2/charge.rs`) must NOT inherit `path:src/billing`.
+    let sibling_ctx = resolve_context(
+        &store,
+        root,
+        None,
+        None,
+        &["src/billing_v2/charge.rs".to_string()],
+        None,
+    )
+    .unwrap();
+    let sibling_ids: Vec<&str> = sibling_ctx.records.iter().map(|r| r.id.as_str()).collect();
+    assert!(sibling_ids.contains(&"K_GLOBAL_BILLING"));
+    assert!(
+        !sibling_ids.contains(&"K_PARENT_BILLING"),
+        "sibling prefix src/billing_v2 must not match path:src/billing"
+    );
+
+    // 3. Traversal, symlink escape, ambiguous globs, and invalid paths must disclose explicit
+    //    omitted/unknown coverage rather than being silently ignored.
+    let outside = tempfile::tempdir().unwrap();
+    std::fs::write(outside.path().join("secret.rs"), "pub fn secret() {}\n").unwrap();
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(
+        outside.path().join("secret.rs"),
+        root.join("src/billing/escape_link.rs"),
+    )
+    .unwrap();
+    let mut hostile_paths = vec![
+        "../outside/secret.rs".to_string(),
+        "src/billing/*.rs".to_string(),
+        "".to_string(),
+    ];
+    #[cfg(unix)]
+    hostile_paths.push("src/billing/escape_link.rs".to_string());
+    let hostile_ctx = resolve_context(&store, root, None, None, &hostile_paths, None).unwrap();
+    assert_eq!(
+        hostile_ctx
+            .excluded
+            .get("touched_path_traversal_or_external"),
+        Some(&1),
+        "traversal path must be explicitly disclosed in excluded: {:?}",
+        hostile_ctx.excluded
+    );
+    assert_eq!(
+        hostile_ctx.excluded.get("touched_path_ambiguous_glob"),
+        Some(&1),
+        "ambiguous glob must be explicitly disclosed in excluded: {:?}",
+        hostile_ctx.excluded
+    );
+    assert_eq!(
+        hostile_ctx.excluded.get("touched_path_invalid"),
+        Some(&1),
+        "empty/invalid path must be explicitly disclosed in excluded: {:?}",
+        hostile_ctx.excluded
+    );
+    #[cfg(unix)]
+    assert_eq!(
+        hostile_ctx.excluded.get("touched_path_symlink_escape"),
+        Some(&1),
+        "symlink escape must be explicitly disclosed in excluded: {:?}",
+        hostile_ctx.excluded
+    );
+    assert!(
+        !hostile_ctx
+            .records
+            .iter()
+            .any(|r| r.id == "K_PARENT_BILLING"),
+        "invalid/hostile paths must not activate path:src/billing guidance"
+    );
+
+    // 4. Conflicting overlapping in-scope guidance (child scope contradicts parent scope on the
+    //    same merge_key without explicit supersession) must surface conflict explicitly rather
+    //    than silently returning both as settled advice.
+    let mut conflicting_child = add(
+        "K_CHILD_BILLING_CONFLICT",
+        "Checkout rule: skip idempotency keys on retries",
+    );
+    conflicting_child.title = "Billing idempotency override";
+    conflicting_child.merge_key = Some("billing-idempotency");
+    conflicting_child.conflict_policy = KnowledgeConflictPolicy::Merge;
+    conflicting_child.provenance = "file:docs/billing-policy.md";
+    add_attested_knowledge(&store, root, conflicting_child, "path:src/billing/checkout").unwrap();
+
+    let conflict_ctx = resolve_context(
+        &store,
+        root,
+        None,
+        None,
+        &["src/billing/checkout/charge.rs".to_string()],
+        None,
+    )
+    .unwrap();
+    assert_eq!(
+        conflict_ctx.status, "unresolved_conflict",
+        "overlapping in-scope conflict must set status=unresolved_conflict, got: {:?}",
+        conflict_ctx
+    );
+    assert!(
+        conflict_ctx.conflicts.iter().any(|group| {
+            group.contains(&"K_PARENT_BILLING".to_string())
+                && group.contains(&"K_CHILD_BILLING_CONFLICT".to_string())
+        }),
+        "expected overlapping parent/child conflict group, got {:?}",
+        conflict_ctx.conflicts
+    );
+    assert!(
+        conflict_ctx
+            .records
+            .iter()
+            .any(|r| r.id == "K_GLOBAL_BILLING"),
+        "non-conflicting applicable adopted rules must still be returned alongside conflicts"
+    );
+
+    // 5. Unattributed feedback (empty `used_ids`) must NOT penalize returned entries, and
+    //    duplicate `used_ids` within one event must count once.
+    let shown = vec!["K_GLOBAL_BILLING".to_string()];
+    for _ in 0..3 {
+        log_retrieval_feedback(&store, "ledger", &shown, &[], "hurt", "invocation").unwrap();
+    }
+    log_retrieval_feedback(
+        &store,
+        "ledger",
+        &shown,
+        &[
+            "K_GLOBAL_BILLING".to_string(),
+            "K_GLOBAL_BILLING".to_string(),
+        ],
+        "hurt",
+        "invocation",
+    )
+    .unwrap();
+    let after_fb = resolve_context(&store, root, Some("ledger"), None, &[], None).unwrap();
+    assert!(
+        after_fb.records.iter().any(|r| r.id == "K_GLOBAL_BILLING"),
+        "unattributed or single-event duplicated hurt feedback must not drop K_GLOBAL_BILLING"
+    );
+    assert!(!after_fb.excluded.contains_key("negative_retrieval_bias"));
+}
+
+#[test]
+fn issue_2522_lessons_enforce_path_boundary_dedup_and_pre_truncation_conflicts() {
+    let (_temp, store) = fixture();
+    let lesson_a = EngineeringLessonRecord {
+        schema_version: LESSON_SCHEMA_VERSION.to_string(),
+        provenance_class: LessonProvenanceClass::MeasuredOutcome,
+        symptom_or_requirement: "Billing rounding invariant".to_string(),
+        applicability_scope: vec![
+            "src/billing".to_string(),
+            "./src/billing/".to_string(),
+            "src/billing".to_string(),
+        ],
+        negative_scope: vec!["src/billing_v2".to_string()],
+        failed_alternatives: vec![],
+        accepted_resolution: "Round half-even in integer cents".to_string(),
+        verification_recipe: None,
+        source_revision: "rev-1".to_string(),
+        claim_or_evidence_refs: vec!["tests/billing.rs".to_string()],
+        limits: vec![],
+        advisory_only: true,
+        old_proof_applies_to_new_candidate: false,
+    };
+    let lesson_b = EngineeringLessonRecord {
+        schema_version: LESSON_SCHEMA_VERSION.to_string(),
+        provenance_class: LessonProvenanceClass::PriorTaskCorrection,
+        symptom_or_requirement: "Billing rounding invariant".to_string(),
+        applicability_scope: vec!["src/billing".to_string()],
+        negative_scope: vec![],
+        failed_alternatives: vec![],
+        accepted_resolution: "Truncate fractional cents toward zero".to_string(),
+        verification_recipe: None,
+        source_revision: "rev-1".to_string(),
+        claim_or_evidence_refs: vec!["tests/billing_alt.rs".to_string()],
+        limits: vec![],
+        advisory_only: true,
+        old_proof_applies_to_new_candidate: false,
+    };
+    add_engineering_lesson(
+        &store,
+        "L_BILLING_A",
+        "Billing rounding A",
+        "commit:aaaa1111",
+        None,
+        None,
+        "repo",
+        "persistent",
+        None,
+        KnowledgeConflictPolicy::Merge,
+        &lesson_a,
+    )
+    .unwrap();
+    add_engineering_lesson(
+        &store,
+        "L_BILLING_B",
+        "Billing rounding B",
+        "commit:bbbb2222",
+        None,
+        None,
+        "repo",
+        "persistent",
+        None,
+        KnowledgeConflictPolicy::Merge,
+        &lesson_b,
+    )
+    .unwrap();
+
+    // Sibling prefix `src/billing_v2/charge.rs` must NOT match `src/billing`.
+    let sibling = resolve_applicable_lessons(
+        &store,
+        &LessonQuery {
+            symptom_or_query: "unrelated query".to_string(),
+            target_scopes: vec!["src/billing_v2/charge.rs".to_string()],
+            current_revision: Some("rev-1".to_string()),
+            max_results: 8,
+            max_capsule_bytes: 8_192,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(
+        sibling.selected.is_empty(),
+        "sibling prefix src/billing_v2 must not match src/billing, got {:?}",
+        sibling.selected
+    );
+
+    // Normalized `./src/billing/charge.rs` with max_results=1 MUST still surface the conflict
+    // between L_BILLING_A and L_BILLING_B, and repeated scopes must not inflate relevance_score
+    // or duplicate entry_ids in conflict output.
+    let tight = resolve_applicable_lessons(
+        &store,
+        &LessonQuery {
+            symptom_or_query: "billing rounding".to_string(),
+            target_scopes: vec![
+                "./src//billing/charge.rs".to_string(),
+                "src/billing/charge.rs".to_string(),
+            ],
+            current_revision: Some("rev-1".to_string()),
+            max_results: 1,
+            max_capsule_bytes: 8_192,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(tight.selected.len(), 1);
+    assert_eq!(
+        tight.selected[0].relevance_score, 21,
+        "repeated applicability_scope entries must not multiply relevance_score (10 scope + 8 terms + 3 measured = 21)"
+    );
+    assert!(
+        tight.conflicts.iter().any(|c| {
+            c.shared_scope == "src/billing"
+                && c.entry_ids == vec!["L_BILLING_A".to_string(), "L_BILLING_B".to_string()]
+        }),
+        "tight budget (max_results=1) must preserve pre-truncation conflict with deduplicated entry_ids, got {:?}",
+        tight.conflicts
+    );
+}
+
+#[test]
 fn issue_2493_repro_empty_used_ids_stays_unattributed() {
     let (temp, store) = fixture();
 

@@ -1,3 +1,8 @@
+## Pre-Commit Evidence Applicability, Custody, and Profile Non-Conflation Boundaries (#2526)
+
+- **No stale or staged-split completion bypass (`src/decapod/core/completion_evidence.rs`, `src/decapod/core/observability_projections/validation_plan.rs`)**: Pre-commit edits, staged-vs-unstaged (`MM`) Git index splits, tampered false-success receipts (`FORGED_VALIDATION_RECEIPT`), failed or zero-assertion checks (`VALIDATION_RECEIPT_FAILED`, `ZERO_ASSERTION_SUITE`), partial observations (`incomplete`), changed check requirements (`altered`), and drifted test dependencies or evaluation oracles all fail closed while preserving immutable historical evidence separately from current applicability.
+- **Single-use custody, replay, and profile integrity (`src/decapod/core/action_admission.rs`, `tests/working_state_evidence_applicability_2526.rs`)**: Replayed nonces, duplicate reconciliations, foreign-session reconciliation attempts, late previous-attempt generations, revoked or expired custody, and post-admission target scope drift fail closed (`StaleOrExpiredCustody` / `PostAdmissionMutation`), and cooperative host hook profiles (`CooperativeOnly`, `governed_ready = false`) never claim independently mediated enforcement (`ObservedHostMediated`, `GovernedVerified`).
+
 ## Strict First-Party Request Proof Non-Downgrade & Enrollment Custody Boundaries (#2499)
 
 - **No silent downgrade of first-party strict request proof (`src/decapod/core/cloud_client.rs`)**: `resolve_operational_session` refuses `DECAPOD_CLOUD_AUTH_SCHEME=bearer` fallback whenever `connector.requires_request_proof()` is true and treats `connector.requires_request_proof()` as strict DPoP so `https://api.decapodlabs.ai` sessions never silently drop to bearer-only transport.
@@ -1992,8 +1997,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a45fbdf1fb8e37081cfa24b022956e0a0853ec5ab65834e7f54cf712bc9e6d03`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (355 files)
+- Repository signal fingerprint: `eb35acee158d7c2c35db3d8b67201b22eb41bad312caa6d5f3bbf14e50bedb2b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (358 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -696,6 +696,83 @@
         "statement": "Workunit generation-fenced mutations have durable event snapshots before JSON publication; interrupted projection publication is explicitly recoverable without inventing current proof.",
         "status": "open"
       },
+      "history-recovery:0e529a82741d37af273c6a3b8e1346b6d7ba9091": {
+        "actor": "antigravity-decapod-2496",
+        "assessment": {
+          "base_commit": "65714c8f75bc9f54af26030882ff8e5669b88a44",
+          "disposition": "invalid_history",
+          "findings": [
+            {
+              "code": "GOVERNANCE_HISTORY_INVALID",
+              "commit": "c55a780cc563c72efae937c7ec451ff6eff5ea91",
+              "detail": "GOVERNANCE_PR_IDENTITY_CONFLICT: commit c55a780cc563c72efae937c7ec451ff6eff5ea91 belongs to a different PR",
+              "disposition": "invalid_history",
+              "obligation": "workstream_identity",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "Preserve the invalid commit and genuine prior evidence. Do not overwrite checkpoints or relabel provenance; inspect the affected obligation and reauthor in a fresh governed workspace if authentic historical evidence is unavailable.",
+              "tree": "1a1397b6be2669386131ad093ea59154cabc3dd6"
+            },
+            {
+              "code": "GOVERNANCE_HISTORY_INVALID",
+              "commit": "7dcfa7dd00650875509a9f7d45159a129c765f39",
+              "detail": "GOVERNANCE_PR_IDENTITY_CONFLICT: commit 7dcfa7dd00650875509a9f7d45159a129c765f39 changed identity inside an unaccepted lineage",
+              "disposition": "invalid_history",
+              "obligation": "workstream_identity",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "Preserve the invalid commit and genuine prior evidence. Do not overwrite checkpoints or relabel provenance; inspect the affected obligation and reauthor in a fresh governed workspace if authentic historical evidence is unavailable.",
+              "tree": "251884bf7f56f47f1a34dde4a229fc66c706bcc5"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "79637e067ea30cac218245171407b336a1e94784",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 79637e067ea30cac218245171407b336a1e94784 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:b2954c4b45aa1752381c80afeccb1780f99d9d5775d00a81b35ec641866e5a68",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "b5bd529115d4e2818430f9aad86b1219586ca3a3"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "0e529a82741d37af273c6a3b8e1346b6d7ba9091",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 0e529a82741d37af273c6a3b8e1346b6d7ba9091 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:c748c8ca4fd9ed634c9a1ca5d7e1d149af82bc4f57a5b6c246a33888a41f15cf",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "7a10608df3adc431c4c3be40f1bc6baafb304592"
+            }
+          ],
+          "head_commit": "0e529a82741d37af273c6a3b8e1346b6d7ba9091",
+          "history_proven": false,
+          "inspection_complete": true,
+          "publication_ready": false,
+          "schema": "decapod.checkpoint-history.v1",
+          "scope": "checkpoint_history",
+          "verified_commits": [
+            "a8cb8e8a39f88dce15ed861024841261a53fb543",
+            "ba2aa2b38e68dbab706b08b2b8956e3069d582f1",
+            "bb2f0b61fdc83662d0330326309cd99cfe76bc75",
+            "44431c6798181ee9783d3b8061bd9499485724dc"
+          ]
+        },
+        "authority": "current_task_custody_only",
+        "destination_base": "3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f",
+        "destination_change": "change_01MA1Y4R64QARQ9ETS1PPM7VV2",
+        "exception_authorized": false,
+        "exception_identity_assurance": "none",
+        "historical_proof": "not_proven",
+        "history_proven": false,
+        "policy_permits_exceptional_admission": false,
+        "reason": "Preserve original PR #2496 (0e529a82741d37af273c6a3b8e1346b6d7ba9091) history-gap observation: commits 79637e067 and 0e529a827 lacked contemporaneous .decapod/governance.json checkpoints (GOVERNANCE_CHECKPOINT_MISSING) and conflicted on .decapod/managed/.manifest.json against current master (PUBLICATION_MATERIAL_BASE_CHANGED). Reapply the reviewed documentation and SEMANTICS.md edits cleanly on current master with contemporaneous checkpoints and fresh independent validation.",
+        "recovery": "reauthor_and_obtain_fresh_proof",
+        "schema": "decapod.history-recovery.v1",
+        "source_commit": "0e529a82741d37af273c6a3b8e1346b6d7ba9091",
+        "source_governance_blob": "dd27b54aa38e9211931a6b3d375fa8eb134f0dd4",
+        "source_tree": "7a10608df3adc431c4c3be40f1bc6baafb304592"
+      },
       "history-recovery:97f56f7c946281b1cc6d3a310920de04ba0d0c27": {
         "actor": "codex-issue-iteration",
         "assessment": {
@@ -1082,197 +1159,221 @@
     }
   },
   "change": {
-    "id": "change_01MA417M2SSWW6VBKW19SRXYWP",
+    "id": "change_01MA415R551AHYJ59F1RJJ37J6",
     "base_commit": "20085bec8a6f9f59a52fe4d1cb2ee81ffc63b261",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-collapse-20-prs-master": {
-      "statement": "Collapsed all 20 validated branches (#2497, #2067, #875, #2248, #2176, #2044, #1896, #1895, #2037, #1369, #1378, #2048, #1630, #880, #779, #1052, #1379, #1888, #1399, #1859) via --no-ff merges preserving full commit and checkpoint history, unified mod.rs and living specs, and verified cargo fmt, clippy -D warnings, and all 20 integration test suites",
-      "falsifier": "Any failure in cargo fmt, clippy -D warnings, any of the 20 integration suites, verify-checkpoints, pre-build-validate.sh, or full GitHub Actions / decapod validate readiness",
+    "ci-musl-timeout-step1-2487": {
+      "statement": "Admitting MUSL_TIMEOUT_WORKFLOW_DIGEST in readiness_profile::reviewed_next_hop_workflow_digests and SourceInventory::consumer_proof binds only the exact Step-2 patch raising musl-publication timeout-minutes from 20 to 40 on .github/workflows/ci.yml, preserves ConsumerProof::Separate and every required obligation key/kind/role unchanged, and rejects applying that digest to any other workflow path.",
+      "falsifier": "The Step-2 fixture patch fails to apply cleanly to current .github/workflows/ci.yml or yields a different SHA-256; any line other than musl-publication timeout-minutes changes; any required check obligation is dropped, altered, or loses ConsumerProof::Separate; or MUSL_TIMEOUT_WORKFLOW_DIGEST is accepted for another workflow path.",
       "status": "supported",
       "proof_refs": [
-        "tests/branch_readiness_proof_1052.rs",
-        "tests/claim_conflict_coordination_2048.rs",
-        "tests/cloud_noninteractive_ssh_auth_2497.rs",
-        "tests/derived_release_archive_parity_1399.rs"
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/fixtures/ci_musl_timeout_2487.patch",
+        "tests/source_ci_profile_policy.rs"
+      ]
+    },
+    "claim:bounded-coordination-conformance-2523": {
+      "statement": "Under contention and tight retrieval budgets, exclusive claim conflicts preserve incumbent custody while guiding toward independently claimable complementary work without starvation; duplicate or repetitious guidance cannot crowd out conflicts or settle uncertain advice; and current proof credit requires exact candidate, valid dependency bindings, and composed shared-invariant validation.",
+      "falsifier": "A conflicting claim steals custody or deadlocks without bounded recovery, duplicate references suppress a relevant conflict or penalize unused entries, or two locally valid effects violating a shared invariant or disputed/missing dependency earn current readiness.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/coordination_contention_conformance_2523.rs",
+        "tests/obligation_ledger_tests.rs",
+        "tests/unit/plugins/knowledge_tests.rs"
+      ]
+    },
+    "claim:dpop-full-payload-session-binding-2041": {
+      "statement": "Every Decapod DeviceDpopSigner and ContainerBrokerDpopSigner proof emitted through Dactyl binds RFC 9449 claims (htm, htu, ath, iat, jti, nonce, aud) plus version-1 decapod_req (target_sha256 covering canonical target+query, body_sha256 covering exact serialized request bytes, and immutable repository scope) and verifies deterministically with bounded replay protection.",
+      "falsifier": "Any mutated or truncated request body byte, altered HTTP method/path/query, mismatched session ath, wrong device key jkt, replayed jti, expired iat, or unsupported decapod_req version verifies as valid or emits an unbound proof under strict integrity.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/cloud_dpop.rs",
+        "tests/cloud_dpop_full_payload_2041.rs",
+        "tests/unit/core/cloud_dpop_tests.rs"
+      ]
+    },
+    "claim:dpop-least-authority-no-downgrade-2041": {
+      "statement": "Decapod's local DeviceDpopSigner, host ContainerSignerPolicy broker, and Dactyl transport handoff enforce exact origin, repository scope, and active session ath binding fail-closed before network I/O without silent fallback to unsigned Bearer or local SQLite, while preserving first-login PKCE/OAuth bootstrap and non-first-party compatibility.",
+      "falsifier": "A signer signs a foreign origin, swapped repository scope, or substituted session ath; missing device key or DECAPOD_CLOUD_AUTH_SCHEME=bearer silently downgrades FIRST_PARTY_CLOUD_ORIGIN or a DPoP session; or first-login bootstrap/local SQLite flows break.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/cloud_proof.rs",
+        "src/decapod/core/container_signer.rs",
+        "src/decapod/core/dactyl.rs",
+        "tests/cloud_dpop_full_payload_2041.rs"
+      ]
+    },
+    "claim:hosted-runner-capacity-retry": {
+      "statement": "GitHub Actions preflight polling retries a terminal non-success workflow run only when every non-success non-skipped job is an unacquired hosted-runner cancellation (runner_id=0/null, empty runner_name, 0 steps, non-self-hosted), enforces bounded max retries with backoff and exact source/target rechecks, persists full attempt custody, and fails closed with HOSTED_RUNNER_CAPACITY_EXHAUSTED when exhausted or immediately on genuine failures and post-acquisition cancellations without weakening any required check.",
+      "falsifier": "An acquired job that ran >=1 step or failed/cancelled, a mixed failure containing any real test failure, or an exhausted capacity retry budget is misclassified as capacity retryable or admitted as publication_ready; or a rerun mutates candidate SHA, skips macOS Golden Vectors, or runs without sealed authorization.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/external_action.rs",
+        "src/decapod/core/snapshot_provider/automatic/tests.rs",
+        "src/decapod/core/snapshot_provider/read_authorization.rs",
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
+    },
+    "claim:path-scoped-guidance-conformance-2522": {
+      "statement": "Bounded context and scoped guidance normalize reads, proposed edits, renames, observed edits, nested cwd, and worktree paths; return current adopted rules with relevant conflicts, exact provenance, and omitted/unknown coverage; refuse repeated-path or prior-summary adoption/inflation, traversal, symlink escapes, ambiguous globs, unrelated scopes, and stale guidance after version change or context renewal.",
+      "falsifier": "An omitted, conflicting, stale, sibling-prefix, traversal, symlink-escape, or repeated-path guidance regression passes retrieval or renewal without explicit conflict/omission disclosure or affected-only recheck.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/plugins/aptitude.rs",
+        "tests/path_scoped_guidance_conformance_2522.rs",
+        "tests/unit/core/docs_tests.rs",
+        "tests/unit/plugins/knowledge_tests.rs"
+      ]
+    },
+    "claim:working-state-applicability-conformance-2526": {
+      "statement": "Pre-commit working-state changes, staged/unstaged index splits, cross-session uncertain-acknowledgment reconciliation, and historical-vs-current applicability controls fail closed while preserving historical evidence (#2526).",
+      "falsifier": "Any unstaged edit, staged/unstaged MM split, tampered/failed receipt, foreign-session/replay/revoked custody claim, or cooperative-only profile passes as current governed readiness.",
+      "status": "supported",
+      "proof_refs": [
+        "cargo test --lib core::completion_evidence::tests (9/9 pass)",
+        "cargo test --test working_state_evidence_applicability_2526 (2/2 pass)"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-collapse-01-2502",
-      "summary": "Merge PR #2502: feat(cloud) non-interactive SSH challenge-response and seat-scoped token auth (#2497)",
-      "input_digest": "sha256:6b69906c33fc1077c5fba2389ed7f182b723d7e4ad722782501614f341014b3e"
+      "id": "cp-2522-path-scoped-guidance",
+      "summary": "Verify and harden path-scoped guidance through edits, conflicts, hostile paths, and context renewal (#2522)",
+      "input_digest": "sha256:a5534428f9e0ab18d77e39971f41fc14a2967cf9c9f1bc2586592bd2387dff8c",
+      "proof_refs": [
+        "tests/path_scoped_guidance_conformance_2522.rs",
+        "tests/unit/core/docs_tests.rs",
+        "tests/unit/plugins/knowledge_tests.rs"
+      ]
     },
     {
-      "id": "chk-collapse-02-2504",
-      "summary": "Merge PR #2504: fix(cloud) preserve typed resource contention through released cloud todo claim (#2067)",
-      "input_digest": "sha256:4b357f3f4c6d5eac7208d1351c54a428846abf5c79673fd3f148c3ed008733d8"
+      "id": "cp-2523-coordination-contention",
+      "summary": "Exercise bounded shared context, complementary task claims under contention, and dependency/invariant proof credit (#2523)",
+      "input_digest": "sha256:0fa31546895e123f86dc53aa368eb14ad40345d52cba43e3726f6a0701bcef5e",
+      "proof_refs": [
+        "tests/coordination_contention_conformance_2523.rs",
+        "tests/obligation_ledger_tests.rs"
+      ]
     },
     {
-      "id": "chk-collapse-03-2515",
-      "summary": "Merge PR #2515: feat(todo) actionable claim-conflict UX diagnostics and lease recovery (#2048)",
-      "input_digest": "sha256:3813434dd1a40050251833f8ce2d5a1dbffe82e0d88b984d4a1f80fdcd647824"
+      "id": "cp-2526-working-state-applicability",
+      "summary": "Fixed porcelain leading-space truncation and staged/unstaged Git index binding in completion_evidence.rs; added #2526 working-state applicability, cross-session reconciliation, and historical-vs-current control suites; updated living specs.",
+      "input_digest": "sha256:3721cc4aab283e633c435827975fd2324e9af6d29baff7af4d5de2211b8586f7",
+      "proof_refs": [
+        "cargo test --lib core::completion_evidence::tests (9/9 pass)",
+        "cargo test --test working_state_evidence_applicability_2526 (2/2 pass)"
+      ]
     },
     {
-      "id": "chk-collapse-04-2505",
-      "summary": "Merge PR #2505: feat(harness) versioned discovery matrix, conflict-safe manifest packaging & host-switch (#875)",
-      "input_digest": "sha256:4bc7e3aefec6953ff56314bfe363813c59c2e97476e7a89438f4947b3387e846"
+      "id": "cp-merge-origin-master-76357c16a",
+      "summary": "Reconciled origin/master 76357c16a (v0.194.2, #2499 strict-proof account DPoP, #2510 docs) with #2522/#2523/#2526 branch via non-ff merge and refreshed v0.194.2 managed projections.",
+      "input_digest": "sha256:e50be38cd38b54025eab20dd740dd77e29c69b1b1193ce649ce287ef08997c0b",
+      "proof_refs": [
+        "decapod govern artifacts reconcile-merge",
+        "decapod rpc --op specs.refresh"
+      ]
     },
     {
-      "id": "chk-collapse-05-2506",
-      "summary": "Merge PR #2506: fix(ci) require full GitHub Actions verdict before source merge (#2248)",
-      "input_digest": "sha256:f58491a6fe180018df6c0165c73a55f0e8e656a673903a3a0b4bb5f3c987a541"
+      "id": "cp-merge-stack-2525-2069-2041-2487",
+      "summary": "Stacked PR #2525 (#2069, #2041, #2487) onto #2522/#2523/#2526 + origin/master 76357c16a (v0.194.2, #2499, #2510) preserving full commit history; composed #2499 and #2041 DPoP signing in cloud_client.rs; verified 526/526 tests, cargo fmt --check, and cargo clippy --lib --tests -- -D warnings; refreshed v0.194.2 specs and bound all 4 canonical spec reviews.",
+      "input_digest": "sha256:aa795321e9c8b653244f48fc4c95f6e3e2ccf097997469988c669b7a9eb0a1e5",
+      "proof_refs": [
+        "cargo clippy --lib --tests -- -D warnings (0 warnings)",
+        "cargo fmt --check (pass)",
+        "cargo test --lib (434/434 pass) + 7 integration suites (92/92 pass)"
+      ]
     },
     {
-      "id": "chk-collapse-06-2507",
-      "summary": "Merge PR #2507: feat(cloud) backend selection continuity and provenance-bound idempotent cutover (#2176)",
-      "input_digest": "sha256:84e49bb2c0594005bab0465f80d6d977835319ef2c686cdbc1af208d48a431d8"
+      "id": "cp-reconcile-master-v01960-504c34d25",
+      "summary": "Reconciled origin/master 504c34d25 (v0.196.0) into PR #2533 preserving full commit history; merged #2492/#2493/#2048/aebdae5cf/49d5d62f1 cleanly with #2522/#2523/#2526; verified cargo fmt --check, cargo clippy -D warnings (0 warnings), 68/68 targeted unit tests, and 10/10 integration conformance tests (#2048/#2522/#2523/#2526); refreshed living specs and manifest.",
+      "input_digest": "sha256:91fcdb942c62d481dfa877f09b057c13971b356fae139d00e46e69bb5c107ec0",
+      "proof_refs": [
+        "cargo clippy --lib --test claim_conflict_coordination_2048 --test coordination_contention_conformance_2523 --test path_scoped_guidance_conformance_2522 --test working_state_evidence_applicability_2526 -- -D warnings (0 warnings)",
+        "cargo fmt --check (pass)",
+        "cargo test --lib (57 core + 11 #2493/#2522 unit tests pass) + 4 conformance suites (10/10 pass)"
+      ]
     },
     {
-      "id": "chk-collapse-07-2508",
-      "summary": "Merge PR #2508: feat(security) protected remote delivery anti-bypass qualification (#2044)",
-      "input_digest": "sha256:dcfdf9d2842b3a4b32606805335efd1f9ab909b1d5031be4106916424feaa5fd"
+      "id": "cp-rebind-spec-reviews-v01960-504c34d25",
+      "summary": "Rebind canonical living-spec reviews post-merge against origin/master v0.196.0 (504c34d25).",
+      "input_digest": "sha256:ec58b5089db7bec395ad5640520a3a5732e8e6339f38fe32599a86a5dafba301",
+      "proof_refs": [
+        "specs.refresh + review-spec bound for ARCHITECTURE.md, INTERFACES.md, OPERATIONS.md, SECURITY.md"
+      ]
     },
     {
-      "id": "chk-collapse-08-2509",
-      "summary": "Merge PR #2509: feat(cloud) zero-setup authorized contributor clone-and-prompt discovery (#1896)",
-      "input_digest": "sha256:0b44fc384a43c7ca4cc901c4158a01a090439b956b9c4057dc82df71724d984f"
+      "id": "cp-crate-include-and-v01960-projections",
+      "summary": "Move crate packaging from ignored [workspace].exclude to explicit [package].include allowlist (3.8 MiB compressed, 0 media files, fixing crates.io 413 >10 MiB failure) and refresh v0.196.0 release projections in .manifest.json, Dockerfile.decapod, and living specs.",
+      "input_digest": "sha256:247fc0afc892480c013a13faf2bcb55731623acf81b91da1db609de433f6d6a6",
+      "proof_refs": [
+        "bash assets/tools/source_ci/pre-build-validate.sh (pass)",
+        "cargo package --no-verify --allow-dirty (454 files, 3.8 MiB compressed, 0 media files)"
+      ]
     },
     {
-      "id": "chk-collapse-09-2511",
-      "summary": "Merge PR #2511: feat(cloud) tenancy parity convergence proofs (#1895)",
-      "input_digest": "sha256:851e03c694f0c6bcfa14f3f1c4c546be76864b97111e927d6156f1ade6c8ca8b"
+      "id": "cp-rebind-specs-after-crate-include",
+      "summary": "Rebind canonical living-spec reviews after Cargo.toml [package].include fix and v0.196.0 projection refresh.",
+      "input_digest": "sha256:45e08acec2975e9eb66ff16ffaac4b03ed2f1b25929387939bc3fb1f82b966d1",
+      "proof_refs": [
+        "review-spec bound for ARCHITECTURE.md, INTERFACES.md, OPERATIONS.md, SECURITY.md"
+      ]
     },
     {
-      "id": "chk-collapse-10-2512",
-      "summary": "Merge PR #2512: feat(cloud) credential-gated Cloud E2E smoke check and zero-SQLite verifier (#2037)",
-      "input_digest": "sha256:38c04c527ead6073fce773a53a9360cdca9330f9f23fd8d3c8597c40f9ea02e4"
+      "id": "cp-musl-40m-and-reviewed-sources-digest",
+      "summary": "Activate Step-2 #2487 musl-publication 40m timeout in .github/workflows/ci.yml (sha256:35d8a88d...) and reconcile proof.required_profile.reviewed_sources_digest in .decapod/config.toml for Cargo.toml [package].include and ci.yml.",
+      "input_digest": "sha256:79a45942423c84a202a4fabfc35f06f306aae601cdb2367657fef6d8c8b1f308",
+      "proof_refs": [
+        "git apply tests/fixtures/ci_musl_timeout_2487.patch (sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6)",
+        "reviewed_sources_digest verified byte-for-byte (sha256:4ea0d32fd0b2f51a9dbae7dd94f267b1e553b74f6601d30f2d615bf65f8e3f74)"
+      ]
     },
     {
-      "id": "chk-collapse-11-2513",
-      "summary": "Merge PR #2513: feat(cloud) source-bound Cloud routing 1:1 parity matrix and Supabase conformance (#1369)",
-      "input_digest": "sha256:2f5710e7d2593ae75c3e33578f5cc38e74dc3aa853c581025b59d4bee820a86f"
+      "id": "cp-rebind-specs-musl-40m",
+      "summary": "Rebind canonical living-spec reviews after #2487 Step-2 musl 40m timeout and reviewed_sources_digest reconciliation.",
+      "input_digest": "sha256:0ee0fb5ad17576e1a6c49f08f67e668a1eb73cc135b2154bae8bbab473a41ebd",
+      "proof_refs": [
+        "review-spec bound for ARCHITECTURE.md, INTERFACES.md, OPERATIONS.md, SECURITY.md"
+      ]
     },
     {
-      "id": "chk-collapse-12-2514",
-      "summary": "Merge PR #2514: feat(cloud) protected hosted Supabase service and connection-mode verifier (#1378)",
-      "input_digest": "sha256:18b27800c21057ce2193ef55837fbcf8125a8d1425fbb4d1ec732970cdd39d6e"
+      "id": "cp-reconcile-v01950-controller-contract",
+      "summary": "Keep .github/workflows/ci.yml at origin/master digest (v0.195.0 does not yet include #2487 MUSL_TIMEOUT_WORKFLOW_DIGEST; Step-2 activates once v0.196.x publishes) and reconcile reviewed_sources_digest for Cargo.toml [package].include (3.8 MiB).",
+      "input_digest": "sha256:065d880a731ad51d3ae4a0b1f61d1bf92138952f1dd494646cc1f901f9ea44c6",
+      "proof_refs": [
+        "reviewed_sources_digest sha256:21aca1eca457c9cdc841dadbb0ad9124f90ff120871808a9ff3b4bedc3a3fc03"
+      ]
     },
     {
-      "id": "chk-collapse-13-2516",
-      "summary": "Merge PR #2516: feat(storage) compaction growth bounds, migration parity, and lossless replay (#1630)",
-      "input_digest": "sha256:4a9e990fb4041edbce705c01693028b25a21d155e26b45ed8935017fa05fabf2"
+      "id": "cp-rebind-specs-v01950-contract",
+      "summary": "Rebind canonical living-spec reviews for Cargo.toml allowlist under v0.195.0.",
+      "input_digest": "sha256:6b92441ce5d022726e807c084e1998063750b3dd94eb79010f4bba1485a87e33",
+      "proof_refs": [
+        "review-spec bound for ARCHITECTURE.md, INTERFACES.md, OPERATIONS.md, SECURITY.md"
+      ]
     },
     {
-      "id": "chk-collapse-14-2517",
-      "summary": "Merge PR #2517: feat(harness) host-activation matrix and honest unsupported-enforcement verifier (#880)",
-      "input_digest": "sha256:fb19d861c71b350ae059dc2b3e2744b78c10dd024f3adf76567f43fe778028c4"
+      "id": "cp-bazel-lockfile-for-cargo-include",
+      "summary": "Update MODULE.bazel.lock via bazel mod deps --lockfile_mode=update for Cargo.toml [package].include and reconcile reviewed_sources_digest.",
+      "input_digest": "sha256:cc00d336646cc6e5ee7809ce02a2179c2452f11f57de327cf71c34ec11e7dace",
+      "proof_refs": [
+        "bazel mod deps --lockfile_mode=update (1 line updated in MODULE.bazel.lock)",
+        "reviewed_sources_digest sha256:c3a65574e03eea7e0e12d45a30e4a428dbf8f8569d5439db1ca58d646c80ef92"
+      ]
     },
     {
-      "id": "chk-collapse-15-2518",
-      "summary": "Merge PR #2518: feat(validate) Buildkite-vs-native full-suite parity and CI-only selector verifier (#779)",
-      "input_digest": "sha256:4156a016552923b44d047f5178244a238fc4cbe6ae54890fc9370bc38efdd444"
-    },
-    {
-      "id": "chk-collapse-16-2519",
-      "summary": "Merge PR #2519: feat(validate) exact current-branch readiness proof and four-question admission (#1052)",
-      "input_digest": "sha256:33a5771fd3210f72a528c569f5d89c535aa19f6e616748626b21e861ea24e6c0"
-    },
-    {
-      "id": "chk-collapse-17-2520",
-      "summary": "Merge PR #2520: feat(cloud) containerized workspace custody and relay-scope isolation verifier (#1379)",
-      "input_digest": "sha256:dc6595329c426db09b3e889ea43d218c53af6b630a01bb0c4990af291e05c53e"
-    },
-    {
-      "id": "chk-collapse-18-2524",
-      "summary": "Merge PR #2524: feat(harness) Claude Code activation pilot verifier and redacted telemetry guard (#1888)",
-      "input_digest": "sha256:888fa37da39d9a96001cd94f540e117b9fd19c0b18ac45a9e5025ac61a53b691"
-    },
-    {
-      "id": "chk-collapse-19-2527",
-      "summary": "Merge PR #2527: feat(release) derived release candidate four-platform archive parity verifier (#1399)",
-      "input_digest": "sha256:e42dea463c113ea8769e58733fb70b4ddab1fff32c62844d94c463a2adaf8fdf"
-    },
-    {
-      "id": "chk-collapse-20-1859",
-      "summary": "Merge #1859: feat(cloud) Dactyl pilot sign-in routing and tenancy isolation verifier (#1859)",
-      "input_digest": "sha256:789b125a8bfae9d936a551080617a885980f7b2a8c94da7137fa201df890532d"
-    },
-    {
-      "id": "chk-collapse-20-final",
-      "summary": "Unify living specs, refresh projections, and rebind canonical spec reviews for collapsed 20-PR master candidate",
-      "input_digest": "sha256:f84bf81e1a2777cda0bda9b53d402536e3e180ab269d11a0c95bba0767370868"
-    },
-    {
-      "id": "chk-reconcile-master-0abd212d9",
-      "summary": "Reconcile origin/master (#2528, 0abd212d9) into collapsed 20-PR master candidate preserving all 43 prior commits",
-      "input_digest": "sha256:4fcad5d57f54998cd7470ba4e0d7b20b2b559db29cc5a5ba0d5a7e0c0b90fb23"
-    },
-    {
-      "id": "chk-rebind-specs-post-0abd212d9",
-      "summary": "Rebind canonical spec reviews against post-merge diff after reconciling origin/master (#2528)",
-      "input_digest": "sha256:a7009b8e47f0f2f39337735013cb305958504f2d53743738b79b2b1d9a407af0"
-    },
-    {
-      "id": "chk_reconcile_v01942_39eb5e3",
-      "summary": "Reconcile origin/master 39eb5e312 (chore: release v0.194.2) cleanly into collapsed 20-PR branch",
-      "input_digest": "sha256:b8ba612bd530d4eca053026f115f3176ed8759a726b322a87a4d285444315ef9"
-    },
-    {
-      "id": "chk_v01942_projections_and_spec_reviews",
-      "summary": "Refresh v0.194.2 managed projections and rebind canonical living-spec reviews after origin/master v0.194.2 merge",
-      "input_digest": "sha256:72b6f097647b8ae49ba99029d3004b80a9d369cca2c60c3392a2f4fbdf9320d7"
-    },
-    {
-      "id": "chk_merge_pr2525_9e9dce7",
-      "summary": "Merge PR #2525 (#2069 macOS runner capacity retry, #2041 full-payload DPoP, #2487 musl 40m timeout) preserving all 29 commits",
-      "input_digest": "sha256:71126eda63dbffa1f608519662ffb2e929abc49547c0cb5cf9a6c87dcee83d70"
-    },
-    {
-      "id": "chk_reconcile_pr2510_and_rebind_2525",
-      "summary": "Reconcile origin/master 76357c16a (PR #2510) and rebind canonical spec reviews for consolidated 21-PR branch including #2525",
-      "input_digest": "sha256:6565ff885ffd975b87c72f1a6c53d05151c6e8c0cb4cddb5d88eaf212016d760"
-    },
-    {
-      "id": "chk_rebind_post_merge_2525_2510",
-      "summary": "Rebind canonical living-spec reviews to post-merge diff fingerprint after PR #2525 and origin/master #2510",
-      "input_digest": "sha256:e714d8938ab5a7e842f485c3b14aa4946f7525c9e57933b185ec3606c65bdad4"
-    },
-    {
-      "id": "chk_fix_cloud_client_2499_2041",
-      "summary": "Preserve #2499 strict DPoP cold-start enrollment when DECAPOD_CLOUD_AUTH_SCHEME=bearer is set on requires_request_proof connector alongside #2041",
-      "input_digest": "sha256:cb741138a8caa76bf3657a99153af9830850b2147bbc27af26ecbbcbe7804b33"
-    },
-    {
-      "id": "chk_reconcile_pr2501_2d7c892",
-      "summary": "Reconcile origin/master 2d7c89260 (PR #2501) cleanly into consolidated PR #2531",
-      "input_digest": "sha256:9a61a183f3d6cc507e845059431de0c03b98b82c6816da4f329a6abda27dff2b"
-    },
-    {
-      "id": "chk_rebind_post_2501_2d7c892",
-      "summary": "Rebind canonical living-spec reviews post-merge against origin/master 2d7c89260 (#2501)",
-      "input_digest": "sha256:30ef10f7e6bddea1bf15eb85274ba88d4773adae1fbad1182c85e2faa0f7813c"
-    },
-    {
-      "id": "chk_reconcile_v01950_31083de",
-      "summary": "Reconcile origin/master 31083de1d (v0.195.0) and refresh managed projections to v0.195.0",
-      "input_digest": "sha256:23d174743846dc7eee875e920fdcee30bd625f664182179c99adc6b7b2c23933"
-    },
-    {
-      "id": "chk_rebind_post_v01950_31083de",
-      "summary": "Rebind canonical living-spec reviews post-merge against origin/master v0.195.0 (31083de1d)",
-      "input_digest": "sha256:3441047d2978334294cd4f468584ba6186433fab0804edccabff6bb6e8737729"
-    },
-    {
-      "id": "chk_bound_claim_conflict_scan_todo",
-      "summary": "Bound load_exclusive_claim_conflict_context scan to O(1) aggregate count + LIMIT 32 with zero-dep fast path in todo.rs",
-      "input_digest": "sha256:b530079e83c3aa93eacc03cff9f789b3d25f44abd1ce6c5dc88fd57ff41943ef"
+      "id": "cp-rebind-specs-bazel-lockfile",
+      "summary": "Rebind canonical living-spec reviews after MODULE.bazel.lock update.",
+      "input_digest": "sha256:3a45d89ec2b11163577dde402ade3569e7663b022cb4f9313acfd7d601c56063",
+      "proof_refs": [
+        "review-spec bound for ARCHITECTURE.md, INTERFACES.md, OPERATIONS.md, SECURITY.md"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MA417M2SSWW6VBKW19SRXYWP": {
+    "intent:change_01MA415R551AHYJ59F1RJJ37J6": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1282,14 +1383,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA417M2SSWW6VBKW19SRXYWP",
+      "id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Collapse all 20 validated feature/fix PR branches into one master-ready PR preserving full commit history",
-      "refined_intent": "Collapse all 20 validated feature/fix PR branches into one master-ready PR preserving full commit history",
+      "raw_intent": "Stack conformance suites #2522, #2523, and #2526 into single history-preserving PR",
+      "refined_intent": "Stack conformance suites #2522, #2523, and #2526 into single history-preserving PR",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1302,9 +1403,11 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Collapse all 20 validated feature/fix PR branches into one master-ready PR preserving full commit history",
+      "intent": "Qualify and harden path-scoped guidance through edits and context renewal (#2522), bounded shared context and complementary task claims under contention (#2523), and pre-commit working-state evidence applicability and operation identity across sessions (#2526) in three atomic checkpointed commits.",
       "phases": [],
       "proof_hooks": [
+        "cargo fmt --check",
+        "cargo clippy --lib --tests -- -D warnings",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
@@ -1312,138 +1415,324 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind after bounding exclusive claim-conflict scan in todo.rs to prevent write-lock starvation under large workloads",
-          "reviewed_code_fingerprint": "a45fbdf1fb8e37081cfa24b022956e0a0853ec5ab65834e7f54cf712bc9e6d03",
-          "reviewed_diff_fingerprint": "d63d833476065ccbf9acdf8451c50aa717cef334330885523cd58b5e7e9b84dc",
-          "spec_material_hash": "6be765d848cd3067699c8be76a78908edf533fba31477fdb0653e921641655ae"
+          "reason": "Rebind canonical living architecture spec after MODULE.bazel.lock update for Cargo.toml allowlist.",
+          "reviewed_code_fingerprint": "eb35acee158d7c2c35db3d8b67201b22eb41bad312caa6d5f3bbf14e50bedb2b",
+          "reviewed_diff_fingerprint": "fe57af2cd285454fff69db565933fdaa10b8b51b8b10dc89f52d98b8f7c49c8a",
+          "spec_material_hash": "5a8ae4b6634508acb47c576f31103bc1c30d625c9f5e6f7b472bda79024dca14"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind after bounding exclusive claim-conflict scan in todo.rs to prevent write-lock starvation under large workloads",
-          "reviewed_code_fingerprint": "a45fbdf1fb8e37081cfa24b022956e0a0853ec5ab65834e7f54cf712bc9e6d03",
-          "reviewed_diff_fingerprint": "d63d833476065ccbf9acdf8451c50aa717cef334330885523cd58b5e7e9b84dc",
-          "spec_material_hash": "68291e851505f8112aa035d0ef951588326afaff5d152460bfb4fb2a26355f65"
+          "reason": "Rebind canonical living interfaces spec after MODULE.bazel.lock update for Cargo.toml allowlist.",
+          "reviewed_code_fingerprint": "eb35acee158d7c2c35db3d8b67201b22eb41bad312caa6d5f3bbf14e50bedb2b",
+          "reviewed_diff_fingerprint": "fe57af2cd285454fff69db565933fdaa10b8b51b8b10dc89f52d98b8f7c49c8a",
+          "spec_material_hash": "44e244dd8bb0c2249d260fc0036a6de632b1d61d71b2460d9d60557fd0550a92"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebind after bounding exclusive claim-conflict scan in todo.rs to prevent write-lock starvation under large workloads",
-          "reviewed_code_fingerprint": "a45fbdf1fb8e37081cfa24b022956e0a0853ec5ab65834e7f54cf712bc9e6d03",
-          "reviewed_diff_fingerprint": "d63d833476065ccbf9acdf8451c50aa717cef334330885523cd58b5e7e9b84dc",
-          "spec_material_hash": "b9e160d25cb3c2584e50a222e3af24c54f92a26fe671fa0d5818ab5336c95eed"
+          "reason": "Rebind canonical living operations spec after MODULE.bazel.lock update for Cargo.toml allowlist.",
+          "reviewed_code_fingerprint": "eb35acee158d7c2c35db3d8b67201b22eb41bad312caa6d5f3bbf14e50bedb2b",
+          "reviewed_diff_fingerprint": "fe57af2cd285454fff69db565933fdaa10b8b51b8b10dc89f52d98b8f7c49c8a",
+          "spec_material_hash": "082576f75a9f2b2573c6fe4f126ed0e49398fdcf0655a1e8410d3a2f947a3b15"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind after bounding exclusive claim-conflict scan in todo.rs to prevent write-lock starvation under large workloads",
-          "reviewed_code_fingerprint": "a45fbdf1fb8e37081cfa24b022956e0a0853ec5ab65834e7f54cf712bc9e6d03",
-          "reviewed_diff_fingerprint": "d63d833476065ccbf9acdf8451c50aa717cef334330885523cd58b5e7e9b84dc",
-          "spec_material_hash": "83b3f506ee736764cc3bdcd3c11e91abecdf74e0a917f25dbab3ff07639ded57"
+          "reason": "Rebind canonical living security spec after MODULE.bazel.lock update for Cargo.toml allowlist.",
+          "reviewed_code_fingerprint": "eb35acee158d7c2c35db3d8b67201b22eb41bad312caa6d5f3bbf14e50bedb2b",
+          "reviewed_diff_fingerprint": "fe57af2cd285454fff69db565933fdaa10b8b51b8b10dc89f52d98b8f7c49c8a",
+          "spec_material_hash": "c9b73836cf385c4f663a2349e4c8ede18fb0d4d139650eca296fca4adf74f215"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Collapse all 20 validated feature/fix PR branches into one master-ready PR preserving full commit history",
+      "title": "Stack conformance suites #2522, #2523, and #2526 into single history-preserving PR",
       "todo_ids": [
-        "feat_01ma40nce7pr0666"
+        "fend_01ma40hv8m6pdrq4"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797620600Z"
+      "updated_at": "1797634677Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4567c0cbc639724b8c450dda1ac5d046bc80b361fa162c42604643d3306dca1d",
+      "artifact_hash": "sha256:95c666b33d44548d5ccba95ce951b96255239d2a6142b911192a2a61c9964213",
       "checks": [
         {
-          "name": "cargo_fmt_all",
+          "name": "cargo-clippy",
           "status": "passed"
         },
         {
-          "name": "cargo_test_all_20_suites",
+          "name": "cargo-fmt-check",
           "status": "passed"
         },
         {
-          "name": "clippy_lib_and_20_tests",
+          "name": "cargo_clippy_lib_tests_d_warnings",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "core_completion_evidence_tests",
+          "status": "passed"
+        },
+        {
+          "name": "issue-2522-e2e-conformance",
+          "status": "passed"
+        },
+        {
+          "name": "issue-2522-unit-tests",
+          "status": "passed"
+        },
+        {
+          "name": "issue-2523-adjacent-suites",
+          "status": "passed"
+        },
+        {
+          "name": "issue-2523-coordination-conformance",
+          "status": "passed"
+        },
+        {
+          "name": "superstack_unit_and_integration_526",
+          "status": "passed"
+        },
+        {
+          "name": "unit-and-conformance-tests",
+          "status": "passed"
+        },
+        {
+          "name": "working_state_evidence_applicability_2526",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "commit-2-2523",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA417M2SSWW6VBKW19SRXYWP",
+            "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA417M2SSWW6VBKW19SRXYWP",
+            "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MA417M88R62GYZRXTD1G5M8V",
+            "detail": "trajectory:branch_01MA415R9RNBCR8HVGBA187ERX",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MA417M2SSWW6VBKW19SRXYWP",
+            "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MA415R9RNBCR8HVGBA187ERX",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MA415R9RNBCR8HVGBA187ERX",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MA415R9RNBCR8HVGBA187ERX",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01MA415R9RNBCR8HVGBA187ERX",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MA417M88R62GYZRXTD1G5M8V": {
+          "branch_01MA415R9RNBCR8HVGBA187ERX": {
             "evidence_only": true,
-            "id": "branch_01MA417M88R62GYZRXTD1G5M8V",
-            "intent_id": "intent:change_01MA417M2SSWW6VBKW19SRXYWP",
+            "id": "branch_01MA415R9RNBCR8HVGBA187ERX",
+            "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "commit-1-2522",
+                "command": "cargo test --lib plugins::knowledge::tests && cargo test --lib plugins::aptitude::correction_convention_tests && cargo test --lib core::docs::tests && cargo test --test path_scoped_guidance_conformance_2522",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/mod.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/lib.rs",
-                  "src/decapod/core/mod.rs",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md"
+                  "src/decapod/plugins/knowledge.rs",
+                  "src/decapod/plugins/aptitude.rs",
+                  "src/decapod/core/docs.rs",
+                  "src/decapod/plugins/knowledge.rs",
+                  "src/decapod/plugins/aptitude.rs",
+                  "src/decapod/core/docs.rs",
+                  "tests/unit/plugins/knowledge_tests.rs",
+                  "tests/unit/core/docs_tests.rs",
+                  "tests/path_scoped_guidance_conformance_2522.rs",
+                  "Reproduced 4 baseline path-boundary/normalization/omission failures on origin/master (20085bec8); repaired knowledge.rs, aptitude.rs, docs.rs; verified 22/22 knowledge, 3/3 aptitude, 10/10 docs, and 1/1 real-binary path_scoped_guidance_conformance_2522."
                 ],
                 "proof_refs": [
-                  "cargo_fmt_all",
-                  "clippy_lib_and_20_tests",
-                  "cargo_test_all_20_suites"
+                  "issue-2522-unit-tests",
+                  "issue-2522-e2e-conformance"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "commit-2-2523",
+                "command": "cargo test --test coordination_contention_conformance_2523 && cargo test --test obligation_ledger_tests && cargo test --lib plugins::knowledge::tests && cargo test --lib core::trajectory::tests",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/obligation_ledger.rs",
+                  "src/decapod/core/trajectory.rs",
+                  "src/decapod/plugins/knowledge.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/obligation_ledger.rs",
+                  "src/decapod/core/trajectory.rs",
+                  "src/decapod/plugins/knowledge.rs",
+                  "tests/coordination_contention_conformance_2523.rs",
+                  "Reproduced 3 baseline coordination/dependency/crowding gaps; repaired todo.rs complementary_candidates, obligation_ledger.rs permutation-invariant missing/conflicting/defect invalidation, trajectory.rs non-lossy canonicalization, and knowledge.rs distinct-first budget ordering; verified 3/3 coordination_contention_conformance_2523, 18/18 obligation_ledger_tests, 22/22 knowledge, and 26/26 trajectory."
+                ],
+                "proof_refs": [
+                  "issue-2523-coordination-conformance",
+                  "issue-2523-adjacent-suites"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/core/completion_evidence.rs",
+                  "tests/unit/core/completion_evidence_tests.rs",
+                  "tests/working_state_evidence_applicability_2526.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md"
+                ],
+                "proof_refs": [
+                  "working_state_evidence_applicability_2526",
+                  "core_completion_evidence_tests",
+                  "cargo_fmt_check"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "src/decapod/core/cloud_client.rs",
+                  "tests/unit/core/docs_tests.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md"
+                ],
+                "proof_refs": [
+                  "superstack_unit_and_integration_526",
+                  "cargo_clippy_lib_tests_d_warnings",
+                  "cargo_fmt_check"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/core/obligation_ledger.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/trajectory.rs",
+                  "src/decapod/plugins/knowledge.rs",
+                  "tests/unit/plugins/knowledge_tests.rs"
+                ],
+                "proof_refs": [
+                  "cargo-fmt-check",
+                  "cargo-clippy",
+                  "unit-and-conformance-tests"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/mod.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/lib.rs"
+      "declared_commands": [
+        "cargo test --lib plugins::knowledge::tests && cargo test --lib plugins::aptitude::correction_convention_tests && cargo test --lib core::docs::tests && cargo test --test path_scoped_guidance_conformance_2522",
+        "cargo test --test coordination_contention_conformance_2523 && cargo test --test obligation_ledger_tests && cargo test --lib plugins::knowledge::tests && cargo test --lib core::trajectory::tests"
       ],
-      "intent_id": "intent:change_01MA417M2SSWW6VBKW19SRXYWP",
+      "destination": "pull request",
+      "evidence": [
+        "Reproduced 3 baseline coordination/dependency/crowding gaps; repaired todo.rs complementary_candidates, obligation_ledger.rs permutation-invariant missing/conflicting/defect invalidation, trajectory.rs non-lossy canonicalization, and knowledge.rs distinct-first budget ordering; verified 3/3 coordination_contention_conformance_2523, 18/18 obligation_ledger_tests, 22/22 knowledge, and 26/26 trajectory.",
+        "Reproduced 4 baseline path-boundary/normalization/omission failures on origin/master (20085bec8); repaired knowledge.rs, aptitude.rs, docs.rs; verified 22/22 knowledge, 3/3 aptitude, 10/10 docs, and 1/1 real-binary path_scoped_guidance_conformance_2522."
+      ],
+      "inspected_files": [
+        "src/decapod/core/docs.rs",
+        "src/decapod/core/obligation_ledger.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/trajectory.rs",
+        "src/decapod/plugins/aptitude.rs",
+        "src/decapod/plugins/knowledge.rs"
+      ],
+      "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
       "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/mod.rs"
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/completion_evidence.rs",
+        "src/decapod/core/docs.rs",
+        "src/decapod/core/obligation_ledger.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/trajectory.rs",
+        "src/decapod/plugins/aptitude.rs",
+        "src/decapod/plugins/knowledge.rs",
+        "tests/coordination_contention_conformance_2523.rs",
+        "tests/path_scoped_guidance_conformance_2522.rs",
+        "tests/unit/core/completion_evidence_tests.rs",
+        "tests/unit/core/docs_tests.rs",
+        "tests/unit/plugins/knowledge_tests.rs",
+        "tests/working_state_evidence_applicability_2526.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1451,10 +1740,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MA417M88R62GYZRXTD1G5M8V",
+      "run_id": "branch_01MA415R9RNBCR8HVGBA187ERX",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01ma40nce7pr0666",
+      "task_id": "fend_01ma40hv8m6pdrq4",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

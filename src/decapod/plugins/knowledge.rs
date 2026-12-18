@@ -495,17 +495,38 @@ pub fn resolve_context(
         validate_scope(&scope)?;
         scopes.insert(scope);
     }
-    for path in touched_paths.iter().take(64) {
-        let scope = format!("path:{path}");
-        if validate_scope(&scope).is_ok() {
-            let mut current = Path::new(path);
-            loop {
-                scopes.insert(format!("path:{}", current.to_string_lossy()));
-                let Some(parent) = current.parent().filter(|p| !p.as_os_str().is_empty()) else {
-                    break;
-                };
-                current = parent;
+    if touched_paths.len() > 64 {
+        *packet
+            .excluded
+            .entry("touched_path_budget_exceeded".into())
+            .or_default() += touched_paths.len() - 64;
+    }
+    let mut normalized_paths = BTreeSet::new();
+    let mut invalid_paths_by_reason: BTreeMap<&'static str, BTreeSet<String>> = BTreeMap::new();
+    for raw_path in touched_paths.iter().take(64) {
+        match normalize_repo_scoped_path(repo_root, raw_path) {
+            Ok(norm) => {
+                normalized_paths.insert(norm);
             }
+            Err(reason) => {
+                invalid_paths_by_reason
+                    .entry(reason)
+                    .or_default()
+                    .insert(raw_path.clone());
+            }
+        }
+    }
+    for (reason, distinct_invalid) in invalid_paths_by_reason {
+        *packet.excluded.entry(reason.into()).or_default() += distinct_invalid.len();
+    }
+    for path in &normalized_paths {
+        let mut current = Path::new(path.as_str());
+        loop {
+            scopes.insert(format!("path:{}", current.to_string_lossy()));
+            let Some(parent) = current.parent().filter(|p| !p.as_os_str().is_empty()) else {
+                break;
+            };
+            current = parent;
         }
     }
     let (
@@ -790,6 +811,7 @@ pub fn resolve_context(
             && !key.is_empty()
         {
             conflict_keys.push(format!("legacy:{canon_scope}:{key}"));
+            conflict_keys.push(format!("legacy_in_scope_merge_key:{key}"));
         } else if !entry.title.trim().is_empty() {
             conflict_keys.push(format!(
                 "legacy_title:{canon_scope}:{}",
@@ -1461,7 +1483,26 @@ pub fn resolve_context(
             .then_with(|| b_net.cmp(&a_net))
             .then_with(|| a.id.cmp(&b.id))
     });
+    // Prioritize first occurrence of each distinct (scope, body) ahead of repetitious copies
+    // so repeated guidance cannot crowd out distinct applicable entries or conflicts under
+    // bounded output limits (#2493 / #2523) while keeping budget-fill determinism intact.
+    let mut seen_distinct_bodies: BTreeSet<(String, String)> = BTreeSet::new();
+    let mut primary_distinct: Vec<KnowledgeContextRecord> = Vec::new();
+    let mut repetitious_tail: Vec<KnowledgeContextRecord> = Vec::new();
     for mut record in remaining_records {
+        let body_key = (
+            canonical_conflict_scope(&record.scope).to_string(),
+            record.excerpt.trim().to_ascii_lowercase(),
+        );
+        if seen_distinct_bodies.insert(body_key) {
+            primary_distinct.push(record);
+        } else {
+            push_unique(&mut record.reasons, "repetitious_guidance_deprioritized");
+            repetitious_tail.push(record);
+        }
+    }
+    let ordered_records = primary_distinct.into_iter().chain(repetitious_tail);
+    for mut record in ordered_records {
         let excluded = if record.status == "disputed" || conflict_ids.contains(&record.id) {
             Some("unresolved_conflict")
         } else if record
@@ -2866,6 +2907,230 @@ pub fn search_knowledge(
     Ok(rows)
 }
 
+fn has_glob_metachar(raw: &str) -> bool {
+    raw.bytes()
+        .any(|b| matches!(b, b'*' | b'?' | b'[' | b']' | b'{' | b'}'))
+}
+
+fn normalize_relative_scope_pattern(raw: &str) -> Result<String, &'static str> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty()
+        || trimmed.len() > 1024
+        || trimmed.bytes().any(|b| b == 0 || b < 0x20 || b == 0x7f)
+    {
+        return Err("touched_path_invalid");
+    }
+    if has_glob_metachar(trimmed) {
+        return Err("touched_path_ambiguous_glob");
+    }
+    let replaced = trimmed.replace('\\', "/");
+    if replaced.starts_with('/')
+        || (replaced.len() >= 2
+            && replaced.as_bytes()[0].is_ascii_alphabetic()
+            && replaced.as_bytes()[1] == b':')
+    {
+        return Err("touched_path_traversal_or_external");
+    }
+    let mut parts: Vec<&str> = Vec::new();
+    for seg in replaced.split('/') {
+        if seg.is_empty() || seg == "." {
+            continue;
+        }
+        if seg == ".." {
+            if parts.pop().is_none() {
+                return Err("touched_path_traversal_or_external");
+            }
+            continue;
+        }
+        parts.push(seg);
+    }
+    if parts.is_empty() || parts.len() > 32 {
+        return Err("touched_path_invalid");
+    }
+    Ok(parts.join("/"))
+}
+
+fn check_no_symlink_escape(canonical_root: &Path, relative: &str) -> Result<(), &'static str> {
+    let mut cursor = canonical_root.to_path_buf();
+    for seg in relative.split('/') {
+        if seg.is_empty() || seg == "." {
+            continue;
+        }
+        cursor.push(seg);
+        if let Ok(meta) = std::fs::symlink_metadata(&cursor)
+            && meta.file_type().is_symlink()
+        {
+            let Ok(resolved) = std::fs::canonicalize(&cursor) else {
+                return Err("touched_path_symlink_escape");
+            };
+            if !resolved.starts_with(canonical_root) {
+                return Err("touched_path_symlink_escape");
+            }
+        }
+    }
+    if let Ok(resolved) = std::fs::canonicalize(canonical_root.join(relative))
+        && !resolved.starts_with(canonical_root)
+    {
+        return Err("touched_path_symlink_escape");
+    }
+    Ok(())
+}
+
+fn normalize_repo_scoped_path(repo_root: &Path, raw: &str) -> Result<String, &'static str> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty()
+        || trimmed.len() > 1024
+        || trimmed.bytes().any(|b| b == 0 || b < 0x20 || b == 0x7f)
+    {
+        return Err("touched_path_invalid");
+    }
+    if has_glob_metachar(trimmed) {
+        return Err("touched_path_ambiguous_glob");
+    }
+    let replaced = trimmed.replace('\\', "/");
+    let canonical_root =
+        std::fs::canonicalize(repo_root).unwrap_or_else(|_| repo_root.to_path_buf());
+
+    let is_abs = replaced.starts_with('/')
+        || (replaced.len() >= 2
+            && replaced.as_bytes()[0].is_ascii_alphabetic()
+            && replaced.as_bytes()[1] == b':');
+
+    let rel = if is_abs {
+        let abs_path = PathBuf::from(&replaced);
+        if let Ok(meta) = std::fs::symlink_metadata(&abs_path)
+            && meta.file_type().is_symlink()
+        {
+            let Ok(resolved) = std::fs::canonicalize(&abs_path) else {
+                return Err("touched_path_symlink_escape");
+            };
+            if !resolved.starts_with(&canonical_root) {
+                return Err("touched_path_symlink_escape");
+            }
+        }
+        let candidate_abs = std::fs::canonicalize(&abs_path).unwrap_or_else(|_| {
+            // Lexically normalize non-existent absolute target (e.g., proposed modification).
+            let mut norm = PathBuf::new();
+            for comp in abs_path.components() {
+                match comp {
+                    std::path::Component::ParentDir => {
+                        norm.pop();
+                    }
+                    std::path::Component::CurDir => {}
+                    other => norm.push(other.as_os_str()),
+                }
+            }
+            norm
+        });
+        let stripped = candidate_abs
+            .strip_prefix(&canonical_root)
+            .or_else(|_| candidate_abs.strip_prefix(repo_root))
+            .map_err(|_| "touched_path_traversal_or_external")?;
+        let rel_str = stripped.to_string_lossy().replace('\\', "/");
+        normalize_relative_scope_pattern(&rel_str)?
+    } else {
+        // Detect nested cwd strictly inside `repo_root` so paths like `./charge.rs`
+        // invoked from `<worktree>/src/billing/checkout` resolve canonically to
+        // `src/billing/checkout/charge.rs`.
+        let nested_cwd_rel: Option<PathBuf> = std::env::current_dir()
+            .ok()
+            .and_then(|cwd| std::fs::canonicalize(&cwd).ok().or(Some(cwd)))
+            .and_then(|cwd| {
+                cwd.strip_prefix(&canonical_root)
+                    .or_else(|_| cwd.strip_prefix(repo_root))
+                    .ok()
+                    .filter(|rel_cwd| !rel_cwd.as_os_str().is_empty())
+                    .map(Path::to_path_buf)
+            });
+
+        // Pre-check any intermediate symlink before resolving interior `..`.
+        if replaced.contains("..") {
+            let mut prefix_cursor = canonical_root.clone();
+            for seg in replaced.split('/') {
+                if seg.is_empty() || seg == "." || seg == ".." {
+                    break;
+                }
+                prefix_cursor.push(seg);
+                if let Ok(meta) = std::fs::symlink_metadata(&prefix_cursor)
+                    && meta.file_type().is_symlink()
+                {
+                    let Ok(resolved) = std::fs::canonicalize(&prefix_cursor) else {
+                        return Err("touched_path_symlink_escape");
+                    };
+                    if !resolved.starts_with(&canonical_root) {
+                        return Err("touched_path_symlink_escape");
+                    }
+                }
+            }
+        }
+
+        let resolved_rel = if let Some(cwd_rel) = nested_cwd_rel {
+            let prefer_cwd = replaced.starts_with("./")
+                || replaced.starts_with("../")
+                || (!canonical_root.join(&replaced).exists()
+                    && (canonical_root.join(&cwd_rel).join(&replaced).exists()
+                        || canonical_root
+                            .join(&cwd_rel)
+                            .join(&replaced)
+                            .parent()
+                            .is_some_and(|p| {
+                                p.exists()
+                                    && !canonical_root
+                                        .join(&replaced)
+                                        .parent()
+                                        .is_some_and(|rp| rp != canonical_root && rp.exists())
+                            })));
+            if prefer_cwd {
+                let joined = format!(
+                    "{}/{}",
+                    cwd_rel.to_string_lossy().replace('\\', "/"),
+                    replaced
+                );
+                normalize_relative_scope_pattern(&joined)?
+            } else {
+                normalize_relative_scope_pattern(&replaced)?
+            }
+        } else {
+            normalize_relative_scope_pattern(&replaced)?
+        };
+        check_no_symlink_escape(&canonical_root, &resolved_rel)?;
+        resolved_rel
+    };
+
+    check_no_symlink_escape(&canonical_root, &rel)?;
+    validate_scope(&format!("path:{rel}")).map_err(|_| "touched_path_invalid")?;
+    Ok(rel)
+}
+
+fn canonical_lesson_scope(raw: &str) -> Result<String, &'static str> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty()
+        || trimmed.len() > 1024
+        || trimmed.bytes().any(|b| b == 0 || b < 0x20 || b == 0x7f)
+    {
+        return Err("touched_path_invalid");
+    }
+    if has_glob_metachar(trimmed) {
+        return Err("touched_path_ambiguous_glob");
+    }
+    let lowered_raw = trimmed.replace('\\', "/").to_ascii_lowercase();
+    let lowered = lowered_raw.strip_prefix("path:").unwrap_or(&lowered_raw);
+    if lowered.is_empty() {
+        return Err("touched_path_invalid");
+    }
+    if lowered.contains('/') || lowered.contains('.') {
+        normalize_relative_scope_pattern(lowered)
+    } else {
+        Ok(lowered.to_string())
+    }
+}
+
+fn path_boundary_matches(target: &str, scope: &str) -> bool {
+    target == scope
+        || target.starts_with(&format!("{scope}/"))
+        || scope.starts_with(&format!("{target}/"))
+}
+
 fn validate_scope(scope: &str) -> Result<(), error::DecapodError> {
     let valid = matches!(scope, "root" | "repo" | "private")
         || scope.strip_prefix("task:").is_some_and(|id| {
@@ -3662,8 +3927,7 @@ fn truncate_utf8_bytes(raw: &str, max_bytes: usize) -> String {
 fn canonicalize_applicability_scopes(scopes: &[String]) -> Vec<String> {
     let mut unique: BTreeSet<String> = BTreeSet::new();
     for raw in scopes {
-        let norm = raw.trim().to_ascii_lowercase();
-        if !norm.is_empty() {
+        if let Ok(norm) = canonical_lesson_scope(raw) {
             unique.insert(norm);
         }
     }
@@ -3957,10 +4221,37 @@ pub fn resolve_applicable_lessons(
     let unattributed_feedback =
         (!unattributed_raw.is_empty()).then(|| LessonFeedbackCounts::from(unattributed_raw));
     let query_terms = tokenize_lesson_terms(&query.symptom_or_query);
-    let target_scopes_lower: Vec<String> = canonicalize_applicability_scopes(&query.target_scopes);
+    let mut target_scopes_lower_set: BTreeSet<String> = BTreeSet::new();
+    let mut all_omitted: Vec<OmittedLesson> = Vec::new();
+    let mut invalid_target_scopes: BTreeSet<String> = BTreeSet::new();
+    for raw_scope in &query.target_scopes {
+        if raw_scope.trim().is_empty() {
+            continue;
+        }
+        match canonical_lesson_scope(raw_scope) {
+            Ok(norm) => {
+                target_scopes_lower_set.insert(norm);
+            }
+            Err(reason) => {
+                if invalid_target_scopes.insert(raw_scope.clone()) {
+                    all_omitted.push(OmittedLesson {
+                        entry_id: format!("target_scope:{raw_scope}"),
+                        title: truncate_utf8_bytes(raw_scope, MAX_OMITTED_TITLE_BYTES),
+                        reason_code: "INVALID_OR_UNBOUNDED_TARGET_SCOPE".to_string(),
+                        detail: truncate_utf8_bytes(
+                            &format!(
+                                "Target scope '{raw_scope}' rejected ({reason}); coverage for this target is omitted/unknown."
+                            ),
+                            MAX_OMITTED_DETAIL_BYTES,
+                        ),
+                    });
+                }
+            }
+        }
+    }
+    let target_scopes_lower: Vec<String> = target_scopes_lower_set.into_iter().collect();
 
     let mut total_candidates_scanned = 0usize;
-    let mut all_omitted: Vec<OmittedLesson> = Vec::new();
     let mut scored: Vec<(bool, u32, SelectedLesson)> = Vec::new();
 
     for entry in all_entries {
@@ -4040,14 +4331,15 @@ pub fn resolve_applicable_lessons(
             continue;
         }
 
-        // 5. Negative-scope exclusion check.
+        // 5. Negative-scope exclusion check (canonicalized & path-boundary safe).
         let negative_hit = lesson.negative_scope.iter().find(|neg| {
-            let nl = neg.trim().to_ascii_lowercase();
-            !nl.is_empty()
-                && (target_scopes_lower
-                    .iter()
-                    .any(|ts| scope_matches_target(&nl, ts))
-                    || query.symptom_or_query.to_ascii_lowercase().contains(&nl))
+            let Ok(nl) = canonical_lesson_scope(neg) else {
+                return false;
+            };
+            target_scopes_lower
+                .iter()
+                .any(|ts| path_boundary_matches(ts, &nl))
+                || (!nl.contains('/') && query.symptom_or_query.to_ascii_lowercase().contains(&nl))
         });
         if let Some(neg) = negative_hit {
             all_omitted.push(OmittedLesson {
@@ -4062,7 +4354,8 @@ pub fn resolve_applicable_lessons(
             continue;
         }
 
-        // 6. Compute canonicalized applicability scope & symptom overlap.
+        // 6. Compute canonicalized applicability scope & symptom overlap using deduplicated
+        //    canonical scopes and strict path-boundary matching (#2493/#2522).
         let mut scope_matches: Vec<String> = Vec::new();
         for app in &lesson.applicability_scope {
             if target_scopes_lower
