@@ -1,3 +1,10 @@
+## Strict-Proof Account Operation Diagnostic and Enrollment Contract (#2499)
+
+- **Diagnostic classification (`src/decapod/core/cloud_client.rs::diagnostic_for_status_code`, `account_result`)**:
+  - Maps Dactyl local preflight code `device_proof_required` to `CloudAuthStatus::KeyLost` with `CloudAuthErrorCode::DpopProofRequired` (`"dpop_proof_required"`). Because `account_result` triggers `persist_restart` only for `CloudAuthStatus::AuthRequired | CloudAuthStatus::Revoked`, a local signer preflight error surfaces an actionable diagnostic without wiping a valid saved human session (`Phase::Ready`).
+- **Verification boundary (`src/decapod/core/cloud_client.rs::cloud_admin_client_tests`)**:
+  - `device_proof_required_maps_to_key_lost_and_preserves_ready_session` and `strict_request_proof_account_ops_and_cold_start_enrollment_round_trip` verify `FIRST_PARTY_CLOUD_ORIGIN` (`https://api.decapodlabs.ai`) strict-proof detection, `account_result` session preservation, strict loopback Ed25519 DPoP proof verification across `/account-status`, `/device-challenge`, `/device-enroll`, `/device-session` (including `401 use_dpop_nonce` retry), `/device-step-up`, and `/device-revoke`, zero unenrolled key writes on pre-enrollment or failed challenge paths, refusal of `DECAPOD_CLOUD_AUTH_SCHEME=bearer` downgrade under strict proof, and non-strict `404 device_key_not_found` re-enrollment fallback. Live `https://api.decapodlabs.ai` interactive login verification remains separate from loopback unit tests.
+
 ## Enterprise Auth & Read-Only Effective Config CLI, RPC, and Docs Contracts (#2483)
 
 - **CLI surfaces (`src/decapod/cli.rs::AuthCli`, `AuthCommand`, `ConfigCli`, `ConfigCommand`, `src/decapod/lib.rs::run_auth_command`, `run_config_command`)**:
@@ -3410,7 +3417,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b6cb7bfafde7c2c556ec79580283d8b155d29b205679891243572519d6c3421f`
+- Repository signal fingerprint: `a817ba702e622d791552d3c5b92c658a28a9083517febc9613ae9bdf902ca999`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
