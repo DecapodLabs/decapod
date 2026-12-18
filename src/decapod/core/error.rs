@@ -627,6 +627,133 @@ impl StorageFailureKind {
 }
 
 /// Canonical error type for all Decapod operations.
+/// Phase where a Cloud shared-resource claim refusal was detected (#2067).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CloudResourceContentionPhase {
+    Preflight,
+    CommitRace,
+}
+
+/// Typed Cloud shared-resource refusal codes preserved end-to-end (#2067).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CloudResourceContentionCode {
+    ResourceOccupied,
+    InvalidResourceScope,
+}
+
+impl CloudResourceContentionCode {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::ResourceOccupied => "resource_occupied",
+            Self::InvalidResourceScope => "invalid_resource_scope",
+        }
+    }
+}
+
+/// Structured, secret-free, redacted refusal emitted by `todo claim` when a
+/// hosted Cloud task's shared resource scope is occupied or malformed (#2067).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct CloudResourceContentionDiagnostic {
+    pub schema_version: &'static str,
+    pub cmd: &'static str,
+    pub status: &'static str,
+    pub backend: &'static str,
+    pub mode: &'static str,
+    pub conflict_class: &'static str,
+    pub error_code: CloudResourceContentionCode,
+    pub phase: CloudResourceContentionPhase,
+    pub blocking: bool,
+    pub authority_granted: bool,
+    pub local_fallback: bool,
+    pub task_id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub resource: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub blocking_task_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub holder: Option<String>,
+    pub message: String,
+}
+
+impl CloudResourceContentionDiagnostic {
+    pub const SCHEMA_VERSION: &'static str = "decapod.cloud-resource-contention.v1";
+
+    pub fn resource_occupied(
+        task_id: impl Into<String>,
+        resource: Option<String>,
+        blocking_task_id: Option<String>,
+        holder: Option<String>,
+        phase: CloudResourceContentionPhase,
+    ) -> Self {
+        let task_id = task_id.into();
+        let message = match (&resource, &blocking_task_id, &holder) {
+            (Some(res), Some(blocking), Some(holder)) => format!(
+                "SHARED_RESOURCE_OCCUPIED: task '{task_id}' requires shared resource '{res}', which is exclusively reserved by active hosted task '{blocking}' (holder '{holder}')"
+            ),
+            (Some(res), _, _) => format!(
+                "SHARED_RESOURCE_OCCUPIED: task '{task_id}' requires shared resource '{res}', which is exclusively reserved by another active hosted task"
+            ),
+            _ => format!(
+                "SHARED_RESOURCE_OCCUPIED: task '{task_id}' requires a shared resource that is exclusively reserved by another active hosted task"
+            ),
+        };
+        Self {
+            schema_version: Self::SCHEMA_VERSION,
+            cmd: "todo.claim",
+            status: "conflict",
+            backend: "dactyl",
+            mode: "exclusive",
+            conflict_class: "shared_resource",
+            error_code: CloudResourceContentionCode::ResourceOccupied,
+            phase,
+            blocking: true,
+            authority_granted: false,
+            local_fallback: false,
+            task_id,
+            resource,
+            blocking_task_id,
+            holder,
+            message,
+        }
+    }
+
+    pub fn invalid_resource_scope(
+        task_id: impl Into<String>,
+        phase: CloudResourceContentionPhase,
+    ) -> Self {
+        let task_id = task_id.into();
+        let message = format!(
+            "CLOUD_RESOURCE_SCOPE_INVALID: task '{task_id}' declares a malformed shared resource scope; expected non-empty 'resource:<name>' tokens without control characters"
+        );
+        Self {
+            schema_version: Self::SCHEMA_VERSION,
+            cmd: "todo.claim",
+            status: "invalid_request",
+            backend: "dactyl",
+            mode: "exclusive",
+            conflict_class: "shared_resource",
+            error_code: CloudResourceContentionCode::InvalidResourceScope,
+            phase,
+            blocking: true,
+            authority_granted: false,
+            local_fallback: false,
+            task_id,
+            resource: None,
+            blocking_task_id: None,
+            holder: None,
+            message,
+        }
+    }
+}
+
+impl fmt::Display for CloudResourceContentionDiagnostic {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", self.message)
+    }
+}
+
 #[derive(Debug)]
 pub enum DecapodError {
     /// A read-only diagnostic already emitted its structured result.
@@ -663,6 +790,8 @@ pub enum DecapodError {
     CloudAuth(CloudAuthDiagnostic),
     /// Non-secret cloud mutation outcome and exact retry identity.
     CloudTodo(crate::core::cloud_todo_operation::Diagnostic),
+    /// Typed cloud shared-resource contention or malformed resource-scope refusal (#2067).
+    CloudResourceContention(Box<CloudResourceContentionDiagnostic>),
 }
 
 impl fmt::Display for DecapodError {
@@ -706,6 +835,7 @@ impl fmt::Display for DecapodError {
             Self::ContextPackError(s) => write!(f, "Context pack error: {s}"),
             Self::SessionError(s) => write!(f, "Session error: {s}"),
             Self::CloudTodo(diagnostic) => write!(f, "{diagnostic}"),
+            Self::CloudResourceContention(diagnostic) => write!(f, "{diagnostic}"),
             Self::CloudAuth(diagnostic) => {
                 let diagnostic = diagnostic.clone().sanitized();
                 write!(

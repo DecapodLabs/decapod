@@ -1091,6 +1091,11 @@
       "id": "chk-collapse-01-2502",
       "summary": "Merge PR #2502: feat(cloud) non-interactive SSH challenge-response and seat-scoped token auth (#2497)",
       "input_digest": "sha256:6b69906c33fc1077c5fba2389ed7f182b723d7e4ad722782501614f341014b3e"
+    },
+    {
+      "id": "chk-collapse-02-2504",
+      "summary": "Merge PR #2504: fix(cloud) preserve typed resource contention through released cloud todo claim (#2067)",
+      "input_digest": "sha256:4b357f3f4c6d5eac7208d1351c54a428846abf5c79673fd3f148c3ed008733d8"
     }
   ],
   "intents": {

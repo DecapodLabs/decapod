@@ -26155,6 +26155,11 @@ fn classify_decapod_error_for_rpc(
             None,
             serde_json::to_value(diag).ok(),
         ),
+        error::DecapodError::CloudResourceContention(diag) => (
+            diag.error_code.as_str().to_string(),
+            None,
+            serde_json::to_value(diag).ok(),
+        ),
         error::DecapodError::DactylError(dactyl_err)
             if matches!(
                 dactyl_err.adapter_kind(),

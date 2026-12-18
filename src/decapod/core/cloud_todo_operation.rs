@@ -281,6 +281,14 @@ pub fn failure_kind(error: &DecapodError) -> FailureKind {
         },
         DecapodError::DactylError(error) => dactyl_failure_kind(error),
         DecapodError::CloudTodo(diagnostic) => diagnostic.failure_kind,
+        DecapodError::CloudResourceContention(diagnostic) => match diagnostic.error_code {
+            crate::core::error::CloudResourceContentionCode::ResourceOccupied => {
+                FailureKind::Conflict
+            }
+            crate::core::error::CloudResourceContentionCode::InvalidResourceScope => {
+                FailureKind::BackendValidation
+            }
+        },
         DecapodError::Config(_) | DecapodError::ValidationError(_) => {
             FailureKind::BackendValidation
         }
