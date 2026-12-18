@@ -530,6 +530,8 @@ A conflict sets `retry_safe=false` and grants no automatic follow-up operation.
 
 ## `#1367` Cold Continuation CLI Inspection & Workunit Re-Checkpoint Contracts (`src/decapod/lib.rs`, `src/decapod/core/workunit.rs`)
 
+- Local handoffs read the checked-out branch’s intent and the repository’s shared task and obligation ledger. A checkout-local event database cannot shadow the ledger. The obligation detail names recorded checks and distinguishes shared prerequisites reached through explicit dependencies. Unavailable or incomplete obligation projections produce a blind spot. The task and obligation edges follow the adopted trajectory and recorded intent references. Cloud repositories continue to require remote readback.
+- **Task-scoped Inquisition handoffs (`src/decapod/core/inquisition/handoff.rs`)** resolve a requested task through adopted plan membership and the matching canonical trajectory. The portable bundle includes open obligations attributed to that intent. If the binding is unavailable, the response records `HANDOFF_TASK_INTENT_UNAVAILABLE` and leaves the applicable rule and obligation list empty. The handoff remains read-only orientation.
 - **Cold pre-handoff read-only CLI surfaces (`src/decapod/lib.rs`)**: `decapod govern plan status`, `decapod govern workunit {get, status, journal-status}`, `decapod govern trajectory {status, verify-resume}`, `decapod data broker {audit, verify}`, and dry-run `decapod data broker repair` execute read-only inside another actor's isolated worktree without returning `AUTHORING_CUSTODY_STALE`; all mutating `govern` and `data broker repair --apply` commands remain gated on active exclusive custody.
 - **`checkpoint_workunit` drift transition (`src/decapod/core/workunit.rs`)**: Calling `decapod govern workunit checkpoint` on a previously bound, non-`Verified` workunit whose material, plan, or lease custody drifted strips stale `proof_results` and returns `resumable: true`, `proof_status: "not_proven"`; unbound legacy passing baselines continue to fail with `WORKUNIT_CHECKPOINT_REQUIRED`.
 
@@ -3417,7 +3419,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a817ba702e622d791552d3c5b92c658a28a9083517febc9613ae9bdf902ca999`
+- Repository signal fingerprint: `b1b32a5b84201b325f2ee370a4b5f147a16a90dd27a8a876dace7857c59a18d4`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

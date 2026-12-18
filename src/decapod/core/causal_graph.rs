@@ -654,6 +654,56 @@ fn component_name_for_path(path: &str) -> Option<String> {
     None
 }
 
+pub(crate) fn adopted_intent<'a>(
+    repo_root: &Path,
+    governance: &'a JsonValue,
+    task_id: Option<&str>,
+) -> Option<(&'a str, &'a JsonValue)> {
+    let intents = governance.get("intents")?.as_object()?;
+    let Some(task_id) = task_id else {
+        return intents
+            .iter()
+            .next()
+            .map(|(id, record)| (id.as_str(), record));
+    };
+    let plan = governance.pointer("/sections/plan")?;
+    if !matches!(
+        plan.get("state")?.as_str()?,
+        "APPROVED" | "EXECUTING" | "DONE"
+    ) || !plan
+        .get("todo_ids")?
+        .as_array()?
+        .iter()
+        .any(|id| id.as_str() == Some(task_id))
+    {
+        return None;
+    }
+
+    let stored = governance.pointer("/sections/trajectory")?;
+    let id = stored.get("intent_id")?.as_str()?;
+    let trajectory = crate::core::trajectory::load_trajectory_cookie(repo_root).ok()??;
+    if trajectory.task_id.as_deref() != Some(task_id)
+        || trajectory.intent_id.as_deref() != Some(id)
+        || trajectory.computed_hash_hex().ok()? != trajectory.artifact_hash
+        || stored.get("artifact_hash")?.as_str()? != trajectory.artifact_hash
+    {
+        return None;
+    }
+    let record = intents.get(id)?;
+    if trajectory.custody.intents.get(id)?.raw_intent != record.get("raw_intent")?.as_str()?
+        || trajectory
+            .custody
+            .intents
+            .get(id)?
+            .refined_intent
+            .as_deref()
+            != record.get("refined_intent").and_then(JsonValue::as_str)
+    {
+        return None;
+    }
+    Some((id, record))
+}
+
 /// Project `decapod.causal-graph.v1` strictly read-only from live repository
 /// governance state, living specs, Git history, local SQLite snapshot, and
 /// ingested external observations.
@@ -876,7 +926,16 @@ pub fn project_causal_graph_readonly(
 
         // --- Stratum 1: Living Specs, Requirements, Invariants, Intents ---
         let mut primary_intent_nid: Option<String> = None;
+        let mut intent_nodes = BTreeMap::new();
+        let mut adopted_task = None;
         if let Some(gov) = load_raw_governance_json_readonly(root) {
+            if let Some(task_id) = gov
+                .pointer("/sections/trajectory/task_id")
+                .and_then(JsonValue::as_str)
+                && let Some((id, _)) = adopted_intent(root, &gov, Some(task_id))
+            {
+                adopted_task = Some((task_id.to_owned(), id.to_owned()));
+            }
             if let Some(intents) = gov.get("intents").and_then(JsonValue::as_object) {
                 for (intent_id, intent_obj) in intents {
                     let title = intent_obj
@@ -905,6 +964,7 @@ pub fn project_causal_graph_readonly(
                         default_temporal.clone(),
                         attrs,
                     );
+                    intent_nodes.insert(intent_id.clone(), nid.clone());
                     if primary_intent_nid.is_none() {
                         primary_intent_nid = Some(nid);
                     }
@@ -1227,7 +1287,10 @@ pub fn project_causal_graph_readonly(
                     },
                     attrs,
                 );
-                if let Some(inid) = &primary_intent_nid {
+                if let Some((bound_task, intent_id)) = &adopted_task
+                    && bound_task == &task.id
+                    && let Some(inid) = intent_nodes.get(intent_id)
+                {
                     acc.add_edge(
                         &tnid,
                         inid,
@@ -1271,7 +1334,7 @@ pub fn project_causal_graph_readonly(
                 // Obligations + obligation_edges
                 if table_exists_readonly(&conn, "obligations")
                     && let Ok(mut stmt) = conn.prepare(
-                        "SELECT id, intent_ref, risk_tier, status, updated_at FROM obligations ORDER BY id ASC LIMIT 128",
+                        "SELECT id, intent_ref, risk_tier, status, updated_at, required_proofs FROM obligations ORDER BY id ASC LIMIT 129",
                     )
                     && let Ok(rows) = stmt.query_map([], |row| {
                         Ok((
@@ -1280,24 +1343,39 @@ pub fn project_causal_graph_readonly(
                             row.get::<_, String>(2)?,
                             row.get::<_, String>(3)?,
                             row.get::<_, String>(4)?,
+                            row.get::<_, String>(5)?,
                         ))
                     })
                 {
-                    for (oid, intent_ref, risk_tier, status, updated_at) in rows.flatten() {
+                    for (index, row) in rows.enumerate() {
+                        if index == 128 {
+                            acc.blind_spots.insert("OBLIGATIONS_TRUNCATED".into());
+                            break;
+                        }
+                        let Ok((oid, intent_ref, risk_tier, status, updated_at, proofs)) = row else {
+                            acc.blind_spots.insert("OBLIGATIONS_UNREADABLE".into());
+                            continue;
+                        };
+                        let mut title = format!("Obligation {oid} ({risk_tier})");
+                        match serde_json::from_str::<Vec<String>>(&proofs) {
+                            Ok(names) if !names.is_empty() => title.push_str(&format!(": {}", names.join(", "))),
+                            Ok(_) => (),
+                            Err(_) => { acc.blind_spots.insert("OBLIGATIONS_PROOFS_UNREADABLE".into()); }
+                        }
                         let mut attrs = BTreeMap::new();
                         attrs.insert("intent_ref".into(), json!(intent_ref));
                         attrs.insert("risk_tier".into(), json!(risk_tier));
                         let onid = acc.add_node(
                             SemanticEntityKind::Obligation,
                             oid.clone(),
-                            format!("Obligation {oid} ({risk_tier})"),
+                            title,
                             status,
                             AuthorityClass::GovernedSource,
                             head_anchor.clone(),
                             TemporalFacets::observed_now(updated_at.clone(), updated_at),
                             attrs,
                         );
-                        if let Some(inid) = &primary_intent_nid {
+                        if let Some(inid) = intent_nodes.get(&intent_ref) {
                             acc.add_edge(
                                 &onid,
                                 inid,
@@ -1309,6 +1387,37 @@ pub fn project_causal_graph_readonly(
                             );
                         }
                     }
+                } else {
+                    acc.blind_spots.insert("OBLIGATIONS_UNAVAILABLE".into());
+                }
+                if let Ok(mut stmt) = conn.prepare(
+                    "SELECT from_id, to_id FROM obligation_edges WHERE kind = 'depends_on' ORDER BY from_id, to_id LIMIT 257",
+                ) && let Ok(rows) = stmt.query_map([], |row| {
+                    Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+                }) {
+                    for (index, row) in rows.enumerate() {
+                        if index == 256 {
+                            acc.blind_spots.insert("OBLIGATIONS_DEPENDENCIES_TRUNCATED".into());
+                            break;
+                        }
+                        let Ok((source, target)) = row else {
+                            acc.blind_spots.insert("OBLIGATIONS_DEPENDENCIES_UNREADABLE".into());
+                            continue;
+                        };
+                        let from = scoped_node_id(&repo_id, SemanticEntityKind::Obligation, &source);
+                        let to = scoped_node_id(&repo_id, SemanticEntityKind::Obligation, &target);
+                        if acc.nodes.contains_key(&from) && acc.nodes.contains_key(&to) {
+                            acc.add_edge(
+                                &from, &to, CausalEdgeKind::DependsOn, RelationshipBasis::ExplicitFk,
+                                head_anchor.clone(), default_temporal.clone(),
+                                Some(format!("obligation_dep:{source}->{target}")),
+                            );
+                        } else {
+                            acc.blind_spots.insert("OBLIGATIONS_DEPENDENCY_MISSING".into());
+                        }
+                    }
+                } else {
+                    acc.blind_spots.insert("OBLIGATIONS_DEPENDENCIES_UNAVAILABLE".into());
                 }
 
                 // Decisions (including structured rejected_alternatives & assumptions from user_note)
@@ -1967,6 +2076,14 @@ pub fn project_causal_graph_readonly(
                             SemanticEntityKind::from_str_loose(&tk),
                             CausalEdgeKind::from_str_loose(&ek_raw),
                         ) {
+                            // Rebuild these bindings from current records. A cached edge may
+                            // refer to a previous adoption or a removed dependency.
+                            if (matches!(from_k, SemanticEntityKind::Task | SemanticEntityKind::Obligation)
+                                && to_k == SemanticEntityKind::Intent && ek == CausalEdgeKind::DerivedFrom)
+                                || (from_k == SemanticEntityKind::Obligation && to_k == from_k && ek == CausalEdgeKind::DependsOn)
+                            {
+                                continue;
+                            }
                             let from_nid = scoped_node_id(&repo_id, from_k, &fid);
                             let to_nid = scoped_node_id(&repo_id, to_k, &tid);
                             let basis = match basis_raw.as_str() {
@@ -2005,6 +2122,8 @@ pub fn project_causal_graph_readonly(
                         }
                     }
                 }
+            } else {
+                acc.blind_spots.insert("OBLIGATIONS_UNAVAILABLE".into());
             }
         }
 
