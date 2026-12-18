@@ -65,15 +65,15 @@ agent documentation. The source architecture is described in
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 754 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (346), `tests/` (334)
-- Core modules: 199 | Workflows: 10 | Integration targets: 215
+- Tracked significant codebase files: 792 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (363), `tests/` (355)
+- Core modules: 216 | Workflows: 10 | Integration targets: 236
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a817ba702e622d791552d3c5b92c658a28a9083517febc9613ae9bdf902ca999`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
+- Repository signal fingerprint: `a45fbdf1fb8e37081cfa24b022956e0a0853ec5ab65834e7f54cf712bc9e6d03`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (355 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

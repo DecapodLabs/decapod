@@ -24,6 +24,10 @@ enum GithubFault {
         kind: io::ErrorKind,
         remove_handoff: bool,
     },
+    UnacquiredMacosRecoversOnAttempt(u32),
+    UnacquiredMacosAlwaysCancelled,
+    AcquiredMacosCancelled,
+    MixedUnacquiredMacosAndLinuxFailure,
 }
 #[derive(Clone, Copy, Debug)]
 enum Scenario {
@@ -43,6 +47,7 @@ struct State {
     published: Option<(String, String)>,
     buildkite: Vec<String>,
     github_actions: bool,
+    ci_attempt: u32,
     cycle: usize,
     calls: BTreeMap<String, usize>,
     events: Vec<String>,
@@ -143,7 +148,30 @@ impl Runner for FixtureRunner {
                 stdout,
             });
         }
-        // Every provider call goes through the production typed read seal.
+        // Every provider call goes through the production typed authorization seal.
+        if matches!(
+            spec.provider_request(),
+            Some(ProviderRequest::GithubRerunWorkflow(_))
+        ) {
+            let rerun = spec.authorize_github_workflow_rerun()?;
+            assert!(
+                self.state.borrow().github_actions,
+                "Buildkite-only preflight must not trigger GitHub Actions reruns"
+            );
+            let mut state = self.state.borrow_mut();
+            assert_eq!(rerun.run_id(), 1001, "only affected ci.yml run may rerun");
+            assert_eq!(rerun.failed_attempt(), state.ci_attempt);
+            state.record(format!(
+                "github-rerun:{}:{}",
+                rerun.run_id(),
+                rerun.failed_attempt()
+            ));
+            state.ci_attempt += 1;
+            return Ok(Reply {
+                exit_code: 0,
+                stdout: b"{}".to_vec(),
+            });
+        }
         spec.authorize_provider_read()?;
         match spec
             .provider_request()
@@ -196,18 +224,34 @@ impl FixtureRunner {
                     } else {
                         snapshot
                     };
+                    let attempt = if wf_id == 1 { state.ci_attempt } else { 1 };
+                    let conclusion = if wf_id == 1 {
+                        match fault {
+                            GithubFault::UnacquiredMacosRecoversOnAttempt(pass_attempt)
+                                if attempt < pass_attempt =>
+                            {
+                                "failure"
+                            }
+                            GithubFault::UnacquiredMacosAlwaysCancelled
+                            | GithubFault::AcquiredMacosCancelled
+                            | GithubFault::MixedUnacquiredMacosAndLinuxFailure => "failure",
+                            _ => "success",
+                        }
+                    } else {
+                        "success"
+                    };
                     return Ok(json!({
                         "total_count": 1,
                         "workflow_runs": [{
                             "id": 1000 + wf_id,
-                            "run_attempt": 1,
+                            "run_attempt": attempt,
                             "workflow_id": wf_id,
                             "path": wf_path,
                             "head_sha": head_sha,
                             "head_branch": "work",
                             "event": "push",
                             "status": "completed",
-                            "conclusion": "success",
+                            "conclusion": conclusion,
                             "repository": {"id": 100, "full_name": "fixture/decapod"},
                             "head_repository": {"id": 100, "full_name": "fixture/decapod"}
                         }]
@@ -229,8 +273,11 @@ impl FixtureRunner {
                 }));
             }
             if let Some(rest) = endpoint.strip_prefix("actions/runs/") {
-                if let Some((run_id_str, _)) = rest.split_once("/attempts/1/jobs?") {
+                if let Some((run_id_str, after_attempts)) = rest.split_once("/attempts/")
+                    && let Some((attempt_str, _)) = after_attempts.split_once("/jobs?")
+                {
                     let run_id: u64 = run_id_str.parse().unwrap();
+                    let attempt: u32 = attempt_str.parse().unwrap();
                     let wf_path = match run_id {
                         1001 => ".github/workflows/ci.yml",
                         1002 => ".github/workflows/constitution-sync.yml",
@@ -241,7 +288,7 @@ impl FixtureRunner {
                     };
                     let changed = vec!["src/decapod/lib.rs".to_string()];
                     let mut jobs = Vec::new();
-                    let mut next_id = run_id * 100;
+                    let mut next_id = run_id * 100 + u64::from(attempt) * 1000;
                     let mut seen_names = BTreeSet::new();
                     let mut omitted = false;
                     for inst in source::inventory(&changed, false) {
@@ -261,6 +308,20 @@ impl FixtureRunner {
                         next_id += 1;
                         let mut job_conclusion = "success";
                         let mut upload_conclusion = "success";
+                        let mut runner_id = json!(1000210000 + next_id);
+                        let mut runner_name =
+                            json!(format!("GitHub Actions {}", 1000210000 + next_id));
+                        let mut labels = if name.contains("macos-latest") {
+                            json!(["macos-latest"])
+                        } else {
+                            json!(["ubuntu-latest"])
+                        };
+                        let mut steps = json!([{
+                            "name": source::custody::UPLOAD_STEP_NAME,
+                            "number": 1,
+                            "status": "completed",
+                            "conclusion": upload_conclusion
+                        }]);
                         if matches!(fault, GithubFault::SkippedJob) && name == "Lint (fmt)" {
                             job_conclusion = "skipped";
                         } else if matches!(fault, GithubFault::CancelledJob)
@@ -271,21 +332,74 @@ impl FixtureRunner {
                             && name == "Lint (fmt)"
                         {
                             upload_conclusion = "skipped";
-                        }
-                        jobs.push(json!({
-                            "id": next_id,
-                            "run_id": run_id,
-                            "run_attempt": 1,
-                            "head_sha": snapshot,
-                            "name": name,
-                            "status": "completed",
-                            "conclusion": job_conclusion,
-                            "steps": [{
+                            steps = json!([{
                                 "name": source::custody::UPLOAD_STEP_NAME,
                                 "number": 1,
                                 "status": "completed",
                                 "conclusion": upload_conclusion
-                            }]
+                            }]);
+                        } else if wf_path == ".github/workflows/ci.yml"
+                            && name == "Golden Vectors (macos-latest)"
+                        {
+                            match fault {
+                                GithubFault::UnacquiredMacosRecoversOnAttempt(pass_attempt)
+                                    if attempt < pass_attempt =>
+                                {
+                                    job_conclusion = "cancelled";
+                                    runner_id = json!(0);
+                                    runner_name = json!("");
+                                    labels = json!(["macos-latest"]);
+                                    steps = json!([]);
+                                }
+                                GithubFault::UnacquiredMacosAlwaysCancelled
+                                | GithubFault::MixedUnacquiredMacosAndLinuxFailure => {
+                                    job_conclusion = "cancelled";
+                                    runner_id = json!(0);
+                                    runner_name = json!("");
+                                    labels = json!(["macos-latest"]);
+                                    steps = json!([]);
+                                }
+                                GithubFault::AcquiredMacosCancelled => {
+                                    job_conclusion = "cancelled";
+                                    runner_id = json!(1000210147);
+                                    runner_name = json!("GitHub Actions 1000210147");
+                                    labels = json!(["macos-latest"]);
+                                    steps = json!([{
+                                        "name": "Run platform golden vectors checks",
+                                        "number": 1,
+                                        "status": "completed",
+                                        "conclusion": "cancelled"
+                                    }]);
+                                }
+                                _ => {}
+                            }
+                        } else if wf_path == ".github/workflows/ci.yml"
+                            && matches!(fault, GithubFault::MixedUnacquiredMacosAndLinuxFailure)
+                            && name == "Lint (clippy)"
+                        {
+                            job_conclusion = "failure";
+                            steps = json!([{
+                                "name": "Run clippy",
+                                "number": 1,
+                                "status": "completed",
+                                "conclusion": "failure"
+                            }]);
+                        }
+                        jobs.push(json!({
+                            "id": next_id,
+                            "run_id": run_id,
+                            "run_attempt": attempt,
+                            "head_sha": snapshot,
+                            "name": name,
+                            "status": "completed",
+                            "conclusion": job_conclusion,
+                            "runner_id": runner_id,
+                            "runner_name": runner_name,
+                            "labels": labels,
+                            "created_at": "2026-12-16T22:29:46Z",
+                            "started_at": "2026-12-16T22:29:46Z",
+                            "completed_at": "2026-12-16T22:48:11Z",
+                            "steps": steps,
                         }));
                     }
                     if matches!(fault, GithubFault::MissingShard)
@@ -330,9 +444,10 @@ impl FixtureRunner {
                     } else {
                         snapshot
                     };
+                    let attempt = if run_id == 1001 { state.ci_attempt } else { 1 };
                     return Ok(json!({
                         "id": run_id,
-                        "run_attempt": 1,
+                        "run_attempt": attempt,
                         "workflow_id": wf_id,
                         "path": wf_path,
                         "head_sha": head_sha,
@@ -547,6 +662,7 @@ impl Fixture {
             published: None,
             buildkite,
             github_actions,
+            ci_attempt: 1,
             cycle: 0,
             calls: BTreeMap::new(),
             events: vec![],
@@ -1113,4 +1229,179 @@ fn automatic_github_actions_rejects_mismatched_head_run_and_never_uses_buildkite
     assert!(host.verified_checks.is_empty());
     drop(state);
     fixture.assert_source_preserved();
+}
+
+#[test]
+fn automatic_github_actions_retries_unacquired_macos_capacity_and_records_custody() {
+    let cancel = Cancellation::default();
+    let fixture = Fixture::new(
+        Scenario::GithubCarrier(GithubFault::UnacquiredMacosRecoversOnAttempt(2)),
+        &cancel,
+    );
+    let mut host =
+        fixture
+            .host()
+            .with_hosted_runner_retry_policy(automatic::HostedRunnerRetryPolicy {
+                max_retries: 3,
+                initial_backoff: Duration::from_millis(1),
+                max_backoff: Duration::from_millis(4),
+            });
+    // Fixture returns empty artifacts after terminal recovery, so custody_collection
+    // runs on attempt 2 and reports missing uploaded archives — proving we passed
+    // provider_terminal_wait ONLY after attempt 2 passed, and never admitted
+    // unexecuted jobs as passed!
+    let blockers = host
+        .select(
+            &fixture.project,
+            &runtime_budget(&cancel, Duration::from_secs(30)),
+        )
+        .err()
+        .expect("fixture has no uploaded zip archives so custody collection still gates readiness");
+    assert!(
+        blockers
+            .iter()
+            .all(|b| b.code != automatic::HOSTED_RUNNER_CAPACITY_EXHAUSTED_CODE),
+        "recovered attempt must not emit capacity exhaustion: {blockers:?}"
+    );
+    assert!(
+        blockers.iter().any(|b| b.detail.contains("attempt-2")),
+        "custody collection must bind strictly to recovered attempt 2: {blockers:?}"
+    );
+    let state = fixture.state.borrow();
+    assert_eq!(state.ci_attempt, 2);
+    assert_eq!(state.count("github-rerun:1001:1"), 1);
+    let timing_path = host
+        .evidence_directory()
+        .unwrap()
+        .join(GITHUB_STAGE_TIMING_FILE);
+    let timing: Value = serde_json::from_slice(&fs::read(timing_path).unwrap()).unwrap();
+    assert_eq!(timing["hosted_runner_capacity_retries"], 1);
+    let retries_path = host
+        .evidence_directory()
+        .unwrap()
+        .join(GITHUB_RUNNER_CAPACITY_RETRIES_FILE);
+    let retries: Value = serde_json::from_slice(&fs::read(retries_path).unwrap()).unwrap();
+    assert_eq!(
+        retries["schema"],
+        "decapod.github-runner-capacity-retries.v1"
+    );
+    assert_eq!(retries["source_head"], state.source_head);
+    assert_eq!(retries["accepted_base"], state.base);
+    assert_eq!(retries["retries_triggered"], 1);
+    assert_eq!(retries["exhausted"], false);
+    assert_eq!(retries["attempts"][0]["failed_attempt"], 1);
+    assert_eq!(retries["attempts"][0]["recovered_attempt"], 2);
+    assert_eq!(
+        retries["attempts"][0]["unacquired_jobs"][0]["job_name"],
+        "Golden Vectors (macos-latest)"
+    );
+    assert_eq!(
+        retries["attempts"][0]["unacquired_jobs"][0]["queued_duration_secs"],
+        1105
+    );
+    drop(state);
+    fixture.assert_source_preserved();
+}
+
+#[test]
+fn automatic_github_actions_exhausted_macos_capacity_emits_typed_blocker_and_guidance() {
+    let cancel = Cancellation::default();
+    let fixture = Fixture::new(
+        Scenario::GithubCarrier(GithubFault::UnacquiredMacosAlwaysCancelled),
+        &cancel,
+    );
+    let mut host =
+        fixture
+            .host()
+            .with_hosted_runner_retry_policy(automatic::HostedRunnerRetryPolicy {
+                max_retries: 2,
+                initial_backoff: Duration::from_millis(1),
+                max_backoff: Duration::from_millis(4),
+            });
+    let blockers = host
+        .select(
+            &fixture.project,
+            &runtime_budget(&cancel, Duration::from_secs(30)),
+        )
+        .err()
+        .expect("exhausted hosted-runner capacity must fail closed");
+    assert_eq!(blockers.len(), 1);
+    assert_eq!(
+        blockers[0].code,
+        automatic::HOSTED_RUNNER_CAPACITY_EXHAUSTED_CODE
+    );
+    assert!(blockers[0].detail.contains("retries_used=2/2"));
+    assert!(host.verified_checks.is_empty());
+    let guidance = host
+        .selection_failure_guidance()
+        .expect("capacity exhaustion emits typed guidance");
+    assert_eq!(
+        guidance.next_action,
+        "retry_after_hosted_runner_capacity_recovery"
+    );
+    let state = fixture.state.borrow();
+    assert_eq!(state.ci_attempt, 3);
+    assert_eq!(state.count("github-rerun:1001:1"), 1);
+    assert_eq!(state.count("github-rerun:1001:2"), 1);
+    assert_eq!(state.count("github-rerun:1001:3"), 0);
+    let retries_path = host
+        .evidence_directory()
+        .unwrap()
+        .join(GITHUB_RUNNER_CAPACITY_RETRIES_FILE);
+    let retries: Value = serde_json::from_slice(&fs::read(retries_path).unwrap()).unwrap();
+    assert_eq!(retries["retries_triggered"], 2);
+    assert_eq!(retries["exhausted"], true);
+    assert_eq!(retries["attempts"].as_array().unwrap().len(), 3);
+    assert_eq!(retries["attempts"][2]["action"], "retries_exhausted");
+    drop(state);
+    fixture.assert_source_preserved();
+}
+
+#[test]
+fn automatic_github_actions_never_retries_acquired_cancellation_or_mixed_failure() {
+    for (fault, expected_job) in [
+        (
+            GithubFault::AcquiredMacosCancelled,
+            "Golden Vectors (macos-latest)",
+        ),
+        (
+            GithubFault::MixedUnacquiredMacosAndLinuxFailure,
+            "Lint (clippy)",
+        ),
+    ] {
+        let cancel = Cancellation::default();
+        let fixture = Fixture::new(Scenario::GithubCarrier(fault), &cancel);
+        let mut host =
+            fixture
+                .host()
+                .with_hosted_runner_retry_policy(automatic::HostedRunnerRetryPolicy {
+                    max_retries: 3,
+                    initial_backoff: Duration::from_millis(1),
+                    max_backoff: Duration::from_millis(4),
+                });
+        let blockers = host
+            .select(
+                &fixture.project,
+                &runtime_budget(&cancel, Duration::from_secs(30)),
+            )
+            .err()
+            .expect("acquired cancellation and mixed failure must fail closed");
+        assert_eq!(blockers[0].code, "SNAPSHOT_NOT_READY", "{fault:?}");
+        assert!(
+            blockers[0].detail.contains(expected_job),
+            "{fault:?}: {:?}",
+            blockers[0]
+        );
+        assert!(host.selection_failure_guidance().is_none(), "{fault:?}");
+        assert!(host.verified_checks.is_empty(), "{fault:?}");
+        let state = fixture.state.borrow();
+        assert_eq!(state.ci_attempt, 1, "{fault:?}: must never issue rerun");
+        assert!(
+            !state.events.iter().any(|e| e.starts_with("github-rerun:")),
+            "{fault:?}: unexpected rerun event: {:?}",
+            state.events
+        );
+        drop(state);
+        fixture.assert_source_preserved();
+    }
 }

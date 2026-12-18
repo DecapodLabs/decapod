@@ -381,15 +381,33 @@ impl DactylProofControlTransport {
         if crate::core::cloud_dpop::is_dpop_access_token(bearer) {
             connector = connector.with_device_gateway();
         }
-        if let Ok(cwd) = std::env::current_dir()
-            && let Some(signer) = crate::core::cloud_dpop::request_proof_signer_for_bearer(
-                connector.origin(),
-                &repository.canonical_name,
-                &cwd,
-                bearer,
-            )
-        {
-            connector = connector.with_device_gateway().with_proof_signer(signer);
+        let strict_proof = connector.requires_request_proof()
+            || crate::core::cloud_dpop::requires_strict_request_proof(connector.origin(), bearer);
+        let cwd = std::env::current_dir().map_err(|err| {
+            if strict_proof {
+                DecapodError::CloudAuth(
+                    crate::core::error::CloudAuthDiagnostic::new(
+                        crate::core::error::CloudAuthStatus::KeyLost,
+                        "Unable to determine working directory to locate enrolled device signing key.",
+                        "Run from a valid repository checkout or re-enroll with `decapod cloud login --restart`.",
+                    )
+                    .with_error_code(crate::core::error::CloudAuthErrorCode::DeviceProofRequired),
+                )
+            } else {
+                DecapodError::IoError(err)
+            }
+        })?;
+        if let Some(signer) = crate::core::cloud_dpop::resolve_request_proof_signer_for_bearer(
+            connector.origin(),
+            &repository.canonical_name,
+            &cwd,
+            bearer,
+            connector.requires_request_proof(),
+        )? {
+            connector = connector
+                .with_device_gateway()
+                .with_strict_request_proof()
+                .with_proof_signer(signer);
         }
         Ok((Self::new(connector, bearer.to_owned()), repository.clone()))
     }

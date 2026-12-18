@@ -702,10 +702,18 @@ pub(crate) fn diagnostic_for_status_code(
         | "dpop_htm_mismatch"
         | "dpop_jkt_mismatch"
         | "dpop_aud_mismatch"
+        | "dpop_body_mismatch"
+        | "dpop_target_mismatch"
+        | "dpop_request_integrity_mismatch"
+        | "dpop_request_integrity_required"
+        | "invalid_request_integrity"
+        | "dpop_origin_mismatch"
+        | "dpop_scope_mismatch"
+        | "dpop_session_binding_required"
         | "stolen_bearer" => CloudAuthDiagnostic::new(
             CloudAuthStatus::AuthRequired,
-            "The service rejected the request DPoP proof, audience binding, or replay nonce.",
-            "Retry the command with a fresh proof; if the device key was rotated or revoked, run `decapod cloud login --restart`.",
+            "The service rejected the request DPoP proof, payload/target integrity binding, session binding, or replay nonce.",
+            "Retry the command with a fresh signed proof; if the device key was rotated or revoked, run `decapod cloud login --restart`.",
         )
         .with_error_code(
             CloudAuthErrorCode::from_code_str(code)
@@ -2643,10 +2651,14 @@ fn enroll_device_raw(
         .map_err(DpopStepError::Decapod)?,
     });
     let signer = std::sync::Arc::new(
-        crate::core::cloud_dpop::DeviceDpopSigner::from_arc_with_audience(
+        crate::core::cloud_dpop::scoped_device_dpop_signer(
             std::sync::Arc::clone(&key),
-            audience,
-        ),
+            connector.origin(),
+            &identity.canonical_name,
+            bearer,
+            Some(audience),
+        )
+        .map_err(DpopStepError::Decapod)?,
     );
     dactyl_db::RequestProofSigner::observe_nonce(signer.as_ref(), "", nonce);
 
@@ -2663,6 +2675,7 @@ fn enroll_device_raw(
     let response = connector
         .clone()
         .with_device_gateway()
+        .with_strict_request_proof()
         .with_proof_signer(signer)
         .account_request(
             dactyl_db::AccountOperation::DeviceEnroll,
@@ -2693,10 +2706,20 @@ fn exchange_device_session_raw(
     key: std::sync::Arc<crate::core::cloud_dpop::DeviceKeyMaterial>,
     identity: &RepositoryIdentity,
 ) -> Result<(Session, Option<String>), DpopStepError> {
-    let signer = std::sync::Arc::new(crate::core::cloud_dpop::DeviceDpopSigner::from_arc(key));
+    let signer = std::sync::Arc::new(
+        crate::core::cloud_dpop::scoped_device_dpop_signer(
+            key,
+            connector.origin(),
+            &identity.canonical_name,
+            bearer,
+            None,
+        )
+        .map_err(DpopStepError::Decapod)?,
+    );
     let response = connector
         .clone()
         .with_device_gateway()
+        .with_strict_request_proof()
         .with_proof_signer(signer)
         .account_request(
             dactyl_db::AccountOperation::DeviceSession,
@@ -2741,10 +2764,20 @@ fn refresh_device_session_with_connector(
                 "Run `decapod cloud revoke --local-only`, then `decapod cloud login --restart`.",
             ))
         })?;
-    let signer = std::sync::Arc::new(crate::core::cloud_dpop::DeviceDpopSigner::new(key));
+    let signer = std::sync::Arc::new(
+        crate::core::cloud_dpop::scoped_device_dpop_signer(
+            std::sync::Arc::new(key),
+            connector.origin(),
+            &identity.canonical_name,
+            current_access_token,
+            None,
+        )
+        .map_err(DpopStepError::Decapod)?,
+    );
     let response = connector
         .clone()
         .with_device_gateway()
+        .with_strict_request_proof()
         .with_proof_signer(signer)
         .account_request(
             dactyl_db::AccountOperation::DeviceRefresh,
@@ -2779,14 +2812,16 @@ fn resolve_operational_session(
         if crate::core::cloud_dpop::is_dpop_access_token(&active.access_token) {
             active_connector = active_connector.with_device_gateway();
         }
-        if let Some(signer) = crate::core::cloud_dpop::request_proof_signer_for_bearer(
+        if let Some(signer) = crate::core::cloud_dpop::resolve_request_proof_signer_for_bearer(
             connector.origin(),
             &routed.canonical_name,
             project_root,
             &active.access_token,
-        ) {
+            connector.requires_request_proof(),
+        )? {
             active_connector = active_connector
                 .with_device_gateway()
+                .with_strict_request_proof()
                 .with_proof_signer(signer);
         }
         return Ok((active_connector, active));
@@ -2798,30 +2833,35 @@ fn resolve_operational_session(
         return Ok((connector.clone(), human_session.clone()));
     }
     if crate::core::cloud_dpop::is_dpop_access_token(&human_session.access_token) {
-        let signer = crate::core::cloud_dpop::request_proof_signer_for_bearer(
+        let signer = crate::core::cloud_dpop::resolve_request_proof_signer_for_bearer(
             connector.origin(),
             &routed.canonical_name,
             project_root,
             &human_session.access_token,
-        )
+            true,
+        )?
         .ok_or_else(|| {
-            diagnostic(
-                CloudAuthStatus::KeyLost,
-                "Cloud DPoP session requires an enrolled local device key to sign requests.",
-                "Run `decapod cloud revoke --local-only`, then `decapod cloud login --restart`.",
+            DecapodError::CloudAuth(
+                CloudAuthDiagnostic::new(
+                    CloudAuthStatus::KeyLost,
+                    "Cloud DPoP session requires an enrolled local device key to sign requests.",
+                    "Run `decapod cloud revoke --local-only`, then `decapod cloud login --restart`.",
+                )
+                .with_error_code(CloudAuthErrorCode::DeviceProofRequired),
             )
         })?;
         return Ok((
             connector
                 .clone()
                 .with_device_gateway()
+                .with_strict_request_proof()
                 .with_proof_signer(signer),
             human_session.clone(),
         ));
     }
 
-    let strict_dpop = crate::core::cloud_dpop::cloud_auth_scheme_override() == Some("dpop")
-        || connector.requires_request_proof();
+    let strict_dpop = connector.requires_request_proof()
+        || crate::core::cloud_dpop::cloud_auth_scheme_override() == Some("dpop");
     let key_store = crate::core::cloud_dpop::DeviceKeyStore::for_project(
         connector.origin(),
         &routed.canonical_name,
@@ -2832,11 +2872,18 @@ fn resolve_operational_session(
         if let Some(key) = key_store.load()? {
             if cached.expires_at > now().saturating_add(REFRESH_LEAD_SECONDS) {
                 let signer =
-                    std::sync::Arc::new(crate::core::cloud_dpop::DeviceDpopSigner::new(key));
+                    std::sync::Arc::new(crate::core::cloud_dpop::scoped_device_dpop_signer(
+                        std::sync::Arc::new(key),
+                        connector.origin(),
+                        &routed.canonical_name,
+                        &cached.access_token,
+                        None,
+                    )?);
                 return Ok((
                     connector
                         .clone()
                         .with_device_gateway()
+                        .with_strict_request_proof()
                         .with_proof_signer(signer),
                     cached,
                 ));
@@ -2856,12 +2903,19 @@ fn resolve_operational_session(
                     Ok(refreshed) => {
                         guard.replace_device_session(&routed.canonical_name, refreshed.clone())?;
                         let signer = std::sync::Arc::new(
-                            crate::core::cloud_dpop::DeviceDpopSigner::new(key),
+                            crate::core::cloud_dpop::scoped_device_dpop_signer(
+                                std::sync::Arc::new(key),
+                                connector.origin(),
+                                &routed.canonical_name,
+                                &refreshed.access_token,
+                                None,
+                            )?,
                         );
                         return Ok((
                             connector
                                 .clone()
                                 .with_device_gateway()
+                                .with_strict_request_proof()
                                 .with_proof_signer(signer),
                             refreshed,
                         ));
@@ -2921,13 +2975,19 @@ fn resolve_operational_session(
                     let _ = key_store.record_device_key_id(&existing_key.jkt, id);
                 }
                 guard.replace_device_session(&routed.canonical_name, dpop_session.clone())?;
-                let signer = std::sync::Arc::new(
-                    crate::core::cloud_dpop::DeviceDpopSigner::from_arc(existing_key),
-                );
+                let signer =
+                    std::sync::Arc::new(crate::core::cloud_dpop::scoped_device_dpop_signer(
+                        existing_key,
+                        connector.origin(),
+                        &routed.canonical_name,
+                        &dpop_session.access_token,
+                        None,
+                    )?);
                 return Ok((
                     connector
                         .clone()
                         .with_device_gateway()
+                        .with_strict_request_proof()
                         .with_proof_signer(signer),
                     dpop_session,
                 ));
@@ -2997,13 +3057,18 @@ fn resolve_operational_session(
         let _ = key_store.record_device_key_id(&enrolled_key.jkt, id);
     }
     guard.replace_device_session(&routed.canonical_name, dpop_session.clone())?;
-    let signer = std::sync::Arc::new(crate::core::cloud_dpop::DeviceDpopSigner::from_arc(
+    let signer = std::sync::Arc::new(crate::core::cloud_dpop::scoped_device_dpop_signer(
         enrolled_key,
-    ));
+        connector.origin(),
+        &routed.canonical_name,
+        &dpop_session.access_token,
+        None,
+    )?);
     Ok((
         connector
             .clone()
             .with_device_gateway()
+            .with_strict_request_proof()
             .with_proof_signer(signer),
         dpop_session,
     ))
@@ -3423,18 +3488,13 @@ pub fn revoke(
                         "Run `decapod cloud login` first, or use `decapod cloud revoke --local-only` to clear local device state.",
                     )
                 })?;
-            let signer = crate::core::cloud_dpop::request_proof_signer_for_bearer(
+            let signer = crate::core::cloud_dpop::resolve_request_proof_signer_for_bearer(
                 connector.origin(),
                 &identity.canonical_name,
                 project_root,
                 &logout_session.access_token,
-            )
-            .or_else(|| {
-                key_store.load().ok().flatten().map(|key| {
-                    std::sync::Arc::new(crate::core::cloud_dpop::DeviceDpopSigner::new(key))
-                        as std::sync::Arc<dyn dactyl_db::RequestProofSigner>
-                })
-            })
+                true,
+            )?
             .ok_or_else(|| {
                 diagnostic(
                     CloudAuthStatus::KeyLost,
@@ -3442,7 +3502,10 @@ pub fn revoke(
                     "Use `decapod cloud revoke --local-only` to clear local state, then run `decapod cloud login --restart`.",
                 )
             })?;
-            connector = connector.with_device_gateway().with_proof_signer(signer);
+            connector = connector
+                .with_device_gateway()
+                .with_strict_request_proof()
+                .with_proof_signer(signer);
             (
                 logout_session.access_token,
                 serde_json::json!({

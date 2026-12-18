@@ -446,14 +446,14 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- State/schema/migration modules (34): `src/decapod/core/broker.rs`, `src/decapod/core/constitution_schema.rs`, `src/decapod/core/group_broker.rs`, `src/decapod/core/migration.rs`, `src/decapod/core/schemas.rs`, `src/decapod/core/sql/todo_one_shot_column_migration.sql`, `src/decapod/core/sql/todo_task_id_v15_migration.sql`, `src/decapod/core/state.rs`, `src/decapod/core/state_commit.rs`, `src/decapod/core/workunit.rs`, `tests/assets_schema_contract.rs`, `tests/concurrency_state_machine_2174.rs`, `tests/context_capsule_schema.rs`, `tests/fixtures/migration/legacy_tasks.sql`, `tests/fixtures/migration/v1_pre_codec_store.sql`, `tests/fixtures/migration/v2_current_accepted_store.sql`, (+18 more)
+- State/schema/migration modules (36): `src/decapod/core/broker.rs`, `src/decapod/core/constitution_schema.rs`, `src/decapod/core/group_broker.rs`, `src/decapod/core/migration.rs`, `src/decapod/core/schemas.rs`, `src/decapod/core/sql/todo_one_shot_column_migration.sql`, `src/decapod/core/sql/todo_task_id_v15_migration.sql`, `src/decapod/core/state.rs`, `src/decapod/core/state_commit.rs`, `src/decapod/core/workunit.rs`, `tests/assets_schema_contract.rs`, `tests/cloud_cutover_state_convergence_2176.rs`, `tests/cloud_tenancy_state_convergence_1895.rs`, `tests/concurrency_state_machine_2174.rs`, `tests/context_capsule_schema.rs`, `tests/fixtures/migration/legacy_tasks.sql`, (+20 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a817ba702e622d791552d3c5b92c658a28a9083517febc9613ae9bdf902ca999`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
+- Repository signal fingerprint: `a45fbdf1fb8e37081cfa24b022956e0a0853ec5ab65834e7f54cf712bc9e6d03`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (355 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

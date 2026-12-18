@@ -39,6 +39,91 @@ impl Clone for DactylTodoStore {
     }
 }
 
+/// Parse and validate shared `resource:<name>` tokens declared on a hosted task
+/// scope before submitting any Cloud mutation batch (#2067).
+///
+/// Returns `Ok(vec![])` for tasks that do not declare any `resource:` tokens,
+/// `Ok(resources)` for valid non-empty resource tokens, or a typed
+/// `InvalidResourceScope` diagnostic (with arbitrary input redacted) when any
+/// `resource:` token is empty, whitespace-only, or contains control characters.
+pub fn parse_and_validate_resource_scopes(
+    task_id: &str,
+    scope: &str,
+) -> std::result::Result<Vec<String>, Box<crate::core::error::CloudResourceContentionDiagnostic>> {
+    let mut resources = Vec::new();
+    for raw_token in scope.split([',', '|']) {
+        let token = raw_token.trim();
+        let lower = token.to_ascii_lowercase();
+        if let Some(rest) = lower.strip_prefix("resource:") {
+            let trimmed_name = rest.trim();
+            if trimmed_name.is_empty()
+                || trimmed_name
+                    .chars()
+                    .any(|c| c.is_control() || c.is_whitespace())
+            {
+                return Err(Box::new(
+                    crate::core::error::CloudResourceContentionDiagnostic::invalid_resource_scope(
+                        task_id,
+                        crate::core::error::CloudResourceContentionPhase::Preflight,
+                    ),
+                ));
+            }
+            resources.push(token.to_string());
+        }
+    }
+    Ok(resources)
+}
+
+/// Classify a commit-time Cloud `todo claim` mutation error into a typed
+/// shared-resource contention refusal when authoritative backend conflict or
+/// invalid-resource-scope evidence applies (#2067).
+///
+/// Explicitly returns `None` for authentication, authorization, unavailable,
+/// timeout, transport, rate-limit, quota, protocol, and corrupt errors so
+/// unknown mutation outcomes and non-contention failures are never misclassified
+/// as resource occupancy or silently retried.
+pub fn classify_cloud_claim_mutation_error(
+    task_id: &str,
+    declared_resources: &[String],
+    error: &dactyl_db::DactylError,
+    post_conflict: Option<&crate::core::cloud_proof::ResourceConflict>,
+) -> Option<crate::core::error::CloudResourceContentionDiagnostic> {
+    use crate::core::error::{CloudResourceContentionDiagnostic, CloudResourceContentionPhase};
+    use dactyl_db::AdapterErrorKind as K;
+
+    let kind = error.adapter_kind()?;
+    let code = error.adapter_code();
+
+    if code == Some("invalid_resource_scope")
+        && matches!(
+            kind,
+            K::InvalidOperation | K::Query | K::Value | K::Constraint
+        )
+    {
+        return Some(CloudResourceContentionDiagnostic::invalid_resource_scope(
+            task_id,
+            CloudResourceContentionPhase::CommitRace,
+        ));
+    }
+
+    if kind == K::Conflict && (code == Some("resource_occupied") || post_conflict.is_some()) {
+        let resource = post_conflict
+            .map(|c| c.resource.clone())
+            .or_else(|| declared_resources.first().cloned());
+        let blocking_task_id = post_conflict.map(|c| c.task_id.clone());
+        let holder = post_conflict.map(|c| c.holder.clone());
+        return Some(CloudResourceContentionDiagnostic::resource_occupied(
+            task_id,
+            resource,
+            blocking_task_id,
+            holder,
+            CloudResourceContentionPhase::CommitRace,
+        ));
+    }
+
+    None
+}
+
 impl DactylTodoStore {
     pub fn new(context: StorageContext, repository: impl Into<String>) -> Self {
         Self {
@@ -472,40 +557,46 @@ impl DactylTodoStore {
                 "CLOUD_LEASE_TTL_INVALID: lease_ttl_seconds must be in 60..=86400, got {requested}"
             ));
         }
+        let mut declared_resources: Vec<String> = Vec::new();
         #[cfg(feature = "supabase-cloud")]
-        if self.context.is_remote()
-            && self.context.cloud_datastore() == crate::core::backend::CloudDatastore::Managed
-            && let Some(existing) = self.get_task_blocking(id)?
-        {
-            let lower_scope = existing.scope.trim().to_ascii_lowercase();
-            if lower_scope.starts_with("resource:") {
+        let mut preflight_transport: Option<(
+            crate::core::cloud_proof::DactylProofControlTransport,
+            String,
+        )> = None;
+        if let Some(existing) = self.get_task_blocking(id)? {
+            declared_resources = parse_and_validate_resource_scopes(id, &existing.scope)
+                .map_err(crate::core::error::DecapodError::CloudResourceContention)?;
+            #[cfg(feature = "supabase-cloud")]
+            if self.context.is_remote()
+                && self.context.cloud_datastore() == crate::core::backend::CloudDatastore::Managed
+                && !declared_resources.is_empty()
+            {
                 let (transport, routed) =
                     crate::core::cloud_proof::DactylProofControlTransport::from_storage_context(
                         &self.context,
                     )?;
-                let resources: Vec<String> = existing
-                    .scope
-                    .split([',', '|'])
-                    .map(str::trim)
-                    .filter(|s| s.to_ascii_lowercase().starts_with("resource:"))
-                    .map(ToOwned::to_owned)
-                    .collect();
                 if let Some(conflict) = crate::core::cloud_proof::check_shared_resources(
                     &transport,
                     &crate::core::cloud_proof::ResourceCheckRequest {
-                        project_id: routed.canonical_name,
-                        resources,
+                        project_id: routed.canonical_name.clone(),
+                        resources: declared_resources.clone(),
                         exclude_task_id: Some(id.to_string()),
                     },
                 )? {
-                    return Err(crate::core::error::DecapodError::ValidationError(format!(
-                        "SHARED_RESOURCE_OCCUPIED: task '{id}' requires shared resource '{}', which is exclusively reserved by active hosted task '{}' (holder '{}')",
-                        conflict.resource,
-                        conflict.task_id,
-                        conflict.holder
-                    ))
+                    return Err(crate::core::error::DecapodError::CloudResourceContention(
+                        Box::new(
+                            crate::core::error::CloudResourceContentionDiagnostic::resource_occupied(
+                                id,
+                                Some(conflict.resource),
+                                Some(conflict.task_id),
+                                Some(conflict.holder),
+                                crate::core::error::CloudResourceContentionPhase::Preflight,
+                            ),
+                        ),
+                    )
                     .into());
                 }
+                preflight_transport = Some((transport, routed.canonical_name));
             }
         }
         let ttl = explicit_lease_seconds.unwrap_or(1800);
@@ -533,7 +624,7 @@ impl DactylTodoStore {
         }
         let payload = payload_obj.to_string();
         let bridge = self.bridge()?;
-        let result = if let Some(anchor) = trimmed_anchor {
+        let mutation_result = if let Some(anchor) = trimmed_anchor {
             Self::atomic_mutation(
                 &bridge,
                 Operation::write(
@@ -554,7 +645,7 @@ impl DactylTodoStore {
                     actor.clone().into(),
                 ],
                 id.into(),
-            )?
+            )
         } else {
             Self::atomic_mutation(
                 &bridge,
@@ -571,7 +662,53 @@ impl DactylTodoStore {
                     actor.clone().into(),
                 ],
                 id.into(),
-            )?
+            )
+        };
+        let result = match mutation_result {
+            Ok(res) => res,
+            Err(err) => {
+                if let Some(dactyl_err) = err.downcast_ref::<dactyl_db::DactylError>() {
+                    #[cfg(feature = "supabase-cloud")]
+                    let post_conflict = if dactyl_err.adapter_kind()
+                        == Some(dactyl_db::AdapterErrorKind::Conflict)
+                        && !declared_resources.is_empty()
+                    {
+                        preflight_transport
+                            .as_ref()
+                            .and_then(|(transport, project_id)| {
+                                crate::core::cloud_proof::check_shared_resources(
+                                    transport,
+                                    &crate::core::cloud_proof::ResourceCheckRequest {
+                                        project_id: project_id.clone(),
+                                        resources: declared_resources.clone(),
+                                        exclude_task_id: Some(id.to_string()),
+                                    },
+                                )
+                                .ok()
+                                .flatten()
+                            })
+                    } else {
+                        None
+                    };
+                    #[cfg(not(feature = "supabase-cloud"))]
+                    let post_conflict: Option<
+                        crate::core::cloud_proof::ResourceConflict,
+                    > = None;
+
+                    if let Some(diag) = classify_cloud_claim_mutation_error(
+                        id,
+                        &declared_resources,
+                        dactyl_err,
+                        post_conflict.as_ref(),
+                    ) {
+                        return Err(crate::core::error::DecapodError::CloudResourceContention(
+                            Box::new(diag),
+                        )
+                        .into());
+                    }
+                }
+                return Err(err);
+            }
         };
         let mut results = result.results;
         let observation = results

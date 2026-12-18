@@ -21,6 +21,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 pub const DATA_COMPACTION_REPORT_SCHEMA_VERSION: &str = "decapod.data-compaction-report.v1";
+pub const DATA_GROWTH_MEASUREMENT_SCHEMA_VERSION: &str = "decapod.data-growth-measurement.v1";
+pub const STORAGE_COMPACTION_CODEC_VERSION: u32 = 1;
 
 pub const V2_COMPACTION_MIGRATION_ID: &str = "sqlite.compact_lossless_storage.v002";
 pub const STORAGE_FORMAT_VERSION_KEY: &str = "format_version";
@@ -784,6 +786,13 @@ pub struct CompactionMigrationManifest {
 }
 
 pub(crate) fn logical_events_inventory(conn: &Connection) -> Result<(u64, String), DecapodError> {
+    logical_events_inventory_filtered(conn, false)
+}
+
+fn logical_events_inventory_filtered(
+    conn: &Connection,
+    exclude_broker_audit: bool,
+) -> Result<(u64, String), DecapodError> {
     if !conn.has_table("events")? {
         return Ok((0, format!("{:x}", Sha256::digest(b"empty"))));
     }
@@ -820,6 +829,9 @@ pub(crate) fn logical_events_inventory(conn: &Connection) -> Result<(u64, String
         for (_rowid, seq, stream, event_id, ts, event_type, actor, subject_kind, subject_id, raw) in
             batch
         {
+            if exclude_broker_audit && stream == "broker" {
+                continue;
+            }
             count += 1;
             let logical = match events::reconstruct_stored_payload(
                 &stream,
@@ -1377,5 +1389,447 @@ pub fn compact_datastore_lossless(
             components_collected: gc.deleted_components,
             manifest_sha256: Some(manifest.manifest_sha256),
         })
+    })
+}
+
+/// Explicit epistemic fidelity marker for storage growth, latency, and host
+/// resource measurements (#1630). Unmeasured fields must remain `Unavailable`
+/// rather than being estimated or silently omitted.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum MeasurementFidelity {
+    Exact,
+    Sampled,
+    Estimated,
+    Unavailable,
+}
+
+/// Exact nearest-rank tail-latency summary in microseconds (#1630).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct LatencyPercentilesUs {
+    pub sample_count: usize,
+    pub min_us: u64,
+    pub p50_us: u64,
+    pub p95_us: u64,
+    pub p99_us: u64,
+    pub max_us: u64,
+    pub fidelity: MeasurementFidelity,
+}
+
+/// Compute exact nearest-rank latency percentiles from microsecond samples.
+/// Returns `MeasurementFidelity::Unavailable` when `samples_us` is empty.
+#[must_use]
+pub fn compute_latency_percentiles_us(samples_us: &[u64]) -> LatencyPercentilesUs {
+    if samples_us.is_empty() {
+        return LatencyPercentilesUs {
+            sample_count: 0,
+            min_us: 0,
+            p50_us: 0,
+            p95_us: 0,
+            p99_us: 0,
+            max_us: 0,
+            fidelity: MeasurementFidelity::Unavailable,
+        };
+    }
+    let mut sorted = samples_us.to_vec();
+    sorted.sort_unstable();
+    let n = sorted.len();
+    let rank = |pct: usize| -> u64 {
+        let idx = (n.saturating_mul(pct))
+            .div_ceil(100)
+            .saturating_sub(1)
+            .min(n - 1);
+        sorted[idx]
+    };
+    LatencyPercentilesUs {
+        sample_count: n,
+        min_us: sorted[0],
+        p50_us: rank(50),
+        p95_us: rank(95),
+        p99_us: rank(99),
+        max_us: sorted[n - 1],
+        fidelity: MeasurementFidelity::Exact,
+    }
+}
+
+/// Fixed-point (x100) per-unit storage growth measurement derived from exact
+/// datastore byte snapshots and logical counts (#1630).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct GrowthRateMeasurement {
+    pub workload_label: String,
+    pub task_count: u64,
+    pub operation_count: u64,
+    pub event_count: u64,
+    pub bytes_per_operation_x100: u64,
+    pub bytes_per_task_x100: u64,
+    pub bytes_per_event_x100: u64,
+    pub live_bytes_per_operation_x100: u64,
+    pub fidelity: MeasurementFidelity,
+}
+
+/// Explicitly typed host resource observation so unmeasured host counters
+/// remain transparently `Unavailable` rather than fabricated (#1630).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ResourceObservation {
+    pub value: Option<u64>,
+    pub unit: String,
+    pub fidelity: MeasurementFidelity,
+    pub reason: String,
+}
+
+/// Point-in-time read-only storage footprint, growth, and logical inventory
+/// snapshot for before/after compaction comparisons (#1630).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DatastoreGrowthSnapshot {
+    pub binary_version: String,
+    pub storage_format_version: u32,
+    pub codec_version: u32,
+    pub bytes: DataCompactionByteSnapshot,
+    pub growth: GrowthRateMeasurement,
+    pub events_logical_count: u64,
+    pub events_logical_sha256: String,
+    pub component_count: u64,
+    pub component_stored_bytes: u64,
+    pub component_ref_count: u64,
+}
+
+/// Schema-versioned before/after compaction comparison report pinning binary,
+/// storage format, codec, exact logical digest parity, growth rates, tail
+/// latencies, and explicit unavailable-metric markers (#1630).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DataGrowthComparisonReport {
+    pub schema_version: String,
+    pub binary_version: String,
+    pub storage_format_version: u32,
+    pub codec_version: u32,
+    pub backend_scope: String,
+    pub hosted_backend_status: String,
+    pub workload_label: String,
+    pub lossless_verified: bool,
+    pub events_logical_count: u64,
+    pub events_logical_sha256: String,
+    pub before_bytes: DataCompactionByteSnapshot,
+    pub after_bytes: DataCompactionByteSnapshot,
+    pub main_db_bytes_delta: i64,
+    pub live_bytes_delta: i64,
+    pub before_growth: GrowthRateMeasurement,
+    pub after_growth: GrowthRateMeasurement,
+    pub operation_latency_us: LatencyPercentilesUs,
+    pub compaction_latency_us: LatencyPercentilesUs,
+    pub cpu_time_us: ResourceObservation,
+    pub peak_rss_bytes: ResourceObservation,
+    pub component_count: u64,
+    pub component_stored_bytes: u64,
+    pub component_ref_count: u64,
+}
+
+/// Verification report proving byte-exact logical parity across physical
+/// backup and restore of a compacted canonical datastore (#1630).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct BackupRestoreParityReport {
+    pub parity_verified: bool,
+    pub events_logical_count: u64,
+    pub events_logical_sha256: String,
+    pub tasks_count: u64,
+    pub tasks_digest_sha256: String,
+    pub components_count: u64,
+    pub component_refs_count: u64,
+    pub format_version: Option<String>,
+    pub min_reader_version: Option<String>,
+    pub min_writer_version: Option<String>,
+    pub restored_integrity_ok: bool,
+    pub restored_fk_violations: i64,
+}
+
+#[must_use]
+fn scaled_ratio_x100(numerator: u64, denominator: u64) -> u64 {
+    numerator
+        .saturating_mul(100)
+        .checked_div(denominator)
+        .unwrap_or(0)
+}
+
+fn query_component_stats(conn: &Connection) -> Result<(u64, u64, u64), DecapodError> {
+    let (component_count, component_stored_bytes) = if conn.has_table("storage_components")? {
+        conn.query_row(
+            "SELECT COUNT(*), COALESCE(SUM(length(stored_bytes)), 0) FROM storage_components",
+            [],
+            |r| Ok((r.get::<_, i64>(0)? as u64, r.get::<_, i64>(1)? as u64)),
+        )?
+    } else {
+        (0, 0)
+    };
+    let component_ref_count = if conn.has_table("storage_component_refs")? {
+        conn.query_row("SELECT COUNT(*) FROM storage_component_refs", [], |r| {
+            Ok(r.get::<_, i64>(0)? as u64)
+        })?
+    } else {
+        0
+    };
+    Ok((component_count, component_stored_bytes, component_ref_count))
+}
+
+/// Measure a read-only, non-mutating footprint and growth snapshot of a local
+/// canonical `decapod.db` store (#1630). Fails closed on cloud backends.
+pub fn measure_datastore_growth_snapshot(
+    store_root: &Path,
+    workload_label: &str,
+    task_count: u64,
+    operation_count: u64,
+) -> Result<DatastoreGrowthSnapshot, DecapodError> {
+    let broker = DbBroker::new(store_root);
+    if broker.is_cloud() {
+        return Err(DecapodError::ValidationError(
+            "DATA_COMPACT_CLOUD_UNSUPPORTED: local SQLite growth measurement is unavailable in cloud mode"
+                .into(),
+        ));
+    }
+    let db_path = events::canonical_db_path(store_root);
+    if !db_path.is_file() {
+        return Err(DecapodError::NotFound(format!(
+            "canonical local datastore missing at {}",
+            db_path.display()
+        )));
+    }
+    let conn = crate::core::db::db_connect_readonly_bounded(
+        &db_path.to_string_lossy(),
+        std::time::Duration::from_secs(5),
+    )?;
+    check_read_compatibility(&conn)?;
+    let bytes = measure_datastore_bytes(&conn, &db_path)?;
+    // Exclude broker self-audit events so before/after compaction comparisons
+    // remain invariant to the `data.compact` broker audit row emitted by
+    // `DbBroker::with_conn` while preserving exact digest verification over all
+    // domain event streams.
+    let (events_logical_count, events_logical_sha256) =
+        logical_events_inventory_filtered(&conn, true)?;
+    let (component_count, component_stored_bytes, component_ref_count) =
+        query_component_stats(&conn)?;
+    let fidelity = if operation_count > 0 && task_count > 0 && events_logical_count > 0 {
+        MeasurementFidelity::Exact
+    } else {
+        MeasurementFidelity::Unavailable
+    };
+    let growth = GrowthRateMeasurement {
+        workload_label: workload_label.to_owned(),
+        task_count,
+        operation_count,
+        event_count: events_logical_count,
+        bytes_per_operation_x100: scaled_ratio_x100(bytes.main_db_bytes, operation_count),
+        bytes_per_task_x100: scaled_ratio_x100(bytes.main_db_bytes, task_count),
+        bytes_per_event_x100: scaled_ratio_x100(bytes.main_db_bytes, events_logical_count),
+        live_bytes_per_operation_x100: scaled_ratio_x100(bytes.live_bytes, operation_count),
+        fidelity,
+    };
+    Ok(DatastoreGrowthSnapshot {
+        binary_version: env!("CARGO_PKG_VERSION").to_owned(),
+        storage_format_version: schemas::STORAGE_FORMAT_VERSION,
+        codec_version: STORAGE_COMPACTION_CODEC_VERSION,
+        bytes,
+        growth,
+        events_logical_count,
+        events_logical_sha256,
+        component_count,
+        component_stored_bytes,
+        component_ref_count,
+    })
+}
+
+/// Build a schema-versioned before/after growth comparison report verifying
+/// exact logical event parity and preserving explicit `Unavailable` markers
+/// for unmeasured host CPU/RSS and hosted backend coverage (#1630).
+pub fn build_data_growth_comparison_report(
+    workload_label: &str,
+    before: &DatastoreGrowthSnapshot,
+    after: &DatastoreGrowthSnapshot,
+    operation_samples_us: &[u64],
+    compaction_samples_us: &[u64],
+) -> Result<DataGrowthComparisonReport, DecapodError> {
+    if before.events_logical_count != after.events_logical_count
+        || before.events_logical_sha256 != after.events_logical_sha256
+    {
+        return Err(unsafe_schema(
+            "before/after growth comparison failed lossless logical event digest verification",
+        ));
+    }
+    let main_db_bytes_delta = after.bytes.main_db_bytes as i64 - before.bytes.main_db_bytes as i64;
+    let live_bytes_delta = after.bytes.live_bytes as i64 - before.bytes.live_bytes as i64;
+    Ok(DataGrowthComparisonReport {
+        schema_version: DATA_GROWTH_MEASUREMENT_SCHEMA_VERSION.to_owned(),
+        binary_version: env!("CARGO_PKG_VERSION").to_owned(),
+        storage_format_version: schemas::STORAGE_FORMAT_VERSION,
+        codec_version: STORAGE_COMPACTION_CODEC_VERSION,
+        backend_scope: "local_sqlite".to_owned(),
+        hosted_backend_status: "unavailable_local_only".to_owned(),
+        workload_label: workload_label.to_owned(),
+        lossless_verified: true,
+        events_logical_count: after.events_logical_count,
+        events_logical_sha256: after.events_logical_sha256.clone(),
+        before_bytes: before.bytes.clone(),
+        after_bytes: after.bytes.clone(),
+        main_db_bytes_delta,
+        live_bytes_delta,
+        before_growth: before.growth.clone(),
+        after_growth: after.growth.clone(),
+        operation_latency_us: compute_latency_percentiles_us(operation_samples_us),
+        compaction_latency_us: compute_latency_percentiles_us(compaction_samples_us),
+        cpu_time_us: ResourceObservation {
+            value: None,
+            unit: "microseconds".to_owned(),
+            fidelity: MeasurementFidelity::Unavailable,
+            reason: "host CPU time not sampled by portable deterministic library harness"
+                .to_owned(),
+        },
+        peak_rss_bytes: ResourceObservation {
+            value: None,
+            unit: "bytes".to_owned(),
+            fidelity: MeasurementFidelity::Unavailable,
+            reason: "host peak RSS not sampled by portable deterministic library harness"
+                .to_owned(),
+        },
+        component_count: after.component_count,
+        component_stored_bytes: after.component_stored_bytes,
+        component_ref_count: after.component_ref_count,
+    })
+}
+
+fn logical_tasks_digest(conn: &Connection) -> Result<(u64, String), DecapodError> {
+    if !conn.has_table("tasks")? {
+        return Ok((0, format!("{:x}", Sha256::digest(b"empty-tasks"))));
+    }
+    let mut stmt = conn.prepare(
+        "SELECT id, hash, title, status, COALESCE(description, ''), priority, dir_path, scope
+         FROM tasks
+         ORDER BY id ASC",
+    )?;
+    let rows = stmt.query_map([], |r| {
+        Ok((
+            r.get::<_, String>(0)?,
+            r.get::<_, String>(1)?,
+            r.get::<_, String>(2)?,
+            r.get::<_, String>(3)?,
+            r.get::<_, String>(4)?,
+            r.get::<_, String>(5)?,
+            r.get::<_, String>(6)?,
+            r.get::<_, String>(7)?,
+        ))
+    })?;
+    let mut hasher = Sha256::new();
+    let mut count = 0u64;
+    for row in rows {
+        let (id, hash, title, status, description, priority, dir_path, scope) = row?;
+        count += 1;
+        for field in [
+            &id,
+            &hash,
+            &title,
+            &status,
+            &description,
+            &priority,
+            &dir_path,
+            &scope,
+        ] {
+            hasher.update(field.as_bytes());
+            hasher.update([0]);
+        }
+        hasher.update([0xff]);
+    }
+    Ok((count, format!("{:x}", hasher.finalize())))
+}
+
+/// Verify that a restored canonical datastore preserves exact logical event
+/// history, task projections, storage component inventory, storage format
+/// version metadata, SQLite integrity, and foreign-key invariants (#1630).
+pub fn verify_backup_restore_compaction_parity(
+    source_store_root: &Path,
+    restored_store_root: &Path,
+) -> Result<BackupRestoreParityReport, DecapodError> {
+    let source_db = events::canonical_db_path(source_store_root);
+    let restored_db = events::canonical_db_path(restored_store_root);
+    if !source_db.is_file() {
+        return Err(DecapodError::NotFound(format!(
+            "source datastore missing at {}",
+            source_db.display()
+        )));
+    }
+    if !restored_db.is_file() {
+        return Err(DecapodError::NotFound(format!(
+            "restored datastore missing at {}",
+            restored_db.display()
+        )));
+    }
+
+    let source_conn = crate::core::db::db_connect_readonly_bounded(
+        &source_db.to_string_lossy(),
+        std::time::Duration::from_secs(5),
+    )?;
+    let restored_conn = crate::core::db::db_connect_readonly_bounded(
+        &restored_db.to_string_lossy(),
+        std::time::Duration::from_secs(5),
+    )?;
+    check_read_compatibility(&source_conn)?;
+    check_read_compatibility(&restored_conn)?;
+
+    let integrity: String = restored_conn.query_row("PRAGMA integrity_check", [], |r| r.get(0))?;
+    let restored_integrity_ok = integrity == "ok";
+    let restored_fk_violations: i64 =
+        restored_conn.query_row("SELECT COUNT(*) FROM pragma_foreign_key_check", [], |r| {
+            r.get(0)
+        })?;
+    if !restored_integrity_ok || restored_fk_violations > 0 {
+        return Err(unsafe_schema(
+            "restored datastore failed SQLite integrity or foreign-key verification",
+        ));
+    }
+
+    let (src_ev_count, src_ev_sha) = logical_events_inventory(&source_conn)?;
+    let (dst_ev_count, dst_ev_sha) = logical_events_inventory(&restored_conn)?;
+    if src_ev_count != dst_ev_count || src_ev_sha != dst_ev_sha {
+        return Err(unsafe_schema(
+            "restored datastore logical event count or SHA-256 digest diverged from source",
+        ));
+    }
+
+    let (src_tasks_count, src_tasks_sha) = logical_tasks_digest(&source_conn)?;
+    let (dst_tasks_count, dst_tasks_sha) = logical_tasks_digest(&restored_conn)?;
+    if src_tasks_count != dst_tasks_count || src_tasks_sha != dst_tasks_sha {
+        return Err(unsafe_schema(
+            "restored datastore task projection count or SHA-256 digest diverged from source",
+        ));
+    }
+
+    let (src_comps, src_comp_bytes, src_refs) = query_component_stats(&source_conn)?;
+    let (dst_comps, dst_comp_bytes, dst_refs) = query_component_stats(&restored_conn)?;
+    if src_comps != dst_comps || src_comp_bytes != dst_comp_bytes || src_refs != dst_refs {
+        return Err(unsafe_schema(
+            "restored datastore storage_components or reference inventory diverged from source",
+        ));
+    }
+
+    let src_fmt = query_storage_meta_value(&source_conn, STORAGE_FORMAT_VERSION_KEY)?;
+    let dst_fmt = query_storage_meta_value(&restored_conn, STORAGE_FORMAT_VERSION_KEY)?;
+    let src_reader = query_storage_meta_value(&source_conn, STORAGE_MIN_READER_VERSION_KEY)?;
+    let dst_reader = query_storage_meta_value(&restored_conn, STORAGE_MIN_READER_VERSION_KEY)?;
+    let src_writer = query_storage_meta_value(&source_conn, STORAGE_MIN_WRITER_VERSION_KEY)?;
+    let dst_writer = query_storage_meta_value(&restored_conn, STORAGE_MIN_WRITER_VERSION_KEY)?;
+    if src_fmt != dst_fmt || src_reader != dst_reader || src_writer != dst_writer {
+        return Err(unsafe_schema(
+            "restored datastore storage format compatibility metadata diverged from source",
+        ));
+    }
+
+    Ok(BackupRestoreParityReport {
+        parity_verified: true,
+        events_logical_count: dst_ev_count,
+        events_logical_sha256: dst_ev_sha,
+        tasks_count: dst_tasks_count,
+        tasks_digest_sha256: dst_tasks_sha,
+        components_count: dst_comps,
+        component_refs_count: dst_refs,
+        format_version: dst_fmt,
+        min_reader_version: dst_reader,
+        min_writer_version: dst_writer,
+        restored_integrity_ok,
+        restored_fk_violations,
     })
 }

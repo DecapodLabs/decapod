@@ -1453,11 +1453,20 @@ pub(crate) struct CloudCli {
 
 #[derive(Subcommand, Debug)]
 pub(crate) enum CloudCommand {
-    /// Agent-owned sign-in: resume the repository's saved browser flow.
+    /// Agent-owned sign-in: resume the repository's saved browser flow or run admin-approved non-interactive auth.
     Login {
         /// Start a fresh sign-in after an expired, revoked or uncertain exchange.
         #[clap(long)]
         restart: bool,
+        /// Use admin-approved non-interactive authentication (SSH key challenge-response or saved seat-scoped session token).
+        #[clap(long)]
+        non_interactive: bool,
+        /// Path to the local Git SSH private key for challenge-response authentication.
+        #[clap(long)]
+        ssh_key: Option<PathBuf>,
+        /// Read a pre-approved seat-scoped session token JSON payload from stdin into private mode-0600 custody.
+        #[clap(long)]
+        seat_token_stdin: bool,
     },
     /// Inspect private managed-session and spend-cap state.
     Status {
