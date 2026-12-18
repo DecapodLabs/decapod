@@ -1,5 +1,15 @@
 # Operations
 
+## Pre-Commit Working-State Verification and Cross-Session Recovery Operations (#2526)
+
+- **Working-state verification before commit**: After any unstaged edit, `git add`, or `git reset` at unchanged `HEAD`, inspect `decapod observe workspace --format json` and re-run required checks against the exact working state rather than reusing prior receipts. Staged-vs-unstaged (`MM`) splits invalidate prior completion evidence (`repository_state: fail`, never `current`) until re-verified on the current state or restored cleanly.
+- **Cross-session uncertain-acknowledgment recovery**: When a mediated operation's acknowledgment is lost, inspect `decapod action status --format json` and independently read back workspace effect state before retrying; single-use admission nonces and atomic reconciliation prevent silent double-crediting or unauthorized foreign-session claims.
+
+## Multi-Agent Contention Recovery and Bounded Shared Context Operations (#2523)
+
+- **Claim contention & lease recovery**: When `decapod todo claim` returns `status = "conflict"`, inspect `result.complementary_candidates` (non-reservation suggestions ordered with disjoint scopes first, scanned within a bounded 32-row window) alongside `result.remediation.complementary_candidates` (`#2048`) and claim an eligible complementary task atomically via `decapod todo claim`, stopping cleanly when no independent work remains rather than spinning indefinitely. Expired leases reclaim with monotonic `lease_generation` increments fencing out stale owners.
+- **Shared-invariant verification**: Locally green per-slice checks never authorize publication of a composed candidate that violates a cross-slice invariant; run joint checks and resolve open cross-obligation dependency defects or missing/conflicting dependency observations before claiming readiness.
+
 ## Operating the Independent Deterministic Verification Lane & Anneal/Tear Pilots (#2380, #2381, #2382)
 
 - **Zero-impact local-first default**: Repositories without explicit verification-lane configuration experience zero change to `decapod init`, `decapod validate`, CI discovery, or release readiness. `decapod qa verify lane capabilities --json` (and RPC `verify.lane.capabilities`) executes completely offline with live adapter probes (`anneal_pilot::discover_anneal_capability`, `tear_pilot::discover_tear_capability`), performs no tool installation, creates no database on unconfigured repos, and reports `ordinary_validate_impact = "none"` and `grants_validation_or_release_readiness = false`.
@@ -714,8 +724,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d8687143e53775bbdcc1b539549b74dbdd272ce3464d04bd5bb9ad43426f0bce`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (355 files)
+- Repository signal fingerprint: `d5299b3110b7f26166b7825178df089a0fa05d90fb0fe079d269b901caa51962`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (358 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

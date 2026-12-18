@@ -41,6 +41,10 @@ pub struct WorkingTreeEntry {
     pub sha256: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub size: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub git_status: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub index_sha256: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -1341,7 +1345,7 @@ fn relative_path(project_root: &Path, path: &Path) -> Result<String, error::Deca
         })
 }
 
-fn git_output(project_root: &Path, args: &[&str]) -> Result<String, error::DecapodError> {
+fn git_output_raw(project_root: &Path, args: &[&str]) -> Result<Vec<u8>, error::DecapodError> {
     let output = Command::new("git")
         .args(args)
         .current_dir(project_root)
@@ -1354,13 +1358,83 @@ fn git_output(project_root: &Path, args: &[&str]) -> Result<String, error::Decap
             String::from_utf8_lossy(&output.stderr).trim()
         )));
     }
-    Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
+    Ok(output.stdout)
+}
+
+fn git_output(project_root: &Path, args: &[&str]) -> Result<String, error::DecapodError> {
+    let stdout = git_output_raw(project_root, args)?;
+    Ok(String::from_utf8_lossy(&stdout).trim().to_string())
 }
 
 fn optional_git_output(project_root: &Path, args: &[&str]) -> Option<String> {
     git_output(project_root, args)
         .ok()
         .filter(|value| !value.is_empty())
+}
+
+/// Capture exact pre-commit working-tree AND staged Git index entries without
+/// stripping porcelain status prefixes (#2526).
+pub fn capture_working_tree_entries(
+    project_root: &Path,
+    record_path: &Path,
+) -> Result<Vec<WorkingTreeEntry>, error::DecapodError> {
+    let record_relative = if record_path.as_os_str().is_empty() {
+        String::new()
+    } else {
+        relative_path(project_root, record_path).unwrap_or_default()
+    };
+    let status_bytes = git_output_raw(
+        project_root,
+        &["status", "--porcelain=v1", "--untracked-files=all"],
+    )?;
+    let status = String::from_utf8_lossy(&status_bytes);
+    let mut working_tree = Vec::new();
+    for line in status.lines().filter(|line| !line.is_empty()) {
+        let porcelain = line.get(0..2).map(str::to_string);
+        let raw_path = line.get(3..).unwrap_or(line).trim();
+        let path = raw_path
+            .rsplit_once(" -> ")
+            .map(|(_, destination)| destination)
+            .unwrap_or(raw_path)
+            .trim_matches('"')
+            .replace('\\', "/");
+        if !record_relative.is_empty() && path == record_relative {
+            continue;
+        }
+        let index_sha256 = porcelain.as_deref().and_then(|st| {
+            let index_char = st.as_bytes().first().copied().unwrap_or(b' ');
+            if matches!(index_char, b' ' | b'?' | b'!' | b'D') {
+                None
+            } else {
+                git_output_raw(project_root, &["show", &format!(":{path}")])
+                    .ok()
+                    .map(|bytes| hash_bytes(&bytes))
+            }
+        });
+        let disk_path = project_root.join(&path);
+        if disk_path.is_file() {
+            let digest = digest_reference(project_root, &path)?;
+            working_tree.push(WorkingTreeEntry {
+                path,
+                exists: true,
+                sha256: Some(digest.sha256),
+                size: Some(digest.size),
+                git_status: porcelain,
+                index_sha256,
+            });
+        } else {
+            working_tree.push(WorkingTreeEntry {
+                path,
+                exists: false,
+                sha256: None,
+                size: None,
+                git_status: porcelain,
+                index_sha256,
+            });
+        }
+    }
+    working_tree.sort();
+    Ok(working_tree)
 }
 
 fn repository_evidence(
@@ -1392,41 +1466,9 @@ fn repository_evidence(
         );
     }
 
-    let record_relative = relative_path(project_root, record_path).unwrap_or_default();
-    let status = git_output(
-        project_root,
-        &["status", "--porcelain=v1", "--untracked-files=all"],
-    )?;
-    let mut working_tree = Vec::new();
-    for line in status.lines().filter(|line| !line.is_empty()) {
-        let raw_path = line.get(3..).unwrap_or(line).trim();
-        let path = raw_path
-            .rsplit_once(" -> ")
-            .map(|(_, destination)| destination)
-            .unwrap_or(raw_path)
-            .trim_matches('"')
-            .replace('\\', "/");
-        if path == record_relative {
-            continue;
-        }
-        changed_paths.insert(path.clone());
-        let disk_path = project_root.join(&path);
-        if disk_path.is_file() {
-            let digest = digest_reference(project_root, &path)?;
-            working_tree.push(WorkingTreeEntry {
-                path,
-                exists: true,
-                sha256: Some(digest.sha256),
-                size: Some(digest.size),
-            });
-        } else {
-            working_tree.push(WorkingTreeEntry {
-                path,
-                exists: false,
-                sha256: None,
-                size: None,
-            });
-        }
+    let working_tree = capture_working_tree_entries(project_root, record_path)?;
+    for entry in &working_tree {
+        changed_paths.insert(entry.path.clone());
     }
 
     Ok(RepositoryEvidence {
