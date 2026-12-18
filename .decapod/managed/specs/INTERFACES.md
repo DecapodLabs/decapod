@@ -1,3 +1,9 @@
+## Authenticated Claude Code Activation Pilot Protocol & Compact Evidence Contracts (#1888)
+
+- **Pilot verification API (`src/decapod/core/claude_code_pilot.rs`)**:
+  - Exports `CLAUDE_CODE_PILOT_SCHEMA_VERSION` (`"decapod.claude-code-pilot.v1"`), `ClaudeCodePilotPins`, `PilotBoundary`, `PilotResourceMetrics`, `ClaudeCodePilotRun`, `ClaudeCodePilotVerdict` (`VerifiedGovernedCompletion`, `DeferredPreInference`, `IncompleteOrUngoverned`), `ClaudeCodePilotReport`, and `evaluate_claude_code_pilot`.
+  - Links compact redacted pilot evidence back to `#880`, `#1095`, and `#1888` while keeping `functional_correctness_passed`, `reported_context_observed`, and `independently_verified_governed_completion` strictly separated and unavailable resource metrics as `None`.
+
 ## Enterprise Auth & Read-Only Effective Config CLI, RPC, and Docs Contracts (#2483)
 
 - **CLI surfaces (`src/decapod/cli.rs::AuthCli`, `AuthCommand`, `ConfigCli`, `ConfigCommand`, `src/decapod/lib.rs::run_auth_command`, `run_config_command`)**:
@@ -3410,8 +3416,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `2a2eca282f192a1919f3a803b4bd01d5efd2a179190c56b27a0c086c9b62af22`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

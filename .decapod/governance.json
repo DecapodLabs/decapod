@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f",
+    "accepted_commit": "20085bec8a6f9f59a52fe4d1cb2ee81ffc63b261",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -126,6 +126,14 @@
           "tests/source_ci_profile_policy.rs::required_test_source_changes_retain_the_complete_owning_recipe"
         ],
         "statement": "assets/tools/source_ci_profile.rs selects and runs //:core_tests on all 9 core_tests sources and compile_data (including tests/datastore_contract.rs) and balances the 12 core targets and 10 cli targets across the 3 core and 3 cli shards without drops or duplicates",
+        "status": "open"
+      },
+      "claim:claim-2489-core-tests-bazel-crate-root": {
+        "falsifier": "bazelisk test //:core_tests fails Bazel analysis, compilation, or runtime execution in the sandbox",
+        "proof_refs": [
+          ".config/build/decapod.BUILD.bzl"
+        ],
+        "statement": "rust_test(name = \"core_tests\") in .config/build/decapod.BUILD.bzl declares crate_root = \"tests/core/core.rs\", timeout = \"long\", and runtime migration fixture data so //:core_tests analyzes, builds, and passes in Bazel and unblocks Tests (core 2/3) on PR #2489",
         "status": "open"
       },
       "claim:claim-merge-train-28prs": {
@@ -1074,39 +1082,29 @@
     }
   },
   "change": {
-    "id": "change_01MA1RRDFVWB7CXQMDY73632A0",
-    "base_commit": "3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f",
+    "id": "change_01MA3CPQT8KPH88N50F4QBRY87",
+    "base_commit": "20085bec8a6f9f59a52fe4d1cb2ee81ffc63b261",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2489-core-tests-bazel-crate-root": {
-      "statement": "rust_test(name = \"core_tests\") in .config/build/decapod.BUILD.bzl declares crate_root = \"tests/core/core.rs\", timeout = \"long\", and runtime migration fixture data so //:core_tests analyzes, builds, and passes in Bazel and unblocks Tests (core 2/3) on PR #2489",
-      "falsifier": "bazelisk test //:core_tests fails Bazel analysis, compilation, or runtime execution in the sandbox",
-      "status": "open",
+    "claude-code-pilot-1888": {
+      "statement": "Claude Code activation pilot verifier enforces pre-inference pins, truthful DeferredPreInference handling, separation of functional correctness vs governed completion, and private capture hygiene linked to #880 and #1095 (#1888)",
+      "falsifier": "Any unauthenticated run passing, functional-only run claiming governed completion, missing pre-inference pin, or leaked Anthropic credential/raw capture fails evaluation",
+      "status": "supported",
       "proof_refs": [
-        ".config/build/decapod.BUILD.bzl"
+        "cargo test --test claude_code_activation_pilot_1888 (3/3 passed; clippy -D warnings clean)"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-2489-core-tests-bazel-fix",
-      "summary": "Fix //:core_tests Bazel crate_root, exclusive timeout, runtime migration fixture data, and CWD-independent decapod binary resolution to unblock Tests (core 2/3) on PR #2489",
-      "input_digest": "sha256:93bda49a8a1995d5e2e5565c905681f0abcfc7e7f18a7aa882e07f69b7f57c72"
-    },
-    {
-      "id": "cp-2489-core-tests-serial-threads",
-      "summary": "Serialize //:core_tests with RUST_TEST_THREADS=1 to eliminate intra-binary contention on kernel_workload_1938 and refresh specs cleanly without Bazel symlinks",
-      "input_digest": "sha256:b38843dfbeb6765295f936450ecf8ae419d5a364f81764decc4322d6765dd811"
-    },
-    {
-      "id": "cp-2489-crash-durability-no-autorun",
-      "summary": "Set DECAPOD_CLAIM_AUTORUN=0 in crash_durability_1934 RepoFixture so todo claim does not spawn rootless container storage under XDG_DATA_HOME and fail build_lifecycle cleanup",
-      "input_digest": "sha256:7e67c42d8b645ebc9cbef2a6c56828e077114604f7e854447813a00ffe231d4d"
+      "id": "ckpt-claude-code-pilot-1888",
+      "summary": "Add authenticated Claude Code activation pilot protocol and compact evidence verifier (#1888)",
+      "input_digest": "sha256:5a72533e3dfb7d24324c573d5a985f5f73c44bce26a0351106d7192f0789a851"
     }
   ],
   "intents": {
-    "intent:change_01MA1RRDFVWB7CXQMDY73632A0": {
+    "intent:change_01MA3CPQT8KPH88N50F4QBRY87": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1116,14 +1114,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+      "id": "intent:change_01MA3CPQT8KPH88N50F4QBRY87",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix //:core_tests Bazel crate_root and runtime migration fixture data in decapod.BUILD.bzl to unblock PR #2489 (v0.194.1)",
-      "refined_intent": "Fix //:core_tests Bazel crate_root and runtime migration fixture data in decapod.BUILD.bzl to unblock PR #2489 (v0.194.1)",
+      "raw_intent": "Add authenticated Claude Code activation pilot protocol and compact evidence verifier (#1888)",
+      "refined_intent": "Add authenticated Claude Code activation pilot protocol and compact evidence verifier (#1888)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1136,7 +1134,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix //:core_tests Bazel crate_root and runtime migration fixture data in decapod.BUILD.bzl to unblock PR #2489 (v0.194.1)",
+      "intent": "Add authenticated Claude Code activation pilot protocol and compact evidence verifier (#1888)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1146,58 +1144,58 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architectural boundary or storage contract changed",
-          "reviewed_code_fingerprint": "cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0",
-          "reviewed_diff_fingerprint": "92292ec3ee37ad9127c74ac6315a5ccca08ee510b4534a2cb8d5cad470067f82",
+          "reason": "Additive pure-Rust Claude Code pilot evaluator inside src/decapod/core preserves existing architecture",
+          "reviewed_code_fingerprint": "2a2eca282f192a1919f3a803b4bd01d5efd2a179190c56b27a0c086c9b62af22",
+          "reviewed_diff_fingerprint": "0f9cfcf818bf53cd71f54e34d18de44cb4d5ff9b8aecad9c005523f14a7ac27f",
           "spec_material_hash": "c79a309e6ba67bbf2088861c3211a6b10bdd831c02664d218379a1826c4facc4"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No public CLI, RPC, or API interface changed",
-          "reviewed_code_fingerprint": "cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0",
-          "reviewed_diff_fingerprint": "92292ec3ee37ad9127c74ac6315a5ccca08ee510b4534a2cb8d5cad470067f82",
-          "spec_material_hash": "45f35d753a5a648faed28349606a56c3da0834931994f3860fb955e4ac208a22"
+          "reason": "Documented claude_code_pilot API and compact evidence contract linked to #880/#1095 (#1888)",
+          "reviewed_code_fingerprint": "2a2eca282f192a1919f3a803b4bd01d5efd2a179190c56b27a0c086c9b62af22",
+          "reviewed_diff_fingerprint": "0f9cfcf818bf53cd71f54e34d18de44cb4d5ff9b8aecad9c005523f14a7ac27f",
+          "spec_material_hash": "ca371fab31f2f16fdf46f0bf7706d98c96b2cacdbf5e4ba8243a5112cda9dcee"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented DECAPOD_CLAIM_AUTORUN=0 in crash_durability_1934.rs to prevent rootless containers/storage subuid leaks in build_lifecycle scratch dirs",
-          "reviewed_code_fingerprint": "cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0",
-          "reviewed_diff_fingerprint": "92292ec3ee37ad9127c74ac6315a5ccca08ee510b4534a2cb8d5cad470067f82",
+          "reason": "Additive pilot protocol verifier does not alter runtime operational runbooks",
+          "reviewed_code_fingerprint": "2a2eca282f192a1919f3a803b4bd01d5efd2a179190c56b27a0c086c9b62af22",
+          "reviewed_diff_fingerprint": "0f9cfcf818bf53cd71f54e34d18de44cb4d5ff9b8aecad9c005523f14a7ac27f",
           "spec_material_hash": "46dfcf4ce66e2b0653e23c39160b3390f08db97c7ae875d7ab35da1a398fea7a"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security, auth, or custody boundary changed",
-          "reviewed_code_fingerprint": "cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0",
-          "reviewed_diff_fingerprint": "92292ec3ee37ad9127c74ac6315a5ccca08ee510b4534a2cb8d5cad470067f82",
-          "spec_material_hash": "22038c87194e9c106ebb8bc1a0dcf9f8e35c6e8fe599dac19f59993f584989fc"
+          "reason": "Documented pre-inference pinning, deferral honesty, and private capture redaction boundaries (#1888)",
+          "reviewed_code_fingerprint": "2a2eca282f192a1919f3a803b4bd01d5efd2a179190c56b27a0c086c9b62af22",
+          "reviewed_diff_fingerprint": "0f9cfcf818bf53cd71f54e34d18de44cb4d5ff9b8aecad9c005523f14a7ac27f",
+          "spec_material_hash": "299bdaba5624d501458f363566371719b34ff1fdee26c63a66e01a564e972e20"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Fix //:core_tests Bazel crate_root and runtime migration fixture data in decapod.BUILD.bzl to unblock PR #2489 (v0.194.1)",
+      "title": "Add authenticated Claude Code activation pilot protocol and compact evidence verifier (#1888)",
       "todo_ids": [
-        "bugs_01ma1r67d7ampkqy"
+        "feat_01ma3cenatkk409v"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797508583Z"
+      "updated_at": "1797558498Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0f10922964473ac97c0330cf0ea2235a631429c64d09b8a7ac60cbdf62957deb",
+      "artifact_hash": "sha256:04196911976400623cea4dbb719b680994688724f4a5f29ea6a26b9649eb27ee",
       "checks": [
         {
-          "name": "bazel_core_tests_analysis",
+          "name": "clippy_claude_code_activation_pilot_1888",
           "status": "passed"
         },
         {
-          "name": "rustfmt_core_tests",
+          "name": "test_claude_code_activation_pilot_1888",
           "status": "passed"
         }
       ],
@@ -1206,20 +1204,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+            "intent_id": "intent:change_01MA3CPQT8KPH88N50F4QBRY87",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+            "intent_id": "intent:change_01MA3CPQT8KPH88N50F4QBRY87",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MA1RRDMJXW3B89KDP7CE2PC1",
+            "detail": "trajectory:branch_01MA3CPQZMHE2EMMF7KZYY3C7V",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+            "intent_id": "intent:change_01MA3CPQT8KPH88N50F4QBRY87",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1228,33 +1226,28 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MA1RRDMJXW3B89KDP7CE2PC1": {
+          "branch_01MA3CPQZMHE2EMMF7KZYY3C7V": {
             "evidence_only": true,
-            "id": "branch_01MA1RRDMJXW3B89KDP7CE2PC1",
-            "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+            "id": "branch_01MA3CPQZMHE2EMMF7KZYY3C7V",
+            "intent_id": "intent:change_01MA3CPQT8KPH88N50F4QBRY87",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".config/build/decapod.BUILD.bzl",
-                  "tests/core/core.rs",
-                  "tests/crash_durability_1934.rs",
-                  "tests/datastore_encoding_compat_1937.rs",
-                  "tests/lease_fencing_consistency_1935.rs",
-                  "tests/kernel_workload_1938.rs",
-                  ".config/build/decapod.BUILD.bzl",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "tests/core/core.rs",
-                  "tests/crash_durability_1934.rs",
-                  "tests/datastore_encoding_compat_1937.rs",
-                  "tests/lease_fencing_consistency_1935.rs"
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/claude_code_pilot.rs",
+                  "tests/claude_code_activation_pilot_1888.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/claude_code_pilot.rs",
+                  "tests/claude_code_activation_pilot_1888.rs",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/VALIDATION.md"
                 ],
                 "proof_refs": [
-                  "bazel_core_tests_analysis",
-                  "rustfmt_core_tests"
+                  "clippy_claude_code_activation_pilot_1888",
+                  "test_claude_code_activation_pilot_1888"
                 ],
                 "scope": [
                   "root"
@@ -1270,23 +1263,18 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
-        ".config/build/decapod.BUILD.bzl",
-        "tests/core/core.rs",
-        "tests/crash_durability_1934.rs",
-        "tests/datastore_encoding_compat_1937.rs",
-        "tests/kernel_workload_1938.rs",
-        "tests/lease_fencing_consistency_1935.rs"
+        "src/decapod/core/claude_code_pilot.rs",
+        "src/decapod/core/mod.rs",
+        "tests/claude_code_activation_pilot_1888.rs"
       ],
-      "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+      "intent_id": "intent:change_01MA3CPQT8KPH88N50F4QBRY87",
       "modified_files": [
-        ".config/build/decapod.BUILD.bzl",
-        ".decapod/config.toml",
-        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
         ".decapod/managed/specs/VALIDATION.md",
-        "tests/core/core.rs",
-        "tests/crash_durability_1934.rs",
-        "tests/datastore_encoding_compat_1937.rs",
-        "tests/lease_fencing_consistency_1935.rs"
+        "src/decapod/core/claude_code_pilot.rs",
+        "src/decapod/core/mod.rs",
+        "tests/claude_code_activation_pilot_1888.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1294,10 +1282,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MA1RRDMJXW3B89KDP7CE2PC1",
+      "run_id": "branch_01MA3CPQZMHE2EMMF7KZYY3C7V",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01ma1r67d7ampkqy",
+      "task_id": "feat_01ma3cenatkk409v",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

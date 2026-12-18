@@ -1,3 +1,8 @@
+## Authenticated Claude Code Pilot Non-Fabrication & Private Capture Boundaries (#1888)
+
+- **Pre-inference pinning & deferral honesty (`src/decapod/core/claude_code_pilot.rs::evaluate_claude_code_pilot`)**: Requires pinned host executable, host version, reported model, released Decapod kernel, 40-hex fixture SHA, and capture protocol before inference. Unauthenticated or pre-inference-stopped runs emit `DeferredPreInference` (`PILOT_DEFERRED_AT_PRE_INFERENCE_AUTH`) rather than fabricating a passing result.
+- **Anti-leak & anti-bypass guards**: Preserves failed attempts verbatim, pinpoints `first_unobserved_boundary` when discovery, pre-mutation context/custody, provider-request correlation, challenge/repair, or required human approval is missing, and fails closed (`PILOT_PRIVATE_CREDENTIALS_OR_RAW_CAPTURE_EXPOSED`) if credentials (`sk-ant-`, `ANTHROPIC_API_KEY`, `CLAUDE_CODE_OAUTH_TOKEN`, `Bearer `, `x-api-key`) or raw captures appear in compact public evidence.
+
 ## Enterprise Auth & Effective Config Fail-Closed Security Invariants (#2483)
 
 - **Static long-lived API key prohibition (`src/decapod/core/enterprise_auth.rs::auth_login`, `parse_and_validate_assertion`)**: Non-human agents (`NonHumanAgent`) and workloads (`Workload`) strictly enforce `zero_static_keys = true`, bounded short-lived lifetimes (`<= 8h`), `--mode workload`, and Ed25519 RFC 9449 DPoP proof-of-possession binding (`dpop_jkt`). Static API key credential types, static token prefixes (`sk-`, `ghp_`, `pat_`, `ak_live_`, etc.), `zero_static_keys = false` overrides, and oversized non-human TTLs fail closed with `AUTH_STATIC_KEY_FORBIDDEN`. `NonHumanAgent` logins without a bound `--delegating-human` fail closed with `AUTH_DELEGATING_HUMAN_REQUIRED`.
@@ -1880,8 +1885,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `2a2eca282f192a1919f3a803b4bd01d5efd2a179190c56b27a0c086c9b62af22`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
