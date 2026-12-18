@@ -1,3 +1,9 @@
+## Derived Release Candidate Four-Platform Archive Parity Interfaces (#1399)
+
+- **Core evaluator (`src/decapod/core/derived_release_archive_parity.rs`)**:
+  - Exports `DERIVED_RELEASE_ARCHIVE_PARITY_SCHEMA_VERSION` (`"decapod.derived_release_archive_parity.v1"`), `REQUIRED_DERIVED_PLATFORM_TARGETS` (`x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin`), `DerivedPlanKind`, `DerivedReleaseManifestSnapshot`, `DerivedArchiveArtifact`, `DerivedReleaseSideEffectLedger`, `DerivedReleaseCandidateSubject`, `DerivedReleaseParityReason`, `DerivedReleaseParityVerdict`, and `evaluate_derived_release_archive_parity`.
+  - Complements `core::derived_release_profile` and `core::derived_release_driver` by validating PR/tag plan parity, non-skipped execution across all four native platform archives, SHA-256 checksum sidecar equality, optional executable version probes, toolchain pinning, semver compatibility, and zero-publish dry-run isolation.
+
 ## Enterprise Auth & Read-Only Effective Config CLI, RPC, and Docs Contracts (#2483)
 
 - **CLI surfaces (`src/decapod/cli.rs::AuthCli`, `AuthCommand`, `ConfigCli`, `ConfigCommand`, `src/decapod/lib.rs::run_auth_command`, `run_config_command`)**:
@@ -3410,8 +3416,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `ddc251adeb9d2886f1090122c5fb72b5eff65ebf77d1234353780f2634885086`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
