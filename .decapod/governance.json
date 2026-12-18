@@ -1121,6 +1121,11 @@
       "id": "chk-collapse-07-2508",
       "summary": "Merge PR #2508: feat(security) protected remote delivery anti-bypass qualification (#2044)",
       "input_digest": "sha256:dcfdf9d2842b3a4b32606805335efd1f9ab909b1d5031be4106916424feaa5fd"
+    },
+    {
+      "id": "chk-collapse-08-2509",
+      "summary": "Merge PR #2509: feat(cloud) zero-setup authorized contributor clone-and-prompt discovery (#1896)",
+      "input_digest": "sha256:0b44fc384a43c7ca4cc901c4158a01a090439b956b9c4057dc82df71724d984f"
     }
   ],
   "intents": {
