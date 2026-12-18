@@ -709,6 +709,120 @@ pub struct DecapodProjectConfig {
         skip_serializing_if = "crate::core::delivery_execution::DeliveryPolicyV1::is_default"
     )]
     pub delivery: crate::core::delivery_execution::DeliveryPolicyV1,
+    /// Optional default agent harness and model routing preferences (#2567).
+    #[serde(default, skip_serializing_if = "AgentConfig::is_default")]
+    pub agent: AgentConfig,
+}
+
+pub const DEFAULT_ORCHESTRATOR_POLICY: &str = "primary_first";
+pub const ALLOWED_ORCHESTRATOR_POLICIES: &[&str] = &["primary_first", "explicit_only"];
+
+fn default_orchestrator_policy() -> String {
+    DEFAULT_ORCHESTRATOR_POLICY.to_string()
+}
+
+fn is_valid_harness_slug(harness: &str) -> bool {
+    !harness.is_empty()
+        && harness.bytes().all(|b| {
+            b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'.' | b'_' | b'-')
+        })
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct AgentRouteTarget {
+    pub harness: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model: Option<String>,
+}
+
+impl AgentRouteTarget {
+    pub fn validate(&self, slot: &str) -> Result<(), String> {
+        if !is_valid_harness_slug(&self.harness) {
+            return Err(format!(
+                "[agent.routing.{slot}].harness must be a non-empty lowercase ASCII slug matching [a-z0-9._-]+ (e.g. \"antigravity\", \"claude\", \"codex\", \"pincher\"; got {:?})",
+                self.harness
+            ));
+        }
+        if let Some(ref model) = self.model
+            && (model.is_empty() || model.trim() != model)
+        {
+            return Err(format!(
+                "[agent.routing.{slot}].model must be a non-empty trimmed string when provided (got {:?})",
+                model
+            ));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(default, deny_unknown_fields)]
+pub struct AgentRoutingConfig {
+    #[serde(default = "default_orchestrator_policy")]
+    pub orchestrator_policy: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub primary: Option<AgentRouteTarget>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub secondary: Option<AgentRouteTarget>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tertiary: Option<AgentRouteTarget>,
+}
+
+impl Default for AgentRoutingConfig {
+    fn default() -> Self {
+        Self {
+            orchestrator_policy: default_orchestrator_policy(),
+            primary: None,
+            secondary: None,
+            tertiary: None,
+        }
+    }
+}
+
+impl AgentRoutingConfig {
+    pub fn is_default(&self) -> bool {
+        self.orchestrator_policy == DEFAULT_ORCHESTRATOR_POLICY
+            && self.primary.is_none()
+            && self.secondary.is_none()
+            && self.tertiary.is_none()
+    }
+
+    pub fn validate(&self) -> Result<(), String> {
+        if !ALLOWED_ORCHESTRATOR_POLICIES.contains(&self.orchestrator_policy.as_str()) {
+            return Err(format!(
+                "[agent.routing].orchestrator_policy must be one of {:?} (got {:?})",
+                ALLOWED_ORCHESTRATOR_POLICIES, self.orchestrator_policy
+            ));
+        }
+        for (slot, target) in [
+            ("primary", self.primary.as_ref()),
+            ("secondary", self.secondary.as_ref()),
+            ("tertiary", self.tertiary.as_ref()),
+        ] {
+            if let Some(target) = target {
+                target.validate(slot)?;
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq)]
+#[serde(default, deny_unknown_fields)]
+pub struct AgentConfig {
+    #[serde(default, skip_serializing_if = "AgentRoutingConfig::is_default")]
+    pub routing: AgentRoutingConfig,
+}
+
+impl AgentConfig {
+    pub fn is_default(&self) -> bool {
+        self.routing.is_default()
+    }
+
+    pub fn validate(&self) -> Result<(), String> {
+        self.routing.validate()
+    }
 }
 
 #[derive(
@@ -1378,11 +1492,17 @@ impl DecapodProjectConfig {
     }
 
     pub(crate) fn parse(content: &str) -> Result<Self, crate::error::DecapodError> {
-        toml::from_str(content).map_err(|error| {
+        let parsed: Self = toml::from_str(content).map_err(|error| {
             crate::error::DecapodError::Config(format!(
                 "INVALID_CONFIG_SCHEMA: Invalid .decapod/config.toml schema: {error}\nAgent recovery: read `decapod docs show config-schema --source embedded` and `decapod data schema --deterministic`; correct the candidate configuration and retry. Schema validity does not grant policy authority."
             ))
-        })
+        })?;
+        parsed.agent.validate().map_err(|error| {
+            crate::error::DecapodError::Config(format!(
+                "INVALID_CONFIG_SCHEMA: Invalid .decapod/config.toml schema: {error}\nAgent recovery: read `decapod docs show config-schema --source embedded` and `decapod data schema --deterministic`; correct the candidate configuration and retry. Schema validity does not grant policy authority."
+            ))
+        })?;
+        Ok(parsed)
     }
 
     pub fn load(repo_root: &std::path::Path) -> Result<Self, crate::error::DecapodError> {
@@ -1415,6 +1535,7 @@ impl Default for DecapodProjectConfig {
             security: SecurityConfig::default(),
             supply_chain: crate::core::supply_chain::SupplyChainPolicyConfig::default(),
             delivery: crate::core::delivery_execution::DeliveryPolicyV1::default(),
+            agent: AgentConfig::default(),
         }
     }
 }

@@ -1,3 +1,12 @@
+## `.decapod/config.toml` `[agent.routing]` Schema & Validation Contract (#2567)
+
+- **Configuration types & validation (`src/decapod/cli.rs::AgentConfig`, `AgentRoutingConfig`, `AgentRouteTarget`, `DEFAULT_ORCHESTRATOR_POLICY`, `ALLOWED_ORCHESTRATOR_POLICIES`)**:
+  - `DecapodProjectConfig.agent.routing` accepts `orchestrator_policy` (`"primary_first"` default or `"explicit_only"`) and optional `primary`, `secondary`, `tertiary` route targets `{ harness: String, model: Option<String> }`.
+  - `AgentRouteTarget::validate` enforces non-empty lowercase ASCII slug `[a-z0-9._-]+` for `harness` (canonical harnesses: `antigravity`, `claude`, `codex`, `pincher`; extensible for custom lowercase ASCII slugs) and non-empty trimmed strings when `model` is provided.
+  - Both `DecapodProjectConfig::parse` (`src/decapod/cli.rs`) and `validate_project_config_toml` (`src/decapod/core/validate.rs`) reject unknown keys, invalid `orchestrator_policy`, empty/invalid `harness`, or blank/untrimmed `model` with `INVALID_CONFIG_SCHEMA` diagnostics pointing to `decapod docs show config-schema --source embedded`.
+- **Verification (`tests/unit/cli_tests.rs`, `tests/unit/core/validate_tests.rs`)**:
+  - Permanent unit tests verify omitted `[agent.routing]` defaults and zero-warning validation, valid `primary`/`secondary`/`tertiary` configurations across `antigravity`, `claude`, `codex`, `pincher`, and custom slugs, and fail-closed `INVALID_CONFIG_SCHEMA` rejection for invalid policies, empty/invalid harnesses, blank/untrimmed models, and unknown fields.
+
 ## Working-State Evidence Applicability and Cross-Session Reconciliation Contracts (#2526)
 
 - **`completion_evidence::WorkingTreeEntry` & `capture_working_tree_entries` (`src/decapod/core/completion_evidence.rs`)**: Additively extends `WorkingTreeEntry` with optional `#[serde(default, skip_serializing_if = "Option::is_none")]` fields `git_status` (exact two-character porcelain XY code) and `index_sha256` (SHA-256 of the staged Git index blob when index status differs from `' '` and `'?'`), preserving compatibility with prior serialized records while binding staged and unstaged state distinctly.
@@ -3574,7 +3583,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `eb35acee158d7c2c35db3d8b67201b22eb41bad312caa6d5f3bbf14e50bedb2b`
+- Repository signal fingerprint: `d5299b3110b7f26166b7825178df089a0fa05d90fb0fe079d269b901caa51962`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (358 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,3 +1,13 @@
+## Optional `[agent.routing]` Project Config Schema & Validation (#2567)
+
+- **Strict typed schema (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**:
+  - Adds optional `agent: AgentConfig` (`#[serde(default, skip_serializing_if = "AgentConfig::is_default")]`) to `DecapodProjectConfig`, containing `routing: AgentRoutingConfig` (`orchestrator_policy: String` defaulting to `"primary_first"`, plus optional `primary`, `secondary`, and `tertiary: Option<AgentRouteTarget>`).
+  - Enforces `#[serde(deny_unknown_fields)]` across `AgentConfig`, `AgentRoutingConfig`, and `AgentRouteTarget`, validates `orchestrator_policy`, lowercase ASCII `[a-z0-9._-]+` `harness` slugs, and non-empty trimmed `model` strings inside `AgentRoutingConfig::validate`, and invokes `parsed.agent.validate()` directly in `DecapodProjectConfig::parse` so all config loaders fail closed with `INVALID_CONFIG_SCHEMA`.
+  - Initializes `agent: Default::default()` in `config_from_init_with` (`src/decapod/lib.rs`) while omitting `[agent]` during serialization when default so existing `.decapod/config.toml` files and round-trip tests remain unchanged.
+- **Validator & embedded docs parity (`src/decapod/core/validate.rs`, `src/decapod/core/docs_cli.rs`, `docs/agent/config-schema.md`)**:
+  - `validate_project_config_toml` invokes `typed_config.agent.validate()`, emitting zero warnings when omitted, passing cleanly on valid routes, and failing with an actionable `INVALID_CONFIG_SCHEMA` diagnostic on malformed `[agent.routing]`.
+  - Adds `agent_routing_config_contract()` to `src/decapod/core/docs_cli.rs` and updates `docs/agent/config-schema.md` so generated and embedded agent schema docs document `[agent.routing]` with canonical harnesses (`antigravity`, `claude`, `codex`, `pincher`).
+
 ## Pre-Commit Working-State Binding and Cross-Session Reconciliation Architecture (#2526)
 
 - **Binary-safe working-tree and Git-index snapshot capture (`src/decapod/core/completion_evidence.rs`)**: Replaces `.trim()`-based porcelain output parsing with `git_output_raw` (preserving leading XY status spaces such as `" M path"`) and adds backward-compatible `WorkingTreeEntry.{git_status, index_sha256}` populated from staged Git index blobs (`git show :<path>`) alongside working-tree disk digests via `capture_working_tree_entries`. Staged-vs-unstaged (`MM`) divergences at unchanged `HEAD` immediately fail `verify_record` (`repository_state: fail`, never `current`).
@@ -2812,7 +2822,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `eb35acee158d7c2c35db3d8b67201b22eb41bad312caa6d5f3bbf14e50bedb2b`
+- Repository signal fingerprint: `d5299b3110b7f26166b7825178df089a0fa05d90fb0fe079d269b901caa51962`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (358 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -3550,6 +3550,7 @@ fn config_from_init_with(init: &InitWithCli, repo: RepoContext) -> DecapodProjec
         },
         supply_chain: Default::default(),
         delivery: Default::default(),
+        agent: Default::default(),
     }
 }
 
