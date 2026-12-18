@@ -1224,6 +1224,14 @@
         "decapod govern artifacts reconcile-merge (exit 0)",
         "decapod rpc --op specs.refresh (v0.194.2)"
       ]
+    },
+    {
+      "id": "chk-kernel-evidence-train-rebind-01942",
+      "summary": "Rebind all four canonical spec reviews against post-merge origin/master 76357c16a (diff_fp 572dc46c)",
+      "input_digest": "sha256:5c1c9b47293203126ccfefcad02c33c2aa92988eb5d376202c1e5f85a0d13f3b",
+      "proof_refs": [
+        "decapod govern plan review-spec (INTERFACES.md, ARCHITECTURE.md, SECURITY.md, OPERATIONS.md bound to 572dc46c388efbb9c6bcdb159be4554d89ac87b0ad58e02cc3888f50bb0f6d2b)"
+      ]
     }
   ],
   "intents": {
@@ -1270,33 +1278,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md preserving both origin/master #2499 strict-proof account signer architecture and PR #2501 dependent-proof invalidation, knowledge/eval hardening, offline decision reverse trace, logical contract v1 reconciliation, and R0 archival succession/revocation coverage, refreshed to v0.194.2.",
+          "reason": "Updated ARCHITECTURE.md preserving both origin/master #2499 strict-proof account signer architecture and PR #2501 dependent-proof invalidation, knowledge/eval hardening, offline decision reverse trace, logical contract v1 reconciliation, and R0 archival succession/revocation coverage, rebound against post-merge origin/master 76357c16a (v0.194.2).",
           "reviewed_code_fingerprint": "a817ba702e622d791552d3c5b92c658a28a9083517febc9613ae9bdf902ca999",
-          "reviewed_diff_fingerprint": "577bf3140979c74bf24acef3b4e13c98f0b154ba3460f4f2423f887037e5baba",
+          "reviewed_diff_fingerprint": "572dc46c388efbb9c6bcdb159be4554d89ac87b0ad58e02cc3888f50bb0f6d2b",
           "spec_material_hash": "d8cd8824cfb2a7b05c18524f87114e3b6f8625d96011f5dc77fbcb2ec6ce56b0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with additive Rust, CLI, and JSON contracts for #2492, #2493, #2494 (including observe supervisory smallest_actionable_discrepancy JSON output), #2495, #2277, #2145, and #2483, reconciled cleanly with origin/master 76357c16a (#2528/#2529/#2510, v0.194.2).",
+          "reason": "Updated INTERFACES.md with additive Rust, CLI, and JSON contracts for #2492, #2493, #2494 (including observe supervisory smallest_actionable_discrepancy JSON output), #2495, #2277, #2145, and #2483, rebound against post-merge origin/master 76357c16a (v0.194.2).",
           "reviewed_code_fingerprint": "a817ba702e622d791552d3c5b92c658a28a9083517febc9613ae9bdf902ca999",
-          "reviewed_diff_fingerprint": "577bf3140979c74bf24acef3b4e13c98f0b154ba3460f4f2423f887037e5baba",
+          "reviewed_diff_fingerprint": "572dc46c388efbb9c6bcdb159be4554d89ac87b0ad58e02cc3888f50bb0f6d2b",
           "spec_material_hash": "ebf2b0d6db56625140b21858fa6c564f592800d0835b6836c48ac8bd300db1a3"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No CI workflows, custom Dockerfiles, deployment targets, or runtime operational topologies changed; only the release-bound managed projection .decapod/managed/Dockerfile.decapod was updated to Decapod 0.194.2 alongside origin/master 76357c16a.",
+          "reason": "No CI workflows, custom Dockerfiles, deployment targets, or runtime operational topologies changed relative to post-merge origin/master 76357c16a (v0.194.2).",
           "reviewed_code_fingerprint": "a817ba702e622d791552d3c5b92c658a28a9083517febc9613ae9bdf902ca999",
-          "reviewed_diff_fingerprint": "577bf3140979c74bf24acef3b4e13c98f0b154ba3460f4f2423f887037e5baba",
+          "reviewed_diff_fingerprint": "572dc46c388efbb9c6bcdb159be4554d89ac87b0ad58e02cc3888f50bb0f6d2b",
           "spec_material_hash": "46dfcf4ce66e2b0653e23c39160b3390f08db97c7ae875d7ab35da1a398fea7a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md preserving both origin/master #2499 strict-proof security boundaries and PR #2501 post-denial enforcement honesty, R0-only succession 5-layer separation, fail-closed revocation coverage, and advisory/observation-binding boundaries, refreshed to v0.194.2.",
+          "reason": "Updated SECURITY.md preserving both origin/master #2499 strict-proof security boundaries and PR #2501 post-denial enforcement honesty, R0-only succession 5-layer separation, fail-closed revocation coverage, and advisory/observation-binding boundaries, rebound against post-merge origin/master 76357c16a (v0.194.2).",
           "reviewed_code_fingerprint": "a817ba702e622d791552d3c5b92c658a28a9083517febc9613ae9bdf902ca999",
-          "reviewed_diff_fingerprint": "577bf3140979c74bf24acef3b4e13c98f0b154ba3460f4f2423f887037e5baba",
+          "reviewed_diff_fingerprint": "572dc46c388efbb9c6bcdb159be4554d89ac87b0ad58e02cc3888f50bb0f6d2b",
           "spec_material_hash": "a97e9675b063d5db6fca3b17c026a864303796eef8e8d19ff061a6848a0ccccc"
         }
       ],
@@ -1308,7 +1316,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797594102Z"
+      "updated_at": "1797596232Z"
     },
     "trajectory": {
       "active_boundaries": [
