@@ -16,6 +16,7 @@ pub mod atomic;
 pub mod auth;
 pub mod backend;
 pub mod bounded_process;
+pub mod branch_readiness_proof;
 pub mod broker;
 pub mod capabilities;
 pub mod capability_contract;

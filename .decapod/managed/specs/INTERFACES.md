@@ -1,3 +1,9 @@
+## Exact Current-Branch Readiness Proof & Four-Question Admission Interfaces (#1052)
+
+- **Core evaluator (`src/decapod/core/branch_readiness_proof.rs`)**:
+  - Exports `BRANCH_READINESS_PROOF_SCHEMA_VERSION` (`"decapod.branch_readiness_proof.v1"`), `EnforcementScope` (`LocalMediatedOnly | RemoteForgeProtected`), `ModelAssessmentPolicy` (`Disabled | Optional | RequiredByAcceptedPolicy`), `ModelAssessmentStatus`, `RequiredCheckRecord`, `ModelAssessmentRecord`, `BranchReadinessSubject`, `BranchReadinessDisposition` (`Ready | Stale | Blocked | Unsupported`), `BranchReadinessReason`, `HistoricalObservation`, `FourQuestionReadinessSummary`, `SourceBoundPublicStatusExport`, `BranchReadinessVerdict`, and `evaluate_branch_readiness_proof`.
+  - Produces a read-only `FourQuestionReadinessSummary` (task, intent, actor/custody generation, verified evidence IDs, preserved historical observations, disposition, and effective model-assessment status) alongside a minimum `SourceBoundPublicStatusExport` bound to exact candidate head, accepted base, and policy epoch without inventing a second proof engine.
+
 ## Enterprise Auth & Read-Only Effective Config CLI, RPC, and Docs Contracts (#2483)
 
 - **CLI surfaces (`src/decapod/cli.rs::AuthCli`, `AuthCommand`, `ConfigCli`, `ConfigCommand`, `src/decapod/lib.rs::run_auth_command`, `run_config_command`)**:
@@ -3410,8 +3416,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `146601e824039fb41787c4630ac0aa076de94f528428277bead5605d8abfb1a2`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

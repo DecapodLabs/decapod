@@ -1,3 +1,8 @@
+## Exact Current-Branch Readiness Proof, Historical Evidence Custody & Assessment Non-Substitution (#1052)
+
+- **Exact candidate/base/policy/custody binding (`src/decapod/core/branch_readiness_proof.rs::evaluate_branch_readiness_proof`)**: Refuses admission (`Blocked`/`Stale`) on out-of-scope mutations, pending plan contradictions, unresolved spec-review decisions, obsolete candidate heads, moved accepted targets, policy epoch drift, cross-actor/cross-tenant evidence, superseded custody generations, forged completion claims, agent-controlled check names, and modified workflow bypasses. Obsolete or cross-authority evidence is preserved in `historical_observations` rather than silently discarded or promoted as current proof.
+- **Model-assessment non-substitution & local-vs-forge honesty**: Supportive post-completion model assessments never substitute for missing or failed deterministic checks (`ModelAssessmentCannotSubstituteProof`). Optional unavailable/abstained/unbound assessments preserve deterministic proof status while explicitly marking assessment `unverified`; policy-required unavailable/abstained/rejected/stale assessments block readiness. `LocalMediatedOnly` readiness explicitly declares `local_mediated_only = true`, while `RemoteForgeProtected` without an independently verified forge certificate yields `Unsupported` (`RemoteForgeEnforcementUnsupported`).
+
 ## Enterprise Auth & Effective Config Fail-Closed Security Invariants (#2483)
 
 - **Static long-lived API key prohibition (`src/decapod/core/enterprise_auth.rs::auth_login`, `parse_and_validate_assertion`)**: Non-human agents (`NonHumanAgent`) and workloads (`Workload`) strictly enforce `zero_static_keys = true`, bounded short-lived lifetimes (`<= 8h`), `--mode workload`, and Ed25519 RFC 9449 DPoP proof-of-possession binding (`dpop_jkt`). Static API key credential types, static token prefixes (`sk-`, `ghp_`, `pat_`, `ak_live_`, etc.), `zero_static_keys = false` overrides, and oversized non-human TTLs fail closed with `AUTH_STATIC_KEY_FORBIDDEN`. `NonHumanAgent` logins without a bound `--delegating-human` fail closed with `AUTH_DELEGATING_HUMAN_REQUIRED`.
@@ -1880,8 +1885,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `146601e824039fb41787c4630ac0aa076de94f528428277bead5605d8abfb1a2`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
