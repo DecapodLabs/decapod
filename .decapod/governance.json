@@ -1264,6 +1264,11 @@
       "id": "chk_rebind_post_v01950_31083de",
       "summary": "Rebind canonical living-spec reviews post-merge against origin/master v0.195.0 (31083de1d)",
       "input_digest": "sha256:3441047d2978334294cd4f468584ba6186433fab0804edccabff6bb6e8737729"
+    },
+    {
+      "id": "chk_bound_claim_conflict_scan_todo",
+      "summary": "Bound load_exclusive_claim_conflict_context scan to O(1) aggregate count + LIMIT 32 with zero-dep fast path in todo.rs",
+      "input_digest": "sha256:b530079e83c3aa93eacc03cff9f789b3d25f44abd1ce6c5dc88fd57ff41943ef"
     }
   ],
   "intents": {
@@ -1307,33 +1312,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind canonical spec review post-merge against origin/master v0.195.0 (31083de1d)",
-          "reviewed_code_fingerprint": "d5816ff6c88bf478deb8c950c4efc4e20996d653e22765e965477510dc8198d5",
-          "reviewed_diff_fingerprint": "3fa62f3d7e809e0b6262e52c758824e9f8540c4243a5fc9d022ca165182bfa61",
+          "reason": "Rebind after bounding exclusive claim-conflict scan in todo.rs to prevent write-lock starvation under large workloads",
+          "reviewed_code_fingerprint": "a45fbdf1fb8e37081cfa24b022956e0a0853ec5ab65834e7f54cf712bc9e6d03",
+          "reviewed_diff_fingerprint": "d63d833476065ccbf9acdf8451c50aa717cef334330885523cd58b5e7e9b84dc",
           "spec_material_hash": "6be765d848cd3067699c8be76a78908edf533fba31477fdb0653e921641655ae"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind canonical spec review post-merge against origin/master v0.195.0 (31083de1d)",
-          "reviewed_code_fingerprint": "d5816ff6c88bf478deb8c950c4efc4e20996d653e22765e965477510dc8198d5",
-          "reviewed_diff_fingerprint": "3fa62f3d7e809e0b6262e52c758824e9f8540c4243a5fc9d022ca165182bfa61",
+          "reason": "Rebind after bounding exclusive claim-conflict scan in todo.rs to prevent write-lock starvation under large workloads",
+          "reviewed_code_fingerprint": "a45fbdf1fb8e37081cfa24b022956e0a0853ec5ab65834e7f54cf712bc9e6d03",
+          "reviewed_diff_fingerprint": "d63d833476065ccbf9acdf8451c50aa717cef334330885523cd58b5e7e9b84dc",
           "spec_material_hash": "68291e851505f8112aa035d0ef951588326afaff5d152460bfb4fb2a26355f65"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebind canonical spec review post-merge against origin/master v0.195.0 (31083de1d)",
-          "reviewed_code_fingerprint": "d5816ff6c88bf478deb8c950c4efc4e20996d653e22765e965477510dc8198d5",
-          "reviewed_diff_fingerprint": "3fa62f3d7e809e0b6262e52c758824e9f8540c4243a5fc9d022ca165182bfa61",
+          "reason": "Rebind after bounding exclusive claim-conflict scan in todo.rs to prevent write-lock starvation under large workloads",
+          "reviewed_code_fingerprint": "a45fbdf1fb8e37081cfa24b022956e0a0853ec5ab65834e7f54cf712bc9e6d03",
+          "reviewed_diff_fingerprint": "d63d833476065ccbf9acdf8451c50aa717cef334330885523cd58b5e7e9b84dc",
           "spec_material_hash": "b9e160d25cb3c2584e50a222e3af24c54f92a26fe671fa0d5818ab5336c95eed"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind canonical spec review post-merge against origin/master v0.195.0 (31083de1d)",
-          "reviewed_code_fingerprint": "d5816ff6c88bf478deb8c950c4efc4e20996d653e22765e965477510dc8198d5",
-          "reviewed_diff_fingerprint": "3fa62f3d7e809e0b6262e52c758824e9f8540c4243a5fc9d022ca165182bfa61",
+          "reason": "Rebind after bounding exclusive claim-conflict scan in todo.rs to prevent write-lock starvation under large workloads",
+          "reviewed_code_fingerprint": "a45fbdf1fb8e37081cfa24b022956e0a0853ec5ab65834e7f54cf712bc9e6d03",
+          "reviewed_diff_fingerprint": "d63d833476065ccbf9acdf8451c50aa717cef334330885523cd58b5e7e9b84dc",
           "spec_material_hash": "83b3f506ee736764cc3bdcd3c11e91abecdf74e0a917f25dbab3ff07639ded57"
         }
       ],
@@ -1345,7 +1350,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797612500Z"
+      "updated_at": "1797620600Z"
     },
     "trajectory": {
       "active_boundaries": [

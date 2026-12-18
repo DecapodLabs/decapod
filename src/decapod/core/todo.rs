@@ -5143,15 +5143,20 @@ fn load_exclusive_claim_conflict_context(
         }
     }
 
-    let unclaimed_total: i64 = conn
+    let (unclaimed_total, zero_dep_claimable): (i64, i64) = conn
         .query_row(
-            "SELECT COUNT(*) FROM tasks WHERE id != ?1 AND status = 'open' AND COALESCE(assigned_to, '') = ''",
+            "SELECT COUNT(*),
+                    COALESCE(SUM(CASE WHEN TRIM(COALESCE(depends_on, '')) = '' THEN 1 ELSE 0 END), 0)
+             FROM tasks
+             WHERE id != ?1 AND status = 'open' AND COALESCE(assigned_to, '') = ''",
             [id],
-            |row| row.get(0),
+            |row| Ok((row.get(0)?, row.get(1)?)),
         )
-        .unwrap_or(0);
+        .unwrap_or((0, 0));
     ctx.unclaimed_open_count = unclaimed_total.max(0) as u64;
+    ctx.claimable_unclaimed_count = zero_dep_claimable.max(0) as u64;
 
+    const CLAIM_CONFLICT_SCAN_LIMIT: i64 = 32;
     let parent_match = ctx.parent_task_id.clone().unwrap_or_default();
     let mut stmt = conn
         .prepare(
@@ -5167,20 +5172,24 @@ fn load_exclusive_claim_conflict_context(
                  WHEN 'medium' THEN 2
                  ELSE 3
                END,
-               id ASC",
+               id ASC
+             LIMIT ?3",
         )
         .map_err(error::DecapodError::StorageError)?;
     let rows = stmt
-        .query_map(crate::core::db::params![id, parent_match], |row| {
-            Ok((
-                row.get::<_, String>(0)?,
-                row.get::<_, String>(1)?,
-                row.get::<_, String>(2)?,
-                row.get::<_, String>(3)?,
-                row.get::<_, String>(4)?,
-                row.get::<_, Option<String>>(5)?,
-            ))
-        })
+        .query_map(
+            crate::core::db::params![id, parent_match, CLAIM_CONFLICT_SCAN_LIMIT],
+            |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, String>(2)?,
+                    row.get::<_, String>(3)?,
+                    row.get::<_, String>(4)?,
+                    row.get::<_, Option<String>>(5)?,
+                ))
+            },
+        )
         .map_err(error::DecapodError::StorageError)?;
 
     let mut raw_candidates = Vec::new();
@@ -5190,12 +5199,18 @@ fn load_exclusive_claim_conflict_context(
     drop(stmt);
 
     for (cand_id, title, cand_scope, priority, depends_on, cand_parent) in raw_candidates {
-        let claimable_now = load_dependency_readiness(conn, &cand_id)
-            .map(|readiness| readiness.is_ready())
-            .unwrap_or(false);
-        if claimable_now {
-            ctx.claimable_unclaimed_count += 1;
-        }
+        let parsed_deps = parse_csv_tokens(&depends_on);
+        let claimable_now = if depends_on.trim().is_empty() {
+            true
+        } else {
+            let ready = load_dependency_readiness(conn, &cand_id)
+                .map(|readiness| readiness.is_ready())
+                .unwrap_or(false);
+            if ready {
+                ctx.claimable_unclaimed_count += 1;
+            }
+            ready
+        };
         if ctx.complementary_candidates.len() < CLAIM_CONFLICT_MAX_CANDIDATES {
             ctx.complementary_candidates
                 .push(ComplementaryTodoCandidate {
@@ -5203,7 +5218,7 @@ fn load_exclusive_claim_conflict_context(
                     title,
                     scope: cand_scope,
                     priority,
-                    depends_on: parse_csv_tokens(&depends_on),
+                    depends_on: parsed_deps,
                     parent_task_id: cand_parent.filter(|value| !value.trim().is_empty()),
                     claimable_now,
                 });
