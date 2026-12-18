@@ -1,3 +1,9 @@
+## Protected Hosted Supabase Service & Connection-Mode Contract Verifier (#1378)
+
+- **Connection-mode & protected proof API (`src/decapod/core/supabase_connection_modes.rs`)**:
+  - Exports `SUPABASE_CONNECTION_MODES_SCHEMA_VERSION` (`"decapod.supabase-hosted-connection-modes.v1"`), `EXPECTED_SUPABASE_RECEIPT_VERSION` (`5`), `EXPECTED_SUPABASE_LIFECYCLE_EVENTS` (`task.add`, `task.claim`, `task.release`, `task.claim`, `task.done`), `REQUIRED_SUPABASE_DENIAL_CASES` (all 7 documented denial cases from `docs/book/src/reference/supabase-validation.md`), `SupabaseConnectionMode` (`Direct`, `SessionPooler`, `TransactionPooler`), `ConnectionModeSupport`, `ConnectionModeContract`, `canonical_supabase_connection_mode_matrix()`, `ProtectedHostedFixtureSpec`, `HostedConnectionModeObservation`, `HostedProofOutcome` (`Passed`, `Failed`, `Unavailable`), `HostedSupabaseProofReport`, and `evaluate_hosted_supabase_connection_proof`.
+  - Explicitly distinguishes `Direct` and `SessionPooler` (`Supported`, named prepared statements & session locks supported) from `TransactionPooler` (`SupportedWithConstraints`, named prepared statements and session locks disabled while preserving transaction-scoped batch atomicity).
+
 ## Enterprise Auth & Read-Only Effective Config CLI, RPC, and Docs Contracts (#2483)
 
 - **CLI surfaces (`src/decapod/cli.rs::AuthCli`, `AuthCommand`, `ConfigCli`, `ConfigCommand`, `src/decapod/lib.rs::run_auth_command`, `run_config_command`)**:
@@ -3410,8 +3416,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `37f58fe99ae222b3f44df052906eac5bec01f11e96371f29327d052c1cf25825`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
