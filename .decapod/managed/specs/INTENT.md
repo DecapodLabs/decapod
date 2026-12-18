@@ -1,3 +1,11 @@
+## Path-Scoped Guidance Conformance Through Edits and Context Renewal (#2522)
+
+Qualifies and hardens Decapod's existing scoped knowledge, convention, and orientation surfaces without introducing a duplicate skill store, host-specific format, automatic skill trust, or arbitrary repository script execution:
+
+- **Canonical normalized path resolution (`src/decapod/plugins/knowledge.rs`, `src/decapod/plugins/aptitude.rs`, `src/decapod/core/docs.rs`)**: Normalizes reads, proposed modifications, renames, observed modifications, nested working directories, and linked worktree paths onto strict `/` path boundaries while explicitly disclosing traversal attempts, symlink escapes, ambiguous globs, invalid paths, and path-budget overflow as omitted/unknown coverage (`excluded`).
+- **Overlapping conflict & adoption boundaries**: Surfaces contradictory guidance across overlapping applicable scopes sharing a `merge_key` and computes lesson conflicts prior to capsule budget truncation, while preventing repeated paths, duplicate/unattributed feedback, or prior summaries from inflating evidence or establishing adoption without explicit authorization.
+- **Context renewal & affected-only recheck (`tests/path_scoped_guidance_conformance_2522.rs`)**: Verifies interruption and independent-session renewal after a failed check via released CLI/RPC interfaces (`todo get`, `infer orientation`, `context.resolve`, `govern trajectory status`) and confirms newly applicable rule versions at unchanged source revisions recheck only affected obligations while preserving historical receipts.
+
 ## Enterprise Workforce & Non-Human Agent Authentication and Read-Only Effective Config (#2483)
 
 Provides vendor-neutral enterprise workforce and non-human agent authentication (`decapod auth`) alongside a thin, strictly read-only effective runtime configuration view (`decapod config effective`) so operators and coding agents running Decapod gain cryptographic principal identity, instant revocation enforcement, and visibility into active repository and backend policy without turning Decapod into an administrative console:
@@ -1813,16 +1821,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 753 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (346), `tests/` (333)
-- Core modules: 199 | Workflows: 10 | Integration targets: 214
+- Tracked significant codebase files: 754 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (346), `tests/` (334)
+- Core modules: 199 | Workflows: 10 | Integration targets: 215
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `544adf1700c1c4f4f3b31132772c79535af0f704c5f0979e0c5fa47a6d0176a9`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

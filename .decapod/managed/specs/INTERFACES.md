@@ -1,3 +1,9 @@
+## Path-Scoped Guidance and Context Renewal Contract Details (#2522)
+
+- **`context.resolve` (`touched_paths`) & `knowledge::resolve_context`**: Accepts normalized relative, nested-cwd, proposed, rename-pair, and absolute worktree paths; deduplicates equivalent paths deterministically; preserves exact `file:` SHA-256 `source_observation` and `source_unavailable` / `source_changed_since_write` freshness; discloses rejected paths in `knowledge.excluded` (`touched_path_traversal_or_external`, `touched_path_symlink_escape`, `touched_path_ambiguous_glob`, `touched_path_invalid`, `touched_path_budget_exceeded`); and surfaces overlapping in-scope `merge_key` contradictions via `knowledge.status = "unresolved_conflict"` and `knowledge.conflicts`.
+- **`knowledge::resolve_applicable_lessons` & `aptitude::resolve_task_conventions_for_host`**: Enforces canonical `/` path-boundary matching, rejects invalid/glob/traversal target scopes with `INVALID_OR_UNBOUNDED_TARGET_SCOPE` omission entries, preserves pre-truncation conflict visibility under tight budgets, and never grants execution permission or automatic adoption from repeated paths, recurrence, or prior summaries.
+- **Context interruption & renewal interfaces**: Independent sessions recover task custody (`decapod todo get`), orientation (`decapod infer orientation --task-id`), current adopted path-scoped guidance (`decapod rpc --op context.resolve`), and pending failed obligations (`decapod govern trajectory status`) without new authority mechanisms or host dependencies.
+
 ## Enterprise Auth & Read-Only Effective Config CLI, RPC, and Docs Contracts (#2483)
 
 - **CLI surfaces (`src/decapod/cli.rs::AuthCli`, `AuthCommand`, `ConfigCli`, `ConfigCommand`, `src/decapod/lib.rs::run_auth_command`, `run_config_command`)**:
@@ -3410,8 +3416,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `544adf1700c1c4f4f3b31132772c79535af0f704c5f0979e0c5fa47a6d0176a9`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

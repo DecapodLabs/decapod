@@ -1,3 +1,10 @@
+## Path-Scoped Guidance Normalization, Conflict Preservation, and Renewal Architecture (#2522)
+
+- **Repository-bounded path normalization (`src/decapod/plugins/knowledge.rs`)**: `normalize_repo_scoped_path`, `normalize_relative_scope_pattern`, and `check_no_symlink_escape` normalize relative, nested-cwd, and absolute worktree paths into canonical `path:<rel>` ancestor sets inside `resolve_context` while deduplicating aliases and categorizing traversal/external paths, symlink escapes, ambiguous globs, invalid inputs, and >64 path overflow into explicit `KnowledgeContext.excluded` counters.
+- **Overlapping scope conflicts & unified feedback attribution (`src/decapod/plugins/knowledge.rs`)**: `resolve_context` tracks `legacy_in_scope_merge_key:<key>` across overlapping applicable scopes so contradictory child/parent rules without explicit supersession surface in `packet.conflicts` without hiding non-conflicting adopted rules. `read_knowledge_event_projections_on_conn` and `load_feedback_counts_by_entry` attribute feedback exclusively to deduplicated explicit `used_ids` scoped to `returned_ids`, keeping unattributed events neutral. `resolve_applicable_lessons` applies `/` path-boundary matching (`path_boundary_matches`), deduplicates canonical scopes, ranks `ApprovedPolicy` non-vetoably ahead of advisory entries, and detects conflicts prior to `max_results`/`max_capsule_bytes` truncation.
+- **Convention & doc binding boundary enforcement (`src/decapod/plugins/aptitude.rs`, `src/decapod/core/docs.rs`)**: `normalize_convention_path` in `aptitude::scope_matches` and `normalize_binding_path` in `docs::resolve_scoped_context` reject traversal and glob patterns and enforce `/` segment boundaries so sibling prefixes (e.g., `src/billing_v2`) never inherit `src/billing` guidance.
+- **Conformance coverage (`tests/unit/plugins/knowledge_tests.rs`, `tests/unit/core/docs_tests.rs`, `src/decapod/plugins/aptitude.rs`, `tests/path_scoped_guidance_conformance_2522.rs`)**: Verifies positive and negative controls across library contracts and the compiled `decapod` CLI/RPC binary.
+
 ## Enterprise Authentication & Read-Only Effective Config Architecture (#2483)
 
 - **Core engine (`src/decapod/core/enterprise_auth.rs`, exported via `src/decapod/core/mod.rs`)**:
@@ -2783,8 +2790,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `544adf1700c1c4f4f3b31132772c79535af0f704c5f0979e0c5fa47a6d0176a9`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

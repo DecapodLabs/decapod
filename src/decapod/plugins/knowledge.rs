@@ -443,17 +443,38 @@ pub fn resolve_context(
         validate_scope(&scope)?;
         scopes.insert(scope);
     }
-    for path in touched_paths.iter().take(64) {
-        let scope = format!("path:{path}");
-        if validate_scope(&scope).is_ok() {
-            let mut current = Path::new(path);
-            loop {
-                scopes.insert(format!("path:{}", current.to_string_lossy()));
-                let Some(parent) = current.parent().filter(|p| !p.as_os_str().is_empty()) else {
-                    break;
-                };
-                current = parent;
+    if touched_paths.len() > 64 {
+        *packet
+            .excluded
+            .entry("touched_path_budget_exceeded".into())
+            .or_default() += touched_paths.len() - 64;
+    }
+    let mut normalized_paths = BTreeSet::new();
+    let mut invalid_paths_by_reason: BTreeMap<&'static str, BTreeSet<String>> = BTreeMap::new();
+    for raw_path in touched_paths.iter().take(64) {
+        match normalize_repo_scoped_path(repo_root, raw_path) {
+            Ok(norm) => {
+                normalized_paths.insert(norm);
             }
+            Err(reason) => {
+                invalid_paths_by_reason
+                    .entry(reason)
+                    .or_default()
+                    .insert(raw_path.clone());
+            }
+        }
+    }
+    for (reason, distinct_invalid) in invalid_paths_by_reason {
+        *packet.excluded.entry(reason.into()).or_default() += distinct_invalid.len();
+    }
+    for path in &normalized_paths {
+        let mut current = Path::new(path.as_str());
+        loop {
+            scopes.insert(format!("path:{}", current.to_string_lossy()));
+            let Some(parent) = current.parent().filter(|p| !p.as_os_str().is_empty()) else {
+                break;
+            };
+            current = parent;
         }
     }
     let (
@@ -734,6 +755,7 @@ pub fn resolve_context(
             && !key.is_empty()
         {
             conflict_keys.push(format!("legacy:{canon_scope}:{key}"));
+            conflict_keys.push(format!("legacy_in_scope_merge_key:{key}"));
         } else if !entry.title.trim().is_empty() {
             conflict_keys.push(format!(
                 "legacy_title:{canon_scope}:{}",
@@ -1784,18 +1806,25 @@ fn read_knowledge_event_projections_on_conn(
                 }
                 continue;
             }
-            if let (Some(outcome), Some(ids)) = (
+            if let (Some(outcome), Some(used_ids)) = (
                 val.get("outcome").and_then(serde_json::Value::as_str),
                 val.get("used_ids")
                     .and_then(serde_json::Value::as_array)
-                    .filter(|arr| !arr.is_empty())
-                    .or_else(|| {
-                        val.get("returned_ids")
-                            .and_then(serde_json::Value::as_array)
-                    }),
+                    .filter(|arr| !arr.is_empty()),
             ) {
-                for id_val in ids {
-                    if let Some(id) = id_val.as_str() {
+                let returned_set: Option<BTreeSet<&str>> = val
+                    .get("returned_ids")
+                    .and_then(serde_json::Value::as_array)
+                    .filter(|arr| !arr.is_empty())
+                    .map(|arr| arr.iter().filter_map(serde_json::Value::as_str).collect());
+                let mut seen_used = BTreeSet::new();
+                for id_val in used_ids {
+                    if let Some(id) = id_val.as_str()
+                        && seen_used.insert(id)
+                        && returned_set
+                            .as_ref()
+                            .is_none_or(|returned| returned.contains(id))
+                    {
                         let summary = out.feedback.entry(id.to_string()).or_default();
                         match outcome {
                             "helped" => summary.helped += 1,
@@ -2704,6 +2733,226 @@ pub fn search_knowledge(
     Ok(rows)
 }
 
+fn has_glob_metachar(raw: &str) -> bool {
+    raw.bytes()
+        .any(|b| matches!(b, b'*' | b'?' | b'[' | b']' | b'{' | b'}'))
+}
+
+fn normalize_relative_scope_pattern(raw: &str) -> Result<String, &'static str> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty()
+        || trimmed.len() > 1024
+        || trimmed.bytes().any(|b| b == 0 || b < 0x20 || b == 0x7f)
+    {
+        return Err("touched_path_invalid");
+    }
+    if has_glob_metachar(trimmed) {
+        return Err("touched_path_ambiguous_glob");
+    }
+    let replaced = trimmed.replace('\\', "/");
+    if replaced.starts_with('/')
+        || (replaced.len() >= 2
+            && replaced.as_bytes()[0].is_ascii_alphabetic()
+            && replaced.as_bytes()[1] == b':')
+    {
+        return Err("touched_path_traversal_or_external");
+    }
+    let mut parts: Vec<&str> = Vec::new();
+    for seg in replaced.split('/') {
+        if seg.is_empty() || seg == "." {
+            continue;
+        }
+        if seg == ".." {
+            if parts.pop().is_none() {
+                return Err("touched_path_traversal_or_external");
+            }
+            continue;
+        }
+        parts.push(seg);
+    }
+    if parts.is_empty() || parts.len() > 32 {
+        return Err("touched_path_invalid");
+    }
+    Ok(parts.join("/"))
+}
+
+fn check_no_symlink_escape(canonical_root: &Path, relative: &str) -> Result<(), &'static str> {
+    let mut cursor = canonical_root.to_path_buf();
+    for seg in relative.split('/') {
+        if seg.is_empty() || seg == "." {
+            continue;
+        }
+        cursor.push(seg);
+        if let Ok(meta) = std::fs::symlink_metadata(&cursor)
+            && meta.file_type().is_symlink()
+        {
+            let Ok(resolved) = std::fs::canonicalize(&cursor) else {
+                return Err("touched_path_symlink_escape");
+            };
+            if !resolved.starts_with(canonical_root) {
+                return Err("touched_path_symlink_escape");
+            }
+        }
+    }
+    if let Ok(resolved) = std::fs::canonicalize(canonical_root.join(relative))
+        && !resolved.starts_with(canonical_root)
+    {
+        return Err("touched_path_symlink_escape");
+    }
+    Ok(())
+}
+
+fn normalize_repo_scoped_path(repo_root: &Path, raw: &str) -> Result<String, &'static str> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty()
+        || trimmed.len() > 1024
+        || trimmed.bytes().any(|b| b == 0 || b < 0x20 || b == 0x7f)
+    {
+        return Err("touched_path_invalid");
+    }
+    if has_glob_metachar(trimmed) {
+        return Err("touched_path_ambiguous_glob");
+    }
+    let replaced = trimmed.replace('\\', "/");
+    let canonical_root =
+        std::fs::canonicalize(repo_root).unwrap_or_else(|_| repo_root.to_path_buf());
+
+    let is_abs = replaced.starts_with('/')
+        || (replaced.len() >= 2
+            && replaced.as_bytes()[0].is_ascii_alphabetic()
+            && replaced.as_bytes()[1] == b':');
+
+    let rel = if is_abs {
+        let abs_path = PathBuf::from(&replaced);
+        if let Ok(meta) = std::fs::symlink_metadata(&abs_path)
+            && meta.file_type().is_symlink()
+        {
+            let Ok(resolved) = std::fs::canonicalize(&abs_path) else {
+                return Err("touched_path_symlink_escape");
+            };
+            if !resolved.starts_with(&canonical_root) {
+                return Err("touched_path_symlink_escape");
+            }
+        }
+        let candidate_abs = std::fs::canonicalize(&abs_path).unwrap_or_else(|_| {
+            // Lexically normalize non-existent absolute target (e.g., proposed modification).
+            let mut norm = PathBuf::new();
+            for comp in abs_path.components() {
+                match comp {
+                    std::path::Component::ParentDir => {
+                        norm.pop();
+                    }
+                    std::path::Component::CurDir => {}
+                    other => norm.push(other.as_os_str()),
+                }
+            }
+            norm
+        });
+        let stripped = candidate_abs
+            .strip_prefix(&canonical_root)
+            .or_else(|_| candidate_abs.strip_prefix(repo_root))
+            .map_err(|_| "touched_path_traversal_or_external")?;
+        let rel_str = stripped.to_string_lossy().replace('\\', "/");
+        normalize_relative_scope_pattern(&rel_str)?
+    } else {
+        // Detect nested cwd strictly inside `repo_root` so paths like `./charge.rs`
+        // invoked from `<worktree>/src/billing/checkout` resolve canonically to
+        // `src/billing/checkout/charge.rs`.
+        let nested_cwd_rel: Option<PathBuf> = std::env::current_dir()
+            .ok()
+            .and_then(|cwd| std::fs::canonicalize(&cwd).ok().or(Some(cwd)))
+            .and_then(|cwd| {
+                cwd.strip_prefix(&canonical_root)
+                    .or_else(|_| cwd.strip_prefix(repo_root))
+                    .ok()
+                    .filter(|rel_cwd| !rel_cwd.as_os_str().is_empty())
+                    .map(Path::to_path_buf)
+            });
+
+        // Pre-check any intermediate symlink before resolving interior `..`.
+        if replaced.contains("..") {
+            let mut prefix_cursor = canonical_root.clone();
+            for seg in replaced.split('/') {
+                if seg.is_empty() || seg == "." || seg == ".." {
+                    break;
+                }
+                prefix_cursor.push(seg);
+                if let Ok(meta) = std::fs::symlink_metadata(&prefix_cursor)
+                    && meta.file_type().is_symlink()
+                {
+                    let Ok(resolved) = std::fs::canonicalize(&prefix_cursor) else {
+                        return Err("touched_path_symlink_escape");
+                    };
+                    if !resolved.starts_with(&canonical_root) {
+                        return Err("touched_path_symlink_escape");
+                    }
+                }
+            }
+        }
+
+        let resolved_rel = if let Some(cwd_rel) = nested_cwd_rel {
+            let prefer_cwd = replaced.starts_with("./")
+                || replaced.starts_with("../")
+                || (!canonical_root.join(&replaced).exists()
+                    && (canonical_root.join(&cwd_rel).join(&replaced).exists()
+                        || canonical_root
+                            .join(&cwd_rel)
+                            .join(&replaced)
+                            .parent()
+                            .is_some_and(|p| {
+                                p.exists()
+                                    && !canonical_root
+                                        .join(&replaced)
+                                        .parent()
+                                        .is_some_and(|rp| rp != canonical_root && rp.exists())
+                            })));
+            if prefer_cwd {
+                let joined = format!(
+                    "{}/{}",
+                    cwd_rel.to_string_lossy().replace('\\', "/"),
+                    replaced
+                );
+                normalize_relative_scope_pattern(&joined)?
+            } else {
+                normalize_relative_scope_pattern(&replaced)?
+            }
+        } else {
+            normalize_relative_scope_pattern(&replaced)?
+        };
+        check_no_symlink_escape(&canonical_root, &resolved_rel)?;
+        resolved_rel
+    };
+
+    check_no_symlink_escape(&canonical_root, &rel)?;
+    validate_scope(&format!("path:{rel}")).map_err(|_| "touched_path_invalid")?;
+    Ok(rel)
+}
+
+fn canonical_lesson_scope(raw: &str) -> Result<String, &'static str> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty()
+        || trimmed.len() > 1024
+        || trimmed.bytes().any(|b| b == 0 || b < 0x20 || b == 0x7f)
+    {
+        return Err("touched_path_invalid");
+    }
+    if has_glob_metachar(trimmed) {
+        return Err("touched_path_ambiguous_glob");
+    }
+    let lowered = trimmed.replace('\\', "/").to_ascii_lowercase();
+    if lowered.contains('/') || lowered.contains('.') {
+        normalize_relative_scope_pattern(&lowered)
+    } else {
+        Ok(lowered)
+    }
+}
+
+fn path_boundary_matches(target: &str, scope: &str) -> bool {
+    target == scope
+        || target.starts_with(&format!("{scope}/"))
+        || scope.starts_with(&format!("{target}/"))
+}
+
 fn validate_scope(scope: &str) -> Result<(), error::DecapodError> {
     let valid = matches!(scope, "root" | "repo" | "private")
         || scope.strip_prefix("task:").is_some_and(|id| {
@@ -3582,10 +3831,24 @@ fn load_feedback_counts_by_entry(store: &Store) -> BTreeMap<String, LessonFeedba
             for payload_str in rows.flatten() {
                 if let Ok(v) = serde_json::from_str::<serde_json::Value>(&payload_str)
                     && let Some(outcome) = v.get("outcome").and_then(|o| o.as_str())
-                    && let Some(used) = v.get("used_ids").and_then(|u| u.as_array())
+                    && let Some(used) = v
+                        .get("used_ids")
+                        .and_then(|u| u.as_array())
+                        .filter(|arr| !arr.is_empty())
                 {
+                    let returned_set: Option<BTreeSet<&str>> = v
+                        .get("returned_ids")
+                        .and_then(|r| r.as_array())
+                        .filter(|arr| !arr.is_empty())
+                        .map(|arr| arr.iter().filter_map(|id| id.as_str()).collect());
+                    let mut seen_used = BTreeSet::new();
                     for id_val in used {
-                        if let Some(id) = id_val.as_str() {
+                        if let Some(id) = id_val.as_str()
+                            && seen_used.insert(id)
+                            && returned_set
+                                .as_ref()
+                                .is_none_or(|returned| returned.contains(id))
+                        {
                             let entry = counts.entry(id.to_string()).or_default();
                             match outcome {
                                 "helped" => entry.helped += 1,
@@ -3661,15 +3924,34 @@ pub fn resolve_applicable_lessons(
 
     let feedback_map = load_feedback_counts_by_entry(store);
     let query_terms = tokenize_lesson_terms(&query.symptom_or_query);
-    let target_scopes_lower: Vec<String> = query
-        .target_scopes
-        .iter()
-        .map(|s| s.trim().to_ascii_lowercase())
-        .filter(|s| !s.is_empty())
-        .collect();
+    let mut target_scopes_lower_set: BTreeSet<String> = BTreeSet::new();
+    let mut excluded_or_omitted: Vec<OmittedLesson> = Vec::new();
+    let mut invalid_target_scopes: BTreeSet<String> = BTreeSet::new();
+    for raw_scope in &query.target_scopes {
+        if raw_scope.trim().is_empty() {
+            continue;
+        }
+        match canonical_lesson_scope(raw_scope) {
+            Ok(norm) => {
+                target_scopes_lower_set.insert(norm);
+            }
+            Err(reason) => {
+                if invalid_target_scopes.insert(raw_scope.clone()) {
+                    excluded_or_omitted.push(OmittedLesson {
+                        entry_id: format!("target_scope:{raw_scope}"),
+                        title: raw_scope.clone(),
+                        reason_code: "INVALID_OR_UNBOUNDED_TARGET_SCOPE".to_string(),
+                        detail: format!(
+                            "Target scope '{raw_scope}' rejected ({reason}); coverage for this target is omitted/unknown."
+                        ),
+                    });
+                }
+            }
+        }
+    }
+    let target_scopes_lower: Vec<String> = target_scopes_lower_set.into_iter().collect();
 
     let mut total_candidates_scanned = 0usize;
-    let mut excluded_or_omitted: Vec<OmittedLesson> = Vec::new();
     let mut scored: Vec<(u32, SelectedLesson)> = Vec::new();
 
     for entry in all_entries {
@@ -3721,14 +4003,15 @@ pub fn resolve_applicable_lessons(
             continue;
         }
 
-        // 4. Negative-scope exclusion check.
+        // 4. Negative-scope exclusion check (canonicalized & path-boundary safe).
         let negative_hit = lesson.negative_scope.iter().find(|neg| {
-            let nl = neg.trim().to_ascii_lowercase();
-            !nl.is_empty()
-                && (target_scopes_lower
-                    .iter()
-                    .any(|ts| ts.contains(&nl) || nl.contains(ts))
-                    || query.symptom_or_query.to_ascii_lowercase().contains(&nl))
+            let Ok(nl) = canonical_lesson_scope(neg) else {
+                return false;
+            };
+            target_scopes_lower
+                .iter()
+                .any(|ts| path_boundary_matches(ts, &nl))
+                || (!nl.contains('/') && query.symptom_or_query.to_ascii_lowercase().contains(&nl))
         });
         if let Some(neg) = negative_hit {
             excluded_or_omitted.push(OmittedLesson {
@@ -3740,15 +4023,21 @@ pub fn resolve_applicable_lessons(
             continue;
         }
 
-        // 5. Compute applicability scope & symptom overlap.
-        let mut scope_matches = Vec::new();
+        // 5. Compute applicability scope & symptom overlap using deduplicated canonical scopes
+        //    and strict path-boundary matching so repeated entries never inflate relevance.
+        let mut canonical_app_scopes: BTreeSet<String> = BTreeSet::new();
         for app in &lesson.applicability_scope {
-            let al = app.trim().to_ascii_lowercase();
+            if let Ok(al) = canonical_lesson_scope(app) {
+                canonical_app_scopes.insert(al);
+            }
+        }
+        let mut scope_matches = Vec::new();
+        for al in &canonical_app_scopes {
             if target_scopes_lower
                 .iter()
-                .any(|ts| ts.contains(&al) || al.contains(ts))
+                .any(|ts| path_boundary_matches(ts, al))
             {
-                scope_matches.push(app.clone());
+                scope_matches.push(al.clone());
             }
         }
         let lesson_terms = tokenize_lesson_terms(&format!(
@@ -3832,8 +4121,47 @@ pub fn resolve_applicable_lessons(
         ));
     }
 
-    // Deterministic ranking: highest relevance score, then entry_id.
-    scored.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.entry_id.cmp(&b.1.entry_id)));
+    // Deterministic ranking: ApprovedPolicy first (non-vetoable by advisory entries),
+    // then highest relevance score, then entry_id.
+    scored.sort_by(|a, b| {
+        let a_policy = a.1.lesson.provenance_class == LessonProvenanceClass::ApprovedPolicy;
+        let b_policy = b.1.lesson.provenance_class == LessonProvenanceClass::ApprovedPolicy;
+        b_policy
+            .cmp(&a_policy)
+            .then_with(|| b.0.cmp(&a.0))
+            .then_with(|| a.1.entry_id.cmp(&b.1.entry_id))
+    });
+
+    // Detect conflicting active advice over ALL eligible matched candidates BEFORE
+    // budget truncation so small retrieval budgets never hide material conflicts (#2493/#2522).
+    let mut scope_to_entries: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
+    for (_, item) in &scored {
+        let mut canonical_scopes: BTreeSet<String> = BTreeSet::new();
+        for sc in &item.lesson.applicability_scope {
+            if let Ok(norm) = canonical_lesson_scope(sc) {
+                canonical_scopes.insert(norm);
+            }
+        }
+        for norm_sc in canonical_scopes {
+            scope_to_entries.entry(norm_sc).or_default().insert(
+                item.entry_id.clone(),
+                item.lesson.accepted_resolution.trim().to_string(),
+            );
+        }
+    }
+    let mut conflicts: Vec<LessonConflict> = Vec::new();
+    for (shared_scope, entries) in scope_to_entries {
+        let distinct_resolutions: BTreeSet<&str> = entries.values().map(String::as_str).collect();
+        if distinct_resolutions.len() > 1 {
+            conflicts.push(LessonConflict {
+                shared_scope: shared_scope.clone(),
+                entry_ids: entries.keys().cloned().collect(),
+                detail: format!(
+                    "Multiple active lessons for scope '{shared_scope}' propose differing resolutions; inspect counterevidence and reconcile explicitly."
+                ),
+            });
+        }
+    }
 
     // Enforce bounded result count and capsule byte budget honestly.
     let mut selected: Vec<SelectedLesson> = Vec::new();
@@ -3855,33 +4183,11 @@ pub fn resolve_applicable_lessons(
         selected.push(item);
     }
 
-    // Detect conflicting active advice sharing an applicability scope with distinct resolutions.
-    let mut scope_to_entries: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
-    for item in &selected {
-        for sc in &item.lesson.applicability_scope {
-            scope_to_entries
-                .entry(sc.trim().to_ascii_lowercase())
-                .or_default()
-                .push((
-                    item.entry_id.clone(),
-                    item.lesson.accepted_resolution.trim().to_string(),
-                ));
-        }
-    }
-    let mut conflicts: Vec<LessonConflict> = Vec::new();
-    for (shared_scope, entries) in scope_to_entries {
-        let distinct_resolutions: BTreeSet<&str> =
-            entries.iter().map(|(_, res)| res.as_str()).collect();
-        if distinct_resolutions.len() > 1 {
-            conflicts.push(LessonConflict {
-                shared_scope: shared_scope.clone(),
-                entry_ids: entries.iter().map(|(id, _)| id.clone()).collect(),
-                detail: format!(
-                    "Multiple active lessons for scope '{shared_scope}' propose differing resolutions; inspect counterevidence and reconcile explicitly."
-                ),
-            });
-        }
-    }
+    excluded_or_omitted.sort_by(|a, b| {
+        a.entry_id
+            .cmp(&b.entry_id)
+            .then_with(|| a.reason_code.cmp(&b.reason_code))
+    });
 
     let metrics = LessonRetrievalMetrics {
         capsule_bytes,

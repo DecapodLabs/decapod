@@ -276,3 +276,28 @@ fn embedded_docs_and_scoped_context_exclude_maintainer_entrypoint_drift_setting(
         }
     }
 }
+
+#[test]
+fn issue_2522_scoped_context_path_bindings_reject_traversal_globs_and_sibling_substrings() {
+    let root = tempfile::tempdir().unwrap();
+    // Existing bindings include path prefixes like `src/decapod/core/` or `.decapod/`.
+    let bindings = get_bindings(root.path());
+    let Some((sample_prefix, _)) = bindings.paths.iter().next() else {
+        return;
+    };
+    let clean_prefix = sample_prefix.trim_end_matches('/');
+    let traversal = format!("../outside/{clean_prefix}/file.rs");
+    let glob = format!("{clean_prefix}/*.rs");
+    let sibling = format!("{clean_prefix}_unrelated/file.rs");
+
+    for hostile in [traversal, glob, sibling] {
+        let ctx = resolve_scoped_context(root.path(), None, None, &[hostile.clone()], &[], 8, None);
+        assert!(
+            ctx.selection.selected.iter().all(|s| !s
+                .reasons
+                .iter()
+                .any(|r| r == &format!("path:{sample_prefix}"))),
+            "hostile/sibling path '{hostile}' must not activate path binding '{sample_prefix}'"
+        );
+    }
+}

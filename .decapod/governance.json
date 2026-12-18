@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f",
+    "accepted_commit": "20085bec8a6f9f59a52fe4d1cb2ee81ffc63b261",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -126,6 +126,14 @@
           "tests/source_ci_profile_policy.rs::required_test_source_changes_retain_the_complete_owning_recipe"
         ],
         "statement": "assets/tools/source_ci_profile.rs selects and runs //:core_tests on all 9 core_tests sources and compile_data (including tests/datastore_contract.rs) and balances the 12 core targets and 10 cli targets across the 3 core and 3 cli shards without drops or duplicates",
+        "status": "open"
+      },
+      "claim:claim-2489-core-tests-bazel-crate-root": {
+        "falsifier": "bazelisk test //:core_tests fails Bazel analysis, compilation, or runtime execution in the sandbox",
+        "proof_refs": [
+          ".config/build/decapod.BUILD.bzl"
+        ],
+        "statement": "rust_test(name = \"core_tests\") in .config/build/decapod.BUILD.bzl declares crate_root = \"tests/core/core.rs\", timeout = \"long\", and runtime migration fixture data so //:core_tests analyzes, builds, and passes in Bazel and unblocks Tests (core 2/3) on PR #2489",
         "status": "open"
       },
       "claim:claim-merge-train-28prs": {
@@ -1074,39 +1082,47 @@
     }
   },
   "change": {
-    "id": "change_01MA1RRDFVWB7CXQMDY73632A0",
-    "base_commit": "3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f",
+    "id": "change_01MA415R551AHYJ59F1RJJ37J6",
+    "base_commit": "20085bec8a6f9f59a52fe4d1cb2ee81ffc63b261",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2489-core-tests-bazel-crate-root": {
-      "statement": "rust_test(name = \"core_tests\") in .config/build/decapod.BUILD.bzl declares crate_root = \"tests/core/core.rs\", timeout = \"long\", and runtime migration fixture data so //:core_tests analyzes, builds, and passes in Bazel and unblocks Tests (core 2/3) on PR #2489",
-      "falsifier": "bazelisk test //:core_tests fails Bazel analysis, compilation, or runtime execution in the sandbox",
-      "status": "open",
+    "claim:bounded-coordination-conformance-2523": {
+      "statement": "Under contention and tight retrieval budgets, exclusive claim conflicts preserve incumbent custody while guiding toward independently claimable complementary work without starvation; duplicate or repetitious guidance cannot crowd out conflicts or settle uncertain advice; and current proof credit requires exact candidate, valid dependency bindings, and composed shared-invariant validation.",
+      "falsifier": "A conflicting claim steals custody or deadlocks without bounded recovery, duplicate references suppress a relevant conflict or penalize unused entries, or two locally valid effects violating a shared invariant or disputed/missing dependency earn current readiness.",
+      "status": "open"
+    },
+    "claim:path-scoped-guidance-conformance-2522": {
+      "statement": "Bounded context and scoped guidance normalize reads, proposed edits, renames, observed edits, nested cwd, and worktree paths; return current adopted rules with relevant conflicts, exact provenance, and omitted/unknown coverage; refuse repeated-path or prior-summary adoption/inflation, traversal, symlink escapes, ambiguous globs, unrelated scopes, and stale guidance after version change or context renewal.",
+      "falsifier": "An omitted, conflicting, stale, sibling-prefix, traversal, symlink-escape, or repeated-path guidance regression passes retrieval or renewal without explicit conflict/omission disclosure or affected-only recheck.",
+      "status": "supported",
       "proof_refs": [
-        ".config/build/decapod.BUILD.bzl"
+        "src/decapod/plugins/aptitude.rs",
+        "tests/path_scoped_guidance_conformance_2522.rs",
+        "tests/unit/core/docs_tests.rs",
+        "tests/unit/plugins/knowledge_tests.rs"
       ]
+    },
+    "claim:working-state-applicability-conformance-2526": {
+      "statement": "Before commit creation, working-state changes at unchanged HEAD invalidate prior check applicability while preserving historical receipts; cross-session continuation preserves task, scope, operation/attempt, and observed effect identity with reconciliation before retry and idempotent replay; and retained receipts satisfy current obligations only when exact subject, inputs, criterion, execution/environment identity, and assurance match.",
+      "falsifier": "A receipt observed on working state A, a changed dependency/oracle, a false success, a missing suite, late previous-attempt evidence, revoked/expired custody, or wrong scope grants current completion or readiness credit for state B.",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "cp-2489-core-tests-bazel-fix",
-      "summary": "Fix //:core_tests Bazel crate_root, exclusive timeout, runtime migration fixture data, and CWD-independent decapod binary resolution to unblock Tests (core 2/3) on PR #2489",
-      "input_digest": "sha256:93bda49a8a1995d5e2e5565c905681f0abcfc7e7f18a7aa882e07f69b7f57c72"
-    },
-    {
-      "id": "cp-2489-core-tests-serial-threads",
-      "summary": "Serialize //:core_tests with RUST_TEST_THREADS=1 to eliminate intra-binary contention on kernel_workload_1938 and refresh specs cleanly without Bazel symlinks",
-      "input_digest": "sha256:b38843dfbeb6765295f936450ecf8ae419d5a364f81764decc4322d6765dd811"
-    },
-    {
-      "id": "cp-2489-crash-durability-no-autorun",
-      "summary": "Set DECAPOD_CLAIM_AUTORUN=0 in crash_durability_1934 RepoFixture so todo claim does not spawn rootless container storage under XDG_DATA_HOME and fail build_lifecycle cleanup",
-      "input_digest": "sha256:7e67c42d8b645ebc9cbef2a6c56828e077114604f7e854447813a00ffe231d4d"
+      "id": "cp-2522-path-scoped-guidance",
+      "summary": "Verify and harden path-scoped guidance through edits, conflicts, hostile paths, and context renewal (#2522)",
+      "input_digest": "sha256:a5534428f9e0ab18d77e39971f41fc14a2967cf9c9f1bc2586592bd2387dff8c",
+      "proof_refs": [
+        "tests/path_scoped_guidance_conformance_2522.rs",
+        "tests/unit/core/docs_tests.rs",
+        "tests/unit/plugins/knowledge_tests.rs"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MA1RRDFVWB7CXQMDY73632A0": {
+    "intent:change_01MA415R551AHYJ59F1RJJ37J6": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1116,14 +1132,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+      "id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix //:core_tests Bazel crate_root and runtime migration fixture data in decapod.BUILD.bzl to unblock PR #2489 (v0.194.1)",
-      "refined_intent": "Fix //:core_tests Bazel crate_root and runtime migration fixture data in decapod.BUILD.bzl to unblock PR #2489 (v0.194.1)",
+      "raw_intent": "Stack conformance suites #2522, #2523, and #2526 into single history-preserving PR",
+      "refined_intent": "Stack conformance suites #2522, #2523, and #2526 into single history-preserving PR",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1136,90 +1152,58 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix //:core_tests Bazel crate_root and runtime migration fixture data in decapod.BUILD.bzl to unblock PR #2489 (v0.194.1)",
+      "intent": "Qualify and harden path-scoped guidance through edits and context renewal (#2522), bounded shared context and complementary task claims under contention (#2523), and pre-commit working-state evidence applicability and operation identity across sessions (#2526) in three atomic checkpointed commits.",
       "phases": [],
       "proof_hooks": [
+        "cargo fmt --check",
+        "cargo clippy --lib --tests -- -D warnings",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architectural boundary or storage contract changed",
-          "reviewed_code_fingerprint": "cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0",
-          "reviewed_diff_fingerprint": "92292ec3ee37ad9127c74ac6315a5ccca08ee510b4534a2cb8d5cad470067f82",
-          "spec_material_hash": "c79a309e6ba67bbf2088861c3211a6b10bdd831c02664d218379a1826c4facc4"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No public CLI, RPC, or API interface changed",
-          "reviewed_code_fingerprint": "cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0",
-          "reviewed_diff_fingerprint": "92292ec3ee37ad9127c74ac6315a5ccca08ee510b4534a2cb8d5cad470067f82",
-          "spec_material_hash": "45f35d753a5a648faed28349606a56c3da0834931994f3860fb955e4ac208a22"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented DECAPOD_CLAIM_AUTORUN=0 in crash_durability_1934.rs to prevent rootless containers/storage subuid leaks in build_lifecycle scratch dirs",
-          "reviewed_code_fingerprint": "cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0",
-          "reviewed_diff_fingerprint": "92292ec3ee37ad9127c74ac6315a5ccca08ee510b4534a2cb8d5cad470067f82",
-          "spec_material_hash": "46dfcf4ce66e2b0653e23c39160b3390f08db97c7ae875d7ab35da1a398fea7a"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security, auth, or custody boundary changed",
-          "reviewed_code_fingerprint": "cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0",
-          "reviewed_diff_fingerprint": "92292ec3ee37ad9127c74ac6315a5ccca08ee510b4534a2cb8d5cad470067f82",
-          "spec_material_hash": "22038c87194e9c106ebb8bc1a0dcf9f8e35c6e8fe599dac19f59993f584989fc"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Fix //:core_tests Bazel crate_root and runtime migration fixture data in decapod.BUILD.bzl to unblock PR #2489 (v0.194.1)",
+      "title": "Stack conformance suites #2522, #2523, and #2526 into single history-preserving PR",
       "todo_ids": [
-        "bugs_01ma1r67d7ampkqy"
+        "fend_01ma40hv8m6pdrq4"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797508583Z"
+      "updated_at": "1797579526Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0f10922964473ac97c0330cf0ea2235a631429c64d09b8a7ac60cbdf62957deb",
+      "artifact_hash": "sha256:015d1391408b6e478cc3d2f24bcd38f025c8bc166f08e70af666df1d02b9a96b",
       "checks": [
         {
-          "name": "bazel_core_tests_analysis",
+          "name": "issue-2522-e2e-conformance",
           "status": "passed"
         },
         {
-          "name": "rustfmt_core_tests",
+          "name": "issue-2522-unit-tests",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "commit-1-2522",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+            "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+            "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MA1RRDMJXW3B89KDP7CE2PC1",
+            "detail": "trajectory:branch_01MA415R9RNBCR8HVGBA187ERX",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+            "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1228,33 +1212,30 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MA1RRDMJXW3B89KDP7CE2PC1": {
+          "branch_01MA415R9RNBCR8HVGBA187ERX": {
             "evidence_only": true,
-            "id": "branch_01MA1RRDMJXW3B89KDP7CE2PC1",
-            "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+            "id": "branch_01MA415R9RNBCR8HVGBA187ERX",
+            "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "commit-1-2522",
+                "command": "cargo test --lib plugins::knowledge::tests && cargo test --lib plugins::aptitude::correction_convention_tests && cargo test --lib core::docs::tests && cargo test --test path_scoped_guidance_conformance_2522",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".config/build/decapod.BUILD.bzl",
-                  "tests/core/core.rs",
-                  "tests/crash_durability_1934.rs",
-                  "tests/datastore_encoding_compat_1937.rs",
-                  "tests/lease_fencing_consistency_1935.rs",
-                  "tests/kernel_workload_1938.rs",
-                  ".config/build/decapod.BUILD.bzl",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "tests/core/core.rs",
-                  "tests/crash_durability_1934.rs",
-                  "tests/datastore_encoding_compat_1937.rs",
-                  "tests/lease_fencing_consistency_1935.rs"
+                  "src/decapod/plugins/knowledge.rs",
+                  "src/decapod/plugins/aptitude.rs",
+                  "src/decapod/core/docs.rs",
+                  "src/decapod/plugins/knowledge.rs",
+                  "src/decapod/plugins/aptitude.rs",
+                  "src/decapod/core/docs.rs",
+                  "tests/unit/plugins/knowledge_tests.rs",
+                  "tests/unit/core/docs_tests.rs",
+                  "tests/path_scoped_guidance_conformance_2522.rs",
+                  "Reproduced 4 baseline path-boundary/normalization/omission failures on origin/master (20085bec8); repaired knowledge.rs, aptitude.rs, docs.rs; verified 22/22 knowledge, 3/3 aptitude, 10/10 docs, and 1/1 real-binary path_scoped_guidance_conformance_2522."
                 ],
                 "proof_refs": [
-                  "bazel_core_tests_analysis",
-                  "rustfmt_core_tests"
+                  "issue-2522-unit-tests",
+                  "issue-2522-e2e-conformance"
                 ],
                 "scope": [
                   "root"
@@ -1266,27 +1247,26 @@
           }
         }
       },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        ".config/build/decapod.BUILD.bzl",
-        "tests/core/core.rs",
-        "tests/crash_durability_1934.rs",
-        "tests/datastore_encoding_compat_1937.rs",
-        "tests/kernel_workload_1938.rs",
-        "tests/lease_fencing_consistency_1935.rs"
+      "declared_commands": [
+        "cargo test --lib plugins::knowledge::tests && cargo test --lib plugins::aptitude::correction_convention_tests && cargo test --lib core::docs::tests && cargo test --test path_scoped_guidance_conformance_2522"
       ],
-      "intent_id": "intent:change_01MA1RRDFVWB7CXQMDY73632A0",
+      "destination": "pull request",
+      "evidence": [
+        "Reproduced 4 baseline path-boundary/normalization/omission failures on origin/master (20085bec8); repaired knowledge.rs, aptitude.rs, docs.rs; verified 22/22 knowledge, 3/3 aptitude, 10/10 docs, and 1/1 real-binary path_scoped_guidance_conformance_2522."
+      ],
+      "inspected_files": [
+        "src/decapod/core/docs.rs",
+        "src/decapod/plugins/aptitude.rs",
+        "src/decapod/plugins/knowledge.rs"
+      ],
+      "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
       "modified_files": [
-        ".config/build/decapod.BUILD.bzl",
-        ".decapod/config.toml",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "tests/core/core.rs",
-        "tests/crash_durability_1934.rs",
-        "tests/datastore_encoding_compat_1937.rs",
-        "tests/lease_fencing_consistency_1935.rs"
+        "src/decapod/core/docs.rs",
+        "src/decapod/plugins/aptitude.rs",
+        "src/decapod/plugins/knowledge.rs",
+        "tests/path_scoped_guidance_conformance_2522.rs",
+        "tests/unit/core/docs_tests.rs",
+        "tests/unit/plugins/knowledge_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1294,10 +1274,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MA1RRDMJXW3B89KDP7CE2PC1",
+      "run_id": "branch_01MA415R9RNBCR8HVGBA187ERX",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01ma1r67d7ampkqy",
+      "task_id": "fend_01ma40hv8m6pdrq4",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
