@@ -1086,6 +1086,19 @@
     "base_commit": "20085bec8a6f9f59a52fe4d1cb2ee81ffc63b261",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim-collapse-20-prs-master": {
+      "statement": "Collapsed all 20 validated branches (#2497, #2067, #875, #2248, #2176, #2044, #1896, #1895, #2037, #1369, #1378, #2048, #1630, #880, #779, #1052, #1379, #1888, #1399, #1859) via --no-ff merges preserving full commit and checkpoint history, unified mod.rs and living specs, and verified cargo fmt, clippy -D warnings, and all 20 integration test suites",
+      "falsifier": "Any failure in cargo fmt, clippy -D warnings, any of the 20 integration suites, verify-checkpoints, pre-build-validate.sh, or full GitHub Actions / decapod validate readiness",
+      "status": "supported",
+      "proof_refs": [
+        "tests/branch_readiness_proof_1052.rs",
+        "tests/claim_conflict_coordination_2048.rs",
+        "tests/cloud_noninteractive_ssh_auth_2497.rs",
+        "tests/derived_release_archive_parity_1399.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "chk-collapse-01-2502",
@@ -1186,6 +1199,11 @@
       "id": "chk-collapse-20-1859",
       "summary": "Merge #1859: feat(cloud) Dactyl pilot sign-in routing and tenancy isolation verifier (#1859)",
       "input_digest": "sha256:789b125a8bfae9d936a551080617a885980f7b2a8c94da7137fa201df890532d"
+    },
+    {
+      "id": "chk-collapse-20-final",
+      "summary": "Unify living specs, refresh projections, and rebind canonical spec reviews for collapsed 20-PR master candidate",
+      "input_digest": "sha256:f84bf81e1a2777cda0bda9b53d402536e3e180ab269d11a0c95bba0767370868"
     }
   ],
   "intents": {
@@ -1213,25 +1231,81 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Collapse all 20 validated feature/fix PR branches into one master-ready PR preserving full commit history",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "state": "DRAFT",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Consolidates additive core modules and todo/lib enhancements from 20 validated PRs without changing overall kernel architecture",
+          "reviewed_code_fingerprint": "35d033871c45560ef61f26fac20a4414e71f5be7dd2a2b17bd965c867493fde9",
+          "reviewed_diff_fingerprint": "2b8aaa2a12dd2eb737584fbe80d9eafae702ff2d35c7f7ea299f997512f603b0",
+          "spec_material_hash": "c79a309e6ba67bbf2088861c3211a6b10bdd831c02664d218379a1826c4facc4"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Unified all 20 validated PR branches authored interface sections into INTERFACES.md",
+          "reviewed_code_fingerprint": "35d033871c45560ef61f26fac20a4414e71f5be7dd2a2b17bd965c867493fde9",
+          "reviewed_diff_fingerprint": "2b8aaa2a12dd2eb737584fbe80d9eafae702ff2d35c7f7ea299f997512f603b0",
+          "spec_material_hash": "6cb04f06a8c7abedb4bbd769ec2e8d9af3435beb34fb86b008b0a3f9eb38d982"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Consolidates validated modules and tests without changing deployment topology or operator runbooks",
+          "reviewed_code_fingerprint": "35d033871c45560ef61f26fac20a4414e71f5be7dd2a2b17bd965c867493fde9",
+          "reviewed_diff_fingerprint": "2b8aaa2a12dd2eb737584fbe80d9eafae702ff2d35c7f7ea299f997512f603b0",
+          "spec_material_hash": "46dfcf4ce66e2b0653e23c39160b3390f08db97c7ae875d7ab35da1a398fea7a"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Unified all 20 validated PR branches authored security sections into SECURITY.md",
+          "reviewed_code_fingerprint": "35d033871c45560ef61f26fac20a4414e71f5be7dd2a2b17bd965c867493fde9",
+          "reviewed_diff_fingerprint": "2b8aaa2a12dd2eb737584fbe80d9eafae702ff2d35c7f7ea299f997512f603b0",
+          "spec_material_hash": "0cd44e87e2171e799acd84bd53be472a7bfb7f921593139565c9ef4a1a75efd2"
+        }
+      ],
+      "state": "APPROVED",
+      "stop_conditions": [],
       "title": "Collapse all 20 validated feature/fix PR branches into one master-ready PR preserving full commit history",
       "todo_ids": [
         "feat_01ma40nce7pr0666"
       ],
-      "updated_at": "1797579329Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797580688Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4cb18762e2a44ec19fb56526a00d9e9439b0d4285a3888f7485a40544948a6eb",
-      "checks": [],
+      "artifact_hash": "sha256:4567c0cbc639724b8c450dda1ac5d046bc80b361fa162c42604643d3306dca1d",
+      "checks": [
+        {
+          "name": "cargo_fmt_all",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_all_20_suites",
+          "status": "passed"
+        },
+        {
+          "name": "clippy_lib_and_20_tests",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -1246,19 +1320,66 @@
             "intent_id": "intent:change_01MA417M2SSWW6VBKW19SRXYWP",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MA417M88R62GYZRXTD1G5M8V",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MA417M2SSWW6VBKW19SRXYWP",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MA417M88R62GYZRXTD1G5M8V": {
+            "evidence_only": true,
+            "id": "branch_01MA417M88R62GYZRXTD1G5M8V",
+            "intent_id": "intent:change_01MA417M2SSWW6VBKW19SRXYWP",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/mod.rs",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/VALIDATION.md"
+                ],
+                "proof_refs": [
+                  "cargo_fmt_all",
+                  "clippy_lib_and_20_tests",
+                  "cargo_test_all_20_suites"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
+      "inspected_files": [
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/lib.rs"
+      ],
       "intent_id": "intent:change_01MA417M2SSWW6VBKW19SRXYWP",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/mod.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],

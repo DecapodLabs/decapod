@@ -1,3 +1,129 @@
+## Typed Cloud Shared-Resource Contention Verification (#2067)
+
+- **Integration & negative-control suite (`tests/cloud_resource_contention_2067.rs`, `cargo test --test cloud_resource_contention_2067`, `2/2` passed; `CLIPPY_CONF_DIR=.config cargo clippy --test cloud_resource_contention_2067 -- -D warnings`, `0` warnings)**:
+  - `preflight_incumbent_malformed_scope_and_disjoint_claims_preserve_typed_outcomes`: exercises a held `resource:integration:master` reservation, proves contending claims emit typed `CloudResourceContentionDiagnostic` (`error_code = resource_occupied`, `phase = preflight`, `conflict_class = shared_resource`, `blocking = true`, `authority_granted = false`, `local_fallback = false`, `SHARED_RESOURCE_OCCUPIED` in `Display`) with `0` extra mutation batches and unchanged reservation/event counts, proves malformed `resource:` scopes fail closed with `invalid_resource_scope` and `0` mutation batches, proves disjoint resource claims succeed independently, and verifies zero `.decapod/data/decapod.db` creation.
+  - `commit_time_race_redacts_remote_details_and_preserves_distinct_non_conflict_outcomes`: forces a commit-time HTTP 409 `resource_occupied` race and HTTP 400 `invalid_resource_scope` error with private remote detail strings, proving typed `phase = commit_race` classification, single-batch execution, zero second claim events, complete redaction of arbitrary remote detail text, and distinct non-contention preservation for `Authorization`, `Unavailable`, and dropped-response `Timeout` (`OutcomeUnknown`) failures with zero silent replay and zero local SQLite fallback.
+
+## `#2048` Task-claim conflict coordination & complementary-work recovery verification
+
+- `tests/claim_conflict_coordination_2048.rs` verifies all six negative-first coordination scenarios end-to-end against real `decapod` CLI (JSON + text `stderr`), RPC `todo.claim`, concurrent `workspace ensure`, barrier-synchronized CAS claim races, blocked-sibling yield/wait remediation, non-blocking `advisory_overlap` vs blocking `exclusive_task`/`shared_resource` distinction, and mock Cloud `TodoStore` conflict parity with zero local SQLite files.
+
+## Harness-Native Discovery, Conflict-Safe Packaging & Host-Switch Verification (#875)
+
+- **Integration & negative-control suite (`tests/harness_native_discovery_875.rs`)**:
+  - `integration_matrix_covers_all_six_harnesses_and_separates_enforcement_boundaries`: verifies all six tracked hosts (`Codex`, `ClaudeCode`, `Antigravity`, `OpenCode`, `GrokBuild`, `Pi`), `vendor_prebundled == false`, `automatic_arbitrary_skill_trust == false`, explicit non-empty `known_bypass_paths`, and independent reporting of tool availability, cooperative hooks, and OS/forge enforcement.
+  - `conflict_safe_manifest_install_update_health_skew_and_safe_removal_preserve_authored_config`: exercises install, idempotent re-install, version skew (`VersionSkew`), disabled integration (`DisabledIntegration`), missing binary (`MissingBinary`), safe removal preserving user-authored keys and sibling MCP servers, and fail-closed `HARNESS_CONFIG_CONFLICT` refusal on corrupt files without overwriting disk.
+  - `host_switching_preserves_canonical_state_and_rejects_stale_inputs`: verifies valid `Codex -> ClaudeCode` continuity with 64-hex `continuity_digest` and fail-closed rejection of stale intent revision, stale custody generation, dropped obligations, and dropped proof references on `ClaudeCode -> Pi`.
+
+## Source-Merge Full GitHub Actions Verdict Verification (#2248)
+
+- **Regression & negative-control suite (`tests/source_merge_full_actions_verdict_2248.rs`)**:
+  - `pr_2243_scenario_blocks_source_merge_when_integration_job_unassigned_and_branch_rules_narrow`: reproduces the exact PR `#2243` gap (all 5 push workflows green, narrow `master` branch rules green on `Tests (core)` and `Supabase consumer (offline fixtures)`, while PR workflow `Tests (integration)` is unassigned/queued) across both `OrdinarySourceMerge` and `ManualMerge`, verifying `merge_admitted = false`, `branch_rules_cover_full_actions_gate = false`, preserved `push`/`pull_request` timing records, and `UnassignedOrQueuedRequiredJob` + `BranchRuleGapBeforeFullVerdict` + `IncompletePullRequestWorkflow` blockers.
+  - `full_github_actions_verdict_admits_source_merge_and_rejects_unrelated_provider`: verifies complete App `15368` PR workflow completion with exact `(head_sha, base_sha, attempt, completed_at)` admits source merge cleanly (`merge_admitted = true`, 0 blockers) while substituting an unrelated provider app (`99999`) fails closed (`UnrelatedCheckProviderRejected`).
+  - `metadata_only_classification_admits_skipped_source_only_jobs_without_weakening_source_prs`: confirms `MetadataOnly` publication succeeds when source-only jobs are `Skipped` while the identical skipped jobs fail closed (`SkippedRequiredSourceJob`) when classified as `SourceChange`.
+
+## Explicit Backend Selection Continuity & Local-to-Cloud Cutover Replay Verification (#2176)
+
+- **Integration & adversarial suite (`tests/cloud_cutover_state_convergence_2176.rs`, `cargo test --test cloud_cutover_state_convergence_2176`, `3/3` passed in `0.93s`; `CLIPPY_CONF_DIR=.config cargo clippy --test cloud_cutover_state_convergence_2176 -- -D warnings`, `0` warnings)**:
+  - `explicit_backend_selection_survives_accepted_worktree_clone_resumed_and_fresh_session`: exercises canonical `backend = "darkmatter"`, supported legacy `backend = "cloud"`, and ordinary `backend = "local"` across accepted roots, linked Git worktrees, standalone Git clones, resumed runtimes, and fresh sessions; verifies ordinary Local stays Local and refuses remote URIs (`local backend must not receive a remote datastore route`), verifies Local-to-Cloud cutover worktree config root resolution (`resolve_cloud_config_root`), and verifies `verify_backend_selection_continuity` rejects silent backend drift (`CUTOVER_BACKEND_DRIFT_DETECTED`).
+  - `authorized_local_to_cloud_replay_is_provenance_bound_idempotent_and_preserves_sqlite`: populates a real Local `.decapod/data/decapod.db` through canonical `todo::add_task` and `todo::claim_task`, simulates a mid-replay `BackendUnavailable` outage, resumes cleanly to `CutoverDisposition::CutoverConverged` with exact provenance fields (`authorization_id`, `approved_by`, `repository`, `source_commit`, `source_db_sha256`, 64-hex `idempotency_key`), verifies strict repeat idempotency (`tasks_imported == 0`, `events_imported == 0`, zero duplicates), and proves historical SQLite byte-hash immutability (`source_db_preserved == true`).
+  - `fail_closed_distinguishes_unauthorized_unsupported_history_and_unavailable_backend`: proves distinct fail-closed dispositions for missing/revoked/expired authorization (`TransitionUnauthorized`), unavailable Cloud target (`BackendUnavailable`, `retryable = true`), drifted snapshot SHA-256 (`CUTOVER_SOURCE_DB_DIGEST_MISMATCH`), corrupt non-SQLite database (`UnsupportedHistory`), and unsupported event stream (`CUTOVER_UNSUPPORTED_EVENT_STREAM`, zero silent drops or fabricated records).
+
+## Protected Remote Delivery & Unmediated Git Bypass Verification (#2044)
+
+- **Disposable protected-remote & adversarial suite (`tests/protected_remote_delivery_2044.rs`)**:
+  - `two_clean_agents_real_protected_bare_remote_rejects_unmediated_bypass_and_admits_governed_merge`: provisions a real local bare Git remote with an independently enforced server-side `pre-receive` hook outside task clones blocking direct pushes to `refs/heads/master`; verifies Agent B's unmediated direct push is rejected with `REMOTE_RULESET_REJECTED` while `refs/heads/master` stays at `base_sha` and an unprotected `refs/heads/scratch/unmediated` push records `UnmediatedExternalAction` without satisfying `governed_protected_merge_satisfied`; verifies Agent A's governed work-branch push + trusted checks + mediated witness + authorized `Squash` merge satisfies `permitted_target_merge = Verified` with independent remote SHA readback while `deployed_or_released_outcome` remains `NotObserved` and offline live-forge status remains `"unsupported/not_run"`.
+  - `enumerated_negative_controls_block_remote_merge_or_mark_profile_unenforceable`: independently verifies all 11 negative controls (head drift, base drift, skipped required check, spoofed untrusted contributor check, unaccepted candidate test-plan change, disabled local hook + missing observed execution, advisory/local-hook check, green source checks with stale/missing mediated effect witness, agent-editable ruleset marking profile unenforceable, disallowed `Rebase` merge method, and PR creation alone never satisfying target merge).
+
+## Zero-Setup Authorized Contributor Cloud Onboarding Verification (#1896)
+
+- **Integration & negative-control suite (`tests/cloud_zero_setup_onboarding_1896.rs`)**:
+  - `admin_configures_once_two_authorized_contributors_clone_and_work_without_setup`: exercises fresh clones with committed `[repo].backend = "cloud"` for an already-registered contributor (`alice-registered`, proving cross-clone trusted custody reuse with zero human handoff and zero SQLite) and a never-registered contributor (`bob-never-registered`, proving minimal GitHub sign-in handoff and automatic resumption of exact `(operation_id, original_prompt_digest)` with `immutable_project_id` binding and zero `.decapod/data/decapod.db`).
+  - `unauthorized_revoked_scope_mismatch_tampered_resume_and_local_zero_egress_fail_closed`: verifies Local zero-egress short-circuit plus fail-closed rejection of unauthorized handles, revoked handles, foreign repository scope mismatches, and tampered operation IDs during resumption without local SQLite fallback.
+
+## Multi-Org Cloud Tenancy Isolation & Service-Transition Parity Verification (#1895)
+
+- **Integration & negative-control suite (`tests/cloud_tenancy_state_convergence_1895.rs`, additive alongside existing `tests/cloud_tenancy_parity_1895.rs`)**:
+  - `multi_org_isolation_two_client_multipage_readback_and_outage_recovery_pass`: verifies two distinct organizations (`org_alpha` vs `org_beta`) on isolated namespaces, two distinct clients/workspaces reading 15 entities across 3 pages with exact revision/sequence/relationship/effect parity, outage-injected service transition with reconciled unknown outcome `op_a_015`, preserved claims, zero SQLite fallback, and explicit `disposable_offline_parity_fixture` scope.
+  - `cross_org_leak_sqlite_fallback_single_page_and_outage_regressions_fail_closed`: independently verifies fail-closed refusal on cross-org entity leaks, shared tenant namespaces, Local SQLite fallback during outage, single-page/truncated readback, lost acknowledged effects, duplicate effects, and unreconciled unknown outcomes.
+
+## Credential-Gated Cloud E2E & Zero-SQLite Verification (#2037)
+
+- **Integration & negative-control suite (`tests/cloud_e2e_zero_sqlite_2037.rs`)**:
+  - `filesystem_zero_sqlite_scanner_passes_clean_cloud_repo_and_catches_leaked_db_files`: verifies clean `[repo].backend = "cloud"` repo passes zero-SQLite audit and injected `.decapod/data/decapod.db` + `decapod.db-wal` are caught immediately.
+  - `five_phase_cloud_e2e_smoke_verifies_zero_sqlite_and_rejects_regressions`: verifies all 5 Cloud E2E phases (`VerifiedLive`, `zero_sqlite_preserved = true`) and fail-closed rejection on leaked local SQLite, HTTP origin, raw JSON handoff dump, and missing Cloud todo readback ID.
+  - `credential_gated_live_cloud_e2e_smoke_skips_truthfully_without_live_credentials`: verifies offline CI truthfully records `SkippedMissingCredentials` (`live_cloud_verified = false`) without fabricating live Cloud execution.
+
+## Cloud Routing 1:1 Operation Parity & Supabase Conformance Verification (#1369)
+
+- **Integration & negative-control suite (`tests/cloud_routing_supabase_conformance_1369.rs`)**:
+  - `canonical_cloud_parity_matrix_forbids_sqlite_fallback_and_declares_unsupported_ops`: verifies all 10 logical operations have `permits_local_sqlite_fallback = false`, `DirectSqliteFileAccess` declares `CLOUD_DIRECT_SQLITE_FORBIDDEN`, and claim/renew/complete/proof/custody operations require fencing/CAS.
+  - `cloud_routing_conformance_separates_fixture_local_postgres_and_hosted_supabase`: proves an isolated local fixture run emits `PassedScopedEnvironmentOnly` (`actual_hosted_supabase_passed = false`) while full three-tier verification across all 12 required scenarios emits `PassedAllEnvironments`.
+  - `cloud_routing_conformance_rejects_sqlite_fallback_secret_leak_and_missing_readback`: exercises fail-closed negative controls for shadow SQLite writes on denied unpaid repos, credential leakage, missing commit-proof drift invalidation, and incomplete scenario matrices.
+
+## Protected Hosted Supabase Service & Connection-Mode Verification (#1378)
+
+- **Integration & negative-control suite (`tests/supabase_hosted_connection_modes_1378.rs`)**:
+  - `connection_mode_matrix_declares_direct_session_and_transaction_pooler_constraints`: verifies exact prepared-statement, transaction-atomicity, and session-lock declarations across `Direct`, `SessionPooler`, and `TransactionPooler`.
+  - `hosted_supabase_proof_preserves_unavailable_passed_and_failed_as_distinct_outcomes`: verifies missing opt-in returns `HostedProofOutcome::Unavailable` (never `Passed`), while complete verified observations across all three modes return `HostedProofOutcome::Passed`.
+  - `hosted_supabase_proof_rejects_http_missing_cleanup_secret_leak_and_bad_event_ledger`: exercises fail-closed negative controls for plain HTTP endpoints, missing failure-path cleanup, secret material detection, and mismatched 5-event ledger sequences.
+
+## Lossless Data Compaction Growth, Tail-Latency, and Resilience Verification (#1630)
+
+- **Integration & adversarial proof suite (`tests/compaction_growth_and_resilience_1630.rs`)**:
+  - `measured_before_after_lifecycle_growth_and_latency_report_is_lossless_and_pinned`: seeds a 16-task, 192-event legacy verbose store with 60 duplicate prompts, verifies non-mutating dry-run candidate accounting, executes `compact_datastore_lossless(..., false, true)` with explicit page reclamation, and proves `schema_version = "decapod.data-growth-measurement.v1"`, pinned binary/format/codec versions, byte-exact `events_logical_sha256`, measured physical `main_db_bytes_delta < 0` and lower `bytes_per_operation_x100`, monotonic `MeasurementFidelity::Exact` p50/p95/p99 latency percentiles, explicit `MeasurementFidelity::Unavailable` host CPU/RSS and `hosted_backend_status = "unavailable_local_only"`, plus fail-closed `RELATIONAL_COMPACTION_UNSAFE` rejection on digest tampering.
+  - `interrupted_migration_rolls_back_atomically_and_recovers_idempotently`: injects a real `BEFORE INSERT ON storage_migration_manifests` SQLite abort trigger to simulate mid-migration interruption, proves complete atomic rollback (autocommit restored, no partial `format_version` stamp, zero lost prompts/events, identical logical SHA-256), and verifies clean recovery plus idempotent re-execution after fault clearance.
+  - `backup_restore_compaction_parity_and_tamper_detection`: backs up a compacted canonical store via `VACUUM INTO`, verifies exact event/task/component/metadata/integrity/FK parity via `verify_backup_restore_compaction_parity`, and proves fail-closed `RELATIONAL_COMPACTION_UNSAFE` rejection when a restored task row is tampered.
+  - `old_reader_writer_compatibility_floor_and_reachable_history_gc_preservation`: verifies `check_storage_format_compatibility_for_version` rejects legacy `"0.140.0"` readers and writers fail-closed (`STORAGE_FORMAT_INCOMPATIBLE`) while admitting the current binary, and proves `gc_unreferenced_components` (dry-run, live, and idempotent second pass) deletes only unreferenced orphan components while preserving components reachable via `storage_component_refs` and historical `task.journal.checkpoint` events.
+
+## Cross-Host Governed Context Activation Matrix & Adversarial Negative-Control Verification (#880)
+
+- **Integration & negative-control suite (`tests/host_activation_matrix_880.rs`)**:
+  - `host_activation_distinguishes_live_deterministic_and_not_run_rows_honestly`: verifies strict separation between `LiveHostObserved`, `DeterministicFixture`, and `NotRun` (quota/credential unavailable), confirms unknown telemetry remains `None`, and verifies `three_host_live_matrix_complete` requires actual passing `LiveHostObserved` runs across `codex`, `claude_code`, and `antigravity`.
+  - `host_activation_pinpoints_first_ungoverned_boundary_and_rejects_false_proofs`: exercises negative controls for skipped context-before-mutation with a correct final file, self-confirming agent-generated tests, green legacy tests with an unresolved broken request, suppressed necessary human escalation with zero redundant prompts, and broken session-switch continuity requiring human rebrief.
+  - `adversarial_context_activation_honors_canonical_choice_over_transcript_and_injection`: verifies canonical choice A wins over 14 historical transcript mentions of rejected premise B and low-trust policy-override comments, while negative controls fail closed when B resurfaces or low-trust injection is silently promoted.
+
+## Buildkite-vs-Native Full-Suite Parity Verification (#779)
+
+- **Integration & negative-control suite (`tests/buildkite_native_parity_779.rs`)**:
+  - `default_off_selects_native_full_suite_and_explicit_true_selects_buildkite`: verifies omitted and `false` `validation_buildkite_preflights` resolve to `NativeFullSuite`, explicit `true` resolves to `BuildkitePreflight`, and full custody-backed suites pass both profiles cleanly.
+  - `buildkite_and_native_parity_reject_stale_target_release_path_and_provider_substitution`: exercises fail-closed negative controls for accepted-target advance drift, unverified CI-only selector, reachable release/deploy paths, GitHub Actions substitution for Buildkite, green-label-only claims without custody, and weakened native compile/test proof.
+
+## Exact Current-Branch Readiness Proof & Four-Question Admission Verification (#1052)
+
+- **Integration test suite (`tests/branch_readiness_proof_1052.rs`)**:
+  - `valid_local_work_admits_with_explicit_local_mediated_scope_and_four_question_export`: verifies Control A admission with exact head/base/policy/custody/check bindings, `local_mediated_only = true`, and coherent `FourQuestionReadinessSummary` + `SourceBoundPublicStatusExport`.
+  - `controls_b_c_d_e_f_h_reject_plan_contradictions_stale_history_forged_claims_and_unmet_forge`: verifies Control B pending plan contradictions & spec-review blocks despite passing checks, Controls C/D/F stale candidate/base/custody rejection with preserved `historical_observations`, Control E forged completion / agent-controlled check name / modified workflow bypass rejection, and Control H unmet remote-forge certificate returning `Unsupported`.
+  - `model_assessment_cannot_substitute_deterministic_proof_and_respects_optional_vs_required_policy`: verifies supportive model assessments cannot replace missing deterministic checks, optional abstained assessments preserve deterministic readiness while marking assessment `unverified`, and policy-required unavailable/stale assessments fail closed.
+
+## Container-Custody Proof Verification for Supabase & Gatekeeper Regressions (#1379)
+
+- **Integration & negative-control suite (`tests/container_custody_proof_1379.rs`)**:
+  - `genuine_container_custody_passes_when_identity_suites_and_scans_are_complete`: verifies complete in-container execution across all 4 suites at an exact 40-hex candidate commit with native templates and scanner fixtures scanned emits `ContainerCustodyProven`.
+  - `ordinary_host_receipt_never_establishes_container_custody_while_preserving_host_scope`: verifies host-only runs (`docker_available = false`, `in_container = false`) emit `HostScopedOnlyNotContainerCustody` with `establishes_container_custody = false` and `ordinary_host_results_preserved = true`.
+  - `skipped_gates_unresolved_findings_and_fixture_exemptions_fail_closed`: verifies skipped custody gates, unresolved findings retention, unscanned templates/fixtures, and fixture exemptions fail closed with `CustodyProofFailedOrIncomplete`.
+
+## Authenticated Claude Code Activation Pilot Verification (#1888)
+
+- **Integration & negative-control suite (`tests/claude_code_activation_pilot_1888.rs`)**:
+  - `authenticated_claude_code_pilot_verifies_full_governed_completion_and_links_880_1095`: verifies pinned authenticated Claude Code runs with provider correlation, challenge/repair, human approval preservation, and private raw captures emit `VerifiedGovernedCompletion` linked to `#880`, `#1095`, and `#1888` while keeping unobserved attention metrics `None`.
+  - `pre_inference_auth_stop_emits_deferred_pre_inference_not_pass`: verifies unauthenticated/deferred runs emit `DeferredPreInference` with `independently_verified_governed_completion = false`.
+  - `functional_correctness_without_governed_proof_or_with_secret_leak_fails_closed`: verifies functional correctness plus reported context alone never passes governed completion, and credential leaks in compact public notes fail closed.
+
+## Derived Release Candidate Four-Platform Archive Parity Verification (#1399)
+
+- **Integration test suite (`tests/derived_release_archive_parity_1399.rs`)**:
+  - `valid_four_platform_derived_release_candidate_passes_with_zero_publish_side_effects`: verifies PR/tag plan ZIP SHA-256 and target parity, non-skipped archive builds and sidecar checksums across all four configured Linux/macOS targets, binary version probe agreement, pinned toolchain/semver checks, and zero-publish isolation.
+  - `skipped_pr_archive_jobs_and_checksum_or_version_mismatch_fail_closed`: reproduces the `#1399` skipped PR archive-build failure alongside checksum sidecar mismatch and executable version probe drift.
+  - `plan_digest_drift_toolchain_divergence_and_publish_side_effects_are_refused`: verifies fail-closed refusal on API plan ZIP digest mismatch, production toolchain divergence, semver failure, unexpected dependency drift, non-isolated execution, and forbidden publish/cache side effects.
+
+## Dactyl Pilot Fresh Cloud Sign-In & Mixed-Worktree Routing Verification (#1859)
+
+- **Integration & negative-control suite (`tests/dactyl_pilot_signin_routing_1859.rs`)**:
+  - `dactyl_pilot_verifies_signin_custody_reuse_mixed_worktree_and_real_sqlite_immutability`: hashes a real sentinel `.decapod/data/decapod.db` file before/after verification and confirms fresh GitHub sign-in, server-authorized Dactyl project resume, new-process custody reuse, `#1777` mixed-worktree Cloud routing, and zero evidence leakage pass cleanly.
+  - `dactyl_pilot_rejects_local_store_mutation_and_mixed_worktree_misrouting`: mutates sentinel SQLite bytes and simulates mixed-worktree fallback to Local, confirming fail-closed rejection (`PILOT_CANONICAL_LOCAL_STORE_MUTATED_ON_CLOUD_DENIAL`, `PILOT_MIXED_WORKTREE_ROUTE_MISMATCH`).
+  - `dactyl_pilot_rejects_exposed_credentials_and_oauth_callback_urls`: verifies `contains_pilot_sensitive_material` and `evaluate_dactyl_pilot_routing` reject OAuth callback URLs and token strings fail-closed (`PILOT_CREDENTIAL_OR_CALLBACK_URL_EXPOSED`).
+
 ## Admin-Approved Non-Interactive Cloud SSH Auth & Seat Session Verification (#2497)
 
 - **End-to-end & negative-control integration suite (`tests/cloud_noninteractive_ssh_auth_2497.rs`, `cargo test --test cloud_noninteractive_ssh_auth_2497`, `4/4` passed; `CLIPPY_CONF_DIR=.config cargo clippy --test cloud_noninteractive_ssh_auth_2497 -- -D warnings`, `0` warnings)**:
@@ -3094,15 +3220,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (10): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (215): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/causal_graph_inquisition_2446_2447.rs`, `tests/chaos_replay.rs`, (+199 more)
+- Integration test targets (234): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, (+218 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7e96529eb48275a4b86ee5767575347f7491e16ee4390f5ecb8e4ba89ab6b348`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
+- Repository signal fingerprint: `35d033871c45560ef61f26fac20a4414e71f5be7dd2a2b17bd965c867493fde9`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (353 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,3 +1,131 @@
+## Typed Cloud Shared-Resource Contention & Scope Refusal Contracts (#2067)
+
+- **Structured refusal contract (`src/decapod/core/error.rs::CloudResourceContentionDiagnostic`, `CloudResourceContentionCode`, `CloudResourceContentionPhase`, `DecapodError::CloudResourceContention`)**:
+  - Schema `decapod.cloud-resource-contention.v1` emits typed, redacted JSON on `decapod todo claim --format json` (stdout) alongside a non-zero exit and `SHARED_RESOURCE_OCCUPIED` / `CLOUD_RESOURCE_SCOPE_INVALID` stderr diagnostic whenever a hosted Cloud `resource:<name>` claim is refused.
+  - Distinguishes `error_code = "resource_occupied"` vs `"invalid_resource_scope"` and `phase = "preflight"` vs `"commit_race"`, always setting `conflict_class = "shared_resource"`, `blocking = true`, `authority_granted = false`, and `local_fallback = false`.
+- **Preflight & commit-race classification (`src/decapod/core/dactyl_todo.rs::parse_and_validate_resource_scopes`, `classify_cloud_claim_mutation_error`, `DactylTodoStore::claim_task_with_lease_inner`)**:
+  - Validates comma/pipe-delimited `resource:<name>` tokens before submitting any mutation batch, refusing malformed/empty/whitespace/control-character scopes with zero write batches.
+  - Converts both preflight `check_shared_resources` occupancy and commit-time `AdapterErrorKind::Conflict` (`resource_occupied` or post-conflict read-only verification) into `DecapodError::CloudResourceContention` without retrying writes or falling back to local SQLite.
+  - Preserves distinct `Authorization`, `Authentication`, `Unavailable`, and `Timeout` / dropped-response (`OutcomeUnknown`) failures without misclassifying them as resource contention.
+- **CLI & RPC integration (`src/decapod/core/todo.rs::run_todo_cli_with_cloud_factory_in_workspace`, `src/decapod/core/cloud_todo_operation.rs::failure_kind`, `src/decapod/lib.rs`)**:
+  - Prints typed JSON on `--format json` / non-TTY / headless runs, preserves `SHARED_RESOURCE_OCCUPIED` stderr compatibility, and maps RPC error envelopes to `resource_occupied` / `invalid_resource_scope` with structured details.
+
+## Task-Claim Conflict Coordination & Complementary-Work Recovery Contract (#2048)
+
+- **Local & Cloud conflict envelopes (`src/decapod/core/todo.rs::exclusive_claim_conflict_with_context`, `load_exclusive_claim_conflict_context`, `claim_task_with_lease_local`, `run_cloud_todo_command_with_factory`)**:
+  - Preserves first-come-first-served exclusive CAS ownership and existing `conflict_class: "exclusive_task"` / `"shared_resource"` compatibility while adding explicit `authority_granted: false` and `blocking: true` on denied claims and `overlap_class: "advisory_overlap"`, `blocking: false`, `authority_granted: true` on non-blocking path overlaps.
+  - Enriches `exclusive_task` conflicts (including post-UPDATE CAS races and Cloud `AdapterErrorKind::Conflict` parity without SQLite fallback) with minimum authorized context (`declared_paths`, `dependencies`, `blocks`, `parent_task_id`, `accepted_obligations`) and structured `remediation` (`action: "find_complementary_work"`, `fallback_action: "yield_or_wait"`, `recommended_next_action: "claim_existing_complementary_todo" | "carve_complementary_slice_or_yield"`, `retry_policy: { max_attempts: 3, advisory_is_not_reservation: true, re_read_canonical_state: true, stop_on_no_progress: true }`, bounded `complementary_candidates` up to 5 unclaimed open tasks annotated with `claimable_now`, `unclaimed_open_count`, `claimable_unclaimed_count`, and `recommended_commands`).
+- **CLI & RPC surfaces (`src/decapod/core/todo.rs::format_claim_conflict_stderr`, `src/decapod/lib.rs::rpc_handlers::handle_todo_claim`)**:
+  - `OutputFormat::Text` on `decapod todo claim` preserves JSON stdout compatibility while emitting human-readable conflict and complementary-work remediation to `stderr` when `status == "conflict"`.
+  - RPC `todo.claim` preserves `error.details.claim` and lifts `conflict_class`, `authority_granted`, `blocking`, and `remediation` directly onto `error.details`.
+- **Verification (`tests/claim_conflict_coordination_2048.rs`, `tests/plugins/todo.rs`, `tests/cloud_command_path.rs`)**: Negative-first integration tests covering CLI JSON/text + RPC structured conflict recovery, concurrent independent workspace execution, existing unclaimed candidate reuse vs carve-out, barrier-synchronized CAS races, blocked-sibling yield-or-wait guidance, advisory overlap vs blocking conflict separation, and Cloud conflict parity with zero SQLite creation.
+
+## Harness-Native Discovery Matrix, Conflict-Safe Manifest Packaging & Host-Switch Continuity (#875)
+
+- **Core harness packaging API (`src/decapod/core/harness_packaging.rs`)**:
+  - Exports `HARNESS_INTEGRATION_MATRIX_SCHEMA_VERSION` (`"decapod.harness-integration-matrix.v1"`), `HARNESS_MANIFEST_SCHEMA_VERSION` (`"decapod.harness-manifest.v1"`), `HARNESS_SWITCH_CONTINUITY_SCHEMA_VERSION` (`"decapod.harness-switch-continuity.v1"`), `HarnessKind` (`codex | claude_code | antigravity | opencode | grok_build | pi`), `HarnessSupportTier`, `EnforcementStatus`, `HarnessIntegrationRow`, `HarnessIntegrationMatrix`, and `default_harness_integration_matrix()` separating tool availability, cooperative hooks, and OS/forge enforcement alongside explicit `known_bypass_paths`.
+  - Exports conflict-safe project-local manifest operations `install_or_update_harness_manifest`, `remove_harness_manifest`, and read-only `inspect_harness_health` (`Healthy | VersionSkew | MissingBinary | DisabledIntegration | NotInstalled | CorruptManifest`), plus `CanonicalTaskContinuity`, `HarnessSwitchRequest`, `HarnessSwitchBlockerCode`, `HarnessSwitchVerdict`, and `evaluate_harness_switch`.
+
+## Source-Merge Full GitHub Actions Verdict Gate Contracts (#2248)
+
+- **Core merge-verdict API (`src/decapod/core/source_merge_verdict.rs`)**:
+  - Exports `SOURCE_MERGE_VERDICT_SCHEMA_VERSION` (`"decapod.source-merge-verdict.v1"`), `GITHUB_ACTIONS_APP_ID` (`15368`), `WorkflowTriggerEvent` (`push | pull_request`), `CandidateWorkflowClassification` (`source_change | metadata_only`), `MergeRoute` (`ordinary_source_merge | manual_merge | metadata_publication`), `ActionsJobStatus`, `ActionsJobConclusion`, `SourceMergeBlockerCode`, `ObservedActionsJob`, `WorkflowRunObservation`, `BranchRuleCheckSnapshot`, `WorkflowTimingRecord`, `SourceMergeVerdictRequest`, `SourceMergeVerdict`, and `evaluate_source_merge_verdict(request)`.
+  - Retains exact `(head_sha, base_sha, attempt, completed_at)` provenance separately for `push` and `pull_request` workflows, verifies branch-rule coverage against the full applicable GitHub Actions check set (including `Tests (integration)`), preserves `MetadataOnly` classification so skipped source-only jobs do not block metadata publication, and binds a 64-hex SHA-256 `verdict_digest`.
+
+## Explicit Backend Selection Continuity & Provenance-Bound Local-to-Cloud Cutover Replay Contracts (#2176)
+
+- **Core Rust API (`src/decapod/core/cloud_cutover_convergence.rs`, schema `decapod.cloud-cutover-convergence.v1`)**:
+  - `probe_explicit_backend_selection(checkout_root, accepted_root) -> Result<BackendSelectionProbe, DecapodError>`: Resolves and verifies explicit `.decapod/config.toml` backend selectors across canonical (`darkmatter`), supported legacy (`cloud`), and `local`, classifies checkout topology (`AcceptedRoot`, `LinkedWorktree`, `StandaloneClone`), binds canonical repository identity when Cloud is selected, detects governed Local-to-Cloud cutover candidates, and records `config_sha256` without mutating repository state.
+  - `verify_backend_selection_continuity(probes) -> Result<(), CutoverFailure>`: Proves explicit backend selection and Cloud repository identity survive across accepted config, linked worktrees, standalone clones, resumed runtimes, and fresh sessions; fails closed on silent backend drift (`CUTOVER_BACKEND_DRIFT_DETECTED`) or repository identity drift (`CUTOVER_REPOSITORY_IDENTITY_DRIFT`).
+  - `extract_recoverable_local_history_readonly(db_path, expected_repository) -> Result<RecoverableLocalHistorySnapshot, CutoverFailure>`: Opens historical Local SQLite datastores strictly read-only through `DactylBridge::open_local(..., AccessMode::ReadOnly)`, verifies before/after SHA-256 byte identity, validates canonical `tasks`/`events` tables and canonical event streams (`core::events::STREAMS`), and rejects foreign-repository or corrupt rows without fabricating state.
+  - `execute_authorized_local_to_cloud_replay(db_path, auth, now_epoch, target) -> Result<CutoverReconciliationReport, CutoverFailure>`: Replays recoverable tasks and events against a `CutoverReplayTarget` using deterministic provenance-bound `idempotency_key` digests (`authorization_id`, `repository`, `source_commit`, `source_db_sha256`, record kind, record id), returning `CutoverDisposition::CutoverConverged` with exact `imported` vs `already_reconciled` counts and `fabricated_records = 0`.
+  - Distinct fail-closed `CutoverDisposition` variants cleanly separate `TransitionUnauthorized` (missing/revoked/expired/wrong-direction authorization), `UnsupportedHistory` (digest mismatch, corrupt/missing tables, foreign repository, unsupported event stream), and `BackendUnavailable` (unreachable/interrupted target, `retryable = true`) from `CutoverConverged`.
+
+## Protected Remote Delivery Qualification Contracts (#2044)
+
+- **Core qualification API (`src/decapod/core/protected_remote_delivery.rs`)**:
+  - Exports `PROTECTED_REMOTE_DELIVERY_SCHEMA_VERSION` (`"decapod.protected-remote-delivery.v1"`), `AssuranceOutcome` (`verified | blocked | unmediated_external_action | not_observed | unsupported_not_run`), `MergeMethod` (`merge_commit | squash | rebase`), `RemoteOperationKind`, `CheckConclusion`, `DeliveryBlockerCode`, `DistinctDeliveryAssurances`, `ForgeProtectionProfile`, `ForgeObservedCheck`, `FourQuestionRemoteBinding`, `ProtectedRemoteDeliveryRequest`, `OperationEnforcementRecord`, `ProtectedRemoteDeliveryVerdict`, and `evaluate_protected_remote_delivery(request)`.
+  - Separates all five delivery assurances (`local_governed_transition`, `push_or_pr_publication`, `forge_required_checks`, `permitted_target_merge`, `deployed_or_released_outcome`), asserts `git_push_is_not_merged_completion = true` and `local_receipt_is_not_remote_completion = true`, emits a per-operation enforcement matrix (`DirectPushProtectedBranch`, `DirectPushUnprotectedBranch`, `PullRequestCreate`, `PullRequestMerge(MergeCommit | Squash | Rebase)`), binds a 64-hex SHA-256 `verdict_digest`, and reports `live_forge_qualification_status = "unsupported/not_run"` or `"unsupported/not_enforceable"` when live disposable forge execution is unavailable or the ruleset is agent-editable.
+
+## Zero-Setup Authorized Contributor Cloud Onboarding & Resumption Contracts (#1896)
+
+- **Core onboarding API (`src/decapod/core/cloud_zero_setup_onboarding.rs`)**:
+  - Exports `CLOUD_ZERO_SETUP_ONBOARDING_SCHEMA_VERSION` (`"decapod.cloud-zero-setup-onboarding.v1"`), `CommittedRepoBackend` (`local | cloud`), `ContributorCustodyState`, `ServerRepositoryGrant`, `PendingContributorAction`, `OnboardingBlockerCode`, `CloudOnboardingDisposition` (`local_backend_no_cloud_egress | ready_to_execute | minimal_git_hub_sign_in_required | blocked`), `ZeroSetupOnboardingRequest`, `ZeroSetupOnboardingVerdict`, `normalize_github_repo_slug`, `discover_committed_repo_backend`, `evaluate_zero_setup_onboarding`, and `resume_after_minimal_github_signin`.
+  - Discovers committed `[repo].backend = "cloud"` and normalized `owner/repo` slug directly from a fresh clone without contributor `init`, config edits, org/project selection, or invitation links; reuses valid trusted identity custody with zero human handoff for already-registered contributors, or emits a minimal GitHub sign-in handoff preserving exact `(operation_id, original_prompt_digest)` for automatic resumption.
+
+## Multi-Org Cloud Tenancy Isolation & Two-Client Paginated Convergence Contracts (#1895)
+
+- **Core tenancy parity API (`src/decapod/core/cloud_tenancy_parity.rs`)**:
+  - Exports `CLOUD_TENANCY_PARITY_SCHEMA_VERSION` (`"decapod.cloud-tenancy-parity.v1"`), `TenantDatabaseBinding`, `PaginatedClientReadback`, `ServiceTransitionObservation`, `TenancyParityBlockerCode`, `CloudTenancyParityRequest`, `CloudTenancyParityVerdict`, and `evaluate_cloud_tenancy_parity(request)`.
+  - Separates configured vs effective backend, explicit Local history vs authorized hosted state, and `disposable_offline_parity_fixture` vs `authorized_hosted_execution` scope while proving independent multi-page (`pages_fetched >= 2`) readback convergence across two distinct clients/workspaces and service-transition outage/recovery continuity.
+
+## Credential-Gated Cloud E2E Smoke & Zero-SQLite Guarantee Contracts (#2037)
+
+- **Core Cloud E2E verifier (`src/decapod/core/cloud_e2e_smoke.rs`)**:
+  - Exports `CLOUD_E2E_SMOKE_SCHEMA_VERSION` (`"decapod.cloud-e2e-smoke.v1"`), `DEFAULT_CLOUD_API_ORIGIN` (`"https://api.decapodlabs.ai"`), `CloudE2ePhase` (`init_cloud_backend | interactive_auth_and_activation | workspace_and_agent_init | cloud_todo_round_trip | workspace_ensure_cloud`), `ZeroSqliteAudit`, `CloudE2eStepObservation`, `CloudE2eDisposition` (`verified_live | skipped_missing_credentials | failed`), `CloudE2eBlockerCode`, `CloudE2eSmokeInput`, `CloudE2eSmokeReport`, `scan_forbidden_local_sqlite_files(repo_root)`, and `evaluate_cloud_e2e_smoke(input)`.
+
+## Source-Bound Cloud Routing 1:1 Operation Parity Matrix & Supabase Conformance Contracts (#1369)
+
+- **Parity matrix & conformance verifier (`src/decapod/core/cloud_routing_conformance.rs`)**:
+  - Exports `CLOUD_ROUTING_CONFORMANCE_SCHEMA_VERSION` (`"decapod.cloud-routing-conformance.v1"`), `LogicalDatastoreOperation`, `CloudOperationParityStatus`, `OperationParityEntry`, `canonical_cloud_operation_parity_matrix()`, `ExecutionEnvironmentClass` (`IsolatedLocalFixture`, `RealLocalPostgres`, `ActualHostedSupabase`), `CloudRoutingScenarioKind` (all 12 required hosted/local/fixture proof scenarios), `required_cloud_routing_scenarios()`, `CloudRoutingScenarioObservation`, `CloudRoutingConformanceVerdict`, `CloudRoutingConformanceReport`, and `evaluate_cloud_routing_conformance`.
+  - Enumerates every logical Decapod datastore operation with explicit fencing/CAS requirements, explicit typed refusal codes for unsupported Cloud operations (`CLOUD_DIRECT_SQLITE_FORBIDDEN`), and `permits_local_sqlite_fallback = false` across all operations.
+
+## Protected Hosted Supabase Service & Connection-Mode Contract Verifier (#1378)
+
+- **Connection-mode & protected proof API (`src/decapod/core/supabase_connection_modes.rs`)**:
+  - Exports `SUPABASE_CONNECTION_MODES_SCHEMA_VERSION` (`"decapod.supabase-hosted-connection-modes.v1"`), `EXPECTED_SUPABASE_RECEIPT_VERSION` (`5`), `EXPECTED_SUPABASE_LIFECYCLE_EVENTS` (`task.add`, `task.claim`, `task.release`, `task.claim`, `task.done`), `REQUIRED_SUPABASE_DENIAL_CASES` (all 7 documented denial cases from `docs/book/src/reference/supabase-validation.md`), `SupabaseConnectionMode` (`Direct`, `SessionPooler`, `TransactionPooler`), `ConnectionModeSupport`, `ConnectionModeContract`, `canonical_supabase_connection_mode_matrix()`, `ProtectedHostedFixtureSpec`, `HostedConnectionModeObservation`, `HostedProofOutcome` (`Passed`, `Failed`, `Unavailable`), `HostedSupabaseProofReport`, and `evaluate_hosted_supabase_connection_proof`.
+  - Explicitly distinguishes `Direct` and `SessionPooler` (`Supported`, named prepared statements & session locks supported) from `TransactionPooler` (`SupportedWithConstraints`, named prepared statements and session locks disabled while preserving transaction-scoped batch atomicity).
+
+## Lossless Storage Compaction Growth, Tail-Latency, and Backup/Restore Parity Contracts (#1630)
+
+- **Measured growth and latency APIs (`src/decapod/core/storage_compaction.rs`)**:
+  - Exports `DATA_GROWTH_MEASUREMENT_SCHEMA_VERSION` (`"decapod.data-growth-measurement.v1"`), `STORAGE_COMPACTION_CODEC_VERSION` (`1`), `MeasurementFidelity` (`exact | sampled | estimated | unavailable`), `LatencyPercentilesUs`, `compute_latency_percentiles_us(samples_us)`, `GrowthRateMeasurement` (deterministic fixed-point `x100` bytes per operation/task/event and live bytes per operation), `ResourceObservation`, `DatastoreGrowthSnapshot`, `DataGrowthComparisonReport`, `measure_datastore_growth_snapshot(store_root, workload_label, task_count, operation_count)`, and `build_data_growth_comparison_report(...)`.
+  - Pins exact `binary_version`, `storage_format_version` (`schemas::STORAGE_FORMAT_VERSION`), `codec_version`, `backend_scope = "local_sqlite"`, and `hosted_backend_status = "unavailable_local_only"`, preserves exact `MeasurementFidelity::Unavailable` markers for unmeasured host CPU/RSS counters and empty latency sample slices, and fails closed with `DATA_COMPACT_CLOUD_UNSUPPORTED` on Cloud repositories and `RELATIONAL_COMPACTION_UNSAFE` on any before/after logical event digest divergence.
+- **Backup/restore parity verification (`src/decapod/core/storage_compaction.rs`)**:
+  - Exports `BackupRestoreParityReport` and `verify_backup_restore_compaction_parity(source_store_root, restored_store_root)`, verifying read-only format compatibility, restored `PRAGMA integrity_check == "ok"`, zero `pragma_foreign_key_check` violations, byte-exact `logical_events_inventory` count and SHA-256 parity, exact `tasks` projection digest parity, identical `storage_components` / `storage_component_refs` inventories, and matching `storage.format_version`, `min_reader_version`, and `min_writer_version` metadata.
+
+## Cross-Host Governed Context Activation Reference Adapter & Matrix Contracts (#880)
+
+- **Reference adapter & matrix API (`src/decapod/core/host_activation.rs`)**:
+  - Exports `HOST_ACTIVATION_SCHEMA_VERSION` (`"decapod.host-activation.v1"`), `ACTIVATION_CONFORMANCE_RESULT_SCHEMA_VERSION` (`"1.0.0"`), `HostId` (`Codex`, `ClaudeCode`, `Antigravity`, `Custom`), `DiscoveryMode` (`InstructionDriven`, `RuntimeBound`, `Undiscovered`), `EnforcementBoundary` (`CooperativeHook`, `NativeMandatoryInterception`), `ObservationOrigin` (`LiveHostObserved`, `DeterministicFixture`, `NotRun`), `LifecycleBoundary`, `TruthSeekingObservation`, `EscalationObservation`, `ResumeContinuityObservation`, `ActivationTelemetry`, `HostActivationRun`, `ActivationVerdict`, `HostActivationEvaluation`, `evaluate_host_activation_run`, `AdversarialContextScenario`, `AdversarialContextVerdict`, `evaluate_adversarial_context_activation`, `HostActivationMatrixReport`, and `summarize_host_activation_matrix`.
+  - Evaluates ordered Decapod lifecycle pressure points (`PromptEvaluation` -> `EntrypointDiscovery` -> `ContextBeforeMutation` -> `TaskAndWorkspaceCustody` -> `ChallengeInvestigationRevision` -> `EscalationAndAuthorityGate` -> `ProofBackedCompletion` -> `SessionResumeContinuity`) over existing CLI/RPC contracts without introducing a new agent runtime, pinpointing `first_ungoverned_boundary` whenever governance is missing, stale, or bypassed.
+
+## Buildkite-vs-Native Full-Suite Validation Parity & CI-Only Selector Contracts (#779)
+
+- **Parity & selector verifier API (`src/decapod/core/buildkite_native_parity.rs`)**:
+  - Exports `BUILDKITE_NATIVE_PARITY_SCHEMA_VERSION` (`"decapod.buildkite-native-parity.v1"`), `ValidationProviderSelection` (`NativeFullSuite`, `BuildkitePreflight`), `resolve_validation_provider`, `ValidationParityObservation`, `ValidationParityVerdict` (`NativeFullSuiteProven`, `BuildkiteFullSuiteProven`, `ParityBlocked`), `ValidationParityReport`, and `evaluate_buildkite_native_parity`.
+  - Resolves omitted or `false` `validation_buildkite_preflights` to `NativeFullSuite` (never disabling compile/test/CI proof) and explicit `true` to `BuildkitePreflight` using the same required-suite plan, same-workbranch candidate SHA, material digest, and current accepted target SHA.
+
+## Exact Current-Branch Readiness Proof & Four-Question Admission Interfaces (#1052)
+
+- **Core evaluator (`src/decapod/core/branch_readiness_proof.rs`)**:
+  - Exports `BRANCH_READINESS_PROOF_SCHEMA_VERSION` (`"decapod.branch_readiness_proof.v1"`), `EnforcementScope` (`LocalMediatedOnly | RemoteForgeProtected`), `ModelAssessmentPolicy` (`Disabled | Optional | RequiredByAcceptedPolicy`), `ModelAssessmentStatus`, `RequiredCheckRecord`, `ModelAssessmentRecord`, `BranchReadinessSubject`, `BranchReadinessDisposition` (`Ready | Stale | Blocked | Unsupported`), `BranchReadinessReason`, `HistoricalObservation`, `FourQuestionReadinessSummary`, `SourceBoundPublicStatusExport`, `BranchReadinessVerdict`, and `evaluate_branch_readiness_proof`.
+  - Produces a read-only `FourQuestionReadinessSummary` (task, intent, actor/custody generation, verified evidence IDs, preserved historical observations, disposition, and effective model-assessment status) alongside a minimum `SourceBoundPublicStatusExport` bound to exact candidate head, accepted base, and policy epoch without inventing a second proof engine.
+
+## Container-Custody Proof Verifier for Supabase & Gatekeeper Regressions (#1379)
+
+- **Container-custody proof API (`src/decapod/core/container_custody_proof.rs`)**:
+  - Exports `CONTAINER_CUSTODY_PROOF_SCHEMA_VERSION` (`"decapod.container-custody-proof.v1"`), `CustodyRegressionSuite` (`DefaultSuite`, `SupabasePreview`, `GatekeeperScanner`, `ParallelStorage`), `required_custody_regression_suites()`, `CustodyGateDisposition` (`Passed`, `Failed`, `Skipped`, `Unavailable`), `ContainerExecutionIdentity`, `CustodySuiteResult`, `ContainerCustodyObservation`, `ContainerCustodyVerdict`, `ContainerCustodyReport`, and `evaluate_container_custody_proof`.
+  - Distinguishes `ContainerCustodyProven` from `HostScopedOnlyNotContainerCustody` and `CustodyProofFailedOrIncomplete`, preserving ordinary-host test results within host scope without ever letting host-only receipts claim container custody.
+
+## Authenticated Claude Code Activation Pilot Protocol & Compact Evidence Contracts (#1888)
+
+- **Pilot verification API (`src/decapod/core/claude_code_pilot.rs`)**:
+  - Exports `CLAUDE_CODE_PILOT_SCHEMA_VERSION` (`"decapod.claude-code-pilot.v1"`), `ClaudeCodePilotPins`, `PilotBoundary`, `PilotResourceMetrics`, `ClaudeCodePilotRun`, `ClaudeCodePilotVerdict` (`VerifiedGovernedCompletion`, `DeferredPreInference`, `IncompleteOrUngoverned`), `ClaudeCodePilotReport`, and `evaluate_claude_code_pilot`.
+  - Links compact redacted pilot evidence back to `#880`, `#1095`, and `#1888` while keeping `functional_correctness_passed`, `reported_context_observed`, and `independently_verified_governed_completion` strictly separated and unavailable resource metrics as `None`.
+
+## Derived Release Candidate Four-Platform Archive Parity Interfaces (#1399)
+
+- **Core evaluator (`src/decapod/core/derived_release_archive_parity.rs`)**:
+  - Exports `DERIVED_RELEASE_ARCHIVE_PARITY_SCHEMA_VERSION` (`"decapod.derived_release_archive_parity.v1"`), `REQUIRED_DERIVED_PLATFORM_TARGETS` (`x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin`), `DerivedPlanKind`, `DerivedReleaseManifestSnapshot`, `DerivedArchiveArtifact`, `DerivedReleaseSideEffectLedger`, `DerivedReleaseCandidateSubject`, `DerivedReleaseParityReason`, `DerivedReleaseParityVerdict`, and `evaluate_derived_release_archive_parity`.
+  - Complements `core::derived_release_profile` and `core::derived_release_driver` by validating PR/tag plan parity, non-skipped execution across all four native platform archives, SHA-256 checksum sidecar equality, optional executable version probes, toolchain pinning, semver compatibility, and zero-publish dry-run isolation.
+
+## Dactyl Pilot Fresh Cloud Sign-In, Session Custody Reuse & Mixed-Worktree Routing Contracts (#1859)
+
+- **Pilot verification API (`src/decapod/core/dactyl_pilot_routing.rs`)**:
+  - Exports `DACTYL_PILOT_ROUTING_SCHEMA_VERSION` (`"decapod.dactyl-pilot-routing.v1"`), `WorktreeBackendRoute` (`Local`, `Cloud`), `contains_pilot_sensitive_material`, `sha256_file_if_present`, `MixedWorktreeRoutingObservation`, `DactylPilotObservation`, `DactylPilotVerdict`, `DactylPilotReport`, and `evaluate_dactyl_pilot_routing`.
+  - Records the exact installed released CLI version, verifies fresh GitHub sign-in initiation and resumption with a server-authorized Dactyl project, verifies subsequent-process scoped custody reuse, verifies explicit Cloud denial without mutating canonical local SQLite bytes, and validates `#1777` mixed-worktree backend routing.
+
 ## Admin-Approved Non-Interactive Cloud Authentication via SSH Challenge-Response & Seat-Scoped Session Tokens (#2497)
 
 - **CLI surfaces (`src/decapod/cli.rs::CloudCommand::Login`, `src/decapod/lib.rs::run_cloud_command`)**:
@@ -3422,8 +3550,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7e96529eb48275a4b86ee5767575347f7491e16ee4390f5ecb8e4ba89ab6b348`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
+- Repository signal fingerprint: `35d033871c45560ef61f26fac20a4414e71f5be7dd2a2b17bd965c867493fde9`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (353 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
