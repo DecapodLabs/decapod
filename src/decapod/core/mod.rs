@@ -153,6 +153,7 @@ pub mod storage_lock;
 pub(crate) mod storage_owner;
 pub mod storage_scope;
 pub mod store;
+pub mod supabase_connection_modes;
 pub mod tear_pilot;
 pub mod telemetry;
 pub mod time;

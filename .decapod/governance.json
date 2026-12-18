@@ -1141,6 +1141,11 @@
       "id": "chk-collapse-11-2513",
       "summary": "Merge PR #2513: feat(cloud) source-bound Cloud routing 1:1 parity matrix and Supabase conformance (#1369)",
       "input_digest": "sha256:2f5710e7d2593ae75c3e33578f5cc38e74dc3aa853c581025b59d4bee820a86f"
+    },
+    {
+      "id": "chk-collapse-12-2514",
+      "summary": "Merge PR #2514: feat(cloud) protected hosted Supabase service and connection-mode verifier (#1378)",
+      "input_digest": "sha256:18b27800c21057ce2193ef55837fbcf8125a8d1425fbb4d1ec732970cdd39d6e"
     }
   ],
   "intents": {
