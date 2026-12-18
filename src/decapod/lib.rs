@@ -632,13 +632,114 @@ fn print_cloud_auth_json_if_needed(
 fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
     let CloudCli { format, command } = cloud_cli;
     match command {
-        CloudCommand::Login { restart } => {
+        CloudCommand::Login {
+            restart,
+            non_interactive,
+            ssh_key,
+            seat_token_stdin,
+        } => {
             let current_dir = std::env::current_dir()?;
             // Resolve repository scope before project configuration so a
             // login attempt outside a GitHub repository fails with the
             // actionable origin error rather than a misleading config error.
-            core::repo_identity::resolve_repository_identity(&current_dir)?;
+            let identity = core::repo_identity::resolve_repository_identity(&current_dir)?;
             let project_root = find_decapod_project_root(&current_dir)?;
+            if non_interactive || seat_token_stdin || ssh_key.is_some() {
+                let origin = core::cloud_client::selected_origin()?;
+                if seat_token_stdin {
+                    match core::cloud_ssh_auth::ingest_approved_seat_token_from_stdin(
+                        &origin,
+                        &identity.canonical_name,
+                        &project_root,
+                    ) {
+                        Ok(summary) => {
+                            if format == "json" {
+                                println!(
+                                    "{}",
+                                    serde_json::to_string_pretty(&summary)
+                                        .map_err(std::io::Error::other)?
+                                );
+                            } else {
+                                println!(
+                                    "Saved admin-approved seat session '{}' for {} (org={}, expires_at={}).",
+                                    summary.session_id,
+                                    summary.repository,
+                                    summary.organization_id,
+                                    summary.expires_at_epoch
+                                );
+                            }
+                            return Ok(());
+                        }
+                        Err(diag) => {
+                            if format == "json" {
+                                println!(
+                                    "{}",
+                                    serde_json::to_string_pretty(&diag)
+                                        .map_err(std::io::Error::other)?
+                                );
+                            }
+                            return Err(error::DecapodError::ValidationError(diag.to_string()));
+                        }
+                    }
+                }
+
+                if !restart
+                    && let Ok(Some(summary)) = core::cloud_ssh_auth::inspect_seat_session_readonly(
+                        &origin,
+                        &identity.canonical_name,
+                        &project_root,
+                    )
+                    && summary.active
+                {
+                    if format == "json" {
+                        println!(
+                            "{}",
+                            serde_json::to_string_pretty(&summary)
+                                .map_err(std::io::Error::other)?
+                        );
+                    } else {
+                        println!(
+                            "Active non-interactive seat session '{}' for {} (org={}, expires_at={}).",
+                            summary.session_id,
+                            summary.repository,
+                            summary.organization_id,
+                            summary.expires_at_epoch
+                        );
+                    }
+                    return Ok(());
+                }
+
+                let resolved_key = core::cloud_ssh_auth::resolve_default_ssh_key_path(
+                    ssh_key.as_deref(),
+                    &project_root,
+                )?;
+                if !resolved_key.is_file() {
+                    let diag = core::cloud_ssh_auth::NonInteractiveAuthDiagnostic::scope_denied(
+                        None,
+                        Some(&identity.canonical_name),
+                        &format!("SSH private key not found at {}.", resolved_key.display()),
+                    );
+                    if format == "json" {
+                        println!(
+                            "{}",
+                            serde_json::to_string_pretty(&diag).map_err(std::io::Error::other)?
+                        );
+                    }
+                    return Err(error::DecapodError::ValidationError(diag.to_string()));
+                }
+                let diag = core::cloud_ssh_auth::NonInteractiveAuthDiagnostic::approval_required(
+                    None,
+                    Some(&identity.canonical_name),
+                    "No active local seat-scoped session exists; non-interactive SSH challenge-response requires an organization administrator approval grant.",
+                );
+                if format == "json" {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&diag).map_err(std::io::Error::other)?
+                    );
+                }
+                return Err(error::DecapodError::ValidationError(diag.to_string()));
+            }
             let interactive_login = format != "json"
                 && io::stdin().is_terminal()
                 && io::stdout().is_terminal()
@@ -789,11 +890,24 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
             } else {
                 core::cloud_client::status(&project_root, &identity)
             };
-            let status = result.inspect_err(|error| {
+            let mut status = result.inspect_err(|error| {
                 if let error::DecapodError::CloudAuth(diagnostic) = error {
                     print_cloud_auth_json_if_needed(diagnostic, Some(&format));
                 }
             })?;
+            if let Ok(origin) = core::cloud_client::selected_origin()
+                && let Ok(Some(seat_summary)) = core::cloud_ssh_auth::inspect_seat_session_readonly(
+                    &origin,
+                    &identity.canonical_name,
+                    &project_root,
+                )
+                && let Some(obj) = status.as_object_mut()
+            {
+                obj.insert(
+                    "seat_session".to_string(),
+                    serde_json::to_value(&seat_summary).unwrap_or(serde_json::Value::Null),
+                );
+            }
             emit_cloud_warnings_if_text(&status, &format);
             println!(
                 "{}",
@@ -805,6 +919,15 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
             let project_root = find_decapod_project_root(&std::env::current_dir()?)?;
             let identity = core::repo_identity::resolve_repository_identity(&project_root)?;
             let report = core::cloud_client::logout(&project_root, &identity)?;
+            if let Ok(origin) = core::cloud_client::selected_origin()
+                && let Ok(seat_store) = core::cloud_ssh_auth::SeatSessionStore::for_project(
+                    &origin,
+                    &identity.canonical_name,
+                    &project_root,
+                )
+            {
+                let _ = seat_store.purge();
+            }
             if format == "json" {
                 println!(
                     "{}",
@@ -839,6 +962,15 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
                     print_cloud_auth_json_if_needed(diagnostic, Some(&format));
                 }
             })?;
+            if let Ok(origin) = core::cloud_client::selected_origin()
+                && let Ok(seat_store) = core::cloud_ssh_auth::SeatSessionStore::for_project(
+                    &origin,
+                    &identity.canonical_name,
+                    &project_root,
+                )
+            {
+                let _ = seat_store.purge();
+            }
             emit_cloud_warnings_if_text(&report, &format);
             if format == "json" {
                 println!(
