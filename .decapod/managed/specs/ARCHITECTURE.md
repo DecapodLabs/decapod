@@ -1,3 +1,9 @@
+## Pre-Commit Working-State Binding and Cross-Session Reconciliation Architecture (#2526)
+
+- **Binary-safe working-tree and Git-index snapshot capture (`src/decapod/core/completion_evidence.rs`)**: Replaces `.trim()`-based porcelain output parsing with `git_output_raw` (preserving leading XY status spaces such as `" M path"`) and adds backward-compatible `WorkingTreeEntry.{git_status, index_sha256}` populated from staged Git index blobs (`git show :<path>`) alongside working-tree disk digests via `capture_working_tree_entries`. Staged-vs-unstaged (`MM`) divergences at unchanged `HEAD` immediately fail `verify_record` (`repository_state: fail`, never `current`).
+- **Separate historical validity and current applicability (`src/decapod/core/observability_projections/`, `src/decapod/core/obligation_ledger.rs`)**: Exercises `capture_observation_with`, `read_source_anchor`, `verify_anchor_freshness`, `enumerate_live_workspace_inventory`, `project_validation_plan` (`HistoricalValidity` vs `CurrentApplicability`), and `evaluate_dependent_proof_invalidation` across dirty edits, staged index changes, restored states, unrelated-scope edits, tampered/failed receipts, missing assertions, and revised dependency/oracle bindings.
+- **Cross-session custody and causal witness reconciliation (`src/decapod/core/action_admission.rs`, `tests/working_state_evidence_applicability_2526.rs`, `tests/unit/core/completion_evidence_tests.rs`)**: Exercises `admit_action_authoritative`, `execute_admitted_action_confined` (`KernelExecutionWitness`), `compute_kernel_workspace_effect_digest`, `reconcile_action_effect_authoritative`, `reconcile_action_effect`, and CLI `decapod action status` / `decapod observe workspace` across independent sessions after uncertain acknowledgment.
+
 ## Contention-Resilient Complementary Claims, Anti-Crowding Context, and Dependency-Bound Proof Architecture (#2523)
 
 - **Complementary candidate discovery in claim transactions (`src/decapod/core/todo.rs`)**: `find_complementary_claim_candidates` executes inside `claim_task_with_lease_local`'s read-consistent SQLite transaction on `exclusive_task` and `shared_resource` conflicts, scanning up to 64 open unclaimed tasks, filtering out dependency-blocked or enforced-resource-colliding tasks, ranking disjoint scopes ahead of overlapping scopes, and returning up to 5 non-reservation candidates (`is_reservation: false`).
@@ -2797,8 +2803,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3aaaa49c7e53d5296ccd61fc9e5406aa841f97df63f95c0c66595d3df7e03faf`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (335 files)
+- Repository signal fingerprint: `4176fc9e784c41109a0eece55c6599faffa1e0d1f0ef912478ff60256489fcff`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (336 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,5 +1,10 @@
 # Operations
 
+## Pre-Commit Working-State Verification and Cross-Session Recovery Operations (#2526)
+
+- **Working-state verification before commit**: After any unstaged edit, `git add`, or `git reset` at unchanged `HEAD`, inspect `decapod observe workspace --format json` and re-run required checks against the exact working state rather than reusing prior receipts. Staged-vs-unstaged (`MM`) splits invalidate prior completion evidence (`repository_state: fail`, never `current`) until re-verified on the current state or restored cleanly.
+- **Cross-session uncertain-acknowledgment recovery**: When a mediated operation's acknowledgment is lost, inspect `decapod action status --format json` and independently read back workspace effect state before retrying; single-use admission nonces and atomic reconciliation prevent silent double-crediting or unauthorized foreign-session claims.
+
 ## Multi-Agent Contention Recovery and Bounded Shared Context Operations (#2523)
 
 - **Claim contention & lease recovery**: When `decapod todo claim` returns `status = "conflict"`, inspect `result.complementary_candidates` (non-reservation suggestions ordered with disjoint scopes first) and claim an eligible complementary task atomically via `decapod todo claim`, stopping cleanly when no independent work remains rather than spinning indefinitely. Expired leases reclaim with monotonic `lease_generation` increments fencing out stale owners.
@@ -719,8 +724,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3aaaa49c7e53d5296ccd61fc9e5406aa841f97df63f95c0c66595d3df7e03faf`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (335 files)
+- Repository signal fingerprint: `4176fc9e784c41109a0eece55c6599faffa1e0d1f0ef912478ff60256489fcff`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (336 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -230,3 +230,171 @@ fn local_record_replays_and_detects_artifact_change() {
     assert!(error.to_string().contains("receiver decision is immutable"));
     assert_eq!(fs::read(&decision_path).unwrap(), original_decision);
 }
+
+#[test]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn issue_2526_staged_index_divergence_and_working_state_transitions_invalidate_receipts() {
+    // Part 1: Direct regression for leading-space preservation on first-line unstaged
+    // `git status --porcelain` entries and staged-vs-unstaged (`MM`) index binding.
+    let scratch = tempdir().expect("scratch repo");
+    let sroot = scratch.path();
+    let run_git_in = |dir: &Path, args: &[&str]| -> String {
+        let out = std::process::Command::new("git")
+            .current_dir(dir)
+            .args([
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.invalid",
+                "-c",
+                "commit.gpgsign=false",
+            ])
+            .args(args)
+            .output()
+            .expect("git");
+        assert!(
+            out.status.success(),
+            "git {args:?}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        String::from_utf8_lossy(&out.stdout).to_string()
+    };
+    run_git_in(sroot, &["init", "-b", "master"]);
+    fs::write(sroot.join("src_first.txt"), "baseline-0\n").unwrap();
+    run_git_in(sroot, &["add", "src_first.txt"]);
+    run_git_in(sroot, &["commit", "-m", "baseline"]);
+
+    // First-line unstaged modification (" M src_first.txt") must preserve full path!
+    fs::write(sroot.join("src_first.txt"), "state-A\n").unwrap();
+    let entries_unstaged = capture_working_tree_entries(sroot, Path::new("")).unwrap();
+    assert_eq!(entries_unstaged.len(), 1);
+    assert_eq!(entries_unstaged[0].path, "src_first.txt");
+    assert_eq!(entries_unstaged[0].git_status.as_deref(), Some(" M"));
+    assert_eq!(entries_unstaged[0].index_sha256, None);
+
+    // Stage state-B in Git index, then restore disk bytes back to state-A ("MM"):
+    // disk bytes match state-A, yet `git_status` + `index_sha256` distinguish the states!
+    fs::write(sroot.join("src_first.txt"), "state-B\n").unwrap();
+    run_git_in(sroot, &["add", "src_first.txt"]);
+    fs::write(sroot.join("src_first.txt"), "state-A\n").unwrap();
+    let entries_mm = capture_working_tree_entries(sroot, Path::new("")).unwrap();
+    assert_eq!(entries_mm.len(), 1);
+    assert_eq!(entries_mm[0].path, "src_first.txt");
+    assert_eq!(entries_mm[0].git_status.as_deref(), Some("MM"));
+    assert_eq!(entries_mm[0].sha256, entries_unstaged[0].sha256);
+    assert_eq!(
+        entries_mm[0].index_sha256.as_deref(),
+        Some(format!("sha256:{:x}", Sha256::digest(b"state-B\n")).as_str())
+    );
+    assert_ne!(entries_unstaged, entries_mm);
+
+    // Part 2: End-to-end verified completion evidence transitions at unchanged HEAD.
+    let (_directory, root, task) =
+        crate::core::validation_history::workunit_observation_tests::verified_fixture();
+    let root = root.as_path();
+
+    // Baseline verified clean state A: build and verify record for state A.
+    let record_a = build_record(root, task).expect("build record state A");
+    let record_path = write_record(root, &record_a).expect("write record A");
+    assert_eq!(
+        verify_record(root, task, &record_path).unwrap().status,
+        "current"
+    );
+
+    // Select an existing tracked source file in the verified fixture.
+    let tracked_list = run_git_in(root, &["ls-files"]);
+    let rel_target = tracked_list
+        .lines()
+        .find(|p| !p.starts_with(".decapod/") && *p != ".gitignore" && !p.is_empty())
+        .expect("tracked source file in verified fixture")
+        .to_string();
+    let target = root.join(&rel_target);
+    let orig_bytes = fs::read(&target).expect("read original tracked file");
+    let head_before = run_git_in(root, &["rev-parse", "HEAD"]);
+
+    // 1. Relevant unstaged edit produces state B while HEAD is unchanged -> state_mismatch.
+    let mut state_b = orig_bytes.clone();
+    state_b.extend_from_slice(b"\n# state-B-2526\n");
+    fs::write(&target, &state_b).unwrap();
+    assert_eq!(head_before, run_git_in(root, &["rev-parse", "HEAD"]));
+    let dirty_entries = capture_working_tree_entries(root, &record_path).unwrap();
+    let dirty_entry = dirty_entries
+        .iter()
+        .find(|e| e.path == rel_target)
+        .expect("modified tracked file present with intact filename");
+    assert_eq!(dirty_entry.git_status.as_deref(), Some(" M"));
+    let rep_b = verify_record(root, task, &record_path).unwrap();
+    assert_ne!(
+        rep_b.status, "current",
+        "unstaged edit B at unchanged HEAD must invalidate prior receipt A: {:?}",
+        rep_b.checks
+    );
+    assert!(
+        rep_b
+            .checks
+            .iter()
+            .any(|c| c.name == "repository_state" && c.status == "fail"),
+        "unstaged edit B must fail repository_state check: {:?}",
+        rep_b.checks
+    );
+
+    // 2. Staged vs unstaged split (`MM`): stage state B into Git index, then restore disk
+    //    bytes back to state A -> MUST stay `state_mismatch` because staged index holds B!
+    run_git_in(root, &["add", &rel_target]);
+    fs::write(&target, &orig_bytes).unwrap();
+    let mm_entries = capture_working_tree_entries(root, &record_path).unwrap();
+    let mm_entry = mm_entries
+        .iter()
+        .find(|e| e.path == rel_target)
+        .expect("staged+restored file present as MM");
+    assert_eq!(mm_entry.git_status.as_deref(), Some("MM"));
+    assert_eq!(
+        mm_entry.index_sha256.as_deref(),
+        Some(format!("sha256:{:x}", Sha256::digest(&state_b)).as_str())
+    );
+    let rep_mm = verify_record(root, task, &record_path).unwrap();
+    assert_ne!(
+        rep_mm.status, "current",
+        "staged index holding B while disk holds A must not satisfy state A receipt: {:?}",
+        rep_mm.checks
+    );
+    assert!(
+        rep_mm
+            .checks
+            .iter()
+            .any(|c| c.name == "repository_state" && c.status == "fail"),
+        "staged-vs-unstaged MM split must fail repository_state check: {:?}",
+        rep_mm.checks
+    );
+
+    // 3. Changed-and-restored state (unstage index back to HEAD + disk restored to A):
+    //    matches state A again cleanly!
+    run_git_in(root, &["reset", "HEAD", "--", &rel_target]);
+    assert_eq!(
+        verify_record(root, task, &record_path).unwrap().status,
+        "current"
+    );
+
+    // 4. Partial observation (deleted proof artifact) -> incomplete, then restore -> current.
+    let proof_path = root.join(".decapod/data/portable-proof.txt");
+    let orig_proof = fs::read(&proof_path).unwrap();
+    fs::remove_file(&proof_path).unwrap();
+    assert_eq!(
+        verify_record(root, task, &record_path).unwrap().status,
+        "incomplete"
+    );
+    fs::write(&proof_path, orig_proof).unwrap();
+    assert_eq!(
+        verify_record(root, task, &record_path).unwrap().status,
+        "current"
+    );
+
+    // 5. Changed check requirement (additional gate in workunit proof_plan) -> altered.
+    let mut gates = workunit::load_workunit(root, task).unwrap().proof_plan;
+    gates.push("new_required_gate".to_string());
+    workunit::set_proof_plan(root, task, &gates).unwrap();
+    assert_eq!(
+        verify_record(root, task, &record_path).unwrap().status,
+        "altered"
+    );
+}

@@ -1,3 +1,8 @@
+## Working-State Evidence Applicability and Cross-Session Reconciliation Contracts (#2526)
+
+- **`completion_evidence::WorkingTreeEntry` & `capture_working_tree_entries` (`src/decapod/core/completion_evidence.rs`)**: Additively extends `WorkingTreeEntry` with optional `#[serde(default, skip_serializing_if = "Option::is_none")]` fields `git_status` (exact two-character porcelain XY code) and `index_sha256` (SHA-256 of the staged Git index blob when index status differs from `' '` and `'?'`), preserving compatibility with prior serialized records while binding staged and unstaged state distinctly.
+- **Ordinary agent observation & reconciliation interfaces (`tests/working_state_evidence_applicability_2526.rs`)**: Exercises `decapod observe workspace --format json`, `decapod action status --format json`, `project_validation_plan`, `read_source_anchor` / `verify_anchor_freshness`, `admit_action_authoritative`, `execute_admitted_action_confined`, and `reconcile_action_effect_authoritative` to separate `HistoricalValidity` (`ValidOnImmutableSubject`, `Tampered`, `Failed`) from `CurrentApplicability` (`DirtyWorktree`, `Tampered`, `Failed`) and `ReconciliationStatus` (`GovernedVerified`, `CooperativeOnly`, `StaleOrExpiredCustody`, `PostAdmissionMutation`).
+
 ## Coordination Contention, Complementary Claims, and Dependency Proof Contracts (#2523)
 
 - **`todo.claim` conflict payloads (`src/decapod/core/todo.rs`)**: Preserves all existing conflict fields (`status = "conflict"`, `conflict_class`, `assigned_to`, `scope`, `remediation`) and adds bounded `complementary_candidates` (up to 5 entries with `id`, `title`, `scope`, `dir_path`, `status`, `disjoint_scope`, `claimable: true`, `is_reservation: false`) on both `exclusive_task` and `shared_resource` refusals.
@@ -3422,8 +3427,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3aaaa49c7e53d5296ccd61fc9e5406aa841f97df63f95c0c66595d3df7e03faf`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (335 files)
+- Repository signal fingerprint: `4176fc9e784c41109a0eece55c6599faffa1e0d1f0ef912478ff60256489fcff`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (336 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

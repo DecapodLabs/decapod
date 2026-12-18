@@ -1109,9 +1109,13 @@
       ]
     },
     "claim:working-state-applicability-conformance-2526": {
-      "statement": "Before commit creation, working-state changes at unchanged HEAD invalidate prior check applicability while preserving historical receipts; cross-session continuation preserves task, scope, operation/attempt, and observed effect identity with reconciliation before retry and idempotent replay; and retained receipts satisfy current obligations only when exact subject, inputs, criterion, execution/environment identity, and assurance match.",
-      "falsifier": "A receipt observed on working state A, a changed dependency/oracle, a false success, a missing suite, late previous-attempt evidence, revoked/expired custody, or wrong scope grants current completion or readiness credit for state B.",
-      "status": "open"
+      "statement": "Pre-commit working-state changes, staged/unstaged index splits, cross-session uncertain-acknowledgment reconciliation, and historical-vs-current applicability controls fail closed while preserving historical evidence (#2526).",
+      "falsifier": "Any unstaged edit, staged/unstaged MM split, tampered/failed receipt, foreign-session/replay/revoked custody claim, or cooperative-only profile passes as current governed readiness.",
+      "status": "supported",
+      "proof_refs": [
+        "cargo test --lib core::completion_evidence::tests (9/9 pass)",
+        "cargo test --test working_state_evidence_applicability_2526 (2/2 pass)"
+      ]
     }
   },
   "checkpoints": [
@@ -1132,6 +1136,15 @@
       "proof_refs": [
         "tests/coordination_contention_conformance_2523.rs",
         "tests/obligation_ledger_tests.rs"
+      ]
+    },
+    {
+      "id": "cp-2526-working-state-applicability",
+      "summary": "Fixed porcelain leading-space truncation and staged/unstaged Git index binding in completion_evidence.rs; added #2526 working-state applicability, cross-session reconciliation, and historical-vs-current control suites; updated living specs.",
+      "input_digest": "sha256:3721cc4aab283e633c435827975fd2324e9af6d29baff7af4d5de2211b8586f7",
+      "proof_refs": [
+        "cargo test --lib core::completion_evidence::tests (9/9 pass)",
+        "cargo test --test working_state_evidence_applicability_2526 (2/2 pass)"
       ]
     }
   ],
@@ -1174,6 +1187,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented #2522 path-scoped guidance normalization, #2523 contention-resilient complementary claims and permutation-invariant dependency invalidation, and #2526 pre-commit working-tree/index binding and cross-session reconciliation architecture.",
+          "reviewed_code_fingerprint": "761d4b6d77cbfca105b501f1bb65dec9368130b0286cbb82f332b52d58f1c9a1",
+          "reviewed_diff_fingerprint": "f0b27bd5331d248c33b3d9dce567ce93eb41f22a6232dd0f678c443d3a584444",
+          "spec_material_hash": "91f778b3298187aa90a600a6c3d260a68cf908e5a1ea43a58bbb503c1482d33e"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented #2522 context/lesson path normalization and exclusion interfaces, #2523 complementary_candidates and anti-crowding interfaces, and #2526 additive WorkingTreeEntry git_status/index_sha256 and working-state applicability interfaces.",
+          "reviewed_code_fingerprint": "761d4b6d77cbfca105b501f1bb65dec9368130b0286cbb82f332b52d58f1c9a1",
+          "reviewed_diff_fingerprint": "f0b27bd5331d248c33b3d9dce567ce93eb41f22a6232dd0f678c443d3a584444",
+          "spec_material_hash": "f03027a16c695570b8aabd52622bd5d1e4b9109311025d134d45fbab1f34fc0e"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Documented #2523 multi-agent contention recovery and #2526 pre-commit working-state verification and cross-session uncertain-acknowledgment recovery operations.",
+          "reviewed_code_fingerprint": "761d4b6d77cbfca105b501f1bb65dec9368130b0286cbb82f332b52d58f1c9a1",
+          "reviewed_diff_fingerprint": "f0b27bd5331d248c33b3d9dce567ce93eb41f22a6232dd0f678c443d3a584444",
+          "spec_material_hash": "acf34fb3b84417542ede0501cc9d720174dda6ee8e970aef8c8c96c95f0e165e"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented #2526 fail-closed pre-commit staged-split, false-success, custody replay, foreign-session, and cooperative-vs-enforced profile non-conflation boundaries.",
+          "reviewed_code_fingerprint": "761d4b6d77cbfca105b501f1bb65dec9368130b0286cbb82f332b52d58f1c9a1",
+          "reviewed_diff_fingerprint": "f0b27bd5331d248c33b3d9dce567ce93eb41f22a6232dd0f678c443d3a584444",
+          "spec_material_hash": "71564b610e8ef20350fe38a66d1845f3d0ba64a7e5ce39893f4b3d0724838ddf"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Stack conformance suites #2522, #2523, and #2526 into single history-preserving PR",
@@ -1182,14 +1229,22 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797579526Z"
+      "updated_at": "1797588690Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:b2b115a18cb8960c2ad7eb0a2183f23a1c29d67f083060932474388e7369fd6b",
+      "artifact_hash": "sha256:8540328ad9cfc6df4d3759d0d338eb9a0138aeb79d32b4d1340a96a04652179e",
       "checks": [
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "core_completion_evidence_tests",
+          "status": "passed"
+        },
         {
           "name": "issue-2522-e2e-conformance",
           "status": "passed"
@@ -1204,6 +1259,10 @@
         },
         {
           "name": "issue-2523-coordination-conformance",
+          "status": "passed"
+        },
+        {
+          "name": "working_state_evidence_applicability_2526",
           "status": "passed"
         }
       ],
@@ -1235,10 +1294,17 @@
             "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MA415R9RNBCR8HVGBA187ERX",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MA415R9RNBCR8HVGBA187ERX": {
@@ -1297,6 +1363,30 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/core/completion_evidence.rs",
+                  "tests/unit/core/completion_evidence_tests.rs",
+                  "tests/working_state_evidence_applicability_2526.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md"
+                ],
+                "proof_refs": [
+                  "working_state_evidence_applicability_2526",
+                  "core_completion_evidence_tests",
+                  "cargo_fmt_check"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1321,6 +1411,12 @@
       ],
       "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
       "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/completion_evidence.rs",
         "src/decapod/core/docs.rs",
         "src/decapod/core/obligation_ledger.rs",
         "src/decapod/core/todo.rs",
@@ -1329,8 +1425,10 @@
         "src/decapod/plugins/knowledge.rs",
         "tests/coordination_contention_conformance_2523.rs",
         "tests/path_scoped_guidance_conformance_2522.rs",
+        "tests/unit/core/completion_evidence_tests.rs",
         "tests/unit/core/docs_tests.rs",
-        "tests/unit/plugins/knowledge_tests.rs"
+        "tests/unit/plugins/knowledge_tests.rs",
+        "tests/working_state_evidence_applicability_2526.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"

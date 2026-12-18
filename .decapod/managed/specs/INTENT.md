@@ -1,3 +1,11 @@
+## Pre-Commit Working-State Evidence Applicability and Cross-Session Operation Identity (#2526)
+
+Qualifies and hardens Decapod's existing pre-commit working-state observation, completion-evidence, and mediated action-reconciliation contracts without introducing a second runtime, host hook, or parallel evidence store:
+
+- **Pre-commit working-state applicability at unchanged `HEAD` (`src/decapod/core/completion_evidence.rs`, `src/decapod/core/observability_projections/`)**: Distinguishes staged index blobs from unstaged working-tree bytes (`WorkingTreeEntry.{git_status, index_sha256}`) and eliminates leading-space truncation on unstaged `git status --porcelain` lines so relevant edits, staged-vs-unstaged (`MM`) splits, partial observations, and changed check requirements immediately withhold current completion credit while fresh independent verification of the updated state succeeds cleanly.
+- **Cross-session operation identity and reconciliation before retry (`src/decapod/core/action_admission.rs`, `tests/working_state_evidence_applicability_2526.rs`)**: Verifies that an admitted mediated operation executed before an uncertain acknowledgment preserves operation, scope, custody, and observed effect identity across independent sessions; refuses replay, wrong-session, late previous-attempt, revoked/expired custody, and wrong-scope claims; and keeps cooperative adapters explicitly distinct from independently enforced boundaries.
+- **Historical validity vs current applicability controls**: Verifies identical committed candidates with differing check histories, false-success tampering, failed or zero-assertion checks, and changed test dependencies or evaluation criteria so historical receipts remain preserved without granting current applicability.
+
 ## Bounded Shared Context and Complementary Task Claims Under Contention (#2523)
 
 Qualifies Decapod's task-claim conflict recovery, bounded knowledge retrieval, dependency-bound proof evaluation, and joint invariant validation contracts together under deterministic multi-agent contention without introducing a scheduler or replacement harness:
@@ -1829,16 +1837,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 755 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (346), `tests/` (335)
-- Core modules: 199 | Workflows: 10 | Integration targets: 216
+- Tracked significant codebase files: 756 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (346), `tests/` (336)
+- Core modules: 199 | Workflows: 10 | Integration targets: 217
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3aaaa49c7e53d5296ccd61fc9e5406aa841f97df63f95c0c66595d3df7e03faf`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (335 files)
+- Repository signal fingerprint: `4176fc9e784c41109a0eece55c6599faffa1e0d1f0ef912478ff60256489fcff`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (336 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
