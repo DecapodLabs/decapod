@@ -1295,6 +1295,14 @@
         "cargo fmt --check (pass)",
         "cargo test --lib (57 core + 11 #2493/#2522 unit tests pass) + 4 conformance suites (10/10 pass)"
       ]
+    },
+    {
+      "id": "cp-rebind-spec-reviews-v01960-504c34d25",
+      "summary": "Rebind canonical living-spec reviews post-merge against origin/master v0.196.0 (504c34d25).",
+      "input_digest": "sha256:ec58b5089db7bec395ad5640520a3a5732e8e6339f38fe32599a86a5dafba301",
+      "proof_refs": [
+        "specs.refresh + review-spec bound for ARCHITECTURE.md, INTERFACES.md, OPERATIONS.md, SECURITY.md"
+      ]
     }
   ],
   "intents": {
@@ -1340,34 +1348,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Composed living architecture across #2522, #2523, #2526, #2499, #2069, #2041, and #2487 on origin/master v0.194.2.",
-          "reviewed_code_fingerprint": "a154cee47eb06f61c662be9af5ec3e596777f30a09dedc3660c0b71ac358f16a",
-          "reviewed_diff_fingerprint": "83cde6f4cef28484c97fc19942ed73f4d37e14ba4d624c4f101bca692776b847",
-          "spec_material_hash": "867c01a7902ae2a0d897184d352c50afade13e8c6405926a04d76d0fec958f0d"
+          "reason": "Rebind canonical living architecture spec post-merge against origin/master v0.196.0 (504c34d25) for #2522, #2523, and #2526.",
+          "reviewed_code_fingerprint": "0cf941149a415334ef6ba4ae132b6350e1b4532c72f1028aece74057cbdce010",
+          "reviewed_diff_fingerprint": "a784b67ca4a549e693781fbb0457f726a350cc92e5258e5be3ebad0896f7c0a2",
+          "spec_material_hash": "5a8ae4b6634508acb47c576f31103bc1c30d625c9f5e6f7b472bda79024dca14"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Composed living interfaces across #2522, #2523, #2526, #2499, #2069, #2041, and #2487 on origin/master v0.194.2.",
-          "reviewed_code_fingerprint": "a154cee47eb06f61c662be9af5ec3e596777f30a09dedc3660c0b71ac358f16a",
-          "reviewed_diff_fingerprint": "83cde6f4cef28484c97fc19942ed73f4d37e14ba4d624c4f101bca692776b847",
-          "spec_material_hash": "6abd23235beb45522001804f5718e01d4e107d0a62e4262afb0e68e8eac6fb5c"
+          "reason": "Rebind canonical living interfaces spec post-merge against origin/master v0.196.0 (504c34d25) for #2522, #2523, and #2526.",
+          "reviewed_code_fingerprint": "0cf941149a415334ef6ba4ae132b6350e1b4532c72f1028aece74057cbdce010",
+          "reviewed_diff_fingerprint": "a784b67ca4a549e693781fbb0457f726a350cc92e5258e5be3ebad0896f7c0a2",
+          "spec_material_hash": "44e244dd8bb0c2249d260fc0036a6de632b1d61d71b2460d9d60557fd0550a92"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Composed living operations across #2523, #2526, #2069, and #2487 on origin/master v0.194.2.",
-          "reviewed_code_fingerprint": "a154cee47eb06f61c662be9af5ec3e596777f30a09dedc3660c0b71ac358f16a",
-          "reviewed_diff_fingerprint": "83cde6f4cef28484c97fc19942ed73f4d37e14ba4d624c4f101bca692776b847",
-          "spec_material_hash": "509b6aae3622ca984a3275ab7845252a84988d67f90612bc586ccc7dc5b8b095"
+          "reason": "Rebind canonical living operations spec post-merge against origin/master v0.196.0 (504c34d25) for #2523 and #2526.",
+          "reviewed_code_fingerprint": "0cf941149a415334ef6ba4ae132b6350e1b4532c72f1028aece74057cbdce010",
+          "reviewed_diff_fingerprint": "a784b67ca4a549e693781fbb0457f726a350cc92e5258e5be3ebad0896f7c0a2",
+          "spec_material_hash": "082576f75a9f2b2573c6fe4f126ed0e49398fdcf0655a1e8410d3a2f947a3b15"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Composed living security boundaries across #2526, #2499, #2041, #2069, and #2487 on origin/master v0.194.2.",
-          "reviewed_code_fingerprint": "a154cee47eb06f61c662be9af5ec3e596777f30a09dedc3660c0b71ac358f16a",
-          "reviewed_diff_fingerprint": "83cde6f4cef28484c97fc19942ed73f4d37e14ba4d624c4f101bca692776b847",
-          "spec_material_hash": "992a84b75a3e3b2fca4d1c5d17c3edb617a17694068769de4f0a86121259ff6e"
+          "reason": "Rebind canonical living security spec post-merge against origin/master v0.196.0 (504c34d25) for #2526.",
+          "reviewed_code_fingerprint": "0cf941149a415334ef6ba4ae132b6350e1b4532c72f1028aece74057cbdce010",
+          "reviewed_diff_fingerprint": "a784b67ca4a549e693781fbb0457f726a350cc92e5258e5be3ebad0896f7c0a2",
+          "spec_material_hash": "c9b73836cf385c4f663a2349e4c8ede18fb0d4d139650eca296fca4adf74f215"
         }
       ],
       "state": "APPROVED",
@@ -1378,7 +1386,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797594884Z"
+      "updated_at": "1797631985Z"
     },
     "trajectory": {
       "active_boundaries": [
