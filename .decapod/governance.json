@@ -1103,6 +1103,11 @@
       "id": "ckpt-agent-routing-2567-1",
       "summary": "Add optional [agent.routing] schema, strict validation, embedded docs, unit tests, and living spec updates for #2567",
       "input_digest": "sha256:8e7d7769043166f4694dae53790c1eaced9479c0bb6964b5e9d77e0fc079866e"
+    },
+    {
+      "id": "ckpt-agent-routing-2567-2",
+      "summary": "Refresh managed manifest and Dockerfile pins to v0.196.0 and rebind canonical spec reviews",
+      "input_digest": "sha256:c3d90397286b2157a0cc30067c9621a0e7acc0ee729298127566865157225587"
     }
   ],
   "intents": {
@@ -1148,7 +1153,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented AgentConfig/AgentRoutingConfig/AgentRouteTarget schema, strict validation, and docs_cli.rs parity for #2567",
           "reviewed_code_fingerprint": "d8687143e53775bbdcc1b539549b74dbdd272ce3464d04bd5bb9ad43426f0bce",
-          "reviewed_diff_fingerprint": "753cf6775109e9dd8ed92b42010c1f0aa8b35abca9f5a5662f8bc348dda836e2",
+          "reviewed_diff_fingerprint": "5872344d638ad1dcbcfeb039af7d4bb0a607ab97723ce3e72b5493d3f1b6a1f9",
           "spec_material_hash": "cfbdc689d440ed72df7b494df6d6c26c786d898c95b7f2cfdf8e4f30daac0d42"
         },
         {
@@ -1156,7 +1161,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented [agent.routing] config schema, harness slug validation, and INVALID_CONFIG_SCHEMA contracts for #2567",
           "reviewed_code_fingerprint": "d8687143e53775bbdcc1b539549b74dbdd272ce3464d04bd5bb9ad43426f0bce",
-          "reviewed_diff_fingerprint": "753cf6775109e9dd8ed92b42010c1f0aa8b35abca9f5a5662f8bc348dda836e2",
+          "reviewed_diff_fingerprint": "5872344d638ad1dcbcfeb039af7d4bb0a607ab97723ce3e72b5493d3f1b6a1f9",
           "spec_material_hash": "7bbaac11273c3c1e335d3b4a4e26fc2b419637f38c4e866576b403a3057667be"
         },
         {
@@ -1164,7 +1169,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Optional [agent.routing] config schema introduces no runtime operations or deployment changes",
           "reviewed_code_fingerprint": "d8687143e53775bbdcc1b539549b74dbdd272ce3464d04bd5bb9ad43426f0bce",
-          "reviewed_diff_fingerprint": "753cf6775109e9dd8ed92b42010c1f0aa8b35abca9f5a5662f8bc348dda836e2",
+          "reviewed_diff_fingerprint": "5872344d638ad1dcbcfeb039af7d4bb0a607ab97723ce3e72b5493d3f1b6a1f9",
           "spec_material_hash": "b9e160d25cb3c2584e50a222e3af24c54f92a26fe671fa0d5818ab5336c95eed"
         },
         {
@@ -1172,7 +1177,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Optional [agent.routing] preferences carry no credentials or authority grants and remain fail-closed via deny_unknown_fields",
           "reviewed_code_fingerprint": "d8687143e53775bbdcc1b539549b74dbdd272ce3464d04bd5bb9ad43426f0bce",
-          "reviewed_diff_fingerprint": "753cf6775109e9dd8ed92b42010c1f0aa8b35abca9f5a5662f8bc348dda836e2",
+          "reviewed_diff_fingerprint": "5872344d638ad1dcbcfeb039af7d4bb0a607ab97723ce3e72b5493d3f1b6a1f9",
           "spec_material_hash": "83b3f506ee736764cc3bdcd3c11e91abecdf74e0a917f25dbab3ff07639ded57"
         }
       ],
@@ -1184,7 +1189,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797631413Z"
+      "updated_at": "1797632874Z"
     },
     "trajectory": {
       "active_boundaries": [
