@@ -2979,7 +2979,7 @@ pub fn record_plan_defect_disposition(
 
 pub const COLD_CONTINUATION_SCHEMA_VERSION: &str = "decapod.cold-continuation.v1";
 
-/// Proof applicability observed during cold replacement (#1367).
+/// Proof applicability observed during cold replacement (#1367, hardened by #2492).
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(tag = "state", rename_all = "snake_case")]
 pub enum ContinuationProofApplicability {
@@ -2992,6 +2992,15 @@ pub enum ContinuationProofApplicability {
     },
     InvalidatedByOpenDefect {
         defect_ids: Vec<String>,
+    },
+    /// Dependent proof bindings at an unchanged commit failed current coverage,
+    /// conflicted without authorized supersession, drifted materially, or were
+    /// impacted by an open blocking defect (#2492).
+    InvalidatedByDependencyBinding {
+        bound_commit: String,
+        invalidated_proof_ids: Vec<String>,
+        dispositions: Vec<crate::core::obligation_ledger::DependencyDriftDisposition>,
+        report_digest: String,
     },
     Unproven,
 }
@@ -3062,6 +3071,24 @@ pub fn reconstruct_cold_continuation_snapshot(
     project_root: &Path,
     request: &ColdContinuationRequest,
 ) -> Result<ColdContinuationSnapshot, error::DecapodError> {
+    reconstruct_cold_continuation_snapshot_with_dependencies(
+        project_root,
+        request,
+        &std::collections::BTreeMap::new(),
+        &[],
+    )
+}
+
+/// Reconstruct cold-replacement continuation state while evaluating trajectory
+/// `dependent_proofs` and open blocking defects against explicit current dependency
+/// observations so unchanged `HEAD` with missing, conflicting, drifted, or
+/// defect-impacted bindings never returns `CurrentProven` (#1367, #2492).
+pub fn reconstruct_cold_continuation_snapshot_with_dependencies(
+    project_root: &Path,
+    request: &ColdContinuationRequest,
+    obligation_dependencies: &std::collections::BTreeMap<String, Vec<String>>,
+    current_dependency_revisions: &[crate::core::obligation_ledger::CurrentDependencyRevision],
+) -> Result<ColdContinuationSnapshot, error::DecapodError> {
     if request.replacement_agent_id.trim().is_empty()
         || request.current_head_commit.trim().is_empty()
     {
@@ -3079,6 +3106,7 @@ pub fn reconstruct_cold_continuation_snapshot(
             None,
         )
     })?;
+    let trajectory = crate::core::trajectory::load_trajectory_cookie(project_root)?;
 
     let mut protected_external_criteria_ids: Vec<String> = plan
         .acceptance_criteria
@@ -3096,13 +3124,39 @@ pub fn reconstruct_cold_continuation_snapshot(
         .collect();
     unproven_criteria_ids.sort();
 
-    let mut open_structural_defects: Vec<String> = plan
-        .defect_dispositions
+    // Combine plan and trajectory defect dispositions without discarding distinct records (#2492).
+    let mut combined_defects = plan.defect_dispositions.clone();
+    if let Some(ref traj) = trajectory {
+        combined_defects.extend(traj.defect_dispositions.iter().cloned());
+    }
+
+    let mut open_structural_defects: Vec<String> = combined_defects
         .iter()
         .filter(|d| d.is_open_structural())
         .map(|d| d.defect_id.clone())
         .collect();
     open_structural_defects.sort();
+    open_structural_defects.dedup();
+
+    let current_head = request.current_head_commit.trim().to_string();
+
+    // Evaluate trajectory dependent proof bindings whenever present (#2492).
+    let dependent_invalidation = trajectory
+        .as_ref()
+        .filter(|t| {
+            !t.dependent_proofs.is_empty()
+                || !t.conflicting_dependent_proof_ids().is_empty()
+                || !t.conflicting_defect_disposition_ids().is_empty()
+        })
+        .map(|t| {
+            crate::core::obligation_ledger::evaluate_dependent_proof_invalidation(
+                &current_head,
+                obligation_dependencies,
+                current_dependency_revisions,
+                &combined_defects,
+                &t.dependent_proofs,
+            )
+        });
 
     let mut unresolved_obligations: Vec<String> = Vec::new();
     for cid in &unproven_criteria_ids {
@@ -3110,6 +3164,24 @@ pub fn reconstruct_cold_continuation_snapshot(
     }
     for did in &open_structural_defects {
         unresolved_obligations.push(format!("open_structural_defect:{did}"));
+    }
+    if let Some(ref traj) = trajectory {
+        for pid in traj.conflicting_dependent_proof_ids() {
+            unresolved_obligations.push(format!("conflicting_dependent_proof:{pid}"));
+        }
+        for did in traj.conflicting_defect_disposition_ids() {
+            unresolved_obligations.push(format!("conflicting_defect_disposition:{did}"));
+        }
+    }
+    if let Some(ref dep_report) = dependent_invalidation
+        && dep_report.readiness_blocked
+    {
+        for entry in &dep_report.invalidated_proofs {
+            unresolved_obligations.push(format!(
+                "invalidated_dependent_proof:{}:{}",
+                entry.obligation_id, entry.proof_id
+            ));
+        }
     }
     for contradiction in &plan.unresolved_contradictions {
         let trimmed = contradiction.trim();
@@ -3125,7 +3197,6 @@ pub fn reconstruct_cold_continuation_snapshot(
     unresolved_obligations.sort();
     unresolved_obligations.dedup();
 
-    let current_head = request.current_head_commit.trim().to_string();
     let proof_applicability = if !open_structural_defects.is_empty() {
         ContinuationProofApplicability::InvalidatedByOpenDefect {
             defect_ids: open_structural_defects.clone(),
@@ -3137,7 +3208,32 @@ pub fn reconstruct_cold_continuation_snapshot(
         .filter(|s| !s.is_empty())
     {
         if bound == current_head {
-            if unproven_criteria_ids.is_empty() {
+            if let Some(ref dep_report) = dependent_invalidation
+                && dep_report.readiness_blocked
+            {
+                let mut invalidated_proof_ids: Vec<String> = dep_report
+                    .invalidated_proofs
+                    .iter()
+                    .map(|e| e.proof_id.clone())
+                    .collect();
+                invalidated_proof_ids.sort();
+                invalidated_proof_ids.dedup();
+                let mut dispositions: Vec<
+                    crate::core::obligation_ledger::DependencyDriftDisposition,
+                > = dep_report
+                    .invalidated_proofs
+                    .iter()
+                    .flat_map(|e| e.invalidating_dependencies.iter().map(|d| d.disposition))
+                    .collect();
+                dispositions.sort();
+                dispositions.dedup();
+                ContinuationProofApplicability::InvalidatedByDependencyBinding {
+                    bound_commit: bound.to_string(),
+                    invalidated_proof_ids,
+                    dispositions,
+                    report_digest: dep_report.report_digest.clone(),
+                }
+            } else if unproven_criteria_ids.is_empty() {
                 ContinuationProofApplicability::CurrentProven {
                     bound_commit: bound.to_string(),
                 }
@@ -3188,6 +3284,17 @@ pub fn reconstruct_cold_continuation_snapshot(
                 recovery_reasons.push(format!(
                     "Open structural defect(s) {:?} invalidated prior acceptance",
                     defect_ids
+                ));
+            }
+            ContinuationProofApplicability::InvalidatedByDependencyBinding {
+                bound_commit,
+                invalidated_proof_ids,
+                dispositions,
+                report_digest,
+            } => {
+                recovery_reasons.push(format!(
+                    "Dependent proof binding(s) {:?} at unchanged commit {bound_commit} invalidated ({:?}, digest={report_digest}); establish current dependency coverage or re-verify in dependency order",
+                    invalidated_proof_ids, dispositions
                 ));
             }
             ContinuationProofApplicability::Unproven => {

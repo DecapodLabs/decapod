@@ -469,3 +469,406 @@ fn cli_knowledge_add_supersedes_links_correction_and_updates_context() {
     assert_eq!(pkt.records[0].id, "K_CLI_NEW");
     assert_eq!(pkt.records[0].supersedes_id.as_deref(), Some("K_CLI_OLD"));
 }
+
+#[test]
+fn cli_issue_2493_repro_empty_used_ids() {
+    use decapod::plugins::knowledge::{
+        AddKnowledgeParams, KnowledgeConflictPolicy, add_knowledge, log_retrieval_feedback,
+        resolve_context,
+    };
+
+    let temp = TempDir::new().unwrap();
+    let dir = temp.path().to_path_buf();
+    let data_dir = dir.join(".decapod").join("data");
+    std::fs::create_dir_all(&data_dir).unwrap();
+    decapod::core::todo::initialize_todo_db(&data_dir).unwrap();
+    decapod::core::db::initialize_knowledge_db(&data_dir).unwrap();
+    let store = decapod::core::store::Store {
+        kind: decapod::core::store::StoreKind::Repo,
+        root: data_dir,
+    };
+
+    for (id, title, content) in [
+        ("K_HELPFUL", "WAL guidance", "Helpful WAL guidance"),
+        ("K_HARMFUL", "Legacy WAL shortcut", "Harmful WAL guidance"),
+    ] {
+        add_knowledge(
+            &store,
+            AddKnowledgeParams {
+                id,
+                title,
+                content,
+                provenance: "cmd:fixture",
+                claim_id: None,
+                merge_key: None,
+                conflict_policy: KnowledgeConflictPolicy::Merge,
+                status: "active",
+                ttl_policy: "persistent",
+                expires_ts: None,
+            },
+        )
+        .unwrap();
+    }
+
+    let shown = vec!["K_HELPFUL".to_string(), "K_HARMFUL".to_string()];
+    for _ in 0..2 {
+        log_retrieval_feedback(&store, "WAL", &shown, &[], "hurt", "invocation").unwrap();
+    }
+    let ctx = resolve_context(&store, &dir, Some("WAL"), None, &[], None).unwrap();
+    assert_eq!(
+        ctx.records.len(),
+        2,
+        "empty used_ids must not exclude shown records; excluded={:?}",
+        ctx.excluded
+    );
+    assert!(!ctx.excluded.contains_key("negative_retrieval_bias"));
+}
+
+#[test]
+fn cli_issue_2493_repro_duplicate_and_out_of_result_used_ids() {
+    use decapod::plugins::knowledge::{
+        AddKnowledgeParams, KnowledgeConflictPolicy, add_knowledge, log_retrieval_feedback,
+        resolve_context,
+    };
+
+    let temp = TempDir::new().unwrap();
+    let dir = temp.path().to_path_buf();
+    let data_dir = dir.join(".decapod").join("data");
+    std::fs::create_dir_all(&data_dir).unwrap();
+    decapod::core::todo::initialize_todo_db(&data_dir).unwrap();
+    decapod::core::db::initialize_knowledge_db(&data_dir).unwrap();
+    let store = decapod::core::store::Store {
+        kind: decapod::core::store::StoreKind::Repo,
+        root: data_dir,
+    };
+
+    for (id, title, content) in [
+        ("K_HELPFUL", "WAL guidance", "Helpful WAL guidance"),
+        ("K_HARMFUL", "Legacy WAL shortcut", "Harmful WAL guidance"),
+    ] {
+        add_knowledge(
+            &store,
+            AddKnowledgeParams {
+                id,
+                title,
+                content,
+                provenance: "cmd:fixture",
+                claim_id: None,
+                merge_key: None,
+                conflict_policy: KnowledgeConflictPolicy::Merge,
+                status: "active",
+                ttl_policy: "persistent",
+                expires_ts: None,
+            },
+        )
+        .unwrap();
+    }
+
+    log_retrieval_feedback(
+        &store,
+        "WAL",
+        &["K_HARMFUL".to_string()],
+        &["K_HARMFUL".to_string(), "K_HARMFUL".to_string()],
+        "hurt",
+        "manual_feedback",
+    )
+    .unwrap();
+    for _ in 0..2 {
+        log_retrieval_feedback(
+            &store,
+            "WAL",
+            &["K_HELPFUL".to_string()],
+            &["K_HARMFUL".to_string()],
+            "hurt",
+            "manual_feedback",
+        )
+        .unwrap();
+    }
+    let ctx = resolve_context(&store, &dir, Some("WAL"), None, &[], None).unwrap();
+    assert_eq!(ctx.records.len(), 2, "excluded={:?}", ctx.excluded);
+    let rec_harmful = ctx.records.iter().find(|r| r.id == "K_HARMFUL").unwrap();
+    assert_eq!(
+        rec_harmful.feedback_summary.as_ref().map(|f| f.hurt),
+        Some(1)
+    );
+}
+
+#[test]
+fn cli_issue_2493_repro_small_budget_conflicts_and_repeated_scope() {
+    use decapod::plugins::knowledge::{
+        EngineeringLessonRecord, KnowledgeConflictPolicy, LESSON_SCHEMA_VERSION,
+        LessonProvenanceClass, LessonQuery, add_engineering_lesson, resolve_applicable_lessons,
+    };
+
+    let temp = TempDir::new().unwrap();
+    let dir = temp.path().to_path_buf();
+    let data_dir = dir.join(".decapod").join("data");
+    std::fs::create_dir_all(&data_dir).unwrap();
+    decapod::core::todo::initialize_todo_db(&data_dir).unwrap();
+    decapod::core::db::initialize_knowledge_db(&data_dir).unwrap();
+    let store = decapod::core::store::Store {
+        kind: decapod::core::store::StoreKind::Repo,
+        root: data_dir,
+    };
+
+    let lesson_s1 = EngineeringLessonRecord {
+        schema_version: LESSON_SCHEMA_VERSION.to_string(),
+        provenance_class: LessonProvenanceClass::MeasuredOutcome,
+        symptom_or_requirement:
+            "SQLite busy lock when parallel todo claim and workspace attach contend on decapod.db"
+                .to_string(),
+        applicability_scope: vec![
+            "src/decapod/core/workspace.rs".to_string(),
+            "sqlite_claim_attach".to_string(),
+        ],
+        negative_scope: vec!["cloud_backend_only".to_string()],
+        failed_alternatives: vec![],
+        accepted_resolution:
+            "Serialize local SQLite todo claim and workspace attach calls per host".to_string(),
+        verification_recipe: None,
+        source_revision: "rev-session-1".to_string(),
+        claim_or_evidence_refs: vec!["claim:sqlite-claim-serialization".to_string()],
+        limits: vec!["Local SQLite only".to_string()],
+        advisory_only: true,
+        old_proof_applies_to_new_candidate: false,
+    };
+    add_engineering_lesson(
+        &store,
+        "L_SQLITE_BUSY_1",
+        "Serialize Local SQLite claim and workspace attach",
+        "commit:a1b2c3d4e5f6",
+        Some("claim:sqlite-claim-serialization"),
+        Some("lesson:sqlite-claim-attach"),
+        "path:src/decapod/core/workspace.rs",
+        "persistent",
+        None,
+        KnowledgeConflictPolicy::Merge,
+        &lesson_s1,
+    )
+    .unwrap();
+
+    let repeated_ext = EngineeringLessonRecord {
+        schema_version: LESSON_SCHEMA_VERSION.to_string(),
+        provenance_class: LessonProvenanceClass::ExternalReference,
+        symptom_or_requirement: "SQLite WAL busy_timeout behavior under write contention"
+            .to_string(),
+        applicability_scope: vec![
+            "src/decapod/core/workspace.rs".to_string(),
+            "  src/decapod/core/workspace.rs  ".to_string(),
+            "SRC/DECAPOD/CORE/WORKSPACE.RS".to_string(),
+            "src/decapod/core/workspace.rs".to_string(),
+            "Src/Decapod/Core/Workspace.rs".to_string(),
+            "src/decapod/core/workspace.rs ".to_string(),
+            " src/decapod/core/workspace.rs".to_string(),
+            "src/decapod/core/workspace.rs".to_string(),
+        ],
+        negative_scope: vec![],
+        failed_alternatives: vec![],
+        accepted_resolution:
+            "SQLite WAL still allows only one concurrent writer; coordinate write bursts outside busy_timeout"
+                .to_string(),
+        verification_recipe: None,
+        source_revision: "ext:sqlite-wal-docs-3.45".to_string(),
+        claim_or_evidence_refs: vec!["url:https://www.sqlite.org/wal.html".to_string()],
+        limits: vec!["External documentation only".to_string()],
+        advisory_only: true,
+        old_proof_applies_to_new_candidate: false,
+    };
+    add_engineering_lesson(
+        &store,
+        "L_EXT_SQLITE_WAL",
+        "SQLite WAL single-writer reference",
+        "url:https://www.sqlite.org/wal.html",
+        None,
+        None,
+        "repo",
+        "persistent",
+        None,
+        KnowledgeConflictPolicy::Merge,
+        &repeated_ext,
+    )
+    .unwrap();
+
+    let res_8 = resolve_applicable_lessons(
+        &store,
+        &LessonQuery {
+            symptom_or_query: "sqlite busy lock concurrent workspace attach".to_string(),
+            target_scopes: vec!["src/decapod/core/workspace.rs".to_string()],
+            current_revision: Some("rev-session-2".to_string()),
+            as_of_epoch_z: Some("2000000000Z".to_string()),
+            max_results: 8,
+            max_capsule_bytes: 8_192,
+            include_external_advisory: true,
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        res_8.selected[0].entry_id,
+        "L_SQLITE_BUSY_1",
+        "got top={} score={}, second={} score={}, conflict_ids={:?}",
+        res_8.selected[0].entry_id,
+        res_8.selected[0].relevance_score,
+        res_8.selected[1].entry_id,
+        res_8.selected[1].relevance_score,
+        res_8.conflicts[0].entry_ids
+    );
+    assert_eq!(res_8.selected[0].relevance_score, 33);
+    assert_eq!(res_8.selected[1].entry_id, "L_EXT_SQLITE_WAL");
+    assert_eq!(res_8.selected[1].relevance_score, 18);
+    assert_eq!(res_8.conflicts[0].entry_ids.len(), 2);
+
+    let res_1 = resolve_applicable_lessons(
+        &store,
+        &LessonQuery {
+            symptom_or_query: "sqlite busy lock concurrent workspace attach".to_string(),
+            target_scopes: vec!["src/decapod/core/workspace.rs".to_string()],
+            current_revision: Some("rev-session-2".to_string()),
+            as_of_epoch_z: Some("2000000000Z".to_string()),
+            max_results: 1,
+            max_capsule_bytes: 8_192,
+            include_external_advisory: true,
+        },
+    )
+    .unwrap();
+    assert_eq!(res_1.selected.len(), 1);
+    assert!(
+        res_1
+            .conflicts
+            .iter()
+            .any(|c| c.shared_scope == "src/decapod/core/workspace.rs"),
+        "max_results=1 conflicts={:?}",
+        res_1.conflicts
+    );
+}
+
+#[test]
+fn cli_issue_2493_rpc_context_resolve_respects_attribution_rules_end_to_end() {
+    let (_tmp, dir, password) = setup_repo();
+    let envs = [
+        ("DECAPOD_AGENT_ID", "unknown"),
+        ("DECAPOD_SESSION_PASSWORD", password.as_str()),
+        ("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1"),
+    ];
+
+    for (id, title, text) in [
+        ("K_RPC_GOOD", "WAL guidance", "Serialize SQLite WAL writes"),
+        ("K_RPC_BAD", "Legacy WAL note", "Disable WAL busy timeout"),
+    ] {
+        let out = run_decapod(
+            &dir,
+            &[
+                "data",
+                "knowledge",
+                "add",
+                "--id",
+                id,
+                "--title",
+                title,
+                "--text",
+                text,
+                "--provenance",
+                "cmd:fixture",
+            ],
+            &envs,
+        );
+        assert!(
+            out.status.success(),
+            "knowledge add {id} failed: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+
+    let store = decapod::core::store::Store {
+        kind: decapod::core::store::StoreKind::Repo,
+        root: dir.join(".decapod").join("data"),
+    };
+    let shown = vec!["K_RPC_GOOD".to_string(), "K_RPC_BAD".to_string()];
+    // Two unattributed (empty used_ids) hurt events must NOT exclude either entry over context.resolve RPC.
+    for _ in 0..2 {
+        decapod::plugins::knowledge::log_retrieval_feedback(
+            &store,
+            "WAL",
+            &shown,
+            &[],
+            "hurt",
+            "invocation",
+        )
+        .unwrap();
+    }
+
+    let rpc_before = run_decapod(
+        &dir,
+        &[
+            "rpc",
+            "--op",
+            "context.resolve",
+            "--params",
+            r#"{"query":"WAL"}"#,
+        ],
+        &envs,
+    );
+    assert!(
+        rpc_before.status.success(),
+        "context.resolve failed: {}",
+        String::from_utf8_lossy(&rpc_before.stderr)
+    );
+    let before_json: serde_json::Value = serde_json::from_slice(&rpc_before.stdout).unwrap();
+    let before_knowledge = &before_json["result"]["knowledge"];
+    let before_ids: Vec<&str> = before_knowledge["records"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|r| r["id"].as_str())
+        .collect();
+    assert!(
+        before_ids.contains(&"K_RPC_GOOD") && before_ids.contains(&"K_RPC_BAD"),
+        "empty used_ids must not exclude records via context.resolve RPC: {before_knowledge}"
+    );
+    assert_eq!(
+        before_knowledge["unattributed_feedback"]["hurt"].as_u64(),
+        Some(2)
+    );
+
+    // Positive control: two distinct explicitly attributed hurt events on K_RPC_BAD exclude only K_RPC_BAD.
+    for _ in 0..2 {
+        decapod::plugins::knowledge::log_retrieval_feedback(
+            &store,
+            "WAL",
+            &shown,
+            &["K_RPC_BAD".to_string()],
+            "hurt",
+            "manual_feedback",
+        )
+        .unwrap();
+    }
+    let rpc_after = run_decapod(
+        &dir,
+        &[
+            "rpc",
+            "--op",
+            "context.resolve",
+            "--params",
+            r#"{"query":"WAL"}"#,
+        ],
+        &envs,
+    );
+    assert!(
+        rpc_after.status.success(),
+        "context.resolve after hurt failed: {}",
+        String::from_utf8_lossy(&rpc_after.stderr)
+    );
+    let after_json: serde_json::Value = serde_json::from_slice(&rpc_after.stdout).unwrap();
+    let after_knowledge = &after_json["result"]["knowledge"];
+    let after_ids: Vec<&str> = after_knowledge["records"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|r| r["id"].as_str())
+        .collect();
+    assert!(after_ids.contains(&"K_RPC_GOOD"));
+    assert!(!after_ids.contains(&"K_RPC_BAD"));
+    assert_eq!(
+        after_knowledge["excluded"]["negative_retrieval_bias"].as_u64(),
+        Some(1)
+    );
+}

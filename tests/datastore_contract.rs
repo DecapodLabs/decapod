@@ -56,11 +56,12 @@ fn initialize_full_runtime_catalog(scratch_root: &std::path::Path) -> std::path:
     obligation::initialize_obligation_db(&data).unwrap();
     db::initialize_knowledge_db(&data).unwrap();
 
-    // Ensure repository_scope, events + legacy_event_imports + triggers, and compaction tables.
+    // Ensure repository_scope, events + legacy_event_imports + triggers, lazy causal_graph tables, and compaction tables.
     {
         let conn = Connection::open(data.join(schemas::LOCAL_DB_NAME)).unwrap();
         storage_scope::ensure(&conn, &data).unwrap();
         events::ensure_tables(&conn).unwrap();
+        decapod::core::causal_graph::ensure_causal_graph_tables(&conn).unwrap();
     }
     storage_compaction::compact_datastore_lossless(&data, false, false).unwrap();
 
@@ -102,7 +103,7 @@ fn logical_schema_inventory_is_structurally_valid_and_matches_runtime_core() {
     // This tuple identifies the source and release that qualified the inventory.
     assert_eq!(
         (contract_release, pinned_sha),
-        ("0.182.2", "1d24fd26d53e168dd9a3ad5197ba8c27b43e4557"),
+        ("0.194.1", "20085bec8a6f9f59a52fe4d1cb2ee81ffc63b261"),
         "release-bound inventory must identify its reviewed source"
     );
     assert_eq!(pinned_sha.len(), 40);
@@ -652,6 +653,32 @@ fn logical_schema_inventory_is_structurally_valid_and_matches_runtime_core() {
             Value::Bool(false),
             "{id}: cross-namespace auto-linking must be forbidden"
         );
+        let td = rel["traversal_directionality"]
+            .as_str()
+            .unwrap_or_else(|| panic!("{id}: missing traversal_directionality"));
+        assert!(
+            matches!(
+                td,
+                "reverse_traversable" | "directional_only" | "unsupported"
+            ),
+            "{id}: invalid traversal_directionality {td}"
+        );
+        assert!(
+            rel["granularity"].as_str().is_some_and(|s| !s.is_empty()),
+            "{id}: missing granularity"
+        );
+        assert!(
+            rel["effective_time_coordinate"]
+                .as_str()
+                .is_some_and(|s| !s.is_empty()),
+            "{id}: missing effective_time_coordinate"
+        );
+        assert!(
+            rel["pagination_coverage_disclosure"]
+                .as_str()
+                .is_some_and(|s| !s.is_empty()),
+            "{id}: missing pagination_coverage_disclosure"
+        );
     }
     assert_eq!(
         rels.iter()
@@ -721,12 +748,58 @@ fn logical_schema_inventory_is_structurally_valid_and_matches_runtime_core() {
         "advisory_context_graph",
         "historical_evidence_after_workspace_retirement",
         "supervisory_reentry_delta",
+        "source_led_reverse_provenance_2394",
+        "adopted_decision_reverse_trace_2494",
     ] {
         assert!(
             path_ids.contains(required_path),
             "missing canonical relationship path {required_path}"
         );
     }
+
+    // Verify Dec 17 #2277 / #2494 5-step adopted-decision reverse chain & unsupported hops.
+    let decision_path = paths
+        .iter()
+        .find(|p| p["path_id"] == "adopted_decision_reverse_trace_2494")
+        .expect("adopted_decision_reverse_trace_2494 path");
+    assert_eq!(decision_path["starts_without_task_ids"], Value::Bool(true));
+    let step_nodes: Vec<&str> = decision_path["steps"]
+        .as_array()
+        .expect("steps")
+        .iter()
+        .map(|s| s["node"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        step_nodes,
+        vec![
+            "external_source_version",
+            "retrieval",
+            "explicit_repository_adoption",
+            "bound_check",
+            "dependent_obligation",
+        ]
+    );
+    assert!(
+        !decision_path["unsupported_hops"]
+            .as_array()
+            .expect("unsupported_hops")
+            .is_empty()
+    );
+    assert_eq!(
+        decision_path["pagination_and_coverage_contract"]["empty_partial_page_concludes_no_dependents"],
+        Value::Bool(false)
+    );
+    let source_path = paths
+        .iter()
+        .find(|p| p["path_id"] == "source_led_reverse_provenance_2394")
+        .expect("source_led_reverse_provenance_2394 path");
+    assert_eq!(source_path["starts_without_task_ids"], Value::Bool(true));
+    assert!(
+        !source_path["unsupported_hops"]
+            .as_array()
+            .expect("source unsupported_hops")
+            .is_empty()
+    );
 
     // 6b. Verify #2277 Phase 2 read-side semantic observation operation coverage matches runtime allowlist 1-to-1.
     let read_side = contract["read_side_observation_operations"]

@@ -1420,3 +1420,1224 @@ fn reusable_lessons_2401_two_sessions_external_advisory_controls_and_promotion_g
     assert_eq!(promo.source_entry_id, "L_SQLITE_BUSY_1");
     assert_eq!(promo.approved_by, "maintainer@decapodlabs.ai");
 }
+
+#[test]
+fn issue_2493_repro_empty_used_ids_stays_unattributed() {
+    let (temp, store) = fixture();
+
+    let mut helpful = add("K_HELPFUL", "Helpful WAL guidance");
+    helpful.title = "WAL guidance";
+    helpful.merge_key = None;
+    let mut harmful = add("K_HARMFUL", "Harmful WAL guidance");
+    harmful.title = "Legacy WAL shortcut";
+    harmful.merge_key = None;
+    add_knowledge(&store, helpful).unwrap();
+    add_knowledge(&store, harmful).unwrap();
+
+    let baseline = resolve_context(&store, temp.path(), Some("WAL"), None, &[], None).unwrap();
+    assert_eq!(baseline.records.len(), 2);
+
+    let shown = vec!["K_HELPFUL".to_string(), "K_HARMFUL".to_string()];
+    for _ in 0..2 {
+        log_retrieval_feedback(&store, "WAL", &shown, &[], "hurt", "invocation").unwrap();
+    }
+
+    let ctx = resolve_context(&store, temp.path(), Some("WAL"), None, &[], None).unwrap();
+    assert_eq!(
+        ctx.records.len(),
+        2,
+        "empty used_ids must not attribute hurt outcome to returned_ids"
+    );
+    assert!(
+        !ctx.excluded.contains_key("negative_retrieval_bias"),
+        "empty used_ids must not trigger negative_retrieval_bias: {:?}",
+        ctx.excluded
+    );
+}
+
+#[test]
+fn issue_2493_repro_duplicate_and_out_of_result_used_ids() {
+    let (temp, store) = fixture();
+
+    let mut helpful = add("K_HELPFUL", "Helpful WAL guidance");
+    helpful.title = "WAL guidance";
+    helpful.merge_key = None;
+    let mut harmful = add("K_HARMFUL", "Harmful WAL guidance");
+    harmful.title = "Legacy WAL shortcut";
+    harmful.merge_key = None;
+    add_knowledge(&store, helpful).unwrap();
+    add_knowledge(&store, harmful).unwrap();
+
+    // 1. Duplicate ID inside a single event must count once, not double-count into exclusion.
+    log_retrieval_feedback(
+        &store,
+        "WAL",
+        &["K_HARMFUL".to_string()],
+        &["K_HARMFUL".to_string(), "K_HARMFUL".to_string()],
+        "hurt",
+        "manual_feedback",
+    )
+    .unwrap();
+    let after_dup = resolve_context(&store, temp.path(), Some("WAL"), None, &[], None).unwrap();
+    assert_eq!(
+        after_dup.records.len(),
+        2,
+        "single event with duplicated used_ids must count once, not exclude"
+    );
+    let rec_harmful = after_dup
+        .records
+        .iter()
+        .find(|r| r.id == "K_HARMFUL")
+        .expect("K_HARMFUL must remain present");
+    assert_eq!(
+        rec_harmful.feedback_summary.as_ref().map(|f| f.hurt),
+        Some(1),
+        "duplicate ID in one event must count once"
+    );
+
+    // 2. Out-of-result IDs (not in non-empty returned_ids) must not affect unrelated records.
+    for _ in 0..2 {
+        log_retrieval_feedback(
+            &store,
+            "WAL",
+            &["K_HELPFUL".to_string()],
+            &["K_HARMFUL".to_string()],
+            "hurt",
+            "manual_feedback",
+        )
+        .unwrap();
+    }
+    let after_out = resolve_context(&store, temp.path(), Some("WAL"), None, &[], None).unwrap();
+    assert_eq!(
+        after_out.records.len(),
+        2,
+        "out-of-result used_ids must not exclude K_HARMFUL"
+    );
+    let rec_harmful_after = after_out
+        .records
+        .iter()
+        .find(|r| r.id == "K_HARMFUL")
+        .expect("K_HARMFUL still present");
+    assert_eq!(
+        rec_harmful_after.feedback_summary.as_ref().map(|f| f.hurt),
+        Some(1),
+        "out-of-result feedback must be ignored"
+    );
+}
+
+#[test]
+fn issue_2493_repro_conflicts_visible_under_small_budgets() {
+    let (_temp, store) = fixture();
+
+    let lesson_s1 = EngineeringLessonRecord {
+        schema_version: LESSON_SCHEMA_VERSION.to_string(),
+        provenance_class: LessonProvenanceClass::MeasuredOutcome,
+        symptom_or_requirement:
+            "SQLite busy lock when parallel todo claim and workspace attach contend on decapod.db"
+                .to_string(),
+        applicability_scope: vec![
+            "src/decapod/core/workspace.rs".to_string(),
+            "sqlite_claim_attach".to_string(),
+        ],
+        negative_scope: vec!["cloud_backend_only".to_string()],
+        failed_alternatives: vec![],
+        accepted_resolution:
+            "Serialize local SQLite todo claim and workspace attach calls per host".to_string(),
+        verification_recipe: None,
+        source_revision: "rev-session-1".to_string(),
+        claim_or_evidence_refs: vec!["claim:sqlite-claim-serialization".to_string()],
+        limits: vec!["Local SQLite only".to_string()],
+        advisory_only: true,
+        old_proof_applies_to_new_candidate: false,
+    };
+    add_engineering_lesson(
+        &store,
+        "L_SQLITE_BUSY_1",
+        "Serialize Local SQLite claim and workspace attach",
+        "commit:a1b2c3d4e5f6",
+        Some("claim:sqlite-claim-serialization"),
+        Some("lesson:sqlite-claim-attach"),
+        "path:src/decapod/core/workspace.rs",
+        "persistent",
+        None,
+        KnowledgeConflictPolicy::Merge,
+        &lesson_s1,
+    )
+    .unwrap();
+
+    let external_ref = EngineeringLessonRecord {
+        schema_version: LESSON_SCHEMA_VERSION.to_string(),
+        provenance_class: LessonProvenanceClass::ExternalReference,
+        symptom_or_requirement: "SQLite WAL busy_timeout behavior under write contention"
+            .to_string(),
+        applicability_scope: vec!["src/decapod/core/workspace.rs".to_string()],
+        negative_scope: vec![],
+        failed_alternatives: vec![],
+        accepted_resolution:
+            "SQLite WAL still allows only one concurrent writer; coordinate write bursts outside busy_timeout"
+                .to_string(),
+        verification_recipe: None,
+        source_revision: "ext:sqlite-wal-docs-3.45".to_string(),
+        claim_or_evidence_refs: vec!["url:https://www.sqlite.org/wal.html".to_string()],
+        limits: vec!["External documentation only".to_string()],
+        advisory_only: true,
+        old_proof_applies_to_new_candidate: false,
+    };
+    add_engineering_lesson(
+        &store,
+        "L_EXT_SQLITE_WAL",
+        "SQLite WAL single-writer reference",
+        "url:https://www.sqlite.org/wal.html",
+        None,
+        None,
+        "repo",
+        "persistent",
+        None,
+        KnowledgeConflictPolicy::Merge,
+        &external_ref,
+    )
+    .unwrap();
+
+    // 1. max_results = 1 must still surface conflict among eligible active alternatives.
+    let res_one = resolve_applicable_lessons(
+        &store,
+        &LessonQuery {
+            symptom_or_query: "sqlite busy lock concurrent workspace attach".to_string(),
+            target_scopes: vec!["src/decapod/core/workspace.rs".to_string()],
+            current_revision: Some("rev-session-2".to_string()),
+            as_of_epoch_z: Some("2000000000Z".to_string()),
+            max_results: 1,
+            max_capsule_bytes: 8_192,
+            include_external_advisory: true,
+        },
+    )
+    .unwrap();
+    assert_eq!(res_one.selected.len(), 1);
+    assert!(
+        res_one
+            .conflicts
+            .iter()
+            .any(|c| c.shared_scope == "src/decapod/core/workspace.rs"),
+        "max_results=1 must preserve conflict warning: {:?}",
+        res_one.conflicts
+    );
+
+    // 2. Tight byte budget fitting only one lesson must still surface conflict warning.
+    let res_tight = resolve_applicable_lessons(
+        &store,
+        &LessonQuery {
+            symptom_or_query: "sqlite busy lock concurrent workspace attach".to_string(),
+            target_scopes: vec!["src/decapod/core/workspace.rs".to_string()],
+            current_revision: Some("rev-session-2".to_string()),
+            as_of_epoch_z: Some("2000000000Z".to_string()),
+            max_results: 8,
+            max_capsule_bytes: 1_500,
+            include_external_advisory: true,
+        },
+    )
+    .unwrap();
+    assert!(res_tight.selected.len() <= 1);
+    assert!(
+        res_tight
+            .conflicts
+            .iter()
+            .any(|c| c.shared_scope == "src/decapod/core/workspace.rs"),
+        "tight byte budget must preserve conflict warning: {:?}",
+        res_tight.conflicts
+    );
+}
+
+#[test]
+fn issue_2493_repro_repeated_scope_must_not_inflate_score_or_conflict_ids() {
+    let (_temp, store) = fixture();
+
+    let lesson_s1 = EngineeringLessonRecord {
+        schema_version: LESSON_SCHEMA_VERSION.to_string(),
+        provenance_class: LessonProvenanceClass::MeasuredOutcome,
+        symptom_or_requirement:
+            "SQLite busy lock when parallel todo claim and workspace attach contend on decapod.db"
+                .to_string(),
+        applicability_scope: vec![
+            "src/decapod/core/workspace.rs".to_string(),
+            "sqlite_claim_attach".to_string(),
+        ],
+        negative_scope: vec!["cloud_backend_only".to_string()],
+        failed_alternatives: vec![],
+        accepted_resolution:
+            "Serialize local SQLite todo claim and workspace attach calls per host".to_string(),
+        verification_recipe: None,
+        source_revision: "rev-session-1".to_string(),
+        claim_or_evidence_refs: vec!["claim:sqlite-claim-serialization".to_string()],
+        limits: vec!["Local SQLite only".to_string()],
+        advisory_only: true,
+        old_proof_applies_to_new_candidate: false,
+    };
+    add_engineering_lesson(
+        &store,
+        "L_SQLITE_BUSY_1",
+        "Serialize Local SQLite claim and workspace attach",
+        "commit:a1b2c3d4e5f6",
+        Some("claim:sqlite-claim-serialization"),
+        Some("lesson:sqlite-claim-attach"),
+        "path:src/decapod/core/workspace.rs",
+        "persistent",
+        None,
+        KnowledgeConflictPolicy::Merge,
+        &lesson_s1,
+    )
+    .unwrap();
+
+    let repeated_ext = EngineeringLessonRecord {
+        schema_version: LESSON_SCHEMA_VERSION.to_string(),
+        provenance_class: LessonProvenanceClass::ExternalReference,
+        symptom_or_requirement: "SQLite WAL busy_timeout behavior under write contention"
+            .to_string(),
+        applicability_scope: vec![
+            "src/decapod/core/workspace.rs".to_string(),
+            "  src/decapod/core/workspace.rs  ".to_string(),
+            "SRC/DECAPOD/CORE/WORKSPACE.RS".to_string(),
+            "src/decapod/core/workspace.rs".to_string(),
+            "Src/Decapod/Core/Workspace.rs".to_string(),
+            "src/decapod/core/workspace.rs ".to_string(),
+            " src/decapod/core/workspace.rs".to_string(),
+            "src/decapod/core/workspace.rs".to_string(),
+        ],
+        negative_scope: vec![],
+        failed_alternatives: vec![],
+        accepted_resolution:
+            "SQLite WAL still allows only one concurrent writer; coordinate write bursts outside busy_timeout"
+                .to_string(),
+        verification_recipe: None,
+        source_revision: "ext:sqlite-wal-docs-3.45".to_string(),
+        claim_or_evidence_refs: vec!["url:https://www.sqlite.org/wal.html".to_string()],
+        limits: vec!["External documentation only".to_string()],
+        advisory_only: true,
+        old_proof_applies_to_new_candidate: false,
+    };
+    add_engineering_lesson(
+        &store,
+        "L_EXT_SQLITE_WAL",
+        "SQLite WAL single-writer reference",
+        "url:https://www.sqlite.org/wal.html",
+        None,
+        None,
+        "repo",
+        "persistent",
+        None,
+        KnowledgeConflictPolicy::Merge,
+        &repeated_ext,
+    )
+    .unwrap();
+
+    let res = resolve_applicable_lessons(
+        &store,
+        &LessonQuery {
+            symptom_or_query: "sqlite busy lock concurrent workspace attach".to_string(),
+            target_scopes: vec!["src/decapod/core/workspace.rs".to_string()],
+            current_revision: Some("rev-session-2".to_string()),
+            as_of_epoch_z: Some("2000000000Z".to_string()),
+            max_results: 8,
+            max_capsule_bytes: 8_192,
+            include_external_advisory: true,
+        },
+    )
+    .unwrap();
+    assert_eq!(res.selected.len(), 2);
+    assert_eq!(
+        res.selected[0].entry_id, "L_SQLITE_BUSY_1",
+        "MeasuredOutcome (33) must outrank repeated-scope external advisory (expected 18, got {})",
+        res.selected[0].relevance_score
+    );
+    assert_eq!(res.selected[0].relevance_score, 33);
+    assert_eq!(res.selected[1].entry_id, "L_EXT_SQLITE_WAL");
+    assert_eq!(res.selected[1].relevance_score, 18);
+
+    let conflict = res
+        .conflicts
+        .iter()
+        .find(|c| c.shared_scope == "src/decapod/core/workspace.rs")
+        .expect("conflict must exist");
+    assert_eq!(
+        conflict.entry_ids,
+        vec![
+            "L_EXT_SQLITE_WAL".to_string(),
+            "L_SQLITE_BUSY_1".to_string()
+        ],
+        "conflict entry_ids must be distinct and sorted, not repeated 8x"
+    );
+}
+
+#[test]
+fn issue_2493_unified_feedback_attribution_across_both_readers() {
+    let (temp, store) = fixture();
+
+    let make_lesson = |resolution: &str, scope: &str| EngineeringLessonRecord {
+        schema_version: LESSON_SCHEMA_VERSION.to_string(),
+        provenance_class: LessonProvenanceClass::MeasuredOutcome,
+        symptom_or_requirement: "SQLite busy lock during concurrent WAL write".to_string(),
+        applicability_scope: vec![scope.to_string()],
+        negative_scope: vec![],
+        failed_alternatives: vec![],
+        accepted_resolution: resolution.to_string(),
+        verification_recipe: None,
+        source_revision: "rev-1".to_string(),
+        claim_or_evidence_refs: vec!["claim:wal-1".to_string()],
+        limits: vec!["Local SQLite only".to_string()],
+        advisory_only: true,
+        old_proof_applies_to_new_candidate: false,
+    };
+
+    add_engineering_lesson(
+        &store,
+        "L_FB_A",
+        "WAL serialization rule",
+        "commit:111122223333",
+        None,
+        None,
+        "repo",
+        "persistent",
+        None,
+        KnowledgeConflictPolicy::Merge,
+        &make_lesson("Serialize WAL writers per host", "src/decapod/core/db.rs"),
+    )
+    .unwrap();
+    add_engineering_lesson(
+        &store,
+        "L_FB_B",
+        "WAL retry backoff",
+        "commit:444455556666",
+        None,
+        None,
+        "repo",
+        "persistent",
+        None,
+        KnowledgeConflictPolicy::Merge,
+        &make_lesson(
+            "Use bounded jittered retry on busy",
+            "src/decapod/core/db.rs",
+        ),
+    )
+    .unwrap();
+
+    let shown = vec!["L_FB_A".to_string(), "L_FB_B".to_string()];
+
+    // 1. Empty used_ids, ambiguous multi-ID used_ids, wildcard used_ids, and out-of-result IDs
+    //    must ALL remain unattributed across BOTH resolve_context and resolve_applicable_lessons.
+    for _ in 0..2 {
+        log_retrieval_feedback(&store, "WAL", &shown, &[], "hurt", "invocation").unwrap();
+    }
+    log_retrieval_feedback(&store, "WAL", &shown, &shown, "hurt", "invocation").unwrap();
+    log_retrieval_feedback(
+        &store,
+        "WAL",
+        &shown,
+        &["*".to_string()],
+        "hurt",
+        "invocation",
+    )
+    .unwrap();
+    log_retrieval_feedback(
+        &store,
+        "WAL",
+        &["L_FB_A".to_string()],
+        &["L_FB_B".to_string()],
+        "hurt",
+        "invocation",
+    )
+    .unwrap();
+
+    // 2. Inject a legacy raw SQL retrieval feedback event directly (without rewriting history)
+    //    with empty used_ids and non-empty returned_ids.
+    {
+        let db_path = crate::plugins::knowledge::knowledge_db_path(&store.root);
+        let broker = crate::core::broker::DbBroker::new(&store.root);
+        broker
+            .with_conn(&db_path, "fixture", None, "test.legacy_event", |conn| {
+                conn.execute(
+                    "INSERT INTO events(event_id, ts, seq, stream, event_type, actor, subject_kind, subject_id, payload)
+                     VALUES(?1, ?2, (SELECT COALESCE(MAX(seq), 0) + 1 FROM events WHERE stream = 'knowledge'), 'knowledge', 'knowledge.retrieval_feedback', 'legacy', 'knowledge', 'WAL', ?3)",
+                    params![
+                        "EV_LEGACY_EMPTY_USED_1",
+                        "1700000000Z",
+                        serde_json::json!({
+                            "type": "knowledge.retrieval_feedback",
+                            "query": "WAL",
+                            "returned_ids": ["L_FB_A", "L_FB_B"],
+                            "used_ids": [],
+                            "outcome": "hurt",
+                            "source": "legacy_invocation"
+                        })
+                        .to_string(),
+                    ],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+    }
+
+    let ctx_before = resolve_context(&store, temp.path(), Some("WAL"), None, &[], None).unwrap();
+    assert_eq!(ctx_before.records.len(), 2);
+    assert!(!ctx_before.excluded.contains_key("negative_retrieval_bias"));
+    assert_eq!(
+        ctx_before.unattributed_feedback.as_ref().map(|u| u.hurt),
+        Some(6),
+        "all 6 unattributed/ambiguous/out-of-result hurt events tracked separately"
+    );
+    for r in &ctx_before.records {
+        assert!(r.feedback_summary.is_none());
+    }
+
+    let lessons_before = resolve_applicable_lessons(
+        &store,
+        &LessonQuery {
+            symptom_or_query: "WAL busy lock".to_string(),
+            target_scopes: vec!["src/decapod/core/db.rs".to_string()],
+            current_revision: Some("rev-1".to_string()),
+            as_of_epoch_z: Some("2000000000Z".to_string()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(lessons_before.selected.len(), 2);
+    assert_eq!(
+        lessons_before
+            .unattributed_feedback
+            .as_ref()
+            .map(|u| u.hurt),
+        Some(6)
+    );
+    for s in &lessons_before.selected {
+        assert_eq!(s.feedback.hurt, 0);
+        assert_eq!(s.feedback.helped, 0);
+    }
+
+    // 3. Explicit per-item ratings preserved separately without double counting,
+    //    and partial item_ratings with multi-ID used_ids does not misattribute event outcome.
+    let mut ratings = BTreeMap::new();
+    ratings.insert("L_FB_A".to_string(), "helped".to_string());
+    ratings.insert("L_FB_B".to_string(), "hurt".to_string());
+    log_retrieval_feedback_with_item_ratings(
+        &store,
+        "WAL",
+        &shown,
+        &shown,
+        "neutral",
+        "manual_feedback",
+        Some(&ratings),
+    )
+    .unwrap();
+
+    // Partial item_ratings with multi-ID used_ids: L_FB_A gets explicit helped,
+    // L_FB_B must NOT inherit ambiguous event-level outcome "hurt".
+    let mut partial_ratings = BTreeMap::new();
+    partial_ratings.insert("L_FB_A".to_string(), "helped".to_string());
+    log_retrieval_feedback_with_item_ratings(
+        &store,
+        "WAL",
+        &shown,
+        &shown,
+        "hurt",
+        "manual_feedback",
+        Some(&partial_ratings),
+    )
+    .unwrap();
+
+    // Duplicated single ID in one event counts ONCE.
+    log_retrieval_feedback(
+        &store,
+        "WAL",
+        &shown,
+        &["L_FB_A".to_string(), "L_FB_A".to_string()],
+        "helped",
+        "manual_feedback",
+    )
+    .unwrap();
+
+    let ctx_mid = resolve_context(&store, temp.path(), Some("WAL"), None, &[], None).unwrap();
+    assert_eq!(ctx_mid.records.len(), 2);
+    let rec_a = ctx_mid.records.iter().find(|r| r.id == "L_FB_A").unwrap();
+    let rec_b = ctx_mid.records.iter().find(|r| r.id == "L_FB_B").unwrap();
+    assert_eq!(rec_a.feedback_summary.as_ref().map(|f| f.helped), Some(3));
+    assert_eq!(
+        rec_a
+            .feedback_summary
+            .as_ref()
+            .and_then(|f| f.explicit_item_ratings.as_ref())
+            .map(|e| e.helped),
+        Some(2)
+    );
+    assert_eq!(rec_b.feedback_summary.as_ref().map(|f| f.hurt), Some(1));
+    assert_eq!(
+        rec_b
+            .feedback_summary
+            .as_ref()
+            .and_then(|f| f.explicit_item_ratings.as_ref())
+            .map(|e| e.hurt),
+        Some(1)
+    );
+    // Feedback NEVER promotes authority to policy.
+    assert_eq!(rec_a.authority, "advisory_below_current_intent_and_policy");
+
+    let lessons_mid = resolve_applicable_lessons(
+        &store,
+        &LessonQuery {
+            symptom_or_query: "WAL busy lock".to_string(),
+            target_scopes: vec!["src/decapod/core/db.rs".to_string()],
+            current_revision: Some("rev-1".to_string()),
+            as_of_epoch_z: Some("2000000000Z".to_string()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let sel_a = lessons_mid
+        .selected
+        .iter()
+        .find(|s| s.entry_id == "L_FB_A")
+        .unwrap();
+    let sel_b = lessons_mid
+        .selected
+        .iter()
+        .find(|s| s.entry_id == "L_FB_B")
+        .unwrap();
+    assert_eq!(sel_a.feedback.helped, 3);
+    assert_eq!(
+        sel_a
+            .feedback
+            .explicit_item_ratings
+            .as_ref()
+            .map(|e| e.helped),
+        Some(2)
+    );
+    assert_eq!(sel_b.feedback.hurt, 1);
+    assert!(sel_a.advisory_only);
+    assert!(!lessons_mid.certifies_new_candidate);
+
+    // 4. Positive control: a second distinct explicitly attributed hurt event on L_FB_B
+    //    triggers negative_retrieval_bias in resolve_context and records hurt=2 in lessons.
+    log_retrieval_feedback(
+        &store,
+        "WAL",
+        &shown,
+        &["L_FB_B".to_string()],
+        "hurt",
+        "manual_feedback",
+    )
+    .unwrap();
+    let ctx_after = resolve_context(&store, temp.path(), Some("WAL"), None, &[], None).unwrap();
+    assert_eq!(ctx_after.records.len(), 1);
+    assert_eq!(ctx_after.records[0].id, "L_FB_A");
+    assert_eq!(ctx_after.excluded.get("negative_retrieval_bias"), Some(&1));
+
+    let lessons_after = resolve_applicable_lessons(
+        &store,
+        &LessonQuery {
+            symptom_or_query: "WAL busy lock".to_string(),
+            target_scopes: vec!["src/decapod/core/db.rs".to_string()],
+            current_revision: Some("rev-1".to_string()),
+            as_of_epoch_z: Some("2000000000Z".to_string()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let sel_b_after = lessons_after
+        .selected
+        .iter()
+        .find(|s| s.entry_id == "L_FB_B")
+        .unwrap();
+    assert_eq!(sel_b_after.feedback.hurt, 2);
+}
+
+#[test]
+fn issue_2493_repeated_scope_variants_legacy_rows_and_path_boundary_control() {
+    let build_and_eval = |scopes: Vec<String>, inject_raw_legacy: bool| {
+        let (_temp, store) = fixture();
+        let measured = EngineeringLessonRecord {
+            schema_version: LESSON_SCHEMA_VERSION.to_string(),
+            provenance_class: LessonProvenanceClass::MeasuredOutcome,
+            symptom_or_requirement:
+                "SQLite busy lock when parallel todo claim and workspace attach contend on decapod.db"
+                    .to_string(),
+            applicability_scope: vec![
+                "src/decapod/core/workspace.rs".to_string(),
+                "sqlite_claim_attach".to_string(),
+            ],
+            negative_scope: vec!["cloud_backend_only".to_string()],
+            failed_alternatives: vec![],
+            accepted_resolution:
+                "Serialize local SQLite todo claim and workspace attach calls per host".to_string(),
+            verification_recipe: None,
+            source_revision: "rev-session-1".to_string(),
+            claim_or_evidence_refs: vec!["claim:sqlite-claim-serialization".to_string()],
+            limits: vec!["Local SQLite only".to_string()],
+            advisory_only: true,
+            old_proof_applies_to_new_candidate: false,
+        };
+        add_engineering_lesson(
+            &store,
+            "L_SQLITE_BUSY_1",
+            "Serialize Local SQLite claim and workspace attach",
+            "commit:a1b2c3d4e5f6",
+            Some("claim:sqlite-claim-serialization"),
+            Some("lesson:sqlite-claim-attach"),
+            "path:src/decapod/core/workspace.rs",
+            "persistent",
+            None,
+            KnowledgeConflictPolicy::Merge,
+            &measured,
+        )
+        .unwrap();
+
+        let ext = EngineeringLessonRecord {
+            schema_version: LESSON_SCHEMA_VERSION.to_string(),
+            provenance_class: LessonProvenanceClass::ExternalReference,
+            symptom_or_requirement: "SQLite WAL busy_timeout behavior under write contention"
+                .to_string(),
+            applicability_scope: scopes,
+            negative_scope: vec![],
+            failed_alternatives: vec![],
+            accepted_resolution:
+                "SQLite WAL still allows only one concurrent writer; coordinate write bursts outside busy_timeout"
+                    .to_string(),
+            verification_recipe: None,
+            source_revision: "ext:sqlite-wal-docs-3.45".to_string(),
+            claim_or_evidence_refs: vec!["url:https://www.sqlite.org/wal.html".to_string()],
+            limits: vec!["External documentation only".to_string()],
+            advisory_only: true,
+            old_proof_applies_to_new_candidate: false,
+        };
+        if inject_raw_legacy {
+            // Simulate a legacy persisted row containing uncanonicalized repeated scopes.
+            let raw_content = format!(
+                "{}{}",
+                LESSON_CONTENT_MARKER,
+                serde_json::to_string(&ext).unwrap()
+            );
+            let db_path = crate::plugins::knowledge::knowledge_db_path(&store.root);
+            let broker = crate::core::broker::DbBroker::new(&store.root);
+            broker
+                .with_conn(&db_path, "fixture", None, "test.legacy_lesson", |conn| {
+                    conn.execute(
+                        "INSERT INTO knowledge(id, title, content, provenance, claim_id, merge_key, dir_path, scope, status, ttl_policy, expires_ts, supersedes_id, created_at, updated_at)
+                         VALUES('L_EXT_SQLITE_WAL', 'SQLite WAL single-writer reference', ?1, 'url:https://www.sqlite.org/wal.html', NULL, '', 'repo', 'repo', 'active', 'persistent', NULL, NULL, '1700000000Z', '1700000000Z')",
+                        params![raw_content],
+                    )?;
+                    Ok(())
+                })
+                .unwrap();
+        } else {
+            add_engineering_lesson(
+                &store,
+                "L_EXT_SQLITE_WAL",
+                "SQLite WAL single-writer reference",
+                "url:https://www.sqlite.org/wal.html",
+                None,
+                None,
+                "repo",
+                "persistent",
+                None,
+                KnowledgeConflictPolicy::Merge,
+                &ext,
+            )
+            .unwrap();
+        }
+
+        // Suffix-only filename control (must NOT match src/decapod/core/workspace.rs).
+        let suffix_only = EngineeringLessonRecord {
+            schema_version: LESSON_SCHEMA_VERSION.to_string(),
+            provenance_class: LessonProvenanceClass::ExternalReference,
+            symptom_or_requirement: "Unrelated frontend layout spacing".to_string(),
+            applicability_scope: vec!["workspace.rs".to_string()],
+            negative_scope: vec![],
+            failed_alternatives: vec![],
+            accepted_resolution: "Keep sidebar width fixed".to_string(),
+            verification_recipe: None,
+            source_revision: "ext:ui-notes".to_string(),
+            claim_or_evidence_refs: vec!["url:https://example.invalid/ui".to_string()],
+            limits: vec!["Suffix-only filename boundary control".to_string()],
+            advisory_only: true,
+            old_proof_applies_to_new_candidate: false,
+        };
+        add_engineering_lesson(
+            &store,
+            "L_SUFFIX_ONLY",
+            "Suffix only filename",
+            "url:https://example.invalid/ui",
+            None,
+            None,
+            "repo",
+            "persistent",
+            None,
+            KnowledgeConflictPolicy::Merge,
+            &suffix_only,
+        )
+        .unwrap();
+
+        let query = |max_results: usize, max_capsule_bytes: usize| LessonQuery {
+            symptom_or_query: "sqlite busy lock concurrent workspace attach".to_string(),
+            target_scopes: vec!["src/decapod/core/workspace.rs".to_string()],
+            current_revision: Some("rev-session-2".to_string()),
+            as_of_epoch_z: Some("2000000000Z".to_string()),
+            max_results,
+            max_capsule_bytes,
+            include_external_advisory: true,
+        };
+        let r8 = resolve_applicable_lessons(&store, &query(8, 8_192)).unwrap();
+        let r1 = resolve_applicable_lessons(&store, &query(1, 8_192)).unwrap();
+        let r_tight = resolve_applicable_lessons(&store, &query(8, 1_500)).unwrap();
+        (r8, r1, r_tight)
+    };
+
+    let (base8, base1, base_tight) =
+        build_and_eval(vec!["src/decapod/core/workspace.rs".to_string()], false);
+    let variants = [
+        (vec!["src/decapod/core/workspace.rs".to_string(); 8], false),
+        (
+            vec![
+                "src/decapod/core/workspace.rs".to_string(),
+                "  src/decapod/core/workspace.rs".to_string(),
+                "src/decapod/core/workspace.rs  ".to_string(),
+                "  src/decapod/core/workspace.rs  ".to_string(),
+                "\tsrc/decapod/core/workspace.rs".to_string(),
+                "src/decapod/core/workspace.rs\t".to_string(),
+                " src/decapod/core/workspace.rs ".to_string(),
+                "src/decapod/core/workspace.rs".to_string(),
+            ],
+            false,
+        ),
+        (
+            vec![
+                "src/decapod/core/workspace.rs".to_string(),
+                "SRC/DECAPOD/CORE/WORKSPACE.RS".to_string(),
+                "Src/Decapod/Core/Workspace.rs".to_string(),
+                "src/DECAPOD/core/workspace.rs".to_string(),
+                "src/decapod/CORE/workspace.rs".to_string(),
+                "src/decapod/core/WORKSPACE.rs".to_string(),
+                "SRC/decapod/core/workspace.RS".to_string(),
+                "src/decapod/core/workspace.rs".to_string(),
+            ],
+            false,
+        ),
+        (
+            vec![
+                "src/decapod/core/workspace.rs".to_string(),
+                "  SRC/DECAPOD/CORE/WORKSPACE.RS  ".to_string(),
+                "src/decapod/core/workspace.rs".to_string(),
+                "Src/Decapod/Core/Workspace.rs".to_string(),
+                "src/decapod/core/workspace.rs ".to_string(),
+                " src/decapod/core/workspace.rs".to_string(),
+                "SRC/DECAPOD/CORE/WORKSPACE.RS".to_string(),
+                "src/decapod/core/workspace.rs".to_string(),
+            ],
+            true,
+        ),
+    ];
+
+    // Verify baseline expectations + suffix-only boundary control.
+    assert_eq!(base8.selected.len(), 2);
+    assert_eq!(base8.selected[0].entry_id, "L_SQLITE_BUSY_1");
+    assert_eq!(base8.selected[0].relevance_score, 33);
+    assert_eq!(base8.selected[1].entry_id, "L_EXT_SQLITE_WAL");
+    assert_eq!(base8.selected[1].relevance_score, 18);
+    assert!(
+        base8
+            .excluded_or_omitted
+            .iter()
+            .any(|o| o.entry_id == "L_SUFFIX_ONLY"),
+        "suffix-only filename must not match full path without term overlap"
+    );
+    assert!(!base8.selected.iter().any(|s| s.entry_id == "L_SUFFIX_ONLY"));
+    assert_eq!(base1.selected.len(), 1);
+    assert_eq!(base1.conflicts.len(), 1);
+    assert_eq!(base_tight.conflicts.len(), 1);
+
+    // Every repeated-scope variant (exact, whitespace, case, and legacy raw SQL) must match baseline identically.
+    for (scopes, legacy) in variants {
+        let (v8, v1, v_tight) = build_and_eval(scopes, legacy);
+        assert_eq!(v8.selected, base8.selected);
+        assert_eq!(v8.conflicts, base8.conflicts);
+        assert_eq!(v8.excluded_or_omitted, base8.excluded_or_omitted);
+        assert_eq!(v1.selected, base1.selected);
+        assert_eq!(v1.conflicts, base1.conflicts);
+        assert_eq!(v_tight.selected, base_tight.selected);
+        assert_eq!(v_tight.conflicts, base_tight.conflicts);
+        let serialized_tight = serde_json::to_vec(&v_tight).unwrap().len();
+        assert!(serialized_tight <= 1_500);
+    }
+
+    // Valid directory prefix scope ("src/decapod/core") still matches "src/decapod/core/workspace.rs".
+    let (_t_dir, dir_store) = fixture();
+    let dir_lesson = EngineeringLessonRecord {
+        schema_version: LESSON_SCHEMA_VERSION.to_string(),
+        provenance_class: LessonProvenanceClass::MeasuredOutcome,
+        symptom_or_requirement: "Directory scoped lock protocol".to_string(),
+        applicability_scope: vec!["src/decapod/core".to_string()],
+        negative_scope: vec![],
+        failed_alternatives: vec![],
+        accepted_resolution: "Use bounded storage locks".to_string(),
+        verification_recipe: None,
+        source_revision: "rev-dir".to_string(),
+        claim_or_evidence_refs: vec!["claim:dir-lock".to_string()],
+        limits: vec!["Core directory only".to_string()],
+        advisory_only: true,
+        old_proof_applies_to_new_candidate: false,
+    };
+    add_engineering_lesson(
+        &dir_store,
+        "L_DIR_PREFIX",
+        "Core lock protocol",
+        "commit:deadbeef1234",
+        None,
+        None,
+        "repo",
+        "persistent",
+        None,
+        KnowledgeConflictPolicy::Merge,
+        &dir_lesson,
+    )
+    .unwrap();
+    let dir_res = resolve_applicable_lessons(
+        &dir_store,
+        &LessonQuery {
+            symptom_or_query: "unrelated symptom".to_string(),
+            target_scopes: vec!["src/decapod/core/workspace.rs".to_string()],
+            current_revision: Some("rev-dir".to_string()),
+            as_of_epoch_z: Some("2000000000Z".to_string()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(dir_res.selected.len(), 1);
+    assert_eq!(dir_res.selected[0].entry_id, "L_DIR_PREFIX");
+}
+
+#[test]
+fn issue_2493_bounded_response_controls_policy_non_veto_and_order_invariance() {
+    let make_lesson =
+        |class: LessonProvenanceClass, scope: &str, resolution: &str, advisory_only: bool| {
+            EngineeringLessonRecord {
+                schema_version: LESSON_SCHEMA_VERSION.to_string(),
+                provenance_class: class,
+                symptom_or_requirement: "SQLite busy contention handling".to_string(),
+                applicability_scope: vec![scope.to_string()],
+                negative_scope: vec![],
+                failed_alternatives: vec![],
+                accepted_resolution: resolution.to_string(),
+                verification_recipe: None,
+                source_revision: "rev-1".to_string(),
+                claim_or_evidence_refs: vec!["claim:c1".to_string()],
+                limits: vec!["Local SQLite only".to_string()],
+                advisory_only,
+                old_proof_applies_to_new_candidate: false,
+            }
+        };
+
+    // 1. Ultra-tiny byte budget with 25 omitted entries bounds ACTUAL serialized JSON size
+    //    and caps excluded_or_omitted cleanly while disclosing coverage_incomplete.
+    let (_t_tiny, tiny_store) = fixture();
+    for i in 0..25 {
+        let id = format!("L_UNRELATED_{i:02}");
+        let title = format!(
+            "Very long unrelated lesson title number {i:02} with extra diagnostic words to test bounding"
+        );
+        let mut rec = make_lesson(
+            LessonProvenanceClass::MeasuredOutcome,
+            &format!("docs/unrelated_{i:02}.md"),
+            &format!("Keep unrelated doc {i:02} tidy"),
+            true,
+        );
+        rec.symptom_or_requirement = format!("CSS grid spacing layout on page {i:02}");
+        add_engineering_lesson(
+            &tiny_store,
+            &id,
+            &title,
+            "commit:111122223333",
+            None,
+            None,
+            "repo",
+            "persistent",
+            None,
+            KnowledgeConflictPolicy::Merge,
+            &rec,
+        )
+        .unwrap();
+    }
+    add_engineering_lesson(
+        &tiny_store,
+        "L_CONFLICT_A",
+        "Conflict A",
+        "commit:aaaaaaaa1111",
+        None,
+        None,
+        "repo",
+        "persistent",
+        None,
+        KnowledgeConflictPolicy::Merge,
+        &make_lesson(
+            LessonProvenanceClass::MeasuredOutcome,
+            "src/decapod/core/workspace.rs",
+            "Serialize writes per host",
+            true,
+        ),
+    )
+    .unwrap();
+    add_engineering_lesson(
+        &tiny_store,
+        "L_CONFLICT_B",
+        "Conflict B",
+        "url:https://www.sqlite.org/wal.html",
+        None,
+        None,
+        "repo",
+        "persistent",
+        None,
+        KnowledgeConflictPolicy::Merge,
+        &make_lesson(
+            LessonProvenanceClass::ExternalReference,
+            "src/decapod/core/workspace.rs",
+            "Increase busy_timeout only",
+            true,
+        ),
+    )
+    .unwrap();
+
+    let tiny_res = resolve_applicable_lessons(
+        &tiny_store,
+        &LessonQuery {
+            symptom_or_query: "SQLite busy contention".to_string(),
+            target_scopes: vec!["src/decapod/core/workspace.rs".to_string()],
+            current_revision: Some("rev-1".to_string()),
+            as_of_epoch_z: Some("2000000000Z".to_string()),
+            max_results: 8,
+            max_capsule_bytes: 700,
+            include_external_advisory: true,
+        },
+    )
+    .unwrap();
+    let actual_bytes = serde_json::to_vec(&tiny_res).unwrap().len();
+    assert!(
+        actual_bytes <= 700,
+        "serialized response ({actual_bytes} bytes) exceeded max_capsule_bytes=700"
+    );
+    assert_eq!(tiny_res.metrics.capsule_bytes, actual_bytes);
+    assert!(tiny_res.metrics.coverage_incomplete);
+    assert!(tiny_res.metrics.omissions_truncated);
+    assert!(tiny_res.excluded_or_omitted.len() <= 16);
+    assert!(tiny_res.metrics.omitted_count >= 25);
+    assert_eq!(
+        tiny_res.conflicts.len(),
+        1,
+        "compact pre-truncation conflict warning still fits within 700B budget"
+    );
+
+    // 2. Opt-out control: include_external_advisory = false removes external conflict.
+    let opt_out = resolve_applicable_lessons(
+        &tiny_store,
+        &LessonQuery {
+            symptom_or_query: "SQLite busy contention".to_string(),
+            target_scopes: vec!["src/decapod/core/workspace.rs".to_string()],
+            current_revision: Some("rev-1".to_string()),
+            as_of_epoch_z: Some("2000000000Z".to_string()),
+            max_results: 8,
+            max_capsule_bytes: 8_192,
+            include_external_advisory: false,
+        },
+    )
+    .unwrap();
+    assert!(opt_out.conflicts.is_empty());
+    assert_eq!(opt_out.selected.len(), 1);
+    assert_eq!(opt_out.selected[0].entry_id, "L_CONFLICT_A");
+
+    // 3. Explicit supersession clears conflict.
+    let superseded_content = format!(
+        "{}{}",
+        LESSON_CONTENT_MARKER,
+        serde_json::to_string(&make_lesson(
+            LessonProvenanceClass::MeasuredOutcome,
+            "src/decapod/core/workspace.rs",
+            "Serialize writes per host",
+            true,
+        ))
+        .unwrap()
+    );
+    supersede_knowledge(
+        &tiny_store,
+        AddKnowledgeParams {
+            id: "L_CONFLICT_B_SUP",
+            title: "Superseded conflict B",
+            content: &superseded_content,
+            provenance: "commit:bbbbbbbb2222",
+            claim_id: None,
+            merge_key: None,
+            conflict_policy: KnowledgeConflictPolicy::Merge,
+            status: "active",
+            ttl_policy: "persistent",
+            expires_ts: None,
+        },
+        "root",
+        "L_CONFLICT_B",
+    )
+    .unwrap();
+    let after_sup = resolve_applicable_lessons(
+        &tiny_store,
+        &LessonQuery {
+            symptom_or_query: "SQLite busy contention".to_string(),
+            target_scopes: vec!["src/decapod/core/workspace.rs".to_string()],
+            current_revision: Some("rev-1".to_string()),
+            as_of_epoch_z: Some("2000000000Z".to_string()),
+            max_results: 8,
+            max_capsule_bytes: 8_192,
+            include_external_advisory: true,
+        },
+    )
+    .unwrap();
+    assert!(
+        after_sup.conflicts.is_empty(),
+        "explicit supersession to matching resolution must clear conflict: {:?}",
+        after_sup.conflicts
+    );
+
+    // 4. ApprovedPolicy non-veto: advisory disagreement must NOT veto binding ApprovedPolicy.
+    let (_t_pol, pol_store) = fixture();
+    add_engineering_lesson(
+        &pol_store,
+        "L_POLICY_BINDING",
+        "Binding WAL policy",
+        "commit:999900001111",
+        Some("claim:policy-wal"),
+        None,
+        "repo",
+        "persistent",
+        None,
+        KnowledgeConflictPolicy::Merge,
+        &make_lesson(
+            LessonProvenanceClass::ApprovedPolicy,
+            "src/decapod/core/workspace.rs",
+            "Enforce serialized write custody",
+            false,
+        ),
+    )
+    .unwrap();
+    add_engineering_lesson(
+        &pol_store,
+        "L_ADV_DISSENT",
+        "Advisory dissent",
+        "url:https://www.sqlite.org/wal.html",
+        None,
+        None,
+        "repo",
+        "persistent",
+        None,
+        KnowledgeConflictPolicy::Merge,
+        &make_lesson(
+            LessonProvenanceClass::ExternalReference,
+            "src/decapod/core/workspace.rs",
+            "Use optimistic parallel writes",
+            true,
+        ),
+    )
+    .unwrap();
+    let pol_res = resolve_applicable_lessons(
+        &pol_store,
+        &LessonQuery {
+            symptom_or_query: "SQLite busy contention".to_string(),
+            target_scopes: vec!["src/decapod/core/workspace.rs".to_string()],
+            current_revision: Some("rev-1".to_string()),
+            as_of_epoch_z: Some("2000000000Z".to_string()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(pol_res.selected[0].entry_id, "L_POLICY_BINDING");
+    assert!(!pol_res.selected[0].advisory_only);
+    assert!(
+        pol_res.conflicts.is_empty(),
+        "advisory disagreement must not veto binding ApprovedPolicy: {:?}",
+        pol_res.conflicts
+    );
+
+    // 5. Insertion-order invariance (forward vs reversed insertion order).
+    let run_order = |reverse: bool| {
+        let (_t, st) = fixture();
+        let mut items = vec![
+            (
+                "L_ORD_1",
+                "First WAL note",
+                "commit:111100001111",
+                make_lesson(
+                    LessonProvenanceClass::MeasuredOutcome,
+                    "src/decapod/core/workspace.rs",
+                    "Resolution alpha",
+                    true,
+                ),
+            ),
+            (
+                "L_ORD_2",
+                "Second WAL note",
+                "url:https://www.sqlite.org/wal.html",
+                make_lesson(
+                    LessonProvenanceClass::ExternalReference,
+                    "src/decapod/core/workspace.rs",
+                    "Resolution beta",
+                    true,
+                ),
+            ),
+            (
+                "L_ORD_3",
+                "Third unrelated note",
+                "commit:333300003333",
+                make_lesson(
+                    LessonProvenanceClass::PriorTaskCorrection,
+                    "docs/other.md",
+                    "Resolution gamma",
+                    true,
+                ),
+            ),
+        ];
+        if reverse {
+            items.reverse();
+        }
+        for (id, title, prov, rec) in items {
+            add_engineering_lesson(
+                &st,
+                id,
+                title,
+                prov,
+                None,
+                None,
+                "repo",
+                "persistent",
+                None,
+                KnowledgeConflictPolicy::Merge,
+                &rec,
+            )
+            .unwrap();
+        }
+        let mut res = resolve_applicable_lessons(
+            &st,
+            &LessonQuery {
+                symptom_or_query: "SQLite busy contention".to_string(),
+                target_scopes: vec!["src/decapod/core/workspace.rs".to_string()],
+                current_revision: Some("rev-1".to_string()),
+                as_of_epoch_z: Some("2000000000Z".to_string()),
+                max_results: 1,
+                max_capsule_bytes: 4_096,
+                include_external_advisory: true,
+            },
+        )
+        .unwrap();
+        res.metrics.retrieval_latency_us = 0;
+        res
+    };
+    let fwd = run_order(false);
+    let rev = run_order(true);
+    assert_eq!(fwd.selected, rev.selected);
+    assert_eq!(fwd.conflicts, rev.conflicts);
+    assert_eq!(fwd.excluded_or_omitted, rev.excluded_or_omitted);
+    assert_eq!(fwd.metrics.selected_count, rev.metrics.selected_count);
+    assert_eq!(fwd.metrics.omitted_count, rev.metrics.omitted_count);
+    assert_eq!(fwd.metrics.conflict_count, rev.metrics.conflict_count);
+    assert_eq!(
+        fwd.metrics.coverage_incomplete,
+        rev.metrics.coverage_incomplete
+    );
+}

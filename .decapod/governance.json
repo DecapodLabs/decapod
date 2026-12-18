@@ -1244,6 +1244,11 @@
       "id": "chk_fix_cloud_client_2499_2041",
       "summary": "Preserve #2499 strict DPoP cold-start enrollment when DECAPOD_CLOUD_AUTH_SCHEME=bearer is set on requires_request_proof connector alongside #2041",
       "input_digest": "sha256:cb741138a8caa76bf3657a99153af9830850b2147bbc27af26ecbbcbe7804b33"
+    },
+    {
+      "id": "chk_reconcile_pr2501_2d7c892",
+      "summary": "Reconcile origin/master 2d7c89260 (PR #2501) cleanly into consolidated PR #2531",
+      "input_digest": "sha256:9a61a183f3d6cc507e845059431de0c03b98b82c6816da4f329a6abda27dff2b"
     }
   ],
   "intents": {

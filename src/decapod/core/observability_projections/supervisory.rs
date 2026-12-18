@@ -489,6 +489,11 @@ pub struct SupervisoryReentryProjection {
     #[serde(default)]
     pub autonomous_progress: AutonomousProgressReport,
     pub epistemic_summary: SupervisoryEpistemicSummary,
+    /// Smallest actionable discrepancy plus canonical source reference (#2494),
+    /// deterministically derived from proof applicability deltas, superseded
+    /// decisions, or epistemic unknowns to drive bounded self-correction.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub smallest_actionable_discrepancy: Option<SupervisoryStatement>,
 }
 
 /// P0 #1949/#2294 hygiene predicate: returns true if a candidate text contains
@@ -2237,6 +2242,179 @@ pub fn project_supervisory_reentry(
             });
         }
 
+        // #2492: Evaluate trajectory dependent proof bindings & open defects even at unchanged HEAD
+        // so missing coverage, conflicting revisions, material drift, or cross-obligation defects
+        // withhold current credit in supervisory re-entry.
+        let current_trajectory: Option<crate::core::trajectory::TrajectoryArtifact> = current_doc
+            .as_ref()
+            .and_then(|d| d.sections.get("trajectory"))
+            .or_else(|| {
+                current_raw_gov
+                    .as_ref()
+                    .and_then(|v| v.pointer("/sections/trajectory"))
+            })
+            .and_then(|v| serde_json::from_value(v.clone()).ok());
+        if let Some(ref traj) = current_trajectory
+            && (!traj.dependent_proofs.is_empty() || !traj.defect_dispositions.is_empty())
+        {
+            let mut dep_revisions: Vec<crate::core::obligation_ledger::CurrentDependencyRevision> =
+                Vec::new();
+            let mut obl_deps: BTreeMap<String, Vec<String>> = BTreeMap::new();
+            if !is_cloud && let Ok(Some(conn)) = open_sqlite_readonly(data_root) {
+                let adopted = crate::plugins::decide::read_adopted_decisions_readonly(&conn, None);
+                let mut active_by_id_count: BTreeMap<String, usize> = BTreeMap::new();
+                for rec in &adopted {
+                    if rec.effective_status == crate::plugins::decide::AdoptedDecisionStatus::Active
+                    {
+                        *active_by_id_count
+                            .entry(rec.account.decision_id.clone())
+                            .or_insert(0) += 1;
+                    }
+                }
+                for rec in &adopted {
+                    if rec.effective_status == crate::plugins::decide::AdoptedDecisionStatus::Active
+                    {
+                        let rev = crate::core::obligation_ledger::CurrentDependencyRevision {
+                            dependency_id: format!(
+                                "decision:{}@{}",
+                                rec.account.decision_id, rec.account.scope
+                            ),
+                            current_revision: rec.account.decision_version.clone(),
+                            current_digest: rec.account.decision_digest.clone(),
+                            change_reason: Some(
+                                crate::core::obligation_ledger::InvalidationReason::DependencyRevisionChanged,
+                            ),
+                            upstream_satisfied: true,
+                        };
+                        dep_revisions.push(rev);
+                        if active_by_id_count
+                            .get(&rec.account.decision_id)
+                            .copied()
+                            .unwrap_or(0)
+                            == 1
+                        {
+                            dep_revisions.push(
+                                crate::core::obligation_ledger::CurrentDependencyRevision {
+                                    dependency_id: format!("decision:{}", rec.account.decision_id),
+                                    current_revision: rec.account.decision_version.clone(),
+                                    current_digest: rec.account.decision_digest.clone(),
+                                    change_reason: Some(
+                                        crate::core::obligation_ledger::InvalidationReason::DependencyRevisionChanged,
+                                    ),
+                                    upstream_satisfied: true,
+                                },
+                            );
+                        }
+                    }
+                }
+                if let Ok(mut stmt) = conn.prepare(
+                    "SELECT from_id, to_id FROM obligation_edges WHERE kind = 'depends_on' ORDER BY from_id ASC, to_id ASC LIMIT ?1",
+                ) && let Ok(rows) = stmt.query_map([MAX_SCANNED_ROWS], |r| {
+                    Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+                }) {
+                    for (from_id, to_id) in rows.flatten() {
+                        obl_deps.entry(from_id).or_default().push(to_id);
+                    }
+                }
+            }
+
+            let mut combined_defects = current_plan
+                .as_ref()
+                .map(|p| p.defect_dispositions.clone())
+                .unwrap_or_default();
+            combined_defects.extend(traj.defect_dispositions.iter().cloned());
+
+            let bound_commits: BTreeMap<&str, &str> = traj
+                .dependent_proofs
+                .iter()
+                .map(|p| (p.proof_id.as_str(), p.candidate_revision.as_str()))
+                .collect();
+
+            let dep_report = crate::core::obligation_ledger::evaluate_dependent_proof_invalidation(
+                head_commit.as_deref().unwrap_or(""),
+                &obl_deps,
+                &dep_revisions,
+                &combined_defects,
+                &traj.dependent_proofs,
+            );
+            for inv in dep_report.invalidated_proofs {
+                let is_unknown_coverage = inv.invalidating_dependencies.iter().any(|d| {
+                    matches!(
+                        d.disposition,
+                        crate::core::obligation_ledger::DependencyDriftDisposition::MissingDependencyCoverage
+                            | crate::core::obligation_ledger::DependencyDriftDisposition::ConflictingDependencyRevision
+                    )
+                });
+                let current_applicability = if is_unknown_coverage {
+                    ProofApplicability::Unknown
+                } else {
+                    ProofApplicability::Stale
+                };
+                let summary_parts: Vec<String> = inv
+                    .invalidating_dependencies
+                    .iter()
+                    .map(|d| {
+                        format!(
+                            "{}:{:?}(bound={}->current={})",
+                            d.dependency_id, d.disposition, d.bound_revision, d.current_revision
+                        )
+                    })
+                    .collect();
+                let reason = format!(
+                    "dependent_proof_credit_withheld({})",
+                    summary_parts.join("; ")
+                );
+                let bound_commit = bound_commits
+                    .get(inv.proof_id.as_str())
+                    .map(|s| (*s).to_string());
+                sql_facts.proof_changes.push(ProofApplicabilityDelta {
+                    subject_kind: "dependent_proof".to_string(),
+                    subject_id: inv.proof_id.clone(),
+                    claim_id: Some(inv.obligation_id.clone()),
+                    previous_applicability: Some(ProofApplicability::Proven),
+                    current_applicability,
+                    invalidated_or_stale: true,
+                    reason: reason.clone(),
+                    evidence_ref: if inv.preserved_historical_evidence_ref.trim().is_empty() {
+                        ".decapod/governance.json#/sections/trajectory/dependent_proofs".to_string()
+                    } else {
+                        inv.preserved_historical_evidence_ref.clone()
+                    },
+                    bound_commit,
+                    current_head: head_commit.clone(),
+                });
+                sql_facts.non_human.stale_or_failed_evidence_count += 1;
+                let stmt = SupervisoryStatement {
+                    code: if is_unknown_coverage {
+                        "dependent_proof_coverage_unknown_or_conflicting".to_string()
+                    } else {
+                        "dependent_proof_invalidated".to_string()
+                    },
+                    summary: format!(
+                        "Dependent proof '{}' for obligation '{}' cannot retain current credit: {}",
+                        inv.proof_id, inv.obligation_id, reason
+                    ),
+                    source_ref: ".decapod/governance.json#/sections/trajectory/dependent_proofs"
+                        .to_string(),
+                    relation_basis: if is_unknown_coverage {
+                        RelationBasis::Unknown
+                    } else {
+                        RelationBasis::RecordedCausalOrContract
+                    },
+                    epistemic_class: if is_unknown_coverage {
+                        EpistemicClass::Unknown
+                    } else {
+                        EpistemicClass::ObservedRecordedFact
+                    },
+                };
+                if is_unknown_coverage {
+                    epistemic.unknowns.push(stmt);
+                } else {
+                    epistemic.observed_recorded_facts.push(stmt);
+                }
+            }
+        }
+
         // 4. Classify tasks for non-human summary and collect governance human dependencies.
         let tasks_outcome = read_tasks_readonly_for_backend(root, data_root, is_cloud, 512);
         classify_tasks_for_summary(&tasks_outcome.tasks, &mut sql_facts.non_human);
@@ -2390,7 +2568,7 @@ pub fn project_supervisory_reentry(
         &snapshot.repository.repo_id,
     );
 
-    Ok(SupervisoryReentryProjection {
+    let mut projection = SupervisoryReentryProjection {
         schema_version: OBSERVE_SCHEMA_VERSION.to_string(),
         projection_schema_version: SUPERVISORY_SCHEMA_VERSION.to_string(),
         read_only: true,
@@ -2410,7 +2588,10 @@ pub fn project_supervisory_reentry(
         non_human_work_summary: mid.non_human,
         autonomous_progress,
         epistemic_summary: epistemic,
-    })
+        smallest_actionable_discrepancy: None,
+    };
+    projection.smallest_actionable_discrepancy = smallest_actionable_discrepancy(&projection);
+    Ok(projection)
 }
 
 /// Classify a candidate dependency under the 2026-12-10 #2054/#2294/#1949 controlling
@@ -2570,8 +2751,72 @@ pub fn build_autonomous_progress_report(
     }
 }
 
+/// Return the single smallest actionable discrepancy plus its canonical source reference
+/// from a read-only [`SupervisoryReentryProjection`] to drive bounded self-correction (#2494).
+pub fn smallest_actionable_discrepancy(
+    proj: &SupervisoryReentryProjection,
+) -> Option<SupervisoryStatement> {
+    // 1. Prioritize invalidated/failed/stale/unknown proof applicability deltas deterministically.
+    let best_proof = proj
+        .assumption_proof_delta
+        .proof_changes
+        .iter()
+        .filter(|p| p.invalidated_or_stale)
+        .min_by_key(|p| {
+            let sev = match p.current_applicability {
+                ProofApplicability::Failed => 0u8,
+                ProofApplicability::Stale => 1u8,
+                ProofApplicability::Unknown => 2u8,
+                _ => 3u8,
+            };
+            (sev, p.subject_kind.clone(), p.subject_id.clone())
+        });
+    if let Some(p) = best_proof {
+        return Some(SupervisoryStatement {
+            code: format!("proof_discrepancy:{}", p.subject_kind),
+            summary: format!("{} ({}): {}", p.subject_id, p.subject_kind, p.reason),
+            source_ref: p.evidence_ref.clone(),
+            relation_basis: if p.current_applicability == ProofApplicability::Unknown {
+                RelationBasis::Unknown
+            } else {
+                RelationBasis::RecordedCausalOrContract
+            },
+            epistemic_class: if p.current_applicability == ProofApplicability::Unknown {
+                EpistemicClass::Unknown
+            } else {
+                EpistemicClass::ObservedRecordedFact
+            },
+        });
+    }
+
+    // 2. Otherwise check superseded material decisions whose evidence is not currently proven.
+    if let Some(dec) = proj
+        .material_decisions
+        .iter()
+        .find(|d| d.superseded && d.evidence_applicability != ProofApplicability::Proven)
+    {
+        return Some(SupervisoryStatement {
+            code: "decision_superseded_reassessment".to_string(),
+            summary: format!(
+                "Decision '{}' superseded by {:?}; dependent work requires reassessment.",
+                dec.decision_id, dec.superseded_by
+            ),
+            source_ref: dec
+                .source_refs
+                .first()
+                .cloned()
+                .unwrap_or_else(|| format!("sqlite:decisions/{}", dec.decision_id)),
+            relation_basis: dec.relation_basis,
+            epistemic_class: dec.epistemic_class,
+        });
+    }
+
+    // 3. Fallback to first recorded epistemic unknown.
+    proj.epistemic_summary.unknowns.first().cloned()
+}
+
 pub fn render_supervisory_human(proj: &SupervisoryReentryProjection) -> String {
-    format!(
+    let mut out = format!(
         "Decapod Supervisory Re-entry ({})\n  snapshot_id: {} (consistent={})\n  baseline: status={:?} completeness={:?} observation_baseline_only={}\n  decisions: {}/{} | assumptions: {} | proof_changes: {} | actionable_human_dependencies: {}/{}\n  non_human_work: autonomous={} blocked_work={} stale_proof={} suppressed_admin={}\n  autonomous_progress: resolvable={} proof_pending={} rejected_invalid={} external_prereqs={} verified={} filtered_ceremonies={}\n  epistemic: facts={} rationales={} consequences={} unknowns={}\n",
         proj.schema_version,
         proj.snapshot.snapshot_id,
@@ -2602,7 +2847,14 @@ pub fn render_supervisory_human(proj: &SupervisoryReentryProjection) -> String {
             .supported_potential_consequences
             .len(),
         proj.epistemic_summary.unknowns.len(),
-    )
+    );
+    if let Some(ref disc) = proj.smallest_actionable_discrepancy {
+        out.push_str(&format!(
+            "  smallest_actionable_discrepancy: [{}] {} ({})\n",
+            disc.code, disc.summary, disc.source_ref
+        ));
+    }
+    out
 }
 
 #[cfg(test)]
