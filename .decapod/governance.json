@@ -1353,6 +1353,15 @@
       "proof_refs": [
         "review-spec bound for ARCHITECTURE.md, INTERFACES.md, OPERATIONS.md, SECURITY.md"
       ]
+    },
+    {
+      "id": "cp-bazel-lockfile-for-cargo-include",
+      "summary": "Update MODULE.bazel.lock via bazel mod deps --lockfile_mode=update for Cargo.toml [package].include and reconcile reviewed_sources_digest.",
+      "input_digest": "sha256:cc00d336646cc6e5ee7809ce02a2179c2452f11f57de327cf71c34ec11e7dace",
+      "proof_refs": [
+        "bazel mod deps --lockfile_mode=update (1 line updated in MODULE.bazel.lock)",
+        "reviewed_sources_digest sha256:c3a65574e03eea7e0e12d45a30e4a428dbf8f8569d5439db1ca58d646c80ef92"
+      ]
     }
   ],
   "intents": {
