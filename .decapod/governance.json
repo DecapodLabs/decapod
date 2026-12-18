@@ -1136,6 +1136,11 @@
       "id": "chk-collapse-10-2512",
       "summary": "Merge PR #2512: feat(cloud) credential-gated Cloud E2E smoke check and zero-SQLite verifier (#2037)",
       "input_digest": "sha256:38c04c527ead6073fce773a53a9360cdca9330f9f23fd8d3c8597c40f9ea02e4"
+    },
+    {
+      "id": "chk-collapse-11-2513",
+      "summary": "Merge PR #2513: feat(cloud) source-bound Cloud routing 1:1 parity matrix and Supabase conformance (#1369)",
+      "input_digest": "sha256:2f5710e7d2593ae75c3e33578f5cc38e74dc3aa853c581025b59d4bee820a86f"
     }
   ],
   "intents": {

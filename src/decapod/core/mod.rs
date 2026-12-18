@@ -34,6 +34,7 @@ pub mod cloud_parity_matrix;
 #[cfg(feature = "supabase-cloud")]
 pub mod cloud_project;
 pub mod cloud_proof;
+pub mod cloud_routing_conformance;
 pub mod cloud_session;
 pub mod cloud_todo_operation;
 pub mod cloud_workspace;
