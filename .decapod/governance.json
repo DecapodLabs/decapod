@@ -1126,6 +1126,11 @@
       "id": "chk-collapse-08-2509",
       "summary": "Merge PR #2509: feat(cloud) zero-setup authorized contributor clone-and-prompt discovery (#1896)",
       "input_digest": "sha256:0b44fc384a43c7ca4cc901c4158a01a090439b956b9c4057dc82df71724d984f"
+    },
+    {
+      "id": "chk-collapse-09-2511",
+      "summary": "Merge PR #2511: feat(cloud) tenancy parity convergence proofs (#1895)",
+      "input_digest": "sha256:851e03c694f0c6bcfa14f3f1c4c546be76864b97111e927d6156f1ade6c8ca8b"
     }
   ],
   "intents": {
