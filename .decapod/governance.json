@@ -1190,6 +1190,11 @@
       "id": "ckpt-agent-routing-2567-merge-f1b874ad0",
       "summary": "Reconcile origin/master f1b874ad0 (v0.196.0) and refresh managed spec projections",
       "input_digest": "sha256:176143e849a8e2b1b6dfe3f4c0b0a21fafe5fefdd492f6d01ddc7026c902efc3"
+    },
+    {
+      "id": "ckpt-agent-routing-2567-rebind-f1b874ad0",
+      "summary": "Rebind canonical spec reviews against origin/master f1b874ad0 (v0.196.0)",
+      "input_digest": "sha256:1a1ac73e2cf78ce5e2b7eb51b2dd3870d59ce29a515508efbe53239d03df6eea"
     }
   ],
   "intents": {
@@ -1234,33 +1239,33 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented AgentConfig/AgentRoutingConfig/AgentRouteTarget schema, strict validation, and docs_cli.rs parity for #2567",
-          "reviewed_code_fingerprint": "d8687143e53775bbdcc1b539549b74dbdd272ce3464d04bd5bb9ad43426f0bce",
-          "reviewed_diff_fingerprint": "5872344d638ad1dcbcfeb039af7d4bb0a607ab97723ce3e72b5493d3f1b6a1f9",
-          "spec_material_hash": "cfbdc689d440ed72df7b494df6d6c26c786d898c95b7f2cfdf8e4f30daac0d42"
+          "reviewed_code_fingerprint": "d5299b3110b7f26166b7825178df089a0fa05d90fb0fe079d269b901caa51962",
+          "reviewed_diff_fingerprint": "53369e958131438bff924144355a88c0f9eb82220c23c603613a1dcbfe08b7b3",
+          "spec_material_hash": "3d0803125e606161d9a3f89af6fca05e433a362695f6704505c66e8f60bc9a51"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented [agent.routing] config schema, harness slug validation, and INVALID_CONFIG_SCHEMA contracts for #2567",
-          "reviewed_code_fingerprint": "d8687143e53775bbdcc1b539549b74dbdd272ce3464d04bd5bb9ad43426f0bce",
-          "reviewed_diff_fingerprint": "5872344d638ad1dcbcfeb039af7d4bb0a607ab97723ce3e72b5493d3f1b6a1f9",
-          "spec_material_hash": "7bbaac11273c3c1e335d3b4a4e26fc2b419637f38c4e866576b403a3057667be"
+          "reviewed_code_fingerprint": "d5299b3110b7f26166b7825178df089a0fa05d90fb0fe079d269b901caa51962",
+          "reviewed_diff_fingerprint": "53369e958131438bff924144355a88c0f9eb82220c23c603613a1dcbfe08b7b3",
+          "spec_material_hash": "180700d472f82bf02bbfd537f91ceb848a8cc34c3dbddb5115ad77dcb2b7a3a1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Optional [agent.routing] config schema introduces no runtime operations or deployment changes",
-          "reviewed_code_fingerprint": "d8687143e53775bbdcc1b539549b74dbdd272ce3464d04bd5bb9ad43426f0bce",
-          "reviewed_diff_fingerprint": "5872344d638ad1dcbcfeb039af7d4bb0a607ab97723ce3e72b5493d3f1b6a1f9",
-          "spec_material_hash": "b9e160d25cb3c2584e50a222e3af24c54f92a26fe671fa0d5818ab5336c95eed"
+          "reviewed_code_fingerprint": "d5299b3110b7f26166b7825178df089a0fa05d90fb0fe079d269b901caa51962",
+          "reviewed_diff_fingerprint": "53369e958131438bff924144355a88c0f9eb82220c23c603613a1dcbfe08b7b3",
+          "spec_material_hash": "082576f75a9f2b2573c6fe4f126ed0e49398fdcf0655a1e8410d3a2f947a3b15"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Optional [agent.routing] preferences carry no credentials or authority grants and remain fail-closed via deny_unknown_fields",
-          "reviewed_code_fingerprint": "d8687143e53775bbdcc1b539549b74dbdd272ce3464d04bd5bb9ad43426f0bce",
-          "reviewed_diff_fingerprint": "5872344d638ad1dcbcfeb039af7d4bb0a607ab97723ce3e72b5493d3f1b6a1f9",
-          "spec_material_hash": "83b3f506ee736764cc3bdcd3c11e91abecdf74e0a917f25dbab3ff07639ded57"
+          "reviewed_code_fingerprint": "d5299b3110b7f26166b7825178df089a0fa05d90fb0fe079d269b901caa51962",
+          "reviewed_diff_fingerprint": "53369e958131438bff924144355a88c0f9eb82220c23c603613a1dcbfe08b7b3",
+          "spec_material_hash": "c9b73836cf385c4f663a2349e4c8ede18fb0d4d139650eca296fca4adf74f215"
         }
       ],
       "state": "APPROVED",
@@ -1271,7 +1276,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797632874Z"
+      "updated_at": "1797637657Z"
     },
     "trajectory": {
       "active_boundaries": [
