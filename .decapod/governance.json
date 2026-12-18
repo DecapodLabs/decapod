@@ -1111,6 +1111,11 @@
       "id": "chk-collapse-05-2506",
       "summary": "Merge PR #2506: fix(ci) require full GitHub Actions verdict before source merge (#2248)",
       "input_digest": "sha256:f58491a6fe180018df6c0165c73a55f0e8e656a673903a3a0b4bb5f3c987a541"
+    },
+    {
+      "id": "chk-collapse-06-2507",
+      "summary": "Merge PR #2507: feat(cloud) backend selection continuity and provenance-bound idempotent cutover (#2176)",
+      "input_digest": "sha256:84e49bb2c0594005bab0465f80d6d977835319ef2c686cdbc1af208d48a431d8"
     }
   ],
   "intents": {
