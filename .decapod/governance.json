@@ -1219,6 +1219,11 @@
       "id": "chk_reconcile_v01942_39eb5e3",
       "summary": "Reconcile origin/master 39eb5e312 (chore: release v0.194.2) cleanly into collapsed 20-PR branch",
       "input_digest": "sha256:b8ba612bd530d4eca053026f115f3176ed8759a726b322a87a4d285444315ef9"
+    },
+    {
+      "id": "chk_v01942_projections_and_spec_reviews",
+      "summary": "Refresh v0.194.2 managed projections and rebind canonical living-spec reviews after origin/master v0.194.2 merge",
+      "input_digest": "sha256:72b6f097647b8ae49ba99029d3004b80a9d369cca2c60c3392a2f4fbdf9320d7"
     }
   ],
   "intents": {
@@ -1262,33 +1267,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Consolidates additive core modules and todo/lib enhancements after reconciling origin/master #2528 without changing kernel architecture",
-          "reviewed_code_fingerprint": "cd5bb27acec7a14d9c8e5d0835034fef365682434dae5018c76b1c4c05cc362d",
-          "reviewed_diff_fingerprint": "5ce7ef2a146aeb1ff8c3a944c9cea920715af46e3e6bd17c3d502b416b69ad9c",
+          "reason": "Consolidates additive core modules and todo/lib enhancements after reconciling origin/master #2528 and v0.194.2 without changing kernel architecture",
+          "reviewed_code_fingerprint": "5acaa01cd61f6b975ae42bf344d495a4456102c99045b1229c65de1483465bbe",
+          "reviewed_diff_fingerprint": "2b1ae472c639f746fbde0535112c24f42e4d70978b6323bd3f0b2c6a7fd1296d",
           "spec_material_hash": "2eedbb1e33a23a4f619747072cc1feb6b7b0e45729f5117733db419412de4c39"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Unified all 20 validated PR branches plus #2528 origin/master interface sections into INTERFACES.md",
-          "reviewed_code_fingerprint": "cd5bb27acec7a14d9c8e5d0835034fef365682434dae5018c76b1c4c05cc362d",
-          "reviewed_diff_fingerprint": "5ce7ef2a146aeb1ff8c3a944c9cea920715af46e3e6bd17c3d502b416b69ad9c",
+          "reason": "Unified all 20 validated PR branches plus #2528 origin/master interface sections and aligned v0.194.2 projections",
+          "reviewed_code_fingerprint": "5acaa01cd61f6b975ae42bf344d495a4456102c99045b1229c65de1483465bbe",
+          "reviewed_diff_fingerprint": "2b1ae472c639f746fbde0535112c24f42e4d70978b6323bd3f0b2c6a7fd1296d",
           "spec_material_hash": "b45ffc0291097916083eed807a483d7ee3fcd30088351a36815db0309e69f0a8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Consolidates validated modules and tests after reconciling origin/master #2528 without changing deployment topology",
-          "reviewed_code_fingerprint": "cd5bb27acec7a14d9c8e5d0835034fef365682434dae5018c76b1c4c05cc362d",
-          "reviewed_diff_fingerprint": "5ce7ef2a146aeb1ff8c3a944c9cea920715af46e3e6bd17c3d502b416b69ad9c",
+          "reason": "Consolidates validated modules and tests after reconciling origin/master #2528 and v0.194.2 without changing deployment topology",
+          "reviewed_code_fingerprint": "5acaa01cd61f6b975ae42bf344d495a4456102c99045b1229c65de1483465bbe",
+          "reviewed_diff_fingerprint": "2b1ae472c639f746fbde0535112c24f42e4d70978b6323bd3f0b2c6a7fd1296d",
           "spec_material_hash": "46dfcf4ce66e2b0653e23c39160b3390f08db97c7ae875d7ab35da1a398fea7a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Unified all 20 validated PR branches plus #2528 origin/master security sections into SECURITY.md",
-          "reviewed_code_fingerprint": "cd5bb27acec7a14d9c8e5d0835034fef365682434dae5018c76b1c4c05cc362d",
-          "reviewed_diff_fingerprint": "5ce7ef2a146aeb1ff8c3a944c9cea920715af46e3e6bd17c3d502b416b69ad9c",
+          "reason": "Unified all 20 validated PR branches plus #2528 origin/master security sections and aligned v0.194.2 projections",
+          "reviewed_code_fingerprint": "5acaa01cd61f6b975ae42bf344d495a4456102c99045b1229c65de1483465bbe",
+          "reviewed_diff_fingerprint": "2b1ae472c639f746fbde0535112c24f42e4d70978b6323bd3f0b2c6a7fd1296d",
           "spec_material_hash": "f03b715220591f65675e473058488621205146cac23fb85074db20dcfd17e8d5"
         }
       ],
@@ -1300,7 +1305,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797580926Z"
+      "updated_at": "1797585910Z"
     },
     "trajectory": {
       "active_boundaries": [
