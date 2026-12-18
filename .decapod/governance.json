@@ -1171,6 +1171,11 @@
       "id": "chk-collapse-17-2520",
       "summary": "Merge PR #2520: feat(cloud) containerized workspace custody and relay-scope isolation verifier (#1379)",
       "input_digest": "sha256:dc6595329c426db09b3e889ea43d218c53af6b630a01bb0c4990af291e05c53e"
+    },
+    {
+      "id": "chk-collapse-18-2524",
+      "summary": "Merge PR #2524: feat(harness) Claude Code activation pilot verifier and redacted telemetry guard (#1888)",
+      "input_digest": "sha256:888fa37da39d9a96001cd94f540e117b9fd19c0b18ac45a9e5025ac61a53b691"
     }
   ],
   "intents": {

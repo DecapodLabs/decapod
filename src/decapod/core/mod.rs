@@ -24,6 +24,7 @@ pub mod capability_contract;
 pub mod capsule_policy;
 pub mod causal_attribution;
 pub mod causal_graph;
+pub mod claude_code_pilot;
 pub mod cloud_admin;
 pub mod cloud_backend;
 pub mod cloud_client;
