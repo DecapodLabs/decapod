@@ -1345,6 +1345,14 @@
       "proof_refs": [
         "reviewed_sources_digest sha256:21aca1eca457c9cdc841dadbb0ad9124f90ff120871808a9ff3b4bedc3a3fc03"
       ]
+    },
+    {
+      "id": "cp-rebind-specs-v01950-contract",
+      "summary": "Rebind canonical living-spec reviews for Cargo.toml allowlist under v0.195.0.",
+      "input_digest": "sha256:6b92441ce5d022726e807c084e1998063750b3dd94eb79010f4bba1485a87e33",
+      "proof_refs": [
+        "review-spec bound for ARCHITECTURE.md, INTERFACES.md, OPERATIONS.md, SECURITY.md"
+      ]
     }
   ],
   "intents": {
@@ -1390,33 +1398,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind canonical living architecture spec after #2487 Step-2 musl 40m timeout and reviewed_sources_digest reconciliation.",
-          "reviewed_code_fingerprint": "576f8a635b404b9a8cab9643c02b6549d35027b1366f57f2bc787400cbfe264c",
-          "reviewed_diff_fingerprint": "9573a00b2b3eff5724f4ce868a938f1a3dafa3c523edc1ce6ded1c4c2b894a89",
+          "reason": "Rebind canonical living architecture spec for Cargo.toml allowlist and v0.195.0 controller contract.",
+          "reviewed_code_fingerprint": "eb35acee158d7c2c35db3d8b67201b22eb41bad312caa6d5f3bbf14e50bedb2b",
+          "reviewed_diff_fingerprint": "9ff9f5e67ecfca14f560e7c41958e881fe6b08a59fd44977f2ce0847a10b230f",
           "spec_material_hash": "5a8ae4b6634508acb47c576f31103bc1c30d625c9f5e6f7b472bda79024dca14"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind canonical living interfaces spec after #2487 Step-2 musl 40m timeout and reviewed_sources_digest reconciliation.",
-          "reviewed_code_fingerprint": "576f8a635b404b9a8cab9643c02b6549d35027b1366f57f2bc787400cbfe264c",
-          "reviewed_diff_fingerprint": "9573a00b2b3eff5724f4ce868a938f1a3dafa3c523edc1ce6ded1c4c2b894a89",
+          "reason": "Rebind canonical living interfaces spec for Cargo.toml allowlist and v0.195.0 controller contract.",
+          "reviewed_code_fingerprint": "eb35acee158d7c2c35db3d8b67201b22eb41bad312caa6d5f3bbf14e50bedb2b",
+          "reviewed_diff_fingerprint": "9ff9f5e67ecfca14f560e7c41958e881fe6b08a59fd44977f2ce0847a10b230f",
           "spec_material_hash": "44e244dd8bb0c2249d260fc0036a6de632b1d61d71b2460d9d60557fd0550a92"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebind canonical living operations spec after #2487 Step-2 musl 40m timeout and reviewed_sources_digest reconciliation.",
-          "reviewed_code_fingerprint": "576f8a635b404b9a8cab9643c02b6549d35027b1366f57f2bc787400cbfe264c",
-          "reviewed_diff_fingerprint": "9573a00b2b3eff5724f4ce868a938f1a3dafa3c523edc1ce6ded1c4c2b894a89",
+          "reason": "Rebind canonical living operations spec for Cargo.toml allowlist and v0.195.0 controller contract.",
+          "reviewed_code_fingerprint": "eb35acee158d7c2c35db3d8b67201b22eb41bad312caa6d5f3bbf14e50bedb2b",
+          "reviewed_diff_fingerprint": "9ff9f5e67ecfca14f560e7c41958e881fe6b08a59fd44977f2ce0847a10b230f",
           "spec_material_hash": "082576f75a9f2b2573c6fe4f126ed0e49398fdcf0655a1e8410d3a2f947a3b15"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind canonical living security spec after #2487 Step-2 musl 40m timeout and reviewed_sources_digest reconciliation.",
-          "reviewed_code_fingerprint": "576f8a635b404b9a8cab9643c02b6549d35027b1366f57f2bc787400cbfe264c",
-          "reviewed_diff_fingerprint": "9573a00b2b3eff5724f4ce868a938f1a3dafa3c523edc1ce6ded1c4c2b894a89",
+          "reason": "Rebind canonical living security spec for Cargo.toml allowlist and v0.195.0 controller contract.",
+          "reviewed_code_fingerprint": "eb35acee158d7c2c35db3d8b67201b22eb41bad312caa6d5f3bbf14e50bedb2b",
+          "reviewed_diff_fingerprint": "9ff9f5e67ecfca14f560e7c41958e881fe6b08a59fd44977f2ce0847a10b230f",
           "spec_material_hash": "c9b73836cf385c4f663a2349e4c8ede18fb0d4d139650eca296fca4adf74f215"
         }
       ],
@@ -1428,7 +1436,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797633554Z"
+      "updated_at": "1797633654Z"
     },
     "trajectory": {
       "active_boundaries": [
