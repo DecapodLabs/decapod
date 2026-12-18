@@ -42,6 +42,7 @@ pub mod compositional_authority;
 pub mod confinement_assurance;
 pub mod constitution_cli;
 pub mod constitution_schema;
+pub mod container_custody_proof;
 pub mod container_runtime;
 pub mod container_signer;
 pub mod context_bundle;

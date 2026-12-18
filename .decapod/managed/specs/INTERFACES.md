@@ -1,3 +1,9 @@
+## Container-Custody Proof Verifier for Supabase & Gatekeeper Regressions (#1379)
+
+- **Container-custody proof API (`src/decapod/core/container_custody_proof.rs`)**:
+  - Exports `CONTAINER_CUSTODY_PROOF_SCHEMA_VERSION` (`"decapod.container-custody-proof.v1"`), `CustodyRegressionSuite` (`DefaultSuite`, `SupabasePreview`, `GatekeeperScanner`, `ParallelStorage`), `required_custody_regression_suites()`, `CustodyGateDisposition` (`Passed`, `Failed`, `Skipped`, `Unavailable`), `ContainerExecutionIdentity`, `CustodySuiteResult`, `ContainerCustodyObservation`, `ContainerCustodyVerdict`, `ContainerCustodyReport`, and `evaluate_container_custody_proof`.
+  - Distinguishes `ContainerCustodyProven` from `HostScopedOnlyNotContainerCustody` and `CustodyProofFailedOrIncomplete`, preserving ordinary-host test results within host scope without ever letting host-only receipts claim container custody.
+
 ## Enterprise Auth & Read-Only Effective Config CLI, RPC, and Docs Contracts (#2483)
 
 - **CLI surfaces (`src/decapod/cli.rs::AuthCli`, `AuthCommand`, `ConfigCli`, `ConfigCommand`, `src/decapod/lib.rs::run_auth_command`, `run_config_command`)**:
@@ -3410,8 +3416,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb7b6dfec1beddc287fae41c09a261aec2857a8051a43690a7fd09f59b7c7ac0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
+- Repository signal fingerprint: `237d44c11c0261055918ecee188e3b2b709f487e8623a636e2f70eb9e26c8470`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (347 files), `tests/` (334 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
