@@ -2826,19 +2826,10 @@ fn resolve_operational_session(
         }
         return Ok((active_connector, active));
     }
-    if crate::core::cloud_dpop::cloud_auth_scheme_override() == Some("bearer") {
-        if connector.requires_request_proof()
-            || crate::core::cloud_dpop::is_dpop_access_token(&human_session.access_token)
-        {
-            return Err(DecapodError::CloudAuth(
-                CloudAuthDiagnostic::new(
-                    CloudAuthStatus::Unauthorized,
-                    "Cannot downgrade a signed Cloud API origin or DPoP device session to Bearer-only authentication.",
-                    "Unset `DECAPOD_CLOUD_AUTH_SCHEME=bearer` and ensure an enrolled device signing key is present (`decapod cloud login`).",
-                )
-                .with_error_code(CloudAuthErrorCode::DeviceProofRequired),
-            ));
-        }
+    if crate::core::cloud_dpop::cloud_auth_scheme_override() == Some("bearer")
+        && !crate::core::cloud_dpop::is_dpop_access_token(&human_session.access_token)
+        && !connector.requires_request_proof()
+    {
         return Ok((connector.clone(), human_session.clone()));
     }
     if crate::core::cloud_dpop::is_dpop_access_token(&human_session.access_token) {

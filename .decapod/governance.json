@@ -1239,6 +1239,11 @@
       "id": "chk_rebind_post_merge_2525_2510",
       "summary": "Rebind canonical living-spec reviews to post-merge diff fingerprint after PR #2525 and origin/master #2510",
       "input_digest": "sha256:e714d8938ab5a7e842f485c3b14aa4946f7525c9e57933b185ec3606c65bdad4"
+    },
+    {
+      "id": "chk_fix_cloud_client_2499_2041",
+      "summary": "Preserve #2499 strict DPoP cold-start enrollment when DECAPOD_CLOUD_AUTH_SCHEME=bearer is set on requires_request_proof connector alongside #2041",
+      "input_digest": "sha256:cb741138a8caa76bf3657a99153af9830850b2147bbc27af26ecbbcbe7804b33"
     }
   ],
   "intents": {
@@ -1282,33 +1287,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Post-merge spec review binding after merging PR #2525 (#2069, #2041, #2487) and reconciling origin/master #2510",
-          "reviewed_code_fingerprint": "385495220425edf9a0e71999d18c435317da792a15fe3c26e35e7d7eeb65c19a",
-          "reviewed_diff_fingerprint": "f6954a4a0bea7283d4010b21c56bfeb82c8de115764af06c2d79a8481aa788b5",
+          "reason": "Rebind after restoring #2499 strict cold-start DPoP enrollment behavior alongside #2041 in cloud_client.rs",
+          "reviewed_code_fingerprint": "deadffc60e4897f603f12bfca21898d253a3c20fb28cfaaebf3dd4b60f4463b2",
+          "reviewed_diff_fingerprint": "95f4fe593cf30893688ed4f3cecc9e21a269028af8d60e9d96727b792981b220",
           "spec_material_hash": "b3647bdeb3f9359ac8e2ffab68ee32d276698b7f6b469fabe6cc98e5a1a334d5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Post-merge spec review binding after merging PR #2525 (#2069, #2041, #2487) and reconciling origin/master #2510",
-          "reviewed_code_fingerprint": "385495220425edf9a0e71999d18c435317da792a15fe3c26e35e7d7eeb65c19a",
-          "reviewed_diff_fingerprint": "f6954a4a0bea7283d4010b21c56bfeb82c8de115764af06c2d79a8481aa788b5",
+          "reason": "Rebind after restoring #2499 strict cold-start DPoP enrollment behavior alongside #2041 in cloud_client.rs",
+          "reviewed_code_fingerprint": "deadffc60e4897f603f12bfca21898d253a3c20fb28cfaaebf3dd4b60f4463b2",
+          "reviewed_diff_fingerprint": "95f4fe593cf30893688ed4f3cecc9e21a269028af8d60e9d96727b792981b220",
           "spec_material_hash": "0fe3908af2980436aaab36aa61430e1cb12faeacbbc01a26e1d2940d0cc84a70"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Post-merge spec review binding after merging PR #2525 (#2069, #2487) and reconciling origin/master #2510",
-          "reviewed_code_fingerprint": "385495220425edf9a0e71999d18c435317da792a15fe3c26e35e7d7eeb65c19a",
-          "reviewed_diff_fingerprint": "f6954a4a0bea7283d4010b21c56bfeb82c8de115764af06c2d79a8481aa788b5",
+          "reason": "Rebind after restoring #2499 strict cold-start DPoP enrollment behavior alongside #2041 in cloud_client.rs",
+          "reviewed_code_fingerprint": "deadffc60e4897f603f12bfca21898d253a3c20fb28cfaaebf3dd4b60f4463b2",
+          "reviewed_diff_fingerprint": "95f4fe593cf30893688ed4f3cecc9e21a269028af8d60e9d96727b792981b220",
           "spec_material_hash": "b9e160d25cb3c2584e50a222e3af24c54f92a26fe671fa0d5818ab5336c95eed"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Post-merge spec review binding after merging PR #2525 (#2041) and reconciling origin/master #2510",
-          "reviewed_code_fingerprint": "385495220425edf9a0e71999d18c435317da792a15fe3c26e35e7d7eeb65c19a",
-          "reviewed_diff_fingerprint": "f6954a4a0bea7283d4010b21c56bfeb82c8de115764af06c2d79a8481aa788b5",
+          "reason": "Rebind after restoring #2499 strict cold-start DPoP enrollment behavior alongside #2041 in cloud_client.rs",
+          "reviewed_code_fingerprint": "deadffc60e4897f603f12bfca21898d253a3c20fb28cfaaebf3dd4b60f4463b2",
+          "reviewed_diff_fingerprint": "95f4fe593cf30893688ed4f3cecc9e21a269028af8d60e9d96727b792981b220",
           "spec_material_hash": "6c3f99adf2fca7819c9322bbff1668c29e8a1b8069e20a34028630f42f71143f"
         }
       ],
@@ -1320,7 +1325,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797594549Z"
+      "updated_at": "1797600161Z"
     },
     "trajectory": {
       "active_boundaries": [
