@@ -1166,6 +1166,11 @@
       "id": "chk-collapse-16-2519",
       "summary": "Merge PR #2519: feat(validate) exact current-branch readiness proof and four-question admission (#1052)",
       "input_digest": "sha256:33a5771fd3210f72a528c569f5d89c535aa19f6e616748626b21e861ea24e6c0"
+    },
+    {
+      "id": "chk-collapse-17-2520",
+      "summary": "Merge PR #2520: feat(cloud) containerized workspace custody and relay-scope isolation verifier (#1379)",
+      "input_digest": "sha256:dc6595329c426db09b3e889ea43d218c53af6b630a01bb0c4990af291e05c53e"
     }
   ],
   "intents": {
