@@ -12,17 +12,29 @@ homepage = "https://github.com/DecapodLabs/decapod"
 readme = "README.md"
 keywords = ["governance", "ai", "ai-agents", "control-plane", "orchestration"]
 categories = ["artificial-intelligence", "command-line-utilities", "development-tools"]
+include = [
+    "Cargo.toml",
+    "Cargo.lock",
+    "README.md",
+    "LICENSE*",
+    "src/**",
+    "assets/build/**",
+    "assets/constitution.json",
+    "assets/schemas/**",
+    "assets/templates/**",
+    "assets/tools/**",
+    "docs/agent/**",
+    ".github/actions/**",
+    ".github/scripts/**",
+]
 
 [workspace]
 resolver = "2"
 exclude = [
-    ".decapod/*",
-    "dist/*",
-    "target/*",
-    "constitution_embed/*",
-    "assets/*.mp4",
-    "tests/fixtures/*",
-    "tests/golden_vectors/*",
+    ".decapod",
+    "dist",
+    "target",
+    "constitution_embed",
 ]
 
 [lib]

@@ -1303,6 +1303,15 @@
       "proof_refs": [
         "specs.refresh + review-spec bound for ARCHITECTURE.md, INTERFACES.md, OPERATIONS.md, SECURITY.md"
       ]
+    },
+    {
+      "id": "cp-crate-include-and-v01960-projections",
+      "summary": "Move crate packaging from ignored [workspace].exclude to explicit [package].include allowlist (3.8 MiB compressed, 0 media files, fixing crates.io 413 >10 MiB failure) and refresh v0.196.0 release projections in .manifest.json, Dockerfile.decapod, and living specs.",
+      "input_digest": "sha256:247fc0afc892480c013a13faf2bcb55731623acf81b91da1db609de433f6d6a6",
+      "proof_refs": [
+        "bash assets/tools/source_ci/pre-build-validate.sh (pass)",
+        "cargo package --no-verify --allow-dirty (454 files, 3.8 MiB compressed, 0 media files)"
+      ]
     }
   ],
   "intents": {
