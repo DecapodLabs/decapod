@@ -120,6 +120,7 @@ pub mod projection_budget;
 pub mod proof;
 pub mod proof_carrier;
 pub mod propodus;
+pub mod protected_remote_delivery;
 pub mod question_continuity;
 pub mod readiness_evidence;
 pub mod readiness_profile;

@@ -1116,6 +1116,11 @@
       "id": "chk-collapse-06-2507",
       "summary": "Merge PR #2507: feat(cloud) backend selection continuity and provenance-bound idempotent cutover (#2176)",
       "input_digest": "sha256:84e49bb2c0594005bab0465f80d6d977835319ef2c686cdbc1af208d48a431d8"
+    },
+    {
+      "id": "chk-collapse-07-2508",
+      "summary": "Merge PR #2508: feat(security) protected remote delivery anti-bypass qualification (#2044)",
+      "input_digest": "sha256:dcfdf9d2842b3a4b32606805335efd1f9ab909b1d5031be4106916424feaa5fd"
     }
   ],
   "intents": {
