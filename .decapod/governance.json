@@ -1312,6 +1312,14 @@
         "bash assets/tools/source_ci/pre-build-validate.sh (pass)",
         "cargo package --no-verify --allow-dirty (454 files, 3.8 MiB compressed, 0 media files)"
       ]
+    },
+    {
+      "id": "cp-rebind-specs-after-crate-include",
+      "summary": "Rebind canonical living-spec reviews after Cargo.toml [package].include fix and v0.196.0 projection refresh.",
+      "input_digest": "sha256:45e08acec2975e9eb66ff16ffaac4b03ed2f1b25929387939bc3fb1f82b966d1",
+      "proof_refs": [
+        "review-spec bound for ARCHITECTURE.md, INTERFACES.md, OPERATIONS.md, SECURITY.md"
+      ]
     }
   ],
   "intents": {
@@ -1357,33 +1365,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind canonical living architecture spec post-merge against origin/master v0.196.0 (504c34d25) for #2522, #2523, and #2526.",
-          "reviewed_code_fingerprint": "0cf941149a415334ef6ba4ae132b6350e1b4532c72f1028aece74057cbdce010",
-          "reviewed_diff_fingerprint": "a784b67ca4a549e693781fbb0457f726a350cc92e5258e5be3ebad0896f7c0a2",
+          "reason": "Rebind canonical living architecture spec after Cargo.toml [package].include fix and v0.196.0 projection refresh.",
+          "reviewed_code_fingerprint": "eb35acee158d7c2c35db3d8b67201b22eb41bad312caa6d5f3bbf14e50bedb2b",
+          "reviewed_diff_fingerprint": "d06b8ff69825fbe19525ed056770b16e3089c5e197ed600761cfad4696234cec",
           "spec_material_hash": "5a8ae4b6634508acb47c576f31103bc1c30d625c9f5e6f7b472bda79024dca14"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind canonical living interfaces spec post-merge against origin/master v0.196.0 (504c34d25) for #2522, #2523, and #2526.",
-          "reviewed_code_fingerprint": "0cf941149a415334ef6ba4ae132b6350e1b4532c72f1028aece74057cbdce010",
-          "reviewed_diff_fingerprint": "a784b67ca4a549e693781fbb0457f726a350cc92e5258e5be3ebad0896f7c0a2",
+          "reason": "Rebind canonical living interfaces spec after Cargo.toml [package].include fix and v0.196.0 projection refresh.",
+          "reviewed_code_fingerprint": "eb35acee158d7c2c35db3d8b67201b22eb41bad312caa6d5f3bbf14e50bedb2b",
+          "reviewed_diff_fingerprint": "d06b8ff69825fbe19525ed056770b16e3089c5e197ed600761cfad4696234cec",
           "spec_material_hash": "44e244dd8bb0c2249d260fc0036a6de632b1d61d71b2460d9d60557fd0550a92"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebind canonical living operations spec post-merge against origin/master v0.196.0 (504c34d25) for #2523 and #2526.",
-          "reviewed_code_fingerprint": "0cf941149a415334ef6ba4ae132b6350e1b4532c72f1028aece74057cbdce010",
-          "reviewed_diff_fingerprint": "a784b67ca4a549e693781fbb0457f726a350cc92e5258e5be3ebad0896f7c0a2",
+          "reason": "Rebind canonical living operations spec after Cargo.toml [package].include fix and v0.196.0 projection refresh.",
+          "reviewed_code_fingerprint": "eb35acee158d7c2c35db3d8b67201b22eb41bad312caa6d5f3bbf14e50bedb2b",
+          "reviewed_diff_fingerprint": "d06b8ff69825fbe19525ed056770b16e3089c5e197ed600761cfad4696234cec",
           "spec_material_hash": "082576f75a9f2b2573c6fe4f126ed0e49398fdcf0655a1e8410d3a2f947a3b15"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind canonical living security spec post-merge against origin/master v0.196.0 (504c34d25) for #2526.",
-          "reviewed_code_fingerprint": "0cf941149a415334ef6ba4ae132b6350e1b4532c72f1028aece74057cbdce010",
-          "reviewed_diff_fingerprint": "a784b67ca4a549e693781fbb0457f726a350cc92e5258e5be3ebad0896f7c0a2",
+          "reason": "Rebind canonical living security spec after Cargo.toml [package].include fix and v0.196.0 projection refresh.",
+          "reviewed_code_fingerprint": "eb35acee158d7c2c35db3d8b67201b22eb41bad312caa6d5f3bbf14e50bedb2b",
+          "reviewed_diff_fingerprint": "d06b8ff69825fbe19525ed056770b16e3089c5e197ed600761cfad4696234cec",
           "spec_material_hash": "c9b73836cf385c4f663a2349e4c8ede18fb0d4d139650eca296fca4adf74f215"
         }
       ],
@@ -1395,7 +1403,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797631985Z"
+      "updated_at": "1797633268Z"
     },
     "trajectory": {
       "active_boundaries": [
