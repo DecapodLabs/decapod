@@ -1209,6 +1209,11 @@
       "id": "chk-reconcile-master-0abd212d9",
       "summary": "Reconcile origin/master (#2528, 0abd212d9) into collapsed 20-PR master candidate preserving all 43 prior commits",
       "input_digest": "sha256:4fcad5d57f54998cd7470ba4e0d7b20b2b559db29cc5a5ba0d5a7e0c0b90fb23"
+    },
+    {
+      "id": "chk-rebind-specs-post-0abd212d9",
+      "summary": "Rebind canonical spec reviews against post-merge diff after reconciling origin/master (#2528)",
+      "input_digest": "sha256:a7009b8e47f0f2f39337735013cb305958504f2d53743738b79b2b1d9a407af0"
     }
   ],
   "intents": {
@@ -1252,34 +1257,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Consolidates additive core modules and todo/lib enhancements from 20 validated PRs without changing overall kernel architecture",
-          "reviewed_code_fingerprint": "35d033871c45560ef61f26fac20a4414e71f5be7dd2a2b17bd965c867493fde9",
-          "reviewed_diff_fingerprint": "2b8aaa2a12dd2eb737584fbe80d9eafae702ff2d35c7f7ea299f997512f603b0",
-          "spec_material_hash": "c79a309e6ba67bbf2088861c3211a6b10bdd831c02664d218379a1826c4facc4"
+          "reason": "Consolidates additive core modules and todo/lib enhancements after reconciling origin/master #2528 without changing kernel architecture",
+          "reviewed_code_fingerprint": "cd5bb27acec7a14d9c8e5d0835034fef365682434dae5018c76b1c4c05cc362d",
+          "reviewed_diff_fingerprint": "5ce7ef2a146aeb1ff8c3a944c9cea920715af46e3e6bd17c3d502b416b69ad9c",
+          "spec_material_hash": "2eedbb1e33a23a4f619747072cc1feb6b7b0e45729f5117733db419412de4c39"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Unified all 20 validated PR branches authored interface sections into INTERFACES.md",
-          "reviewed_code_fingerprint": "35d033871c45560ef61f26fac20a4414e71f5be7dd2a2b17bd965c867493fde9",
-          "reviewed_diff_fingerprint": "2b8aaa2a12dd2eb737584fbe80d9eafae702ff2d35c7f7ea299f997512f603b0",
-          "spec_material_hash": "6cb04f06a8c7abedb4bbd769ec2e8d9af3435beb34fb86b008b0a3f9eb38d982"
+          "reason": "Unified all 20 validated PR branches plus #2528 origin/master interface sections into INTERFACES.md",
+          "reviewed_code_fingerprint": "cd5bb27acec7a14d9c8e5d0835034fef365682434dae5018c76b1c4c05cc362d",
+          "reviewed_diff_fingerprint": "5ce7ef2a146aeb1ff8c3a944c9cea920715af46e3e6bd17c3d502b416b69ad9c",
+          "spec_material_hash": "b45ffc0291097916083eed807a483d7ee3fcd30088351a36815db0309e69f0a8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Consolidates validated modules and tests without changing deployment topology or operator runbooks",
-          "reviewed_code_fingerprint": "35d033871c45560ef61f26fac20a4414e71f5be7dd2a2b17bd965c867493fde9",
-          "reviewed_diff_fingerprint": "2b8aaa2a12dd2eb737584fbe80d9eafae702ff2d35c7f7ea299f997512f603b0",
+          "reason": "Consolidates validated modules and tests after reconciling origin/master #2528 without changing deployment topology",
+          "reviewed_code_fingerprint": "cd5bb27acec7a14d9c8e5d0835034fef365682434dae5018c76b1c4c05cc362d",
+          "reviewed_diff_fingerprint": "5ce7ef2a146aeb1ff8c3a944c9cea920715af46e3e6bd17c3d502b416b69ad9c",
           "spec_material_hash": "46dfcf4ce66e2b0653e23c39160b3390f08db97c7ae875d7ab35da1a398fea7a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Unified all 20 validated PR branches authored security sections into SECURITY.md",
-          "reviewed_code_fingerprint": "35d033871c45560ef61f26fac20a4414e71f5be7dd2a2b17bd965c867493fde9",
-          "reviewed_diff_fingerprint": "2b8aaa2a12dd2eb737584fbe80d9eafae702ff2d35c7f7ea299f997512f603b0",
-          "spec_material_hash": "0cd44e87e2171e799acd84bd53be472a7bfb7f921593139565c9ef4a1a75efd2"
+          "reason": "Unified all 20 validated PR branches plus #2528 origin/master security sections into SECURITY.md",
+          "reviewed_code_fingerprint": "cd5bb27acec7a14d9c8e5d0835034fef365682434dae5018c76b1c4c05cc362d",
+          "reviewed_diff_fingerprint": "5ce7ef2a146aeb1ff8c3a944c9cea920715af46e3e6bd17c3d502b416b69ad9c",
+          "spec_material_hash": "f03b715220591f65675e473058488621205146cac23fb85074db20dcfd17e8d5"
         }
       ],
       "state": "APPROVED",
@@ -1290,7 +1295,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797580688Z"
+      "updated_at": "1797580926Z"
     },
     "trajectory": {
       "active_boundaries": [
