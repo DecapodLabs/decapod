@@ -1234,6 +1234,11 @@
       "id": "chk_reconcile_pr2510_and_rebind_2525",
       "summary": "Reconcile origin/master 76357c16a (PR #2510) and rebind canonical spec reviews for consolidated 21-PR branch including #2525",
       "input_digest": "sha256:6565ff885ffd975b87c72f1a6c53d05151c6e8c0cb4cddb5d88eaf212016d760"
+    },
+    {
+      "id": "chk_rebind_post_merge_2525_2510",
+      "summary": "Rebind canonical living-spec reviews to post-merge diff fingerprint after PR #2525 and origin/master #2510",
+      "input_digest": "sha256:e714d8938ab5a7e842f485c3b14aa4946f7525c9e57933b185ec3606c65bdad4"
     }
   ],
   "intents": {
@@ -1277,33 +1282,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Merged PR #2525 (#2069, #2041, #2487) architectural contracts alongside 20 consolidated branches and origin/master #2510",
+          "reason": "Post-merge spec review binding after merging PR #2525 (#2069, #2041, #2487) and reconciling origin/master #2510",
           "reviewed_code_fingerprint": "385495220425edf9a0e71999d18c435317da792a15fe3c26e35e7d7eeb65c19a",
-          "reviewed_diff_fingerprint": "6baf60db1747e44f97a9a903399ee14a8c52517e3debcdc67dd4e62c9ed1dcf1",
+          "reviewed_diff_fingerprint": "f6954a4a0bea7283d4010b21c56bfeb82c8de115764af06c2d79a8481aa788b5",
           "spec_material_hash": "b3647bdeb3f9359ac8e2ffab68ee32d276698b7f6b469fabe6cc98e5a1a334d5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Merged PR #2525 (#2069, #2041, #2487) interface contracts alongside 20 consolidated branches and origin/master #2510",
+          "reason": "Post-merge spec review binding after merging PR #2525 (#2069, #2041, #2487) and reconciling origin/master #2510",
           "reviewed_code_fingerprint": "385495220425edf9a0e71999d18c435317da792a15fe3c26e35e7d7eeb65c19a",
-          "reviewed_diff_fingerprint": "6baf60db1747e44f97a9a903399ee14a8c52517e3debcdc67dd4e62c9ed1dcf1",
+          "reviewed_diff_fingerprint": "f6954a4a0bea7283d4010b21c56bfeb82c8de115764af06c2d79a8481aa788b5",
           "spec_material_hash": "0fe3908af2980436aaab36aa61430e1cb12faeacbbc01a26e1d2940d0cc84a70"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Merged PR #2525 (#2069 macOS runner recovery, #2487 musl 40m Step-1 admission) operational contracts and origin/master #2510",
+          "reason": "Post-merge spec review binding after merging PR #2525 (#2069, #2487) and reconciling origin/master #2510",
           "reviewed_code_fingerprint": "385495220425edf9a0e71999d18c435317da792a15fe3c26e35e7d7eeb65c19a",
-          "reviewed_diff_fingerprint": "6baf60db1747e44f97a9a903399ee14a8c52517e3debcdc67dd4e62c9ed1dcf1",
+          "reviewed_diff_fingerprint": "f6954a4a0bea7283d4010b21c56bfeb82c8de115764af06c2d79a8481aa788b5",
           "spec_material_hash": "b9e160d25cb3c2584e50a222e3af24c54f92a26fe671fa0d5818ab5336c95eed"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Merged PR #2525 (#2041 full-payload DPoP and anti-downgrade invariants) alongside 20 consolidated branches and origin/master #2510",
+          "reason": "Post-merge spec review binding after merging PR #2525 (#2041) and reconciling origin/master #2510",
           "reviewed_code_fingerprint": "385495220425edf9a0e71999d18c435317da792a15fe3c26e35e7d7eeb65c19a",
-          "reviewed_diff_fingerprint": "6baf60db1747e44f97a9a903399ee14a8c52517e3debcdc67dd4e62c9ed1dcf1",
+          "reviewed_diff_fingerprint": "f6954a4a0bea7283d4010b21c56bfeb82c8de115764af06c2d79a8481aa788b5",
           "spec_material_hash": "6c3f99adf2fca7819c9322bbff1668c29e8a1b8069e20a34028630f42f71143f"
         }
       ],
@@ -1315,7 +1320,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797594485Z"
+      "updated_at": "1797594549Z"
     },
     "trajectory": {
       "active_boundaries": [
