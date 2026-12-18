@@ -11,7 +11,9 @@ use decapod::core::enterprise_auth::{
     AuthStepUpInput, BackendMode, DeliveryPolicyMode, EFFECTIVE_CONFIG_SCHEMA_VERSION,
     ENTERPRISE_AUTH_NOW_EPOCH_ENV, ENTERPRISE_AUTH_ORIGIN_ENV, ENTERPRISE_AUTH_SESSION_DIR_ENV,
     ERR_AAL2_REQUIRED, ERR_DELEGATING_HUMAN_REQUIRED, ERR_EFFECTIVE_CONFIG_SECRET_LEAK,
-    ERR_PRINCIPAL_REVOKED, ERR_REVOCATION_UNAVAILABLE, ERR_SCOPE_MISMATCH, ERR_SESSION_EXPIRED,
+    ERR_PRINCIPAL_REVOKED, ERR_REVOCATION_COVERAGE_STALE_OR_REGRESSED,
+    ERR_REVOCATION_DELEGATOR_COVERAGE_MISSING, ERR_REVOCATION_SUBJECT_COVERAGE_MISSING,
+    ERR_REVOCATION_UNAVAILABLE, ERR_SCOPE_MISMATCH, ERR_SESSION_EXPIRED,
     ERR_SESSION_INSECURE_PERMISSIONS, ERR_SESSION_PATH_FORBIDDEN, ERR_SESSION_SYMLINK_REJECTED,
     ERR_STATIC_KEY_FORBIDDEN, EffectiveConfigQuery, EnterpriseSessionStore,
     PRINCIPAL_SCHEMA_VERSION, PrincipalKind, PrincipalRole, RemoteEffectivePolicySnapshot,
@@ -1316,4 +1318,317 @@ fn library_api_observer_role_narrows_effective_delivery_policy_to_observe_only()
         auth_whoami,
         resolve_effective_config,
     );
+}
+
+#[test]
+fn revocation_coverage_distinguishes_missing_principal_missing_delegator_regressed_stale_and_valid()
+{
+    let repo = TempDir::new().expect("repo");
+    let custody = TempDir::new().expect("custody");
+    init_git_repo_with_remote(repo.path(), Some("https://github.com/acme/core.git"));
+    write_local_config(repo.path(), "local", "");
+
+    // Delegated non-human session: subject="agent-1" (epoch=5), delegating_human="human-1" (epoch=3), issued_at=1700000000.
+    let login = run_cli(
+        repo.path(),
+        custody.path(),
+        &[
+            "auth",
+            "login",
+            "--idp",
+            "oidc",
+            "--mode",
+            "workload",
+            "--principal-kind",
+            "non-human-agent",
+            "--subject",
+            "agent-1",
+            "--delegating-human",
+            "human-1",
+            "--ttl-seconds",
+            "1800",
+            "--revocation-epoch",
+            "5",
+            "--delegator-revocation-epoch",
+            "3",
+            "--format",
+            "json",
+        ],
+        None,
+        &[(ENTERPRISE_AUTH_NOW_EPOCH_ENV, "1700000000")],
+    );
+    assert!(login.status.success(), "login failed");
+
+    let feed_dir = TempDir::new().unwrap();
+    let run_feed = |name: &str, payload: Value, now_s: &str| {
+        let p = feed_dir.path().join(name);
+        fs::write(&p, payload.to_string()).unwrap();
+        run_cli(
+            repo.path(),
+            custody.path(),
+            &[
+                "auth",
+                "verify-revocation",
+                "--epoch-file",
+                p.to_str().unwrap(),
+                "--format",
+                "json",
+            ],
+            None,
+            &[(ENTERPRISE_AUTH_NOW_EPOCH_ENV, now_s)],
+        )
+    };
+
+    // 1. Empty maps with authority_observed=true -> REVOCATION_SUBJECT_COVERAGE_MISSING.
+    let empty_out = run_feed(
+        "empty.json",
+        serde_json::json!({
+            "principal_epochs": {},
+            "delegator_epochs": {},
+            "revoked_subjects": []
+        }),
+        "1700000100",
+    );
+    assert!(!empty_out.status.success());
+    assert!(
+        String::from_utf8_lossy(&empty_out.stderr)
+            .contains(ERR_REVOCATION_SUBJECT_COVERAGE_MISSING),
+        "stderr={}",
+        String::from_utf8_lossy(&empty_out.stderr)
+    );
+
+    // 2. Principal covered, delegator missing -> REVOCATION_DELEGATOR_COVERAGE_MISSING.
+    let missing_del = run_feed(
+        "missing_delegator.json",
+        serde_json::json!({
+            "principal_epochs": { "agent-1": 5 },
+            "delegator_epochs": {},
+            "revoked_subjects": []
+        }),
+        "1700000100",
+    );
+    assert!(!missing_del.status.success());
+    assert!(
+        String::from_utf8_lossy(&missing_del.stderr)
+            .contains(ERR_REVOCATION_DELEGATOR_COVERAGE_MISSING),
+        "stderr={}",
+        String::from_utf8_lossy(&missing_del.stderr)
+    );
+
+    // 3. Unscoped scalar fallback must NOT mask missing per-subject entry when maps are present.
+    let scalar_mask_principal = run_feed(
+        "scalar_mask_principal.json",
+        serde_json::json!({
+            "principal_epochs": { "other-agent": 5 },
+            "delegator_epochs": { "human-1": 3 },
+            "principal_epoch": 5,
+            "delegator_epoch": 3,
+            "revoked_subjects": []
+        }),
+        "1700000100",
+    );
+    assert!(!scalar_mask_principal.status.success());
+    assert!(
+        String::from_utf8_lossy(&scalar_mask_principal.stderr)
+            .contains(ERR_REVOCATION_SUBJECT_COVERAGE_MISSING),
+        "stderr={}",
+        String::from_utf8_lossy(&scalar_mask_principal.stderr)
+    );
+
+    let scalar_mask_delegator = run_feed(
+        "scalar_mask_delegator.json",
+        serde_json::json!({
+            "principal_epochs": { "agent-1": 5 },
+            "delegator_epochs": { "other-human": 3 },
+            "delegator_epoch": 3,
+            "revoked_subjects": []
+        }),
+        "1700000100",
+    );
+    assert!(!scalar_mask_delegator.status.success());
+    assert!(
+        String::from_utf8_lossy(&scalar_mask_delegator.stderr)
+            .contains(ERR_REVOCATION_DELEGATOR_COVERAGE_MISSING),
+        "stderr={}",
+        String::from_utf8_lossy(&scalar_mask_delegator.stderr)
+    );
+
+    // 4. Explicit require_subject_scoped_coverage=true refuses scalar-only feeds even with empty maps.
+    let strict_scoped = run_feed(
+        "strict_scoped.json",
+        serde_json::json!({
+            "principal_epochs": {},
+            "delegator_epochs": {},
+            "principal_epoch": 5,
+            "delegator_epoch": 3,
+            "require_subject_scoped_coverage": true,
+            "revoked_subjects": []
+        }),
+        "1700000100",
+    );
+    assert!(!strict_scoped.status.success());
+    assert!(
+        String::from_utf8_lossy(&strict_scoped.stderr)
+            .contains(ERR_REVOCATION_SUBJECT_COVERAGE_MISSING),
+        "stderr={}",
+        String::from_utf8_lossy(&strict_scoped.stderr)
+    );
+
+    // 5. Regressed principal epoch (2 < 5) -> REVOCATION_COVERAGE_STALE_OR_REGRESSED.
+    let regressed_principal = run_feed(
+        "regressed_principal.json",
+        serde_json::json!({
+            "principal_epochs": { "agent-1": 2 },
+            "delegator_epochs": { "human-1": 3 },
+            "observed_at_epoch": 1700000050,
+            "revoked_subjects": []
+        }),
+        "1700000100",
+    );
+    assert!(!regressed_principal.status.success());
+    assert!(
+        String::from_utf8_lossy(&regressed_principal.stderr)
+            .contains(ERR_REVOCATION_COVERAGE_STALE_OR_REGRESSED),
+        "stderr={}",
+        String::from_utf8_lossy(&regressed_principal.stderr)
+    );
+
+    // 6. Regressed delegator epoch (1 < 3) -> REVOCATION_COVERAGE_STALE_OR_REGRESSED.
+    let regressed_delegator = run_feed(
+        "regressed_delegator.json",
+        serde_json::json!({
+            "principal_epochs": { "agent-1": 5 },
+            "delegator_epochs": { "human-1": 1 },
+            "observed_at_epoch": 1700000050,
+            "revoked_subjects": []
+        }),
+        "1700000100",
+    );
+    assert!(!regressed_delegator.status.success());
+    assert!(
+        String::from_utf8_lossy(&regressed_delegator.stderr)
+            .contains(ERR_REVOCATION_COVERAGE_STALE_OR_REGRESSED),
+        "stderr={}",
+        String::from_utf8_lossy(&regressed_delegator.stderr)
+    );
+
+    // 7. Stale observed_at_epoch predating session issuance (1699999000 < 1700000000) -> REVOCATION_COVERAGE_STALE_OR_REGRESSED.
+    let stale_pre_issue = run_feed(
+        "stale_pre_issue.json",
+        serde_json::json!({
+            "principal_epochs": { "agent-1": 5 },
+            "delegator_epochs": { "human-1": 3 },
+            "observed_at_epoch": 1699999000,
+            "revoked_subjects": []
+        }),
+        "1700000100",
+    );
+    assert!(!stale_pre_issue.status.success());
+    assert!(
+        String::from_utf8_lossy(&stale_pre_issue.stderr)
+            .contains(ERR_REVOCATION_COVERAGE_STALE_OR_REGRESSED),
+        "stderr={}",
+        String::from_utf8_lossy(&stale_pre_issue.stderr)
+    );
+
+    // 8. Stale observed_at_epoch exceeding freshness bound (now - obs = 400 > 300s) -> REVOCATION_COVERAGE_STALE_OR_REGRESSED.
+    let stale_age = run_feed(
+        "stale_age.json",
+        serde_json::json!({
+            "principal_epochs": { "agent-1": 5 },
+            "delegator_epochs": { "human-1": 3 },
+            "observed_at_epoch": 1700000050,
+            "revoked_subjects": []
+        }),
+        "1700000451",
+    );
+    assert!(!stale_age.status.success());
+    assert!(
+        String::from_utf8_lossy(&stale_age.stderr)
+            .contains(ERR_REVOCATION_COVERAGE_STALE_OR_REGRESSED),
+        "stderr={}",
+        String::from_utf8_lossy(&stale_age.stderr)
+    );
+
+    // 9. Complete, fresh, non-regressed coverage -> Valid!
+    let valid_out = run_feed(
+        "valid_complete.json",
+        serde_json::json!({
+            "principal_epochs": { "agent-1": 5 },
+            "delegator_epochs": { "human-1": 3 },
+            "observed_at_epoch": 1700000050,
+            "revoked_subjects": []
+        }),
+        "1700000100",
+    );
+    assert!(
+        valid_out.status.success(),
+        "complete fresh coverage must verify valid; stderr={}",
+        String::from_utf8_lossy(&valid_out.stderr)
+    );
+    let valid_json: Value = serde_json::from_slice(&valid_out.stdout).unwrap();
+    assert_eq!(valid_json["verified_valid"], true);
+    assert_eq!(valid_json["revocation_status"], "valid");
+    assert_eq!(valid_json["coverage_complete"], true);
+    assert_eq!(valid_json["observed_principal_epoch"], 5);
+    assert_eq!(valid_json["observed_delegator_epoch"], 3);
+    assert_eq!(valid_json["observed_at_epoch"], 1700000050);
+
+    // 10. Non-delegated session requires principal coverage only and succeeds with complete fresh principal entry.
+    let repo_human = TempDir::new().expect("repo_human");
+    let custody_human = TempDir::new().expect("custody_human");
+    init_git_repo_with_remote(repo_human.path(), Some("https://github.com/acme/human.git"));
+    write_local_config(repo_human.path(), "local", "");
+    let login_human = run_cli(
+        repo_human.path(),
+        custody_human.path(),
+        &[
+            "auth",
+            "login",
+            "--idp",
+            "oidc",
+            "--mode",
+            "device",
+            "--subject",
+            "solo@acme.example",
+            "--ttl-seconds",
+            "1800",
+            "--revocation-epoch",
+            "4",
+            "--format",
+            "json",
+        ],
+        None,
+        &[(ENTERPRISE_AUTH_NOW_EPOCH_ENV, "1700000000")],
+    );
+    assert!(login_human.status.success());
+    let human_feed = feed_dir.path().join("human_valid.json");
+    fs::write(
+        &human_feed,
+        serde_json::json!({
+            "principal_epochs": { "solo@acme.example": 4 },
+            "observed_at_epoch": 1700000050,
+            "revoked_subjects": []
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let human_ok = run_cli(
+        repo_human.path(),
+        custody_human.path(),
+        &[
+            "auth",
+            "verify-revocation",
+            "--epoch-file",
+            human_feed.to_str().unwrap(),
+            "--format",
+            "json",
+        ],
+        None,
+        &[(ENTERPRISE_AUTH_NOW_EPOCH_ENV, "1700000100")],
+    );
+    assert!(human_ok.status.success());
+    let human_json: Value = serde_json::from_slice(&human_ok.stdout).unwrap();
+    assert_eq!(human_json["verified_valid"], true);
+    assert_eq!(human_json["coverage_complete"], true);
 }

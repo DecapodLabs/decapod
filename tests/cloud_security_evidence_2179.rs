@@ -301,6 +301,8 @@ fn local_negative_controls_preserve_sqlite_evidence_and_fail_on_corrupt_or_missi
             provenance: prov,
             lease_receipts: Vec::new(),
             crypto_agility: None,
+            boundary_observability: None,
+            residual_trust_assumptions: None,
         };
 
         let db_path = store.join(LOCAL_DB_NAME);
@@ -964,6 +966,8 @@ mod cloud_receipt_stream_tests {
             provenance: prov,
             lease_receipts: Vec::new(),
             crypto_agility: None,
+            boundary_observability: None,
+            residual_trust_assumptions: None,
         };
         (admission, witness, receipt)
     }

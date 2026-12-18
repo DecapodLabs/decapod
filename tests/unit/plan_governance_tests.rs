@@ -2005,3 +2005,151 @@ fn issue_1367_cold_continuation_reconstructs_canonical_obligations_stale_proof_a
         }
     );
 }
+
+#[test]
+fn issue_2492_cold_continuation_at_unchanged_head_withholds_credit_for_missing_dependency_bindings()
+{
+    use crate::core::obligation_ledger::{DependencyProofBinding, DependentProofRecord};
+    use crate::core::trajectory::{TrajectoryInit, init_trajectory, write_trajectory};
+
+    let dir = tempfile::tempdir().unwrap();
+    let mut plan = init_plan(
+        dir.path(),
+        InitPlanInput {
+            title: "Issue 2492 cold continuation dependency binding".into(),
+            intent:
+                "Withhold CurrentProven when trajectory dependent proofs lack current dependency coverage"
+                    .into(),
+            todo_ids: vec!["feat_01test2492".into()],
+            proof_hooks: vec!["cargo test".into()],
+            unknowns: vec![],
+            human_questions: vec![],
+            stop_conditions: vec![],
+            unresolved_contradictions: vec![],
+            deferred_questions: vec![],
+            constraints: ScopeConstraints::default(),
+            phases: vec![],
+        },
+    )
+    .unwrap();
+    plan.state = PlanState::Approved;
+    save_plan(dir.path(), &plan).unwrap();
+
+    // Persist a trajectory with a passing dependent proof bound to spec:INTERFACES.md at unchanged HEAD.
+    let mut traj = init_trajectory(
+        dir.path(),
+        TrajectoryInit {
+            run_id: "run-2492-cont".into(),
+            task_id: Some("feat_01test2492".into()),
+            intent_id: Some("intent:2492".into()),
+            original_intent: "Continuation test".into(),
+            derived_intent: "Continuation test".into(),
+            active_boundaries: vec![],
+            repo_scope: vec![],
+            destination: None,
+            current_phase: None,
+            next_transitions: vec![],
+            blockers: vec![],
+        },
+    )
+    .unwrap();
+    traj.dependent_proofs = vec![DependentProofRecord {
+        proof_id: "proof-contract".into(),
+        obligation_id: "ob-contract".into(),
+        task_id: "feat_01test2492".into(),
+        candidate_revision: "bbb222".into(),
+        passed: true,
+        evidence_ref: "receipt://bbb222/contract".into(),
+        dependency_bindings: vec![DependencyProofBinding {
+            dependency_id: "spec:INTERFACES.md".into(),
+            bound_revision: "spec-rev-1".into(),
+            bound_digest: "sha256:spec-v1".into(),
+        }],
+        historical_preserved: true,
+    }];
+    write_trajectory(dir.path(), &traj).unwrap();
+
+    // At unchanged HEAD ("bbb222"), with NO current dependency revision coverage provided for
+    // `spec:INTERFACES.md`, cold continuation MUST NOT return CurrentProven!
+    let snap = reconstruct_cold_continuation_snapshot(
+        dir.path(),
+        &ColdContinuationRequest {
+            replacement_agent_id: "replacement-agent-2492".into(),
+            active_session_valid: true,
+            current_head_commit: "bbb222".into(),
+            recorded_proof_commit: Some("bbb222".into()),
+            external_authority_blockers: vec![],
+            predecessor_narrative: None,
+        },
+    )
+    .unwrap();
+    assert!(
+        !matches!(
+            snap.proof_applicability,
+            ContinuationProofApplicability::CurrentProven { .. }
+        ),
+        "unchanged HEAD with missing dependency binding coverage must NOT return CurrentProven: {snap:?}"
+    );
+    assert!(matches!(
+        snap.disposition,
+        ContinuationDisposition::AutonomousRecoveryRequired { .. }
+    ));
+
+    // Also verify conflicting dependency revisions withhold CurrentProven, while restored
+    // matching coverage grants CurrentProven at unchanged HEAD.
+    let rev_v1 = crate::core::obligation_ledger::CurrentDependencyRevision {
+        dependency_id: "spec:INTERFACES.md".into(),
+        current_revision: "spec-rev-1".into(),
+        current_digest: "sha256:spec-v1".into(),
+        change_reason: None,
+        upstream_satisfied: true,
+    };
+    let rev_v2 = crate::core::obligation_ledger::CurrentDependencyRevision {
+        dependency_id: "spec:INTERFACES.md".into(),
+        current_revision: "spec-rev-2".into(),
+        current_digest: "sha256:spec-v2".into(),
+        change_reason: None,
+        upstream_satisfied: true,
+    };
+    let req = ColdContinuationRequest {
+        replacement_agent_id: "replacement-agent-2492".into(),
+        active_session_valid: true,
+        current_head_commit: "bbb222".into(),
+        recorded_proof_commit: Some("bbb222".into()),
+        external_authority_blockers: vec![],
+        predecessor_narrative: None,
+    };
+    let snap_conflict = reconstruct_cold_continuation_snapshot_with_dependencies(
+        dir.path(),
+        &req,
+        &std::collections::BTreeMap::new(),
+        &[rev_v2, rev_v1.clone()],
+    )
+    .unwrap();
+    assert!(matches!(
+        snap_conflict.proof_applicability,
+        ContinuationProofApplicability::InvalidatedByDependencyBinding { .. }
+    ));
+    assert!(matches!(
+        snap_conflict.disposition,
+        ContinuationDisposition::AutonomousRecoveryRequired { .. }
+    ));
+
+    let snap_ok = reconstruct_cold_continuation_snapshot_with_dependencies(
+        dir.path(),
+        &req,
+        &std::collections::BTreeMap::new(),
+        &[rev_v1],
+    )
+    .unwrap();
+    assert_eq!(
+        snap_ok.proof_applicability,
+        ContinuationProofApplicability::CurrentProven {
+            bound_commit: "bbb222".into(),
+        }
+    );
+    assert_eq!(
+        snap_ok.disposition,
+        ContinuationDisposition::EligibleForValidation
+    );
+}

@@ -910,3 +910,149 @@ fn observe_supervisory_rpc_dispatch_is_strictly_read_only_and_paginated() {
     assert_eq!(sha256_file(&db_path), db_before);
     assert_eq!(sha256_file(&gov_path), gov_before);
 }
+
+/// 7. Unchanged HEAD with missing or drifted trajectory dependent-proof bindings MUST
+///    withhold current credit in `observe.supervisory` and return the smallest actionable
+///    discrepancy + canonical source_ref (#2492, #2494).
+#[test]
+fn unchanged_head_missing_trajectory_dependency_binding_surfaces_in_supervisory_and_discrepancy() {
+    let tmp = tempdir().unwrap();
+    let root = tmp.path();
+    let _data = init_git_repo_with_db(root);
+    fs::write(root.join("README.md"), "supervisory 2492 fixture\n").unwrap();
+    git(root, &["add", "README.md"]);
+    git(root, &["commit", "-m", "initial commit"]);
+    let head = git(root, &["rev-parse", "HEAD"]);
+
+    write_governance(
+        root,
+        json!({
+            "schema_version": "1.1.0",
+            "intents": {
+                "intent:2492-sup": {
+                    "id": "intent:2492-sup",
+                    "raw_intent": "Ensure unchanged HEAD withholds credit when dependency bindings lack coverage.",
+                    "constraints": []
+                }
+            },
+            "sections": {
+                "plan": {
+                    "schema_version": "1.1.0",
+                    "title": "Dependent proof supervisory check",
+                    "intent": "Verify dependent proof invalidation surfaces in supervisory projection.",
+                    "state": "APPROVED",
+                    "human_questions": [],
+                    "unresolved_contradictions": []
+                },
+                "trajectory": {
+                    "schema_version": "1.1.0",
+                    "run_id": "run-2492-sup",
+                    "intent_id": "intent:2492-sup",
+                    "task_id": "feat_01sup2492",
+                    "original_intent": "Verify dependent proof invalidation",
+                    "derived_intent": "Verify dependent proof invalidation",
+                    "active_boundaries": [],
+                    "repo_scope": [],
+                    "inspected_files": [],
+                    "modified_files": [],
+                    "declared_commands": [],
+                    "tool_calls": [],
+                    "loops": [],
+                    "checks": [],
+                    "evidence": [],
+                    "shortcut_risk_signals": [],
+                    "unresolved_assumptions": [],
+                    "proof_status": "passed",
+                    "verdicts": {
+                        "intent_alignment": "supported",
+                        "boundary_discipline": "supported",
+                        "shortcut_risk": "supported",
+                        "completion_proof": "supported"
+                    },
+                    "artifact_hash": "",
+                    "custody": {
+                        "schema_version": "1.0.0",
+                        "agent_id": "agent-sup",
+                        "task_id": "feat_01sup2492",
+                        "workspace_id": "wt-sup",
+                        "lease_generation": 1,
+                        "repo_id": "repo-sup",
+                        "captured_at": "2026-12-17T00:00:00Z"
+                    },
+                    "dependent_proofs": [
+                        {
+                            "proof_id": "proof-eligibility-d1",
+                            "obligation_id": "ob-eligibility",
+                            "task_id": "feat_01sup2492",
+                            "candidate_revision": head,
+                            "passed": true,
+                            "evidence_ref": "receipt://head/eligibility-d1",
+                            "dependency_bindings": [
+                                {
+                                    "dependency_id": "decision:eligibility.paid_active_window@billing.eligibility",
+                                    "bound_revision": "D1",
+                                    "bound_digest": "sha256:d1-digest"
+                                }
+                            ],
+                            "historical_preserved": true
+                        }
+                    ]
+                }
+            }
+        }),
+    );
+
+    let proj =
+        obs::project_supervisory_reentry(root, &obs::SupervisoryReentryQuery::default()).unwrap();
+    let dep_delta = proj
+        .assumption_proof_delta
+        .proof_changes
+        .iter()
+        .find(|p| p.subject_kind == "dependent_proof" && p.subject_id == "proof-eligibility-d1")
+        .expect("dependent_proof delta must be emitted at unchanged HEAD when coverage is missing");
+    assert!(dep_delta.invalidated_or_stale);
+    assert_eq!(
+        dep_delta.current_applicability,
+        obs::ProofApplicability::Unknown
+    );
+    assert!(proj.non_human_work_summary.stale_or_failed_evidence_count >= 1);
+
+    let disc = obs::supervisory::smallest_actionable_discrepancy(&proj)
+        .expect("smallest actionable discrepancy must be returned");
+    assert_eq!(disc.code, "proof_discrepancy:dependent_proof");
+    assert_eq!(disc.source_ref, "receipt://head/eligibility-d1");
+    assert_eq!(
+        proj.smallest_actionable_discrepancy.as_ref(),
+        Some(&disc),
+        "SupervisoryReentryProjection must populate smallest_actionable_discrepancy directly"
+    );
+
+    // Real-binary CLI check: `decapod observe supervisory --format json` exposes
+    // smallest_actionable_discrepancy plus its canonical source_ref locator.
+    let cli_out = Command::new(env!("CARGO_BIN_EXE_decapod"))
+        .args([
+            "observe",
+            "supervisory",
+            "--dir",
+            root.to_str().unwrap(),
+            "--format",
+            "json",
+        ])
+        .output()
+        .expect("run decapod observe supervisory");
+    assert!(
+        cli_out.status.success(),
+        "decapod observe supervisory failed: {}",
+        String::from_utf8_lossy(&cli_out.stderr)
+    );
+    let cli_json: serde_json::Value =
+        serde_json::from_slice(&cli_out.stdout).expect("parse supervisory JSON");
+    assert_eq!(
+        cli_json["smallest_actionable_discrepancy"]["code"],
+        json!("proof_discrepancy:dependent_proof")
+    );
+    assert_eq!(
+        cli_json["smallest_actionable_discrepancy"]["source_ref"],
+        json!("receipt://head/eligibility-d1")
+    );
+}

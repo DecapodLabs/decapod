@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f",
+    "accepted_commit": "20085bec8a6f9f59a52fe4d1cb2ee81ffc63b261",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1159,88 +1159,83 @@
     }
   },
   "change": {
-    "id": "change_01MA1Y4R64QARQ9ETS1PPM7VV2",
-    "base_commit": "3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f",
+    "id": "change_01MA27JE0NGBK1QPNAPCEVX5XF",
+    "base_commit": "20085bec8a6f9f59a52fe4d1cb2ee81ffc63b261",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-pr2496-governed-docs-recovery": {
-      "statement": "The replacement branch cleanly reapplies the reviewed public documentation updates (docs/book/src/index.md, docs/book/src/mental-model.md) and material living-spec update (.decapod/managed/specs/SEMANTICS.md) from PR #2496 on current origin/master with refreshed manifest projections, complete per-commit governance checkpoints, and passing full decapod validate including Deploy Docs build and SEO verification.",
-      "falsifier": "Any divergence from the reviewed PR #2496 prose in docs/book/src/index.md, docs/book/src/mental-model.md, or .decapod/managed/specs/SEMANTICS.md; any stale manifest/entrypoint fingerprint; any GOVERNANCE_CHECKPOINT_MISSING or FINGERPRINT_ONLY_SPECS error; or any failed required check in decapod validate or CI.",
-      "status": "open",
+    "claim-handoff-revocation-2145-2483": {
+      "statement": "Action admission enforces 3-way post-denial reconciliation with kernel baseline readback, boundary observability, and residual trust assumptions (#2145); pq_archival_seal supports R0-only succession, 5-layer verification separation, conflicting issuer adjudication, and freshness separation (#2145); and enterprise_auth fails closed on missing principal/delegator revocation coverage and stale or regressed observations without scalar fallback (#2483).",
+      "falsifier": "Fails if action_admission_2031, wave6_pinnacle_roadmap, enterprise_auth_effective_config_2483, cloud_security_evidence_2179, or lib action_admission/pq_archival_seal tests fail.",
+      "status": "supported",
       "proof_refs": [
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/specs/SEMANTICS.md",
-        "docs/book/src/index.md",
-        "docs/book/src/mental-model.md"
+        "cargo test --lib core::action_admission / core::pq_archival_seal (9/9 passed)",
+        "cargo test --test action_admission_2031 --test wave6_pinnacle_roadmap --test enterprise_auth_effective_config_2483 --test cloud_security_evidence_2179 (34/34 passed)"
+      ]
+    },
+    "claim-knowledge-eval-2493-2495": {
+      "statement": "Knowledge retrieval unifies exposure-vs-feedback attribution, canonicalizes applicability scopes on write/read, detects pre-truncation conflicts while preserving ApprovedPolicy non-veto, and bounds serialized capsules (#2493); eval supports opt-in frozen required_cases, observation_digest verdict binding, canonical evidence_manifest_digest swap detection, and fail-closed missing-plan checks (#2495).",
+      "falsifier": "Fails if tests/unit/plugins/knowledge_tests.rs (27 tests), tests/knowledge_promotion_cli.rs (10 tests), or tests/eval_kernel.rs (11 tests) report any failure.",
+      "status": "supported",
+      "proof_refs": [
+        "cargo test --lib plugins::knowledge (27/27 passed)",
+        "cargo test --test eval_kernel (11/11 passed)",
+        "cargo test --test knowledge_promotion_cli (10/10 passed)"
+      ]
+    },
+    "claim-proof-trace-inventory-2492-2494-2277": {
+      "statement": "Dependent proof invalidation separates MissingDependencyCoverage, ConflictingDependencyRevision, MaterialDependencyDrift, and OpenBlockingDefect permutation-invariantly across cold continuation and supervisory re-entry (#2492); cross-session adopted decisions support strictly read-only zero-task-ID reverse trace and expose smallest_actionable_discrepancy in decapod observe supervisory --format json (#2494); and docs/datastore-v2/logical_contract_v1.json matches the live v0.194.1 38-table catalog with canonical inventory_digest sha256:c0ae970d8008114fa0e6c83c6f0eec118ec97070f8c667b749154b2d030653f4 (#2277).",
+      "falsifier": "Fails if obligation_ledger_tests, decision_version_trace_2494, datastore_contract, single_datastore, semantic_inventory_conformance_2277, observability_projections, supervisory_reentry_2053_2054, or lib plan_governance/trajectory/decide/supervisory tests fail.",
+      "status": "supported",
+      "proof_refs": [
+        "cargo test --lib plan_governance / core::trajectory / decide / core::observability_projections::supervisory (78/78 passed)",
+        "cargo test --test obligation_ledger_tests --test decision_version_trace_2494 --test datastore_contract --test single_datastore --test semantic_inventory_conformance_2277 --test observability_projections --test supervisory_reentry_2053_2054 (80/80 passed)"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-pr2496-docs-knowledge-01",
-      "summary": "Reapply PR #2496 repository-knowledge docs (index.md, mental-model.md) and SEMANTICS.md living-spec prose on current master with refreshed manifest",
-      "input_digest": "sha256:2ea68167db66d1c54583dc42d26caa4d291b10633a94016aa7165076bbefadfb",
+      "id": "chk-kernel-evidence-train",
+      "summary": "Integrate #2492 proof invalidation, #2493 knowledge attribution/conflicts, #2494 offline decision trace and supervisory discrepancy CLI exposure, #2495 eval required cases/observation binding, #2277 v0.194.1 semantic inventory, and #2145/#2483 handoff/R0 succession/revocation coverage",
+      "input_digest": "sha256:34c0e88d7ed67486a74282334b3b58915a092e91c72cb547d658f545e57bf39a",
       "proof_refs": [
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/specs/SEMANTICS.md",
-        "docs/book/src/index.md",
-        "docs/book/src/mental-model.md"
+        "cargo clippy -- -D warnings (exit 0)",
+        "cargo fmt --check (exit 0)",
+        "cargo test 13 integration suites (134/134 passed) + 7 lib unit suites (114/114 passed)",
+        "decapod rpc --op specs.refresh (repo_signal_fingerprint b6cb7bfafde7c2c556ec79580283d8b155d29b205679891243572519d6c3421f)"
       ]
     },
     {
-      "id": "cp-pr2496-reconcile-master-v01941",
-      "summary": "Reconcile origin/master 20085bec8 (v0.194.1), refresh specs manifest under decapod v0.194.1, and rebind canonical spec reviews",
-      "input_digest": "sha256:9a0fbf603ddef267dedf06b683fe175917dfa6260074b4383c545a0130ab0960",
+      "id": "chk-kernel-evidence-train-r2",
+      "summary": "Refresh managed Dockerfile.decapod pin to Decapod 0.194.1 and rebind canonical spec reviews",
+      "input_digest": "sha256:870dd788ed65595f035cb9f1cb0d89fb57f6d3d96e84714ee122d6744ddfe050",
       "proof_refs": [
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/specs/SEMANTICS.md",
-        "docs/book/src/index.md",
-        "docs/book/src/mental-model.md"
+        "decapod govern project-check --refresh-specs (Dockerfile.decapod updated to v0.194.1)",
+        "decapod rpc --op specs.refresh"
       ]
     },
     {
-      "id": "cp-pr2496-dockerfile-pin-v01941",
-      "summary": "Refresh .decapod/managed/Dockerfile.decapod pin to v0.194.1 and rebind canonical spec reviews against post-merge tree",
-      "input_digest": "sha256:48fd7b49580e8528684ae8ab6b53403ceb08b0a76a599ca3c6cbb33bd1013e5b",
+      "id": "chk-kernel-evidence-train-merge-01942",
+      "summary": "Merge origin/master 76357c16a (#2528/#2529/#2510, v0.194.2), reconcile governance.json, refresh specs and Dockerfile pin to v0.194.2, and verify datastore_contract and cloud_client suites",
+      "input_digest": "sha256:cc943c17677f3dcf7ad78ca803d9d45d01dd7293469dc7c6b812993c0c204e88",
       "proof_refs": [
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/Dockerfile.decapod",
-        ".decapod/managed/specs/SEMANTICS.md"
+        "cargo test --lib core::cloud_client (8/8 passed)",
+        "cargo test --test datastore_contract (6/6 passed)",
+        "decapod govern artifacts reconcile-merge (exit 0)",
+        "decapod rpc --op specs.refresh (v0.194.2)"
       ]
     },
     {
-      "id": "cp-pr2496-record-ci-50081310538-cancel",
-      "summary": "Record observed CI 50081310538 macOS runner pre-start cancellation and rerun HTTP 500 in trajectory before fresh decapod validate",
-      "input_digest": "sha256:5a5fbb3e5dc018dd7062d9babe82ccdc8e27288700b0e774616e41f1b154b738",
+      "id": "chk-kernel-evidence-train-rebind-01942",
+      "summary": "Rebind all four canonical spec reviews against post-merge origin/master 76357c16a (diff_fp 572dc46c)",
+      "input_digest": "sha256:5c1c9b47293203126ccfefcad02c33c2aa92988eb5d376202c1e5f85a0d13f3b",
       "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/actions/runs/50081310538/attempts/1"
-      ]
-    },
-    {
-      "id": "cp-pr2496-reconcile-master-39eb5e312",
-      "summary": "Reconcile origin/master 39eb5e312 (PR #2528 + PR #2529), refresh specs manifest under decapod v0.194.1, and rebind canonical spec reviews",
-      "input_digest": "sha256:a9c0cbd7652de5ba08c70d9c28c5135ae9487d7eb828f46fd953994c4030da80",
-      "proof_refs": [
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/specs/SEMANTICS.md",
-        "docs/book/src/index.md",
-        "docs/book/src/mental-model.md"
-      ]
-    },
-    {
-      "id": "cp-pr2496-projections-v01942",
-      "summary": "Refresh .decapod/managed/.manifest.json and Dockerfile.decapod to Decapod v0.194.2 and rebind canonical spec reviews",
-      "input_digest": "sha256:449a3442caeabcfad506c50d92517650fd2abd057883530b8589a04e8133368a",
-      "proof_refs": [
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/Dockerfile.decapod",
-        ".decapod/managed/specs/SEMANTICS.md"
+        "decapod govern plan review-spec (INTERFACES.md, ARCHITECTURE.md, SECURITY.md, OPERATIONS.md bound to 572dc46c388efbb9c6bcdb159be4554d89ac87b0ad58e02cc3888f50bb0f6d2b)"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2": {
+    "intent:change_01MA27JE0NGBK1QPNAPCEVX5XF": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1250,14 +1245,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
+      "id": "intent:change_01MA27JE0NGBK1QPNAPCEVX5XF",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Recover governed repository-knowledge documentation update from PR #2496",
-      "refined_intent": "Recover governed repository-knowledge documentation update from PR #2496",
+      "raw_intent": "Integrate kernel evidence (#2492), knowledge (#2493), decision trace (#2494), eval (#2495), semantic inventory (#2277), and handoff/revocation (#2145/#2483)",
+      "refined_intent": "Integrate kernel evidence (#2492), knowledge (#2493), decision trace (#2494), eval (#2495), semantic inventory (#2277), and handoff/revocation (#2145/#2483)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1270,295 +1265,244 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Reapply the reviewed repository-knowledge documentation updates from PR #2496 (docs/book/src/index.md, docs/book/src/mental-model.md) and the corresponding material living-spec update in .decapod/managed/specs/SEMANTICS.md cleanly onto current origin/master (3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f), refresh Decapod managed spec projections, record contemporaneous governance checkpoints for every authored commit, and pass full decapod validate before opening a replacement PR.",
+      "intent": "Integrate hardened dependent-proof invalidation (#2492), unified knowledge attribution and pre-truncation conflict detection (#2493), cross-session adopted-decision reverse trace with bounded discrepancy CLI exposure (#2494), protected required-case eval and observation-bound verdicts (#2495), v0.194.1 38-table semantic inventory contract (#2277), 3-way post-denial reconciliation and R0-rooted archival succession (#2145), and complete fail-closed enterprise revocation coverage (#2483) onto origin/master (20085bec8), with refreshed Living Specs and full validation proof.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "cargo fmt --check",
+        "cargo clippy -- -D warnings",
+        "cargo test (13 integration suites + 7 lib unit suites)",
+        "decapod validate --format json"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed .decapod/managed/.manifest.json and .decapod/managed/Dockerfile.decapod release pins to v0.194.2 via decapod govern project-check --refresh-specs and specs.refresh; authored changes remain strictly scoped to PR #2496 public docs (index.md, mental-model.md) and SEMANTICS.md prose.",
-          "reviewed_code_fingerprint": "f3dee6fd918f4ba9cdcf270fec114d735271cac796921d0d7965e88bd5771317",
-          "reviewed_diff_fingerprint": "eefd3c96fe8d2cb33b7b645362cc9546b634fee6f9bbeb01d43c8340fccfb45f",
-          "spec_material_hash": "2eedbb1e33a23a4f619747072cc1feb6b7b0e45729f5117733db419412de4c39"
+          "reason": "Updated ARCHITECTURE.md preserving both origin/master #2499 strict-proof account signer architecture and PR #2501 dependent-proof invalidation, knowledge/eval hardening, offline decision reverse trace, logical contract v1 reconciliation, and R0 archival succession/revocation coverage, rebound against post-merge origin/master 76357c16a (v0.194.2).",
+          "reviewed_code_fingerprint": "a817ba702e622d791552d3c5b92c658a28a9083517febc9613ae9bdf902ca999",
+          "reviewed_diff_fingerprint": "572dc46c388efbb9c6bcdb159be4554d89ac87b0ad58e02cc3888f50bb0f6d2b",
+          "spec_material_hash": "d8cd8824cfb2a7b05c18524f87114e3b6f8625d96011f5dc77fbcb2ec6ce56b0"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refreshed .decapod/managed/.manifest.json and .decapod/managed/Dockerfile.decapod release pins to v0.194.2 via decapod govern project-check --refresh-specs and specs.refresh; authored changes remain strictly scoped to PR #2496 public docs (index.md, mental-model.md) and SEMANTICS.md prose.",
-          "reviewed_code_fingerprint": "f3dee6fd918f4ba9cdcf270fec114d735271cac796921d0d7965e88bd5771317",
-          "reviewed_diff_fingerprint": "eefd3c96fe8d2cb33b7b645362cc9546b634fee6f9bbeb01d43c8340fccfb45f",
-          "spec_material_hash": "4e7b4e597e99deaab1e3a0ed8167c8b43b8cb4ef8489f908648cb2d24ab0f541"
+          "reason": "Updated INTERFACES.md with additive Rust, CLI, and JSON contracts for #2492, #2493, #2494 (including observe supervisory smallest_actionable_discrepancy JSON output), #2495, #2277, #2145, and #2483, rebound against post-merge origin/master 76357c16a (v0.194.2).",
+          "reviewed_code_fingerprint": "a817ba702e622d791552d3c5b92c658a28a9083517febc9613ae9bdf902ca999",
+          "reviewed_diff_fingerprint": "572dc46c388efbb9c6bcdb159be4554d89ac87b0ad58e02cc3888f50bb0f6d2b",
+          "spec_material_hash": "ebf2b0d6db56625140b21858fa6c564f592800d0835b6836c48ac8bd300db1a3"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Refreshed .decapod/managed/.manifest.json and .decapod/managed/Dockerfile.decapod release pins to v0.194.2 via decapod govern project-check --refresh-specs and specs.refresh; authored changes remain strictly scoped to PR #2496 public docs (index.md, mental-model.md) and SEMANTICS.md prose.",
-          "reviewed_code_fingerprint": "f3dee6fd918f4ba9cdcf270fec114d735271cac796921d0d7965e88bd5771317",
-          "reviewed_diff_fingerprint": "eefd3c96fe8d2cb33b7b645362cc9546b634fee6f9bbeb01d43c8340fccfb45f",
+          "reason": "No CI workflows, custom Dockerfiles, deployment targets, or runtime operational topologies changed relative to post-merge origin/master 76357c16a (v0.194.2).",
+          "reviewed_code_fingerprint": "a817ba702e622d791552d3c5b92c658a28a9083517febc9613ae9bdf902ca999",
+          "reviewed_diff_fingerprint": "572dc46c388efbb9c6bcdb159be4554d89ac87b0ad58e02cc3888f50bb0f6d2b",
           "spec_material_hash": "46dfcf4ce66e2b0653e23c39160b3390f08db97c7ae875d7ab35da1a398fea7a"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Refreshed .decapod/managed/.manifest.json and .decapod/managed/Dockerfile.decapod release pins to v0.194.2 via decapod govern project-check --refresh-specs and specs.refresh; authored changes remain strictly scoped to PR #2496 public docs (index.md, mental-model.md) and SEMANTICS.md prose.",
-          "reviewed_code_fingerprint": "f3dee6fd918f4ba9cdcf270fec114d735271cac796921d0d7965e88bd5771317",
-          "reviewed_diff_fingerprint": "eefd3c96fe8d2cb33b7b645362cc9546b634fee6f9bbeb01d43c8340fccfb45f",
-          "spec_material_hash": "93edbf4786bd590cd415e26217dea01b4638a63ff1ee7c3f8ac3d4d51061d8e3"
+          "reason": "Updated SECURITY.md preserving both origin/master #2499 strict-proof security boundaries and PR #2501 post-denial enforcement honesty, R0-only succession 5-layer separation, fail-closed revocation coverage, and advisory/observation-binding boundaries, rebound against post-merge origin/master 76357c16a (v0.194.2).",
+          "reviewed_code_fingerprint": "a817ba702e622d791552d3c5b92c658a28a9083517febc9613ae9bdf902ca999",
+          "reviewed_diff_fingerprint": "572dc46c388efbb9c6bcdb159be4554d89ac87b0ad58e02cc3888f50bb0f6d2b",
+          "spec_material_hash": "a97e9675b063d5db6fca3b17c026a864303796eef8e8d19ff061a6848a0ccccc"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Explain how coding agents build and reuse project knowledge (governed recovery of PR #2496)",
+      "title": "Integrate kernel evidence (#2492), knowledge (#2493), decision trace (#2494), eval (#2495), semantic inventory (#2277), and handoff/revocation (#2145/#2483)",
       "todo_ids": [
-        "docs_01ma1vt3mf7en41m"
+        "cicd_01ma276q6wgt1r3y"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797584727Z"
+      "updated_at": "1797596232Z"
     },
     "trajectory": {
       "active_boundaries": [
-        ".decapod/governance.json",
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/specs/SEMANTICS.md",
-        "Current claimed task and isolated work branch",
-        "docs/book/src/index.md",
-        "docs/book/src/mental-model.md"
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:67114039466b0f8eea3db3036df562497714e1a7fa285cd6dc62ed4ac2a5b75f",
+      "artifact_hash": "sha256:319bd10447257f743eba708dc0fd3f297e7c5a5d4fa460539d17869209b92d3b",
       "checks": [
         {
-          "name": "ci_50081310538_attempt1",
-          "status": "failed"
-        },
-        {
-          "name": "constitution_sync_50081310534",
+          "name": "candidate_binary_build",
           "status": "passed"
         },
         {
-          "name": "decapod_validate_50081310595",
+          "name": "cargo_clippy",
           "status": "passed"
         },
         {
-          "name": "deploy_docs_50081310378",
+          "name": "cargo_fmt",
           "status": "passed"
         },
         {
-          "name": "docs_seo_syntax",
+          "name": "integration_test_suites",
           "status": "passed"
         },
         {
-          "name": "docs_sync_50081310520",
-          "status": "passed"
-        },
-        {
-          "name": "local_mdbook_build",
-          "status": "unavailable"
-        },
-        {
-          "name": "pre_build_validate",
+          "name": "lib_unit_test_suites",
           "status": "passed"
         }
       ],
-      "current_phase": "validation",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
+            "intent_id": "intent:change_01MA27JE0NGBK1QPNAPCEVX5XF",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
+            "intent_id": "intent:change_01MA27JE0NGBK1QPNAPCEVX5XF",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
+            "detail": "trajectory:branch_01MA27JE5CAEF2TF2WKFVHWD1E",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
+            "intent_id": "intent:change_01MA27JE0NGBK1QPNAPCEVX5XF",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4": {
+          "branch_01MA27JE5CAEF2TF2WKFVHWD1E": {
             "evidence_only": true,
-            "id": "branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
-            "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
+            "id": "branch_01MA27JE5CAEF2TF2WKFVHWD1E",
+            "intent_id": "intent:change_01MA27JE0NGBK1QPNAPCEVX5XF",
             "steps": [
               {
-                "action": "loop:reapply_pr2496_docs:1",
+                "action": "verification",
+                "command": "cargo fmt --check",
                 "custody_event_id": "event:4",
-                "observations": [],
-                "proof_refs": [],
+                "observations": [
+                  ".decapod/config.toml",
+                  ".config/build/decapod.BUILD.bzl",
+                  "assets/tools/source_ci_profile.rs",
+                  "src/decapod/core/observability_projections/supervisory.rs",
+                  "docs/datastore-v2/logical_contract_v1.json",
+                  "docs/datastore-v2/logical_contract_v1.json",
+                  "src/decapod/core/action_admission.rs",
+                  "src/decapod/core/enterprise_auth.rs",
+                  "src/decapod/core/evidence_query.rs",
+                  "src/decapod/core/obligation_ledger.rs",
+                  "src/decapod/core/observability_projections/source_provenance.rs",
+                  "src/decapod/core/observability_projections/supervisory.rs",
+                  "src/decapod/core/pq_archival_seal.rs",
+                  "src/decapod/core/recovery_plan.rs",
+                  "src/decapod/core/trajectory.rs",
+                  "src/decapod/plan_governance.rs",
+                  "src/decapod/plugins/decide.rs",
+                  "src/decapod/plugins/eval.rs",
+                  "src/decapod/plugins/knowledge.rs",
+                  "tests/action_admission_2031.rs",
+                  "tests/cloud_security_evidence_2179.rs",
+                  "tests/datastore_contract.rs",
+                  "tests/decision_version_trace_2494.rs",
+                  "tests/enterprise_auth_effective_config_2483.rs",
+                  "tests/eval_kernel.rs",
+                  "tests/knowledge_promotion_cli.rs",
+                  "tests/obligation_ledger_tests.rs",
+                  "tests/semantic_inventory_conformance_2277.rs",
+                  "tests/single_datastore.rs",
+                  "tests/supervisory_reentry_2053_2054.rs",
+                  "tests/unit/plan_governance_tests.rs",
+                  "tests/unit/plugins/knowledge_tests.rs",
+                  "tests/wave6_pinnacle_roadmap.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "cargo fmt --check exited 0; clippy exited 0 with -D warnings; 134 integration tests passed across 13 suites; 114 lib unit tests passed across 7 modules; decapod observe supervisory --format json verified smallest_actionable_discrepancy; logical_contract_v1.json inventory_digest=sha256:c0ae970d8008114fa0e6c83c6f0eec118ec97070f8c667b749154b2d030653f4"
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy",
+                  "integration_test_suites",
+                  "lib_unit_test_suites",
+                  "candidate_binary_build"
+                ],
                 "scope": [
-                  "root",
-                  "docs/book/src/index.md",
-                  "docs/book/src/mental-model.md",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  ".decapod/managed/.manifest.json"
+                  "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
-              },
-              {
-                "action": "loop:reconcile_v01941_master:1",
-                "custody_event_id": "event:5",
-                "observations": [],
-                "proof_refs": [],
-                "scope": [
-                  ".decapod/managed/.manifest.json",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  "docs/book/src/index.md",
-                  "docs/book/src/mental-model.md",
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "loop:validate_v01941:1",
-                "custody_event_id": "event:6",
-                "observations": [],
-                "proof_refs": [
-                  "https://github.com/DecapodLabs/decapod/actions/runs/50081310538/attempts/1"
-                ],
-                "scope": [
-                  ".decapod/managed/.manifest.json",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  "docs/book/src/index.md",
-                  "docs/book/src/mental-model.md",
-                  "root"
-                ],
-                "sequence": 6,
-                "validation_findings": [
-                  "CI run 50081310538 attempt 1 failed only because Golden Vectors (macos-latest) job 154408462932 was cancelled by GitHub before starting; 40/40 executed CI jobs and 4/4 sibling workflows passed. GitHub rerun endpoint returned HTTP 500 twice; recording failure in trajectory for clean fresh push validation."
-                ]
               }
             ]
           }
         }
       },
       "declared_commands": [
-        "decapod govern artifacts reconcile-merge",
-        "decapod rpc --op specs.refresh",
-        "decapod validate --format json",
-        "gh run rerun 50081310538 --repo DecapodLabs/decapod",
-        "git merge --no-commit --no-ff origin/master",
-        "python3 -m py_compile assets/tools/docs_seo.py"
+        "cargo build --bin decapod",
+        "cargo clippy --lib --bins --tests -- -D warnings",
+        "cargo fmt --check",
+        "cargo test (13 integration suites + 7 lib unit suites)",
+        "decapod rpc --op specs.refresh"
       ],
       "destination": "pull request",
       "evidence": [
-        "Byte-for-byte parity verified for docs/book/src/index.md, docs/book/src/mental-model.md, and SEMANTICS.md authored section against PR #2496 commit 0e529a82741d37af273c6a3b8e1346b6d7ba9091; decapod rpc --op specs.refresh succeeded under v0.194.0.",
-        "On 34fba7f9bc8e47577a3f386066877937f124e851, Deploy Docs (50081310378), Decapod Validate (50081310595), Documentation Sync (50081310520), Constitution Sync (50081310534), and 40/40 executed jobs in CI (50081310538) passed; Golden Vectors (macos-latest) job 154408462932 was cancelled before start (log not found), and GitHub rerun API returned HTTP 500 twice.",
-        "Reconciled origin/master 20085bec8 (PR #2498 + v0.194.1 release PR #2489) via decapod govern artifacts reconcile-merge and refreshed specs under official v0.194.1 binary; rebound all 4 canonical spec reviews."
+        "cargo fmt --check exited 0; clippy exited 0 with -D warnings; 134 integration tests passed across 13 suites; 114 lib unit tests passed across 7 modules; decapod observe supervisory --format json verified smallest_actionable_discrepancy; logical_contract_v1.json inventory_digest=sha256:c0ae970d8008114fa0e6c83c6f0eec118ec97070f8c667b749154b2d030653f4"
       ],
       "inspected_files": [
-        ".decapod/OVERRIDE.md",
+        ".config/build/decapod.BUILD.bzl",
         ".decapod/config.toml",
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/specs/SEMANTICS.md",
-        ".github/workflows/docs.yml",
-        "assets/tools/docs_seo.py",
-        "assets/tools/source_ci/pre-build-validate.sh",
-        "docs/book/src/index.md",
-        "docs/book/src/mental-model.md"
+        "assets/tools/source_ci_profile.rs",
+        "docs/datastore-v2/logical_contract_v1.json",
+        "src/decapod/core/observability_projections/supervisory.rs"
       ],
-      "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
-      "loops": [
-        {
-          "attempt": 1,
-          "custody_event_id": "event:4",
-          "grader_result": "skipped",
-          "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
-          "loop_id": "reapply_pr2496_docs",
-          "loop_type": "agent",
-          "mutation_proposal": "none",
-          "status": "open",
-          "trajectory_id": "branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
-          "trigger": "human"
-        },
-        {
-          "attempt": 1,
-          "custody_event_id": "event:5",
-          "grader_result": "skipped",
-          "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
-          "loop_id": "reconcile_v01941_master",
-          "loop_type": "agent",
-          "mutation_proposal": "none",
-          "status": "open",
-          "trajectory_id": "branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
-          "trigger": "human"
-        },
-        {
-          "attempt": 1,
-          "custody_event_id": "event:6",
-          "feedback": "CI run 50081310538 attempt 1 failed only because Golden Vectors (macos-latest) job 154408462932 was cancelled by GitHub before starting; 40/40 executed CI jobs and 4/4 sibling workflows passed. GitHub rerun endpoint returned HTTP 500 twice; recording failure in trajectory for clean fresh push validation.",
-          "grader_result": "fail",
-          "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
-          "loop_id": "validate_v01941",
-          "loop_type": "verification",
-          "mutation_proposal": "none",
-          "proof_refs": [
-            "https://github.com/DecapodLabs/decapod/actions/runs/50081310538/attempts/1"
-          ],
-          "status": "retrying",
-          "trajectory_id": "branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
-          "trigger": "grader"
-        }
-      ],
+      "intent_id": "intent:change_01MA27JE0NGBK1QPNAPCEVX5XF",
       "modified_files": [
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/specs/SEMANTICS.md",
-        "docs/book/src/index.md",
-        "docs/book/src/mental-model.md"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "docs/datastore-v2/logical_contract_v1.json",
+        "src/decapod/core/action_admission.rs",
+        "src/decapod/core/enterprise_auth.rs",
+        "src/decapod/core/evidence_query.rs",
+        "src/decapod/core/obligation_ledger.rs",
+        "src/decapod/core/observability_projections/source_provenance.rs",
+        "src/decapod/core/observability_projections/supervisory.rs",
+        "src/decapod/core/pq_archival_seal.rs",
+        "src/decapod/core/recovery_plan.rs",
+        "src/decapod/core/trajectory.rs",
+        "src/decapod/plan_governance.rs",
+        "src/decapod/plugins/decide.rs",
+        "src/decapod/plugins/eval.rs",
+        "src/decapod/plugins/knowledge.rs",
+        "tests/action_admission_2031.rs",
+        "tests/cloud_security_evidence_2179.rs",
+        "tests/datastore_contract.rs",
+        "tests/decision_version_trace_2494.rs",
+        "tests/enterprise_auth_effective_config_2483.rs",
+        "tests/eval_kernel.rs",
+        "tests/knowledge_promotion_cli.rs",
+        "tests/obligation_ledger_tests.rs",
+        "tests/semantic_inventory_conformance_2277.rs",
+        "tests/single_datastore.rs",
+        "tests/supervisory_reentry_2053_2054.rs",
+        "tests/unit/plan_governance_tests.rs",
+        "tests/unit/plugins/knowledge_tests.rs",
+        "tests/wave6_pinnacle_roadmap.rs"
       ],
       "next_transitions": [
-        "Checkpoint merge commit, commit signed merge, verify checkpoints, and run plain decapod validate under v0.194.1",
-        "Checkpoint observed CI failure trajectory and rerun plain decapod validate on exact new commit",
-        "Checkpoint staged material, commit signed candidate, verify checkpoints, and run plain decapod validate",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/specs/SEMANTICS.md",
-        "docs/book/src/index.md",
-        "docs/book/src/mental-model.md",
         "root"
       ],
-      "run_id": "branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
+      "run_id": "branch_01MA27JE5CAEF2TF2WKFVHWD1E",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01ma1vt3mf7en41m",
+      "task_id": "cicd_01ma276q6wgt1r3y",
       "tool_calls": [],
-      "unresolved_assumptions": [
-        "Full exact-candidate GitHub Actions validation under official decapod v0.194.1 remains pending plain decapod validate execution on the committed merge candidate.",
-        "mdbook is not installed locally; full mdBook build and docs_seo.py execution plus all required source-CI gates remain pending exact-candidate decapod validate via GitHub Actions."
-      ]
+      "unresolved_assumptions": []
     }
   },
   "legacy_digests": {

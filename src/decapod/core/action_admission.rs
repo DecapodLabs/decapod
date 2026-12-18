@@ -52,11 +52,14 @@ pub const KERNEL_EXECUTION_WITNESS_SCHEMA: &str = "decapod.kernel-execution-witn
 pub const DURABLE_FLOW_TAINT_SCHEMA: &str = "decapod.durable-flow-taint.v1";
 pub const SECURITY_READINESS_SCHEMA: &str = "decapod.security-readiness.v1";
 pub const CLOUD_SECURITY_EVIDENCE_SCHEMA: &str = "decapod.cloud-security-evidence.v1";
+pub const BOUNDARY_OBSERVABILITY_SCHEMA: &str = "decapod.boundary-observability.v1";
+pub const RESIDUAL_TRUST_ASSUMPTIONS_SCHEMA: &str = "decapod.residual-trust-assumptions.v1";
 
 #[cfg(feature = "supabase-cloud")]
 const MAX_CLOUD_RECEIPT_STREAM_PAGES: usize = 64;
 
 const ACTION_NONCE_DEDUPE_PREFIX: &str = "action_admission_nonce:";
+const ACTION_DENIAL_DEDUPE_PREFIX: &str = "action_admission_denial:";
 const ACTION_DECISION_DEDUPE_PREFIX: &str = "action_admission_decision:";
 const ACTION_EXEC_CLAIM_DEDUPE_PREFIX: &str = "action_execution_claim:";
 const ACTION_EXEC_WITNESS_DEDUPE_PREFIX: &str = "action_execution_witness:";
@@ -808,7 +811,150 @@ pub enum ReconciliationStatus {
     PostAdmissionMutation,
     StaleOrExpiredCustody,
     DeniedOrUnadmitted,
+    /// Pre-action denial paired with independent witness proving refusal and
+    /// bounded non-effect on the target (#2145).
+    DeniedWitnessedNonEffect,
+    /// Pre-action denial recorded, but independent enforcement/effect observation
+    /// is absent — denial alone NEVER proves enforcement (#2145).
+    DeniedUnobservedEvidence,
+    /// Pre-action denial recorded, yet witness/readback shows the prohibited effect
+    /// actually occurred despite denial (#2145).
+    DeniedEffectOccurredBreach,
     UnverifiedProvenance,
+}
+
+impl ReconciliationStatus {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::GovernedVerified => "governed_verified",
+            Self::UngovernedBypass => "ungoverned_bypass",
+            Self::CooperativeOnly => "cooperative_only",
+            Self::MissingOrUnobservedEffect => "missing_or_unobserved_effect",
+            Self::PostAdmissionMutation => "post_admission_mutation",
+            Self::StaleOrExpiredCustody => "stale_or_expired_custody",
+            Self::DeniedOrUnadmitted => "denied_or_unadmitted",
+            Self::DeniedWitnessedNonEffect => "denied_witnessed_non_effect",
+            Self::DeniedUnobservedEvidence => "denied_unobserved_evidence",
+            Self::DeniedEffectOccurredBreach => "denied_effect_occurred_breach",
+            Self::UnverifiedProvenance => "unverified_provenance",
+        }
+    }
+}
+
+/// Explicit observability scope of a claimed enforcement boundary (#2145).
+///
+/// Describes what the claimed boundary can observe, what remains outside its
+/// observation envelope, that a denial alone never establishes enforcement,
+/// and links existing work including the actual release status of `#2484`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BoundaryObservabilityScope {
+    pub schema: String,
+    pub boundary_profile: String,
+    pub enforcement_mode: EnforcementMode,
+    pub observable_surfaces: Vec<String>,
+    pub unobservable_surfaces: Vec<String>,
+    pub denial_alone_proves_enforcement: bool,
+    pub linked_work_references: Vec<String>,
+}
+
+/// Explicit residual trust assumptions and capture limits (#2145).
+///
+/// Identifies limits if complete accepted authority colludes or recovery trust
+/// is lost; never presents quorum, signatures, or an audit trail as a guarantee
+/// against capture and never installs another operator as a universal root.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ResidualTrustAssumptions {
+    pub schema: String,
+    pub accepted_authority_collusion_limit: String,
+    pub lost_recovery_trust_limit: String,
+    pub quorum_signatures_audit_prevent_capture: bool,
+    pub universal_operator_root_installed: bool,
+    pub assumptions: Vec<String>,
+}
+
+/// Construct the canonical boundary observability scope for a host profile and enforcement mode (#2145).
+pub fn build_boundary_observability_scope(
+    profile: &HostEnforcementProfile,
+    enforcement_mode: EnforcementMode,
+) -> BoundaryObservabilityScope {
+    let (observable_surfaces, unobservable_surfaces) = match enforcement_mode {
+        EnforcementMode::Enforced => (
+            vec![
+                "canonical_workspace_target_sha256_readback".to_string(),
+                "git_head_and_worktree_mutation_diff".to_string(),
+                "kernel_persisted_admission_and_execution_witness".to_string(),
+                format!(
+                    "mediated_boundary_profile:{} (controlled_by={})",
+                    profile.profile_id, profile.controlled_by
+                ),
+            ],
+            vec![
+                "out_of_band_host_processes_with_same_os_uid_outside_boundary".to_string(),
+                "remote_external_side_effects_without_independent_readback".to_string(),
+                "host_kernel_or_hypervisor_compromise".to_string(),
+            ],
+        ),
+        EnforcementMode::Cooperative => (
+            vec![
+                "cooperative_adapter_hook_events_when_honored".to_string(),
+                "post_hoc_workspace_sha256_readback".to_string(),
+            ],
+            vec![
+                "direct_unmediated_shell_or_fs_calls_bypassing_cooperative_hook".to_string(),
+                "agent_disabled_or_replaced_hooks".to_string(),
+                "remote_external_side_effects_without_independent_readback".to_string(),
+            ],
+        ),
+        EnforcementMode::Unsupported | EnforcementMode::NotRun => (
+            vec!["post_hoc_local_file_and_git_readback_only".to_string()],
+            vec![
+                "pre_effect_interception_not_enforced_by_claimed_profile".to_string(),
+                "direct_host_and_network_mutations".to_string(),
+                "remote_external_side_effects".to_string(),
+            ],
+        ),
+    };
+
+    BoundaryObservabilityScope {
+        schema: BOUNDARY_OBSERVABILITY_SCHEMA.to_string(),
+        boundary_profile: profile.profile_id.clone(),
+        enforcement_mode,
+        observable_surfaces,
+        unobservable_surfaces,
+        denial_alone_proves_enforcement: false,
+        linked_work_references: vec![
+            "#2031 (released: pre-action admission, causal execution witnesses, effect provenance)"
+                .to_string(),
+            "#2043 (released: reflexive self-modification assurance and pre-change reference adjudication)"
+                .to_string(),
+            "#2457 (released: tri-mode delivery policy, signed hooks, BYO executor readback)"
+                .to_string(),
+            "#2484 (unreleased: not shipped in v0.194.1 / origin/master)".to_string(),
+        ],
+    }
+}
+
+/// Construct the canonical residual trust assumptions block (#2145).
+pub fn default_residual_trust_assumptions() -> ResidualTrustAssumptions {
+    ResidualTrustAssumptions {
+        schema: RESIDUAL_TRUST_ASSUMPTIONS_SCHEMA.to_string(),
+        accepted_authority_collusion_limit: "If the complete accepted authority set colludes, cryptographic signatures, quorums, and audit trails cannot prevent capture or self-consistent malicious issuance; Decapod exposes tamper-evident history and prevents unilateral bypass rather than guaranteeing safety under total accepted-authority capture."
+            .to_string(),
+        lost_recovery_trust_limit: "If the initial recovery root (R0) or all accepted recovery trust anchors are lost or compromised, no automated kernel protocol can safely re-establish authority; recovery requires out-of-band human re-anchoring and Decapod never installs another operator as a universal root."
+            .to_string(),
+        quorum_signatures_audit_prevent_capture: false,
+        universal_operator_root_installed: false,
+        assumptions: vec![
+            "Independent observer integrity holds within the declared OS/container/forge boundary."
+                .to_string(),
+            "Pre-action denial records alone never prove enforcement without independent post-denial observation."
+                .to_string(),
+            "Quorum thresholds, digital signatures, and append-only audit trails do not guarantee against complete accepted-authority capture."
+                .to_string(),
+            "No secondary operator or external service is installed as a universal root."
+                .to_string(),
+        ],
+    }
 }
 
 /// Durable post-action effect receipt binding principal, workspace, admitted digest,
@@ -840,6 +986,12 @@ pub struct ActionEffectReceipt {
     /// Optional explicit cryptographic agility descriptor (`#2454`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub crypto_agility: Option<crate::core::crypto_agility::CryptoAgilityDescriptor>,
+    /// Explicit observability scope of what the claimed boundary can and cannot observe (`#2145`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub boundary_observability: Option<BoundaryObservabilityScope>,
+    /// Explicit residual trust assumptions and capture limits (`#2145`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub residual_trust_assumptions: Option<ResidualTrustAssumptions>,
 }
 
 /// Host enforcement conformance matrix row distinguishing observed enforcement from
@@ -1787,6 +1939,10 @@ pub fn reconcile_action_effect(
         .executed_via_profile
         .effective_mode(obs.executed_action.action_class);
 
+    let boundary_observability =
+        build_boundary_observability_scope(&obs.executed_action.executed_via_profile, exec_mode);
+    let residual_trust_assumptions = default_residual_trust_assumptions();
+
     let build_receipt = |status: ReconciliationStatus,
                          governed_ready: bool,
                          reason: String,
@@ -1807,6 +1963,8 @@ pub fn reconcile_action_effect(
         hasher.update(executed_digest.as_bytes());
         hasher.update(b"\n");
         hasher.update(exec_mode.as_str().as_bytes());
+        hasher.update(b"\n");
+        hasher.update(status.as_str().as_bytes());
         hasher.update(b"\n");
         hasher.update(if governed_ready { b"1" } else { b"0" });
         if let Some(eff) = &obs.host_observation.observed_effect_digest {
@@ -1834,8 +1992,69 @@ pub fn reconcile_action_effect(
             provenance: AdmissionProvenance::default(),
             lease_receipts: Vec::new(),
             crypto_agility: None,
+            boundary_observability: Some(boundary_observability.clone()),
+            residual_trust_assumptions: Some(residual_trust_assumptions.clone()),
         }
     };
+
+    let independent_observer = obs.host_observation.observer_is_independent
+        && !obs.host_observation.observer_id.trim().is_empty()
+        && obs.host_observation.observer_id != request.principal_id;
+
+    // 0. Fixed pre-action denial MUST preserve three explicit distinct post-denial outcomes (#2145):
+    //    (a) independent witness of refusal + bounded non-effect -> DeniedWitnessedNonEffect
+    //    (b) absent / non-independent enforcement observation    -> DeniedUnobservedEvidence
+    //    (c) observation that prohibited effect actually occurred -> DeniedEffectOccurredBreach
+    //    A pre-action denial alone NEVER proves enforcement.
+    if obs.decision.verdict == AdmissionVerdict::Deny {
+        let hooks_verified = obs.executed_action.executed_via_profile.hook_active
+            && obs
+                .executed_action
+                .executed_via_profile
+                .hook_integrity_verified;
+        let has_non_empty_digest = obs
+            .host_observation
+            .observed_effect_digest
+            .as_deref()
+            .is_some_and(|d| !d.trim().is_empty());
+
+        if matches!(
+            obs.host_observation.status,
+            ObservedEffectStatus::VerifiedMatch
+                | ObservedEffectStatus::MutatedAfterAdmission
+                | ObservedEffectStatus::BypassedMediation
+        ) {
+            return build_receipt(
+                ReconciliationStatus::DeniedEffectOccurredBreach,
+                false,
+                "pre-action admission denied this operation, yet observation shows the prohibited effect actually occurred despite denial (enforcement breach)"
+                    .to_string(),
+                "Contain and revert the unauthorized effect, inspect boundary interception failure, and re-verify target state before continuing.",
+            );
+        }
+
+        if obs.host_observation.status == ObservedEffectStatus::NotExecuted
+            && independent_observer
+            && hooks_verified
+            && has_non_empty_digest
+        {
+            return build_receipt(
+                ReconciliationStatus::DeniedWitnessedNonEffect,
+                false,
+                "pre-action admission denied this operation and an independent boundary observer witnessed refusal with bounded non-effect on the target"
+                    .to_string(),
+                "Narrow or adjust the proposed action to stay within accepted policy scope and request fresh admission.",
+            );
+        }
+
+        return build_receipt(
+            ReconciliationStatus::DeniedUnobservedEvidence,
+            false,
+            "pre-action admission denied this operation, but independent enforcement/effect observation is absent; a denial alone never proves enforcement or non-effect"
+                .to_string(),
+            "Gather independent boundary readback of the target before assuming non-effect or retrying.",
+        );
+    }
 
     // 1. Check bypass / disabled hook BEFORE any downstream success claim.
     if obs.host_observation.status == ObservedEffectStatus::BypassedMediation
@@ -1924,9 +2143,6 @@ pub fn reconcile_action_effect(
     }
 
     // 6. Independent host-observed effect check: an agent's promise alone never proves execution.
-    let independent_observer = obs.host_observation.observer_is_independent
-        && !obs.host_observation.observer_id.trim().is_empty()
-        && obs.host_observation.observer_id != request.principal_id;
     let effect_verified = obs.host_observation.status == ObservedEffectStatus::VerifiedMatch
         && independent_observer
         && obs.host_observation.observed_exit_code == Some(0)
@@ -3546,6 +3762,76 @@ pub fn admit_action_authoritative(
                      VALUES (?1, ?2, 'admitted_decision', ?3, ?4, NULL, ?5)",
                     crate::core::db::params![&decision_key, &admitted_digest, &decision_id, &envelope, &now_z],
                 )?;
+            } else if decision.verdict == AdmissionVerdict::Deny {
+                // Persist kernel-issued denial with pre-denial baseline hashes under a dedicated
+                // denial key so authoritative post-denial reconciliation can verify witnessed
+                // non-effect vs absent evidence vs post-denial breach (#2145) without disturbing
+                // Allow nonce replay semantics.
+                let baseline_target_hashes =
+                    snapshot_workspace_targets(&derived.canonical_root, &canonical_targets)
+                        .unwrap_or_default();
+                let baseline_git_head = read_git_head_sha(&derived.canonical_root);
+                let decision_id = format!("den_{}", crate::core::ulid::new_ulid());
+                let mut record_notes = notes.clone();
+                record_notes.push(format!(
+                    "kernel denial recorded with pre-denial baseline in decapod.db::request_dedupe ({decision_id})"
+                ));
+                let mut stored_decision = decision.clone();
+                stored_decision.provenance = AdmissionProvenance {
+                    policy_provenance: ProvenanceSource::KernelDerived,
+                    custody_provenance: ProvenanceSource::KernelDerived,
+                    replay_state_provenance: ProvenanceSource::KernelDerived,
+                    decision_provenance: ProvenanceSource::KernelDerived,
+                    observation_provenance: ProvenanceSource::MissingOrUnverified,
+                    boundary_qualification: boundary_qual,
+                    authoritative: true,
+                    simulated_profile: false,
+                    qualification_notes: record_notes,
+                };
+                let persisted_denial = PersistedAdmissionRecord {
+                    schema_version: PERSISTED_ADMISSION_RECORD_SCHEMA.to_string(),
+                    decision_id: decision_id.clone(),
+                    scope_hash: scope_hash.clone(),
+                    nonce: effective_request.nonce.clone(),
+                    org_id: derived.policy.org_id.clone(),
+                    repo_id: derived.policy.repo_id.clone(),
+                    principal_id: effective_request.principal_id.clone(),
+                    session_id: derived.policy.active_session_id.clone(),
+                    worktree_id: derived.policy.active_worktree_id.clone(),
+                    task_id: ctx.task_id.clone(),
+                    custody_generation: effective_request.custody_generation,
+                    intent_revision: effective_request.intent_revision.clone(),
+                    obligation_revision: effective_request.obligation_revision.clone(),
+                    operation_id: effective_request.operation_id.clone(),
+                    policy_version: derived.policy.policy_version.clone(),
+                    action_class: effective_request.action_class,
+                    canonical_workspace_root: derived.canonical_root.clone(),
+                    canonical_cwd: canonical_cwd.clone(),
+                    canonical_targets: canonical_targets.clone(),
+                    normalized_argument_digest: effective_request
+                        .normalized_argument_digest
+                        .clone(),
+                    admitted_digest: String::new(),
+                    issued_at_epoch: ctx.now_epoch,
+                    expires_at_epoch: ctx.now_epoch,
+                    effective_enforcement_mode: decision.effective_enforcement_mode,
+                    boundary_qualification: boundary_qual,
+                    baseline_target_hashes,
+                    baseline_git_head,
+                    decision: stored_decision,
+                };
+                let envelope = serde_json::to_string(&persisted_denial).map_err(|e| {
+                    DecapodError::ValidationError(format!(
+                        "failed to serialize persisted denial record: {e}"
+                    ))
+                })?;
+                let denial_key = format!("{ACTION_DENIAL_DEDUPE_PREFIX}{scope_hash}");
+                let now_z = time::now_epoch_z();
+                conn.execute(
+                    "INSERT OR REPLACE INTO request_dedupe (request_id, payload_hash, status, commit_marker, result_envelope, retry_after_ms_hint, created_at)
+                     VALUES (?1, ?2, 'denied', ?3, ?4, NULL, ?5)",
+                    crate::core::db::params![&denial_key, &scope_hash, &decision_id, &envelope, &now_z],
+                )?;
             }
             Ok(false)
         },
@@ -4487,6 +4773,117 @@ pub fn reconcile_action_effect_authoritative(
                 .optional()?;
             let persisted_opt = envelope
                 .and_then(|raw| serde_json::from_str::<PersistedAdmissionRecord>(&raw).ok());
+            let denial_key = format!("{ACTION_DENIAL_DEDUPE_PREFIX}{scope_hash}");
+            let persisted_denial_opt = if persisted_opt.is_none()
+                && obs.decision.verdict == AdmissionVerdict::Deny
+            {
+                conn.query_row(
+                    "SELECT result_envelope FROM request_dedupe WHERE request_id = ?1 LIMIT 1",
+                    [&denial_key],
+                    |row| row.get::<_, String>(0),
+                )
+                .optional()?
+                .and_then(|raw| serde_json::from_str::<PersistedAdmissionRecord>(&raw).ok())
+            } else {
+                None
+            };
+
+            // Authoritative 3-way post-denial reconciliation when a kernel-persisted denial exists (#2145).
+            if let Some(persisted_denial) = persisted_denial_opt {
+                let mut kernel_bound_obs = obs.clone();
+                kernel_bound_obs.decision = persisted_denial.decision.clone();
+                let mut receipt =
+                    reconcile_action_effect(request, &derived.policy, &kernel_bound_obs);
+
+                let live_readback = compute_kernel_workspace_effect_digest(
+                    &derived.canonical_root,
+                    &persisted_denial.canonical_targets,
+                    persisted_denial.action_class,
+                );
+                let mut obs_provenance = match receipt.reconciliation_status {
+                    ReconciliationStatus::DeniedWitnessedNonEffect
+                    | ReconciliationStatus::DeniedEffectOccurredBreach => {
+                        ProvenanceSource::IndependentHostObserved
+                    }
+                    _ => ProvenanceSource::MissingOrUnverified,
+                };
+
+                if let Ok(readback) = live_readback {
+                    let target_mutated = (persisted_denial.action_class
+                        == ActionClass::WorkspaceWrite
+                        && readback.target_hashes != persisted_denial.baseline_target_hashes)
+                        || (persisted_denial.action_class == ActionClass::VcsMutation
+                            && readback.git_head != persisted_denial.baseline_git_head);
+                    if target_mutated {
+                        receipt.governed_ready = false;
+                        receipt.reconciliation_status =
+                            ReconciliationStatus::DeniedEffectOccurredBreach;
+                        receipt.observed_effect_digest = Some(readback.effect_digest.clone());
+                        receipt.reason = "pre-action admission denied this operation, yet independent kernel readback detected target mutation relative to the pre-denial baseline (enforcement breach)"
+                            .to_string();
+                        receipt.corrective_next_action = "Contain and revert the unauthorized on-disk mutation, audit boundary enforcement failure, and re-verify baseline integrity."
+                            .to_string();
+                        obs_provenance = ProvenanceSource::IndependentHostObserved;
+                        notes.push(format!(
+                            "independent kernel post-denial readback detected unauthorized mutation (digest={})",
+                            readback.effect_digest
+                        ));
+                    } else if receipt.reconciliation_status
+                        == ReconciliationStatus::DeniedWitnessedNonEffect
+                    {
+                        if obs.host_observation.observed_effect_digest.as_deref()
+                            == Some(readback.effect_digest.as_str())
+                        {
+                            notes.push(format!(
+                                "independent kernel post-denial readback verified unchanged baseline non-effect (digest={})",
+                                readback.effect_digest
+                            ));
+                        } else {
+                            receipt.reconciliation_status =
+                                ReconciliationStatus::DeniedUnobservedEvidence;
+                            receipt.reason = "pre-action denial recorded, but claimed non-effect digest did not match independent kernel baseline readback; enforcement remains unobserved"
+                                .to_string();
+                            obs_provenance = ProvenanceSource::MissingOrUnverified;
+                            notes.push(format!(
+                                "post-denial claimed digest disagreed with kernel baseline digest ({})",
+                                readback.effect_digest
+                            ));
+                        }
+                    } else if receipt.reconciliation_status
+                        == ReconciliationStatus::DeniedUnobservedEvidence
+                    {
+                        notes.push(
+                            "pre-action denial recorded without independent enforcement observation (denial alone never establishes enforcement)"
+                                .to_string(),
+                        );
+                    }
+                } else {
+                    notes.push(
+                        "independent kernel post-denial readback could not inspect target path"
+                            .to_string(),
+                    );
+                }
+
+                let bq = if receipt.reconciliation_status
+                    == ReconciliationStatus::DeniedEffectOccurredBreach
+                {
+                    BoundaryQualification::UnmediatedBypass
+                } else {
+                    persisted_denial.boundary_qualification
+                };
+                receipt.provenance = AdmissionProvenance {
+                    policy_provenance: ProvenanceSource::KernelDerived,
+                    custody_provenance: ProvenanceSource::KernelDerived,
+                    replay_state_provenance: ProvenanceSource::KernelDerived,
+                    decision_provenance: ProvenanceSource::KernelDerived,
+                    observation_provenance: obs_provenance,
+                    boundary_qualification: bq,
+                    authoritative: true,
+                    simulated_profile: false,
+                    qualification_notes: notes,
+                };
+                return Ok(receipt);
+            }
 
             // Check bypass or disabled/unverified hooks first so ungoverned paths stay UngovernedBypass.
             if obs.host_observation.status == ObservedEffectStatus::BypassedMediation
@@ -4869,14 +5266,17 @@ fn append_dactyl_action_receipt_mirror(
     let status = match receipt.reconciliation_status {
         ReconciliationStatus::GovernedVerified => dactyl_db::ActionReceiptStatus::Completed,
         ReconciliationStatus::DeniedOrUnadmitted
+        | ReconciliationStatus::DeniedWitnessedNonEffect
         | ReconciliationStatus::StaleOrExpiredCustody
         | ReconciliationStatus::UnverifiedProvenance => dactyl_db::ActionReceiptStatus::Denied,
-        ReconciliationStatus::PostAdmissionMutation | ReconciliationStatus::UngovernedBypass => {
+        ReconciliationStatus::PostAdmissionMutation
+        | ReconciliationStatus::UngovernedBypass
+        | ReconciliationStatus::DeniedEffectOccurredBreach => {
             dactyl_db::ActionReceiptStatus::Failed
         }
-        ReconciliationStatus::MissingOrUnobservedEffect | ReconciliationStatus::CooperativeOnly => {
-            dactyl_db::ActionReceiptStatus::OutcomeUnknown
-        }
+        ReconciliationStatus::MissingOrUnobservedEffect
+        | ReconciliationStatus::DeniedUnobservedEvidence
+        | ReconciliationStatus::CooperativeOnly => dactyl_db::ActionReceiptStatus::OutcomeUnknown,
     };
     let stream_id = action_receipt_stream_id(&policy.org_id, &policy.repo_id);
     let source_custody = format!(
