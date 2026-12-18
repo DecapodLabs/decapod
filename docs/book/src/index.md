@@ -2,7 +2,7 @@
   <div class="decapod-docs-hero-copy">
     <div class="decapod-docs-kicker">DECAPOD DOCUMENTATION</div>
     <h1>METACOGNITION FOR <em class="decapod-docs-metacognition">CODING AGENTS.</em></h1>
-    <p>Decapod is the <strong>local-first metacognitive governance kernel</strong> for AI coding agents: orient intent, reflect at decisions, isolate worktrees, and prove commits.</p>
+    <p>Talk to your agents. Observe their work in Darkmatter. Your agents call Decapod, a <strong>local-first metacognitive governance kernel</strong>, to check the project’s rules and verify each candidate commit.</p>
     <div class="decapod-docs-actions">
       <a class="decapod-docs-btn primary" href="quickstart.html">Start in your repo <span aria-hidden="true">→</span></a>
       <a class="decapod-docs-btn secondary" href="introduction.html">Architecture overview <span aria-hidden="true">→</span></a>
@@ -54,7 +54,7 @@
         <h3>Decapod Local</h3>
         <span class="decapod-offering-badge badge-free">Free · Offline · No signup</span>
       </div>
-      <p>Run the full governance kernel in your repository using local SQLite and Git state. No account, hosted service, or network sign-in required.</p>
+      <p>One engineer can use Decapod and Darkmatter locally for free with multiple coding agents. Local governance uses SQLite and Git. No account or hosted service is required.</p>
       <ul class="decapod-offering-points">
         <li><code>decapod init</code> (<code>backend = "local"</code>, default)</li>
         <li>Embedded Constitution, governed plans, isolated worktrees, and proof gates</li>
@@ -66,7 +66,7 @@
         <h3>Darkmatter</h3>
         <span class="decapod-offering-badge badge-cloud">Team Workspace · Hosted custody</span>
       </div>
-      <p>Hosted team task coordination, repository-bound sessions, and organization seat management for repositories running <code>backend = "darkmatter"</code>.</p>
+      <p>Choose paid team sharing when several people and their agents need the same repository record. Darkmatter manages access for repositories using <code>backend = "darkmatter"</code>.</p>
       <ul class="decapod-offering-points">
         <li>Shared repository custody (<code>backend = "darkmatter"</code>)</li>
         <li>Manage seats, repo enrollment, billing, and access policies in <a href="https://decapodlabs.ai/darkmatter/">Darkmatter</a></li>

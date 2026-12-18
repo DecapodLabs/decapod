@@ -696,6 +696,83 @@
         "statement": "Workunit generation-fenced mutations have durable event snapshots before JSON publication; interrupted projection publication is explicitly recoverable without inventing current proof.",
         "status": "open"
       },
+      "history-recovery:0e529a82741d37af273c6a3b8e1346b6d7ba9091": {
+        "actor": "antigravity-decapod-2496",
+        "assessment": {
+          "base_commit": "65714c8f75bc9f54af26030882ff8e5669b88a44",
+          "disposition": "invalid_history",
+          "findings": [
+            {
+              "code": "GOVERNANCE_HISTORY_INVALID",
+              "commit": "c55a780cc563c72efae937c7ec451ff6eff5ea91",
+              "detail": "GOVERNANCE_PR_IDENTITY_CONFLICT: commit c55a780cc563c72efae937c7ec451ff6eff5ea91 belongs to a different PR",
+              "disposition": "invalid_history",
+              "obligation": "workstream_identity",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "Preserve the invalid commit and genuine prior evidence. Do not overwrite checkpoints or relabel provenance; inspect the affected obligation and reauthor in a fresh governed workspace if authentic historical evidence is unavailable.",
+              "tree": "1a1397b6be2669386131ad093ea59154cabc3dd6"
+            },
+            {
+              "code": "GOVERNANCE_HISTORY_INVALID",
+              "commit": "7dcfa7dd00650875509a9f7d45159a129c765f39",
+              "detail": "GOVERNANCE_PR_IDENTITY_CONFLICT: commit 7dcfa7dd00650875509a9f7d45159a129c765f39 changed identity inside an unaccepted lineage",
+              "disposition": "invalid_history",
+              "obligation": "workstream_identity",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "Preserve the invalid commit and genuine prior evidence. Do not overwrite checkpoints or relabel provenance; inspect the affected obligation and reauthor in a fresh governed workspace if authentic historical evidence is unavailable.",
+              "tree": "251884bf7f56f47f1a34dde4a229fc66c706bcc5"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "79637e067ea30cac218245171407b336a1e94784",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 79637e067ea30cac218245171407b336a1e94784 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:b2954c4b45aa1752381c80afeccb1780f99d9d5775d00a81b35ec641866e5a68",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "b5bd529115d4e2818430f9aad86b1219586ca3a3"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "0e529a82741d37af273c6a3b8e1346b6d7ba9091",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 0e529a82741d37af273c6a3b8e1346b6d7ba9091 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:c748c8ca4fd9ed634c9a1ca5d7e1d149af82bc4f57a5b6c246a33888a41f15cf",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "7a10608df3adc431c4c3be40f1bc6baafb304592"
+            }
+          ],
+          "head_commit": "0e529a82741d37af273c6a3b8e1346b6d7ba9091",
+          "history_proven": false,
+          "inspection_complete": true,
+          "publication_ready": false,
+          "schema": "decapod.checkpoint-history.v1",
+          "scope": "checkpoint_history",
+          "verified_commits": [
+            "a8cb8e8a39f88dce15ed861024841261a53fb543",
+            "ba2aa2b38e68dbab706b08b2b8956e3069d582f1",
+            "bb2f0b61fdc83662d0330326309cd99cfe76bc75",
+            "44431c6798181ee9783d3b8061bd9499485724dc"
+          ]
+        },
+        "authority": "current_task_custody_only",
+        "destination_base": "3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f",
+        "destination_change": "change_01MA1Y4R64QARQ9ETS1PPM7VV2",
+        "exception_authorized": false,
+        "exception_identity_assurance": "none",
+        "historical_proof": "not_proven",
+        "history_proven": false,
+        "policy_permits_exceptional_admission": false,
+        "reason": "Preserve original PR #2496 (0e529a82741d37af273c6a3b8e1346b6d7ba9091) history-gap observation: commits 79637e067 and 0e529a827 lacked contemporaneous .decapod/governance.json checkpoints (GOVERNANCE_CHECKPOINT_MISSING) and conflicted on .decapod/managed/.manifest.json against current master (PUBLICATION_MATERIAL_BASE_CHANGED). Reapply the reviewed documentation and SEMANTICS.md edits cleanly on current master with contemporaneous checkpoints and fresh independent validation.",
+        "recovery": "reauthor_and_obtain_fresh_proof",
+        "schema": "decapod.history-recovery.v1",
+        "source_commit": "0e529a82741d37af273c6a3b8e1346b6d7ba9091",
+        "source_governance_blob": "dd27b54aa38e9211931a6b3d375fa8eb134f0dd4",
+        "source_tree": "7a10608df3adc431c4c3be40f1bc6baafb304592"
+      },
       "history-recovery:97f56f7c946281b1cc6d3a310920de04ba0d0c27": {
         "actor": "codex-issue-iteration",
         "assessment": {
@@ -1145,6 +1222,15 @@
       "proof_refs": [
         "cargo test --lib core::completion_evidence::tests (9/9 pass)",
         "cargo test --test working_state_evidence_applicability_2526 (2/2 pass)"
+      ]
+    },
+    {
+      "id": "cp-merge-origin-master-76357c16a",
+      "summary": "Reconciled origin/master 76357c16a (v0.194.2, #2499 strict-proof account DPoP, #2510 docs) with #2522/#2523/#2526 branch via non-ff merge and refreshed v0.194.2 managed projections.",
+      "input_digest": "sha256:e50be38cd38b54025eab20dd740dd77e29c69b1b1193ce649ce287ef08997c0b",
+      "proof_refs": [
+        "decapod govern artifacts reconcile-merge",
+        "decapod rpc --op specs.refresh"
       ]
     }
   ],

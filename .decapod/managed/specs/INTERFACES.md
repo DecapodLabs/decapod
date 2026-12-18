@@ -15,6 +15,13 @@
 - **`knowledge::resolve_applicable_lessons` & `aptitude::resolve_task_conventions_for_host`**: Enforces canonical `/` path-boundary matching, rejects invalid/glob/traversal target scopes with `INVALID_OR_UNBOUNDED_TARGET_SCOPE` omission entries, preserves pre-truncation conflict visibility under tight budgets, and never grants execution permission or automatic adoption from repeated paths, recurrence, or prior summaries.
 - **Context interruption & renewal interfaces**: Independent sessions recover task custody (`decapod todo get`), orientation (`decapod infer orientation --task-id`), current adopted path-scoped guidance (`decapod rpc --op context.resolve`), and pending failed obligations (`decapod govern trajectory status`) without new authority mechanisms or host dependencies.
 
+## Strict-Proof Account Operation Diagnostic and Enrollment Contract (#2499)
+
+- **Diagnostic classification (`src/decapod/core/cloud_client.rs::diagnostic_for_status_code`, `account_result`)**:
+  - Maps Dactyl local preflight code `device_proof_required` to `CloudAuthStatus::KeyLost` with `CloudAuthErrorCode::DpopProofRequired` (`"dpop_proof_required"`). Because `account_result` triggers `persist_restart` only for `CloudAuthStatus::AuthRequired | CloudAuthStatus::Revoked`, a local signer preflight error surfaces an actionable diagnostic without wiping a valid saved human session (`Phase::Ready`).
+- **Verification boundary (`src/decapod/core/cloud_client.rs::cloud_admin_client_tests`)**:
+  - `device_proof_required_maps_to_key_lost_and_preserves_ready_session` and `strict_request_proof_account_ops_and_cold_start_enrollment_round_trip` verify `FIRST_PARTY_CLOUD_ORIGIN` (`https://api.decapodlabs.ai`) strict-proof detection, `account_result` session preservation, strict loopback Ed25519 DPoP proof verification across `/account-status`, `/device-challenge`, `/device-enroll`, `/device-session` (including `401 use_dpop_nonce` retry), `/device-step-up`, and `/device-revoke`, zero unenrolled key writes on pre-enrollment or failed challenge paths, refusal of `DECAPOD_CLOUD_AUTH_SCHEME=bearer` downgrade under strict proof, and non-strict `404 device_key_not_found` re-enrollment fallback. Live `https://api.decapodlabs.ai` interactive login verification remains separate from loopback unit tests.
+
 ## Enterprise Auth & Read-Only Effective Config CLI, RPC, and Docs Contracts (#2483)
 
 - **CLI surfaces (`src/decapod/cli.rs::AuthCli`, `AuthCommand`, `ConfigCli`, `ConfigCommand`, `src/decapod/lib.rs::run_auth_command`, `run_config_command`)**:
@@ -3427,7 +3434,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4176fc9e784c41109a0eece55c6599faffa1e0d1f0ef912478ff60256489fcff`
+- Repository signal fingerprint: `fdf1b96cde2af8108f9f05f1f4cdc43de41d1cb46a19250ab5caf94d8f734e25`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (336 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

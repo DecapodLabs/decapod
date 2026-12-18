@@ -22,6 +22,13 @@ Qualifies and hardens Decapod's existing scoped knowledge, convention, and orien
 - **Overlapping conflict & adoption boundaries**: Surfaces contradictory guidance across overlapping applicable scopes sharing a `merge_key` and computes lesson conflicts prior to capsule budget truncation, while preventing repeated paths, duplicate/unattributed feedback, or prior summaries from inflating evidence or establishing adoption without explicit authorization.
 - **Context renewal & affected-only recheck (`tests/path_scoped_guidance_conformance_2522.rs`)**: Verifies interruption and independent-session renewal after a failed check via released CLI/RPC interfaces (`todo get`, `infer orientation`, `context.resolve`, `govern trajectory status`) and confirms newly applicable rule versions at unchanged source revisions recheck only affected obligations while preserving historical receipts.
 
+## Strict-Proof First-Party Cloud Account Operations and Cold-Start Device Enrollment (#2499)
+
+Unblocks `decapod cloud login` and human-bearer Cloud account operations (`projects`, `status --live`, `devices --live`, admin commands, `connect_control`, `connect_existing_read_only`, `request_mfa_step_up`, and `revoke`) against first-party strict-proof origins (`https://api.decapodlabs.ai`) after `dactyl-db 0.29.0` enabled `requires_request_proof() == true` on all `AccountOperation` requests:
+
+- **Eliminate local `device_proof_required` deadlock without downgrading strict proof (`src/decapod/core/cloud_client.rs`)**: Attaches an active scoped DPoP `RequestProofSigner` (`ContainerBrokerDpopSigner`, enrolled `DeviceKeyStore` key, or ephemeral in-memory Ed25519 key prior to device enrollment) to every strict-proof human-bearer `AccountOperation` call site so Dactyl preflight succeeds while keeping strict request-proof enforcement intact.
+- **Prevent premature unenrolled key persistence and false session invalidation**: Keeps `DeviceKeyStore` free of unenrolled keys until `AccountOperation::DeviceEnroll` actually succeeds, treats `connector.requires_request_proof()` as strict DPoP in `resolve_operational_session` (preventing `DECAPOD_CLOUD_AUTH_SCHEME=bearer` downgrade and ensuring `404 device_key_not_found` re-enrolls instead of falling back to bearer-only), and maps `device_proof_required` to `CloudAuthStatus::KeyLost` (`dpop_proof_required`) so local signer preflight failures never wipe a valid saved human session via `persist_restart`.
+
 ## Enterprise Workforce & Non-Human Agent Authentication and Read-Only Effective Config (#2483)
 
 Provides vendor-neutral enterprise workforce and non-human agent authentication (`decapod auth`) alongside a thin, strictly read-only effective runtime configuration view (`decapod config effective`) so operators and coding agents running Decapod gain cryptographic principal identity, instant revocation enforcement, and visibility into active repository and backend policy without turning Decapod into an administrative console:
@@ -1845,7 +1852,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4176fc9e784c41109a0eece55c6599faffa1e0d1f0ef912478ff60256489fcff`
+- Repository signal fingerprint: `fdf1b96cde2af8108f9f05f1f4cdc43de41d1cb46a19250ab5caf94d8f734e25`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (336 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
