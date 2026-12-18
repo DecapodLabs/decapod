@@ -7,6 +7,102 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.196.0](https://github.com/DecapodLabs/decapod/compare/v0.195.0...v0.196.0) - 2026-12-18
+
+### Added
+
+- *(release)* add derived release candidate four-platform archive parity verifier ([#1399](https://github.com/DecapodLabs/decapod/pull/1399))
+- *(validate)* add exact current-branch readiness proof and four-question admission verifier ([#1052](https://github.com/DecapodLabs/decapod/pull/1052))
+- *(validate)* add Buildkite-vs-native full-suite parity and CI-only selector verifier ([#779](https://github.com/DecapodLabs/decapod/pull/779))
+- *(activation)* add authenticated Claude Code activation pilot protocol and compact evidence verifier ([#1888](https://github.com/DecapodLabs/decapod/pull/1888))
+- *(custody)* add container-custody proof verifier for Supabase and Gatekeeper regressions ([#1379](https://github.com/DecapodLabs/decapod/pull/1379))
+- *(cloud)* add Dactyl pilot fresh Cloud sign-in, session reuse, and mixed-worktree routing verifier ([#1859](https://github.com/DecapodLabs/decapod/pull/1859))
+- *(cloud)* add protected hosted Supabase service and connection-mode contract verifier ([#1378](https://github.com/DecapodLabs/decapod/pull/1378))
+- *(cloud)* add source-bound Cloud routing 1:1 parity matrix and Supabase conformance verifier ([#1369](https://github.com/DecapodLabs/decapod/pull/1369))
+- *(activation)* add cross-host governed context activation reference adapter and adversarial matrix ([#880](https://github.com/DecapodLabs/decapod/pull/880))
+- *(cloud)* add credential-gated Cloud E2E smoke check and zero-SQLite guarantee verifier ([#2037](https://github.com/DecapodLabs/decapod/pull/2037))
+- *(cloud)* add multi-org tenancy isolation, two-client paginated readback, and outage parity proof ([#1895](https://github.com/DecapodLabs/decapod/pull/1895))
+- *(cloud)* add zero-setup authorized contributor clone-and-prompt discovery and resumption ([#1896](https://github.com/DecapodLabs/decapod/pull/1896))
+- *(harness)* add versioned discovery matrix, conflict-safe manifest packaging, and host-switch continuity ([#875](https://github.com/DecapodLabs/decapod/pull/875))
+- *(storage)* add measured before/after growth, latency, and resilience proofs for lossless compaction ([#1630](https://github.com/DecapodLabs/decapod/pull/1630))
+- *(security)* add protected remote delivery anti-bypass qualification and disposable bare-Git proof ([#2044](https://github.com/DecapodLabs/decapod/pull/2044))
+- *(cloud)* add backend selection continuity and provenance-bound idempotent cutover replay ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+- *(cloud)* add admin-approved non-interactive SSH challenge-response and seat-scoped session auth ([#2497](https://github.com/DecapodLabs/decapod/pull/2497))
+- *(todo)* guide conflicting task claims toward complementary work ([#2048](https://github.com/DecapodLabs/decapod/pull/2048))
+- *(cloud)* bind DPoP proofs to full payload, session, and Dactyl transport ([#2041](https://github.com/DecapodLabs/decapod/pull/2041))
+- *(ci)* admit Step-1 musl-publication 40m timeout digest ([#2487](https://github.com/DecapodLabs/decapod/pull/2487))
+
+### Fixed
+
+- *(cloud)* preserve #2499 strict DPoP cold-start enrollment alongside #2041 anti-downgrade
+- *(tests)* keep existing cloud_tenancy_parity_1895 intact and place #1895 convergence proofs in additive target
+- *(ci)* require full GitHub Actions verdict before source merge and preserve metadata-only classification ([#2248](https://github.com/DecapodLabs/decapod/pull/2248))
+- *(validate)* classify GitHub workflow rerun HTTP status errors ([#2069](https://github.com/DecapodLabs/decapod/pull/2069))
+- *(cloud)* preserve typed resource_occupied and invalid_resource_scope refusals through cloud todo claim ([#2067](https://github.com/DecapodLabs/decapod/pull/2067))
+- *(validate)* recover unacquired hosted macOS runner capacity cancellations ([#2069](https://github.com/DecapodLabs/decapod/pull/2069))
+
+### Other
+
+- *(todo)* bound exclusive claim-conflict candidate scan to prevent lock starvation
+- *(governance)* rebind canonical spec reviews against origin/master v0.195.0 (31083de1d)
+- reconcile origin/master (v0.195.0, 31083de1d) and refresh managed projections
+- *(governance)* rebind canonical spec reviews against origin/master 2d7c89260 ([#2501](https://github.com/DecapodLabs/decapod/pull/2501))
+- reconcile origin/master (#2501, 2d7c89260) into consolidated PR #2531
+- *(governance)* rebind canonical spec reviews for consolidated PR with #2525
+- reconcile origin/master (#2510, 76357c16a) and rebind canonical spec reviews with #2525
+- include PR #2525 (#2069, #2041, #2487) into consolidated master PR preserving commit history
+- *(governance)* refresh v0.194.2 projections and rebind canonical spec reviews
+- reconcile origin/master (v0.194.2, 39eb5e312) into collapsed 20-PR branch
+- *(governance)* rebind canonical spec reviews after origin/master ([#2528](https://github.com/DecapodLabs/decapod/pull/2528)) merge
+- *(merge)* reconcile origin/master (#2528, 0abd212d9) into collapsed 20-PR candidate
+- *(collapse)* unify living specs, refresh projections, and bind spec reviews across 20 PRs
+- Merge #1859: feat(cloud) Dactyl pilot sign-in routing and tenancy isolation verifier ([#1859](https://github.com/DecapodLabs/decapod/pull/1859))
+- Merge PR #2527: feat(release) derived release candidate four-platform archive parity verifier ([#1399](https://github.com/DecapodLabs/decapod/pull/1399))
+- Merge PR #2524: feat(harness) Claude Code activation pilot verifier and redacted telemetry guard ([#1888](https://github.com/DecapodLabs/decapod/pull/1888))
+- Merge PR #2520: feat(cloud) containerized workspace custody and relay-scope isolation verifier ([#1379](https://github.com/DecapodLabs/decapod/pull/1379))
+- Merge PR #2519: feat(validate) exact current-branch readiness proof and four-question admission ([#1052](https://github.com/DecapodLabs/decapod/pull/1052))
+- Merge PR #2518: feat(validate) Buildkite-vs-native full-suite parity and CI-only selector verifier ([#779](https://github.com/DecapodLabs/decapod/pull/779))
+- Merge PR #2517: feat(harness) host-activation matrix and honest unsupported-enforcement verifier ([#880](https://github.com/DecapodLabs/decapod/pull/880))
+- Merge PR #2516: feat(storage) compaction growth bounds, migration parity, and lossless replay ([#1630](https://github.com/DecapodLabs/decapod/pull/1630))
+- Merge PR #2514: feat(cloud) protected hosted Supabase service and connection-mode verifier ([#1378](https://github.com/DecapodLabs/decapod/pull/1378))
+- Merge PR #2513: feat(cloud) source-bound Cloud routing 1:1 parity matrix and Supabase conformance ([#1369](https://github.com/DecapodLabs/decapod/pull/1369))
+- Merge PR #2512: feat(cloud) credential-gated Cloud E2E smoke check and zero-SQLite verifier ([#2037](https://github.com/DecapodLabs/decapod/pull/2037))
+- Merge PR #2511: feat(cloud) tenancy parity convergence proofs ([#1895](https://github.com/DecapodLabs/decapod/pull/1895))
+- Merge PR #2509: feat(cloud) zero-setup authorized contributor clone-and-prompt discovery ([#1896](https://github.com/DecapodLabs/decapod/pull/1896))
+- Merge PR #2508: feat(security) protected remote delivery anti-bypass qualification ([#2044](https://github.com/DecapodLabs/decapod/pull/2044))
+- Merge PR #2507: feat(cloud) backend selection continuity and provenance-bound idempotent cutover ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+- Merge PR #2506: fix(ci) require full GitHub Actions verdict before source merge ([#2248](https://github.com/DecapodLabs/decapod/pull/2248))
+- Merge PR #2505: feat(harness) versioned discovery matrix, conflict-safe manifest packaging & host-switch ([#875](https://github.com/DecapodLabs/decapod/pull/875))
+- Merge PR #2515: feat(todo) actionable claim-conflict UX diagnostics and lease recovery ([#2048](https://github.com/DecapodLabs/decapod/pull/2048))
+- Merge PR #2504: fix(cloud) preserve typed resource contention through released cloud todo claim ([#2067](https://github.com/DecapodLabs/decapod/pull/2067))
+- Merge PR #2502: feat(cloud) non-interactive SSH challenge-response and seat-scoped token auth ([#2497](https://github.com/DecapodLabs/decapod/pull/2497))
+- *(governance)* bind canonical spec reviews for stacked #2069+#2041+#2487 PR
+- *(merge)* stack #2487 Step-1 musl-publication 40m timeout admission
+- *(merge)* stack #2041 full-payload session-bound Ed25519 DPoP signer
+- *(merge)* stack #2069 unacquired hosted macOS runner capacity retry
+- *(release-projections)* initialize stacked branch projections for v0.194.1
+- *(governance)* bind canonical spec reviews to #2069 HTTP status commit
+- *(governance)* rebind canonical spec reviews after #2069 HTTP status commit
+- *(decapod)* refresh managed Dockerfile pin to v0.194.1
+- *(governance)* rebind canonical spec reviews after v0.194.1 merge ([#2069](https://github.com/DecapodLabs/decapod/pull/2069))
+- *(governance)* rebind canonical spec reviews after 20085bec8 merge ([#2487](https://github.com/DecapodLabs/decapod/pull/2487))
+- *(merge)* reconcile origin/master 20085bec8 (v0.194.1) and refresh projections ([#2069](https://github.com/DecapodLabs/decapod/pull/2069))
+- *(merge)* reconcile origin/master 20085bec8 (v0.194.1) and refresh projections ([#2487](https://github.com/DecapodLabs/decapod/pull/2487))
+- *(governance)* refresh v0.194.1 projections and rebind spec reviews ([#2041](https://github.com/DecapodLabs/decapod/pull/2041))
+- reconcile origin/master (20085bec8a6f) managed spec projections and governance journal
+- *(governance)* rebind canonical spec reviews after #2491 merge ([#2069](https://github.com/DecapodLabs/decapod/pull/2069))
+- *(merge)* reconcile origin/master 3cba60ee4 ([#2491](https://github.com/DecapodLabs/decapod/pull/2491)) into #2069
+- *(governance)* rebind canonical spec reviews after origin/master merge ([#2041](https://github.com/DecapodLabs/decapod/pull/2041))
+- reconcile origin/master (3cba60ee4c97) managed spec projections and governance journal
+- *(governance)* rebind canonical spec reviews after 3cba60ee4 merge ([#2487](https://github.com/DecapodLabs/decapod/pull/2487))
+- *(merge)* reconcile origin/master 3cba60ee4 ([#2487](https://github.com/DecapodLabs/decapod/pull/2487))
+- *(merge)* reconcile origin/master 7dcfa7dd0 and rebind spec reviews ([#2069](https://github.com/DecapodLabs/decapod/pull/2069))
+- *(governance)* rebind canonical spec reviews after 7dcfa7dd0 merge ([#2487](https://github.com/DecapodLabs/decapod/pull/2487))
+- *(merge)* reconcile origin/master 7dcfa7dd0 ([#2487](https://github.com/DecapodLabs/decapod/pull/2487))
+- *(governance)* rebind canonical spec reviews for post-merge candidate ([#2487](https://github.com/DecapodLabs/decapod/pull/2487))
+- *(merge)* reconcile origin/master c55a780cc and rebind spec reviews ([#2487](https://github.com/DecapodLabs/decapod/pull/2487))
+- *(specs)* refresh v0.194.0 managed projections and rebind spec reviews
+
 ## [0.195.0](https://github.com/DecapodLabs/decapod/compare/v0.194.2...v0.195.0) - 2026-12-18
 
 ### Added
