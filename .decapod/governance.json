@@ -1254,6 +1254,11 @@
       "id": "chk_rebind_post_2501_2d7c892",
       "summary": "Rebind canonical living-spec reviews post-merge against origin/master 2d7c89260 (#2501)",
       "input_digest": "sha256:30ef10f7e6bddea1bf15eb85274ba88d4773adae1fbad1182c85e2faa0f7813c"
+    },
+    {
+      "id": "chk_reconcile_v01950_31083de",
+      "summary": "Reconcile origin/master 31083de1d (v0.195.0) and refresh managed projections to v0.195.0",
+      "input_digest": "sha256:23d174743846dc7eee875e920fdcee30bd625f664182179c99adc6b7b2c23933"
     }
   ],
   "intents": {
