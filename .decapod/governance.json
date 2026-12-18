@@ -1106,6 +1106,11 @@
       "id": "chk-collapse-04-2505",
       "summary": "Merge PR #2505: feat(harness) versioned discovery matrix, conflict-safe manifest packaging & host-switch (#875)",
       "input_digest": "sha256:4bc7e3aefec6953ff56314bfe363813c59c2e97476e7a89438f4947b3387e846"
+    },
+    {
+      "id": "chk-collapse-05-2506",
+      "summary": "Merge PR #2506: fix(ci) require full GitHub Actions verdict before source merge (#2248)",
+      "input_digest": "sha256:f58491a6fe180018df6c0165c73a55f0e8e656a673903a3a0b4bb5f3c987a541"
     }
   ],
   "intents": {

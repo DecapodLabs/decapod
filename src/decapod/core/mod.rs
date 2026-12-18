@@ -141,6 +141,7 @@ pub mod scaffold;
 pub mod schemas;
 pub mod secret_registry;
 pub mod snapshot_provider;
+pub mod source_merge_verdict;
 pub mod standards;
 pub mod state_commit;
 pub mod storage;
