@@ -11138,6 +11138,14 @@ fn authorize_readiness_snapshot_command(
         return external_action::authorize_workspace_branch_push(store, executable, request)
             .map_err(std::io::Error::other);
     }
+    if matches!(
+        spec.provider_request(),
+        Some(ProviderRequest::GithubRerunWorkflow(_))
+    ) {
+        let request = spec.authorize_github_workflow_rerun()?;
+        return external_action::authorize_github_workflow_rerun(store, executable, request)
+            .map_err(std::io::Error::other);
+    }
     let capability = match spec.program() {
         Program::GitTransport if spec.arguments().iter().any(|a| a == "push") => {
             ExternalCapability::VcsWrite

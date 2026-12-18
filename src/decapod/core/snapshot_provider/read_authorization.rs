@@ -39,6 +39,122 @@ impl AuthorizedProviderRead {
         false
     }
 }
+
+/// Sealed write authorization for a single bounded GitHub Actions workflow rerun
+/// triggered solely when a terminal attempt failed exclusively due to unacquired
+/// hosted-runner capacity cancellations. Binds exact repository, workflow, run ID,
+/// failed attempt, candidate HEAD, workspace branch ref, and accepted base.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AuthorizedGithubWorkflowRerun {
+    root: PathBuf,
+    repository: Repository,
+    workflow_path: String,
+    run_id: u64,
+    failed_attempt: u32,
+    source_head: String,
+    source_ref: String,
+    accepted_base: String,
+    url: String,
+    scope: String,
+}
+impl AuthorizedGithubWorkflowRerun {
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn new(
+        root: PathBuf,
+        repository: Repository,
+        workflow_path: String,
+        run_id: u64,
+        failed_attempt: u32,
+        source_head: String,
+        source_ref: String,
+        accepted_base: String,
+    ) -> Result<Self> {
+        github_artifacts::workflow_name(&workflow_path)?;
+        ensure(
+            run_id > 0 && failed_attempt > 0,
+            "invalid GitHub workflow rerun run/attempt identity",
+        )?;
+        ensure(
+            oid(&source_head) && oid(&accepted_base) && branch(&source_ref),
+            "invalid GitHub workflow rerun candidate/base binding",
+        )?;
+        let path = format!("{}/actions/runs/{run_id}/rerun", repository.api());
+        let url = format!("https://api.github.com/{path}");
+        let scope = format!("github:{}", repository.full_name());
+        Ok(Self {
+            root,
+            repository,
+            workflow_path,
+            run_id,
+            failed_attempt,
+            source_head,
+            source_ref,
+            accepted_base,
+            url,
+            scope,
+        })
+    }
+    pub fn method(&self) -> &'static str {
+        "POST"
+    }
+    pub fn initial_url(&self) -> &str {
+        &self.url
+    }
+    pub fn scope(&self) -> &str {
+        &self.scope
+    }
+    pub fn repository(&self) -> &Repository {
+        &self.repository
+    }
+    pub fn workflow_path(&self) -> &str {
+        &self.workflow_path
+    }
+    pub fn run_id(&self) -> u64 {
+        self.run_id
+    }
+    pub fn failed_attempt(&self) -> u32 {
+        self.failed_attempt
+    }
+    pub fn source_head(&self) -> &str {
+        &self.source_head
+    }
+    pub fn source_ref(&self) -> &str {
+        &self.source_ref
+    }
+    pub fn accepted_base(&self) -> &str {
+        &self.accepted_base
+    }
+    pub(crate) fn api_path(&self) -> String {
+        format!(
+            "{}/actions/runs/{}/rerun",
+            self.repository.api(),
+            self.run_id
+        )
+    }
+    pub(crate) fn command(self) -> CommandSpec {
+        let path = self.api_path();
+        let cwd = self.root.clone();
+        CommandSpec {
+            program: Program::Github,
+            args: [
+                "api",
+                "--hostname",
+                "github.com",
+                "--method",
+                "POST",
+                "--header",
+                "Accept: application/vnd.github+json",
+                &path,
+            ]
+            .into_iter()
+            .map(str::to_owned)
+            .collect(),
+            cwd,
+            organization: None,
+            provider_request: Some(ProviderRequest::GithubRerunWorkflow(Box::new(self))),
+        }
+    }
+}
 fn number(s: &str, max: u64) -> bool {
     !s.starts_with('0')
         && s.bytes().all(|b| b.is_ascii_digit())
@@ -311,6 +427,53 @@ impl CommandSpec {
         )?;
         Ok(AuthorizedProviderRead { kind, url, scope })
     }
+
+    pub fn authorize_github_workflow_rerun(&self) -> Result<&AuthorizedGithubWorkflowRerun> {
+        let Some(ProviderRequest::GithubRerunWorkflow(request)) = self.provider_request() else {
+            return Err(invalid(
+                "GitHub workflow rerun requires sealed capacity-retry authorization",
+            ));
+        };
+        github_artifacts::workflow_name(&request.workflow_path)?;
+        ensure(
+            request.run_id > 0
+                && request.failed_attempt > 0
+                && oid(&request.source_head)
+                && oid(&request.accepted_base)
+                && branch(&request.source_ref),
+            "invalid GitHub workflow rerun binding",
+        )?;
+        let path = request.api_path();
+        ensure(
+            request.url == format!("https://api.github.com/{path}")
+                && request.scope == format!("github:{}", request.repository.full_name()),
+            "GitHub workflow rerun URL or scope differs from repository binding",
+        )?;
+        ensure(
+            self.program == Program::Github
+                && self.organization.is_none()
+                && self.cwd == request.root,
+            "GitHub workflow rerun program or directory mismatch",
+        )?;
+        let expected: Vec<String> = [
+            "api",
+            "--hostname",
+            "github.com",
+            "--method",
+            "POST",
+            "--header",
+            "Accept: application/vnd.github+json",
+            &path,
+        ]
+        .into_iter()
+        .map(str::to_owned)
+        .collect();
+        ensure(
+            self.args == expected,
+            "GitHub workflow rerun argv differs from exact sealed contract",
+        )?;
+        Ok(request)
+    }
 }
 #[cfg(test)]
 mod tests {
@@ -413,5 +576,64 @@ mod tests {
             );
             assert!(spec(&path).authorize_provider_read().is_err(), "{branch}");
         }
+    }
+    #[test]
+    fn sealed_github_workflow_rerun_allows_only_exact_bound_post() {
+        let auth = AuthorizedGithubWorkflowRerun::new(
+            "/tmp".into(),
+            Repository::new("org", "repo").unwrap(),
+            ".github/workflows/ci.yml".into(),
+            42,
+            1,
+            "a".repeat(40),
+            "refs/heads/work".into(),
+            "b".repeat(40),
+        )
+        .unwrap();
+        let mut cmd = auth.command();
+        // Rerun write must never satisfy read authorization.
+        assert!(cmd.authorize_provider_read().is_err());
+        let verified = cmd.authorize_github_workflow_rerun().unwrap();
+        assert_eq!(verified.method(), "POST");
+        assert_eq!(
+            verified.initial_url(),
+            "https://api.github.com/repos/org/repo/actions/runs/42/rerun"
+        );
+        assert_eq!(verified.scope(), "github:org/repo");
+        assert_eq!(verified.run_id(), 42);
+        assert_eq!(verified.failed_attempt(), 1);
+
+        // Tampering method, endpoint, extra args, or program must fail closed.
+        let mut bad_method = AuthorizedGithubWorkflowRerun::new(
+            "/tmp".into(),
+            Repository::new("org", "repo").unwrap(),
+            ".github/workflows/ci.yml".into(),
+            42,
+            1,
+            "a".repeat(40),
+            "refs/heads/work".into(),
+            "b".repeat(40),
+        )
+        .unwrap()
+        .command();
+        bad_method.args[4] = "DELETE".into();
+        assert!(bad_method.authorize_github_workflow_rerun().is_err());
+
+        cmd.args[7] = "repos/org/repo/actions/runs/42/cancel".into();
+        assert!(cmd.authorize_github_workflow_rerun().is_err());
+
+        assert!(
+            AuthorizedGithubWorkflowRerun::new(
+                "/tmp".into(),
+                Repository::new("org", "repo").unwrap(),
+                ".github/workflows/ci.yml".into(),
+                0,
+                1,
+                "a".repeat(40),
+                "refs/heads/work".into(),
+                "b".repeat(40),
+            )
+            .is_err()
+        );
     }
 }

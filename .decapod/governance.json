@@ -1224,6 +1224,11 @@
       "id": "chk_v01942_projections_and_spec_reviews",
       "summary": "Refresh v0.194.2 managed projections and rebind canonical living-spec reviews after origin/master v0.194.2 merge",
       "input_digest": "sha256:72b6f097647b8ae49ba99029d3004b80a9d369cca2c60c3392a2f4fbdf9320d7"
+    },
+    {
+      "id": "chk_merge_pr2525_9e9dce7",
+      "summary": "Merge PR #2525 (#2069 macOS runner capacity retry, #2041 full-payload DPoP, #2487 musl 40m timeout) preserving all 29 commits",
+      "input_digest": "sha256:71126eda63dbffa1f608519662ffb2e929abc49547c0cb5cf9a6c87dcee83d70"
     }
   ],
   "intents": {

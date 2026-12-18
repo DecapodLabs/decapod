@@ -168,6 +168,16 @@ pub enum CloudAuthErrorCode {
     ReferenceRedacted,
     ReferenceExpired,
     ReferenceDigestMismatch,
+    // Full-payload, session-bound DPoP request-integrity codes (#2041, Dactyl #167)
+    DeviceProofRequired,
+    DpopBodyMismatch,
+    DpopTargetMismatch,
+    DpopRequestIntegrityMismatch,
+    DpopRequestIntegrityRequired,
+    InvalidRequestIntegrity,
+    DpopOriginMismatch,
+    DpopScopeMismatch,
+    DpopSessionBindingRequired,
 }
 
 impl CloudAuthErrorCode {
@@ -258,6 +268,15 @@ impl CloudAuthErrorCode {
             Self::ReferenceRedacted => "reference_redacted",
             Self::ReferenceExpired => "reference_expired",
             Self::ReferenceDigestMismatch => "reference_digest_mismatch",
+            Self::DeviceProofRequired => "device_proof_required",
+            Self::DpopBodyMismatch => "dpop_body_mismatch",
+            Self::DpopTargetMismatch => "dpop_target_mismatch",
+            Self::DpopRequestIntegrityMismatch => "dpop_request_integrity_mismatch",
+            Self::DpopRequestIntegrityRequired => "dpop_request_integrity_required",
+            Self::InvalidRequestIntegrity => "invalid_request_integrity",
+            Self::DpopOriginMismatch => "dpop_origin_mismatch",
+            Self::DpopScopeMismatch => "dpop_scope_mismatch",
+            Self::DpopSessionBindingRequired => "dpop_session_binding_required",
         }
     }
 
@@ -348,6 +367,15 @@ impl CloudAuthErrorCode {
             "reference_redacted" => Some(Self::ReferenceRedacted),
             "reference_expired" => Some(Self::ReferenceExpired),
             "reference_digest_mismatch" => Some(Self::ReferenceDigestMismatch),
+            "device_proof_required" => Some(Self::DeviceProofRequired),
+            "dpop_body_mismatch" => Some(Self::DpopBodyMismatch),
+            "dpop_target_mismatch" => Some(Self::DpopTargetMismatch),
+            "dpop_request_integrity_mismatch" => Some(Self::DpopRequestIntegrityMismatch),
+            "dpop_request_integrity_required" => Some(Self::DpopRequestIntegrityRequired),
+            "invalid_request_integrity" => Some(Self::InvalidRequestIntegrity),
+            "dpop_origin_mismatch" => Some(Self::DpopOriginMismatch),
+            "dpop_scope_mismatch" => Some(Self::DpopScopeMismatch),
+            "dpop_session_binding_required" => Some(Self::DpopSessionBindingRequired),
             _ => None,
         }
     }

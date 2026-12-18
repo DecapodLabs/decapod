@@ -387,3 +387,370 @@ fn device_dpop_signer_with_audience_and_token_prefix_helpers() {
     );
     assert_eq!(verified.nonce.as_deref(), Some("enroll-challenge-nonce"));
 }
+
+#[test]
+fn full_payload_session_bound_dpop_roundtrip_and_negative_controls() {
+    let key = DeviceKeyMaterial::generate(DeviceKeyStorageBackend::PrivateFile0600)
+        .expect("generate key");
+    let other_key = DeviceKeyMaterial::generate(DeviceKeyStorageBackend::PrivateFile0600)
+        .expect("generate second key");
+    let token = "dpc_at_session_bound_token_2041";
+    let now = 1_790_000_000;
+    let url = "https://API.DECAPODLABS.AI:443/functions/v1/decapod-onboarding/cloud-query?limit=25&cursor=abc#ignored";
+    let json_body = br#"{"version":1,"project_id":"DecapodLabs/decapod","sql":"SELECT 1"}"#;
+
+    // 1. JSON body + query + session + immutable scope roundtrip.
+    let proof = key
+        .sign_dpop_request_proof(
+            &DpopFullRequest::new("post", url, json_body)
+                .with_access_token(token)
+                .with_nonce("nonce-2041-a")
+                .with_audience(FIRST_PARTY_CLOUD_ORIGIN)
+                .with_scope("DecapodLabs/decapod")
+                .with_now_secs(now),
+        )
+        .expect("sign full-payload DPoP proof");
+
+    let mut replay_guard = DpopReplayGuard::new();
+    let expected = DpopRequestExpectation::new("POST", url, now + 3)
+        .with_body(json_body)
+        .with_access_token(token)
+        .with_expected_jkt(&key.jkt)
+        .with_nonce("nonce-2041-a")
+        .with_audience(FIRST_PARTY_CLOUD_ORIGIN)
+        .with_scope("DecapodLabs/decapod")
+        .require_request_integrity()
+        .require_session_binding();
+
+    let verified =
+        verify_dpop_request_proof(&proof, &expected, Some(&mut replay_guard)).expect("verify ok");
+    assert_eq!(verified.jkt, key.jkt);
+    assert_eq!(verified.htm, "POST");
+    assert_eq!(
+        verified.htu,
+        "https://api.decapodlabs.ai/functions/v1/decapod-onboarding/cloud-query"
+    );
+    let integrity = verified.decapod_req.expect("decapod_req present");
+    assert_eq!(integrity.version, DPOP_REQUEST_INTEGRITY_VERSION);
+    assert_eq!(integrity.target_sha256, dpop_target_sha256(url).unwrap());
+    assert_eq!(integrity.body_sha256, dpop_body_sha256(json_body));
+    assert_eq!(integrity.scope.as_deref(), Some("DecapodLabs/decapod"));
+
+    // 2. Replayed jti MUST fail closed against DpopReplayGuard.
+    let replay_err = verify_dpop_request_proof(&proof, &expected, Some(&mut replay_guard))
+        .expect_err("replayed jti must fail");
+    assert!(replay_err.to_string().contains("replay"));
+
+    // 3. Fresh proof for identical logical request mints a new jti and passes.
+    let fresh_proof = key
+        .sign_dpop_request_proof(
+            &DpopFullRequest::new("POST", url, json_body)
+                .with_access_token(token)
+                .with_nonce("nonce-2041-a")
+                .with_audience(FIRST_PARTY_CLOUD_ORIGIN)
+                .with_scope("DecapodLabs/decapod")
+                .with_now_secs(now + 1),
+        )
+        .expect("sign fresh proof");
+    let verified_fresh =
+        verify_dpop_request_proof(&fresh_proof, &expected, Some(&mut replay_guard))
+            .expect("fresh jti passes");
+    assert_ne!(verified_fresh.jti, verified.jti);
+
+    // 4. Empty body binds SHA-256(b"") distinctly from non-empty JSON body.
+    let empty_url = "https://api.decapodlabs.ai/auth/v1/logout?scope=local";
+    let empty_proof = key
+        .sign_dpop_request_proof(
+            &DpopFullRequest::new("POST", empty_url, b"")
+                .with_access_token(token)
+                .with_scope("DecapodLabs/decapod")
+                .with_now_secs(now),
+        )
+        .expect("sign empty-body proof");
+    assert_eq!(
+        dpop_body_sha256(b""),
+        "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+    );
+    let empty_expected = DpopRequestExpectation::new("POST", empty_url, now)
+        .with_body(b"")
+        .with_access_token(token)
+        .with_expected_jkt(&key.jkt)
+        .with_scope("DecapodLabs/decapod")
+        .require_request_integrity()
+        .require_session_binding();
+    verify_dpop_request_proof(&empty_proof, &empty_expected, None).expect("empty body verifies");
+    let non_empty_against_empty = DpopRequestExpectation::new("POST", empty_url, now)
+        .with_body(b"{}")
+        .with_access_token(token)
+        .require_request_integrity();
+    assert!(verify_dpop_request_proof(&empty_proof, &non_empty_against_empty, None).is_err());
+
+    // 5. Negative controls: mutated byte, truncated body, swapped query/path/method,
+    //    wrong session ath, wrong jkt, wrong scope, expired iat, tampered sig.
+    let mut mutated_body = json_body.to_vec();
+    let mutate_idx = mutated_body.len() - 3;
+    mutated_body[mutate_idx] = b'2';
+    assert!(
+        verify_dpop_request_proof(
+            &proof,
+            &DpopRequestExpectation::new("POST", url, now)
+                .with_body(&mutated_body)
+                .with_access_token(token)
+                .require_request_integrity(),
+            None,
+        )
+        .unwrap_err()
+        .to_string()
+        .contains("body_sha256 mismatch")
+    );
+    assert!(
+        verify_dpop_request_proof(
+            &proof,
+            &DpopRequestExpectation::new("POST", url, now)
+                .with_body(&json_body[..json_body.len() - 1])
+                .with_access_token(token)
+                .require_request_integrity(),
+            None,
+        )
+        .is_err()
+    );
+    assert!(
+        verify_dpop_request_proof(
+            &proof,
+            &DpopRequestExpectation::new(
+                "POST",
+                "https://api.decapodlabs.ai/functions/v1/decapod-onboarding/cloud-query?limit=26&cursor=abc",
+                now,
+            )
+            .with_body(json_body)
+            .with_access_token(token)
+            .require_request_integrity(),
+            None,
+        )
+        .unwrap_err()
+        .to_string()
+        .contains("target_sha256 mismatch")
+    );
+    assert!(
+        verify_dpop_request_proof(
+            &proof,
+            &DpopRequestExpectation::new(
+                "POST",
+                "https://api.decapodlabs.ai/functions/v1/decapod-onboarding/cloud-query",
+                now,
+            )
+            .with_body(json_body)
+            .with_access_token(token)
+            .require_request_integrity(),
+            None,
+        )
+        .unwrap_err()
+        .to_string()
+        .contains("target_sha256 mismatch")
+    );
+    assert!(
+        verify_dpop_request_proof(
+            &proof,
+            &DpopRequestExpectation::new("GET", url, now)
+                .with_body(json_body)
+                .with_access_token(token)
+                .require_request_integrity(),
+            None,
+        )
+        .unwrap_err()
+        .to_string()
+        .contains("htm mismatch")
+    );
+    assert!(
+        verify_dpop_request_proof(
+            &proof,
+            &DpopRequestExpectation::new(
+                "POST",
+                "https://api.decapodlabs.ai/functions/v1/decapod-onboarding/cloud-batch?limit=25&cursor=abc",
+                now,
+            )
+            .with_body(json_body)
+            .with_access_token(token)
+            .require_request_integrity(),
+            None,
+        )
+        .unwrap_err()
+        .to_string()
+        .contains("htu mismatch")
+    );
+    assert!(
+        verify_dpop_request_proof(
+            &proof,
+            &DpopRequestExpectation::new("POST", url, now)
+                .with_body(json_body)
+                .with_access_token("dpc_at_other_user_session")
+                .require_request_integrity(),
+            None,
+        )
+        .unwrap_err()
+        .to_string()
+        .contains("ath mismatch")
+    );
+    assert!(
+        verify_dpop_request_proof(
+            &proof,
+            &DpopRequestExpectation::new("POST", url, now)
+                .with_body(json_body)
+                .with_access_token(token)
+                .with_expected_jkt(&other_key.jkt)
+                .require_request_integrity(),
+            None,
+        )
+        .unwrap_err()
+        .to_string()
+        .contains("jkt mismatch")
+    );
+    assert!(
+        verify_dpop_request_proof(
+            &proof,
+            &DpopRequestExpectation::new("POST", url, now)
+                .with_body(json_body)
+                .with_access_token(token)
+                .with_scope("OtherOrg/other-repo")
+                .require_request_integrity(),
+            None,
+        )
+        .unwrap_err()
+        .to_string()
+        .contains("scope mismatch")
+    );
+    assert!(
+        verify_dpop_request_proof(
+            &proof,
+            &DpopRequestExpectation::new("POST", url, now + MAX_DPOP_CLOCK_SKEW_SECONDS + 1)
+                .with_body(json_body)
+                .with_access_token(token)
+                .require_request_integrity(),
+            None,
+        )
+        .unwrap_err()
+        .to_string()
+        .contains("skew")
+    );
+
+    // 6. Legacy proof without decapod_req MUST fail when require_request_integrity is set.
+    let legacy_proof = key
+        .sign_dpop_proof("POST", url, Some(token), None, None, Some(now))
+        .expect("legacy proof");
+    assert!(
+        verify_dpop_request_proof(
+            &legacy_proof,
+            &DpopRequestExpectation::new("POST", url, now)
+                .with_body(json_body)
+                .with_access_token(token)
+                .require_request_integrity(),
+            None,
+        )
+        .unwrap_err()
+        .to_string()
+        .contains("decapod_req")
+    );
+
+    // 7. Forged signature must fail before touching the replay guard.
+    let mut forged_guard = DpopReplayGuard::new();
+    let mut parts: Vec<&str> = fresh_proof.split('.').collect();
+    parts[2] =
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+    let forged = parts.join(".");
+    assert!(verify_dpop_request_proof(&forged, &expected, Some(&mut forged_guard)).is_err());
+    assert!(
+        forged_guard.is_empty(),
+        "forged proof must never pollute replay cache"
+    );
+
+    // 8. Unsupported decapod_req version must fail closed.
+    let bad_version = DpopRequestIntegrity {
+        version: 2,
+        target_sha256: dpop_target_sha256(url).unwrap(),
+        body_sha256: dpop_body_sha256(json_body),
+        scope: None,
+    };
+    assert!(bad_version.validate().is_err());
+}
+
+#[test]
+fn canonical_origin_and_scoped_device_signer_enforce_least_authority() {
+    use dactyl_db::{RequestProofInput, RequestProofSigner};
+
+    assert!(is_first_party_cloud_origin("https://api.decapodlabs.ai"));
+    assert!(is_first_party_cloud_origin(
+        "https://API.DECAPODLABS.AI:443/"
+    ));
+    assert!(!is_first_party_cloud_origin("http://api.decapodlabs.ai"));
+    assert!(!is_first_party_cloud_origin(
+        "https://api.decapodlabs.ai:8443"
+    ));
+    assert!(!is_first_party_cloud_origin(
+        "https://api.decapodlabs.ai.evil.invalid"
+    ));
+    assert!(!is_first_party_cloud_origin(
+        "https://api.decapodlabs.ai/functions/v1"
+    ));
+    assert!(!is_first_party_cloud_origin(
+        "https://user@api.decapodlabs.ai"
+    ));
+    assert_eq!(
+        canonical_dpop_htu("https://API.DECAPODLABS.AI:443/cloud-query?a=1#frag").unwrap(),
+        "https://api.decapodlabs.ai/cloud-query"
+    );
+    assert_eq!(
+        dpop_target_sha256("https://api.decapodlabs.ai/cloud-query?").unwrap(),
+        dpop_target_sha256("https://api.decapodlabs.ai/cloud-query").unwrap()
+    );
+
+    let key = std::sync::Arc::new(
+        DeviceKeyMaterial::generate(DeviceKeyStorageBackend::PrivateFile0600).expect("key"),
+    );
+    let token = "dpc_at_scoped_signer_tok_1";
+    let ath = dpop_access_token_hash(token).expect("ath");
+    let other_ath = dpop_access_token_hash("dpc_at_other_session_tok_2").expect("other ath");
+    let signer = scoped_device_dpop_signer(
+        key,
+        FIRST_PARTY_CLOUD_ORIGIN,
+        "DecapodLabs/decapod",
+        token,
+        Some(FIRST_PARTY_CLOUD_ORIGIN),
+    )
+    .expect("scoped signer");
+
+    // Foreign origin and suffix smuggling MUST fail closed with dpop_origin_mismatch.
+    for foreign_url in [
+        "https://evil.invalid/functions/v1/decapod-onboarding/cloud-query",
+        "https://api.decapodlabs.ai.evil.invalid/functions/v1/decapod-onboarding/cloud-query",
+        "http://api.decapodlabs.ai/functions/v1/decapod-onboarding/cloud-query",
+        "https://api.decapodlabs.ai:8443/functions/v1/decapod-onboarding/cloud-query",
+    ] {
+        let input = RequestProofInput::new("POST", foreign_url, Some(&ath), None);
+        let err = signer
+            .sign_request(&input)
+            .expect_err("foreign origin must fail closed");
+        assert_eq!(err.adapter_code(), Some("dpop_origin_mismatch"));
+    }
+
+    // Mismatched session ath MUST fail closed with dpop_ath_mismatch.
+    let valid_url = "https://api.decapodlabs.ai/functions/v1/decapod-onboarding/cloud-query";
+    let wrong_session = RequestProofInput::new("POST", valid_url, Some(&other_ath), None);
+    let err = signer
+        .sign_request(&wrong_session)
+        .expect_err("wrong session ath must fail closed");
+    assert_eq!(err.adapter_code(), Some("dpop_ath_mismatch"));
+
+    // Missing session ath MUST fail closed with dpop_session_binding_required.
+    let missing_session = RequestProofInput::new("POST", valid_url, None, None);
+    let err = signer
+        .sign_request(&missing_session)
+        .expect_err("missing session ath must fail closed");
+    assert_eq!(err.adapter_code(), Some("dpop_session_binding_required"));
+
+    // Missing RequestProofIntegrity under strict integrity MUST fail closed.
+    let missing_integrity = RequestProofInput::new("POST", valid_url, Some(&ath), None);
+    let err = signer
+        .sign_request(&missing_integrity)
+        .expect_err("missing decapod_req integrity must fail closed");
+    assert_eq!(err.adapter_code(), Some("dpop_request_integrity_required"));
+}

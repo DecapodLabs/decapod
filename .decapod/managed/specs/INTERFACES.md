@@ -3557,8 +3557,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5acaa01cd61f6b975ae42bf344d495a4456102c99045b1229c65de1483465bbe`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (353 files)
+- Repository signal fingerprint: `385495220425edf9a0e71999d18c435317da792a15fe3c26e35e7d7eeb65c19a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (354 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3934,3 +3934,31 @@ All four Wave 6 CLI and RPC entrypoints dispatch through read-only zero-write pa
 - **Federated post-quantum attestation & archival sealing (`#2463`)**:
   - CLI: `decapod attest publish --input <JSON> [--seal] [--retention-years 30] [--key-id <ID>] [--out <FILE>]`, `decapod attest verify-upstream --artifact <FILE> [--policy <JSON>] [--expected-repo-id <ID>] [--expected-commit <SHA>]`, and `decapod attest renew --seal <FILE> --reason <REASON> --pq-alg <ALG> --pq-key-id <ID> --pq-public-key-sha256 <SHA256> [--out <FILE>]`.
   - RPC: `attest.verify_upstream` (`read_only: true`, `session_required: false`, params `AttestVerifyUpstreamParams`) returning `decapod.archival-verify-verdict.v1`.
+
+## Full-Payload Session-Bound DPoP Signer, Verifier, and Error Contracts (#2041)
+- **DPoP signing & deterministic verification Rust APIs (`src/decapod/core/cloud_dpop.rs`)**:
+  - Exports `DPOP_REQUEST_INTEGRITY_VERSION` (`1`), `MAX_DPOP_REPLAY_CACHE_ENTRIES` (`4096`), `MAX_DPOP_SCOPE_LEN` (`256`), `FIRST_PARTY_CLOUD_ORIGIN` (`"https://api.decapodlabs.ai"`), `DpopRequestIntegrity::{version_1, from_request, from_dactyl, with_scope, validate}`, `DpopSigningRequest`, `DpopFullRequest`, `DpopRequestExpectation`, `DpopReplayGuard::{new, with_capacity, check_and_record}`, `dpop_target_sha256`, `dpop_body_sha256`, `validate_base64url_sha256`, `validate_dpop_scope`, `canonical_origin`, `is_first_party_cloud_origin`, `url_matches_bound_origin`, `DeviceKeyMaterial::{sign_dpop_request_proof, sign_dpop_proof_with_integrity}`, and `verify_dpop_request_proof` (returning `VerifiedDpopClaims` including `decapod_req: Option<DpopRequestIntegrity>`).
+  - Exports least-authority signer builders on `DeviceDpopSigner` and `ContainerBrokerDpopSigner` (`with_bound_origin`, `with_repository_scope`, `with_expected_access_token`, `with_expected_ath`, `with_strict_request_integrity`, `with_strict_session_binding`) plus `scoped_device_dpop_signer`, `requires_strict_request_proof`, and fail-closed `resolve_request_proof_signer_for_bearer`.
+- **Container signer IPC extension (`src/decapod/core/container_signer.rs`)**:
+  - Extends `ContainerSignRequest` with backward-compatible `#[serde(default, skip_serializing_if = "Option::is_none")] pub request_integrity: Option<DpopRequestIntegrity>` and structured denial codes `CONTAINER_SIGNER_AUDIENCE_MISMATCH`, `CONTAINER_SIGNER_INVALID_ATH`, `CONTAINER_SIGNER_SESSION_MISMATCH`, `CONTAINER_SIGNER_SESSION_REQUIRED`, `CONTAINER_SIGNER_INVALID_INTEGRITY`, and `CONTAINER_SIGNER_INTEGRITY_REQUIRED`.
+- **Typed cloud auth error codes (`src/decapod/core/error.rs::CloudAuthErrorCode`, `src/decapod/core/cloud_client.rs::diagnostic_for_status_code`)**:
+  - Adds `DeviceProofRequired`, `DpopBodyMismatch`, `DpopTargetMismatch`, `DpopRequestIntegrityMismatch`, `DpopRequestIntegrityRequired`, `InvalidRequestIntegrity`, `DpopOriginMismatch`, `DpopScopeMismatch`, and `DpopSessionBindingRequired` mapped to actionable `CloudAuthDiagnostic` guidance.
+- **Verification suites (`tests/unit/core/cloud_dpop_tests.rs`, `tests/unit/core/container_signer_tests.rs`, `tests/cloud_dpop_full_payload_2041.rs`, `tests/cloud_dpop_e2e_1878.rs`)**:
+  - Covers unit roundtrips, empty vs JSON body digests, query/path/method/body/ath/jkt/scope/skew/replay/version negative controls, Unix-socket container signer enforcement, and real loopback wire verification across Dactyl `CloudConnector` (`control_request_with_attempt`, `revoke_session`, `DeviceRefresh`, `401 use_dpop_nonce` retry, `RequestProof::bearer()` anti-downgrade, `DactylBridge`, `DactylProofControlTransport`, and local SQLite preservation).
+
+## Hosted-Runner Capacity Retry & Evidence Contracts (#2069)
+- **Blocker & guidance surface (`src/decapod/core/validation_runtime/snapshot.rs`, `src/decapod/core/validation_runtime.rs`, `src/decapod/plugins/verify.rs`)**:
+  - Typed blocker code `HOSTED_RUNNER_CAPACITY_EXHAUSTED` (registered in `SAFE_BLOCKER_LABELS`) emitted strictly when bounded retries for unacquired hosted-runner capacity cancellations are exhausted; genuine job failures, acquired cancellations, and mixed failures continue to emit `SNAPSHOT_NOT_READY` without masking failing job names.
+  - `ValidationGuidance::for_hosted_runner_capacity_exhausted()` emits `next_action = "retry_after_hosted_runner_capacity_recovery"`, directing inspection of `github-runner-capacity-retries.json` and re-running `decapod validate` without weakening required platform checks.
+- **Evidence schema (`decapod.github-runner-capacity-retries.v1`)**:
+  - Written to `github-runner-capacity-retries.json` in the validation evidence directory whenever one or more unacquired hosted-runner capacity cancellations occur (copied into the final `decapod-readiness-*` directory alongside `github-stage-timing.json`).
+  - Records `policy` (`max_retries`, `initial_backoff_ms`, `max_backoff_ms`), `source_head`, `accepted_base`, `retries_triggered`, `exhausted`, and per-attempt `attempts[]` entries (`workflow`, `run_id`, `failed_attempt`, `run_conclusion`, `classification`, `action`, `retry_number`, `backoff_ms`, `expected_next_attempt`, `recovered_attempt`, `url`, and `unacquired_jobs[]` with `job_id`, `job_name`, `labels`, `runner_id`, `runner_name`, `steps_count`, `created_at`, `started_at`, `completed_at`, `queued_duration_secs`).
+  - `github-stage-timing.json` (`decapod.github-stage-timing.v1`) adds integer field `hosted_runner_capacity_retries`.
+- **External-action capability & rerun HTTP contract (`src/decapod/core/external_action.rs`, `src/decapod/core/snapshot_provider/mod.rs`)**:
+  - Adds `ExternalCapability::PreflightRetry` (`"preflight_retry"`), rejected by generic `authorize`/`execute` and admitted solely through `authorize_github_workflow_rerun` with an installed absolute `gh` executable and `AuthorizedGithubWorkflowRerun` seal (respecting explicit `.decapod/EXTERNAL_ACTIONS.json` allowlists/denies).
+  - `OfficialCli::execute_github_rerun` classifies GitHub API rerun responses without leaking response bodies: `200..=202` succeeds, `401`/`403` (or `gh` exit `4`) fails with `PermissionDenied`, `408`/`500`/`502..=504` fails closed with `ConnectionAborted` preserving the HTTP status, and other non-`200..=202` responses fail closed with `InvalidData` preserving the HTTP status.
+
+## Readiness Profile Next-Hop Workflow Contract (`#2487`, Step 1)
+- **`readiness_profile::MUSL_TIMEOUT_WORKFLOW_DIGEST` & `reviewed_next_hop_workflow_digests()` (`src/decapod/core/readiness_profile.rs`)**:
+  - Admits `(".github/workflows/ci.yml", "sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6")` through `is_reviewed_workflow_digest` and maps it to `source::ConsumerProof::Separate` inside `SourceInventory::consumer_proof()`.
+  - No public CLI flags, RPC schemas, or `.decapod/config.toml` keys change in Step 1; `tests/fixtures/ci_musl_timeout_2487.patch` defines the exact reviewed Step-2 `.github/workflows/ci.yml` diff (`musl-publication` `timeout-minutes: 20` -> `40`), and `tests/source_ci_profile_policy.rs::workflow_consumer_proof()` recognizes the admitted digest alongside `ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2`.
