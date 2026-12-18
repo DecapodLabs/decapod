@@ -1214,6 +1214,11 @@
       "id": "chk-rebind-specs-post-0abd212d9",
       "summary": "Rebind canonical spec reviews against post-merge diff after reconciling origin/master (#2528)",
       "input_digest": "sha256:a7009b8e47f0f2f39337735013cb305958504f2d53743738b79b2b1d9a407af0"
+    },
+    {
+      "id": "chk_reconcile_v01942_39eb5e3",
+      "summary": "Reconcile origin/master 39eb5e312 (chore: release v0.194.2) cleanly into collapsed 20-PR branch",
+      "input_digest": "sha256:b8ba612bd530d4eca053026f115f3176ed8759a726b322a87a4d285444315ef9"
     }
   ],
   "intents": {

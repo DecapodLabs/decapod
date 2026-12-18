@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.194.2](https://github.com/DecapodLabs/decapod/compare/v0.194.1...v0.194.2) - 2026-12-18
+
+### Fixed
+
+- *(test)* satisfy clippy field_reassign_with_default in cloud_client tests ([#2499](https://github.com/DecapodLabs/decapod/pull/2499))
+- *(cloud)* attach DPoP request proof signer on strict-proof account operations ([#2499](https://github.com/DecapodLabs/decapod/pull/2499))
+
 ## [0.194.1](https://github.com/DecapodLabs/decapod/compare/v0.194.0...v0.194.1) - 2026-12-17
 
 ### Added
