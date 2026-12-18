@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "20085bec8a6f9f59a52fe4d1cb2ee81ffc63b261",
+    "accepted_commit": "3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -696,6 +696,83 @@
         "statement": "Workunit generation-fenced mutations have durable event snapshots before JSON publication; interrupted projection publication is explicitly recoverable without inventing current proof.",
         "status": "open"
       },
+      "history-recovery:0e529a82741d37af273c6a3b8e1346b6d7ba9091": {
+        "actor": "antigravity-decapod-2496",
+        "assessment": {
+          "base_commit": "65714c8f75bc9f54af26030882ff8e5669b88a44",
+          "disposition": "invalid_history",
+          "findings": [
+            {
+              "code": "GOVERNANCE_HISTORY_INVALID",
+              "commit": "c55a780cc563c72efae937c7ec451ff6eff5ea91",
+              "detail": "GOVERNANCE_PR_IDENTITY_CONFLICT: commit c55a780cc563c72efae937c7ec451ff6eff5ea91 belongs to a different PR",
+              "disposition": "invalid_history",
+              "obligation": "workstream_identity",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "Preserve the invalid commit and genuine prior evidence. Do not overwrite checkpoints or relabel provenance; inspect the affected obligation and reauthor in a fresh governed workspace if authentic historical evidence is unavailable.",
+              "tree": "1a1397b6be2669386131ad093ea59154cabc3dd6"
+            },
+            {
+              "code": "GOVERNANCE_HISTORY_INVALID",
+              "commit": "7dcfa7dd00650875509a9f7d45159a129c765f39",
+              "detail": "GOVERNANCE_PR_IDENTITY_CONFLICT: commit 7dcfa7dd00650875509a9f7d45159a129c765f39 changed identity inside an unaccepted lineage",
+              "disposition": "invalid_history",
+              "obligation": "workstream_identity",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "Preserve the invalid commit and genuine prior evidence. Do not overwrite checkpoints or relabel provenance; inspect the affected obligation and reauthor in a fresh governed workspace if authentic historical evidence is unavailable.",
+              "tree": "251884bf7f56f47f1a34dde4a229fc66c706bcc5"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "79637e067ea30cac218245171407b336a1e94784",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 79637e067ea30cac218245171407b336a1e94784 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:b2954c4b45aa1752381c80afeccb1780f99d9d5775d00a81b35ec641866e5a68",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "b5bd529115d4e2818430f9aad86b1219586ca3a3"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "0e529a82741d37af273c6a3b8e1346b6d7ba9091",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 0e529a82741d37af273c6a3b8e1346b6d7ba9091 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:c748c8ca4fd9ed634c9a1ca5d7e1d149af82bc4f57a5b6c246a33888a41f15cf",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "7a10608df3adc431c4c3be40f1bc6baafb304592"
+            }
+          ],
+          "head_commit": "0e529a82741d37af273c6a3b8e1346b6d7ba9091",
+          "history_proven": false,
+          "inspection_complete": true,
+          "publication_ready": false,
+          "schema": "decapod.checkpoint-history.v1",
+          "scope": "checkpoint_history",
+          "verified_commits": [
+            "a8cb8e8a39f88dce15ed861024841261a53fb543",
+            "ba2aa2b38e68dbab706b08b2b8956e3069d582f1",
+            "bb2f0b61fdc83662d0330326309cd99cfe76bc75",
+            "44431c6798181ee9783d3b8061bd9499485724dc"
+          ]
+        },
+        "authority": "current_task_custody_only",
+        "destination_base": "3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f",
+        "destination_change": "change_01MA1Y4R64QARQ9ETS1PPM7VV2",
+        "exception_authorized": false,
+        "exception_identity_assurance": "none",
+        "historical_proof": "not_proven",
+        "history_proven": false,
+        "policy_permits_exceptional_admission": false,
+        "reason": "Preserve original PR #2496 (0e529a82741d37af273c6a3b8e1346b6d7ba9091) history-gap observation: commits 79637e067 and 0e529a827 lacked contemporaneous .decapod/governance.json checkpoints (GOVERNANCE_CHECKPOINT_MISSING) and conflicted on .decapod/managed/.manifest.json against current master (PUBLICATION_MATERIAL_BASE_CHANGED). Reapply the reviewed documentation and SEMANTICS.md edits cleanly on current master with contemporaneous checkpoints and fresh independent validation.",
+        "recovery": "reauthor_and_obtain_fresh_proof",
+        "schema": "decapod.history-recovery.v1",
+        "source_commit": "0e529a82741d37af273c6a3b8e1346b6d7ba9091",
+        "source_governance_blob": "dd27b54aa38e9211931a6b3d375fa8eb134f0dd4",
+        "source_tree": "7a10608df3adc431c4c3be40f1bc6baafb304592"
+      },
       "history-recovery:97f56f7c946281b1cc6d3a310920de04ba0d0c27": {
         "actor": "codex-issue-iteration",
         "assessment": {
@@ -1082,40 +1159,88 @@
     }
   },
   "change": {
-    "id": "change_01MA2F6VCTRBVQA9GFF3FDGRC9",
-    "base_commit": "20085bec8a6f9f59a52fe4d1cb2ee81ffc63b261",
+    "id": "change_01MA1Y4R64QARQ9ETS1PPM7VV2",
+    "base_commit": "3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f",
     "target_base": "origin/master"
   },
   "claims": {
-    "strict-account-request-proof-2499": {
-      "statement": "Strict-proof first-party Cloud account operations and cold-start device enrollment attach valid Ed25519 DPoP signers without persisting unenrolled keys, downgrading strict proof, or wiping saved human sessions on local preflight failure.",
-      "falsifier": "Any strict-proof AccountOperation fails locally with device_proof_required, writes an unenrolled key to DeviceKeyStore before DeviceEnroll succeeds, downgrades to bearer-only under DECAPOD_CLOUD_AUTH_SCHEME=bearer or 404 device_key_not_found, or wipes a Phase::Ready session on device_proof_required.",
-      "status": "supported",
+    "claim-pr2496-governed-docs-recovery": {
+      "statement": "The replacement branch cleanly reapplies the reviewed public documentation updates (docs/book/src/index.md, docs/book/src/mental-model.md) and material living-spec update (.decapod/managed/specs/SEMANTICS.md) from PR #2496 on current origin/master with refreshed manifest projections, complete per-commit governance checkpoints, and passing full decapod validate including Deploy Docs build and SEO verification.",
+      "falsifier": "Any divergence from the reviewed PR #2496 prose in docs/book/src/index.md, docs/book/src/mental-model.md, or .decapod/managed/specs/SEMANTICS.md; any stale manifest/entrypoint fingerprint; any GOVERNANCE_CHECKPOINT_MISSING or FINGERPRINT_ONLY_SPECS error; or any failed required check in decapod validate or CI.",
+      "status": "open",
       "proof_refs": [
-        "src/decapod/core/cloud_client.rs"
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/SEMANTICS.md",
+        "docs/book/src/index.md",
+        "docs/book/src/mental-model.md"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-strict-account-dpop-2499-v1",
-      "summary": "Attach DPoP request proof signer across strict-proof first-party Cloud account operations and device enrollment without persisting unenrolled keys or wiping valid sessions (#2499)",
-      "input_digest": "sha256:76b3ffeab4f6fc08856f9f86b74577cf1ac90ca454207cbaf17d70e62f121c92",
+      "id": "cp-pr2496-docs-knowledge-01",
+      "summary": "Reapply PR #2496 repository-knowledge docs (index.md, mental-model.md) and SEMANTICS.md living-spec prose on current master with refreshed manifest",
+      "input_digest": "sha256:2ea68167db66d1c54583dc42d26caa4d291b10633a94016aa7165076bbefadfb",
       "proof_refs": [
-        "src/decapod/core/cloud_client.rs"
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/SEMANTICS.md",
+        "docs/book/src/index.md",
+        "docs/book/src/mental-model.md"
       ]
     },
     {
-      "id": "cp-strict-account-dpop-2499-v2",
-      "summary": "Fix clippy::field_reassign_with_default in cloud_client strict-proof unit tests (#2499)",
-      "input_digest": "sha256:ec1f1d4322140becee8bdae303dd473f0d3aa41c7edf878c91e21ca7b4f5de90",
+      "id": "cp-pr2496-reconcile-master-v01941",
+      "summary": "Reconcile origin/master 20085bec8 (v0.194.1), refresh specs manifest under decapod v0.194.1, and rebind canonical spec reviews",
+      "input_digest": "sha256:9a0fbf603ddef267dedf06b683fe175917dfa6260074b4383c545a0130ab0960",
       "proof_refs": [
-        "src/decapod/core/cloud_client.rs"
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/SEMANTICS.md",
+        "docs/book/src/index.md",
+        "docs/book/src/mental-model.md"
+      ]
+    },
+    {
+      "id": "cp-pr2496-dockerfile-pin-v01941",
+      "summary": "Refresh .decapod/managed/Dockerfile.decapod pin to v0.194.1 and rebind canonical spec reviews against post-merge tree",
+      "input_digest": "sha256:48fd7b49580e8528684ae8ab6b53403ceb08b0a76a599ca3c6cbb33bd1013e5b",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
+        ".decapod/managed/specs/SEMANTICS.md"
+      ]
+    },
+    {
+      "id": "cp-pr2496-record-ci-50081310538-cancel",
+      "summary": "Record observed CI 50081310538 macOS runner pre-start cancellation and rerun HTTP 500 in trajectory before fresh decapod validate",
+      "input_digest": "sha256:5a5fbb3e5dc018dd7062d9babe82ccdc8e27288700b0e774616e41f1b154b738",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/actions/runs/50081310538/attempts/1"
+      ]
+    },
+    {
+      "id": "cp-pr2496-reconcile-master-39eb5e312",
+      "summary": "Reconcile origin/master 39eb5e312 (PR #2528 + PR #2529), refresh specs manifest under decapod v0.194.1, and rebind canonical spec reviews",
+      "input_digest": "sha256:a9c0cbd7652de5ba08c70d9c28c5135ae9487d7eb828f46fd953994c4030da80",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/SEMANTICS.md",
+        "docs/book/src/index.md",
+        "docs/book/src/mental-model.md"
+      ]
+    },
+    {
+      "id": "cp-pr2496-projections-v01942",
+      "summary": "Refresh .decapod/managed/.manifest.json and Dockerfile.decapod to Decapod v0.194.2 and rebind canonical spec reviews",
+      "input_digest": "sha256:449a3442caeabcfad506c50d92517650fd2abd057883530b8589a04e8133368a",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
+        ".decapod/managed/specs/SEMANTICS.md"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MA2F6VCTRBVQA9GFF3FDGRC9": {
+    "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1125,14 +1250,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA2F6VCTRBVQA9GFF3FDGRC9",
+      "id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix strict-proof DPoP signer attachment on first-party cloud account operations and device enrollment (#2499)",
-      "refined_intent": "Fix strict-proof DPoP signer attachment on first-party cloud account operations and device enrollment (#2499)",
+      "raw_intent": "Recover governed repository-knowledge documentation update from PR #2496",
+      "refined_intent": "Recover governed repository-knowledge documentation update from PR #2496",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1145,7 +1270,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix strict-proof DPoP signer attachment on first-party cloud account operations and device enrollment (#2499)",
+      "intent": "Reapply the reviewed repository-knowledge documentation updates from PR #2496 (docs/book/src/index.md, docs/book/src/mental-model.md) and the corresponding material living-spec update in .decapod/managed/specs/SEMANTICS.md cleanly onto current origin/master (3cba60ee4c97abdbd1b3338aec5ea9e6b0fd4d2f), refresh Decapod managed spec projections, record contemporaneous governance checkpoints for every authored commit, and pass full decapod validate before opening a replacement PR.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1153,60 +1278,89 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented attach_account_request_proof_signer, commit-on-success DeviceEnroll key persistence, and strict_dpop resolution in cloud_client.rs.",
-          "reviewed_code_fingerprint": "cc1384ac887a0320af1fc1fb547c947bda878981d6a2a4ec8a978fd7fde7fc84",
-          "reviewed_diff_fingerprint": "ae8e1b41ce0bb2c6b6d53714d96e647e1aa420a0b0c8e72682da996f40ce27ea",
+          "reason": "Refreshed .decapod/managed/.manifest.json and .decapod/managed/Dockerfile.decapod release pins to v0.194.2 via decapod govern project-check --refresh-specs and specs.refresh; authored changes remain strictly scoped to PR #2496 public docs (index.md, mental-model.md) and SEMANTICS.md prose.",
+          "reviewed_code_fingerprint": "f3dee6fd918f4ba9cdcf270fec114d735271cac796921d0d7965e88bd5771317",
+          "reviewed_diff_fingerprint": "eefd3c96fe8d2cb33b7b645362cc9546b634fee6f9bbeb01d43c8340fccfb45f",
           "spec_material_hash": "2eedbb1e33a23a4f619747072cc1feb6b7b0e45729f5117733db419412de4c39"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented device_proof_required diagnostic mapping to KeyLost/DpopProofRequired and loopback test boundary.",
-          "reviewed_code_fingerprint": "cc1384ac887a0320af1fc1fb547c947bda878981d6a2a4ec8a978fd7fde7fc84",
-          "reviewed_diff_fingerprint": "ae8e1b41ce0bb2c6b6d53714d96e647e1aa420a0b0c8e72682da996f40ce27ea",
+          "reason": "Refreshed .decapod/managed/.manifest.json and .decapod/managed/Dockerfile.decapod release pins to v0.194.2 via decapod govern project-check --refresh-specs and specs.refresh; authored changes remain strictly scoped to PR #2496 public docs (index.md, mental-model.md) and SEMANTICS.md prose.",
+          "reviewed_code_fingerprint": "f3dee6fd918f4ba9cdcf270fec114d735271cac796921d0d7965e88bd5771317",
+          "reviewed_diff_fingerprint": "eefd3c96fe8d2cb33b7b645362cc9546b634fee6f9bbeb01d43c8340fccfb45f",
           "spec_material_hash": "4e7b4e597e99deaab1e3a0ed8167c8b43b8cb4ef8489f908648cb2d24ab0f541"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Deployment and runtime operational procedures unchanged; fix restores existing decapod cloud login workflow on first-party strict-proof origins.",
-          "reviewed_code_fingerprint": "cc1384ac887a0320af1fc1fb547c947bda878981d6a2a4ec8a978fd7fde7fc84",
-          "reviewed_diff_fingerprint": "ae8e1b41ce0bb2c6b6d53714d96e647e1aa420a0b0c8e72682da996f40ce27ea",
+          "reason": "Refreshed .decapod/managed/.manifest.json and .decapod/managed/Dockerfile.decapod release pins to v0.194.2 via decapod govern project-check --refresh-specs and specs.refresh; authored changes remain strictly scoped to PR #2496 public docs (index.md, mental-model.md) and SEMANTICS.md prose.",
+          "reviewed_code_fingerprint": "f3dee6fd918f4ba9cdcf270fec114d735271cac796921d0d7965e88bd5771317",
+          "reviewed_diff_fingerprint": "eefd3c96fe8d2cb33b7b645362cc9546b634fee6f9bbeb01d43c8340fccfb45f",
           "spec_material_hash": "46dfcf4ce66e2b0653e23c39160b3390f08db97c7ae875d7ab35da1a398fea7a"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented strict request-proof non-downgrade, zero unenrolled key persistence, and saved session preservation invariants.",
-          "reviewed_code_fingerprint": "cc1384ac887a0320af1fc1fb547c947bda878981d6a2a4ec8a978fd7fde7fc84",
-          "reviewed_diff_fingerprint": "ae8e1b41ce0bb2c6b6d53714d96e647e1aa420a0b0c8e72682da996f40ce27ea",
+          "reason": "Refreshed .decapod/managed/.manifest.json and .decapod/managed/Dockerfile.decapod release pins to v0.194.2 via decapod govern project-check --refresh-specs and specs.refresh; authored changes remain strictly scoped to PR #2496 public docs (index.md, mental-model.md) and SEMANTICS.md prose.",
+          "reviewed_code_fingerprint": "f3dee6fd918f4ba9cdcf270fec114d735271cac796921d0d7965e88bd5771317",
+          "reviewed_diff_fingerprint": "eefd3c96fe8d2cb33b7b645362cc9546b634fee6f9bbeb01d43c8340fccfb45f",
           "spec_material_hash": "93edbf4786bd590cd415e26217dea01b4638a63ff1ee7c3f8ac3d4d51061d8e3"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Fix strict-proof DPoP signer attachment on first-party cloud account operations and device enrollment (#2499)",
+      "title": "Explain how coding agents build and reuse project knowledge (governed recovery of PR #2496)",
       "todo_ids": [
-        "bugs_01ma2eayzsdfgj7f"
+        "docs_01ma1vt3mf7en41m"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797540912Z"
+      "updated_at": "1797584727Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        ".decapod/governance.json",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/SEMANTICS.md",
+        "Current claimed task and isolated work branch",
+        "docs/book/src/index.md",
+        "docs/book/src/mental-model.md"
       ],
-      "artifact_hash": "sha256:13bad4adf05c0e35ec6e9a78228b3bb0e1b541bdea26e676707c59e9b5a1ce0e",
+      "artifact_hash": "sha256:67114039466b0f8eea3db3036df562497714e1a7fa285cd6dc62ed4ac2a5b75f",
       "checks": [
         {
-          "name": "cargo-fmt",
+          "name": "ci_50081310538_attempt1",
+          "status": "failed"
+        },
+        {
+          "name": "constitution_sync_50081310534",
           "status": "passed"
         },
         {
-          "name": "ci-core-tests",
+          "name": "decapod_validate_50081310595",
+          "status": "passed"
+        },
+        {
+          "name": "deploy_docs_50081310378",
+          "status": "passed"
+        },
+        {
+          "name": "docs_seo_syntax",
+          "status": "passed"
+        },
+        {
+          "name": "docs_sync_50081310520",
+          "status": "passed"
+        },
+        {
+          "name": "local_mdbook_build",
+          "status": "unavailable"
+        },
+        {
+          "name": "pre_build_validate",
           "status": "passed"
         }
       ],
@@ -1215,115 +1369,196 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA2F6VCTRBVQA9GFF3FDGRC9",
+            "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA2F6VCTRBVQA9GFF3FDGRC9",
+            "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MA2F6VK32SEE27CYZX70RMS7",
+            "detail": "trajectory:branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MA2F6VCTRBVQA9GFF3FDGRC9",
+            "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01MA2F6VK32SEE27CYZX70RMS7",
+            "detail": "trajectory:branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
             "event_id": "event:5",
-            "intent_id": "intent:change_01MA2F6VCTRBVQA9GFF3FDGRC9",
+            "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MA2F6VK32SEE27CYZX70RMS7": {
+          "branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4": {
             "evidence_only": true,
-            "id": "branch_01MA2F6VK32SEE27CYZX70RMS7",
-            "intent_id": "intent:change_01MA2F6VCTRBVQA9GFF3FDGRC9",
+            "id": "branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
+            "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
             "steps": [
               {
-                "action": "validation",
+                "action": "loop:reapply_pr2496_docs:1",
                 "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/core/cloud_client.rs",
-                  "src/decapod/core/cloud_dpop.rs",
-                  "src/decapod/core/cloud_session.rs",
-                  "src/decapod/core/cloud_client.rs",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  "Attached scoped/ephemeral DPoP signer on strict-proof AccountOperation call sites, deferred key persistence until DeviceEnroll succeeds, prevented bearer downgrade and 404 device_key_not_found short-circuit, and mapped device_proof_required to KeyLost without wiping ready sessions."
-                ],
-                "proof_refs": [
-                  "cargo-fmt"
-                ],
+                "observations": [],
+                "proof_refs": [],
                 "scope": [
-                  "root"
+                  "root",
+                  "docs/book/src/index.md",
+                  "docs/book/src/mental-model.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/.manifest.json"
                 ],
                 "sequence": 4,
                 "validation_findings": []
               },
               {
-                "action": "validation",
+                "action": "loop:reconcile_v01941_master:1",
                 "custody_event_id": "event:5",
-                "observations": [
-                  "src/decapod/core/cloud_client.rs",
-                  "Fixed clippy::field_reassign_with_default in cloud_client.rs unit tests after CI run 50134963782 passed all core/plugin/cli/integration/supabase-consumer tests."
-                ],
-                "proof_refs": [
-                  "ci-core-tests",
-                  "cargo-fmt"
-                ],
+                "observations": [],
+                "proof_refs": [],
                 "scope": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  "docs/book/src/index.md",
+                  "docs/book/src/mental-model.md",
                   "root"
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "loop:validate_v01941:1",
+                "custody_event_id": "event:6",
+                "observations": [],
+                "proof_refs": [
+                  "https://github.com/DecapodLabs/decapod/actions/runs/50081310538/attempts/1"
+                ],
+                "scope": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  "docs/book/src/index.md",
+                  "docs/book/src/mental-model.md",
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": [
+                  "CI run 50081310538 attempt 1 failed only because Golden Vectors (macos-latest) job 154408462932 was cancelled by GitHub before starting; 40/40 executed CI jobs and 4/4 sibling workflows passed. GitHub rerun endpoint returned HTTP 500 twice; recording failure in trajectory for clean fresh push validation."
+                ]
               }
             ]
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "decapod govern artifacts reconcile-merge",
+        "decapod rpc --op specs.refresh",
+        "decapod validate --format json",
+        "gh run rerun 50081310538 --repo DecapodLabs/decapod",
+        "git merge --no-commit --no-ff origin/master",
+        "python3 -m py_compile assets/tools/docs_seo.py"
+      ],
       "destination": "pull request",
       "evidence": [
-        "Attached scoped/ephemeral DPoP signer on strict-proof AccountOperation call sites, deferred key persistence until DeviceEnroll succeeds, prevented bearer downgrade and 404 device_key_not_found short-circuit, and mapped device_proof_required to KeyLost without wiping ready sessions.",
-        "Fixed clippy::field_reassign_with_default in cloud_client.rs unit tests after CI run 50134963782 passed all core/plugin/cli/integration/supabase-consumer tests."
+        "Byte-for-byte parity verified for docs/book/src/index.md, docs/book/src/mental-model.md, and SEMANTICS.md authored section against PR #2496 commit 0e529a82741d37af273c6a3b8e1346b6d7ba9091; decapod rpc --op specs.refresh succeeded under v0.194.0.",
+        "On 34fba7f9bc8e47577a3f386066877937f124e851, Deploy Docs (50081310378), Decapod Validate (50081310595), Documentation Sync (50081310520), Constitution Sync (50081310534), and 40/40 executed jobs in CI (50081310538) passed; Golden Vectors (macos-latest) job 154408462932 was cancelled before start (log not found), and GitHub rerun API returned HTTP 500 twice.",
+        "Reconciled origin/master 20085bec8 (PR #2498 + v0.194.1 release PR #2489) via decapod govern artifacts reconcile-merge and refreshed specs under official v0.194.1 binary; rebound all 4 canonical spec reviews."
       ],
       "inspected_files": [
-        "src/decapod/core/cloud_client.rs",
-        "src/decapod/core/cloud_dpop.rs",
-        "src/decapod/core/cloud_session.rs"
+        ".decapod/OVERRIDE.md",
+        ".decapod/config.toml",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/SEMANTICS.md",
+        ".github/workflows/docs.yml",
+        "assets/tools/docs_seo.py",
+        "assets/tools/source_ci/pre-build-validate.sh",
+        "docs/book/src/index.md",
+        "docs/book/src/mental-model.md"
       ],
-      "intent_id": "intent:change_01MA2F6VCTRBVQA9GFF3FDGRC9",
+      "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
+      "loops": [
+        {
+          "attempt": 1,
+          "custody_event_id": "event:4",
+          "grader_result": "skipped",
+          "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
+          "loop_id": "reapply_pr2496_docs",
+          "loop_type": "agent",
+          "mutation_proposal": "none",
+          "status": "open",
+          "trajectory_id": "branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
+          "trigger": "human"
+        },
+        {
+          "attempt": 1,
+          "custody_event_id": "event:5",
+          "grader_result": "skipped",
+          "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
+          "loop_id": "reconcile_v01941_master",
+          "loop_type": "agent",
+          "mutation_proposal": "none",
+          "status": "open",
+          "trajectory_id": "branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
+          "trigger": "human"
+        },
+        {
+          "attempt": 1,
+          "custody_event_id": "event:6",
+          "feedback": "CI run 50081310538 attempt 1 failed only because Golden Vectors (macos-latest) job 154408462932 was cancelled by GitHub before starting; 40/40 executed CI jobs and 4/4 sibling workflows passed. GitHub rerun endpoint returned HTTP 500 twice; recording failure in trajectory for clean fresh push validation.",
+          "grader_result": "fail",
+          "intent_id": "intent:change_01MA1Y4R64QARQ9ETS1PPM7VV2",
+          "loop_id": "validate_v01941",
+          "loop_type": "verification",
+          "mutation_proposal": "none",
+          "proof_refs": [
+            "https://github.com/DecapodLabs/decapod/actions/runs/50081310538/attempts/1"
+          ],
+          "status": "retrying",
+          "trajectory_id": "branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
+          "trigger": "grader"
+        }
+      ],
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        "src/decapod/core/cloud_client.rs"
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/SEMANTICS.md",
+        "docs/book/src/index.md",
+        "docs/book/src/mental-model.md"
       ],
       "next_transitions": [
+        "Checkpoint merge commit, commit signed merge, verify checkpoints, and run plain decapod validate under v0.194.1",
+        "Checkpoint observed CI failure trajectory and rerun plain decapod validate on exact new commit",
+        "Checkpoint staged material, commit signed candidate, verify checkpoints, and run plain decapod validate",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/SEMANTICS.md",
+        "docs/book/src/index.md",
+        "docs/book/src/mental-model.md",
         "root"
       ],
-      "run_id": "branch_01MA2F6VK32SEE27CYZX70RMS7",
+      "run_id": "branch_01MA1Y4RP7ZEW9RTHD4JHEPDN4",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01ma2eayzsdfgj7f",
+      "task_id": "docs_01ma1vt3mf7en41m",
       "tool_calls": [],
-      "unresolved_assumptions": []
+      "unresolved_assumptions": [
+        "Full exact-candidate GitHub Actions validation under official decapod v0.194.1 remains pending plain decapod validate execution on the committed merge candidate.",
+        "mdbook is not installed locally; full mdBook build and docs_seo.py execution plus all required source-CI gates remain pending exact-candidate decapod validate via GitHub Actions."
+      ]
     }
   },
   "legacy_digests": {

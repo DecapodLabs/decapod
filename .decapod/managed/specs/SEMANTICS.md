@@ -1,5 +1,9 @@
 # Semantics
 
+## How agents use the project record
+
+The public mental model distinguishes the requested outcome, the agent’s interpretation, the authority for an action, and the evidence for a particular revision. A recorded business rule can explain why code changed. An earlier exception remains limited to its original scope. A later agent checks the current requirement and verifies the new candidate before claiming that the change satisfies it. Darkmatter exposes recorded work for inspection. Observing a decision grants no authority to repeat it.
+
 ## Lease custody authority vs checkpoint identity and crash recovery (#1892, #1935, #1934, #1763)
 
 - **Custody continuity across active heartbeat extension (`#1892`)**: Extending an active lease via `todo.heartbeat` (`todo renew --heartbeat` or `DECAPOD_VALIDATE_LEASE_TTL=renew`) preserves exclusive custody (`assignee`, `lease_generation`, `revision`, `contract_digest`) while updating `lease_expires_at` and journaling a new `checkpoint_digest`. Validation archival (`finish_archive`), current workunit proof lookup (`lookup_current_workunit`, `current_workunit_proof`), and publication readiness (`PublicationReadiness::verify_current`) treat unchanged custody with a same-generation active heartbeat as continuous custody (`same_custody_authority` / `matches_custody_authority`), whereas `todo renew` without `--heartbeat`, expiry, release, takeover, or contract mutation rotates/revokes custody and invalidates prior proof (`VALIDATION_HISTORY_TASK_STALE` / `PUBLICATION_CUSTODY_CHANGED`).
@@ -449,7 +453,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cc1384ac887a0320af1fc1fb547c947bda878981d6a2a4ec8a978fd7fde7fc84`
+- Repository signal fingerprint: `f3dee6fd918f4ba9cdcf270fec114d735271cac796921d0d7965e88bd5771317`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
