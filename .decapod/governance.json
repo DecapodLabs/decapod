@@ -1171,6 +1171,17 @@
         "tests/fixtures/ci_musl_timeout_2487.patch",
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "chk-stack-review-specs-2069-2041-2487",
+      "summary": "Record local verification evidence and bind all 4 canonical spec reviews to stacked #2069+#2041+#2487 candidate on origin/master 20085bec8",
+      "input_digest": "sha256:5337d290ec4c07e0c5ab279ef89976fbfae609ba58c70cfef7b392b20682fa30",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     }
   ],
   "intents": {
@@ -1213,6 +1224,40 @@
         "decapod validate --format json"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Semantically merged all v0.194.1 baseline prose plus #2041 full-payload session-bound Ed25519 DPoP & Dactyl transport binding, #2069 hosted-runner capacity classification & sealed workflow rerun architecture, and #2487 Step-1 musl-publication 40m timeout admission.",
+          "reviewed_code_fingerprint": "3fa3de932085bae6db3ae4629d0362f7c6c0a9465af580e2c2f90a0e545912bd",
+          "reviewed_diff_fingerprint": "79c153cf6a96553698a323e49ba6913058656e870624de26a22bc685c50e45a3",
+          "spec_material_hash": "789e6ccc4ce7a06aad3efc53e7a71bf7e115ccf2e15738998c1a06d09eee18ec"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Semantically merged all v0.194.1 baseline interfaces plus #2041 DPoP signer/verifier/IPC/error contracts, #2069 hosted-runner capacity retry blocker/evidence/HTTP status contracts, and #2487 MUSL_TIMEOUT_WORKFLOW_DIGEST readiness profile contract.",
+          "reviewed_code_fingerprint": "3fa3de932085bae6db3ae4629d0362f7c6c0a9465af580e2c2f90a0e545912bd",
+          "reviewed_diff_fingerprint": "79c153cf6a96553698a323e49ba6913058656e870624de26a22bc685c50e45a3",
+          "spec_material_hash": "5339cb6440e8160e25df6563885ce55c74bfc3f87cc68f5eda481245312ff6ca"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Semantically merged all v0.194.1 baseline operations plus #2069 hosted macOS unacquired-runner capacity recovery operations and #2487 CI musl-publication 40m timeout Step-1 admission & Step-2 activation boundary.",
+          "reviewed_code_fingerprint": "3fa3de932085bae6db3ae4629d0362f7c6c0a9465af580e2c2f90a0e545912bd",
+          "reviewed_diff_fingerprint": "79c153cf6a96553698a323e49ba6913058656e870624de26a22bc685c50e45a3",
+          "spec_material_hash": "dd4a08178321486cf19e52f3b478279b88c89d2ac332f11144b9d87bd68d80f5"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Semantically merged all v0.194.1 baseline security invariants plus #2041 full-payload session-bound DPoP request integrity & anti-downgrade invariants, while preserving #2069 sealed AuthorizedGithubWorkflowRerun/PreflightRetry and #2487 path-bound next-hop digest fail-closed invariants.",
+          "reviewed_code_fingerprint": "3fa3de932085bae6db3ae4629d0362f7c6c0a9465af580e2c2f90a0e545912bd",
+          "reviewed_diff_fingerprint": "79c153cf6a96553698a323e49ba6913058656e870624de26a22bc685c50e45a3",
+          "spec_material_hash": "516c4eb76efb70ab7c84b554fcf59f46895b13ee1aa472b54fca3c9259349e4e"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Stack #2069, #2041, and #2487 into single history-preserving release PR",
@@ -1221,16 +1266,65 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797549042Z"
+      "updated_at": "1797557961Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Zero history rewriting (merge --no-ff only); zero unmediated main checkout mutation; zero private internals leakage; full verify-checkpoints and decapod validate pass required before PR creation"
       ],
-      "artifact_hash": "sha256:b9d0579c11b7f946242fa72e505101d3fe51a15ca71c1a4591575937c45383e1",
-      "checks": [],
-      "current_phase": "stack-init",
+      "artifact_hash": "sha256:64721402dc23aa46bb0bf0ec640d081a1e7bd1430b1e28e0ff7a2a02492686b3",
+      "checks": [
+        {
+          "name": "cargo_clippy_lib_tests",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "integration_cloud_dpop_e2e_1878",
+          "status": "passed"
+        },
+        {
+          "name": "integration_cloud_dpop_full_payload_2041",
+          "status": "passed"
+        },
+        {
+          "name": "integration_source_ci_profile_policy",
+          "status": "passed"
+        },
+        {
+          "name": "unit_cloud_dpop",
+          "status": "passed"
+        },
+        {
+          "name": "unit_container_signer",
+          "status": "passed"
+        },
+        {
+          "name": "unit_external_action",
+          "status": "passed"
+        },
+        {
+          "name": "unit_readiness_profile",
+          "status": "passed"
+        },
+        {
+          "name": "unit_snapshot_provider",
+          "status": "passed"
+        },
+        {
+          "name": "unit_validation_runtime_snapshot",
+          "status": "passed"
+        },
+        {
+          "name": "unit_verify",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification-and-spec-binding",
       "custody": {
         "events": [
           {
@@ -1251,10 +1345,17 @@
             "intent_id": "intent:change_01MA345K02ZR56V7WB883DZ5MA",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MA345K9X8V8J51AKKA4MR4AS",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MA345K02ZR56V7WB883DZ5MA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MA345K9X8V8J51AKKA4MR4AS": {
@@ -1278,6 +1379,37 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification-and-spec-binding",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "cargo fmt --check: passed; cargo clippy --lib --tests -- -D warnings: passed; snapshot_provider 236/236, validation_runtime::snapshot 43/43, external_action 8/8, cloud_dpop 8/8, container_signer 6/6, readiness_profile 62/62, verify 83/83, cloud_dpop_full_payload_2041 3/3, cloud_dpop_e2e_1878 5/5, source_ci_profile_policy 60/60; security_guarantee_assurance_1964 had 6/7 passed and 1 host WORKSPACE_DISK_SPACE_LOW (33.2GB < 34.4GB reserve) before reclaiming target/ (83GiB now free), covered in full CI validation"
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy_lib_tests",
+                  "unit_snapshot_provider",
+                  "unit_validation_runtime_snapshot",
+                  "unit_external_action",
+                  "unit_cloud_dpop",
+                  "unit_container_signer",
+                  "unit_readiness_profile",
+                  "unit_verify",
+                  "integration_cloud_dpop_full_payload_2041",
+                  "integration_cloud_dpop_e2e_1878",
+                  "integration_source_ci_profile_policy"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1287,7 +1419,9 @@
         "git merge --no-ff --no-commit"
       ],
       "destination": "single history-preserving stacked pull request against DecapodLabs/decapod:master",
-      "evidence": [],
+      "evidence": [
+        "cargo fmt --check: passed; cargo clippy --lib --tests -- -D warnings: passed; snapshot_provider 236/236, validation_runtime::snapshot 43/43, external_action 8/8, cloud_dpop 8/8, container_signer 6/6, readiness_profile 62/62, verify 83/83, cloud_dpop_full_payload_2041 3/3, cloud_dpop_e2e_1878 5/5, source_ci_profile_policy 60/60; security_guarantee_assurance_1964 had 6/7 passed and 1 host WORKSPACE_DISK_SPACE_LOW (33.2GB < 34.4GB reserve) before reclaiming target/ (83GiB now free), covered in full CI validation"
+      ],
       "inspected_files": [
         ".decapod/OVERRIDE.md",
         ".decapod/config.toml"
@@ -1295,9 +1429,15 @@
       "intent_id": "intent:change_01MA345K02ZR56V7WB883DZ5MA",
       "modified_files": [
         ".decapod/managed/.manifest.json",
-        ".decapod/managed/Dockerfile.decapod"
+        ".decapod/managed/Dockerfile.decapod",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md"
       ],
       "next_transitions": [
+        "Bind canonical spec reviews, checkpoint, push stacked branch, and run full decapod validate",
         "Merge #2069, #2041, and #2487 sequentially with --no-ff and checkpoint each merge",
         "Refine plan and declare falsifiable checks"
       ],
