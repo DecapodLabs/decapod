@@ -59,6 +59,7 @@ pub mod crypto_agility;
 pub mod custody;
 pub mod dactyl;
 pub mod dactyl_db;
+pub mod dactyl_pilot_routing;
 pub mod dactyl_todo;
 pub mod db;
 pub mod db_maintenance;

@@ -1181,6 +1181,11 @@
       "id": "chk-collapse-19-2527",
       "summary": "Merge PR #2527: feat(release) derived release candidate four-platform archive parity verifier (#1399)",
       "input_digest": "sha256:e42dea463c113ea8769e58733fb70b4ddab1fff32c62844d94c463a2adaf8fdf"
+    },
+    {
+      "id": "chk-collapse-20-1859",
+      "summary": "Merge #1859: feat(cloud) Dactyl pilot sign-in routing and tenancy isolation verifier (#1859)",
+      "input_digest": "sha256:789b125a8bfae9d936a551080617a885980f7b2a8c94da7137fa201df890532d"
     }
   ],
   "intents": {
