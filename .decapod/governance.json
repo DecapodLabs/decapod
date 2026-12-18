@@ -1204,6 +1204,11 @@
       "id": "chk-collapse-20-final",
       "summary": "Unify living specs, refresh projections, and rebind canonical spec reviews for collapsed 20-PR master candidate",
       "input_digest": "sha256:f84bf81e1a2777cda0bda9b53d402536e3e180ab269d11a0c95bba0767370868"
+    },
+    {
+      "id": "chk-reconcile-master-0abd212d9",
+      "summary": "Reconcile origin/master (#2528, 0abd212d9) into collapsed 20-PR master candidate preserving all 43 prior commits",
+      "input_digest": "sha256:4fcad5d57f54998cd7470ba4e0d7b20b2b559db29cc5a5ba0d5a7e0c0b90fb23"
     }
   ],
   "intents": {

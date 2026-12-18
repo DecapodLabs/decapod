@@ -1,3 +1,9 @@
+## Strict First-Party Request Proof Non-Downgrade & Enrollment Custody Boundaries (#2499)
+
+- **No silent downgrade of first-party strict request proof (`src/decapod/core/cloud_client.rs`)**: `resolve_operational_session` refuses `DECAPOD_CLOUD_AUTH_SCHEME=bearer` fallback whenever `connector.requires_request_proof()` is true and treats `connector.requires_request_proof()` as strict DPoP so `https://api.decapodlabs.ai` sessions never silently drop to bearer-only transport.
+- **No stranded unenrolled private keys in `DeviceKeyStore`**: Pre-enrollment strict-proof human-bearer calls (`AccountOperation::Status`, `AccountOperation::DeviceChallenge`, `AccountOperation::DeviceStepUp`, and keyless `AccountOperation::DeviceRevoke`) use an ephemeral in-memory Ed25519 key when no enrolled key exists and never write an unenrolled private key to disk; `enroll_device_raw` persists a newly generated key via `DeviceKeyStore::save` only after `AccountOperation::DeviceEnroll` succeeds.
+- **Session preservation on local preflight failure**: Mapping `device_proof_required` to `CloudAuthStatus::KeyLost` (`dpop_proof_required`) ensures local signer preflight diagnostics do not destroy an otherwise valid saved human session while still failing closed before network dispatch.
+
 ## Fail-Closed Cloud Resource Contention Redaction & Non-Fallback Invariants (#2067)
 
 - **Zero local fallback & zero arbitrary remote detail leakage (`src/decapod/core/error.rs::CloudResourceContentionDiagnostic`, `src/decapod/core/dactyl_todo.rs::classify_cloud_claim_mutation_error`)**: Hosted Cloud shared-resource claim refusals construct fixed-template diagnostics containing only canonical task/resource/holder identifiers and never echo arbitrary remote database or HTTP error text. Refused claims grant zero authority (`authority_granted = false`), never create `.decapod/data/decapod.db` (`local_fallback = false`), submit zero write batches on preflight occupancy or malformed scope, and submit at most one write batch on a commit-time race.
@@ -1986,7 +1992,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `35d033871c45560ef61f26fac20a4414e71f5be7dd2a2b17bd965c867493fde9`
+- Repository signal fingerprint: `cd5bb27acec7a14d9c8e5d0835034fef365682434dae5018c76b1c4c05cc362d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (353 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
