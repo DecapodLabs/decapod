@@ -1131,6 +1131,11 @@
       "id": "chk-collapse-09-2511",
       "summary": "Merge PR #2511: feat(cloud) tenancy parity convergence proofs (#1895)",
       "input_digest": "sha256:851e03c694f0c6bcfa14f3f1c4c546be76864b97111e927d6156f1ade6c8ca8b"
+    },
+    {
+      "id": "chk-collapse-10-2512",
+      "summary": "Merge PR #2512: feat(cloud) credential-gated Cloud E2E smoke check and zero-SQLite verifier (#2037)",
+      "input_digest": "sha256:38c04c527ead6073fce773a53a9360cdca9330f9f23fd8d3c8597c40f9ea02e4"
     }
   ],
   "intents": {
