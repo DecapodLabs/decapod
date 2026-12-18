@@ -1146,6 +1146,11 @@
       "id": "chk-collapse-12-2514",
       "summary": "Merge PR #2514: feat(cloud) protected hosted Supabase service and connection-mode verifier (#1378)",
       "input_digest": "sha256:18b27800c21057ce2193ef55837fbcf8125a8d1425fbb4d1ec732970cdd39d6e"
+    },
+    {
+      "id": "chk-collapse-13-2516",
+      "summary": "Merge PR #2516: feat(storage) compaction growth bounds, migration parity, and lossless replay (#1630)",
+      "input_digest": "sha256:4a9e990fb4041edbce705c01693028b25a21d155e26b45ed8935017fa05fabf2"
     }
   ],
   "intents": {
