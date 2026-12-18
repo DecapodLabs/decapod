@@ -128,6 +128,14 @@
         "statement": "assets/tools/source_ci_profile.rs selects and runs //:core_tests on all 9 core_tests sources and compile_data (including tests/datastore_contract.rs) and balances the 12 core targets and 10 cli targets across the 3 core and 3 cli shards without drops or duplicates",
         "status": "open"
       },
+      "claim:claim-2489-core-tests-bazel-crate-root": {
+        "falsifier": "bazelisk test //:core_tests fails Bazel analysis, compilation, or runtime execution in the sandbox",
+        "proof_refs": [
+          ".config/build/decapod.BUILD.bzl"
+        ],
+        "statement": "rust_test(name = \"core_tests\") in .config/build/decapod.BUILD.bzl declares crate_root = \"tests/core/core.rs\", timeout = \"long\", and runtime migration fixture data so //:core_tests analyzes, builds, and passes in Bazel and unblocks Tests (core 2/3) on PR #2489",
+        "status": "open"
+      },
       "claim:claim-merge-train-28prs": {
         "falsifier": "Any checkpoint verification failure, compile/lint regression, or failed check in decapod validate against origin/master.",
         "statement": "All 28 consolidated PR branches (#2409-#2442) integrate cleanly onto origin/master (a6bb6d397), preserve complete checkpoint history, compile/lint cleanly, and pass full decapod validate together.",
@@ -1208,6 +1216,17 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/actions/runs/50081310538/attempts/1"
       ]
+    },
+    {
+      "id": "cp-pr2496-reconcile-master-39eb5e312",
+      "summary": "Reconcile origin/master 39eb5e312 (PR #2528 + PR #2529), refresh specs manifest under decapod v0.194.1, and rebind canonical spec reviews",
+      "input_digest": "sha256:a9c0cbd7652de5ba08c70d9c28c5135ae9487d7eb828f46fd953994c4030da80",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/SEMANTICS.md",
+        "docs/book/src/index.md",
+        "docs/book/src/mental-model.md"
+      ]
     }
   ],
   "intents": {
@@ -1251,34 +1270,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed .decapod/managed/Dockerfile.decapod release pin to v0.194.1 via decapod govern project-check --refresh-specs; authored changes remain strictly scoped to PR #2496 public docs (index.md, mental-model.md) and SEMANTICS.md prose.",
-          "reviewed_code_fingerprint": "98b08d2223935943e9d5e12f88f9d0147a73009392b5fc2abb9279f6ff77cdf0",
-          "reviewed_diff_fingerprint": "c91212796230f92befae2fa2e72eabbebcb53969a6c51eb68598e31f8b26f649",
-          "spec_material_hash": "c79a309e6ba67bbf2088861c3211a6b10bdd831c02664d218379a1826c4facc4"
+          "reason": "Rebound after reconciling origin/master 39eb5e312 (PR #2528 and release PR #2529) under decapod v0.194.1; candidate changes remain strictly scoped to PR #2496 public docs (index.md, mental-model.md), SEMANTICS.md prose, and refreshed manifest.",
+          "reviewed_code_fingerprint": "f3dee6fd918f4ba9cdcf270fec114d735271cac796921d0d7965e88bd5771317",
+          "reviewed_diff_fingerprint": "2f3d2547d6d3a1f9f61a6d5ad934eeb0d895fcc3879b0fc671e0c7e9844bce52",
+          "spec_material_hash": "2eedbb1e33a23a4f619747072cc1feb6b7b0e45729f5117733db419412de4c39"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refreshed .decapod/managed/Dockerfile.decapod release pin to v0.194.1 via decapod govern project-check --refresh-specs; authored changes remain strictly scoped to PR #2496 public docs (index.md, mental-model.md) and SEMANTICS.md prose.",
-          "reviewed_code_fingerprint": "98b08d2223935943e9d5e12f88f9d0147a73009392b5fc2abb9279f6ff77cdf0",
-          "reviewed_diff_fingerprint": "c91212796230f92befae2fa2e72eabbebcb53969a6c51eb68598e31f8b26f649",
-          "spec_material_hash": "45f35d753a5a648faed28349606a56c3da0834931994f3860fb955e4ac208a22"
+          "reason": "Rebound after reconciling origin/master 39eb5e312 (PR #2528 and release PR #2529) under decapod v0.194.1; candidate changes remain strictly scoped to PR #2496 public docs (index.md, mental-model.md), SEMANTICS.md prose, and refreshed manifest.",
+          "reviewed_code_fingerprint": "f3dee6fd918f4ba9cdcf270fec114d735271cac796921d0d7965e88bd5771317",
+          "reviewed_diff_fingerprint": "2f3d2547d6d3a1f9f61a6d5ad934eeb0d895fcc3879b0fc671e0c7e9844bce52",
+          "spec_material_hash": "4e7b4e597e99deaab1e3a0ed8167c8b43b8cb4ef8489f908648cb2d24ab0f541"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Refreshed .decapod/managed/Dockerfile.decapod release pin to v0.194.1 via decapod govern project-check --refresh-specs; authored changes remain strictly scoped to PR #2496 public docs (index.md, mental-model.md) and SEMANTICS.md prose.",
-          "reviewed_code_fingerprint": "98b08d2223935943e9d5e12f88f9d0147a73009392b5fc2abb9279f6ff77cdf0",
-          "reviewed_diff_fingerprint": "c91212796230f92befae2fa2e72eabbebcb53969a6c51eb68598e31f8b26f649",
+          "reason": "Rebound after reconciling origin/master 39eb5e312 (PR #2528 and release PR #2529) under decapod v0.194.1; candidate changes remain strictly scoped to PR #2496 public docs (index.md, mental-model.md), SEMANTICS.md prose, and refreshed manifest.",
+          "reviewed_code_fingerprint": "f3dee6fd918f4ba9cdcf270fec114d735271cac796921d0d7965e88bd5771317",
+          "reviewed_diff_fingerprint": "2f3d2547d6d3a1f9f61a6d5ad934eeb0d895fcc3879b0fc671e0c7e9844bce52",
           "spec_material_hash": "46dfcf4ce66e2b0653e23c39160b3390f08db97c7ae875d7ab35da1a398fea7a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Refreshed .decapod/managed/Dockerfile.decapod release pin to v0.194.1 via decapod govern project-check --refresh-specs; authored changes remain strictly scoped to PR #2496 public docs (index.md, mental-model.md) and SEMANTICS.md prose.",
-          "reviewed_code_fingerprint": "98b08d2223935943e9d5e12f88f9d0147a73009392b5fc2abb9279f6ff77cdf0",
-          "reviewed_diff_fingerprint": "c91212796230f92befae2fa2e72eabbebcb53969a6c51eb68598e31f8b26f649",
-          "spec_material_hash": "22038c87194e9c106ebb8bc1a0dcf9f8e35c6e8fe599dac19f59993f584989fc"
+          "reason": "Rebound after reconciling origin/master 39eb5e312 (PR #2528 and release PR #2529) under decapod v0.194.1; candidate changes remain strictly scoped to PR #2496 public docs (index.md, mental-model.md), SEMANTICS.md prose, and refreshed manifest.",
+          "reviewed_code_fingerprint": "f3dee6fd918f4ba9cdcf270fec114d735271cac796921d0d7965e88bd5771317",
+          "reviewed_diff_fingerprint": "2f3d2547d6d3a1f9f61a6d5ad934eeb0d895fcc3879b0fc671e0c7e9844bce52",
+          "spec_material_hash": "93edbf4786bd590cd415e26217dea01b4638a63ff1ee7c3f8ac3d4d51061d8e3"
         }
       ],
       "state": "APPROVED",
@@ -1289,7 +1308,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797519157Z"
+      "updated_at": "1797583203Z"
     },
     "trajectory": {
       "active_boundaries": [

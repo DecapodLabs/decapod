@@ -1,3 +1,9 @@
+## Strict First-Party Request Proof Non-Downgrade & Enrollment Custody Boundaries (#2499)
+
+- **No silent downgrade of first-party strict request proof (`src/decapod/core/cloud_client.rs`)**: `resolve_operational_session` refuses `DECAPOD_CLOUD_AUTH_SCHEME=bearer` fallback whenever `connector.requires_request_proof()` is true and treats `connector.requires_request_proof()` as strict DPoP so `https://api.decapodlabs.ai` sessions never silently drop to bearer-only transport.
+- **No stranded unenrolled private keys in `DeviceKeyStore`**: Pre-enrollment strict-proof human-bearer calls (`AccountOperation::Status`, `AccountOperation::DeviceChallenge`, `AccountOperation::DeviceStepUp`, and keyless `AccountOperation::DeviceRevoke`) use an ephemeral in-memory Ed25519 key when no enrolled key exists and never write an unenrolled private key to disk; `enroll_device_raw` persists a newly generated key via `DeviceKeyStore::save` only after `AccountOperation::DeviceEnroll` succeeds.
+- **Session preservation on local preflight failure**: Mapping `device_proof_required` to `CloudAuthStatus::KeyLost` (`dpop_proof_required`) ensures local signer preflight diagnostics do not destroy an otherwise valid saved human session while still failing closed before network dispatch.
+
 ## Enterprise Auth & Effective Config Fail-Closed Security Invariants (#2483)
 
 - **Static long-lived API key prohibition (`src/decapod/core/enterprise_auth.rs::auth_login`, `parse_and_validate_assertion`)**: Non-human agents (`NonHumanAgent`) and workloads (`Workload`) strictly enforce `zero_static_keys = true`, bounded short-lived lifetimes (`<= 8h`), `--mode workload`, and Ed25519 RFC 9449 DPoP proof-of-possession binding (`dpop_jkt`). Static API key credential types, static token prefixes (`sk-`, `ghp_`, `pat_`, `ak_live_`, etc.), `zero_static_keys = false` overrides, and oversized non-human TTLs fail closed with `AUTH_STATIC_KEY_FORBIDDEN`. `NonHumanAgent` logins without a bound `--delegating-human` fail closed with `AUTH_DELEGATING_HUMAN_REQUIRED`.
@@ -1880,7 +1886,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `98b08d2223935943e9d5e12f88f9d0147a73009392b5fc2abb9279f6ff77cdf0`
+- Repository signal fingerprint: `f3dee6fd918f4ba9cdcf270fec114d735271cac796921d0d7965e88bd5771317`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

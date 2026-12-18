@@ -1,3 +1,12 @@
+## Strict-Proof Account Operation Signer Attachment & Enrollment Custody (#2499)
+
+- **Centralized strict-proof account signer attachment (`src/decapod/core/cloud_client.rs::attach_account_request_proof_signer`, `attach_account_request_proof_signer_for_guard`)**:
+  - Wraps `.with_device_gateway()` and checks `connector.requires_request_proof()`. On non-strict origins (e.g., loopback compatibility fixtures), returns the connector without side effects. On strict-proof origins (`https://api.decapodlabs.ai` or explicit `.with_strict_request_proof()`), attaches `ContainerBrokerDpopSigner` when `DECAPOD_CONTAINER_SIGNER_SOCKET` is set, otherwise loads an existing enrolled key from `DeviceKeyStore::for_project(origin, scope, project_root)`, and otherwise generates an ephemeral in-memory Ed25519 `DeviceKeyMaterial` (never persisted to disk) so pre-enrollment `AccountOperation::Status`, `AccountOperation::DeviceChallenge`, and keyless `AccountOperation::DeviceRevoke` requests satisfy Dactyl's `managed_bearer_proof` + `require_dpop_proof` preflight without leaving unenrolled keys in `DeviceKeyStore`.
+  - Wired across all human-bearer `AccountOperation` entry points: `with_admin_session`, `connect_for_journey`, `projects`, `status_live`, `devices` (`live = true`), `enroll_device_raw` (`DeviceChallenge`), `connect_control`, `connect_existing_read_only`, `request_mfa_step_up`, and `revoke` (`revoke_all` and `revoke_key`).
+- **Commit-on-success device key persistence & non-downgrading operational session resolution (`src/decapod/core/cloud_client.rs::enroll_device_raw`, `resolve_operational_session`)**:
+  - `enroll_device_raw` performs `AccountOperation::DeviceChallenge` before generating any new key and persists a newly generated key via `DeviceKeyStore::save` only after `AccountOperation::DeviceEnroll` succeeds, avoiding stranded local keys on MFA step-up or transient enrollment failures.
+  - `resolve_operational_session` forbids `DECAPOD_CLOUD_AUTH_SCHEME=bearer` downgrade whenever `connector.requires_request_proof()` is true, sets `strict_dpop` from `connector.requires_request_proof()`, and evaluates `device_not_enrolled | device_key_not_found | invalid_dpop_proof` before treating `AdapterErrorKind::NotFound` as an absent device-session endpoint.
+
 ## Enterprise Authentication & Read-Only Effective Config Architecture (#2483)
 
 - **Core engine (`src/decapod/core/enterprise_auth.rs`, exported via `src/decapod/core/mod.rs`)**:
@@ -2783,7 +2792,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `98b08d2223935943e9d5e12f88f9d0147a73009392b5fc2abb9279f6ff77cdf0`
+- Repository signal fingerprint: `f3dee6fd918f4ba9cdcf270fec114d735271cac796921d0d7965e88bd5771317`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (346 files), `tests/` (333 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
