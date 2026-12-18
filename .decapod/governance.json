@@ -1156,6 +1156,11 @@
       "id": "chk-collapse-14-2517",
       "summary": "Merge PR #2517: feat(harness) host-activation matrix and honest unsupported-enforcement verifier (#880)",
       "input_digest": "sha256:fb19d861c71b350ae059dc2b3e2744b78c10dd024f3adf76567f43fe778028c4"
+    },
+    {
+      "id": "chk-collapse-15-2518",
+      "summary": "Merge PR #2518: feat(validate) Buildkite-vs-native full-suite parity and CI-only selector verifier (#779)",
+      "input_digest": "sha256:4156a016552923b44d047f5178244a238fc4cbe6ae54890fc9370bc38efdd444"
     }
   ],
   "intents": {
