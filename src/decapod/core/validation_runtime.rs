@@ -300,6 +300,15 @@ impl ValidationGuidance {
         }
     }
 
+    fn for_hosted_runner_capacity_exhausted() -> Self {
+        Self {
+            next_action: "retry_after_hosted_runner_capacity_recovery",
+            instruction: "GitHub-hosted runner capacity cancelled required job(s) before runner acquisition (runner_id=0, 0 executed steps) across all bounded automatic retry attempts. Preserve all required platform checks and exact candidate/base bindings; inspect github-runner-capacity-retries.json in the evidence directory and rerun decapod validate once hosted runner capacity recovers.",
+            human_input_when: "Escalate only if sustained hosted-runner capacity outages require an independently approved runner configuration or scheduling decision; never skip or weaken required platform checks.",
+            ..Self::for_outcome(false)
+        }
+    }
+
     fn for_controller_contract_unsupported() -> Self {
         Self {
             next_action: "obtain_supported_controller",
@@ -1831,6 +1840,20 @@ fn run(
             })
         {
             eprintln!("GitHub Actions validation: timing record could not be retained: {error}");
+        }
+        let retries = previous.join(snapshot::GITHUB_RUNNER_CAPACITY_RETRIES_FILE);
+        if project.configuration.validation_github_actions_preflights
+            && retries.is_file()
+            && let Err(error) = budget.read(&retries).and_then(|bytes| {
+                write_new(
+                    &directory.join(snapshot::GITHUB_RUNNER_CAPACITY_RETRIES_FILE),
+                    &bytes,
+                )
+            })
+        {
+            eprintln!(
+                "GitHub Actions validation: hosted-runner retry record could not be retained: {error}"
+            );
         }
     }
     report.evidence_path = Some(directory.clone());

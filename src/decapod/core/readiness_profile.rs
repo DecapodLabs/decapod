@@ -135,6 +135,12 @@ pub(crate) const ATTEMPT_SCOPED_WORKFLOW_DIGEST: &str =
 // 17 integration artifact references (#2071).
 pub(crate) const ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2: &str =
     "sha256:22151b16eefd16772ef87708f1073cbbe722737ed3997ba45b8ce2ed3d7f7817";
+// Reviewed next-hop `.github/workflows/ci.yml` for issue #2487:
+// raises `musl-publication` `timeout-minutes` from 20 to 40 after v0.194.0
+// compile-time growth while leaving every check, matrix, trigger, and
+// custody upload step identical.
+pub(crate) const MUSL_TIMEOUT_WORKFLOW_DIGEST: &str =
+    "sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6";
 
 pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static str)] {
     &[
@@ -156,6 +162,8 @@ pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static
             ".github/workflows/ci.yml",
             ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2,
         ),
+        // Increase musl-publication timeout-minutes from 20 to 40 (#2487).
+        (".github/workflows/ci.yml", MUSL_TIMEOUT_WORKFLOW_DIGEST),
         (
             ".github/workflows/docs.yml",
             "sha256:03c0add60a54485649b387151e9ec8a50c032fa5dcad05fb32d83a5d7a8677e2",
@@ -366,7 +374,11 @@ impl SourceInventory {
             .map(String::as_str);
         if matches!(
             digest,
-            Some(ATTEMPT_SCOPED_WORKFLOW_DIGEST | ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2)
+            Some(
+                ATTEMPT_SCOPED_WORKFLOW_DIGEST
+                    | ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2
+                    | MUSL_TIMEOUT_WORKFLOW_DIGEST
+            )
         ) {
             source::ConsumerProof::Separate
         } else {

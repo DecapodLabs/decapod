@@ -2112,3 +2112,125 @@ fn wave2_attempt_scoped_ci_v2_and_combined_rustup_bash32_carrier_are_path_bound(
         Err(PlanningFailure::ControllerContractUnsupported(rejected)) if rejected == other_path
     ));
 }
+
+#[test]
+fn musl_timeout_workflow_admits_only_the_reviewed_patch_and_preserves_checks() {
+    const WORKFLOW: &str = ".github/workflows/ci.yml";
+    assert!(
+        reviewed_next_hop_workflow_digests().contains(&(WORKFLOW, MUSL_TIMEOUT_WORKFLOW_DIGEST))
+    );
+    assert!(is_reviewed_workflow_digest(
+        WORKFLOW,
+        "prior",
+        Some(MUSL_TIMEOUT_WORKFLOW_DIGEST)
+    ));
+    assert!(!is_reviewed_workflow_digest(
+        ".github/workflows/docs.yml",
+        "prior",
+        Some(MUSL_TIMEOUT_WORKFLOW_DIGEST)
+    ));
+
+    let current = include_bytes!("../../../../.github/workflows/ci.yml");
+    if bytes_digest(current) != MUSL_TIMEOUT_WORKFLOW_DIGEST {
+        let temp = tempfile::tempdir().unwrap();
+        let output = temp.path().join(WORKFLOW);
+        std::fs::create_dir_all(output.parent().unwrap()).unwrap();
+        std::fs::write(&output, current).unwrap();
+        let patch = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/ci_musl_timeout_2487.patch");
+        let result = std::process::Command::new("git")
+            .current_dir(temp.path())
+            .args(["apply", "--whitespace=nowarn"])
+            .arg(&patch)
+            .output()
+            .unwrap();
+        assert!(
+            result.status.success(),
+            "patch failed: {}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        let patched = std::fs::read(&output).unwrap();
+        assert_eq!(bytes_digest(&patched), MUSL_TIMEOUT_WORKFLOW_DIGEST);
+
+        let before_str = std::str::from_utf8(current).unwrap();
+        let after_str = std::str::from_utf8(&patched).unwrap();
+        let diffs: Vec<_> = before_str
+            .lines()
+            .zip(after_str.lines())
+            .enumerate()
+            .filter(|(_, (before, after))| before != after)
+            .collect();
+        assert_eq!(before_str.lines().count(), after_str.lines().count());
+        assert_eq!(
+            diffs.len(),
+            1,
+            "expected only musl-publication timeout line to change"
+        );
+        assert_eq!(
+            diffs[0].1,
+            ("    timeout-minutes: 20", "    timeout-minutes: 40")
+        );
+    }
+
+    let executor = accepted_executor();
+    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+    sources
+        .files
+        .insert(WORKFLOW.into(), ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let baseline_gha = required_source_catalog_for_provider(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+        Provider::GithubActions,
+    )
+    .unwrap();
+    let baseline_bk = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+
+    sources
+        .files
+        .insert(WORKFLOW.into(), MUSL_TIMEOUT_WORKFLOW_DIGEST.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let reviewed_gha = required_source_catalog_for_provider(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+        Provider::GithubActions,
+    )
+    .unwrap();
+    let reviewed_bk = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    assert_eq!(catalog_shape(&baseline_gha), catalog_shape(&reviewed_gha));
+    assert_eq!(catalog_shape(&baseline_bk), catalog_shape(&reviewed_bk));
+    assert_eq!(sources.consumer_proof(), source::ConsumerProof::Separate);
+
+    // Path-bound rejection on another workflow path
+    let other = ".github/workflows/docs.yml";
+    sources
+        .files
+        .insert(other.into(), MUSL_TIMEOUT_WORKFLOW_DIGEST.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    assert!(matches!(
+        required_source_catalog_for_provider(
+            Some(&declaration),
+            &sources,
+            &facts,
+            Some(&executor),
+            Provider::GithubActions,
+        ),
+        Err(PlanningFailure::ControllerContractUnsupported(rejected)) if rejected == other
+    ));
+}

@@ -291,7 +291,15 @@ fn issue_2522_scoped_context_path_bindings_reject_traversal_globs_and_sibling_su
     let sibling = format!("{clean_prefix}_unrelated/file.rs");
 
     for hostile in [traversal, glob, sibling] {
-        let ctx = resolve_scoped_context(root.path(), None, None, &[hostile.clone()], &[], 8, None);
+        let ctx = resolve_scoped_context(
+            root.path(),
+            None,
+            None,
+            std::slice::from_ref(&hostile),
+            &[],
+            8,
+            None,
+        );
         assert!(
             ctx.selection.selected.iter().all(|s| !s
                 .reasons

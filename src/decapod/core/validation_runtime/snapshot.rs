@@ -16,6 +16,7 @@ mod source_import;
 mod source_policy;
 
 pub(super) const GITHUB_STAGE_TIMING_FILE: &str = "github-stage-timing.json";
+pub(super) const GITHUB_RUNNER_CAPACITY_RETRIES_FILE: &str = "github-runner-capacity-retries.json";
 
 #[derive(Debug, Clone, Copy)]
 pub enum SnapshotMode {
@@ -221,6 +222,8 @@ pub struct SnapshotHost<'a, R: Runner> {
     buildkite_contract: Option<ReviewedBuildkiteImporter>,
     evidence_directory: Option<PathBuf>,
     github_resume_available: bool,
+    hosted_runner_capacity_exhausted: bool,
+    hosted_runner_retry_policy: automatic::HostedRunnerRetryPolicy,
     rust_worker_authorizer: Option<NativeAuthorizer<'a>>,
 }
 impl<'a, R: Runner> SnapshotHost<'a, R> {
@@ -267,8 +270,19 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
             project_check: Box::new(project_check),
             evidence_directory: None,
             github_resume_available: false,
+            hosted_runner_capacity_exhausted: false,
+            hosted_runner_retry_policy: automatic::HostedRunnerRetryPolicy::default(),
             rust_worker_authorizer: None,
         })
+    }
+
+    #[cfg(test)]
+    pub(super) fn with_hosted_runner_retry_policy(
+        mut self,
+        policy: automatic::HostedRunnerRetryPolicy,
+    ) -> Self {
+        self.hosted_runner_retry_policy = policy;
+        self
     }
 
     pub fn with_rust_worker_authorizer<A>(mut self, authorize: A) -> Self
@@ -460,19 +474,42 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
             };
             eprintln!("{provider_name} validation: stage=provider_terminal_wait");
             let provider_started = Instant::now();
-            let terminal = automatic::wait_for_source_runs(
+            let mut retry_log = automatic::HostedRunnerRetryLog::default();
+            let terminal = automatic::wait_for_source_runs_with_retry_policy(
                 &mut self.runner,
                 reader,
                 &snapshot,
                 &plan,
                 Duration::from_secs(5),
+                self.hosted_runner_retry_policy,
+                &mut retry_log,
                 &provider_budget,
             );
             let provider_terminal_wait_ms = provider_started.elapsed().as_millis();
+            if github && !retry_log.attempts().is_empty() {
+                let record = retry_log.to_evidence_json(
+                    self.hosted_runner_retry_policy,
+                    snapshot.transport_head(),
+                    &state.accepted_base_revision,
+                );
+                let result = serde_json::to_vec_pretty(&record)
+                    .map_err(io::Error::other)
+                    .and_then(|bytes| {
+                        write_new(&directory.join(GITHUB_RUNNER_CAPACITY_RETRIES_FILE), &bytes)
+                    });
+                if let Err(error) = result {
+                    eprintln!(
+                        "GitHub Actions validation: hosted-runner retry record unavailable: {error}"
+                    );
+                }
+            }
             if github || terminal.is_ok() {
                 eprintln!(
                     "{provider_name} validation: stage=provider_terminal_wait elapsed_ms={provider_terminal_wait_ms}"
                 );
+            }
+            if retry_log.is_exhausted() {
+                self.hosted_runner_capacity_exhausted = true;
             }
             let terminal = terminal.inspect_err(&mut note_github_timeout)?;
             let collection_started = Instant::now();
@@ -544,6 +581,7 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
                     "provider_terminal_wait_ms": provider_terminal_wait_ms,
                     "custody_collection_ms": custody_collection_ms,
                     "terminal_recheck_ms": terminal_recheck_ms,
+                    "hosted_runner_capacity_retries": retry_log.retries_triggered(),
                     "source_head": snapshot.transport_head(),
                     "accepted_base": state.accepted_base_revision,
                     "measurement_only": true
@@ -638,6 +676,7 @@ impl<R: Runner> Host for SnapshotHost<'_, R> {
         budget: &RuntimeBudget<'_>,
     ) -> Result<ExecutionSelection, Vec<Blocker>> {
         self.github_resume_available = false;
+        self.hosted_runner_capacity_exhausted = false;
         match self.stage(project, budget) {
             Ok(blockers) if blockers.is_empty() => {
                 if self.verified_checks.len() != project.catalog.obligations().len() {
@@ -667,10 +706,26 @@ impl<R: Runner> Host for SnapshotHost<'_, R> {
                 })
             }
             Ok(blockers) => Err(blockers),
-            Err(error) => Err(vec![Blocker::new("SNAPSHOT_NOT_READY", error.to_string())]),
+            Err(error) => {
+                let detail = error.to_string();
+                let code = if self.hosted_runner_capacity_exhausted
+                    || detail.starts_with(&format!(
+                        "{}:",
+                        automatic::HOSTED_RUNNER_CAPACITY_EXHAUSTED_CODE
+                    )) {
+                    self.hosted_runner_capacity_exhausted = true;
+                    automatic::HOSTED_RUNNER_CAPACITY_EXHAUSTED_CODE
+                } else {
+                    "SNAPSHOT_NOT_READY"
+                };
+                Err(vec![Blocker::new(code, detail)])
+            }
         }
     }
     fn selection_failure_guidance(&self) -> Option<ValidationGuidance> {
+        if self.hosted_runner_capacity_exhausted {
+            return Some(ValidationGuidance::for_hosted_runner_capacity_exhausted());
+        }
         self.github_resume_available
             .then(ValidationGuidance::for_github_snapshot_resume)
     }

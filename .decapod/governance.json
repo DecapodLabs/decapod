@@ -1164,6 +1164,16 @@
     "target_base": "origin/master"
   },
   "claims": {
+    "ci-musl-timeout-step1-2487": {
+      "statement": "Admitting MUSL_TIMEOUT_WORKFLOW_DIGEST in readiness_profile::reviewed_next_hop_workflow_digests and SourceInventory::consumer_proof binds only the exact Step-2 patch raising musl-publication timeout-minutes from 20 to 40 on .github/workflows/ci.yml, preserves ConsumerProof::Separate and every required obligation key/kind/role unchanged, and rejects applying that digest to any other workflow path.",
+      "falsifier": "The Step-2 fixture patch fails to apply cleanly to current .github/workflows/ci.yml or yields a different SHA-256; any line other than musl-publication timeout-minutes changes; any required check obligation is dropped, altered, or loses ConsumerProof::Separate; or MUSL_TIMEOUT_WORKFLOW_DIGEST is accepted for another workflow path.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/fixtures/ci_musl_timeout_2487.patch",
+        "tests/source_ci_profile_policy.rs"
+      ]
+    },
     "claim:bounded-coordination-conformance-2523": {
       "statement": "Under contention and tight retrieval budgets, exclusive claim conflicts preserve incumbent custody while guiding toward independently claimable complementary work without starvation; duplicate or repetitious guidance cannot crowd out conflicts or settle uncertain advice; and current proof credit requires exact candidate, valid dependency bindings, and composed shared-invariant validation.",
       "falsifier": "A conflicting claim steals custody or deadlocks without bounded recovery, duplicate references suppress a relevant conflict or penalize unused entries, or two locally valid effects violating a shared invariant or disputed/missing dependency earn current readiness.",
@@ -1172,6 +1182,39 @@
         "tests/coordination_contention_conformance_2523.rs",
         "tests/obligation_ledger_tests.rs",
         "tests/unit/plugins/knowledge_tests.rs"
+      ]
+    },
+    "claim:dpop-full-payload-session-binding-2041": {
+      "statement": "Every Decapod DeviceDpopSigner and ContainerBrokerDpopSigner proof emitted through Dactyl binds RFC 9449 claims (htm, htu, ath, iat, jti, nonce, aud) plus version-1 decapod_req (target_sha256 covering canonical target+query, body_sha256 covering exact serialized request bytes, and immutable repository scope) and verifies deterministically with bounded replay protection.",
+      "falsifier": "Any mutated or truncated request body byte, altered HTTP method/path/query, mismatched session ath, wrong device key jkt, replayed jti, expired iat, or unsupported decapod_req version verifies as valid or emits an unbound proof under strict integrity.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/cloud_dpop.rs",
+        "tests/cloud_dpop_full_payload_2041.rs",
+        "tests/unit/core/cloud_dpop_tests.rs"
+      ]
+    },
+    "claim:dpop-least-authority-no-downgrade-2041": {
+      "statement": "Decapod's local DeviceDpopSigner, host ContainerSignerPolicy broker, and Dactyl transport handoff enforce exact origin, repository scope, and active session ath binding fail-closed before network I/O without silent fallback to unsigned Bearer or local SQLite, while preserving first-login PKCE/OAuth bootstrap and non-first-party compatibility.",
+      "falsifier": "A signer signs a foreign origin, swapped repository scope, or substituted session ath; missing device key or DECAPOD_CLOUD_AUTH_SCHEME=bearer silently downgrades FIRST_PARTY_CLOUD_ORIGIN or a DPoP session; or first-login bootstrap/local SQLite flows break.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/cloud_proof.rs",
+        "src/decapod/core/container_signer.rs",
+        "src/decapod/core/dactyl.rs",
+        "tests/cloud_dpop_full_payload_2041.rs"
+      ]
+    },
+    "claim:hosted-runner-capacity-retry": {
+      "statement": "GitHub Actions preflight polling retries a terminal non-success workflow run only when every non-success non-skipped job is an unacquired hosted-runner cancellation (runner_id=0/null, empty runner_name, 0 steps, non-self-hosted), enforces bounded max retries with backoff and exact source/target rechecks, persists full attempt custody, and fails closed with HOSTED_RUNNER_CAPACITY_EXHAUSTED when exhausted or immediately on genuine failures and post-acquisition cancellations without weakening any required check.",
+      "falsifier": "An acquired job that ran >=1 step or failed/cancelled, a mixed failure containing any real test failure, or an exhausted capacity retry budget is misclassified as capacity retryable or admitted as publication_ready; or a rerun mutates candidate SHA, skips macOS Golden Vectors, or runs without sealed authorization.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/external_action.rs",
+        "src/decapod/core/snapshot_provider/automatic/tests.rs",
+        "src/decapod/core/snapshot_provider/read_authorization.rs",
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ]
     },
     "claim:path-scoped-guidance-conformance-2522": {
@@ -1232,6 +1275,16 @@
         "decapod govern artifacts reconcile-merge",
         "decapod rpc --op specs.refresh"
       ]
+    },
+    {
+      "id": "cp-merge-stack-2525-2069-2041-2487",
+      "summary": "Stacked PR #2525 (#2069, #2041, #2487) onto #2522/#2523/#2526 + origin/master 76357c16a (v0.194.2, #2499, #2510) preserving full commit history; composed #2499 and #2041 DPoP signing in cloud_client.rs; verified 526/526 tests, cargo fmt --check, and cargo clippy --lib --tests -- -D warnings; refreshed v0.194.2 specs and bound all 4 canonical spec reviews.",
+      "input_digest": "sha256:aa795321e9c8b653244f48fc4c95f6e3e2ccf097997469988c669b7a9eb0a1e5",
+      "proof_refs": [
+        "cargo clippy --lib --tests -- -D warnings (0 warnings)",
+        "cargo fmt --check (pass)",
+        "cargo test --lib (434/434 pass) + 7 integration suites (92/92 pass)"
+      ]
     }
   ],
   "intents": {
@@ -1277,34 +1330,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2522 path-scoped guidance normalization, #2523 contention-resilient complementary claims and permutation-invariant dependency invalidation, and #2526 pre-commit working-tree/index binding and cross-session reconciliation architecture.",
-          "reviewed_code_fingerprint": "761d4b6d77cbfca105b501f1bb65dec9368130b0286cbb82f332b52d58f1c9a1",
-          "reviewed_diff_fingerprint": "f0b27bd5331d248c33b3d9dce567ce93eb41f22a6232dd0f678c443d3a584444",
-          "spec_material_hash": "91f778b3298187aa90a600a6c3d260a68cf908e5a1ea43a58bbb503c1482d33e"
+          "reason": "Composed living architecture across #2522, #2523, #2526, #2499, #2069, #2041, and #2487 on origin/master v0.194.2.",
+          "reviewed_code_fingerprint": "a154cee47eb06f61c662be9af5ec3e596777f30a09dedc3660c0b71ac358f16a",
+          "reviewed_diff_fingerprint": "83cde6f4cef28484c97fc19942ed73f4d37e14ba4d624c4f101bca692776b847",
+          "spec_material_hash": "867c01a7902ae2a0d897184d352c50afade13e8c6405926a04d76d0fec958f0d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2522 context/lesson path normalization and exclusion interfaces, #2523 complementary_candidates and anti-crowding interfaces, and #2526 additive WorkingTreeEntry git_status/index_sha256 and working-state applicability interfaces.",
-          "reviewed_code_fingerprint": "761d4b6d77cbfca105b501f1bb65dec9368130b0286cbb82f332b52d58f1c9a1",
-          "reviewed_diff_fingerprint": "f0b27bd5331d248c33b3d9dce567ce93eb41f22a6232dd0f678c443d3a584444",
-          "spec_material_hash": "f03027a16c695570b8aabd52622bd5d1e4b9109311025d134d45fbab1f34fc0e"
+          "reason": "Composed living interfaces across #2522, #2523, #2526, #2499, #2069, #2041, and #2487 on origin/master v0.194.2.",
+          "reviewed_code_fingerprint": "a154cee47eb06f61c662be9af5ec3e596777f30a09dedc3660c0b71ac358f16a",
+          "reviewed_diff_fingerprint": "83cde6f4cef28484c97fc19942ed73f4d37e14ba4d624c4f101bca692776b847",
+          "spec_material_hash": "6abd23235beb45522001804f5718e01d4e107d0a62e4262afb0e68e8eac6fb5c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented #2523 multi-agent contention recovery and #2526 pre-commit working-state verification and cross-session uncertain-acknowledgment recovery operations.",
-          "reviewed_code_fingerprint": "761d4b6d77cbfca105b501f1bb65dec9368130b0286cbb82f332b52d58f1c9a1",
-          "reviewed_diff_fingerprint": "f0b27bd5331d248c33b3d9dce567ce93eb41f22a6232dd0f678c443d3a584444",
-          "spec_material_hash": "acf34fb3b84417542ede0501cc9d720174dda6ee8e970aef8c8c96c95f0e165e"
+          "reason": "Composed living operations across #2523, #2526, #2069, and #2487 on origin/master v0.194.2.",
+          "reviewed_code_fingerprint": "a154cee47eb06f61c662be9af5ec3e596777f30a09dedc3660c0b71ac358f16a",
+          "reviewed_diff_fingerprint": "83cde6f4cef28484c97fc19942ed73f4d37e14ba4d624c4f101bca692776b847",
+          "spec_material_hash": "509b6aae3622ca984a3275ab7845252a84988d67f90612bc586ccc7dc5b8b095"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented #2526 fail-closed pre-commit staged-split, false-success, custody replay, foreign-session, and cooperative-vs-enforced profile non-conflation boundaries.",
-          "reviewed_code_fingerprint": "761d4b6d77cbfca105b501f1bb65dec9368130b0286cbb82f332b52d58f1c9a1",
-          "reviewed_diff_fingerprint": "f0b27bd5331d248c33b3d9dce567ce93eb41f22a6232dd0f678c443d3a584444",
-          "spec_material_hash": "71564b610e8ef20350fe38a66d1845f3d0ba64a7e5ce39893f4b3d0724838ddf"
+          "reason": "Composed living security boundaries across #2526, #2499, #2041, #2069, and #2487 on origin/master v0.194.2.",
+          "reviewed_code_fingerprint": "a154cee47eb06f61c662be9af5ec3e596777f30a09dedc3660c0b71ac358f16a",
+          "reviewed_diff_fingerprint": "83cde6f4cef28484c97fc19942ed73f4d37e14ba4d624c4f101bca692776b847",
+          "spec_material_hash": "992a84b75a3e3b2fca4d1c5d17c3edb617a17694068769de4f0a86121259ff6e"
         }
       ],
       "state": "APPROVED",
@@ -1315,14 +1368,18 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797588690Z"
+      "updated_at": "1797594884Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:8540328ad9cfc6df4d3759d0d338eb9a0138aeb79d32b4d1340a96a04652179e",
+      "artifact_hash": "sha256:c1a08ce670396de0183810b2e980db54b6038201d0623b28a0e608203f46784b",
       "checks": [
+        {
+          "name": "cargo_clippy_lib_tests_d_warnings",
+          "status": "passed"
+        },
         {
           "name": "cargo_fmt_check",
           "status": "passed"
@@ -1345,6 +1402,10 @@
         },
         {
           "name": "issue-2523-coordination-conformance",
+          "status": "passed"
+        },
+        {
+          "name": "superstack_unit_and_integration_526",
           "status": "passed"
         },
         {
@@ -1387,10 +1448,17 @@
             "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MA415R9RNBCR8HVGBA187ERX",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MA415R551AHYJ59F1RJJ37J6",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MA415R9RNBCR8HVGBA187ERX": {
@@ -1473,6 +1541,29 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "src/decapod/core/cloud_client.rs",
+                  "tests/unit/core/docs_tests.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md"
+                ],
+                "proof_refs": [
+                  "superstack_unit_and_integration_526",
+                  "cargo_clippy_lib_tests_d_warnings",
+                  "cargo_fmt_check"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1502,6 +1593,7 @@
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/cloud_client.rs",
         "src/decapod/core/completion_evidence.rs",
         "src/decapod/core/docs.rs",
         "src/decapod/core/obligation_ledger.rs",

@@ -376,6 +376,18 @@ pub struct GithubObservedJob {
     name: String,
     status: String,
     conclusion: Option<String>,
+    #[serde(default)]
+    runner_id: Option<u64>,
+    #[serde(default)]
+    runner_name: Option<String>,
+    #[serde(default)]
+    labels: Vec<String>,
+    #[serde(default)]
+    created_at: Option<String>,
+    #[serde(default)]
+    started_at: Option<String>,
+    #[serde(default)]
+    completed_at: Option<String>,
     steps: Vec<GithubObservedStep>,
 }
 impl GithubObservedJob {
@@ -391,8 +403,58 @@ impl GithubObservedJob {
     pub fn conclusion(&self) -> Option<&str> {
         self.conclusion.as_deref()
     }
+    pub fn runner_id(&self) -> Option<u64> {
+        self.runner_id
+    }
+    pub fn runner_name(&self) -> Option<&str> {
+        self.runner_name.as_deref()
+    }
+    pub fn labels(&self) -> &[String] {
+        &self.labels
+    }
+    pub fn created_at(&self) -> Option<&str> {
+        self.created_at.as_deref()
+    }
+    pub fn started_at(&self) -> Option<&str> {
+        self.started_at.as_deref()
+    }
+    pub fn completed_at(&self) -> Option<&str> {
+        self.completed_at.as_deref()
+    }
     pub fn steps(&self) -> &[GithubObservedStep] {
         &self.steps
+    }
+    /// Strict predicate identifying a GitHub-hosted runner capacity cancellation
+    /// before any runner acquired the job: terminal `cancelled`, `runner_id` is
+    /// `0`/absent, `runner_name` is empty/absent, zero executed steps, and not a
+    /// `self-hosted` runner label. Any acquired job (`runner_id != 0` or non-empty
+    /// `runner_name`) or any job with executed steps returns `false`.
+    pub fn is_unacquired_hosted_runner_cancellation(&self) -> bool {
+        self.status == "completed"
+            && self.conclusion.as_deref() == Some("cancelled")
+            && self.runner_id.unwrap_or(0) == 0
+            && self.runner_name.as_deref().unwrap_or("").trim().is_empty()
+            && self.steps.is_empty()
+            && !self
+                .labels
+                .iter()
+                .any(|label| label.eq_ignore_ascii_case("self-hosted"))
+    }
+    /// Elapsed seconds between `created_at` and `completed_at` when both are
+    /// valid RFC 3339 timestamps with `completed_at >= created_at`.
+    pub fn queued_duration_secs(&self) -> Option<u64> {
+        let created = time::OffsetDateTime::parse(
+            self.created_at.as_deref()?,
+            &time::format_description::well_known::Rfc3339,
+        )
+        .ok()?;
+        let completed = time::OffsetDateTime::parse(
+            self.completed_at.as_deref()?,
+            &time::format_description::well_known::Rfc3339,
+        )
+        .ok()?;
+        let delta = completed - created;
+        u64::try_from(delta.whole_seconds()).ok()
     }
 }
 #[derive(Debug, Deserialize, PartialEq, Eq)]
@@ -759,6 +821,71 @@ impl GithubWorkflowStatus {
     }
     pub fn conclusion(&self) -> Option<&str> {
         self.run.conclusion.as_deref()
+    }
+    /// Read the exact attempt's authenticated job list for failure classification
+    /// without downloading artifacts or mutating provider state.
+    pub fn read_jobs(
+        &self,
+        runner: &mut impl Runner,
+        snapshot: &snapshot::PreparedSnapshot,
+        budget: &Budget<'_>,
+    ) -> Result<Vec<GithubObservedJob>> {
+        check_discovered_run(&self.run, snapshot, &self.workflow)?;
+        read_jobs(
+            runner,
+            snapshot.root(),
+            &snapshot.request().repository,
+            &self.run,
+            budget,
+        )
+    }
+}
+
+/// Request a bounded GitHub Actions workflow rerun for the exact verified run
+/// identity bound to `snapshot`. Only called after strict job-level verification
+/// proves the terminal attempt failed exclusively due to unacquired hosted-runner
+/// capacity cancellations and remote candidate/base bindings were re-verified.
+pub fn rerun_workflow(
+    runner: &mut impl Runner,
+    snapshot: &snapshot::PreparedSnapshot,
+    status: &GithubWorkflowStatus,
+    budget: &Budget<'_>,
+) -> Result<()> {
+    budget.remaining()?;
+    check_discovered_run(&status.run, snapshot, &status.workflow)?;
+    let request = snapshot.request();
+    let authorization = read_authorization::AuthorizedGithubWorkflowRerun::new(
+        snapshot.root().to_path_buf(),
+        request.repository.clone(),
+        status.workflow_path().to_string(),
+        status.run_id(),
+        status.run_attempt(),
+        snapshot.transport_head().to_string(),
+        request.transport_ref(),
+        request.accepted_base.clone(),
+    )?;
+    let spec = authorization.command();
+    spec.authorize_github_workflow_rerun()?;
+    let reply = captured(runner, &spec, budget)?;
+    match reply.exit_code {
+        0 => Ok(()),
+        2 => Err(io::Error::new(
+            io::ErrorKind::Interrupted,
+            "configured GitHub workflow rerun was cancelled",
+        )),
+        4 => Err(io::Error::new(
+            io::ErrorKind::PermissionDenied,
+            "configured GitHub CLI authentication is required to rerun workflow",
+        )),
+        exit_code => Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!(
+                "GitHub workflow rerun failed: workflow={} run={} failed_attempt={} exit_code={exit_code}",
+                status.workflow_path(),
+                status.run_id(),
+                status.run_attempt()
+            ),
+        )),
     }
 }
 pub fn discover_workflow_status(

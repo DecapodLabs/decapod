@@ -1267,3 +1267,813 @@ fn buildkite_wait_drops_duplicate_binding_check_and_paces_only_anonymous_github_
     assert_eq!(terminal.buildkite.len(), 2);
     assert_eq!(gh.paths.len(), 10);
 }
+
+fn observed_job(value: Value) -> github::GithubObservedJob {
+    serde_json::from_value(value).unwrap()
+}
+
+#[allow(clippy::too_many_arguments)]
+fn job_json(
+    id: u64,
+    attempt: u32,
+    name: &str,
+    conclusion: &str,
+    runner_id: Value,
+    runner_name: Value,
+    labels: &[&str],
+    steps: Value,
+) -> Value {
+    json!({
+        "id": id,
+        "run_id": 101,
+        "run_attempt": attempt,
+        "head_sha": "a".repeat(40),
+        "name": name,
+        "status": "completed",
+        "conclusion": conclusion,
+        "runner_id": runner_id,
+        "runner_name": runner_name,
+        "labels": labels,
+        "created_at": "2026-12-16T22:29:46Z",
+        "started_at": "2026-12-16T22:29:46Z",
+        "completed_at": "2026-12-16T22:48:11Z",
+        "steps": steps,
+    })
+}
+
+#[test]
+fn classifier_strictly_distinguishes_unacquired_hosted_capacity_from_genuine_or_acquired_failures()
+{
+    let passing = observed_job(job_json(
+        1,
+        1,
+        "Golden Vectors (ubuntu-latest)",
+        "success",
+        json!(1000210001),
+        json!("GitHub Actions 1000210001"),
+        &["ubuntu-latest"],
+        json!([{"name": "Run checks", "number": 1, "status": "completed", "conclusion": "success"}]),
+    ));
+    let skipped = observed_job(job_json(
+        2,
+        1,
+        "Tests (Full)",
+        "skipped",
+        Value::Null,
+        Value::Null,
+        &["ubuntu-latest"],
+        json!([]),
+    ));
+    let unacquired_macos = observed_job(job_json(
+        153860237657,
+        1,
+        "Golden Vectors (macos-latest)",
+        "cancelled",
+        json!(0),
+        json!(""),
+        &["macos-latest"],
+        json!([]),
+    ));
+    assert!(unacquired_macos.is_unacquired_hosted_runner_cancellation());
+    assert_eq!(unacquired_macos.queued_duration_secs(), Some(1105));
+
+    // Pure unacquired macOS capacity cancellation alongside passing/skipped jobs.
+    match classify_github_workflow_failure(Some("failure"), &[passing, skipped, unacquired_macos]) {
+        GithubWorkflowFailureClassification::UnacquiredHostedRunnerCapacity { jobs } => {
+            assert_eq!(jobs.len(), 1);
+            assert_eq!(jobs[0].job_id, 153860237657);
+            assert_eq!(jobs[0].job_name, "Golden Vectors (macos-latest)");
+            assert_eq!(jobs[0].runner_id, 0);
+            assert_eq!(jobs[0].runner_name, "");
+            assert_eq!(jobs[0].steps_count, 0);
+            assert_eq!(jobs[0].queued_duration_secs, Some(1105));
+        }
+        other => panic!("expected unacquired capacity classification, got {other:?}"),
+    }
+
+    // Nullable runner_id/runner_name on an unacquired cancelled job is also admitted.
+    let unacquired_null = observed_job(job_json(
+        10,
+        1,
+        "Golden Vectors (macos-latest)",
+        "cancelled",
+        Value::Null,
+        Value::Null,
+        &["macos-latest"],
+        json!([]),
+    ));
+    assert!(matches!(
+        classify_github_workflow_failure(Some("cancelled"), &[unacquired_null]),
+        GithubWorkflowFailureClassification::UnacquiredHostedRunnerCapacity { .. }
+    ));
+
+    // Any acquired signal, executed step, self-hosted label, or genuine failure fails closed.
+    let fail_closed_cases = [
+        (
+            "acquired runner_id with 0 steps",
+            job_json(
+                11,
+                1,
+                "Golden Vectors (macos-latest)",
+                "cancelled",
+                json!(1000210082),
+                json!(""),
+                &["macos-latest"],
+                json!([]),
+            ),
+        ),
+        (
+            "acquired runner_name with runner_id=0 and 0 steps",
+            job_json(
+                12,
+                1,
+                "Golden Vectors (macos-latest)",
+                "cancelled",
+                json!(0),
+                json!("GitHub Actions 1000210082"),
+                &["macos-latest"],
+                json!([]),
+            ),
+        ),
+        (
+            "executed step with runner_id=0",
+            job_json(
+                13,
+                1,
+                "Golden Vectors (macos-latest)",
+                "cancelled",
+                json!(0),
+                json!(""),
+                &["macos-latest"],
+                json!([{"name": "Checkout", "number": 1, "status": "completed", "conclusion": "success"}]),
+            ),
+        ),
+        (
+            "self-hosted runner label",
+            job_json(
+                14,
+                1,
+                "Golden Vectors (macos-latest)",
+                "cancelled",
+                json!(0),
+                json!(""),
+                &["self-hosted", "macOS"],
+                json!([]),
+            ),
+        ),
+        (
+            "genuine failure conclusion",
+            job_json(
+                15,
+                1,
+                "Golden Vectors (macos-latest)",
+                "failure",
+                json!(0),
+                json!(""),
+                &["macos-latest"],
+                json!([]),
+            ),
+        ),
+    ];
+    for (label, raw) in fail_closed_cases {
+        let job = observed_job(raw);
+        assert!(
+            !job.is_unacquired_hosted_runner_cancellation(),
+            "case must fail closed: {label}"
+        );
+        assert!(
+            matches!(
+                classify_github_workflow_failure(Some("failure"), &[job]),
+                GithubWorkflowFailureClassification::GenuineFailure { .. }
+            ),
+            "classifier must fail closed: {label}"
+        );
+    }
+
+    // Mixed failure: 1 unacquired macOS job + 1 genuine Linux test failure fails closed.
+    let mixed = vec![
+        observed_job(job_json(
+            20,
+            1,
+            "Golden Vectors (macos-latest)",
+            "cancelled",
+            json!(0),
+            json!(""),
+            &["macos-latest"],
+            json!([]),
+        )),
+        observed_job(job_json(
+            21,
+            1,
+            "Tests (core 1/3)",
+            "failure",
+            json!(1000210055),
+            json!("GitHub Actions 1000210055"),
+            &["ubuntu-latest"],
+            json!([{"name": "Run tests", "number": 1, "status": "completed", "conclusion": "failure"}]),
+        )),
+    ];
+    match classify_github_workflow_failure(Some("failure"), &mixed) {
+        GithubWorkflowFailureClassification::GenuineFailure {
+            non_capacity_jobs,
+            unacquired_jobs,
+        } => {
+            assert_eq!(non_capacity_jobs.len(), 1);
+            assert_eq!(non_capacity_jobs[0].job_name, "Tests (core 1/3)");
+            assert_eq!(unacquired_jobs.len(), 1);
+            assert_eq!(unacquired_jobs[0].job_name, "Golden Vectors (macos-latest)");
+        }
+        other => panic!("mixed failure must fail closed, got {other:?}"),
+    }
+
+    // Non-eligible workflow run conclusions and empty job lists fail closed.
+    let unacquired_again = observed_job(job_json(
+        22,
+        1,
+        "Golden Vectors (macos-latest)",
+        "cancelled",
+        json!(0),
+        json!(""),
+        &["macos-latest"],
+        json!([]),
+    ));
+    for bad_conclusion in [
+        Some("timed_out"),
+        Some("startup_failure"),
+        Some("action_required"),
+        None,
+    ] {
+        assert!(matches!(
+            classify_github_workflow_failure(
+                bad_conclusion,
+                std::slice::from_ref(&unacquired_again)
+            ),
+            GithubWorkflowFailureClassification::GenuineFailure { .. }
+        ));
+    }
+    assert!(matches!(
+        classify_github_workflow_failure(Some("failure"), &[]),
+        GithubWorkflowFailureClassification::GenuineFailure { .. }
+    ));
+}
+
+#[derive(Clone)]
+struct AttemptScenario {
+    status: &'static str,
+    conclusion: Option<&'static str>,
+    jobs: Vec<Value>,
+}
+
+struct CapacityRetryGh {
+    ci_attempts: BTreeMap<u32, AttemptScenario>,
+    ci_current_attempt: u32,
+    stale_polls_after_rerun: usize,
+    rerun_requests: Vec<(u64, u32)>,
+    rerun_exit_code: i32,
+    remote_base: Option<String>,
+    move_base_after_job_read: Option<String>,
+}
+impl CapacityRetryGh {
+    fn new(ci_attempts: BTreeMap<u32, AttemptScenario>) -> Self {
+        let s = snapshot();
+        Self {
+            ci_attempts,
+            ci_current_attempt: 1,
+            stale_polls_after_rerun: 0,
+            rerun_requests: Vec::new(),
+            rerun_exit_code: 0,
+            remote_base: Some(s.request().accepted_base.clone()),
+            move_base_after_job_read: None,
+        }
+    }
+}
+impl Runner for CapacityRetryGh {
+    fn execute(&mut self, spec: &CommandSpec, _: &Budget<'_>) -> Result<Reply> {
+        if spec.program() == Program::GitTransport {
+            if spec.arguments().iter().any(|arg| arg == "ls-remote")
+                && spec
+                    .arguments()
+                    .last()
+                    .is_some_and(|arg| arg == "refs/heads/master")
+            {
+                return Ok(Reply {
+                    exit_code: 0,
+                    stdout: self
+                        .remote_base
+                        .as_ref()
+                        .map(|head| format!("{head}\trefs/heads/master\n").into_bytes())
+                        .unwrap_or_default(),
+                });
+            }
+            return Ok(Reply {
+                exit_code: if spec.arguments().iter().any(|s| s == "config") {
+                    1
+                } else {
+                    0
+                },
+                stdout: Vec::new(),
+            });
+        }
+        if matches!(
+            spec.provider_request(),
+            Some(ProviderRequest::GithubRerunWorkflow(_))
+        ) {
+            let auth = spec.authorize_github_workflow_rerun()?;
+            self.rerun_requests
+                .push((auth.run_id(), auth.failed_attempt()));
+            if self.rerun_exit_code != 0 {
+                return Ok(Reply {
+                    exit_code: self.rerun_exit_code,
+                    stdout: Vec::new(),
+                });
+            }
+            if self.stale_polls_after_rerun == 0 {
+                self.ci_current_attempt += 1;
+            }
+            return Ok(Reply {
+                exit_code: 0,
+                stdout: b"{}".to_vec(),
+            });
+        }
+        spec.authorize_provider_read()?;
+        let path = spec.arguments().last().unwrap();
+        let s = snapshot();
+        let r = s.request();
+        let body = if path.contains("/git/commits/") {
+            json!({"sha":r.source_head,"tree":{"sha":r.source_tree},"parents":[{"sha":r.accepted_base}],"message":"ordinary candidate commit"})
+        } else if path.contains("/git/ref/") {
+            let transport = path.ends_with("/heads/work");
+            let base_sha = self
+                .remote_base
+                .as_deref()
+                .unwrap_or(r.accepted_base.as_str());
+            json!({"ref":if transport{r.transport_ref()}else{r.accepted_base_ref.clone()},"object":{"type":"commit","sha":if transport{s.transport_head()}else{base_sha}}})
+        } else if path.ends_with("ci.yml") {
+            json!({"id":101,"path":".github/workflows/ci.yml","state":"active","url":"https://api.github.com/repos/org/repo/actions/workflows/101"})
+        } else if path.ends_with("security.yml") {
+            json!({"id":102,"path":".github/workflows/security.yml","state":"active","url":"https://api.github.com/repos/org/repo/actions/workflows/102"})
+        } else if path.contains("/workflows/101/runs?") {
+            if !self.rerun_requests.is_empty() && self.stale_polls_after_rerun > 0 {
+                self.stale_polls_after_rerun -= 1;
+                if self.stale_polls_after_rerun == 0 {
+                    self.ci_current_attempt += 1;
+                }
+            }
+            let scenario = self
+                .ci_attempts
+                .get(&self.ci_current_attempt)
+                .expect("configured ci attempt");
+            json!({
+                "total_count": 1,
+                "workflow_runs": [{
+                    "id": 101,
+                    "run_attempt": self.ci_current_attempt,
+                    "workflow_id": 101,
+                    "path": ".github/workflows/ci.yml",
+                    "head_sha": s.transport_head(),
+                    "head_branch": "work",
+                    "event": "push",
+                    "status": scenario.status,
+                    "conclusion": scenario.conclusion,
+                    "repository": {"id": 1, "full_name": "org/repo"},
+                    "head_repository": {"id": 1, "full_name": "org/repo"}
+                }]
+            })
+        } else if path.contains("/workflows/102/runs?") {
+            json!({
+                "total_count": 1,
+                "workflow_runs": [{
+                    "id": 102,
+                    "run_attempt": 1,
+                    "workflow_id": 102,
+                    "path": ".github/workflows/security.yml",
+                    "head_sha": s.transport_head(),
+                    "head_branch": "work",
+                    "event": "push",
+                    "status": "completed",
+                    "conclusion": "success",
+                    "repository": {"id": 1, "full_name": "org/repo"},
+                    "head_repository": {"id": 1, "full_name": "org/repo"}
+                }]
+            })
+        } else if let Some(rest) = path.strip_prefix("repos/org/repo/actions/runs/101/attempts/") {
+            let attempt: u32 = rest.split_once("/jobs?").unwrap().0.parse().unwrap();
+            if let Some(new_base) = self.move_base_after_job_read.take() {
+                self.remote_base = Some(new_base);
+            }
+            let scenario = self
+                .ci_attempts
+                .get(&attempt)
+                .expect("configured jobs for attempt");
+            json!({"total_count": scenario.jobs.len(), "jobs": scenario.jobs})
+        } else {
+            panic!("unexpected request in CapacityRetryGh: {path}");
+        };
+        Ok(Reply {
+            exit_code: 0,
+            stdout: serde_json::to_vec(&body).unwrap(),
+        })
+    }
+}
+
+fn github_only_plan() -> SourceRunPlan {
+    SourceRunPlan {
+        github_workflows: vec![
+            ".github/workflows/ci.yml".into(),
+            ".github/workflows/security.yml".into(),
+        ],
+        buildkite_pipelines: vec![],
+    }
+}
+
+fn fast_retry_policy(max_retries: u32) -> HostedRunnerRetryPolicy {
+    HostedRunnerRetryPolicy {
+        max_retries,
+        initial_backoff: Duration::from_millis(1),
+        max_backoff: Duration::from_millis(4),
+    }
+}
+
+#[test]
+fn unacquired_macos_runner_capacity_triggers_bounded_retry_and_recovers() {
+    let mut attempts = BTreeMap::new();
+    attempts.insert(
+        1,
+        AttemptScenario {
+            status: "completed",
+            conclusion: Some("failure"),
+            jobs: vec![
+                job_json(
+                    1001,
+                    1,
+                    "Golden Vectors (ubuntu-latest)",
+                    "success",
+                    json!(1000210001),
+                    json!("GitHub Actions 1000210001"),
+                    &["ubuntu-latest"],
+                    json!([{"name": "Run checks", "number": 1, "status": "completed", "conclusion": "success"}]),
+                ),
+                job_json(
+                    153860237657,
+                    1,
+                    "Golden Vectors (macos-latest)",
+                    "cancelled",
+                    json!(0),
+                    json!(""),
+                    &["macos-latest"],
+                    json!([]),
+                ),
+            ],
+        },
+    );
+    attempts.insert(
+        2,
+        AttemptScenario {
+            status: "completed",
+            conclusion: Some("success"),
+            jobs: vec![
+                job_json(
+                    2001,
+                    2,
+                    "Golden Vectors (ubuntu-latest)",
+                    "success",
+                    json!(1000210002),
+                    json!("GitHub Actions 1000210002"),
+                    &["ubuntu-latest"],
+                    json!([{"name": "Run checks", "number": 1, "status": "completed", "conclusion": "success"}]),
+                ),
+                job_json(
+                    2002,
+                    2,
+                    "Golden Vectors (macos-latest)",
+                    "success",
+                    json!(1000210082),
+                    json!("GitHub Actions 1000210082"),
+                    &["macos-latest"],
+                    json!([{"name": "Run checks", "number": 1, "status": "completed", "conclusion": "success"}]),
+                ),
+            ],
+        },
+    );
+    let mut gh = CapacityRetryGh::new(attempts);
+    // Simulate one eventual-consistency poll still observing attempt 1 before attempt 2 surfaces.
+    gh.stale_polls_after_rerun = 2;
+    let mut bk = Bk::default();
+    let cancel = Cancellation::default();
+    let b = budget(&cancel);
+    let mut retry_log = HostedRunnerRetryLog::default();
+    let terminal = wait_for_source_runs_with_retry_policy(
+        &mut gh,
+        &mut bk,
+        &snapshot(),
+        &github_only_plan(),
+        Duration::from_secs(1),
+        fast_retry_policy(3),
+        &mut retry_log,
+        &b,
+    )
+    .unwrap();
+    assert_eq!(gh.rerun_requests, vec![(101, 1)]);
+    assert_eq!(
+        terminal
+            .github(".github/workflows/ci.yml")
+            .unwrap()
+            .run_attempt(),
+        2
+    );
+    assert_eq!(
+        terminal
+            .github(".github/workflows/security.yml")
+            .unwrap()
+            .run_attempt(),
+        1
+    );
+    assert_eq!(retry_log.retries_triggered(), 1);
+    assert!(!retry_log.is_exhausted());
+    assert_eq!(retry_log.attempts().len(), 1);
+    assert_eq!(retry_log.attempts()[0].failed_attempt, 1);
+    assert_eq!(retry_log.attempts()[0].recovered_attempt, Some(2));
+    assert_eq!(
+        retry_log.attempts()[0].unacquired_jobs[0].job_id,
+        153860237657
+    );
+    assert_eq!(
+        retry_log.attempts()[0].unacquired_jobs[0].queued_duration_secs,
+        Some(1105)
+    );
+}
+
+#[test]
+fn acquired_cancelled_job_never_retries_as_capacity_and_fails_closed() {
+    for (label, job) in [
+        (
+            "acquired runner_id and executed step",
+            job_json(
+                3001,
+                1,
+                "Golden Vectors (macos-latest)",
+                "cancelled",
+                json!(1000210147),
+                json!("GitHub Actions 1000210147"),
+                &["macos-latest"],
+                json!([{"name": "Run platform golden vectors checks", "number": 1, "status": "completed", "conclusion": "cancelled"}]),
+            ),
+        ),
+        (
+            "executed step even with runner_id=0",
+            job_json(
+                3002,
+                1,
+                "Golden Vectors (macos-latest)",
+                "cancelled",
+                json!(0),
+                json!(""),
+                &["macos-latest"],
+                json!([{"name": "Checkout", "number": 1, "status": "completed", "conclusion": "success"}]),
+            ),
+        ),
+        (
+            "genuine failure",
+            job_json(
+                3003,
+                1,
+                "Golden Vectors (macos-latest)",
+                "failure",
+                json!(1000210148),
+                json!("GitHub Actions 1000210148"),
+                &["macos-latest"],
+                json!([{"name": "Run platform golden vectors checks", "number": 1, "status": "completed", "conclusion": "failure"}]),
+            ),
+        ),
+    ] {
+        let mut attempts = BTreeMap::new();
+        attempts.insert(
+            1,
+            AttemptScenario {
+                status: "completed",
+                conclusion: Some("failure"),
+                jobs: vec![job],
+            },
+        );
+        let mut gh = CapacityRetryGh::new(attempts);
+        let mut bk = Bk::default();
+        let cancel = Cancellation::default();
+        let b = budget(&cancel);
+        let mut retry_log = HostedRunnerRetryLog::default();
+        let err = wait_for_source_runs_with_retry_policy(
+            &mut gh,
+            &mut bk,
+            &snapshot(),
+            &github_only_plan(),
+            Duration::from_secs(1),
+            fast_retry_policy(3),
+            &mut retry_log,
+            &b,
+        )
+        .unwrap_err();
+        assert!(
+            gh.rerun_requests.is_empty(),
+            "{label}: must never auto-retry acquired/failed jobs"
+        );
+        assert_eq!(retry_log.retries_triggered(), 0, "{label}");
+        assert!(!retry_log.is_exhausted(), "{label}");
+        let msg = err.to_string();
+        assert!(
+            !msg.contains(HOSTED_RUNNER_CAPACITY_EXHAUSTED_CODE),
+            "{label}: must not misclassify as capacity exhaustion: {msg}"
+        );
+        assert!(
+            msg.contains("Golden Vectors (macos-latest)"),
+            "{label}: {msg}"
+        );
+    }
+}
+
+#[test]
+fn mixed_unacquired_macos_and_linux_test_failure_fails_closed_without_masking() {
+    let mut attempts = BTreeMap::new();
+    attempts.insert(
+        1,
+        AttemptScenario {
+            status: "completed",
+            conclusion: Some("failure"),
+            jobs: vec![
+                job_json(
+                    4001,
+                    1,
+                    "Golden Vectors (macos-latest)",
+                    "cancelled",
+                    json!(0),
+                    json!(""),
+                    &["macos-latest"],
+                    json!([]),
+                ),
+                job_json(
+                    4002,
+                    1,
+                    "Tests (core 1/3)",
+                    "failure",
+                    json!(1000210055),
+                    json!("GitHub Actions 1000210055"),
+                    &["ubuntu-latest"],
+                    json!([{"name": "Run tests", "number": 1, "status": "completed", "conclusion": "failure"}]),
+                ),
+            ],
+        },
+    );
+    let mut gh = CapacityRetryGh::new(attempts);
+    let mut bk = Bk::default();
+    let cancel = Cancellation::default();
+    let b = budget(&cancel);
+    let mut retry_log = HostedRunnerRetryLog::default();
+    let err = wait_for_source_runs_with_retry_policy(
+        &mut gh,
+        &mut bk,
+        &snapshot(),
+        &github_only_plan(),
+        Duration::from_secs(1),
+        fast_retry_policy(3),
+        &mut retry_log,
+        &b,
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(gh.rerun_requests.is_empty());
+    assert_eq!(retry_log.retries_triggered(), 0);
+    assert!(!err.contains(HOSTED_RUNNER_CAPACITY_EXHAUSTED_CODE));
+    assert!(err.contains("Tests (core 1/3)"), "{err}");
+    assert!(err.contains("mixed genuine failure"), "{err}");
+}
+
+#[test]
+fn exhausted_hosted_runner_capacity_retries_fails_closed_with_typed_diagnostic() {
+    let mut attempts = BTreeMap::new();
+    for attempt in 1..=3 {
+        attempts.insert(
+            attempt,
+            AttemptScenario {
+                status: "completed",
+                conclusion: Some("failure"),
+                jobs: vec![job_json(
+                    5000 + u64::from(attempt),
+                    attempt,
+                    "Golden Vectors (macos-latest)",
+                    "cancelled",
+                    json!(0),
+                    json!(""),
+                    &["macos-latest"],
+                    json!([]),
+                )],
+            },
+        );
+    }
+    let mut gh = CapacityRetryGh::new(attempts);
+    let mut bk = Bk::default();
+    let cancel = Cancellation::default();
+    let b = budget(&cancel);
+    let mut retry_log = HostedRunnerRetryLog::default();
+    let err = wait_for_source_runs_with_retry_policy(
+        &mut gh,
+        &mut bk,
+        &snapshot(),
+        &github_only_plan(),
+        Duration::from_secs(1),
+        fast_retry_policy(2),
+        &mut retry_log,
+        &b,
+    )
+    .unwrap_err()
+    .to_string();
+    assert_eq!(gh.rerun_requests, vec![(101, 1), (101, 2)]);
+    assert!(err.starts_with(&format!("{HOSTED_RUNNER_CAPACITY_EXHAUSTED_CODE}:")));
+    assert!(err.contains("retries_used=2/2"), "{err}");
+    assert!(retry_log.is_exhausted());
+    assert_eq!(retry_log.retries_triggered(), 2);
+    assert_eq!(retry_log.attempts().len(), 3);
+    assert_eq!(retry_log.attempts()[0].action, "rerun_requested");
+    assert_eq!(retry_log.attempts()[1].action, "rerun_requested");
+    assert_eq!(retry_log.attempts()[2].action, "retries_exhausted");
+    assert_eq!(retry_log.attempts()[2].recovered_attempt, None);
+}
+
+#[test]
+fn stale_accepted_base_and_rerun_denial_stop_before_further_retries() {
+    let mut attempts = BTreeMap::new();
+    attempts.insert(
+        1,
+        AttemptScenario {
+            status: "completed",
+            conclusion: Some("failure"),
+            jobs: vec![job_json(
+                6001,
+                1,
+                "Golden Vectors (macos-latest)",
+                "cancelled",
+                json!(0),
+                json!(""),
+                &["macos-latest"],
+                json!([]),
+            )],
+        },
+    );
+    // Accepted base moves before rerun -> fail closed with STALE_ACCEPTED_BASE, 0 reruns.
+    let mut gh = CapacityRetryGh::new(attempts.clone());
+    gh.move_base_after_job_read = Some("d".repeat(40));
+    let mut bk = Bk::default();
+    let cancel = Cancellation::default();
+    let b = budget(&cancel);
+    let mut retry_log = HostedRunnerRetryLog::default();
+    let err = wait_for_source_runs_with_retry_policy(
+        &mut gh,
+        &mut bk,
+        &snapshot(),
+        &github_only_plan(),
+        Duration::from_secs(1),
+        fast_retry_policy(2),
+        &mut retry_log,
+        &b,
+    )
+    .unwrap_err();
+    assert!(err.to_string().contains("STALE_ACCEPTED_BASE"), "{err}");
+    assert!(gh.rerun_requests.is_empty());
+
+    // Rerun auth denial -> fail closed with PermissionDenied immediately.
+    let mut gh_denied = CapacityRetryGh::new(attempts);
+    gh_denied.rerun_exit_code = 4;
+    let err = wait_for_source_runs_with_retry_policy(
+        &mut gh_denied,
+        &mut bk,
+        &snapshot(),
+        &github_only_plan(),
+        Duration::from_secs(1),
+        fast_retry_policy(3),
+        &mut HostedRunnerRetryLog::default(),
+        &b,
+    )
+    .unwrap_err();
+    assert_eq!(err.kind(), io::ErrorKind::PermissionDenied);
+    assert_eq!(gh_denied.rerun_requests, vec![(101, 1)]);
+}
+
+#[test]
+fn hosted_runner_retry_policy_backoff_and_bounds_are_enforced() {
+    let policy = HostedRunnerRetryPolicy::default();
+    policy.validate().unwrap();
+    assert_eq!(policy.backoff_for_retry(0), Duration::from_secs(15));
+    assert_eq!(policy.backoff_for_retry(1), Duration::from_secs(30));
+    assert_eq!(policy.backoff_for_retry(2), Duration::from_secs(60));
+    assert_eq!(policy.backoff_for_retry(3), Duration::from_secs(60));
+
+    let too_many = HostedRunnerRetryPolicy {
+        max_retries: MAX_HOSTED_RUNNER_CAPACITY_RETRIES_CEILING + 1,
+        ..policy
+    };
+    assert!(too_many.validate().is_err());
+
+    let inverted_backoff = HostedRunnerRetryPolicy {
+        max_retries: 2,
+        initial_backoff: Duration::from_secs(30),
+        max_backoff: Duration::from_secs(10),
+    };
+    assert!(inverted_backoff.validate().is_err());
+}
