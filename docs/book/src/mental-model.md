@@ -1,15 +1,21 @@
 # Mental Model
 
-Learn Decapod's metacognitive mental model: coding agents invoke an ephemeral Rust kernel for orientation, bounded reflection, isolation, and commit proof.
+Decapod is a metacognitive substrate for coding agents. The agent reasons about the task and chooses what to try next. The kernel answers bounded questions about the repository’s rules, current state, and evidence.
 
 Humans express engineering intent and judgment through the coding agent they already use (Codex, Claude Code, Cursor, Antigravity, or another agent client). **The coding agent invokes Decapod** through its CLI or Decapod-specific structured RPC interface (`decapod rpc`) whenever work crosses a custody, decision, boundary, or proof transition.
 
 Each invocation ends without leaving a resident daemon. The repository, specifically `.decapod/` and Git history, preserves governance state. One engineering task can span processes, models, sessions, and agent tools without losing its recorded constraints or unresolved obligations.
 
+## How project knowledge accumulates
+
+Tell your agent, “Only people with an explicit grant can read this repository.” As the agent works, it records the rule in the project specification, changes the access check, and runs a test for a member without a grant. A later agent can trace the rule to the implementation and see which revision passed that test. If the rule changes, the next revision needs fresh evidence.
+
+These relationships form as part of ordinary engineering work. Agents that use the repository’s Decapod contract can consult the same record without a separate skill pack for each agent. In [Darkmatter](https://decapodlabs.ai/darkmatter/), you can inspect the change and the checks recorded for it.
+
 ## The Kernel Analogy
 
 ```text
-Human (goal & approval)
+Human (outcome, constraints and reserved decisions)
   │
   ▼
 Coding Agent (user space: reads code, plans, edits, runs tests, calls Decapod)
@@ -28,7 +34,11 @@ Repository (`.decapod/` + Git: plans, specs, claims, worktrees, checkpoints, pro
 
 ## The metacognitive decision-time loop
 
-Agents do not call Decapod for every keystroke, nor does Decapod inspect model weights or provide magical self-awareness. Instead, agents invoke Decapod at **decision and state-transition boundaries** to ground inference before acting and verify results before claiming completion:
+Consider a release exception granted for one commit. The agent can recover the earlier decision, check which scope and revision it covered, and determine what still needs evidence. The exception explains the earlier release. The current policy governs the next one.
+
+When a required check fails, the agent inspects the result and chooses how to repair the work. If a tool times out after a write, the agent first checks what actually changed before deciding whether to retry. A new session can continue from those recorded facts.
+
+Agents make these calls at **decision and state-transition boundaries**.
 
 1. **Prompt Gate & Contract Ingestion:** Before reading repository files or mutating state, the agent evaluates the prompt (`decapod eval --stdin --format json`), ingests current command contracts (`decapod docs ingest`), and acquires a session (`decapod session acquire`).
 2. **Custody & Isolation Pressure:** *"I need exclusive ownership and a clean branch before touching files."* The agent claims or adds a task (`decapod todo claim --id <id> --lease-seconds 3600`), checks fleet overlaps (`decapod todo fleet`), and enters an isolated worktree (`decapod workspace ensure --branch ...`).

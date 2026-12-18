@@ -1229,6 +1229,11 @@
       "id": "chk_merge_pr2525_9e9dce7",
       "summary": "Merge PR #2525 (#2069 macOS runner capacity retry, #2041 full-payload DPoP, #2487 musl 40m timeout) preserving all 29 commits",
       "input_digest": "sha256:71126eda63dbffa1f608519662ffb2e929abc49547c0cb5cf9a6c87dcee83d70"
+    },
+    {
+      "id": "chk_reconcile_pr2510_and_rebind_2525",
+      "summary": "Reconcile origin/master 76357c16a (PR #2510) and rebind canonical spec reviews for consolidated 21-PR branch including #2525",
+      "input_digest": "sha256:6565ff885ffd975b87c72f1a6c53d05151c6e8c0cb4cddb5d88eaf212016d760"
     }
   ],
   "intents": {
@@ -1270,36 +1275,36 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Consolidates additive core modules and todo/lib enhancements after reconciling origin/master #2528 and v0.194.2 without changing kernel architecture",
-          "reviewed_code_fingerprint": "5acaa01cd61f6b975ae42bf344d495a4456102c99045b1229c65de1483465bbe",
-          "reviewed_diff_fingerprint": "2b1ae472c639f746fbde0535112c24f42e4d70978b6323bd3f0b2c6a7fd1296d",
-          "spec_material_hash": "2eedbb1e33a23a4f619747072cc1feb6b7b0e45729f5117733db419412de4c39"
+          "reason": "Merged PR #2525 (#2069, #2041, #2487) architectural contracts alongside 20 consolidated branches and origin/master #2510",
+          "reviewed_code_fingerprint": "385495220425edf9a0e71999d18c435317da792a15fe3c26e35e7d7eeb65c19a",
+          "reviewed_diff_fingerprint": "6baf60db1747e44f97a9a903399ee14a8c52517e3debcdc67dd4e62c9ed1dcf1",
+          "spec_material_hash": "b3647bdeb3f9359ac8e2ffab68ee32d276698b7f6b469fabe6cc98e5a1a334d5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Unified all 20 validated PR branches plus #2528 origin/master interface sections and aligned v0.194.2 projections",
-          "reviewed_code_fingerprint": "5acaa01cd61f6b975ae42bf344d495a4456102c99045b1229c65de1483465bbe",
-          "reviewed_diff_fingerprint": "2b1ae472c639f746fbde0535112c24f42e4d70978b6323bd3f0b2c6a7fd1296d",
-          "spec_material_hash": "b45ffc0291097916083eed807a483d7ee3fcd30088351a36815db0309e69f0a8"
+          "reason": "Merged PR #2525 (#2069, #2041, #2487) interface contracts alongside 20 consolidated branches and origin/master #2510",
+          "reviewed_code_fingerprint": "385495220425edf9a0e71999d18c435317da792a15fe3c26e35e7d7eeb65c19a",
+          "reviewed_diff_fingerprint": "6baf60db1747e44f97a9a903399ee14a8c52517e3debcdc67dd4e62c9ed1dcf1",
+          "spec_material_hash": "0fe3908af2980436aaab36aa61430e1cb12faeacbbc01a26e1d2940d0cc84a70"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Consolidates validated modules and tests after reconciling origin/master #2528 and v0.194.2 without changing deployment topology",
-          "reviewed_code_fingerprint": "5acaa01cd61f6b975ae42bf344d495a4456102c99045b1229c65de1483465bbe",
-          "reviewed_diff_fingerprint": "2b1ae472c639f746fbde0535112c24f42e4d70978b6323bd3f0b2c6a7fd1296d",
-          "spec_material_hash": "46dfcf4ce66e2b0653e23c39160b3390f08db97c7ae875d7ab35da1a398fea7a"
+          "reason": "Merged PR #2525 (#2069 macOS runner recovery, #2487 musl 40m Step-1 admission) operational contracts and origin/master #2510",
+          "reviewed_code_fingerprint": "385495220425edf9a0e71999d18c435317da792a15fe3c26e35e7d7eeb65c19a",
+          "reviewed_diff_fingerprint": "6baf60db1747e44f97a9a903399ee14a8c52517e3debcdc67dd4e62c9ed1dcf1",
+          "spec_material_hash": "b9e160d25cb3c2584e50a222e3af24c54f92a26fe671fa0d5818ab5336c95eed"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Unified all 20 validated PR branches plus #2528 origin/master security sections and aligned v0.194.2 projections",
-          "reviewed_code_fingerprint": "5acaa01cd61f6b975ae42bf344d495a4456102c99045b1229c65de1483465bbe",
-          "reviewed_diff_fingerprint": "2b1ae472c639f746fbde0535112c24f42e4d70978b6323bd3f0b2c6a7fd1296d",
-          "spec_material_hash": "f03b715220591f65675e473058488621205146cac23fb85074db20dcfd17e8d5"
+          "reason": "Merged PR #2525 (#2041 full-payload DPoP and anti-downgrade invariants) alongside 20 consolidated branches and origin/master #2510",
+          "reviewed_code_fingerprint": "385495220425edf9a0e71999d18c435317da792a15fe3c26e35e7d7eeb65c19a",
+          "reviewed_diff_fingerprint": "6baf60db1747e44f97a9a903399ee14a8c52517e3debcdc67dd4e62c9ed1dcf1",
+          "spec_material_hash": "6c3f99adf2fca7819c9322bbff1668c29e8a1b8069e20a34028630f42f71143f"
         }
       ],
       "state": "APPROVED",
@@ -1310,7 +1315,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797585910Z"
+      "updated_at": "1797594485Z"
     },
     "trajectory": {
       "active_boundaries": [
