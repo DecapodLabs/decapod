@@ -1320,6 +1320,15 @@
       "proof_refs": [
         "review-spec bound for ARCHITECTURE.md, INTERFACES.md, OPERATIONS.md, SECURITY.md"
       ]
+    },
+    {
+      "id": "cp-musl-40m-and-reviewed-sources-digest",
+      "summary": "Activate Step-2 #2487 musl-publication 40m timeout in .github/workflows/ci.yml (sha256:35d8a88d...) and reconcile proof.required_profile.reviewed_sources_digest in .decapod/config.toml for Cargo.toml [package].include and ci.yml.",
+      "input_digest": "sha256:79a45942423c84a202a4fabfc35f06f306aae601cdb2367657fef6d8c8b1f308",
+      "proof_refs": [
+        "git apply tests/fixtures/ci_musl_timeout_2487.patch (sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6)",
+        "reviewed_sources_digest verified byte-for-byte (sha256:4ea0d32fd0b2f51a9dbae7dd94f267b1e553b74f6601d30f2d615bf65f8e3f74)"
+      ]
     }
   ],
   "intents": {

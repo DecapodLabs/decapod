@@ -422,7 +422,7 @@ jobs:
     name: Musl build and atomic publication (${{ matrix.target }}, ${{ matrix.execution }})
     needs: [release-metadata, pre-build-validate]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     permissions:
       contents: read
     strategy:
