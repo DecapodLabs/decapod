@@ -1178,6 +1178,11 @@
       "id": "task-handoff-ledger",
       "summary": "Bind portable handoffs to adopted task intent and shared obligation checks",
       "input_digest": "sha256:7e495c52c7bd78af02f78c5041a51dc6240a778abe6c803ecd08d0ec74ae7b88"
+    },
+    {
+      "id": "handoff-release-projection",
+      "summary": "Refresh the two managed release projections for Decapod 0.195.0",
+      "input_digest": "sha256:a4fb74f9c6339726c4a2798d189aecf9a11b96fabe169e1b58287a64eb0790fc"
     }
   ],
   "intents": {
@@ -1268,10 +1273,18 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:1f3f8f1047740eed4e32ba573f72c8e0c1b0cbf4a19e3d6d1f39cd0073c80323",
+      "artifact_hash": "sha256:afdff0383fb8ce9c572b39a97087cdda69d832542754307d5c280d834410e945",
       "checks": [
         {
           "name": "diff-check",
+          "status": "passed"
+        },
+        {
+          "name": "project-check",
+          "status": "partial"
+        },
+        {
+          "name": "release-projection-refresh",
           "status": "passed"
         },
         {
@@ -1304,10 +1317,17 @@
             "intent_id": "intent:change_01MA528JYW85ZRFQ362HZK7AF6",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MA528K3NDR28AK723SR6Z17D",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MA528JYW85ZRFQ362HZK7AF6",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MA528K3NDR28AK723SR6Z17D": {
@@ -1342,6 +1362,25 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "The 0.195.0 project check refreshed the managed manifest and Dockerfile. The bounded worker timed out at the Markdown roundtrip gate. Full validation required before publication."
+                ],
+                "proof_refs": [
+                  "release-projection-refresh",
+                  "project-check"
+                ],
+                "scope": [
+                  "src/decapod/core/causal_graph.rs",
+                  "src/decapod/core/inquisition/handoff.rs",
+                  "src/decapod/core/observability_projections/snapshot.rs",
+                  "tests/causal_graph_inquisition_2446_2447.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1350,6 +1389,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "The 0.195.0 project check refreshed the managed manifest and Dockerfile. The bounded worker timed out at the Markdown roundtrip gate. Full validation required before publication.",
         "The four implementation and regression paths match c720a39bcaac12f38a6ce31412aab8986abb4745. rustfmt --edition 2024 --check and git diff --check passed. Full candidate validation pending."
       ],
       "inspected_files": [
