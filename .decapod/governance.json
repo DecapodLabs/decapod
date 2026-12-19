@@ -1189,6 +1189,11 @@
       "id": "chk-darkmatter-tagline-docs-merge-refresh",
       "summary": "Refresh living specs manifest after merging master (#2569).",
       "input_digest": "sha256:887a02e4271af53637b742e524d8e902f174eee9e0e5d529482e7080afcd8387"
+    },
+    {
+      "id": "chk-darkmatter-tagline-docs-post-merge-reviews",
+      "summary": "Re-bind canonical spec reviews after merging master (#2569).",
+      "input_digest": "sha256:b9f6d6d42fe6171ef6665651a1af0f60953eeb9e43e0bcbb0aba21f27051445b"
     }
   ],
   "intents": {
@@ -1233,32 +1238,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documentation landing page copy and CSS styling update only; no architectural or runtime component changes.",
-          "reviewed_code_fingerprint": "eb35acee158d7c2c35db3d8b67201b22eb41bad312caa6d5f3bbf14e50bedb2b",
-          "reviewed_diff_fingerprint": "eb65dd5983bc7de85f73aad032e34c3bf691b69ab945af3f2e8187ae19a4f632",
+          "reviewed_code_fingerprint": "576f8a635b404b9a8cab9643c02b6549d35027b1366f57f2bc787400cbfe264c",
+          "reviewed_diff_fingerprint": "94cbb4872a8dc1e21c3cbf9ca08d8c16dc01b1d38195d92b54df35236883200a",
           "spec_material_hash": "5a8ae4b6634508acb47c576f31103bc1c30d625c9f5e6f7b472bda79024dca14"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented Darkmatter landing card two-line tagline lockup and 'Explore a codebase in Darkmatter' web CTA in docs/book/src/index.md and docs/book/src/custom.css.",
-          "reviewed_code_fingerprint": "eb35acee158d7c2c35db3d8b67201b22eb41bad312caa6d5f3bbf14e50bedb2b",
-          "reviewed_diff_fingerprint": "eb65dd5983bc7de85f73aad032e34c3bf691b69ab945af3f2e8187ae19a4f632",
+          "reviewed_code_fingerprint": "576f8a635b404b9a8cab9643c02b6549d35027b1366f57f2bc787400cbfe264c",
+          "reviewed_diff_fingerprint": "94cbb4872a8dc1e21c3cbf9ca08d8c16dc01b1d38195d92b54df35236883200a",
           "spec_material_hash": "d941f988b747d24a8533e2da3b76b0dad7a368a8c01918b6871fe6754b7011c2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment, build pipeline, or operational changes.",
-          "reviewed_code_fingerprint": "eb35acee158d7c2c35db3d8b67201b22eb41bad312caa6d5f3bbf14e50bedb2b",
-          "reviewed_diff_fingerprint": "eb65dd5983bc7de85f73aad032e34c3bf691b69ab945af3f2e8187ae19a4f632",
-          "spec_material_hash": "082576f75a9f2b2573c6fe4f126ed0e49398fdcf0655a1e8410d3a2f947a3b15"
+          "reason": "No deployment, build pipeline, or operational changes introduced by this branch beyond merged master (#2569).",
+          "reviewed_code_fingerprint": "576f8a635b404b9a8cab9643c02b6549d35027b1366f57f2bc787400cbfe264c",
+          "reviewed_diff_fingerprint": "94cbb4872a8dc1e21c3cbf9ca08d8c16dc01b1d38195d92b54df35236883200a",
+          "spec_material_hash": "8dacd61c2fd7f2038c91676c6e0731e830b01da2a5cb3bb90a82f0872b398b82"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "No authentication, authorization, or security boundary changes.",
-          "reviewed_code_fingerprint": "eb35acee158d7c2c35db3d8b67201b22eb41bad312caa6d5f3bbf14e50bedb2b",
-          "reviewed_diff_fingerprint": "eb65dd5983bc7de85f73aad032e34c3bf691b69ab945af3f2e8187ae19a4f632",
+          "reviewed_code_fingerprint": "576f8a635b404b9a8cab9643c02b6549d35027b1366f57f2bc787400cbfe264c",
+          "reviewed_diff_fingerprint": "94cbb4872a8dc1e21c3cbf9ca08d8c16dc01b1d38195d92b54df35236883200a",
           "spec_material_hash": "c9b73836cf385c4f663a2349e4c8ede18fb0d4d139650eca296fca4adf74f215"
         }
       ],
@@ -1270,7 +1275,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797645951Z"
+      "updated_at": "1797676811Z"
     },
     "trajectory": {
       "active_boundaries": [
