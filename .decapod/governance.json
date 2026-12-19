@@ -1178,6 +1178,11 @@
       "id": "chk-2574-verify-rs",
       "summary": "Allow cross-agent historical reconciliation for done unowned integrated sibling TODOs in verify.rs (#2574)",
       "input_digest": "sha256:56f9f65852dfb45f32f951b4fdd71306ee86546d864f3c9d8d8384e8fbb756ea"
+    },
+    {
+      "id": "cp-2574-verify-tests",
+      "summary": "Add assigned_to field to VerifyTarget fixture in verify_tests.rs (#2574)",
+      "input_digest": "sha256:c2eb73b1a0d28a9518916ad842b12bcf94e2d2fbc5ef3e4720624864e88f7484"
     }
   ],
   "intents": {
