@@ -1213,6 +1213,11 @@
       "id": "chk-darkmatter-tagline-post-v1961-reviews",
       "summary": "Re-bind canonical spec reviews after synchronizing with origin/master (v0.196.1).",
       "input_digest": "sha256:4c9e7d2673cabfcbf27316dc6322e49712378ba057246b35b0bb71c1d00fbd83"
+    },
+    {
+      "id": "chk-darkmatter-tagline-proj-v1961",
+      "summary": "Refresh v0.196.1 manifest, Dockerfile, and entrypoint projections.",
+      "input_digest": "sha256:2d7e24ee0eeb78abbfeb8a929e6c7d00d41a1b7d0ca1f12c7205f77da8847802"
     }
   ],
   "intents": {
