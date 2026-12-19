@@ -1203,6 +1203,11 @@
       "id": "chk-darkmatter-tagline-post-2575-reviews",
       "summary": "Re-bind canonical spec reviews after synchronizing with origin/master (#2575).",
       "input_digest": "sha256:55eec341d0884b55133a60ae939e1f6cf595b901f8859629723b6a450d62395d"
+    },
+    {
+      "id": "chk-darkmatter-tagline-merge-v1961",
+      "summary": "Merge origin/master (v0.196.1 release #2573) and refresh living specs.",
+      "input_digest": "sha256:3cfb26f51d883e400a0a46a590865805092b9e0e65eecb9022e651e69763010e"
     }
   ],
   "intents": {
