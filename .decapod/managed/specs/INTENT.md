@@ -5,6 +5,12 @@ Aligns Decapod's user-facing documentation landing surface (`docs/book/src/index
 - **Two-line product lockup & exact copy**: Sets the Darkmatter offering card heading in `docs/book/src/index.md` to two lines (`Darkmatter` / `Know your software.`, preserving sentence case and trailing period) with dedicated `.decapod-offering-tagline` typography in `docs/book/src/custom.css`.
 - **Actionable web CTA**: Pairs the tagline with the concrete action `Explore a codebase in Darkmatter` linking to `https://decapodlabs.ai/darkmatter/` without modifying Decapod CLI, RPC, or runtime semantics.
 
+## CI `musl-publication` 40-Minute Timeout Step-2 Activation (#2487)
+
+Activates the Step-2 workflow transition admitted by `decapod v0.196.0` (`MUSL_TIMEOUT_WORKFLOW_DIGEST` in `src/decapod/core/readiness_profile.rs`):
+
+- **Eliminate 20-minute `musl-publication` cancellations (`.github/workflows/ci.yml`, `.decapod/config.toml`)**: Applies `tests/fixtures/ci_musl_timeout_2487.patch` to raise `musl-publication` `timeout-minutes` from `20` to `40` on both `x86_64-unknown-linux-musl` (native) and `aarch64-unknown-linux-musl` (QEMU user-mode) and reconciles `proof.required_profile.reviewed_sources_digest` to `sha256:521f5846f263ab73eda76498b58d4c48ad06838035a2a7d31f2df9619435bf83`, preserving every required check, matrix member, trigger, and attempt-scoped custody upload identically.
+
 ## Pre-Commit Working-State Evidence Applicability and Cross-Session Operation Identity (#2526)
 
 Qualifies and hardens Decapod's existing pre-commit working-state observation, completion-evidence, and mediated action-reconciliation contracts without introducing a second runtime, host hook, or parallel evidence store:
@@ -1859,7 +1865,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `eb35acee158d7c2c35db3d8b67201b22eb41bad312caa6d5f3bbf14e50bedb2b`
+- Repository signal fingerprint: `576f8a635b404b9a8cab9643c02b6549d35027b1366f57f2bc787400cbfe264c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (358 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
