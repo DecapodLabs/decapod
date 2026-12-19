@@ -1183,6 +1183,11 @@
       "id": "cp-2574-verify-tests",
       "summary": "Add assigned_to field to VerifyTarget fixture in verify_tests.rs (#2574)",
       "input_digest": "sha256:c2eb73b1a0d28a9518916ad842b12bcf94e2d2fbc5ef3e4720624864e88f7484"
+    },
+    {
+      "id": "cp-2574-verify-historical-tests",
+      "summary": "Add unit test for cross-agent historical completion actor policy on done unowned tasks (#2574)",
+      "input_digest": "sha256:b540479e9adf0d54be7f23fc6c12b3260a734fa37a88849b71d75a681d1b004c"
     }
   ],
   "intents": {
