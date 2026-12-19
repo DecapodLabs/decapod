@@ -1193,6 +1193,11 @@
       "id": "cp-2574-spec-intent",
       "summary": "Document #2574 autonomous cross-agent historical reconciliation intent",
       "input_digest": "sha256:9895b71ed95c8bfae06ca879f0d6e51423ffa0b96cde9d4a031113390c225001"
+    },
+    {
+      "id": "cp-2574-spec-architecture",
+      "summary": "Document #2574 VerifyTarget and historical_completion_actor_allowed architecture",
+      "input_digest": "sha256:bebc5f3248d9f9daa9b653df26c441b2e1cf0bde05e28aa74252061cc97af926"
     }
   ],
   "intents": {
