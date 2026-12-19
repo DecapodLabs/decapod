@@ -1173,6 +1173,16 @@
     "base_commit": "eae23cbfc1cce536f58eabea9f0f56006a6d018c",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:done-unowned-historical-reconcile-2574": {
+      "statement": "Cross-agent historical completion reconciliation is permitted strictly for done unowned tasks while active or owned tasks still fail closed with VALIDATION_HISTORY_OWNER_MISMATCH",
+      "falsifier": "A non-owner caller reconciles an open, in_progress, or actively owned task, or a basic-trust agent is blocked by VALIDATION_HISTORY_OWNER_MISMATCH when reconciling an already-done unowned merged task",
+      "status": "open",
+      "proof_refs": [
+        "tests/unit/plugins/verify_historical_tests.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "chk-2574-verify-rs",
@@ -1203,6 +1213,11 @@
       "id": "cp-2574-spec-interfaces",
       "summary": "Document #2574 historical completion actor policy interface contract",
       "input_digest": "sha256:d0fd3e000c5070c9ae6e3878128192d65dec4e92721b7d36a8b5bcef878dbeb1"
+    },
+    {
+      "id": "cp-2574-specs-refresh",
+      "summary": "Refresh managed spec projections, manifest, claim, and canonical spec reviews (#2574)",
+      "input_digest": "sha256:abe3160f7a3423d605be990a283ffc959ed5ea11cb4684242bc716ed090967de"
     }
   ],
   "intents": {
@@ -1242,6 +1257,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented VerifyTarget.assigned_to and historical_completion_actor_allowed (#2574)",
+          "reviewed_code_fingerprint": "8dc32e9b7e0593729b082d94e852c3ade934a1e07db39d675ce118305b160ca6",
+          "reviewed_diff_fingerprint": "5f96c52d573d0a868249fb0c864903aff5578ce6b34d84460af3c434557e13db",
+          "spec_material_hash": "18d31fa967d55753211e668915bc91029eb75fbc3f58bb2f242d151bf5349f26"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented cross-agent historical reconciliation contract for done unowned tasks (#2574)",
+          "reviewed_code_fingerprint": "8dc32e9b7e0593729b082d94e852c3ade934a1e07db39d675ce118305b160ca6",
+          "reviewed_diff_fingerprint": "5f96c52d573d0a868249fb0c864903aff5578ce6b34d84460af3c434557e13db",
+          "spec_material_hash": "d181aadc852aaf0dc0015a9f519db1de76577144453e349eec26b8bcc920813d"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Operational remediation flows unchanged; basic-trust agents can now execute documented decapod todo done --validated --commit on done unowned sibling tasks without identity spoofing (#2574)",
+          "reviewed_code_fingerprint": "8dc32e9b7e0593729b082d94e852c3ade934a1e07db39d675ce118305b160ca6",
+          "reviewed_diff_fingerprint": "5f96c52d573d0a868249fb0c864903aff5578ce6b34d84460af3c434557e13db",
+          "spec_material_hash": "8dacd61c2fd7f2038c91676c6e0731e830b01da2a5cb3bb90a82f0872b398b82"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Strict VALIDATION_HISTORY_OWNER_MISMATCH remains enforced for all open, in_progress, and owned tasks; cross-agent reconciliation requires done+unowned plus immutable journal and origin integration proof (#2574)",
+          "reviewed_code_fingerprint": "8dc32e9b7e0593729b082d94e852c3ade934a1e07db39d675ce118305b160ca6",
+          "reviewed_diff_fingerprint": "5f96c52d573d0a868249fb0c864903aff5578ce6b34d84460af3c434557e13db",
+          "spec_material_hash": "c9b73836cf385c4f663a2349e4c8ede18fb0d4d139650eca296fca4adf74f215"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Solve #2574: allow autonomous non-spoofing historical reconciliation of unverified merged sibling TODOs",
@@ -1250,7 +1299,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797677323Z"
+      "updated_at": "1797678492Z"
     },
     "trajectory": {
       "active_boundaries": [
