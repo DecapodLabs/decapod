@@ -1188,6 +1188,11 @@
       "id": "chk-darkmatter-tagline-docs",
       "summary": "Roll out Darkmatter tagline 'Know your software.' and 'Explore a codebase in Darkmatter' CTA in docs/book/src/index.md and docs/book/src/custom.css, and update living specs.",
       "input_digest": "sha256:86b186c72ce735d142fca613666fb6cbb6ef4e4d5b580bcc2fe34aef7203e0e3"
+    },
+    {
+      "id": "chk-darkmatter-tagline-docs-spec-reviews",
+      "summary": "Bind canonical spec reviews for Darkmatter tagline documentation rollout.",
+      "input_digest": "sha256:5926400901b195d868c4011394baefa448356503bc151d62f21d3cb6268abcc7"
     }
   ],
   "intents": {
@@ -1227,6 +1232,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documentation landing page copy and CSS styling update only; no architectural or runtime component changes.",
+          "reviewed_code_fingerprint": "576f8a635b404b9a8cab9643c02b6549d35027b1366f57f2bc787400cbfe264c",
+          "reviewed_diff_fingerprint": "94cbb4872a8dc1e21c3cbf9ca08d8c16dc01b1d38195d92b54df35236883200a",
+          "spec_material_hash": "5a8ae4b6634508acb47c576f31103bc1c30d625c9f5e6f7b472bda79024dca14"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented Darkmatter landing card two-line tagline lockup and 'Explore a codebase in Darkmatter' web CTA in docs/book/src/index.md and docs/book/src/custom.css.",
+          "reviewed_code_fingerprint": "576f8a635b404b9a8cab9643c02b6549d35027b1366f57f2bc787400cbfe264c",
+          "reviewed_diff_fingerprint": "94cbb4872a8dc1e21c3cbf9ca08d8c16dc01b1d38195d92b54df35236883200a",
+          "spec_material_hash": "d941f988b747d24a8533e2da3b76b0dad7a368a8c01918b6871fe6754b7011c2"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No deployment, build pipeline, or operational changes.",
+          "reviewed_code_fingerprint": "576f8a635b404b9a8cab9643c02b6549d35027b1366f57f2bc787400cbfe264c",
+          "reviewed_diff_fingerprint": "94cbb4872a8dc1e21c3cbf9ca08d8c16dc01b1d38195d92b54df35236883200a",
+          "spec_material_hash": "8dacd61c2fd7f2038c91676c6e0731e830b01da2a5cb3bb90a82f0872b398b82"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "No authentication, authorization, or security boundary changes.",
+          "reviewed_code_fingerprint": "576f8a635b404b9a8cab9643c02b6549d35027b1366f57f2bc787400cbfe264c",
+          "reviewed_diff_fingerprint": "94cbb4872a8dc1e21c3cbf9ca08d8c16dc01b1d38195d92b54df35236883200a",
+          "spec_material_hash": "c9b73836cf385c4f663a2349e4c8ede18fb0d4d139650eca296fca4adf74f215"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Roll out Darkmatter tagline 'Know your software.' in Decapod docs atop #2569 (decapodlabs.github.io#259)",
@@ -1235,7 +1274,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797679498Z"
+      "updated_at": "1797679524Z"
     },
     "trajectory": {
       "active_boundaries": [
