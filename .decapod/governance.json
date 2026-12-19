@@ -1188,6 +1188,11 @@
       "id": "cp-2574-verify-historical-tests",
       "summary": "Add unit test for cross-agent historical completion actor policy on done unowned tasks (#2574)",
       "input_digest": "sha256:b540479e9adf0d54be7f23fc6c12b3260a734fa37a88849b71d75a681d1b004c"
+    },
+    {
+      "id": "cp-2574-spec-intent",
+      "summary": "Document #2574 autonomous cross-agent historical reconciliation intent",
+      "input_digest": "sha256:9895b71ed95c8bfae06ca879f0d6e51423ffa0b96cde9d4a031113390c225001"
     }
   ],
   "intents": {

@@ -1,3 +1,10 @@
+## Autonomous Cross-Agent Historical Reconciliation for Merged Done Unowned Sibling TODOs (#2574)
+
+Eliminates the multi-agent deadlock where an already-`done`, merged, unowned (`assigned_to` empty) sibling TODO lacking its final `verification_proof` receipt blocks every other `basic`-trust agent in the same repository from completing `decapod validate` without spoofing another agent's `DECAPOD_AGENT_ID` or forcing a human to run manual CLI remediation:
+
+- **Strict active-custody preservation (`src/decapod/plugins/verify.rs`)**: Keeps `VALIDATION_HISTORY_OWNER_MISMATCH` enforced unconditionally whenever a task is `open`, `in_progress`, or actively owned (`assigned_to` non-empty) so no agent can hijack or close another agent's active task.
+- **Safe cross-agent historical reconciliation (`historical_completion_actor_allowed`)**: Permits a `basic`-trust agent acting under its own identity to reconcile historical completion (`decapod todo done --id <id> --validated --commit <sha>`) strictly when `target.status == "done"` and `target.assigned_to` is empty/absent, while continuing to enforce immutable task-journal replay (`task_journal::check_validation_binding`), candidate integration into `origin/<base>` (`proof.verify_integration`), and zero contract drift.
+
 ## CI `musl-publication` 40-Minute Timeout Step-2 Activation (#2487)
 
 Activates the Step-2 workflow transition admitted by `decapod v0.196.0` (`MUSL_TIMEOUT_WORKFLOW_DIGEST` in `src/decapod/core/readiness_profile.rs`):
