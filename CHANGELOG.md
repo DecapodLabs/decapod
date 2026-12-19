@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.196.2](https://github.com/DecapodLabs/decapod/compare/v0.196.1...v0.196.2) - 2026-12-19
+
+### Other
+
+- synchronize with origin/master (v0.196.1 #2573)
+
 ## [0.196.1](https://github.com/DecapodLabs/decapod/compare/v0.196.0...v0.196.1) - 2026-12-19
 
 ### Fixed
