@@ -1,3 +1,10 @@
+## Darkmatter Tagline Rollout (`decapodlabs.github.io#259`)
+
+Aligns Decapod's user-facing documentation landing surface (`docs/book/src/index.md` and `docs/book/src/custom.css`) with the canonical Darkmatter tagline cataloged in `DecapodLabs/decapodlabs.github.io#259`:
+
+- **Two-line product lockup & exact copy**: Sets the Darkmatter offering card heading in `docs/book/src/index.md` to two lines (`Darkmatter` / `Know your software.`, preserving sentence case and trailing period) with dedicated `.decapod-offering-tagline` typography in `docs/book/src/custom.css`.
+- **Actionable web CTA**: Pairs the tagline with the concrete action `Explore a codebase in Darkmatter` linking to `https://decapodlabs.ai/darkmatter/` without modifying Decapod CLI, RPC, or runtime semantics.
+
 ## Pre-Commit Working-State Evidence Applicability and Cross-Session Operation Identity (#2526)
 
 Qualifies and hardens Decapod's existing pre-commit working-state observation, completion-evidence, and mediated action-reconciliation contracts without introducing a second runtime, host hook, or parallel evidence store:
