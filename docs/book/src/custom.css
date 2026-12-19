@@ -1381,6 +1381,15 @@ a {
   line-height: 1.2;
 }
 
+.decapod-offering-tagline {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  opacity: 0.78;
+}
+
 .decapod-offering-badge {
   display: inline-flex;
   align-items: center;

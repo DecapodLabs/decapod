@@ -1,3 +1,10 @@
+## Darkmatter Tagline Rollout (`decapodlabs.github.io#259`)
+
+Aligns Decapod's user-facing documentation landing surface (`docs/book/src/index.md` and `docs/book/src/custom.css`) with the canonical Darkmatter tagline cataloged in `DecapodLabs/decapodlabs.github.io#259`:
+
+- **Two-line product lockup & exact copy**: Sets the Darkmatter offering card heading in `docs/book/src/index.md` to two lines (`Darkmatter` / `Know your software.`, preserving sentence case and trailing period) with dedicated `.decapod-offering-tagline` typography in `docs/book/src/custom.css`.
+- **Actionable web CTA**: Pairs the tagline with the concrete action `Explore a codebase in Darkmatter` linking to `https://decapodlabs.ai/darkmatter/` without modifying Decapod CLI, RPC, or runtime semantics.
+
 ## Autonomous Cross-Agent Historical Reconciliation for Merged Done Unowned Sibling TODOs (#2574)
 
 Eliminates the multi-agent deadlock where an already-`done`, merged, unowned (`assigned_to` empty) sibling TODO lacking its final `verification_proof` receipt blocks every other `basic`-trust agent in the same repository from completing `decapod validate` without spoofing another agent's `DECAPOD_AGENT_ID` or forcing a human to run manual CLI remediation:
@@ -1865,7 +1872,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8dc32e9b7e0593729b082d94e852c3ade934a1e07db39d675ce118305b160ca6`
+- Repository signal fingerprint: `92bc346c1fd8acf9c6de3b687b899ecee22248ce705bb3884ac64d9b9ecea938`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (358 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,3 +1,7 @@
+## Darkmatter Documentation Landing Surface (`decapodlabs.github.io#259`)
+
+- **`docs/book/src/index.md` & `docs/book/src/custom.css`**: Renders the Darkmatter offering card heading as a two-line lockup (`Darkmatter` followed by `<span class="decapod-offering-tagline">Know your software.</span>`) and pairs it with the secondary web CTA `Explore a codebase in Darkmatter` (`https://decapodlabs.ai/darkmatter/`). No CLI, RPC, schema, or runtime contract changes.
+
 ## Historical Completion Actor Policy Contract (#2574)
 
 - **`decapod todo done --id <task-id> --validated --commit <sha>` (`src/decapod/plugins/verify.rs::historical_completion_actor_allowed`)**: Preserves `VALIDATION_HISTORY_OWNER_MISMATCH` for all non-owner callers when a task is `open`, `in_progress`, or actively assigned (`assigned_to` non-empty). When `target.status == "done"` and `target.assigned_to` is empty/absent, any authenticated `basic`-trust agent acting under its own `DECAPOD_AGENT_ID` may complete historical proof reconciliation provided `task_journal::check_validation_binding` and `proof.verify_integration(repo_root)` succeed against the immutable accepted history.
@@ -3578,7 +3582,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8dc32e9b7e0593729b082d94e852c3ade934a1e07db39d675ce118305b160ca6`
+- Repository signal fingerprint: `92bc346c1fd8acf9c6de3b687b899ecee22248ce705bb3884ac64d9b9ecea938`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (358 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
