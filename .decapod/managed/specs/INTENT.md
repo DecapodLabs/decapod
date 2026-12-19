@@ -1,3 +1,10 @@
+## Darkmatter Tagline Rollout (`decapodlabs.github.io#259`)
+
+Aligns Decapod's user-facing documentation landing surface (`docs/book/src/index.md` and `docs/book/src/custom.css`) with the canonical Darkmatter tagline cataloged in `DecapodLabs/decapodlabs.github.io#259`:
+
+- **Two-line product lockup & exact copy**: Sets the Darkmatter offering card heading in `docs/book/src/index.md` to two lines (`Darkmatter` / `Know your software.`, preserving sentence case and trailing period) with dedicated `.decapod-offering-tagline` typography in `docs/book/src/custom.css`.
+- **Actionable web CTA**: Pairs the tagline with the concrete action `Explore a codebase in Darkmatter` linking to `https://decapodlabs.ai/darkmatter/` without modifying Decapod CLI, RPC, or runtime semantics.
+
 ## CI `musl-publication` 40-Minute Timeout Step-2 Activation (#2487)
 
 Activates the Step-2 workflow transition admitted by `decapod v0.196.0` (`MUSL_TIMEOUT_WORKFLOW_DIGEST` in `src/decapod/core/readiness_profile.rs`):

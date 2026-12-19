@@ -1,3 +1,7 @@
+## Darkmatter Documentation Landing Surface (`decapodlabs.github.io#259`)
+
+- **`docs/book/src/index.md` & `docs/book/src/custom.css`**: Renders the Darkmatter offering card heading as a two-line lockup (`Darkmatter` followed by `<span class="decapod-offering-tagline">Know your software.</span>`) and pairs it with the secondary web CTA `Explore a codebase in Darkmatter` (`https://decapodlabs.ai/darkmatter/`). No CLI, RPC, schema, or runtime contract changes.
+
 ## Working-State Evidence Applicability and Cross-Session Reconciliation Contracts (#2526)
 
 - **`completion_evidence::WorkingTreeEntry` & `capture_working_tree_entries` (`src/decapod/core/completion_evidence.rs`)**: Additively extends `WorkingTreeEntry` with optional `#[serde(default, skip_serializing_if = "Option::is_none")]` fields `git_status` (exact two-character porcelain XY code) and `index_sha256` (SHA-256 of the staged Git index blob when index status differs from `' '` and `'?'`), preserving compatibility with prior serialized records while binding staged and unstaged state distinctly.

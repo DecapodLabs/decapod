@@ -63,7 +63,7 @@
     </article>
     <article class="decapod-offering-card offering-cloud">
       <div class="decapod-offering-meta">
-        <h3>Darkmatter</h3>
+        <h3>Darkmatter<br><span class="decapod-offering-tagline">Know your software.</span></h3>
         <span class="decapod-offering-badge badge-cloud">Team Workspace · Hosted custody</span>
       </div>
       <p>Choose paid team sharing when several people and their agents need the same repository record. Darkmatter manages access for repositories using <code>backend = "darkmatter"</code>.</p>
@@ -73,7 +73,7 @@
       </ul>
       <div class="decapod-offering-actions">
         <a class="decapod-offering-action" href="reference/cloud-projects.html">Darkmatter project docs <span aria-hidden="true">→</span></a>
-        <a class="decapod-offering-action secondary" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">↗</span></a>
+        <a class="decapod-offering-action secondary" href="https://decapodlabs.ai/darkmatter/">Explore a codebase in Darkmatter <span aria-hidden="true">↗</span></a>
       </div>
     </article>
   </div>
