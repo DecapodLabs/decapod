@@ -1193,6 +1193,11 @@
       "id": "chk-darkmatter-tagline-docs-spec-reviews",
       "summary": "Bind canonical spec reviews for Darkmatter tagline documentation rollout.",
       "input_digest": "sha256:5926400901b195d868c4011394baefa448356503bc151d62f21d3cb6268abcc7"
+    },
+    {
+      "id": "chk-darkmatter-tagline-merge-2575",
+      "summary": "Merge origin/master (#2575) and refresh living specs.",
+      "input_digest": "sha256:6b529c1055952e09ff5d478a2ba221c9807e651fff9e680b68f37e6dd8cc8470"
     }
   ],
   "intents": {

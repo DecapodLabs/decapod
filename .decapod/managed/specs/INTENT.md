@@ -5,6 +5,13 @@ Aligns Decapod's user-facing documentation landing surface (`docs/book/src/index
 - **Two-line product lockup & exact copy**: Sets the Darkmatter offering card heading in `docs/book/src/index.md` to two lines (`Darkmatter` / `Know your software.`, preserving sentence case and trailing period) with dedicated `.decapod-offering-tagline` typography in `docs/book/src/custom.css`.
 - **Actionable web CTA**: Pairs the tagline with the concrete action `Explore a codebase in Darkmatter` linking to `https://decapodlabs.ai/darkmatter/` without modifying Decapod CLI, RPC, or runtime semantics.
 
+## Autonomous Cross-Agent Historical Reconciliation for Merged Done Unowned Sibling TODOs (#2574)
+
+Eliminates the multi-agent deadlock where an already-`done`, merged, unowned (`assigned_to` empty) sibling TODO lacking its final `verification_proof` receipt blocks every other `basic`-trust agent in the same repository from completing `decapod validate` without spoofing another agent's `DECAPOD_AGENT_ID` or forcing a human to run manual CLI remediation:
+
+- **Strict active-custody preservation (`src/decapod/plugins/verify.rs`)**: Keeps `VALIDATION_HISTORY_OWNER_MISMATCH` enforced unconditionally whenever a task is `open`, `in_progress`, or actively owned (`assigned_to` non-empty) so no agent can hijack or close another agent's active task.
+- **Safe cross-agent historical reconciliation (`historical_completion_actor_allowed`)**: Permits a `basic`-trust agent acting under its own identity to reconcile historical completion (`decapod todo done --id <id> --validated --commit <sha>`) strictly when `target.status == "done"` and `target.assigned_to` is empty/absent, while continuing to enforce immutable task-journal replay (`task_journal::check_validation_binding`), candidate integration into `origin/<base>` (`proof.verify_integration`), and zero contract drift.
+
 ## CI `musl-publication` 40-Minute Timeout Step-2 Activation (#2487)
 
 Activates the Step-2 workflow transition admitted by `decapod v0.196.0` (`MUSL_TIMEOUT_WORKFLOW_DIGEST` in `src/decapod/core/readiness_profile.rs`):
@@ -1865,7 +1872,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `576f8a635b404b9a8cab9643c02b6549d35027b1366f57f2bc787400cbfe264c`
+- Repository signal fingerprint: `8dc32e9b7e0593729b082d94e852c3ade934a1e07db39d675ce118305b160ca6`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (358 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
