@@ -1208,6 +1208,11 @@
       "id": "chk-darkmatter-tagline-merge-v1961",
       "summary": "Merge origin/master (v0.196.1 release #2573) and refresh living specs.",
       "input_digest": "sha256:3cfb26f51d883e400a0a46a590865805092b9e0e65eecb9022e651e69763010e"
+    },
+    {
+      "id": "chk-darkmatter-tagline-post-v1961-reviews",
+      "summary": "Re-bind canonical spec reviews after synchronizing with origin/master (v0.196.1).",
+      "input_digest": "sha256:4c9e7d2673cabfcbf27316dc6322e49712378ba057246b35b0bb71c1d00fbd83"
     }
   ],
   "intents": {
@@ -1252,32 +1257,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documentation landing page copy and CSS styling update only; no architectural or runtime component changes.",
-          "reviewed_code_fingerprint": "8dc32e9b7e0593729b082d94e852c3ade934a1e07db39d675ce118305b160ca6",
-          "reviewed_diff_fingerprint": "a0e35372d05ada811c3963743662efcc9ee9b650cf1453a1b9c71cb8a5d5d163",
+          "reviewed_code_fingerprint": "92bc346c1fd8acf9c6de3b687b899ecee22248ce705bb3884ac64d9b9ecea938",
+          "reviewed_diff_fingerprint": "f9d8899644d02cd973aef47ec54515b36ea5adb95254e79369d6decacfb0573f",
           "spec_material_hash": "18d31fa967d55753211e668915bc91029eb75fbc3f58bb2f242d151bf5349f26"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented Darkmatter landing card two-line tagline lockup and 'Explore a codebase in Darkmatter' web CTA in docs/book/src/index.md and docs/book/src/custom.css.",
-          "reviewed_code_fingerprint": "8dc32e9b7e0593729b082d94e852c3ade934a1e07db39d675ce118305b160ca6",
-          "reviewed_diff_fingerprint": "a0e35372d05ada811c3963743662efcc9ee9b650cf1453a1b9c71cb8a5d5d163",
+          "reviewed_code_fingerprint": "92bc346c1fd8acf9c6de3b687b899ecee22248ce705bb3884ac64d9b9ecea938",
+          "reviewed_diff_fingerprint": "f9d8899644d02cd973aef47ec54515b36ea5adb95254e79369d6decacfb0573f",
           "spec_material_hash": "ec9c852d961fe33fc9486396e280f95c21b2da4401c0e2180ae202552c2d8977"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No deployment, build pipeline, or operational changes.",
-          "reviewed_code_fingerprint": "8dc32e9b7e0593729b082d94e852c3ade934a1e07db39d675ce118305b160ca6",
-          "reviewed_diff_fingerprint": "a0e35372d05ada811c3963743662efcc9ee9b650cf1453a1b9c71cb8a5d5d163",
+          "reviewed_code_fingerprint": "92bc346c1fd8acf9c6de3b687b899ecee22248ce705bb3884ac64d9b9ecea938",
+          "reviewed_diff_fingerprint": "f9d8899644d02cd973aef47ec54515b36ea5adb95254e79369d6decacfb0573f",
           "spec_material_hash": "8dacd61c2fd7f2038c91676c6e0731e830b01da2a5cb3bb90a82f0872b398b82"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "No authentication, authorization, or security boundary changes.",
-          "reviewed_code_fingerprint": "8dc32e9b7e0593729b082d94e852c3ade934a1e07db39d675ce118305b160ca6",
-          "reviewed_diff_fingerprint": "a0e35372d05ada811c3963743662efcc9ee9b650cf1453a1b9c71cb8a5d5d163",
+          "reviewed_code_fingerprint": "92bc346c1fd8acf9c6de3b687b899ecee22248ce705bb3884ac64d9b9ecea938",
+          "reviewed_diff_fingerprint": "f9d8899644d02cd973aef47ec54515b36ea5adb95254e79369d6decacfb0573f",
           "spec_material_hash": "c9b73836cf385c4f663a2349e4c8ede18fb0d4d139650eca296fca4adf74f215"
         }
       ],
@@ -1289,7 +1294,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797680332Z"
+      "updated_at": "1797682532Z"
     },
     "trajectory": {
       "active_boundaries": [
