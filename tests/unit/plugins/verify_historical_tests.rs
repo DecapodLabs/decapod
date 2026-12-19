@@ -841,3 +841,61 @@ fn same_owner_reclaim_after_lease_expiry_completes_merged_task_2390() {
     let done = todo::get_task(&fixture.store.root, ID).unwrap().unwrap();
     assert_eq!(done.status, "done");
 }
+
+#[test]
+fn historical_completion_actor_policy_allows_done_unowned_reconcile_and_blocks_active_non_owner() {
+    let make_target = |status: &str, assigned_to: Option<&str>| VerifyTarget {
+        todo_id: "feat_01ma60aeh20z69es".to_string(),
+        revision: 3,
+        status: status.to_string(),
+        assigned_to: assigned_to.map(ToString::to_string),
+        proof_plan: None,
+        artifacts: None,
+        last_verified_at: None,
+        last_verified_status: None,
+        verification_policy_days: 90,
+    };
+
+    // Original owner is always permitted regardless of status.
+    assert!(historical_completion_actor_allowed(
+        Some(&make_target("in_progress", Some("agent-a"))),
+        "agent-a",
+        "agent-a",
+    ));
+
+    // Active (open / in_progress) tasks NEVER permit non-owner historical completion.
+    assert!(!historical_completion_actor_allowed(
+        Some(&make_target("open", None)),
+        "agent-a",
+        "agent-b",
+    ));
+    assert!(!historical_completion_actor_allowed(
+        Some(&make_target("in_progress", Some("agent-a"))),
+        "agent-a",
+        "agent-b",
+    ));
+
+    // Done tasks that still carry an active owner STILL reject non-owners.
+    assert!(!historical_completion_actor_allowed(
+        Some(&make_target("done", Some("agent-a"))),
+        "agent-a",
+        "agent-b",
+    ));
+
+    // Already-done, unowned sibling tasks permit non-spoofing cross-agent reconciliation (#2574).
+    assert!(historical_completion_actor_allowed(
+        Some(&make_target("done", None)),
+        "agent-a",
+        "agent-b",
+    ));
+    assert!(historical_completion_actor_allowed(
+        Some(&make_target("done", Some("   "))),
+        "agent-a",
+        "agent-b",
+    ));
+
+    // Missing inspected target fails closed for non-owners.
+    assert!(!historical_completion_actor_allowed(
+        None, "agent-a", "agent-b",
+    ));
+}

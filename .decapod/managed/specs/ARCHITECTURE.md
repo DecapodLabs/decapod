@@ -1,3 +1,9 @@
+## Cross-Agent Historical Completion Actor Policy Architecture (#2574)
+
+- **Target ownership projection (`src/decapod/plugins/verify.rs::VerifyTarget`)**: Carries `assigned_to: Option<String>` loaded from `tasks.assigned_to` in `load_targets` and re-verified under `ensure_target_unchanged` so historical completion checks evaluate live task custody rather than relying solely on the original validation binding assignee.
+- **Scoped actor admission (`src/decapod/plugins/verify.rs::historical_completion_actor_allowed`)**: Replaces the blanket `recorded_assignee == current_agent_id` comparison across all three historical completion gates (`prepare_historical_completion_for_task`, `execute_historical_completion_for_task`, and `resolve_historical_validation_proof`) with a strict predicate: exact assignee match is always required unless `target.status == "done"` and `target.assigned_to` is empty/absent. Immutable task-journal replay (`task_journal::check_validation_binding`), `proof.verify_integration(repo_root)`, and CAS revision checks remain unchanged.
+- **Unit & negative-control coverage (`tests/unit/plugins/verify_historical_tests.rs`, `tests/unit/plugins/verify_tests.rs`)**: `historical_completion_actor_policy_allows_done_unowned_reconcile_and_blocks_active_non_owner` verifies exact-owner admission, done+unowned cross-agent reconciliation, and fail-closed rejection for `open`, `in_progress`, owned `done`, and missing-target non-owner callers.
+
 ## Pre-Commit Working-State Binding and Cross-Session Reconciliation Architecture (#2526)
 
 - **Binary-safe working-tree and Git-index snapshot capture (`src/decapod/core/completion_evidence.rs`)**: Replaces `.trim()`-based porcelain output parsing with `git_output_raw` (preserving leading XY status spaces such as `" M path"`) and adds backward-compatible `WorkingTreeEntry.{git_status, index_sha256}` populated from staged Git index blobs (`git show :<path>`) alongside working-tree disk digests via `capture_working_tree_entries`. Staged-vs-unstaged (`MM`) divergences at unchanged `HEAD` immediately fail `verify_record` (`repository_state: fail`, never `current`).
@@ -2812,7 +2818,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `576f8a635b404b9a8cab9643c02b6549d35027b1366f57f2bc787400cbfe264c`
+- Repository signal fingerprint: `8dc32e9b7e0593729b082d94e852c3ade934a1e07db39d675ce118305b160ca6`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (358 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

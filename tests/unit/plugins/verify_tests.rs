@@ -499,6 +499,7 @@ fn diagnose_task_includes_todo_scoped_tmp_cleanup_when_ready_to_publish() {
         todo_id: "bugs_01m7r4tqkjg4a8nh".to_string(),
         revision: 3,
         status: "open".to_string(),
+        assigned_to: None,
         proof_plan: None,
         artifacts: Some(artifacts.to_string()),
         last_verified_at: Some("1795033000Z".to_string()),

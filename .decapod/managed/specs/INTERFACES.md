@@ -1,3 +1,7 @@
+## Historical Completion Actor Policy Contract (#2574)
+
+- **`decapod todo done --id <task-id> --validated --commit <sha>` (`src/decapod/plugins/verify.rs::historical_completion_actor_allowed`)**: Preserves `VALIDATION_HISTORY_OWNER_MISMATCH` for all non-owner callers when a task is `open`, `in_progress`, or actively assigned (`assigned_to` non-empty). When `target.status == "done"` and `target.assigned_to` is empty/absent, any authenticated `basic`-trust agent acting under its own `DECAPOD_AGENT_ID` may complete historical proof reconciliation provided `task_journal::check_validation_binding` and `proof.verify_integration(repo_root)` succeed against the immutable accepted history.
+
 ## Working-State Evidence Applicability and Cross-Session Reconciliation Contracts (#2526)
 
 - **`completion_evidence::WorkingTreeEntry` & `capture_working_tree_entries` (`src/decapod/core/completion_evidence.rs`)**: Additively extends `WorkingTreeEntry` with optional `#[serde(default, skip_serializing_if = "Option::is_none")]` fields `git_status` (exact two-character porcelain XY code) and `index_sha256` (SHA-256 of the staged Git index blob when index status differs from `' '` and `'?'`), preserving compatibility with prior serialized records while binding staged and unstaged state distinctly.
@@ -3574,7 +3578,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `576f8a635b404b9a8cab9643c02b6549d35027b1366f57f2bc787400cbfe264c`
+- Repository signal fingerprint: `8dc32e9b7e0593729b082d94e852c3ade934a1e07db39d675ce118305b160ca6`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (358 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,8 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "f1b874ad06ca076b2b82c46312fb5b2c271777a0",
-    "release": "v0.196.0",
+    "accepted_commit": "eae23cbfc1cce536f58eabea9f0f56006a6d018c",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -140,6 +139,16 @@
       "claim:claim-merge-train-28prs": {
         "falsifier": "Any checkpoint verification failure, compile/lint regression, or failed check in decapod validate against origin/master.",
         "statement": "All 28 consolidated PR branches (#2409-#2442) integrate cleanly onto origin/master (a6bb6d397), preserve complete checkpoint history, compile/lint cleanly, and pass full decapod validate together.",
+        "status": "open"
+      },
+      "claim:claim-musl-40m-step2-2487": {
+        "falsifier": "Any required check changes, musl-publication fails or cancels, or decapod validate under v0.196.0 rejects the workflow digest or inventory.",
+        "proof_refs": [
+          "decapod validate",
+          "src/decapod/core/readiness_profile/tests.rs::musl_timeout_workflow_admits_only_the_reviewed_patch_and_preserves_checks",
+          "tests/source_ci_profile_policy.rs"
+        ],
+        "statement": "Activating tests/fixtures/ci_musl_timeout_2487.patch in .github/workflows/ci.yml raises musl-publication timeout-minutes from 20 to 40 (sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6) and reconciles reviewed_sources_digest without altering any required checks, matrices, triggers, or custody uploads under Decapod v0.196.0.",
         "status": "open"
       },
       "claim:claim-step2-wave1-workflows": {
@@ -1160,43 +1169,59 @@
     }
   },
   "change": {
-    "id": "change_01MA5SAS7QVC7G46GA8DNZ48MM",
-    "base_commit": "f1b874ad06ca076b2b82c46312fb5b2c271777a0",
+    "id": "change_01MA6YJV8NDJY6NVRNPBVCHW5R",
+    "base_commit": "eae23cbfc1cce536f58eabea9f0f56006a6d018c",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-musl-40m-step2-2487": {
-      "statement": "Activating tests/fixtures/ci_musl_timeout_2487.patch in .github/workflows/ci.yml raises musl-publication timeout-minutes from 20 to 40 (sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6) and reconciles reviewed_sources_digest without altering any required checks, matrices, triggers, or custody uploads under Decapod v0.196.0.",
-      "falsifier": "Any required check changes, musl-publication fails or cancels, or decapod validate under v0.196.0 rejects the workflow digest or inventory.",
+    "claim:done-unowned-historical-reconcile-2574": {
+      "statement": "Cross-agent historical completion reconciliation is permitted strictly for done unowned tasks while active or owned tasks still fail closed with VALIDATION_HISTORY_OWNER_MISMATCH",
+      "falsifier": "A non-owner caller reconciles an open, in_progress, or actively owned task, or a basic-trust agent is blocked by VALIDATION_HISTORY_OWNER_MISMATCH when reconciling an already-done unowned merged task",
       "status": "open",
       "proof_refs": [
-        "decapod validate",
-        "src/decapod/core/readiness_profile/tests.rs::musl_timeout_workflow_admits_only_the_reviewed_patch_and_preserves_checks",
-        "tests/source_ci_profile_policy.rs"
+        "tests/unit/plugins/verify_historical_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-musl-40m-step2-2487",
-      "summary": "Activate Step-2 #2487 musl-publication 40m timeout in .github/workflows/ci.yml (sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6), reconcile proof.required_profile.reviewed_sources_digest in .decapod/config.toml, and update INTENT.md and OPERATIONS.md with v0.196.0 specs.refresh.",
-      "input_digest": "sha256:f5557f19b3374966d8644051e2224dffc56a2a0243d48c938402e0fa5e0a185b",
-      "proof_refs": [
-        "git apply tests/fixtures/ci_musl_timeout_2487.patch (exact MUSL_TIMEOUT_WORKFLOW_DIGEST match)",
-        "reviewed_sources_digest sha256:521f5846f263ab73eda76498b58d4c48ad06838035a2a7d31f2df9619435bf83"
-      ]
+      "id": "chk-2574-verify-rs",
+      "summary": "Allow cross-agent historical reconciliation for done unowned integrated sibling TODOs in verify.rs (#2574)",
+      "input_digest": "sha256:56f9f65852dfb45f32f951b4fdd71306ee86546d864f3c9d8d8384e8fbb756ea"
     },
     {
-      "id": "cp-bind-spec-reviews-2487-step2",
-      "summary": "Bind canonical living-spec reviews for #2487 Step-2 activation under v0.196.0.",
-      "input_digest": "sha256:da5988da3e43e7ab6fabfb42d06e1a740f53a40db8b2183e3193582f1050a68c",
-      "proof_refs": [
-        "review-spec bound for OPERATIONS.md (updated), ARCHITECTURE.md, INTERFACES.md, SECURITY.md"
-      ]
+      "id": "cp-2574-verify-tests",
+      "summary": "Add assigned_to field to VerifyTarget fixture in verify_tests.rs (#2574)",
+      "input_digest": "sha256:c2eb73b1a0d28a9518916ad842b12bcf94e2d2fbc5ef3e4720624864e88f7484"
+    },
+    {
+      "id": "cp-2574-verify-historical-tests",
+      "summary": "Add unit test for cross-agent historical completion actor policy on done unowned tasks (#2574)",
+      "input_digest": "sha256:b540479e9adf0d54be7f23fc6c12b3260a734fa37a88849b71d75a681d1b004c"
+    },
+    {
+      "id": "cp-2574-spec-intent",
+      "summary": "Document #2574 autonomous cross-agent historical reconciliation intent",
+      "input_digest": "sha256:9895b71ed95c8bfae06ca879f0d6e51423ffa0b96cde9d4a031113390c225001"
+    },
+    {
+      "id": "cp-2574-spec-architecture",
+      "summary": "Document #2574 VerifyTarget and historical_completion_actor_allowed architecture",
+      "input_digest": "sha256:bebc5f3248d9f9daa9b653df26c441b2e1cf0bde05e28aa74252061cc97af926"
+    },
+    {
+      "id": "cp-2574-spec-interfaces",
+      "summary": "Document #2574 historical completion actor policy interface contract",
+      "input_digest": "sha256:d0fd3e000c5070c9ae6e3878128192d65dec4e92721b7d36a8b5bcef878dbeb1"
+    },
+    {
+      "id": "cp-2574-specs-refresh",
+      "summary": "Refresh managed spec projections, manifest, claim, and canonical spec reviews (#2574)",
+      "input_digest": "sha256:abe3160f7a3423d605be990a283ffc959ed5ea11cb4684242bc716ed090967de"
     }
   ],
   "intents": {
-    "intent:change_01MA5SAS7QVC7G46GA8DNZ48MM": {
+    "intent:change_01MA6YJV8NDJY6NVRNPBVCHW5R": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1206,14 +1231,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA5SAS7QVC7G46GA8DNZ48MM",
+      "id": "intent:change_01MA6YJV8NDJY6NVRNPBVCHW5R",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Activate Step-2 #2487 musl-publication 40m timeout in ci.yml under v0.196.0",
-      "refined_intent": "Activate Step-2 #2487 musl-publication 40m timeout in ci.yml under v0.196.0",
+      "raw_intent": "Solve #2574: allow autonomous non-spoofing historical reconciliation of unverified merged sibling TODOs",
+      "refined_intent": "Solve #2574: allow autonomous non-spoofing historical reconciliation of unverified merged sibling TODOs",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1226,7 +1251,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Activate Step-2 #2487 musl-publication 40m timeout in ci.yml under v0.196.0",
+      "intent": "Solve #2574: allow autonomous non-spoofing historical reconciliation of unverified merged sibling TODOs",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1234,139 +1259,91 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "CI timeout increase in .github/workflows/ci.yml does not change system architecture; Step-1 controller digest admission in readiness_profile.rs is already documented.",
-          "reviewed_code_fingerprint": "576f8a635b404b9a8cab9643c02b6549d35027b1366f57f2bc787400cbfe264c",
-          "reviewed_diff_fingerprint": "0a46c5b5d0b6901ee3ae6a238874553895a914935aba8dfd1451b2a38394cb62",
-          "spec_material_hash": "5a8ae4b6634508acb47c576f31103bc1c30d625c9f5e6f7b472bda79024dca14"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No CLI, RPC, schema, or Rust public API interfaces changed; only musl-publication timeout-minutes in ci.yml and reviewed_sources_digest in config.toml.",
-          "reviewed_code_fingerprint": "576f8a635b404b9a8cab9643c02b6549d35027b1366f57f2bc787400cbfe264c",
-          "reviewed_diff_fingerprint": "0a46c5b5d0b6901ee3ae6a238874553895a914935aba8dfd1451b2a38394cb62",
-          "spec_material_hash": "44e244dd8bb0c2249d260fc0036a6de632b1d61d71b2460d9d60557fd0550a92"
+          "reason": "Documented VerifyTarget.assigned_to and historical_completion_actor_allowed (#2574)",
+          "reviewed_code_fingerprint": "8dc32e9b7e0593729b082d94e852c3ade934a1e07db39d675ce118305b160ca6",
+          "reviewed_diff_fingerprint": "5f96c52d573d0a868249fb0c864903aff5578ce6b34d84460af3c434557e13db",
+          "spec_material_hash": "18d31fa967d55753211e668915bc91029eb75fbc3f58bb2f242d151bf5349f26"
         },
         {
           "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented cross-agent historical reconciliation contract for done unowned tasks (#2574)",
+          "reviewed_code_fingerprint": "8dc32e9b7e0593729b082d94e852c3ade934a1e07db39d675ce118305b160ca6",
+          "reviewed_diff_fingerprint": "5f96c52d573d0a868249fb0c864903aff5578ce6b34d84460af3c434557e13db",
+          "spec_material_hash": "d181aadc852aaf0dc0015a9f519db1de76577144453e349eec26b8bcc920813d"
+        },
+        {
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated #2487 section to reflect live Step-2 activation of 40m musl-publication timeout under v0.196.0.",
-          "reviewed_code_fingerprint": "576f8a635b404b9a8cab9643c02b6549d35027b1366f57f2bc787400cbfe264c",
-          "reviewed_diff_fingerprint": "0a46c5b5d0b6901ee3ae6a238874553895a914935aba8dfd1451b2a38394cb62",
+          "reason": "Operational remediation flows unchanged; basic-trust agents can now execute documented decapod todo done --validated --commit on done unowned sibling tasks without identity spoofing (#2574)",
+          "reviewed_code_fingerprint": "8dc32e9b7e0593729b082d94e852c3ade934a1e07db39d675ce118305b160ca6",
+          "reviewed_diff_fingerprint": "5f96c52d573d0a868249fb0c864903aff5578ce6b34d84460af3c434557e13db",
           "spec_material_hash": "8dacd61c2fd7f2038c91676c6e0731e830b01da2a5cb3bb90a82f0872b398b82"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security or custody boundaries weakened; all required checks, matrices, triggers, and custody uploads remain identical under reviewed MUSL_TIMEOUT_WORKFLOW_DIGEST.",
-          "reviewed_code_fingerprint": "576f8a635b404b9a8cab9643c02b6549d35027b1366f57f2bc787400cbfe264c",
-          "reviewed_diff_fingerprint": "0a46c5b5d0b6901ee3ae6a238874553895a914935aba8dfd1451b2a38394cb62",
+          "reason": "Strict VALIDATION_HISTORY_OWNER_MISMATCH remains enforced for all open, in_progress, and owned tasks; cross-agent reconciliation requires done+unowned plus immutable journal and origin integration proof (#2574)",
+          "reviewed_code_fingerprint": "8dc32e9b7e0593729b082d94e852c3ade934a1e07db39d675ce118305b160ca6",
+          "reviewed_diff_fingerprint": "5f96c52d573d0a868249fb0c864903aff5578ce6b34d84460af3c434557e13db",
           "spec_material_hash": "c9b73836cf385c4f663a2349e4c8ede18fb0d4d139650eca296fca4adf74f215"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Activate Step-2 #2487 musl-publication 40m timeout in ci.yml under v0.196.0",
+      "title": "Solve #2574: allow autonomous non-spoofing historical reconciliation of unverified merged sibling TODOs",
       "todo_ids": [
-        "cicd_01ma5rq6cbvzqzzc"
+        "cicd_01ma6xx0e2xjdpgr"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797638286Z"
+      "updated_at": "1797678492Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:1cbe88f1fb3aef5b657f9fc15e64555dad1e9d6bb6811d94d52a4e0754f6eef9",
-      "checks": [
-        {
-          "name": "ci-yml-digest-exact-match",
-          "status": "passed"
-        },
-        {
-          "name": "reviewed-sources-digest-reconciled",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:19394540373bcaf9fcf52dd74574807b0cb52e838082837cd22969da43f6c67d",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA5SAS7QVC7G46GA8DNZ48MM",
+            "intent_id": "intent:change_01MA6YJV8NDJY6NVRNPBVCHW5R",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA5SAS7QVC7G46GA8DNZ48MM",
+            "intent_id": "intent:change_01MA6YJV8NDJY6NVRNPBVCHW5R",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MA5SASDD7J9NHH4X8MW87RJT",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MA5SAS7QVC7G46GA8DNZ48MM",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MA5SASDD7J9NHH4X8MW87RJT": {
-            "evidence_only": true,
-            "id": "branch_01MA5SASDD7J9NHH4X8MW87RJT",
-            "intent_id": "intent:change_01MA5SAS7QVC7G46GA8DNZ48MM",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  ".github/workflows/ci.yml",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/OPERATIONS.md"
-                ],
-                "proof_refs": [
-                  "ci-yml-digest-exact-match",
-                  "reviewed-sources-digest-reconciled"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01MA5SAS7QVC7G46GA8DNZ48MM",
-      "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".github/workflows/ci.yml"
-      ],
+      "intent_id": "intent:change_01MA6YJV8NDJY6NVRNPBVCHW5R",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MA5SASDD7J9NHH4X8MW87RJT",
+      "run_id": "branch_01MA6YJVDKP8PHTW7GPE8BY38Y",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01ma5rq6cbvzqzzc",
+      "task_id": "cicd_01ma6xx0e2xjdpgr",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
