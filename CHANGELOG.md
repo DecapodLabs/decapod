@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.196.1](https://github.com/DecapodLabs/decapod/compare/v0.196.0...v0.196.1) - 2026-12-19
+
+### Other
+
+- *(musl)* activate Step-2 40m musl-publication timeout ([#2487](https://github.com/DecapodLabs/decapod/pull/2487))
+
 ## [0.196.0](https://github.com/DecapodLabs/decapod/compare/v0.195.0...v0.196.0) - 2026-12-18
 
 ### Added
