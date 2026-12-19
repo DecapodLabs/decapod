@@ -1198,6 +1198,11 @@
       "id": "cp-2574-spec-architecture",
       "summary": "Document #2574 VerifyTarget and historical_completion_actor_allowed architecture",
       "input_digest": "sha256:bebc5f3248d9f9daa9b653df26c441b2e1cf0bde05e28aa74252061cc97af926"
+    },
+    {
+      "id": "cp-2574-spec-interfaces",
+      "summary": "Document #2574 historical completion actor policy interface contract",
+      "input_digest": "sha256:d0fd3e000c5070c9ae6e3878128192d65dec4e92721b7d36a8b5bcef878dbeb1"
     }
   ],
   "intents": {
