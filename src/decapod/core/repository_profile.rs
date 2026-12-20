@@ -312,7 +312,10 @@ fn is_trivial_noop_executable(raw: &str) -> bool {
         .and_then(|name| name.to_str())
         .unwrap_or(raw.trim())
         .to_ascii_lowercase();
-    matches!(bare.as_str(), "" | "true" | ":" | "echo" | "printf" | "exit" | "noop")
+    matches!(
+        bare.as_str(),
+        "" | "true" | ":" | "echo" | "printf" | "exit" | "noop"
+    )
 }
 
 fn preserve_accepted_monotonic(
@@ -807,7 +810,10 @@ pub(crate) fn verify_non_weakening_proof_reconciliation_at_base(
     let accepted_table = parse_value(accepted_toml, "accepted")?;
     let candidate_table = parse_value(candidate_toml, "candidate")?;
 
-    let keys: BTreeSet<&String> = accepted_table.keys().chain(candidate_table.keys()).collect();
+    let keys: BTreeSet<&String> = accepted_table
+        .keys()
+        .chain(candidate_table.keys())
+        .collect();
     for key in keys {
         if key == "proof" {
             continue;
@@ -897,15 +903,15 @@ pub(crate) fn verify_non_weakening_proof_reconciliation_at_base(
             );
         }
     }
-    let digest = command_contract_digest(&candidate.commands, contract).map_err(|e| e.to_string())?;
+    let digest =
+        command_contract_digest(&candidate.commands, contract).map_err(|e| e.to_string())?;
     if digest != contract.reviewed_commands_digest {
         return Err(format!(
             "STALE_COMMAND_CONTRACT: candidate reviewed_commands_digest does not match its commands, executions and coverage (computed {digest})"
         ));
     }
-    let missing_legacy = base_context.map(|(root, base_sha)| {
-        missing_legacy_runner_commands(root, base_sha, &accepted.commands)
-    });
+    let missing_legacy = base_context
+        .map(|(root, base_sha)| missing_legacy_runner_commands(root, base_sha, &accepted.commands));
     match accepted.repository_contract.as_ref() {
         Some(accepted_contract) => preserve_accepted_monotonic(
             &candidate.commands,
@@ -915,7 +921,9 @@ pub(crate) fn verify_non_weakening_proof_reconciliation_at_base(
             None,
             missing_legacy.as_ref(),
         ),
-        None => preserve_legacy_accepted_commands(&accepted.commands, &candidate.commands, contract),
+        None => {
+            preserve_legacy_accepted_commands(&accepted.commands, &candidate.commands, contract)
+        }
     }
     .map_err(|e| e.to_string())?;
     Ok(format!(
@@ -1035,7 +1043,8 @@ pub(crate) fn has_active_policy_transition_approval(
 
 /// Schema of the single machine-readable decision request returned when a
 /// `repo.pr-readiness.v1` transition cannot be proven monotonic (#2594).
-pub const TRANSITION_DECISION_REQUEST_SCHEMA: &str = "decapod.policy-transition-decision-request.v1";
+pub const TRANSITION_DECISION_REQUEST_SCHEMA: &str =
+    "decapod.policy-transition-decision-request.v1";
 
 #[derive(Debug, Serialize)]
 struct TransitionDecisionRequest<'a> {
@@ -1079,8 +1088,8 @@ fn missing_legacy_runner_entries(
     };
     let mut missing = BTreeSet::new();
     for command in accepted_commands {
-        for token in std::iter::once(command.command.as_str())
-            .chain(command.args.iter().map(String::as_str))
+        for token in
+            std::iter::once(command.command.as_str()).chain(command.args.iter().map(String::as_str))
         {
             if !looks_like_path(token) {
                 continue;
@@ -1149,10 +1158,13 @@ fn independent_transition_approval(
         Ok(meta) if meta.is_file() && !meta.file_type().is_symlink() => {}
         _ => return false,
     }
-    if [checkout_root, main_root.as_path()].into_iter().any(|root| {
-        transition_approval::git_object(root, &["ls-files", "-z", "--", ".decapod/data"])
-            .map_or(true, |tracked| !tracked.is_empty())
-    }) {
+    if [checkout_root, main_root.as_path()]
+        .into_iter()
+        .any(|root| {
+            transition_approval::git_object(root, &["ls-files", "-z", "--", ".decapod/data"])
+                .map_or(true, |tracked| !tracked.is_empty())
+        })
+    {
         return false;
     }
     let Some(db_str) = db_path.to_str() else {
@@ -1179,13 +1191,17 @@ fn independent_transition_approval(
     drop(conn);
     let Ok(head_tree_oid) = transition_approval::git_rev_text(
         checkout_root,
-        &["rev-parse", "--verify", &format!("{candidate_head_sha}^{{tree}}")],
+        &[
+            "rev-parse",
+            "--verify",
+            &format!("{candidate_head_sha}^{{tree}}"),
+        ],
     ) else {
         return false;
     };
     for receipt in receipts
         .iter()
-        .filter(|r| active_ids.iter().any(|id| *id == r.approval_id))
+        .filter(|r| active_ids.contains(&r.approval_id))
     {
         let subject = &receipt.decision_subject;
         if subject.scope != POLICY_TRANSITION_SCOPE
@@ -1204,18 +1220,20 @@ fn independent_transition_approval(
             transition_id: transition_id.to_string(),
         };
         let verified = match receipt.authority_basis.as_str() {
-            "ed25519_signed_receipt" => receipt
-                .signed_envelope_json
-                .as_deref()
-                .is_some_and(|envelope| {
-                    transition_approval::verify_signed_transition_envelope(
-                        checkout_root,
-                        accepted_base_sha,
-                        transition_id,
-                        envelope.as_bytes(),
-                        false,
-                    )
-                }),
+            "ed25519_signed_receipt" => {
+                receipt
+                    .signed_envelope_json
+                    .as_deref()
+                    .is_some_and(|envelope| {
+                        transition_approval::verify_signed_transition_envelope(
+                            checkout_root,
+                            accepted_base_sha,
+                            transition_id,
+                            envelope.as_bytes(),
+                            false,
+                        )
+                    })
+            }
             "github_pr_review" => receipt
                 .github_pr_number
                 .zip(receipt.github_review_id)
@@ -1393,7 +1411,8 @@ pub(crate) fn verify_accepted_transition_mode(
                 ],
                 resume: "After the decision is consumed, rerun `decapod validate` on the unchanged candidate; any change to base, head, sources or commands produces a new transition_id and requires a new decision.",
             };
-            let json = serde_json::to_string(&request).map_err(|_| PlanningFailure::Serialization)?;
+            let json =
+                serde_json::to_string(&request).map_err(|_| PlanningFailure::Serialization)?;
             return Err(PlanningFailure::InvalidPlan(format!(
                 "{failure} POLICY_TRANSITION_DECISION_REQUIRED: {json}"
             )));

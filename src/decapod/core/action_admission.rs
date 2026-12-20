@@ -3247,7 +3247,8 @@ fn kernel_verified_config_reconciliation(
         .any(|p| p.trim().trim_start_matches("./") == PROJECT_CONFIG_REL)
     {
         return Err(
-            "owner explicitly lists .decapod/config.toml in [governance].protected_paths".to_string(),
+            "owner explicitly lists .decapod/config.toml in [governance].protected_paths"
+                .to_string(),
         );
     }
     let branch = crate::core::workspace::resolve_base_branch(canonical_root, None);

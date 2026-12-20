@@ -3012,7 +3012,13 @@ mod issue_2594_proof_repair {
         let mut stale = contract_for(&accepted_cmds);
         stale.reviewed_commands_digest = format!("sha256:{}", "0".repeat(64));
         check(
-            config_toml("maintainer", &accepted_cmds, &stale, REQUIRED_PROFILE, digest),
+            config_toml(
+                "maintainer",
+                &accepted_cmds,
+                &stale,
+                REQUIRED_PROFILE,
+                digest,
+            ),
             "STALE_COMMAND_CONTRACT",
         );
     }
@@ -3045,13 +3051,21 @@ mod issue_2594_proof_repair {
         fs::create_dir_all(root.join(".github/workflows")).unwrap();
         fs::write(root.join(WORKFLOW), "name: fixtures\non: [push]\n").unwrap();
         fs::create_dir_all(root.join(".decapod")).unwrap();
-        fs::write(root.join(".decapod/config.toml"), "schema_version = \"1.0.0\"\n").unwrap();
+        fs::write(
+            root.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n",
+        )
+        .unwrap();
         if include_legacy_runner {
             fs::create_dir_all(root.join("tests")).unwrap();
             fs::write(root.join("tests/run_fixtures.sh"), "echo legacy\n").unwrap();
         }
         if let Some(signers) = signers_on_base {
-            fs::write(root.join(".decapod/repository-policy-signers.json"), signers).unwrap();
+            fs::write(
+                root.join(".decapod/repository-policy-signers.json"),
+                signers,
+            )
+            .unwrap();
         }
         let base_sha = commit_all(root, "base");
         let base_digest = discover_source_inventory(root).unwrap().digest().unwrap();
@@ -3059,7 +3073,11 @@ mod issue_2594_proof_repair {
         fs::create_dir_all(root.join("scripts")).unwrap();
         fs::write(root.join("scripts/rust.sh"), "cargo test\n").unwrap();
         if let Some(signers) = signers_on_head {
-            fs::write(root.join(".decapod/repository-policy-signers.json"), signers).unwrap();
+            fs::write(
+                root.join(".decapod/repository-policy-signers.json"),
+                signers,
+            )
+            .unwrap();
         }
         let head_sha = commit_all(root, "candidate");
         let head_digest = discover_source_inventory(root).unwrap().digest().unwrap();
@@ -3128,7 +3146,12 @@ mod issue_2594_proof_repair {
         let rng = ring::rand::SystemRandom::new();
         let pkcs8 = ring::signature::Ed25519KeyPair::generate_pkcs8(&rng).unwrap();
         let kp = ring::signature::Ed25519KeyPair::from_pkcs8(pkcs8.as_ref()).unwrap();
-        let hex: String = kp.public_key().as_ref().iter().map(|b| format!("{b:02x}")).collect();
+        let hex: String = kp
+            .public_key()
+            .as_ref()
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
         let signers = serde_json::json!({
             "schema": "decapod.repository-policy-signers.v1",
             "keys": { "maintainer-1": hex },
@@ -3262,19 +3285,20 @@ mod issue_2594_proof_repair {
             },
         )
         .expect_err("trivial no-op replacement must fail closed");
-        assert!(
-            noop_err.to_string().contains("trivial no-op"),
-            "{noop_err}"
-        );
+        assert!(noop_err.to_string().contains("trivial no-op"), "{noop_err}");
     }
 
     #[test]
     fn verifier_replacement_without_decision_returns_one_machine_readable_request() {
         let f = verifier_replacement_fixture(true, None, None);
         for ci_local in [false, true] {
-            let err = run(&f, None, ci_local).expect_err("replacement of live verifier must not self-admit");
+            let err = run(&f, None, ci_local)
+                .expect_err("replacement of live verifier must not self-admit");
             let text = err.to_string();
-            assert!(text.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"), "{text}");
+            assert!(
+                text.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
+                "{text}"
+            );
             let (_, json) = text
                 .split_once("POLICY_TRANSITION_DECISION_REQUIRED: ")
                 .expect("decision request present");
@@ -3312,6 +3336,9 @@ mod issue_2594_proof_repair {
         let g = verifier_replacement_fixture(true, None, Some(&self_signers));
         let self_signed = sign(&self_kp, &transition_id(&g));
         let err = run(&g, Some(self_signed), true).expect_err("self-approval must fail");
-        assert!(err.to_string().contains("POLICY_TRANSITION_DECISION_REQUIRED"));
+        assert!(
+            err.to_string()
+                .contains("POLICY_TRANSITION_DECISION_REQUIRED")
+        );
     }
 }

@@ -1193,6 +1193,11 @@
       "id": "chk-2594-projections",
       "summary": "Refresh v0.196.2 release-bound projections (.manifest.json and Dockerfile.decapod)",
       "input_digest": "sha256:7d96eac8401e52145b1479d6cde3d29e365447831f14fb21cd98e34646743c15"
+    },
+    {
+      "id": "chk-2594-fmt-clippy-reviews",
+      "summary": "Fix clippy::manual_contains, apply cargo fmt, and bind canonical spec reviews for #2594",
+      "input_digest": "sha256:849737b9b51d1dca24e65744e4f267641a957e8a40e6181548ec6f6ba8d73f7f"
     }
   ],
   "intents": {
@@ -1232,6 +1237,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented #2594 proof command ordering, kernel-verified [proof] reconciliation writes, absent legacy runner migration, and POLICY_TRANSITION_DECISION_REQUIRED approval flow.",
+          "reviewed_code_fingerprint": "47e96b03c995b6d151a012045608362a78ef0d0e71df2df94a2668d072e88abe",
+          "reviewed_diff_fingerprint": "fa036dd4cc761f24ceed339ea44a621d3a507e2ba7462b776f732d32462a5269",
+          "spec_material_hash": "716764ff3a63b196229f6b856f50ea9d9c85d5fe1bdf315dd89fc21d5f8557cf"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "No CLI subcommand or RPC schema signatures changed; existing decapod action write, decapod validate, and decapod govern policy consume surfaces are reused.",
+          "reviewed_code_fingerprint": "47e96b03c995b6d151a012045608362a78ef0d0e71df2df94a2668d072e88abe",
+          "reviewed_diff_fingerprint": "fa036dd4cc761f24ceed339ea44a621d3a507e2ba7462b776f732d32462a5269",
+          "spec_material_hash": "ec9c852d961fe33fc9486396e280f95c21b2da4401c0e2180ae202552c2d8977"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No deployment, release pipeline, or operational runbook changes.",
+          "reviewed_code_fingerprint": "47e96b03c995b6d151a012045608362a78ef0d0e71df2df94a2668d072e88abe",
+          "reviewed_diff_fingerprint": "fa036dd4cc761f24ceed339ea44a621d3a507e2ba7462b776f732d32462a5269",
+          "spec_material_hash": "8dacd61c2fd7f2038c91676c6e0731e830b01da2a5cb3bb90a82f0872b398b82"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Security invariants remain fail-closed: non-[proof] config tables, explicit owner protected_paths, removed coverage, trivial no-ops, and unapproved live verifier replacements stay denied.",
+          "reviewed_code_fingerprint": "47e96b03c995b6d151a012045608362a78ef0d0e71df2df94a2668d072e88abe",
+          "reviewed_diff_fingerprint": "fa036dd4cc761f24ceed339ea44a621d3a507e2ba7462b776f732d32462a5269",
+          "spec_material_hash": "c9b73836cf385c4f663a2349e4c8ede18fb0d4d139650eca296fca4adf74f215"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Fix #2594: agent-owned proof repair stalls on protected config and unreachable verifier migration",
@@ -1240,7 +1279,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797739747Z"
+      "updated_at": "1797741247Z"
     },
     "trajectory": {
       "active_boundaries": [
