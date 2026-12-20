@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "4acafedaea1b16e848709f395bda58093d12c185",
+    "accepted_commit": "2d0c01194348cc3fbd308513ab255c1e787a2308",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -159,6 +159,14 @@
       "claim:claim-v0170-gha-only-publication": {
         "falsifier": "decapod validate --format json returns non-zero or publication_ready != true or exhausts GitHub quota",
         "statement": "Released Decapod v0.170.0 completes full GHA-only publication readiness validation with OfficialCli ETag/304 quota pacing and refreshed 0.170.0 surfaces",
+        "status": "open"
+      },
+      "claim:claim:2594-proof-repair-and-migration": {
+        "falsifier": "Non-lexicographic unique proof commands fail validation, non-weakening [proof] reconciliation fails action write with RequireScopedApproval, absent legacy runners block convergence, or removed coverage / trivial no-ops / stale / forged / self-signed approvals are admitted.",
+        "proof_refs": [
+          "tests/unit/core/repository_profile_tests.rs"
+        ],
+        "statement": "Agents can reconcile non-weakening repo.pr-readiness.v1 proof config through decapod action write, migrate absent legacy runners without requiring removed runtimes, and either converge or receive one machine-readable POLICY_TRANSITION_DECISION_REQUIRED request for live verifier replacement.",
         "status": "open"
       },
       "claim:claim:container-work-preservation": {
@@ -1169,44 +1177,19 @@
     }
   },
   "change": {
-    "id": "change_01MA8T55W1P3707AX76BJQ3BNK",
-    "base_commit": "4acafedaea1b16e848709f395bda58093d12c185",
+    "id": "change_01MA9YQG00VRYGS7E62Q4HCM37",
+    "base_commit": "2d0c01194348cc3fbd308513ab255c1e787a2308",
     "target_base": "origin/master"
-  },
-  "claims": {
-    "claim:2594-proof-repair-and-migration": {
-      "statement": "Agents can reconcile non-weakening repo.pr-readiness.v1 proof config through decapod action write, migrate absent legacy runners without requiring removed runtimes, and either converge or receive one machine-readable POLICY_TRANSITION_DECISION_REQUIRED request for live verifier replacement.",
-      "falsifier": "Non-lexicographic unique proof commands fail validation, non-weakening [proof] reconciliation fails action write with RequireScopedApproval, absent legacy runners block convergence, or removed coverage / trivial no-ops / stale / forged / self-signed approvals are admitted.",
-      "status": "open",
-      "proof_refs": [
-        "tests/unit/core/repository_profile_tests.rs"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "chk-2594",
-      "summary": "Fix #2594: allow non-lexicographic unique proof commands, kernel-admit non-weakening [proof] config reconciliation and absent legacy runner migration, and restore independently verified transition approval",
-      "input_digest": "sha256:7ca2da43d507df647d9db3d52ffe72284abc5794c64f800f6ae58cc91ad5d60a"
-    },
-    {
-      "id": "chk-2594-projections",
-      "summary": "Refresh v0.196.2 release-bound projections (.manifest.json and Dockerfile.decapod)",
-      "input_digest": "sha256:7d96eac8401e52145b1479d6cde3d29e365447831f14fb21cd98e34646743c15"
-    },
-    {
-      "id": "chk-2594-fmt-clippy-reviews",
-      "summary": "Fix clippy::manual_contains, apply cargo fmt, and bind canonical spec reviews for #2594",
-      "input_digest": "sha256:849737b9b51d1dca24e65744e4f267641a957e8a40e6181548ec6f6ba8d73f7f"
-    },
-    {
-      "id": "chk-2594-inline-noop",
-      "summary": "Reject inline shell no-ops (-c true / -c : / -c exit 0) when replacing absent legacy verifiers and re-bind canonical spec reviews (#2594)",
-      "input_digest": "sha256:bfee04ce3bcc386050f4bb549f5834925106d1ff1eb66521174e33786f7f3695"
+      "id": "chk_2601_2602",
+      "summary": "Implement instance-owned upgrade preservation (#2601) and external TOML config resolution (#2602)",
+      "input_digest": "sha256:a95b870f3f35b015770d2bc0ca3a44500fd8c3c7bf74f6a12203327d69caa165"
     }
   ],
   "intents": {
-    "intent:change_01MA8T55W1P3707AX76BJQ3BNK": {
+    "intent:change_01MA9YQG00VRYGS7E62Q4HCM37": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1216,174 +1199,76 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA8T55W1P3707AX76BJQ3BNK",
+      "id": "intent:change_01MA9YQG00VRYGS7E62Q4HCM37",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix #2594: agent-owned proof repair stalls on protected config and unreachable verifier migration",
-      "refined_intent": "Fix #2594: agent-owned proof repair stalls on protected config and unreachable verifier migration",
+      "raw_intent": "Preserve instance-owned paths across upgrades (#2601) and resolve declared external TOML config (#2602)",
+      "refined_intent": "Preserve instance-owned paths across upgrades (#2601) and resolve declared external TOML config (#2602)",
       "status": "refined",
       "updated_sequence": 3
     }
   },
   "sections": {
     "plan": {
-      "constraints": {
-        "file_touch_budget": null,
-        "forbidden_paths": []
-      },
-      "deferred_questions": [],
-      "human_questions": [],
-      "intent": "Fix #2594: agent-owned proof repair stalls on protected config and unreachable verifier migration",
-      "phases": [],
+      "constraints": {},
+      "intent": "Preserve instance-owned paths across upgrades (#2601) and resolve declared external TOML config (#2602)",
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2594 proof command ordering, kernel-verified [proof] reconciliation writes, absent legacy runner migration (including inline no-op rejection), and POLICY_TRANSITION_DECISION_REQUIRED approval flow.",
-          "reviewed_code_fingerprint": "a8971006a2cbd1e20a27df45fe49c054ccca98e57b8797416ef75b806de407f4",
-          "reviewed_diff_fingerprint": "5f2b2564c18242d9b2942d786eb40be10059d302e2753ad2d79bd835968b5898",
-          "spec_material_hash": "716764ff3a63b196229f6b856f50ea9d9c85d5fe1bdf315dd89fc21d5f8557cf"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No CLI subcommand or RPC schema signatures changed; existing decapod action write, decapod validate, and decapod govern policy consume surfaces are reused.",
-          "reviewed_code_fingerprint": "a8971006a2cbd1e20a27df45fe49c054ccca98e57b8797416ef75b806de407f4",
-          "reviewed_diff_fingerprint": "5f2b2564c18242d9b2942d786eb40be10059d302e2753ad2d79bd835968b5898",
-          "spec_material_hash": "ec9c852d961fe33fc9486396e280f95c21b2da4401c0e2180ae202552c2d8977"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment, release pipeline, or operational runbook changes.",
-          "reviewed_code_fingerprint": "a8971006a2cbd1e20a27df45fe49c054ccca98e57b8797416ef75b806de407f4",
-          "reviewed_diff_fingerprint": "5f2b2564c18242d9b2942d786eb40be10059d302e2753ad2d79bd835968b5898",
-          "spec_material_hash": "8dacd61c2fd7f2038c91676c6e0731e830b01da2a5cb3bb90a82f0872b398b82"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security invariants remain fail-closed: non-[proof] config tables, explicit owner protected_paths, removed coverage, trivial no-op executables and inline shell no-ops, and unapproved live verifier replacements stay denied.",
-          "reviewed_code_fingerprint": "a8971006a2cbd1e20a27df45fe49c054ccca98e57b8797416ef75b806de407f4",
-          "reviewed_diff_fingerprint": "5f2b2564c18242d9b2942d786eb40be10059d302e2753ad2d79bd835968b5898",
-          "spec_material_hash": "c9b73836cf385c4f663a2349e4c8ede18fb0d4d139650eca296fca4adf74f215"
-        }
-      ],
-      "state": "APPROVED",
-      "stop_conditions": [],
-      "title": "Fix #2594: agent-owned proof repair stalls on protected config and unreachable verifier migration",
+      "state": "DRAFT",
+      "title": "Preserve instance-owned paths across upgrades (#2601) and resolve declared external TOML config (#2602)",
       "todo_ids": [
-        "bugs_01ma8pk25b4dxf5h"
+        "code_01ma9y6hnw58sr30"
       ],
-      "unknowns": [],
-      "unresolved_contradictions": [],
-      "updated_at": "1797742923Z"
+      "updated_at": "1797778030Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:c247821c7f5dd68b0681e837e3c1c44ef78b3586de06a0096ea582c85a1f8c88",
-      "checks": [
-        {
-          "name": "cargo test --lib -- issue_2594_proof_repair",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:d1caeb6d3feefb56af21d17a08949a67789ac22d4e8a9243ca0008394eee5f5f",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA8T55W1P3707AX76BJQ3BNK",
+            "intent_id": "intent:change_01MA9YQG00VRYGS7E62Q4HCM37",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA8T55W1P3707AX76BJQ3BNK",
+            "intent_id": "intent:change_01MA9YQG00VRYGS7E62Q4HCM37",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MA8T561TCBQSAT4HE90E6JMY",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MA8T55W1P3707AX76BJQ3BNK",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MA8T561TCBQSAT4HE90E6JMY": {
-            "evidence_only": true,
-            "id": "branch_01MA8T561TCBQSAT4HE90E6JMY",
-            "intent_id": "intent:change_01MA8T55W1P3707AX76BJQ3BNK",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/core/readiness_profile.rs",
-                  "src/decapod/core/repository_profile.rs",
-                  "src/decapod/core/repository_policy_approval.rs",
-                  "src/decapod/core/action_admission.rs",
-                  "tests/unit/core/repository_profile_tests.rs",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  "docs/agent/config-schema.md",
-                  "docs/agent/error-recovery.md",
-                  "docs/agent/repository-readiness.md"
-                ],
-                "proof_refs": [
-                  "cargo test --lib -- issue_2594_proof_repair"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01MA8T55W1P3707AX76BJQ3BNK",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        "docs/agent/config-schema.md",
-        "docs/agent/error-recovery.md",
-        "docs/agent/repository-readiness.md",
-        "src/decapod/core/action_admission.rs",
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/repository_policy_approval.rs",
-        "src/decapod/core/repository_profile.rs",
-        "src/decapod/core/validate.rs",
-        "tests/unit/core/repository_profile_tests.rs"
-      ],
+      "intent_id": "intent:change_01MA9YQG00VRYGS7E62Q4HCM37",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MA8T561TCBQSAT4HE90E6JMY",
+      "run_id": "branch_01MA9YQG6JVX5MN3R75AJD1KPZ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01ma8pk25b4dxf5h",
+      "task_id": "code_01ma9y6hnw58sr30",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

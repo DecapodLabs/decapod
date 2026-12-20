@@ -671,6 +671,56 @@ pub struct ConfigEffectiveParams {
     pub now_epoch: Option<i64>,
 }
 
+/// Parameters for `config.external` (#2602).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ConfigExternalParams {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub namespace: Option<String>,
+    #[serde(default)]
+    pub include_values: bool,
+    #[serde(default)]
+    pub redact_sensitive: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rev: Option<String>,
+}
+
+/// Parameters for `config.preservation` (#2601).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ConfigPreservationParams {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rev: Option<String>,
+}
+
+/// Parameters for `upgrade.plan` (#2601).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct UpgradePlanParams {
+    pub base: String,
+    pub upstream: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub branch: Option<String>,
+}
+
+/// Parameters for `upgrade.verify` (#2601).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct UpgradeVerifyParams {
+    pub base: String,
+    pub upstream: String,
+    pub candidate: String,
+}
+
+/// Parameters for `upgrade.apply` (#2601).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct UpgradeApplyParams {
+    pub base: String,
+    pub upstream: String,
+    pub candidate: String,
+}
+
 /// Parameters for harness-independent pre-action admission (`action.admit`, `#2031`).
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -2244,6 +2294,46 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 name: "config.effective".to_string(),
                 description:
                     "Inspect merged, strictly read-only effective runtime configuration (decapod.effective-config.v1) with non-secret secret_refs only (#2483)"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "config.external".to_string(),
+                description:
+                    "Resolve declared instance-owned external TOML configuration files without granting governance authority (decapod.external-config.v1, #2602)"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "config.preservation".to_string(),
+                description:
+                    "Expose the effective instance-owned path preservation set resolved from accepted local policy (decapod.upgrade.preservation.v1, #2601)"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "upgrade.plan".to_string(),
+                description:
+                    "Plan a governed template upgrade preserving accepted instance-owned paths without modifying the working tree (decapod.upgrade.plan.v1, #2601)"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "upgrade.verify".to_string(),
+                description:
+                    "Verify a candidate upgrade commit against accepted local preservation policy and upstream source (decapod.upgrade.verify.v1, #2601)"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "upgrade.apply".to_string(),
+                description:
+                    "Apply a verified upgrade candidate via fast-forward merge after re-checking base, cleanliness, and preservation invariants (decapod.upgrade.apply.v1, #2601)"
                         .to_string(),
                 stability: "stable".to_string(),
                 cost: "low".to_string(),

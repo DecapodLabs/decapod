@@ -2923,6 +2923,38 @@ pub fn check_security_policy_candidate_downgrade(
             ));
         }
     }
+    if accepted.upgrade.include_protected_paths && !candidate.upgrade.include_protected_paths {
+        return Err(
+            "GOVERNANCE_POLICY_DOWNGRADE: candidate cannot weaken accepted upgrade.include_protected_paths from true to false"
+                .to_string(),
+        );
+    }
+    let accepted_preserve: BTreeSet<String> =
+        accepted.upgrade.preserve_paths.iter().cloned().collect();
+    let candidate_preserve: BTreeSet<String> =
+        candidate.upgrade.preserve_paths.iter().cloned().collect();
+    if let Some(removed) = accepted_preserve.difference(&candidate_preserve).next() {
+        return Err(format!(
+            "GOVERNANCE_POLICY_DOWNGRADE: candidate cannot remove accepted upgrade.preserve_paths entry '{removed}'"
+        ));
+    }
+    for accepted_ext in accepted
+        .external_configs
+        .iter()
+        .filter(|d| d.protect_on_upgrade)
+    {
+        let still_protected = candidate.external_configs.iter().any(|c| {
+            c.namespace == accepted_ext.namespace
+                && c.path == accepted_ext.path
+                && c.protect_on_upgrade
+        });
+        if !still_protected {
+            return Err(format!(
+                "GOVERNANCE_POLICY_DOWNGRADE: candidate cannot remove or unprotect accepted external_configs entry '{}' ({})",
+                accepted_ext.namespace, accepted_ext.path
+            ));
+        }
+    }
     Ok(())
 }
 

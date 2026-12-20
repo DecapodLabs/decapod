@@ -1864,16 +1864,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 795 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (363), `tests/` (358)
-- Core modules: 216 | Workflows: 10 | Integration targets: 239
+- Tracked significant codebase files: 798 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (365), `tests/` (359)
+- Core modules: 218 | Workflows: 10 | Integration targets: 240
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a8971006a2cbd1e20a27df45fe49c054ccca98e57b8797416ef75b806de407f4`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (358 files)
+- Repository signal fingerprint: `d923da946e8672eb02764c8916d4f3149c37dbffc6972b91c913d64f15e136b2`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (365 files), `tests/` (359 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2115,3 +2115,6 @@ Extends Decapod's local-first security and enterprise authentication contracts s
 - **Three-way post-denial reconciliation & boundary honesty (`#2145`, `src/decapod/core/action_admission.rs`)**: Holds a fixed `AdmissionVerdict::Deny` distinct across `ReconciliationStatus::DeniedWitnessedNonEffect` (independent witness of refusal and bounded non-effect), `ReconciliationStatus::DeniedUnobservedEvidence` (denial recorded without independent enforcement observation; denial alone never proves enforcement), and `ReconciliationStatus::DeniedEffectOccurredBreach` (witness or independent kernel readback shows the prohibited effect occurred despite denial). Attaches explicit `BoundaryObservabilityScope` (`decapod.boundary-observability.v1`, linking released `#2031`, `#2043`, `#2457` alongside the truthful unreleased status of `#2484` on `v0.194.1`/`origin/master`) and `ResidualTrustAssumptions` (`decapod.residual-trust-assumptions.v1`, identifying complete accepted-authority collusion and lost recovery-root `R0` limits without presenting quorums, signatures, or audit trails as capture guarantees or installing another universal operator root).
 - **Root-only (`R0`) archival succession, 5-layer separation, conflicting issuers & freshness separation (`#2145`, `src/decapod/core/pq_archival_seal.rs`, `tests/action_admission_2031.rs`, `tests/wave6_pinnacle_roadmap.rs`)**: Bootstraps multi-link succession (`R0 -> R1 -> R2`) from `R0` alone via signed `AuthoritySuccessionCertificate` records under previously accepted amendment rules; separates all five verification layers (`seal_integrity`, `issuer_eligibility`, `scoped_delegation`, `policy_adjudication`, `observed_enforcement`); rejects authentic out-of-scope signers, scope broadening by delegates, self-authorizing amendments, unauthorized source names even for semantically equivalent rules, and `R1` attempts to rewrite `R0` history; preserves dissent, challenge, and forward-only authorized corrections with effective times; evaluates conflicting valid issuers order-independently (`[A, B] == [B, A]`) while keeping unrelated local work available; and keeps offline historical portability (`HistoricalPortabilityStatus::ReproducibleOffline`) strictly separate from current active enforceability (`CurrentEnforceabilityStatus`) across offline expiry and out-of-order stale reconnects.
 - **Complete, fresh, non-regressed principal & delegator revocation coverage (`#2483`, `src/decapod/core/enterprise_auth.rs`, `tests/enterprise_auth_effective_config_2483.rs`)**: Fails closed when authoritative revocation feeds omit the session subject (`REVOCATION_SUBJECT_COVERAGE_MISSING`), omit the delegating human on delegated sessions (`REVOCATION_DELEGATOR_COVERAGE_MISSING`), or carry regressed epochs or stale `observed_at_epoch` timestamps (`REVOCATION_COVERAGE_STALE_OR_REGRESSED`), forbidding unscoped scalar fallbacks from silently masking missing per-subject entries when subject-scoped maps are present or required.
+
+## Instance-Owned Path Preservation & External Configuration (#2601, #2602)
+Enables template-derived repositories to declare instance-owned paths and external TOML configuration files in `.decapod/config.toml` so application upgrades refresh distributed files while preserving local data, local settings, modes, and absence verbatim—without granting external TOML files any governance authority or embedding application-specific path literals in the Decapod kernel.
