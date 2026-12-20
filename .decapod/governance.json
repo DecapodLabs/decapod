@@ -1210,6 +1210,11 @@
       "id": "chk-2568-merge-v01963",
       "summary": "Merge origin/master (v0.196.3), reconcile specs and governance, and rebind canonical spec reviews for PR #2568",
       "input_digest": "sha256:ab1bd407e22626b8f423477f166f53a03332fab49f071d038230d7e59eb7ab51"
+    },
+    {
+      "id": "chk-2568-dockerfile-v01963",
+      "summary": "Refresh managed Dockerfile pin to Decapod v0.196.3 for PR #2568",
+      "input_digest": "sha256:e8f74da3220e39ff452c96ebcf390c77645241d1108db0b663a860a64ea83b67"
     }
   ],
   "intents": {
