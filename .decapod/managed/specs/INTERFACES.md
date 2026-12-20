@@ -7,6 +7,14 @@
 - **Verification (`tests/unit/cli_tests.rs`, `tests/unit/core/validate_tests.rs`)**:
   - Permanent unit tests verify omitted `[agent.routing]` defaults and zero-warning validation, valid `primary`/`secondary`/`tertiary` configurations across `antigravity`, `claude`, `codex`, `pincher`, and custom slugs, and fail-closed `INVALID_CONFIG_SCHEMA` rejection for invalid policies, empty/invalid harnesses, blank/untrimmed models, and unknown fields.
 
+## Darkmatter Documentation Landing Surface (`decapodlabs.github.io#259`)
+
+- **`docs/book/src/index.md` & `docs/book/src/custom.css`**: Renders the Darkmatter offering card heading as a two-line lockup (`Darkmatter` followed by `<span class="decapod-offering-tagline">Know your software.</span>`) and pairs it with the secondary web CTA `Explore a codebase in Darkmatter` (`https://decapodlabs.ai/darkmatter/`). No CLI, RPC, schema, or runtime contract changes.
+
+## Historical Completion Actor Policy Contract (#2574)
+
+- **`decapod todo done --id <task-id> --validated --commit <sha>` (`src/decapod/plugins/verify.rs::historical_completion_actor_allowed`)**: Preserves `VALIDATION_HISTORY_OWNER_MISMATCH` for all non-owner callers when a task is `open`, `in_progress`, or actively assigned (`assigned_to` non-empty). When `target.status == "done"` and `target.assigned_to` is empty/absent, any authenticated `basic`-trust agent acting under its own `DECAPOD_AGENT_ID` may complete historical proof reconciliation provided `task_journal::check_validation_binding` and `proof.verify_integration(repo_root)` succeed against the immutable accepted history.
+
 ## Working-State Evidence Applicability and Cross-Session Reconciliation Contracts (#2526)
 
 - **`completion_evidence::WorkingTreeEntry` & `capture_working_tree_entries` (`src/decapod/core/completion_evidence.rs`)**: Additively extends `WorkingTreeEntry` with optional `#[serde(default, skip_serializing_if = "Option::is_none")]` fields `git_status` (exact two-character porcelain XY code) and `index_sha256` (SHA-256 of the staged Git index blob when index status differs from `' '` and `'?'`), preserving compatibility with prior serialized records while binding staged and unstaged state distinctly.
@@ -3583,7 +3591,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d5299b3110b7f26166b7825178df089a0fa05d90fb0fe079d269b901caa51962`
+- Repository signal fingerprint: `8d039d5daf2ac02d0dd2e4cc690044aa2c8a1fe46651f68a4ec6940ebf4dcb25`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (358 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

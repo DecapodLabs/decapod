@@ -141,6 +141,16 @@
         "statement": "All 28 consolidated PR branches (#2409-#2442) integrate cleanly onto origin/master (a6bb6d397), preserve complete checkpoint history, compile/lint cleanly, and pass full decapod validate together.",
         "status": "open"
       },
+      "claim:claim-musl-40m-step2-2487": {
+        "falsifier": "Any required check changes, musl-publication fails or cancels, or decapod validate under v0.196.0 rejects the workflow digest or inventory.",
+        "proof_refs": [
+          "decapod validate",
+          "src/decapod/core/readiness_profile/tests.rs::musl_timeout_workflow_admits_only_the_reviewed_patch_and_preserves_checks",
+          "tests/source_ci_profile_policy.rs"
+        ],
+        "statement": "Activating tests/fixtures/ci_musl_timeout_2487.patch in .github/workflows/ci.yml raises musl-publication timeout-minutes from 20 to 40 (sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6) and reconciles reviewed_sources_digest without altering any required checks, matrices, triggers, or custody uploads under Decapod v0.196.0.",
+        "status": "open"
+      },
       "claim:claim-step2-wave1-workflows": {
         "falsifier": "Any CONTROLLER_CONTRACT_UNSUPPORTED, policy test failure, or failed check in decapod validate.",
         "statement": "Step-2 Wave 1 activates the 4 v0.193.0-admitted workflows/actions (#2073, #2080, #2241, #2258), aligns policy tests and reviewed_sources_digest, and admits the 3 Wave-2 digests (#2159, #2314, #2064/#2071) while passing full decapod validate under v0.193.0.",
@@ -1195,6 +1205,11 @@
       "id": "ckpt-agent-routing-2567-rebind-f1b874ad0",
       "summary": "Rebind canonical spec reviews against origin/master f1b874ad0 (v0.196.0)",
       "input_digest": "sha256:1a1ac73e2cf78ce5e2b7eb51b2dd3870d59ce29a515508efbe53239d03df6eea"
+    },
+    {
+      "id": "chk-2568-merge-v01963",
+      "summary": "Merge origin/master (v0.196.3), reconcile specs and governance, and rebind canonical spec reviews for PR #2568",
+      "input_digest": "sha256:ab1bd407e22626b8f423477f166f53a03332fab49f071d038230d7e59eb7ab51"
     }
   ],
   "intents": {
@@ -1238,33 +1253,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented AgentConfig/AgentRoutingConfig/AgentRouteTarget schema, strict validation, and docs_cli.rs parity for #2567",
-          "reviewed_code_fingerprint": "d5299b3110b7f26166b7825178df089a0fa05d90fb0fe079d269b901caa51962",
-          "reviewed_diff_fingerprint": "53369e958131438bff924144355a88c0f9eb82220c23c603613a1dcbfe08b7b3",
-          "spec_material_hash": "3d0803125e606161d9a3f89af6fca05e433a362695f6704505c66e8f60bc9a51"
+          "reason": "Reconciled ARCHITECTURE.md with origin/master (v0.196.3) while preserving the optional [agent.routing] schema and validation architecture (#2567).",
+          "reviewed_code_fingerprint": "8d039d5daf2ac02d0dd2e4cc690044aa2c8a1fe46651f68a4ec6940ebf4dcb25",
+          "reviewed_diff_fingerprint": "e6e41917107e2e5604c148c41264502adf43ceb24d83cdbb561170916513e097",
+          "spec_material_hash": "1a1eba22e73c091111cb92b60f8d92d872ae3e8f59826a067ecc032253b4e2bd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented [agent.routing] config schema, harness slug validation, and INVALID_CONFIG_SCHEMA contracts for #2567",
-          "reviewed_code_fingerprint": "d5299b3110b7f26166b7825178df089a0fa05d90fb0fe079d269b901caa51962",
-          "reviewed_diff_fingerprint": "53369e958131438bff924144355a88c0f9eb82220c23c603613a1dcbfe08b7b3",
-          "spec_material_hash": "180700d472f82bf02bbfd537f91ceb848a8cc34c3dbddb5115ad77dcb2b7a3a1"
+          "reason": "Reconciled INTERFACES.md with origin/master (v0.196.3) while preserving the optional [agent.routing] config schema and docs contract (#2567).",
+          "reviewed_code_fingerprint": "8d039d5daf2ac02d0dd2e4cc690044aa2c8a1fe46651f68a4ec6940ebf4dcb25",
+          "reviewed_diff_fingerprint": "e6e41917107e2e5604c148c41264502adf43ceb24d83cdbb561170916513e097",
+          "spec_material_hash": "31a7c2b6345e5bc7c4f108f1013cba5dfbc8ed7bc2dfe7315f0708b1e2bafbf1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Optional [agent.routing] config schema introduces no runtime operations or deployment changes",
-          "reviewed_code_fingerprint": "d5299b3110b7f26166b7825178df089a0fa05d90fb0fe079d269b901caa51962",
-          "reviewed_diff_fingerprint": "53369e958131438bff924144355a88c0f9eb82220c23c603613a1dcbfe08b7b3",
-          "spec_material_hash": "082576f75a9f2b2573c6fe4f126ed0e49398fdcf0655a1e8410d3a2f947a3b15"
+          "reason": "No deployment, release pipeline, or operational changes introduced by [agent.routing] schema (#2567).",
+          "reviewed_code_fingerprint": "8d039d5daf2ac02d0dd2e4cc690044aa2c8a1fe46651f68a4ec6940ebf4dcb25",
+          "reviewed_diff_fingerprint": "e6e41917107e2e5604c148c41264502adf43ceb24d83cdbb561170916513e097",
+          "spec_material_hash": "8dacd61c2fd7f2038c91676c6e0731e830b01da2a5cb3bb90a82f0872b398b82"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Optional [agent.routing] preferences carry no credentials or authority grants and remain fail-closed via deny_unknown_fields",
-          "reviewed_code_fingerprint": "d5299b3110b7f26166b7825178df089a0fa05d90fb0fe079d269b901caa51962",
-          "reviewed_diff_fingerprint": "53369e958131438bff924144355a88c0f9eb82220c23c603613a1dcbfe08b7b3",
+          "reason": "Optional [agent.routing] schema is strictly validated with deny_unknown_fields and introduces no security boundary weakening.",
+          "reviewed_code_fingerprint": "8d039d5daf2ac02d0dd2e4cc690044aa2c8a1fe46651f68a4ec6940ebf4dcb25",
+          "reviewed_diff_fingerprint": "e6e41917107e2e5604c148c41264502adf43ceb24d83cdbb561170916513e097",
           "spec_material_hash": "c9b73836cf385c4f663a2349e4c8ede18fb0d4d139650eca296fca4adf74f215"
         }
       ],
@@ -1276,7 +1291,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797637657Z"
+      "updated_at": "1797781859Z"
     },
     "trajectory": {
       "active_boundaries": [

@@ -267,6 +267,23 @@ fn signed_approval_is_live(keys: &[u8], envelope: &[u8], expected_id: &str, now:
     verify_signed_approval_record(keys, envelope, expected_id, now).is_some()
 }
 
+/// Fail-closed re-verification of an Ed25519 transition receipt against signers
+/// trusted at the accepted base (never the candidate tree) for the exact
+/// `transition_id` (#2594). Any error is a denial.
+pub(crate) fn verify_signed_transition_envelope(
+    root: &Path,
+    accepted_base_sha: &str,
+    transition_id: &str,
+    envelope: &[u8],
+    ci_local: bool,
+) -> bool {
+    let Ok(keys) = load_trusted_signers(root, accepted_base_sha, ci_local) else {
+        return false;
+    };
+    let now = time::OffsetDateTime::now_utc().unix_timestamp();
+    verify_signed_approval_record(&keys, envelope, transition_id, now).is_some()
+}
+
 /// Resolve the machine-local maintainer signer trust store path
 /// (`$XDG_CONFIG_HOME/decapod/maintainer-signers.json` or `~/.config/decapod/maintainer-signers.json`).
 pub(crate) fn local_maintainer_signers_path() -> Option<PathBuf> {

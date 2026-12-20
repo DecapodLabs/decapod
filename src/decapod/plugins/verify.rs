@@ -196,6 +196,7 @@ struct VerifyTarget {
     todo_id: String,
     revision: i64,
     status: String,
+    assigned_to: Option<String>,
     proof_plan: Option<String>,
     artifacts: Option<String>,
     last_verified_at: Option<String>,
@@ -1728,18 +1729,19 @@ fn load_targets(
         let mut out = Vec::new();
         if let Some(id) = single_id {
             let mut stmt = conn.prepare(
-                "SELECT t.id, t.status, v.proof_plan, v.verification_artifacts, v.last_verified_at, v.last_verified_status, COALESCE(v.verification_policy_days, 90), t.revision\n                 FROM tasks t\n                 LEFT JOIN task_verification v ON v.todo_id = t.id\n                 WHERE t.id = ?1",
+                "SELECT t.id, t.status, t.assigned_to, v.proof_plan, v.verification_artifacts, v.last_verified_at, v.last_verified_status, COALESCE(v.verification_policy_days, 90), t.revision\n                 FROM tasks t\n                 LEFT JOIN task_verification v ON v.todo_id = t.id\n                 WHERE t.id = ?1",
             )?;
             let rows = stmt.query_map(crate::core::db::params![id], |row| {
                 Ok(VerifyTarget {
                     todo_id: row.get(0)?,
                     status: row.get(1)?,
-                    proof_plan: row.get(2)?,
-                    artifacts: row.get(3)?,
-                    last_verified_at: row.get(4)?,
-                    last_verified_status: row.get(5)?,
-                    verification_policy_days: row.get(6)?,
-                    revision: row.get(7)?,
+                    assigned_to: row.get(2)?,
+                    proof_plan: row.get(3)?,
+                    artifacts: row.get(4)?,
+                    last_verified_at: row.get(5)?,
+                    last_verified_status: row.get(6)?,
+                    verification_policy_days: row.get(7)?,
+                    revision: row.get(8)?,
                 })
             })?;
 
@@ -1748,18 +1750,19 @@ fn load_targets(
             }
         } else {
             let mut stmt = conn.prepare(
-                "SELECT t.id, t.status, v.proof_plan, v.verification_artifacts, v.last_verified_at, v.last_verified_status, COALESCE(v.verification_policy_days, 90), t.revision\n                 FROM tasks t\n                 LEFT JOIN task_verification v ON v.todo_id = t.id\n                 WHERE t.status = 'done'\n                 ORDER BY t.updated_at DESC",
+                "SELECT t.id, t.status, t.assigned_to, v.proof_plan, v.verification_artifacts, v.last_verified_at, v.last_verified_status, COALESCE(v.verification_policy_days, 90), t.revision\n                 FROM tasks t\n                 LEFT JOIN task_verification v ON v.todo_id = t.id\n                 WHERE t.status = 'done'\n                 ORDER BY t.updated_at DESC",
             )?;
             let rows = stmt.query_map([], |row| {
                 Ok(VerifyTarget {
                     todo_id: row.get(0)?,
                     status: row.get(1)?,
-                    proof_plan: row.get(2)?,
-                    artifacts: row.get(3)?,
-                    last_verified_at: row.get(4)?,
-                    last_verified_status: row.get(5)?,
-                    verification_policy_days: row.get(6)?,
-                    revision: row.get(7)?,
+                    assigned_to: row.get(2)?,
+                    proof_plan: row.get(3)?,
+                    artifacts: row.get(4)?,
+                    last_verified_at: row.get(5)?,
+                    last_verified_status: row.get(6)?,
+                    verification_policy_days: row.get(7)?,
+                    revision: row.get(8)?,
                 })
             })?;
 
@@ -1783,14 +1786,15 @@ fn ensure_target_unchanged(
     target: &VerifyTarget,
 ) -> Result<(), error::DecapodError> {
     let current = conn.query_row(
-        "SELECT t.status, t.revision, v.proof_plan, v.verification_artifacts, v.last_verified_at, v.last_verified_status, COALESCE(v.verification_policy_days, 90)
+        "SELECT t.status, t.revision, t.assigned_to, v.proof_plan, v.verification_artifacts, v.last_verified_at, v.last_verified_status, COALESCE(v.verification_policy_days, 90)
          FROM tasks t LEFT JOIN task_verification v ON v.todo_id = t.id WHERE t.id = ?1",
         [&target.todo_id],
-        |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?, row.get::<_, Option<String>>(2)?, row.get::<_, Option<String>>(3)?, row.get::<_, Option<String>>(4)?, row.get::<_, Option<String>>(5)?, row.get::<_, i64>(6)?)),
+        |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?, row.get::<_, Option<String>>(2)?, row.get::<_, Option<String>>(3)?, row.get::<_, Option<String>>(4)?, row.get::<_, Option<String>>(5)?, row.get::<_, Option<String>>(6)?, row.get::<_, i64>(7)?)),
     ).optional()?;
     let expected = (
         target.status.clone(),
         target.revision,
+        target.assigned_to.clone(),
         target.proof_plan.clone(),
         target.artifacts.clone(),
         target.last_verified_at.clone(),
@@ -2503,6 +2507,30 @@ pub(crate) struct PreparedTodoVerification {
     inspected_target: Option<VerifyTarget>,
 }
 
+/// Cross-agent historical reconciliation (#2574):
+/// Active (`open` / `in_progress`) or actively owned tasks strictly require the recorded task
+/// owner so no agent can steal or complete another agent's in-flight work.
+/// Once a task is already marked `done` with no active owner/lease (`assigned_to` empty),
+/// any authenticated agent (under its own `DECAPOD_AGENT_ID`, never spoofing) may bind
+/// the already-recorded immutable historical validation + Git integration proof.
+fn historical_completion_actor_allowed(
+    target: Option<&VerifyTarget>,
+    recorded_assignee: &str,
+    caller_agent_id: &str,
+) -> bool {
+    if recorded_assignee == caller_agent_id {
+        return true;
+    }
+    target.is_some_and(|t| {
+        t.status == "done"
+            && t.assigned_to
+                .as_deref()
+                .map(str::trim)
+                .unwrap_or("")
+                .is_empty()
+    })
+}
+
 impl PreparedTodoVerification {
     pub(crate) fn expected_revision(&self) -> i64 {
         self.expected_revision
@@ -2523,7 +2551,11 @@ impl PreparedTodoVerification {
         conn: &crate::core::db::Connection,
     ) -> Result<(), error::DecapodError> {
         if let Some(proof) = &self.historical {
-            if proof.task_binding().assignee != crate::current_agent_id() {
+            if !historical_completion_actor_allowed(
+                self.inspected_target.as_ref(),
+                &proof.task_binding().assignee,
+                &crate::current_agent_id(),
+            ) {
                 return Err(error::DecapodError::ValidationError(
                     "VALIDATION_HISTORY_OWNER_MISMATCH: historical completion requires the recorded task owner".into(),
                 ));
@@ -2869,16 +2901,20 @@ pub(crate) fn consume_prepared_done_handoff(
                     .into(),
             ));
         }
-        if proof.task_binding().assignee != crate::current_agent_id() {
-            return Err(error::DecapodError::ValidationError(
-                "VALIDATION_HISTORY_OWNER_MISMATCH: historical completion requires the recorded task owner".into(),
-            ));
-        }
         let targets = load_targets(store, Some(todo_id))?;
         let target = targets
             .into_iter()
             .next()
             .ok_or_else(|| error::DecapodError::NotFound(format!("TODO not found: {todo_id}")))?;
+        if !historical_completion_actor_allowed(
+            Some(&target),
+            &proof.task_binding().assignee,
+            &crate::current_agent_id(),
+        ) {
+            return Err(error::DecapodError::ValidationError(
+                "VALIDATION_HISTORY_OWNER_MISMATCH: historical completion requires the recorded task owner".into(),
+            ));
+        }
         prepare_historical_completion_from_evidence(
             store,
             repo_root,
@@ -2964,7 +3000,11 @@ pub(crate) fn prepare_historical_completion(
             "VALIDATION_HISTORY_TASK_MISMATCH: commit validation belongs to another task".into(),
         ));
     }
-    if proof.task_binding().assignee != crate::current_agent_id() {
+    if !historical_completion_actor_allowed(
+        Some(&target),
+        &proof.task_binding().assignee,
+        &crate::current_agent_id(),
+    ) {
         return Err(error::DecapodError::ValidationError(
             "VALIDATION_HISTORY_OWNER_MISMATCH: historical completion requires the recorded task owner".into(),
         ));

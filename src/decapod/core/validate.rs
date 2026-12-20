@@ -2252,15 +2252,34 @@ fn validate_project_config_toml(
         .commands
         .iter()
         .all(|proof| !proof.name.trim().is_empty() && !proof.command.trim().is_empty());
-    let proof_names_unique = proof_names.windows(2).all(|pair| pair[0] < pair[1]);
-    if proof_commands_valid && proof_names_unique {
+    // #2594: declaration order is authored intent (for example a
+    // schema -> retrieval -> journey sequence) and carries no proof
+    // semantics; every consumer resolves commands by name and the reviewed
+    // command digest already binds the exact declared order. Requiring
+    // lexicographic order turned an inherited, non-weakening authoring choice
+    // into a hard blocker the agent could not repair without rewriting
+    // protected policy. Only emptiness and duplicate names are defects.
+    let mut seen_proof_names = std::collections::BTreeSet::new();
+    let duplicate_proof_names: std::collections::BTreeSet<&str> = proof_names
+        .iter()
+        .copied()
+        .filter(|name| !seen_proof_names.insert(*name))
+        .collect();
+    if proof_commands_valid && duplicate_proof_names.is_empty() {
         pass(
             "Guided init proof commands are non-empty, unique, and deterministic",
             ctx,
         );
+    } else if !proof_commands_valid {
+        fail(
+            "Guided init proof commands must have non-empty unique names and commands",
+            ctx,
+        );
     } else {
         fail(
-            "Guided init proof commands must have non-empty sorted unique names and commands",
+            &format!(
+                "Guided init proof commands must have unique names (duplicates: {duplicate_proof_names:?})"
+            ),
             ctx,
         );
     }

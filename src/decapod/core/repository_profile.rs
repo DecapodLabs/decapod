@@ -302,7 +302,54 @@ pub(crate) fn preserve_accepted(
         accepted_commands,
         accepted_contract,
         None,
+        None,
     )
+}
+
+fn is_trivial_noop_executable(raw: &str) -> bool {
+    let bare = Path::new(raw.trim())
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or(raw.trim())
+        .to_ascii_lowercase();
+    matches!(
+        bare.as_str(),
+        "" | "true" | ":" | "echo" | "printf" | "exit" | "noop"
+    )
+}
+
+fn is_trivial_noop_inline_body(body: &str) -> bool {
+    let trimmed = body.trim();
+    if trimmed.is_empty() {
+        return true;
+    }
+    let mut parts = trimmed.split_whitespace();
+    let Some(first) = parts.next() else {
+        return true;
+    };
+    let rest: Vec<&str> = parts.collect();
+    match first.to_ascii_lowercase().as_str() {
+        "true" | ":" | "noop" => rest.is_empty(),
+        "exit" => rest.is_empty() || rest == ["0"],
+        "echo" | "printf" => true,
+        _ => false,
+    }
+}
+
+fn is_trivial_noop_command(command: &ProofDef, exec: &RepositoryExecution) -> bool {
+    if is_trivial_noop_executable(&command.command)
+        || (exec.platforms.is_empty() && is_trivial_noop_executable(&exec.program))
+        || exec
+            .platforms
+            .values()
+            .any(|p| is_trivial_noop_executable(&p.program))
+    {
+        return true;
+    }
+    command.args.windows(2).any(|pair| {
+        matches!(pair[0].trim(), "-c" | "-lc" | "-ec" | "-e")
+            && is_trivial_noop_inline_body(&pair[1])
+    })
 }
 
 fn preserve_accepted_monotonic(
@@ -311,6 +358,7 @@ fn preserve_accepted_monotonic(
     accepted_commands: &[ProofDef],
     accepted_contract: Option<&RepositoryContract>,
     candidate_workflows: Option<&BTreeSet<String>>,
+    missing_legacy_commands: Option<&BTreeSet<String>>,
 ) -> Result<(), PlanningFailure> {
     let rejected =
         |detail: String| invalid(format!("ACCEPTED_REPOSITORY_CONTRACT_CHANGED: {detail}"));
@@ -421,6 +469,34 @@ fn preserve_accepted_monotonic(
                 required.name
             )));
         };
+        if !current.required {
+            return Err(rejected(format!(
+                "accepted required command {:?} cannot be weakened to required=false",
+                required.name
+            )));
+        }
+        if cand_exec.timeout_seconds < acc_exec.timeout_seconds {
+            return Err(rejected(format!(
+                "execution timeout_seconds for accepted command {:?} cannot shrink ({} < {})",
+                required.name, cand_exec.timeout_seconds, acc_exec.timeout_seconds
+            )));
+        }
+        // #2594: When an accepted command's verifier file is ALREADY absent at
+        // the accepted base (e.g. a legacy Python runner after Python was
+        // removed), requiring the old program/args to stay identical makes
+        // convergence impossible. Replacing that absent runner with a real,
+        // non-trivial, required executable while retaining the command name,
+        // targets, and source coverage is strictly stronger than a missing
+        // verifier and is executed by `decapod validate`.
+        if missing_legacy_commands.is_some_and(|set| set.contains(&required.name)) {
+            if is_trivial_noop_command(current, cand_exec) {
+                return Err(rejected(format!(
+                    "replacement for missing legacy verifier {:?} cannot use a trivial no-op executable",
+                    required.name
+                )));
+            }
+            continue;
+        }
         let is_single_to_multi = acc_exec.platforms.is_empty() && !cand_exec.platforms.is_empty();
         let expected_bare_name = Path::new(&acc_exec.program)
             .file_name()
@@ -430,7 +506,7 @@ fn preserve_accepted_monotonic(
                 && expected_bare_name.is_some_and(|bare| current.command == bare)
                 && (required.command == acc_exec.program
                     || expected_bare_name.is_some_and(|bare| required.command == bare)));
-        if !current.required || !command_preserved || current.args != required.args {
+        if !command_preserved || current.args != required.args {
             return Err(rejected(format!(
                 "accepted required command {:?} cannot be weakened or have its command/args altered",
                 required.name
@@ -442,12 +518,6 @@ fn preserve_accepted_monotonic(
             return Err(rejected(format!(
                 "execution directory or environment for accepted command {:?} cannot change",
                 required.name
-            )));
-        }
-        if cand_exec.timeout_seconds < acc_exec.timeout_seconds {
-            return Err(rejected(format!(
-                "execution timeout_seconds for accepted command {:?} cannot shrink ({} < {})",
-                required.name, cand_exec.timeout_seconds, acc_exec.timeout_seconds
             )));
         }
         if acc_exec.platforms.is_empty() {
@@ -722,6 +792,174 @@ fn preserve_legacy_accepted_commands(
     Ok(())
 }
 
+/// Kernel-verified, non-weakening `repo.pr-readiness.v1` proof reconciliation
+/// of `.decapod/config.toml` (#2594).
+///
+/// Returns `Ok(summary)` only when `candidate_toml` differs from the accepted
+/// base `accepted_toml` exclusively inside the `[proof]` reconciliation surface
+/// and the change is one the Layer A transition verifier would itself admit:
+///
+/// - every top-level table other than `[proof]` (including `[security]`,
+///   `[custody]`, `[governance]` and RBAC) is value-identical;
+/// - inside `[proof]`, only `commands`, `repository_contract` and
+///   `required_profile.reviewed_sources_digest` may change; the profile id
+///   and every other proof key are value-identical;
+/// - the accepted profile is `repo.pr-readiness.v1` and the candidate
+///   contract's `reviewed_commands_digest` matches its own content;
+/// - command names stay unique and the accepted command/execution/coverage
+///   contract is preserved monotonically (ordering, additive commands and
+///   refreshed digests are allowed; removals, weakened commands, altered
+///   programs/arguments and immutable-boundary edits are not).
+///
+/// This never approves anything: `decapod validate` still recomputes the
+/// discovered source inventory, executes every required command and enforces
+/// the transition verifier. It only removes the write-path deadlock where the
+/// agent is assigned reconciliation but cannot write the protected file.
+#[cfg(test)]
+pub(crate) fn verify_non_weakening_proof_reconciliation(
+    accepted_toml: &[u8],
+    candidate_toml: &[u8],
+) -> Result<String, String> {
+    verify_non_weakening_proof_reconciliation_at_base(accepted_toml, candidate_toml, None)
+}
+
+pub(crate) fn verify_non_weakening_proof_reconciliation_at_base(
+    accepted_toml: &[u8],
+    candidate_toml: &[u8],
+    base_context: Option<(&Path, &str)>,
+) -> Result<String, String> {
+    let parse_value = |bytes: &[u8], label: &str| -> Result<toml::Table, String> {
+        let text = std::str::from_utf8(bytes)
+            .map_err(|_| format!("{label} .decapod/config.toml is not valid UTF-8"))?;
+        text.parse::<toml::Table>()
+            .map_err(|e| format!("{label} .decapod/config.toml is not valid TOML: {e}"))
+    };
+    let accepted_table = parse_value(accepted_toml, "accepted")?;
+    let candidate_table = parse_value(candidate_toml, "candidate")?;
+
+    let keys: BTreeSet<&String> = accepted_table
+        .keys()
+        .chain(candidate_table.keys())
+        .collect();
+    for key in keys {
+        if key == "proof" {
+            continue;
+        }
+        if accepted_table.get(key) != candidate_table.get(key) {
+            return Err(format!(
+                "top-level table [{key}] differs from the accepted base; only [proof] reconciliation is kernel-admissible"
+            ));
+        }
+    }
+    let empty = toml::Table::new();
+    let proof_of = |table: &toml::Table| -> Result<toml::Table, String> {
+        match table.get("proof") {
+            None => Ok(empty.clone()),
+            Some(toml::Value::Table(t)) => Ok(t.clone()),
+            Some(_) => Err("[proof] must be a table".to_string()),
+        }
+    };
+    let accepted_proof = proof_of(&accepted_table)?;
+    let candidate_proof = proof_of(&candidate_table)?;
+    let proof_keys: BTreeSet<&String> = accepted_proof
+        .keys()
+        .chain(candidate_proof.keys())
+        .collect();
+    for key in proof_keys {
+        if matches!(
+            key.as_str(),
+            "commands" | "repository_contract" | "required_profile"
+        ) {
+            continue;
+        }
+        if accepted_proof.get(key) != candidate_proof.get(key) {
+            return Err(format!(
+                "[proof].{key} differs from the accepted base; it is not part of the reconciliation surface"
+            ));
+        }
+    }
+    let profile_of = |proof: &toml::Table| -> Option<toml::Table> {
+        match proof.get("required_profile") {
+            Some(toml::Value::Table(t)) => Some(t.clone()),
+            _ => None,
+        }
+    };
+    let (Some(mut accepted_profile), Some(mut candidate_profile)) =
+        (profile_of(&accepted_proof), profile_of(&candidate_proof))
+    else {
+        return Err(
+            "both accepted and candidate must declare [proof.required_profile]".to_string(),
+        );
+    };
+    accepted_profile.remove("reviewed_sources_digest");
+    candidate_profile.remove("reviewed_sources_digest");
+    if accepted_profile != candidate_profile {
+        return Err(
+            "[proof.required_profile] may only change reviewed_sources_digest during reconciliation"
+                .to_string(),
+        );
+    }
+
+    let typed = |bytes: &[u8], label: &str| {
+        super::validation_runtime::proof_configuration(bytes)
+            .map_err(|e| format!("{label} proof configuration is invalid: {e}"))
+    };
+    let accepted = typed(accepted_toml, "accepted")?;
+    let candidate = typed(candidate_toml, "candidate")?;
+    if accepted
+        .required_profile
+        .as_ref()
+        .is_none_or(|p| p.id != REQUIRED_PROFILE)
+    {
+        return Err(format!(
+            "kernel reconciliation only applies to accepted {REQUIRED_PROFILE} profiles"
+        ));
+    }
+    let contract = candidate
+        .repository_contract
+        .as_ref()
+        .ok_or_else(|| "candidate [proof.repository_contract] is missing".to_string())?;
+    let mut names = BTreeSet::new();
+    for command in &candidate.commands {
+        if command.name.trim().is_empty()
+            || command.command.trim().is_empty()
+            || !names.insert(command.name.trim().to_string())
+        {
+            return Err(
+                "candidate proof commands need unique non-empty names and programs".to_string(),
+            );
+        }
+    }
+    let digest =
+        command_contract_digest(&candidate.commands, contract).map_err(|e| e.to_string())?;
+    if digest != contract.reviewed_commands_digest {
+        return Err(format!(
+            "STALE_COMMAND_CONTRACT: candidate reviewed_commands_digest does not match its commands, executions and coverage (computed {digest})"
+        ));
+    }
+    let missing_legacy = base_context
+        .map(|(root, base_sha)| missing_legacy_runner_commands(root, base_sha, &accepted.commands));
+    match accepted.repository_contract.as_ref() {
+        Some(accepted_contract) => preserve_accepted_monotonic(
+            &candidate.commands,
+            Some(contract),
+            &accepted.commands,
+            Some(accepted_contract),
+            None,
+            missing_legacy.as_ref(),
+        ),
+        None => {
+            preserve_legacy_accepted_commands(&accepted.commands, &candidate.commands, contract)
+        }
+    }
+    .map_err(|e| e.to_string())?;
+    Ok(format!(
+        "kernel-verified non-weakening {REQUIRED_PROFILE} proof reconciliation (commands={}, reviewed_commands_digest={})",
+        candidate.commands.len(),
+        contract.reviewed_commands_digest
+    ))
+}
+
 /// Canonical deterministic policy-transition approval identifier bound to the
 /// exact accepted base, candidate head, source-inventory digests, and
 /// command-contract digests under scope `"repo.pr-readiness.v1"`.
@@ -830,6 +1068,235 @@ pub(crate) fn has_active_policy_transition_approval(
     .map_err(|e| invalid(format!("POLICY_APPROVAL_CHECK_FAILED: {e}")))
 }
 
+/// Schema of the single machine-readable decision request returned when a
+/// `repo.pr-readiness.v1` transition cannot be proven monotonic (#2594).
+pub const TRANSITION_DECISION_REQUEST_SCHEMA: &str =
+    "decapod.policy-transition-decision-request.v1";
+
+#[derive(Debug, Serialize)]
+struct TransitionDecisionRequest<'a> {
+    schema: &'static str,
+    scope: &'static str,
+    transition_id: &'a str,
+    accepted_base_sha: &'a str,
+    candidate_head_sha: &'a str,
+    accepted_sources_digest: &'a str,
+    candidate_sources_digest: &'a str,
+    accepted_commands_digest: &'a str,
+    candidate_commands_digest: &'a str,
+    reason: String,
+    /// Accepted verifier paths already absent at the accepted base: inherited
+    /// defects, reported separately from candidate changes.
+    inherited_missing_verifier_paths: Vec<String>,
+    required_authority: &'static str,
+    pre_pr_carriers: &'static [&'static str],
+    resume: &'static str,
+}
+
+/// Relative file paths an accepted command invokes (program or arguments) that
+/// do not exist as regular blobs at the accepted base (#2594).
+fn missing_legacy_runner_entries(
+    checkout_root: &Path,
+    accepted_base_sha: &str,
+    accepted_commands: &[ProofDef],
+) -> Vec<(String, String)> {
+    let looks_like_path = |token: &str| {
+        let token = token.trim();
+        !token.is_empty()
+            && !token.starts_with('-')
+            && !token.starts_with('/')
+            && !token.contains('=')
+            && !token.contains("://")
+            && (token.contains('/')
+                || [".py", ".sh", ".js", ".mjs", ".cjs", ".ts", ".rb", ".pl"]
+                    .iter()
+                    .any(|ext| token.ends_with(ext)))
+            && relative(token.trim_start_matches("./"))
+    };
+    let mut missing = BTreeSet::new();
+    for command in accepted_commands {
+        for token in
+            std::iter::once(command.command.as_str()).chain(command.args.iter().map(String::as_str))
+        {
+            if !looks_like_path(token) {
+                continue;
+            }
+            let path = token.trim().trim_start_matches("./");
+            if git_blob_entry_at_rev(checkout_root, accepted_base_sha, path).is_none() {
+                missing.insert((command.name.clone(), path.to_string()));
+            }
+        }
+    }
+    missing.into_iter().collect()
+}
+
+fn inherited_missing_verifier_paths(
+    checkout_root: &Path,
+    accepted_base_sha: &str,
+    accepted_commands: &[ProofDef],
+) -> Vec<String> {
+    missing_legacy_runner_entries(checkout_root, accepted_base_sha, accepted_commands)
+        .into_iter()
+        .map(|(name, path)| format!("{name}: {path}"))
+        .collect()
+}
+
+fn missing_legacy_runner_commands(
+    checkout_root: &Path,
+    accepted_base_sha: &str,
+    accepted_commands: &[ProofDef],
+) -> BTreeSet<String> {
+    missing_legacy_runner_entries(checkout_root, accepted_base_sha, accepted_commands)
+        .into_iter()
+        .map(|(name, _)| name)
+        .collect()
+}
+
+/// Independently verified decision admitting a non-monotonic transition for the
+/// exact `transition_id` (#2594). Fail-closed: every error is a denial, receipts
+/// are re-verified against authority outside the candidate tree, and plain
+/// local approval rows (which a core-trust agent could record) never count.
+fn independent_transition_approval(
+    checkout_root: &Path,
+    accepted_base_sha: &str,
+    candidate_head_sha: &str,
+    transition_id: &str,
+    approval: &transition_approval::ApprovalInput,
+) -> bool {
+    if let Some(envelope) = approval.signed.as_ref() {
+        return envelope.to_str().is_some_and(|text| {
+            transition_approval::verify_signed_transition_envelope(
+                checkout_root,
+                accepted_base_sha,
+                transition_id,
+                text.trim().as_bytes(),
+                approval.ci_local,
+            )
+        });
+    }
+    if approval.ci_local {
+        return false;
+    }
+    let Ok(main_root) = super::workspace::get_main_repo_root(checkout_root) else {
+        return false;
+    };
+    let db_path = crate::plugins::policy::policy_db_path(&main_root.join(".decapod").join("data"));
+    match std::fs::symlink_metadata(&db_path) {
+        Ok(meta) if meta.is_file() && !meta.file_type().is_symlink() => {}
+        _ => return false,
+    }
+    if [checkout_root, main_root.as_path()]
+        .into_iter()
+        .any(|root| {
+            transition_approval::git_object(root, &["ls-files", "-z", "--", ".decapod/data"])
+                .map_or(true, |tracked| !tracked.is_empty())
+        })
+    {
+        return false;
+    }
+    let Some(db_str) = db_path.to_str() else {
+        return false;
+    };
+    let Ok(conn) = super::db::db_connect_for_validate(db_str) else {
+        return false;
+    };
+    let Ok(active_ids) = crate::plugins::policy::live_scoped_approval_ids_on_conn(
+        &conn,
+        transition_id,
+        POLICY_TRANSITION_SCOPE,
+    ) else {
+        return false;
+    };
+    if active_ids.is_empty() {
+        return false;
+    }
+    let Ok(receipts) =
+        crate::plugins::policy::consumed_transition_receipts_on_conn(&conn, transition_id)
+    else {
+        return false;
+    };
+    drop(conn);
+    let Ok(head_tree_oid) = transition_approval::git_rev_text(
+        checkout_root,
+        &[
+            "rev-parse",
+            "--verify",
+            &format!("{candidate_head_sha}^{{tree}}"),
+        ],
+    ) else {
+        return false;
+    };
+    for receipt in receipts
+        .iter()
+        .filter(|r| active_ids.contains(&r.approval_id))
+    {
+        let subject = &receipt.decision_subject;
+        if subject.scope != POLICY_TRANSITION_SCOPE
+            || !subject.transition_id.eq_ignore_ascii_case(transition_id)
+            || !subject.base_sha.eq_ignore_ascii_case(accepted_base_sha)
+            || !subject.head_sha.eq_ignore_ascii_case(candidate_head_sha)
+            || !subject.tree_oid.eq_ignore_ascii_case(&head_tree_oid)
+        {
+            continue;
+        }
+        let resolved = transition_approval::ResolvedTransitionSubject {
+            repo: subject.repo.clone(),
+            base_sha: accepted_base_sha.to_string(),
+            head_sha: candidate_head_sha.to_string(),
+            tree_oid: head_tree_oid.clone(),
+            transition_id: transition_id.to_string(),
+        };
+        let verified = match receipt.authority_basis.as_str() {
+            "ed25519_signed_receipt" => {
+                receipt
+                    .signed_envelope_json
+                    .as_deref()
+                    .is_some_and(|envelope| {
+                        transition_approval::verify_signed_transition_envelope(
+                            checkout_root,
+                            accepted_base_sha,
+                            transition_id,
+                            envelope.as_bytes(),
+                            false,
+                        )
+                    })
+            }
+            "github_pr_review" => receipt
+                .github_pr_number
+                .zip(receipt.github_review_id)
+                .and_then(|(pr, review)| {
+                    transition_approval::verify_github_pr_review(
+                        checkout_root,
+                        &resolved,
+                        POLICY_TRANSITION_SCOPE,
+                        pr,
+                        Some(review),
+                    )
+                    .ok()
+                })
+                .is_some_and(|live| live.receipt_digest == receipt.receipt_digest),
+            "cloud_governance_decision" => receipt
+                .cloud_decision_id
+                .as_deref()
+                .and_then(|id| {
+                    transition_approval::verify_cloud_receipt(
+                        checkout_root,
+                        &resolved,
+                        POLICY_TRANSITION_SCOPE,
+                        Some(id),
+                    )
+                    .ok()
+                })
+                .is_some_and(|live| live.receipt_digest == receipt.receipt_digest),
+            _ => false,
+        };
+        if verified {
+            return true;
+        }
+    }
+    false
+}
+
 /// Deterministic, non-circular, machine-adjudicated verification of accepted
 /// `repo.pr-readiness.v1` contract transitions (#2294, #1949).
 ///
@@ -851,7 +1318,7 @@ pub(crate) fn verify_accepted_transition_mode(
     candidate_commands: &[ProofDef],
     accepted_contract: Option<&RepositoryContract>,
     candidate_contract: Option<&RepositoryContract>,
-    _approval: transition_approval::ApprovalInput,
+    approval: transition_approval::ApprovalInput,
 ) -> Result<TransitionExecutionMode, PlanningFailure> {
     if accepted_profile.is_some_and(|p| p.id == super::readiness_profile::REQUIRED_PROFILE)
         && candidate_profile.is_some_and(|p| p.id == REQUIRED_PROFILE)
@@ -860,7 +1327,7 @@ pub(crate) fn verify_accepted_transition_mode(
             "REQUIRED_PROFILE_DOWNGRADE: the accepted target requires Decapod's strict source-CI proof",
         ));
     }
-    let Some(_accepted_decl) = accepted_profile.filter(|p| p.id == REQUIRED_PROFILE) else {
+    let Some(accepted_decl) = accepted_profile.filter(|p| p.id == REQUIRED_PROFILE) else {
         return Ok(TransitionExecutionMode::BaseVerifierIntact);
     };
     let Some(candidate_decl) = candidate_profile.filter(|p| p.id == REQUIRED_PROFILE) else {
@@ -899,11 +1366,16 @@ pub(crate) fn verify_accepted_transition_mode(
         ));
     }
 
-    // Layer A.2: Monotonic non-weakening transition adjudication (zero human override).
-    match accepted_contract {
-        None => {
-            preserve_legacy_accepted_commands(accepted_commands, candidate_commands, candidate)?;
-        }
+    // Layer A.2: Monotonic non-weakening transition adjudication. Non-weakening
+    // transitions never require a human ceremony. A transition that cannot be
+    // proven monotonic (for example replacing an accepted verifier whose legacy
+    // runner is missing) is admitted only by an independently verified decision
+    // bound to the exact transition; otherwise the agent receives one
+    // machine-readable decision request (#2594).
+    let missing_legacy =
+        missing_legacy_runner_commands(checkout_root, accepted_base_sha, accepted_commands);
+    let monotonic = match accepted_contract {
+        None => preserve_legacy_accepted_commands(accepted_commands, candidate_commands, candidate),
         Some(accepted) => {
             let candidate_workflows: BTreeSet<String> = head_tree
                 .entries
@@ -917,8 +1389,62 @@ pub(crate) fn verify_accepted_transition_mode(
                 accepted_commands,
                 Some(accepted),
                 Some(&candidate_workflows),
-            )?;
+                Some(&missing_legacy),
+            )
         }
+    };
+    let mut externally_approved = false;
+    if let Err(failure) = monotonic {
+        let accepted_commands_digest = match accepted_contract {
+            Some(accepted) => accepted.reviewed_commands_digest.clone(),
+            None => legacy_accepted_commands_digest(accepted_commands)?,
+        };
+        let transition_id = repo_policy_transition_id(
+            accepted_base_sha,
+            candidate_head_sha,
+            &accepted_decl.reviewed_sources_digest,
+            &candidate_decl.reviewed_sources_digest,
+            &accepted_commands_digest,
+            &candidate.reviewed_commands_digest,
+        )?;
+        if !independent_transition_approval(
+            checkout_root,
+            accepted_base_sha,
+            candidate_head_sha,
+            &transition_id,
+            &approval,
+        ) {
+            let request = TransitionDecisionRequest {
+                schema: TRANSITION_DECISION_REQUEST_SCHEMA,
+                scope: POLICY_TRANSITION_SCOPE,
+                transition_id: &transition_id,
+                accepted_base_sha,
+                candidate_head_sha,
+                accepted_sources_digest: &accepted_decl.reviewed_sources_digest,
+                candidate_sources_digest: &candidate_decl.reviewed_sources_digest,
+                accepted_commands_digest: &accepted_commands_digest,
+                candidate_commands_digest: &candidate.reviewed_commands_digest,
+                reason: failure.to_string(),
+                inherited_missing_verifier_paths: inherited_missing_verifier_paths(
+                    checkout_root,
+                    accepted_base_sha,
+                    accepted_commands,
+                ),
+                required_authority: "independent maintainer decision: Ed25519 receipt signed by a key trusted at the accepted base (.decapod/repository-policy-signers.json, or the machine-local maintainer-signers.json outside CI), or a live Decapod Cloud / GitHub maintainer decision; candidate content can never approve itself",
+                pre_pr_carriers: &[
+                    "decapod govern policy consume --transition-id <transition_id> --receipt <signed-receipt.json>",
+                    "decapod govern policy request --transition-id <transition_id> (Decapod Cloud repositories)",
+                    "DECAPOD_REPO_TRANSITION_APPROVAL=<signed-receipt-json> decapod validate",
+                ],
+                resume: "After the decision is consumed, rerun `decapod validate` on the unchanged candidate; any change to base, head, sources or commands produces a new transition_id and requires a new decision.",
+            };
+            let json =
+                serde_json::to_string(&request).map_err(|_| PlanningFailure::Serialization)?;
+            return Err(PlanningFailure::InvalidPlan(format!(
+                "{failure} POLICY_TRANSITION_DECISION_REQUIRED: {json}"
+            )));
+        }
+        externally_approved = true;
     }
 
     // Layer A.3: Full candidate contract self-consistency (cycles, workflows, schemas).
@@ -930,6 +1456,13 @@ pub(crate) fn verify_accepted_transition_mode(
     )?;
 
     // Layer B: Accepted command verifier closure & dual-root mode determination.
+    // When an independent decision admitted a verifier replacement or an
+    // accepted command's legacy runner was already absent at the base, Pass 1
+    // cannot execute the nonexistent/replaced base command; run the full
+    // candidate contract directly.
+    if externally_approved || !missing_legacy.is_empty() {
+        return Ok(TransitionExecutionMode::BaseVerifierIntact);
+    }
     let (base_verifier_paths, overlay_package_json_scripts) = compute_dual_root_verifier_changes(
         checkout_root,
         accepted_base_sha,

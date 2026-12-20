@@ -615,6 +615,7 @@ impl std::fmt::Display for PlanningFailure {
                 f,
                 "UNSUPPORTED_SOURCE_CONTRACT: {path}; the selected profile cannot prove this source inventory"
             ),
+            Self::InvalidPlan(detail) => write!(f, "PROOF_PROFILE_INVALID: {detail}"),
             other => write!(f, "PROOF_PROFILE_INVALID: {other:?}"),
         }
     }

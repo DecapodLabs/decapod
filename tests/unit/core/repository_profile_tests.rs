@@ -2801,3 +2801,544 @@ mod release_only_inventory_transition_tests {
         .expect("accepted base non_verification_paths must allow routine edits");
     }
 }
+
+/// #2594: agent-owned proof repair must converge on an admissible candidate or
+/// one precise, machine-readable decision request — never a silent stall.
+mod issue_2594_proof_repair {
+    use super::*;
+    use crate::core::init_reconciliation::discover_source_inventory;
+    use std::fs;
+    use std::path::Path;
+    use std::process::Command;
+
+    const WORKFLOW: &str = ".github/workflows/fixtures.yml";
+
+    fn git(repo: &Path, args: &[&str]) -> String {
+        let output = Command::new("git")
+            .current_dir(repo)
+            .env_remove("GIT_DIR")
+            .env_remove("GIT_WORK_TREE")
+            .env_remove("GIT_INDEX_FILE")
+            .env_remove("GIT_COMMON_DIR")
+            .args(args)
+            .output()
+            .expect("run git");
+        assert!(
+            output.status.success(),
+            "git {:?} failed: {}",
+            args,
+            String::from_utf8_lossy(&output.stderr)
+        );
+        String::from_utf8(output.stdout).unwrap().trim().to_owned()
+    }
+
+    fn commit_all(repo: &Path, message: &str) -> String {
+        git(repo, &["add", "-A"]);
+        git(repo, &["commit", "-m", message]);
+        git(repo, &["rev-parse", "HEAD"])
+    }
+
+    fn cmd(name: &str, args: &[&str]) -> ProofDef {
+        ProofDef {
+            name: name.into(),
+            command: "shellcheck".into(),
+            args: args.iter().map(|a| a.to_string()).collect(),
+            description: String::new(),
+            required: true,
+        }
+    }
+
+    fn contract_for(cmds: &[ProofDef]) -> RepositoryContract {
+        let mut executions = BTreeMap::new();
+        for c in cmds {
+            executions.insert(c.name.clone(), execution());
+        }
+        let mut contract = RepositoryContract {
+            canonical_local_target: false,
+            reviewed_commands_digest: String::new(),
+            source_coverage: vec![SourceCoverage {
+                source: WORKFLOW.into(),
+                commands: cmds.iter().map(|c| c.name.clone()).collect(),
+                ci_only: false,
+                reason: None,
+            }],
+            executions,
+            targets: BTreeMap::new(),
+            non_verification_paths: Vec::new(),
+        };
+        contract.reviewed_commands_digest = command_contract_digest(cmds, &contract).unwrap();
+        contract
+    }
+
+    fn config_toml(
+        governance_role: &str,
+        cmds: &[ProofDef],
+        contract: &RepositoryContract,
+        profile_id: &str,
+        sources_digest: &str,
+    ) -> String {
+        let mut profile = toml::Table::new();
+        profile.insert("id".into(), profile_id.into());
+        profile.insert("reviewed_sources_digest".into(), sources_digest.into());
+        let mut proof = toml::Table::new();
+        proof.insert("validation_buildkite_preflights".into(), false.into());
+        proof.insert("commands".into(), toml::Value::try_from(cmds).unwrap());
+        proof.insert(
+            "repository_contract".into(),
+            toml::Value::try_from(contract).unwrap(),
+        );
+        proof.insert("required_profile".into(), profile.into());
+        let mut rbac = toml::Table::new();
+        rbac.insert(
+            "journal_repair_roles".into(),
+            toml::Value::Array(vec![governance_role.into()]),
+        );
+        let mut governance = toml::Table::new();
+        governance.insert("rbac".into(), rbac.into());
+        let mut root = toml::Table::new();
+        root.insert("schema_version".into(), "1.0.0".into());
+        root.insert("governance".into(), governance.into());
+        root.insert("proof".into(), proof.into());
+        toml::to_string(&root).unwrap()
+    }
+
+    /// Accepted declaration order is the issue's schema -> retrieval -> journey
+    /// sequence (not lexicographic) and references an absent legacy runner.
+    fn accepted_commands() -> Vec<ProofDef> {
+        vec![
+            cmd("schema", &["tests/run_fixtures.sh", "schema"]),
+            cmd("retrieval", &["tests/run_fixtures.sh", "retrieval"]),
+            cmd("journey", &["tests/run_fixtures.sh", "journey"]),
+        ]
+    }
+
+    #[test]
+    fn non_weakening_reorder_additive_and_digest_refresh_is_kernel_admissible() {
+        let accepted_cmds = accepted_commands();
+        let accepted_contract = contract_for(&accepted_cmds);
+        let accepted = config_toml(
+            "maintainer",
+            &accepted_cmds,
+            &accepted_contract,
+            REQUIRED_PROFILE,
+            "sha256:32a916e263a8f5d5d7f8f9a4d3a75a64d46abcb1fe306f3d228a6cef07448e5f",
+        );
+        let mut candidate_cmds = accepted_cmds.clone();
+        candidate_cmds.sort_by(|a, b| a.name.cmp(&b.name));
+        candidate_cmds.push(cmd("rust-tests", &["scripts/rust.sh"]));
+        let candidate_contract = contract_for(&candidate_cmds);
+        let candidate = config_toml(
+            "maintainer",
+            &candidate_cmds,
+            &candidate_contract,
+            REQUIRED_PROFILE,
+            "sha256:60e981cb67a70ad9a28456d21cae19859942f8f2213e661b7732a90ac103f0ed",
+        );
+        let summary =
+            verify_non_weakening_proof_reconciliation(accepted.as_bytes(), candidate.as_bytes())
+                .expect("non-weakening reconciliation must be kernel-admissible");
+        assert!(summary.contains("non-weakening"), "{summary}");
+    }
+
+    #[test]
+    fn weakening_or_out_of_scope_config_edits_are_not_kernel_admissible() {
+        let accepted_cmds = accepted_commands();
+        let accepted_contract = contract_for(&accepted_cmds);
+        let digest = "sha256:32a916e263a8f5d5d7f8f9a4d3a75a64d46abcb1fe306f3d228a6cef07448e5f";
+        let accepted = config_toml(
+            "maintainer",
+            &accepted_cmds,
+            &accepted_contract,
+            REQUIRED_PROFILE,
+            digest,
+        );
+        let check = |candidate: String, needle: &str| {
+            let err = verify_non_weakening_proof_reconciliation(
+                accepted.as_bytes(),
+                candidate.as_bytes(),
+            )
+            .expect_err("must not be kernel-admissible");
+            assert!(err.contains(needle), "expected {needle:?} in {err}");
+        };
+
+        // Governance / RBAC escalation outside [proof].
+        check(
+            config_toml(
+                "operator",
+                &accepted_cmds,
+                &accepted_contract,
+                REQUIRED_PROFILE,
+                digest,
+            ),
+            "[governance]",
+        );
+        // Removed coverage: dropping an accepted command.
+        let removed: Vec<ProofDef> = accepted_cmds[..2].to_vec();
+        check(
+            config_toml(
+                "maintainer",
+                &removed,
+                &contract_for(&removed),
+                REQUIRED_PROFILE,
+                digest,
+            ),
+            "ACCEPTED_REPOSITORY_CONTRACT_CHANGED",
+        );
+        // Verifier replacement (altered arguments) is not a reconciliation.
+        let mut replaced = accepted_cmds.clone();
+        replaced[0].args = vec!["scripts/rust.sh".into()];
+        check(
+            config_toml(
+                "maintainer",
+                &replaced,
+                &contract_for(&replaced),
+                REQUIRED_PROFILE,
+                digest,
+            ),
+            "ACCEPTED_REPOSITORY_CONTRACT_CHANGED",
+        );
+        // Profile swap.
+        check(
+            config_toml(
+                "maintainer",
+                &accepted_cmds,
+                &accepted_contract,
+                "decapod.pr-readiness.v1",
+                digest,
+            ),
+            "required_profile",
+        );
+        // Stale self-reported command digest.
+        let mut stale = contract_for(&accepted_cmds);
+        stale.reviewed_commands_digest = format!("sha256:{}", "0".repeat(64));
+        check(
+            config_toml(
+                "maintainer",
+                &accepted_cmds,
+                &stale,
+                REQUIRED_PROFILE,
+                digest,
+            ),
+            "STALE_COMMAND_CONTRACT",
+        );
+    }
+
+    struct Fixture {
+        dir: tempfile::TempDir,
+        base_sha: String,
+        head_sha: String,
+        accepted_decl: ProfileDeclaration,
+        candidate_decl: ProfileDeclaration,
+        accepted_cmds: Vec<ProofDef>,
+        accepted_contract: RepositoryContract,
+        candidate_cmds: Vec<ProofDef>,
+        candidate_contract: RepositoryContract,
+    }
+
+    /// Build a fixture where the base either omits (`include_legacy_runner = false`)
+    /// or includes (`include_legacy_runner = true`) `tests/run_fixtures.sh`, and
+    /// the candidate replaces it with Rust coverage.
+    fn verifier_replacement_fixture(
+        include_legacy_runner: bool,
+        signers_on_base: Option<&str>,
+        signers_on_head: Option<&str>,
+    ) -> Fixture {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        git(root, &["init", "-b", "main"]);
+        git(root, &["config", "user.email", "t@example.test"]);
+        git(root, &["config", "user.name", "T"]);
+        fs::create_dir_all(root.join(".github/workflows")).unwrap();
+        fs::write(root.join(WORKFLOW), "name: fixtures\non: [push]\n").unwrap();
+        fs::create_dir_all(root.join(".decapod")).unwrap();
+        fs::write(
+            root.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n",
+        )
+        .unwrap();
+        if include_legacy_runner {
+            fs::create_dir_all(root.join("tests")).unwrap();
+            fs::write(root.join("tests/run_fixtures.sh"), "echo legacy\n").unwrap();
+        }
+        if let Some(signers) = signers_on_base {
+            fs::write(
+                root.join(".decapod/repository-policy-signers.json"),
+                signers,
+            )
+            .unwrap();
+        }
+        let base_sha = commit_all(root, "base");
+        let base_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+
+        fs::create_dir_all(root.join("scripts")).unwrap();
+        fs::write(root.join("scripts/rust.sh"), "cargo test\n").unwrap();
+        if let Some(signers) = signers_on_head {
+            fs::write(
+                root.join(".decapod/repository-policy-signers.json"),
+                signers,
+            )
+            .unwrap();
+        }
+        let head_sha = commit_all(root, "candidate");
+        let head_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+
+        let accepted_cmds = accepted_commands();
+        let accepted_contract = contract_for(&accepted_cmds);
+        let candidate_cmds = vec![
+            cmd("journey", &["scripts/rust.sh", "journey"]),
+            cmd("retrieval", &["scripts/rust.sh", "retrieval"]),
+            cmd("schema", &["scripts/rust.sh", "schema"]),
+        ];
+        let candidate_contract = contract_for(&candidate_cmds);
+        Fixture {
+            dir,
+            base_sha,
+            head_sha,
+            accepted_decl: ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: base_digest,
+            },
+            candidate_decl: ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: head_digest,
+            },
+            accepted_cmds,
+            accepted_contract,
+            candidate_cmds,
+            candidate_contract,
+        }
+    }
+
+    fn run(f: &Fixture, signed: Option<String>, ci_local: bool) -> Result<(), PlanningFailure> {
+        verify_accepted_transition(
+            f.dir.path(),
+            &f.base_sha,
+            &f.head_sha,
+            Some(&f.accepted_decl),
+            Some(&f.candidate_decl),
+            &f.accepted_cmds,
+            &f.candidate_cmds,
+            Some(&f.accepted_contract),
+            Some(&f.candidate_contract),
+            transition_approval::ApprovalInput {
+                ci_local,
+                signed: signed.map(Into::into),
+                cloud_decision: None,
+                ci_target: ci_local.then(|| "main".to_string()),
+            },
+        )
+    }
+
+    fn transition_id(f: &Fixture) -> String {
+        repo_policy_transition_id(
+            &f.base_sha,
+            &f.head_sha,
+            &f.accepted_decl.reviewed_sources_digest,
+            &f.candidate_decl.reviewed_sources_digest,
+            &f.accepted_contract.reviewed_commands_digest,
+            &f.candidate_contract.reviewed_commands_digest,
+        )
+        .unwrap()
+    }
+
+    fn keypair() -> (ring::signature::Ed25519KeyPair, String) {
+        use ring::signature::KeyPair;
+        let rng = ring::rand::SystemRandom::new();
+        let pkcs8 = ring::signature::Ed25519KeyPair::generate_pkcs8(&rng).unwrap();
+        let kp = ring::signature::Ed25519KeyPair::from_pkcs8(pkcs8.as_ref()).unwrap();
+        let hex: String = kp
+            .public_key()
+            .as_ref()
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        let signers = serde_json::json!({
+            "schema": "decapod.repository-policy-signers.v1",
+            "keys": { "maintainer-1": hex },
+        })
+        .to_string();
+        (kp, signers)
+    }
+
+    fn sign(kp: &ring::signature::Ed25519KeyPair, transition_id: &str) -> String {
+        let now = time::OffsetDateTime::now_utc().unix_timestamp();
+        let (issued, expires) = (now - 5, now + 600);
+        let message = serde_json::to_vec(&(
+            "decapod.repository-policy-approval.v1",
+            "maintainer-1",
+            transition_id,
+            issued,
+            expires,
+        ))
+        .unwrap();
+        let signature: String = kp
+            .sign(&message)
+            .as_ref()
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        serde_json::json!({
+            "schema": "decapod.repository-policy-approval.v1",
+            "key_id": "maintainer-1",
+            "transition_id": transition_id,
+            "issued_at": issued,
+            "expires_at": expires,
+            "signature": signature,
+        })
+        .to_string()
+    }
+
+    #[test]
+    fn missing_legacy_runner_migrates_autonomously_and_rejects_noop_or_removal() {
+        let f = verifier_replacement_fixture(false, None, None);
+
+        // Absent legacy runner on base -> replacing with real Rust coverage is
+        // admitted in both local and ci_local without requiring Python or a
+        // human signing ceremony, and kernel-admissible for `action write`.
+        for ci_local in [false, true] {
+            run(&f, None, ci_local).unwrap_or_else(|e| {
+                panic!("missing legacy runner migration must succeed (ci_local={ci_local}): {e}")
+            });
+        }
+        let accepted_toml = config_toml(
+            "maintainer",
+            &f.accepted_cmds,
+            &f.accepted_contract,
+            REQUIRED_PROFILE,
+            &f.accepted_decl.reviewed_sources_digest,
+        );
+        let candidate_toml = config_toml(
+            "maintainer",
+            &f.candidate_cmds,
+            &f.candidate_contract,
+            REQUIRED_PROFILE,
+            &f.candidate_decl.reviewed_sources_digest,
+        );
+        verify_non_weakening_proof_reconciliation_at_base(
+            accepted_toml.as_bytes(),
+            candidate_toml.as_bytes(),
+            Some((f.dir.path(), &f.base_sha)),
+        )
+        .expect("missing legacy runner replacement must be kernel-admissible for action write");
+
+        // Negative fixture 1: removed coverage (dropping `journey`) still fails closed
+        // and reports the missing legacy runner separately as inherited.
+        let removed_cmds = f.candidate_cmds[1..].to_vec();
+        let removed_contract = contract_for(&removed_cmds);
+        let err = verify_accepted_transition(
+            f.dir.path(),
+            &f.base_sha,
+            &f.head_sha,
+            Some(&f.accepted_decl),
+            Some(&f.candidate_decl),
+            &f.accepted_cmds,
+            &removed_cmds,
+            Some(&f.accepted_contract),
+            Some(&removed_contract),
+            transition_approval::ApprovalInput {
+                ci_local: false,
+                signed: None,
+                cloud_decision: None,
+                ci_target: None,
+            },
+        )
+        .expect_err("removed coverage must fail closed even when legacy runner is missing");
+        let text = err.to_string();
+        let (_, json) = text
+            .split_once("POLICY_TRANSITION_DECISION_REQUIRED: ")
+            .expect("decision request present");
+        let request: serde_json::Value = serde_json::from_str(json).unwrap();
+        let inherited = request["inherited_missing_verifier_paths"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap().to_string())
+            .collect::<Vec<_>>();
+        assert!(
+            inherited.contains(&"schema: tests/run_fixtures.sh".to_string()),
+            "missing legacy runner must be reported as inherited: {inherited:?}"
+        );
+
+        // Negative fixture 2: replacing a missing legacy runner with a trivial no-op fails closed.
+        let mut noop_cmds = f.candidate_cmds.clone();
+        noop_cmds[0].command = "true".into();
+        noop_cmds[0].args = vec![];
+        let mut noop_contract = contract_for(&noop_cmds);
+        noop_contract.executions.get_mut("journey").unwrap().program = "/usr/bin/true".into();
+        noop_contract.reviewed_commands_digest =
+            command_contract_digest(&noop_cmds, &noop_contract).unwrap();
+        let noop_err = verify_accepted_transition(
+            f.dir.path(),
+            &f.base_sha,
+            &f.head_sha,
+            Some(&f.accepted_decl),
+            Some(&f.candidate_decl),
+            &f.accepted_cmds,
+            &noop_cmds,
+            Some(&f.accepted_contract),
+            Some(&noop_contract),
+            transition_approval::ApprovalInput {
+                ci_local: false,
+                signed: None,
+                cloud_decision: None,
+                ci_target: None,
+            },
+        )
+        .expect_err("trivial no-op replacement must fail closed");
+        assert!(noop_err.to_string().contains("trivial no-op"), "{noop_err}");
+    }
+
+    #[test]
+    fn verifier_replacement_without_decision_returns_one_machine_readable_request() {
+        let f = verifier_replacement_fixture(true, None, None);
+        for ci_local in [false, true] {
+            let err = run(&f, None, ci_local)
+                .expect_err("replacement of live verifier must not self-admit");
+            let text = err.to_string();
+            assert!(
+                text.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
+                "{text}"
+            );
+            let (_, json) = text
+                .split_once("POLICY_TRANSITION_DECISION_REQUIRED: ")
+                .expect("decision request present");
+            let request: serde_json::Value = serde_json::from_str(json).unwrap();
+            assert_eq!(request["schema"], TRANSITION_DECISION_REQUEST_SCHEMA);
+            assert_eq!(request["scope"], REQUIRED_PROFILE);
+            assert_eq!(request["transition_id"], transition_id(&f));
+            assert_eq!(request["accepted_base_sha"], f.base_sha);
+            assert_eq!(request["candidate_head_sha"], f.head_sha);
+            assert!(request["pre_pr_carriers"].as_array().unwrap().len() >= 2);
+        }
+    }
+
+    #[test]
+    fn verifier_replacement_admitted_only_by_base_trusted_exact_signed_decision() {
+        let (kp, signers) = keypair();
+
+        // Independently trusted signer pinned at the accepted base: admitted.
+        let f = verifier_replacement_fixture(true, Some(&signers), None);
+        let good = sign(&kp, &transition_id(&f));
+        for ci_local in [false, true] {
+            run(&f, Some(good.clone()), ci_local)
+                .unwrap_or_else(|e| panic!("exact base-trusted decision must admit: {e}"));
+        }
+
+        // Stale approval for a different transition: denied.
+        let stale = sign(&kp, &"ab".repeat(32));
+        assert!(run(&f, Some(stale), true).is_err());
+
+        // Forged / malformed envelope: denied.
+        assert!(run(&f, Some("{\"schema\":\"forged\"}".into()), true).is_err());
+
+        // Candidate self-approval: signer only introduced by the candidate tree.
+        let (self_kp, self_signers) = keypair();
+        let g = verifier_replacement_fixture(true, None, Some(&self_signers));
+        let self_signed = sign(&self_kp, &transition_id(&g));
+        let err = run(&g, Some(self_signed), true).expect_err("self-approval must fail");
+        assert!(
+            err.to_string()
+                .contains("POLICY_TRANSITION_DECISION_REQUIRED")
+        );
+    }
+}

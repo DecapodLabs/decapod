@@ -5,6 +5,26 @@ Allows repository maintainers to declare optional default primary, secondary, an
 - **Sensible zero-breakage defaults (`src/decapod/cli.rs`)**: Omitting `[agent]` or `[agent.routing]` remains completely valid with zero warnings and defaults to `orchestrator_policy = "primary_first"` so Darkmatter/Amnion/Pincher route prompts straight to the repo's primary orchestrator agent instead of relying on brittle heuristics, while `"explicit_only"` supports explicit per-prompt or local UI selection.
 - **Extensible strict schema validation (`src/decapod/cli.rs`, `src/decapod/core/validate.rs`)**: Validates `orchestrator_policy` (`"primary_first"` | `"explicit_only"`), optional `primary`/`secondary`/`tertiary` `AgentRouteTarget` slots with non-empty lowercase ASCII slug `harness` (`[a-z0-9._-]+`, covering canonical harnesses `antigravity`, `claude`, `codex`, and `pincher` plus future custom slugs) and optional non-empty trimmed `model`, rejecting invalid values or unknown keys fail-closed with actionable `INVALID_CONFIG_SCHEMA` diagnostics.
 
+## Darkmatter Tagline Rollout (`decapodlabs.github.io#259`)
+
+Aligns Decapod's user-facing documentation landing surface (`docs/book/src/index.md` and `docs/book/src/custom.css`) with the canonical Darkmatter tagline cataloged in `DecapodLabs/decapodlabs.github.io#259`:
+
+- **Two-line product lockup & exact copy**: Sets the Darkmatter offering card heading in `docs/book/src/index.md` to two lines (`Darkmatter` / `Know your software.`, preserving sentence case and trailing period) with dedicated `.decapod-offering-tagline` typography in `docs/book/src/custom.css`.
+- **Actionable web CTA**: Pairs the tagline with the concrete action `Explore a codebase in Darkmatter` linking to `https://decapodlabs.ai/darkmatter/` without modifying Decapod CLI, RPC, or runtime semantics.
+
+## Autonomous Cross-Agent Historical Reconciliation for Merged Done Unowned Sibling TODOs (#2574)
+
+Eliminates the multi-agent deadlock where an already-`done`, merged, unowned (`assigned_to` empty) sibling TODO lacking its final `verification_proof` receipt blocks every other `basic`-trust agent in the same repository from completing `decapod validate` without spoofing another agent's `DECAPOD_AGENT_ID` or forcing a human to run manual CLI remediation:
+
+- **Strict active-custody preservation (`src/decapod/plugins/verify.rs`)**: Keeps `VALIDATION_HISTORY_OWNER_MISMATCH` enforced unconditionally whenever a task is `open`, `in_progress`, or actively owned (`assigned_to` non-empty) so no agent can hijack or close another agent's active task.
+- **Safe cross-agent historical reconciliation (`historical_completion_actor_allowed`)**: Permits a `basic`-trust agent acting under its own identity to reconcile historical completion (`decapod todo done --id <id> --validated --commit <sha>`) strictly when `target.status == "done"` and `target.assigned_to` is empty/absent, while continuing to enforce immutable task-journal replay (`task_journal::check_validation_binding`), candidate integration into `origin/<base>` (`proof.verify_integration`), and zero contract drift.
+
+## CI `musl-publication` 40-Minute Timeout Step-2 Activation (#2487)
+
+Activates the Step-2 workflow transition admitted by `decapod v0.196.0` (`MUSL_TIMEOUT_WORKFLOW_DIGEST` in `src/decapod/core/readiness_profile.rs`):
+
+- **Eliminate 20-minute `musl-publication` cancellations (`.github/workflows/ci.yml`, `.decapod/config.toml`)**: Applies `tests/fixtures/ci_musl_timeout_2487.patch` to raise `musl-publication` `timeout-minutes` from `20` to `40` on both `x86_64-unknown-linux-musl` (native) and `aarch64-unknown-linux-musl` (QEMU user-mode) and reconciles `proof.required_profile.reviewed_sources_digest` to `sha256:521f5846f263ab73eda76498b58d4c48ad06838035a2a7d31f2df9619435bf83`, preserving every required check, matrix member, trigger, and attempt-scoped custody upload identically.
+
 ## Pre-Commit Working-State Evidence Applicability and Cross-Session Operation Identity (#2526)
 
 Qualifies and hardens Decapod's existing pre-commit working-state observation, completion-evidence, and mediated action-reconciliation contracts without introducing a second runtime, host hook, or parallel evidence store:
@@ -1859,7 +1879,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d5299b3110b7f26166b7825178df089a0fa05d90fb0fe079d269b901caa51962`
+- Repository signal fingerprint: `8d039d5daf2ac02d0dd2e4cc690044aa2c8a1fe46651f68a4ec6940ebf4dcb25`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (358 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
