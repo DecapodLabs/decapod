@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.196.4](https://github.com/DecapodLabs/decapod/compare/v0.196.3...v0.196.4) - 2026-12-20
+
+### Added
+
+- *(config,upgrade)* preserve instance-owned paths ([#2601](https://github.com/DecapodLabs/decapod/pull/2601)) and resolve external TOML configs ([#2602](https://github.com/DecapodLabs/decapod/pull/2602))
+
+### Other
+
+- *(agent)* sync command-contracts.md and config-schema.md for #2601 and #2602
+
 ## [0.196.3](https://github.com/DecapodLabs/decapod/compare/v0.196.2...v0.196.3) - 2026-12-20
 
 ### Fixed
