@@ -682,3 +682,512 @@ fn incomplete_report(
         findings: vec![finding(root, head, fault)?],
     })
 }
+
+/// Parsed representation of a `Decapod-Checkpoint:` commit trailer.
+/// Supports both the canonical JSON `CommitCheckpoint` form and legacy plain checkpoint IDs.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ParsedCommitCheckpointTrailer {
+    pub checkpoint_id: String,
+    pub parent: Option<String>,
+    pub change_id: Option<String>,
+    pub input_digest: Option<String>,
+    pub summary: Option<String>,
+    pub structured: bool,
+}
+
+/// Parse all `Decapod-Checkpoint:` trailer values from a commit message body without mutating Git.
+pub fn parse_commit_checkpoint_trailers(body: &str) -> Vec<ParsedCommitCheckpointTrailer> {
+    let mut parsed = Vec::new();
+    for line in body.lines() {
+        let trimmed = line.trim();
+        let Some(rest) = trimmed.strip_prefix("Decapod-Checkpoint:") else {
+            continue;
+        };
+        let value = rest.trim();
+        if value.is_empty() || value.len() > MAX_CHECKPOINT_TRAILER_BYTES {
+            continue;
+        }
+        if value.starts_with('{') {
+            if let Ok(cc) = serde_json::from_str::<CommitCheckpoint>(value)
+                && cc.version == 1
+                && valid_trailer_fields(&cc.checkpoint)
+            {
+                parsed.push(ParsedCommitCheckpointTrailer {
+                    checkpoint_id: cc.checkpoint.id,
+                    parent: Some(cc.parent),
+                    change_id: Some(cc.change_id),
+                    input_digest: Some(cc.checkpoint.input_digest),
+                    summary: Some(cc.checkpoint.summary),
+                    structured: true,
+                });
+            }
+        } else {
+            parsed.push(ParsedCommitCheckpointTrailer {
+                checkpoint_id: value.to_string(),
+                parent: None,
+                change_id: None,
+                input_digest: None,
+                summary: None,
+                structured: false,
+            });
+        }
+    }
+    parsed
+}
+
+/// Per-revision verification state for Git-backed hash-linked governance history replay (#2477).
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum GovernanceHistoryRevisionStatus {
+    Verified,
+    Unverified,
+    Absent,
+    Inaccessible,
+    Invalid,
+    DivergedFromTrusted,
+}
+
+/// One immutable revision observed during deterministic read-only governance history replay (#2477).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct GovernanceHistoryNode {
+    pub commit: String,
+    pub parents: Vec<String>,
+    pub tree: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub journal_blob_oid: Option<String>,
+    pub journal_changed_from_parents: bool,
+    pub status: GovernanceHistoryRevisionStatus,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub change_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub checkpoint_ids: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trailer_checkpoint_id: Option<String>,
+    pub material_changed_from_parents: bool,
+    pub reason: String,
+}
+
+/// Deterministic, strictly read-only replay of successive committed `.decapod/governance.json`
+/// iterations linked by Git commit and blob hashes (#2477).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct GovernanceHistoryReplayReport {
+    pub schema: String,
+    pub read_only: bool,
+    pub head_commit: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trusted_commit: Option<String>,
+    pub diverged_from_trusted: bool,
+    pub shallow_or_grafted: bool,
+    pub revisions: Vec<GovernanceHistoryNode>,
+    pub digest: String,
+}
+
+fn journal_blob_oid_at(root: &Path, commit: &str) -> Result<Option<String>, DecapodError> {
+    let entry = git(root, &["ls-tree", commit, "--", GOVERNANCE_PATH])?;
+    if entry.is_empty() {
+        return Ok(None);
+    }
+    if !entry.starts_with("100644 blob ") {
+        return Err(invalid(format!(
+            "GOVERNANCE_HISTORY_INVALID: commit {commit} canonical governance must be a regular non-executable blob"
+        )));
+    }
+    let oid = entry
+        .split_whitespace()
+        .nth(2)
+        .ok_or_else(|| invalid("GOVERNANCE_HISTORY_INVALID: malformed ls-tree output"))?;
+    Ok(Some(oid.to_string()))
+}
+
+fn commit_changes_material(
+    root: &Path,
+    commit: &str,
+    parents: &[String],
+) -> Result<bool, DecapodError> {
+    if parents.is_empty() {
+        let output = crate::core::entrypoint_integrity::history_git(
+            root,
+            &["ls-tree", "-r", "--name-only", "-z", commit],
+        )
+        .filter(|o| o.status.success())
+        .ok_or_else(|| invalid("GOVERNANCE_GIT_PROOF_UNAVAILABLE"))?;
+        let text = std::str::from_utf8(&output.stdout)
+            .map_err(|_| invalid("Non-UTF-8 Git path in commit tree"))?;
+        return Ok(text
+            .split_terminator('\0')
+            .any(|p| !p.is_empty() && material_path(p)));
+    }
+    for parent in parents {
+        let output = crate::core::entrypoint_integrity::history_git(
+            root,
+            &[
+                "diff",
+                "--no-renames",
+                "--no-ext-diff",
+                "--ignore-submodules=none",
+                "--name-only",
+                "-z",
+                parent,
+                commit,
+                "--",
+            ],
+        )
+        .filter(|o| o.status.success())
+        .ok_or_else(|| invalid("GOVERNANCE_GIT_PROOF_UNAVAILABLE"))?;
+        let text = std::str::from_utf8(&output.stdout)
+            .map_err(|_| invalid("Non-UTF-8 Git path in commit diff"))?;
+        if text
+            .split_terminator('\0')
+            .any(|p| !p.is_empty() && material_path(p))
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// Replay successive committed iterations of `.decapod/governance.json` strictly read-only (#2477).
+///
+/// Reuses Git's immutable commit/blob hash graph and existing `checkpoint_history` validation
+/// without introducing any new ledger or journal format. Distinguishes verified, unverified,
+/// absent, inaccessible (e.g., shallow/grafted clone), invalid, and diverged-from-trusted history.
+pub fn replay_governance_history(
+    root: &Path,
+    head_ref: &str,
+    trusted_commit: Option<&str>,
+    max_commits: usize,
+) -> Result<GovernanceHistoryReplayReport, DecapodError> {
+    let limit = max_commits.clamp(1, 256);
+    let head_commit = git(
+        root,
+        &["rev-parse", "--verify", &format!("{head_ref}^{{commit}}")],
+    )?;
+    let is_shallow = git(root, &["rev-parse", "--is-shallow-repository"])
+        .ok()
+        .as_deref()
+        == Some("true");
+    let shallow_or_grafted =
+        is_shallow || crate::core::entrypoint_integrity::ensure_ungrafted(root).is_err();
+
+    let mut diverged_from_trusted = false;
+    let mut trusted_inaccessible = false;
+    let resolved_trusted = if let Some(trusted_ref) = trusted_commit {
+        match git(
+            root,
+            &[
+                "rev-parse",
+                "--verify",
+                &format!("{trusted_ref}^{{commit}}"),
+            ],
+        ) {
+            Ok(trusted_sha) => {
+                let ancestry = crate::core::entrypoint_integrity::history_git(
+                    root,
+                    &["merge-base", "--is-ancestor", &trusted_sha, &head_commit],
+                );
+                match ancestry.and_then(|o| o.status.code()) {
+                    Some(0) => Some(trusted_sha),
+                    Some(1) => {
+                        diverged_from_trusted = true;
+                        Some(trusted_sha)
+                    }
+                    _ => {
+                        trusted_inaccessible = true;
+                        Some(trusted_sha)
+                    }
+                }
+            }
+            Err(_) => {
+                trusted_inaccessible = true;
+                Some(trusted_ref.to_string())
+            }
+        }
+    } else {
+        None
+    };
+
+    let limit_arg = format!("-n{limit}");
+    let commit_list = git(
+        root,
+        &[
+            "rev-list",
+            "--reverse",
+            "--topo-order",
+            &limit_arg,
+            &head_commit,
+        ],
+    )?;
+
+    let mut revisions = Vec::new();
+    for commit in commit_list.lines().filter(|line| !line.is_empty()) {
+        let tree = git(root, &["rev-parse", &format!("{commit}^{{tree}}")])?;
+        let parent_line = git(root, &["rev-list", "--parents", "-n", "1", commit])?;
+        let parents: Vec<String> = parent_line
+            .split_whitespace()
+            .skip(1)
+            .map(str::to_string)
+            .collect();
+        let parent_refs: Vec<&str> = parents.iter().map(String::as_str).collect();
+
+        let journal_blob_oid = match journal_blob_oid_at(root, commit) {
+            Ok(oid) => oid,
+            Err(err) => {
+                revisions.push(GovernanceHistoryNode {
+                    commit: commit.to_string(),
+                    parents,
+                    tree,
+                    journal_blob_oid: None,
+                    journal_changed_from_parents: false,
+                    status: GovernanceHistoryRevisionStatus::Invalid,
+                    change_id: None,
+                    checkpoint_ids: Vec::new(),
+                    trailer_checkpoint_id: None,
+                    material_changed_from_parents: false,
+                    reason: err.to_string(),
+                });
+                continue;
+            }
+        };
+
+        let mut parent_journal_oids = Vec::new();
+        let mut parent_access_failed = false;
+        for parent in &parents {
+            match journal_blob_oid_at(root, parent) {
+                Ok(oid) => parent_journal_oids.push(oid),
+                Err(_) => parent_access_failed = true,
+            }
+        }
+        let journal_changed_from_parents = if parents.is_empty() {
+            journal_blob_oid.is_some()
+        } else {
+            parent_journal_oids
+                .iter()
+                .any(|p_oid| p_oid != &journal_blob_oid)
+        };
+        let material_changed_from_parents =
+            commit_changes_material(root, commit, &parents).unwrap_or(false);
+
+        if shallow_or_grafted || trusted_inaccessible || parent_access_failed {
+            revisions.push(GovernanceHistoryNode {
+                commit: commit.to_string(),
+                parents,
+                tree,
+                journal_blob_oid,
+                journal_changed_from_parents,
+                status: GovernanceHistoryRevisionStatus::Inaccessible,
+                change_id: None,
+                checkpoint_ids: Vec::new(),
+                trailer_checkpoint_id: None,
+                material_changed_from_parents,
+                reason: if shallow_or_grafted {
+                    "Repository history is shallow or grafted; complete immutable lineage is inaccessible."
+                        .to_string()
+                } else {
+                    "Referenced parent or trusted Git object is inaccessible.".to_string()
+                },
+            });
+            continue;
+        }
+
+        if diverged_from_trusted {
+            revisions.push(GovernanceHistoryNode {
+                commit: commit.to_string(),
+                parents,
+                tree,
+                journal_blob_oid,
+                journal_changed_from_parents,
+                status: GovernanceHistoryRevisionStatus::DivergedFromTrusted,
+                change_id: None,
+                checkpoint_ids: Vec::new(),
+                trailer_checkpoint_id: None,
+                material_changed_from_parents,
+                reason: "Selected head diverged from caller-supplied trusted commit.".to_string(),
+            });
+            continue;
+        }
+
+        let Some(_blob_oid) = journal_blob_oid.as_ref() else {
+            revisions.push(GovernanceHistoryNode {
+                commit: commit.to_string(),
+                parents,
+                tree,
+                journal_blob_oid: None,
+                journal_changed_from_parents: false,
+                status: GovernanceHistoryRevisionStatus::Absent,
+                change_id: None,
+                checkpoint_ids: Vec::new(),
+                trailer_checkpoint_id: None,
+                material_changed_from_parents,
+                reason: "No .decapod/governance.json present at this commit.".to_string(),
+            });
+            continue;
+        };
+
+        let raw_text = match committed_record(root, commit) {
+            Ok(Some(text)) => text,
+            Ok(None) => {
+                revisions.push(GovernanceHistoryNode {
+                    commit: commit.to_string(),
+                    parents,
+                    tree,
+                    journal_blob_oid,
+                    journal_changed_from_parents,
+                    status: GovernanceHistoryRevisionStatus::Absent,
+                    change_id: None,
+                    checkpoint_ids: Vec::new(),
+                    trailer_checkpoint_id: None,
+                    material_changed_from_parents,
+                    reason: "No .decapod/governance.json present at this commit.".to_string(),
+                });
+                continue;
+            }
+            Err(fault) => {
+                revisions.push(GovernanceHistoryNode {
+                    commit: commit.to_string(),
+                    parents,
+                    tree,
+                    journal_blob_oid,
+                    journal_changed_from_parents,
+                    status: GovernanceHistoryRevisionStatus::Inaccessible,
+                    change_id: None,
+                    checkpoint_ids: Vec::new(),
+                    trailer_checkpoint_id: None,
+                    material_changed_from_parents,
+                    reason: fault.detail,
+                });
+                continue;
+            }
+        };
+
+        let doc = match parse(raw_text.as_bytes()) {
+            Ok(doc) => doc,
+            Err(err) => {
+                revisions.push(GovernanceHistoryNode {
+                    commit: commit.to_string(),
+                    parents,
+                    tree,
+                    journal_blob_oid,
+                    journal_changed_from_parents,
+                    status: GovernanceHistoryRevisionStatus::Invalid,
+                    change_id: None,
+                    checkpoint_ids: Vec::new(),
+                    trailer_checkpoint_id: None,
+                    material_changed_from_parents,
+                    reason: err.to_string(),
+                });
+                continue;
+            }
+        };
+
+        let change_id = doc.change.as_ref().map(|c| c.id.clone());
+        let checkpoint_ids: Vec<String> = doc.checkpoints.iter().map(|c| c.id.clone()).collect();
+        let body = git(
+            root,
+            &["show", "-s", "--no-show-signature", "--format=%B", commit],
+        )
+        .unwrap_or_default();
+        let trailers = parse_commit_checkpoint_trailers(&body);
+        let trailer_checkpoint_id = trailers.first().map(|t| t.checkpoint_id.clone());
+
+        let mut prior_ids = BTreeSet::new();
+        for parent in parents.iter().take(1) {
+            if let Ok(Some(parent_text)) = committed_record(root, parent)
+                && let Ok(prior_doc) = parse(parent_text.as_bytes())
+                && prior_doc.change.as_ref().map(|c| c.id.as_str()) == change_id.as_deref()
+            {
+                for old in &prior_doc.checkpoints {
+                    prior_ids.insert(old.id.clone());
+                }
+            }
+        }
+
+        let unchanged_transport = parents.len() == 1
+            && git(root, &["rev-parse", &format!("{}^{{tree}}", parents[0])])
+                .ok()
+                .as_deref()
+                == Some(tree.as_str());
+
+        let (status, reason) = match material_digest(root, &doc, Some(commit)) {
+            Ok(expected) => {
+                let has_new_doc_checkpoint = doc.checkpoints.iter().any(|entry| {
+                    entry.input_digest == expected
+                        && (unchanged_transport || !prior_ids.contains(&entry.id))
+                });
+                let has_valid_trailer = doc
+                    .change
+                    .as_ref()
+                    .and_then(|change| {
+                        validate_commit_trailer(root, commit, &parent_refs, &doc, change, &expected)
+                            .ok()
+                    })
+                    .unwrap_or(false);
+                if has_new_doc_checkpoint || has_valid_trailer {
+                    (
+                        GovernanceHistoryRevisionStatus::Verified,
+                        if has_valid_trailer {
+                            "Verified via commit Decapod-Checkpoint trailer bound to exact parent and material tree."
+                                .to_string()
+                        } else if unchanged_transport {
+                            "Verified unchanged whole-tree transport commit.".to_string()
+                        } else {
+                            "Verified via new canonical checkpoint bound to exact material tree."
+                                .to_string()
+                        },
+                    )
+                } else if !journal_changed_from_parents && material_changed_from_parents {
+                    (
+                        GovernanceHistoryRevisionStatus::Unverified,
+                        "Inherited unchanged .decapod/governance.json across a material change without a new checkpoint or valid commit trailer."
+                            .to_string(),
+                    )
+                } else {
+                    (
+                        GovernanceHistoryRevisionStatus::Unverified,
+                        "Canonical governance document lacks a new checkpoint matching this commit's material digest."
+                            .to_string(),
+                    )
+                }
+            }
+            Err(err) => (
+                GovernanceHistoryRevisionStatus::Inaccessible,
+                err.to_string(),
+            ),
+        };
+
+        revisions.push(GovernanceHistoryNode {
+            commit: commit.to_string(),
+            parents,
+            tree,
+            journal_blob_oid,
+            journal_changed_from_parents,
+            status,
+            change_id,
+            checkpoint_ids,
+            trailer_checkpoint_id,
+            material_changed_from_parents,
+            reason,
+        });
+    }
+
+    let digest_payload = serde_json::to_vec(&(
+        "decapod.governance-history-replay.v1",
+        &head_commit,
+        &resolved_trusted,
+        diverged_from_trusted,
+        shallow_or_grafted,
+        &revisions,
+    ))
+    .map_err(|e| invalid(e.to_string()))?;
+    let digest = format!("sha256:{:x}", Sha256::digest(&digest_payload));
+
+    Ok(GovernanceHistoryReplayReport {
+        schema: "decapod.governance-history-replay.v1".to_string(),
+        read_only: true,
+        head_commit,
+        trusted_commit: resolved_trusted,
+        diverged_from_trusted,
+        shallow_or_grafted,
+        revisions,
+        digest,
+    })
+}

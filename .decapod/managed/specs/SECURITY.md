@@ -1,3 +1,8 @@
+## Per-Commit Provenance Qualification and Zero-Elevation Signed Observation Boundaries (#2477, #2606)
+
+- **No inherited provenance inflation or bare-status receipt spoofing (`src/decapod/core/observability_projections/source_provenance.rs`, `src/decapod/core/governance_document/checkpoint_history.rs`, `#2477`)**: A child commit that edits a material file without updating `.decapod/governance.json` or attaching a valid `Decapod-Checkpoint:` trailer bound to its parent never inherits the parent's executor, custody holder, task, run, or checkpoint as explicit attribution for the child edit. Bare status strings (`{"status": "passed"}`) never satisfy typed `ValidationReceipt` integrity (`historical_proof_receipt_present = false`, `historical_proof_passed = None`), malformed receipt digests fail closed (`historical_proof_passed = Some(false)`), ancestor receipts disclose their evaluated `git_revision` explicitly, and `grants_current_readiness` remains `false` in every case. Shallow/grafted repositories and histories diverged from a caller-supplied trusted commit fail closed as `inaccessible` / `diverged_from_trusted` rather than fabricating continuity.
+- **Zero-elevation portable signed observation boundaries (`src/decapod/core/interop/portable_observation.rs`, `src/decapod/core/interop/native_boundary.rs`, `#2606`)**: Imported signed observations expose `signature_status`, `configured_trust`, `subject_applicability`, `witness_independence`, and `local_validation` separately and enforce `PortableObservationAuthorityLimits::zero_elevation()` (`grants_validation_credit = false`, `grants_readiness = false`, `grants_custody = false`, `grants_publication_authority = false`, `grants_merge_authority = false`, `admits_effects = false`, `turns_text_into_policy_or_commands = false`, `available_for_proof = false`). Oversized (`> 64 KiB`), malformed, unsupported-version, and secret-bearing payloads are rejected before persistence; valid signed reports of failed checks remain `failed`; and readiness, custody, publication, and merge decisions remain identical before and after every import.
+
 ## Pre-Commit Evidence Applicability, Custody, and Profile Non-Conflation Boundaries (#2526)
 
 - **No stale or staged-split completion bypass (`src/decapod/core/completion_evidence.rs`, `src/decapod/core/observability_projections/validation_plan.rs`)**: Pre-commit edits, staged-vs-unstaged (`MM`) Git index splits, tampered false-success receipts (`FORGED_VALIDATION_RECEIPT`), failed or zero-assertion checks (`VALIDATION_RECEIPT_FAILED`, `ZERO_ASSERTION_SUITE`), partial observations (`incomplete`), changed check requirements (`altered`), and drifted test dependencies or evaluation oracles all fail closed while preserving immutable historical evidence separately from current applicability.
@@ -1997,8 +2002,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0989d34470b788864352fe036ba1128ba96176acd9cbc574b01c806debd48b31`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (365 files), `tests/` (359 files)
+- Repository signal fingerprint: `dfcf057181261135682b1fca4b18990dd64dfd205ca5cd70c67d35c91a0bf031`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (366 files), `tests/` (360 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

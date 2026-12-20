@@ -1,3 +1,14 @@
+## Git-Backed Governance History Replay, Canonical Source Provenance, and Offline Portable Signed Observation Adapter (#2477, #2606)
+
+- **Canonical historical governance resolution & Git-backed history replay (`src/decapod/core/governance_document.rs`, `src/decapod/core/governance_document/checkpoint_history.rs`, `src/decapod/core/observability_projections/source_provenance.rs`, `#2477`)**:
+  - Exposes pure read-only historical blob helpers `governance_document::parse_historical_bytes` and `governance_document::expand_historical_section` so source-provenance readers decode `.decapod/governance.json` strictly from immutable Git objects (resolving keyed `intents`, keyed `claims`, expanded `trajectory` runs/tasks, and compact `epoch_ref` / `intent_id` references) without consulting the live checkout or introducing any new ledger or journal format.
+  - Adds per-commit unchanged-journal qualification (`read_git_blob_oid_at_commit`, `first_parent_at_commit`, `checkpoint_history::parse_commit_checkpoint_trailers`): when a child commit modifies a material file while inheriting an unchanged `.decapod/governance.json` blob without a valid new `Decapod-Checkpoint:` trailer bound to its parent, prior executor, custody, task, run, and checkpoint facts remain scoped to their own parent commit rather than attaching to the child edit.
+  - Replaces bare status-string receipt promotion with `qualify_historical_validation_section`, verifying typed `ValidationReceipt` integrity (`with_recomputed_hash`, schema/kind/status/`fail_count`, and evaluated `git_revision` vs containing commit) while keeping `grants_current_readiness = false` unconditionally.
+  - Adds deterministic read-only `checkpoint_history::replay_governance_history` (`GovernanceHistoryReplayReport`, `GovernanceHistoryNode`, `GovernanceHistoryRevisionStatus`) reusing existing `checkpoint_history` and `merge_reconcile` semantics to report per-revision commit, parents, tree, `.decapod/governance.json` blob OID, and distinct `Verified`, `Unverified`, `Absent`, `Inaccessible` (including shallow/grafted clones), `Invalid`, and `DivergedFromTrusted` dispositions.
+- **Optional offline portable signed observation import/export adapter (`src/decapod/core/interop/portable_observation.rs`, `src/decapod/core/interop.rs`, `src/decapod/core/interop/native_boundary.rs`, `#2606`)**:
+  - Extends `#2272` and `native_boundary.rs` (`Boundary::ImportPortableObservation`, `Boundary::ExportPortableObservation`) with one optional offline import/export profile (`decapod.portable-signed-observation` supporting `1.0.0` and `atrib.observation.v1`, referencing `atrib` conformance concepts at `4a4eb11c72c5cd2892eb08c556855f3396be693f` with Apache-2.0/MIT synthetic fixtures) reusing Decapod's existing offline `ring::signature::ED25519` verifier (`RingEd25519Verifier`) with zero mandatory runtime, network, or new signing infrastructure.
+  - Enforces a 64 KiB size bound, schema/version validation, and secret-free payload checks before persisting exact original signed bytes content-addressed under `.decapod/data/interop/portable_observations/<sha256>.envelope.json` (never writing private payloads to `.decapod/governance.json`), while separating `signer_asserted` fields from `local_association` and exposing all five verification dimensions (`signature_status`, `configured_trust`, `subject_applicability`, `witness_independence`, `local_validation`) independently with `PortableObservationAuthorityLimits::zero_elevation()`.
+
 ## Optional `[agent.routing]` Project Config Schema & Validation (#2567)
 
 - **Strict typed schema (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**:
@@ -2828,8 +2839,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0989d34470b788864352fe036ba1128ba96176acd9cbc574b01c806debd48b31`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (365 files), `tests/` (359 files)
+- Repository signal fingerprint: `dfcf057181261135682b1fca4b18990dd64dfd205ca5cd70c67d35c91a0bf031`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (366 files), `tests/` (360 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

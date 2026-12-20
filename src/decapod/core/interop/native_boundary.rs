@@ -121,6 +121,20 @@ pub enum Boundary {
         #[serde(default)]
         validate: Option<bool>,
     },
+    ImportPortableObservation {
+        raw_envelope_json: String,
+        #[serde(default)]
+        trusted_signers: Vec<crate::core::interop::portable_observation::TrustedSignerKey>,
+        local_context: crate::core::interop::portable_observation::LocalObservationContext,
+        #[serde(default = "default_verifier_available")]
+        verifier_available: bool,
+    },
+    ExportPortableObservation {
+        raw_envelope_sha256: String,
+    },
+}
+fn default_verifier_available() -> bool {
+    true
 }
 
 #[derive(Debug, Serialize)]
@@ -346,9 +360,12 @@ fn arguments(boundary: &Boundary) -> Result<Vec<String>, DecapodError> {
         Boundary::Prompt { .. } => {
             return Err(invalid("prompt uses the existing in-process safety owner"));
         }
-        Boundary::BeginRun { .. } | Boundary::Finalize { .. } => {
+        Boundary::BeginRun { .. }
+        | Boundary::Finalize { .. }
+        | Boundary::ImportPortableObservation { .. }
+        | Boundary::ExportPortableObservation { .. } => {
             return Err(invalid(
-                "composite lifecycle boundaries delegate through explicit ordered kernel steps",
+                "composite lifecycle and portable observation boundaries execute through explicit kernel handlers",
             ));
         }
         Boundary::Initialize => rpc_args("agent.init", json!({})),
@@ -1070,6 +1087,8 @@ pub fn execute(root: &Path, request: Request) -> Result<Response, DecapodError> 
         Boundary::BeginRun { .. } => "begin_run",
         Boundary::RecordEvidence { .. } => "record_evidence",
         Boundary::Finalize { .. } => "finalize",
+        Boundary::ImportPortableObservation { .. } => "import_portable_observation",
+        Boundary::ExportPortableObservation { .. } => "export_portable_observation",
     }
     .to_string();
 
@@ -1125,6 +1144,75 @@ pub fn execute(root: &Path, request: Request) -> Result<Response, DecapodError> 
             summary.as_deref(),
             *validate,
         )?,
+        Boundary::ImportPortableObservation {
+            raw_envelope_json,
+            trusted_signers,
+            local_context,
+            verifier_available,
+        } => {
+            let data_root = root.join(".decapod/data");
+            let imported = if *verifier_available {
+                crate::core::interop::portable_observation::import_portable_observation(
+                    &data_root,
+                    raw_envelope_json.as_bytes(),
+                    trusted_signers,
+                    local_context,
+                    &crate::core::interop::portable_observation::RingEd25519Verifier,
+                )?
+            } else {
+                crate::core::interop::portable_observation::import_portable_observation(
+                    &data_root,
+                    raw_envelope_json.as_bytes(),
+                    trusted_signers,
+                    local_context,
+                    &crate::core::interop::portable_observation::UnavailableObservationVerifier,
+                )?
+            };
+            let native_result = json!({
+                "stage": "import_portable_observation",
+                "success": true,
+                "evidence_provenance": HOST_REPORTED_EVIDENCE_PROVENANCE,
+                "per_effect_admission_still_required": true,
+                "observation": imported,
+                "compatibility": crate::core::interop::portable_observation::compatibility_report(),
+            });
+            BoundaryOutcome {
+                native_result,
+                native_exit_code: Some(0),
+                kernel_execution_blocked: None,
+                redacted_stderr: String::new(),
+                publication_ready: false,
+                merge_authorized: false,
+            }
+        }
+        Boundary::ExportPortableObservation {
+            raw_envelope_sha256,
+        } => {
+            let data_root = root.join(".decapod/data");
+            let (raw_bytes, record) =
+                crate::core::interop::portable_observation::export_portable_observation(
+                    &data_root,
+                    raw_envelope_sha256,
+                )?;
+            let raw_envelope_json = String::from_utf8(raw_bytes).map_err(|_| {
+                invalid("PORTABLE_OBSERVATION_STORAGE_CORRUPT: non-UTF-8 stored envelope")
+            })?;
+            let native_result = json!({
+                "stage": "export_portable_observation",
+                "success": true,
+                "raw_envelope_json": raw_envelope_json,
+                "observation": record,
+                "compatibility": crate::core::interop::portable_observation::compatibility_report(),
+            });
+            BoundaryOutcome {
+                native_result,
+                native_exit_code: Some(0),
+                kernel_execution_blocked: None,
+                redacted_stderr: String::new(),
+                publication_ready: false,
+                merge_authorized: false,
+            }
+        }
         _ => {
             let args = arguments(&request.boundary)?;
             let inv = invoke_kernel(&ctx, &args)?;
