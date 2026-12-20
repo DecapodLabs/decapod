@@ -1186,6 +1186,11 @@
       "id": "chk_2601_2602",
       "summary": "Implement instance-owned upgrade preservation (#2601) and external TOML config resolution (#2602)",
       "input_digest": "sha256:a95b870f3f35b015770d2bc0ca3a44500fd8c3c7bf74f6a12203327d69caa165"
+    },
+    {
+      "id": "chk_2601_2602_01963",
+      "summary": "Refresh 0.196.3 projections and specs for #2601 and #2602",
+      "input_digest": "sha256:6bb5e3269b4a9f8e6ce309e3dcb5e3f1596ab5a4026fb6c6de2ff322fadc9f32"
     }
   ],
   "intents": {
