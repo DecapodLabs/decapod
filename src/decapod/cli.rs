@@ -709,6 +709,15 @@ pub struct DecapodProjectConfig {
         skip_serializing_if = "crate::core::delivery_execution::DeliveryPolicyV1::is_default"
     )]
     pub delivery: crate::core::delivery_execution::DeliveryPolicyV1,
+    /// Instance-owned path preservation policy across governed template upgrades (#2601).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::instance_upgrade::InstanceUpgradePolicyConfig::is_default"
+    )]
+    pub upgrade: crate::core::instance_upgrade::InstanceUpgradePolicyConfig,
+    /// Declared instance-owned external TOML configuration files without governance authority (#2602).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub external_configs: Vec<crate::core::external_config::ExternalConfigDeclaration>,
 }
 
 #[derive(
@@ -1415,6 +1424,8 @@ impl Default for DecapodProjectConfig {
             security: SecurityConfig::default(),
             supply_chain: crate::core::supply_chain::SupplyChainPolicyConfig::default(),
             delivery: crate::core::delivery_execution::DeliveryPolicyV1::default(),
+            upgrade: crate::core::instance_upgrade::InstanceUpgradePolicyConfig::default(),
+            external_configs: Vec::new(),
         }
     }
 }
@@ -3994,6 +4005,93 @@ pub(crate) enum ConfigCommand {
         /// Optional path to a non-secret remote effective-config snapshot JSON file.
         #[clap(long)]
         remote_snapshot: Option<PathBuf>,
+    },
+    /// Resolve declared instance-owned external TOML configurations without granting governance authority (decapod.external-config.v1, #2602).
+    External {
+        /// Optional namespace filter.
+        #[clap(long)]
+        namespace: Option<String>,
+        /// Include validated application values in output (default omits values for redacted provenance).
+        #[clap(long)]
+        include_values: bool,
+        /// Redact fields marked sensitive when --include-values is set.
+        #[clap(long)]
+        redact_sensitive: bool,
+        /// Optional Git revision to read .decapod/config.toml and external files from.
+        #[clap(long)]
+        rev: Option<String>,
+        /// Output format: 'text' or 'json'.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+        /// Shorthand for --format json.
+        #[clap(long, conflicts_with = "format")]
+        json: bool,
+    },
+    /// Expose the effective instance-owned path preservation set resolved from accepted local policy (decapod.upgrade.preservation.v1, #2601).
+    Preservation {
+        /// Optional Git revision to resolve accepted preservation policy from.
+        #[clap(long)]
+        rev: Option<String>,
+        /// Output format: 'text' or 'json'.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+        /// Shorthand for --format json.
+        #[clap(long, conflicts_with = "format")]
+        json: bool,
+    },
+    /// Plan a governed template upgrade without modifying the working tree (decapod.upgrade.plan.v1, #2601).
+    UpgradePlan {
+        /// Local accepted base commit revision (e.g., HEAD).
+        #[clap(long)]
+        base: String,
+        /// Upstream template commit revision.
+        #[clap(long)]
+        upstream: String,
+        /// Optional target branch ref (under refs/heads/) to write the single-parent candidate commit to.
+        #[clap(long)]
+        branch: Option<String>,
+        /// Output format: 'text' or 'json'.
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+        /// Shorthand for --format json.
+        #[clap(long, conflicts_with = "format")]
+        json: bool,
+    },
+    /// Verify a candidate upgrade commit against accepted local preservation policy (decapod.upgrade.verify.v1, #2601).
+    UpgradeVerify {
+        /// Local accepted base commit revision.
+        #[clap(long)]
+        base: String,
+        /// Upstream template commit revision.
+        #[clap(long)]
+        upstream: String,
+        /// Candidate upgrade commit or ref to verify.
+        #[clap(long)]
+        candidate: String,
+        /// Output format: 'text' or 'json'.
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+        /// Shorthand for --format json.
+        #[clap(long, conflicts_with = "format")]
+        json: bool,
+    },
+    /// Apply a verified upgrade candidate via fast-forward merge after re-checking base and cleanliness (decapod.upgrade.apply.v1, #2601).
+    UpgradeApply {
+        /// Local accepted base commit revision (must still equal HEAD).
+        #[clap(long)]
+        base: String,
+        /// Upstream template commit revision.
+        #[clap(long)]
+        upstream: String,
+        /// Verified candidate upgrade commit or ref to apply.
+        #[clap(long)]
+        candidate: String,
+        /// Output format: 'text' or 'json'.
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+        /// Shorthand for --format json.
+        #[clap(long, conflicts_with = "format")]
+        json: bool,
     },
 }
 

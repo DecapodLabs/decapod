@@ -2809,7 +2809,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (216): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+200 more)
+- Core modules (218): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+202 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2818,8 +2818,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a8971006a2cbd1e20a27df45fe49c054ccca98e57b8797416ef75b806de407f4`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (358 files)
+- Repository signal fingerprint: `d923da946e8672eb02764c8916d4f3149c37dbffc6972b91c913d64f15e136b2`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (365 files), `tests/` (359 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3279,3 +3279,8 @@ The GitHub Actions preflight controller separates metadata polling, job-level fa
 - **Fail-closed principal & delegator revocation coverage (`src/decapod/core/enterprise_auth.rs`)**:
   - Updates `auth_verify_revocation` so explicit revocations/advanced epochs always dominate and invalidate local custody immediately, while non-revoked sessions require complete, non-regressed, fresh coverage before returning `RevocationStatus::Valid` (`coverage_complete: true`).
   - Forbids unscoped scalar fallback (`RevocationFeed::principal_epoch` / `delegator_epoch`) when subject-scoped maps (`principal_epochs`/`delegator_epochs`) are non-empty or `require_subject_scoped_coverage` is set, emitting `ERR_REVOCATION_SUBJECT_COVERAGE_MISSING` (`REVOCATION_SUBJECT_COVERAGE_MISSING`), `ERR_REVOCATION_DELEGATOR_COVERAGE_MISSING` (`REVOCATION_DELEGATOR_COVERAGE_MISSING`), or `ERR_REVOCATION_COVERAGE_STALE_OR_REGRESSED` (`REVOCATION_COVERAGE_STALE_OR_REGRESSED`, checking `observed < session_epoch`, `observed_at < session.issued_at_epoch`, and `now - observed_at > max_staleness_seconds`, defaulting to `DEFAULT_REVOCATION_MAX_STALENESS_SECONDS = 300`).
+
+## Instance-Owned Path Preservation & External TOML Configuration Architecture (#2601, #2602)
+- **External configuration isolation (`src/decapod/core/external_config.rs`)**: Resolves declared `[[external_configs]]` entries strictly as namespaced application settings (`authority = "application_only"`). Enforces component-wise `symlink_metadata` / Git mode checks, canonical repo-relative paths outside `.decapod/` and `.git/`, duplicate namespace/path collision rejection, forbidden governance-key rejection, and redirect/include key rejection.
+- **Accepted-policy-first upgrade engine (`src/decapod/core/instance_upgrade.rs`, `src/decapod/core/action_admission.rs`, `src/decapod/core/validate.rs`)**: Resolves `[upgrade]` and `[[external_configs]]` preservation from `<base>:.decapod/config.toml`, rejects upstream policy downgrades (`UPGRADE_POLICY_DOWNGRADE`) and candidate downgrades (`GOVERNANCE_POLICY_DOWNGRADE`), recursively splices Git trees via `git mktree -z` to preserve exact local blob/subtree OIDs, modes, and absence across upstream replacements, deletions, renames, introductions, and file/directory swaps, and separates read-only planning from clean fast-forward application.
+- **Unmanaged Git boundary**: Direct unmanaged Git commands (`git reset --hard`, `git checkout --`, manual merges) bypass Decapod's upgrade plane; governed upgrades require planning, verification, and application through Decapod's upgrade contract.

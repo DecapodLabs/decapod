@@ -54,6 +54,15 @@ pub struct DecapodProjectConfig {
         skip_serializing_if = "crate::core::delivery_execution::DeliveryPolicyV1::is_default"
     )]
     pub delivery: crate::core::delivery_execution::DeliveryPolicyV1,
+    /// Instance-owned path preservation policy across governed template upgrades (#2601).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::instance_upgrade::InstanceUpgradePolicyConfig::is_default"
+    )]
+    pub upgrade: crate::core::instance_upgrade::InstanceUpgradePolicyConfig,
+    /// Declared instance-owned external TOML configuration files without governance authority (#2602).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub external_configs: Vec<crate::core::external_config::ExternalConfigDeclaration>,
 }
 ```
 

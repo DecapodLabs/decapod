@@ -3582,8 +3582,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a8971006a2cbd1e20a27df45fe49c054ccca98e57b8797416ef75b806de407f4`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (363 files), `tests/` (358 files)
+- Repository signal fingerprint: `d923da946e8672eb02764c8916d4f3149c37dbffc6972b91c913d64f15e136b2`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (365 files), `tests/` (359 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -4031,3 +4031,15 @@ All four Wave 6 CLI and RPC entrypoints dispatch through read-only zero-write pa
   - `RevocationFeed` adds optional `require_subject_scoped_coverage` and `max_staleness_seconds` (`#[serde(default)]`); `AuthRevocationReport` adds `coverage_complete` and `observed_at_epoch`.
   - Distinct fail-closed error codes returned by `auth_verify_revocation` and `decapod auth verify-revocation`: `REVOCATION_SUBJECT_COVERAGE_MISSING`, `REVOCATION_DELEGATOR_COVERAGE_MISSING`, and `REVOCATION_COVERAGE_STALE_OR_REGRESSED` (preserving `AUTH_PRINCIPAL_REVOKED`, `AUTH_SESSION_EXPIRED`, and `AUTH_REVOCATION_UNAVAILABLE`).
   - Qualification tests: `tests/enterprise_auth_effective_config_2483.rs` (`revocation_coverage_distinguishes_missing_principal_missing_delegator_regressed_stale_and_valid` and `delegator_revocation_epoch_and_expiry_fail_closed_and_invalidate_custody`).
+
+## Instance-Owned Upgrade Preservation & Declared External TOML Configuration (#2601, #2602)
+- **`.decapod/config.toml` schema (`src/decapod/cli.rs`)**:
+  - `[upgrade]` (`InstanceUpgradePolicyConfig`): `preserve_paths: Vec<String>` and `include_protected_paths: bool` (defaults to `false` so existing `governance.protected_paths` users retain exact behavior).
+  - `[[external_configs]]` (`ExternalConfigDeclaration`): `namespace`, `path`, `presence` (`optional | required`), `precedence`, `protect_on_upgrade` (default `true`), optional `description`, and typed `fields` (`string | integer | boolean | string_list | table`, bounds, `allowed_values`, `sensitive`).
+- **CLI & RPC surfaces (`src/decapod/cli.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**:
+  - `decapod config external [--namespace <ns>] [--include-values] [--redact-sensitive] [--rev <rev>] [--json]` / RPC `config.external` (`decapod.external-config.v1`): resolves declared external TOML configs with redacted provenance by default (`authority = "application_only"`), rejecting traversal, symlink escapes, redirects/cycles, corrupt TOML, collisions, and forbidden governance keys (`EXTERNAL_CONFIG_AUTHORITY_DENIED`).
+  - `decapod config preservation [--rev <rev>] [--json]` / RPC `config.preservation` (`decapod.upgrade.preservation.v1`): exposes effective instance-owned preservation paths resolved from accepted local policy.
+  - `decapod config upgrade-plan --base <rev> --upstream <rev> [--branch <ref>]` / RPC `upgrade.plan` (`decapod.upgrade.plan.v1`): plans a preserved upgrade tree without modifying the working tree, failing closed on upstream policy removal (`UPGRADE_POLICY_DOWNGRADE`) or submodules (`UPGRADE_SUBMODULE_DENIED`).
+  - `decapod config upgrade-verify --base <rev> --upstream <rev> --candidate <rev>` / RPC `upgrade.verify` (`decapod.upgrade.verify.v1`): verifies candidate lineage and exact preserved blob/subtree OIDs, modes, and absence.
+  - `decapod config upgrade-apply --base <rev> --upstream <rev> --candidate <rev>` / RPC `upgrade.apply` (`decapod.upgrade.apply.v1`): re-checks `HEAD == base`, working-tree cleanliness, and verification invariants before fast-forwarding without resetting local work.
+- **Qualification tests**: `tests/instance_config_upgrade_2601_2602.rs`.
