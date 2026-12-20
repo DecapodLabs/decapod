@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.196.3](https://github.com/DecapodLabs/decapod/compare/v0.196.2...v0.196.3) - 2026-12-20
+
+### Fixed
+
+- *(readiness)* reject inline shell no-ops in absent legacy runner migration ([#2594](https://github.com/DecapodLabs/decapod/pull/2594))
+- *(readiness,policy)* fix clippy/fmt and bind canonical spec reviews ([#2594](https://github.com/DecapodLabs/decapod/pull/2594))
+- *(readiness,policy)* unblock agent proof repair and absent legacy runner migration ([#2594](https://github.com/DecapodLabs/decapod/pull/2594))
+
 ## [0.196.2](https://github.com/DecapodLabs/decapod/compare/v0.196.1...v0.196.2) - 2026-12-19
 
 ### Other
