@@ -1206,6 +1206,11 @@
       "id": "chk_2601_2602_claims",
       "summary": "Record falsifiable claim and formatted source for #2601 and #2602",
       "input_digest": "sha256:f552908b76d0670050ba8b14c156f98eca46771423b348636a1812b92ba92cf5"
+    },
+    {
+      "id": "chk_2601_2602_docs_sync",
+      "summary": "Sync generated command-contracts.md and config-schema.md for #2601 and #2602",
+      "input_digest": "sha256:b8ea7cd6edcef855c3e7f6de0d7e2c7aad469898f2e950c9a7268b8eb6460a14"
     }
   ],
   "intents": {
