@@ -1211,6 +1211,11 @@
       "id": "chk_2601_2602_docs_sync",
       "summary": "Sync generated command-contracts.md and config-schema.md for #2601 and #2602",
       "input_digest": "sha256:b8ea7cd6edcef855c3e7f6de0d7e2c7aad469898f2e950c9a7268b8eb6460a14"
+    },
+    {
+      "id": "chk_2601_2602_spec_reviews",
+      "summary": "Bind canonical spec reviews for #2601 and #2602",
+      "input_digest": "sha256:a379c98654b07d2b58d3dd8c5dd59e9eee43be167036bfd6f95754136522027f"
     }
   ],
   "intents": {
@@ -1238,18 +1243,61 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Preserve instance-owned paths across upgrades (#2601) and resolve declared external TOML config (#2602)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented external_config.rs and instance_upgrade.rs architecture, accepted-policy-first downgrade checks, and unmanaged git limits for #2601 and #2602",
+          "reviewed_code_fingerprint": "d923da946e8672eb02764c8916d4f3149c37dbffc6972b91c913d64f15e136b2",
+          "reviewed_diff_fingerprint": "6ecbd4dfdb9a211750df51996f60f2ecf797b92e29706ab7fa944a28709a3852",
+          "spec_material_hash": "bc0aac78efdf95e4f0f8dbc11241aaf1312615e9d0353b2faab851600fa36d32"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented [upgrade], [[external_configs]], CLI config subcommands, and RPC ops (config.external, config.preservation, upgrade.plan, upgrade.verify, upgrade.apply) for #2601 and #2602",
+          "reviewed_code_fingerprint": "d923da946e8672eb02764c8916d4f3149c37dbffc6972b91c913d64f15e136b2",
+          "reviewed_diff_fingerprint": "6ecbd4dfdb9a211750df51996f60f2ecf797b92e29706ab7fa944a28709a3852",
+          "spec_material_hash": "a33680605fcacfd3c10339aa6c9b2cb9cdf66cae870fbb8c2c23b81678be4196"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No change to daemonless operational model; upgrade plan/verify/apply remain explicit local CLI/RPC operations",
+          "reviewed_code_fingerprint": "d923da946e8672eb02764c8916d4f3149c37dbffc6972b91c913d64f15e136b2",
+          "reviewed_diff_fingerprint": "6ecbd4dfdb9a211750df51996f60f2ecf797b92e29706ab7fa944a28709a3852",
+          "spec_material_hash": "8dacd61c2fd7f2038c91676c6e0731e830b01da2a5cb3bb90a82f0872b398b82"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Authority boundary, symlink escape prevention, and policy downgrade protections are enforced in external_config.rs, instance_upgrade.rs, and action_admission.rs",
+          "reviewed_code_fingerprint": "d923da946e8672eb02764c8916d4f3149c37dbffc6972b91c913d64f15e136b2",
+          "reviewed_diff_fingerprint": "6ecbd4dfdb9a211750df51996f60f2ecf797b92e29706ab7fa944a28709a3852",
+          "spec_material_hash": "c9b73836cf385c4f663a2349e4c8ede18fb0d4d139650eca296fca4adf74f215"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Preserve instance-owned paths across upgrades (#2601) and resolve declared external TOML config (#2602)",
       "todo_ids": [
         "code_01ma9y6hnw58sr30"
       ],
-      "updated_at": "1797778030Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797782049Z"
     },
     "trajectory": {
       "active_boundaries": [
