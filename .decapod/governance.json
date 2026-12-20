@@ -1188,6 +1188,11 @@
       "id": "chk-2594",
       "summary": "Fix #2594: allow non-lexicographic unique proof commands, kernel-admit non-weakening [proof] config reconciliation and absent legacy runner migration, and restore independently verified transition approval",
       "input_digest": "sha256:7ca2da43d507df647d9db3d52ffe72284abc5794c64f800f6ae58cc91ad5d60a"
+    },
+    {
+      "id": "chk-2594-projections",
+      "summary": "Refresh v0.196.2 release-bound projections (.manifest.json and Dockerfile.decapod)",
+      "input_digest": "sha256:7d96eac8401e52145b1479d6cde3d29e365447831f14fb21cd98e34646743c15"
     }
   ],
   "intents": {
