@@ -2075,3 +2075,122 @@ fn untruncated_policy_transition_failures_preserve_full_diagnostic_line() {
     assert!(extracted[0].contains("[\"pyproject.toml\", \"scripts/check_source.py\"]"));
     assert!(!extracted[0].contains("decapod govern policy approve"));
 }
+
+#[test]
+fn validate_project_config_toml_handles_agent_routing_valid_omitted_and_invalid() {
+    let base_config = r#"schema_version = "1.0.0"
+
+[init]
+specs = true
+ci = true
+diagram_style = "mermaid"
+entrypoints = ["AGENTS.md"]
+
+[repo]
+product_name = "routing-test"
+product_summary = "Test repository for agent.routing config validation."
+architecture_direction = "cli"
+done_criteria = "Tests pass."
+base_branch = "master"
+primary_languages = ["Rust"]
+detected_surfaces = ["cargo"]
+container_workspaces = true
+backend = "local"
+
+[governance]
+protected_paths = []
+approval_categories = ["destructive_operations"]
+
+[custody]
+isolation = "container"
+
+[tracker]
+provider = "decapod"
+
+[context]
+declared_sources = []
+"#;
+
+    // 1. Omitted [agent] / [agent.routing] passes cleanly with zero warnings or failures.
+    let tmp_omitted = tempdir().unwrap();
+    fs::create_dir_all(tmp_omitted.path().join(".decapod")).unwrap();
+    fs::write(tmp_omitted.path().join(".decapod/config.toml"), base_config).unwrap();
+    let ctx_omitted = ValidationContext::new();
+    super::validate_project_config_toml(&ctx_omitted, tmp_omitted.path()).unwrap();
+    assert_eq!(
+        ctx_omitted.fail_count.load(Ordering::Relaxed),
+        0,
+        "omitted [agent.routing] failures: {:?}",
+        ctx_omitted.fails.lock().unwrap()
+    );
+    assert_eq!(
+        ctx_omitted.warn_count.load(Ordering::Relaxed),
+        0,
+        "omitted [agent.routing] warnings: {:?}",
+        ctx_omitted.warns.lock().unwrap()
+    );
+
+    // 2. Valid [agent.routing] with primary, secondary, tertiary passes cleanly.
+    let tmp_valid = tempdir().unwrap();
+    fs::create_dir_all(tmp_valid.path().join(".decapod")).unwrap();
+    fs::write(
+        tmp_valid.path().join(".decapod/config.toml"),
+        format!(
+            "{base_config}\n[agent.routing]\norchestrator_policy = \"primary_first\"\n\n[agent.routing.primary]\nharness = \"antigravity\"\nmodel = \"gemini-2.5-pro\"\n\n[agent.routing.secondary]\nharness = \"claude\"\nmodel = \"claude-sonnet-4-5\"\n\n[agent.routing.tertiary]\nharness = \"pincher\"\nmodel = \"meta/llama-3.3-70b-instruct\"\n"
+        ),
+    )
+    .unwrap();
+    let ctx_valid = ValidationContext::new();
+    super::validate_project_config_toml(&ctx_valid, tmp_valid.path()).unwrap();
+    assert_eq!(
+        ctx_valid.fail_count.load(Ordering::Relaxed),
+        0,
+        "valid [agent.routing] failures: {:?}",
+        ctx_valid.fails.lock().unwrap()
+    );
+    assert_eq!(
+        ctx_valid.warn_count.load(Ordering::Relaxed),
+        0,
+        "valid [agent.routing] warnings: {:?}",
+        ctx_valid.warns.lock().unwrap()
+    );
+
+    // 3. Invalid orchestrator_policy fails with actionable INVALID_CONFIG_SCHEMA diagnostic.
+    let tmp_bad_policy = tempdir().unwrap();
+    fs::create_dir_all(tmp_bad_policy.path().join(".decapod")).unwrap();
+    fs::write(
+        tmp_bad_policy.path().join(".decapod/config.toml"),
+        format!("{base_config}\n[agent.routing]\norchestrator_policy = \"heuristic_guess\"\n"),
+    )
+    .unwrap();
+    let ctx_bad_policy = ValidationContext::new();
+    super::validate_project_config_toml(&ctx_bad_policy, tmp_bad_policy.path()).unwrap();
+    assert!(ctx_bad_policy.fail_count.load(Ordering::Relaxed) >= 1);
+    let policy_fails = ctx_bad_policy.fails.lock().unwrap();
+    assert!(
+        policy_fails
+            .iter()
+            .any(|msg| msg.contains("INVALID_CONFIG_SCHEMA") && msg.contains("orchestrator_policy")),
+        "expected INVALID_CONFIG_SCHEMA for orchestrator_policy, got: {policy_fails:?}"
+    );
+
+    // 4. Empty harness fails with actionable INVALID_CONFIG_SCHEMA diagnostic.
+    let tmp_bad_harness = tempdir().unwrap();
+    fs::create_dir_all(tmp_bad_harness.path().join(".decapod")).unwrap();
+    fs::write(
+        tmp_bad_harness.path().join(".decapod/config.toml"),
+        format!("{base_config}\n[agent.routing.primary]\nharness = \"\"\n"),
+    )
+    .unwrap();
+    let ctx_bad_harness = ValidationContext::new();
+    super::validate_project_config_toml(&ctx_bad_harness, tmp_bad_harness.path()).unwrap();
+    assert!(ctx_bad_harness.fail_count.load(Ordering::Relaxed) >= 1);
+    let harness_fails = ctx_bad_harness.fails.lock().unwrap();
+    assert!(
+        harness_fails
+            .iter()
+            .any(|msg| msg.contains("INVALID_CONFIG_SCHEMA")
+                && msg.contains("[agent.routing.primary].harness")),
+        "expected INVALID_CONFIG_SCHEMA for empty harness, got: {harness_fails:?}"
+    );
+}

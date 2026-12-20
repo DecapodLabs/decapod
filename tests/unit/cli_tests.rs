@@ -463,3 +463,213 @@ fn darkmatter_backend_aliases_resolve_to_one_hosted_target() {
     );
     assert!(super::DecapodProjectConfig::parse("[repo]\nbackend = \"unknown\"").is_err());
 }
+
+#[test]
+fn agent_routing_omitted_uses_sensible_defaults_and_omits_table_on_serialize() {
+    let parsed = super::DecapodProjectConfig::parse(
+        r#"
+schema_version = "1.0.0"
+
+[repo]
+product_name = "example"
+"#,
+    )
+    .expect("omitted [agent.routing] must parse cleanly");
+
+    assert_eq!(parsed.agent.routing.orchestrator_policy, "primary_first");
+    assert_eq!(parsed.agent.routing.primary, None);
+    assert_eq!(parsed.agent.routing.secondary, None);
+    assert_eq!(parsed.agent.routing.tertiary, None);
+    assert!(parsed.agent.is_default());
+
+    let serialized = toml::to_string(&parsed).expect("serialize default config");
+    assert!(!serialized.contains("[agent]"));
+    assert!(!serialized.contains("[agent.routing]"));
+}
+
+#[test]
+fn agent_routing_valid_routes_and_policies_parse_cleanly() {
+    let parsed = super::DecapodProjectConfig::parse(
+        r#"
+schema_version = "1.0.0"
+
+[repo]
+product_name = "example"
+
+[agent.routing]
+orchestrator_policy = "primary_first"
+
+[agent.routing.primary]
+harness = "antigravity"
+model = "gemini-2.5-pro"
+
+[agent.routing.secondary]
+harness = "claude"
+model = "claude-sonnet-4-5"
+
+[agent.routing.tertiary]
+harness = "pincher"
+model = "meta/llama-3.3-70b-instruct"
+"#,
+    )
+    .expect("valid [agent.routing] must parse cleanly");
+
+    assert_eq!(parsed.agent.routing.orchestrator_policy, "primary_first");
+    assert_eq!(
+        parsed.agent.routing.primary,
+        Some(super::AgentRouteTarget {
+            harness: "antigravity".to_string(),
+            model: Some("gemini-2.5-pro".to_string()),
+        })
+    );
+    assert_eq!(
+        parsed.agent.routing.secondary,
+        Some(super::AgentRouteTarget {
+            harness: "claude".to_string(),
+            model: Some("claude-sonnet-4-5".to_string()),
+        })
+    );
+    assert_eq!(
+        parsed.agent.routing.tertiary,
+        Some(super::AgentRouteTarget {
+            harness: "pincher".to_string(),
+            model: Some("meta/llama-3.3-70b-instruct".to_string()),
+        })
+    );
+    assert!(!parsed.agent.is_default());
+
+    let explicit = super::DecapodProjectConfig::parse(
+        r#"
+schema_version = "1.0.0"
+
+[repo]
+product_name = "example"
+
+[agent.routing]
+orchestrator_policy = "explicit_only"
+primary = { harness = "codex" }
+secondary = { harness = "custom_harness-1.0" }
+"#,
+    )
+    .expect("explicit_only with codex and custom slug must parse cleanly");
+    assert_eq!(explicit.agent.routing.orchestrator_policy, "explicit_only");
+    assert_eq!(
+        explicit
+            .agent
+            .routing
+            .primary
+            .as_ref()
+            .map(|r| r.harness.as_str()),
+        Some("codex")
+    );
+    assert_eq!(
+        explicit
+            .agent
+            .routing
+            .primary
+            .as_ref()
+            .and_then(|r| r.model.as_deref()),
+        None
+    );
+    assert_eq!(
+        explicit
+            .agent
+            .routing
+            .secondary
+            .as_ref()
+            .map(|r| r.harness.as_str()),
+        Some("custom_harness-1.0")
+    );
+}
+
+#[test]
+fn agent_routing_invalid_policy_harness_model_or_unknown_fields_fail_cleanly() {
+    let cases = [
+        (
+            "unknown orchestrator_policy",
+            r#"
+[repo]
+product_name = "example"
+[agent.routing]
+orchestrator_policy = "round_robin"
+"#,
+            "orchestrator_policy",
+        ),
+        (
+            "empty harness",
+            r#"
+[repo]
+product_name = "example"
+[agent.routing.primary]
+harness = ""
+"#,
+            "[agent.routing.primary].harness",
+        ),
+        (
+            "uppercase harness slug",
+            r#"
+[repo]
+product_name = "example"
+[agent.routing.secondary]
+harness = "Claude"
+"#,
+            "[agent.routing.secondary].harness",
+        ),
+        (
+            "whitespace in harness slug",
+            r#"
+[repo]
+product_name = "example"
+[agent.routing.tertiary]
+harness = "pincher nim"
+"#,
+            "[agent.routing.tertiary].harness",
+        ),
+        (
+            "blank model",
+            r#"
+[repo]
+product_name = "example"
+[agent.routing.primary]
+harness = "antigravity"
+model = "   "
+"#,
+            "[agent.routing.primary].model",
+        ),
+        (
+            "untrimmed model",
+            r#"
+[repo]
+product_name = "example"
+[agent.routing.primary]
+harness = "antigravity"
+model = " gemini-2.5-pro "
+"#,
+            "[agent.routing.primary].model",
+        ),
+        (
+            "unknown field in agent.routing",
+            r#"
+[repo]
+product_name = "example"
+[agent.routing]
+quaternary = { harness = "codex" }
+"#,
+            "unknown field",
+        ),
+    ];
+
+    for (name, toml_src, expected_detail) in cases {
+        let err = super::DecapodProjectConfig::parse(toml_src)
+            .expect_err(&format!("{name} must fail schema parse"))
+            .to_string();
+        assert!(
+            err.contains("INVALID_CONFIG_SCHEMA"),
+            "{name}: missing INVALID_CONFIG_SCHEMA in {err}"
+        );
+        assert!(
+            err.contains(expected_detail),
+            "{name}: expected {expected_detail:?} in {err}"
+        );
+    }
+}

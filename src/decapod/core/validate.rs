@@ -2246,6 +2246,16 @@ fn validate_project_config_toml(
     {
         fail(&format!("DELIVERY_POLICY_INVALID: {err}"), ctx);
     }
+    if let Err(err) = typed_config.agent.validate() {
+        fail(
+            &format!(
+                "INVALID_CONFIG_SCHEMA: Invalid [agent.routing] in .decapod/config.toml: {err}. Agent recovery: read `decapod docs show config-schema --source embedded` and correct [agent.routing]."
+            ),
+            ctx,
+        );
+    } else if !typed_config.agent.is_default() {
+        pass("Project config [agent.routing] schema is valid", ctx);
+    }
 
     let proof_names: Vec<_> = typed_config
         .proof

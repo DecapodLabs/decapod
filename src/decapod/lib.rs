@@ -3552,6 +3552,7 @@ fn config_from_init_with(init: &InitWithCli, repo: RepoContext) -> DecapodProjec
         delivery: Default::default(),
         upgrade: Default::default(),
         external_configs: Vec::new(),
+        agent: Default::default(),
     }
 }
 

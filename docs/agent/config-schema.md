@@ -63,6 +63,9 @@ pub struct DecapodProjectConfig {
     /// Declared instance-owned external TOML configuration files without governance authority (#2602).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub external_configs: Vec<crate::core::external_config::ExternalConfigDeclaration>,
+    /// Optional default agent harness and model routing preferences (#2567).
+    #[serde(default, skip_serializing_if = "AgentConfig::is_default")]
+    pub agent: AgentConfig,
 }
 ```
 
@@ -583,3 +586,29 @@ Accepted base policy is authoritative: candidate branches cannot weaken `securit
 
 - **`[supply_chain]` (`#2451`):** Optional repo-local validation gates (`enabled`, `denied_licenses`, `max_cve_severity` requiring signed VEX exceptions, `require_pinned_dockerfile_digests`, `required_provenance_tiers` per release branch/tag pattern, `provenance_file`, `runtime_binding_file`, `trusted_public_key_hex`). Evaluated during `decapod validate` when `enabled = true`.
 - **`[delivery]` (`#2457`):** Optional repo-local `decapod.delivery.policy.v1` declaration (`default_mode` must remain `observe_only`, `global_kill_switch`, and scoped `rules[]` per `(repo_id, ref_pattern, environment)`).
+
+## Agent Routing Preferences (`[agent.routing]`, `#2567`)
+
+Optional repository-level defaults declaring preferred primary, secondary, and tertiary agent harness and model routes. Users may override these defaults locally in Darkmatter UI or inline in prompts (for example `"with antigravity"`). Omitting `[agent]` or `[agent.routing]` is valid with zero warnings and defaults to `orchestrator_policy = "primary_first"`.
+
+- **`orchestrator_policy`**: Optional string defaulting to `"primary_first"`. Allowed values: `"primary_first"` (route prompts straight to the configured primary orchestrator agent) or `"explicit_only"` (require explicit per-prompt or local UI harness selection).
+- **`primary`, `secondary`, `tertiary`**: Optional route slot tables (`AgentRouteTarget`), each with:
+  - `harness`: Required non-empty lowercase ASCII slug matching `[a-z0-9._-]+`. Canonical supported harnesses are `"antigravity"`, `"claude"`, `"codex"`, and `"pincher"` (routing directly to NVIDIA NIM and free open-source endpoints); custom/future lowercase ASCII slugs remain accepted.
+  - `model`: Optional non-empty trimmed string identifying the preferred model for that harness.
+
+```toml
+[agent.routing]
+orchestrator_policy = "primary_first"
+
+[agent.routing.primary]
+harness = "antigravity"
+model = "gemini-2.5-pro"
+
+[agent.routing.secondary]
+harness = "claude"
+model = "claude-sonnet-4-5"
+
+[agent.routing.tertiary]
+harness = "pincher"
+model = "meta/llama-3.3-70b-instruct"
+```
