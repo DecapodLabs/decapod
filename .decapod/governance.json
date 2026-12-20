@@ -1233,6 +1233,11 @@
       "id": "chk-2568-merge-2603",
       "summary": "Merge origin/master (#2603, 74a6f3fd7), resolve additive DecapodProjectConfig fields, and rebind canonical spec reviews for PR #2568",
       "input_digest": "sha256:912cfc9c67dc878df1e10139ea55b91acec0f584c783bc64621e1604c86207f5"
+    },
+    {
+      "id": "chk-2568-v01964",
+      "summary": "Merge origin/master (v0.196.4), refresh v0.196.4 projections, and bind canonical spec reviews for PR #2568",
+      "input_digest": "sha256:2dc1a19a82a37cc91b29b2f15b364aa0cd4ca1093734352cfd7dd1ac07351bf7"
     }
   ],
   "intents": {
@@ -1276,33 +1281,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled ARCHITECTURE.md with origin/master (#2603, 74a6f3fd7) while preserving [agent.routing] architecture (#2567).",
-          "reviewed_code_fingerprint": "e2109f1d2d7494191b836737ac2474c810f7a6dc4a1b10f055c46eda50922a4a",
-          "reviewed_diff_fingerprint": "00f72e84b5555b8e15570ee579cb745b889c923ade8528ce2eb2414bd5be5a7f",
+          "reason": "Reconciled ARCHITECTURE.md with origin/master (v0.196.4) and refreshed v0.196.4 projections while preserving [agent.routing] architecture (#2567).",
+          "reviewed_code_fingerprint": "0989d34470b788864352fe036ba1128ba96176acd9cbc574b01c806debd48b31",
+          "reviewed_diff_fingerprint": "8e0d0e99f7d96e58a347b31faafeaf843f29ea0b72b4812e8a676b8bbbf2d4c1",
           "spec_material_hash": "39ae1d2c9dd78cd43227bbc7a3e55b771e8adf96865d0ce719125112f7f9300c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled INTERFACES.md with origin/master (#2603, 74a6f3fd7) while preserving [agent.routing] schema contracts (#2567).",
-          "reviewed_code_fingerprint": "e2109f1d2d7494191b836737ac2474c810f7a6dc4a1b10f055c46eda50922a4a",
-          "reviewed_diff_fingerprint": "00f72e84b5555b8e15570ee579cb745b889c923ade8528ce2eb2414bd5be5a7f",
+          "reason": "Reconciled INTERFACES.md with origin/master (v0.196.4) and refreshed v0.196.4 projections while preserving [agent.routing] schema contracts (#2567).",
+          "reviewed_code_fingerprint": "0989d34470b788864352fe036ba1128ba96176acd9cbc574b01c806debd48b31",
+          "reviewed_diff_fingerprint": "8e0d0e99f7d96e58a347b31faafeaf843f29ea0b72b4812e8a676b8bbbf2d4c1",
           "spec_material_hash": "97e1c37a3464111c605a19d53f3ee64845c4cb74f501b96cdc1310460faa8905"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled with origin/master (#2603); optional [agent.routing] schema introduces no runtime operations or deployment changes (#2567).",
-          "reviewed_code_fingerprint": "e2109f1d2d7494191b836737ac2474c810f7a6dc4a1b10f055c46eda50922a4a",
-          "reviewed_diff_fingerprint": "00f72e84b5555b8e15570ee579cb745b889c923ade8528ce2eb2414bd5be5a7f",
+          "reason": "Reconciled with origin/master (v0.196.4); optional [agent.routing] schema introduces no runtime operations or deployment changes (#2567).",
+          "reviewed_code_fingerprint": "0989d34470b788864352fe036ba1128ba96176acd9cbc574b01c806debd48b31",
+          "reviewed_diff_fingerprint": "8e0d0e99f7d96e58a347b31faafeaf843f29ea0b72b4812e8a676b8bbbf2d4c1",
           "spec_material_hash": "8dacd61c2fd7f2038c91676c6e0731e830b01da2a5cb3bb90a82f0872b398b82"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reconciled with origin/master (#2603); optional [agent.routing] schema remains fail-closed via deny_unknown_fields (#2567).",
-          "reviewed_code_fingerprint": "e2109f1d2d7494191b836737ac2474c810f7a6dc4a1b10f055c46eda50922a4a",
-          "reviewed_diff_fingerprint": "00f72e84b5555b8e15570ee579cb745b889c923ade8528ce2eb2414bd5be5a7f",
+          "reason": "Reconciled with origin/master (v0.196.4); optional [agent.routing] schema remains fail-closed via deny_unknown_fields (#2567).",
+          "reviewed_code_fingerprint": "0989d34470b788864352fe036ba1128ba96176acd9cbc574b01c806debd48b31",
+          "reviewed_diff_fingerprint": "8e0d0e99f7d96e58a347b31faafeaf843f29ea0b72b4812e8a676b8bbbf2d4c1",
           "spec_material_hash": "c9b73836cf385c4f663a2349e4c8ede18fb0d4d139650eca296fca4adf74f215"
         }
       ],
@@ -1314,7 +1319,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797786208Z"
+      "updated_at": "1797790179Z"
     },
     "trajectory": {
       "active_boundaries": [
