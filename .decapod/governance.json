@@ -161,6 +161,14 @@
         "statement": "Released Decapod v0.170.0 completes full GHA-only publication readiness validation with OfficialCli ETag/304 quota pacing and refreshed 0.170.0 surfaces",
         "status": "open"
       },
+      "claim:claim:2594-proof-repair-and-migration": {
+        "falsifier": "Non-lexicographic unique proof commands fail validation, non-weakening [proof] reconciliation fails action write with RequireScopedApproval, absent legacy runners block convergence, or removed coverage / trivial no-ops / stale / forged / self-signed approvals are admitted.",
+        "proof_refs": [
+          "tests/unit/core/repository_profile_tests.rs"
+        ],
+        "statement": "Agents can reconcile non-weakening repo.pr-readiness.v1 proof config through decapod action write, migrate absent legacy runners without requiring removed runtimes, and either converge or receive one machine-readable POLICY_TRANSITION_DECISION_REQUIRED request for live verifier replacement.",
+        "status": "open"
+      },
       "claim:claim:container-work-preservation": {
         "falsifier": "A failed or interrupted command, local-only history, dirty tracked or untracked work, or unreadable Git status is deleted automatically; or eligible clean successful work cannot be removed.",
         "proof_refs": [
@@ -1220,6 +1228,11 @@
       "id": "chk-2568-rebind-reviews",
       "summary": "Rebind canonical spec reviews against final v0.196.3 tree for PR #2568",
       "input_digest": "sha256:8fa76624e0174143b0657f49194fc3d415f7ab7fc3c8808716038aa8cc49c7fb"
+    },
+    {
+      "id": "chk-2568-merge-2603",
+      "summary": "Merge origin/master (#2603, 74a6f3fd7), resolve additive DecapodProjectConfig fields, and rebind canonical spec reviews for PR #2568",
+      "input_digest": "sha256:912cfc9c67dc878df1e10139ea55b91acec0f584c783bc64621e1604c86207f5"
     }
   ],
   "intents": {
@@ -1263,33 +1276,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound ARCHITECTURE.md review after v0.196.3 Dockerfile pin refresh (#2567).",
-          "reviewed_code_fingerprint": "8d039d5daf2ac02d0dd2e4cc690044aa2c8a1fe46651f68a4ec6940ebf4dcb25",
-          "reviewed_diff_fingerprint": "363afa899b6c7f305f4c907e4e47b840cd3da7d059a9de7394631d1af15f836f",
-          "spec_material_hash": "1a1eba22e73c091111cb92b60f8d92d872ae3e8f59826a067ecc032253b4e2bd"
+          "reason": "Reconciled ARCHITECTURE.md with origin/master (#2603, 74a6f3fd7) while preserving [agent.routing] architecture (#2567).",
+          "reviewed_code_fingerprint": "e2109f1d2d7494191b836737ac2474c810f7a6dc4a1b10f055c46eda50922a4a",
+          "reviewed_diff_fingerprint": "00f72e84b5555b8e15570ee579cb745b889c923ade8528ce2eb2414bd5be5a7f",
+          "spec_material_hash": "39ae1d2c9dd78cd43227bbc7a3e55b771e8adf96865d0ce719125112f7f9300c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound INTERFACES.md review after v0.196.3 Dockerfile pin refresh (#2567).",
-          "reviewed_code_fingerprint": "8d039d5daf2ac02d0dd2e4cc690044aa2c8a1fe46651f68a4ec6940ebf4dcb25",
-          "reviewed_diff_fingerprint": "363afa899b6c7f305f4c907e4e47b840cd3da7d059a9de7394631d1af15f836f",
-          "spec_material_hash": "31a7c2b6345e5bc7c4f108f1013cba5dfbc8ed7bc2dfe7315f0708b1e2bafbf1"
+          "reason": "Reconciled INTERFACES.md with origin/master (#2603, 74a6f3fd7) while preserving [agent.routing] schema contracts (#2567).",
+          "reviewed_code_fingerprint": "e2109f1d2d7494191b836737ac2474c810f7a6dc4a1b10f055c46eda50922a4a",
+          "reviewed_diff_fingerprint": "00f72e84b5555b8e15570ee579cb745b889c923ade8528ce2eb2414bd5be5a7f",
+          "spec_material_hash": "97e1c37a3464111c605a19d53f3ee64845c4cb74f501b96cdc1310460faa8905"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebound OPERATIONS.md review after v0.196.3 Dockerfile pin refresh; no runtime operations or deployment changes (#2567).",
-          "reviewed_code_fingerprint": "8d039d5daf2ac02d0dd2e4cc690044aa2c8a1fe46651f68a4ec6940ebf4dcb25",
-          "reviewed_diff_fingerprint": "363afa899b6c7f305f4c907e4e47b840cd3da7d059a9de7394631d1af15f836f",
+          "reason": "Reconciled with origin/master (#2603); optional [agent.routing] schema introduces no runtime operations or deployment changes (#2567).",
+          "reviewed_code_fingerprint": "e2109f1d2d7494191b836737ac2474c810f7a6dc4a1b10f055c46eda50922a4a",
+          "reviewed_diff_fingerprint": "00f72e84b5555b8e15570ee579cb745b889c923ade8528ce2eb2414bd5be5a7f",
           "spec_material_hash": "8dacd61c2fd7f2038c91676c6e0731e830b01da2a5cb3bb90a82f0872b398b82"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound SECURITY.md review after v0.196.3 Dockerfile pin refresh; optional [agent.routing] schema remains fail-closed (#2567).",
-          "reviewed_code_fingerprint": "8d039d5daf2ac02d0dd2e4cc690044aa2c8a1fe46651f68a4ec6940ebf4dcb25",
-          "reviewed_diff_fingerprint": "363afa899b6c7f305f4c907e4e47b840cd3da7d059a9de7394631d1af15f836f",
+          "reason": "Reconciled with origin/master (#2603); optional [agent.routing] schema remains fail-closed via deny_unknown_fields (#2567).",
+          "reviewed_code_fingerprint": "e2109f1d2d7494191b836737ac2474c810f7a6dc4a1b10f055c46eda50922a4a",
+          "reviewed_diff_fingerprint": "00f72e84b5555b8e15570ee579cb745b889c923ade8528ce2eb2414bd5be5a7f",
           "spec_material_hash": "c9b73836cf385c4f663a2349e4c8ede18fb0d4d139650eca296fca4adf74f215"
         }
       ],
@@ -1301,7 +1314,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797784526Z"
+      "updated_at": "1797786208Z"
     },
     "trajectory": {
       "active_boundaries": [

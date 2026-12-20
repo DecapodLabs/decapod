@@ -537,6 +537,11 @@ always stops at a decision gate; Decapod never force-pushes silently.
 ### Operation: `AuthStatus`
 ### Operation: `AuthWhoami`
 ### Operation: `ConfigEffective`
+### Operation: `ConfigExternal`
+### Operation: `ConfigPreservation`
+### Operation: `UpgradePlan`
+### Operation: `UpgradeVerify`
+### Operation: `UpgradeApply`
 ### Operation: `ActionAdmit`
 ### Operation: `ActionExecuteConfined`
 ### Operation: `ActionReconcile`

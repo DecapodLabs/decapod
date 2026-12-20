@@ -2072,6 +2072,22 @@ fn validate_project_config_toml(
         ),
     }
 
+    if !typed_config.upgrade.is_default() || !typed_config.external_configs.is_empty() {
+        match crate::core::instance_upgrade::compute_preservation_from_config(
+            &typed_config,
+            "working_tree",
+        ) {
+            Ok(_) => pass(
+                "Instance upgrade preservation and external config declarations are valid",
+                ctx,
+            ),
+            Err(err) => fail(
+                &format!("Invalid instance upgrade or external config declaration: {err}"),
+                ctx,
+            ),
+        }
+    }
+
     const APPROVAL_CATEGORIES: &[&str] = &["destructive_operations", "policy_changes"];
     let unsupported_categories: Vec<_> = typed_config
         .governance

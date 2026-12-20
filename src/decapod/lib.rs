@@ -3550,6 +3550,8 @@ fn config_from_init_with(init: &InitWithCli, repo: RepoContext) -> DecapodProjec
         },
         supply_chain: Default::default(),
         delivery: Default::default(),
+        upgrade: Default::default(),
+        external_configs: Vec::new(),
         agent: Default::default(),
     }
 }
@@ -5969,6 +5971,11 @@ fn is_cloud_file_only_command(
                     | "auth.status"
                     | "auth.whoami"
                     | "config.effective"
+                    | "config.external"
+                    | "config.preservation"
+                    | "upgrade.plan"
+                    | "upgrade.verify"
+                    | "upgrade.apply"
             )
         ),
         _ => false,
@@ -6380,6 +6387,11 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "auth.status"
             | "auth.whoami"
             | "config.effective"
+            | "config.external"
+            | "config.preservation"
+            | "upgrade.plan"
+            | "upgrade.verify"
+            | "upgrade.apply"
     )
 }
 
@@ -6549,6 +6561,11 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "auth.status"
             | "auth.whoami"
             | "config.effective"
+            | "config.external"
+            | "config.preservation"
+            | "upgrade.plan"
+            | "upgrade.verify"
+            | "upgrade.apply"
     )
 }
 
@@ -12963,6 +12980,11 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "auth.status"
             | "auth.whoami"
             | "config.effective"
+            | "config.external"
+            | "config.preservation"
+            | "upgrade.plan"
+            | "upgrade.verify"
+            | "upgrade.apply"
     )
 }
 
@@ -25609,7 +25631,17 @@ fn run_cloud_admin_rpc(
 }
 
 fn is_enterprise_auth_or_effective_config_rpc_op(op: &str) -> bool {
-    matches!(op, "auth.status" | "auth.whoami" | "config.effective")
+    matches!(
+        op,
+        "auth.status"
+            | "auth.whoami"
+            | "config.effective"
+            | "config.external"
+            | "config.preservation"
+            | "upgrade.plan"
+            | "upgrade.verify"
+            | "upgrade.apply"
+    )
 }
 
 fn read_bounded_stdin_utf8(max_bytes: usize) -> Result<String, error::DecapodError> {
@@ -25881,6 +25913,139 @@ fn run_config_command(config_cli: ConfigCli) -> Result<(), error::DecapodError> 
             }
             Ok(())
         }
+        ConfigCommand::External {
+            namespace,
+            include_values,
+            redact_sensitive,
+            rev,
+            format,
+            json,
+        } => {
+            let report = core::external_config::resolve_external_configs(
+                &project_root,
+                &core::external_config::ExternalConfigQuery {
+                    namespace,
+                    include_values,
+                    redact_sensitive,
+                    rev,
+                },
+            )?;
+            if json || format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            } else {
+                print!(
+                    "{}",
+                    core::external_config::render_external_config_human(&report)
+                );
+            }
+            Ok(())
+        }
+        ConfigCommand::Preservation { rev, format, json } => {
+            let report =
+                core::instance_upgrade::resolve_preservation_policy(&project_root, rev.as_deref())?;
+            if json || format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            } else {
+                print!(
+                    "{}",
+                    core::instance_upgrade::render_preservation_human(&report)
+                );
+            }
+            Ok(())
+        }
+        ConfigCommand::UpgradePlan {
+            base,
+            upstream,
+            branch,
+            format,
+            json,
+        } => {
+            let report = core::instance_upgrade::plan_upgrade(
+                &project_root,
+                &core::instance_upgrade::UpgradePlanInput {
+                    base,
+                    upstream,
+                    branch,
+                    reject_submodules: true,
+                },
+            )?;
+            if json || format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            } else {
+                println!(
+                    "status={} base={} upstream={} planned_tree={}",
+                    report.status, report.base, report.upstream, report.planned_tree
+                );
+            }
+            Ok(())
+        }
+        ConfigCommand::UpgradeVerify {
+            base,
+            upstream,
+            candidate,
+            format,
+            json,
+        } => {
+            let report = core::instance_upgrade::verify_upgrade(
+                &project_root,
+                &core::instance_upgrade::UpgradeVerifyInput {
+                    base,
+                    upstream,
+                    candidate,
+                    reject_submodules: true,
+                },
+            )?;
+            if json || format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            } else {
+                println!(
+                    "status={} base={} upstream={} candidate={}",
+                    report.status, report.base, report.upstream, report.candidate
+                );
+            }
+            Ok(())
+        }
+        ConfigCommand::UpgradeApply {
+            base,
+            upstream,
+            candidate,
+            format,
+            json,
+        } => {
+            let report = core::instance_upgrade::apply_upgrade(
+                &project_root,
+                &core::instance_upgrade::UpgradeApplyInput {
+                    base,
+                    upstream,
+                    candidate,
+                    reject_submodules: true,
+                },
+            )?;
+            if json || format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            } else {
+                println!(
+                    "status={} base={} upstream={} candidate={}",
+                    report.status, report.base, report.upstream, report.candidate
+                );
+            }
+            Ok(())
+        }
     }
 }
 
@@ -25931,6 +26096,101 @@ fn execute_enterprise_auth_or_effective_config_rpc(
             serde_json::to_value(report).map_err(|e| {
                 error::DecapodError::ValidationError(format!(
                     "failed serializing config.effective result: {e}"
+                ))
+            })
+        }
+        "config.external" => {
+            let params: core::rpc::ConfigExternalParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid_params: {e}"))
+                })?;
+            let report = core::external_config::resolve_external_configs(
+                &project_root,
+                &core::external_config::ExternalConfigQuery {
+                    namespace: params.namespace,
+                    include_values: params.include_values,
+                    redact_sensitive: params.redact_sensitive,
+                    rev: params.rev,
+                },
+            )?;
+            serde_json::to_value(report).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "failed serializing config.external result: {e}"
+                ))
+            })
+        }
+        "config.preservation" => {
+            let params: core::rpc::ConfigPreservationParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid_params: {e}"))
+                })?;
+            let report = core::instance_upgrade::resolve_preservation_policy(
+                &project_root,
+                params.rev.as_deref(),
+            )?;
+            serde_json::to_value(report).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "failed serializing config.preservation result: {e}"
+                ))
+            })
+        }
+        "upgrade.plan" => {
+            let params: core::rpc::UpgradePlanParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid_params: {e}"))
+                })?;
+            let report = core::instance_upgrade::plan_upgrade(
+                &project_root,
+                &core::instance_upgrade::UpgradePlanInput {
+                    base: params.base,
+                    upstream: params.upstream,
+                    branch: params.branch,
+                    reject_submodules: true,
+                },
+            )?;
+            serde_json::to_value(report).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "failed serializing upgrade.plan result: {e}"
+                ))
+            })
+        }
+        "upgrade.verify" => {
+            let params: core::rpc::UpgradeVerifyParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid_params: {e}"))
+                })?;
+            let report = core::instance_upgrade::verify_upgrade(
+                &project_root,
+                &core::instance_upgrade::UpgradeVerifyInput {
+                    base: params.base,
+                    upstream: params.upstream,
+                    candidate: params.candidate,
+                    reject_submodules: true,
+                },
+            )?;
+            serde_json::to_value(report).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "failed serializing upgrade.verify result: {e}"
+                ))
+            })
+        }
+        "upgrade.apply" => {
+            let params: core::rpc::UpgradeApplyParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    error::DecapodError::ValidationError(format!("invalid_params: {e}"))
+                })?;
+            let report = core::instance_upgrade::apply_upgrade(
+                &project_root,
+                &core::instance_upgrade::UpgradeApplyInput {
+                    base: params.base,
+                    upstream: params.upstream,
+                    candidate: params.candidate,
+                    reject_submodules: true,
+                },
+            )?;
+            serde_json::to_value(report).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "failed serializing upgrade.apply result: {e}"
                 ))
             })
         }
@@ -27319,7 +27579,14 @@ fn dispatch_rpc_request_internal(
                 mandates.clone(),
             ))
         }
-        "auth.status" | "auth.whoami" | "config.effective" => {
+        "auth.status"
+        | "auth.whoami"
+        | "config.effective"
+        | "config.external"
+        | "config.preservation"
+        | "upgrade.plan"
+        | "upgrade.verify"
+        | "upgrade.apply" => {
             let outcome = execute_enterprise_auth_or_effective_config_rpc(project_root, request);
             Ok(enterprise_auth_rpc_response(
                 request,

@@ -1060,6 +1060,36 @@ rpc_catalog![
         session_required: false,
         description: "Inspect merged, strictly read-only effective runtime configuration (decapod.effective-config.v1) with non-secret slot references only (#2483)",
     },
+    OpMeta {
+        op: "config.external",
+        read_only: true,
+        session_required: false,
+        description: "Resolve declared instance-owned external TOML configuration files without granting governance authority (decapod.external-config.v1, #2602)",
+    },
+    OpMeta {
+        op: "config.preservation",
+        read_only: true,
+        session_required: false,
+        description: "Expose the effective instance-owned path preservation set resolved from accepted local policy (decapod.upgrade.preservation.v1, #2601)",
+    },
+    OpMeta {
+        op: "upgrade.plan",
+        read_only: false,
+        session_required: false,
+        description: "Plan a governed template upgrade preserving accepted instance-owned paths without modifying the working tree (decapod.upgrade.plan.v1, #2601)",
+    },
+    OpMeta {
+        op: "upgrade.verify",
+        read_only: true,
+        session_required: false,
+        description: "Verify a candidate upgrade commit against accepted local preservation policy and upstream source (decapod.upgrade.verify.v1, #2601)",
+    },
+    OpMeta {
+        op: "upgrade.apply",
+        read_only: false,
+        session_required: false,
+        description: "Apply a verified upgrade candidate via fast-forward merge after re-checking base, cleanliness, and preservation invariants (decapod.upgrade.apply.v1, #2601)",
+    },
 ];
 
 /// Source coverage in the black-box suite, independent of whether it ran.
