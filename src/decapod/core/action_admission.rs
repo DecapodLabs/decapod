@@ -3198,7 +3198,100 @@ pub fn admit_action_authoritative(
     request: &ActionAdmissionRequest,
     ambient_env: &BTreeMap<String, String>,
 ) -> Result<ActionAdmissionDecision, DecapodError> {
-    let derived = derive_kernel_boundary_policy(ctx)?;
+    admit_action_authoritative_with_spec(ctx, request, ambient_env, None)
+}
+
+/// Repository-relative path of the accepted project configuration.
+pub(crate) const PROJECT_CONFIG_REL: &str = ".decapod/config.toml";
+
+/// Decide whether a kernel-built workspace write of `.decapod/config.toml` is a
+/// kernel-verified non-weakening `repo.pr-readiness.v1` proof reconciliation
+/// (#2594). Returns the verification summary when the exemption applies.
+///
+/// The exemption is only reachable from in-process kernel callers that hold the
+/// exact [`ConfinedExecutionSpec`] whose digest the request binds; RPC
+/// `action.admit` callers supply only a digest and can never reach it. Owners
+/// who explicitly list `.decapod/config.toml` in `[governance].protected_paths`
+/// keep the scoped-approval requirement.
+fn kernel_verified_config_reconciliation(
+    canonical_root: &Path,
+    request: &ActionAdmissionRequest,
+    spec: Option<&ConfinedExecutionSpec>,
+) -> Result<Option<String>, String> {
+    let Some(ConfinedExecutionSpec::WorkspaceWriteFile {
+        target_rel,
+        content_utf8,
+    }) = spec
+    else {
+        return Ok(None);
+    };
+    let normalized = |raw: &str| raw.trim().trim_start_matches("./").replace('\\', "/");
+    if request.action_class != ActionClass::WorkspaceWrite
+        || normalized(target_rel) != PROJECT_CONFIG_REL
+        || request.target_resources.len() != 1
+        || normalized(&request.target_resources[0]) != PROJECT_CONFIG_REL
+        || compute_execution_spec_digest(spec.expect("spec checked above"))
+            != request.normalized_argument_digest
+    {
+        return Ok(None);
+    }
+    let (effective_cfg, from_accepted_base, _) =
+        resolve_effective_security_project_config(canonical_root);
+    if !from_accepted_base {
+        return Err("accepted base .decapod/config.toml could not be resolved".to_string());
+    }
+    if effective_cfg
+        .governance
+        .protected_paths
+        .iter()
+        .any(|p| p.trim().trim_start_matches("./") == PROJECT_CONFIG_REL)
+    {
+        return Err(
+            "owner explicitly lists .decapod/config.toml in [governance].protected_paths".to_string(),
+        );
+    }
+    let branch = crate::core::workspace::resolve_base_branch(canonical_root, None);
+    let base_ref = crate::core::workspace::base_ref_for_branch(canonical_root, &branch)
+        .ok_or_else(|| format!("accepted base ref for '{branch}' is unavailable"))?;
+    let base_sha = crate::core::repository_profile::transition_approval::git_rev_text(
+        canonical_root,
+        &["rev-parse", "--verify", &format!("{base_ref}^{{commit}}")],
+    )
+    .map_err(|_| format!("accepted base commit for '{base_ref}' is unavailable"))?;
+    let accepted = crate::core::repository_profile::transition_approval::git_object(
+        canonical_root,
+        &["show", &format!("{base_sha}:{PROJECT_CONFIG_REL}")],
+    )
+    .map_err(|_| format!("accepted {PROJECT_CONFIG_REL} is unavailable at {base_sha}"))?;
+    crate::core::repository_profile::verify_non_weakening_proof_reconciliation_at_base(
+        &accepted,
+        content_utf8.as_bytes(),
+        Some((canonical_root, &base_sha)),
+    )
+    .map(Some)
+}
+
+/// Authoritative admission with the optional exact execution spec held by an
+/// in-process kernel caller (see [`kernel_verified_config_reconciliation`]).
+pub(crate) fn admit_action_authoritative_with_spec(
+    ctx: &KernelCustodyContext,
+    request: &ActionAdmissionRequest,
+    ambient_env: &BTreeMap<String, String>,
+    spec: Option<&ConfinedExecutionSpec>,
+) -> Result<ActionAdmissionDecision, DecapodError> {
+    let mut derived = derive_kernel_boundary_policy(ctx)?;
+    match kernel_verified_config_reconciliation(&derived.canonical_root, request, spec) {
+        Ok(Some(summary)) => {
+            derived.policy.protected_subpaths.remove(PROJECT_CONFIG_REL);
+            derived.notes.push(format!(
+                "PROOF_RECONCILIATION_KERNEL_VERIFIED: {summary}; protected-path approval not required for this exact content digest (#2594)"
+            ));
+        }
+        Ok(None) => {}
+        Err(reason) => derived.notes.push(format!(
+            "PROOF_RECONCILIATION_NOT_KERNEL_ADMISSIBLE: {reason}; the protected-path approval requirement stands"
+        )),
+    }
     let mut notes = derived.notes.clone();
 
     // Neutralize any caller-supplied operator override that is not backed by a real live,
@@ -3553,6 +3646,20 @@ pub fn admit_action_authoritative(
         &mut transient_ledger,
         ambient_env,
     );
+    // #2594: make a refused config reconciliation actionable in one place
+    // instead of a bare protected-path denial.
+    if decision.verdict == AdmissionVerdict::RequireScopedApproval
+        && let Some(note) = derived
+            .notes
+            .iter()
+            .find(|note| note.starts_with("PROOF_RECONCILIATION_NOT_KERNEL_ADMISSIBLE"))
+    {
+        decision.reason = format!("{}; {note}", decision.reason);
+        decision.corrective_next_action = format!(
+            "Limit the .decapod/config.toml change to a non-weakening [proof] reconciliation (reorder or add commands, refresh reviewed_sources_digest and reviewed_commands_digest, keep every accepted command, execution and coverage row), or obtain a narrow operator override. {}",
+            decision.corrective_next_action
+        );
+    }
 
     // Enforce durable daemonless replay protection & persist kernel-issued Allow decisions
     // and durable worktree flow taint atomically in existing `decapod.db::request_dedupe`.
@@ -6910,7 +7017,7 @@ pub fn execute_mediated_workspace_write(
     };
 
     let ambient_env: BTreeMap<String, String> = std::env::vars().collect();
-    let decision = admit_action_authoritative(ctx, &request, &ambient_env)?;
+    let decision = admit_action_authoritative_with_spec(ctx, &request, &ambient_env, Some(&spec))?;
     if decision.verdict != AdmissionVerdict::Allow {
         return Ok(MediatedActionOutcome {
             decision,
