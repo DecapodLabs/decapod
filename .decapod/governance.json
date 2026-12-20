@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "eae23cbfc1cce536f58eabea9f0f56006a6d018c",
+    "accepted_commit": "4acafedaea1b16e848709f395bda58093d12c185",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1169,64 +1169,44 @@
     }
   },
   "change": {
-    "id": "change_01MA70R16A7SGBS91SQ61V6AKG",
-    "base_commit": "eae23cbfc1cce536f58eabea9f0f56006a6d018c",
+    "id": "change_01MA8T55W1P3707AX76BJQ3BNK",
+    "base_commit": "4acafedaea1b16e848709f395bda58093d12c185",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-darkmatter-tagline-docs": {
-      "statement": "Decapod's mdBook landing page (docs/book/src/index.md and docs/book/src/custom.css) sets Darkmatter and 'Know your software.' on two lines and pairs the offering card with the concrete CTA 'Explore a codebase in Darkmatter' linking to https://decapodlabs.ai/darkmatter/.",
-      "falsifier": "docs/book/src/index.md omits the two-line Darkmatter / Know your software. lockup or the Explore a codebase in Darkmatter CTA, or decapod validate fails.",
-      "status": "supported",
+    "claim:2594-proof-repair-and-migration": {
+      "statement": "Agents can reconcile non-weakening repo.pr-readiness.v1 proof config through decapod action write, migrate absent legacy runners without requiring removed runtimes, and either converge or receive one machine-readable POLICY_TRANSITION_DECISION_REQUIRED request for live verifier replacement.",
+      "falsifier": "Non-lexicographic unique proof commands fail validation, non-weakening [proof] reconciliation fails action write with RequireScopedApproval, absent legacy runners block convergence, or removed coverage / trivial no-ops / stale / forged / self-signed approvals are admitted.",
+      "status": "open",
       "proof_refs": [
-        "docs/book/src/index.md, docs/book/src/custom.css, and decapod validate"
+        "tests/unit/core/repository_profile_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-darkmatter-tagline-docs",
-      "summary": "Roll out Darkmatter tagline 'Know your software.' and 'Explore a codebase in Darkmatter' CTA in docs/book/src/index.md and docs/book/src/custom.css, and update living specs.",
-      "input_digest": "sha256:86b186c72ce735d142fca613666fb6cbb6ef4e4d5b580bcc2fe34aef7203e0e3"
+      "id": "chk-2594",
+      "summary": "Fix #2594: allow non-lexicographic unique proof commands, kernel-admit non-weakening [proof] config reconciliation and absent legacy runner migration, and restore independently verified transition approval",
+      "input_digest": "sha256:7ca2da43d507df647d9db3d52ffe72284abc5794c64f800f6ae58cc91ad5d60a"
     },
     {
-      "id": "chk-darkmatter-tagline-docs-spec-reviews",
-      "summary": "Bind canonical spec reviews for Darkmatter tagline documentation rollout.",
-      "input_digest": "sha256:5926400901b195d868c4011394baefa448356503bc151d62f21d3cb6268abcc7"
+      "id": "chk-2594-projections",
+      "summary": "Refresh v0.196.2 release-bound projections (.manifest.json and Dockerfile.decapod)",
+      "input_digest": "sha256:7d96eac8401e52145b1479d6cde3d29e365447831f14fb21cd98e34646743c15"
     },
     {
-      "id": "chk-darkmatter-tagline-merge-2575",
-      "summary": "Merge origin/master (#2575) and refresh living specs.",
-      "input_digest": "sha256:6b529c1055952e09ff5d478a2ba221c9807e651fff9e680b68f37e6dd8cc8470"
+      "id": "chk-2594-fmt-clippy-reviews",
+      "summary": "Fix clippy::manual_contains, apply cargo fmt, and bind canonical spec reviews for #2594",
+      "input_digest": "sha256:849737b9b51d1dca24e65744e4f267641a957e8a40e6181548ec6f6ba8d73f7f"
     },
     {
-      "id": "chk-darkmatter-tagline-post-2575-reviews",
-      "summary": "Re-bind canonical spec reviews after synchronizing with origin/master (#2575).",
-      "input_digest": "sha256:55eec341d0884b55133a60ae939e1f6cf595b901f8859629723b6a450d62395d"
-    },
-    {
-      "id": "chk-darkmatter-tagline-merge-v1961",
-      "summary": "Merge origin/master (v0.196.1 release #2573) and refresh living specs.",
-      "input_digest": "sha256:3cfb26f51d883e400a0a46a590865805092b9e0e65eecb9022e651e69763010e"
-    },
-    {
-      "id": "chk-darkmatter-tagline-post-v1961-reviews",
-      "summary": "Re-bind canonical spec reviews after synchronizing with origin/master (v0.196.1).",
-      "input_digest": "sha256:4c9e7d2673cabfcbf27316dc6322e49712378ba057246b35b0bb71c1d00fbd83"
-    },
-    {
-      "id": "chk-darkmatter-tagline-proj-v1961",
-      "summary": "Refresh v0.196.1 manifest, Dockerfile, and entrypoint projections.",
-      "input_digest": "sha256:2d7e24ee0eeb78abbfeb8a929e6c7d00d41a1b7d0ca1f12c7205f77da8847802"
-    },
-    {
-      "id": "chk-darkmatter-tagline-v1961-reviews",
-      "summary": "Re-bind canonical spec reviews under v0.196.1.",
-      "input_digest": "sha256:7fa6a4436f0a780483f04eb870e074ea642abd6f9bdb0b63fd8ae0e7b2400f6c"
+      "id": "chk-2594-inline-noop",
+      "summary": "Reject inline shell no-ops (-c true / -c : / -c exit 0) when replacing absent legacy verifiers and re-bind canonical spec reviews (#2594)",
+      "input_digest": "sha256:bfee04ce3bcc386050f4bb549f5834925106d1ff1eb66521174e33786f7f3695"
     }
   ],
   "intents": {
-    "intent:change_01MA70R16A7SGBS91SQ61V6AKG": {
+    "intent:change_01MA8T55W1P3707AX76BJQ3BNK": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1236,14 +1216,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA70R16A7SGBS91SQ61V6AKG",
+      "id": "intent:change_01MA8T55W1P3707AX76BJQ3BNK",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Roll out Darkmatter tagline 'Know your software.' in Decapod docs atop #2569 (decapodlabs.github.io#259)",
-      "refined_intent": "Roll out Darkmatter tagline 'Know your software.' in Decapod docs atop #2569 (decapodlabs.github.io#259)",
+      "raw_intent": "Fix #2594: agent-owned proof repair stalls on protected config and unreachable verifier migration",
+      "refined_intent": "Fix #2594: agent-owned proof repair stalls on protected config and unreachable verifier migration",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1256,7 +1236,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Roll out Darkmatter tagline 'Know your software.' in Decapod docs atop #2569 (decapodlabs.github.io#259)",
+      "intent": "Fix #2594: agent-owned proof repair stalls on protected config and unreachable verifier migration",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1264,73 +1244,78 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documentation landing page copy, CSS styling, and v0.196.1 projection refresh; no architectural or runtime component changes.",
-          "reviewed_code_fingerprint": "92bc346c1fd8acf9c6de3b687b899ecee22248ce705bb3884ac64d9b9ecea938",
-          "reviewed_diff_fingerprint": "ea3a39967e955090300f081f434836651d75b6c71d14191f3d30058150790e9b",
-          "spec_material_hash": "18d31fa967d55753211e668915bc91029eb75fbc3f58bb2f242d151bf5349f26"
+          "reason": "Documented #2594 proof command ordering, kernel-verified [proof] reconciliation writes, absent legacy runner migration (including inline no-op rejection), and POLICY_TRANSITION_DECISION_REQUIRED approval flow.",
+          "reviewed_code_fingerprint": "a8971006a2cbd1e20a27df45fe49c054ccca98e57b8797416ef75b806de407f4",
+          "reviewed_diff_fingerprint": "5f2b2564c18242d9b2942d786eb40be10059d302e2753ad2d79bd835968b5898",
+          "spec_material_hash": "716764ff3a63b196229f6b856f50ea9d9c85d5fe1bdf315dd89fc21d5f8557cf"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented Darkmatter landing card two-line tagline lockup and 'Explore a codebase in Darkmatter' web CTA in docs/book/src/index.md and docs/book/src/custom.css.",
-          "reviewed_code_fingerprint": "92bc346c1fd8acf9c6de3b687b899ecee22248ce705bb3884ac64d9b9ecea938",
-          "reviewed_diff_fingerprint": "ea3a39967e955090300f081f434836651d75b6c71d14191f3d30058150790e9b",
+          "reason": "No CLI subcommand or RPC schema signatures changed; existing decapod action write, decapod validate, and decapod govern policy consume surfaces are reused.",
+          "reviewed_code_fingerprint": "a8971006a2cbd1e20a27df45fe49c054ccca98e57b8797416ef75b806de407f4",
+          "reviewed_diff_fingerprint": "5f2b2564c18242d9b2942d786eb40be10059d302e2753ad2d79bd835968b5898",
           "spec_material_hash": "ec9c852d961fe33fc9486396e280f95c21b2da4401c0e2180ae202552c2d8977"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment, build pipeline, or operational changes.",
-          "reviewed_code_fingerprint": "92bc346c1fd8acf9c6de3b687b899ecee22248ce705bb3884ac64d9b9ecea938",
-          "reviewed_diff_fingerprint": "ea3a39967e955090300f081f434836651d75b6c71d14191f3d30058150790e9b",
+          "reason": "No deployment, release pipeline, or operational runbook changes.",
+          "reviewed_code_fingerprint": "a8971006a2cbd1e20a27df45fe49c054ccca98e57b8797416ef75b806de407f4",
+          "reviewed_diff_fingerprint": "5f2b2564c18242d9b2942d786eb40be10059d302e2753ad2d79bd835968b5898",
           "spec_material_hash": "8dacd61c2fd7f2038c91676c6e0731e830b01da2a5cb3bb90a82f0872b398b82"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No authentication, authorization, or security boundary changes.",
-          "reviewed_code_fingerprint": "92bc346c1fd8acf9c6de3b687b899ecee22248ce705bb3884ac64d9b9ecea938",
-          "reviewed_diff_fingerprint": "ea3a39967e955090300f081f434836651d75b6c71d14191f3d30058150790e9b",
+          "reason": "Security invariants remain fail-closed: non-[proof] config tables, explicit owner protected_paths, removed coverage, trivial no-op executables and inline shell no-ops, and unapproved live verifier replacements stay denied.",
+          "reviewed_code_fingerprint": "a8971006a2cbd1e20a27df45fe49c054ccca98e57b8797416ef75b806de407f4",
+          "reviewed_diff_fingerprint": "5f2b2564c18242d9b2942d786eb40be10059d302e2753ad2d79bd835968b5898",
           "spec_material_hash": "c9b73836cf385c4f663a2349e4c8ede18fb0d4d139650eca296fca4adf74f215"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Roll out Darkmatter tagline 'Know your software.' in Decapod docs atop #2569 (decapodlabs.github.io#259)",
+      "title": "Fix #2594: agent-owned proof repair stalls on protected config and unreachable verifier migration",
       "todo_ids": [
-        "docs_01ma702bsrdgbkjn"
+        "bugs_01ma8pk25b4dxf5h"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797684000Z"
+      "updated_at": "1797742923Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:63b0e4256dd6745da0e49e16acee81c3cc37a91ee1af5db7a42389e67ff447a4",
-      "checks": [],
+      "artifact_hash": "sha256:c247821c7f5dd68b0681e837e3c1c44ef78b3586de06a0096ea582c85a1f8c88",
+      "checks": [
+        {
+          "name": "cargo test --lib -- issue_2594_proof_repair",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA70R16A7SGBS91SQ61V6AKG",
+            "intent_id": "intent:change_01MA8T55W1P3707AX76BJQ3BNK",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA70R16A7SGBS91SQ61V6AKG",
+            "intent_id": "intent:change_01MA8T55W1P3707AX76BJQ3BNK",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MA70R1AZJB0T9GY10KBK0HN5",
+            "detail": "trajectory:branch_01MA8T561TCBQSAT4HE90E6JMY",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MA70R16A7SGBS91SQ61V6AKG",
+            "intent_id": "intent:change_01MA8T55W1P3707AX76BJQ3BNK",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1339,23 +1324,29 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MA70R1AZJB0T9GY10KBK0HN5": {
+          "branch_01MA8T561TCBQSAT4HE90E6JMY": {
             "evidence_only": true,
-            "id": "branch_01MA70R1AZJB0T9GY10KBK0HN5",
-            "intent_id": "intent:change_01MA70R16A7SGBS91SQ61V6AKG",
+            "id": "branch_01MA8T561TCBQSAT4HE90E6JMY",
+            "intent_id": "intent:change_01MA8T55W1P3707AX76BJQ3BNK",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "docs/book/src/index.md",
-                  "docs/book/src/custom.css",
-                  "docs/book/src/index.md",
-                  "docs/book/src/custom.css",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md"
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/repository_profile.rs",
+                  "src/decapod/core/repository_policy_approval.rs",
+                  "src/decapod/core/action_admission.rs",
+                  "tests/unit/core/repository_profile_tests.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  "docs/agent/config-schema.md",
+                  "docs/agent/error-recovery.md",
+                  "docs/agent/repository-readiness.md"
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "cargo test --lib -- issue_2594_proof_repair"
+                ],
                 "scope": [
                   "root"
                 ],
@@ -1369,16 +1360,19 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [
-        "docs/book/src/custom.css",
-        "docs/book/src/index.md"
-      ],
-      "intent_id": "intent:change_01MA70R16A7SGBS91SQ61V6AKG",
+      "inspected_files": [],
+      "intent_id": "intent:change_01MA8T55W1P3707AX76BJQ3BNK",
       "modified_files": [
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        "docs/book/src/custom.css",
-        "docs/book/src/index.md"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        "docs/agent/config-schema.md",
+        "docs/agent/error-recovery.md",
+        "docs/agent/repository-readiness.md",
+        "src/decapod/core/action_admission.rs",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/repository_policy_approval.rs",
+        "src/decapod/core/repository_profile.rs",
+        "src/decapod/core/validate.rs",
+        "tests/unit/core/repository_profile_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1386,10 +1380,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MA70R1AZJB0T9GY10KBK0HN5",
+      "run_id": "branch_01MA8T561TCBQSAT4HE90E6JMY",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01ma702bsrdgbkjn",
+      "task_id": "bugs_01ma8pk25b4dxf5h",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
