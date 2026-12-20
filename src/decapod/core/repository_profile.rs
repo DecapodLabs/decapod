@@ -318,6 +318,40 @@ fn is_trivial_noop_executable(raw: &str) -> bool {
     )
 }
 
+fn is_trivial_noop_inline_body(body: &str) -> bool {
+    let trimmed = body.trim();
+    if trimmed.is_empty() {
+        return true;
+    }
+    let mut parts = trimmed.split_whitespace();
+    let Some(first) = parts.next() else {
+        return true;
+    };
+    let rest: Vec<&str> = parts.collect();
+    match first.to_ascii_lowercase().as_str() {
+        "true" | ":" | "noop" => rest.is_empty(),
+        "exit" => rest.is_empty() || rest == ["0"],
+        "echo" | "printf" => true,
+        _ => false,
+    }
+}
+
+fn is_trivial_noop_command(command: &ProofDef, exec: &RepositoryExecution) -> bool {
+    if is_trivial_noop_executable(&command.command)
+        || (exec.platforms.is_empty() && is_trivial_noop_executable(&exec.program))
+        || exec
+            .platforms
+            .values()
+            .any(|p| is_trivial_noop_executable(&p.program))
+    {
+        return true;
+    }
+    command.args.windows(2).any(|pair| {
+        matches!(pair[0].trim(), "-c" | "-lc" | "-ec" | "-e")
+            && is_trivial_noop_inline_body(&pair[1])
+    })
+}
+
 fn preserve_accepted_monotonic(
     commands: &[ProofDef],
     contract: Option<&RepositoryContract>,
@@ -455,14 +489,7 @@ fn preserve_accepted_monotonic(
         // targets, and source coverage is strictly stronger than a missing
         // verifier and is executed by `decapod validate`.
         if missing_legacy_commands.is_some_and(|set| set.contains(&required.name)) {
-            let noop = is_trivial_noop_executable(&current.command)
-                || (cand_exec.platforms.is_empty()
-                    && is_trivial_noop_executable(&cand_exec.program))
-                || cand_exec
-                    .platforms
-                    .values()
-                    .any(|p| is_trivial_noop_executable(&p.program));
-            if noop {
+            if is_trivial_noop_command(current, cand_exec) {
                 return Err(rejected(format!(
                     "replacement for missing legacy verifier {:?} cannot use a trivial no-op executable",
                     required.name
