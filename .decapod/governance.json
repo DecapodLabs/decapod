@@ -1454,6 +1454,11 @@
       "id": "v01981-decapod-managed-specs-README-md",
       "summary": "Refresh v0.198.1 projection for .decapod/managed/specs/README.md (#2618, #2619).",
       "input_digest": "sha256:e6c2e08677a06e51a9e2ab6334e9f66ea436f215cc8f1f66f9f060e3e8c2d3a7"
+    },
+    {
+      "id": "v01981-decapod-managed-specs-SECURITY-md",
+      "summary": "Refresh v0.198.1 projection for .decapod/managed/specs/SECURITY.md (#2618, #2619).",
+      "input_digest": "sha256:b1be0f19cdd3aee63ef2e348496a75fa0e386599c32f03710f756d0090a731af"
     }
   ],
   "intents": {
