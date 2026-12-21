@@ -1335,6 +1335,11 @@
       "id": "chk_decapod_2618_14",
       "summary": "Update GEMINI.md for Decapod docs/docs.json unified portal manifest (#2618)",
       "input_digest": "sha256:544df3b812b30c6ee52cff2a342f0e23c8d8e6f5911cbccb4f81200fc293e5e0"
+    },
+    {
+      "id": "chk_decapod_2618_15",
+      "summary": "Update docs/docs.json for Decapod docs/docs.json unified portal manifest (#2618)",
+      "input_digest": "sha256:1596fcf7a2c1fcc369d1cf5f32cc7e7d961180523397369af1225e54743f5a0d"
     }
   ],
   "intents": {
