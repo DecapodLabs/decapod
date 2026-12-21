@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "b74caf68cb233d95febb22c642da443c45081613",
+    "accepted_commit": "0373797c028350bafe7a51ff98a2c50c22f14db7",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1261,48 +1261,32 @@
     }
   },
   "change": {
-    "id": "change_01MABRG6ZB4KWYCZPCCCFQZHWB",
-    "base_commit": "b74caf68cb233d95febb22c642da443c45081613",
+    "id": "change_01MACE4ZG4X8ZA3D2F7WNBTFAT",
+    "base_commit": "0373797c028350bafe7a51ff98a2c50c22f14db7",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:repo-owned-memoria-2622-2627": {
-      "statement": "Repository-owned .decapod/memoria/ replaces legacy project knowledge across production plugins, resolve_context, standalone memoria CLI interop, ambient orientation/claim, 8 epistemic classes, 4 temporal axes, pre-ranking auth/conflict, and 7-stage per-item attribution (#2622-#2627)",
-      "falsifier": "Any failure in memoria_repo_store_2622_2623, memoria_git_portability_2624, knowledge_memoria_migration_2608, ambient_learning_e2e_2625, epistemic_history_conflict_2626, outcome_attribution_replay_2627, or decapod validate",
+    "claim:non-weakening-host-toolchain-refresh-2633": {
+      "statement": "preserve_accepted_monotonic and verify_accepted_transition_mode admit host-toolchain path refresh without POLICY_TRANSITION_DECISION_REQUIRED only when the accepted host binary/toolchain file is absent on the current host, semantic proof invariants (check ID, command, args, directory, non-weakened timeout, non-PATH environment, required checks) are strictly preserved, and the candidate resolves via repository_host::installed_file outside the checkout with identical basename and trusted installation family.",
+      "falsifier": "Any refresh when accepted binary still exists, basename changes, args/directory/timeout/non-PATH env weakens, required check is dropped, or path points inside checkout or outside trusted family fails closed or requires POLICY_TRANSITION_DECISION_REQUIRED.",
       "status": "supported",
       "proof_refs": [
-        "tests/ambient_learning_e2e_2625.rs",
-        "tests/epistemic_history_conflict_2626.rs",
-        "tests/memoria_git_portability_2624.rs",
-        "tests/memoria_repo_store_2622_2623.rs",
-        "tests/outcome_attribution_replay_2627.rs"
+        "src/decapod/core/repository_profile.rs",
+        "src/decapod/core/validation_runtime/repository_host.rs",
+        "tests/consumer_readiness.rs",
+        "tests/unit/core/repository_profile_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-memoria-2622-2627",
-      "summary": "Clean single-commit repository-owned Memoria implementation (#2622-#2627) with LTAW cleanup, entrypoint preservation, refreshed 0.197.0 projections, and bound spec reviews",
-      "input_digest": "sha256:26c3d62c311d30187c1546da7010c6afc802db771475dd1f4e88e53cc96bd220"
-    },
-    {
-      "id": "cp-cleanup-bak",
-      "summary": "Remove backup file AGENTS.md.bak created by init --force",
-      "input_digest": "sha256:46b3aa59675ee336c7442b255d37ace040bd29a9d4fce4b576f3bd08dee5762c"
-    },
-    {
-      "id": "cp-merge-master-934d52eb0",
-      "summary": "Merge origin/master (#2628) with reconciled governance, refreshed projections, and bound spec reviews",
-      "input_digest": "sha256:0a64b19d1306c99f4fec4f23b5a80e2aec7f18e6505b00e76840e94cba7d3088"
-    },
-    {
-      "id": "cp-rebind-spec-reviews",
-      "summary": "Bind canonical spec reviews to exact committed origin/master..HEAD diff after #2628 merge",
-      "input_digest": "sha256:e7c8128f23ce9f1c3d8635c690e18d6c15e854cb6d46495fc6541aae2d92fa96"
+      "id": "cp-2633-repository-host",
+      "summary": "Expose crate-internal installed_file and path_is_inside_checkout for #2633 host-toolchain path verification",
+      "input_digest": "sha256:cc5035f0f307542ffaf955586184ae998116ae13e636d890a7e37eb7025d5d67"
     }
   ],
   "intents": {
-    "intent:change_01MABRG6ZB4KWYCZPCCCFQZHWB": {
+    "intent:change_01MACE4ZG4X8ZA3D2F7WNBTFAT": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1312,212 +1296,76 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MABRG6ZB4KWYCZPCCCFQZHWB",
+      "id": "intent:change_01MACE4ZG4X8ZA3D2F7WNBTFAT",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Clean history-recovery PR branch for repository-owned Memoria (#2622-#2627)",
-      "refined_intent": "Clean history-recovery PR branch for repository-owned Memoria (#2622-#2627)",
+      "raw_intent": "Implement #2633 non-weakening host-toolchain path refresh when pinned versioned tool binary is removed on host",
+      "refined_intent": "Implement #2633 non-weakening host-toolchain path refresh when pinned versioned tool binary is removed on host",
       "status": "refined",
       "updated_sequence": 3
     }
   },
   "sections": {
     "plan": {
-      "constraints": {
-        "file_touch_budget": null,
-        "forbidden_paths": []
-      },
-      "deferred_questions": [],
-      "human_questions": [],
-      "intent": "Clean history-recovery PR branch for repository-owned Memoria (#2622-#2627)",
-      "phases": [],
+      "constraints": {},
+      "intent": "Implement #2633 non-weakening host-toolchain path refresh when pinned versioned tool binary is removed on host",
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bound to committed origin/master..HEAD diff: repository-owned .decapod/memoria/ architecture, LTAW deletions, standalone memoria CLI adapter, ambient learning pipeline, and per-item attribution (#2622-#2627)",
-          "reviewed_code_fingerprint": "c3a46341a52d4417e819db1ada9095ec984c6a7f0cd3bb15bdf16927f2cccba3",
-          "reviewed_diff_fingerprint": "4d4bf4580b7c3a8c9246cbaf7d73ff321dab734fd6e740d9e4ba77a024a022b2",
-          "spec_material_hash": "3456a975054a0cce6c24f464b1464338536b2e922d8282ecca492f240e3b5746"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound to committed origin/master..HEAD diff: .decapod/memoria/ APIs, entrypoint preservation contract, 8 epistemic classes, 4 temporal axes, and 7-stage outcome attribution interfaces (#2622-#2627)",
-          "reviewed_code_fingerprint": "c3a46341a52d4417e819db1ada9095ec984c6a7f0cd3bb15bdf16927f2cccba3",
-          "reviewed_diff_fingerprint": "4d4bf4580b7c3a8c9246cbaf7d73ff321dab734fd6e740d9e4ba77a024a022b2",
-          "spec_material_hash": "5e324b4eb86515cd36e17b8722c9260f5dea9240baf5e1a436e0bf3e0538afd4"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bound to committed origin/master..HEAD diff: existing operational runbooks remain accurate for predecessor migration/rollback, offline index rebuild, and 3-way branch reconciliation",
-          "reviewed_code_fingerprint": "c3a46341a52d4417e819db1ada9095ec984c6a7f0cd3bb15bdf16927f2cccba3",
-          "reviewed_diff_fingerprint": "4d4bf4580b7c3a8c9246cbaf7d73ff321dab734fd6e740d9e4ba77a024a022b2",
-          "spec_material_hash": "ff72f21aa31a5a2d1fedda74d3fec582e2a3f95ccb0d0b3c286b4b19f0b61ad7"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bound to committed origin/master..HEAD diff: existing security boundary invariants remain accurate and enforced by .decapod/memoria/ confinement and pre-ranking auth filtering",
-          "reviewed_code_fingerprint": "c3a46341a52d4417e819db1ada9095ec984c6a7f0cd3bb15bdf16927f2cccba3",
-          "reviewed_diff_fingerprint": "4d4bf4580b7c3a8c9246cbaf7d73ff321dab734fd6e740d9e4ba77a024a022b2",
-          "spec_material_hash": "ca4944c4846867b6f64d8aab73f9ae2c8f2eb725813d4f2cf53a1f558266d0bb"
-        }
-      ],
       "state": "DRAFT",
-      "stop_conditions": [],
-      "title": "Clean history-recovery PR branch for repository-owned Memoria (#2622-#2627)",
+      "title": "Implement #2633 non-weakening host-toolchain path refresh when pinned versioned tool binary is removed on host",
       "todo_ids": [
-        "code_01mabr12r51r9yv7"
+        "feat_01macdx095625w1r"
       ],
-      "unknowns": [],
-      "unresolved_contradictions": [],
-      "updated_at": "1797843171Z"
+      "updated_at": "1797861310Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:b96a43046314e793fc9a09a6e41c0a78fc848e4dbd21a6252c9880f5449046db",
-      "checks": [
-        {
-          "name": "assets_validation_contract_tests",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_fmt",
-          "status": "passed"
-        },
-        {
-          "name": "entrypoint_correctness",
-          "status": "passed"
-        },
-        {
-          "name": "memoria_2622_2627_suites",
-          "status": "passed"
-        },
-        {
-          "name": "substrate_integrity",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:2f858c8f0598c47aecb8aea667817de37d4017705a88a80d27baa5803c92cccb",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MABRG6ZB4KWYCZPCCCFQZHWB",
+            "intent_id": "intent:change_01MACE4ZG4X8ZA3D2F7WNBTFAT",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MABRG6ZB4KWYCZPCCCFQZHWB",
+            "intent_id": "intent:change_01MACE4ZG4X8ZA3D2F7WNBTFAT",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MABRG72PP2ZZG8M62GBESRPJ",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MABRG6ZB4KWYCZPCCCFQZHWB",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MABRG72PP2ZZG8M62GBESRPJ": {
-            "evidence_only": true,
-            "id": "branch_01MABRG72PP2ZZG8M62GBESRPJ",
-            "intent_id": "intent:change_01MABRG6ZB4KWYCZPCCCFQZHWB",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/plugins/memoria_bridge.rs",
-                  "src/decapod/plugins/knowledge.rs",
-                  "src/decapod/plugins/ambient_learning.rs",
-                  "src/decapod/plugins/knowledge_outcome.rs",
-                  "src/decapod/core/assets.rs",
-                  "src/decapod/core/entrypoint_integrity.rs",
-                  "src/decapod/plugins/memoria_bridge.rs",
-                  "src/decapod/plugins/knowledge.rs",
-                  "src/decapod/plugins/ambient_learning.rs",
-                  "src/decapod/plugins/knowledge_outcome.rs",
-                  "src/decapod/core/assets.rs",
-                  "src/decapod/core/entrypoint_integrity.rs",
-                  "src/decapod/core/context_capsule.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/core/scaffold.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/lib.rs",
-                  "Verified all 6 Memoria/ambient/epistemic/attribution integration suites against real published memoria-ai v0.1.0 with legacy SQLite knowledge table dropped, plus fmt, assets, entrypoint_correctness, and substrate_integrity."
-                ],
-                "proof_refs": [
-                  "cargo_fmt",
-                  "assets_validation_contract_tests",
-                  "entrypoint_correctness",
-                  "substrate_integrity",
-                  "memoria_2622_2627_suites"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "Verified all 6 Memoria/ambient/epistemic/attribution integration suites against real published memoria-ai v0.1.0 with legacy SQLite knowledge table dropped, plus fmt, assets, entrypoint_correctness, and substrate_integrity."
-      ],
-      "inspected_files": [
-        "src/decapod/core/assets.rs",
-        "src/decapod/core/entrypoint_integrity.rs",
-        "src/decapod/plugins/ambient_learning.rs",
-        "src/decapod/plugins/knowledge.rs",
-        "src/decapod/plugins/knowledge_outcome.rs",
-        "src/decapod/plugins/memoria_bridge.rs"
-      ],
-      "intent_id": "intent:change_01MABRG6ZB4KWYCZPCCCFQZHWB",
-      "modified_files": [
-        "src/decapod/core/assets.rs",
-        "src/decapod/core/context_capsule.rs",
-        "src/decapod/core/entrypoint_integrity.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/core/scaffold.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/lib.rs",
-        "src/decapod/plugins/ambient_learning.rs",
-        "src/decapod/plugins/knowledge.rs",
-        "src/decapod/plugins/knowledge_outcome.rs",
-        "src/decapod/plugins/memoria_bridge.rs"
-      ],
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MACE4ZG4X8ZA3D2F7WNBTFAT",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MABRG72PP2ZZG8M62GBESRPJ",
+      "run_id": "branch_01MACE4ZMG5XKE8JRNPJZKKVVZ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01mabr12r51r9yv7",
+      "task_id": "feat_01macdx095625w1r",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
