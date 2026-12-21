@@ -1,3 +1,13 @@
+## Portable Toolchain Symlink Resolution, Platform-Scoped Environment, and Cross-Platform Spec Determinism (#2597, #2598)
+
+- **Canonical symlink resolution & seal retargeting guards (`src/decapod/core/validation_runtime/repository_host.rs`)**:
+  - `installed_file` and `declared_path` resolve symlinks via `fs::canonicalize` while enforcing that both the declared path and resolved canonical target lie strictly outside the source checkout (`path_is_inside_checkout` against both `root` and `canonical_root`), that executables are regular files, and that `PATH` entries are directories with no empty segments or shadowed/ambiguous executable basenames across distinct directories (`reason=ambiguous_shadowed_executable`).
+  - `command_invocation_for_platform` records canonical resolved paths in `Invocation.{program, toolchain_files}` and canonicalized deduplicated `PATH` directories in `Invocation.environment["PATH"]`, so version upgrades behind stable symlinks (e.g., Homebrew `/opt/homebrew/opt/rust/bin/cargo -> /opt/homebrew/Cellar/rust/<ver>/bin/cargo`) change both `invocation_digest` and `toolchain_digest`. `AuthorizedRepositoryProof.verified_symlinks` pins every observed symlink-to-canonical mapping and re-verifies it before and after execution so concurrent link retargeting fails closed with `REPOSITORY_PROOF_SEAL_MISMATCH`.
+- **Platform-scoped `environment` (`src/decapod/core/repository_profile.rs`)**:
+  - Extends `PlatformExecution` with optional `environment: BTreeMap<String, String>` (`#[serde(default, skip_serializing_if = "BTreeMap::is_empty")]`) and adds `RepositoryExecution::resolve_environment_for_platform` to merge platform-scoped entries over top-level `RepositoryExecution::environment`. Empty platform `environment` maps are omitted during serialization so existing `command_contract_digest` values remain byte-identical; non-empty maps participate in `command_contract_digest`, `preserve_accepted_monotonic`, and verifier-closure reference checks.
+- **Cross-platform `repo_signal_fingerprint` & `spec_input_hash` determinism (`src/decapod/core/project_specs.rs`)**:
+  - `git_tracked_significant_paths` enumerates significant files strictly from `git ls-files -z --cached` when `project_root` is a Git checkout root (normal clone or linked worktree), eliminating `.git`-file, untracked-file, `.gitignore`d build-output, and path-separator variance while falling back deterministically to `collect_significant_repo_paths_fs` with POSIX `/` normalization when outside Git or on an empty index. Both `hash_repo_signal` and `spec_input_hash` normalize `\r\n`/`\r` line endings before SHA-256 hashing, and `repo_signal_fingerprint_with_io` shares the same Git-tracked enumeration while retaining `RepoSignalIo` bounds.
+
 ## Optional `[agent.routing]` Project Config Schema & Validation (#2567)
 
 - **Strict typed schema (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**:
@@ -2828,7 +2838,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0989d34470b788864352fe036ba1128ba96176acd9cbc574b01c806debd48b31`
+- Repository signal fingerprint: `39f5390cfdb14add9385f516592ccebe1e3c4314c765cdf493bad31c50ca10e2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (365 files), `tests/` (359 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

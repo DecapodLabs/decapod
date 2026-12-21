@@ -1,3 +1,13 @@
+## Portable Repository Execution `environment` & Structured Adapter Diagnostics (#2597, #2598)
+
+- **Per-platform environment config (`[proof.repository_contract.executions.<name>.platforms.<target>.environment]`, `src/decapod/core/repository_profile.rs::PlatformExecution`, `RepositoryExecution::resolve_environment_for_platform`)**:
+  - Accepts optional per-platform key-value environment maps merged over `RepositoryExecution::environment` (platform keys override top-level keys such as `PATH`, while inheriting shared variables such as `LANG`). Reserving `HOME` for owned scratch remains enforced after merging.
+  - Preserves exact `command_contract_digest` compatibility when `PlatformExecution::environment` is empty via `#[serde(default, skip_serializing_if = "BTreeMap::is_empty")]`; non-empty entries are pinned by `reviewed_commands_digest` and `preserve_accepted_monotonic`.
+- **Structured `MISSING_REQUIRED_PROOF_ADAPTER` diagnostics (`src/decapod/core/validation_runtime/repository_host.rs::installed_file`, `declared_path`)**:
+  - Every rejected tool or `PATH` entry emits its exact offending path (and resolved canonical target when applicable) alongside a machine-readable `reason=` token (`not_absolute`, `empty_path_entry`, `missing`, `symlink_target_missing`, `symlink_unresolvable`, `inside_checkout`, `not_regular_file`, `not_directory`, `unmeasured_executable`, `ambiguous_shadowed_executable`).
+- **Cross-platform spec & signal hashing (`src/decapod/core/project_specs.rs::repo_signal_fingerprint`, `repo_signal_fingerprint_with_io`, `spec_input_hash`)**:
+  - Produces identical SHA-256 digests across normal clones, linked worktrees, untracked/ignored workspace artifacts, and LF/CRLF checkouts for the same tracked Git tree.
+
 ## `.decapod/config.toml` `[agent.routing]` Schema & Validation Contract (#2567)
 
 - **Configuration types & validation (`src/decapod/cli.rs::AgentConfig`, `AgentRoutingConfig`, `AgentRouteTarget`, `DEFAULT_ORCHESTRATOR_POLICY`, `ALLOWED_ORCHESTRATOR_POLICIES`)**:
@@ -3591,7 +3601,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0989d34470b788864352fe036ba1128ba96176acd9cbc574b01c806debd48b31`
+- Repository signal fingerprint: `39f5390cfdb14add9385f516592ccebe1e3c4314c765cdf493bad31c50ca10e2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (365 files), `tests/` (359 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

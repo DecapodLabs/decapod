@@ -83,6 +83,11 @@ pub struct PlatformExecution {
     /// authored, while every declared byte and the direct executable are measured
     /// by the runner.
     pub toolchain_files: BTreeMap<String, String>,
+    /// Optional platform-scoped environment variables (e.g. platform-specific `PATH`).
+    /// Merged over `RepositoryExecution::environment` for this platform.
+    /// Empty preserves existing `command_contract_digest` values byte for byte.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub environment: BTreeMap<String, String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -145,6 +150,34 @@ impl RepositoryExecution {
             ))
         })?;
         Ok((selected.program.as_str(), &selected.toolchain_files))
+    }
+
+    /// Resolve the effective reviewed environment for `platform`.
+    /// Merges any platform-scoped `environment` entries over top-level
+    /// `RepositoryExecution::environment` so each platform can declare its own
+    /// `PATH` while inheriting shared environment variables.
+    pub fn resolve_environment_for_platform(
+        &self,
+        platform: super::native_proof::NativePlatform,
+    ) -> Result<BTreeMap<String, String>, PlanningFailure> {
+        if self.platforms.is_empty() {
+            return Ok(self.environment.clone());
+        }
+        let key = platform_key(platform).ok_or_else(|| {
+            invalid(
+                "UNSUPPORTED_PLATFORM: current host platform has no canonical per-platform execution key",
+            )
+        })?;
+        let selected = self.platforms.get(key).ok_or_else(|| {
+            invalid(format!(
+                "MISSING_PLATFORM_EXECUTION: no reviewed execution entry for host platform {key}"
+            ))
+        })?;
+        let mut merged = self.environment.clone();
+        for (env_key, env_val) in &selected.environment {
+            merged.insert(env_key.clone(), env_val.clone());
+        }
+        Ok(merged)
     }
 }
 
@@ -535,7 +568,9 @@ fn preserve_accepted_monotonic(
                 // the exact accepted (program, toolchain_files) is preserved intact
                 // (including for the active host platform when applicable).
                 let matches_accepted = |p: &PlatformExecution| {
-                    p.program == acc_exec.program && p.toolchain_files == acc_exec.toolchain_files
+                    p.program == acc_exec.program
+                        && p.toolchain_files == acc_exec.toolchain_files
+                        && p.environment.is_empty()
                 };
                 if !cand_exec.platforms.values().any(matches_accepted) {
                     return Err(rejected(format!(
@@ -564,7 +599,7 @@ fn preserve_accepted_monotonic(
             for (pkey, acc_plat) in &acc_exec.platforms {
                 if cand_exec.platforms.get(pkey) != Some(acc_plat) {
                     return Err(rejected(format!(
-                        "accepted platform {pkey:?} execution (program/toolchain_files) for {:?} cannot be removed or altered",
+                        "accepted platform {pkey:?} execution (program/toolchain_files/environment) for {:?} cannot be removed or altered",
                         required.name
                     )));
                 }
@@ -2198,6 +2233,9 @@ fn contract_referenced_strings<'a>(
             for val in platform.toolchain_files.values() {
                 texts.push(val.as_str());
             }
+            for val in platform.environment.values() {
+                texts.push(val.as_str());
+            }
         }
     }
     for row in &accepted_contract.source_coverage {
@@ -2465,6 +2503,12 @@ fn path_is_directly_referenced_in_commands(
             if execution
                 .environment
                 .values()
+                .chain(
+                    execution
+                        .platforms
+                        .values()
+                        .flat_map(|p| p.environment.values()),
+                )
                 .any(|val| path_is_referenced_in_contract_text(clean, val))
             {
                 return true;
@@ -2481,6 +2525,12 @@ fn path_is_directly_referenced_in_commands(
                     || execution
                         .environment
                         .values()
+                        .chain(
+                            execution
+                                .platforms
+                                .values()
+                                .flat_map(|p| p.environment.values()),
+                        )
                         .any(|val| path_is_referenced_in_contract_text(rel, val)))
             {
                 return true;
@@ -2591,7 +2641,11 @@ fn candidate_command_path_tokens(
             push_token(arg, dir);
         }
         if let Some(exec) = accepted_contract.and_then(|c| c.executions.get(&cmd.name)) {
-            for val in exec.environment.values() {
+            for val in exec
+                .environment
+                .values()
+                .chain(exec.platforms.values().flat_map(|p| p.environment.values()))
+            {
                 push_token(val, dir);
             }
         }
@@ -3065,7 +3119,11 @@ fn validate_non_verification_paths(
                     "non_verification_paths pattern {pattern:?} overlaps execution directory {dir:?} for command {cmd_name:?}"
                 )));
             }
-            for env_val in exec.environment.values() {
+            for env_val in exec
+                .environment
+                .values()
+                .chain(exec.platforms.values().flat_map(|p| p.environment.values()))
+            {
                 let clean = env_val.strip_prefix("./").unwrap_or(env_val);
                 if relative(clean) && matches_shared_input(pattern, clean) {
                     return Err(invalid(format!(

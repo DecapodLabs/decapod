@@ -1,5 +1,11 @@
 # Operations
 
+## Portable Cross-Platform Toolchains & Deterministic Spec Refresh Operations (#2597, #2598)
+
+- **Authoring cross-platform `repo.pr-readiness.v1` toolchains**: Declare stable package-manager symlinks (such as macOS Homebrew `/opt/homebrew/opt/<pkg>/bin/...` or Linux `/usr/bin:/bin`) under `[proof.repository_contract.executions.<name>.platforms.<target>]` alongside platform-scoped `[...platforms.<target>.environment]` `PATH` entries rather than forcing one shared `PATH` across macOS arm64, macOS x86_64, and Linux. When a host upgrades a symlinked binary (e.g. `brew upgrade`), proof evidence automatically records the new canonical target and executable digest.
+- **Triaging `MISSING_REQUIRED_PROOF_ADAPTER` failures**: Read the offending path and `reason=` token directly from the validation blocker (`missing`, `symlink_target_missing`, `inside_checkout`, `not_regular_file`, `not_directory`, `unmeasured_executable`, `ambiguous_shadowed_executable`, `empty_path_entry`) to repair the specific host installation or contract entry without guesswork.
+- **Zero-drift cross-platform `specs.refresh` & CI validation**: Running `decapod rpc --op specs.refresh` or `decapod validate --refresh-specs` in a local macOS worktree with untracked/ignored build artifacts produces the exact same `repo_signal_fingerprint` and `spec_input_hash` as Linux CI on a clean clone of the same commit.
+
 ## Pre-Commit Working-State Verification and Cross-Session Recovery Operations (#2526)
 
 - **Working-state verification before commit**: After any unstaged edit, `git add`, or `git reset` at unchanged `HEAD`, inspect `decapod observe workspace --format json` and re-run required checks against the exact working state rather than reusing prior receipts. Staged-vs-unstaged (`MM`) splits invalidate prior completion evidence (`repository_state: fail`, never `current`) until re-verified on the current state or restored cleanly.
@@ -724,7 +730,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0989d34470b788864352fe036ba1128ba96176acd9cbc574b01c806debd48b31`
+- Repository signal fingerprint: `39f5390cfdb14add9385f516592ccebe1e3c4314c765cdf493bad31c50ca10e2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (365 files), `tests/` (359 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

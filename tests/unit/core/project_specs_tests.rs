@@ -687,3 +687,137 @@ fn specs_refresh_bumps_bounded_codebase_contract_content_while_preserving_author
     assert_eq!(arch_v2, fs::read_to_string(&arch_path).unwrap());
     assert_eq!(iface_v2, fs::read_to_string(&iface_path).unwrap());
 }
+
+#[test]
+fn repo_signal_fingerprint_and_spec_input_hash_are_deterministic_across_worktree_and_untracked_files()
+ {
+    use std::process::Command;
+
+    fn run_git(dir: &Path, args: &[&str]) {
+        let out = Command::new("git")
+            .current_dir(dir)
+            .env_remove("GIT_DIR")
+            .env_remove("GIT_WORK_TREE")
+            .env_remove("GIT_INDEX_FILE")
+            .args(args)
+            .output()
+            .expect("git command should execute");
+        assert!(
+            out.status.success(),
+            "git {:?} failed: {}",
+            args,
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+
+    let sandbox = tempfile::tempdir().unwrap();
+    let main_repo = sandbox.path().join("main-clone");
+    let worktree_dir = main_repo.join(".decapod/workspaces/wt-branch");
+    fs::create_dir_all(main_repo.join("src")).unwrap();
+    fs::create_dir_all(main_repo.join(".decapod/managed/specs")).unwrap();
+    fs::create_dir_all(main_repo.join(".decapod/workspaces")).unwrap();
+
+    fs::write(main_repo.join(".gitignore"), "build/\n*.tmp.rs\n").unwrap();
+    fs::write(
+        main_repo.join("Cargo.toml"),
+        "[package]\nname = \"determinism\"\nversion = \"0.1.0\"\n",
+    )
+    .unwrap();
+    fs::write(
+        main_repo.join("src/lib.rs"),
+        "pub fn stable() -> u8 { 1 }\n",
+    )
+    .unwrap();
+    fs::write(
+        main_repo.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n[repo]\nproduct_name = \"determinism\"\n",
+    )
+    .unwrap();
+    fs::write(
+        main_repo.join(LOCAL_PROJECT_SPECS_ARCHITECTURE),
+        "# Architecture\n\nStable authored architecture prose.\n",
+    )
+    .unwrap();
+
+    run_git(&main_repo, &["init", "-b", "main"]);
+    run_git(&main_repo, &["config", "user.name", "Determinism Test"]);
+    run_git(
+        &main_repo,
+        &["config", "user.email", "determinism@example.com"],
+    );
+    run_git(&main_repo, &["add", "-A"]);
+    run_git(&main_repo, &["commit", "-m", "initial"]);
+    // Create a standalone normal clone on a non-protected branch (mirroring CI)
+    // and a linked worktree at the exact same commit (mirroring local macOS worktree).
+    let normal_clone = sandbox.path().join("normal-clone");
+    run_git(
+        sandbox.path(),
+        &[
+            "clone",
+            main_repo.to_str().unwrap(),
+            normal_clone.to_str().unwrap(),
+        ],
+    );
+    run_git(&normal_clone, &["checkout", "-b", "ci-branch"]);
+    run_git(
+        &main_repo,
+        &[
+            "worktree",
+            "add",
+            "-b",
+            "wt-branch",
+            worktree_dir.to_str().unwrap(),
+            "HEAD",
+        ],
+    );
+
+    // Normal clone has `.git` as a directory, while linked worktree has `.git` as a regular file.
+    assert!(normal_clone.join(".git").is_dir());
+    assert!(worktree_dir.join(".git").is_file());
+
+    // Plant untracked and gitignored implementation-looking files in both checkouts.
+    fs::create_dir_all(worktree_dir.join("build")).unwrap();
+    fs::write(
+        worktree_dir.join("build/generated.ts"),
+        "export const x = 1;\n",
+    )
+    .unwrap();
+    fs::write(worktree_dir.join("src/untracked.rs"), "pub fn noise() {}\n").unwrap();
+    fs::write(normal_clone.join("scratch.tmp.rs"), "fn ignored() {}\n").unwrap();
+
+    let fp_clone = repo_signal_fingerprint(&normal_clone).unwrap();
+    let fp_wt = repo_signal_fingerprint(&worktree_dir).unwrap();
+    assert_eq!(
+        fp_clone, fp_wt,
+        "repo_signal_fingerprint must match across normal clone and linked worktree regardless of untracked/ignored files"
+    );
+    assert_eq!(
+        codebase_surface_summary(&normal_clone).unwrap(),
+        codebase_surface_summary(&worktree_dir).unwrap(),
+        "codebase_surface_summary must match across normal clone and linked worktree regardless of untracked/ignored files"
+    );
+    assert_eq!(
+        spec_input_hash(&normal_clone).unwrap(),
+        spec_input_hash(&worktree_dir).unwrap(),
+        "spec_input_hash must match across normal clone and linked worktree"
+    );
+
+    // Refresh living specs in the linked worktree and verify manifest binds the exact same fingerprint.
+    let manifest_wt = refresh_specs_from_codebase(&worktree_dir, &[]).unwrap();
+    assert_eq!(manifest_wt.repo_signal_fingerprint, fp_clone);
+    assert_eq!(
+        manifest_wt.spec_input_hash,
+        spec_input_hash(&worktree_dir).unwrap()
+    );
+
+    // CRLF vs LF line endings in a living spec must still produce an identical spec_input_hash.
+    let arch_wt = worktree_dir.join(LOCAL_PROJECT_SPECS_ARCHITECTURE);
+    let lf_body = fs::read_to_string(&arch_wt).unwrap();
+    let expected_spec_hash = spec_input_hash(&worktree_dir).unwrap();
+    fs::write(&arch_wt, lf_body.replace('\n', "\r\n")).unwrap();
+    assert_eq!(
+        expected_spec_hash,
+        spec_input_hash(&worktree_dir).unwrap(),
+        "spec_input_hash must normalize CRLF/LF line endings"
+    );
+}

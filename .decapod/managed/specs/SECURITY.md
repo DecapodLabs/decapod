@@ -1,3 +1,10 @@
+## Symlink-Safe Toolchain Verification, Anti-Retargeting Seals, and Anti-Shadowing Boundaries (#2597, #2598)
+
+- **Checkout-escape & regular-file enforcement (`src/decapod/core/validation_runtime/repository_host.rs::installed_file`, `declared_path`)**: Symlinks in declared `program`, `toolchain_files`, and `PATH` entries are resolved via `fs::canonicalize` and rejected fail-closed whenever either the declared path or resolved canonical target lies inside `root` or `canonical_root` (`reason=inside_checkout`), dangles (`reason=symlink_target_missing`), or resolves to a non-regular file (`reason=not_regular_file`).
+- **TOCTOU link-retargeting & version-change detection (`AuthorizedRepositoryProof::verify`)**: Canonical executable and `PATH` directory paths are frozen into `Invocation`, and every observed symlink-to-canonical mapping is pinned in `AuthorizedRepositoryProof.verified_symlinks` and re-verified before and after `execute_native`. Retargeting a symlink between selection and launch fails closed with `REPOSITORY_PROOF_SEAL_MISMATCH`, while upgrading a binary behind a stable symlink alters both `invocation_digest` and `toolchain_digest`.
+- **Anti-shadowing & unmeasured-executable exclusion (`declared_path`)**: Empty `PATH` segments (`reason=empty_path_entry`), executables outside the reviewed `installed` closure (`reason=unmeasured_executable`), and distinct canonical executables sharing the same basename across `PATH` directories (`reason=ambiguous_shadowed_executable`) fail closed, while benign directory aliases (e.g. Linux `/bin -> /usr/bin`) deduplicate to one canonical directory.
+- **Tracked-tree signal integrity (`src/decapod/core/project_specs.rs::git_tracked_significant_paths`, `repo_signal_fingerprint_with_io`)**: Verifies `git rev-parse --show-toplevel` canonically matches `project_root` before reading `git ls-files -z --cached`, excluding untracked/ignored noise while preserving `BoundedEpochInput` `O_NOFOLLOW` and byte/file limits during bounded epoch capture.
+
 ## Pre-Commit Evidence Applicability, Custody, and Profile Non-Conflation Boundaries (#2526)
 
 - **No stale or staged-split completion bypass (`src/decapod/core/completion_evidence.rs`, `src/decapod/core/observability_projections/validation_plan.rs`)**: Pre-commit edits, staged-vs-unstaged (`MM`) Git index splits, tampered false-success receipts (`FORGED_VALIDATION_RECEIPT`), failed or zero-assertion checks (`VALIDATION_RECEIPT_FAILED`, `ZERO_ASSERTION_SUITE`), partial observations (`incomplete`), changed check requirements (`altered`), and drifted test dependencies or evaluation oracles all fail closed while preserving immutable historical evidence separately from current applicability.
@@ -1997,7 +2004,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0989d34470b788864352fe036ba1128ba96176acd9cbc574b01c806debd48b31`
+- Repository signal fingerprint: `39f5390cfdb14add9385f516592ccebe1e3c4314c765cdf493bad31c50ca10e2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (365 files), `tests/` (359 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
