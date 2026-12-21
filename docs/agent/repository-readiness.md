@@ -80,11 +80,17 @@ complete runtime closure. Prefer direct executable paths. On Unix, when a declar
 PATH directory also contains unrelated executables, Decapod creates a temporary
 directory of links to measured programs for each check. Only those names are
 available through PATH. Declare every required helper explicitly. A conflicting
-name, broken link or missing tool fails validation. A shared PATH may omit an
-absent directory that contains only another platform’s declared program in the
-contract. No manual tool directory or policy edit is needed for mixed installations.
-This does not authorize edits to protected policy or owner guidance. The default HOME and temporary files use owned
-scratch, with no caller credentials inherited. Direct shells, privilege/container
+name, broken link or missing tool fails validation. Decapod skips a missing
+PATH directory only when it is the declared program directory for another
+platform and differs from the selected program directory. No manual tool directory or policy edit is needed for mixed installations.
+
+Document ordinary workflow steps in repository contributor documentation.
+An existing directive in `.decapod/OVERRIDE.md` changes the repository constitution
+and remains subject to [owner authoring rules](state-model.md#4-constitution).
+Resolving tool lookup grants no permission to change that directive.
+
+The default HOME and temporary files use owned scratch, with no caller credentials
+inherited. Direct shells, privilege/container
 wrappers, recursive validators, daemon/network/external-write operations and
 publication/deployment are unsupported. This adapter is not an OS sandbox.
 

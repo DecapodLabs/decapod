@@ -1517,6 +1517,8 @@ import os, shutil, subprocess
 assert os.listdir(os.environ["PATH"]) == ["helper"]
 assert shutil.which("unrelated") is None
 assert subprocess.check_output(["helper", "-I", "-S", "-B", "-c", "print(42)"]).strip() == b"42"
+if os.path.exists("remove-helper.txt"):
+    os.unlink(os.path.join(os.environ["PATH"], "helper"))
 "#,
     );
     fixture.review_commands();
@@ -1526,6 +1528,15 @@ assert subprocess.check_output(["helper", "-I", "-S", "-B", "-c", "print(42)"]).
     git(&fixture.options.root, &["fetch", "origin", "main"]);
     let report = fixture.validate(&mut fixture.host());
     assert!(report.ready && report.proof_ready, "{report:?}");
+
+    // Even a process exiting successfully cannot leave a damaged projection.
+    fs::write(fixture.options.root.join("remove-helper.txt"), "remove").unwrap();
+    fixture.commit("exercise post-execution lookup integrity");
+    let mut host = fixture.host();
+    let changed = fixture.validate(&mut host);
+    assert_eq!(host.execution_attempts, 1);
+    assert!(!changed.ready && !changed.proof_ready, "{changed:?}");
+    assert!(bin.path().join("helper").exists());
 }
 
 #[test]
