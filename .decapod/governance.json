@@ -1212,6 +1212,11 @@
       "id": "cp-merge-origin-master-098f4cb",
       "summary": "Reconciled merge with origin/master (098f4cba9) and refreshed specs",
       "input_digest": "sha256:6a1572c8dca29346fab4fcad962a53c9e4d0937d127a384dcd9a7022d89683ce"
+    },
+    {
+      "id": "cp-spec-reviews-098f4cb",
+      "summary": "Bound all 4 canonical spec reviews after origin/master (098f4cba9) merge",
+      "input_digest": "sha256:c20ac1c30ff06b3aabe1a91074e4a2cf8c2bfa62a19aa184b0dfb31316710008"
     }
   ],
   "intents": {
@@ -1255,34 +1260,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented Freehand executable governance modules (#2612-#2615) and #2591 composed fleet lifecycle regression",
-          "reviewed_code_fingerprint": "d4d20226e22e1404f2a9cf59994cb4e6d423b22f5337074178e72326e68ffd23",
-          "reviewed_diff_fingerprint": "efd461c141818f7cd9cab03a8d1d2bcab45ca141b677c1f303b110f7f673ccb5",
-          "spec_material_hash": "05f568a548ac49d66d40d190a800aeef0c0e09ef0496e1fb0e5a66787400ac98"
+          "reason": "Re-verified post-merge ARCHITECTURE.md retaining both origin/master (#2620) and Freehand (#2612-#2615, #2591) sections",
+          "reviewed_code_fingerprint": "9feff79270ed16bcd0f235e4d5159f296ca65e997e68c2304bb6c128511c4896",
+          "reviewed_diff_fingerprint": "91bf38981ce8ba8baa6567b0f34c032b6d4a4665e2bf152c08a77d952f35adb4",
+          "spec_material_hash": "84c14e6d4f7b197670c0d9882c6131c0118c26c7b77811ebf178b8be389e87f2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented public Rust APIs and additive RpcResponse.runtime_budget contract for #2612-#2615 and #2591",
-          "reviewed_code_fingerprint": "d4d20226e22e1404f2a9cf59994cb4e6d423b22f5337074178e72326e68ffd23",
-          "reviewed_diff_fingerprint": "efd461c141818f7cd9cab03a8d1d2bcab45ca141b677c1f303b110f7f673ccb5",
-          "spec_material_hash": "669fd8e1f9176adbca8faab3cbee2ecbd361ff194e5e88361cd971410f4bb501"
+          "reason": "Re-verified post-merge INTERFACES.md retaining both origin/master (#2620) and Freehand (#2612-#2615, #2591) contracts",
+          "reviewed_code_fingerprint": "9feff79270ed16bcd0f235e4d5159f296ca65e997e68c2304bb6c128511c4896",
+          "reviewed_diff_fingerprint": "91bf38981ce8ba8baa6567b0f34c032b6d4a4665e2bf152c08a77d952f35adb4",
+          "spec_material_hash": "b0d654b5bcccc5f7ce0f7695be658554ef61ce1f7f7a307043218a0e952dbdc7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented operational usage of instruction inventory, bounded waits, voluntary pruning, budget snapshots, and #2591 fixture",
-          "reviewed_code_fingerprint": "d4d20226e22e1404f2a9cf59994cb4e6d423b22f5337074178e72326e68ffd23",
-          "reviewed_diff_fingerprint": "efd461c141818f7cd9cab03a8d1d2bcab45ca141b677c1f303b110f7f673ccb5",
-          "spec_material_hash": "abc6e76ea83c4f9b3db2000ea84d04b2f1e04987cb1a2afc3a5008cc156312c2"
+          "reason": "Re-verified post-merge OPERATIONS.md retaining both origin/master (#2620) and Freehand (#2612-#2615, #2591) operations",
+          "reviewed_code_fingerprint": "9feff79270ed16bcd0f235e4d5159f296ca65e997e68c2304bb6c128511c4896",
+          "reviewed_diff_fingerprint": "91bf38981ce8ba8baa6567b0f34c032b6d4a4665e2bf152c08a77d952f35adb4",
+          "spec_material_hash": "48eb8dd0738a2b18aa9e4615fd774d291ee9d077062dad1e00326f685a52ae16"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented safety-backing, wait non-renewal/revocation, per-read rechecks, transcript immunity, and budget anti-spoofing boundaries",
-          "reviewed_code_fingerprint": "d4d20226e22e1404f2a9cf59994cb4e6d423b22f5337074178e72326e68ffd23",
-          "reviewed_diff_fingerprint": "efd461c141818f7cd9cab03a8d1d2bcab45ca141b677c1f303b110f7f673ccb5",
-          "spec_material_hash": "91c6b9b2d98c54e7db7b931362154ebc4508ce8415a249720323f05345a3e996"
+          "reason": "Re-verified post-merge SECURITY.md retaining both origin/master (#2620) and Freehand (#2612-#2615, #2591) boundaries",
+          "reviewed_code_fingerprint": "9feff79270ed16bcd0f235e4d5159f296ca65e997e68c2304bb6c128511c4896",
+          "reviewed_diff_fingerprint": "91bf38981ce8ba8baa6567b0f34c032b6d4a4665e2bf152c08a77d952f35adb4",
+          "spec_material_hash": "d19741c8942a1ffc8406faaea3df392aa42a7c820a297adb767fa0361a1a958a"
         }
       ],
       "state": "DRAFT",
@@ -1293,7 +1298,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797827165Z"
+      "updated_at": "1797828652Z"
     },
     "trajectory": {
       "active_boundaries": [
