@@ -2429,3 +2429,59 @@ fn prepare_container_signer_server_splices_flags_before_image_arg() {
     assert_eq!(spec.args[img_idx + 1], "/bin/sh");
     assert_eq!(spec.args[img_idx + 2], "-c");
 }
+
+#[test]
+fn container_policy_view_pins_the_accepted_commit_without_host_git_state() {
+    let temp = tempdir().unwrap();
+    let repo = temp.path();
+    git(repo, &["init", "-b", "main"]);
+    fs::create_dir(repo.join(".decapod")).unwrap();
+    commit_workspace_file(repo, "private.txt", "unrelated");
+    let config = ".decapod/config.toml";
+    let accepted = "schema_version = \"1.0.0\"\n[repo]\nbase_branch = \"main\"\n[governance]\nmain_merge = true\n";
+    commit_workspace_file(repo, config, accepted);
+    let base = git_value(repo, &["rev-parse", "HEAD"]);
+    git(
+        repo,
+        &[
+            "remote",
+            "add",
+            "origin",
+            "https://example.invalid/host.git",
+        ],
+    );
+    let view = policy_view::prepare(repo, &base).unwrap();
+    let root = view.path();
+    fs::create_dir(root.join(".decapod")).unwrap();
+    // Even if the local configuration changes, the immutable Git view decides.
+    fs::write(
+        root.join(config),
+        format!("{accepted}standing_pr_merge = true\n"),
+    )
+    .unwrap();
+    let (_, cfg, revision, _) =
+        crate::core::db_maintenance::resolve_repository_policy(root).unwrap();
+    assert!(cfg.governance.main_merge);
+    assert!(!cfg.governance.standing_pr_merge);
+    assert_eq!(revision, format!("{base}:accepted-ref"));
+    assert_eq!(git_value(root, &["remote"]), "");
+    assert!(
+        !Command::new("git")
+            .current_dir(root)
+            .args(["cat-file", "-e", "HEAD:private.txt"])
+            .output()
+            .unwrap()
+            .status
+            .success()
+    );
+    assert!(policy_view::prepare(repo, &git_value(repo, &["rev-parse", "HEAD^"])).is_err());
+    fs::write(
+        repo.join(config),
+        format!("{accepted}standing_pr_merge = true\n"),
+    )
+    .unwrap();
+    assert!(policy_view::prepare(repo, &base).is_err());
+    let path = root.to_path_buf();
+    drop(view);
+    assert!(!path.exists());
+}

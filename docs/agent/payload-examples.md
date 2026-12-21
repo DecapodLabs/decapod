@@ -230,8 +230,24 @@ decapod todo done --id code_01H2... --validated --artifact "src/auth.rs"
 
 ### Ensure Container Workspace
 ```bash
-decapod workspace ensure --container --branch "feat/rate-limiting"
+decapod workspace ensure --headless --container --branch "agent/$DECAPOD_AGENT_ID/$TASK_ID-rate-limiting"
 ```
+
+For local storage, check `reconciliation.container_snapshot_blocker` at initialization.
+A denied snapshot prints the pending JSON result with a nonzero exit. Keep
+the returned branch and claim. Only a maintainer can authorize backup in
+the canonical repository policy. A minimal grant, when appropriate, is
+
+```toml
+[governance.db_maintenance]
+enabled = true
+allowed = ["db.backup"]
+```
+
+Review any existing grants before changing the allowed list. After the
+policy is accepted, repeat ensure with the same branch and task. No grant
+from the proposed branch can authorize a backup. Never include snapshots
+or runtime state in a template.
 
 ### Publish Changes
 ```bash

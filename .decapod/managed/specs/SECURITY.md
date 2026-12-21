@@ -1,3 +1,7 @@
+## Local container policy and snapshot recovery (#2641, #2592)
+
+The local auto runner rejects a dirty or mismatched policy revision. It never mounts the host Git directory. Snapshot preparation continues to require db.backup in accepted policy. A backup-only allowlist does not grant database recovery, diagnostics or arbitrary SQL.
+
 ## Host-Toolchain Path Refresh Anti-Substitution & Non-Weakening Boundaries (#2633)
 
 - **Fail-closed refresh invariants (`src/decapod/core/repository_profile.rs::host_toolchain_file_refresh_allowed`, `host_toolchain_environment_refresh_allowed`, `trusted_toolchain_install_family_with_extra`)**:
@@ -2020,15 +2024,15 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Contract Snapshot
 
-- Security/policy/auth surfaces (46): `.config/build/cargo_inputs_policy.py`, `.github/workflows/security-audit.yml`, `src/decapod/core/agent_eval.rs`, `src/decapod/core/auth.rs`, `src/decapod/core/authoring.rs`, `src/decapod/core/capsule_policy.rs`, `src/decapod/core/cloud_ssh_auth.rs`, `src/decapod/core/compositional_authority.rs`, `src/decapod/core/enterprise_auth.rs`, `src/decapod/core/path_policy.rs`, `src/decapod/core/principal_authz.rs`, `src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/retrieval_attribution.rs`, `src/decapod/core/snapshot_provider/read_authorization.rs`, `src/decapod/core/trust_egress.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy.rs`, (+30 more)
+- Security/policy/auth surfaces (47): `.config/build/cargo_inputs_policy.py`, `.github/workflows/security-audit.yml`, `src/decapod/core/agent_eval.rs`, `src/decapod/core/auth.rs`, `src/decapod/core/authoring.rs`, `src/decapod/core/capsule_policy.rs`, `src/decapod/core/cloud_ssh_auth.rs`, `src/decapod/core/compositional_authority.rs`, `src/decapod/core/enterprise_auth.rs`, `src/decapod/core/path_policy.rs`, `src/decapod/core/principal_authz.rs`, `src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/retrieval_attribution.rs`, `src/decapod/core/snapshot_provider/read_authorization.rs`, `src/decapod/core/trust_egress.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy.rs`, (+31 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c8a2c945395b9e3d6e2889c41020750e38f822e845df99cb5773735e56b6ed61`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (368 files)
+- Repository signal fingerprint: `a47e1390b3dd20103fb441c68a41b2babab78681c9300e0ea113bb0c5eed6006`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (368 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

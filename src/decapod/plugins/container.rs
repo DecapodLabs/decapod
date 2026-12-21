@@ -1,3 +1,5 @@
+mod policy_view;
+
 use crate::core::bounded_process::{BUILD_TIMEOUT, BoundedCommand, CONTROL_TIMEOUT};
 use crate::core::container_runtime;
 use crate::core::error;
@@ -367,6 +369,34 @@ Agent must clear the disable marker through Decapod self-heal before retrying.",
         inherit_env,
         local_only,
     )?;
+
+    let _policy_view = if !crate::core::cloud_workspace::is_cloud_project(&repo)
+        && repo.join(".decapod/config.toml").is_file()
+    {
+        let view = policy_view::prepare(&repo, &workspace.base_commit)?;
+        let source = view.path().join(".git");
+        let target = repo.join(".git");
+        for path in [&source, &target] {
+            if path
+                .to_str()
+                .is_none_or(|s| s.contains([':', ',', '\n', '\r']))
+            {
+                return Err(error::DecapodError::PathError(
+                    "invalid policy mount path".into(),
+                ));
+            }
+        }
+        spec.args.splice(
+            1..1,
+            [
+                "-v".into(),
+                format!("{}:{}:ro", source.display(), target.display()),
+            ],
+        );
+        Some(view)
+    } else {
+        None
+    };
 
     spec.args.splice(
         1..1,

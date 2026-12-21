@@ -1,3 +1,7 @@
+## Local container policy and snapshot recovery (#2641, #2592)
+
+The local auto runner builds a temporary Git view in plugins/container/policy_view.rs. Four accepted objects retain the commit, root tree, .decapod tree and configuration blob. A detached HEAD and pinned origin ref let resolve_repository_policy follow the ordinary accepted-ref path. The runner mounts the view read-only at the canonical Git path for one invocation, excluding host hooks, credentials and unrelated blobs.
+
 ## Non-Weakening Host-Toolchain Path Refresh Architecture (#2633)
 
 - **Shared `#2597` canonical verifier seam (`src/decapod/core/validation_runtime/repository_host.rs::installed_file`, `path_is_inside_checkout`)**:
@@ -2910,8 +2914,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c8a2c945395b9e3d6e2889c41020750e38f822e845df99cb5773735e56b6ed61`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (368 files)
+- Repository signal fingerprint: `a47e1390b3dd20103fb441c68a41b2babab78681c9300e0ea113bb0c5eed6006`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (368 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

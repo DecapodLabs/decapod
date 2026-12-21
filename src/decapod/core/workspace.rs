@@ -1858,7 +1858,7 @@ fn build_workspace_image(
     Ok(())
 }
 
-fn container_snapshot_policy_blocker(worktree: &Path) -> Option<Blocker> {
+pub(crate) fn container_snapshot_policy_blocker(worktree: &Path) -> Option<Blocker> {
     let (code, detail) = match db_maintenance::resolve_canonical_policy(worktree) {
         Ok(policy) => {
             let (decision, code, detail) = db_maintenance::evaluate_capability_decision(
@@ -1876,7 +1876,7 @@ fn container_snapshot_policy_blocker(worktree: &Path) -> Option<Blocker> {
     Some(Blocker {
         kind: BlockerKind::Unauthorized,
         message: format!("WORKSPACE_CONTAINER_SNAPSHOT_DENIED ({code}): {detail}"),
-        resolve_hint: "Ask a repository maintainer to review the canonical database backup grant before retrying container preparation.".to_string(),
+        resolve_hint: "Ask a repository maintainer to review the canonical database backup grant. A backup-only policy uses [governance.db_maintenance] enabled = true and allowed = [\"db.backup\"] in accepted .decapod/config.toml. After approval rerun workspace ensure --container with the same branch and claim.".to_string(),
     })
 }
 

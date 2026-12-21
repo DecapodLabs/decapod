@@ -1,3 +1,7 @@
+## Local container policy and snapshot recovery (#2641, #2592)
+
+Container unit fixtures compare the projected Git revision to the original accepted commit, exercise a competing worktree policy and check that unrelated blob contents and remote URLs are absent. tests/todo_enforcement.rs checks default denial, explicit exclusion and a scoped backup grant with a fake runtime.
+
 ## Repository Knowledge Migration, Ambient Learning & Outcome Measurement Verification (#2608, #2609, #2610)
 
 - **Memoria migration, shadow-read parity & verified rollback suite (`tests/knowledge_memoria_migration_2608.rs`)**:
@@ -3243,8 +3247,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c8a2c945395b9e3d6e2889c41020750e38f822e845df99cb5773735e56b6ed61`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (368 files)
+- Repository signal fingerprint: `a47e1390b3dd20103fb441c68a41b2babab78681c9300e0ea113bb0c5eed6006`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (368 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
