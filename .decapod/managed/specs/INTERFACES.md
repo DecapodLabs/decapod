@@ -1,3 +1,17 @@
+## Freehand Executable Governance & Fleet Lifecycle Contracts (#2612, #2613, #2614, #2615, #2591)
+
+- **Instruction surface & strategy-agnostic proof (`src/decapod/core/instruction_surface.rs`, `#2612`)**:
+  - Exports `INSTRUCTION_INVENTORY_SCHEMA` (`"decapod.instruction-inventory.v1"`), `InstructionClass`, `InstructionItem`, `InstructionInventory`, `inventory_generated_instructions`, `OnDemandHelpTopic`, `list_on_demand_help_topics`, `on_demand_help_topic`, `render_minimal_host_instructions`, `regenerate_managed_file_preserving_user_content`, `ReleaseRulePolicy`, `CandidateApproachEvidence`, `ReleaseRuleVerdict`, and `evaluate_approach_against_release_rules`.
+- **Bounded caller waits & resumable job identity (`src/decapod/core/governed_wait.rs`, `#2613`)**:
+  - Exports `GOVERNED_WAIT_SCHEMA` (`"decapod.governed-wait.v1"`), `Clock`, `SystemClock`, `FakeClock`, `WaitPolicy`, `CallerWaitPreference`, `EffectiveWaitPlan`, `resolve_effective_wait`, `GovernedJobState`, `GovernedJobRecord`, `WaitOutcome`, `PublishVerdict`, and `GovernedJobCoordinator` (`submit_or_resume`, `observe_after_wait`, `cancel_job`, `set_current_revision`, `deliver_result`, `attempt_publish`).
+- **Voluntary pruning & bounded evidence recovery (`src/decapod/core/evidence_recovery.rs`, `#2614`)**:
+  - Exports `EVIDENCE_REF_SCHEMA` (`"decapod.scoped-evidence-ref.v1"`), `EvidenceArtifactKind`, `CompactEvidenceSummary`, `ScopedEvidenceRef`, `AccessGrant`, `EvidenceRangeRequest`, `FreshnessStatus`, `EvidenceRangeResponse`, `WorkingContextPruneReceipt`, `CanonicalProofRecord`, `TranscriptAuthorityCheck`, and `CanonicalEvidenceStore`.
+- **Piggybacked runtime budget snapshots (`src/decapod/core/runtime_budget.rs`, `src/decapod/core/rpc.rs`, `#2615`)**:
+  - Exports `RUNTIME_BUDGET_SCHEMA` (`"decapod.runtime-budget.v1"`), `CounterProvenance`, `MetricReading`, `OptionalCounter`, `ResourceLimitSnapshot`, `RuntimeBudgetSnapshot`, `HostUsageInput`, `AttemptUsageRecord`, `TaskBudgetAccumulator`, `KernelClockInputs`, `build_runtime_budget_snapshot`, `BudgetEnforcementVerdict`, and `enforce_budget_limit`.
+  - Additively extends `RpcResponse` with `#[serde(default, skip_serializing_if = "Option::is_none")] pub runtime_budget: Option<RuntimeBudgetSnapshot>` and `RpcResponse::with_runtime_budget`.
+- **Verification (`tests/freehand_executable_governance_2612_2615.rs`, `tests/horizon_wave4_federation_supplychain_fleet_delivery.rs`)**:
+  - Permanent integration and negative-control suites verify instruction inventory validation, user-preserving regeneration, two valid shell approaches (direct edits + batch script), fake-clock wait/detach/resume/cancel/expiry/revision/late-result lifecycles, bounded redacted evidence range recovery with etag dedup and transcript tampering immunity, runtime budget skew/dedup/anti-spoofing, and composed `#2591` fleet lifecycle execution with zero routine human coordination.
+
 ## Recovery Checkpoint Container Coverage & Pushed-Work Recovery Contracts (#2611, #2616)
 
 - **Recovery checkpoint container coverage API (`src/decapod/core/container_custody_proof.rs`, `#2611`)**:
@@ -3648,8 +3662,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c844ff8252d6dcd7998951d32c8a66060dcecfb960f9b9a379d4460d1aca42dc`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (370 files), `tests/` (367 files)
+- Repository signal fingerprint: `c3a46341a52d4417e819db1ada9095ec984c6a7f0cd3bb15bdf16927f2cccba3`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (368 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1665,9 +1665,24 @@ pub struct RpcResponse {
     /// Structured evidence for this operation
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attestation: Option<Attestation>,
+    /// Compact runtime time, deadline, lease-margin, and resource budget snapshot (#2615)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub runtime_budget: Option<crate::core::runtime_budget::RuntimeBudgetSnapshot>,
     /// Error details (if success is false)
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<RpcError>,
+}
+
+impl RpcResponse {
+    /// Piggyback a compact runtime budget snapshot onto an existing structured
+    /// response without issuing extra model calls or telemetry (#2615).
+    pub fn with_runtime_budget(
+        mut self,
+        budget: crate::core::runtime_budget::RuntimeBudgetSnapshot,
+    ) -> Self {
+        self.runtime_budget = Some(budget);
+        self
+    }
 }
 
 /// Receipt documenting what happened
@@ -3173,6 +3188,7 @@ pub fn success_response(
         interlock: None,
         advisory: None,
         attestation: None,
+        runtime_budget: None,
         error: None,
     }
 }
@@ -4148,6 +4164,7 @@ pub fn compound_error_response(
         interlock: None,
         advisory: None,
         attestation: None,
+        runtime_budget: None,
         error: Some(RpcError {
             code,
             message: safe_message,
@@ -4196,6 +4213,7 @@ pub fn error_response(
         interlock: None,
         advisory: None,
         attestation: None,
+        runtime_budget: None,
         error: Some(RpcError {
             code,
             message: safe_message,

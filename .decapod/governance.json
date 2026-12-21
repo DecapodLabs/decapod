@@ -1289,6 +1289,11 @@
       "id": "cp-cleanup-bak",
       "summary": "Remove backup file AGENTS.md.bak created by init --force",
       "input_digest": "sha256:46b3aa59675ee336c7442b255d37ace040bd29a9d4fce4b576f3bd08dee5762c"
+    },
+    {
+      "id": "cp-merge-master-934d52eb0",
+      "summary": "Merge origin/master (#2628) with reconciled governance, refreshed projections, and bound spec reviews",
+      "input_digest": "sha256:0a64b19d1306c99f4fec4f23b5a80e2aec7f18e6505b00e76840e94cba7d3088"
     }
   ],
   "intents": {
@@ -1332,34 +1337,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated with repository-owned .decapod/memoria/ architecture, LTAW deletions, standalone memoria CLI adapter, ambient learning pipeline, and per-item attribution (#2622-#2627)",
-          "reviewed_code_fingerprint": "c844ff8252d6dcd7998951d32c8a66060dcecfb960f9b9a379d4460d1aca42dc",
-          "reviewed_diff_fingerprint": "e040beefab82934933a1497e3ccd939f232c4d6104d6caeaac2e04a4439a5b43",
-          "spec_material_hash": "4784706aa30e4476a5df3cdf6df86bed55ea9227dae407d039964f81c3db8f5d"
+          "reason": "Re-verified after merging origin/master (#2628): repository-owned .decapod/memoria/ architecture, LTAW deletions, standalone memoria CLI adapter, ambient learning pipeline, and per-item attribution (#2622-#2627)",
+          "reviewed_code_fingerprint": "c3a46341a52d4417e819db1ada9095ec984c6a7f0cd3bb15bdf16927f2cccba3",
+          "reviewed_diff_fingerprint": "d6c9abb625f1963858272fa5ff8d9e9cf97220c42c2149d11b40213edbaa37a4",
+          "spec_material_hash": "3456a975054a0cce6c24f464b1464338536b2e922d8282ecca492f240e3b5746"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated with .decapod/memoria/ APIs, entrypoint preservation contract, 8 epistemic classes, 4 temporal axes, and 7-stage outcome attribution interfaces (#2622-#2627)",
-          "reviewed_code_fingerprint": "c844ff8252d6dcd7998951d32c8a66060dcecfb960f9b9a379d4460d1aca42dc",
-          "reviewed_diff_fingerprint": "e040beefab82934933a1497e3ccd939f232c4d6104d6caeaac2e04a4439a5b43",
-          "spec_material_hash": "bb9366f94f64653cbbe3426c137244662a3873ebdba91b67abea14f25fecd0db"
+          "reason": "Re-verified after merging origin/master (#2628): .decapod/memoria/ APIs, entrypoint preservation contract, 8 epistemic classes, 4 temporal axes, and 7-stage outcome attribution interfaces (#2622-#2627)",
+          "reviewed_code_fingerprint": "c3a46341a52d4417e819db1ada9095ec984c6a7f0cd3bb15bdf16927f2cccba3",
+          "reviewed_diff_fingerprint": "d6c9abb625f1963858272fa5ff8d9e9cf97220c42c2149d11b40213edbaa37a4",
+          "spec_material_hash": "5e324b4eb86515cd36e17b8722c9260f5dea9240baf5e1a436e0bf3e0538afd4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Existing operational runbooks remain accurate; predecessor migration/rollback, offline index rebuild, 3-way branch reconciliation, and degraded-mode recovery operate within existing daemonless operational guarantees",
-          "reviewed_code_fingerprint": "c844ff8252d6dcd7998951d32c8a66060dcecfb960f9b9a379d4460d1aca42dc",
-          "reviewed_diff_fingerprint": "e040beefab82934933a1497e3ccd939f232c4d6104d6caeaac2e04a4439a5b43",
-          "spec_material_hash": "510db01931412d513e1ecf6be62c863f3638ccafc132038389b4d6e8e2543f99"
+          "reason": "Re-verified after merging origin/master (#2628): existing operational runbooks remain accurate for predecessor migration/rollback, offline index rebuild, and 3-way branch reconciliation",
+          "reviewed_code_fingerprint": "c3a46341a52d4417e819db1ada9095ec984c6a7f0cd3bb15bdf16927f2cccba3",
+          "reviewed_diff_fingerprint": "d6c9abb625f1963858272fa5ff8d9e9cf97220c42c2149d11b40213edbaa37a4",
+          "spec_material_hash": "ff72f21aa31a5a2d1fedda74d3fec582e2a3f95ccb0d0b3c286b4b19f0b61ad7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Existing security boundary invariants remain accurate; repository-owned .decapod/memoria/ confinement, symlink/escape/nested-git/ambient-store rejection, outside-checkout memoria binary verification, and pre-ranking auth filtering enforce them without relaxing any security contract",
-          "reviewed_code_fingerprint": "c844ff8252d6dcd7998951d32c8a66060dcecfb960f9b9a379d4460d1aca42dc",
-          "reviewed_diff_fingerprint": "e040beefab82934933a1497e3ccd939f232c4d6104d6caeaac2e04a4439a5b43",
-          "spec_material_hash": "2e5db839c6d0c694581a4cdb6641c13457cdf9f44eb219e5017b9fc79e818f6d"
+          "reason": "Re-verified after merging origin/master (#2628): existing security boundary invariants remain accurate and enforced by .decapod/memoria/ confinement and pre-ranking auth filtering",
+          "reviewed_code_fingerprint": "c3a46341a52d4417e819db1ada9095ec984c6a7f0cd3bb15bdf16927f2cccba3",
+          "reviewed_diff_fingerprint": "d6c9abb625f1963858272fa5ff8d9e9cf97220c42c2149d11b40213edbaa37a4",
+          "spec_material_hash": "ca4944c4846867b6f64d8aab73f9ae2c8f2eb725813d4f2cf53a1f558266d0bb"
         }
       ],
       "state": "DRAFT",
@@ -1370,7 +1375,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797838982Z"
+      "updated_at": "1797841148Z"
     },
     "trajectory": {
       "active_boundaries": [
