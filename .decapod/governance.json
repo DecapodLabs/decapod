@@ -1308,6 +1308,14 @@
       "proof_refs": [
         "docs/studies/batch-admission.md"
       ]
+    },
+    {
+      "id": "align1981",
+      "summary": "chore(admission): align release projections and document live PR qualification",
+      "input_digest": "sha256:8d3331f06a14676e47dd82af25accec4e04b6b6ddaab940cc83e144ca001c136",
+      "proof_refs": [
+        "docs/studies/batch-admission.md"
+      ]
     }
   ],
   "intents": {
@@ -1343,10 +1351,11 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Measure signed serial and aggregate Git candidates, then qualify disposable guarded acceptance and recovery only if per-head obligations survive.",
+      "intent": "Qualify real Decapod PRs against current master, complete hosted validation and PR publication, integrate and activate only under existing protections and atomic integrity. Fail closed on any missing assurance.",
       "phases": [],
       "proof_hooks": [
-        "python3 tests/batch_admission/replay.py"
+        "decapod validate",
+        "python3 -B tests/batch_admission/replay.py"
       ],
       "reflection": {
         "custody_digest": "sha256:cd4fc622e21b8ae3136d1ea46f7c893518550caa028629ad9e1a48bc3290860c",
@@ -1408,6 +1417,34 @@
               "tests/batch_admission/test_target.py",
               "tests/source_merge_full_actions_verdict_2248.rs"
             ]
+          },
+          {
+            "evidence": [],
+            "input_digest": "sha256:2d3a373ad506fe91f8c39bb60afbe0187ed280f345dfd6d13972df0ade4b0dc6",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:a4d02319a0205c3f19ea4b3e0c8f666f786dd7590a01f6161b2bde38da2e4b68",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "stagnant",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 0,
+              "round": 3,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:98b374755ba4a6e22ff4bbe715f94b5418682b29bafb0392208dc038d4bc8ff5"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "production-admission",
+            "touched_paths": [
+              "docs/studies/batch-admission.md",
+              "src/decapod/core/source_merge_verdict.rs",
+              "tests/source_merge_full_actions_verdict_2248.rs"
+            ]
           }
         ],
         "task_id": "code_01macmnhaqew6hs3"
@@ -1419,7 +1456,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The release changes Cargo metadata only. The offline assembler and source verdict remain separate from the publisher.",
           "reviewed_code_fingerprint": "2fe019484dc13cbe74c360dc5a2b25d5554d6da081236a036444ed9560631245",
-          "reviewed_diff_fingerprint": "d398c06d4dd845728ea280bb817299f632786a847a72798abbe75a9805a908ae",
+          "reviewed_diff_fingerprint": "16fcb33eb18abe0a16a4aa1f215548578034d3f59df43054e0b49c0bb331a03a",
           "spec_material_hash": "a70bbb4df5ebef6c1116e44bd5142bc600135a63bcfe731d2ba96678d1905917"
         },
         {
@@ -1427,7 +1464,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The release preserves ShadowBatch inputs, authenticated contribution receipt requirements and the diagnostic return value.",
           "reviewed_code_fingerprint": "2fe019484dc13cbe74c360dc5a2b25d5554d6da081236a036444ed9560631245",
-          "reviewed_diff_fingerprint": "d398c06d4dd845728ea280bb817299f632786a847a72798abbe75a9805a908ae",
+          "reviewed_diff_fingerprint": "16fcb33eb18abe0a16a4aa1f215548578034d3f59df43054e0b49c0bb331a03a",
           "spec_material_hash": "485f087b28888bbda980385f4d10bc466adb6d85c762a3569c52c08a2d452c91"
         },
         {
@@ -1435,7 +1472,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The live release advanced the base as expected. Rebuild the aggregate and retain the original contributor commits.",
           "reviewed_code_fingerprint": "2fe019484dc13cbe74c360dc5a2b25d5554d6da081236a036444ed9560631245",
-          "reviewed_diff_fingerprint": "d398c06d4dd845728ea280bb817299f632786a847a72798abbe75a9805a908ae",
+          "reviewed_diff_fingerprint": "16fcb33eb18abe0a16a4aa1f215548578034d3f59df43054e0b49c0bb331a03a",
           "spec_material_hash": "8216f33bf9b7ac9d5556fa4cbf8860bcafecad7e972cc0609652d666f59a1bb8"
         },
         {
@@ -1443,7 +1480,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The observed rules require signatures and review but cannot enforce all aggregate evidence. Production stays serial under issue 2638.",
           "reviewed_code_fingerprint": "2fe019484dc13cbe74c360dc5a2b25d5554d6da081236a036444ed9560631245",
-          "reviewed_diff_fingerprint": "d398c06d4dd845728ea280bb817299f632786a847a72798abbe75a9805a908ae",
+          "reviewed_diff_fingerprint": "16fcb33eb18abe0a16a4aa1f215548578034d3f59df43054e0b49c0bb331a03a",
           "spec_material_hash": "e7c5bb8f7838690928005f4ecb76bf3530490f571a09da67fd630e3c15f0274d"
         }
       ],
@@ -1455,22 +1492,31 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797873926Z"
+      "updated_at": "1797875801Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Local preparation only. Hosted proof requires push authority. Production activation is out of scope.",
-        "No production activation or release or policy changes"
+        "No production activation or release or policy changes",
+        "User authorized hosted validation, PR creation, integration, merge and activation only with existing controls and atomic proof. This supersedes the earlier local preparation scope."
       ],
-      "artifact_hash": "sha256:88d92cc195d0655d7d3acc80b72715b51db30f7f0eac18abab1c7768db5412dd",
+      "artifact_hash": "sha256:3a04cb6c0aec96cce2305d4a8ddb2fa0660fc7632cb41d65ba52db6487df1d8f",
       "checks": [
+        {
+          "name": "activation_eligibility",
+          "status": "failed"
+        },
         {
           "name": "disposable_target",
           "status": "passed"
         },
         {
           "name": "format",
+          "status": "passed"
+        },
+        {
+          "name": "live_inventory",
           "status": "passed"
         },
         {
@@ -1482,7 +1528,19 @@
           "status": "passed"
         },
         {
+          "name": "pre_build_current",
+          "status": "passed"
+        },
+        {
           "name": "prior_snapshot",
+          "status": "failed"
+        },
+        {
+          "name": "production_atomicity",
+          "status": "unavailable"
+        },
+        {
+          "name": "project_check_120",
           "status": "failed"
         },
         {
@@ -1498,11 +1556,15 @@
           "status": "passed"
         },
         {
+          "name": "release_projection_drift",
+          "status": "failed"
+        },
+        {
           "name": "replay",
           "status": "passed"
         }
       ],
-      "current_phase": "Hosted qualification",
+      "current_phase": "Release alignment and hosted qualification",
       "custody": {
         "events": [
           {
@@ -1551,10 +1613,24 @@
             "intent_id": "intent:change_01MACRT5PHS345K9NZD8W1BP4C",
             "kind": "trajectory_step_recorded",
             "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01MACRT5WXSAXY35TEPGQW39Y7",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01MACRT5PHS345K9NZD8W1BP4C",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
+          },
+          {
+            "detail": "trajectory:branch_01MACRT5WXSAXY35TEPGQW39Y7",
+            "event_id": "event:10",
+            "intent_id": "intent:change_01MACRT5PHS345K9NZD8W1BP4C",
+            "kind": "trajectory_step_recorded",
+            "sequence": 10
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 10,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MACRT5WXSAXY35TEPGQW39Y7": {
@@ -1686,6 +1762,54 @@
                 ],
                 "sequence": 8,
                 "validation_findings": []
+              },
+              {
+                "action": "Release alignment and hosted qualification",
+                "command": "gh pr list, gh api pull request commits and branch rules, gh api graphql schema inspection, git merge-tree",
+                "custody_event_id": "event:9",
+                "observations": [
+                  "Probed master 6eddac8c8, 3 live PRs, 43 signatures verified, 3 require approval, 2 conflict. The live merge and enqueue mutations lack a joint custody, review, base and tree precondition. Serial publication required under #2638."
+                ],
+                "proof_refs": [
+                  "production_atomicity",
+                  "activation_eligibility",
+                  "live_inventory",
+                  "release_projection_drift"
+                ],
+                "scope": [
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "docs/studies",
+                  "root",
+                  "src/decapod/core/source_merge_verdict.rs",
+                  "tests/batch_admission",
+                  "tests/source_merge_full_actions_verdict_2248.rs"
+                ],
+                "sequence": 9,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod govern project-check --refresh-specs",
+                "custody_event_id": "event:10",
+                "observations": [
+                  ".decapod/managed/Dockerfile.decapod",
+                  "docs/studies/batch-admission.md",
+                  "Release v0.198.1 official macOS artifact verified against Actions digest on run 50858958568. Refresh advanced Dockerfile and manifest. Initial worker exceeded 120 seconds in validate_markdown_primitives_roundtrip_gate. Recheck with bounded 600 seconds."
+                ],
+                "proof_refs": [
+                  "project_check_120",
+                  "pre_build_current"
+                ],
+                "scope": [
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "docs/studies",
+                  "root",
+                  "src/decapod/core/source_merge_verdict.rs",
+                  "tests/batch_admission",
+                  "tests/source_merge_full_actions_verdict_2248.rs"
+                ],
+                "sequence": 10,
+                "validation_findings": []
               }
             ]
           }
@@ -1693,9 +1817,12 @@
       },
       "declared_commands": [
         "decapod govern artifacts verify-checkpoints --publication-material",
+        "decapod govern project-check --refresh-specs",
         "decapod rpc --op specs.refresh",
+        "decapod validate",
         "decapod validate --pre-build",
         "gh issue view, gh run list, git merge-tree, git diff",
+        "gh pr list, gh api pull request commits and branch rules, gh api graphql schema inspection, git merge-tree",
         "git merge --no-commit --no-ff 6eddac8c8, decapod govern artifacts reconcile-merge, decapod rpc --op specs.refresh",
         "python3 -B -m unittest discover -s tests/batch_admission -v",
         "python3 -B tests/batch_admission/replay.py",
@@ -1703,6 +1830,8 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "Probed master 6eddac8c8, 3 live PRs, 43 signatures verified, 3 require approval, 2 conflict. The live merge and enqueue mutations lack a joint custody, review, base and tree precondition. Serial publication required under #2638.",
+        "Release v0.198.1 official macOS artifact verified against Actions digest on run 50858958568. Refresh advanced Dockerfile and manifest. Initial worker exceeded 120 seconds in validate_markdown_primitives_roundtrip_gate. Recheck with bounded 600 seconds.",
         "Same final clean tree 48a51186fbb4c618b23d0ad007fc8dd42973a25f for 8 and 1 validation passes. Signed Git disposable race fenced one worker. Local fixture evidence only.",
         "Signed 162736874 passed exact publication-material checkpoint verification against 737606f29. Snapshot preparation does not require external publication authority. Full provider execution remains pending.",
         "User requested activation and authorized hosted validation. Release #2639 invalidated prior snapshot. Observed master requires signatures and one PR approval, with two required checks and no merge group workflows. #2638 requires serial delivery until the exact aggregate and reviews are enforced atomically.",
@@ -1717,6 +1846,7 @@
       "intent_id": "intent:change_01MACRT5PHS345K9NZD8W1BP4C",
       "modified_files": [
         ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",

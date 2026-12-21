@@ -143,3 +143,48 @@ retain independent heads and reassemble only if compatible. Quarantine
 inconsistent records. Return unaccepted PRs to serial validation. Never
 rewind an accepted branch. Reverting accepted material requires ordinary
 reviewed changes. Production activation remains absent pending review.
+
+## Live activation decision after release #2639
+
+On 2026-12-21 at 17:27–17:28 UTC, the protected target was
+`6eddac8c866070458b38312ca55d5c80e5231f22` before and after the probe.
+All open PRs to master were observed twice. GitHub verified the signatures
+of all 43 PR commits. No contributor ref was updated. No aggregate was
+eligible for validation or acceptance, so time per accepted PR is undefined.
+
+| PR | Observed tip | Verified commits | Integration result |
+| --- | --- | ---: | --- |
+| #2634 | `667129b1914777411629db7c37748d291d1fcbbc` | 19 | Clean merge tree, behind base, review required |
+| #2484 | `4e3ff00de27cca60d246c7ef8706038ea9c8bde3` | 8 | Conflicts in action admission and its test, review required |
+| #2482 | `2f6e2843a522c9e81b37b1da7a4fa4736b911452` | 16 | Conflicts in governance, checkpoint history, source provenance and tests, review required |
+
+Reproduce the observations with read-only GitHub access and the named Git
+objects. Treat changed heads or base as a new observation.
+
+```sh
+gh pr list --base master --json number,headRefOid,reviewDecision,mergeStateStatus
+gh api repos/DecapodLabs/decapod/rules/branches/master
+for n in 2634 2484 2482; do
+  gh api --paginate "repos/DecapodLabs/decapod/pulls/$n/commits?per_page=100" \
+    --jq '.[] | [.sha, .commit.verification.verified] | @tsv'
+done
+gh api graphql -f query='query { merge:__type(name:"MergePullRequestInput"){inputFields{name}} queue:__type(name:"EnqueuePullRequestInput"){inputFields{name}} }'
+gh api graphql -f query='query { __type(name:"RefUpdate"){inputFields{name description}} }'
+```
+
+Run `git merge-tree --write-tree --name-only <base> <tip>` for each row
+in a disposable object store. Ignore generated conflicts only after trusted
+regeneration, never by selecting one side wholesale.
+
+Active rulesets 12701816 and 28735085 protect master. They require signed
+commits, one approving review and strict checks for Tests (core) and
+Supabase consumer (offline fixtures) from App 15368. They leave the #2248
+integration check outside the required set. No workflow consumes
+[merge group events](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue).
+The live GraphQL merge and enqueue inputs offer `expectedHeadOid`.
+`RefUpdate` offers both `beforeOid` and `afterOid`, which can guard the
+ref transition, but cannot also predicate it on individual review and task
+generations. A direct update would lose the protected PR contract. Independent
+approvals on a combined PR cannot stand in for the constituent approvals.
+Keep serial admission until a trusted enforcement point can perform all
+comparisons together and a protected end-to-end trial succeeds.
