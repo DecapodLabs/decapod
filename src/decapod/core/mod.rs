@@ -52,6 +52,7 @@ pub mod counterfactual_sim;
 pub mod crypto_agility;
 pub mod custody;
 pub mod dactyl;
+pub mod cross_repo_recovery;
 pub mod dactyl_db;
 pub mod dactyl_todo;
 pub mod db;

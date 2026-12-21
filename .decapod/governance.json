@@ -1285,6 +1285,11 @@
       "id": "ckpt-file-3",
       "summary": "feat(cross_repo_recovery): add read-only multi-repo & historical-SHA recovery with optional Memoria advisory boundary (#2619)",
       "input_digest": "sha256:12aca8debd948b2d1c4418612bb77b0c99dad3007396f8d0e4668c365a25b1e6"
+    },
+    {
+      "id": "ckpt-file-4",
+      "summary": "feat(core): export cross_repo_recovery module (#2619)",
+      "input_digest": "sha256:e2f8c6af8615335a13eb11a5356a4e5df323f54f904ab8ce1d4159e52b57864d"
     }
   ],
   "intents": {
