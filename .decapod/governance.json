@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "1e63cefbb2492e28bb571d11c70f84510ad96783",
+    "accepted_commit": "12b5552b45b2ae8a27a9d06d4b8ef9e4c16a79e7",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1187,69 +1187,80 @@
     }
   },
   "change": {
-    "id": "change_01MAB1P53S0CT9ZN5XXCEQM6QB",
-    "base_commit": "1e63cefbb2492e28bb571d11c70f84510ad96783",
+    "id": "change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
+    "base_commit": "12b5552b45b2ae8a27a9d06d4b8ef9e4c16a79e7",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:deterministic-repo-signal-spec-hash-2598": {
-      "statement": "repo_signal_fingerprint and spec_input_hash produce identical SHA-256 digests across normal clones, linked worktrees, untracked/ignored workspace artifacts, and LF/CRLF line endings for the same tracked Git tree.",
-      "falsifier": "repo_signal_fingerprint or spec_input_hash diverges between a normal clone and linked worktree on the same commit, or changes when untracked/gitignored files or CRLF/LF line endings differ.",
+    "claim-2611-container-coverage": {
+      "statement": "Recovery checkpoint container coverage admits verified partial allowlist coverage when optional allowlisted containers are absent while failing closed on unallowlisted running containers, unconfined mounts, missing required containers, or zero running allowlisted containers.",
+      "falsifier": "Any test in recovery_checkpoint_2611_* fails or any unallowlisted/unconfined/missing-required/zero-running case returns checkpoint_admitted=true.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/project_specs.rs",
-        "tests/unit/core/project_specs_tests.rs"
+        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
       ]
     },
-    "claim:portable-toolchain-symlink-env-2597": {
-      "statement": "installed_file and declared_path safely resolve symlinks outside the checkout to canonical targets while detecting version upgrades, link retargeting, shadowing, and platform-scoped environment changes without altering legacy command_contract_digest when empty.",
-      "falsifier": "Any symlink inside checkout, broken symlink, shadowed PATH executable, concurrent symlink retargeting between select and execute, or platform environment mutation is accepted, or empty PlatformExecution.environment alters command_contract_digest.",
+    "claim-2616-pushed-work-recovery": {
+      "statement": "Daemonless pushed-work recovery reconciles claims, remote heads, base, open/merged PRs, and publication receipts without inferring readiness from push banners, compares exact full and substantive change sets across differing bases, never lets patch similarity authorize merge/close/delete, and resumes authorized publications idempotently with live head/base/PR recheck and scoped single-gate failure isolation.",
+      "falsifier": "Any test in pushed_work_2616_* fails, creates duplicate PRs, treats a push banner as readiness, or allows a single failed gate to block independent work.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/validation_runtime/repository_host.rs",
-        "tests/unit/core/repository_profile_tests.rs"
+        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-2597-2598",
-      "summary": "Implement #2597 portable toolchain symlink/env support and #2598 cross-platform spec determinism with 89 passing unit tests and refreshed living specs",
-      "input_digest": "sha256:d4af007c29eaeb74b047796b88e60018f9489f22d2a23b889161bd9910224fa0"
+      "id": "chk-2611-2616-v1",
+      "summary": "Implement #2611 recovery checkpoint container coverage and #2616 daemonless pushed-work recovery with regression tests and living specs",
+      "input_digest": "sha256:f5fa303ca1ad0b3706f9ca3218024914413ff2612a3bbd41140aa023b35c1356",
+      "proof_refs": [
+        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
+      ]
     },
     {
-      "id": "cp-2597-2598-merge-reconcile",
-      "summary": "Reconcile origin/master (#2607), refresh v0.196.4 projections, and re-bind all 4 canonical spec reviews",
-      "input_digest": "sha256:fb65d4baa6c08257995562873d308297703bf2d10594feae44b42013489e0b0b"
+      "id": "chk-2611-2616-merge-be8ca479",
+      "summary": "Reconcile origin/master (#2617), refresh specs, and rebind canonical spec reviews for #2611 and #2616",
+      "input_digest": "sha256:942c371fddab982efa7201c65e4beba01c84f9fe3f74be5cb7cacd130f560d63",
+      "proof_refs": [
+        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
+      ]
     },
     {
-      "id": "cp-2597-2598-claims",
-      "summary": "Record falsifiable claims for #2597 and #2598 in .decapod/governance.json",
-      "input_digest": "sha256:e8812fe769502cee09030e1b78932fb2db1724897abacb60119ce761070d7381"
+      "id": "chk-2611-2616-rebind-reviews",
+      "summary": "Rebind canonical spec reviews against committed merge commit for #2611 and #2616",
+      "input_digest": "sha256:3fec126442126749c1d0df2e307ffb3abb16f69488ccfa552ff1e47793bbd0b6",
+      "proof_refs": [
+        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
+      ]
     },
     {
-      "id": "cp-2597-2598-clippy-and-reviews",
-      "summary": "Factor VerifiedSymlinkMap/VerifiedSymlinksByCheck for clippy::type_complexity and re-bind all 4 canonical spec reviews",
-      "input_digest": "sha256:3bb905a6eb1e4a2fc45f654d832a9ec1ff06b8a4b8e4d3fe7e3222d912174ea6"
+      "id": "chk-2611-2616-merge-c7ab066e",
+      "summary": "Merge origin/master (#2620, v0.197.0 #2605), reconcile governance, and refresh specs",
+      "input_digest": "sha256:4c4937ce97068f07ba85e502b3f29279956178ec7471812f258dcea2f75c7261",
+      "proof_refs": [
+        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
+      ]
     },
     {
-      "id": "cp-2598-exclude-standard",
-      "summary": "Use git ls-files --cached --others --exclude-standard so repo_signal_fingerprint excludes gitignored/worktree noise while still binding unignored source edits",
-      "input_digest": "sha256:b90ffdf6fa8d11f6c5d5c4e3da1121bf71bf9a397bb0094ec1ad9c0c87c187e4"
+      "id": "chk-2611-2616-rebind-v0197",
+      "summary": "Rebind all 4 canonical spec reviews against committed v0.197.0 merge tree for #2611 and #2616",
+      "input_digest": "sha256:dac27a654162601876a3e04c278741cb389044d06764805557567d924b0b82e6",
+      "proof_refs": [
+        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
+      ]
     },
     {
-      "id": "cp-2597-2598-merge-2617",
-      "summary": "Reconcile origin/master (#2617) and refresh v0.196.4 projections",
-      "input_digest": "sha256:5e0b7c360a09707ee2a4c79d5af0d5676e6f8330e2378b2558cde0d70820d367"
-    },
-    {
-      "id": "cp-2597-2598-post-merge-reviews",
-      "summary": "Bind all 4 canonical spec reviews after origin/master (#2617) merge",
-      "input_digest": "sha256:d41c9cd931eb3d53e16bd58086beef163150ad1642ffa066838ab3739089c29a"
+      "id": "chk-2611-2616-v0197-projections",
+      "summary": "Refresh v0.197.0 release projections (.manifest.json, Dockerfile.decapod) and rebind canonical spec reviews",
+      "input_digest": "sha256:0e22678bb863b67dbc9a1e0d56f806042db5ecdd257507f18a0b6bc3ba4a823f",
+      "proof_refs": [
+        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MAB1P53S0CT9ZN5XXCEQM6QB": {
+    "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1259,14 +1270,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAB1P53S0CT9ZN5XXCEQM6QB",
+      "id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement #2597 portable toolchain symlink/env support and #2598 cross-platform spec determinism",
-      "refined_intent": "Implement #2597 portable toolchain symlink/env support and #2598 cross-platform spec determinism",
+      "raw_intent": "Implement #2611 recovery checkpoint container coverage and #2616 pushed-work reconciliation\n\nImplement DecapodLabs/decapod#2611 (recovery checkpoint container coverage without relaxing fail-closed boundaries) and DecapodLabs/decapod#2616 (reconcile pushed work with no PR without duplicate publication).",
+      "refined_intent": "Implement #2611 recovery checkpoint container coverage and #2616 pushed-work reconciliation\n\nImplement DecapodLabs/decapod#2611 (recovery checkpoint container coverage without relaxing fail-closed boundaries) and DecapodLabs/decapod#2616 (reconcile pushed work with no PR without duplicate publication).",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1279,7 +1290,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement #2597 portable toolchain symlink/env support and #2598 cross-platform spec determinism",
+      "intent": "Implement #2611 recovery checkpoint container coverage and #2616 pushed-work reconciliation\n\nImplement DecapodLabs/decapod#2611 (recovery checkpoint container coverage without relaxing fail-closed boundaries) and DecapodLabs/decapod#2616 (reconcile pushed work with no PR without duplicate publication).",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1289,89 +1300,139 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound after origin/master (#2617) merge for #2597 and #2598",
-          "reviewed_code_fingerprint": "fd98aba794d08aa070cc8495fa508bcab63e57f008b6a20385bcb748037eaf8b",
-          "reviewed_diff_fingerprint": "790b8f69efa4760b90b634b7395290a6e6436cd528112b8b46aba7971f0688e0",
-          "spec_material_hash": "1a2e7312e2348ca0fd57a686852f105147d162d49cc54116d9a30e4e115a0f59"
+          "reason": "Re-bound canonical ARCHITECTURE spec review after v0.197.0 projection refresh (#2611, #2616).",
+          "reviewed_code_fingerprint": "6428c8b8e41743707b7d684a7a304001089609c20772ac2af0064827c3c9f592",
+          "reviewed_diff_fingerprint": "356f2f4397bf92d3d78b8440e79654f5f46715be3cddf5265c5cef46238288bc",
+          "spec_material_hash": "ff6430f77284efb3cb38bc94ee52bed6936ee38591cb2706c970bd729b711029"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound after origin/master (#2617) merge for #2597 and #2598",
-          "reviewed_code_fingerprint": "fd98aba794d08aa070cc8495fa508bcab63e57f008b6a20385bcb748037eaf8b",
-          "reviewed_diff_fingerprint": "790b8f69efa4760b90b634b7395290a6e6436cd528112b8b46aba7971f0688e0",
-          "spec_material_hash": "1c9c66400654ce4170443fc39840a878c88b265948fcb5bf76078bb059a41afe"
+          "reason": "Re-bound canonical INTERFACES spec review after v0.197.0 projection refresh (#2611, #2616).",
+          "reviewed_code_fingerprint": "6428c8b8e41743707b7d684a7a304001089609c20772ac2af0064827c3c9f592",
+          "reviewed_diff_fingerprint": "356f2f4397bf92d3d78b8440e79654f5f46715be3cddf5265c5cef46238288bc",
+          "spec_material_hash": "df98dc2b7de9f3c335f4041203feb2c2cff8b56b6fee40ba26007d06882f1abe"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound after origin/master (#2617) merge for #2597 and #2598",
-          "reviewed_code_fingerprint": "fd98aba794d08aa070cc8495fa508bcab63e57f008b6a20385bcb748037eaf8b",
-          "reviewed_diff_fingerprint": "790b8f69efa4760b90b634b7395290a6e6436cd528112b8b46aba7971f0688e0",
-          "spec_material_hash": "a09be4a7f0aca659623ffe8ec74880ad11594d889f3b9ebd367de6929e85e170"
+          "reason": "Re-bound canonical OPERATIONS spec review after v0.197.0 projection refresh (#2611, #2616).",
+          "reviewed_code_fingerprint": "6428c8b8e41743707b7d684a7a304001089609c20772ac2af0064827c3c9f592",
+          "reviewed_diff_fingerprint": "356f2f4397bf92d3d78b8440e79654f5f46715be3cddf5265c5cef46238288bc",
+          "spec_material_hash": "510db01931412d513e1ecf6be62c863f3638ccafc132038389b4d6e8e2543f99"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bound after origin/master (#2617) merge for #2597 and #2598",
-          "reviewed_code_fingerprint": "fd98aba794d08aa070cc8495fa508bcab63e57f008b6a20385bcb748037eaf8b",
-          "reviewed_diff_fingerprint": "790b8f69efa4760b90b634b7395290a6e6436cd528112b8b46aba7971f0688e0",
-          "spec_material_hash": "2b5f81d11ea036c753a12dae86e5b9db721f32aadee1fdd2b8b7d1456c624de7"
+          "reason": "Re-bound canonical SECURITY spec review after v0.197.0 projection refresh (#2611, #2616).",
+          "reviewed_code_fingerprint": "6428c8b8e41743707b7d684a7a304001089609c20772ac2af0064827c3c9f592",
+          "reviewed_diff_fingerprint": "356f2f4397bf92d3d78b8440e79654f5f46715be3cddf5265c5cef46238288bc",
+          "spec_material_hash": "2e5db839c6d0c694581a4cdb6641c13457cdf9f44eb219e5017b9fc79e818f6d"
         }
       ],
       "state": "DRAFT",
       "stop_conditions": [],
-      "title": "Implement #2597 portable toolchain symlink/env support and #2598 cross-platform spec determinism",
+      "title": "Implement #2611 recovery checkpoint container coverage and #2616 pushed-work reconciliation",
       "todo_ids": [
-        "feat_01mab18xqmm979tm"
+        "feat_01mab69ctsa7a7nm"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797822750Z"
+      "updated_at": "1797831999Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:94e5eac87ccbd4bc0ee012efeb351f25ee23b9c3e5148beff53df9f98b8e3271",
-      "checks": [],
+      "artifact_hash": "sha256:3a68b6c0dad76dd9ce737e2372e7da693803ee4de8aa621f12aaba090b28b8af",
+      "checks": [
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_2611_2616",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAB1P53S0CT9ZN5XXCEQM6QB",
+            "intent_id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAB1P53S0CT9ZN5XXCEQM6QB",
+            "intent_id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MAB6ST0518FMSQ170KEJZHE5",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MAB6ST0518FMSQ170KEJZHE5": {
+            "evidence_only": true,
+            "id": "branch_01MAB6ST0518FMSQ170KEJZHE5",
+            "intent_id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/container_custody_proof.rs",
+                  "src/decapod/core/pushed_work_recovery.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/mod.rs",
+                  "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
+                ],
+                "proof_refs": [
+                  "cargo_test_2611_2616",
+                  "cargo_fmt_check"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01MAB1P53S0CT9ZN5XXCEQM6QB",
-      "modified_files": [],
+      "intent_id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
+      "modified_files": [
+        "src/decapod/core/container_custody_proof.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/pushed_work_recovery.rs",
+        "src/decapod/core/workspace.rs",
+        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAB1P58CCA5AXN6SCH0Z7ME4",
+      "run_id": "branch_01MAB6ST0518FMSQ170KEJZHE5",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01mab18xqmm979tm",
+      "task_id": "feat_01mab69ctsa7a7nm",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

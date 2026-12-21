@@ -1,3 +1,8 @@
+## Recovery Checkpoint Container Confinement and Pushed-Work Anti-Duplicate Security Boundaries (#2611, #2616)
+
+- **Fail-closed container allowlist and mount confinement (`src/decapod/core/container_custody_proof.rs::evaluate_recovery_checkpoint_container_coverage`, `#2611`)**: Admitting partial coverage for absent optional allowlisted containers never weakens security boundaries. Any running container absent from `allowlisted_containers` (`UNALLOWLISTED_CONTAINER_RUNNING`), any bind mount outside canonical `allowed_bind_mount_roots` or using sibling-prefix spoofing, relative paths, or `..` parent traversal (`CONTAINER_MOUNT_UNCONFINED`), any missing required bind mount (`CONTAINER_MOUNT_MISSING`), any missing explicitly required container (`REQUIRED_CONTAINERS_NOT_FOUND`), any empty allowlist (`CONTAINER_ALLOWLIST_EMPTY`), or zero verified running allowlisted containers (`NO_RUNNING_ALLOWLISTED_CONTAINERS`) fails closed (`RecoveryCheckpointContainerCoverageVerdict::FailedClosed`, `checkpoint_admitted = false`).
+- **Non-destructive pushed-work recovery, anti-bypass, and custody preservation (`src/decapod/core/pushed_work_recovery.rs`, `#2616`)**: Push banners never establish readiness (`readiness_inferred_from_push_banner = false`). Exact substantive-content equivalence across differing bases or governance artifacts never authorizes merging, closing PRs, or deleting branches (`authorizes_branch_deletion = false`, `authorizes_pr_close = false`, `authorizes_auto_merge = false`). Active foreign task leases block takeover fail-closed (`ACTIVE_OWNER_CONFLICT`), signed history is preserved (`preserves_signed_history = true`), stale head/base validations and live head/base movements block publication immediately before forge mutation, and already-merged PRs require verified `merge_commit_sha` post-merge verification without republishing duplicates.
+
 ## Symlink-Safe Toolchain Verification, Anti-Retargeting Seals, and Anti-Shadowing Boundaries (#2597, #2598)
 
 - **Checkout-escape & regular-file enforcement (`src/decapod/core/validation_runtime/repository_host.rs::installed_file`, `declared_path`)**: Symlinks in declared `program`, `toolchain_files`, and `PATH` entries are resolved via `fs::canonicalize` and rejected fail-closed whenever either the declared path or resolved canonical target lies inside `root` or `canonical_root` (`reason=inside_checkout`), dangles (`reason=symlink_target_missing`), or resolves to a non-regular file (`reason=not_regular_file`).
@@ -2009,8 +2014,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fd98aba794d08aa070cc8495fa508bcab63e57f008b6a20385bcb748037eaf8b`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (369 files), `tests/` (363 files)
+- Repository signal fingerprint: `6428c8b8e41743707b7d684a7a304001089609c20772ac2af0064827c3c9f592`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (370 files), `tests/` (364 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

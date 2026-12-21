@@ -214,5 +214,6 @@ pub mod derived_release_archive_parity;
 pub mod harness_packaging;
 pub mod host_activation;
 pub mod protected_remote_delivery;
+pub mod pushed_work_recovery;
 pub mod source_merge_verdict;
 pub mod supabase_connection_modes;

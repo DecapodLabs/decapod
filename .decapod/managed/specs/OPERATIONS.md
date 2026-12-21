@@ -1,5 +1,10 @@
 # Operations
 
+## Recovery Checkpoint Container Coverage and Pushed-Work Recovery Operations (#2611, #2616)
+
+- **Operating recovery checkpoint container validation (`#2611`)**: Configure permitted containers in `RecoveryCheckpointContainerPolicy::allowlisted_containers` and explicitly list mandatory services in `required_containers` alongside canonical `allowed_bind_mount_roots`. When only a subset of optional allowlisted containers is running, inspect `absent_optional_allowlisted_containers` in `RecoveryCheckpointContainerCoverageReport` (`PartialAllowlistCoverageVerified`) rather than treating stopped optional services as a checkpoint failure; resolve any `UNALLOWLISTED_CONTAINER_RUNNING`, `CONTAINER_MOUNT_UNCONFINED`, `CONTAINER_MOUNT_MISSING`, `REQUIRED_CONTAINERS_NOT_FOUND`, or `NO_RUNNING_ALLOWLISTED_CONTAINERS` blocker before retrying.
+- **Recovering pushed branches without pull requests (`#2616`)**: At handoff or recovery, extract exact branch change sets with `extract_git_branch_change_set` (read-only) and call `reconcile_pushed_work` across live task claims, remote heads, accepted base, open/merged PRs, and publication receipts. Treat `IndependentlyActionable` branches as the only candidates for `resume_authorized_publications`; never treat a push banner as validation proof; inspect `blocked_deliveries` (`owner`, `gate_code`, `reason`, `retry_condition`) for any delivery held by stale validation, base movement, active-owner conflict, or a failing gate while independent deliveries proceed; and run post-merge base verification whenever `VerifyPostMergeOnBase` is emitted for an already-merged PR.
+
 ## Portable Cross-Platform Toolchains & Deterministic Spec Refresh Operations (#2597, #2598)
 
 - **Authoring cross-platform `repo.pr-readiness.v1` toolchains**: Declare stable package-manager symlinks (such as macOS Homebrew `/opt/homebrew/opt/<pkg>/bin/...` or Linux `/usr/bin:/bin`) under `[proof.repository_contract.executions.<name>.platforms.<target>]` alongside platform-scoped `[...platforms.<target>.environment]` `PATH` entries rather than forcing one shared `PATH` across macOS arm64, macOS x86_64, and Linux. When a host upgrades a symlinked binary (e.g. `brew upgrade`), proof evidence automatically records the new canonical target and executable digest.
@@ -735,8 +740,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fd98aba794d08aa070cc8495fa508bcab63e57f008b6a20385bcb748037eaf8b`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (369 files), `tests/` (363 files)
+- Repository signal fingerprint: `6428c8b8e41743707b7d684a7a304001089609c20772ac2af0064827c3c9f592`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (370 files), `tests/` (364 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

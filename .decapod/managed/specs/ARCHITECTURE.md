@@ -1,3 +1,13 @@
+## Recovery Checkpoint Container Coverage & Pushed-Work Recovery Architecture (#2611, #2616)
+
+- **Recovery checkpoint container mount & allowlist evaluator (`src/decapod/core/container_custody_proof.rs`, `#2611`)**:
+  - Adds `RecoveryCheckpointContainerPolicy`, `ObservedContainerState`, `ContainerMountObservation`, `ContainerMountViolation`, `RecoveryCheckpointContainerCoverageVerdict` (`FullCoverageVerified | PartialAllowlistCoverageVerified | FailedClosed`), `RecoveryCheckpointContainerCoverageReport` (`decapod.recovery-checkpoint-container-coverage.v1`), and `evaluate_recovery_checkpoint_container_coverage`.
+  - Separates `allowlisted_containers` (permitted set) from `required_containers` (subset that must be running) and normalizes bind-mount sources/destinations lexically (rejecting relative paths, parent traversal `..`, sibling-prefix spoofing, and unsupported mount types) so absent optional services surface in `absent_optional_allowlisted_containers` without weakening confinement checks.
+- **Daemonless pushed-work reconciliation & idempotent resumption (`src/decapod/core/pushed_work_recovery.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/mod.rs`, `#2616`)**:
+  - Reuses `workspace::is_governance_only_path` (backed by `workspace_publication::is_governance_only_path`) to partition exact SHA-256 `BlobChange` maps into full vs substantive change sets via `compare_change_sets` and read-only Git extraction via `extract_git_branch_change_set` (`git merge-base`, `git diff --name-status --no-renames -z`, `git show`).
+  - `reconcile_pushed_work` deterministically reconciles `LiveTaskClaim`, `RemoteBranchHead`, `ForgePullRequestState`, and `PublicationReceiptRecord` into `PushedWorkRecoveryPlan` (`decapod.pushed-work-recovery.v1`), selecting at most one canonical candidate per identical substantive change set across differing bases and governance artifacts while marking duplicate peers `AlreadyRepresented` / `Superseded` with zero destructive authority.
+  - `resume_authorized_publications` rechecks live head SHA, accepted base SHA, and concurrent open/merged PRs immediately before each publication, reusing or suppressing concurrent duplicates and scoping any failed gate strictly to its affected `BlockedDeliveryRecord` while independent branches proceed.
+
 ## Portable Toolchain Symlink Resolution, Platform-Scoped Environment, and Cross-Platform Spec Determinism (#2597, #2598)
 
 - **Canonical symlink resolution & seal retargeting guards (`src/decapod/core/validation_runtime/repository_host.rs`)**:
@@ -2853,7 +2863,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (218): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+202 more)
+- Core modules (219): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+203 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2862,8 +2872,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fd98aba794d08aa070cc8495fa508bcab63e57f008b6a20385bcb748037eaf8b`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (369 files), `tests/` (363 files)
+- Repository signal fingerprint: `6428c8b8e41743707b7d684a7a304001089609c20772ac2af0064827c3c9f592`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (370 files), `tests/` (364 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
