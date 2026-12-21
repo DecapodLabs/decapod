@@ -767,13 +767,16 @@ fn command_invocation(
     .map(|(invocation, _)| invocation)
 }
 
+type VerifiedSymlinkMap = BTreeMap<PathBuf, PathBuf>;
+type VerifiedSymlinksByCheck = BTreeMap<CheckKey, VerifiedSymlinkMap>;
+
 fn command_invocation_for_platform(
     command: &ProofDef,
     execution: &repository_profile::RepositoryExecution,
     root: &Path,
     budget: &RuntimeBudget<'_>,
     platform: native_proof::NativePlatform,
-) -> io::Result<(Invocation, BTreeMap<PathBuf, PathBuf>)> {
+) -> io::Result<(Invocation, VerifiedSymlinkMap)> {
     budget.remaining()?;
     let (declared_program, declared_toolchain) = execution
         .resolve_for_platform(platform)
@@ -886,13 +889,7 @@ fn select_commands_for_platform_with_links(
     project: &CurrentProject,
     budget: &RuntimeBudget<'_>,
     platform: native_proof::NativePlatform,
-) -> Result<
-    (
-        ExecutionSelection,
-        BTreeMap<CheckKey, BTreeMap<PathBuf, PathBuf>>,
-    ),
-    Vec<Blocker>,
-> {
+) -> Result<(ExecutionSelection, VerifiedSymlinksByCheck), Vec<Blocker>> {
     let contract = (|| -> io::Result<_> {
         budget.remaining()?;
         if project.configuration.validation_buildkite_preflights {
