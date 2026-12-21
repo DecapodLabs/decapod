@@ -13,6 +13,16 @@
 - **Composed executable fleet lifecycle regression (`tests/horizon_wave4_federation_supplychain_fleet_delivery.rs`, `#2591`)**:
   - Extends the Wave 4 fleet/delivery conformance harness with `w4_2591_composed_fleet_lifecycle_zero_routine_coordination_and_stale_rejection`, composing external intent intake, heterogeneous `claude_code` -> `codex` authorized handoff (`compile_handoff_envelope_v2`), independent approaches (`#2612`), bounded job waits (`#2613`), drift detection & incident postmortem proposal (`generate_postmortem_proposal`), stale transcript/SHA rejection (`#2614`), independently executed remediation proof, runtime budget accounting (`#2615`), verified outward status (`admit_executor_dispatch` + `reconcile_independent_readback`), and separate accounting of `routine_operator_interventions` (`0` on the successful path) vs `reserved_human_decisions`.
 
+## Portable Toolchain Symlink Resolution, Platform-Scoped Environment, and Cross-Platform Spec Determinism (#2597, #2598)
+
+- **Canonical symlink resolution & seal retargeting guards (`src/decapod/core/validation_runtime/repository_host.rs`)**:
+  - `installed_file` and `declared_path` resolve symlinks via `fs::canonicalize` while enforcing that both the declared path and resolved canonical target lie strictly outside the source checkout (`path_is_inside_checkout` against both `root` and `canonical_root`), that executables are regular files, and that `PATH` entries are directories with no empty segments or shadowed/ambiguous executable basenames across distinct directories (`reason=ambiguous_shadowed_executable`).
+  - `command_invocation_for_platform` records canonical resolved paths in `Invocation.{program, toolchain_files}` and canonicalized deduplicated `PATH` directories in `Invocation.environment["PATH"]`, so version upgrades behind stable symlinks (e.g., Homebrew `/opt/homebrew/opt/rust/bin/cargo -> /opt/homebrew/Cellar/rust/<ver>/bin/cargo`) change both `invocation_digest` and `toolchain_digest`. `AuthorizedRepositoryProof.verified_symlinks` pins every observed symlink-to-canonical mapping and re-verifies it before and after execution so concurrent link retargeting fails closed with `REPOSITORY_PROOF_SEAL_MISMATCH`.
+- **Platform-scoped `environment` (`src/decapod/core/repository_profile.rs`)**:
+  - Extends `PlatformExecution` with optional `environment: BTreeMap<String, String>` (`#[serde(default, skip_serializing_if = "BTreeMap::is_empty")]`) and adds `RepositoryExecution::resolve_environment_for_platform` to merge platform-scoped entries over top-level `RepositoryExecution::environment`. Empty platform `environment` maps are omitted during serialization so existing `command_contract_digest` values remain byte-identical; non-empty maps participate in `command_contract_digest`, `preserve_accepted_monotonic`, and verifier-closure reference checks.
+- **Cross-platform `repo_signal_fingerprint` & `spec_input_hash` determinism (`src/decapod/core/project_specs.rs`)**:
+  - `git_tracked_significant_paths` enumerates significant files via `git ls-files -z --cached --others --exclude-standard` when `project_root` is a Git checkout root (normal clone or linked worktree), eliminating `.git`-file, `.gitignore`d build-output, and path-separator variance while continuing to bind unignored source edits and falling back deterministically to `collect_significant_repo_paths_fs` with POSIX `/` normalization when outside Git or on an empty index. Both `hash_repo_signal` and `spec_input_hash` normalize `\r\n`/`\r` line endings before SHA-256 hashing, and `repo_signal_fingerprint_with_io` shares the same Git enumeration while retaining `RepoSignalIo` bounds.
+
 ## Embedded Memoria Knowledge Migration, Ambient Learning & Outcome Measurement Architecture (#2608, #2609, #2610)
 
 - **Acyclic embedded Memoria bridge (`src/decapod/plugins/memoria_bridge.rs`, exported via `src/decapod/plugins/mod.rs`)**:
@@ -2867,7 +2877,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d4d20226e22e1404f2a9cf59994cb4e6d423b22f5337074178e72326e68ffd23`
+- Repository signal fingerprint: `9feff79270ed16bcd0f235e4d5159f296ca65e997e68c2304bb6c128511c4896`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (373 files), `tests/` (364 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

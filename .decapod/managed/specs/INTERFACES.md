@@ -12,6 +12,16 @@
 - **Verification (`tests/freehand_executable_governance_2612_2615.rs`, `tests/horizon_wave4_federation_supplychain_fleet_delivery.rs`)**:
   - Permanent integration and negative-control suites verify instruction inventory validation, user-preserving regeneration, two valid shell approaches (direct edits + batch script), fake-clock wait/detach/resume/cancel/expiry/revision/late-result lifecycles, bounded redacted evidence range recovery with etag dedup and transcript tampering immunity, runtime budget skew/dedup/anti-spoofing, and composed `#2591` fleet lifecycle execution with zero routine human coordination.
 
+## Portable Repository Execution `environment` & Structured Adapter Diagnostics (#2597, #2598)
+
+- **Per-platform environment config (`[proof.repository_contract.executions.<name>.platforms.<target>.environment]`, `src/decapod/core/repository_profile.rs::PlatformExecution`, `RepositoryExecution::resolve_environment_for_platform`)**:
+  - Accepts optional per-platform key-value environment maps merged over `RepositoryExecution::environment` (platform keys override top-level keys such as `PATH`, while inheriting shared variables such as `LANG`). Reserving `HOME` for owned scratch remains enforced after merging.
+  - Preserves exact `command_contract_digest` compatibility when `PlatformExecution::environment` is empty via `#[serde(default, skip_serializing_if = "BTreeMap::is_empty")]`; non-empty entries are pinned by `reviewed_commands_digest` and `preserve_accepted_monotonic`.
+- **Structured `MISSING_REQUIRED_PROOF_ADAPTER` diagnostics (`src/decapod/core/validation_runtime/repository_host.rs::installed_file`, `declared_path`)**:
+  - Every rejected tool or `PATH` entry emits its exact offending path (and resolved canonical target when applicable) alongside a machine-readable `reason=` token (`not_absolute`, `empty_path_entry`, `missing`, `symlink_target_missing`, `symlink_unresolvable`, `inside_checkout`, `not_regular_file`, `not_directory`, `unmeasured_executable`, `ambiguous_shadowed_executable`).
+- **Cross-platform spec & signal hashing (`src/decapod/core/project_specs.rs::repo_signal_fingerprint`, `repo_signal_fingerprint_with_io`, `spec_input_hash`)**:
+  - Produces identical SHA-256 digests across normal clones, linked worktrees, untracked/ignored workspace artifacts, and LF/CRLF checkouts for the same tracked Git tree.
+
 ## Repository Knowledge Migration, Ambient Learning & Outcome Measurement Contracts (#2608, #2609, #2610)
 
 - **Memoria bridge & migration contracts (`src/decapod/plugins/memoria_bridge.rs`, schema `decapod.knowledge-memoria-migration.v1`)**:
@@ -3629,7 +3639,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d4d20226e22e1404f2a9cf59994cb4e6d423b22f5337074178e72326e68ffd23`
+- Repository signal fingerprint: `9feff79270ed16bcd0f235e4d5159f296ca65e997e68c2304bb6c128511c4896`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (373 files), `tests/` (364 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -7,6 +7,12 @@
 - **Voluntary context pruning & range recovery (`#2614`)**: Agents/hosts may drop intermediate logs or switch clients voluntarily via `CanonicalEvidenceStore::record_voluntary_prune` without following a prescribed compaction schedule, and recover exact redacted slices later via `read_range` using `if_none_match_sha256` to avoid re-injecting unchanged output.
 - **Piggybacked runtime budgets & fleet lifecycle checks (`#2615`, `#2591`)**: Inspect `RpcResponse.runtime_budget` for elapsed time, effective remaining deadline, lease margin, and reliable host counters (`OptionalCounter::Unknown` when absent) without extra model calls or telemetry. Run `cargo test --test freehand_executable_governance_2612_2615` and `cargo test --test horizon_wave4_federation_supplychain_fleet_delivery w4_2591` to verify the deterministic local-repo fixture (explicitly reporting `actual_host_qualification_claimed = false` and `routine_operator_interventions = 0`).
 
+## Portable Cross-Platform Toolchains & Deterministic Spec Refresh Operations (#2597, #2598)
+
+- **Authoring cross-platform `repo.pr-readiness.v1` toolchains**: Declare stable package-manager symlinks (such as macOS Homebrew `/opt/homebrew/opt/<pkg>/bin/...` or Linux `/usr/bin:/bin`) under `[proof.repository_contract.executions.<name>.platforms.<target>]` alongside platform-scoped `[...platforms.<target>.environment]` `PATH` entries rather than forcing one shared `PATH` across macOS arm64, macOS x86_64, and Linux. When a host upgrades a symlinked binary (e.g. `brew upgrade`), proof evidence automatically records the new canonical target and executable digest.
+- **Triaging `MISSING_REQUIRED_PROOF_ADAPTER` failures**: Read the offending path and `reason=` token directly from the validation blocker (`missing`, `symlink_target_missing`, `inside_checkout`, `not_regular_file`, `not_directory`, `unmeasured_executable`, `ambiguous_shadowed_executable`, `empty_path_entry`) to repair the specific host installation or contract entry without guesswork.
+- **Zero-drift cross-platform `specs.refresh` & CI validation**: Running `decapod rpc --op specs.refresh` or `decapod validate --refresh-specs` in a local macOS worktree with untracked/ignored build artifacts produces the exact same `repo_signal_fingerprint` and `spec_input_hash` as Linux CI on a clean clone of the same commit.
+
 ## Replaying Git-Backed Governance History and Importing Offline Signed Observations (#2477, #2606)
 
 - **Read-only governance history replay (`#2477`)**: Use `checkpoint_history::replay_governance_history(root, head_ref, trusted_commit, max_commits)` and `observability_projections::project_evidence_ref` (`source_trace`) to inspect immutable Git-linked `.decapod/governance.json` revisions without mutating Git, SQLite, or the working tree. Shallow or grafted clones report `inaccessible` (`shallow_or_grafted = true`) rather than fabricating verification; branches that do not descend from a caller-supplied `trusted_commit` report `diverged_from_trusted = true`; child edits that inherit an unchanged `.decapod/governance.json` without a valid new `Decapod-Checkpoint:` trailer report `unverified` and keep parent executor/task/checkpoint facts scoped to the parent commit.
@@ -736,7 +742,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d4d20226e22e1404f2a9cf59994cb4e6d423b22f5337074178e72326e68ffd23`
+- Repository signal fingerprint: `9feff79270ed16bcd0f235e4d5159f296ca65e997e68c2304bb6c128511c4896`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (373 files), `tests/` (364 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

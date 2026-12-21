@@ -1207,6 +1207,11 @@
       "id": "cp-freehand-2612-2591-v2",
       "summary": "Implemented #2612 #2613 #2614 #2615 #2591 with clippy-clean formatted sources, tests, claims, and bound canonical spec reviews",
       "input_digest": "sha256:0d149cc6a9810e054b5e1bc10d70661f7d8da33bc8520bd65e970153792c91ea"
+    },
+    {
+      "id": "cp-merge-origin-master-098f4cb",
+      "summary": "Reconciled merge with origin/master (098f4cba9) and refreshed specs",
+      "input_digest": "sha256:6a1572c8dca29346fab4fcad962a53c9e4d0937d127a384dcd9a7022d89683ce"
     }
   ],
   "intents": {
