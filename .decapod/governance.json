@@ -1290,6 +1290,11 @@
       "id": "chk_decapod_2618_05",
       "summary": "Update .decapod/managed/specs/INTERFACES.md for Decapod docs/docs.json unified portal manifest (#2618)",
       "input_digest": "sha256:505216d69010be1eba6496057718ac90981df29d7cc5b463a5961f2e73bdc18a"
+    },
+    {
+      "id": "chk_decapod_2618_06",
+      "summary": "Update .decapod/managed/specs/OPERATIONS.md for Decapod docs/docs.json unified portal manifest (#2618)",
+      "input_digest": "sha256:472d951f00ab38c99f5a109014b0e427f4d38c005129b271c4e582be39506e67"
     }
   ],
   "intents": {
