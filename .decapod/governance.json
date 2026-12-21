@@ -1385,6 +1385,11 @@
       "id": "ckpt-merge-6eddac8c8",
       "summary": "Merge origin/master (6eddac8c8, v0.198.1) and reconcile governance artifacts",
       "input_digest": "sha256:7f55198aceecd5229c291cc536a1a236d29e435d922de1281ef5176f50416166"
+    },
+    {
+      "id": "ckpt-specs-refresh-6eddac8c8",
+      "summary": "Refresh managed specs after merging origin/master 6eddac8c8",
+      "input_digest": "sha256:f1cf32953a1e7888ec66960d313d5c81357212815d0c45228280d490f391814f"
     }
   ],
   "intents": {
