@@ -130,7 +130,13 @@ fn git_ls_tree_specs_readonly(repo_path: &Path, sha: &str) -> Vec<String> {
     let Ok(out) = Command::new("git")
         .args(["-C"])
         .arg(repo_path)
-        .args(["ls-tree", "-r", "--name-only", sha, ".decapod/managed/specs"])
+        .args([
+            "ls-tree",
+            "-r",
+            "--name-only",
+            sha,
+            ".decapod/managed/specs",
+        ])
         .output()
     else {
         return Vec::new();
@@ -191,7 +197,10 @@ pub fn recover_across_repos_readonly(
                 .unwrap_or(0);
             let checks_passed = parsed
                 .as_ref()
-                .and_then(|v| v.pointer("/sections/trajectory/checks").and_then(|c| c.as_array()))
+                .and_then(|v| {
+                    v.pointer("/sections/trajectory/checks")
+                        .and_then(|c| c.as_array())
+                })
                 .map(|arr| {
                     arr.iter().any(|c| {
                         c.get("status")
@@ -215,7 +224,8 @@ pub fn recover_across_repos_readonly(
                 ));
             }
             // Historical SHA proof is NEVER current live readiness at a newer commit!
-            missing_or_stale.push("historical_sha_requires_live_reverification_on_current_head".to_string());
+            missing_or_stale
+                .push("historical_sha_requires_live_reverification_on_current_head".to_string());
 
             let proof_status = if checkpoints_len > 0 && checks_passed {
                 "historical_evidence_recorded_live_reverification_required".to_string()

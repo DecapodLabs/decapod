@@ -1340,6 +1340,11 @@
       "id": "ckpt-claims-2631-v2",
       "summary": "Recorded supported falsifiable claim for #2631, #2579, and #2619.",
       "input_digest": "sha256:e9cafef2ec748290029e65d82c6f03cca630f8da929d0bb52d85bb917b5a7722"
+    },
+    {
+      "id": "ckpt-fmt-cross_repo_recovery-rs",
+      "summary": "Format src/decapod/core/cross_repo_recovery.rs with rustfmt.",
+      "input_digest": "sha256:52e8d362012dd51f995346617c91aee1b3470ec792160c0e053e83b6be07004d"
     }
   ],
   "intents": {
