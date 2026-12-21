@@ -1275,6 +1275,11 @@
       "id": "ckpt-file-1",
       "summary": "feat(obligation_ledger): add bounded revision-anchored obligation recovery pagination and action-time authority admission (#2631)",
       "input_digest": "sha256:dabdfe74097ac3dbfa5370cb89490128e8956ec39437a29d658ffaf0d7262247"
+    },
+    {
+      "id": "ckpt-file-2",
+      "summary": "feat(retrieval_attribution): add #2579 context-pressure obligation-recovery parity & full token/page delivery accounting",
+      "input_digest": "sha256:170bc5370f1ed852d2415a8b8aa0c24d3371e9cd1e9988fbdc3ac9531f4cd036"
     }
   ],
   "intents": {
