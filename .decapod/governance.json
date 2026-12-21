@@ -1230,6 +1230,15 @@
         "tests/fixtures/replacement_agent_continuity_2619.json",
         "tests/replacement_agent_continuity_2619.rs"
       ]
+    },
+    {
+      "id": "chk_2618_2619_reconcile_v0197",
+      "summary": "Reconcile with origin/master v0.197.0 (#2605), refresh specs, and re-bind all 4 canonical spec reviews",
+      "input_digest": "sha256:2f1cd422fc0e8ec07ed295ef83a8d6c0d12dc4e18e8307ef1e2615d937b0bbbd",
+      "proof_refs": [
+        "tests/fixtures/replacement_agent_continuity_2619.json",
+        "tests/replacement_agent_continuity_2619.rs"
+      ]
     }
   ],
   "intents": {
@@ -1275,33 +1284,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled with origin/master (#2620) preserving both #2618/#2619 and #2597/#2598 architecture specs.",
-          "reviewed_code_fingerprint": "e97543df744f78aaf8e159d2dc477c7cd29fb105819d981e800a8feaa2d0569b",
-          "reviewed_diff_fingerprint": "c4ce9e46249da1cdfbaf74b1436205524151b31d28240fe130fc57a04232c9a8",
+          "reason": "Reconciled with origin/master v0.197.0 (#2605) preserving #2618/#2619 architecture specs.",
+          "reviewed_code_fingerprint": "d87a8620531b8be4d6ec6830d3ecdd00826d9d08c35c962a5e1c2d95f5d87c2a",
+          "reviewed_diff_fingerprint": "439ebcd475252ec77561b398b48112cf1ce7c9e991546e59bc9867ccb58fb690",
           "spec_material_hash": "8ee8a9451e86e7fb048a84db5ef16f8904229f61de9a688c869afecabe019b0f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled with origin/master (#2620) preserving both #2618/#2619 and #2597/#2598 interface contracts.",
-          "reviewed_code_fingerprint": "e97543df744f78aaf8e159d2dc477c7cd29fb105819d981e800a8feaa2d0569b",
-          "reviewed_diff_fingerprint": "c4ce9e46249da1cdfbaf74b1436205524151b31d28240fe130fc57a04232c9a8",
+          "reason": "Reconciled with origin/master v0.197.0 (#2605) preserving #2618/#2619 interface contracts.",
+          "reviewed_code_fingerprint": "d87a8620531b8be4d6ec6830d3ecdd00826d9d08c35c962a5e1c2d95f5d87c2a",
+          "reviewed_diff_fingerprint": "439ebcd475252ec77561b398b48112cf1ce7c9e991546e59bc9867ccb58fb690",
           "spec_material_hash": "c7bbc6d2597c1c55a4299090e05f9401b87a1a8db5cbd42b70cce7ea73930d1e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No daemon, orchestrator, or operational deployment surface added after #2620 merge.",
-          "reviewed_code_fingerprint": "e97543df744f78aaf8e159d2dc477c7cd29fb105819d981e800a8feaa2d0569b",
-          "reviewed_diff_fingerprint": "c4ce9e46249da1cdfbaf74b1436205524151b31d28240fe130fc57a04232c9a8",
+          "reason": "No daemon, orchestrator, or operational deployment surface added after v0.197.0 release merge.",
+          "reviewed_code_fingerprint": "d87a8620531b8be4d6ec6830d3ecdd00826d9d08c35c962a5e1c2d95f5d87c2a",
+          "reviewed_diff_fingerprint": "439ebcd475252ec77561b398b48112cf1ce7c9e991546e59bc9867ccb58fb690",
           "spec_material_hash": "a09be4a7f0aca659623ffe8ec74880ad11594d889f3b9ebd367de6929e85e170"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No runtime security policy or trust boundary relaxed after #2620 merge.",
-          "reviewed_code_fingerprint": "e97543df744f78aaf8e159d2dc477c7cd29fb105819d981e800a8feaa2d0569b",
-          "reviewed_diff_fingerprint": "c4ce9e46249da1cdfbaf74b1436205524151b31d28240fe130fc57a04232c9a8",
+          "reason": "No runtime security policy or trust boundary relaxed after v0.197.0 release merge.",
+          "reviewed_code_fingerprint": "d87a8620531b8be4d6ec6830d3ecdd00826d9d08c35c962a5e1c2d95f5d87c2a",
+          "reviewed_diff_fingerprint": "439ebcd475252ec77561b398b48112cf1ce7c9e991546e59bc9867ccb58fb690",
           "spec_material_hash": "2b5f81d11ea036c753a12dae86e5b9db721f32aadee1fdd2b8b7d1456c624de7"
         }
       ],
@@ -1313,7 +1322,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797828646Z"
+      "updated_at": "1797831489Z"
     },
     "trajectory": {
       "active_boundaries": [
