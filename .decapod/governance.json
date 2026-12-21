@@ -1313,6 +1313,11 @@
       "id": "spec-decapod-managed-specs-INTENT-md",
       "summary": "Update authored spec prose in .decapod/managed/specs/INTENT.md (#2618, #2619).",
       "input_digest": "sha256:bf97f071a9613ac6c5b7f78a8b9ffcd7a2242295d939270fe889bc3395410e38"
+    },
+    {
+      "id": "spec-decapod-managed-specs-ARCHITECTURE-md",
+      "summary": "Update authored spec prose in .decapod/managed/specs/ARCHITECTURE.md (#2618, #2619).",
+      "input_digest": "sha256:7501c21991a87b1d36ee004833686319b61eb83e23d5980b34bb1d1ba1dd5d0c"
     }
   ],
   "intents": {
