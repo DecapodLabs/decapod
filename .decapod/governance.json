@@ -1191,11 +1191,42 @@
     "base_commit": "1e63cefbb2492e28bb571d11c70f84510ad96783",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim_2608_memoria_migration": {
+      "statement": "Embedded standalone memoria_bridge preserves 256-byte wire format, worktree/fork isolation, shadow-read equivalence, idempotent migration, and verified rollback without resurrecting revoked entries while keeping legacy SQLite recoverable.",
+      "falsifier": "Any failure in tests/knowledge_memoria_migration_2608.rs or non-zero resurrected_revoked_entries on rollback.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/knowledge_memoria_migration_2608.rs"
+      ]
+    },
+    "claim_2609_ambient_learning": {
+      "statement": "Ambient learning engine resolves bounded context across intake/handoff/compaction/material_change with non-authority of retrieved text, deduplicated capture, signal detection, reconsideration without auto-invalidation, exact-bound promotion, and reversible cross-host repair.",
+      "falsifier": "Any failure in tests/ambient_learning_parity_2609.rs or stale approval admission / automatic invalidation.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/ambient_learning_parity_2609.rs"
+      ]
+    },
+    "claim_2610_outcome_measurement": {
+      "statement": "Versioned outcome measurement distinguishes all 6 stages plus unknown, deduplicates retries, refuses retrieval/self-report success credit, blocks live synthetic controls, and compares matched isolated trials before and after #2608 migration.",
+      "falsifier": "Any failure in tests/knowledge_outcome_measurement_2610.rs or live synthetic control injection.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/knowledge_outcome_measurement_2610.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "chk_2608_2609_2610",
       "summary": "Implemented Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610) with 10/10 passing integration tests and refreshed v0.196.4 specs.",
       "input_digest": "sha256:a771c67db3d98ebbc7cf01cd86ca7b35387ca600f7097e78baea958255c72080"
+    },
+    {
+      "id": "chk_2608_2609_2610_claims",
+      "summary": "Added falsifiable claims for #2608, #2609, and #2610 and verified pre-build structural gate.",
+      "input_digest": "sha256:0384425b8463558de44b6ebc8613f782fd6db53bf5b9770ca7f2ea6512cd0873"
     }
   ],
   "intents": {
