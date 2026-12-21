@@ -1266,6 +1266,11 @@
     "target_base": "origin/master"
   },
   "claims": {
+    "pagination": {
+      "statement": "Recovery measures exact JSON bytes, refuses an undersized cap, returns expected blocked obligations and labels model usage unknown in the direct fixture.",
+      "falsifier": "A returned page exceeds the cap, loses an expected ID, understates follow-up delivery, or attributes an estimate to observed model usage.",
+      "status": "open"
+    },
     "recovery": {
       "statement": "Silent hosts preserve requested and attempted phases and reissued grants cannot revive obsolete policy evidence",
       "falsifier": "Recover returns an unobserved mutation or expired evidence is readable after regrant",
@@ -1327,6 +1332,11 @@
       "id": "sync-2644",
       "summary": "Reconcile accepted paginated recovery baseline with interrupted-host behavior and projection freshness",
       "input_digest": "sha256:3e8d84383398d578d278d94dbbd29174ad337e197f266cfc258ee56c2a951edf"
+    },
+    {
+      "id": "wire-cost",
+      "summary": "Count complete page envelopes and represent unmeasured model usage as unknown across five recovery modes",
+      "input_digest": "sha256:e210e186f6be20dbdb94ad5a527f745d17c9fd5942d057d3fde5593c7ad04abf"
     }
   ],
   "intents": {
@@ -1438,8 +1448,12 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:8d1dc1d805c6d259605ba032b95d80c7e5bf7db8b72dae4843b086f0dc33ddd6",
+      "artifact_hash": "sha256:edb88a8bf02d5d3dea846749c039f81408f9bc0fae7d8c82fa6bd52b7b561274",
       "checks": [
+        {
+          "name": "five focused tests",
+          "status": "passed"
+        },
         {
           "name": "git diff --check",
           "status": "passed"
@@ -1451,6 +1465,10 @@
         {
           "name": "project-check refreshed 0.198.1 projections before markdown timeout",
           "status": "partial"
+        },
+        {
+          "name": "recovery JSON size and nine expected open IDs across five modes",
+          "status": "passed"
         },
         {
           "name": "validation base moved to 6eddac8c8",
@@ -1492,10 +1510,17 @@
             "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MACRR5C8XSJYEWMWWDZZYTKV": {
@@ -1549,23 +1574,45 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "cargo test --locked --test obligations_compaction_and_cross_repo_2631_2579_2619 --test recovery_freshness -- --nocapture",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "src/decapod/core/obligation_ledger.rs",
+                  "tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs"
+                ],
+                "proof_refs": [
+                  "five focused tests",
+                  "recovery JSON size and nine expected open IDs across five modes"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "cargo test --locked --test obligations_compaction_and_cross_repo_2631_2579_2619 --test recovery_freshness -- --nocapture"
+      ],
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
         "src/decapod/core/evidence_recovery.rs",
         "src/decapod/core/governed_transition.rs",
+        "src/decapod/core/obligation_ledger.rs",
         "src/decapod/lib.rs",
         "tests/recovery_freshness.rs"
       ],
       "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
       "modified_files": [
-        "tests/infer_precision.rs"
+        "tests/infer_precision.rs",
+        "tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
