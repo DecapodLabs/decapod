@@ -1,3 +1,16 @@
+## Obligation Preservation Across Compaction/Replacement, Context-Pressure Parity, and Cross-Repo Historical Recovery (#2631, #2579, #2619)
+
+- **Bounded revision-anchored obligation recovery & action-time admission (`src/decapod/core/obligation_ledger.rs`, `#2631`)**:
+  - Adds `LiveGovernedState`, `TranscriptHint`, `ObligationRecoveryQuery`, `RecoveredObligationItem`, `ObligationRecoveryPage` (`decapod.obligation-recovery.v1`), `recover_obligations_paginated`, `ActionAuthorityRequest`, `ActionAdmissionVerdict`, and `admit_obligation_action`.
+  - Purely read-only and idempotent: repeated reads never mutate claims or duplicate obligations. Prioritizes blockers deterministically, bounds serialized pages to `max_bytes` with a revision-anchored cursor (`rev:<observed_revision>:offset:<n>`) that fails closed on branch movement (`stale_cursor_revision`), separates untrusted transcript hints from verified state, ignores age/compaction/prose/forged completions/issue closure without verified evidence, and refuses dependent actions (`dependent_action_permitted = false`) whenever mandatory constraints are unestablished, pages are truncated, or blockers remain.
+  - `admit_obligation_action` rechecks live custody actor/generation, `policy_digest`, `observed_revision`, scope, mandatory constraints, and open obligations at action time, refusing stale authority after policy changes, branch movement, or custody transfers.
+- **Context-pressure parity & full delivery-cost comparison (`src/decapod/core/retrieval_attribution.rs`, `#2579`)**:
+  - Adds `ContextPressureRunMode` (`UninterruptedControl`, `AfterCompaction1..3`, `ColdReplacementNoTranscript`), `ObligationRecoveryPressureRun`, `ObligationRecoveryComparisonReport` (`decapod.obligation-recovery-pressure-comparison.v1`), and `compare_obligation_recovery_runs`.
+  - Verifies exact parity across uninterrupted control, three compactions, and cold zero-transcript replacement under a frozen small byte cap forcing pagination, reporting tool schema tokens, cached vs uncached input tokens, follow-up pages, total delivered bytes, latency, false completions (`0`), and stale permits (`0`).
+- **Read-only cross-repository & historical-SHA recovery (`src/decapod/core/cross_repo_recovery.rs`, exported in `src/decapod/core/mod.rs`, `#2619`)**:
+  - Adds `AuthorizedWorkspaceGrant`, `RepoShaQuery`, `ExternalMemoryHint`, `HistoricalCitation`, `HistoricalCommitRecord`, `AdvisoryMemoryLead`, `CrossRepoRecoveryReport` (`decapod.cross-repo-recovery.v1`), and `recover_across_repos_readonly`.
+  - Enforces explicit repository authorization (working directory alone grants zero authority; never scans `$HOME` or copies private notes), inspects committed `.decapod/governance.json` and `.decapod/managed/specs/*` via read-only `git show <sha>:<path>` without SQLite or worktree mutations, keeps sibling repository decisions separate, and separates optional external Memoria advisory leads (`grants_authority: false`, `attests_result: false`) from verified Decapod records so governance decisions remain byte-identical whether external memory is available, unavailable, or revoked.
+
 ## Non-Weakening Host-Toolchain Path Refresh Architecture (#2633)
 
 - **Shared `#2597` canonical verifier seam (`src/decapod/core/validation_runtime/repository_host.rs::installed_file`, `path_is_inside_checkout`)**:
@@ -2901,7 +2914,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (223): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+207 more)
+- Core modules (224): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+208 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2910,8 +2923,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5cdb3c2075b2f9c75d60ff7fb64c640004c19d0c74f765858679e76c16778899`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (369 files)
+- Repository signal fingerprint: `ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (369 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3376,11 +3389,6 @@ The GitHub Actions preflight controller separates metadata polling, job-level fa
 - **External configuration isolation (`src/decapod/core/external_config.rs`)**: Resolves declared `[[external_configs]]` entries strictly as namespaced application settings (`authority = "application_only"`). Enforces component-wise `symlink_metadata` / Git mode checks, canonical repo-relative paths outside `.decapod/` and `.git/`, duplicate namespace/path collision rejection, forbidden governance-key rejection, and redirect/include key rejection.
 - **Accepted-policy-first upgrade engine (`src/decapod/core/instance_upgrade.rs`, `src/decapod/core/action_admission.rs`, `src/decapod/core/validate.rs`)**: Resolves `[upgrade]` and `[[external_configs]]` preservation from `<base>:.decapod/config.toml`, rejects upstream policy downgrades (`UPGRADE_POLICY_DOWNGRADE`) and candidate downgrades (`GOVERNANCE_POLICY_DOWNGRADE`), recursively splices Git trees via `git mktree -z` to preserve exact local blob/subtree OIDs, modes, and absence across upstream replacements, deletions, renames, introductions, and file/directory swaps, and separates read-only planning from clean fast-forward application.
 - **Unmanaged Git boundary**: Direct unmanaged Git commands (`git reset --hard`, `git checkout --`, manual merges) bypass Decapod's upgrade plane; governed upgrades require planning, verification, and application through Decapod's upgrade contract.
-
 ## Replacement-Agent Clean-Clone Continuity Harness & Unified Docs Manifest Architecture (#2618, #2619)
-- **Offline continuity verification harness (`tests/replacement_agent_continuity_2619.rs`, `tests/fixtures/replacement_agent_continuity_2619.json`, `#2619`)**:
-  - Composes directly over Decapod's existing read-only Git/governance verification surfaces (`checkpoint_history::replay_governance_history`, `governance_document::parse_historical_bytes`, `source_provenance::project_source_provenance`) and standalone Memoria store isolation (`plugins::memoria_bridge::{MemoriaRepoStore, canonical_repo_identity}`) without introducing any new runtime, daemon, orchestrator, or crate dependency.
-  - Builds isolated temporary Git repositories (`payments-service-origin`, clean clones at `SHA-1` and `SHA-2`, `checkout-web`, denied `hr-payroll-private`, ungoverned `legacy-notifier`, and a separately authorized external `MemoriaRepoStore`) to verify multi-repo authority isolation, refusal of `~/.memoria` (`AMBIENT_PERSONAL_STORE_FORBIDDEN`) and cross-repo mounting (`MEMORIA_FORK_ISOLATION_VIOLATION`), stale-proof detection across commits, non-authority of Memoria notes, adversarial resilience (no Memoria, revoked Memoria/sibling access, conflicting sibling decisions), and strict read-only worktree preservation (`WorktreeSnapshot`).
-- **Declarative product docs manifest & clean-clone walkthrough (`docs/docs.json`, `docs/book/src/workflows/clean-clone-continuity.md`, `docs/book/src/SUMMARY.md`, `#2618`)**:
-  - `docs/docs.json` declares `schema_version = "1.0.0"`, `docs_root = "docs/book/src"`, `route_base = "/docs/decapod/"`, and 32 pages across four sections (`Start Here`, `Workflows`, `Concepts`, `Reference`) with zero links to `.decapod/managed/specs`.
-  - `docs/book/src/workflows/clean-clone-continuity.md` documents the verified `#2619` clean-clone walkthrough, Git-vs-SQLite state separation, conflicting-agent divergence, evidence-contradicted revision with human-reserved decisions, optional Memoria cross-link (`https://decapodlabs.ai/docs/memoria/`), and the correlation-vs-verification responsibility boundary.
+- **Offline continuity verification harness (`tests/replacement_agent_continuity_2619.rs`, `tests/fixtures/replacement_agent_continuity_2619.json`, `#2619`)**: Composes over Decapod's read-only Git/governance verification surfaces and `MemoriaRepoStore` isolation without introducing any new runtime, daemon, orchestrator, or crate dependency.
+- **Declarative product docs manifest & clean-clone walkthrough (`docs/docs.json`, `docs/book/src/workflows/clean-clone-continuity.md`, `docs/book/src/SUMMARY.md`, `#2618`)**: Declares 32 pages across four sections (`Start Here`, `Workflows`, `Concepts`, `Reference`) with zero links to `.decapod/managed/specs`.
