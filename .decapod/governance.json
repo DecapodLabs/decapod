@@ -1313,6 +1313,11 @@
       "id": "cp-2633-spec-operations",
       "summary": "Document #2633 operational host-toolchain refresh workflow and fail-closed boundaries in OPERATIONS.md",
       "input_digest": "sha256:83b2471907a5eefb9f723e4ec7a2f17cd6168891d13dc83756d0f0b0b5cd8371"
+    },
+    {
+      "id": "cp-2633-spec-security",
+      "summary": "Document #2633 security invariants and negative controls for host-toolchain path refresh in SECURITY.md",
+      "input_digest": "sha256:3905c302f682e4b28ebd05211ce42e0fce4ea047d2f87778f9892cee9835c9a2"
     }
   ],
   "intents": {

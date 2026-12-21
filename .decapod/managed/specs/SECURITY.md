@@ -1,3 +1,9 @@
+## Host-Toolchain Path Refresh Anti-Substitution & Non-Weakening Boundaries (#2633)
+
+- **Fail-closed refresh invariants (`src/decapod/core/repository_profile.rs::host_toolchain_file_refresh_allowed`, `host_toolchain_environment_refresh_allowed`, `trusted_toolchain_install_family_with_extra`)**:
+  - Autonomous refresh is refused (requiring `POLICY_TRANSITION_DECISION_REQUIRED`) whenever the accepted `program` or `toolchain_files` entry still exists on disk, whenever the executable basename changes (e.g. `node` -> `true`/`sh`), whenever `args`, `directory`, `timeout_seconds`, non-`PATH` environment, or required checks are altered or weakened, whenever a `PATH` directory count changes, or whenever a non-host platform entry is edited.
+  - Candidate paths pointing inside the source checkout, using relative or `..`/`.` traversal components, resolving to non-regular files, leaving the trusted system/package-manager prefix allowlist (such as `/tmp` or user home directories), or crossing package families (e.g. `homebrew-arm64:node` -> `homebrew-arm64:python`) fail closed.
+
 ## Freehand Executable Governance Security, Anti-Spoofing & Revocation Boundaries (#2612, #2613, #2614, #2615, #2591)
 
 - **Executable safety backing & out-of-scope rejection (`src/decapod/core/instruction_surface.rs`, `#2612`)**: `InstructionInventory::validate` fails closed (`SAFETY_REMOVAL_UNBACKED`) if any `EnforceableConstraint` lacks an executable `enforcing_check`. `evaluate_approach_against_release_rules` rejects out-of-scope file mutations (`OUT_OF_SCOPE_EFFECT:<path>`), unverified completion claims (`UNVERIFIED_COMPLETION`), and isolation/custody/egress violations uniformly across all agent approaches.
@@ -2021,7 +2027,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c3a46341a52d4417e819db1ada9095ec984c6a7f0cd3bb15bdf16927f2cccba3`
+- Repository signal fingerprint: `e19d7caf7bdf25986b196080faf46a8f4c496aefd03663beb64abd3ffb7ff600`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (368 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
