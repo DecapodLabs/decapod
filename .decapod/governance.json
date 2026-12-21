@@ -1393,6 +1393,11 @@
       "id": "post2644-decapod-managed-specs-INTENT-md",
       "summary": "Refresh attestation in .decapod/managed/specs/INTENT.md after merging #2644 (#2618).",
       "input_digest": "sha256:ee54ba2c7abb9d6fa37bb59ea7143cd375a2a10815d8f8cf0c83798627ab859b"
+    },
+    {
+      "id": "post2644-decapod-managed-specs-INTERFACES-md",
+      "summary": "Refresh attestation in .decapod/managed/specs/INTERFACES.md after merging #2644 (#2618).",
+      "input_digest": "sha256:c03205696661568a530f4d0d1895b627f3fcffa335b98a482b5fc5f39b4e9ce7"
     }
   ],
   "intents": {
