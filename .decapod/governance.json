@@ -1355,6 +1355,11 @@
       "id": "ckpt-fmt-obligations_compaction_and_cross_repo_2631_2579_2619-rs",
       "summary": "Format tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs with rustfmt.",
       "input_digest": "sha256:093e79c08e1de83a1d9b685c9fa382830cbb25162f2d7ac6ee8ac1d58fd3c6f6"
+    },
+    {
+      "id": "ckpt-specs-post-fmt",
+      "summary": "Refreshed spec attestations after rustfmt.",
+      "input_digest": "sha256:af6c06c76456e570cee0ffce9caf5f96e79802df9e449cb8de5e0c736c2bbc71"
     }
   ],
   "intents": {
