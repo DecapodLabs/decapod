@@ -1318,6 +1318,11 @@
       "id": "cp-2633-spec-security",
       "summary": "Document #2633 security invariants and negative controls for host-toolchain path refresh in SECURITY.md",
       "input_digest": "sha256:3905c302f682e4b28ebd05211ce42e0fce4ea047d2f87778f9892cee9835c9a2"
+    },
+    {
+      "id": "cp-2633-spec-intent",
+      "summary": "Refresh v0.198.0 projection in INTENT.md for #2633",
+      "input_digest": "sha256:de6911689690bd29ebaa51c4e977c851c94aa89480838fd821fc74c0f175ab8e"
     }
   ],
   "intents": {
