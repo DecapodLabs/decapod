@@ -1383,6 +1383,11 @@
       "id": "post2644-decapod-managed--manifest-json",
       "summary": "Refresh attestation in .decapod/managed/.manifest.json after merging #2644 (#2618).",
       "input_digest": "sha256:8d7c1a44c5185f5957e56a1ec2ea16901b0b99643f9820ddde2960c72382c2bf"
+    },
+    {
+      "id": "post2644-decapod-managed-specs-ARCHITECTURE-md",
+      "summary": "Refresh attestation in .decapod/managed/specs/ARCHITECTURE.md after merging #2644 (#2618).",
+      "input_digest": "sha256:54b0898ca87cb53291215bf27411007df259e5e0627d7268a4306cb2386cf71f"
     }
   ],
   "intents": {

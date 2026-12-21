@@ -2923,8 +2923,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (369 files)
+- Repository signal fingerprint: `e331a37d20b9678ae167a9d64f079e5aa31cfb1fc38b896ce5d87607d822780c`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (370 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3389,6 +3389,7 @@ The GitHub Actions preflight controller separates metadata polling, job-level fa
 - **External configuration isolation (`src/decapod/core/external_config.rs`)**: Resolves declared `[[external_configs]]` entries strictly as namespaced application settings (`authority = "application_only"`). Enforces component-wise `symlink_metadata` / Git mode checks, canonical repo-relative paths outside `.decapod/` and `.git/`, duplicate namespace/path collision rejection, forbidden governance-key rejection, and redirect/include key rejection.
 - **Accepted-policy-first upgrade engine (`src/decapod/core/instance_upgrade.rs`, `src/decapod/core/action_admission.rs`, `src/decapod/core/validate.rs`)**: Resolves `[upgrade]` and `[[external_configs]]` preservation from `<base>:.decapod/config.toml`, rejects upstream policy downgrades (`UPGRADE_POLICY_DOWNGRADE`) and candidate downgrades (`GOVERNANCE_POLICY_DOWNGRADE`), recursively splices Git trees via `git mktree -z` to preserve exact local blob/subtree OIDs, modes, and absence across upstream replacements, deletions, renames, introductions, and file/directory swaps, and separates read-only planning from clean fast-forward application.
 - **Unmanaged Git boundary**: Direct unmanaged Git commands (`git reset --hard`, `git checkout --`, manual merges) bypass Decapod's upgrade plane; governed upgrades require planning, verification, and application through Decapod's upgrade contract.
+
 ## Replacement-Agent Clean-Clone Continuity Harness & Unified Docs Manifest Architecture (#2618, #2619)
 - **Offline continuity verification harness (`tests/replacement_agent_continuity_2619.rs`, `tests/fixtures/replacement_agent_continuity_2619.json`, `#2619`)**: Composes over Decapod's read-only Git/governance verification surfaces and `MemoriaRepoStore` isolation without introducing any new runtime, daemon, orchestrator, or crate dependency.
 - **Declarative product docs manifest & clean-clone walkthrough (`docs/docs.json`, `docs/book/src/workflows/clean-clone-continuity.md`, `docs/book/src/SUMMARY.md`, `#2618`)**: Declares 32 pages across four sections (`Start Here`, `Workflows`, `Concepts`, `Reference`) with zero links to `.decapod/managed/specs`.
