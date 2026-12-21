@@ -1894,16 +1894,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 818 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (375), `tests/` (369)
-- Core modules: 224 | Workflows: 10 | Integration targets: 250
+- Tracked significant codebase files: 819 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (375), `tests/` (370)
+- Core modules: 224 | Workflows: 10 | Integration targets: 251
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (369 files)
+- Repository signal fingerprint: `e331a37d20b9678ae167a9d64f079e5aa31cfb1fc38b896ce5d87607d822780c`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (370 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2148,6 +2148,7 @@ Extends Decapod's local-first security and enterprise authentication contracts s
 
 ## Instance-Owned Path Preservation & External Configuration (#2601, #2602)
 Enables template-derived repositories to declare instance-owned paths and external TOML configuration files in `.decapod/config.toml` so application upgrades refresh distributed files while preserving local data, local settings, modes, and absence verbatim—without granting external TOML files any governance authority or embedding application-specific path literals in the Decapod kernel.
+
 ## Replacement-Agent Clean-Clone Continuity Verification & Product Documentation Manifest (#2618, #2619)
 Verifies what a replacement coding agent with no prior chat history can recover across repositories and historical Git commits using Decapod's existing read-only per-repository inspection surfaces and optional standalone Memoria leads, and exposes Decapod's product-oriented documentation manifest for unified portal publication at `https://decapodlabs.ai/docs/decapod/`:
 - **Reproducible clean-clone and multi-repo continuity verification (`tests/replacement_agent_continuity_2619.rs`, `tests/fixtures/replacement_agent_continuity_2619.json`, `#2619`)**: Proves offline with zero new daemons, orchestrators, or embedded memory dependencies that a stateless replacement agent answers *"Where did we make this decision, what changed, and what did we verify?"* with exact `(repo, SHA, file/record)` citations across two authorized governed repositories (`payments-service`, `checkout-web`), an unrelated denied sibling (`hr-payroll-private`), an ungoverned repository initialized today (`legacy-notifier`), and an optional separately authorized standalone Memoria store (`MemoriaRepoStore`).
