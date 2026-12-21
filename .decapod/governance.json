@@ -1431,6 +1431,11 @@
       "id": "cp-31-v01981-dockerfile",
       "summary": "Align .decapod/managed/Dockerfile.decapod pin to v0.198.1 (#2618)",
       "input_digest": "sha256:13b85521ed70498b1ea3d3b44a7e76ebdc9fe371ba38b776e9776fc42a204dc1"
+    },
+    {
+      "id": "cp-32-v01981-manifest",
+      "summary": "Align .decapod/managed/.manifest.json release metadata to v0.198.1 (#2618)",
+      "input_digest": "sha256:5b9bcc4e6f1efbc35ccfebc2880228a0c377970798e953530667d427fcf8bfcf"
     }
   ],
   "intents": {
