@@ -1328,6 +1328,11 @@
       "id": "cp-2633-spec-readme",
       "summary": "Refresh v0.198.0 projection in specs README.md for #2633",
       "input_digest": "sha256:bbce3a2ef55b591a6de1e5d2f3f6d9964949e8f833e44321b7b3c2ea4dbdd8e7"
+    },
+    {
+      "id": "cp-2633-spec-semantics",
+      "summary": "Refresh v0.198.0 projection in SEMANTICS.md for #2633",
+      "input_digest": "sha256:ef6c04073c919beb75c8d1d4fd44df85ca3793a568048e5240812a15fb851e22"
     }
   ],
   "intents": {
