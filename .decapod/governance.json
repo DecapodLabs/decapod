@@ -1395,6 +1395,11 @@
       "id": "ckpt-spec-review-6eddac8c8",
       "summary": "Re-bind canonical spec reviews against synced candidate after origin/master 6eddac8c8",
       "input_digest": "sha256:250d0c4c729087b551bbc43bf0c9ce02ae20fb6a99a7c55fd8eb43c27a86c6e0"
+    },
+    {
+      "id": "ckpt-manifest-01981",
+      "summary": "Refresh .decapod/managed/.manifest.json to Decapod 0.198.1",
+      "input_digest": "sha256:c1e3aa90a4cd786250b0ccd8218f7bdc77716b3e20eda9dc35c90017ddaa8a87"
     }
   ],
   "intents": {
