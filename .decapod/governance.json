@@ -1312,6 +1312,11 @@
       "id": "docs-build-proof",
       "summary": "Record preflight missing documentation workflow and preserve mandatory source checks for the retry",
       "input_digest": "sha256:e87ba2bc7c35dff234e1bec0f436ddf62e2d71c159bc4f32b989059eae0bb12d"
+    },
+    {
+      "id": "sync-2618",
+      "summary": "Reconcile the documentation portal manifest with the recovery interface and refresh accepted projections",
+      "input_digest": "sha256:86c79bb24d0c376dc1c49bad5c1577e7b73d10f75d7c6eb5e52a7e508e448a96"
     }
   ],
   "intents": {

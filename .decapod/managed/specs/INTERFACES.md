@@ -889,6 +889,10 @@ A conflict sets `retry_safe=false` and grants no automatic follow-up operation.
 
 # Interfaces
 
+## Unified Documentation Portal Manifest (`docs/docs.json`, `#2618`)
+
+- **`docs/docs.json` (`schema_version: "1.0.0"`, `route_base: "/docs/decapod/"`):** Indexes Decapod's repository-owned mdBook Markdown sources under `docs/book/src/` across 31 product documentation chapters for reproducible publication at `https://decapodlabs.ai/docs/decapod/` by `DecapodLabs/decapodlabs.github.io` (`scripts/build-docs.ts`). Strictly excludes `.decapod/managed/specs/` (engineering/governance specs) from user-facing documentation navigation.
+
 ## Batch custody transport, unbundled CI test targets & next-hop workflow admission (`#1400`, `#1573`, `#1672` Hop 1)
 
 - **`snapshot_provider::Runner::execute_batch` & `GithubWorkflowInventory::download_artifacts_batch`**:
