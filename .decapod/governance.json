@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "1e63cefbb2492e28bb571d11c70f84510ad96783",
+    "accepted_commit": "12b5552b45b2ae8a27a9d06d4b8ef9e4c16a79e7",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1187,43 +1187,40 @@
     }
   },
   "change": {
-    "id": "change_01MAARWERF5Y557W11NHTSPMHM",
-    "base_commit": "1e63cefbb2492e28bb571d11c70f84510ad96783",
+    "id": "change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
+    "base_commit": "12b5552b45b2ae8a27a9d06d4b8ef9e4c16a79e7",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2477": {
-      "statement": "Canonical governance document resolution, per-commit unchanged-journal qualification, typed validation receipt integrity, and deterministic read-only Git-backed governance history replay hold across A->B->A, unchanged journal, concurrent parents, merge reconciliation, shallow clone, and trusted-commit divergence.",
-      "falsifier": "Any regression in tests/governance_history_and_portable_observation.rs or tests/observability_projections.rs::source_provenance_2394",
+    "claim-2611-container-coverage": {
+      "statement": "Recovery checkpoint container coverage admits verified partial allowlist coverage when optional allowlisted containers are absent while failing closed on unallowlisted running containers, unconfined mounts, missing required containers, or zero running allowlisted containers.",
+      "falsifier": "Any test in recovery_checkpoint_2611_* fails or any unallowlisted/unconfined/missing-required/zero-running case returns checkpoint_admitted=true.",
       "status": "supported",
       "proof_refs": [
-        "tests/governance_history_and_portable_observation.rs",
-        "tests/observability_projections.rs"
+        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
       ]
     },
-    "claim-2606": {
-      "statement": "Optional offline portable signed observation import/export adapter extends native_boundary with ring Ed25519 verification, bounded pre-persistence validation, 5 independent verification dimensions, idempotency, conflict/failed-check preservation, and zero elevation of readiness, custody, publication, or merge decisions.",
-      "falsifier": "Any elevation of readiness, custody, publication, or merge decisions after import, or any failure in portable_observation_2606_offline_import_export_and_zero_elevation",
+    "claim-2616-pushed-work-recovery": {
+      "statement": "Daemonless pushed-work recovery reconciles claims, remote heads, base, open/merged PRs, and publication receipts without inferring readiness from push banners, compares exact full and substantive change sets across differing bases, never lets patch similarity authorize merge/close/delete, and resumes authorized publications idempotently with live head/base/PR recheck and scoped single-gate failure isolation.",
+      "falsifier": "Any test in pushed_work_2616_* fails, creates duplicate PRs, treats a push banner as readiness, or allows a single failed gate to block independent work.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/interop/portable_observation.rs",
-        "tests/governance_history_and_portable_observation.rs"
+        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-2477-2606-01",
-      "summary": "Implement #2477 Git-backed governance history & canonical source provenance and #2606 offline portable signed observation adapter",
-      "input_digest": "sha256:56d89ba47690e4c1d768a7d70e740ea02535863b83219e96b8e3507c8d677745",
+      "id": "chk-2611-2616-v1",
+      "summary": "Implement #2611 recovery checkpoint container coverage and #2616 daemonless pushed-work recovery with regression tests and living specs",
+      "input_digest": "sha256:f5fa303ca1ad0b3706f9ca3218024914413ff2612a3bbd41140aa023b35c1356",
       "proof_refs": [
-        "tests/governance_history_and_portable_observation.rs",
-        "tests/observability_projections.rs"
+        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MAARWERF5Y557W11NHTSPMHM": {
+    "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1233,14 +1230,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAARWERF5Y557W11NHTSPMHM",
+      "id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement #2477 (Git-backed hash-linked governance history & source provenance) and #2606 (optional offline portable signed observation adapter)",
-      "refined_intent": "Implement #2477 (Git-backed hash-linked governance history & source provenance) and #2606 (optional offline portable signed observation adapter)",
+      "raw_intent": "Implement #2611 recovery checkpoint container coverage and #2616 pushed-work reconciliation\n\nImplement DecapodLabs/decapod#2611 (recovery checkpoint container coverage without relaxing fail-closed boundaries) and DecapodLabs/decapod#2616 (reconcile pushed work with no PR without duplicate publication).",
+      "refined_intent": "Implement #2611 recovery checkpoint container coverage and #2616 pushed-work reconciliation\n\nImplement DecapodLabs/decapod#2611 (recovery checkpoint container coverage without relaxing fail-closed boundaries) and DecapodLabs/decapod#2616 (reconcile pushed work with no PR without duplicate publication).",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1253,7 +1250,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement #2477 (Git-backed hash-linked governance history & source provenance) and #2606 (optional offline portable signed observation adapter)",
+      "intent": "Implement #2611 recovery checkpoint container coverage and #2616 pushed-work reconciliation\n\nImplement DecapodLabs/decapod#2611 (recovery checkpoint container coverage without relaxing fail-closed boundaries) and DecapodLabs/decapod#2616 (reconcile pushed work with no PR without duplicate publication).",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1263,62 +1260,58 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2477 canonical governance history replay & source provenance and #2606 offline portable signed observation adapter architecture",
-          "reviewed_code_fingerprint": "dfcf057181261135682b1fca4b18990dd64dfd205ca5cd70c67d35c91a0bf031",
-          "reviewed_diff_fingerprint": "d82b031e3ee30ac698d47a86edd66077f54f95fa576ceff2dfcaa7cd1ef981e3",
-          "spec_material_hash": "67ca574fbdd8e2a54d87a04cb8c9e062cb92f84369daa062b0da9f0b70207d6a"
+          "reason": "Documented #2611 recovery checkpoint container allowlist/mount evaluator and #2616 daemonless pushed-work recovery & idempotent resumption architecture.",
+          "reviewed_code_fingerprint": "d866e98b901547412ae5fa4d05ed89d3cae24ea8f45d42fe7d79c18194e6d8fb",
+          "reviewed_diff_fingerprint": "3be303734901a5a26fbb5c63bf9ac0ab7d86fbe033f08ce1ab47459d855e06f9",
+          "spec_material_hash": "6f411917a63cf518dba067349e2b6ef8ab27334f44e9c084afcaa4a9deefa00c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2477 and #2606 public Rust and native_boundary interfaces and regression test contracts",
-          "reviewed_code_fingerprint": "dfcf057181261135682b1fca4b18990dd64dfd205ca5cd70c67d35c91a0bf031",
-          "reviewed_diff_fingerprint": "d82b031e3ee30ac698d47a86edd66077f54f95fa576ceff2dfcaa7cd1ef981e3",
-          "spec_material_hash": "7f567472cdb5ddb66bf1c242ac685428224614e22addd1b2587310dad71b33a0"
+          "reason": "Documented #2611 container coverage types/verdicts and #2616 pushed-work reconciliation & resumption contracts.",
+          "reviewed_code_fingerprint": "d866e98b901547412ae5fa4d05ed89d3cae24ea8f45d42fe7d79c18194e6d8fb",
+          "reviewed_diff_fingerprint": "3be303734901a5a26fbb5c63bf9ac0ab7d86fbe033f08ce1ab47459d855e06f9",
+          "spec_material_hash": "3a59afcb1aabde948f9444b955b110493248cdf0d3e9782beb94146ed32deeee"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented #2477 read-only history replay operations and #2606 offline portable observation import/export and redaction operations",
-          "reviewed_code_fingerprint": "dfcf057181261135682b1fca4b18990dd64dfd205ca5cd70c67d35c91a0bf031",
-          "reviewed_diff_fingerprint": "d82b031e3ee30ac698d47a86edd66077f54f95fa576ceff2dfcaa7cd1ef981e3",
-          "spec_material_hash": "463395e338a90437de4af17e8a9abf422f0288c2f75a5c7c6346cad0a2318fd5"
+          "reason": "Documented #2611 recovery checkpoint container coverage operations and #2616 pushed-work handoff/recovery operations.",
+          "reviewed_code_fingerprint": "d866e98b901547412ae5fa4d05ed89d3cae24ea8f45d42fe7d79c18194e6d8fb",
+          "reviewed_diff_fingerprint": "3be303734901a5a26fbb5c63bf9ac0ab7d86fbe033f08ce1ab47459d855e06f9",
+          "spec_material_hash": "9d7f080dfa6bac813681123c70accabc86dbf0b955a56b01303977bc05fefaf4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented #2477 per-commit provenance qualification boundaries and #2606 zero-elevation portable signed observation security invariants",
-          "reviewed_code_fingerprint": "dfcf057181261135682b1fca4b18990dd64dfd205ca5cd70c67d35c91a0bf031",
-          "reviewed_diff_fingerprint": "d82b031e3ee30ac698d47a86edd66077f54f95fa576ceff2dfcaa7cd1ef981e3",
-          "spec_material_hash": "9873d8880f01cd9b5b89c073f5fc14e8a842c5cee45ec360b08b3e06395f1377"
+          "reason": "Documented #2611 fail-closed container allowlist/mount boundaries and #2616 non-destructive anti-duplicate, push-banner, and custody boundaries.",
+          "reviewed_code_fingerprint": "d866e98b901547412ae5fa4d05ed89d3cae24ea8f45d42fe7d79c18194e6d8fb",
+          "reviewed_diff_fingerprint": "3be303734901a5a26fbb5c63bf9ac0ab7d86fbe033f08ce1ab47459d855e06f9",
+          "spec_material_hash": "2b99b589a0be92755969f19859800fe7c1deba73a7999ade4082d98af51928f8"
         }
       ],
       "state": "DRAFT",
       "stop_conditions": [],
-      "title": "Implement #2477 (Git-backed hash-linked governance history & source provenance) and #2606 (optional offline portable signed observation adapter)",
+      "title": "Implement #2611 recovery checkpoint container coverage and #2616 pushed-work reconciliation",
       "todo_ids": [
-        "feat_01maaqsnf07be9rz"
+        "feat_01mab69ctsa7a7nm"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797806782Z"
+      "updated_at": "1797820643Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ab193122527d7427222c61205c521c537e417f361162212f2ee7e824fce9794e",
+      "artifact_hash": "sha256:3a68b6c0dad76dd9ce737e2372e7da693803ee4de8aa621f12aaba090b28b8af",
       "checks": [
         {
-          "name": "cargo_fmt",
+          "name": "cargo_fmt_check",
           "status": "passed"
         },
         {
-          "name": "governance_history_and_portable_observation",
-          "status": "passed"
-        },
-        {
-          "name": "source_provenance_2394",
+          "name": "cargo_test_2611_2616",
           "status": "passed"
         }
       ],
@@ -1327,20 +1320,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAARWERF5Y557W11NHTSPMHM",
+            "intent_id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAARWERF5Y557W11NHTSPMHM",
+            "intent_id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAARWEZ7C0NGDHBJ4VK2KNTH",
+            "detail": "trajectory:branch_01MAB6ST0518FMSQ170KEJZHE5",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAARWERF5Y557W11NHTSPMHM",
+            "intent_id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1349,29 +1342,24 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAARWEZ7C0NGDHBJ4VK2KNTH": {
+          "branch_01MAB6ST0518FMSQ170KEJZHE5": {
             "evidence_only": true,
-            "id": "branch_01MAARWEZ7C0NGDHBJ4VK2KNTH",
-            "intent_id": "intent:change_01MAARWERF5Y557W11NHTSPMHM",
+            "id": "branch_01MAB6ST0518FMSQ170KEJZHE5",
+            "intent_id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/governance_document.rs",
-                  "src/decapod/core/governance_document/checkpoint_history.rs",
-                  "src/decapod/core/observability_projections/source_provenance.rs",
-                  "src/decapod/core/interop.rs",
-                  "src/decapod/core/interop/native_boundary.rs",
-                  "src/decapod/core/interop/portable_observation.rs",
-                  "tests/observability_projections.rs",
-                  "tests/governance_history_and_portable_observation.rs",
-                  "tests/governance_history_and_portable_observation.rs: 3 passed, 0 failed; tests/observability_projections.rs::source_provenance_2394: 1 passed, 0 failed; cargo fmt --check: passed"
+                  "src/decapod/core/container_custody_proof.rs",
+                  "src/decapod/core/pushed_work_recovery.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/mod.rs",
+                  "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
                 ],
                 "proof_refs": [
-                  "cargo_fmt",
-                  "governance_history_and_portable_observation",
-                  "source_provenance_2394"
+                  "cargo_test_2611_2616",
+                  "cargo_fmt_check"
                 ],
                 "scope": [
                   "root"
@@ -1385,20 +1373,15 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "tests/governance_history_and_portable_observation.rs: 3 passed, 0 failed; tests/observability_projections.rs::source_provenance_2394: 1 passed, 0 failed; cargo fmt --check: passed"
-      ],
+      "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01MAARWERF5Y557W11NHTSPMHM",
+      "intent_id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
       "modified_files": [
-        "src/decapod/core/governance_document.rs",
-        "src/decapod/core/governance_document/checkpoint_history.rs",
-        "src/decapod/core/interop.rs",
-        "src/decapod/core/interop/native_boundary.rs",
-        "src/decapod/core/interop/portable_observation.rs",
-        "src/decapod/core/observability_projections/source_provenance.rs",
-        "tests/governance_history_and_portable_observation.rs",
-        "tests/observability_projections.rs"
+        "src/decapod/core/container_custody_proof.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/pushed_work_recovery.rs",
+        "src/decapod/core/workspace.rs",
+        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1406,10 +1389,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAARWEZ7C0NGDHBJ4VK2KNTH",
+      "run_id": "branch_01MAB6ST0518FMSQ170KEJZHE5",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01maaqsnf07be9rz",
+      "task_id": "feat_01mab69ctsa7a7nm",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

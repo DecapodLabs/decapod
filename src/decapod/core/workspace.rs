@@ -32,6 +32,10 @@ use std::sync::OnceLock;
 #[path = "workspace_publication.rs"]
 mod publication;
 
+pub(crate) fn is_governance_only_path(path: &str) -> bool {
+    publication::is_governance_only_path(path)
+}
+
 /// Workspace status information
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct WorkspaceStatus {

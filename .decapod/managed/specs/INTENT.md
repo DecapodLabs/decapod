@@ -1,3 +1,10 @@
+## Recovery Checkpoint Container Coverage and Daemonless Pushed-Work Recovery (#2611, #2616)
+
+Eliminates two concrete recovery-path blockers while preserving Decapod's daemonless, local-first, fail-closed authority boundaries:
+
+- **Allowlist-scoped recovery checkpoint container coverage (`src/decapod/core/container_custody_proof.rs`, `#2611`)**: Distinguishes permitted allowlisted containers from explicitly required containers during recovery-checkpoint mount validation so a single running allowlisted container (e.g., an active recovery container while stopped homelab services such as `sonarr`, `transmission`, or `tang` are absent) succeeds with `PartialAllowlistCoverageVerified` and transparent `absent_optional_allowlisted_containers` reporting instead of falsely failing with `"Expected containers not found"`, while keeping unallowlisted running containers, mount escapes/traversals, missing required containers, empty allowlists, and zero running allowlisted containers strictly fail-closed.
+- **Duplicate-free daemonless pushed-work recovery (`src/decapod/core/pushed_work_recovery.rs`, `#2616`)**: Reconciles live task claims, remote branch heads, accepted base, open and merged PRs, and publication receipts at handoff or recovery without a daemon, human-maintained queue, or authority bypass. Classifies deliveries distinctly as `Unpublished`, `AlreadyRepresented`, `Superseded`, `Blocked`, or `IndependentlyActionable`, compares exact content across full and substantive change sets (including governance artifacts and differing bases), never infers readiness from a push banner, never lets patch similarity authorize merging/closing/deleting branches, respects active owners and signed history, and resumes authorized publications idempotently with live head/base/PR recheck while isolating single failed gates to their affected delivery.
+
 ## Repository-Level Agent Harness & Model Routing Preferences (`[agent.routing]`, #2567)
 
 Allows repository maintainers to declare optional default primary, secondary, and tertiary agent harness and model routes in `.decapod/config.toml` under `[agent.routing]` while preserving local user overrides in Darkmatter UI or inline in prompts (e.g. `"with antigravity"`):
@@ -1871,16 +1878,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 800 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (366), `tests/` (360)
-- Core modules: 218 | Workflows: 10 | Integration targets: 241
+- Tracked significant codebase files: 802 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (367), `tests/` (361)
+- Core modules: 219 | Workflows: 10 | Integration targets: 242
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dfcf057181261135682b1fca4b18990dd64dfd205ca5cd70c67d35c91a0bf031`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (366 files), `tests/` (360 files)
+- Repository signal fingerprint: `d866e98b901547412ae5fa4d05ed89d3cae24ea8f45d42fe7d79c18194e6d8fb`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (367 files), `tests/` (361 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

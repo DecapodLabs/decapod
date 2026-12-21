@@ -1,5 +1,10 @@
 # Operations
 
+## Recovery Checkpoint Container Coverage and Pushed-Work Recovery Operations (#2611, #2616)
+
+- **Operating recovery checkpoint container validation (`#2611`)**: Configure permitted containers in `RecoveryCheckpointContainerPolicy::allowlisted_containers` and explicitly list mandatory services in `required_containers` alongside canonical `allowed_bind_mount_roots`. When only a subset of optional allowlisted containers is running, inspect `absent_optional_allowlisted_containers` in `RecoveryCheckpointContainerCoverageReport` (`PartialAllowlistCoverageVerified`) rather than treating stopped optional services as a checkpoint failure; resolve any `UNALLOWLISTED_CONTAINER_RUNNING`, `CONTAINER_MOUNT_UNCONFINED`, `CONTAINER_MOUNT_MISSING`, `REQUIRED_CONTAINERS_NOT_FOUND`, or `NO_RUNNING_ALLOWLISTED_CONTAINERS` blocker before retrying.
+- **Recovering pushed branches without pull requests (`#2616`)**: At handoff or recovery, extract exact branch change sets with `extract_git_branch_change_set` (read-only) and call `reconcile_pushed_work` across live task claims, remote heads, accepted base, open/merged PRs, and publication receipts. Treat `IndependentlyActionable` branches as the only candidates for `resume_authorized_publications`; never treat a push banner as validation proof; inspect `blocked_deliveries` (`owner`, `gate_code`, `reason`, `retry_condition`) for any delivery held by stale validation, base movement, active-owner conflict, or a failing gate while independent deliveries proceed; and run post-merge base verification whenever `VerifyPostMergeOnBase` is emitted for an already-merged PR.
+
 ## Replaying Git-Backed Governance History and Importing Offline Signed Observations (#2477, #2606)
 
 - **Read-only governance history replay (`#2477`)**: Use `checkpoint_history::replay_governance_history(root, head_ref, trusted_commit, max_commits)` and `observability_projections::project_evidence_ref` (`source_trace`) to inspect immutable Git-linked `.decapod/governance.json` revisions without mutating Git, SQLite, or the working tree. Shallow or grafted clones report `inaccessible` (`shallow_or_grafted = true`) rather than fabricating verification; branches that do not descend from a caller-supplied `trusted_commit` report `diverged_from_trusted = true`; child edits that inherit an unchanged `.decapod/governance.json` without a valid new `Decapod-Checkpoint:` trailer report `unverified` and keep parent executor/task/checkpoint facts scoped to the parent commit.
@@ -729,8 +734,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dfcf057181261135682b1fca4b18990dd64dfd205ca5cd70c67d35c91a0bf031`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (366 files), `tests/` (360 files)
+- Repository signal fingerprint: `d866e98b901547412ae5fa4d05ed89d3cae24ea8f45d42fe7d79c18194e6d8fb`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (367 files), `tests/` (361 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

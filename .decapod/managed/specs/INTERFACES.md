@@ -1,3 +1,12 @@
+## Recovery Checkpoint Container Coverage & Pushed-Work Recovery Contracts (#2611, #2616)
+
+- **Recovery checkpoint container coverage API (`src/decapod/core/container_custody_proof.rs`, `#2611`)**:
+  - Exports `RECOVERY_CHECKPOINT_CONTAINER_COVERAGE_SCHEMA_VERSION` (`"decapod.recovery-checkpoint-container-coverage.v1"`), `ContainerMountObservation`, `ObservedContainerState`, `RecoveryCheckpointContainerPolicy` (`for_allowlist`, `with_required_containers`), `ContainerMountViolation`, `RecoveryCheckpointContainerCoverageVerdict` (`FullCoverageVerified | PartialAllowlistCoverageVerified | FailedClosed`), `RecoveryCheckpointContainerCoverageReport`, and `evaluate_recovery_checkpoint_container_coverage(policy, observed)`.
+- **Pushed-work recovery & idempotent publication API (`src/decapod/core/pushed_work_recovery.rs`, `#2616`)**:
+  - Exports `PUSHED_WORK_RECOVERY_SCHEMA_VERSION` (`"decapod.pushed-work-recovery.v1"`), `BlobChangeKind`, `BlobChange`, `ChangeSetComparison`, `GitBranchChangeSet`, `LiveTaskClaim`, `BranchValidationState`, `DeliveryGateFailure`, `RemoteBranchHead`, `ForgePrState`, `ForgePullRequestState`, `PublicationReceiptStatus`, `PublicationReceiptRecord`, `DeliveryDisposition` (`Unpublished | AlreadyRepresented | Superseded | Blocked | IndependentlyActionable`), `BlockedDeliveryRecord`, `RecoveryActionKind`, `BranchRecoveryEntry`, `PushedWorkRecoveryRequest`, `PushedWorkRecoveryPlan`, `LivePublicationRecheck`, `ResumedPublicationOutcome`, `compare_change_sets`, `extract_git_branch_change_set`, `reconcile_pushed_work`, and `resume_authorized_publications`.
+- **Verification (`tests/recovery_checkpoint_and_pushed_work_2611_2616.rs`)**:
+  - Covers single-running-container homelab allowlist coverage, full coverage, fail-closed unallowlisted/mount-escape/missing-required/zero-running controls (`#2611`), and real-Git duplicate README branches on differing bases + unrelated feature, concurrent PR creation, push-banner non-readiness, stale validation, live base movement, already-merged post-merge verification, active-owner conflict, signed-history preservation, and scoped single-gate failure isolation (`#2616`).
+
 ## Git-Backed Governance History Replay & Portable Signed Observation Contracts (#2477, #2606)
 
 - **Canonical source provenance & Git-backed governance history replay (`src/decapod/core/governance_document.rs`, `src/decapod/core/governance_document/checkpoint_history.rs`, `src/decapod/core/observability_projections/source_provenance.rs`, `#2477`)**:
@@ -3603,8 +3612,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dfcf057181261135682b1fca4b18990dd64dfd205ca5cd70c67d35c91a0bf031`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (366 files), `tests/` (360 files)
+- Repository signal fingerprint: `d866e98b901547412ae5fa4d05ed89d3cae24ea8f45d42fe7d79c18194e6d8fb`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (367 files), `tests/` (361 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
