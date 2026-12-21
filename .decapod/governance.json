@@ -1305,6 +1305,11 @@
       "id": "ckpt-file-7",
       "summary": "docs(specs): update INTERFACES.md for #2631, #2579, and #2619",
       "input_digest": "sha256:e572e453331af3c2cf5756c544a8d5ad06d047acaf4c7c1f11e039707922798d"
+    },
+    {
+      "id": "ckpt-specs-refresh",
+      "summary": "Refreshed generated spec attestations and manifest via specs.refresh.",
+      "input_digest": "sha256:3494f05db0a7fcc1530295ee099f914e1dc0164ffbf4379da506ae0ab832c6c8"
     }
   ],
   "intents": {
