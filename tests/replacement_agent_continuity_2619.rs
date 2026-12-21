@@ -564,6 +564,7 @@ struct ContinuityFixtureWorld {
     checkout_sha1: String,
     denied_sibling: PathBuf,
     ungoverned_notifier: PathBuf,
+    memoria_repo: PathBuf,
     memoria_store_dir: PathBuf,
 }
 
@@ -751,8 +752,11 @@ fn build_continuity_world() -> ContinuityFixtureWorld {
         &["commit", "-m", "init: legacy notifier without governance"],
     );
 
-    // 5. Separately authorized standalone Memoria store bound to payments_clone_sha2
-    let memoria_store_dir = root.path().join("external-memoria-store");
+    // 5. Separately authorized standalone Memoria repository (isolated from source worktrees)
+    let memoria_repo_raw = root.path().join("external-memoria-repo");
+    init_git_repo(&memoria_repo_raw);
+    let memoria_repo = fs::canonicalize(&memoria_repo_raw).unwrap();
+    let memoria_store_dir = memoria_repo.join(".decapod/memoria");
     let seed_data_dir = root.path().join("external-memoria-seed");
     fs::create_dir_all(&seed_data_dir).unwrap();
     db::initialize_knowledge_db(&seed_data_dir).unwrap();
@@ -760,11 +764,11 @@ fn build_continuity_world() -> ContinuityFixtureWorld {
         kind: StoreKind::Repo,
         root: seed_data_dir,
     };
-    let store = MemoriaRepoStore::open_at(&payments_clone_sha2, &memoria_store_dir).unwrap();
-    memoria_bridge::migrate_idempotent(&seed_legacy, &payments_clone_sha2, &store).unwrap();
+    let store = MemoriaRepoStore::open_at(&memoria_repo, &memoria_store_dir).unwrap();
+    memoria_bridge::migrate_idempotent(&seed_legacy, &memoria_repo, &store).unwrap();
     let diff = memoria_bridge::shadow_read_compare(
         &seed_legacy,
-        &payments_clone_sha2,
+        &memoria_repo,
         &store,
         &[""],
         None,
@@ -790,6 +794,8 @@ fn build_continuity_world() -> ContinuityFixtureWorld {
                 ttl_policy: "persistent".to_string(),
                 expires_ts: None,
                 post_cutover_write: true,
+                restricted: false,
+                semantic: None,
             },
             None,
         )
@@ -807,6 +813,7 @@ fn build_continuity_world() -> ContinuityFixtureWorld {
         checkout_sha1,
         denied_sibling,
         ungoverned_notifier,
+        memoria_repo,
         memoria_store_dir,
     }
 }
@@ -917,11 +924,15 @@ fn test_2619_clean_clone_sha1_vs_sha2_vs_ungoverned_and_isolation() {
         assert!(err.contains("AMBIENT_PERSONAL_STORE_FORBIDDEN"));
     }
 
-    // Mounting payments-service's Memoria store against denied_sibling fails fork/repo isolation.
+    // Mounting the standalone Memoria store against denied_sibling fails path-escape/fork isolation.
     let isolation_err = MemoriaRepoStore::open_at(&world.denied_sibling, &world.memoria_store_dir)
         .unwrap_err()
         .to_string();
-    assert!(isolation_err.contains("MEMORIA_FORK_ISOLATION_VIOLATION"));
+    assert!(
+        isolation_err.contains("MEMORIA_PATH_ESCAPE_FORBIDDEN")
+            || isolation_err.contains("MEMORIA_FORK_ISOLATION_VIOLATION"),
+        "expected path-escape or fork-isolation error, got: {isolation_err}"
+    );
 
     // Compare SHA-1 clean clone, SHA-2 clean clone, and ungoverned project.
     let mut authorized = BTreeMap::new();
@@ -943,7 +954,7 @@ fn test_2619_clean_clone_sha1_vs_sha2_vs_ungoverned_and_isolation() {
         revoked_repos: BTreeSet::new(),
         memoria_store_dir: Some(world.memoria_store_dir.clone()),
         memoria_authorized: true,
-        memoria_target_repo: Some(world.payments_clone_sha2.clone()),
+        memoria_target_repo: Some(world.memoria_repo.clone()),
     };
 
     let answer = run_replacement_agent_recall(&world.parent_workspace, &policy, QUESTION);
@@ -1086,7 +1097,7 @@ fn test_2619_adversarial_variations_and_readonly_worktree_guarantee() {
             revoked_repos: revoked,
             memoria_store_dir: Some(world.memoria_store_dir.clone()),
             memoria_authorized: false,
-            memoria_target_repo: Some(world.payments_clone_sha2.clone()),
+            memoria_target_repo: Some(world.memoria_repo.clone()),
         },
         QUESTION,
     );
