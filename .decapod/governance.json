@@ -1221,6 +1221,15 @@
         "tests/fixtures/replacement_agent_continuity_2619.json",
         "tests/replacement_agent_continuity_2619.rs"
       ]
+    },
+    {
+      "id": "chk_2618_2619_reconcile_2620",
+      "summary": "Reconcile with origin/master (#2620), refresh specs, and re-bind all 4 canonical spec reviews",
+      "input_digest": "sha256:dce943b3b8175ed08168c2c5516bf5f3b8880704df15d68983b6ea04537c2718",
+      "proof_refs": [
+        "tests/fixtures/replacement_agent_continuity_2619.json",
+        "tests/replacement_agent_continuity_2619.rs"
+      ]
     }
   ],
   "intents": {
@@ -1266,34 +1275,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2618 unified docs manifest and #2619 offline clean-clone continuity verification harness.",
-          "reviewed_code_fingerprint": "04a2244c91bf541230cc60ae9499bc249163b65051d70b3a8e54a107cee137ae",
-          "reviewed_diff_fingerprint": "0a53d4ce841bdced26ca6eb5c310c6949cc81c11338af0e657d3997043ea4a01",
-          "spec_material_hash": "9f7e0728d65421517374a0ffd3abeb250c35846b72e2d9349af098a97060b438"
+          "reason": "Reconciled with origin/master (#2620) preserving both #2618/#2619 and #2597/#2598 architecture specs.",
+          "reviewed_code_fingerprint": "e97543df744f78aaf8e159d2dc477c7cd29fb105819d981e800a8feaa2d0569b",
+          "reviewed_diff_fingerprint": "c4ce9e46249da1cdfbaf74b1436205524151b31d28240fe130fc57a04232c9a8",
+          "spec_material_hash": "8ee8a9451e86e7fb048a84db5ef16f8904229f61de9a688c869afecabe019b0f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2618 docs/docs.json contract and #2619 replacement-agent continuity test contracts.",
-          "reviewed_code_fingerprint": "04a2244c91bf541230cc60ae9499bc249163b65051d70b3a8e54a107cee137ae",
-          "reviewed_diff_fingerprint": "0a53d4ce841bdced26ca6eb5c310c6949cc81c11338af0e657d3997043ea4a01",
-          "spec_material_hash": "3baaa153a54a7605c3a424e4424cd6de92025e52ba13f3770f6e16554e91a273"
+          "reason": "Reconciled with origin/master (#2620) preserving both #2618/#2619 and #2597/#2598 interface contracts.",
+          "reviewed_code_fingerprint": "e97543df744f78aaf8e159d2dc477c7cd29fb105819d981e800a8feaa2d0569b",
+          "reviewed_diff_fingerprint": "c4ce9e46249da1cdfbaf74b1436205524151b31d28240fe130fc57a04232c9a8",
+          "spec_material_hash": "c7bbc6d2597c1c55a4299090e05f9401b87a1a8db5cbd42b70cce7ea73930d1e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No daemon, orchestrator, or operational deployment surface added.",
-          "reviewed_code_fingerprint": "04a2244c91bf541230cc60ae9499bc249163b65051d70b3a8e54a107cee137ae",
-          "reviewed_diff_fingerprint": "0a53d4ce841bdced26ca6eb5c310c6949cc81c11338af0e657d3997043ea4a01",
-          "spec_material_hash": "463395e338a90437de4af17e8a9abf422f0288c2f75a5c7c6346cad0a2318fd5"
+          "reason": "No daemon, orchestrator, or operational deployment surface added after #2620 merge.",
+          "reviewed_code_fingerprint": "e97543df744f78aaf8e159d2dc477c7cd29fb105819d981e800a8feaa2d0569b",
+          "reviewed_diff_fingerprint": "c4ce9e46249da1cdfbaf74b1436205524151b31d28240fe130fc57a04232c9a8",
+          "spec_material_hash": "a09be4a7f0aca659623ffe8ec74880ad11594d889f3b9ebd367de6929e85e170"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No runtime security policy or trust boundary relaxed; #2619 explicitly verifies existing multi-repo isolation, ambient ~/.memoria refusal, and read-only zero-mutation guarantees.",
-          "reviewed_code_fingerprint": "04a2244c91bf541230cc60ae9499bc249163b65051d70b3a8e54a107cee137ae",
-          "reviewed_diff_fingerprint": "0a53d4ce841bdced26ca6eb5c310c6949cc81c11338af0e657d3997043ea4a01",
-          "spec_material_hash": "9873d8880f01cd9b5b89c073f5fc14e8a842c5cee45ec360b08b3e06395f1377"
+          "reason": "No runtime security policy or trust boundary relaxed after #2620 merge.",
+          "reviewed_code_fingerprint": "e97543df744f78aaf8e159d2dc477c7cd29fb105819d981e800a8feaa2d0569b",
+          "reviewed_diff_fingerprint": "c4ce9e46249da1cdfbaf74b1436205524151b31d28240fe130fc57a04232c9a8",
+          "spec_material_hash": "2b5f81d11ea036c753a12dae86e5b9db721f32aadee1fdd2b8b7d1456c624de7"
         }
       ],
       "state": "DRAFT",
@@ -1304,7 +1313,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797826874Z"
+      "updated_at": "1797828646Z"
     },
     "trajectory": {
       "active_boundaries": [

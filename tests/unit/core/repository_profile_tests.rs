@@ -977,6 +977,7 @@ fn per_platform_execution() -> RepositoryExecution {
                         "shellcheck".into(),
                         "/nix/store/aaaa-shellcheck-linux/bin/shellcheck".into(),
                     )]),
+                    environment: BTreeMap::new(),
                 },
             ),
             (
@@ -987,6 +988,7 @@ fn per_platform_execution() -> RepositoryExecution {
                         "shellcheck".into(),
                         "/nix/store/bbbb-shellcheck-darwin/bin/shellcheck".into(),
                     )]),
+                    environment: BTreeMap::new(),
                 },
             ),
         ]),
@@ -1103,6 +1105,7 @@ toolchain_files = { shellcheck = "/nix/store/bbbb-shellcheck-darwin/bin/shellche
                             "shellcheck".into(),
                             "/nix/store/eeee-shellcheck-arm64/bin/shellcheck".into(),
                         )]),
+                        environment: BTreeMap::new(),
                     },
                 );
             }
@@ -1358,6 +1361,7 @@ fn preserve_accepted_enforces_platform_monotonicity_and_allows_additive_platform
                     "shellcheck".into(),
                     "/nix/store/cccc-shellcheck/bin/shellcheck".into(),
                 )]),
+                environment: BTreeMap::new(),
             },
         );
     added_platform.reviewed_commands_digest =
@@ -1454,6 +1458,86 @@ fn resolve_for_platform_selects_only_matching_host_and_fails_closed_otherwise() 
         .resolve_for_platform(NativePlatform::WindowsX86_64)
         .unwrap_err();
     assert!(unsupported_err.to_string().contains("UNSUPPORTED_PLATFORM"));
+}
+
+#[test]
+fn platform_scoped_environment_preserves_legacy_digest_and_merges_over_top_level() {
+    use crate::core::native_proof::NativePlatform;
+
+    // 1. Empty `PlatformExecution::environment` omits the field from JSON serialization
+    //    so existing `command_contract_digest` values remain byte-identical (#2597).
+    let base_contract = per_platform_contract();
+    let serialized_platforms =
+        serde_json::to_string(&base_contract.executions["lint"].platforms).unwrap();
+    assert!(
+        !serialized_platforms.contains("environment"),
+        "empty platform environment must be omitted from serialization: {serialized_platforms}"
+    );
+    let baseline_digest = command_contract_digest(&commands(), &base_contract).unwrap();
+    assert_eq!(baseline_digest, base_contract.reviewed_commands_digest);
+
+    // 2. Adding a platform-scoped `PATH` changes `command_contract_digest` and
+    //    merges over top-level `RepositoryExecution::environment`.
+    let mut with_env = base_contract.clone();
+    let lint_exec = with_env.executions.get_mut("lint").unwrap();
+    lint_exec.environment.insert("LANG".into(), "C".into());
+    lint_exec
+        .environment
+        .insert("PATH".into(), "/fallback/bin".into());
+    lint_exec
+        .platforms
+        .get_mut("macos-aarch64")
+        .unwrap()
+        .environment
+        .insert("PATH".into(), "/opt/homebrew/opt/rust/bin".into());
+    lint_exec
+        .platforms
+        .get_mut("linux-x86_64")
+        .unwrap()
+        .environment
+        .insert("PATH".into(), "/usr/bin:/bin".into());
+
+    let env_digest = command_contract_digest(&commands(), &with_env).unwrap();
+    assert_ne!(env_digest, baseline_digest);
+    with_env.reviewed_commands_digest = env_digest;
+
+    let mac_env = with_env.executions["lint"]
+        .resolve_environment_for_platform(NativePlatform::MacosAarch64)
+        .unwrap();
+    assert_eq!(mac_env["PATH"], "/opt/homebrew/opt/rust/bin");
+    assert_eq!(mac_env["LANG"], "C");
+
+    let linux_env = with_env.executions["lint"]
+        .resolve_environment_for_platform(NativePlatform::LinuxX86_64)
+        .unwrap();
+    assert_eq!(linux_env["PATH"], "/usr/bin:/bin");
+    assert_eq!(linux_env["LANG"], "C");
+
+    // 3. Mutating an accepted platform's environment fails preserve_accepted monotonicity.
+    let mut mutated_env = with_env.clone();
+    mutated_env
+        .executions
+        .get_mut("lint")
+        .unwrap()
+        .platforms
+        .get_mut("macos-aarch64")
+        .unwrap()
+        .environment
+        .insert("PATH".into(), "/tmp/untrusted".into());
+    mutated_env.reviewed_commands_digest =
+        command_contract_digest(&commands(), &mutated_env).unwrap();
+    let err = preserve_accepted(
+        &commands(),
+        Some(&mutated_env),
+        &commands(),
+        Some(&with_env),
+    )
+    .unwrap_err();
+    assert!(
+        err.to_string()
+            .contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
+        "{err}"
+    );
 }
 
 mod release_only_inventory_transition_tests {
