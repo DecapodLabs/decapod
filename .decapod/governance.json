@@ -1416,6 +1416,11 @@
       "id": "cp-28-v01981-decapod-managed-specs-SEMANTICS-md",
       "summary": "Refresh attestation in .decapod/managed/specs/SEMANTICS.md after merging v0.198.1 (#2639) for #2618",
       "input_digest": "sha256:b9ee647f4e4d32af348ac497c1d6bc3eda3cbd8f7b877656f9bf9def4c88ca63"
+    },
+    {
+      "id": "cp-29-v01981-decapod-managed-specs-VALIDATION-md",
+      "summary": "Refresh attestation in .decapod/managed/specs/VALIDATION.md after merging v0.198.1 (#2639) for #2618",
+      "input_digest": "sha256:6755450abb0c4a98602a3395178ae3545903f6d08fa836b3c750f9e35c0679a8"
     }
   ],
   "intents": {
