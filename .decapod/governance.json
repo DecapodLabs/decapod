@@ -1408,6 +1408,11 @@
       "id": "post2644-decapod-managed-specs-README-md",
       "summary": "Refresh attestation in .decapod/managed/specs/README.md after merging #2644 (#2618).",
       "input_digest": "sha256:f816f03fd6321302653a32698f71a8979935ac7f029f64db63eb23a35d50a2b7"
+    },
+    {
+      "id": "post2644-decapod-managed-specs-SECURITY-md",
+      "summary": "Refresh attestation in .decapod/managed/specs/SECURITY.md after merging #2644 (#2618).",
+      "input_digest": "sha256:f740e9e2a410bc575e8abb7bf239c78a1ed80819b8e308a670bfc8967f89d614"
     }
   ],
   "intents": {
