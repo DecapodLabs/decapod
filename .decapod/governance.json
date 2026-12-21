@@ -1287,6 +1287,11 @@
       "id": "lookup-integrity",
       "summary": "Exercise scratch link removal by a successful child and clarify contributor guidance",
       "input_digest": "sha256:f7f78dd756e98c2d5a3ce038734e889f5ba59061714b8e2df91e4cda71a94b5f"
+    },
+    {
+      "id": "lookup-borrow",
+      "summary": "Scope each test lookup to its own borrow",
+      "input_digest": "sha256:d09d512efd0c4fea26e7d6e6be48b98134065c94970cd2a8a1bdd5140968379d"
     }
   ],
   "intents": {
@@ -1331,32 +1336,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The repository host resolves installed tools and inspects each declared directory within its existing entry budget. For mixed Unix installations it seals the measured names and canonical targets into the invocation. The native runner materializes links inside owned scratch and checks their membership before and after the process.",
-          "reviewed_code_fingerprint": "babdd0dcd4324e34ee8bfc68592315bd5183a2baea325967e25a0002e8d0d076",
-          "reviewed_diff_fingerprint": "9cd29739e66724869a75f42bbf06eecc1b45fb03f4ec8d426564ba073c57b691",
+          "reviewed_code_fingerprint": "8c654c8fbee06edb27781f8ec77a0e7267f2cf443c93e1b3bf23221891531918",
+          "reviewed_diff_fingerprint": "f658b482a3caee812b3430b3ab161d94695fd20af181b191c4fec6120525911d",
           "spec_material_hash": "6543b9d4eaa8b26a9272e439a710f8c5ceea5c015bb11cdb70d4e19c4df3fbca"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "RepositoryExecution keeps the existing PATH syntax. Value::MeasuredPath binds canonical directories and a sorted name-to-target map to the invocation digest. The child receives the per-check directory. Pure measured directories retain literal PATH behavior.",
-          "reviewed_code_fingerprint": "babdd0dcd4324e34ee8bfc68592315bd5183a2baea325967e25a0002e8d0d076",
-          "reviewed_diff_fingerprint": "9cd29739e66724869a75f42bbf06eecc1b45fb03f4ec8d426564ba073c57b691",
+          "reviewed_code_fingerprint": "8c654c8fbee06edb27781f8ec77a0e7267f2cf443c93e1b3bf23221891531918",
+          "reviewed_diff_fingerprint": "f658b482a3caee812b3430b3ab161d94695fd20af181b191c4fec6120525911d",
           "spec_material_hash": "4218717c2ee8e14ace2545b63b1a05a6007d32cc52f6f648678cc8d732cd18ce"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Declare the executable and every required helper in the accepted platform contract. A shared search path can include a missing foreign platform program directory. Missing selected tools, other missing directories and broken links remain errors. Owned links expire with the proof scratch directory.",
-          "reviewed_code_fingerprint": "babdd0dcd4324e34ee8bfc68592315bd5183a2baea325967e25a0002e8d0d076",
-          "reviewed_diff_fingerprint": "9cd29739e66724869a75f42bbf06eecc1b45fb03f4ec8d426564ba073c57b691",
+          "reviewed_code_fingerprint": "8c654c8fbee06edb27781f8ec77a0e7267f2cf443c93e1b3bf23221891531918",
+          "reviewed_diff_fingerprint": "f658b482a3caee812b3430b3ab161d94695fd20af181b191c4fec6120525911d",
           "spec_material_hash": "f9fa8c750e893015577c6d19a98288626cdbab6cdd96d1e0dc1d47b8521af9c0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Reject conflicting shadows of measured names in either order. Recheck the source mapping and declared symlinks, measure tool bytes and reject persistent changes to scratch links. This limits ordinary PATH lookup only. It grants no sandbox guarantee, new tool authority or permission to edit owner guidance.",
-          "reviewed_code_fingerprint": "babdd0dcd4324e34ee8bfc68592315bd5183a2baea325967e25a0002e8d0d076",
-          "reviewed_diff_fingerprint": "9cd29739e66724869a75f42bbf06eecc1b45fb03f4ec8d426564ba073c57b691",
+          "reviewed_code_fingerprint": "8c654c8fbee06edb27781f8ec77a0e7267f2cf443c93e1b3bf23221891531918",
+          "reviewed_diff_fingerprint": "f658b482a3caee812b3430b3ab161d94695fd20af181b191c4fec6120525911d",
           "spec_material_hash": "529da52be982a8cc1cdc916b996e90bd0566e22dc9fcaa2c0e3536b59066ed48"
         }
       ],
@@ -1368,13 +1373,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797887847Z"
+      "updated_at": "1797890886Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:6c77b2e3f957d8a5cd63d51ee98aa7c65543c246ca3170098c9d0426f15b1683",
+      "artifact_hash": "sha256:d49a4e084a27bb0f188a95468b0c015433fb14b08a2c9723feb565c3aeb97660",
       "checks": [
         {
           "name": "github_workflow_discovery",
@@ -1382,6 +1387,10 @@
         },
         {
           "name": "initial_context",
+          "status": "failed"
+        },
+        {
+          "name": "library_compile",
           "status": "failed"
         },
         {
@@ -1428,10 +1437,17 @@
             "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MAD6MP3JHE9RVT0QK52SGHJG",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAD6MP3JHE9RVT0QK52SGHJG": {
@@ -1495,6 +1511,23 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "decapod validate",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "src/decapod/core/validation_runtime/repository_host.rs",
+                  "Rust library job 157138880276 rejected the test closure with E0502. Specify the borrowed RepositoryExecution argument so consecutive searches have independent lifetimes."
+                ],
+                "proof_refs": [
+                  "library_compile"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1510,7 +1543,8 @@
       "evidence": [
         "CI run 50899913152 rejected stale merge base following #2644. Integrated accepted master 3a06d58c4, retained both semantic changes and refreshed specs. No execution evidence reused.",
         "Memoria proof selection rejected unrelated clippy-driver in a shared Homebrew installation. Added mixed directory, shadow, alias drift and child execution regressions for #2645. Full checks pending governed validation.",
-        "Provider discovery for 588d4da27 reported workflow filename resolution mismatch/inactive. Required docs.yml was disabled manually between pushes. Added a regression for successful child removal of a measured link and clarified the protected directive boundary."
+        "Provider discovery for 588d4da27 reported workflow filename resolution mismatch/inactive. Required docs.yml was disabled manually between pushes. Added a regression for successful child removal of a measured link and clarified the protected directive boundary.",
+        "Rust library job 157138880276 rejected the test closure with E0502. Specify the borrowed RepositoryExecution argument so consecutive searches have independent lifetimes."
       ],
       "inspected_files": [
         "AGENTS.md",

@@ -1,6 +1,6 @@
 ## Measured tool lookup in shared installations (#2645)
 
-Exercise mixed_path_excludes_siblings_and_rechecks_names_without_skipping_shadows for platform selection, alias drift, missing files and shadow order. In tests/consumer_readiness.rs run a child through a measured alias and verify the unrelated executable is absent from PATH. Remove the scratch link in a successful child and require validation to fail while the original installation remains intact.
+Exercise mixed_path_excludes_siblings_and_rechecks_names_without_skipping_shadows for platform selection, alias drift, missing files and shadow order. Resolve each changed search path independently to cover both measured-first and unmeasured-first collisions. In tests/consumer_readiness.rs run a child through a measured alias and verify the unrelated executable is absent from PATH. Remove the scratch link in a successful child and require validation to fail while the original installation remains intact.
 
 ## Repository Knowledge Migration, Ambient Learning & Outcome Measurement Verification (#2608, #2609, #2610)
 
@@ -3247,7 +3247,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `babdd0dcd4324e34ee8bfc68592315bd5183a2baea325967e25a0002e8d0d076`
+- Repository signal fingerprint: `8c654c8fbee06edb27781f8ec77a0e7267f2cf443c93e1b3bf23221891531918`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (369 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

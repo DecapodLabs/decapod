@@ -1323,8 +1323,9 @@ mod tests {
             max_output_bytes: 1024,
             bytes_left: 1024,
         };
-        let select =
-            |exec| command_invocation_for_platform(&command, exec, &source, &budget, MacosAarch64);
+        let select = |exec: &repository_profile::RepositoryExecution| {
+            command_invocation_for_platform(&command, exec, &source, &budget, MacosAarch64)
+        };
         let (invocation, _) = select(&execution).unwrap();
         assert_eq!(
             invocation.environment["PATH"],
