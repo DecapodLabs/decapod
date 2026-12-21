@@ -1277,6 +1277,11 @@
       "id": "policy-view",
       "summary": "Pin accepted Git policy for local runners and surface backup denials without extending grants",
       "input_digest": "sha256:18db8f1fe1f5354d173f1b322ff990931d7ff1d775e2ec75bb1fce26da6cc6b2"
+    },
+    {
+      "id": "policy-review",
+      "summary": "Bind publication spec reviews and record isolated mount validation",
+      "input_digest": "sha256:c9eaaae34e5675d8fc7c247f9922a24548fb9d03362152f59bbcf2e2e6ac4ff4"
     }
   ],
   "intents": {
@@ -1351,6 +1356,40 @@
         "task_id": "code_01mad1ccp3dp970v"
       },
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "src/decapod/plugins/container/policy_view.rs constructs a four-object Git store for the captured base. The local runtime mounts it read-only at the canonical alias and retains its temporary directory until execution returns.",
+          "reviewed_code_fingerprint": "a47e1390b3dd20103fb441c68a41b2babab78681c9300e0ea113bb0c5eed6006",
+          "reviewed_diff_fingerprint": "eccd89baaae31b3263d87f4d195b00b99aa5a36da121f79d8e5174a37b445f24",
+          "spec_material_hash": "3cda9f7a8885154ecba33452b8bbafc455e978ae19da99779bba2488b1d625fb"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "src/decapod/lib.rs now exits unsuccessfully after reporting pending JSON for a denied workspace snapshot. The initialization reconciliation report includes the optional container_snapshot_blocker field and preserves claim recovery.",
+          "reviewed_code_fingerprint": "a47e1390b3dd20103fb441c68a41b2babab78681c9300e0ea113bb0c5eed6006",
+          "reviewed_diff_fingerprint": "eccd89baaae31b3263d87f4d195b00b99aa5a36da121f79d8e5174a37b445f24",
+          "spec_material_hash": "1cf39ae71b6fb8694db16b3919c90264e7e97b5e4f7ec6dc8b9f2144ff26859c"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The CLI denial and recovery procedure are documented in INTERFACES.md and docs/agent/payload-examples.md. The ephemeral Git mount is scoped to local execution. There are no changes to operator deployment, release workflows or persistent runtime configuration.",
+          "reviewed_code_fingerprint": "a47e1390b3dd20103fb441c68a41b2babab78681c9300e0ea113bb0c5eed6006",
+          "reviewed_diff_fingerprint": "eccd89baaae31b3263d87f4d195b00b99aa5a36da121f79d8e5174a37b445f24",
+          "spec_material_hash": "ed942b748823a19bd9eaf50c1839284265dcc90ad116f6ba0aa4b93802ef50e2"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "src/decapod/core/workspace.rs still checks canonical db.backup authority before launch. The runner rejects stale policy revisions and excludes host remotes, hooks and unrelated blobs from the policy mount.",
+          "reviewed_code_fingerprint": "a47e1390b3dd20103fb441c68a41b2babab78681c9300e0ea113bb0c5eed6006",
+          "reviewed_diff_fingerprint": "eccd89baaae31b3263d87f4d195b00b99aa5a36da121f79d8e5174a37b445f24",
+          "spec_material_hash": "473fbfdbd749847a3febc2f7b0ac80032c256c870a4d826e15c3cb54009c2891"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Container policy and snapshot readiness (#2641, #2592)",
@@ -1359,13 +1398,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797882352Z"
+      "updated_at": "1797885271Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Retain accepted grants, preserve checkout isolation"
       ],
-      "artifact_hash": "sha256:86506e3d5d5163d85806bd9169301ffff3b286865539c664744298f1764c7fd8",
+      "artifact_hash": "sha256:8751c60de604cc7a8056efc5c51cb7507b50a7483e3926468d5aafccf6fb6421",
       "checks": [
         {
           "name": "diff",
@@ -1374,6 +1413,14 @@
         {
           "name": "offline_projection",
           "status": "passed"
+        },
+        {
+          "name": "podman_mount",
+          "status": "passed"
+        },
+        {
+          "name": "source_ci",
+          "status": "partial"
         }
       ],
       "completion_claim": "Checked the offline four-object Git projection and diff hygiene",
@@ -1398,10 +1445,17 @@
             "intent_id": "intent:container-policy",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:container-policy",
+            "event_id": "event:5",
+            "intent_id": "intent:container-policy",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "container-policy": {
@@ -1429,15 +1483,34 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "decapod validate",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "Network-disabled Podman read the accepted policy and excluded unrelated blobs and remote URLs. Run 50885287592 passed Docker lifecycle, Rust library, plugins and clippy. CLI 3 timed out after 49 tests and governance required current publication reviews. Recorded all three required reviews plus operations for the next validation."
+                ],
+                "proof_refs": [
+                  "podman_mount",
+                  "source_ci"
+                ],
+                "scope": [
+                  "Container runner, workspace and initialization diagnostics"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
+        "decapod validate",
         "git diff --check"
       ],
       "evidence": [
+        "Network-disabled Podman read the accepted policy and excluded unrelated blobs and remote URLs. Run 50885287592 passed Docker lifecycle, Rust library, plugins and clippy. CLI 3 timed out after 49 tests and governance required current publication reviews. Recorded all three required reviews plus operations for the next validation.",
         "Offline Git projection at origin/master contained four objects. Policy matched byte for byte and Cargo.toml was unavailable."
       ],
       "inspected_files": [
