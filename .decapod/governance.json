@@ -1285,6 +1285,11 @@
       "id": "reconcile-prose",
       "summary": "Retain the new obligations sections on master and place native distribution after host tooling.",
       "input_digest": "sha256:d00bc9d9eccca71eddbe0dd7988c7f7a8dd5c145d5c579e88288790b1766c1b4"
+    },
+    {
+      "id": "preserve-upstream",
+      "summary": "Defer Homebrew architecture paragraph until generated cross-repo recovery changes reconcile.",
+      "input_digest": "sha256:fe64a7d56b8c1c276122844ab09d4fcbd0da513c41f16761965a71031099d1bb"
     }
   ],
   "intents": {
