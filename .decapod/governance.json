@@ -1362,6 +1362,11 @@
       "id": "review-restored-contract",
       "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
       "input_digest": "sha256:07c227a70c8d51df0bac8922fb3a6ede249e9d8b3ce9de3745c045308ecaa4c0"
+    },
+    {
+      "id": "release-1982-freshness",
+      "summary": "Align generated projections to accepted release 0.198.2 after release merge",
+      "input_digest": "sha256:22284c1e5dcaf0cc2d05591ec074f747e2987104d497abd8fa61ba18aeb98eb1"
     }
   ],
   "intents": {
@@ -1481,8 +1486,12 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0aae7b4ac82a6cdbd387efd0337e3e9023d379cd331a976f16282889c05d63a6",
+      "artifact_hash": "sha256:8361fc0ae08426ccae8ad1baa96cd811a07f6ababd57f5e528636f38452b8162",
       "checks": [
+        {
+          "name": "0.198.2 focused recovery, paginated obligations and infer precision regressions 16/16",
+          "status": "passed"
+        },
         {
           "name": "GitHub jobs 157076414107 and 157134193855 consumer_readiness 300.1s timeout",
           "status": "failed"
@@ -1498,6 +1507,10 @@
         {
           "name": "git diff --check",
           "status": "passed"
+        },
+        {
+          "name": "host project-check regenerated release projections during merge, container required for project suite",
+          "status": "failed"
         },
         {
           "name": "infer init baseline excluded release.yml",
@@ -1572,10 +1585,17 @@
             "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
             "kind": "trajectory_step_recorded",
             "sequence": 9
+          },
+          {
+            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
+            "event_id": "event:10",
+            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 10
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 9,
+        "next_sequence": 10,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MACRR5C8XSJYEWMWWDZZYTKV": {
@@ -1678,6 +1698,22 @@
                 ],
                 "sequence": 9,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:10",
+                "observations": [
+                  "Cargo.toml"
+                ],
+                "proof_refs": [
+                  "0.198.2 focused recovery, paginated obligations and infer precision regressions 16/16",
+                  "host project-check regenerated release projections during merge, container required for project suite"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 10,
+                "validation_findings": []
               }
             ]
           }
@@ -1690,6 +1726,7 @@
       "evidence": [],
       "inspected_files": [
         ".config/build/decapod.BUILD.bzl",
+        "Cargo.toml",
         "src/decapod/core/evidence_recovery.rs",
         "src/decapod/core/governed_transition.rs",
         "src/decapod/core/obligation_ledger.rs",
