@@ -1328,6 +1328,11 @@
       "id": "proj-decapod-managed-specs-VALIDATION-md",
       "summary": "Refresh v0.198.1 projection in .decapod/managed/specs/VALIDATION.md (#2618, #2619).",
       "input_digest": "sha256:c50f5bc5ccd64974d4530a61e7b639baad191a4ed2017faaf5e097435b37f255"
+    },
+    {
+      "id": "bind-spec-reviews-final",
+      "summary": "Bind canonical spec reviews and approve plan for #2618 and #2619.",
+      "input_digest": "sha256:1bbe5a508d1f6ee5487f10c05b6d32c18f0c5c74f47b4ad3693702fd05fc2efb"
     }
   ],
   "intents": {
@@ -1367,6 +1372,40 @@
         "cargo test --test replacement_agent_continuity_2619"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented #2618/#2619 clean-clone continuity harness and docs/docs.json architecture.",
+          "reviewed_code_fingerprint": "5cdb3c2075b2f9c75d60ff7fb64c640004c19d0c74f765858679e76c16778899",
+          "reviewed_diff_fingerprint": "8c8d17caf7345c6a048c1eb285ab5ddb0d852737de4f7492b3ee7b9ccd2635f7",
+          "spec_material_hash": "1f7a6ff209492f474898df6106530a939c1f2088a3e6145a57d7aab6f7e06313"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented #2618 unified docs manifest and #2619 replacement-agent continuity contracts.",
+          "reviewed_code_fingerprint": "5cdb3c2075b2f9c75d60ff7fb64c640004c19d0c74f765858679e76c16778899",
+          "reviewed_diff_fingerprint": "8c8d17caf7345c6a048c1eb285ab5ddb0d852737de4f7492b3ee7b9ccd2635f7",
+          "spec_material_hash": "f0cc82bf06364ba1e7ac42c63f76471b244f6f3c9a1081734fa4874a8743007e"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No new daemon, orchestrator, or runtime operation introduced.",
+          "reviewed_code_fingerprint": "5cdb3c2075b2f9c75d60ff7fb64c640004c19d0c74f765858679e76c16778899",
+          "reviewed_diff_fingerprint": "8c8d17caf7345c6a048c1eb285ab5ddb0d852737de4f7492b3ee7b9ccd2635f7",
+          "spec_material_hash": "ed942b748823a19bd9eaf50c1839284265dcc90ad116f6ba0aa4b93802ef50e2"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "No security surface weakened; #2619 explicitly verifies MemoriaRepoStore confinement, ambient-store refusal, and read-only worktree isolation.",
+          "reviewed_code_fingerprint": "5cdb3c2075b2f9c75d60ff7fb64c640004c19d0c74f765858679e76c16778899",
+          "reviewed_diff_fingerprint": "8c8d17caf7345c6a048c1eb285ab5ddb0d852737de4f7492b3ee7b9ccd2635f7",
+          "spec_material_hash": "b91c6df7570f507315c49fb52d52ebf2cdda7d869b64f70c65822283acda094e"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Decapod #2618 docs manifest and #2619 replacement-agent clean-clone continuity",
@@ -1375,7 +1414,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797880711Z"
+      "updated_at": "1797880961Z"
     },
     "trajectory": {
       "active_boundaries": [
