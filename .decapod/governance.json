@@ -1309,6 +1309,11 @@
       "id": "fmt-2619-test",
       "summary": "Run rustfmt on tests/replacement_agent_continuity_2619.rs to satisfy CI Lint (fmt).",
       "input_digest": "sha256:2c54baf9b2388d5625129a555a715204d37bdb80cdfbff6cbb7536ac47100add"
+    },
+    {
+      "id": "bind-spec-reviews-fmt",
+      "summary": "Re-bind canonical spec reviews after rustfmt on tests/replacement_agent_continuity_2619.rs.",
+      "input_digest": "sha256:15e420c6b1fe318c00c6169be50add3d8627b45f81b38b46f6d8edef5780b3db"
     }
   ],
   "intents": {
@@ -1354,33 +1359,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for #2618/#2619 clean-clone continuity harness and docs/docs.json on v0.198.0.",
-          "reviewed_code_fingerprint": "71c2b65602e2899dd52998224796726fe424335edc58033b9de47588ded93198",
-          "reviewed_diff_fingerprint": "7cada3d4ada1ee3c30c09f532c6714fb64b39f79f2fee21de00998584ac309e9",
+          "reason": "Formatting-only fix in tests/replacement_agent_continuity_2619.rs; ARCHITECTURE.md remains current for #2618/#2619.",
+          "reviewed_code_fingerprint": "b81a486405f58935a8319d53f666b34595b7dade0aba53c8457ab13bd2ed8255",
+          "reviewed_diff_fingerprint": "d6ef473fb3fcf675f1e14ed331eee943756ca972f2fed64b5de0b9c175e10df2",
           "spec_material_hash": "aa2b77b0e396a64d99f3613e8d5e455ea8362958d34fd9b6d2285e975405a63b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for #2618 unified docs manifest and #2619 replacement-agent continuity contracts on v0.198.0.",
-          "reviewed_code_fingerprint": "71c2b65602e2899dd52998224796726fe424335edc58033b9de47588ded93198",
-          "reviewed_diff_fingerprint": "7cada3d4ada1ee3c30c09f532c6714fb64b39f79f2fee21de00998584ac309e9",
+          "reason": "Formatting-only fix in tests/replacement_agent_continuity_2619.rs; INTERFACES.md remains current for #2618/#2619.",
+          "reviewed_code_fingerprint": "b81a486405f58935a8319d53f666b34595b7dade0aba53c8457ab13bd2ed8255",
+          "reviewed_diff_fingerprint": "d6ef473fb3fcf675f1e14ed331eee943756ca972f2fed64b5de0b9c175e10df2",
           "spec_material_hash": "2a32beae82187bb7e2c02deb5cbb77a303c8f2f36b5ad54a1c2f6bd3bd5a3bc1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No new daemon, orchestrator, or runtime operation introduced.",
-          "reviewed_code_fingerprint": "71c2b65602e2899dd52998224796726fe424335edc58033b9de47588ded93198",
-          "reviewed_diff_fingerprint": "7cada3d4ada1ee3c30c09f532c6714fb64b39f79f2fee21de00998584ac309e9",
+          "reason": "Formatting-only fix; no operations surface change.",
+          "reviewed_code_fingerprint": "b81a486405f58935a8319d53f666b34595b7dade0aba53c8457ab13bd2ed8255",
+          "reviewed_diff_fingerprint": "d6ef473fb3fcf675f1e14ed331eee943756ca972f2fed64b5de0b9c175e10df2",
           "spec_material_hash": "ff72f21aa31a5a2d1fedda74d3fec582e2a3f95ccb0d0b3c286b4b19f0b61ad7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No runtime security surface weakened; #2619 verifies MemoriaRepoStore confinement, ambient-store refusal, and read-only worktree isolation.",
-          "reviewed_code_fingerprint": "71c2b65602e2899dd52998224796726fe424335edc58033b9de47588ded93198",
-          "reviewed_diff_fingerprint": "7cada3d4ada1ee3c30c09f532c6714fb64b39f79f2fee21de00998584ac309e9",
+          "reason": "Formatting-only fix; no security surface change.",
+          "reviewed_code_fingerprint": "b81a486405f58935a8319d53f666b34595b7dade0aba53c8457ab13bd2ed8255",
+          "reviewed_diff_fingerprint": "d6ef473fb3fcf675f1e14ed331eee943756ca972f2fed64b5de0b9c175e10df2",
           "spec_material_hash": "ca4944c4846867b6f64d8aab73f9ae2c8f2eb725813d4f2cf53a1f558266d0bb"
         }
       ],
@@ -1392,7 +1397,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797861912Z"
+      "updated_at": "1797863544Z"
     },
     "trajectory": {
       "active_boundaries": [
