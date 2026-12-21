@@ -1345,6 +1345,11 @@
       "id": "ckpt-fmt-cross_repo_recovery-rs",
       "summary": "Format src/decapod/core/cross_repo_recovery.rs with rustfmt.",
       "input_digest": "sha256:52e8d362012dd51f995346617c91aee1b3470ec792160c0e053e83b6be07004d"
+    },
+    {
+      "id": "ckpt-fmt-obligation_ledger-rs",
+      "summary": "Format src/decapod/core/obligation_ledger.rs with rustfmt.",
+      "input_digest": "sha256:139e401006a91bf7e180f4ace9d3c25e7230f4d3e99b38ca6f430e42641b88fb"
     }
   ],
   "intents": {

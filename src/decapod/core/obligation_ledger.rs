@@ -3655,7 +3655,9 @@ pub fn recover_obligations_paginated(
             );
             let next_act = match o.status {
                 DerivedObligationStatus::Stale => format!("revalidate:{}", o.obligation_id),
-                DerivedObligationStatus::HumanRequired => format!("escalate_human:{}", o.obligation_id),
+                DerivedObligationStatus::HumanRequired => {
+                    format!("escalate_human:{}", o.obligation_id)
+                }
                 DerivedObligationStatus::PendingAsync => format!("await_async:{}", o.obligation_id),
                 _ => format!("satisfy_with_proof:{}", o.obligation_id),
             };
@@ -3766,7 +3768,9 @@ pub fn recover_obligations_paginated(
             probe_cursor,
             incomplete_reasons.clone(),
         );
-        let probe_len = serde_json::to_vec(&probe).map(|v| v.len()).unwrap_or(usize::MAX);
+        let probe_len = serde_json::to_vec(&probe)
+            .map(|v| v.len())
+            .unwrap_or(usize::MAX);
         if probe_len <= budget || page_items.is_empty() {
             page_items = candidate_items;
             idx += 1;
@@ -3822,11 +3826,15 @@ pub fn admit_obligation_action(
     if !state.mandatory_constraints_established {
         denials.push("incomplete_recovery: mandatory constraints not established".to_string());
     }
-    if req.actor != state.custody_actor || req.expected_custody_generation != state.custody_generation
+    if req.actor != state.custody_actor
+        || req.expected_custody_generation != state.custody_generation
     {
         denials.push(format!(
             "stale_custody: caller '{}:gen{}' does not match live custody '{}:gen{}'",
-            req.actor, req.expected_custody_generation, state.custody_actor, state.custody_generation
+            req.actor,
+            req.expected_custody_generation,
+            state.custody_actor,
+            state.custody_generation
         ));
     }
     if req.expected_policy_digest != state.policy_digest {
