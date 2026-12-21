@@ -636,6 +636,7 @@ impl MemoriaRepoStore {
         })
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn append_frame_locked(
         &self,
         kind: DatagramKind,

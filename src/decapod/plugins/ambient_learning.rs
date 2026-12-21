@@ -698,7 +698,10 @@ pub fn admit_bound_promotion(
             .map_err(DecapodError::StorageError)
         },
     )?;
-    if actual_scope.trim().to_ascii_lowercase() != req.expected_scope.trim().to_ascii_lowercase() {
+    if !actual_scope
+        .trim()
+        .eq_ignore_ascii_case(req.expected_scope.trim())
+    {
         return Err(DecapodError::ValidationError(format!(
             "STALE_APPROVAL_SCOPE_DRIFT: approval bound to scope '{}' but entry scope is '{}'",
             req.expected_scope, actual_scope

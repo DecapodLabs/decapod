@@ -1232,6 +1232,11 @@
       "id": "chk_2608_2609_2610_reconciled",
       "summary": "Reconciled with origin/master (#2607), refreshed v0.196.4 specs, and re-bound all 4 canonical spec reviews.",
       "input_digest": "sha256:0226a88529611cf92df5fb4b526dd697f7b3e07e37d3f65662f99e114c048f49"
+    },
+    {
+      "id": "chk_2608_2609_2610_clippy_fix",
+      "summary": "Fixed 2 clippy lints (manual_ignore_case_cmp and too_many_arguments), refreshed specs, and re-bound all 4 canonical spec reviews.",
+      "input_digest": "sha256:9cf1b2892e2c338bb104b25ddcd8f90185fa6fbfd6f491f4d180433777aa8d4d"
     }
   ],
   "intents": {
@@ -1275,33 +1280,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled with origin/master (#2607) and documented acyclic embedded memoria_bridge, ambient_learning, and knowledge_outcome architecture.",
-          "reviewed_code_fingerprint": "a185115505b04184baa7f48d1acd0baaafa77b4237a02ef45f5da7a2c611baa5",
-          "reviewed_diff_fingerprint": "4a956c67c3179c5835be3d560548dca1f8ea5289de159e577c1eef1c6b228a17",
+          "reason": "Re-verified after clippy lint fixes in ambient_learning.rs and memoria_bridge.rs.",
+          "reviewed_code_fingerprint": "ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f",
+          "reviewed_diff_fingerprint": "c00ee2e3d46ad0de2925e765e9cded5cbdf3a5d41e2f01303b23672fd5d2d240",
           "spec_material_hash": "aadb1f91ee038961e6e48524ebd4db93227e0b62f21592f8e87e2eab19be5744"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled with origin/master (#2607) and documented public APIs, schemas, and fail-closed diagnostics for #2608/#2609/#2610.",
-          "reviewed_code_fingerprint": "a185115505b04184baa7f48d1acd0baaafa77b4237a02ef45f5da7a2c611baa5",
-          "reviewed_diff_fingerprint": "4a956c67c3179c5835be3d560548dca1f8ea5289de159e577c1eef1c6b228a17",
+          "reason": "Re-verified after clippy lint fixes; public APIs unchanged.",
+          "reviewed_code_fingerprint": "ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f",
+          "reviewed_diff_fingerprint": "c00ee2e3d46ad0de2925e765e9cded5cbdf3a5d41e2f01303b23672fd5d2d240",
           "spec_material_hash": "c614818a91b8d04c22bcd3eda79413f1a44f334d994e0fb0168cf4b5a699875d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No daemon, deployment, or operational runtime changes; legacy SQLite path remains intact and recoverable with verified rollback.",
-          "reviewed_code_fingerprint": "a185115505b04184baa7f48d1acd0baaafa77b4237a02ef45f5da7a2c611baa5",
-          "reviewed_diff_fingerprint": "4a956c67c3179c5835be3d560548dca1f8ea5289de159e577c1eef1c6b228a17",
+          "reason": "Re-verified after clippy lint fixes; no operational runtime changes.",
+          "reviewed_code_fingerprint": "ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f",
+          "reviewed_diff_fingerprint": "c00ee2e3d46ad0de2925e765e9cded5cbdf3a5d41e2f01303b23672fd5d2d240",
           "spec_material_hash": "463395e338a90437de4af17e8a9abf422f0288c2f75a5c7c6346cad0a2318fd5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserved all existing security invariants across merge with origin/master; fork isolation, personal-store blocking, secret rejection, non-authority of retrieved text, exact promotion binding, and live-work synthetic control blocking remain strictly bounded.",
-          "reviewed_code_fingerprint": "a185115505b04184baa7f48d1acd0baaafa77b4237a02ef45f5da7a2c611baa5",
-          "reviewed_diff_fingerprint": "4a956c67c3179c5835be3d560548dca1f8ea5289de159e577c1eef1c6b228a17",
+          "reason": "Re-verified after clippy lint fixes; all security invariants unchanged.",
+          "reviewed_code_fingerprint": "ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f",
+          "reviewed_diff_fingerprint": "c00ee2e3d46ad0de2925e765e9cded5cbdf3a5d41e2f01303b23672fd5d2d240",
           "spec_material_hash": "9873d8880f01cd9b5b89c073f5fc14e8a842c5cee45ec360b08b3e06395f1377"
         }
       ],
@@ -1313,7 +1318,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797817397Z"
+      "updated_at": "1797818769Z"
     },
     "trajectory": {
       "active_boundaries": [
