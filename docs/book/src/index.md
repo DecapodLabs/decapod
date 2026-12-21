@@ -81,7 +81,14 @@
 
 ## Quick install
 
-Install once with `cargo-binstall` (or build from source via `cargo install decapod --locked`) and initialize your repository:
+Install the native Homebrew binary and initialize your project on macOS or Linux.
+
+```sh
+brew install DecapodLabs/tap/decapod
+decapod init
+```
+
+Alternatively, install once with `cargo-binstall` (or build from source via `cargo install decapod --locked`) and initialize your repository:
 
 ```sh
 cargo binstall decapod && decapod init

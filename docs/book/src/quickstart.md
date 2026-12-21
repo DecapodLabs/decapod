@@ -10,7 +10,24 @@ Initialize Decapod's metacognitive governance kernel in your repo once, then let
 
 ## 1. Install the binary (Human)
 
-Choose either prebuilt binary installation or building from source:
+### Homebrew
+
+Install the native binary on Apple Silicon or Intel macOS, or on ARM64 or x86-64 Linux with glibc. The [Decapod Labs tap](https://github.com/DecapodLabs/homebrew-tap) uses stable GitHub Release archives produced by cargo-dist. Homebrew verifies the download before installation. No Rust toolchain or compilation is needed.
+
+```sh
+brew install DecapodLabs/tap/decapod
+command -v decapod
+decapod system version
+brew test DecapodLabs/tap/decapod
+```
+
+The test checks the installed version and initializes a disposable repository. Run `decapod init` in your own project when ready. If you have another installation, check `type -a decapod` to see which executable your shell selects.
+
+The tap checks stable releases hourly and waits for all four verified archives. To upgrade, run `brew update` and then `brew upgrade decapod`. Remove the executable with `brew uninstall decapod`. This leaves your project’s `.decapod/` directory intact.
+
+### Cargo
+
+Choose a prebuilt binary or build from source:
 
 ```bash
 # Fastest when cargo-binstall is installed (requires Rust/Cargo + cargo-binstall):

@@ -53,6 +53,7 @@
       "title": "Reference",
       "pages": [
         { "slug": "reference/config-toml", "title": "Config (config.toml)", "file": "reference/config-toml.md", "description": "Complete reference for .decapod/config.toml." },
+        { "slug": "reference/nix", "title": "Nix Packaging", "file": "reference/nix.md", "description": "Run or build Decapod with Nix and configure the binary cache." },
         { "slug": "reference/cli", "title": "CLI Reference", "file": "reference/cli.md", "description": "Command-line reference for the decapod binary." },
         { "slug": "reference/propodus", "title": "Darkmatter Boundary", "file": "reference/propodus.md", "description": "Boundary between Decapod Local and hosted Darkmatter coordination." },
         { "slug": "reference/cloud-projects", "title": "Managed Cloud Projects", "file": "reference/cloud-projects.md", "description": "Managing hosted Darkmatter cloud repositories." },

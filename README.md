@@ -39,7 +39,15 @@ That is the metacognitive loop: establish intent, do the work, check the result,
 
 ## Get started
 
-Run this inside your project:
+On Apple Silicon, Intel Macs and ARM64 or x86-64 Linux, install the native Homebrew binary without Rust or a local build. Run `init` inside your project.
+
+```sh
+brew install DecapodLabs/tap/decapod
+decapod system version
+decapod init
+```
+
+If you already use cargo-binstall, you can also run this inside your project:
 
 ```bash
 cargo binstall decapod && decapod init

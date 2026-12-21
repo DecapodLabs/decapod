@@ -1,3 +1,7 @@
+## Native Homebrew distribution
+
+The public install command is `brew install DecapodLabs/tap/decapod`. The formula checks `decapod system version` and runs `decapod init --headless` in a temporary directory. The quickstart in docs/book/src/quickstart.md covers upgrades, removal and executable discovery.
+
 ## Non-Weakening Host-Toolchain Path Refresh Contract (#2633)
 
 - **Autonomous missing-tool-path admission (`src/decapod/core/repository_profile.rs::verify_accepted_transition_mode`, `verify_kernel_reconcile_config`)**:
@@ -3674,7 +3678,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c8a2c945395b9e3d6e2889c41020750e38f822e845df99cb5773735e56b6ed61`
+- Repository signal fingerprint: `d10912d0f468a245c8a701113abbeefe8e964de81fb2da8d89bd338033218a89`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (368 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
