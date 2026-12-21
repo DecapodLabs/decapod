@@ -234,7 +234,7 @@ pub fn query_embedded_capsule_governed(
         selection: Some(context.selection),
     };
 
-    let capsule = capsule.with_recomputed_hash().map_err(|e| {
+    let mut capsule = capsule.with_recomputed_hash().map_err(|e| {
         error::DecapodError::ValidationError(format!("failed to canonicalize context capsule: {e}"))
     })?;
     if serde_json::to_vec_pretty(&capsule)
@@ -242,9 +242,31 @@ pub fn query_embedded_capsule_governed(
         .len()
         > docs::MAX_CONTEXT_ENVELOPE_BYTES
     {
-        return Err(error::DecapodError::ValidationError(
-            "CONTEXT_BUDGET_EXCEEDED: complete capsule exceeds 262144 bytes".into(),
-        ));
+        // Gracefully abstain on knowledge payload under tight serialized budgets (#2626),
+        // preserving conflicts and bounded omission counts rather than hard-crashing.
+        if let Some(ref mut k) = capsule.knowledge {
+            let omitted = k.records.len();
+            k.records.clear();
+            k.content_bytes = 0;
+            if omitted > 0 {
+                *k.excluded.entry("budget_truncated".into()).or_default() += omitted;
+            }
+            k.status = "abstained_tiny_budget".into();
+        }
+        capsule = capsule.with_recomputed_hash().map_err(|e| {
+            error::DecapodError::ValidationError(format!(
+                "failed to canonicalize abstained context capsule: {e}"
+            ))
+        })?;
+        if serde_json::to_vec_pretty(&capsule)
+            .map_err(|e| error::DecapodError::ValidationError(format!("context encoding: {e}")))?
+            .len()
+            > docs::MAX_CONTEXT_ENVELOPE_BYTES
+        {
+            return Err(error::DecapodError::ValidationError(
+                "CONTEXT_BUDGET_EXCEEDED: complete capsule exceeds 262144 bytes".into(),
+            ));
+        }
     }
     Ok(capsule)
 }

@@ -168,6 +168,20 @@
 - **Backup/restore parity verification (`src/decapod/core/storage_compaction.rs`)**:
   - Exports `BackupRestoreParityReport` and `verify_backup_restore_compaction_parity(source_store_root, restored_store_root)`, verifying read-only format compatibility, restored `PRAGMA integrity_check == "ok"`, zero `pragma_foreign_key_check` violations, byte-exact `logical_events_inventory` count and SHA-256 parity, exact `tasks` projection digest parity, identical `storage_components` / `storage_component_refs` inventories, and matching `storage.format_version`, `min_reader_version`, and `min_writer_version` metadata.
 
+## Repository-Owned Memoria Store, Standalone CLI, Ambient Learning, Epistemic Authority & Outcome Attribution Contracts (#2622, #2623, #2624, #2625, #2626, #2627)
+
+- **Repository-owned Memoria API (`src/decapod/plugins/memoria_bridge.rs`, schemas `decapod.memoria.repo-store.v2` & `decapod.knowledge-memoria-migration.v2`)**:
+  - Exports `resolve_project_memoria_root`, `validate_confined_memoria_path`, `validate_no_ambient_personal_store`, `canonical_repo_identity`, `RepoMemoriaStore::{open_project, open, open_at, init_idempotent, is_authoritative_for_repo, materialize_state, rebuild_index, write_entry_authoritative, append_event_authoritative, revoke_entry_authoritative, get_entry, search_entries, load_for_resolve_context, set_require_standalone_cli}`, `MemoriaCliAdapter::{resolve_and_verify, run_json, status, query_by_label, query_by_text, sync_entries_to_memoria_ref, read_external_memoria_advisory_records}`, `reconcile_branches`, `detect_predecessors`, `migrate_from_predecessors`, `migrate_idempotent`, `shadow_read_compare`, `cutover_to_memoria`, `activate_fresh_repo_memoria`, and `rollback_to_legacy_sqlite`.
+  - Fail-closed diagnostics: `MEMORIA_CHECKOUT_MISSING`, `MEMORIA_BARE_REPO_UNSUPPORTED`, `MEMORIA_PATH_ESCAPE_FORBIDDEN`, `MEMORIA_SYMLINK_FORBIDDEN`, `MEMORIA_NESTED_GIT_FORBIDDEN`, `AMBIENT_PERSONAL_STORE_FORBIDDEN`, `MEMORIA_FORK_ISOLATION_VIOLATION`, `MEMORIA_CLI_UNAVAILABLE`, `MEMORIA_CLI_UNTRUSTED_BINARY`, `MEMORIA_CLI_INCOMPATIBLE`, `MEMORIA_CLI_FAILED`, `MEMORIA_CLI_CORRUPT_OUTPUT`, `MEMORIA_STORE_CORRUPT`, `MEMORIA_PREDECESSOR_CORRUPT`, `MEMORIA_MIGRATION_DIVERGENT`, `SINGLE_WRITER_VIOLATION`, `VERSION_SKEW_DETECTED`, and `CUTOVER_BLOCKED_SHADOW_MISMATCH`.
+- **Entrypoint preservation contract (`src/decapod/core/entrypoint_integrity.rs`, `src/decapod/core/assets.rs`, `src/decapod/core/scaffold.rs`)**:
+  - Exports `USER_AUTHORED_START` (`"<!-- decapod-user-authored-start -->"`), `USER_AUTHORED_END` (`"<!-- decapod-user-authored-end -->"`), `split_managed_and_user_authored`, and `merge_managed_with_user_authored`.
+  - `DECAPOD_GITIGNORE_RULES` ignores `.decapod/memoria/.local`, `.decapod/memoria/.local/*`, and `.decapod/memoria/*.lock` while keeping canonical `.decapod/memoria/` tracked.
+- **Ambient learning, epistemic authority & outcome attribution contracts (`src/decapod/plugins/ambient_learning.rs`, `src/decapod/plugins/knowledge_outcome.rs`, `src/decapod/plugins/memoria_bridge.rs`)**:
+  - Exports `EpistemicClass` (8 classes), `KnowledgeSemanticMeta`, `AmbientResolveRequest`, `AmbientKnowledgePacket`, `AmbientKnowledgeItem`, `ReconsiderationFlag`, `DependencyStatus`, `BoundedOmissionDiagnostic`, `resolve_ambient_knowledge`, `resolve_orientation_knowledge`, `evaluate_dependency_graph`, `DurableLessonCapture`, `capture_durable_lesson`, `BoundPromotionRequest`, and `admit_bound_promotion` (`decapod.ambient-learning.v2`).
+  - Exports `KnowledgeStage` (7 stages), `ItemFeedbackPolarity`, `ItemStageObservation`, `record_item_stage_observation`, `load_item_stage_observations`, `summarize_item_attribution`, `ReplayArm`, `MatchedReplayRun`, `MatchedReplayReport`, and `evaluate_matched_replay` (`decapod.knowledge-outcome.v2`).
+- **Executable proof suites (`tests/memoria_repo_store_2622_2623.rs`, `tests/memoria_git_portability_2624.rs`, `tests/knowledge_memoria_migration_2608.rs`, `tests/ambient_learning_e2e_2625.rs`, `tests/epistemic_history_conflict_2626.rs`, `tests/outcome_attribution_replay_2627.rs`)**:
+  - Verifies real standalone `memoria` CLI (`memoria-ai`) interoperability with legacy SQLite `knowledge` table dropped, fail-closed CLI/store guards, full predecessor migration + crash-boundary restart + restricted-data isolation + rollback, Git portability + fresh offline clone index rebuild, two-agent divergent branch reconciliation, entrypoint user-edit preservation across repeated `init`/upgrade, cross-host A->B->C ambient continuity + dependency reconsideration + degraded modes, 8 epistemic classes + promotion firewall + 4 temporal axes + cycle-bounded dependency invalidation + pre-ranking auth/conflict under tiny budget & reversed insertion order, and 7-stage per-item attribution + matched-commit 3-arm replay.
+
 ## Cross-Host Governed Context Activation Reference Adapter & Matrix Contracts (#880)
 
 - **Reference adapter & matrix API (`src/decapod/core/host_activation.rs`)**:
@@ -3634,8 +3648,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6428c8b8e41743707b7d684a7a304001089609c20772ac2af0064827c3c9f592`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (370 files), `tests/` (364 files)
+- Repository signal fingerprint: `c844ff8252d6dcd7998951d32c8a66060dcecfb960f9b9a379d4460d1aca42dc`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (370 files), `tests/` (367 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

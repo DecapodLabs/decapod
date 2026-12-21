@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "12b5552b45b2ae8a27a9d06d4b8ef9e4c16a79e7",
+    "accepted_commit": "b74caf68cb233d95febb22c642da443c45081613",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -801,6 +801,80 @@
         "source_governance_blob": "dd27b54aa38e9211931a6b3d375fa8eb134f0dd4",
         "source_tree": "7a10608df3adc431c4c3be40f1bc6baafb304592"
       },
+      "history-recovery:46a7593ff17e2be210675b5ab0d6405eaa7aeb98": {
+        "actor": "antigravity-decapod-2622",
+        "assessment": {
+          "base_commit": "098f4cba9d657eb6f8a4987dcbf453cfc4410c65",
+          "disposition": "unproven_history",
+          "findings": [
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "18404931956f57fd7e4aa9b24e1350ef2be6717e",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 18404931956f57fd7e4aa9b24e1350ef2be6717e needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:251ad5958c03bb96d84acffb753f76ef672923cbf8feb0f88362719a11e4af21",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "7ad1f23104fd67d403ffa388e27862ed2f0103d4"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "c7ab066eb25e0eb5e764cf2afbf46a24e84ba374",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit c7ab066eb25e0eb5e764cf2afbf46a24e84ba374 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:251ad5958c03bb96d84acffb753f76ef672923cbf8feb0f88362719a11e4af21",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "7ad1f23104fd67d403ffa388e27862ed2f0103d4"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "315b47e3552114565eb20caf9a156ffb5900cd03",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 315b47e3552114565eb20caf9a156ffb5900cd03 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:ee163f07aa6167f710129b8549bceb702e5fd031b7775656deacf9a2c51067c4",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "14d0d21af4bbba76a475c6de76596c928613857d"
+            }
+          ],
+          "head_commit": "46a7593ff17e2be210675b5ab0d6405eaa7aeb98",
+          "history_proven": false,
+          "inspection_complete": true,
+          "publication_ready": false,
+          "schema": "decapod.checkpoint-history.v1",
+          "scope": "checkpoint_history",
+          "verified_commits": [
+            "dc3df18111d63298c12b3079b0432b1f6e74412a",
+            "b9200c8a3ca177717ca56416abe0aecbf36fd769",
+            "49fa194ba87745fc33c5b119e024aab6e6249974",
+            "63785b6edc77df4183e68f30455f49d155793c6c",
+            "9d996d76d8a35d0ec9cac5daee0237776e6cf1c9",
+            "a670ca707214055b1b1a9167e372f3b7c342084a",
+            "b227a0f13c5e749792504305217ebab815be3789",
+            "8e326a68dfcebba1dc5152600699a3fe268536f8",
+            "6edfc83f5ce96966e5f0809afc2bea421020e432",
+            "46a7593ff17e2be210675b5ab0d6405eaa7aeb98"
+          ]
+        },
+        "authority": "current_task_custody_only",
+        "destination_base": "b74caf68cb233d95febb22c642da443c45081613",
+        "destination_change": "change_01MABRG6ZB4KWYCZPCCCFQZHWB",
+        "exception_authorized": false,
+        "exception_identity_assurance": "none",
+        "historical_proof": "not_proven",
+        "history_proven": false,
+        "policy_permits_exceptional_admission": false,
+        "reason": "Reauthored reviewed #2622-#2627 changes onto clean origin/master branch because preserved source branch contained uncheckpointed merge commit 315b47e35",
+        "recovery": "reauthor_and_obtain_fresh_proof",
+        "schema": "decapod.history-recovery.v1",
+        "source_commit": "46a7593ff17e2be210675b5ab0d6405eaa7aeb98",
+        "source_governance_blob": "2e0f047dc9c3c3721233dab55767bafc657e0731",
+        "source_tree": "0905330dbe36bb00d073cc04784cf591162d0bd9"
+      },
       "history-recovery:97f56f7c946281b1cc6d3a310920de04ba0d0c27": {
         "actor": "codex-issue-iteration",
         "assessment": {
@@ -1187,80 +1261,33 @@
     }
   },
   "change": {
-    "id": "change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
-    "base_commit": "12b5552b45b2ae8a27a9d06d4b8ef9e4c16a79e7",
+    "id": "change_01MABRG6ZB4KWYCZPCCCFQZHWB",
+    "base_commit": "b74caf68cb233d95febb22c642da443c45081613",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2611-container-coverage": {
-      "statement": "Recovery checkpoint container coverage admits verified partial allowlist coverage when optional allowlisted containers are absent while failing closed on unallowlisted running containers, unconfined mounts, missing required containers, or zero running allowlisted containers.",
-      "falsifier": "Any test in recovery_checkpoint_2611_* fails or any unallowlisted/unconfined/missing-required/zero-running case returns checkpoint_admitted=true.",
+    "claim:repo-owned-memoria-2622-2627": {
+      "statement": "Repository-owned .decapod/memoria/ replaces legacy project knowledge across production plugins, resolve_context, standalone memoria CLI interop, ambient orientation/claim, 8 epistemic classes, 4 temporal axes, pre-ranking auth/conflict, and 7-stage per-item attribution (#2622-#2627)",
+      "falsifier": "Any failure in memoria_repo_store_2622_2623, memoria_git_portability_2624, knowledge_memoria_migration_2608, ambient_learning_e2e_2625, epistemic_history_conflict_2626, outcome_attribution_replay_2627, or decapod validate",
       "status": "supported",
       "proof_refs": [
-        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
-      ]
-    },
-    "claim-2616-pushed-work-recovery": {
-      "statement": "Daemonless pushed-work recovery reconciles claims, remote heads, base, open/merged PRs, and publication receipts without inferring readiness from push banners, compares exact full and substantive change sets across differing bases, never lets patch similarity authorize merge/close/delete, and resumes authorized publications idempotently with live head/base/PR recheck and scoped single-gate failure isolation.",
-      "falsifier": "Any test in pushed_work_2616_* fails, creates duplicate PRs, treats a push banner as readiness, or allows a single failed gate to block independent work.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
+        "tests/ambient_learning_e2e_2625.rs",
+        "tests/epistemic_history_conflict_2626.rs",
+        "tests/memoria_git_portability_2624.rs",
+        "tests/memoria_repo_store_2622_2623.rs",
+        "tests/outcome_attribution_replay_2627.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-2611-2616-v1",
-      "summary": "Implement #2611 recovery checkpoint container coverage and #2616 daemonless pushed-work recovery with regression tests and living specs",
-      "input_digest": "sha256:f5fa303ca1ad0b3706f9ca3218024914413ff2612a3bbd41140aa023b35c1356",
-      "proof_refs": [
-        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
-      ]
-    },
-    {
-      "id": "chk-2611-2616-merge-be8ca479",
-      "summary": "Reconcile origin/master (#2617), refresh specs, and rebind canonical spec reviews for #2611 and #2616",
-      "input_digest": "sha256:942c371fddab982efa7201c65e4beba01c84f9fe3f74be5cb7cacd130f560d63",
-      "proof_refs": [
-        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
-      ]
-    },
-    {
-      "id": "chk-2611-2616-rebind-reviews",
-      "summary": "Rebind canonical spec reviews against committed merge commit for #2611 and #2616",
-      "input_digest": "sha256:3fec126442126749c1d0df2e307ffb3abb16f69488ccfa552ff1e47793bbd0b6",
-      "proof_refs": [
-        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
-      ]
-    },
-    {
-      "id": "chk-2611-2616-merge-c7ab066e",
-      "summary": "Merge origin/master (#2620, v0.197.0 #2605), reconcile governance, and refresh specs",
-      "input_digest": "sha256:4c4937ce97068f07ba85e502b3f29279956178ec7471812f258dcea2f75c7261",
-      "proof_refs": [
-        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
-      ]
-    },
-    {
-      "id": "chk-2611-2616-rebind-v0197",
-      "summary": "Rebind all 4 canonical spec reviews against committed v0.197.0 merge tree for #2611 and #2616",
-      "input_digest": "sha256:dac27a654162601876a3e04c278741cb389044d06764805557567d924b0b82e6",
-      "proof_refs": [
-        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
-      ]
-    },
-    {
-      "id": "chk-2611-2616-v0197-projections",
-      "summary": "Refresh v0.197.0 release projections (.manifest.json, Dockerfile.decapod) and rebind canonical spec reviews",
-      "input_digest": "sha256:0e22678bb863b67dbc9a1e0d56f806042db5ecdd257507f18a0b6bc3ba4a823f",
-      "proof_refs": [
-        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
-      ]
+      "id": "cp-memoria-2622-2627",
+      "summary": "Clean single-commit repository-owned Memoria implementation (#2622-#2627) with LTAW cleanup, entrypoint preservation, refreshed 0.197.0 projections, and bound spec reviews",
+      "input_digest": "sha256:26c3d62c311d30187c1546da7010c6afc802db771475dd1f4e88e53cc96bd220"
     }
   ],
   "intents": {
-    "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ": {
+    "intent:change_01MABRG6ZB4KWYCZPCCCFQZHWB": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1270,14 +1297,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
+      "id": "intent:change_01MABRG6ZB4KWYCZPCCCFQZHWB",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement #2611 recovery checkpoint container coverage and #2616 pushed-work reconciliation\n\nImplement DecapodLabs/decapod#2611 (recovery checkpoint container coverage without relaxing fail-closed boundaries) and DecapodLabs/decapod#2616 (reconcile pushed work with no PR without duplicate publication).",
-      "refined_intent": "Implement #2611 recovery checkpoint container coverage and #2616 pushed-work reconciliation\n\nImplement DecapodLabs/decapod#2611 (recovery checkpoint container coverage without relaxing fail-closed boundaries) and DecapodLabs/decapod#2616 (reconcile pushed work with no PR without duplicate publication).",
+      "raw_intent": "Clean history-recovery PR branch for repository-owned Memoria (#2622-#2627)",
+      "refined_intent": "Clean history-recovery PR branch for repository-owned Memoria (#2622-#2627)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1290,7 +1317,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement #2611 recovery checkpoint container coverage and #2616 pushed-work reconciliation\n\nImplement DecapodLabs/decapod#2611 (recovery checkpoint container coverage without relaxing fail-closed boundaries) and DecapodLabs/decapod#2616 (reconcile pushed work with no PR without duplicate publication).",
+      "intent": "Clean history-recovery PR branch for repository-owned Memoria (#2622-#2627)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1300,58 +1327,70 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound canonical ARCHITECTURE spec review after v0.197.0 projection refresh (#2611, #2616).",
-          "reviewed_code_fingerprint": "6428c8b8e41743707b7d684a7a304001089609c20772ac2af0064827c3c9f592",
-          "reviewed_diff_fingerprint": "356f2f4397bf92d3d78b8440e79654f5f46715be3cddf5265c5cef46238288bc",
-          "spec_material_hash": "ff6430f77284efb3cb38bc94ee52bed6936ee38591cb2706c970bd729b711029"
+          "reason": "Updated with repository-owned .decapod/memoria/ architecture, LTAW deletions, standalone memoria CLI adapter, ambient learning pipeline, and per-item attribution (#2622-#2627)",
+          "reviewed_code_fingerprint": "c844ff8252d6dcd7998951d32c8a66060dcecfb960f9b9a379d4460d1aca42dc",
+          "reviewed_diff_fingerprint": "e040beefab82934933a1497e3ccd939f232c4d6104d6caeaac2e04a4439a5b43",
+          "spec_material_hash": "4784706aa30e4476a5df3cdf6df86bed55ea9227dae407d039964f81c3db8f5d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound canonical INTERFACES spec review after v0.197.0 projection refresh (#2611, #2616).",
-          "reviewed_code_fingerprint": "6428c8b8e41743707b7d684a7a304001089609c20772ac2af0064827c3c9f592",
-          "reviewed_diff_fingerprint": "356f2f4397bf92d3d78b8440e79654f5f46715be3cddf5265c5cef46238288bc",
-          "spec_material_hash": "df98dc2b7de9f3c335f4041203feb2c2cff8b56b6fee40ba26007d06882f1abe"
+          "reason": "Updated with .decapod/memoria/ APIs, entrypoint preservation contract, 8 epistemic classes, 4 temporal axes, and 7-stage outcome attribution interfaces (#2622-#2627)",
+          "reviewed_code_fingerprint": "c844ff8252d6dcd7998951d32c8a66060dcecfb960f9b9a379d4460d1aca42dc",
+          "reviewed_diff_fingerprint": "e040beefab82934933a1497e3ccd939f232c4d6104d6caeaac2e04a4439a5b43",
+          "spec_material_hash": "bb9366f94f64653cbbe3426c137244662a3873ebdba91b67abea14f25fecd0db"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound canonical OPERATIONS spec review after v0.197.0 projection refresh (#2611, #2616).",
-          "reviewed_code_fingerprint": "6428c8b8e41743707b7d684a7a304001089609c20772ac2af0064827c3c9f592",
-          "reviewed_diff_fingerprint": "356f2f4397bf92d3d78b8440e79654f5f46715be3cddf5265c5cef46238288bc",
+          "reason": "Existing operational runbooks remain accurate; predecessor migration/rollback, offline index rebuild, 3-way branch reconciliation, and degraded-mode recovery operate within existing daemonless operational guarantees",
+          "reviewed_code_fingerprint": "c844ff8252d6dcd7998951d32c8a66060dcecfb960f9b9a379d4460d1aca42dc",
+          "reviewed_diff_fingerprint": "e040beefab82934933a1497e3ccd939f232c4d6104d6caeaac2e04a4439a5b43",
           "spec_material_hash": "510db01931412d513e1ecf6be62c863f3638ccafc132038389b4d6e8e2543f99"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bound canonical SECURITY spec review after v0.197.0 projection refresh (#2611, #2616).",
-          "reviewed_code_fingerprint": "6428c8b8e41743707b7d684a7a304001089609c20772ac2af0064827c3c9f592",
-          "reviewed_diff_fingerprint": "356f2f4397bf92d3d78b8440e79654f5f46715be3cddf5265c5cef46238288bc",
+          "reason": "Existing security boundary invariants remain accurate; repository-owned .decapod/memoria/ confinement, symlink/escape/nested-git/ambient-store rejection, outside-checkout memoria binary verification, and pre-ranking auth filtering enforce them without relaxing any security contract",
+          "reviewed_code_fingerprint": "c844ff8252d6dcd7998951d32c8a66060dcecfb960f9b9a379d4460d1aca42dc",
+          "reviewed_diff_fingerprint": "e040beefab82934933a1497e3ccd939f232c4d6104d6caeaac2e04a4439a5b43",
           "spec_material_hash": "2e5db839c6d0c694581a4cdb6641c13457cdf9f44eb219e5017b9fc79e818f6d"
         }
       ],
       "state": "DRAFT",
       "stop_conditions": [],
-      "title": "Implement #2611 recovery checkpoint container coverage and #2616 pushed-work reconciliation",
+      "title": "Clean history-recovery PR branch for repository-owned Memoria (#2622-#2627)",
       "todo_ids": [
-        "feat_01mab69ctsa7a7nm"
+        "code_01mabr12r51r9yv7"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797831999Z"
+      "updated_at": "1797838982Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:3a68b6c0dad76dd9ce737e2372e7da693803ee4de8aa621f12aaba090b28b8af",
+      "artifact_hash": "sha256:b96a43046314e793fc9a09a6e41c0a78fc848e4dbd21a6252c9880f5449046db",
       "checks": [
         {
-          "name": "cargo_fmt_check",
+          "name": "assets_validation_contract_tests",
           "status": "passed"
         },
         {
-          "name": "cargo_test_2611_2616",
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "entrypoint_correctness",
+          "status": "passed"
+        },
+        {
+          "name": "memoria_2622_2627_suites",
+          "status": "passed"
+        },
+        {
+          "name": "substrate_integrity",
           "status": "passed"
         }
       ],
@@ -1360,20 +1399,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
+            "intent_id": "intent:change_01MABRG6ZB4KWYCZPCCCFQZHWB",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
+            "intent_id": "intent:change_01MABRG6ZB4KWYCZPCCCFQZHWB",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAB6ST0518FMSQ170KEJZHE5",
+            "detail": "trajectory:branch_01MABRG72PP2ZZG8M62GBESRPJ",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
+            "intent_id": "intent:change_01MABRG6ZB4KWYCZPCCCFQZHWB",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1382,24 +1421,40 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAB6ST0518FMSQ170KEJZHE5": {
+          "branch_01MABRG72PP2ZZG8M62GBESRPJ": {
             "evidence_only": true,
-            "id": "branch_01MAB6ST0518FMSQ170KEJZHE5",
-            "intent_id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
+            "id": "branch_01MABRG72PP2ZZG8M62GBESRPJ",
+            "intent_id": "intent:change_01MABRG6ZB4KWYCZPCCCFQZHWB",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/container_custody_proof.rs",
-                  "src/decapod/core/pushed_work_recovery.rs",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/core/mod.rs",
-                  "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
+                  "src/decapod/plugins/memoria_bridge.rs",
+                  "src/decapod/plugins/knowledge.rs",
+                  "src/decapod/plugins/ambient_learning.rs",
+                  "src/decapod/plugins/knowledge_outcome.rs",
+                  "src/decapod/core/assets.rs",
+                  "src/decapod/core/entrypoint_integrity.rs",
+                  "src/decapod/plugins/memoria_bridge.rs",
+                  "src/decapod/plugins/knowledge.rs",
+                  "src/decapod/plugins/ambient_learning.rs",
+                  "src/decapod/plugins/knowledge_outcome.rs",
+                  "src/decapod/core/assets.rs",
+                  "src/decapod/core/entrypoint_integrity.rs",
+                  "src/decapod/core/context_capsule.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/scaffold.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/lib.rs",
+                  "Verified all 6 Memoria/ambient/epistemic/attribution integration suites against real published memoria-ai v0.1.0 with legacy SQLite knowledge table dropped, plus fmt, assets, entrypoint_correctness, and substrate_integrity."
                 ],
                 "proof_refs": [
-                  "cargo_test_2611_2616",
-                  "cargo_fmt_check"
+                  "cargo_fmt",
+                  "assets_validation_contract_tests",
+                  "entrypoint_correctness",
+                  "substrate_integrity",
+                  "memoria_2622_2627_suites"
                 ],
                 "scope": [
                   "root"
@@ -1413,15 +1468,30 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
+      "evidence": [
+        "Verified all 6 Memoria/ambient/epistemic/attribution integration suites against real published memoria-ai v0.1.0 with legacy SQLite knowledge table dropped, plus fmt, assets, entrypoint_correctness, and substrate_integrity."
+      ],
+      "inspected_files": [
+        "src/decapod/core/assets.rs",
+        "src/decapod/core/entrypoint_integrity.rs",
+        "src/decapod/plugins/ambient_learning.rs",
+        "src/decapod/plugins/knowledge.rs",
+        "src/decapod/plugins/knowledge_outcome.rs",
+        "src/decapod/plugins/memoria_bridge.rs"
+      ],
+      "intent_id": "intent:change_01MABRG6ZB4KWYCZPCCCFQZHWB",
       "modified_files": [
-        "src/decapod/core/container_custody_proof.rs",
-        "src/decapod/core/mod.rs",
-        "src/decapod/core/pushed_work_recovery.rs",
-        "src/decapod/core/workspace.rs",
-        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
+        "src/decapod/core/assets.rs",
+        "src/decapod/core/context_capsule.rs",
+        "src/decapod/core/entrypoint_integrity.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/scaffold.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/ambient_learning.rs",
+        "src/decapod/plugins/knowledge.rs",
+        "src/decapod/plugins/knowledge_outcome.rs",
+        "src/decapod/plugins/memoria_bridge.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1429,10 +1499,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAB6ST0518FMSQ170KEJZHE5",
+      "run_id": "branch_01MABRG72PP2ZZG8M62GBESRPJ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01mab69ctsa7a7nm",
+      "task_id": "code_01mabr12r51r9yv7",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

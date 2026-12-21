@@ -42,6 +42,8 @@ pub struct OrientationPacket {
     pub delivery_endpoint: Option<crate::core::professional_defaults::ResolvedDeliveryContract>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub security: Option<crate::core::action_admission::SecurityOrientationSummary>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub knowledge: Option<crate::plugins::ambient_learning::AmbientKnowledgePacket>,
 }
 
 /// The plan context agents must see before selecting an implementation path.

@@ -1474,6 +1474,9 @@ pub const DECAPOD_GITIGNORE_RULES: &[&str] = &[
     ".decapod/.stfolder",
     ".decapod/workspaces",
     ".decapod/managed/*",
+    ".decapod/memoria/.local",
+    ".decapod/memoria/.local/*",
+    ".decapod/memoria/*.lock",
     "!.decapod/data/",
     "!.decapod/managed/",
     "!.decapod/managed/Dockerfile.decapod",
@@ -1773,6 +1776,12 @@ pub fn scaffold_project_entrypoints(
         eprintln!("warning: Failed to create .decapod/data directory: {e}");
     }
 
+    // Idempotently initialize repository-owned Memoria under `<repo>/.decapod/memoria/`
+    // when scaffolding inside a Git working tree (#2622).
+    if !opts.dry_run {
+        let _ = crate::plugins::memoria_bridge::RepoMemoriaStore::init_idempotent(&opts.target_dir);
+    }
+
     // Ensure Decapod-managed ignore/allowlist rules are present in the user's .gitignore.
     if !opts.dry_run {
         if let Err(e) = remove_deprecated_gitignore_entries(&opts.target_dir) {
@@ -1806,8 +1815,16 @@ pub fn scaffold_project_entrypoints(
     let mut ep_unchanged = 0usize;
     let mut ep_preserved = 0usize;
     for file in files_to_generate {
-        let content =
+        let rendered =
             assets::get_template(file).unwrap_or_else(|| panic!("Missing template: {file}"));
+        let dest_path = opts.target_dir.join(file);
+        let content = if let Ok(existing) = fs::read_to_string(&dest_path) {
+            crate::core::entrypoint_integrity::merge_managed_with_user_authored(
+                &rendered, &existing,
+            )
+        } else {
+            rendered
+        };
         match try_write_file(opts, file, &content) {
             FileAction::Created => ep_created += 1,
             FileAction::Unchanged => ep_unchanged += 1,

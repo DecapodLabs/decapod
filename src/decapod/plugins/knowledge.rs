@@ -480,7 +480,8 @@ pub fn resolve_context(
             }
         };
     }
-    if !knowledge_db_path(&store.root).is_file() {
+    let repo_memoria = authoritative_repo_memoria(store, Some(repo_root))?;
+    if repo_memoria.is_none() && !knowledge_db_path(&store.root).is_file() {
         packet.status = "store_uninitialized".into();
         return Ok(packet);
     }
@@ -529,78 +530,159 @@ pub fn resolve_context(
             current = parent;
         }
     }
-    let (
-        entries,
-        historical_entries,
-        typed_available,
-        knowledge_available,
-        event_projections,
-    ) = DbBroker::new(&store.root).with_conn(
-        &knowledge_db_path(&store.root),
-        "decapod",
-        None,
-        "knowledge.context",
-        |conn| {
-            let table_exists = |name: &str| {
-                conn.query_row(
-                    "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?1",
-                    [name],
-                    |row| row.get::<_, i64>(0),
-                )
-                .map(|count| count == 1)
-            };
-            let typed_available = table_exists("nodes")?;
-            let projections = if table_exists("events")? {
-                read_knowledge_event_projections_on_conn(conn)?
-            } else {
-                KnowledgeEventProjections::default()
-            };
-            if !table_exists("knowledge")? {
-                return Ok((
-                    Vec::new(),
-                    Vec::new(),
-                    typed_available,
-                    false,
-                    projections,
-                ));
+    let (entries, historical_entries, typed_available, knowledge_available, event_projections) =
+        if let Some(ref memoria) = repo_memoria {
+            let mat = memoria.load_for_resolve_context(query)?;
+            let mut active_entries = Vec::new();
+            let mut deprecated_entries = Vec::new();
+            for rec in mat.entries.values() {
+                if !scopes.contains(&rec.scope) {
+                    continue;
+                }
+                let effective_status = if mat.revoked_ids.contains_key(&rec.id) {
+                    "deprecated"
+                } else {
+                    rec.status.as_str()
+                };
+                let mut entry = rec.to_knowledge_entry();
+                entry.status = effective_status.to_string();
+                match effective_status {
+                    "active" | "disputed" => active_entries.push((entry, rec.scope.clone())),
+                    "deprecated" => deprecated_entries.push((entry, rec.scope.clone())),
+                    _ => {}
+                }
             }
-            let placeholders = (1..=scopes.len())
-                .map(|i| format!("?{i}"))
-                .collect::<Vec<_>>()
-                .join(",");
-            let sql = format!(
-                "SELECT id, title, content, provenance, claim_id, created_at, updated_at,
-            status, merge_key, ttl_policy, expires_ts, supersedes_id, scope FROM knowledge
-            WHERE scope IN ({placeholders}) AND status IN ('active', 'disputed') ORDER BY id LIMIT 257"
-            );
-            let mut statement = conn.prepare(&sql)?;
-            let rows = statement.query_map(
-                crate::core::db::params_from_iter(scopes.iter()),
-                |row| Ok((entry_from_row(row)?, row.get::<_, String>(12)?)),
-            )?;
-            let active_entries = rows.collect::<crate::core::db::Result<Vec<_>>>()?;
+            active_entries.sort_by(|a, b| a.0.id.cmp(&b.0.id));
+            active_entries.truncate(257);
+            deprecated_entries.sort_by(|a, b| a.0.id.cmp(&b.0.id));
+            deprecated_entries.truncate(128);
 
-            let hist_sql = format!(
-                "SELECT id, title, content, provenance, claim_id, created_at, updated_at,
-            status, merge_key, ttl_policy, expires_ts, supersedes_id, scope FROM knowledge
-            WHERE scope IN ({placeholders}) AND status = 'deprecated' ORDER BY id LIMIT 128"
-            );
-            let mut hist_stmt = conn.prepare(&hist_sql)?;
-            let hist_rows = hist_stmt.query_map(
-                crate::core::db::params_from_iter(scopes.iter()),
-                |row| Ok((entry_from_row(row)?, row.get::<_, String>(12)?)),
-            )?;
-            let deprecated_entries = hist_rows.collect::<crate::core::db::Result<Vec<_>>>()?;
+            let mut projections = KnowledgeEventProjections::default();
+            for (idx, ev) in mat.events.iter().enumerate() {
+                let seq = (idx as u64) + 1;
+                let effective_type = if ev.event_type.is_empty() {
+                    ev.payload
+                        .get("event_type")
+                        .and_then(serde_json::Value::as_str)
+                        .unwrap_or("")
+                } else {
+                    ev.event_type.as_str()
+                };
+                apply_knowledge_event_to_projections(
+                    &mut projections,
+                    seq,
+                    &ev.event_id,
+                    &ev.ts,
+                    effective_type,
+                    &ev.payload,
+                );
+            }
+            for (eid, (rev_at, _, _, _)) in &mat.revoked_ids {
+                projections
+                    .decision_revocations
+                    .entry(eid.clone())
+                    .or_insert_with(|| DecisionRevocationMeta {
+                        decision_revoked_at: rev_at.clone(),
+                    });
+            }
 
-            Ok((
+            let typed_available = if knowledge_db_path(&store.root).is_file() {
+                DbBroker::new(&store.root)
+                .with_conn(
+                    &knowledge_db_path(&store.root),
+                    "decapod",
+                    None,
+                    "knowledge.typed_nodes_check",
+                    |conn| {
+                        conn.query_row(
+                            "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='nodes'",
+                            [],
+                            |row| row.get::<_, i64>(0),
+                        )
+                        .map(|count| count == 1)
+                        .map_err(Into::into)
+                    },
+                )
+                .unwrap_or(false)
+            } else {
+                false
+            };
+
+            (
                 active_entries,
                 deprecated_entries,
                 typed_available,
                 true,
                 projections,
-            ))
-        },
-    )?;
+            )
+        } else {
+            DbBroker::new(&store.root).with_conn(
+            &knowledge_db_path(&store.root),
+            "decapod",
+            None,
+            "knowledge.context",
+            |conn| {
+                let table_exists = |name: &str| {
+                    conn.query_row(
+                        "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?1",
+                        [name],
+                        |row| row.get::<_, i64>(0),
+                    )
+                    .map(|count| count == 1)
+                };
+                let typed_available = table_exists("nodes")?;
+                let projections = if table_exists("events")? {
+                    read_knowledge_event_projections_on_conn(conn)?
+                } else {
+                    KnowledgeEventProjections::default()
+                };
+                if !table_exists("knowledge")? {
+                    return Ok((
+                        Vec::new(),
+                        Vec::new(),
+                        typed_available,
+                        false,
+                        projections,
+                    ));
+                }
+                let placeholders = (1..=scopes.len())
+                    .map(|i| format!("?{i}"))
+                    .collect::<Vec<_>>()
+                    .join(",");
+                let sql = format!(
+                    "SELECT id, title, content, provenance, claim_id, created_at, updated_at,
+                status, merge_key, ttl_policy, expires_ts, supersedes_id, scope FROM knowledge
+                WHERE scope IN ({placeholders}) AND status IN ('active', 'disputed') ORDER BY id LIMIT 257"
+                );
+                let mut statement = conn.prepare(&sql)?;
+                let rows = statement.query_map(
+                    crate::core::db::params_from_iter(scopes.iter()),
+                    |row| Ok((entry_from_row(row)?, row.get::<_, String>(12)?)),
+                )?;
+                let active_entries = rows.collect::<crate::core::db::Result<Vec<_>>>()?;
+
+                let hist_sql = format!(
+                    "SELECT id, title, content, provenance, claim_id, created_at, updated_at,
+                status, merge_key, ttl_policy, expires_ts, supersedes_id, scope FROM knowledge
+                WHERE scope IN ({placeholders}) AND status = 'deprecated' ORDER BY id LIMIT 128"
+                );
+                let mut hist_stmt = conn.prepare(&hist_sql)?;
+                let hist_rows = hist_stmt.query_map(
+                    crate::core::db::params_from_iter(scopes.iter()),
+                    |row| Ok((entry_from_row(row)?, row.get::<_, String>(12)?)),
+                )?;
+                let deprecated_entries = hist_rows.collect::<crate::core::db::Result<Vec<_>>>()?;
+
+                Ok((
+                    active_entries,
+                    deprecated_entries,
+                    typed_available,
+                    true,
+                    projections,
+                ))
+            },
+        )?
+        };
     if !knowledge_available {
         packet
             .excluded
@@ -1854,6 +1936,134 @@ fn apply_retrieval_feedback_event(
     }
 }
 
+fn authoritative_repo_memoria(
+    store: &Store,
+    repo_root: Option<&Path>,
+) -> Result<Option<crate::plugins::memoria_bridge::RepoMemoriaStore>, error::DecapodError> {
+    let resolved_root = repo_root
+        .map(Path::to_path_buf)
+        .or_else(|| crate::plugins::memoria_bridge::repo_root_from_store(store));
+    let Some(root) = resolved_root else {
+        return Ok(None);
+    };
+    if !crate::plugins::memoria_bridge::RepoMemoriaStore::is_authoritative_for_repo(&root)? {
+        return Ok(None);
+    }
+    let memoria_dir = root.join(".decapod").join("memoria");
+    let repo_store =
+        crate::plugins::memoria_bridge::RepoMemoriaStore::open_at(&root, &memoria_dir)?;
+    Ok(Some(repo_store))
+}
+
+fn apply_knowledge_event_to_projections(
+    out: &mut KnowledgeEventProjections,
+    seq: u64,
+    event_id: &str,
+    ts: &str,
+    effective_type: &str,
+    val: &serde_json::Value,
+) {
+    if effective_type == "knowledge.write_attestation" {
+        if let (Some(entry_id), Some(prov), Some(sha)) = (
+            val.get("entry_id").and_then(serde_json::Value::as_str),
+            val.get("provenance").and_then(serde_json::Value::as_str),
+            val.get("observed_source_sha256")
+                .and_then(serde_json::Value::as_str),
+        ) {
+            if sha != "unavailable" {
+                out.attestations
+                    .entry(entry_id.to_string())
+                    .or_default()
+                    .insert(prov.to_string(), sha.to_string());
+            }
+            out.attestation_meta.insert(
+                entry_id.to_string(),
+                WriteAttestationMeta {
+                    seq,
+                    event_id: event_id.to_string(),
+                    observed_at: ts.to_string(),
+                    observed_source_sha256: (sha != "unavailable").then(|| sha.to_string()),
+                },
+            );
+        }
+        return;
+    }
+    if effective_type == "knowledge.temporal_assertion" {
+        if let Some(entry_id) = val.get("entry_id").and_then(serde_json::Value::as_str) {
+            let claim_evolution = val
+                .get("claim_evolution")
+                .and_then(serde_json::Value::as_str)
+                .map(|s| parse_claim_evolution(Some(s), false));
+            out.temporal_assertions.insert(
+                entry_id.to_string(),
+                TemporalAssertionMeta {
+                    seq,
+                    event_id: event_id.to_string(),
+                    event_time: val
+                        .get("event_time")
+                        .and_then(serde_json::Value::as_str)
+                        .map(str::to_string),
+                    observed_at: val
+                        .get("observed_at")
+                        .and_then(serde_json::Value::as_str)
+                        .map(str::to_string),
+                    source_revision: val
+                        .get("source_revision")
+                        .and_then(serde_json::Value::as_str)
+                        .map(str::to_string),
+                    decision_effective_at: val
+                        .get("decision_effective_at")
+                        .and_then(serde_json::Value::as_str)
+                        .map(str::to_string),
+                    decision_revoked_at: val
+                        .get("decision_revoked_at")
+                        .and_then(serde_json::Value::as_str)
+                        .map(str::to_string),
+                    repository: val
+                        .get("repository")
+                        .and_then(serde_json::Value::as_str)
+                        .map(str::to_string),
+                    task_revision: val.get("task_revision").and_then(serde_json::Value::as_i64),
+                    custody_generation: val
+                        .get("custody_generation")
+                        .and_then(serde_json::Value::as_i64),
+                    claim_evolution,
+                    claim_identity: val
+                        .get("claim_identity")
+                        .and_then(serde_json::Value::as_str)
+                        .map(str::to_string),
+                    actor_trust: val
+                        .get("actor_trust")
+                        .and_then(serde_json::Value::as_str)
+                        .map(str::to_string),
+                },
+            );
+        }
+        return;
+    }
+    if effective_type == "knowledge.decision_revoked" {
+        if let (Some(entry_id), Some(revoked_at)) = (
+            val.get("entry_id").and_then(serde_json::Value::as_str),
+            val.get("decision_revoked_at")
+                .and_then(serde_json::Value::as_str),
+        ) {
+            out.decision_revocations.insert(
+                entry_id.to_string(),
+                DecisionRevocationMeta {
+                    decision_revoked_at: revoked_at.to_string(),
+                },
+            );
+        }
+        return;
+    }
+    apply_retrieval_feedback_event(
+        effective_type,
+        val,
+        &mut out.feedback,
+        &mut out.unattributed_feedback,
+    );
+}
+
 fn read_knowledge_event_projections_on_conn(
     conn: &crate::core::db::Connection,
 ) -> Result<KnowledgeEventProjections, error::DecapodError> {
@@ -1908,106 +2118,13 @@ fn read_knowledge_event_projections_on_conn(
             } else {
                 ev_type.as_str()
             };
-            if effective_type == "knowledge.write_attestation" {
-                if let (Some(entry_id), Some(prov), Some(sha)) = (
-                    val.get("entry_id").and_then(serde_json::Value::as_str),
-                    val.get("provenance").and_then(serde_json::Value::as_str),
-                    val.get("observed_source_sha256")
-                        .and_then(serde_json::Value::as_str),
-                ) {
-                    if sha != "unavailable" {
-                        out.attestations
-                            .entry(entry_id.to_string())
-                            .or_default()
-                            .insert(prov.to_string(), sha.to_string());
-                    }
-                    out.attestation_meta.insert(
-                        entry_id.to_string(),
-                        WriteAttestationMeta {
-                            seq,
-                            event_id: event_id.clone(),
-                            observed_at: ts.clone(),
-                            observed_source_sha256: (sha != "unavailable").then(|| sha.to_string()),
-                        },
-                    );
-                }
-                continue;
-            }
-            if effective_type == "knowledge.temporal_assertion" {
-                if let Some(entry_id) = val.get("entry_id").and_then(serde_json::Value::as_str) {
-                    let claim_evolution = val
-                        .get("claim_evolution")
-                        .and_then(serde_json::Value::as_str)
-                        .map(|s| parse_claim_evolution(Some(s), false));
-                    out.temporal_assertions.insert(
-                        entry_id.to_string(),
-                        TemporalAssertionMeta {
-                            seq,
-                            event_id: event_id.clone(),
-                            event_time: val
-                                .get("event_time")
-                                .and_then(serde_json::Value::as_str)
-                                .map(str::to_string),
-                            observed_at: val
-                                .get("observed_at")
-                                .and_then(serde_json::Value::as_str)
-                                .map(str::to_string),
-                            source_revision: val
-                                .get("source_revision")
-                                .and_then(serde_json::Value::as_str)
-                                .map(str::to_string),
-                            decision_effective_at: val
-                                .get("decision_effective_at")
-                                .and_then(serde_json::Value::as_str)
-                                .map(str::to_string),
-                            decision_revoked_at: val
-                                .get("decision_revoked_at")
-                                .and_then(serde_json::Value::as_str)
-                                .map(str::to_string),
-                            repository: val
-                                .get("repository")
-                                .and_then(serde_json::Value::as_str)
-                                .map(str::to_string),
-                            task_revision: val
-                                .get("task_revision")
-                                .and_then(serde_json::Value::as_i64),
-                            custody_generation: val
-                                .get("custody_generation")
-                                .and_then(serde_json::Value::as_i64),
-                            claim_evolution,
-                            claim_identity: val
-                                .get("claim_identity")
-                                .and_then(serde_json::Value::as_str)
-                                .map(str::to_string),
-                            actor_trust: val
-                                .get("actor_trust")
-                                .and_then(serde_json::Value::as_str)
-                                .map(str::to_string),
-                        },
-                    );
-                }
-                continue;
-            }
-            if effective_type == "knowledge.decision_revoked" {
-                if let (Some(entry_id), Some(revoked_at)) = (
-                    val.get("entry_id").and_then(serde_json::Value::as_str),
-                    val.get("decision_revoked_at")
-                        .and_then(serde_json::Value::as_str),
-                ) {
-                    out.decision_revocations.insert(
-                        entry_id.to_string(),
-                        DecisionRevocationMeta {
-                            decision_revoked_at: revoked_at.to_string(),
-                        },
-                    );
-                }
-                continue;
-            }
-            apply_retrieval_feedback_event(
+            apply_knowledge_event_to_projections(
+                &mut out,
+                seq,
+                &event_id,
+                &ts,
                 effective_type,
                 &val,
-                &mut out.feedback,
-                &mut out.unattributed_feedback,
             );
         }
     }
@@ -2039,6 +2156,68 @@ pub fn record_temporal_metadata(
     }
     let event_id = crate::core::ulid::new_ulid();
     let now = now_iso();
+    if let Some(memoria) = authoritative_repo_memoria(store, None)? {
+        if memoria.get_entry(entry_id)?.is_none() {
+            return Err(error::DecapodError::NotFound(format!(
+                "knowledge entry '{entry_id}' not found"
+            )));
+        }
+        let mut payload = serde_json::json!({
+            "event_id": event_id,
+            "ts": now,
+            "event_type": "knowledge.temporal_assertion",
+            "actor": actor,
+            "entry_id": entry_id,
+        });
+        if let Some(obj) = payload.as_object_mut() {
+            if let Some(ref v) = metadata.event_time {
+                obj.insert("event_time".into(), serde_json::json!(v));
+            }
+            if let Some(ref v) = metadata.observed_at {
+                obj.insert("observed_at".into(), serde_json::json!(v));
+            }
+            if let Some(ref v) = metadata.source_revision {
+                obj.insert("source_revision".into(), serde_json::json!(v));
+            }
+            if let Some(ref v) = metadata.decision_effective_at {
+                obj.insert("decision_effective_at".into(), serde_json::json!(v));
+            }
+            if let Some(ref v) = metadata.decision_revoked_at {
+                obj.insert("decision_revoked_at".into(), serde_json::json!(v));
+            }
+            if let Some(ref v) = metadata.repository {
+                obj.insert("repository".into(), serde_json::json!(v));
+            }
+            if let Some(v) = metadata.task_revision {
+                obj.insert("task_revision".into(), serde_json::json!(v));
+            }
+            if let Some(v) = metadata.custody_generation {
+                obj.insert("custody_generation".into(), serde_json::json!(v));
+            }
+            if let Some(v) = metadata.claim_evolution {
+                obj.insert("claim_evolution".into(), serde_json::json!(v));
+            }
+            if let Some(ref v) = metadata.claim_identity {
+                obj.insert("claim_identity".into(), serde_json::json!(v));
+            }
+            if let Some(ref v) = metadata.actor_trust {
+                obj.insert("actor_trust".into(), serde_json::json!(v));
+            }
+        }
+        memoria.append_event_authoritative(
+            crate::plugins::memoria_bridge::MemoriaKnowledgeEvent {
+                event_id: event_id.clone(),
+                ts: now,
+                event_type: "knowledge.temporal_assertion".into(),
+                actor: actor.to_string(),
+                subject_kind: Some("knowledge".into()),
+                subject_id: Some(entry_id.to_string()),
+                payload,
+                post_cutover_write: true,
+            },
+        )?;
+        return Ok(event_id);
+    }
     let broker = DbBroker::new(&store.root);
     let db_path = knowledge_db_path(&store.root);
     broker.with_transaction(
@@ -2125,6 +2304,19 @@ pub fn revoke_knowledge_decision(
         None => now.clone(),
     };
     let event_id = crate::core::ulid::new_ulid();
+    if let Some(memoria) = authoritative_repo_memoria(store, None)? {
+        let existing = memoria.get_entry(entry_id)?.ok_or_else(|| {
+            error::DecapodError::NotFound(format!("knowledge entry '{entry_id}' not found"))
+        })?;
+        if !matches!(existing.status.as_str(), "active" | "disputed") {
+            return Err(error::DecapodError::ValidationError(format!(
+                "cannot revoke knowledge entry '{entry_id}' with status '{}'",
+                existing.status
+            )));
+        }
+        memoria.revoke_entry_authoritative(entry_id, actor, reason, &effective_revoked_at)?;
+        return Ok(event_id);
+    }
     let broker = DbBroker::new(&store.root);
     let db_path = knowledge_db_path(&store.root);
     broker.with_transaction(
@@ -2293,20 +2485,34 @@ pub fn add_attested_knowledge(
         "unavailable".to_string()
     };
     let content_sha256 = format!("sha256:{:x}", Sha256::digest(args.content.as_bytes()));
-    events::append(
-        &store.root,
-        events::KNOWLEDGE,
-        &serde_json::json!({
-            "event_id": crate::core::ulid::new_ulid(),
-            "ts": now_iso(),
-            "event_type": "knowledge.write_attestation",
-            "entry_id": result.id,
-            "scope": scope,
-            "provenance": args.provenance,
-            "content_sha256": content_sha256,
-            "observed_source_sha256": observed_source_sha256,
-        }),
-    )?;
+    let att_event_id = crate::core::ulid::new_ulid();
+    let att_ts = now_iso();
+    let att_payload = serde_json::json!({
+        "event_id": att_event_id,
+        "ts": att_ts,
+        "event_type": "knowledge.write_attestation",
+        "entry_id": result.id,
+        "scope": scope,
+        "provenance": args.provenance,
+        "content_sha256": content_sha256,
+        "observed_source_sha256": observed_source_sha256,
+    });
+    if let Some(memoria) = authoritative_repo_memoria(store, Some(repo_root))? {
+        memoria.append_event_authoritative(
+            crate::plugins::memoria_bridge::MemoriaKnowledgeEvent {
+                event_id: att_event_id,
+                ts: att_ts,
+                event_type: "knowledge.write_attestation".into(),
+                actor: "decapod".into(),
+                subject_kind: Some("knowledge".into()),
+                subject_id: Some(result.id.clone()),
+                payload: att_payload,
+                post_cutover_write: true,
+            },
+        )?;
+    } else {
+        events::append(&store.root, events::KNOWLEDGE, &att_payload)?;
+    }
     Ok(result)
 }
 
@@ -2507,6 +2713,92 @@ fn add_scoped_knowledge_inner(
 
     if let Some(expires_ts) = args.expires_ts {
         parse_epoch_z(expires_ts)?;
+    }
+
+    if let Some(memoria) = authoritative_repo_memoria(store, None)? {
+        let now = now_iso();
+        let mat = memoria.materialize_state()?;
+        let mut superseded_ids = Vec::new();
+        let mut action = "inserted".to_string();
+
+        if let Some(expected_id) = expected_supersedes_id
+            && !mat.entries.contains_key(expected_id)
+        {
+            return Err(error::DecapodError::ValidationError(format!(
+                "EXPECTED_SUPERSEDES_NOT_FOUND: expected entry '{expected_id}' not found"
+            )));
+        }
+
+        if let Some(target_id) = supersedes_target {
+            let mut target = mat.entries.get(target_id).cloned().ok_or_else(|| {
+                error::DecapodError::NotFound(format!("knowledge entry '{target_id}' not found"))
+            })?;
+            target.status = "superseded".to_string();
+            target.updated_at = Some(now.clone());
+            memoria.write_entry_authoritative(target, None)?;
+            superseded_ids.push(target_id.to_string());
+            action = "superseded".to_string();
+        }
+
+        if let Some(existing) = mat.entries.get(args.id) {
+            match args.conflict_policy {
+                KnowledgeConflictPolicy::Reject => {
+                    return Err(error::DecapodError::ValidationError(format!(
+                        "knowledge entry '{}' already exists",
+                        args.id
+                    )));
+                }
+                KnowledgeConflictPolicy::Merge | KnowledgeConflictPolicy::Supersede => {
+                    let ev_id = crate::core::ulid::new_ulid();
+                    memoria.append_event_authoritative(
+                        crate::plugins::memoria_bridge::MemoriaKnowledgeEvent {
+                            event_id: ev_id.clone(),
+                            ts: now.clone(),
+                            event_type: "knowledge.before_correction".into(),
+                            actor: "decapod".into(),
+                            subject_kind: Some("knowledge".into()),
+                            subject_id: Some(existing.id.clone()),
+                            payload: serde_json::json!({
+                                "event_id": ev_id,
+                                "ts": now,
+                                "event_type": "knowledge.before_correction",
+                                "entry": existing.to_knowledge_entry(),
+                            }),
+                            post_cutover_write: true,
+                        },
+                    )?;
+                    action = "merged".to_string();
+                }
+            }
+        }
+
+        let mut rec = crate::plugins::memoria_bridge::MemoriaKnowledgeRecord {
+            id: args.id.to_string(),
+            title: args.title.to_string(),
+            content: args.content.to_string(),
+            provenance: args.provenance.to_string(),
+            claim_id: args.claim_id.map(str::to_string),
+            tags: String::new(),
+            created_at: now.clone(),
+            updated_at: Some(now),
+            dir_path: ".decapod/memoria".to_string(),
+            scope: scope.to_string(),
+            status: args.status.to_string(),
+            merge_key: args.merge_key.unwrap_or("").to_string(),
+            supersedes_id: supersedes_target.map(str::to_string),
+            ttl_policy: args.ttl_policy.to_string(),
+            expires_ts: args.expires_ts.map(str::to_string),
+            post_cutover_write: true,
+            restricted: false,
+            semantic: None,
+        };
+        rec.restricted = rec.is_restricted_for_git();
+        memoria.write_entry_authoritative(rec, None)?;
+        return Ok(AddKnowledgeResult {
+            id: args.id.to_string(),
+            action,
+            superseded_ids,
+        });
     }
 
     if is_procedural_entry_id(args.id) {
@@ -2793,42 +3085,46 @@ pub fn search_knowledge(
     query: &str,
     options: SearchOptions<'_>,
 ) -> Result<Vec<KnowledgeEntry>, error::DecapodError> {
-    let broker = DbBroker::new(&store.root);
-    let db_path = knowledge_db_path(&store.root);
+    let mut rows = if let Some(memoria) = authoritative_repo_memoria(store, None)? {
+        memoria.search_entries(query)?
+    } else {
+        let broker = DbBroker::new(&store.root);
+        let db_path = knowledge_db_path(&store.root);
 
-    let mut rows = broker.with_conn(&db_path, "decapod", None, "knowledge.search", |conn| {
-        let mut stmt = conn.prepare(
-            "SELECT id, title, content, provenance, claim_id, created_at, updated_at,
-                    status, merge_key, ttl_policy, expires_ts, supersedes_id
-             FROM knowledge
-             WHERE (title LIKE ?1 OR content LIKE ?1 OR provenance LIKE ?1)
-               AND status = 'active' AND scope IN ('root', 'repo') ORDER BY id",
-        )?;
-        let q = format!("%{query}%");
-        let rows = stmt.query_map(params![q], |row| {
-            Ok(KnowledgeEntry {
-                id: row.get(0)?,
-                title: row.get(1)?,
-                content: row.get(2)?,
-                provenance: row.get(3)?,
-                claim_id: row.get(4)?,
-                created_at: row.get(5)?,
-                updated_at: row.get(6)?,
-                status: row.get(7)?,
-                merge_key: row.get(8)?,
-                ttl_policy: row.get(9)?,
-                expires_ts: row.get(10)?,
-                supersedes_id: row.get(11)?,
-                recency_score: None,
-            })
-        })?;
+        broker.with_conn(&db_path, "decapod", None, "knowledge.search", |conn| {
+            let mut stmt = conn.prepare(
+                "SELECT id, title, content, provenance, claim_id, created_at, updated_at,
+                        status, merge_key, ttl_policy, expires_ts, supersedes_id
+                 FROM knowledge
+                 WHERE (title LIKE ?1 OR content LIKE ?1 OR provenance LIKE ?1)
+                   AND status = 'active' AND scope IN ('root', 'repo') ORDER BY id",
+            )?;
+            let q = format!("%{query}%");
+            let rows = stmt.query_map(params![q], |row| {
+                Ok(KnowledgeEntry {
+                    id: row.get(0)?,
+                    title: row.get(1)?,
+                    content: row.get(2)?,
+                    provenance: row.get(3)?,
+                    claim_id: row.get(4)?,
+                    created_at: row.get(5)?,
+                    updated_at: row.get(6)?,
+                    status: row.get(7)?,
+                    merge_key: row.get(8)?,
+                    ttl_policy: row.get(9)?,
+                    expires_ts: row.get(10)?,
+                    supersedes_id: row.get(11)?,
+                    recency_score: None,
+                })
+            })?;
 
-        let mut results = Vec::new();
-        for r in rows {
-            results.push(r?);
-        }
-        Ok(results)
-    })?;
+            let mut results = Vec::new();
+            for r in rows {
+                results.push(r?);
+            }
+            Ok(results)
+        })?
+    };
 
     // Expiry is a read boundary; manual decay is maintenance, not a prerequisite.
     let reference = options
@@ -3195,6 +3491,9 @@ pub fn get_knowledge(
     store: &Store,
     id: &str,
 ) -> Result<Option<KnowledgeEntry>, error::DecapodError> {
+    if let Some(memoria) = authoritative_repo_memoria(store, None)? {
+        return memoria.get_entry(id);
+    }
     DbBroker::new(&store.root).with_conn(
         &knowledge_db_path(&store.root),
         "decapod",
@@ -3209,6 +3508,25 @@ pub fn knowledge_history(
     store: &Store,
     id: &str,
 ) -> Result<Vec<serde_json::Value>, error::DecapodError> {
+    if let Some(memoria) = authoritative_repo_memoria(store, None)? {
+        let mat = memoria.materialize_state()?;
+        let history = mat
+            .events
+            .into_iter()
+            .filter(|ev| {
+                ev.event_type == "knowledge.before_correction"
+                    && ev
+                        .payload
+                        .get("entry")
+                        .and_then(|e| e.get("id"))
+                        .and_then(|v| v.as_str())
+                        == Some(id)
+            })
+            .take(64)
+            .map(|ev| ev.payload)
+            .collect();
+        return Ok(history);
+    }
     DbBroker::new(&store.root).with_conn(
         &knowledge_db_path(&store.root),
         "decapod",
@@ -3340,6 +3658,30 @@ pub fn log_retrieval_feedback_with_item_ratings(
         );
     }
 
+    if let Some(memoria) = authoritative_repo_memoria(store, None)? {
+        let ts = event
+            .get("ts")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        memoria.append_event_authoritative(
+            crate::plugins::memoria_bridge::MemoriaKnowledgeEvent {
+                event_id: event_id.clone(),
+                ts,
+                event_type: "knowledge.retrieval_feedback".into(),
+                actor: "decapod".into(),
+                subject_kind: Some("knowledge".into()),
+                subject_id: None,
+                payload: event,
+                post_cutover_write: true,
+            },
+        )?;
+        return Ok(RetrievalFeedbackResult {
+            event_id,
+            file: ".decapod/memoria/events".to_string(),
+        });
+    }
+
     events::append(&store.root, events::KNOWLEDGE, &event)?;
 
     Ok(RetrievalFeedbackResult {
@@ -3361,6 +3703,62 @@ pub fn decay_knowledge(
     let as_of_owned = as_of.map(|s| s.to_string()).unwrap_or_else(now_iso);
     let as_of = as_of_owned.as_str();
     let as_of_secs = parse_epoch_z(as_of)?;
+    if let Some(memoria) = authoritative_repo_memoria(store, None)? {
+        let mat = memoria.materialize_state()?;
+        let mut stale_ids = Vec::new();
+        for rec in mat.entries.values() {
+            if rec.status == "active"
+                && matches!(rec.ttl_policy.as_str(), "decay" | "ephemeral")
+                && let Some(ref exp_ts) = rec.expires_ts
+            {
+                let exp_secs = exp_ts
+                    .trim_end_matches('Z')
+                    .parse::<u64>()
+                    .unwrap_or(u64::MAX);
+                if exp_secs <= as_of_secs {
+                    stale_ids.push(rec.id.clone());
+                }
+            }
+        }
+        if !dry_run {
+            for id in &stale_ids {
+                if let Some(mut rec) = mat.entries.get(id).cloned() {
+                    rec.status = "stale".to_string();
+                    rec.updated_at = Some(as_of.to_string());
+                    memoria.write_entry_authoritative(rec, None)?;
+                }
+            }
+        }
+        let event_id = crate::core::ulid::new_ulid();
+        let ts = now_iso();
+        let event = serde_json::json!({
+            "event_id": event_id,
+            "ts": ts,
+            "policy": policy,
+            "as_of": as_of,
+            "dry_run": dry_run,
+            "stale_ids": stale_ids,
+        });
+        memoria.append_event_authoritative(
+            crate::plugins::memoria_bridge::MemoriaKnowledgeEvent {
+                event_id: event_id.clone(),
+                ts,
+                event_type: "knowledge.decay".into(),
+                actor: "decapod".into(),
+                subject_kind: Some("knowledge".into()),
+                subject_id: None,
+                payload: event,
+                post_cutover_write: true,
+            },
+        )?;
+        return Ok(DecayResult {
+            as_of: as_of.to_string(),
+            policy: policy.to_string(),
+            dry_run,
+            stale_ids,
+            event_id,
+        });
+    }
     let db_path = knowledge_db_path(&store.root);
     let broker = DbBroker::new(&store.root);
 
@@ -3472,6 +3870,48 @@ pub fn record_promotion_event(
         input.actor.trim(),
         input.reason.trim(),
     )?;
+    if let Some(memoria) = authoritative_repo_memoria(store, None)? {
+        if input.approved_by.trim() == input.actor.trim() {
+            return Err(error::DecapodError::ValidationError(
+                "PROMOTION_SEPARATE_AUTHORIZATION_REQUIRED: approved_by must differ from actor"
+                    .into(),
+            ));
+        }
+        let existing = memoria.get_entry(source_entry_id)?.ok_or_else(|| {
+            error::DecapodError::NotFound(format!("knowledge entry '{source_entry_id}' not found"))
+        })?;
+        if existing.status != "active" {
+            return Err(error::DecapodError::ValidationError(format!(
+                "cannot promote knowledge entry '{source_entry_id}' with status '{}'",
+                existing.status
+            )));
+        }
+        let event = KnowledgePromotionEvent {
+            event_id: crate::core::ulid::new_ulid(),
+            ts: now_iso(),
+            source_entry_id: source_entry_id.to_string(),
+            target_class: "procedural".to_string(),
+            evidence_refs,
+            approved_by: input.approved_by.trim().to_string(),
+            actor: input.actor.trim().to_string(),
+            reason: input.reason.trim().to_string(),
+        };
+        memoria.append_event_authoritative(
+            crate::plugins::memoria_bridge::MemoriaKnowledgeEvent {
+                event_id: event.event_id.clone(),
+                ts: event.ts.clone(),
+                event_type: "knowledge.promoted".into(),
+                actor: event.actor.clone(),
+                subject_kind: Some("knowledge".into()),
+                subject_id: Some(source_entry_id.to_string()),
+                payload: serde_json::to_value(&event)
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?,
+                post_cutover_write: true,
+            },
+        )?;
+        return Ok(event);
+    }
+
     ensure_promotion_source_active(store, source_entry_id)?;
 
     let event = KnowledgePromotionEvent {
