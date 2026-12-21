@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "0373797c028350bafe7a51ff98a2c50c22f14db7",
+    "accepted_commit": "3a06d58c473dbb3d3494095a6a1061b5704a5f0b",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1261,174 +1261,26 @@
     }
   },
   "change": {
-    "id": "change_01MACH619JTDRMDYK6NCB0FWKN",
-    "base_commit": "0373797c028350bafe7a51ff98a2c50c22f14db7",
+    "id": "change_01MADBF88FTCXJQHZX9BCXVHV9",
+    "base_commit": "3a06d58c473dbb3d3494095a6a1061b5704a5f0b",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2631-2579-2619": {
-      "statement": "Bounded revision-anchored obligation recovery (#2631) preserves exact open obligations across 3 compactions and cold replacement under a frozen 1400-byte cap (#2579), and read-only cross-repo/dual-SHA recovery (#2619) yields identical verified governance records with optional Memoria available, unavailable, or revoked.",
-      "falsifier": "Any lost obligation, false completion, stale permit, cursor/authority drift, private-note/denied-sibling leak, or worktree mutation in tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs"
-      ]
+    "ci-2646": {
+      "statement": "Keep every combined-worktree proof assertion in a required CI target while reducing the workload of consumer_readiness under the existing 300 second budget.",
+      "falsifier": "A lost assertion, unselected test target or repeat timeout in the hosted CLI test group",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "ckpt-00-init",
-      "summary": "Initialized workbranch governance and approved plan for #2631/#2579/#2619.",
-      "input_digest": "sha256:e5bc263decd6ef9bd54ba595e7f7692b7243fa42d213aa124662d1c58cc60808"
-    },
-    {
-      "id": "ckpt-file-1",
-      "summary": "feat(obligation_ledger): add bounded revision-anchored obligation recovery pagination and action-time authority admission (#2631)",
-      "input_digest": "sha256:dabdfe74097ac3dbfa5370cb89490128e8956ec39437a29d658ffaf0d7262247"
-    },
-    {
-      "id": "ckpt-file-2",
-      "summary": "feat(retrieval_attribution): add #2579 context-pressure obligation-recovery parity & full token/page delivery accounting",
-      "input_digest": "sha256:170bc5370f1ed852d2415a8b8aa0c24d3371e9cd1e9988fbdc3ac9531f4cd036"
-    },
-    {
-      "id": "ckpt-file-3",
-      "summary": "feat(cross_repo_recovery): add read-only multi-repo & historical-SHA recovery with optional Memoria advisory boundary (#2619)",
-      "input_digest": "sha256:12aca8debd948b2d1c4418612bb77b0c99dad3007396f8d0e4668c365a25b1e6"
-    },
-    {
-      "id": "ckpt-file-4",
-      "summary": "feat(core): export cross_repo_recovery module (#2619)",
-      "input_digest": "sha256:e2f8c6af8615335a13eb11a5356a4e5df323f54f904ab8ce1d4159e52b57864d"
-    },
-    {
-      "id": "ckpt-file-5",
-      "summary": "test(obligations): add full qualification suite for #2631, #2579, and #2619",
-      "input_digest": "sha256:40d2c290d4bf9015b26b4db3c4678cf29e6c7b91f310f1d5822796e9c2715d20"
-    },
-    {
-      "id": "ckpt-file-6",
-      "summary": "docs(specs): update ARCHITECTURE.md for #2631, #2579, and #2619",
-      "input_digest": "sha256:e9cd25d8d085001d28da8f4188a5cbf0eb5109c9cade5321c48d13864523c6c8"
-    },
-    {
-      "id": "ckpt-file-7",
-      "summary": "docs(specs): update INTERFACES.md for #2631, #2579, and #2619",
-      "input_digest": "sha256:e572e453331af3c2cf5756c544a8d5ad06d047acaf4c7c1f11e039707922798d"
-    },
-    {
-      "id": "ckpt-specs-refresh",
-      "summary": "Refreshed generated spec attestations and manifest via specs.refresh.",
-      "input_digest": "sha256:3494f05db0a7fcc1530295ee099f914e1dc0164ffbf4379da506ae0ab832c6c8"
-    },
-    {
-      "id": "ckpt-final-2631",
-      "summary": "Bound spec reviews, trajectory evidence, and final checkpoint for #2631, #2579, and #2619.",
-      "input_digest": "sha256:993fa3869dc32f2ebdcd06a78c004eebe9f673d03f26c932fd43f17fdb0e1047"
-    },
-    {
-      "id": "ckpt-release-0198-projections",
-      "summary": "Refreshed .decapod/managed/Dockerfile.decapod and spec projections for Decapod 0.198.0.",
-      "input_digest": "sha256:86cf769d6594a93d6cb12b1bd12d5941fe2423a28ed2941f0a4f8627d53f51e8"
-    },
-    {
-      "id": "ckpt-claims-2631",
-      "summary": "Recorded falsifiable claim for #2631, #2579, and #2619 in .decapod/governance.json.",
-      "input_digest": "sha256:86cf769d6594a93d6cb12b1bd12d5941fe2423a28ed2941f0a4f8627d53f51e8"
-    },
-    {
-      "id": "ckpt-claims-2631-v2",
-      "summary": "Recorded supported falsifiable claim for #2631, #2579, and #2619.",
-      "input_digest": "sha256:e9cafef2ec748290029e65d82c6f03cca630f8da929d0bb52d85bb917b5a7722"
-    },
-    {
-      "id": "ckpt-fmt-cross_repo_recovery-rs",
-      "summary": "Format src/decapod/core/cross_repo_recovery.rs with rustfmt.",
-      "input_digest": "sha256:52e8d362012dd51f995346617c91aee1b3470ec792160c0e053e83b6be07004d"
-    },
-    {
-      "id": "ckpt-fmt-obligation_ledger-rs",
-      "summary": "Format src/decapod/core/obligation_ledger.rs with rustfmt.",
-      "input_digest": "sha256:139e401006a91bf7e180f4ace9d3c25e7230f4d3e99b38ca6f430e42641b88fb"
-    },
-    {
-      "id": "ckpt-fmt-obligations_compaction_and_cross_repo_2631_2579_2619-rs",
-      "summary": "Format tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs with rustfmt.",
-      "input_digest": "sha256:093e79c08e1de83a1d9b685c9fa382830cbb25162f2d7ac6ee8ac1d58fd3c6f6"
-    },
-    {
-      "id": "ckpt-specs-post-fmt",
-      "summary": "Refreshed spec attestations after rustfmt.",
-      "input_digest": "sha256:af6c06c76456e570cee0ffce9caf5f96e79802df9e449cb8de5e0c736c2bbc71"
-    },
-    {
-      "id": "ckpt-final-rebind-2631",
-      "summary": "Re-bound canonical spec reviews against final formatted diff for #2631/#2579/#2619.",
-      "input_digest": "sha256:af16639a6ae86023f60adaf5faaae173172f140c1a4d903b0b2e4eab46b208fc"
-    },
-    {
-      "id": "ckpt-merge-737606f",
-      "summary": "Merged origin/master (737606f29), reconciled governance, and preserved #2631/#2579/#2619 specs.",
-      "input_digest": "sha256:299f24b967fbdb881a0bef284e9c2c0e764b265bfbb88b67b7d839f88761041d"
-    },
-    {
-      "id": "ckpt-specs-post-merge-737606f",
-      "summary": "Refreshed generated spec attestations after merging origin/master (737606f29).",
-      "input_digest": "sha256:af28c9b499ca6df3abe2b9f95eb7da3c3a7056cbb0efc7a1e91c9ec4c9503a99"
-    },
-    {
-      "id": "ckpt-final-rebind-737606f",
-      "summary": "Re-bound canonical spec reviews against merged origin/master (737606f29) for #2631/#2579/#2619.",
-      "input_digest": "sha256:77869cc18058e016a22071200c3d65dd60cbde771e764f6e7b66512ef174c0d9"
-    },
-    {
-      "id": "ckpt-merge-6eddac8c8",
-      "summary": "Merge origin/master (6eddac8c8, v0.198.1) and reconcile governance artifacts",
-      "input_digest": "sha256:7f55198aceecd5229c291cc536a1a236d29e435d922de1281ef5176f50416166"
-    },
-    {
-      "id": "ckpt-specs-refresh-6eddac8c8",
-      "summary": "Refresh managed specs after merging origin/master 6eddac8c8",
-      "input_digest": "sha256:f1cf32953a1e7888ec66960d313d5c81357212815d0c45228280d490f391814f"
-    },
-    {
-      "id": "ckpt-spec-review-6eddac8c8",
-      "summary": "Re-bind canonical spec reviews against synced candidate after origin/master 6eddac8c8",
-      "input_digest": "sha256:250d0c4c729087b551bbc43bf0c9ce02ae20fb6a99a7c55fd8eb43c27a86c6e0"
-    },
-    {
-      "id": "ckpt-manifest-01981",
-      "summary": "Refresh .decapod/managed/.manifest.json to Decapod 0.198.1",
-      "input_digest": "sha256:c1e3aa90a4cd786250b0ccd8218f7bdc77716b3e20eda9dc35c90017ddaa8a87"
-    },
-    {
-      "id": "ckpt-dockerfile-01981",
-      "summary": "Refresh .decapod/managed/Dockerfile.decapod to Decapod 0.198.1",
-      "input_digest": "sha256:2eabc348a8805617a46cd09e8b6157df2e38d5476b55eb91dcdc74504e013429"
-    },
-    {
-      "id": "ckpt-spec-review-01981",
-      "summary": "Re-bind canonical spec reviews for Decapod 0.198.1 projections",
-      "input_digest": "sha256:d3da832ccae1d1ef34b6ea5c11af595c53b1f9c2b87a50eac04d6d6f1628d589"
-    },
-    {
-      "id": "ckpt-merge-daa9f2816",
-      "summary": "Merge origin/master (daa9f2816, PR #2634) and reconcile governance artifacts",
-      "input_digest": "sha256:92cc4b53dd457a58d6d313740f1f36d808a2e1255611bff42fddca66247a415b"
-    },
-    {
-      "id": "ckpt-specs-refresh-daa9f2816",
-      "summary": "Refresh managed spec projections and manifest after merging origin/master daa9f2816",
-      "input_digest": "sha256:ecfd30175f9525b01d50600aba6deeb49a8890c2b62ad0bd6393c2f4f85effdb"
-    },
-    {
-      "id": "ckpt-spec-review-daa9f2816",
-      "summary": "Re-bind canonical spec reviews against synced candidate daa9f2816",
-      "input_digest": "sha256:2a79382d4bb641cff3076a3f4e5b4c8d10a5a443316d3f54eb58234c31b29fbb"
+      "id": "consumer-proof",
+      "summary": "Move multi-worktree proof to required CLI 2 with unchanged checks and budgets",
+      "input_digest": "sha256:8d973e2aca57511f8b68f209ce361651fdb429d6fe8bef671ab5ce4c3e60234b"
     }
   ],
   "intents": {
-    "intent:change_01MACH619JTDRMDYK6NCB0FWKN": {
+    "intent:change_01MADBF88FTCXJQHZX9BCXVHV9": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1438,14 +1290,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MACH619JTDRMDYK6NCB0FWKN",
+      "id": "intent:change_01MADBF88FTCXJQHZX9BCXVHV9",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement Decapod P0 #2631 (obligation preservation across compaction/replacement), #2579 (minimal bootstrap context-pressure qualification), and #2619 (cross-repo/historical-SHA recovery with optional Memoria fixtures)",
-      "refined_intent": "Implement Decapod P0 #2631 (obligation preservation across compaction/replacement), #2579 (minimal bootstrap context-pressure qualification), and #2619 (cross-repo/historical-SHA recovery with optional Memoria fixtures)",
+      "raw_intent": "Distribute multi-worktree proof across required consumer validation targets (#2646)",
+      "refined_intent": "Distribute multi-worktree proof across required consumer validation targets (#2646)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1458,148 +1310,201 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement Decapod P0 #2631 (obligation preservation across compaction/replacement), #2579 (minimal bootstrap context-pressure qualification), and #2619 (cross-repo/historical-SHA recovery with optional Memoria fixtures)",
+      "intent": "Keep every combined-worktree proof assertion in a required CI target while reducing the workload of consumer_readiness under the existing 300 second budget.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
+      "reflection": {
+        "custody_digest": "sha256:3b01f4d6c3e7cf24a0492c3f06c9ddd51f96bb191fb3f6699a963d2f74dba149",
+        "receipts": [
+          {
+            "evidence": [],
+            "input_digest": "sha256:8eb910d41e167150ad056bcb3a723af6bc1fca4c539b78261ff951871db95941",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:92b6e898c5a8e4fafdaab047ebbf70d7332e16e764e2461683f718a7304532fb",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "initial",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 2,
+              "round": 1,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:28c12ef69e5b4b330e779c9903217d524b41e9bfff4df94d14e96073a12bd299"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "ci-2646",
+            "touched_paths": [
+              ".decapod/managed/specs/validation.md",
+              "tests/consumer_readiness.rs",
+              "tests/entrypoint_validation_contracts.rs"
+            ]
+          }
+        ],
+        "task_id": "fend_01madb9hxmq8tm0x"
+      },
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2631 read-only obligation recovery, #2579 context-pressure attribution, and #2619 cross-repo recovery architecture.",
-          "reviewed_code_fingerprint": "ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4",
-          "reviewed_diff_fingerprint": "906f8bbd1bfa9b8a91a1066d42fc8cd3bdd06cec5f425ae78472d76d1ef8c991",
+          "reason": "The move between tests/consumer_readiness.rs and tests/entrypoint_validation_contracts.rs reuses the common fixture already compiled into both targets. No production module, dependency or ownership boundary changes.",
+          "reviewed_code_fingerprint": "db205e8ca61f8d24a4f6f6f50f2d1947f68d0d95f83bc2df0c4b3a930828c0ca",
+          "reviewed_diff_fingerprint": "e8a0497892e0ab2c39bf1f2900434ce3ee2b77719512583f1399e01d1def797c",
           "spec_material_hash": "639ae8cd07470704c3213abec04c681b9d37b4722660dbc99b49b3c50bc56159"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2631, #2579, and #2619 Rust APIs, schema decapod.obligation-recovery.v1, and advisory boundaries.",
-          "reviewed_code_fingerprint": "ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4",
-          "reviewed_diff_fingerprint": "906f8bbd1bfa9b8a91a1066d42fc8cd3bdd06cec5f425ae78472d76d1ef8c991",
+          "reason": "tests/entrypoint_validation_contracts.rs now hosts the existing worktree proof. The Rust test name and assertions are preserved. No user command, RPC request or public response has changed.",
+          "reviewed_code_fingerprint": "db205e8ca61f8d24a4f6f6f50f2d1947f68d0d95f83bc2df0c4b3a930828c0ca",
+          "reviewed_diff_fingerprint": "e8a0497892e0ab2c39bf1f2900434ce3ee2b77719512583f1399e01d1def797c",
           "spec_material_hash": "b0e04eda7a08fe454d2f092e140cf983f619ca12f6061a2cb52b713cb5fc51bf"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational daemon, runtime deployment, or CLI lifecycle changes; all new recovery interfaces are read-only library surfaces.",
-          "reviewed_code_fingerprint": "ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4",
-          "reviewed_diff_fingerprint": "906f8bbd1bfa9b8a91a1066d42fc8cd3bdd06cec5f425ae78472d76d1ef8c991",
+          "reason": "The same two required Bazel targets execute in the existing CI workflow with unchanged timeouts. Only test placement changed and VALIDATION.md records the new location. No release or deployment procedures change.",
+          "reviewed_code_fingerprint": "db205e8ca61f8d24a4f6f6f50f2d1947f68d0d95f83bc2df0c4b3a930828c0ca",
+          "reviewed_diff_fingerprint": "e8a0497892e0ab2c39bf1f2900434ce3ee2b77719512583f1399e01d1def797c",
           "spec_material_hash": "ed942b748823a19bd9eaf50c1839284265dcc90ad116f6ba0aa4b93802ef50e2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Existing fail-closed authority, workspace isolation, and read-only governance invariants are preserved and reinforced without relaxing security policy.",
-          "reviewed_code_fingerprint": "ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4",
-          "reviewed_diff_fingerprint": "906f8bbd1bfa9b8a91a1066d42fc8cd3bdd06cec5f425ae78472d76d1ef8c991",
+          "reason": "The combined worktree test retains its two exclusive claims, denial of invalid receipts and upstream freshness checks. No authority checks, credentials, sandbox settings or security policies change.",
+          "reviewed_code_fingerprint": "db205e8ca61f8d24a4f6f6f50f2d1947f68d0d95f83bc2df0c4b3a930828c0ca",
+          "reviewed_diff_fingerprint": "e8a0497892e0ab2c39bf1f2900434ce3ee2b77719512583f1399e01d1def797c",
           "spec_material_hash": "b91c6df7570f507315c49fb52d52ebf2cdda7d869b64f70c65822283acda094e"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Implement Decapod P0 #2631 (obligation preservation across compaction/replacement), #2579 (minimal bootstrap context-pressure qualification), and #2619 (cross-repo/historical-SHA recovery with optional Memoria fixtures)",
+      "title": "Distribute consumer readiness proof (#2646)",
       "todo_ids": [
-        "feat_01macewye1mhc327"
+        "fend_01madb9hxmq8tm0x"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797880823Z"
+      "updated_at": "1797892181Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:48d69d934ce7197a0421b0d195b8ad5a5f238bab9b6bd8c1b6bb13007878a845",
+      "artifact_hash": "sha256:127d28c97a9f0242175b85a0dbe46e6b2b07a7fb7b373788cad7bba6467a5931",
       "checks": [
         {
-          "name": "obligation_ledger_tests",
+          "name": "diff",
           "status": "passed"
         },
         {
-          "name": "obligations_compaction_and_cross_repo_2631_2579_2619",
+          "name": "test_body_comparison",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "completion_claim": "Compared moved workload with original source and checked formatting",
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MACH619JTDRMDYK6NCB0FWKN",
+            "intent_id": "intent:change_01MADBF88FTCXJQHZX9BCXVHV9",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MACH619JTDRMDYK6NCB0FWKN",
+            "intent_id": "intent:change_01MADBF88FTCXJQHZX9BCXVHV9",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MACH61EKM4F9P6T0W18P4KWG",
+            "detail": "trajectory:branch_01MADBF8D5H9GVFW0QRHVYSWC6",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MACH619JTDRMDYK6NCB0FWKN",
+            "intent_id": "intent:change_01MADBF88FTCXJQHZX9BCXVHV9",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MADBF8D5H9GVFW0QRHVYSWC6",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MADBF88FTCXJQHZX9BCXVHV9",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MACH61EKM4F9P6T0W18P4KWG": {
+          "branch_01MADBF8D5H9GVFW0QRHVYSWC6": {
             "evidence_only": true,
-            "id": "branch_01MACH61EKM4F9P6T0W18P4KWG",
-            "intent_id": "intent:change_01MACH619JTDRMDYK6NCB0FWKN",
+            "id": "branch_01MADBF8D5H9GVFW0QRHVYSWC6",
+            "intent_id": "intent:change_01MADBF88FTCXJQHZX9BCXVHV9",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "implementation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/obligation_ledger.rs",
-                  "src/decapod/core/retrieval_attribution.rs",
-                  "src/decapod/core/inquisition/handoff.rs",
-                  "src/decapod/core/obligation_ledger.rs",
-                  "src/decapod/core/retrieval_attribution.rs",
-                  "src/decapod/core/cross_repo_recovery.rs",
-                  "src/decapod/core/mod.rs",
-                  "tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs",
-                  "cargo test --locked passed all 22 obligation_ledger_tests and #2631/#2579/#2619 qualification tests"
+                  "assets/tools/source_ci_profile.rs",
+                  ".config/build/decapod.BUILD.bzl",
+                  "Jobs 157070278267 and 157123602541 timed out at 300.1s. Required CLI targets 2 and 3 both include consumer fixture support."
                 ],
-                "proof_refs": [
-                  "obligation_ledger_tests",
-                  "obligations_compaction_and_cross_repo_2631_2579_2619"
-                ],
+                "proof_refs": [],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "git diff --check",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "tests/consumer_readiness.rs",
+                  "tests/entrypoint_validation_contracts.rs",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "Identical executable test body after local imports, seven validation calls and matching sorted function inventory across both Rust targets. No timeout or workflow changes."
+                ],
+                "proof_refs": [
+                  "diff",
+                  "test_body_comparison"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "git diff --check"
+      ],
       "destination": "pull request",
       "evidence": [
-        "cargo test --locked passed all 22 obligation_ledger_tests and #2631/#2579/#2619 qualification tests"
+        "Identical executable test body after local imports, seven validation calls and matching sorted function inventory across both Rust targets. No timeout or workflow changes.",
+        "Jobs 157070278267 and 157123602541 timed out at 300.1s. Required CLI targets 2 and 3 both include consumer fixture support."
       ],
       "inspected_files": [
-        "src/decapod/core/inquisition/handoff.rs",
-        "src/decapod/core/obligation_ledger.rs",
-        "src/decapod/core/retrieval_attribution.rs"
+        ".config/build/decapod.BUILD.bzl",
+        "assets/tools/source_ci_profile.rs"
       ],
-      "intent_id": "intent:change_01MACH619JTDRMDYK6NCB0FWKN",
+      "intent_id": "intent:change_01MADBF88FTCXJQHZX9BCXVHV9",
       "modified_files": [
-        "src/decapod/core/cross_repo_recovery.rs",
-        "src/decapod/core/mod.rs",
-        "src/decapod/core/obligation_ledger.rs",
-        "src/decapod/core/retrieval_attribution.rs",
-        "tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs"
+        ".decapod/managed/specs/VALIDATION.md",
+        "tests/consumer_readiness.rs",
+        "tests/entrypoint_validation_contracts.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1607,10 +1512,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MACH61EKM4F9P6T0W18P4KWG",
+      "run_id": "branch_01MADBF8D5H9GVFW0QRHVYSWC6",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01macewye1mhc327",
+      "task_id": "fend_01madb9hxmq8tm0x",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

@@ -1,3 +1,7 @@
+## Combined worktree readiness (#2646)
+
+The required CLI 2 target entrypoint_validation_contracts exercises two independent writers, a clean merge that violates their shared invariant, interface repair and stale target rejection. Both writers must pass separately. Combined validation must withhold the receipt until both failures are repaired and must repeat after an upstream change. Running these seven validation calls alongside the other workunit contracts keeps them out of the 300 second consumer_readiness target in CLI 3. Both targets retain their existing deadlines and shared fixture.
+
 ## Repository Knowledge Migration, Ambient Learning & Outcome Measurement Verification (#2608, #2609, #2610)
 
 - **Memoria migration, shadow-read parity & verified rollback suite (`tests/knowledge_memoria_migration_2608.rs`)**:
@@ -3243,7 +3247,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4`
+- Repository signal fingerprint: `db205e8ca61f8d24a4f6f6f50f2d1947f68d0d95f83bc2df0c4b3a930828c0ca`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (369 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
