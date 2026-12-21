@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "1e63cefbb2492e28bb571d11c70f84510ad96783",
+    "accepted_commit": "be8ca4790ba55b6d7b0ee314686084b1d315fd80",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1187,60 +1187,30 @@
     }
   },
   "change": {
-    "id": "change_01MAB1PQZBETDMPR93ZRR98HT9",
-    "base_commit": "1e63cefbb2492e28bb571d11c70f84510ad96783",
+    "id": "change_01MABDGTQYFWMZ0PNATD37EZ5X",
+    "base_commit": "be8ca4790ba55b6d7b0ee314686084b1d315fd80",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim_2608_memoria_migration": {
-      "statement": "Embedded standalone memoria_bridge preserves 256-byte wire format, worktree/fork isolation, shadow-read equivalence, idempotent migration, and verified rollback without resurrecting revoked entries while keeping legacy SQLite recoverable.",
-      "falsifier": "Any failure in tests/knowledge_memoria_migration_2608.rs or non-zero resurrected_revoked_entries on rollback.",
+    "claim-2612-2615-2591": {
+      "statement": "Freehand executable governance primitives (#2612 instruction_surface, #2613 governed_wait, #2614 evidence_recovery, #2615 runtime_budget + RpcResponse piggybacking) and #2591 composed fleet lifecycle regression satisfy all positive and negative controls without adding any daemon or mandatory MCP server.",
+      "falsifier": "Any unit or integration test in instruction_surface, governed_wait, evidence_recovery, runtime_budget, freehand_executable_governance_2612_2615, or horizon_wave4_federation_supplychain_fleet_delivery fails, or decapod validate fails.",
       "status": "supported",
       "proof_refs": [
-        "tests/knowledge_memoria_migration_2608.rs"
-      ]
-    },
-    "claim_2609_ambient_learning": {
-      "statement": "Ambient learning engine resolves bounded context across intake/handoff/compaction/material_change with non-authority of retrieved text, deduplicated capture, signal detection, reconsideration without auto-invalidation, exact-bound promotion, and reversible cross-host repair.",
-      "falsifier": "Any failure in tests/ambient_learning_parity_2609.rs or stale approval admission / automatic invalidation.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/ambient_learning_parity_2609.rs"
-      ]
-    },
-    "claim_2610_outcome_measurement": {
-      "statement": "Versioned outcome measurement distinguishes all 6 stages plus unknown, deduplicates retries, refuses retrieval/self-report success credit, blocks live synthetic controls, and compares matched isolated trials before and after #2608 migration.",
-      "falsifier": "Any failure in tests/knowledge_outcome_measurement_2610.rs or live synthetic control injection.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/knowledge_outcome_measurement_2610.rs"
+        "cargo test --test freehand_executable_governance_2612_2615",
+        "cargo test --test horizon_wave4_federation_supplychain_fleet_delivery"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_2608_2609_2610",
-      "summary": "Implemented Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610) with 10/10 passing integration tests and refreshed v0.196.4 specs.",
-      "input_digest": "sha256:a771c67db3d98ebbc7cf01cd86ca7b35387ca600f7097e78baea958255c72080"
-    },
-    {
-      "id": "chk_2608_2609_2610_claims",
-      "summary": "Added falsifiable claims for #2608, #2609, and #2610 and verified pre-build structural gate.",
-      "input_digest": "sha256:0384425b8463558de44b6ebc8613f782fd6db53bf5b9770ca7f2ea6512cd0873"
-    },
-    {
-      "id": "chk_2608_2609_2610_reconciled",
-      "summary": "Reconciled with origin/master (#2607), refreshed v0.196.4 specs, and re-bound all 4 canonical spec reviews.",
-      "input_digest": "sha256:0226a88529611cf92df5fb4b526dd697f7b3e07e37d3f65662f99e114c048f49"
-    },
-    {
-      "id": "chk_2608_2609_2610_clippy_fix",
-      "summary": "Fixed 2 clippy lints (manual_ignore_case_cmp and too_many_arguments), refreshed specs, and re-bound all 4 canonical spec reviews.",
-      "input_digest": "sha256:9cf1b2892e2c338bb104b25ddcd8f90185fa6fbfd6f491f4d180433777aa8d4d"
+      "id": "cp-freehand-2612-2591-v2",
+      "summary": "Implemented #2612 #2613 #2614 #2615 #2591 with clippy-clean formatted sources, tests, claims, and bound canonical spec reviews",
+      "input_digest": "sha256:0d149cc6a9810e054b5e1bc10d70661f7d8da33bc8520bd65e970153792c91ea"
     }
   ],
   "intents": {
-    "intent:change_01MAB1PQZBETDMPR93ZRR98HT9": {
+    "intent:change_01MABDGTQYFWMZ0PNATD37EZ5X": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1250,14 +1220,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
+      "id": "intent:change_01MABDGTQYFWMZ0PNATD37EZ5X",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610)",
-      "refined_intent": "Implement Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610)",
+      "raw_intent": "Implement and validate Freehand executable governance issues #2612 #2613 #2614 #2615 #2591",
+      "refined_intent": "Implement and validate Freehand executable governance issues #2612 #2613 #2614 #2615 #2591",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1270,7 +1240,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610)",
+      "intent": "Implement and validate Freehand executable governance issues #2612 #2613 #2614 #2615 #2591",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1280,66 +1250,54 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified after clippy lint fixes in ambient_learning.rs and memoria_bridge.rs.",
-          "reviewed_code_fingerprint": "ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f",
-          "reviewed_diff_fingerprint": "c00ee2e3d46ad0de2925e765e9cded5cbdf3a5d41e2f01303b23672fd5d2d240",
-          "spec_material_hash": "aadb1f91ee038961e6e48524ebd4db93227e0b62f21592f8e87e2eab19be5744"
+          "reason": "Documented Freehand executable governance modules (#2612-#2615) and #2591 composed fleet lifecycle regression",
+          "reviewed_code_fingerprint": "d4d20226e22e1404f2a9cf59994cb4e6d423b22f5337074178e72326e68ffd23",
+          "reviewed_diff_fingerprint": "efd461c141818f7cd9cab03a8d1d2bcab45ca141b677c1f303b110f7f673ccb5",
+          "spec_material_hash": "05f568a548ac49d66d40d190a800aeef0c0e09ef0496e1fb0e5a66787400ac98"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified after clippy lint fixes; public APIs unchanged.",
-          "reviewed_code_fingerprint": "ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f",
-          "reviewed_diff_fingerprint": "c00ee2e3d46ad0de2925e765e9cded5cbdf3a5d41e2f01303b23672fd5d2d240",
-          "spec_material_hash": "c614818a91b8d04c22bcd3eda79413f1a44f334d994e0fb0168cf4b5a699875d"
+          "reason": "Documented public Rust APIs and additive RpcResponse.runtime_budget contract for #2612-#2615 and #2591",
+          "reviewed_code_fingerprint": "d4d20226e22e1404f2a9cf59994cb4e6d423b22f5337074178e72326e68ffd23",
+          "reviewed_diff_fingerprint": "efd461c141818f7cd9cab03a8d1d2bcab45ca141b677c1f303b110f7f673ccb5",
+          "spec_material_hash": "669fd8e1f9176adbca8faab3cbee2ecbd361ff194e5e88361cd971410f4bb501"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-verified after clippy lint fixes; no operational runtime changes.",
-          "reviewed_code_fingerprint": "ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f",
-          "reviewed_diff_fingerprint": "c00ee2e3d46ad0de2925e765e9cded5cbdf3a5d41e2f01303b23672fd5d2d240",
-          "spec_material_hash": "463395e338a90437de4af17e8a9abf422f0288c2f75a5c7c6346cad0a2318fd5"
+          "reason": "Documented operational usage of instruction inventory, bounded waits, voluntary pruning, budget snapshots, and #2591 fixture",
+          "reviewed_code_fingerprint": "d4d20226e22e1404f2a9cf59994cb4e6d423b22f5337074178e72326e68ffd23",
+          "reviewed_diff_fingerprint": "efd461c141818f7cd9cab03a8d1d2bcab45ca141b677c1f303b110f7f673ccb5",
+          "spec_material_hash": "abc6e76ea83c4f9b3db2000ea84d04b2f1e04987cb1a2afc3a5008cc156312c2"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified after clippy lint fixes; all security invariants unchanged.",
-          "reviewed_code_fingerprint": "ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f",
-          "reviewed_diff_fingerprint": "c00ee2e3d46ad0de2925e765e9cded5cbdf3a5d41e2f01303b23672fd5d2d240",
-          "spec_material_hash": "9873d8880f01cd9b5b89c073f5fc14e8a842c5cee45ec360b08b3e06395f1377"
+          "reason": "Documented safety-backing, wait non-renewal/revocation, per-read rechecks, transcript immunity, and budget anti-spoofing boundaries",
+          "reviewed_code_fingerprint": "d4d20226e22e1404f2a9cf59994cb4e6d423b22f5337074178e72326e68ffd23",
+          "reviewed_diff_fingerprint": "efd461c141818f7cd9cab03a8d1d2bcab45ca141b677c1f303b110f7f673ccb5",
+          "spec_material_hash": "91c6b9b2d98c54e7db7b931362154ebc4508ce8415a249720323f05345a3e996"
         }
       ],
-      "state": "APPROVED",
+      "state": "DRAFT",
       "stop_conditions": [],
-      "title": "Implement Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610)",
+      "title": "Implement and validate Freehand executable governance issues #2612 #2613 #2614 #2615 #2591",
       "todo_ids": [
-        "feat_01mab18g409q5nh9"
+        "feat_01mab68r0c4v3172"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797818769Z"
+      "updated_at": "1797827165Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:757c8c3e43b8d7bedc8f1a9e103cfff5ea465cbf78bdf2927941362f220ed440",
+      "artifact_hash": "sha256:04e2d3cb11e1c03bb1765934b538a524e396c08f76e028e4f10794bb9554ccdf",
       "checks": [
         {
-          "name": "ambient_learning_parity_2609",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_fmt_check",
-          "status": "passed"
-        },
-        {
-          "name": "knowledge_memoria_migration_2608",
-          "status": "passed"
-        },
-        {
-          "name": "knowledge_outcome_measurement_2610",
+          "name": "cargo_test_unit_and_integration",
           "status": "passed"
         }
       ],
@@ -1348,79 +1306,58 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
+            "intent_id": "intent:change_01MABDGTQYFWMZ0PNATD37EZ5X",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
+            "intent_id": "intent:change_01MABDGTQYFWMZ0PNATD37EZ5X",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAB1PR4DRNAX8M5Y3B9VSMSG",
+            "detail": "trajectory:branch_01MABDGTXCF7BG82P5KFD9TYV6",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
+            "intent_id": "intent:change_01MABDGTQYFWMZ0PNATD37EZ5X",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAB1PR4DRNAX8M5Y3B9VSMSG",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAB1PR4DRNAX8M5Y3B9VSMSG": {
+          "branch_01MABDGTXCF7BG82P5KFD9TYV6": {
             "evidence_only": true,
-            "id": "branch_01MAB1PR4DRNAX8M5Y3B9VSMSG",
-            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
+            "id": "branch_01MABDGTXCF7BG82P5KFD9TYV6",
+            "intent_id": "intent:change_01MABDGTQYFWMZ0PNATD37EZ5X",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/plugins/knowledge.rs",
-                  "src/decapod/core/schemas.rs",
-                  "src/decapod/core/storage.rs",
-                  "src/decapod/core/context_capsule.rs"
+                  "src/decapod/core/assets.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/fleet_workforce.rs",
+                  "tests/horizon_wave4_federation_supplychain_fleet_delivery.rs",
+                  "src/decapod/core/instruction_surface.rs",
+                  "src/decapod/core/governed_wait.rs",
+                  "src/decapod/core/evidence_recovery.rs",
+                  "src/decapod/core/runtime_budget.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/rpc.rs",
+                  "tests/freehand_executable_governance_2612_2615.rs",
+                  "tests/horizon_wave4_federation_supplychain_fleet_delivery.rs",
+                  "tests/unit/core/projection_tests.rs"
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "cargo_test_unit_and_integration"
+                ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "src/decapod/plugins/memoria_bridge.rs",
-                  "src/decapod/plugins/ambient_learning.rs",
-                  "src/decapod/plugins/knowledge_outcome.rs",
-                  "src/decapod/plugins/mod.rs",
-                  "docs/migration/knowledge_memoria_2608_inventory.md",
-                  "tests/knowledge_memoria_migration_2608.rs",
-                  "tests/ambient_learning_parity_2609.rs",
-                  "tests/knowledge_outcome_measurement_2610.rs"
-                ],
-                "proof_refs": [
-                  "cargo_fmt_check",
-                  "knowledge_memoria_migration_2608",
-                  "ambient_learning_parity_2609",
-                  "knowledge_outcome_measurement_2610"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -1431,21 +1368,22 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
-        "src/decapod/core/context_capsule.rs",
-        "src/decapod/core/schemas.rs",
-        "src/decapod/core/storage.rs",
-        "src/decapod/plugins/knowledge.rs"
+        "src/decapod/core/assets.rs",
+        "src/decapod/core/fleet_workforce.rs",
+        "src/decapod/core/rpc.rs",
+        "tests/horizon_wave4_federation_supplychain_fleet_delivery.rs"
       ],
-      "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
+      "intent_id": "intent:change_01MABDGTQYFWMZ0PNATD37EZ5X",
       "modified_files": [
-        "docs/migration/knowledge_memoria_2608_inventory.md",
-        "src/decapod/plugins/ambient_learning.rs",
-        "src/decapod/plugins/knowledge_outcome.rs",
-        "src/decapod/plugins/memoria_bridge.rs",
-        "src/decapod/plugins/mod.rs",
-        "tests/ambient_learning_parity_2609.rs",
-        "tests/knowledge_memoria_migration_2608.rs",
-        "tests/knowledge_outcome_measurement_2610.rs"
+        "src/decapod/core/evidence_recovery.rs",
+        "src/decapod/core/governed_wait.rs",
+        "src/decapod/core/instruction_surface.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/runtime_budget.rs",
+        "tests/freehand_executable_governance_2612_2615.rs",
+        "tests/horizon_wave4_federation_supplychain_fleet_delivery.rs",
+        "tests/unit/core/projection_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1453,10 +1391,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAB1PR4DRNAX8M5Y3B9VSMSG",
+      "run_id": "branch_01MABDGTXCF7BG82P5KFD9TYV6",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01mab18g409q5nh9",
+      "task_id": "feat_01mab68r0c4v3172",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

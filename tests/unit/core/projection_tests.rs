@@ -21,6 +21,7 @@ fn response(success: bool, error_code: Option<&str>, blockers: Vec<Blocker>) -> 
         interlock: None,
         advisory: None,
         attestation: None,
+        runtime_budget: None,
         error: error_code.map(|code| RpcError {
             code: code.to_string(),
             message: "msg".to_string(),

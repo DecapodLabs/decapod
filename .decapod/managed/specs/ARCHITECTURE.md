@@ -1,3 +1,18 @@
+## Freehand Executable Governance Primitives & Composed Fleet Lifecycle (#2612, #2613, #2614, #2615, #2591)
+
+- **Instruction surface inventory, on-demand help, user-preserving regeneration & strategy-agnostic proof (`src/decapod/core/instruction_surface.rs`, `#2612`)**:
+  - Inventories generated host instructions and recurring reminders across `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `orientation_packet`, and `validation_report` via `inventory_generated_instructions`, classifying every item as `EnforceableConstraint`, `EssentialDiscovery`, `OptionalGuidance`, or `ObsoleteWorkaround` (`InstructionClass`) and enforcing via `InstructionInventory::validate` that no safety constraint is removed without recording an executable `enforcing_check`.
+  - Relocates optional command recipes and prose coaching behind on-demand help topics (`list_on_demand_help_topics`, `on_demand_help_topic`), renders minimal boundary-focused host instructions (`render_minimal_host_instructions`), regenerates `<!-- decapod-managed:start -->` / `<!-- decapod-managed:end -->` blocks without overwriting user-authored prose (`regenerate_managed_file_preserving_user_content`), and evaluates distinct valid shell approaches (direct edits vs agent-authored batch scripts) under identical independent proof and release rules (`evaluate_approach_against_release_rules`).
+- **Bounded caller-selected wait preferences & resumable job identity (`src/decapod/core/governed_wait.rs`, `#2613`)**:
+  - Separates caller wait preferences (`CallerWaitPreference`) from execution deadlines, lease TTLs, and revocation policy (`WaitPolicy`, `resolve_effective_wait`, `EffectiveWaitPlan`), clamping waits to policy bounds and remaining execution deadline with `authority_renewed = false`.
+  - `GovernedJobCoordinator<C: Clock>` (with `SystemClock` and deterministic `FakeClock`) reuses `job_id` across caller detaches and reconnects without silent reruns (`execution_count == 1`) or polling loops, revoking privileges and blocking publication on cancellation, custody expiry, deadline expiry, revision supersession, and late results.
+- **Voluntary working-context pruning & on-demand bounded evidence recovery (`src/decapod/core/evidence_recovery.rs`, `#2614`)**:
+  - `CanonicalEvidenceStore` ingests redacted logs/diffs/proofs into compact `ScopedEvidenceRef` summaries (`CompactEvidenceSummary`), serves bounded line/byte ranges (`read_range`) with revision freshness, `truncated`/`complete`, and `unchanged_since_etag` markers, records voluntary pruning/client switches (`record_voluntary_prune`, `compaction_schedule_prescribed = false`), and verifies canonical proofs independently of untrusted/rewritten conversation transcripts (`verify_against_working_transcript`).
+- **Compact runtime time/deadline/lease/resource budgets piggybacked on RPC (`src/decapod/core/runtime_budget.rs`, `src/decapod/core/rpc.rs`, `#2615`)**:
+  - `build_runtime_budget_snapshot` and `TaskBudgetAccumulator` surface elapsed time, effective remaining deadline, lease margin, enforced resource limits, and optional host token/cost counters (each carrying `CounterProvenance { source, units, scope, is_estimate }`, leaving missing counters `OptionalCounter::Unknown`) piggybacked onto `RpcResponse.runtime_budget` via `RpcResponse::with_runtime_budget` with zero extra model calls, network requests, or telemetry.
+- **Composed executable fleet lifecycle regression (`tests/horizon_wave4_federation_supplychain_fleet_delivery.rs`, `#2591`)**:
+  - Extends the Wave 4 fleet/delivery conformance harness with `w4_2591_composed_fleet_lifecycle_zero_routine_coordination_and_stale_rejection`, composing external intent intake, heterogeneous `claude_code` -> `codex` authorized handoff (`compile_handoff_envelope_v2`), independent approaches (`#2612`), bounded job waits (`#2613`), drift detection & incident postmortem proposal (`generate_postmortem_proposal`), stale transcript/SHA rejection (`#2614`), independently executed remediation proof, runtime budget accounting (`#2615`), verified outward status (`admit_executor_dispatch` + `reconcile_independent_readback`), and separate accounting of `routine_operator_interventions` (`0` on the successful path) vs `reserved_human_decisions`.
+
 ## Embedded Memoria Knowledge Migration, Ambient Learning & Outcome Measurement Architecture (#2608, #2609, #2610)
 
 - **Acyclic embedded Memoria bridge (`src/decapod/plugins/memoria_bridge.rs`, exported via `src/decapod/plugins/mod.rs`)**:
@@ -2843,7 +2858,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (218): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+202 more)
+- Core modules (222): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+206 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2852,8 +2867,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (369 files), `tests/` (363 files)
+- Repository signal fingerprint: `d4d20226e22e1404f2a9cf59994cb4e6d423b22f5337074178e72326e68ffd23`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (373 files), `tests/` (364 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

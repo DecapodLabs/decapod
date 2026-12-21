@@ -1,5 +1,12 @@
 # Operations
 
+## Operating Freehand Executable Governance & Composed Fleet Lifecycles (#2612, #2613, #2614, #2615, #2591)
+
+- **Minimal host instructions & on-demand help (`#2612`)**: Regenerate managed host blocks via `instruction_surface::regenerate_managed_file_preserving_user_content` so user-authored team notes remain intact while optional procedures live under `on_demand_help_topic`. Agents may choose any valid shell strategy (direct edits or agent-authored batch scripts) so long as independent proof, scope, isolation, custody, and egress checks pass.
+- **Bounded waits without polling loops (`#2613`)**: Callers supply `CallerWaitPreference { requested_wait_ms, resume_job_id, allow_detach }` to `GovernedJobCoordinator::submit_or_resume`. When a wait window expires before job completion, `WaitOutcome::DetachedStillRunning` returns `implies_failure = false`, `implies_success = false`, and `polling_required = false`; reconnecting with the same `job_id` resumes observation without rerunning work or renewing custody.
+- **Voluntary context pruning & range recovery (`#2614`)**: Agents/hosts may drop intermediate logs or switch clients voluntarily via `CanonicalEvidenceStore::record_voluntary_prune` without following a prescribed compaction schedule, and recover exact redacted slices later via `read_range` using `if_none_match_sha256` to avoid re-injecting unchanged output.
+- **Piggybacked runtime budgets & fleet lifecycle checks (`#2615`, `#2591`)**: Inspect `RpcResponse.runtime_budget` for elapsed time, effective remaining deadline, lease margin, and reliable host counters (`OptionalCounter::Unknown` when absent) without extra model calls or telemetry. Run `cargo test --test freehand_executable_governance_2612_2615` and `cargo test --test horizon_wave4_federation_supplychain_fleet_delivery w4_2591` to verify the deterministic local-repo fixture (explicitly reporting `actual_host_qualification_claimed = false` and `routine_operator_interventions = 0`).
+
 ## Replaying Git-Backed Governance History and Importing Offline Signed Observations (#2477, #2606)
 
 - **Read-only governance history replay (`#2477`)**: Use `checkpoint_history::replay_governance_history(root, head_ref, trusted_commit, max_commits)` and `observability_projections::project_evidence_ref` (`source_trace`) to inspect immutable Git-linked `.decapod/governance.json` revisions without mutating Git, SQLite, or the working tree. Shallow or grafted clones report `inaccessible` (`shallow_or_grafted = true`) rather than fabricating verification; branches that do not descend from a caller-supplied `trusted_commit` report `diverged_from_trusted = true`; child edits that inherit an unchanged `.decapod/governance.json` without a valid new `Decapod-Checkpoint:` trailer report `unverified` and keep parent executor/task/checkpoint facts scoped to the parent commit.
@@ -729,8 +736,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (369 files), `tests/` (363 files)
+- Repository signal fingerprint: `d4d20226e22e1404f2a9cf59994cb4e6d423b22f5337074178e72326e68ffd23`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (373 files), `tests/` (364 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
