@@ -1320,6 +1320,11 @@
       "id": "ckpt-release-0198-projections",
       "summary": "Refreshed .decapod/managed/Dockerfile.decapod and spec projections for Decapod 0.198.0.",
       "input_digest": "sha256:86cf769d6594a93d6cb12b1bd12d5941fe2423a28ed2941f0a4f8627d53f51e8"
+    },
+    {
+      "id": "ckpt-claims-2631",
+      "summary": "Recorded falsifiable claim for #2631, #2579, and #2619 in .decapod/governance.json.",
+      "input_digest": "sha256:86cf769d6594a93d6cb12b1bd12d5941fe2423a28ed2941f0a4f8627d53f51e8"
     }
   ],
   "intents": {
