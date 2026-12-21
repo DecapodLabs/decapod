@@ -1294,6 +1294,11 @@
       "id": "cp-merge-master-934d52eb0",
       "summary": "Merge origin/master (#2628) with reconciled governance, refreshed projections, and bound spec reviews",
       "input_digest": "sha256:0a64b19d1306c99f4fec4f23b5a80e2aec7f18e6505b00e76840e94cba7d3088"
+    },
+    {
+      "id": "cp-rebind-spec-reviews",
+      "summary": "Bind canonical spec reviews to exact committed origin/master..HEAD diff after #2628 merge",
+      "input_digest": "sha256:e7c8128f23ce9f1c3d8635c690e18d6c15e854cb6d46495fc6541aae2d92fa96"
     }
   ],
   "intents": {
@@ -1337,33 +1342,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified after merging origin/master (#2628): repository-owned .decapod/memoria/ architecture, LTAW deletions, standalone memoria CLI adapter, ambient learning pipeline, and per-item attribution (#2622-#2627)",
+          "reason": "Bound to committed origin/master..HEAD diff: repository-owned .decapod/memoria/ architecture, LTAW deletions, standalone memoria CLI adapter, ambient learning pipeline, and per-item attribution (#2622-#2627)",
           "reviewed_code_fingerprint": "c3a46341a52d4417e819db1ada9095ec984c6a7f0cd3bb15bdf16927f2cccba3",
-          "reviewed_diff_fingerprint": "d6c9abb625f1963858272fa5ff8d9e9cf97220c42c2149d11b40213edbaa37a4",
+          "reviewed_diff_fingerprint": "4d4bf4580b7c3a8c9246cbaf7d73ff321dab734fd6e740d9e4ba77a024a022b2",
           "spec_material_hash": "3456a975054a0cce6c24f464b1464338536b2e922d8282ecca492f240e3b5746"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified after merging origin/master (#2628): .decapod/memoria/ APIs, entrypoint preservation contract, 8 epistemic classes, 4 temporal axes, and 7-stage outcome attribution interfaces (#2622-#2627)",
+          "reason": "Bound to committed origin/master..HEAD diff: .decapod/memoria/ APIs, entrypoint preservation contract, 8 epistemic classes, 4 temporal axes, and 7-stage outcome attribution interfaces (#2622-#2627)",
           "reviewed_code_fingerprint": "c3a46341a52d4417e819db1ada9095ec984c6a7f0cd3bb15bdf16927f2cccba3",
-          "reviewed_diff_fingerprint": "d6c9abb625f1963858272fa5ff8d9e9cf97220c42c2149d11b40213edbaa37a4",
+          "reviewed_diff_fingerprint": "4d4bf4580b7c3a8c9246cbaf7d73ff321dab734fd6e740d9e4ba77a024a022b2",
           "spec_material_hash": "5e324b4eb86515cd36e17b8722c9260f5dea9240baf5e1a436e0bf3e0538afd4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-verified after merging origin/master (#2628): existing operational runbooks remain accurate for predecessor migration/rollback, offline index rebuild, and 3-way branch reconciliation",
+          "reason": "Bound to committed origin/master..HEAD diff: existing operational runbooks remain accurate for predecessor migration/rollback, offline index rebuild, and 3-way branch reconciliation",
           "reviewed_code_fingerprint": "c3a46341a52d4417e819db1ada9095ec984c6a7f0cd3bb15bdf16927f2cccba3",
-          "reviewed_diff_fingerprint": "d6c9abb625f1963858272fa5ff8d9e9cf97220c42c2149d11b40213edbaa37a4",
+          "reviewed_diff_fingerprint": "4d4bf4580b7c3a8c9246cbaf7d73ff321dab734fd6e740d9e4ba77a024a022b2",
           "spec_material_hash": "ff72f21aa31a5a2d1fedda74d3fec582e2a3f95ccb0d0b3c286b4b19f0b61ad7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified after merging origin/master (#2628): existing security boundary invariants remain accurate and enforced by .decapod/memoria/ confinement and pre-ranking auth filtering",
+          "reason": "Bound to committed origin/master..HEAD diff: existing security boundary invariants remain accurate and enforced by .decapod/memoria/ confinement and pre-ranking auth filtering",
           "reviewed_code_fingerprint": "c3a46341a52d4417e819db1ada9095ec984c6a7f0cd3bb15bdf16927f2cccba3",
-          "reviewed_diff_fingerprint": "d6c9abb625f1963858272fa5ff8d9e9cf97220c42c2149d11b40213edbaa37a4",
+          "reviewed_diff_fingerprint": "4d4bf4580b7c3a8c9246cbaf7d73ff321dab734fd6e740d9e4ba77a024a022b2",
           "spec_material_hash": "ca4944c4846867b6f64d8aab73f9ae2c8f2eb725813d4f2cf53a1f558266d0bb"
         }
       ],
@@ -1375,7 +1380,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797841148Z"
+      "updated_at": "1797843171Z"
     },
     "trajectory": {
       "active_boundaries": [
