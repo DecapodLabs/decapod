@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "12b5552b45b2ae8a27a9d06d4b8ef9e4c16a79e7",
+    "accepted_commit": "be8ca4790ba55b6d7b0ee314686084b1d315fd80",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1187,80 +1187,65 @@
     }
   },
   "change": {
-    "id": "change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
-    "base_commit": "12b5552b45b2ae8a27a9d06d4b8ef9e4c16a79e7",
+    "id": "change_01MABDGTQYFWMZ0PNATD37EZ5X",
+    "base_commit": "be8ca4790ba55b6d7b0ee314686084b1d315fd80",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2611-container-coverage": {
-      "statement": "Recovery checkpoint container coverage admits verified partial allowlist coverage when optional allowlisted containers are absent while failing closed on unallowlisted running containers, unconfined mounts, missing required containers, or zero running allowlisted containers.",
-      "falsifier": "Any test in recovery_checkpoint_2611_* fails or any unallowlisted/unconfined/missing-required/zero-running case returns checkpoint_admitted=true.",
+    "claim-2612-2615-2591": {
+      "statement": "Freehand executable governance primitives (#2612 instruction_surface, #2613 governed_wait, #2614 evidence_recovery, #2615 runtime_budget + RpcResponse piggybacking) and #2591 composed fleet lifecycle regression satisfy all positive and negative controls without adding any daemon or mandatory MCP server.",
+      "falsifier": "Any unit or integration test in instruction_surface, governed_wait, evidence_recovery, runtime_budget, freehand_executable_governance_2612_2615, or horizon_wave4_federation_supplychain_fleet_delivery fails, or decapod validate fails.",
       "status": "supported",
       "proof_refs": [
-        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
-      ]
-    },
-    "claim-2616-pushed-work-recovery": {
-      "statement": "Daemonless pushed-work recovery reconciles claims, remote heads, base, open/merged PRs, and publication receipts without inferring readiness from push banners, compares exact full and substantive change sets across differing bases, never lets patch similarity authorize merge/close/delete, and resumes authorized publications idempotently with live head/base/PR recheck and scoped single-gate failure isolation.",
-      "falsifier": "Any test in pushed_work_2616_* fails, creates duplicate PRs, treats a push banner as readiness, or allows a single failed gate to block independent work.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
+        "cargo test --test freehand_executable_governance_2612_2615",
+        "cargo test --test horizon_wave4_federation_supplychain_fleet_delivery"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-2611-2616-v1",
-      "summary": "Implement #2611 recovery checkpoint container coverage and #2616 daemonless pushed-work recovery with regression tests and living specs",
-      "input_digest": "sha256:f5fa303ca1ad0b3706f9ca3218024914413ff2612a3bbd41140aa023b35c1356",
-      "proof_refs": [
-        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
-      ]
+      "id": "cp-freehand-2612-2591-v2",
+      "summary": "Implemented #2612 #2613 #2614 #2615 #2591 with clippy-clean formatted sources, tests, claims, and bound canonical spec reviews",
+      "input_digest": "sha256:0d149cc6a9810e054b5e1bc10d70661f7d8da33bc8520bd65e970153792c91ea"
     },
     {
-      "id": "chk-2611-2616-merge-be8ca479",
-      "summary": "Reconcile origin/master (#2617), refresh specs, and rebind canonical spec reviews for #2611 and #2616",
-      "input_digest": "sha256:942c371fddab982efa7201c65e4beba01c84f9fe3f74be5cb7cacd130f560d63",
-      "proof_refs": [
-        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
-      ]
+      "id": "cp-merge-origin-master-098f4cb",
+      "summary": "Reconciled merge with origin/master (098f4cba9) and refreshed specs",
+      "input_digest": "sha256:6a1572c8dca29346fab4fcad962a53c9e4d0937d127a384dcd9a7022d89683ce"
     },
     {
-      "id": "chk-2611-2616-rebind-reviews",
-      "summary": "Rebind canonical spec reviews against committed merge commit for #2611 and #2616",
-      "input_digest": "sha256:3fec126442126749c1d0df2e307ffb3abb16f69488ccfa552ff1e47793bbd0b6",
-      "proof_refs": [
-        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
-      ]
+      "id": "cp-spec-reviews-098f4cb",
+      "summary": "Bound all 4 canonical spec reviews after origin/master (098f4cba9) merge",
+      "input_digest": "sha256:c20ac1c30ff06b3aabe1a91074e4a2cf8c2bfa62a19aa184b0dfb31316710008"
     },
     {
-      "id": "chk-2611-2616-merge-c7ab066e",
-      "summary": "Merge origin/master (#2620, v0.197.0 #2605), reconcile governance, and refresh specs",
-      "input_digest": "sha256:4c4937ce97068f07ba85e502b3f29279956178ec7471812f258dcea2f75c7261",
-      "proof_refs": [
-        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
-      ]
+      "id": "cp-merge-v0-197-0",
+      "summary": "Merged origin/master (v0.197.0, c7ab066eb) and refreshed specs",
+      "input_digest": "sha256:79b709b5c81e4a2ccae86fb62f31d8c9e81c959923d62c3b02c294fa70532293"
     },
     {
-      "id": "chk-2611-2616-rebind-v0197",
-      "summary": "Rebind all 4 canonical spec reviews against committed v0.197.0 merge tree for #2611 and #2616",
-      "input_digest": "sha256:dac27a654162601876a3e04c278741cb389044d06764805557567d924b0b82e6",
-      "proof_refs": [
-        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
-      ]
+      "id": "cp-spec-reviews-v0-197-0",
+      "summary": "Bound all 4 canonical spec reviews after origin/master (v0.197.0) merge",
+      "input_digest": "sha256:de5fc02eb55ab6989c578ecbff777323c6b7ade3100e4b86a9b3ebde8f4503e0"
     },
     {
-      "id": "chk-2611-2616-v0197-projections",
-      "summary": "Refresh v0.197.0 release projections (.manifest.json, Dockerfile.decapod) and rebind canonical spec reviews",
-      "input_digest": "sha256:0e22678bb863b67dbc9a1e0d56f806042db5ecdd257507f18a0b6bc3ba4a823f",
-      "proof_refs": [
-        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
-      ]
+      "id": "cp-v0-197-0-projections",
+      "summary": "Refreshed v0.197.0 managed projections (.manifest.json, Dockerfile.decapod) and rebound all 4 canonical spec reviews",
+      "input_digest": "sha256:ff0f53c389c1bc40a7dba9938805db829bcfa17ec4f27f1521ce592e25052c5c"
+    },
+    {
+      "id": "cp-merge-pr-2621",
+      "summary": "Merged origin/master (#2621, b74caf68c) preserving pushed_work_recovery and Freehand modules/specs",
+      "input_digest": "sha256:22715babc47ebe52196c6ed60d922d9c3bcec67067c757f28b53b80c64891748"
+    },
+    {
+      "id": "cp-spec-reviews-pr-2621",
+      "summary": "Bound all 4 canonical spec reviews after origin/master (#2621) merge",
+      "input_digest": "sha256:e251732c18057abde19652e4947e3c2fa5020af71d906242acd4bc57769feb23"
     }
   ],
   "intents": {
-    "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ": {
+    "intent:change_01MABDGTQYFWMZ0PNATD37EZ5X": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1270,14 +1255,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
+      "id": "intent:change_01MABDGTQYFWMZ0PNATD37EZ5X",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement #2611 recovery checkpoint container coverage and #2616 pushed-work reconciliation\n\nImplement DecapodLabs/decapod#2611 (recovery checkpoint container coverage without relaxing fail-closed boundaries) and DecapodLabs/decapod#2616 (reconcile pushed work with no PR without duplicate publication).",
-      "refined_intent": "Implement #2611 recovery checkpoint container coverage and #2616 pushed-work reconciliation\n\nImplement DecapodLabs/decapod#2611 (recovery checkpoint container coverage without relaxing fail-closed boundaries) and DecapodLabs/decapod#2616 (reconcile pushed work with no PR without duplicate publication).",
+      "raw_intent": "Implement and validate Freehand executable governance issues #2612 #2613 #2614 #2615 #2591",
+      "refined_intent": "Implement and validate Freehand executable governance issues #2612 #2613 #2614 #2615 #2591",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1290,7 +1275,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement #2611 recovery checkpoint container coverage and #2616 pushed-work reconciliation\n\nImplement DecapodLabs/decapod#2611 (recovery checkpoint container coverage without relaxing fail-closed boundaries) and DecapodLabs/decapod#2616 (reconcile pushed work with no PR without duplicate publication).",
+      "intent": "Implement and validate Freehand executable governance issues #2612 #2613 #2614 #2615 #2591",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1300,58 +1285,54 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound canonical ARCHITECTURE spec review after v0.197.0 projection refresh (#2611, #2616).",
-          "reviewed_code_fingerprint": "6428c8b8e41743707b7d684a7a304001089609c20772ac2af0064827c3c9f592",
-          "reviewed_diff_fingerprint": "356f2f4397bf92d3d78b8440e79654f5f46715be3cddf5265c5cef46238288bc",
-          "spec_material_hash": "ff6430f77284efb3cb38bc94ee52bed6936ee38591cb2706c970bd729b711029"
+          "reason": "Re-verified post-merge ARCHITECTURE.md retaining both #2621 (#2611/#2616) and Freehand (#2612-#2615, #2591) sections",
+          "reviewed_code_fingerprint": "cdfbe01c7c6ffb828e98b6c04447a04f7ab02b8679f6892ae4f349627c9e1036",
+          "reviewed_diff_fingerprint": "a215920a7093303d20f9bbf6b1a1e1955f5280ef9416905134069fe9eb810e72",
+          "spec_material_hash": "1671dd7f18cb6b23a0682ba0c1069c9b25f1471266ac745570e81034195c0a3c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound canonical INTERFACES spec review after v0.197.0 projection refresh (#2611, #2616).",
-          "reviewed_code_fingerprint": "6428c8b8e41743707b7d684a7a304001089609c20772ac2af0064827c3c9f592",
-          "reviewed_diff_fingerprint": "356f2f4397bf92d3d78b8440e79654f5f46715be3cddf5265c5cef46238288bc",
-          "spec_material_hash": "df98dc2b7de9f3c335f4041203feb2c2cff8b56b6fee40ba26007d06882f1abe"
+          "reason": "Re-verified post-merge INTERFACES.md retaining both #2621 (#2611/#2616) and Freehand (#2612-#2615, #2591) contracts",
+          "reviewed_code_fingerprint": "cdfbe01c7c6ffb828e98b6c04447a04f7ab02b8679f6892ae4f349627c9e1036",
+          "reviewed_diff_fingerprint": "a215920a7093303d20f9bbf6b1a1e1955f5280ef9416905134069fe9eb810e72",
+          "spec_material_hash": "cb022958d5ab08907d36a5890c2410ed6cc571d423c6cd1bda0059a9324b01e8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound canonical OPERATIONS spec review after v0.197.0 projection refresh (#2611, #2616).",
-          "reviewed_code_fingerprint": "6428c8b8e41743707b7d684a7a304001089609c20772ac2af0064827c3c9f592",
-          "reviewed_diff_fingerprint": "356f2f4397bf92d3d78b8440e79654f5f46715be3cddf5265c5cef46238288bc",
-          "spec_material_hash": "510db01931412d513e1ecf6be62c863f3638ccafc132038389b4d6e8e2543f99"
+          "reason": "Re-verified post-merge OPERATIONS.md retaining both #2621 (#2611/#2616) and Freehand (#2612-#2615, #2591) operations",
+          "reviewed_code_fingerprint": "cdfbe01c7c6ffb828e98b6c04447a04f7ab02b8679f6892ae4f349627c9e1036",
+          "reviewed_diff_fingerprint": "a215920a7093303d20f9bbf6b1a1e1955f5280ef9416905134069fe9eb810e72",
+          "spec_material_hash": "ff72f21aa31a5a2d1fedda74d3fec582e2a3f95ccb0d0b3c286b4b19f0b61ad7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bound canonical SECURITY spec review after v0.197.0 projection refresh (#2611, #2616).",
-          "reviewed_code_fingerprint": "6428c8b8e41743707b7d684a7a304001089609c20772ac2af0064827c3c9f592",
-          "reviewed_diff_fingerprint": "356f2f4397bf92d3d78b8440e79654f5f46715be3cddf5265c5cef46238288bc",
-          "spec_material_hash": "2e5db839c6d0c694581a4cdb6641c13457cdf9f44eb219e5017b9fc79e818f6d"
+          "reason": "Re-verified post-merge SECURITY.md retaining both #2621 (#2611/#2616) and Freehand (#2612-#2615, #2591) boundaries",
+          "reviewed_code_fingerprint": "cdfbe01c7c6ffb828e98b6c04447a04f7ab02b8679f6892ae4f349627c9e1036",
+          "reviewed_diff_fingerprint": "a215920a7093303d20f9bbf6b1a1e1955f5280ef9416905134069fe9eb810e72",
+          "spec_material_hash": "ca4944c4846867b6f64d8aab73f9ae2c8f2eb725813d4f2cf53a1f558266d0bb"
         }
       ],
       "state": "DRAFT",
       "stop_conditions": [],
-      "title": "Implement #2611 recovery checkpoint container coverage and #2616 pushed-work reconciliation",
+      "title": "Implement and validate Freehand executable governance issues #2612 #2613 #2614 #2615 #2591",
       "todo_ids": [
-        "feat_01mab69ctsa7a7nm"
+        "feat_01mab68r0c4v3172"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797831999Z"
+      "updated_at": "1797838319Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:3a68b6c0dad76dd9ce737e2372e7da693803ee4de8aa621f12aaba090b28b8af",
+      "artifact_hash": "sha256:04e2d3cb11e1c03bb1765934b538a524e396c08f76e028e4f10794bb9554ccdf",
       "checks": [
         {
-          "name": "cargo_fmt_check",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_2611_2616",
+          "name": "cargo_test_unit_and_integration",
           "status": "passed"
         }
       ],
@@ -1360,20 +1341,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
+            "intent_id": "intent:change_01MABDGTQYFWMZ0PNATD37EZ5X",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
+            "intent_id": "intent:change_01MABDGTQYFWMZ0PNATD37EZ5X",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAB6ST0518FMSQ170KEJZHE5",
+            "detail": "trajectory:branch_01MABDGTXCF7BG82P5KFD9TYV6",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
+            "intent_id": "intent:change_01MABDGTQYFWMZ0PNATD37EZ5X",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1382,24 +1363,31 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAB6ST0518FMSQ170KEJZHE5": {
+          "branch_01MABDGTXCF7BG82P5KFD9TYV6": {
             "evidence_only": true,
-            "id": "branch_01MAB6ST0518FMSQ170KEJZHE5",
-            "intent_id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
+            "id": "branch_01MABDGTXCF7BG82P5KFD9TYV6",
+            "intent_id": "intent:change_01MABDGTQYFWMZ0PNATD37EZ5X",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/container_custody_proof.rs",
-                  "src/decapod/core/pushed_work_recovery.rs",
-                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/assets.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/fleet_workforce.rs",
+                  "tests/horizon_wave4_federation_supplychain_fleet_delivery.rs",
+                  "src/decapod/core/instruction_surface.rs",
+                  "src/decapod/core/governed_wait.rs",
+                  "src/decapod/core/evidence_recovery.rs",
+                  "src/decapod/core/runtime_budget.rs",
                   "src/decapod/core/mod.rs",
-                  "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
+                  "src/decapod/core/rpc.rs",
+                  "tests/freehand_executable_governance_2612_2615.rs",
+                  "tests/horizon_wave4_federation_supplychain_fleet_delivery.rs",
+                  "tests/unit/core/projection_tests.rs"
                 ],
                 "proof_refs": [
-                  "cargo_test_2611_2616",
-                  "cargo_fmt_check"
+                  "cargo_test_unit_and_integration"
                 ],
                 "scope": [
                   "root"
@@ -1414,14 +1402,23 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MAB6SSPJ7QGKJ4GE2SZY89VJ",
+      "inspected_files": [
+        "src/decapod/core/assets.rs",
+        "src/decapod/core/fleet_workforce.rs",
+        "src/decapod/core/rpc.rs",
+        "tests/horizon_wave4_federation_supplychain_fleet_delivery.rs"
+      ],
+      "intent_id": "intent:change_01MABDGTQYFWMZ0PNATD37EZ5X",
       "modified_files": [
-        "src/decapod/core/container_custody_proof.rs",
+        "src/decapod/core/evidence_recovery.rs",
+        "src/decapod/core/governed_wait.rs",
+        "src/decapod/core/instruction_surface.rs",
         "src/decapod/core/mod.rs",
-        "src/decapod/core/pushed_work_recovery.rs",
-        "src/decapod/core/workspace.rs",
-        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/runtime_budget.rs",
+        "tests/freehand_executable_governance_2612_2615.rs",
+        "tests/horizon_wave4_federation_supplychain_fleet_delivery.rs",
+        "tests/unit/core/projection_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1429,10 +1426,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAB6ST0518FMSQ170KEJZHE5",
+      "run_id": "branch_01MABDGTXCF7BG82P5KFD9TYV6",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01mab69ctsa7a7nm",
+      "task_id": "feat_01mab68r0c4v3172",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
