@@ -1259,6 +1259,11 @@
       "id": "v0198-decapod-managed-Dockerfile-decapod",
       "summary": "Refresh v0.198.0 projection for .decapod/managed/Dockerfile.decapod (#2618, #2619).",
       "input_digest": "sha256:a4f42de2a8abdc5bf5733d7188f3d6665aafef3f8ab5f8ee51fe9f1c620099fb"
+    },
+    {
+      "id": "v0198-decapod-managed-specs-ARCHITECTURE-md",
+      "summary": "Refresh v0.198.0 projection for .decapod/managed/specs/ARCHITECTURE.md (#2618, #2619).",
+      "input_digest": "sha256:570a68c3abcaf3a9462bdfc11377f753207460d333a9ea95cd47ee22e1ec9ba2"
     }
   ],
   "intents": {
