@@ -1305,6 +1305,11 @@
       "id": "chk_decapod_2618_08",
       "summary": "Update .decapod/managed/specs/SECURITY.md for Decapod docs/docs.json unified portal manifest (#2618)",
       "input_digest": "sha256:cc9644ed40bdcaf504b1c5a86ef317f2ff757ff7b4c2ddae11a71cdcbbd07580"
+    },
+    {
+      "id": "chk_decapod_2618_09",
+      "summary": "Update .decapod/managed/specs/SEMANTICS.md for Decapod docs/docs.json unified portal manifest (#2618)",
+      "input_digest": "sha256:0e4defd0024f486d5f4989af6590bfa9f636deb3d944afb6da2e99ca1529e615"
     }
   ],
   "intents": {
