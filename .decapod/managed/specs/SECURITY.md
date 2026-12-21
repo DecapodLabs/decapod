@@ -1,3 +1,7 @@
+## Measured tool lookup in shared installations (#2645)
+
+Reject conflicting shadows of measured names in either order. Recheck the source mapping and declared symlinks, measure tool bytes and reject persistent changes to scratch links. This limits ordinary PATH lookup only. It grants no sandbox guarantee, new tool authority or permission to edit owner guidance.
+
 ## Host-Toolchain Path Refresh Anti-Substitution & Non-Weakening Boundaries (#2633)
 
 - **Fail-closed refresh invariants (`src/decapod/core/repository_profile.rs::host_toolchain_file_refresh_allowed`, `host_toolchain_environment_refresh_allowed`, `trusted_toolchain_install_family_with_extra`)**:
@@ -2027,7 +2031,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c8a2c945395b9e3d6e2889c41020750e38f822e845df99cb5773735e56b6ed61`
+- Repository signal fingerprint: `fa671a879defc732dd31cb051baadea111b58f5f7e4470e4cd02c08d5d9cefc6`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (368 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

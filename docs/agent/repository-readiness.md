@@ -76,8 +76,14 @@ text, auto-installed tools, or ambient environment. The installed executable and
 all declared toolchain files are byte-measured before and after execution. Their
 transitive completeness and semantic coverage are repository-authored review
 assertions, not facts inferred by Decapod. Use pinned installations and declare the
-complete runtime closure. An explicit PATH must contain only declared executables;
-prefer direct executable paths. The default HOME and temporary files use owned
+complete runtime closure. Prefer direct executable paths. On Unix, when a declared
+PATH directory also contains unrelated executables, Decapod creates a temporary
+directory of links to measured programs for each check. Only those names are
+available through PATH. Declare every required helper explicitly. A conflicting
+name, broken link or missing tool fails validation. A shared PATH may omit an
+absent directory that contains only another platform’s declared program in the
+contract. No manual tool directory or policy edit is needed for mixed installations.
+This does not authorize edits to protected policy or owner guidance. The default HOME and temporary files use owned
 scratch, with no caller credentials inherited. Direct shells, privilege/container
 wrappers, recursive validators, daemon/network/external-write operations and
 publication/deployment are unsupported. This adapter is not an OS sandbox.
