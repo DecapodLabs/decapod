@@ -1308,6 +1308,11 @@
       "id": "authored-tests-replacement_agent_continuity_2619-rs",
       "summary": "Add/update tests/replacement_agent_continuity_2619.rs for #2618 and #2619.",
       "input_digest": "sha256:965ac2d01b78b6200d056b402f7c18548a2cf2958bad7bfdf71feeb54e355731"
+    },
+    {
+      "id": "spec-decapod-managed-specs-INTENT-md",
+      "summary": "Update authored spec prose in .decapod/managed/specs/INTENT.md (#2618, #2619).",
+      "input_digest": "sha256:bf97f071a9613ac6c5b7f78a8b9ffcd7a2242295d939270fe889bc3395410e38"
     }
   ],
   "intents": {
