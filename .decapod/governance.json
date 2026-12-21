@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "0373797c028350bafe7a51ff98a2c50c22f14db7",
+    "accepted_commit": "737606f2989fc2b3c3578003dc7e87f24375e670",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1261,102 +1261,26 @@
     }
   },
   "change": {
-    "id": "change_01MACE4ZG4X8ZA3D2F7WNBTFAT",
-    "base_commit": "0373797c028350bafe7a51ff98a2c50c22f14db7",
+    "id": "change_01MACRR54WTMNF16Y6445MV5Z8",
+    "base_commit": "737606f2989fc2b3c3578003dc7e87f24375e670",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:non-weakening-host-toolchain-refresh-2633": {
-      "statement": "preserve_accepted_monotonic and verify_accepted_transition_mode admit host-toolchain path refresh without POLICY_TRANSITION_DECISION_REQUIRED only when the accepted host binary/toolchain file is absent on the current host, semantic proof invariants (check ID, command, args, directory, non-weakened timeout, non-PATH environment, required checks) are strictly preserved, and the candidate resolves via repository_host::installed_file outside the checkout with identical basename and trusted installation family.",
-      "falsifier": "Any refresh when accepted binary still exists, basename changes, args/directory/timeout/non-PATH env weakens, required check is dropped, or path points inside checkout or outside trusted family fails closed or requires POLICY_TRANSITION_DECISION_REQUIRED.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/repository_profile.rs",
-        "src/decapod/core/validation_runtime/repository_host.rs",
-        "tests/consumer_readiness.rs",
-        "tests/unit/core/repository_profile_tests.rs"
-      ]
+    "recovery": {
+      "statement": "Silent hosts preserve requested and attempted phases and reissued grants cannot revive obsolete policy evidence",
+      "falsifier": "Recover returns an unobserved mutation or expired evidence is readable after regrant",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "cp-2633-repository-host",
-      "summary": "Expose crate-internal installed_file and path_is_inside_checkout for #2633 host-toolchain path verification",
-      "input_digest": "sha256:cc5035f0f307542ffaf955586184ae998116ae13e636d890a7e37eb7025d5d67"
-    },
-    {
-      "id": "cp-2633-repository-profile",
-      "summary": "Implement strict non-weakening host-toolchain path refresh admission in preserve_accepted_monotonic for #2633",
-      "input_digest": "sha256:e9982596d079fe46d7e617476a4064057421fe09767b7b03e4ccf68b7fdc3abc"
-    },
-    {
-      "id": "cp-2633-unit-tests",
-      "summary": "Add unit tests and negative controls for #2633 host-toolchain path refresh admission",
-      "input_digest": "sha256:86c25fe19d8bf966b949087d7a48cb2575bb4dc55755d2f37d48425950fc42b7"
-    },
-    {
-      "id": "cp-2633-integration-test",
-      "summary": "Add end-to-end consumer_readiness regression test for #2633 missing-binary refresh and execution",
-      "input_digest": "sha256:974f465a67294d2e4652ac76e6eab60d0a64b488ce9266f46c38bc932253ccab"
-    },
-    {
-      "id": "cp-2633-spec-architecture",
-      "summary": "Document #2633 non-weakening host-toolchain path refresh architecture and trust-family invariants",
-      "input_digest": "sha256:bba91e472091c22b0684cbe2dc31ce8e2432eaaa5adde7459eba77d15037c94d"
-    },
-    {
-      "id": "cp-2633-spec-interfaces",
-      "summary": "Document #2633 preserve_accepted_monotonic and repository_host verification contract in INTERFACES.md",
-      "input_digest": "sha256:cc277e9a14de56b1dc5ac2ce320c9b5f6e0b94c5fec392267cb85ef429ca1bb3"
-    },
-    {
-      "id": "cp-2633-spec-operations",
-      "summary": "Document #2633 operational host-toolchain refresh workflow and fail-closed boundaries in OPERATIONS.md",
-      "input_digest": "sha256:83b2471907a5eefb9f723e4ec7a2f17cd6168891d13dc83756d0f0b0b5cd8371"
-    },
-    {
-      "id": "cp-2633-spec-security",
-      "summary": "Document #2633 security invariants and negative controls for host-toolchain path refresh in SECURITY.md",
-      "input_digest": "sha256:3905c302f682e4b28ebd05211ce42e0fce4ea047d2f87778f9892cee9835c9a2"
-    },
-    {
-      "id": "cp-2633-spec-intent",
-      "summary": "Refresh v0.198.0 projection in INTENT.md for #2633",
-      "input_digest": "sha256:de6911689690bd29ebaa51c4e977c851c94aa89480838fd821fc74c0f175ab8e"
-    },
-    {
-      "id": "cp-2633-spec-readme",
-      "summary": "Refresh v0.198.0 projection in specs README.md for #2633",
-      "input_digest": "sha256:bbce3a2ef55b591a6de1e5d2f3f6d9964949e8f833e44321b7b3c2ea4dbdd8e7"
-    },
-    {
-      "id": "cp-2633-spec-semantics",
-      "summary": "Refresh v0.198.0 projection in SEMANTICS.md for #2633",
-      "input_digest": "sha256:ef6c04073c919beb75c8d1d4fd44df85ca3793a568048e5240812a15fb851e22"
-    },
-    {
-      "id": "cp-2633-spec-validation",
-      "summary": "Refresh v0.198.0 projection in VALIDATION.md for #2633",
-      "input_digest": "sha256:cda2cc21ec5fba79dc7766704f40e59dd83cb3090b77cebcfa9c422b51ffd9ae"
-    },
-    {
-      "id": "cp-2633-dockerfile",
-      "summary": "Refresh v0.198.0 managed Dockerfile pin for #2633",
-      "input_digest": "sha256:fd53834e73fc4d2b2dc001f8aa0f77dece983e983bb0f208f04e2dc1279db3dd"
-    },
-    {
-      "id": "cp-2633-manifest",
-      "summary": "Refresh v0.198.0 specs manifest for #2633",
-      "input_digest": "sha256:969f7160e92d76a82c7d0b990a6909797c8476921d342808775a190591694e81"
-    },
-    {
-      "id": "cp-2633-spec-reviews",
-      "summary": "Bind all 4 canonical spec reviews for #2633",
-      "input_digest": "sha256:5813c09ebeba2369e9cafaeb6f66dd029130dd939759c097a7b39a4af51aae43"
+      "id": "recovery-freshness",
+      "summary": "Preserve confirmed phase, reject stale artifact grants and qualify exact-commit recovery with a Git fixture",
+      "input_digest": "sha256:8c715b4a8f8c9d5322c2c14f124588ba0fc5c789e8cf12ade52d491da328af89"
     }
   ],
   "intents": {
-    "intent:change_01MACE4ZG4X8ZA3D2F7WNBTFAT": {
+    "intent:change_01MACRR54WTMNF16Y6445MV5Z8": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1366,14 +1290,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MACE4ZG4X8ZA3D2F7WNBTFAT",
+      "id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement #2633 non-weakening host-toolchain path refresh when pinned versioned tool binary is removed on host",
-      "refined_intent": "Implement #2633 non-weakening host-toolchain path refresh when pinned versioned tool binary is removed on host",
+      "raw_intent": "Qualify cold obligation recovery, silent hosts and incident recurrence (#2579 #2572 #2586)",
+      "refined_intent": "Qualify cold obligation recovery, silent hosts and incident recurrence (#2579 #2572 #2586)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1386,88 +1310,95 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement #2633 non-weakening host-toolchain path refresh when pinned versioned tool binary is removed on host",
+      "intent": "Qualify #2572 #2579 #2586 through scoped recovery regressions without treating proposals as proof",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for #2633 non-weakening host-toolchain path refresh admission.",
-          "reviewed_code_fingerprint": "e19d7caf7bdf25986b196080faf46a8f4c496aefd03663beb64abd3ffb7ff600",
-          "reviewed_diff_fingerprint": "c37f466898d1a28f36cb8faf3e64dff276c3c948774a5ba759d8bd3ea2960679",
-          "spec_material_hash": "1f7a6ff209492f474898df6106530a939c1f2088a3e6145a57d7aab6f7e06313"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for #2633 repository_profile and repository_host contracts.",
-          "reviewed_code_fingerprint": "e19d7caf7bdf25986b196080faf46a8f4c496aefd03663beb64abd3ffb7ff600",
-          "reviewed_diff_fingerprint": "c37f466898d1a28f36cb8faf3e64dff276c3c948774a5ba759d8bd3ea2960679",
-          "spec_material_hash": "8f5b983fdfc36c7db6aab9f8a52eec7c3a5f7337200b92a531dd653bcc47aaea"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md for #2633 host-toolchain path refresh workflow and negative controls.",
-          "reviewed_code_fingerprint": "e19d7caf7bdf25986b196080faf46a8f4c496aefd03663beb64abd3ffb7ff600",
-          "reviewed_diff_fingerprint": "c37f466898d1a28f36cb8faf3e64dff276c3c948774a5ba759d8bd3ea2960679",
-          "spec_material_hash": "ed942b748823a19bd9eaf50c1839284265dcc90ad116f6ba0aa4b93802ef50e2"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md for #2633 host-toolchain path refresh security invariants and fail-closed bounds.",
-          "reviewed_code_fingerprint": "e19d7caf7bdf25986b196080faf46a8f4c496aefd03663beb64abd3ffb7ff600",
-          "reviewed_diff_fingerprint": "c37f466898d1a28f36cb8faf3e64dff276c3c948774a5ba759d8bd3ea2960679",
-          "spec_material_hash": "b91c6df7570f507315c49fb52d52ebf2cdda7d869b64f70c65822283acda094e"
-        }
-      ],
-      "state": "DRAFT",
+      "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Implement #2633 non-weakening host-toolchain path refresh when pinned versioned tool binary is removed on host",
+      "title": "Preserve transition phase and policy freshness across recovery",
       "todo_ids": [
-        "feat_01macdx095625w1r"
+        "cicd_01macmgpcn1tr5ae"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797863649Z"
+      "updated_at": "1797872926Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:2f858c8f0598c47aecb8aea667817de37d4017705a88a80d27baa5803c92cccb",
-      "checks": [],
+      "artifact_hash": "sha256:c10678e8f9a75c7cf691c1cbaa5ee24853d3a5bbdf253096773bea0e81bf0794",
+      "checks": [
+        {
+          "name": "git diff --check",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MACE4ZG4X8ZA3D2F7WNBTFAT",
+            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MACE4ZG4X8ZA3D2F7WNBTFAT",
+            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MACRR5C8XSJYEWMWWDZZYTKV": {
+            "evidence_only": true,
+            "id": "branch_01MACRR5C8XSJYEWMWWDZZYTKV",
+            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/governed_transition.rs",
+                  "src/decapod/core/evidence_recovery.rs",
+                  "tests/recovery_freshness.rs"
+                ],
+                "proof_refs": [
+                  "git diff --check"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MACE4ZG4X8ZA3D2F7WNBTFAT",
+      "inspected_files": [
+        "src/decapod/core/evidence_recovery.rs",
+        "src/decapod/core/governed_transition.rs",
+        "tests/recovery_freshness.rs"
+      ],
+      "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1475,10 +1406,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MACE4ZMG5XKE8JRNPJZKKVVZ",
+      "run_id": "branch_01MACRR5C8XSJYEWMWWDZZYTKV",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01macdx095625w1r",
+      "task_id": "cicd_01macmgpcn1tr5ae",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
