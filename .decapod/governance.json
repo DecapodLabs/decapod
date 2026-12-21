@@ -1308,6 +1308,11 @@
       "id": "cp-2633-spec-interfaces",
       "summary": "Document #2633 preserve_accepted_monotonic and repository_host verification contract in INTERFACES.md",
       "input_digest": "sha256:cc277e9a14de56b1dc5ac2ce320c9b5f6e0b94c5fec392267cb85ef429ca1bb3"
+    },
+    {
+      "id": "cp-2633-spec-operations",
+      "summary": "Document #2633 operational host-toolchain refresh workflow and fail-closed boundaries in OPERATIONS.md",
+      "input_digest": "sha256:83b2471907a5eefb9f723e4ec7a2f17cd6168891d13dc83756d0f0b0b5cd8371"
     }
   ],
   "intents": {
