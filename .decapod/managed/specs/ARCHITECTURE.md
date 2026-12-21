@@ -1,3 +1,11 @@
+## Non-Weakening Host-Toolchain Path Refresh Architecture (#2633)
+
+- **Shared `#2597` canonical verifier seam (`src/decapod/core/validation_runtime/repository_host.rs::installed_file`, `path_is_inside_checkout`)**:
+  - Exposes `installed_file` and `path_is_inside_checkout` as `pub(crate)` so monotonicity adjudication reuses the exact same canonical symlink resolution, checkout-escape denial, and regular-file checks as runtime execution.
+- **Monotonic host-toolchain path refresh (`src/decapod/core/repository_profile.rs::preserve_accepted_monotonic`, `host_toolchain_file_refresh_allowed`, `host_toolchain_files_refresh_allowed`, `host_toolchain_environment_refresh_allowed`, `trusted_toolchain_install_family_with_extra`)**:
+  - Both `verify_accepted_transition_mode` and `verify_kernel_reconcile_config` pass `Some(checkout_root)` into `preserve_accepted_monotonic`.
+  - When a pinned `program`, `toolchain_files` entry, or `environment.PATH` directory no longer exists on the current host (e.g. removed after a Homebrew upgrade), `preserve_accepted_monotonic` admits refreshing that path autonomously without `POLICY_TRANSITION_DECISION_REQUIRED` strictly when every semantic proof invariant (`command` logical identity, `args`, `directory`, `timeout_seconds >= accepted`, non-`PATH` environment, required checks, and source coverage) is preserved, the executable basename is identical, the refreshed path resolves via `installed_file()` to a canonical regular file outside the checkout, and accepted, declared candidate, and canonical target paths all belong to the same trusted system/package-manager installation family (e.g. `homebrew-arm64:<pkg>`, `homebrew-x86_64:<pkg>`, `linuxbrew:<pkg>`, `nix-store`, `system-usr-bin`, `system-usr-local-bin`, `system-usr-lib`, `apple-clt`, `macports`). For multi-platform contracts, refresh is restricted to the active host platform key.
+
 ## Freehand Executable Governance Primitives & Composed Fleet Lifecycle (#2612, #2613, #2614, #2615, #2591)
 
 - **Instruction surface inventory, on-demand help, user-preserving regeneration & strategy-agnostic proof (`src/decapod/core/instruction_surface.rs`, `#2612`)**:
@@ -2902,8 +2910,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b81a486405f58935a8319d53f666b34595b7dade0aba53c8457ab13bd2ed8255`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (369 files)
+- Repository signal fingerprint: `e19d7caf7bdf25986b196080faf46a8f4c496aefd03663beb64abd3ffb7ff600`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (368 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3368,7 +3376,6 @@ The GitHub Actions preflight controller separates metadata polling, job-level fa
 - **External configuration isolation (`src/decapod/core/external_config.rs`)**: Resolves declared `[[external_configs]]` entries strictly as namespaced application settings (`authority = "application_only"`). Enforces component-wise `symlink_metadata` / Git mode checks, canonical repo-relative paths outside `.decapod/` and `.git/`, duplicate namespace/path collision rejection, forbidden governance-key rejection, and redirect/include key rejection.
 - **Accepted-policy-first upgrade engine (`src/decapod/core/instance_upgrade.rs`, `src/decapod/core/action_admission.rs`, `src/decapod/core/validate.rs`)**: Resolves `[upgrade]` and `[[external_configs]]` preservation from `<base>:.decapod/config.toml`, rejects upstream policy downgrades (`UPGRADE_POLICY_DOWNGRADE`) and candidate downgrades (`GOVERNANCE_POLICY_DOWNGRADE`), recursively splices Git trees via `git mktree -z` to preserve exact local blob/subtree OIDs, modes, and absence across upstream replacements, deletions, renames, introductions, and file/directory swaps, and separates read-only planning from clean fast-forward application.
 - **Unmanaged Git boundary**: Direct unmanaged Git commands (`git reset --hard`, `git checkout --`, manual merges) bypass Decapod's upgrade plane; governed upgrades require planning, verification, and application through Decapod's upgrade contract.
-
 ## Replacement-Agent Clean-Clone Continuity Harness & Unified Docs Manifest Architecture (#2618, #2619)
 - **Offline continuity verification harness (`tests/replacement_agent_continuity_2619.rs`, `tests/fixtures/replacement_agent_continuity_2619.json`, `#2619`)**:
   - Composes directly over Decapod's existing read-only Git/governance verification surfaces (`checkpoint_history::replay_governance_history`, `governance_document::parse_historical_bytes`, `source_provenance::project_source_provenance`) and standalone Memoria store isolation (`plugins::memoria_bridge::{MemoriaRepoStore, canonical_repo_identity}`) without introducing any new runtime, daemon, orchestrator, or crate dependency.

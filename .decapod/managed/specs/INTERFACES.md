@@ -1,3 +1,11 @@
+## Non-Weakening Host-Toolchain Path Refresh Contract (#2633)
+
+- **Autonomous missing-tool-path admission (`src/decapod/core/repository_profile.rs::verify_accepted_transition_mode`, `verify_kernel_reconcile_config`)**:
+  - Admits refreshing a missing accepted `program`, `toolchain_files` entry, or `environment.PATH` directory in `.decapod/config.toml` (with updated `reviewed_commands_digest`) without requiring `POLICY_TRANSITION_DECISION_REQUIRED` when the previously accepted path is absent on the current host, the executable basename is unchanged, the refreshed path passes `repository_host::installed_file()`, and all paths stay within the exact same trusted installation family.
+  - Preserves execution & evidence binding: the required check still executes under the refreshed binary and records its fresh `invocation_digest` and `toolchain_digest`.
+- **Verification (`tests/unit/core/repository_profile_tests.rs::issue_2633_host_toolchain_refresh`, `tests/consumer_readiness.rs::host_toolchain_path_refresh_executes_and_binds_new_digests_without_policy_decision_2633`)**:
+  - Verifies Homebrew `Cellar/node/26.11.1/bin/node` -> `Cellar/node/26.15.1_1/bin/node` and `opt/node/bin/node` symlink refreshes, multi-platform host-only refresh, end-to-end `validate_repository` execution and digest binding, and fail-closed rejection of live-binary edits, basename changes, arg/dir/timeout/env weakening, checkout paths, cross-package moves, and untrusted prefixes.
+
 ## Freehand Executable Governance & Fleet Lifecycle Contracts (#2612, #2613, #2614, #2615, #2591)
 
 - **Instruction surface & strategy-agnostic proof (`src/decapod/core/instruction_surface.rs`, `#2612`)**:
@@ -3662,8 +3670,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b81a486405f58935a8319d53f666b34595b7dade0aba53c8457ab13bd2ed8255`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (369 files)
+- Repository signal fingerprint: `e19d7caf7bdf25986b196080faf46a8f4c496aefd03663beb64abd3ffb7ff600`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (368 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -4123,7 +4131,6 @@ All four Wave 6 CLI and RPC entrypoints dispatch through read-only zero-write pa
   - `decapod config upgrade-verify --base <rev> --upstream <rev> --candidate <rev>` / RPC `upgrade.verify` (`decapod.upgrade.verify.v1`): verifies candidate lineage and exact preserved blob/subtree OIDs, modes, and absence.
   - `decapod config upgrade-apply --base <rev> --upstream <rev> --candidate <rev>` / RPC `upgrade.apply` (`decapod.upgrade.apply.v1`): re-checks `HEAD == base`, working-tree cleanliness, and verification invariants before fast-forwarding without resetting local work.
 - **Qualification tests**: `tests/instance_config_upgrade_2601_2602.rs`.
-
 ## Unified Docs Manifest & Clean-Clone Continuity Verification Contracts (#2618, #2619)
 - **Product documentation manifest (`docs/docs.json`, `docs/book/src/SUMMARY.md`, `docs/book/src/workflows/clean-clone-continuity.md`, `#2618`)**:
   - Declarative JSON manifest (`schema_version = "1.0.0"`, `product = "decapod"`, `docs_root = "docs/book/src"`, `route_base = "/docs/decapod/"`) enumerating all 32 book chapters including `workflows/clean-clone-continuity` without duplicating prose or linking to `.decapod/managed/specs`.

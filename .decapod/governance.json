@@ -1364,6 +1364,11 @@
       "id": "bind-spec-reviews-post-fmt",
       "summary": "Bind canonical spec reviews after post-rustfmt attestation refresh (#2618, #2619).",
       "input_digest": "sha256:1791f3ac1d51d27fba50f819183eabb060abec9d1b9ac914513db799015a2ed9"
+    },
+    {
+      "id": "merge-origin-master-2635",
+      "summary": "Merge origin/master (#2635) and preserve #2618/#2619 living specs.",
+      "input_digest": "sha256:af2ec3e69849c723763cafb542a7666c4fd62bcfa2e3a278a4b4ad62ef6388f7"
     }
   ],
   "intents": {
