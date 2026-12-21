@@ -1349,6 +1349,11 @@
       "id": "refresh-fmt-decapod-managed-specs-SECURITY-md",
       "summary": "Refresh codebase attestation fingerprint in .decapod/managed/specs/SECURITY.md after rustfmt (#2618, #2619).",
       "input_digest": "sha256:c450f06861b93a510c4747925b80a792faa70bc87cb55faaef773aa521d928ab"
+    },
+    {
+      "id": "refresh-fmt-decapod-managed-specs-SEMANTICS-md",
+      "summary": "Refresh codebase attestation fingerprint in .decapod/managed/specs/SEMANTICS.md after rustfmt (#2618, #2619).",
+      "input_digest": "sha256:df009f8f14b86fe174739ee280f1a31d708820e85e6e921a69ee6e09b060d513"
     }
   ],
   "intents": {
