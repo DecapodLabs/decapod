@@ -1303,6 +1303,11 @@
       "id": "proj-decapod-managed-specs-INTERFACES-md",
       "summary": "Refresh v0.198.1 projection in .decapod/managed/specs/INTERFACES.md (#2618, #2619).",
       "input_digest": "sha256:f5e4d2ca9aa2cf39cbcb863f9113048b2d6f4ad254ef66367a815e7c84a5d9a2"
+    },
+    {
+      "id": "proj-decapod-managed-specs-OPERATIONS-md",
+      "summary": "Refresh v0.198.1 projection in .decapod/managed/specs/OPERATIONS.md (#2618, #2619).",
+      "input_digest": "sha256:c53b1773e1102be430ddbe50b5b93bf46444f45bd1996af47289cb449ecba545"
     }
   ],
   "intents": {
