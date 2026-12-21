@@ -1426,6 +1426,11 @@
       "id": "cp-30-bind-spec-reviews-v01981",
       "summary": "Bind canonical spec reviews after merging v0.198.1 (#2639) for #2618",
       "input_digest": "sha256:f44b34487a87f357a1a6cad3fe55f0d8006a8f7d8993c90c9997498ef0e17173"
+    },
+    {
+      "id": "cp-31-v01981-dockerfile",
+      "summary": "Align .decapod/managed/Dockerfile.decapod pin to v0.198.1 (#2618)",
+      "input_digest": "sha256:13b85521ed70498b1ea3d3b44a7e76ebdc9fe371ba38b776e9776fc42a204dc1"
     }
   ],
   "intents": {
