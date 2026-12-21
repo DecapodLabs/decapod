@@ -1,3 +1,10 @@
+## Recovery Checkpoint Container Coverage and Daemonless Pushed-Work Recovery (#2611, #2616)
+
+Eliminates two concrete recovery-path blockers while preserving Decapod's daemonless, local-first, fail-closed authority boundaries:
+
+- **Allowlist-scoped recovery checkpoint container coverage (`src/decapod/core/container_custody_proof.rs`, `#2611`)**: Distinguishes permitted allowlisted containers from explicitly required containers during recovery-checkpoint mount validation so a single running allowlisted container (e.g., an active recovery container while stopped homelab services such as `sonarr`, `transmission`, or `tang` are absent) succeeds with `PartialAllowlistCoverageVerified` and transparent `absent_optional_allowlisted_containers` reporting instead of falsely failing with `"Expected containers not found"`, while keeping unallowlisted running containers, mount escapes/traversals, missing required containers, empty allowlists, and zero running allowlisted containers strictly fail-closed.
+- **Duplicate-free daemonless pushed-work recovery (`src/decapod/core/pushed_work_recovery.rs`, `#2616`)**: Reconciles live task claims, remote branch heads, accepted base, open and merged PRs, and publication receipts at handoff or recovery without a daemon, human-maintained queue, or authority bypass. Classifies deliveries distinctly as `Unpublished`, `AlreadyRepresented`, `Superseded`, `Blocked`, or `IndependentlyActionable`, compares exact content across full and substantive change sets (including governance artifacts and differing bases), never infers readiness from a push banner, never lets patch similarity authorize merging/closing/deleting branches, respects active owners and signed history, and resumes authorized publications idempotently with live head/base/PR recheck while isolating single failed gates to their affected delivery.
+
 ## Repository Knowledge Migration to Memoria, Ambient Learning Parity & Outcome Measurement (#2608, #2609, #2610)
 
 Migrates repository-scoped knowledge persistence behind existing Decapod entry points while keeping governance, intent, custody, proof, publication, and unrelated SQLite state strictly in Decapod, preserving ambient learning parity without new routine commands, and adding versioned controlled outcome measurement:
@@ -1879,16 +1886,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 811 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (373), `tests/` (364)
-- Core modules: 222 | Workflows: 10 | Integration targets: 245
+- Tracked significant codebase files: 813 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (374), `tests/` (365)
+- Core modules: 223 | Workflows: 10 | Integration targets: 246
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9effd3ad6876d3ba624f73cd8363c78df2d90139b1f2232cff4ccc65bca3d908`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (373 files), `tests/` (364 files)
+- Repository signal fingerprint: `cdfbe01c7c6ffb828e98b6c04447a04f7ab02b8679f6892ae4f349627c9e1036`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (365 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
