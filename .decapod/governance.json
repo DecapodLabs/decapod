@@ -1269,6 +1269,11 @@
       "id": "v0198-decapod-managed-specs-INTENT-md",
       "summary": "Refresh v0.198.0 projection for .decapod/managed/specs/INTENT.md (#2618, #2619).",
       "input_digest": "sha256:83e0fc2d53323aaea0e7d428be11cc4eb9dbd1dfae38a07ee285749f5e4e8092"
+    },
+    {
+      "id": "v0198-decapod-managed-specs-INTERFACES-md",
+      "summary": "Refresh v0.198.0 projection for .decapod/managed/specs/INTERFACES.md (#2618, #2619).",
+      "input_digest": "sha256:00c05109bea41e2ea54dbcea2c41ca96e7ea134743686ada7bcb4e635805b823"
     }
   ],
   "intents": {
