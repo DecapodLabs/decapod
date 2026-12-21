@@ -1329,6 +1329,11 @@
       "id": "refresh-fmt-decapod-managed-specs-INTENT-md",
       "summary": "Refresh codebase attestation fingerprint in .decapod/managed/specs/INTENT.md after rustfmt (#2618, #2619).",
       "input_digest": "sha256:ff7fe43e0b40ede71b9ceca283d053b14f424bea30d0bbfc3f18103750dea360"
+    },
+    {
+      "id": "refresh-fmt-decapod-managed-specs-INTERFACES-md",
+      "summary": "Refresh codebase attestation fingerprint in .decapod/managed/specs/INTERFACES.md after rustfmt (#2618, #2619).",
+      "input_digest": "sha256:a3c1c9345885de52c3f92c1619f5ef6bb72e58a1a0d654232fa853207251a00f"
     }
   ],
   "intents": {
