@@ -1359,6 +1359,11 @@
       "id": "refresh-fmt-decapod-managed-specs-VALIDATION-md",
       "summary": "Refresh codebase attestation fingerprint in .decapod/managed/specs/VALIDATION.md after rustfmt (#2618, #2619).",
       "input_digest": "sha256:6f977119c128c478cf3f282ca896c50dfe4f9b4a21441196fe75bcb64d4a7a3b"
+    },
+    {
+      "id": "bind-spec-reviews-post-fmt",
+      "summary": "Bind canonical spec reviews after post-rustfmt attestation refresh (#2618, #2619).",
+      "input_digest": "sha256:1791f3ac1d51d27fba50f819183eabb060abec9d1b9ac914513db799015a2ed9"
     }
   ],
   "intents": {
@@ -1404,7 +1409,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Formatting-only fix in tests/replacement_agent_continuity_2619.rs; ARCHITECTURE.md remains current for #2618/#2619.",
+          "reason": "Refreshed codebase attestation after rustfmt; ARCHITECTURE.md remains current for #2618/#2619.",
           "reviewed_code_fingerprint": "b81a486405f58935a8319d53f666b34595b7dade0aba53c8457ab13bd2ed8255",
           "reviewed_diff_fingerprint": "d6ef473fb3fcf675f1e14ed331eee943756ca972f2fed64b5de0b9c175e10df2",
           "spec_material_hash": "aa2b77b0e396a64d99f3613e8d5e455ea8362958d34fd9b6d2285e975405a63b"
@@ -1412,7 +1417,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Formatting-only fix in tests/replacement_agent_continuity_2619.rs; INTERFACES.md remains current for #2618/#2619.",
+          "reason": "Refreshed codebase attestation after rustfmt; INTERFACES.md remains current for #2618/#2619.",
           "reviewed_code_fingerprint": "b81a486405f58935a8319d53f666b34595b7dade0aba53c8457ab13bd2ed8255",
           "reviewed_diff_fingerprint": "d6ef473fb3fcf675f1e14ed331eee943756ca972f2fed64b5de0b9c175e10df2",
           "spec_material_hash": "2a32beae82187bb7e2c02deb5cbb77a303c8f2f36b5ad54a1c2f6bd3bd5a3bc1"
@@ -1420,7 +1425,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Formatting-only fix; no operations surface change.",
+          "reason": "Attestation refresh only; no operations surface change.",
           "reviewed_code_fingerprint": "b81a486405f58935a8319d53f666b34595b7dade0aba53c8457ab13bd2ed8255",
           "reviewed_diff_fingerprint": "d6ef473fb3fcf675f1e14ed331eee943756ca972f2fed64b5de0b9c175e10df2",
           "spec_material_hash": "ff72f21aa31a5a2d1fedda74d3fec582e2a3f95ccb0d0b3c286b4b19f0b61ad7"
@@ -1428,7 +1433,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Formatting-only fix; no security surface change.",
+          "reason": "Attestation refresh only; no security surface change.",
           "reviewed_code_fingerprint": "b81a486405f58935a8319d53f666b34595b7dade0aba53c8457ab13bd2ed8255",
           "reviewed_diff_fingerprint": "d6ef473fb3fcf675f1e14ed331eee943756ca972f2fed64b5de0b9c175e10df2",
           "spec_material_hash": "ca4944c4846867b6f64d8aab73f9ae2c8f2eb725813d4f2cf53a1f558266d0bb"
@@ -1442,7 +1447,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797863544Z"
+      "updated_at": "1797864228Z"
     },
     "trajectory": {
       "active_boundaries": [
