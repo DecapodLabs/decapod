@@ -1423,6 +1423,11 @@
       "id": "post2644-decapod-managed-specs-VALIDATION-md",
       "summary": "Refresh attestation in .decapod/managed/specs/VALIDATION.md after merging #2644 (#2618).",
       "input_digest": "sha256:75bb2e6b8030d0aef6212d2ec0b690769bc0b486326d472b5acd9a8614cf89b7"
+    },
+    {
+      "id": "bind-spec-reviews-post-2644",
+      "summary": "Bind canonical spec reviews after merging #2644 (#2618).",
+      "input_digest": "sha256:0d4d0cda0217e10cff8fb4e86ab3a20934a2f3287339d0498ab528bf2978ee07"
     }
   ],
   "intents": {
@@ -1466,33 +1471,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2618/#2619 clean-clone continuity harness and docs/docs.json architecture.",
-          "reviewed_code_fingerprint": "5cdb3c2075b2f9c75d60ff7fb64c640004c19d0c74f765858679e76c16778899",
-          "reviewed_diff_fingerprint": "8c8d17caf7345c6a048c1eb285ab5ddb0d852737de4f7492b3ee7b9ccd2635f7",
-          "spec_material_hash": "c252644a4904379f28bd310b76a2ad66ad7fe92788b169c51c56f2176f36e759"
+          "reason": "Reconciled ARCHITECTURE.md with origin/master (#2644) for #2618 clean-clone continuity docs.",
+          "reviewed_code_fingerprint": "e331a37d20b9678ae167a9d64f079e5aa31cfb1fc38b896ce5d87607d822780c",
+          "reviewed_diff_fingerprint": "8c3adf09e1c63dff51538d37f022c308ea37b5558f5829a52707d442579e2061",
+          "spec_material_hash": "34564d64e25833b018495b3086872ba6d180d937cee588ca9530f6c59d5beaac"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2618 unified docs manifest and #2619 replacement-agent continuity contracts.",
-          "reviewed_code_fingerprint": "5cdb3c2075b2f9c75d60ff7fb64c640004c19d0c74f765858679e76c16778899",
-          "reviewed_diff_fingerprint": "8c8d17caf7345c6a048c1eb285ab5ddb0d852737de4f7492b3ee7b9ccd2635f7",
-          "spec_material_hash": "6204b6269799706439cf636724fc33115e1a895a7de0d80490e5578bebed9702"
+          "reason": "Reconciled INTERFACES.md with origin/master (#2644) for #2618 clean-clone continuity docs.",
+          "reviewed_code_fingerprint": "e331a37d20b9678ae167a9d64f079e5aa31cfb1fc38b896ce5d87607d822780c",
+          "reviewed_diff_fingerprint": "8c3adf09e1c63dff51538d37f022c308ea37b5558f5829a52707d442579e2061",
+          "spec_material_hash": "1a1a81eca28ff0bdd8b80d8440ed2b7063f78e9514005fb6737749362239f2be"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No new daemon, orchestrator, or runtime operation introduced.",
-          "reviewed_code_fingerprint": "5cdb3c2075b2f9c75d60ff7fb64c640004c19d0c74f765858679e76c16778899",
-          "reviewed_diff_fingerprint": "8c8d17caf7345c6a048c1eb285ab5ddb0d852737de4f7492b3ee7b9ccd2635f7",
+          "reason": "Merged #2644 OPERATIONS.md intact; #2618 introduces no new runtime operation.",
+          "reviewed_code_fingerprint": "e331a37d20b9678ae167a9d64f079e5aa31cfb1fc38b896ce5d87607d822780c",
+          "reviewed_diff_fingerprint": "8c3adf09e1c63dff51538d37f022c308ea37b5558f5829a52707d442579e2061",
           "spec_material_hash": "ed942b748823a19bd9eaf50c1839284265dcc90ad116f6ba0aa4b93802ef50e2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security surface weakened; #2619 explicitly verifies MemoriaRepoStore confinement, ambient-store refusal, and read-only worktree isolation.",
-          "reviewed_code_fingerprint": "5cdb3c2075b2f9c75d60ff7fb64c640004c19d0c74f765858679e76c16778899",
-          "reviewed_diff_fingerprint": "8c8d17caf7345c6a048c1eb285ab5ddb0d852737de4f7492b3ee7b9ccd2635f7",
+          "reason": "Merged #2644 SECURITY.md intact; #2618 does not weaken security invariants.",
+          "reviewed_code_fingerprint": "e331a37d20b9678ae167a9d64f079e5aa31cfb1fc38b896ce5d87607d822780c",
+          "reviewed_diff_fingerprint": "8c3adf09e1c63dff51538d37f022c308ea37b5558f5829a52707d442579e2061",
           "spec_material_hash": "b91c6df7570f507315c49fb52d52ebf2cdda7d869b64f70c65822283acda094e"
         }
       ],
@@ -1504,7 +1509,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797886230Z"
+      "updated_at": "1797887577Z"
     },
     "trajectory": {
       "active_boundaries": [
