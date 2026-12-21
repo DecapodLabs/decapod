@@ -1,3 +1,19 @@
+## Repository Knowledge Migration, Ambient Learning & Outcome Measurement Verification (#2608, #2609, #2610)
+
+- **Memoria migration, shadow-read parity & verified rollback suite (`tests/knowledge_memoria_migration_2608.rs`)**:
+  - `inventory_maps_all_required_issues_and_surfaces`: confirms `compatibility_inventory()` covers `src/decapod/plugins/knowledge.rs`, `#657`, `#2023`, `#2040`, `#2045`, `#2051`, `#2401`, `#2493`, `#2557`, and governance retention in Decapod.
+  - `datagram_256_byte_wire_roundtrip_and_corruption_rejection`: verifies exact 256-byte wire round-trip and fail-closed rejection of truncated frames and single-bit checksum corruptions.
+  - `worktree_binding_fork_isolation_and_no_ambient_personal_store`: proves Git worktrees share canonical repo identity, forks fail closed with `MEMORIA_FORK_ISOLATION_VIOLATION`, and `~/.memoria` personal store paths fail closed with `AMBIENT_PERSONAL_STORE_FORBIDDEN`.
+  - `idempotent_migration_shadow_read_parity_and_verified_rollback_without_resurrection`: exercises attested long-body entries, pre- and post-cutover revocations, temporal metadata, engineering lessons & verification recipes, per-item feedback, promotion events, single-writer enforcement, interrupted partial-tail crash recovery, idempotent re-migration, shadow-read equivalence, version-skew rejection, cutover, and verified rollback preserving post-cutover writes with `resurrected_revoked_entries == 0`.
+- **Ambient learning parity suite (`tests/ambient_learning_parity_2609.rs`)**:
+  - `ambient_context_across_phases_withholds_restricted_and_explains_on_demand`: verifies bounded context resolution across `Intake`, `Handoff`, `Compaction`, and `MaterialChange`, non-authoritative data treatment, restricted-scope withholding with continued independent work, and on-demand uncertainty/selection/omission explanations.
+  - `ambient_capture_deduplicates_concurrent_observations_and_detects_signals`: verifies owner-policy remedy evidence enforcement, concurrent observation deduplication, and repeated-question / missed-guidance / missing-evidence detection.
+  - `reconsideration_never_auto_invalidates_and_promotion_binds_content_scope_policy_freshness`: verifies condition-change reconsideration preserves original entry status (`auto_invalidated == false`) and bound promotion rejects content drift, scope drift, and expired approvals while admitting exact-bound human approvals.
+  - `cross_host_diagnosis_reversible_repair_and_honest_unavailable_reporting`: verifies host discovery, honest `Unavailable` reporting, custom-instruction-preserving repair, and exact byte-for-byte revert.
+- **Outcome measurement & matched isolated trial suite (`tests/knowledge_outcome_measurement_2610.rs`)**:
+  - `stages_retry_dedup_no_self_report_credit_and_authority_separation`: verifies stage separation, `idempotency_key` retry deduplication, no success credit from retrieval or self-report alone, Wilson 95% CI denominators/abstentions, distinct token/byte metrics, and `UTILITY_CANNOT_CHANGE_AUTHORITY` rejection.
+  - `matched_isolated_trials_block_live_synthetic_controls_and_compare_pre_post_2608_migration`: verifies `SYNTHETIC_CONTROL_BLOCKED_IN_LIVE_WORK`, `MATCHED_TRIAL_CONDITION_MISMATCH`, and privacy-safe matched trial publication across all 5 arms comparing `LegacySqlite` vs `Memoria` before and after `#2608` migration.
+
 ## Typed Cloud Shared-Resource Contention Verification (#2067)
 
 - **Integration & negative-control suite (`tests/cloud_resource_contention_2067.rs`, `cargo test --test cloud_resource_contention_2067`, `2/2` passed; `CLIPPY_CONF_DIR=.config cargo clippy --test cloud_resource_contention_2067 -- -D warnings`, `0` warnings)**:
@@ -3220,15 +3236,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (10): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (240): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, (+224 more)
+- Integration test targets (243): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/ambient_learning_parity_2609.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, (+227 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0989d34470b788864352fe036ba1128ba96176acd9cbc574b01c806debd48b31`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (365 files), `tests/` (359 files)
+- Repository signal fingerprint: `40a2838ade48e9b1ebf4ff99e721ad14c7dbb459e81b7a805f17528b5deee391`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (368 files), `tests/` (362 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "504c34d2547cfbdfaf528cf07ee310da009fc100",
+    "accepted_commit": "1e63cefbb2492e28bb571d11c70f84510ad96783",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -167,6 +167,16 @@
           "tests/unit/core/repository_profile_tests.rs"
         ],
         "statement": "Agents can reconcile non-weakening repo.pr-readiness.v1 proof config through decapod action write, migrate absent legacy runners without requiring removed runtimes, and either converge or receive one machine-readable POLICY_TRANSITION_DECISION_REQUIRED request for live verifier replacement.",
+        "status": "open"
+      },
+      "claim:claim:agent-routing-config-schema-2567": {
+        "falsifier": "Omitting [agent.routing] emits warnings or fails parsing, valid primary/secondary/tertiary routes fail validation, or unknown orchestrator_policy, empty/invalid harness, blank/untrimmed model, or unknown fields pass DecapodProjectConfig::parse or validate_project_config_toml without INVALID_CONFIG_SCHEMA.",
+        "proof_refs": [
+          "docs/agent/config-schema.md",
+          "tests/unit/cli_tests.rs",
+          "tests/unit/core/validate_tests.rs"
+        ],
+        "statement": "Optional [agent.routing] schema in .decapod/config.toml parses omitted defaults cleanly without warnings, validates canonical and extensible lowercase ASCII harness slugs and orchestrator_policy values, and rejects malformed routes or unknown keys fail-closed with INVALID_CONFIG_SCHEMA.",
         "status": "open"
       },
       "claim:claim:container-work-preservation": {
@@ -1177,76 +1187,19 @@
     }
   },
   "change": {
-    "id": "change_01MA5GYRE1M6WF69QB5WKCC2GN",
-    "base_commit": "504c34d2547cfbdfaf528cf07ee310da009fc100",
+    "id": "change_01MAB1PQZBETDMPR93ZRR98HT9",
+    "base_commit": "1e63cefbb2492e28bb571d11c70f84510ad96783",
     "target_base": "origin/master"
-  },
-  "claims": {
-    "claim:agent-routing-config-schema-2567": {
-      "statement": "Optional [agent.routing] schema in .decapod/config.toml parses omitted defaults cleanly without warnings, validates canonical and extensible lowercase ASCII harness slugs and orchestrator_policy values, and rejects malformed routes or unknown keys fail-closed with INVALID_CONFIG_SCHEMA.",
-      "falsifier": "Omitting [agent.routing] emits warnings or fails parsing, valid primary/secondary/tertiary routes fail validation, or unknown orchestrator_policy, empty/invalid harness, blank/untrimmed model, or unknown fields pass DecapodProjectConfig::parse or validate_project_config_toml without INVALID_CONFIG_SCHEMA.",
-      "status": "open",
-      "proof_refs": [
-        "docs/agent/config-schema.md",
-        "tests/unit/cli_tests.rs",
-        "tests/unit/core/validate_tests.rs"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "ckpt-agent-routing-2567-1",
-      "summary": "Add optional [agent.routing] schema, strict validation, embedded docs, unit tests, and living spec updates for #2567",
-      "input_digest": "sha256:8e7d7769043166f4694dae53790c1eaced9479c0bb6964b5e9d77e0fc079866e"
-    },
-    {
-      "id": "ckpt-agent-routing-2567-2",
-      "summary": "Refresh managed manifest and Dockerfile pins to v0.196.0 and rebind canonical spec reviews",
-      "input_digest": "sha256:c3d90397286b2157a0cc30067c9621a0e7acc0ee729298127566865157225587"
-    },
-    {
-      "id": "ckpt-agent-routing-2567-merge-f1b874ad0",
-      "summary": "Reconcile origin/master f1b874ad0 (v0.196.0) and refresh managed spec projections",
-      "input_digest": "sha256:176143e849a8e2b1b6dfe3f4c0b0a21fafe5fefdd492f6d01ddc7026c902efc3"
-    },
-    {
-      "id": "ckpt-agent-routing-2567-rebind-f1b874ad0",
-      "summary": "Rebind canonical spec reviews against origin/master f1b874ad0 (v0.196.0)",
-      "input_digest": "sha256:1a1ac73e2cf78ce5e2b7eb51b2dd3870d59ce29a515508efbe53239d03df6eea"
-    },
-    {
-      "id": "chk-2568-merge-v01963",
-      "summary": "Merge origin/master (v0.196.3), reconcile specs and governance, and rebind canonical spec reviews for PR #2568",
-      "input_digest": "sha256:ab1bd407e22626b8f423477f166f53a03332fab49f071d038230d7e59eb7ab51"
-    },
-    {
-      "id": "chk-2568-dockerfile-v01963",
-      "summary": "Refresh managed Dockerfile pin to Decapod v0.196.3 for PR #2568",
-      "input_digest": "sha256:e8f74da3220e39ff452c96ebcf390c77645241d1108db0b663a860a64ea83b67"
-    },
-    {
-      "id": "chk-2568-rebind-reviews",
-      "summary": "Rebind canonical spec reviews against final v0.196.3 tree for PR #2568",
-      "input_digest": "sha256:8fa76624e0174143b0657f49194fc3d415f7ab7fc3c8808716038aa8cc49c7fb"
-    },
-    {
-      "id": "chk-2568-merge-2603",
-      "summary": "Merge origin/master (#2603, 74a6f3fd7), resolve additive DecapodProjectConfig fields, and rebind canonical spec reviews for PR #2568",
-      "input_digest": "sha256:912cfc9c67dc878df1e10139ea55b91acec0f584c783bc64621e1604c86207f5"
-    },
-    {
-      "id": "chk-2568-v01964",
-      "summary": "Merge origin/master (v0.196.4), refresh v0.196.4 projections, and bind canonical spec reviews for PR #2568",
-      "input_digest": "sha256:2dc1a19a82a37cc91b29b2f15b364aa0cd4ca1093734352cfd7dd1ac07351bf7"
-    },
-    {
-      "id": "chk-2568-v01964-reviews",
-      "summary": "Bind canonical spec reviews to committed v0.196.4 merge diff fingerprint for PR #2568",
-      "input_digest": "sha256:cd32fb1dfbdb18a97ee5eb18f427b3f74404be7d9742d4b59107b0c456ed83f5"
+      "id": "chk_2608_2609_2610",
+      "summary": "Implemented Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610) with 10/10 passing integration tests and refreshed v0.196.4 specs.",
+      "input_digest": "sha256:a771c67db3d98ebbc7cf01cd86ca7b35387ca600f7097e78baea958255c72080"
     }
   ],
   "intents": {
-    "intent:change_01MA5GYRE1M6WF69QB5WKCC2GN": {
+    "intent:change_01MAB1PQZBETDMPR93ZRR98HT9": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1256,14 +1209,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MA5GYRE1M6WF69QB5WKCC2GN",
+      "id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Add [agent.routing] schema to .decapod/config.toml (#2567)\n\nAdd optional [agent.routing] primary/secondary/tertiary harness and model routing schema, validation, docs, and unit tests for DecapodLabs/decapod#2567",
-      "refined_intent": "Add [agent.routing] schema to .decapod/config.toml (#2567)\n\nAdd optional [agent.routing] primary/secondary/tertiary harness and model routing schema, validation, docs, and unit tests for DecapodLabs/decapod#2567",
+      "raw_intent": "Implement Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610)",
+      "refined_intent": "Implement Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1276,7 +1229,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Add [agent.routing] schema to .decapod/config.toml (#2567)\n\nAdd optional [agent.routing] primary/secondary/tertiary harness and model routing schema, validation, docs, and unit tests for DecapodLabs/decapod#2567",
+      "intent": "Implement Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1286,168 +1239,183 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound ARCHITECTURE.md review after v0.196.4 merge commit (#2567).",
-          "reviewed_code_fingerprint": "0989d34470b788864352fe036ba1128ba96176acd9cbc574b01c806debd48b31",
-          "reviewed_diff_fingerprint": "7eaa2a3de8563782eb6b0fc9dd29234ab75b2a8e670a50df3a3ded07dc48c573",
-          "spec_material_hash": "39ae1d2c9dd78cd43227bbc7a3e55b771e8adf96865d0ce719125112f7f9300c"
+          "reason": "Documented acyclic embedded memoria_bridge, ambient_learning, and knowledge_outcome module architecture.",
+          "reviewed_code_fingerprint": "40a2838ade48e9b1ebf4ff99e721ad14c7dbb459e81b7a805f17528b5deee391",
+          "reviewed_diff_fingerprint": "e4c4d7ce2e7a9d76bbf4dd200978f615736c0eb3cc99e2b5ee40c4b088209a69",
+          "spec_material_hash": "d7f8cd6dcddfa611babf7af6eadfc1a212a530837f3fa5ef5bcd73d471849249"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound INTERFACES.md review after v0.196.4 merge commit (#2567).",
-          "reviewed_code_fingerprint": "0989d34470b788864352fe036ba1128ba96176acd9cbc574b01c806debd48b31",
-          "reviewed_diff_fingerprint": "7eaa2a3de8563782eb6b0fc9dd29234ab75b2a8e670a50df3a3ded07dc48c573",
-          "spec_material_hash": "97e1c37a3464111c605a19d53f3ee64845c4cb74f501b96cdc1310460faa8905"
+          "reason": "Documented public APIs, schemas, and fail-closed diagnostics for memoria_bridge, ambient_learning, and knowledge_outcome.",
+          "reviewed_code_fingerprint": "40a2838ade48e9b1ebf4ff99e721ad14c7dbb459e81b7a805f17528b5deee391",
+          "reviewed_diff_fingerprint": "e4c4d7ce2e7a9d76bbf4dd200978f615736c0eb3cc99e2b5ee40c4b088209a69",
+          "spec_material_hash": "2e0a293633e6791f93f83765d29648db4cc50faed9a023382731c31779dea9cf"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebound OPERATIONS.md review after v0.196.4 merge commit; no runtime operations or deployment changes (#2567).",
-          "reviewed_code_fingerprint": "0989d34470b788864352fe036ba1128ba96176acd9cbc574b01c806debd48b31",
-          "reviewed_diff_fingerprint": "7eaa2a3de8563782eb6b0fc9dd29234ab75b2a8e670a50df3a3ded07dc48c573",
+          "reason": "No daemon, deployment, or operational runtime changes; legacy SQLite path remains intact and recoverable with verified rollback.",
+          "reviewed_code_fingerprint": "40a2838ade48e9b1ebf4ff99e721ad14c7dbb459e81b7a805f17528b5deee391",
+          "reviewed_diff_fingerprint": "e4c4d7ce2e7a9d76bbf4dd200978f615736c0eb3cc99e2b5ee40c4b088209a69",
           "spec_material_hash": "8dacd61c2fd7f2038c91676c6e0731e830b01da2a5cb3bb90a82f0872b398b82"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound SECURITY.md review after v0.196.4 merge commit; optional [agent.routing] schema remains fail-closed (#2567).",
-          "reviewed_code_fingerprint": "0989d34470b788864352fe036ba1128ba96176acd9cbc574b01c806debd48b31",
-          "reviewed_diff_fingerprint": "7eaa2a3de8563782eb6b0fc9dd29234ab75b2a8e670a50df3a3ded07dc48c573",
+          "reason": "Preserved all existing security invariants; added fork isolation, personal-store blocking, secret rejection, non-authority of retrieved text, exact promotion binding, and live-work synthetic control blocking strictly within existing security boundaries.",
+          "reviewed_code_fingerprint": "40a2838ade48e9b1ebf4ff99e721ad14c7dbb459e81b7a805f17528b5deee391",
+          "reviewed_diff_fingerprint": "e4c4d7ce2e7a9d76bbf4dd200978f615736c0eb3cc99e2b5ee40c4b088209a69",
           "spec_material_hash": "c9b73836cf385c4f663a2349e4c8ede18fb0d4d139650eca296fca4adf74f215"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Add [agent.routing] schema to .decapod/config.toml (#2567)",
+      "title": "Implement Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610)",
       "todo_ids": [
-        "feat_01ma5gbemjwcx7mm"
+        "feat_01mab18g409q5nh9"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797792151Z"
+      "updated_at": "1797816917Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:346fe0296d1b12ccc2fc55f55e6030670ac06b09f4dfc90bcbbb75b0169cc019",
+      "artifact_hash": "sha256:757c8c3e43b8d7bedc8f1a9e103cfff5ea465cbf78bdf2927941362f220ed440",
       "checks": [
         {
-          "name": "cargo_fmt",
+          "name": "ambient_learning_parity_2609",
           "status": "passed"
         },
         {
-          "name": "unit_tests_agent_routing",
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "knowledge_memoria_migration_2608",
+          "status": "passed"
+        },
+        {
+          "name": "knowledge_outcome_measurement_2610",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MA5GYRE1M6WF69QB5WKCC2GN",
+            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MA5GYRE1M6WF69QB5WKCC2GN",
+            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MA5GYRK99V5Y1QJKPW108S0F",
+            "detail": "trajectory:branch_01MAB1PR4DRNAX8M5Y3B9VSMSG",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MA5GYRE1M6WF69QB5WKCC2GN",
+            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAB1PR4DRNAX8M5Y3B9VSMSG",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MA5GYRK99V5Y1QJKPW108S0F": {
+          "branch_01MAB1PR4DRNAX8M5Y3B9VSMSG": {
             "evidence_only": true,
-            "id": "branch_01MA5GYRK99V5Y1QJKPW108S0F",
-            "intent_id": "intent:change_01MA5GYRE1M6WF69QB5WKCC2GN",
+            "id": "branch_01MAB1PR4DRNAX8M5Y3B9VSMSG",
+            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
             "steps": [
               {
-                "action": "verification",
-                "command": "cargo test --lib agent_routing",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/cli.rs",
-                  "src/decapod/lib.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/core/docs_cli.rs",
-                  "docs/agent/config-schema.md",
-                  "src/decapod/cli.rs",
-                  "src/decapod/lib.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/core/docs_cli.rs",
-                  "docs/agent/config-schema.md",
-                  "tests/unit/cli_tests.rs",
-                  "tests/unit/core/validate_tests.rs",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "4/4 unit tests in cli::tests and core::validate::tests passed"
+                  "src/decapod/plugins/knowledge.rs",
+                  "src/decapod/core/schemas.rs",
+                  "src/decapod/core/storage.rs",
+                  "src/decapod/core/context_capsule.rs"
                 ],
-                "proof_refs": [
-                  "cargo_fmt",
-                  "unit_tests_agent_routing"
-                ],
+                "proof_refs": [],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/plugins/memoria_bridge.rs",
+                  "src/decapod/plugins/ambient_learning.rs",
+                  "src/decapod/plugins/knowledge_outcome.rs",
+                  "src/decapod/plugins/mod.rs",
+                  "docs/migration/knowledge_memoria_2608_inventory.md",
+                  "tests/knowledge_memoria_migration_2608.rs",
+                  "tests/ambient_learning_parity_2609.rs",
+                  "tests/knowledge_outcome_measurement_2610.rs"
+                ],
+                "proof_refs": [
+                  "cargo_fmt_check",
+                  "knowledge_memoria_migration_2608",
+                  "ambient_learning_parity_2609",
+                  "knowledge_outcome_measurement_2610"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [
-        "cargo fmt --check",
-        "cargo test --lib agent_routing"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "4/4 unit tests in cli::tests and core::validate::tests passed"
-      ],
+      "evidence": [],
       "inspected_files": [
-        "docs/agent/config-schema.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/docs_cli.rs",
-        "src/decapod/core/validate.rs",
-        "src/decapod/lib.rs"
+        "src/decapod/core/context_capsule.rs",
+        "src/decapod/core/schemas.rs",
+        "src/decapod/core/storage.rs",
+        "src/decapod/plugins/knowledge.rs"
       ],
-      "intent_id": "intent:change_01MA5GYRE1M6WF69QB5WKCC2GN",
+      "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        "docs/agent/config-schema.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/docs_cli.rs",
-        "src/decapod/core/validate.rs",
-        "src/decapod/lib.rs",
-        "tests/unit/cli_tests.rs",
-        "tests/unit/core/validate_tests.rs"
+        "docs/migration/knowledge_memoria_2608_inventory.md",
+        "src/decapod/plugins/ambient_learning.rs",
+        "src/decapod/plugins/knowledge_outcome.rs",
+        "src/decapod/plugins/memoria_bridge.rs",
+        "src/decapod/plugins/mod.rs",
+        "tests/ambient_learning_parity_2609.rs",
+        "tests/knowledge_memoria_migration_2608.rs",
+        "tests/knowledge_outcome_measurement_2610.rs"
       ],
       "next_transitions": [
-        "Checkpoint, commit, push, and run decapod validate --format json",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MA5GYRK99V5Y1QJKPW108S0F",
+      "run_id": "branch_01MAB1PR4DRNAX8M5Y3B9VSMSG",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01ma5gbemjwcx7mm",
+      "task_id": "feat_01mab18g409q5nh9",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
