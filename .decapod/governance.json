@@ -1282,6 +1282,11 @@
       "id": "policy-review",
       "summary": "Bind publication spec reviews and record isolated mount validation",
       "input_digest": "sha256:c9eaaae34e5675d8fc7c247f9922a24548fb9d03362152f59bbcf2e2e6ac4ff4"
+    },
+    {
+      "id": "sync-master-2644",
+      "summary": "Preserve obligation recovery specs alongside local container policy coverage after master advanced",
+      "input_digest": "sha256:9e24565503a27a335347d499a96c793dd97afee4d8e53ec7fecde4e88c44029c"
     }
   ],
   "intents": {
@@ -1361,32 +1366,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "src/decapod/plugins/container/policy_view.rs constructs a four-object Git store for the captured base. The local runtime mounts it read-only at the canonical alias and retains its temporary directory until execution returns.",
-          "reviewed_code_fingerprint": "a47e1390b3dd20103fb441c68a41b2babab78681c9300e0ea113bb0c5eed6006",
-          "reviewed_diff_fingerprint": "eccd89baaae31b3263d87f4d195b00b99aa5a36da121f79d8e5174a37b445f24",
-          "spec_material_hash": "3cda9f7a8885154ecba33452b8bbafc455e978ae19da99779bba2488b1d625fb"
+          "reviewed_code_fingerprint": "a0bf3b13e3776cecbbb203c28c5795fb225e356e6626d3a12401d6f666756c6e",
+          "reviewed_diff_fingerprint": "3e2a154386e151f369c97b81b1fc7a28fa6284324b5039888f03dba620f874bc",
+          "spec_material_hash": "a125814997e5baeea6e2a10e87e920b2c043eb01affbc2e3f7bf7edcbbca911a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "src/decapod/lib.rs now exits unsuccessfully after reporting pending JSON for a denied workspace snapshot. The initialization reconciliation report includes the optional container_snapshot_blocker field and preserves claim recovery.",
-          "reviewed_code_fingerprint": "a47e1390b3dd20103fb441c68a41b2babab78681c9300e0ea113bb0c5eed6006",
-          "reviewed_diff_fingerprint": "eccd89baaae31b3263d87f4d195b00b99aa5a36da121f79d8e5174a37b445f24",
-          "spec_material_hash": "1cf39ae71b6fb8694db16b3919c90264e7e97b5e4f7ec6dc8b9f2144ff26859c"
+          "reviewed_code_fingerprint": "a0bf3b13e3776cecbbb203c28c5795fb225e356e6626d3a12401d6f666756c6e",
+          "reviewed_diff_fingerprint": "3e2a154386e151f369c97b81b1fc7a28fa6284324b5039888f03dba620f874bc",
+          "spec_material_hash": "09c2fa0fae0d33e093b2553196b76c28e3a576163a36ca90ae7461478576a41c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The CLI denial and recovery procedure are documented in INTERFACES.md and docs/agent/payload-examples.md. The ephemeral Git mount is scoped to local execution. There are no changes to operator deployment, release workflows or persistent runtime configuration.",
-          "reviewed_code_fingerprint": "a47e1390b3dd20103fb441c68a41b2babab78681c9300e0ea113bb0c5eed6006",
-          "reviewed_diff_fingerprint": "eccd89baaae31b3263d87f4d195b00b99aa5a36da121f79d8e5174a37b445f24",
+          "reviewed_code_fingerprint": "a0bf3b13e3776cecbbb203c28c5795fb225e356e6626d3a12401d6f666756c6e",
+          "reviewed_diff_fingerprint": "3e2a154386e151f369c97b81b1fc7a28fa6284324b5039888f03dba620f874bc",
           "spec_material_hash": "ed942b748823a19bd9eaf50c1839284265dcc90ad116f6ba0aa4b93802ef50e2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "src/decapod/core/workspace.rs still checks canonical db.backup authority before launch. The runner rejects stale policy revisions and excludes host remotes, hooks and unrelated blobs from the policy mount.",
-          "reviewed_code_fingerprint": "a47e1390b3dd20103fb441c68a41b2babab78681c9300e0ea113bb0c5eed6006",
-          "reviewed_diff_fingerprint": "eccd89baaae31b3263d87f4d195b00b99aa5a36da121f79d8e5174a37b445f24",
+          "reviewed_code_fingerprint": "a0bf3b13e3776cecbbb203c28c5795fb225e356e6626d3a12401d6f666756c6e",
+          "reviewed_diff_fingerprint": "3e2a154386e151f369c97b81b1fc7a28fa6284324b5039888f03dba620f874bc",
           "spec_material_hash": "473fbfdbd749847a3febc2f7b0ac80032c256c870a4d826e15c3cb54009c2891"
         }
       ],
@@ -1398,7 +1403,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797885271Z"
+      "updated_at": "1797887567Z"
     },
     "trajectory": {
       "active_boundaries": [
