@@ -1283,6 +1283,13 @@
       ]
     }
   },
+  "checkpoints": [
+    {
+      "id": "proj-decapod-managed--manifest-json",
+      "summary": "Refresh v0.198.1 projection in .decapod/managed/.manifest.json (#2618, #2619).",
+      "input_digest": "sha256:13dc4ddd3d6a835b2c8ed27ef84506feb6846bbdc85570491e92c68fa9b6e8d6"
+    }
+  ],
   "intents": {
     "intent:change_01MAD0JG36Y6HGQTJKG8CV7J70": {
       "acceptance_criteria": [],
