@@ -11,6 +11,7 @@
   - Adds `AuthorizedWorkspaceGrant`, `RepoShaQuery`, `ExternalMemoryHint`, `HistoricalCitation`, `HistoricalCommitRecord`, `AdvisoryMemoryLead`, `CrossRepoRecoveryReport` (`decapod.cross-repo-recovery.v1`), and `recover_across_repos_readonly`.
   - Enforces explicit repository authorization (working directory alone grants zero authority; never scans `$HOME` or copies private notes), inspects committed `.decapod/governance.json` and `.decapod/managed/specs/*` via read-only `git show <sha>:<path>` without SQLite or worktree mutations, keeps sibling repository decisions separate, and separates optional external Memoria advisory leads (`grants_authority: false`, `attests_result: false`) from verified Decapod records so governance decisions remain byte-identical whether external memory is available, unavailable, or revoked.
 
+
 ## Non-Weakening Host-Toolchain Path Refresh Architecture (#2633)
 
 - **Shared `#2597` canonical verifier seam (`src/decapod/core/validation_runtime/repository_host.rs::installed_file`, `path_is_inside_checkout`)**:
@@ -2914,7 +2915,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (224): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+208 more)
+- Core modules (223): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+207 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2923,8 +2924,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (369 files)
+- Repository signal fingerprint: `c8a2c945395b9e3d6e2889c41020750e38f822e845df99cb5773735e56b6ed61`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (368 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

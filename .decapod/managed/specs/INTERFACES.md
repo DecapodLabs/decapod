@@ -10,6 +10,7 @@
 - **Verification (`tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs`)**:
   - Exercises uninterrupted control + 3 compactions + cold zero-transcript replacement under a frozen 1400-byte pagination cap (exact 9-obligation parity, 0 false completions, 0 stale permits), stale cursor / custody / policy / branch / missing-constraint rejections, and clean-clone dual-SHA + sibling + ungoverned + denied-sibling recovery paired with optional Memoria `#158`/`#159` advisory hints across available, unavailable, and revoked store modes with zero worktree mutation.
 
+
 ## Non-Weakening Host-Toolchain Path Refresh Contract (#2633)
 
 - **Autonomous missing-tool-path admission (`src/decapod/core/repository_profile.rs::verify_accepted_transition_mode`, `verify_kernel_reconcile_config`)**:
@@ -894,6 +895,10 @@ A conflict sets `retry_safe=false` and grants no automatic follow-up operation.
 - **`transport_error_for_operation` & `admin_transport_error` (`src/decapod/core/cloud_client.rs`, `dactyl-db = "=0.21.0"`)**: Maps `DactylError::operational_disposition(OperationKind)` (`OperationalAction::{Retry, InspectAndDecide, Reconcile, Stop}`), surfacing `OutcomeUnknown` on `Reconcile` (plus non-`NotAttempted` uncoded admin-mutation transport faults), `Offline`/`ProviderUnavailable` with `retry_after_seconds` on `Retry`, `ActionRequired/Conflict` on `InspectAndDecide`, `PendingFulfillment` on `order_pending`, and admin-contact guidance without purchase CTAs when `admin_contact_required == Some(true)`.
 
 # Interfaces
+
+## Unified Documentation Portal Manifest (`docs/docs.json`, `#2618`)
+
+- **`docs/docs.json` (`schema_version: "1.0.0"`, `route_base: "/docs/decapod/"`):** Indexes Decapod's repository-owned mdBook Markdown sources under `docs/book/src/` across 31 product documentation chapters for reproducible publication at `https://decapodlabs.ai/docs/decapod/` by `DecapodLabs/decapodlabs.github.io` (`scripts/build-docs.ts`). Strictly excludes `.decapod/managed/specs/` (engineering/governance specs) from user-facing documentation navigation.
 
 ## Batch custody transport, unbundled CI test targets & next-hop workflow admission (`#1400`, `#1573`, `#1672` Hop 1)
 
@@ -3682,8 +3687,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (369 files)
+- Repository signal fingerprint: `c8a2c945395b9e3d6e2889c41020750e38f822e845df99cb5773735e56b6ed61`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (368 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

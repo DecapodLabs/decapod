@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0.0",
+  "product": "decapod",
+  "title": "Decapod",
+  "tagline": "Metacognition for AI coding agents.",
+  "description": "Repo-native governance kernel for AI coding agents: isolated workspaces, living specifications, deterministic proof gates, and commit-anchored accountability.",
+  "badge": "v0.197",
+  "repo": "https://github.com/DecapodLabs/decapod",
+  "default_branch": "master",
+  "docs_root": "docs/book/src",
+  "route_base": "/docs/decapod/",
+  "primary_cta": {
+    "label": "Quickstart",
+    "href": "/docs/decapod/quickstart/"
+  },
+  "sections": [
+    {
+      "title": "Start Here",
+      "pages": [
+        { "slug": "", "title": "Welcome", "file": "index.md", "description": "Introduction to Decapod: repo-native governance for AI coding agents." },
+        { "slug": "introduction", "title": "Introduction", "file": "introduction.md", "description": "Why Decapod exists and what problems it solves for autonomous coding agents." },
+        { "slug": "quickstart", "title": "Quickstart", "file": "quickstart.md", "description": "Install Decapod, initialize a repository, and run your first governed agent workflow." },
+        { "slug": "mental-model", "title": "Mental Model", "file": "mental-model.md", "description": "Models produce intelligence; agents perform work; repositories preserve state; Decapod governs proof." },
+        { "slug": "configuration", "title": "Configuration", "file": "configuration.md", "description": "Configure Decapod repositories, backends, and validation profiles." }
+      ]
+    },
+    {
+      "title": "Workflows",
+      "pages": [
+        { "slug": "workflows/single-agent", "title": "Single-Agent Workflow", "file": "workflows/single-agent.md", "description": "End-to-end governed workflow for a single AI coding agent." },
+        { "slug": "workflows/multi-agent", "title": "Multi-Agent Coordination", "file": "workflows/multi-agent.md", "description": "Coordinate concurrent agents with task claims, leases, and isolated worktrees." },
+        { "slug": "workflows/external-trackers", "title": "External Trackers", "file": "workflows/external-trackers.md", "description": "Pair Decapod todos with GitHub Issues or other external trackers." },
+        { "slug": "workflows/workspace-isolation", "title": "Workspace Isolation", "file": "workflows/workspace-isolation.md", "description": "Protect main/master with git worktrees and container-isolated workspaces." }
+      ]
+    },
+    {
+      "title": "Concepts",
+      "pages": [
+        { "slug": "concepts/agent-first", "title": "Agent-First Architecture", "file": "concepts/agent-first.md", "description": "Design principles for machine-operable repository governance." },
+        { "slug": "concepts/convergence", "title": "Closed-Loop Metacognitive Governance", "file": "concepts/convergence.md", "description": "How intent, bounded reflection, and proof gates converge work." },
+        { "slug": "concepts/interoperability", "title": "BYOA & Interoperability", "file": "concepts/interoperability.md", "description": "Bring your own agent (Claude, Gemini, Codex, and more) over one shared contract." },
+        { "slug": "concepts/intent", "title": "Intent", "file": "concepts/intent.md", "description": "Capturing and refining human intent before implementation." },
+        { "slug": "concepts/workspaces", "title": "Workspaces", "file": "concepts/workspaces.md", "description": "Detached filesystem execution and root isolation." },
+        { "slug": "concepts/proof", "title": "Proof", "file": "concepts/proof.md", "description": "Commit-bound validation, checks, and promotion readiness." },
+        { "slug": "concepts/faq", "title": "Common Questions", "file": "concepts/faq.md", "description": "Frequently asked questions about Decapod." },
+        { "slug": "concepts/constitution", "title": "Constitution", "file": "concepts/constitution.md", "description": "Embedded institutional doctrine and engineering primitives." },
+        { "slug": "concepts/constitution-history", "title": "Constitution Provenance", "file": "concepts/constitution-history.md", "description": "Versioning and provenance of embedded constitutional rules." },
+        { "slug": "concepts/overrides", "title": "Overrides", "file": "concepts/overrides.md", "description": "Repository-local constitutional overrides in .decapod/OVERRIDE.md." },
+        { "slug": "concepts/mcp", "title": "Model Context Protocol (MCP)", "file": "concepts/mcp.md", "description": "Operating Decapod over MCP." }
+      ]
+    },
+    {
+      "title": "Reference",
+      "pages": [
+        { "slug": "reference/config-toml", "title": "Config (config.toml)", "file": "reference/config-toml.md", "description": "Complete reference for .decapod/config.toml." },
+        { "slug": "reference/cli", "title": "CLI Reference", "file": "reference/cli.md", "description": "Command-line reference for the decapod binary." },
+        { "slug": "reference/propodus", "title": "Darkmatter Boundary", "file": "reference/propodus.md", "description": "Boundary between Decapod Local and hosted Darkmatter coordination." },
+        { "slug": "reference/cloud-projects", "title": "Managed Cloud Projects", "file": "reference/cloud-projects.md", "description": "Managing hosted Darkmatter cloud repositories." },
+        { "slug": "reference/cloud-todo-recovery", "title": "Cloud Todo Recovery", "file": "reference/cloud-todo-recovery.md", "description": "Recovering and reconciling cloud task projections." },
+        { "slug": "reference/supabase-validation", "title": "Supabase Consumer Validation", "file": "reference/supabase-validation.md", "description": "Validation contracts for hosted Supabase consumers." },
+        { "slug": "reference/gatekeeper-context", "title": "Gatekeeper Source Context", "file": "reference/gatekeeper-context.md", "description": "Source context and gatekeeper verification boundaries." },
+        { "slug": "reference/governance-artifacts", "title": "Governance Artifact Inventory", "file": "reference/governance-artifacts.md", "description": "Tracked governance artifacts and checkpoints." },
+        { "slug": "reference/errors", "title": "Error Codes", "file": "reference/errors.md", "description": "Typed Decapod error codes and recovery instructions." },
+        { "slug": "reference/artifacts", "title": "Artifacts", "file": "reference/artifacts.md", "description": "Proof and trajectory artifact formats." },
+        { "slug": "contributing", "title": "Contributing", "file": "contributing.md", "description": "Contributing to Decapod." }
+      ]
+    }
+  ]
+}

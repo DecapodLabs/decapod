@@ -1410,6 +1410,11 @@
       "id": "ckpt-spec-review-01981",
       "summary": "Re-bind canonical spec reviews for Decapod 0.198.1 projections",
       "input_digest": "sha256:d3da832ccae1d1ef34b6ea5c11af595c53b1f9c2b87a50eac04d6d6f1628d589"
+    },
+    {
+      "id": "ckpt-merge-daa9f2816",
+      "summary": "Merge origin/master (daa9f2816, PR #2634) and reconcile governance artifacts",
+      "input_digest": "sha256:92cc4b53dd457a58d6d313740f1f36d808a2e1255611bff42fddca66247a415b"
     }
   ],
   "intents": {
