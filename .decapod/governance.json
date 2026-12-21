@@ -1288,6 +1288,11 @@
       "id": "authored-docs-docs-json",
       "summary": "Add/update docs/docs.json for #2618 and #2619.",
       "input_digest": "sha256:a3d768e4793d2c7a76343264182da941d2582222a53da9a3bf0d44dcca19acfa"
+    },
+    {
+      "id": "authored-docs-book-src-SUMMARY-md",
+      "summary": "Add/update docs/book/src/SUMMARY.md for #2618 and #2619.",
+      "input_digest": "sha256:2f3e835629ab1f63816a7dd6268bccc830bad9592e1843f47a2e46bf98b56e81"
     }
   ],
   "intents": {
