@@ -1319,6 +1319,11 @@
       "id": "refresh-fmt-decapod-managed--manifest-json",
       "summary": "Refresh codebase attestation fingerprint in .decapod/managed/.manifest.json after rustfmt (#2618, #2619).",
       "input_digest": "sha256:a843e77626c3479fe907bad25d7bf30fc1733c0761fb45010024fd2e8ea61e09"
+    },
+    {
+      "id": "refresh-fmt-decapod-managed-specs-ARCHITECTURE-md",
+      "summary": "Refresh codebase attestation fingerprint in .decapod/managed/specs/ARCHITECTURE.md after rustfmt (#2618, #2619).",
+      "input_digest": "sha256:19336b0063c1b99b357260d1737470ecca87aa51fa7cbee27b34b3e9228733e4"
     }
   ],
   "intents": {
