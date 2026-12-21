@@ -1236,6 +1236,11 @@
       "id": "cp-2598-exclude-standard",
       "summary": "Use git ls-files --cached --others --exclude-standard so repo_signal_fingerprint excludes gitignored/worktree noise while still binding unignored source edits",
       "input_digest": "sha256:b90ffdf6fa8d11f6c5d5c4e3da1121bf71bf9a397bb0094ec1ad9c0c87c187e4"
+    },
+    {
+      "id": "cp-2597-2598-merge-2617",
+      "summary": "Reconcile origin/master (#2617) and refresh v0.196.4 projections",
+      "input_digest": "sha256:5e0b7c360a09707ee2a4c79d5af0d5676e6f8330e2378b2558cde0d70820d367"
     }
   ],
   "intents": {
