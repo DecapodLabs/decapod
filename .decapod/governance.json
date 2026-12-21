@@ -1318,6 +1318,11 @@
       "id": "spec-decapod-managed-specs-ARCHITECTURE-md",
       "summary": "Update authored spec prose in .decapod/managed/specs/ARCHITECTURE.md (#2618, #2619).",
       "input_digest": "sha256:7501c21991a87b1d36ee004833686319b61eb83e23d5980b34bb1d1ba1dd5d0c"
+    },
+    {
+      "id": "spec-decapod-managed-specs-INTERFACES-md",
+      "summary": "Update authored spec prose in .decapod/managed/specs/INTERFACES.md (#2618, #2619).",
+      "input_digest": "sha256:5bed13e55695dad8247c96eeaf65da37c61fa01b154b876d6015c6d0f8c287fb"
     }
   ],
   "intents": {
