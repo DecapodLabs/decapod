@@ -1300,6 +1300,11 @@
       "id": "chk_decapod_2618_07",
       "summary": "Update .decapod/managed/specs/README.md for Decapod docs/docs.json unified portal manifest (#2618)",
       "input_digest": "sha256:c4853e84c18bde6d056b419680aab9f7ecdb833a3ce26bd7cf25aba753965f29"
+    },
+    {
+      "id": "chk_decapod_2618_08",
+      "summary": "Update .decapod/managed/specs/SECURITY.md for Decapod docs/docs.json unified portal manifest (#2618)",
+      "input_digest": "sha256:cc9644ed40bdcaf504b1c5a86ef317f2ff757ff7b4c2ddae11a71cdcbbd07580"
     }
   ],
   "intents": {
