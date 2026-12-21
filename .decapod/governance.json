@@ -1421,6 +1421,11 @@
       "id": "cp-29-v01981-decapod-managed-specs-VALIDATION-md",
       "summary": "Refresh attestation in .decapod/managed/specs/VALIDATION.md after merging v0.198.1 (#2639) for #2618",
       "input_digest": "sha256:6755450abb0c4a98602a3395178ae3545903f6d08fa836b3c750f9e35c0679a8"
+    },
+    {
+      "id": "cp-30-bind-spec-reviews-v01981",
+      "summary": "Bind canonical spec reviews after merging v0.198.1 (#2639) for #2618",
+      "input_digest": "sha256:f44b34487a87f357a1a6cad3fe55f0d8006a8f7d8993c90c9997498ef0e17173"
     }
   ],
   "intents": {
@@ -1464,33 +1469,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled ARCHITECTURE.md with origin/master (#2635); adding docs/docs.json manifest does not change Decapod architecture.",
-          "reviewed_code_fingerprint": "e19d7caf7bdf25986b196080faf46a8f4c496aefd03663beb64abd3ffb7ff600",
-          "reviewed_diff_fingerprint": "fb8581cabbdb3f78794057eec2680146245d019e7a859c1e3adc81caa7e119b9",
+          "reason": "Refreshed attestation after v0.198.1 (#2639); adding docs/docs.json does not change Decapod architecture.",
+          "reviewed_code_fingerprint": "c8a2c945395b9e3d6e2889c41020750e38f822e845df99cb5773735e56b6ed61",
+          "reviewed_diff_fingerprint": "f2d798ddc24d8f93e58049b773bf3df7759b454b5aca99514f0c9e3f7e97ec7e",
           "spec_material_hash": "1f7a6ff209492f474898df6106530a939c1f2088a3e6145a57d7aab6f7e06313"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled INTERFACES.md with origin/master (#2635) while preserving the #2618 docs/docs.json portal manifest contract.",
-          "reviewed_code_fingerprint": "e19d7caf7bdf25986b196080faf46a8f4c496aefd03663beb64abd3ffb7ff600",
-          "reviewed_diff_fingerprint": "fb8581cabbdb3f78794057eec2680146245d019e7a859c1e3adc81caa7e119b9",
+          "reason": "Refreshed attestation after v0.198.1 (#2639) while preserving the #2618 docs/docs.json portal manifest contract.",
+          "reviewed_code_fingerprint": "c8a2c945395b9e3d6e2889c41020750e38f822e845df99cb5773735e56b6ed61",
+          "reviewed_diff_fingerprint": "f2d798ddc24d8f93e58049b773bf3df7759b454b5aca99514f0c9e3f7e97ec7e",
           "spec_material_hash": "f0cc82bf06364ba1e7ac42c63f76471b244f6f3c9a1081734fa4874a8743007e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserved #2635 OPERATIONS.md updates intact; adding docs/docs.json introduces no runtime operational change.",
-          "reviewed_code_fingerprint": "e19d7caf7bdf25986b196080faf46a8f4c496aefd03663beb64abd3ffb7ff600",
-          "reviewed_diff_fingerprint": "fb8581cabbdb3f78794057eec2680146245d019e7a859c1e3adc81caa7e119b9",
+          "reason": "Refreshed attestation after v0.198.1 (#2639); adding docs/docs.json introduces no runtime operational change.",
+          "reviewed_code_fingerprint": "c8a2c945395b9e3d6e2889c41020750e38f822e845df99cb5773735e56b6ed61",
+          "reviewed_diff_fingerprint": "f2d798ddc24d8f93e58049b773bf3df7759b454b5aca99514f0c9e3f7e97ec7e",
           "spec_material_hash": "ed942b748823a19bd9eaf50c1839284265dcc90ad116f6ba0aa4b93802ef50e2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserved #2635 SECURITY.md updates intact; adding docs/docs.json does not weaken security invariants.",
-          "reviewed_code_fingerprint": "e19d7caf7bdf25986b196080faf46a8f4c496aefd03663beb64abd3ffb7ff600",
-          "reviewed_diff_fingerprint": "fb8581cabbdb3f78794057eec2680146245d019e7a859c1e3adc81caa7e119b9",
+          "reason": "Refreshed attestation after v0.198.1 (#2639); adding docs/docs.json does not weaken security invariants.",
+          "reviewed_code_fingerprint": "c8a2c945395b9e3d6e2889c41020750e38f822e845df99cb5773735e56b6ed61",
+          "reviewed_diff_fingerprint": "f2d798ddc24d8f93e58049b773bf3df7759b454b5aca99514f0c9e3f7e97ec7e",
           "spec_material_hash": "b91c6df7570f507315c49fb52d52ebf2cdda7d869b64f70c65822283acda094e"
         }
       ],
@@ -1502,7 +1507,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797871563Z"
+      "updated_at": "1797874196Z"
     },
     "trajectory": {
       "active_boundaries": [
