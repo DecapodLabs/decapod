@@ -1401,6 +1401,11 @@
       "id": "cp-25-v01981-decapod-managed-specs-OPERATIONS-md",
       "summary": "Refresh attestation in .decapod/managed/specs/OPERATIONS.md after merging v0.198.1 (#2639) for #2618",
       "input_digest": "sha256:dc2c5f14b22c8efb1ad2cd414ab9d453120c61df3669582a7372515b6919ef16"
+    },
+    {
+      "id": "cp-26-v01981-decapod-managed-specs-README-md",
+      "summary": "Refresh attestation in .decapod/managed/specs/README.md after merging v0.198.1 (#2639) for #2618",
+      "input_digest": "sha256:013f55f178dafe926517af036d48a52e3d699ffed27005384c731692e85fbbf8"
     }
   ],
   "intents": {
