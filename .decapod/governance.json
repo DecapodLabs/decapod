@@ -1196,6 +1196,11 @@
       "id": "cp-2597-2598",
       "summary": "Implement #2597 portable toolchain symlink/env support and #2598 cross-platform spec determinism with 89 passing unit tests and refreshed living specs",
       "input_digest": "sha256:d4af007c29eaeb74b047796b88e60018f9489f22d2a23b889161bd9910224fa0"
+    },
+    {
+      "id": "cp-2597-2598-merge-reconcile",
+      "summary": "Reconcile origin/master (#2607), refresh v0.196.4 projections, and re-bind all 4 canonical spec reviews",
+      "input_digest": "sha256:fb65d4baa6c08257995562873d308297703bf2d10594feae44b42013489e0b0b"
     }
   ],
   "intents": {
@@ -1239,34 +1244,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2597 canonical symlink resolution, platform-scoped environment, and #2598 cross-platform spec determinism",
-          "reviewed_code_fingerprint": "39f5390cfdb14add9385f516592ccebe1e3c4314c765cdf493bad31c50ca10e2",
-          "reviewed_diff_fingerprint": "95cd478f9b1705fa1505411231d32f4fe55134b31967231c692ada5bcfec7bc8",
-          "spec_material_hash": "edb552063bfad1c8ea27251fcb97bcd66a3d513b0021a6c0560556d18b47a6bc"
+          "reason": "Re-bound after origin/master (#2607) merge for #2597 canonical symlink resolution, platform-scoped environment, and #2598 spec determinism",
+          "reviewed_code_fingerprint": "46261062fde7df5829ed1b878715545a620783dcb057da8933e77767a2ab1735",
+          "reviewed_diff_fingerprint": "22c70c24ca76765e6dea13ff7df230e5779422d98f26b28bb7c29a81235199cd",
+          "spec_material_hash": "3abbe323101ec163b024b3751a9a656ce02c6c17196f31ae90346b5008eb4b42"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2597 PlatformExecution.environment schema, structured MISSING_REQUIRED_PROOF_ADAPTER diagnostics, and #2598 deterministic hashing contracts",
-          "reviewed_code_fingerprint": "39f5390cfdb14add9385f516592ccebe1e3c4314c765cdf493bad31c50ca10e2",
-          "reviewed_diff_fingerprint": "95cd478f9b1705fa1505411231d32f4fe55134b31967231c692ada5bcfec7bc8",
-          "spec_material_hash": "6f5a5a3ec612fb00cad27ecd890f6c97158ad74629472b288446cbe02b37cece"
+          "reason": "Re-bound after origin/master (#2607) merge for #2597 PlatformExecution.environment, adapter diagnostics, and #2598 deterministic hashing",
+          "reviewed_code_fingerprint": "46261062fde7df5829ed1b878715545a620783dcb057da8933e77767a2ab1735",
+          "reviewed_diff_fingerprint": "22c70c24ca76765e6dea13ff7df230e5779422d98f26b28bb7c29a81235199cd",
+          "spec_material_hash": "69af4e4aeef831cd52a53a6531a4d93d45c8377d40fae6a5453d8d2ee7f2bd7d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented #2597 cross-platform toolchain authoring & adapter triage and #2598 zero-drift specs.refresh operations",
-          "reviewed_code_fingerprint": "39f5390cfdb14add9385f516592ccebe1e3c4314c765cdf493bad31c50ca10e2",
-          "reviewed_diff_fingerprint": "95cd478f9b1705fa1505411231d32f4fe55134b31967231c692ada5bcfec7bc8",
-          "spec_material_hash": "dfe5851d7c1ad13f5fc8c45ee921279b88d0116ef513b4b0c9cd3fde9f8598bc"
+          "reason": "Re-bound after origin/master (#2607) merge for #2597 cross-platform toolchain authoring and #2598 zero-drift specs.refresh",
+          "reviewed_code_fingerprint": "46261062fde7df5829ed1b878715545a620783dcb057da8933e77767a2ab1735",
+          "reviewed_diff_fingerprint": "22c70c24ca76765e6dea13ff7df230e5779422d98f26b28bb7c29a81235199cd",
+          "spec_material_hash": "a09be4a7f0aca659623ffe8ec74880ad11594d889f3b9ebd367de6929e85e170"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented #2597 checkout-escape, TOCTOU anti-retargeting seal, anti-shadowing boundaries, and #2598 tracked-tree signal integrity",
-          "reviewed_code_fingerprint": "39f5390cfdb14add9385f516592ccebe1e3c4314c765cdf493bad31c50ca10e2",
-          "reviewed_diff_fingerprint": "95cd478f9b1705fa1505411231d32f4fe55134b31967231c692ada5bcfec7bc8",
-          "spec_material_hash": "4554a1bd1b8f962e57b65be16df51e8eb2f414e37d1489186eda8715cabe9432"
+          "reason": "Re-bound after origin/master (#2607) merge for #2597 checkout-escape, TOCTOU anti-retargeting seal, anti-shadowing, and #2598 tracked-tree signal integrity",
+          "reviewed_code_fingerprint": "46261062fde7df5829ed1b878715545a620783dcb057da8933e77767a2ab1735",
+          "reviewed_diff_fingerprint": "22c70c24ca76765e6dea13ff7df230e5779422d98f26b28bb7c29a81235199cd",
+          "spec_material_hash": "2da57f6e37aaa4fde1aeba68a9963f1eeaebec78931e933733594f632a042170"
         }
       ],
       "state": "DRAFT",
@@ -1277,7 +1282,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797817354Z"
+      "updated_at": "1797817493Z"
     },
     "trajectory": {
       "active_boundaries": [

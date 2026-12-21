@@ -311,6 +311,21 @@ fn parse(bytes: &[u8]) -> Result<GovernanceDocument, DecapodError> {
     Ok(document)
 }
 
+/// Parse historical `.decapod/governance.json` bytes read from an immutable Git object.
+/// Strictly read-only: never consults or mutates the live checkout.
+pub fn parse_historical_bytes(bytes: &[u8]) -> Result<GovernanceDocument, DecapodError> {
+    parse(bytes)
+}
+
+/// Expand a section (including normalized `intent_id` / `epoch_ref` references) from a
+/// parsed historical `GovernanceDocument` without consulting the live checkout.
+pub fn expand_historical_section(
+    document: &GovernanceDocument,
+    section: &str,
+) -> Result<Option<Value>, DecapodError> {
+    get_section(document, section)
+}
+
 /// Keep governance parsing bounded before any execution checkpoint is captured.
 /// Unix reads use the shared pinned-root opener, including ancestor protection.
 fn read_governance_bytes(root: &Path, path: &Path) -> Result<Vec<u8>, DecapodError> {
@@ -2401,7 +2416,7 @@ fn tree_material(root: &Path, revision: Option<&str>) -> Result<Value, DecapodEr
     serde_json::to_value(files).map_err(|e| invalid(e.to_string()))
 }
 
-fn material_digest(
+pub fn material_digest(
     root: &Path,
     document: &GovernanceDocument,
     revision: Option<&str>,
@@ -2870,13 +2885,15 @@ pub fn verify_staged_checkpoint(root: &Path) -> Result<(), DecapodError> {
 }
 
 #[path = "governance_document/checkpoint_history.rs"]
-mod checkpoint_history;
+pub mod checkpoint_history;
 pub use checkpoint_history::{
-    CheckpointHistoryReport, HistoryDisposition, HistoryFinding, HistoryObligation,
-    checkpoint_trailer, inspect_checkpoint_history,
+    CheckpointHistoryReport, GovernanceHistoryNode, GovernanceHistoryReplayReport,
+    GovernanceHistoryRevisionStatus, HistoryDisposition, HistoryFinding, HistoryObligation,
+    ParsedCommitCheckpointTrailer, checkpoint_trailer, inspect_checkpoint_history,
+    parse_commit_checkpoint_trailers, replay_governance_history,
 };
 #[path = "governance_document/merge_reconcile.rs"]
-mod merge_reconcile;
+pub mod merge_reconcile;
 pub(crate) use merge_reconcile::preview_reconcile_merge;
 pub use merge_reconcile::reconcile_merge;
 
