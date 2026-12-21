@@ -1303,6 +1303,11 @@
       "id": "cp-2633-spec-architecture",
       "summary": "Document #2633 non-weakening host-toolchain path refresh architecture and trust-family invariants",
       "input_digest": "sha256:bba91e472091c22b0684cbe2dc31ce8e2432eaaa5adde7459eba77d15037c94d"
+    },
+    {
+      "id": "cp-2633-spec-interfaces",
+      "summary": "Document #2633 preserve_accepted_monotonic and repository_host verification contract in INTERFACES.md",
+      "input_digest": "sha256:cc277e9a14de56b1dc5ac2ce320c9b5f6e0b94c5fec392267cb85ef429ca1bb3"
     }
   ],
   "intents": {
