@@ -1342,6 +1342,11 @@
       "id": "review-2644-freshness",
       "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
       "input_digest": "sha256:60c2eacac25ea84d800fde261651d85a2f1e5ea8b181c95c01a8ceabb1809a4d"
+    },
+    {
+      "id": "consumer-budget",
+      "summary": "Allow the complete consumer readiness suite to finish under the existing finite long timeout class",
+      "input_digest": "sha256:0234713603fd977afe24e17268c485c04290be966819418747446d9b309a6826"
     }
   ],
   "intents": {
@@ -1453,8 +1458,12 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:edb88a8bf02d5d3dea846749c039f81408f9bc0fae7d8c82fa6bd52b7b561274",
+      "artifact_hash": "sha256:bc59ec42ab106a81c9504b90c9c852ab4f1018b32ecda8aaddce9e2aa974b9d5",
       "checks": [
+        {
+          "name": "GitHub jobs 157076414107 and 157134193855 consumer_readiness 300.1s timeout",
+          "status": "failed"
+        },
         {
           "name": "five focused tests",
           "status": "passed"
@@ -1522,10 +1531,17 @@
             "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MACRR5C8XSJYEWMWWDZZYTKV": {
@@ -1597,6 +1613,22 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:8",
+                "observations": [
+                  ".config/build/decapod.BUILD.bzl",
+                  ".config/build/decapod.BUILD.bzl"
+                ],
+                "proof_refs": [
+                  "GitHub jobs 157076414107 and 157134193855 consumer_readiness 300.1s timeout"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1608,6 +1640,7 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
+        ".config/build/decapod.BUILD.bzl",
         "src/decapod/core/evidence_recovery.rs",
         "src/decapod/core/governed_transition.rs",
         "src/decapod/core/obligation_ledger.rs",
@@ -1616,6 +1649,7 @@
       ],
       "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
       "modified_files": [
+        ".config/build/decapod.BUILD.bzl",
         "tests/infer_precision.rs",
         "tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs"
       ],
