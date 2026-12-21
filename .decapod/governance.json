@@ -1378,6 +1378,11 @@
       "id": "merge-origin-master-2644",
       "summary": "Merge origin/master (#2644) and preserve #2618/#2619 living specs.",
       "input_digest": "sha256:8e2948b77421e2f155b31d3237d086397661392bba7c4b71ae0ded3571620705"
+    },
+    {
+      "id": "post2644-decapod-managed--manifest-json",
+      "summary": "Refresh attestation in .decapod/managed/.manifest.json after merging #2644 (#2618).",
+      "input_digest": "sha256:8d7c1a44c5185f5957e56a1ec2ea16901b0b99643f9820ddde2960c72382c2bf"
     }
   ],
   "intents": {
