@@ -1348,6 +1348,11 @@
       "id": "cp-2633-manifest",
       "summary": "Refresh v0.198.0 specs manifest for #2633",
       "input_digest": "sha256:969f7160e92d76a82c7d0b990a6909797c8476921d342808775a190591694e81"
+    },
+    {
+      "id": "cp-2633-spec-reviews",
+      "summary": "Bind all 4 canonical spec reviews for #2633",
+      "input_digest": "sha256:5813c09ebeba2369e9cafaeb6f66dd029130dd939759c097a7b39a4af51aae43"
     }
   ],
   "intents": {
@@ -1375,18 +1380,61 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Implement #2633 non-weakening host-toolchain path refresh when pinned versioned tool binary is removed on host",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md for #2633 non-weakening host-toolchain path refresh admission.",
+          "reviewed_code_fingerprint": "e19d7caf7bdf25986b196080faf46a8f4c496aefd03663beb64abd3ffb7ff600",
+          "reviewed_diff_fingerprint": "c37f466898d1a28f36cb8faf3e64dff276c3c948774a5ba759d8bd3ea2960679",
+          "spec_material_hash": "1f7a6ff209492f474898df6106530a939c1f2088a3e6145a57d7aab6f7e06313"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md for #2633 repository_profile and repository_host contracts.",
+          "reviewed_code_fingerprint": "e19d7caf7bdf25986b196080faf46a8f4c496aefd03663beb64abd3ffb7ff600",
+          "reviewed_diff_fingerprint": "c37f466898d1a28f36cb8faf3e64dff276c3c948774a5ba759d8bd3ea2960679",
+          "spec_material_hash": "8f5b983fdfc36c7db6aab9f8a52eec7c3a5f7337200b92a531dd653bcc47aaea"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Updated OPERATIONS.md for #2633 host-toolchain path refresh workflow and negative controls.",
+          "reviewed_code_fingerprint": "e19d7caf7bdf25986b196080faf46a8f4c496aefd03663beb64abd3ffb7ff600",
+          "reviewed_diff_fingerprint": "c37f466898d1a28f36cb8faf3e64dff276c3c948774a5ba759d8bd3ea2960679",
+          "spec_material_hash": "ed942b748823a19bd9eaf50c1839284265dcc90ad116f6ba0aa4b93802ef50e2"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Updated SECURITY.md for #2633 host-toolchain path refresh security invariants and fail-closed bounds.",
+          "reviewed_code_fingerprint": "e19d7caf7bdf25986b196080faf46a8f4c496aefd03663beb64abd3ffb7ff600",
+          "reviewed_diff_fingerprint": "c37f466898d1a28f36cb8faf3e64dff276c3c948774a5ba759d8bd3ea2960679",
+          "spec_material_hash": "b91c6df7570f507315c49fb52d52ebf2cdda7d869b64f70c65822283acda094e"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Implement #2633 non-weakening host-toolchain path refresh when pinned versioned tool binary is removed on host",
       "todo_ids": [
         "feat_01macdx095625w1r"
       ],
-      "updated_at": "1797861310Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797863649Z"
     },
     "trajectory": {
       "active_boundaries": [
