@@ -1241,6 +1241,11 @@
       "id": "cp-2597-2598-merge-2617",
       "summary": "Reconcile origin/master (#2617) and refresh v0.196.4 projections",
       "input_digest": "sha256:5e0b7c360a09707ee2a4c79d5af0d5676e6f8330e2378b2558cde0d70820d367"
+    },
+    {
+      "id": "cp-2597-2598-post-merge-reviews",
+      "summary": "Bind all 4 canonical spec reviews after origin/master (#2617) merge",
+      "input_digest": "sha256:d41c9cd931eb3d53e16bd58086beef163150ad1642ffa066838ab3739089c29a"
     }
   ],
   "intents": {
@@ -1284,33 +1289,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated #2598 spec for git ls-files --cached --others --exclude-standard preserving unignored source binding",
-          "reviewed_code_fingerprint": "bc38b8279a0b9abc01425b3e9a5bc0a7c6c182f6086e94e42424c7ad300ecf9e",
-          "reviewed_diff_fingerprint": "5b857074b66b985ee2fb38c9fca691896e22946ae3cc815812fe032851e3e1c8",
-          "spec_material_hash": "b681ab9de0bc753d5fa102152c08a8c3eb0181ee4f234d30e46f61f0d0275ac4"
+          "reason": "Re-bound after origin/master (#2617) merge for #2597 and #2598",
+          "reviewed_code_fingerprint": "fd98aba794d08aa070cc8495fa508bcab63e57f008b6a20385bcb748037eaf8b",
+          "reviewed_diff_fingerprint": "790b8f69efa4760b90b634b7395290a6e6436cd528112b8b46aba7971f0688e0",
+          "spec_material_hash": "1a2e7312e2348ca0fd57a686852f105147d162d49cc54116d9a30e4e115a0f59"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound after #2598 git ls-files --exclude-standard refinement",
-          "reviewed_code_fingerprint": "bc38b8279a0b9abc01425b3e9a5bc0a7c6c182f6086e94e42424c7ad300ecf9e",
-          "reviewed_diff_fingerprint": "5b857074b66b985ee2fb38c9fca691896e22946ae3cc815812fe032851e3e1c8",
-          "spec_material_hash": "69af4e4aeef831cd52a53a6531a4d93d45c8377d40fae6a5453d8d2ee7f2bd7d"
+          "reason": "Re-bound after origin/master (#2617) merge for #2597 and #2598",
+          "reviewed_code_fingerprint": "fd98aba794d08aa070cc8495fa508bcab63e57f008b6a20385bcb748037eaf8b",
+          "reviewed_diff_fingerprint": "790b8f69efa4760b90b634b7395290a6e6436cd528112b8b46aba7971f0688e0",
+          "spec_material_hash": "1c9c66400654ce4170443fc39840a878c88b265948fcb5bf76078bb059a41afe"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound after #2598 git ls-files --exclude-standard refinement",
-          "reviewed_code_fingerprint": "bc38b8279a0b9abc01425b3e9a5bc0a7c6c182f6086e94e42424c7ad300ecf9e",
-          "reviewed_diff_fingerprint": "5b857074b66b985ee2fb38c9fca691896e22946ae3cc815812fe032851e3e1c8",
+          "reason": "Re-bound after origin/master (#2617) merge for #2597 and #2598",
+          "reviewed_code_fingerprint": "fd98aba794d08aa070cc8495fa508bcab63e57f008b6a20385bcb748037eaf8b",
+          "reviewed_diff_fingerprint": "790b8f69efa4760b90b634b7395290a6e6436cd528112b8b46aba7971f0688e0",
           "spec_material_hash": "a09be4a7f0aca659623ffe8ec74880ad11594d889f3b9ebd367de6929e85e170"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated #2598 security boundary for git ls-files --cached --others --exclude-standard",
-          "reviewed_code_fingerprint": "bc38b8279a0b9abc01425b3e9a5bc0a7c6c182f6086e94e42424c7ad300ecf9e",
-          "reviewed_diff_fingerprint": "5b857074b66b985ee2fb38c9fca691896e22946ae3cc815812fe032851e3e1c8",
+          "reason": "Re-bound after origin/master (#2617) merge for #2597 and #2598",
+          "reviewed_code_fingerprint": "fd98aba794d08aa070cc8495fa508bcab63e57f008b6a20385bcb748037eaf8b",
+          "reviewed_diff_fingerprint": "790b8f69efa4760b90b634b7395290a6e6436cd528112b8b46aba7971f0688e0",
           "spec_material_hash": "2b5f81d11ea036c753a12dae86e5b9db721f32aadee1fdd2b8b7d1456c624de7"
         }
       ],
@@ -1322,7 +1327,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797821273Z"
+      "updated_at": "1797822750Z"
     },
     "trajectory": {
       "active_boundaries": [
