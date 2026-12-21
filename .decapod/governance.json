@@ -1282,6 +1282,11 @@
       "id": "review-freshness",
       "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
       "input_digest": "sha256:a13622a887336c73e00d7a35b2020c7264b3047a435488271b46f2107df6c9ef"
+    },
+    {
+      "id": "sync-1981",
+      "summary": "Merge accepted 0.198.1 release metadata after provider stale-target stop",
+      "input_digest": "sha256:e14db80cc5c8da89378cbca6a6e849a12b665280048d041f27cc9f27e949f674"
     }
   ],
   "intents": {
