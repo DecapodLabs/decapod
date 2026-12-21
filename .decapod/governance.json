@@ -1315,6 +1315,11 @@
       "id": "chk_decapod_2618_10",
       "summary": "Update .decapod/managed/specs/VALIDATION.md for Decapod docs/docs.json unified portal manifest (#2618)",
       "input_digest": "sha256:435488014708631b1b34e47076edef0dc1a5d3b07e297964602628e49c12b912"
+    },
+    {
+      "id": "chk_decapod_2618_11",
+      "summary": "Update AGENTS.md for Decapod docs/docs.json unified portal manifest (#2618)",
+      "input_digest": "sha256:bf6b525648bb672e49e921e476a0f4c572bc86ac5f15726026eaf5a86406af2f"
     }
   ],
   "intents": {
