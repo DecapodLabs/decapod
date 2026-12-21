@@ -1420,6 +1420,11 @@
       "id": "ckpt-specs-refresh-daa9f2816",
       "summary": "Refresh managed spec projections and manifest after merging origin/master daa9f2816",
       "input_digest": "sha256:ecfd30175f9525b01d50600aba6deeb49a8890c2b62ad0bd6393c2f4f85effdb"
+    },
+    {
+      "id": "ckpt-spec-review-daa9f2816",
+      "summary": "Re-bind canonical spec reviews against synced candidate daa9f2816",
+      "input_digest": "sha256:2a79382d4bb641cff3076a3f4e5b4c8d10a5a443316d3f54eb58234c31b29fbb"
     }
   ],
   "intents": {
@@ -1465,7 +1470,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented #2631 read-only obligation recovery, #2579 context-pressure attribution, and #2619 cross-repo recovery architecture.",
           "reviewed_code_fingerprint": "ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4",
-          "reviewed_diff_fingerprint": "0a6786854c2739bfe5a764521348f1ea6439c1aaca9d6bdf25c49ce23afd80c8",
+          "reviewed_diff_fingerprint": "906f8bbd1bfa9b8a91a1066d42fc8cd3bdd06cec5f425ae78472d76d1ef8c991",
           "spec_material_hash": "639ae8cd07470704c3213abec04c681b9d37b4722660dbc99b49b3c50bc56159"
         },
         {
@@ -1473,15 +1478,15 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented #2631, #2579, and #2619 Rust APIs, schema decapod.obligation-recovery.v1, and advisory boundaries.",
           "reviewed_code_fingerprint": "ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4",
-          "reviewed_diff_fingerprint": "0a6786854c2739bfe5a764521348f1ea6439c1aaca9d6bdf25c49ce23afd80c8",
-          "spec_material_hash": "2823f344b3c168f55a7f5c1093c37ed47cbb5bb62e5b2d025e7524c1e749531c"
+          "reviewed_diff_fingerprint": "906f8bbd1bfa9b8a91a1066d42fc8cd3bdd06cec5f425ae78472d76d1ef8c991",
+          "spec_material_hash": "b0e04eda7a08fe454d2f092e140cf983f619ca12f6061a2cb52b713cb5fc51bf"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No operational daemon, runtime deployment, or CLI lifecycle changes; all new recovery interfaces are read-only library surfaces.",
           "reviewed_code_fingerprint": "ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4",
-          "reviewed_diff_fingerprint": "0a6786854c2739bfe5a764521348f1ea6439c1aaca9d6bdf25c49ce23afd80c8",
+          "reviewed_diff_fingerprint": "906f8bbd1bfa9b8a91a1066d42fc8cd3bdd06cec5f425ae78472d76d1ef8c991",
           "spec_material_hash": "ed942b748823a19bd9eaf50c1839284265dcc90ad116f6ba0aa4b93802ef50e2"
         },
         {
@@ -1489,7 +1494,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Existing fail-closed authority, workspace isolation, and read-only governance invariants are preserved and reinforced without relaxing security policy.",
           "reviewed_code_fingerprint": "ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4",
-          "reviewed_diff_fingerprint": "0a6786854c2739bfe5a764521348f1ea6439c1aaca9d6bdf25c49ce23afd80c8",
+          "reviewed_diff_fingerprint": "906f8bbd1bfa9b8a91a1066d42fc8cd3bdd06cec5f425ae78472d76d1ef8c991",
           "spec_material_hash": "b91c6df7570f507315c49fb52d52ebf2cdda7d869b64f70c65822283acda094e"
         }
       ],
@@ -1501,7 +1506,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797874516Z"
+      "updated_at": "1797880823Z"
     },
     "trajectory": {
       "active_boundaries": [
