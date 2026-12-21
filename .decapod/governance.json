@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "0373797c028350bafe7a51ff98a2c50c22f14db7",
+    "accepted_commit": "daa9f281608b9e6e28a3657b0cb3b9e2aa2d32ba",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1261,185 +1261,33 @@
     }
   },
   "change": {
-    "id": "change_01MACGWJGDXY7935G91DY3YPZJ",
-    "base_commit": "0373797c028350bafe7a51ff98a2c50c22f14db7",
+    "id": "change_01MAD08D91CG6RZ32FM1JJAF95",
+    "base_commit": "daa9f281608b9e6e28a3657b0cb3b9e2aa2d32ba",
     "target_base": "origin/master"
   },
   "claims": {
-    "decapod-docs-manifest-2618": {
-      "statement": "Decapod repository owns docs/docs.json mapping /docs/decapod/ portal pages without linking to .decapod/managed/specs, and .decapod/managed/specs/INTERFACES.md documents the manifest contract.",
-      "falsifier": "docs/docs.json fails JSON schema validation, references nonexistent markdown sources or .decapod/managed/specs, or pre-build-validate.sh fails.",
+    "qualification": {
+      "statement": "The disposable protected ref accepts one exact signed aggregate, rejects changed obligations and can recover individual dispositions after acknowledgement loss.",
+      "falsifier": "More than one winner, an unauthorized transition or missing signed member at recovery",
       "status": "supported",
       "proof_refs": [
-        ".decapod/managed/specs/INTERFACES.md",
-        "docs/docs.json"
+        "docs/studies/batch-admission.md",
+        "tests/batch_admission/test_target.py"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_decapod_2618_01",
-      "summary": "Update .decapod/managed/.manifest.json for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:c21d5fdaaa975c5e3e08b43a55f555d307e224c89e528575c1d6cfaa828c05ae"
-    },
-    {
-      "id": "chk_decapod_2618_02",
-      "summary": "Update .decapod/managed/Dockerfile.decapod for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:4babd210584ca1c1d8c841cbdf72e5e2ab4c9260d236d62473501c1d364182d5"
-    },
-    {
-      "id": "chk_decapod_2618_03",
-      "summary": "Update .decapod/managed/specs/ARCHITECTURE.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:4c1a1eb1ba94542d987ef33d4c633c9aa5aa57c65c05d7c131298cd2fd335cf5"
-    },
-    {
-      "id": "chk_decapod_2618_04",
-      "summary": "Update .decapod/managed/specs/INTENT.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:c1f233d51e46ddb7545fad0ecd3ddb176f0e573874300bc8ac4cce18680b9324"
-    },
-    {
-      "id": "chk_decapod_2618_05",
-      "summary": "Update .decapod/managed/specs/INTERFACES.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:505216d69010be1eba6496057718ac90981df29d7cc5b463a5961f2e73bdc18a"
-    },
-    {
-      "id": "chk_decapod_2618_06",
-      "summary": "Update .decapod/managed/specs/OPERATIONS.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:472d951f00ab38c99f5a109014b0e427f4d38c005129b271c4e582be39506e67"
-    },
-    {
-      "id": "chk_decapod_2618_07",
-      "summary": "Update .decapod/managed/specs/README.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:c4853e84c18bde6d056b419680aab9f7ecdb833a3ce26bd7cf25aba753965f29"
-    },
-    {
-      "id": "chk_decapod_2618_08",
-      "summary": "Update .decapod/managed/specs/SECURITY.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:cc9644ed40bdcaf504b1c5a86ef317f2ff757ff7b4c2ddae11a71cdcbbd07580"
-    },
-    {
-      "id": "chk_decapod_2618_09",
-      "summary": "Update .decapod/managed/specs/SEMANTICS.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:0e4defd0024f486d5f4989af6590bfa9f636deb3d944afb6da2e99ca1529e615"
-    },
-    {
-      "id": "chk_decapod_2618_10",
-      "summary": "Update .decapod/managed/specs/VALIDATION.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:435488014708631b1b34e47076edef0dc1a5d3b07e297964602628e49c12b912"
-    },
-    {
-      "id": "chk_decapod_2618_11",
-      "summary": "Update AGENTS.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:bf6b525648bb672e49e921e476a0f4c572bc86ac5f15726026eaf5a86406af2f"
-    },
-    {
-      "id": "chk_decapod_2618_12",
-      "summary": "Update CLAUDE.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:bd3eb24f90a10ebd5f1d6751340885c79fb2ab4d8b1223baa32f8fe34a9df1c8"
-    },
-    {
-      "id": "chk_decapod_2618_13",
-      "summary": "Update CODEX.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:81ee4b10ddbb7f925e2c5ae569b6ec220fb81c2b1b5ce5730248d625fb2e02ce"
-    },
-    {
-      "id": "chk_decapod_2618_14",
-      "summary": "Update GEMINI.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:544df3b812b30c6ee52cff2a342f0e23c8d8e6f5911cbccb4f81200fc293e5e0"
-    },
-    {
-      "id": "chk_decapod_2618_15",
-      "summary": "Update docs/docs.json for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:1596fcf7a2c1fcc369d1cf5f32cc7e7d961180523397369af1225e54743f5a0d"
-    },
-    {
-      "id": "cp-16-governance-claim",
-      "summary": "Record falsifiable PR claim in .decapod/governance.json for #2618",
-      "input_digest": "sha256:57ca33341a5cbe1087c9da9f9f783e9c1f7eac7bca911bd5c22788896f87b5df"
-    },
-    {
-      "id": "cp-17-merge-origin-master-2635",
-      "summary": "Merge origin/master (#2635) and reconcile living specs for #2618",
-      "input_digest": "sha256:cd7718ce166a3380d22f52b85558637a92107f5f53a66be109b13c6458cd9ad0"
-    },
-    {
-      "id": "cp-18-refresh-manifest-2635",
-      "summary": "Refresh .decapod/managed/.manifest.json after merging origin/master (#2635) for #2618",
-      "input_digest": "sha256:29b6dd1c52257d9015f9ee5bcb9c64a6edfd43db16246f9839dd67ac83d0c4b4"
-    },
-    {
-      "id": "cp-19-bind-spec-reviews-2635",
-      "summary": "Bind canonical spec reviews after merging origin/master (#2635) for #2618",
-      "input_digest": "sha256:a3b24e34c39f0a4f707b8aa833bf42529479d4c70142cafed9731654a1f56e45"
-    },
-    {
-      "id": "cp-20-merge-origin-master-v01981",
-      "summary": "Merge origin/master (v0.198.1, #2639) into #2634",
-      "input_digest": "sha256:1ab34510ec9abe48cd335e2d5123c6287f0adab916c3d065502f31bf44049bb3"
-    },
-    {
-      "id": "cp-21-v01981-decapod-managed--manifest-json",
-      "summary": "Refresh attestation in .decapod/managed/.manifest.json after merging v0.198.1 (#2639) for #2618",
-      "input_digest": "sha256:0da19a0de71a98eb15569beca42617354efab783ff2afe625ad0fb0e9a0cf615"
-    },
-    {
-      "id": "cp-22-v01981-decapod-managed-specs-ARCHITECTURE-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/ARCHITECTURE.md after merging v0.198.1 (#2639) for #2618",
-      "input_digest": "sha256:62e8777553af8ffbc324b070cca390240d09c64fdcc26d947b009c2db04047c1"
-    },
-    {
-      "id": "cp-23-v01981-decapod-managed-specs-INTENT-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/INTENT.md after merging v0.198.1 (#2639) for #2618",
-      "input_digest": "sha256:264f8fa6f73fedd35a4c7346fd9b3891967edbfac9675a361e8221b444c8fd81"
-    },
-    {
-      "id": "cp-24-v01981-decapod-managed-specs-INTERFACES-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/INTERFACES.md after merging v0.198.1 (#2639) for #2618",
-      "input_digest": "sha256:80dc20c538f1d2d57ff9ff06cc09d3a2f922287decba7859946127cf8d1dea31"
-    },
-    {
-      "id": "cp-25-v01981-decapod-managed-specs-OPERATIONS-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/OPERATIONS.md after merging v0.198.1 (#2639) for #2618",
-      "input_digest": "sha256:dc2c5f14b22c8efb1ad2cd414ab9d453120c61df3669582a7372515b6919ef16"
-    },
-    {
-      "id": "cp-26-v01981-decapod-managed-specs-README-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/README.md after merging v0.198.1 (#2639) for #2618",
-      "input_digest": "sha256:013f55f178dafe926517af036d48a52e3d699ffed27005384c731692e85fbbf8"
-    },
-    {
-      "id": "cp-27-v01981-decapod-managed-specs-SECURITY-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/SECURITY.md after merging v0.198.1 (#2639) for #2618",
-      "input_digest": "sha256:4ee600025aa8f9a7e101929a133591534c229810ceb848aeddd071ae9b51dfad"
-    },
-    {
-      "id": "cp-28-v01981-decapod-managed-specs-SEMANTICS-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/SEMANTICS.md after merging v0.198.1 (#2639) for #2618",
-      "input_digest": "sha256:b9ee647f4e4d32af348ac497c1d6bc3eda3cbd8f7b877656f9bf9def4c88ca63"
-    },
-    {
-      "id": "cp-29-v01981-decapod-managed-specs-VALIDATION-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/VALIDATION.md after merging v0.198.1 (#2639) for #2618",
-      "input_digest": "sha256:6755450abb0c4a98602a3395178ae3545903f6d08fa836b3c750f9e35c0679a8"
-    },
-    {
-      "id": "cp-30-bind-spec-reviews-v01981",
-      "summary": "Bind canonical spec reviews after merging v0.198.1 (#2639) for #2618",
-      "input_digest": "sha256:f44b34487a87f357a1a6cad3fe55f0d8006a8f7d8993c90c9997498ef0e17173"
-    },
-    {
-      "id": "cp-31-v01981-dockerfile",
-      "summary": "Align .decapod/managed/Dockerfile.decapod pin to v0.198.1 (#2618)",
-      "input_digest": "sha256:13b85521ed70498b1ea3d3b44a7e76ebdc9fe371ba38b776e9776fc42a204dc1"
-    },
-    {
-      "id": "cp-32-v01981-manifest",
-      "summary": "Align .decapod/managed/.manifest.json release metadata to v0.198.1 (#2618)",
-      "input_digest": "sha256:5b9bcc4e6f1efbc35ccfebc2880228a0c377970798e953530667d427fcf8bfcf"
+      "id": "qualification2",
+      "summary": "feat(admission): qualify signed PR batches and guard exact aggregate evidence (#2636, #2637, #2638)",
+      "input_digest": "sha256:809d9f0a3493d4364a4729a2b99cdfe98b3696113987701c3712b2f8a263d7e3",
+      "proof_refs": [
+        "docs/studies/batch-admission.md"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MACGWJGDXY7935G91DY3YPZJ": {
+    "intent:change_01MAD08D91CG6RZ32FM1JJAF95": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1449,14 +1297,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MACGWJGDXY7935G91DY3YPZJ",
+      "id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Expose product-oriented Decapod docs manifest (#2618)",
-      "refined_intent": "Expose product-oriented Decapod docs manifest (#2618)",
+      "raw_intent": "Production qualification and guarded integration #2636 #2637 #2638 after release 0.198.1, preserving terminal workstream",
+      "refined_intent": "Production qualification and guarded integration #2636 #2637 #2638 after release 0.198.1, preserving terminal workstream",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1469,99 +1317,234 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Expose product-oriented Decapod docs manifest (#2618)",
+      "intent": "Preserve independently signed commits, individual approvals, task custody, release and branch rules. Validate hosted execution, publish for review and activate only if provider atomically enforces exact candidate and all constituent obligations. Retain serial delivery when unproven.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "decapod validate",
+        "python3 -B tests/batch_admission/replay.py",
+        "python3 -B -m unittest discover -s tests/batch_admission -v"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed attestation after v0.198.1 (#2639); adding docs/docs.json does not change Decapod architecture.",
-          "reviewed_code_fingerprint": "c8a2c945395b9e3d6e2889c41020750e38f822e845df99cb5773735e56b6ed61",
-          "reviewed_diff_fingerprint": "f2d798ddc24d8f93e58049b773bf3df7759b454b5aca99514f0c9e3f7e97ec7e",
-          "spec_material_hash": "1f7a6ff209492f474898df6106530a939c1f2088a3e6145a57d7aab6f7e06313"
+          "reason": "The signed Git assembler and guarded disposable target are isolated from the existing production publisher.",
+          "reviewed_code_fingerprint": "2fe019484dc13cbe74c360dc5a2b25d5554d6da081236a036444ed9560631245",
+          "reviewed_diff_fingerprint": "53fc2611609c72bf5be3d9406057b10bb6642283211ebe65011ff8b21c16146a",
+          "spec_material_hash": "a70bbb4df5ebef6c1116e44bd5142bc600135a63bcfe731d2ba96678d1905917"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refreshed attestation after v0.198.1 (#2639) while preserving the #2618 docs/docs.json portal manifest contract.",
-          "reviewed_code_fingerprint": "c8a2c945395b9e3d6e2889c41020750e38f822e845df99cb5773735e56b6ed61",
-          "reviewed_diff_fingerprint": "f2d798ddc24d8f93e58049b773bf3df7759b454b5aca99514f0c9e3f7e97ec7e",
-          "spec_material_hash": "f0cc82bf06364ba1e7ac42c63f76471b244f6f3c9a1081734fa4874a8743007e"
+          "reason": "ShadowBatch binds trusted constituent observations and the current Actions request. The return value supports auditing only.",
+          "reviewed_code_fingerprint": "2fe019484dc13cbe74c360dc5a2b25d5554d6da081236a036444ed9560631245",
+          "reviewed_diff_fingerprint": "53fc2611609c72bf5be3d9406057b10bb6642283211ebe65011ff8b21c16146a",
+          "spec_material_hash": "e50f19ab913c6ae8954f8905c45701f4ff78322bca830c4d7993760279ce8a11"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Refreshed attestation after v0.198.1 (#2639); adding docs/docs.json introduces no runtime operational change.",
-          "reviewed_code_fingerprint": "c8a2c945395b9e3d6e2889c41020750e38f822e845df99cb5773735e56b6ed61",
-          "reviewed_diff_fingerprint": "f2d798ddc24d8f93e58049b773bf3df7759b454b5aca99514f0c9e3f7e97ec7e",
-          "spec_material_hash": "ed942b748823a19bd9eaf50c1839284265dcc90ad116f6ba0aa4b93802ef50e2"
+          "reason": "The latest master advance invalidated the prior observation. Rebuild the aggregate and retain the original contributor commits.",
+          "reviewed_code_fingerprint": "2fe019484dc13cbe74c360dc5a2b25d5554d6da081236a036444ed9560631245",
+          "reviewed_diff_fingerprint": "53fc2611609c72bf5be3d9406057b10bb6642283211ebe65011ff8b21c16146a",
+          "spec_material_hash": "8216f33bf9b7ac9d5556fa4cbf8860bcafecad7e972cc0609652d666f59a1bb8"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Refreshed attestation after v0.198.1 (#2639); adding docs/docs.json does not weaken security invariants.",
-          "reviewed_code_fingerprint": "c8a2c945395b9e3d6e2889c41020750e38f822e845df99cb5773735e56b6ed61",
-          "reviewed_diff_fingerprint": "f2d798ddc24d8f93e58049b773bf3df7759b454b5aca99514f0c9e3f7e97ec7e",
-          "spec_material_hash": "b91c6df7570f507315c49fb52d52ebf2cdda7d869b64f70c65822283acda094e"
+          "reason": "The observed rules require signatures and review but cannot enforce all aggregate evidence. Production stays serial under issue 2638.",
+          "reviewed_code_fingerprint": "2fe019484dc13cbe74c360dc5a2b25d5554d6da081236a036444ed9560631245",
+          "reviewed_diff_fingerprint": "53fc2611609c72bf5be3d9406057b10bb6642283211ebe65011ff8b21c16146a",
+          "spec_material_hash": "e7c5bb8f7838690928005f4ecb76bf3530490f571a09da67fd630e3c15f0274d"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Expose product-oriented Decapod docs manifest (#2618)",
+      "title": "Qualify batch admission on current master #2636–#2638",
       "todo_ids": [
-        "docs_01mabapzf7dhzmnv"
+        "test_01macwrzqwky1en0"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797874196Z"
+      "updated_at": "1797880441Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Current claimed task and isolated work branch",
+        "Preserve all release and branch rules. Production publication requires verified per-head authority and an atomic provider contract."
       ],
-      "artifact_hash": "sha256:b8afc04ab4ced43e22429defc99b4a52891b9046be521105fc7b9d43507ad63a",
-      "checks": [],
+      "artifact_hash": "sha256:48cee32ebe796b6f5e628bcd21deed3e6b3db74929f7e236986e63f2f776a5ee",
+      "checks": [
+        {
+          "name": "adversarial",
+          "status": "passed"
+        },
+        {
+          "name": "prebuild",
+          "status": "passed"
+        },
+        {
+          "name": "production_atomicity",
+          "status": "unavailable"
+        },
+        {
+          "name": "replay",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MACGWJGDXY7935G91DY3YPZJ",
+            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MACGWJGDXY7935G91DY3YPZJ",
+            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MAD08DH29TTDE732HQJ17FGA": {
+            "evidence_only": true,
+            "id": "branch_01MAD08DH29TTDE732HQJ17FGA",
+            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "command": "gh pr list, gh api rules/branches/master, git merge-tree",
+                "custody_event_id": "event:4",
+                "observations": [
+                  ".github/workflows/release.yml",
+                  "src/decapod/core/source_merge_verdict.rs",
+                  "Recover authored changes only from e340e9c19 using a new task, plan, evidence, checkpoint and validation. Master advanced to daa9f2816. Both remaining PRs require review and conflict with source."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "python3 -B tests/batch_admission/replay.py",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/source_merge_verdict.rs",
+                  "tests/source_merge_full_actions_verdict_2248.rs",
+                  "tests/batch_admission/replay.py",
+                  "tests/batch_admission/target.py",
+                  "tests/batch_admission/test_shadow.py",
+                  "tests/batch_admission/test_target.py",
+                  "docs/studies/batch-admission.md",
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/README.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "Five tests passed. Fresh replay validated eight contributions in 6.31s serial versus 1.26s batched with identical trees and no repush. On daa9f2816 both open PRs had source conflicts and review required. No production transition."
+                ],
+                "proof_refs": [
+                  "replay",
+                  "adversarial",
+                  "prebuild",
+                  "production_atomicity"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "docs/studies/batch-admission.md",
+                  "root",
+                  "src/decapod/core/source_merge_verdict.rs",
+                  "tests/batch_admission",
+                  "tests/source_merge_full_actions_verdict_2248.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": [
+                  "The disposable provider cannot prove GitHub review and custody enforcement."
+                ]
+              }
+            ]
+          }
+        }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "gh pr list, gh api rules/branches/master, git merge-tree",
+        "git diff --check, rustfmt --check, ruff check, decapod rpc --op specs.refresh, decapod validate --pre-build",
+        "python3 -B -m unittest discover -s tests/batch_admission -v",
+        "python3 -B tests/batch_admission/replay.py"
+      ],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MACGWJGDXY7935G91DY3YPZJ",
-      "modified_files": [],
+      "evidence": [
+        "Five tests passed. Fresh replay validated eight contributions in 6.31s serial versus 1.26s batched with identical trees and no repush. On daa9f2816 both open PRs had source conflicts and review required. No production transition.",
+        "Recover authored changes only from e340e9c19 using a new task, plan, evidence, checkpoint and validation. Master advanced to daa9f2816. Both remaining PRs require review and conflict with source."
+      ],
+      "inspected_files": [
+        ".github/workflows/release.yml",
+        "src/decapod/core/source_merge_verdict.rs"
+      ],
+      "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
+      "modified_files": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/README.md",
+        ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/SEMANTICS.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "docs/studies/batch-admission.md",
+        "src/decapod/core/source_merge_verdict.rs",
+        "tests/batch_admission/replay.py",
+        "tests/batch_admission/target.py",
+        "tests/batch_admission/test_shadow.py",
+        "tests/batch_admission/test_target.py",
+        "tests/source_merge_full_actions_verdict_2248.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/managed/specs",
+        "docs/studies/batch-admission.md",
+        "root",
+        "src/decapod/core/source_merge_verdict.rs",
+        "tests/batch_admission",
+        "tests/source_merge_full_actions_verdict_2248.rs"
       ],
-      "run_id": "branch_01MACGWJNJVYFJKAR8FMMMJZ02",
+      "run_id": "branch_01MAD08DH29TTDE732HQJ17FGA",
       "schema_version": "1.1.0",
-      "shortcut_risk_signals": [],
-      "task_id": "docs_01mabapzf7dhzmnv",
+      "shortcut_risk_signals": [
+        "The disposable provider cannot prove GitHub review and custody enforcement."
+      ],
+      "task_id": "test_01macwrzqwky1en0",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
