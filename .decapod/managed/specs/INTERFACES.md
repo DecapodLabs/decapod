@@ -1,3 +1,15 @@
+## Obligation Recovery Pagination, Context-Pressure Parity, and Cross-Repo Historical Recovery Contracts (#2631, #2579, #2619)
+
+- **Bounded obligation recovery & action-time authority admission (`src/decapod/core/obligation_ledger.rs`, schema `decapod.obligation-recovery.v1`, `#2631`)**:
+  - Exports `OBLIGATION_RECOVERY_SCHEMA`, `TranscriptHint`, `LiveGovernedState`, `ObligationRecoveryQuery`, `RecoveredObligationItem`, `ObligationRecoveryPage`, `recover_obligations_paginated`, `ActionAuthorityRequest`, `ActionAdmissionVerdict`, and `admit_obligation_action`.
+  - Fail-closed diagnostics: `invalid_cursor_format`, `stale_cursor_revision`, `incomplete_recovery`, `stale_custody`, `policy_changed`, `branch_moved`, `scope_mismatch`, and `open_obligations_remain`.
+- **Context-pressure obligation parity harness (`src/decapod/core/retrieval_attribution.rs`, schema `decapod.obligation-recovery-pressure-comparison.v1`, `#2579`)**:
+  - Exports `OBLIGATION_PRESSURE_COMPARISON_SCHEMA`, `ContextPressureRunMode`, `ObligationRecoveryPressureRun`, `ObligationRecoveryComparisonReport`, and `compare_obligation_recovery_runs`.
+- **Cross-repository & dual-SHA clean-clone recovery (`src/decapod/core/cross_repo_recovery.rs`, schema `decapod.cross-repo-recovery.v1`, `#2619`)**:
+  - Exports `CROSS_REPO_RECOVERY_SCHEMA`, `AuthorizedWorkspaceGrant`, `RepoShaQuery`, `ExternalMemoryHint`, `HistoricalCitation`, `HistoricalCommitRecord`, `AdvisoryMemoryLead`, `CrossRepoRecoveryReport`, and `recover_across_repos_readonly`.
+- **Verification (`tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs`)**:
+  - Exercises uninterrupted control + 3 compactions + cold zero-transcript replacement under a frozen 1400-byte pagination cap (exact 9-obligation parity, 0 false completions, 0 stale permits), stale cursor / custody / policy / branch / missing-constraint rejections, and clean-clone dual-SHA + sibling + ungoverned + denied-sibling recovery paired with optional Memoria `#158`/`#159` advisory hints across available, unavailable, and revoked store modes with zero worktree mutation.
+
 ## Freehand Executable Governance & Fleet Lifecycle Contracts (#2612, #2613, #2614, #2615, #2591)
 
 - **Instruction surface & strategy-agnostic proof (`src/decapod/core/instruction_surface.rs`, `#2612`)**:

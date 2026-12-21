@@ -1300,6 +1300,11 @@
       "id": "ckpt-file-6",
       "summary": "docs(specs): update ARCHITECTURE.md for #2631, #2579, and #2619",
       "input_digest": "sha256:e9cd25d8d085001d28da8f4188a5cbf0eb5109c9cade5321c48d13864523c6c8"
+    },
+    {
+      "id": "ckpt-file-7",
+      "summary": "docs(specs): update INTERFACES.md for #2631, #2579, and #2619",
+      "input_digest": "sha256:e572e453331af3c2cf5756c544a8d5ad06d047acaf4c7c1f11e039707922798d"
     }
   ],
   "intents": {
