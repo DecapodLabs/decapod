@@ -2923,6 +2923,7 @@ fn convert_fixture_to_per_platform(fixture: &mut Fixture) -> String {
         let host_entry = PlatformExecution {
             program: std::mem::take(&mut execution.program),
             toolchain_files: std::mem::take(&mut execution.toolchain_files),
+            environment: BTreeMap::new(),
         };
         let mut platforms = BTreeMap::new();
         for key in CANONICAL_PLATFORM_KEYS {
@@ -2937,6 +2938,7 @@ fn convert_fixture_to_per_platform(fixture: &mut Fixture) -> String {
                             "runtime".into(),
                             format!("/nix/store/nonexistent-{key}/lib/runtime"),
                         )]),
+                        environment: BTreeMap::new(),
                     },
                 );
             }

@@ -1187,60 +1187,69 @@
     }
   },
   "change": {
-    "id": "change_01MAB1PQZBETDMPR93ZRR98HT9",
+    "id": "change_01MAB1P53S0CT9ZN5XXCEQM6QB",
     "base_commit": "1e63cefbb2492e28bb571d11c70f84510ad96783",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim_2608_memoria_migration": {
-      "statement": "Embedded standalone memoria_bridge preserves 256-byte wire format, worktree/fork isolation, shadow-read equivalence, idempotent migration, and verified rollback without resurrecting revoked entries while keeping legacy SQLite recoverable.",
-      "falsifier": "Any failure in tests/knowledge_memoria_migration_2608.rs or non-zero resurrected_revoked_entries on rollback.",
+    "claim:deterministic-repo-signal-spec-hash-2598": {
+      "statement": "repo_signal_fingerprint and spec_input_hash produce identical SHA-256 digests across normal clones, linked worktrees, untracked/ignored workspace artifacts, and LF/CRLF line endings for the same tracked Git tree.",
+      "falsifier": "repo_signal_fingerprint or spec_input_hash diverges between a normal clone and linked worktree on the same commit, or changes when untracked/gitignored files or CRLF/LF line endings differ.",
       "status": "supported",
       "proof_refs": [
-        "tests/knowledge_memoria_migration_2608.rs"
+        "src/decapod/core/project_specs.rs",
+        "tests/unit/core/project_specs_tests.rs"
       ]
     },
-    "claim_2609_ambient_learning": {
-      "statement": "Ambient learning engine resolves bounded context across intake/handoff/compaction/material_change with non-authority of retrieved text, deduplicated capture, signal detection, reconsideration without auto-invalidation, exact-bound promotion, and reversible cross-host repair.",
-      "falsifier": "Any failure in tests/ambient_learning_parity_2609.rs or stale approval admission / automatic invalidation.",
+    "claim:portable-toolchain-symlink-env-2597": {
+      "statement": "installed_file and declared_path safely resolve symlinks outside the checkout to canonical targets while detecting version upgrades, link retargeting, shadowing, and platform-scoped environment changes without altering legacy command_contract_digest when empty.",
+      "falsifier": "Any symlink inside checkout, broken symlink, shadowed PATH executable, concurrent symlink retargeting between select and execute, or platform environment mutation is accepted, or empty PlatformExecution.environment alters command_contract_digest.",
       "status": "supported",
       "proof_refs": [
-        "tests/ambient_learning_parity_2609.rs"
-      ]
-    },
-    "claim_2610_outcome_measurement": {
-      "statement": "Versioned outcome measurement distinguishes all 6 stages plus unknown, deduplicates retries, refuses retrieval/self-report success credit, blocks live synthetic controls, and compares matched isolated trials before and after #2608 migration.",
-      "falsifier": "Any failure in tests/knowledge_outcome_measurement_2610.rs or live synthetic control injection.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/knowledge_outcome_measurement_2610.rs"
+        "src/decapod/core/validation_runtime/repository_host.rs",
+        "tests/unit/core/repository_profile_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_2608_2609_2610",
-      "summary": "Implemented Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610) with 10/10 passing integration tests and refreshed v0.196.4 specs.",
-      "input_digest": "sha256:a771c67db3d98ebbc7cf01cd86ca7b35387ca600f7097e78baea958255c72080"
+      "id": "cp-2597-2598",
+      "summary": "Implement #2597 portable toolchain symlink/env support and #2598 cross-platform spec determinism with 89 passing unit tests and refreshed living specs",
+      "input_digest": "sha256:d4af007c29eaeb74b047796b88e60018f9489f22d2a23b889161bd9910224fa0"
     },
     {
-      "id": "chk_2608_2609_2610_claims",
-      "summary": "Added falsifiable claims for #2608, #2609, and #2610 and verified pre-build structural gate.",
-      "input_digest": "sha256:0384425b8463558de44b6ebc8613f782fd6db53bf5b9770ca7f2ea6512cd0873"
+      "id": "cp-2597-2598-merge-reconcile",
+      "summary": "Reconcile origin/master (#2607), refresh v0.196.4 projections, and re-bind all 4 canonical spec reviews",
+      "input_digest": "sha256:fb65d4baa6c08257995562873d308297703bf2d10594feae44b42013489e0b0b"
     },
     {
-      "id": "chk_2608_2609_2610_reconciled",
-      "summary": "Reconciled with origin/master (#2607), refreshed v0.196.4 specs, and re-bound all 4 canonical spec reviews.",
-      "input_digest": "sha256:0226a88529611cf92df5fb4b526dd697f7b3e07e37d3f65662f99e114c048f49"
+      "id": "cp-2597-2598-claims",
+      "summary": "Record falsifiable claims for #2597 and #2598 in .decapod/governance.json",
+      "input_digest": "sha256:e8812fe769502cee09030e1b78932fb2db1724897abacb60119ce761070d7381"
     },
     {
-      "id": "chk_2608_2609_2610_clippy_fix",
-      "summary": "Fixed 2 clippy lints (manual_ignore_case_cmp and too_many_arguments), refreshed specs, and re-bound all 4 canonical spec reviews.",
-      "input_digest": "sha256:9cf1b2892e2c338bb104b25ddcd8f90185fa6fbfd6f491f4d180433777aa8d4d"
+      "id": "cp-2597-2598-clippy-and-reviews",
+      "summary": "Factor VerifiedSymlinkMap/VerifiedSymlinksByCheck for clippy::type_complexity and re-bind all 4 canonical spec reviews",
+      "input_digest": "sha256:3bb905a6eb1e4a2fc45f654d832a9ec1ff06b8a4b8e4d3fe7e3222d912174ea6"
+    },
+    {
+      "id": "cp-2598-exclude-standard",
+      "summary": "Use git ls-files --cached --others --exclude-standard so repo_signal_fingerprint excludes gitignored/worktree noise while still binding unignored source edits",
+      "input_digest": "sha256:b90ffdf6fa8d11f6c5d5c4e3da1121bf71bf9a397bb0094ec1ad9c0c87c187e4"
+    },
+    {
+      "id": "cp-2597-2598-merge-2617",
+      "summary": "Reconcile origin/master (#2617) and refresh v0.196.4 projections",
+      "input_digest": "sha256:5e0b7c360a09707ee2a4c79d5af0d5676e6f8330e2378b2558cde0d70820d367"
+    },
+    {
+      "id": "cp-2597-2598-post-merge-reviews",
+      "summary": "Bind all 4 canonical spec reviews after origin/master (#2617) merge",
+      "input_digest": "sha256:d41c9cd931eb3d53e16bd58086beef163150ad1642ffa066838ab3739089c29a"
     }
   ],
   "intents": {
-    "intent:change_01MAB1PQZBETDMPR93ZRR98HT9": {
+    "intent:change_01MAB1P53S0CT9ZN5XXCEQM6QB": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1250,14 +1259,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
+      "id": "intent:change_01MAB1P53S0CT9ZN5XXCEQM6QB",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610)",
-      "refined_intent": "Implement Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610)",
+      "raw_intent": "Implement #2597 portable toolchain symlink/env support and #2598 cross-platform spec determinism",
+      "refined_intent": "Implement #2597 portable toolchain symlink/env support and #2598 cross-platform spec determinism",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1270,7 +1279,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610)",
+      "intent": "Implement #2597 portable toolchain symlink/env support and #2598 cross-platform spec determinism",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1280,183 +1289,89 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified after clippy lint fixes in ambient_learning.rs and memoria_bridge.rs.",
-          "reviewed_code_fingerprint": "ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f",
-          "reviewed_diff_fingerprint": "c00ee2e3d46ad0de2925e765e9cded5cbdf3a5d41e2f01303b23672fd5d2d240",
-          "spec_material_hash": "aadb1f91ee038961e6e48524ebd4db93227e0b62f21592f8e87e2eab19be5744"
+          "reason": "Re-bound after origin/master (#2617) merge for #2597 and #2598",
+          "reviewed_code_fingerprint": "fd98aba794d08aa070cc8495fa508bcab63e57f008b6a20385bcb748037eaf8b",
+          "reviewed_diff_fingerprint": "790b8f69efa4760b90b634b7395290a6e6436cd528112b8b46aba7971f0688e0",
+          "spec_material_hash": "1a2e7312e2348ca0fd57a686852f105147d162d49cc54116d9a30e4e115a0f59"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified after clippy lint fixes; public APIs unchanged.",
-          "reviewed_code_fingerprint": "ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f",
-          "reviewed_diff_fingerprint": "c00ee2e3d46ad0de2925e765e9cded5cbdf3a5d41e2f01303b23672fd5d2d240",
-          "spec_material_hash": "c614818a91b8d04c22bcd3eda79413f1a44f334d994e0fb0168cf4b5a699875d"
+          "reason": "Re-bound after origin/master (#2617) merge for #2597 and #2598",
+          "reviewed_code_fingerprint": "fd98aba794d08aa070cc8495fa508bcab63e57f008b6a20385bcb748037eaf8b",
+          "reviewed_diff_fingerprint": "790b8f69efa4760b90b634b7395290a6e6436cd528112b8b46aba7971f0688e0",
+          "spec_material_hash": "1c9c66400654ce4170443fc39840a878c88b265948fcb5bf76078bb059a41afe"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-verified after clippy lint fixes; no operational runtime changes.",
-          "reviewed_code_fingerprint": "ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f",
-          "reviewed_diff_fingerprint": "c00ee2e3d46ad0de2925e765e9cded5cbdf3a5d41e2f01303b23672fd5d2d240",
-          "spec_material_hash": "463395e338a90437de4af17e8a9abf422f0288c2f75a5c7c6346cad0a2318fd5"
+          "reason": "Re-bound after origin/master (#2617) merge for #2597 and #2598",
+          "reviewed_code_fingerprint": "fd98aba794d08aa070cc8495fa508bcab63e57f008b6a20385bcb748037eaf8b",
+          "reviewed_diff_fingerprint": "790b8f69efa4760b90b634b7395290a6e6436cd528112b8b46aba7971f0688e0",
+          "spec_material_hash": "a09be4a7f0aca659623ffe8ec74880ad11594d889f3b9ebd367de6929e85e170"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified after clippy lint fixes; all security invariants unchanged.",
-          "reviewed_code_fingerprint": "ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f",
-          "reviewed_diff_fingerprint": "c00ee2e3d46ad0de2925e765e9cded5cbdf3a5d41e2f01303b23672fd5d2d240",
-          "spec_material_hash": "9873d8880f01cd9b5b89c073f5fc14e8a842c5cee45ec360b08b3e06395f1377"
+          "reason": "Re-bound after origin/master (#2617) merge for #2597 and #2598",
+          "reviewed_code_fingerprint": "fd98aba794d08aa070cc8495fa508bcab63e57f008b6a20385bcb748037eaf8b",
+          "reviewed_diff_fingerprint": "790b8f69efa4760b90b634b7395290a6e6436cd528112b8b46aba7971f0688e0",
+          "spec_material_hash": "2b5f81d11ea036c753a12dae86e5b9db721f32aadee1fdd2b8b7d1456c624de7"
         }
       ],
-      "state": "APPROVED",
+      "state": "DRAFT",
       "stop_conditions": [],
-      "title": "Implement Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610)",
+      "title": "Implement #2597 portable toolchain symlink/env support and #2598 cross-platform spec determinism",
       "todo_ids": [
-        "feat_01mab18g409q5nh9"
+        "feat_01mab18xqmm979tm"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797818769Z"
+      "updated_at": "1797822750Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:757c8c3e43b8d7bedc8f1a9e103cfff5ea465cbf78bdf2927941362f220ed440",
-      "checks": [
-        {
-          "name": "ambient_learning_parity_2609",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_fmt_check",
-          "status": "passed"
-        },
-        {
-          "name": "knowledge_memoria_migration_2608",
-          "status": "passed"
-        },
-        {
-          "name": "knowledge_outcome_measurement_2610",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:94e5eac87ccbd4bc0ee012efeb351f25ee23b9c3e5148beff53df9f98b8e3271",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
+            "intent_id": "intent:change_01MAB1P53S0CT9ZN5XXCEQM6QB",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
+            "intent_id": "intent:change_01MAB1P53S0CT9ZN5XXCEQM6QB",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MAB1PR4DRNAX8M5Y3B9VSMSG",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAB1PR4DRNAX8M5Y3B9VSMSG",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MAB1PR4DRNAX8M5Y3B9VSMSG": {
-            "evidence_only": true,
-            "id": "branch_01MAB1PR4DRNAX8M5Y3B9VSMSG",
-            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/plugins/knowledge.rs",
-                  "src/decapod/core/schemas.rs",
-                  "src/decapod/core/storage.rs",
-                  "src/decapod/core/context_capsule.rs"
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "src/decapod/plugins/memoria_bridge.rs",
-                  "src/decapod/plugins/ambient_learning.rs",
-                  "src/decapod/plugins/knowledge_outcome.rs",
-                  "src/decapod/plugins/mod.rs",
-                  "docs/migration/knowledge_memoria_2608_inventory.md",
-                  "tests/knowledge_memoria_migration_2608.rs",
-                  "tests/ambient_learning_parity_2609.rs",
-                  "tests/knowledge_outcome_measurement_2610.rs"
-                ],
-                "proof_refs": [
-                  "cargo_fmt_check",
-                  "knowledge_memoria_migration_2608",
-                  "ambient_learning_parity_2609",
-                  "knowledge_outcome_measurement_2610"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/context_capsule.rs",
-        "src/decapod/core/schemas.rs",
-        "src/decapod/core/storage.rs",
-        "src/decapod/plugins/knowledge.rs"
-      ],
-      "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
-      "modified_files": [
-        "docs/migration/knowledge_memoria_2608_inventory.md",
-        "src/decapod/plugins/ambient_learning.rs",
-        "src/decapod/plugins/knowledge_outcome.rs",
-        "src/decapod/plugins/memoria_bridge.rs",
-        "src/decapod/plugins/mod.rs",
-        "tests/ambient_learning_parity_2609.rs",
-        "tests/knowledge_memoria_migration_2608.rs",
-        "tests/knowledge_outcome_measurement_2610.rs"
-      ],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MAB1P53S0CT9ZN5XXCEQM6QB",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAB1PR4DRNAX8M5Y3B9VSMSG",
+      "run_id": "branch_01MAB1P58CCA5AXN6SCH0Z7ME4",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01mab18g409q5nh9",
+      "task_id": "feat_01mab18xqmm979tm",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
