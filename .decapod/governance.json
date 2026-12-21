@@ -1419,6 +1419,11 @@
       "id": "bind-spec-reviews-post-2635",
       "summary": "Bind canonical spec reviews after merging #2635 (#2618, #2619).",
       "input_digest": "sha256:73f9376536d5669086c13c274d6715169cc554b0c20a3ce5e42ae6b841a3d6fd"
+    },
+    {
+      "id": "v01981-decapod-managed--manifest-json",
+      "summary": "Refresh v0.198.1 projection for .decapod/managed/.manifest.json (#2618, #2619).",
+      "input_digest": "sha256:157829e935bb8fb14628160bb4e2a344173ab7e79dd0acfaf98ec4c8f5f76559"
     }
   ],
   "intents": {
