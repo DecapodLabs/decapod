@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.198.0](https://github.com/DecapodLabs/decapod/compare/v0.197.0...v0.198.0) - 2026-12-21
+
+### Added
+
+- *(memoria)* replace legacy project knowledge with repository-owned .decapod/memoria/ (#2622-#2627)
+- *(governance)* implement #2612 #2613 #2614 #2615 Freehand governance primitives and #2591 composed fleet lifecycle regression
+- *(recovery)* implement #2611 container coverage and #2616 pushed-work recovery
+
+### Other
+
+- Merge remote-tracking branch 'origin/master' into agent/antigravity-decapod-2622/code_01mabr12r51r9yv7-memoria-repo-store
+- Merge remote-tracking branch 'origin/master' into agent/antigravity-decapod-freehand/feat_01mab68r0c4v3172-freehand-v2
+- Merge remote-tracking branch 'origin/master' into agent/antigravity-decapod-recovery/feat_01mab69ctsa7a7nm-recovery-2611-2616
+- Merge remote-tracking branch 'origin/master' into agent/antigravity-decapod-freehand/feat_01mab68r0c4v3172-freehand-v2
+- Merge remote-tracking branch 'origin/master' into agent/antigravity-decapod-freehand/feat_01mab68r0c4v3172-freehand-v2
+- Merge remote-tracking branch 'origin/master' into agent/antigravity-decapod-recovery/feat_01mab69ctsa7a7nm-recovery-2611-2616
+
 ## [0.197.0](https://github.com/DecapodLabs/decapod/compare/v0.196.4...v0.197.0) - 2026-12-21
 
 ### Added

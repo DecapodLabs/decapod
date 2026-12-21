@@ -1239,6 +1239,11 @@
         "tests/fixtures/replacement_agent_continuity_2619.json",
         "tests/replacement_agent_continuity_2619.rs"
       ]
+    },
+    {
+      "id": "merge-origin-master-0198",
+      "summary": "Merge origin/master (v0.198.0, #2621-#2630) and reconcile living specs for #2618/#2619.",
+      "input_digest": "sha256:77bf81a346300c1cfb4262162932898f2c1a9a21730e20378e14c9bd2b57b0c6"
     }
   ],
   "intents": {

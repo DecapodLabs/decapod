@@ -1,30 +1,27 @@
-//! Versioned outcome measurement for recalled knowledge and matched isolated
-//! trial evaluation (`DecapodLabs/decapod#2610`).
+//! Per-item knowledge stage attribution and deterministic matched-commit replay
+//! evaluation over `<repo>/.decapod/memoria/` (`DecapodLabs/decapod#2627`).
 //!
-//! Extends `#2493` and `#2401`, records minimal versioned observations
-//! separately from knowledge bodies, distinguishes all six lifecycle stages
-//! (`discovered`, `retrieved`, `considered`, `applied`, `verified`, `evaluated`)
-//! plus `unknown`, refuses success credit from retrieval or self-report alone,
-//! deduplicates retries, enforces constant-condition matched isolated trials,
-//! blocks misleading controls from live work, and guarantees utility never
-//! mutates knowledge truth or authority.
+//! ## Let the Agent Work (LTAW) Deletion Record
+//! - Deleted the standalone JSONL telemetry service (`OutcomeObservationStore` writing
+//!   `knowledge_outcome_observations.jsonl`) and synthetic trial theater
+//!   (`validate_and_publish_matched_trials` fabricating `MatchedTrialRun` structs).
+//! - Folded per-item stage observations directly into canonical `.decapod/memoria/events/`
+//!   (and legacy `events` stream pre-cutover), reusing existing observation and retrieval
+//!   feedback surfaces with zero new telemetry service.
 
 use crate::core::error::DecapodError;
-use crate::core::gatekeeper;
+use crate::core::events;
+use crate::core::store::Store;
+use crate::plugins::memoria_bridge::{MemoriaKnowledgeEvent, RepoMemoriaStore};
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs::{self, OpenOptions};
-use std::io::Write;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-pub const OUTCOME_SCHEMA_VERSION: &str = "decapod.knowledge-outcome-observation.v1";
-pub const TRIAL_PUBLICATION_SCHEMA_VERSION: &str = "decapod.knowledge-outcome-publication.v1";
+pub const OUTCOME_ATTRIBUTION_SCHEMA_VERSION: &str = "decapod.knowledge-outcome.v2";
 
-// ============================================================================
-// 1. Minimal Versioned Outcome Observations (Separate from Knowledge Bodies)
-// ============================================================================
-
+/// Distinct per-item lifecycle stages (#2627).
+/// Exposure (`Discovered`/`Retrieved`/`Considered`) and unverified `Applied` NEVER
+/// credit success; only `Verified` or `Evaluated` with independent `evidence_refs` do.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "snake_case")]
 pub enum KnowledgeStage {
@@ -37,460 +34,313 @@ pub enum KnowledgeStage {
     Unknown,
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
-#[serde(rename_all = "snake_case")]
-pub enum TrialArm {
-    AgentAlone,
-    GovernanceWithoutRecall,
-    ApplicableRecall,
-    SelectiveWithholding,
-    StaleConflictingSyntheticControl,
-}
-
-impl TrialArm {
-    pub fn is_misleading_or_withholding_control(self) -> bool {
-        matches!(
-            self,
-            Self::SelectiveWithholding | Self::StaleConflictingSyntheticControl
-        )
-    }
-}
-
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
-pub enum BackendUnderTest {
-    LegacySqlite,
-    Memoria,
+pub enum ItemFeedbackPolarity {
+    Positive,
+    Neutral,
+    Negative,
+    Unknown,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
-pub struct OutcomeMetrics {
-    pub interventions: u32,
-    pub recurrences: u32,
-    pub correctness: Option<bool>,
-    pub regressions: u32,
-    pub convergence_steps: u32,
-    pub latency_ms: u64,
-    /// Distinct context consumption measurements (never conflated).
-    pub trimmed_bytes: usize,
-    pub actual_tokens_used: Option<u64>,
-    pub measured_token_savings: Option<i64>,
-    pub estimated_token_savings: Option<i64>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct OutcomeObservation {
+/// Per-item observation bound strictly to `(item_id, item_revision, task_id, eligible_scope)`.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ItemStageObservation {
     pub schema_version: String,
-    pub observation_id: String,
-    /// Deterministic retry-deduplication key.
     pub idempotency_key: String,
-    pub revision: String,
+    pub item_id: String,
+    pub item_revision: String,
     pub task_id: String,
-    pub scope: String,
-    pub agent_id: String,
-    pub harness: String,
-    pub backend: BackendUnderTest,
-    pub arm: Option<TrialArm>,
-    pub knowledge_ids: Vec<String>,
+    pub eligible_scope: String,
     pub stage: KnowledgeStage,
+    pub polarity: ItemFeedbackPolarity,
     pub evidence_refs: Vec<String>,
-    pub independent_check_passed: Option<bool>,
-    pub self_reported_only: bool,
-    pub abstained: bool,
-    pub failure_reason: Option<String>,
-    pub metrics: OutcomeMetrics,
-    /// Always `false`: utility measurements NEVER change knowledge truth or authority.
-    pub utility_changes_authority: bool,
-    pub recorded_at: String,
+    pub note: Option<String>,
+    pub ts: String,
 }
 
-impl OutcomeObservation {
-    /// Strict epistemic credit rule:
-    /// Retrieval, consideration, or self-report alone NEVER earn success credit.
-    /// Requires `Verified` or `Evaluated` stage, non-empty evidence, non-abstained,
-    /// not self-reported-only, and `independent_check_passed == Some(true)`.
+impl ItemStageObservation {
+    /// True ONLY when independently verified/evaluated with non-empty `evidence_refs`.
+    /// Never credits exposure (`Discovered`/`Retrieved`/`Considered`) or self-report alone.
     pub fn credits_success(&self) -> bool {
         matches!(
             self.stage,
             KnowledgeStage::Verified | KnowledgeStage::Evaluated
-        ) && !self.self_reported_only
-            && !self.abstained
+        ) && self.polarity == ItemFeedbackPolarity::Positive
             && !self.evidence_refs.is_empty()
-            && self.independent_check_passed == Some(true)
-            && self.metrics.correctness == Some(true)
-            && self.metrics.regressions == 0
     }
 }
 
-/// Append-only store for minimal versioned outcome observations, kept strictly
-/// separate from knowledge bodies.
-#[derive(Debug, Clone)]
-pub struct OutcomeObservationStore {
-    pub path: PathBuf,
-}
-
-impl OutcomeObservationStore {
-    pub fn open(data_root: &Path) -> Self {
-        Self {
-            path: data_root.join("knowledge_outcome_observations.jsonl"),
-        }
-    }
-
-    pub fn load_all(&self) -> Result<Vec<OutcomeObservation>, DecapodError> {
-        if !self.path.exists() {
-            return Ok(Vec::new());
-        }
-        let raw = fs::read_to_string(&self.path).map_err(DecapodError::IoError)?;
-        let mut out = Vec::new();
-        for line in raw.lines().filter(|l| !l.trim().is_empty()) {
-            let obs: OutcomeObservation = serde_json::from_str(line).map_err(|e| {
-                DecapodError::ValidationError(format!("invalid outcome observation line: {e}"))
-            })?;
-            out.push(obs);
-        }
-        Ok(out)
-    }
-
-    /// Record an observation with retry deduplication by `idempotency_key`.
-    /// Rejects secret material and enforces `utility_changes_authority == false`.
-    pub fn record(
-        &self,
-        mut obs: OutcomeObservation,
-    ) -> Result<(OutcomeObservation, bool), DecapodError> {
-        if obs.idempotency_key.trim().is_empty()
-            || obs.revision.trim().is_empty()
-            || obs.task_id.trim().is_empty()
-            || obs.scope.trim().is_empty()
-            || obs.agent_id.trim().is_empty()
-            || obs.harness.trim().is_empty()
-        {
-            return Err(DecapodError::ValidationError(
-                "OUTCOME_BINDING_INCOMPLETE: idempotency_key, revision, task_id, scope, agent_id, and harness are required"
-                    .into(),
-            ));
-        }
-        if obs.utility_changes_authority {
-            return Err(DecapodError::ValidationError(
-                "UTILITY_CANNOT_CHANGE_AUTHORITY: utility observations must never alter truth or authority"
-                    .into(),
-            ));
-        }
-        let serialized_probe = serde_json::to_string(&obs).unwrap_or_default();
-        if gatekeeper::contains_secret_material(&serialized_probe) {
-            return Err(DecapodError::ValidationError(
-                "OUTCOME_SECRET_REJECTED: observation contains secret material".into(),
-            ));
-        }
-
-        let existing = self.load_all()?;
-        if let Some(prev) = existing
-            .into_iter()
-            .find(|e| e.idempotency_key == obs.idempotency_key)
-        {
-            return Ok((prev, true));
-        }
-
-        obs.schema_version = OUTCOME_SCHEMA_VERSION.to_string();
-        if obs.observation_id.trim().is_empty() {
-            obs.observation_id = crate::core::ulid::new_ulid();
-        }
-        if obs.recorded_at.trim().is_empty() {
-            obs.recorded_at = crate::core::time::now_epoch_z();
-        }
-        if let Some(parent) = self.path.parent() {
-            fs::create_dir_all(parent).map_err(DecapodError::IoError)?;
-        }
-        let line = serde_json::to_string(&obs)
-            .map_err(|e| DecapodError::ValidationError(format!("serialize outcome: {e}")))?;
-        let mut f = OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open(&self.path)
-            .map_err(DecapodError::IoError)?;
-        writeln!(f, "{line}").map_err(DecapodError::IoError)?;
-        f.sync_all().map_err(DecapodError::IoError)?;
-        Ok((obs, false))
-    }
-}
-
-// ============================================================================
-// 2. Denominators, Uncertainty (Wilson 95% CI), Abstentions & Aggregation
-// ============================================================================
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct UncertaintyInterval {
-    pub point_estimate: f64,
-    pub lower_95: f64,
-    pub upper_95: f64,
-    pub denominator: usize,
-    pub low_sample_warning: bool,
-}
-
-/// Compute Wilson score 95% confidence interval for a binomial proportion.
-pub fn wilson_95_interval(successes: usize, total: usize) -> UncertaintyInterval {
-    if total == 0 {
-        return UncertaintyInterval {
-            point_estimate: 0.0,
-            lower_95: 0.0,
-            upper_95: 1.0,
-            denominator: 0,
-            low_sample_warning: true,
-        };
-    }
-    let z = 1.959963984540054_f64;
-    let z2 = z * z;
-    let n = total as f64;
-    let p = (successes as f64) / n;
-    let denom = 1.0 + z2 / n;
-    let center = (p + z2 / (2.0 * n)) / denom;
-    let half = (z / denom) * ((p * (1.0 - p) / n) + (z2 / (4.0 * n * n))).sqrt();
-    UncertaintyInterval {
-        point_estimate: p,
-        lower_95: (center - half).clamp(0.0, 1.0),
-        upper_95: (center + half).clamp(0.0, 1.0),
-        denominator: total,
-        low_sample_warning: total < 5,
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct OutcomeAggregateSummary {
-    pub total_observations: usize,
-    pub evaluated_denominator: usize,
-    pub credited_successes: usize,
-    pub failed_count: usize,
-    pub abstained_count: usize,
-    pub unknown_stage_count: usize,
-    pub stage_counts: BTreeMap<String, usize>,
-    pub success_rate_ci: UncertaintyInterval,
-    pub total_interventions: u64,
-    pub total_recurrences: u64,
-    pub total_regressions: u64,
-    pub mean_latency_ms: f64,
-    pub total_trimmed_bytes: usize,
-    pub total_actual_tokens_used: u64,
-    pub total_measured_token_savings: i64,
-    pub total_estimated_token_savings: i64,
-    /// Explicitly distinguishes observational correlation from controlled trial effects.
-    pub inference_class: String,
-}
-
-pub fn summarize_observations(
-    observations: &[OutcomeObservation],
-    is_controlled_trial: bool,
-) -> OutcomeAggregateSummary {
-    let mut stage_counts: BTreeMap<String, usize> = BTreeMap::new();
-    let mut evaluated_denominator = 0usize;
-    let mut credited_successes = 0usize;
-    let mut failed_count = 0usize;
-    let mut abstained_count = 0usize;
-    let mut unknown_stage_count = 0usize;
-    let mut total_interventions = 0u64;
-    let mut total_recurrences = 0u64;
-    let mut total_regressions = 0u64;
-    let mut total_latency_ms = 0u64;
-    let mut total_trimmed_bytes = 0usize;
-    let mut total_actual_tokens_used = 0u64;
-    let mut total_measured_token_savings = 0i64;
-    let mut total_estimated_token_savings = 0i64;
-
-    for obs in observations {
-        let stage_key = format!("{:?}", obs.stage).to_ascii_lowercase();
-        *stage_counts.entry(stage_key).or_insert(0) += 1;
-        if obs.stage == KnowledgeStage::Unknown {
-            unknown_stage_count += 1;
-        }
-        if obs.abstained {
-            abstained_count += 1;
-        } else {
-            evaluated_denominator += 1;
-            if obs.credits_success() {
-                credited_successes += 1;
-            } else if obs.failure_reason.is_some()
-                || obs.independent_check_passed == Some(false)
-                || obs.metrics.correctness == Some(false)
-            {
-                failed_count += 1;
-            }
-        }
-        total_interventions += u64::from(obs.metrics.interventions);
-        total_recurrences += u64::from(obs.metrics.recurrences);
-        total_regressions += u64::from(obs.metrics.regressions);
-        total_latency_ms += obs.metrics.latency_ms;
-        total_trimmed_bytes += obs.metrics.trimmed_bytes;
-        if let Some(tok) = obs.metrics.actual_tokens_used {
-            total_actual_tokens_used += tok;
-        }
-        if let Some(sav) = obs.metrics.measured_token_savings {
-            total_measured_token_savings += sav;
-        }
-        if let Some(est) = obs.metrics.estimated_token_savings {
-            total_estimated_token_savings += est;
-        }
-    }
-
-    let mean_latency_ms = if observations.is_empty() {
-        0.0
-    } else {
-        (total_latency_ms as f64) / (observations.len() as f64)
-    };
-
-    OutcomeAggregateSummary {
-        total_observations: observations.len(),
-        evaluated_denominator,
-        credited_successes,
-        failed_count,
-        abstained_count,
-        unknown_stage_count,
-        stage_counts,
-        success_rate_ci: wilson_95_interval(credited_successes, evaluated_denominator),
-        total_interventions,
-        total_recurrences,
-        total_regressions,
-        mean_latency_ms,
-        total_trimmed_bytes,
-        total_actual_tokens_used,
-        total_measured_token_savings,
-        total_estimated_token_savings,
-        inference_class: if is_controlled_trial {
-            "controlled_matched_trial_effect".to_string()
-        } else {
-            "observational_correlation_only".to_string()
-        },
-    }
-}
-
-// ============================================================================
-// 3. Matched Isolated Trials & Privacy-Safe Publication Bundle
-// ============================================================================
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub struct MatchedTrialEnvironment {
-    pub starting_state_sha256: String,
-    pub revision: String,
-    pub model_id: String,
-    pub toolchain_version: String,
-    pub token_budget: u64,
-    pub is_live_work: bool,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct MatchedTrialRun {
-    pub trial_id: String,
-    pub environment: MatchedTrialEnvironment,
-    pub observation: OutcomeObservation,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct OutcomePublicationBundle {
-    pub schema_version: String,
-    pub commands: Vec<String>,
-    pub revisions: Vec<String>,
-    pub independent_checks: Vec<String>,
-    pub arm_summaries: BTreeMap<String, OutcomeAggregateSummary>,
-    pub backend_summaries: BTreeMap<String, OutcomeAggregateSummary>,
-    pub observational_vs_controlled_separated: bool,
-    pub utility_changes_authority: bool,
-    pub privacy_safe_verified: bool,
-    pub raw_trials: Vec<MatchedTrialRun>,
-    pub bundle_sha256: String,
-}
-
-/// Validate that a set of matched isolated trials holds starting state, model,
-/// toolchain, and token budget constant, and NEVER injects synthetic or
-/// withholding controls into live work.
-pub fn validate_and_publish_matched_trials(
-    trials: &[MatchedTrialRun],
-    commands: Vec<String>,
-    independent_checks: Vec<String>,
-) -> Result<OutcomePublicationBundle, DecapodError> {
-    if trials.is_empty() {
+/// Record a per-item stage observation into `.decapod/memoria/events/` (or legacy `events`
+/// stream pre-cutover) with `idempotency_key` retry deduplication and secret rejection.
+pub fn record_item_stage_observation(
+    repo_root: &Path,
+    store: &Store,
+    obs: &ItemStageObservation,
+) -> Result<bool, DecapodError> {
+    if obs.item_id.trim().is_empty()
+        || obs.item_revision.trim().is_empty()
+        || obs.task_id.trim().is_empty()
+        || obs.eligible_scope.trim().is_empty()
+        || obs.idempotency_key.trim().is_empty()
+    {
         return Err(DecapodError::ValidationError(
-            "MATCHED_TRIALS_EMPTY: at least one trial run is required".into(),
+            "OUTCOME_BINDING_INCOMPLETE: item_id, item_revision, task_id, eligible_scope, and idempotency_key are required"
+                .into(),
+        ));
+    }
+    if obs
+        .note
+        .as_deref()
+        .is_some_and(crate::core::gatekeeper::contains_secret_material)
+    {
+        return Err(DecapodError::ValidationError(
+            "OUTCOME_SECRET_REJECTED: observation note contains credential material".into(),
         ));
     }
 
-    let baseline_env = &trials[0].environment;
-    let mut by_arm: BTreeMap<String, Vec<OutcomeObservation>> = BTreeMap::new();
-    let mut by_backend: BTreeMap<String, Vec<OutcomeObservation>> = BTreeMap::new();
-    let mut revisions: BTreeSet<String> = BTreeSet::new();
+    let event_id = format!(
+        "obs_{}",
+        &crate::plugins::memoria_bridge::sha256_hex(obs.idempotency_key.as_bytes())[..24]
+    );
+    let payload = serde_json::to_value(obs).map_err(|e| {
+        DecapodError::ValidationError(format!("failed to serialize observation: {e}"))
+    })?;
 
-    for t in trials {
-        if let Some(arm) = t.observation.arm
-            && arm.is_misleading_or_withholding_control()
-            && t.environment.is_live_work
+    if RepoMemoriaStore::is_authoritative_for_repo(repo_root)? {
+        let memoria = RepoMemoriaStore::open_project(repo_root)?;
+        let mat = memoria.materialize_state()?;
+        if mat.events.iter().any(|e| e.event_id == event_id) {
+            return Ok(false); // Idempotent retry deduplicated
+        }
+        memoria.append_event_authoritative(MemoriaKnowledgeEvent {
+            event_id,
+            ts: obs.ts.clone(),
+            event_type: "knowledge.stage_observation".to_string(),
+            actor: "decapod".to_string(),
+            subject_kind: Some("knowledge".to_string()),
+            subject_id: Some(obs.item_id.clone()),
+            payload,
+            post_cutover_write: true,
+        })?;
+        return Ok(true);
+    }
+
+    events::append(
+        &store.root,
+        events::KNOWLEDGE,
+        &serde_json::json!({
+            "event_id": event_id,
+            "ts": obs.ts,
+            "event_type": "knowledge.stage_observation",
+            "observation": payload,
+        }),
+    )?;
+    Ok(true)
+}
+
+/// Load all per-item stage observations from `.decapod/memoria/events/`.
+pub fn load_item_stage_observations(
+    repo_root: &Path,
+) -> Result<Vec<ItemStageObservation>, DecapodError> {
+    let memoria = RepoMemoriaStore::open_project(repo_root)?;
+    let mat = memoria.materialize_state()?;
+    let mut out = Vec::new();
+    for ev in mat.events {
+        if ev.event_type == "knowledge.stage_observation"
+            && let Ok(obs) = serde_json::from_value::<ItemStageObservation>(ev.payload)
         {
+            out.push(obs);
+        }
+    }
+    out.sort_by(|a, b| a.idempotency_key.cmp(&b.idempotency_key));
+    Ok(out)
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
+pub struct ItemAttributionSummary {
+    pub item_id: String,
+    pub item_revision: String,
+    pub stage_counts: BTreeMap<String, usize>,
+    pub verified_successes: usize,
+    pub item_specific_negatives: usize,
+    pub stale_revision_negatives_ignored: usize,
+}
+
+/// Summarize per-item attribution bound strictly to the current `(item_id, current_revision)`.
+///
+/// Guarantees (#2627):
+/// - Unrelated task failures NEVER penalize ignored (`B`) or truncated (`C`) items.
+/// - Negative feedback bound to an older `item_revision` does NOT poison a corrected/superseded
+///   revision (`stale_revision_negatives_ignored`).
+/// - Exposure (`Discovered`/`Retrieved`/`Considered`) never increments `verified_successes`.
+/// - Feedback counts never alter epistemic authority.
+pub fn summarize_item_attribution(
+    observations: &[ItemStageObservation],
+    item_id: &str,
+    current_revision: &str,
+) -> ItemAttributionSummary {
+    let mut summary = ItemAttributionSummary {
+        item_id: item_id.to_string(),
+        item_revision: current_revision.to_string(),
+        ..Default::default()
+    };
+    let mut seen_keys = BTreeSet::new();
+    for obs in observations {
+        if obs.item_id != item_id || !seen_keys.insert(&obs.idempotency_key) {
+            continue;
+        }
+        if obs.item_revision != current_revision {
+            if obs.polarity == ItemFeedbackPolarity::Negative {
+                summary.stale_revision_negatives_ignored += 1;
+            }
+            continue;
+        }
+        let stage_name = serde_json::to_value(obs.stage)
+            .ok()
+            .and_then(|v| v.as_str().map(str::to_string))
+            .unwrap_or_else(|| "unknown".to_string());
+        *summary.stage_counts.entry(stage_name).or_default() += 1;
+        if obs.credits_success() {
+            summary.verified_successes += 1;
+        }
+        if obs.polarity == ItemFeedbackPolarity::Negative {
+            summary.item_specific_negatives += 1;
+        }
+    }
+    summary
+}
+
+/// Three replay arms evaluated from identical base commits (#2627).
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum ReplayArm {
+    RecallDisabled,
+    LegacySqliteRecall,
+    RepoMemoriaRecall,
+}
+
+/// Measured result of a single deterministic task replay run under one arm.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct MatchedReplayRun {
+    pub task_id: String,
+    pub base_commit: String,
+    pub arm: ReplayArm,
+    pub repeated_failed_attempts: usize,
+    pub human_interventions: usize,
+    pub independent_check_passed: bool,
+    pub citations_total: usize,
+    pub citations_accurate: usize,
+    pub abstained: bool,
+    pub latency_us: u64,
+    pub serialized_bytes: usize,
+    /// Actual measured tokens when reported by a runtime tokenizer; `None` if unavailable.
+    pub measured_tokens: Option<usize>,
+    /// Separate heuristic token estimate (`serialized_bytes / 4`), never conflated with measured.
+    pub estimated_tokens: usize,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct ReplayArmReport {
+    pub arm: ReplayArm,
+    pub total_tasks: usize,
+    pub passed_tasks: usize,
+    pub failed_tasks: usize,
+    pub total_repeated_failed_attempts: usize,
+    pub total_human_interventions: usize,
+    pub citation_accuracy_num: usize,
+    pub citation_accuracy_den: usize,
+    pub abstentions: usize,
+    pub total_latency_us: u64,
+    pub total_serialized_bytes: usize,
+    pub total_measured_tokens: Option<usize>,
+    pub total_estimated_tokens: usize,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct MatchedReplayReport {
+    pub schema_version: String,
+    pub base_commit: String,
+    pub arms: Vec<ReplayArmReport>,
+}
+
+/// Aggregate matched-commit replay runs across arms, rejecting mismatched commits or
+/// unbalanced denominators fail-closed (#2627).
+pub fn evaluate_matched_replay(
+    runs: &[MatchedReplayRun],
+) -> Result<MatchedReplayReport, DecapodError> {
+    if runs.is_empty() {
+        return Err(DecapodError::ValidationError(
+            "MATCHED_REPLAY_EMPTY: at least one replay run is required".into(),
+        ));
+    }
+    let base_commit = runs[0].base_commit.clone();
+    let mut by_arm: BTreeMap<ReplayArm, Vec<&MatchedReplayRun>> = BTreeMap::new();
+    for r in runs {
+        if r.base_commit != base_commit {
             return Err(DecapodError::ValidationError(format!(
-                "SYNTHETIC_CONTROL_BLOCKED_IN_LIVE_WORK: arm '{:?}' cannot be injected into live work",
+                "MATCHED_REPLAY_COMMIT_MISMATCH: run '{}' used commit '{}' != '{}'",
+                r.task_id, r.base_commit, base_commit
+            )));
+        }
+        by_arm.entry(r.arm).or_default().push(r);
+    }
+
+    let expected_tasks: BTreeSet<&str> = by_arm
+        .values()
+        .next()
+        .map(|v| v.iter().map(|r| r.task_id.as_str()).collect())
+        .unwrap_or_default();
+
+    let mut arms = Vec::new();
+    for (arm, arm_runs) in by_arm {
+        let arm_tasks: BTreeSet<&str> = arm_runs.iter().map(|r| r.task_id.as_str()).collect();
+        if arm_tasks != expected_tasks {
+            return Err(DecapodError::ValidationError(format!(
+                "MATCHED_REPLAY_TASK_MISMATCH: arm {:?} task set differs from baseline arm",
                 arm
             )));
         }
-        if t.environment.starting_state_sha256 != baseline_env.starting_state_sha256
-            || t.environment.model_id != baseline_env.model_id
-            || t.environment.toolchain_version != baseline_env.toolchain_version
-            || t.environment.token_budget != baseline_env.token_budget
-        {
-            return Err(DecapodError::ValidationError(format!(
-                "MATCHED_TRIAL_CONDITION_MISMATCH: trial '{}' differs in starting_state, model, toolchain, or token_budget",
-                t.trial_id
-            )));
-        }
-        if t.observation.utility_changes_authority {
-            return Err(DecapodError::ValidationError(
-                "UTILITY_CANNOT_CHANGE_AUTHORITY: trial observation attempted authority mutation"
-                    .into(),
-            ));
-        }
-
-        revisions.insert(t.environment.revision.clone());
-        let arm_key = t
-            .observation
-            .arm
-            .map(|a| format!("{a:?}").to_ascii_lowercase())
-            .unwrap_or_else(|| "unassigned".to_string());
-        by_arm
-            .entry(arm_key)
-            .or_default()
-            .push(t.observation.clone());
-
-        let backend_key = format!("{:?}", t.observation.backend).to_ascii_lowercase();
-        by_backend
-            .entry(backend_key)
-            .or_default()
-            .push(t.observation.clone());
+        let total_tasks = arm_runs.len();
+        let passed_tasks = arm_runs
+            .iter()
+            .filter(|r| r.independent_check_passed)
+            .count();
+        let failed_tasks = total_tasks - passed_tasks;
+        let all_measured = arm_runs.iter().all(|r| r.measured_tokens.is_some());
+        let total_measured_tokens = if all_measured {
+            Some(
+                arm_runs
+                    .iter()
+                    .map(|r| r.measured_tokens.unwrap_or(0))
+                    .sum(),
+            )
+        } else {
+            None
+        };
+        arms.push(ReplayArmReport {
+            arm,
+            total_tasks,
+            passed_tasks,
+            failed_tasks,
+            total_repeated_failed_attempts: arm_runs
+                .iter()
+                .map(|r| r.repeated_failed_attempts)
+                .sum(),
+            total_human_interventions: arm_runs.iter().map(|r| r.human_interventions).sum(),
+            citation_accuracy_num: arm_runs.iter().map(|r| r.citations_accurate).sum(),
+            citation_accuracy_den: arm_runs.iter().map(|r| r.citations_total).sum(),
+            abstentions: arm_runs.iter().filter(|r| r.abstained).count(),
+            total_latency_us: arm_runs.iter().map(|r| r.latency_us).sum(),
+            total_serialized_bytes: arm_runs.iter().map(|r| r.serialized_bytes).sum(),
+            total_measured_tokens,
+            total_estimated_tokens: arm_runs.iter().map(|r| r.estimated_tokens).sum(),
+        });
     }
 
-    let arm_summaries = by_arm
-        .into_iter()
-        .map(|(k, obs)| (k, summarize_observations(&obs, true)))
-        .collect();
-    let backend_summaries = by_backend
-        .into_iter()
-        .map(|(k, obs)| (k, summarize_observations(&obs, true)))
-        .collect();
-
-    let raw_json = serde_json::to_string(trials).unwrap_or_default();
-    if gatekeeper::contains_secret_material(&raw_json) {
-        return Err(DecapodError::ValidationError(
-            "PUBLICATION_PRIVACY_VIOLATION: raw trial results contain secret material".into(),
-        ));
-    }
-
-    let mut bundle = OutcomePublicationBundle {
-        schema_version: TRIAL_PUBLICATION_SCHEMA_VERSION.to_string(),
-        commands,
-        revisions: revisions.into_iter().collect(),
-        independent_checks,
-        arm_summaries,
-        backend_summaries,
-        observational_vs_controlled_separated: true,
-        utility_changes_authority: false,
-        privacy_safe_verified: true,
-        raw_trials: trials.to_vec(),
-        bundle_sha256: String::new(),
-    };
-    let canonical = serde_json::to_vec(&bundle)
-        .map_err(|e| DecapodError::ValidationError(format!("serialize publication bundle: {e}")))?;
-    bundle.bundle_sha256 = format!("sha256:{:x}", Sha256::digest(&canonical));
-    Ok(bundle)
+    Ok(MatchedReplayReport {
+        schema_version: OUTCOME_ATTRIBUTION_SCHEMA_VERSION.to_string(),
+        base_commit,
+        arms,
+    })
 }

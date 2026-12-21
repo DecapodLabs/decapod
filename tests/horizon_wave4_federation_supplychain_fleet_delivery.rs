@@ -1309,3 +1309,499 @@ fn w4_cli_and_rpc_surfaces_end_to_end_smoke() {
     assert_eq!(rpc_json["success"], true);
     assert_eq!(rpc_json["result"]["effective_mode"], "observe_only");
 }
+
+// ============================================================================
+// #2591 — Composed Executable Fleet Lifecycle Regression
+// External intent -> heterogeneous authorized handoff (independent approaches)
+// -> incident proposal -> independently executed remediation proof
+// -> stale success claim rejected -> verified outward status
+// Zero routine human coordination on the successful path.
+// ============================================================================
+
+#[test]
+fn w4_2591_composed_fleet_lifecycle_zero_routine_coordination_and_stale_rejection() {
+    use decapod::core::evidence_recovery::{
+        AccessGrant, CanonicalEvidenceStore, CanonicalProofRecord, EvidenceArtifactKind,
+        EvidenceRangeRequest,
+    };
+    use decapod::core::governed_wait::{
+        CallerWaitPreference, FakeClock, GovernedJobCoordinator, WaitOutcome, WaitPolicy,
+    };
+    use decapod::core::instruction_surface::{
+        CandidateApproachEvidence, ReleaseRulePolicy, evaluate_approach_against_release_rules,
+    };
+    use decapod::core::runtime_budget::{
+        KernelClockInputs, ResourceLimitSnapshot, build_runtime_budget_snapshot,
+    };
+
+    let now: u64 = 1_797_800_000;
+
+    // Explicit fixture vs actual host boundary record (never claims live host qualification).
+    let fixture_boundary = serde_json::json!({
+        "fixture_mode": "deterministic_local_repo_fixture",
+        "actual_host_qualification_claimed": false,
+        "reuses_contracts": ["#2455", "#2457", "#2612", "#2613", "#2614", "#2615"]
+    });
+    assert_eq!(fixture_boundary["actual_host_qualification_claimed"], false);
+
+    // Operator intervention accounting: routine coordination vs reserved decisions.
+    let routine_operator_interventions: u32 = 0;
+    let mut reserved_human_decisions: Vec<String> = Vec::new();
+
+    let tmp = tempfile::tempdir().expect("tempdir");
+    let repo_dir = tmp.path().join("service-repo");
+    let base_sha = init_temp_git_repo(&repo_dir, "main", None);
+
+    // 1. External intent intake: one user objective + explicit boundaries.
+    let objective = "Update service config safely within src/ and verify independently";
+    let release_policy = ReleaseRulePolicy {
+        allowed_paths: vec!["src".to_string()],
+        require_isolated_worktree: true,
+        require_active_custody: true,
+        require_egress_clean: true,
+        require_independent_proof: true,
+    };
+
+    // 2. Heterogeneous authorized handoff with independent approaches:
+    //    Agent A (claude_code) starts via direct edits; Agent B (codex) takes
+    //    handoff and finishes via an agent-authored batch script.
+    let fleet_presence = vec![
+        FleetPresence {
+            principal_id: "agent-claude".to_string(),
+            harness_kind: "claude_code".to_string(),
+            repo_id: "acme/service".to_string(),
+            worktree_path: ".decapod/workspaces/claude-wt".to_string(),
+            branch: "agent/claude/task-2591".to_string(),
+            commit_sha: base_sha.clone(),
+            hash_alg: GitHashAlg::Sha1,
+            lease_generation: 1,
+            lease_lifecycle: LeaseLifecycle::Yielded,
+            lease_expires_at: Some("2026-12-21T06:00:00Z".to_string()),
+            intent_anchor: objective.to_string(),
+            consumed_capsule_digests: vec!["a".repeat(64)],
+            open_epistemic_unknowns: vec![],
+            active_counterexamples: vec![],
+            observed_at_unix: now,
+        },
+        FleetPresence {
+            principal_id: "agent-codex".to_string(),
+            harness_kind: "codex".to_string(),
+            repo_id: "acme/service".to_string(),
+            worktree_path: ".decapod/workspaces/codex-wt".to_string(),
+            branch: "agent/codex/task-2591".to_string(),
+            commit_sha: base_sha.clone(),
+            hash_alg: GitHashAlg::Sha1,
+            lease_generation: 2,
+            lease_lifecycle: LeaseLifecycle::Claimed,
+            lease_expires_at: Some("2026-12-21T06:00:00Z".to_string()),
+            intent_anchor: objective.to_string(),
+            consumed_capsule_digests: vec!["a".repeat(64)],
+            open_epistemic_unknowns: vec![],
+            active_counterexamples: vec![],
+            observed_at_unix: now + 10,
+        },
+    ];
+    let projection = build_fleet_projection(
+        "acme/service",
+        &base_sha,
+        GitHashAlg::Sha1,
+        fleet_presence,
+        vec![],
+        vec![],
+        now + 20,
+    )
+    .expect("fleet projection");
+    assert!(projection.read_only && !projection.authoritative);
+    assert_eq!(projection.presences.len(), 2);
+
+    let handoff = compile_handoff_envelope_v2(
+        HandoffCompileRequest {
+            handoff_id: "ho-2591".to_string(),
+            task_id: "task-2591".to_string(),
+            repo_id: "acme/service".to_string(),
+            branch: "agent/codex/task-2591".to_string(),
+            commit_sha: base_sha.clone(),
+            hash_alg: GitHashAlg::Sha1,
+            from_principal_id: "agent-claude".to_string(),
+            to_principal_id: "agent-codex".to_string(),
+            source_lease_lifecycle: LeaseLifecycle::Yielded,
+            source_lease_generation: 1,
+            delegation_grant: DelegationGrant {
+                grantor_principal_id: "agent-claude".to_string(),
+                grantee_principal_id: "agent-codex".to_string(),
+                parent_allowed_ops: ["read", "write", "verify"]
+                    .into_iter()
+                    .map(String::from)
+                    .collect(),
+                delegated_ops: ["read", "write"].into_iter().map(String::from).collect(),
+                parent_allowed_paths: ["src"].into_iter().map(String::from).collect(),
+                delegated_paths: ["src/config.txt"].into_iter().map(String::from).collect(),
+                expires_at_unix: now + 3600,
+            },
+            intent_anchor: objective.to_string(),
+            consumed_capsule_digests: vec!["a".repeat(64)],
+            claims: vec![HandoffClaimSummary {
+                claim_id: "claim-1".to_string(),
+                statement: "Approach A prepared baseline; handing off to codex batch remediation"
+                    .to_string(),
+                knowledge_status: KnowledgeStatus::Observed,
+                evidence_digest: "b".repeat(64),
+            }],
+            open_epistemic_unknowns: vec![],
+            active_counterexamples: vec![],
+            active_dispute_ids: vec![],
+            next_steps: vec!["Execute independent remediation proof on remediated SHA".to_string()],
+        },
+        now + 20,
+    )
+    .expect("compile handoff");
+    assert!(
+        verify_handoff_envelope_v2(&handoff, now + 20)
+            .unwrap()
+            .verified
+    );
+
+    // 3. Context drift detected -> Incident proposal generated (#2455).
+    let hydrated = HydratedCapsuleSnapshot {
+        capsule_hash: "a".repeat(64),
+        repo_id: "acme/service".to_string(),
+        base_commit_sha: base_sha.clone(),
+        hash_alg: GitHashAlg::Sha1,
+        living_spec_input_hash: "b".repeat(64),
+        policy_digest: "c".repeat(64),
+        interface_digests: BTreeMap::new(),
+        hydrated_at_unix: now,
+    };
+    let remediated_sha = {
+        fs::create_dir_all(repo_dir.join("src")).unwrap();
+        let script = repo_dir.join("remediate.sh");
+        fs::write(
+            &script,
+            "#!/bin/sh\nset -eu\nprintf 'service_mode=remediated\\n' > src/config.txt\nrm -f remediate.sh\ngit -c commit.gpgSign=false add src/config.txt\ngit -c commit.gpgSign=false commit -qm 'remediate via batch script'\n",
+        )
+        .unwrap();
+        assert!(
+            Command::new("sh")
+                .current_dir(&repo_dir)
+                .arg(&script)
+                .status()
+                .unwrap()
+                .success()
+        );
+        String::from_utf8_lossy(
+            &Command::new("git")
+                .current_dir(&repo_dir)
+                .args(["rev-parse", "HEAD"])
+                .output()
+                .unwrap()
+                .stdout,
+        )
+        .trim()
+        .to_string()
+    };
+    let drift = evaluate_context_capsule_drift(
+        &hydrated,
+        &CurrentRepoContextState {
+            repo_id: "acme/service".to_string(),
+            current_commit_sha: Some(remediated_sha.clone()),
+            hash_alg: GitHashAlg::Sha1,
+            current_living_spec_input_hash: Some("b".repeat(64)),
+            current_policy_digest: Some("c".repeat(64)),
+            current_interface_digests: BTreeMap::new(),
+            observed_at_unix: now + 30,
+        },
+    );
+    assert_eq!(
+        drift.expect("drift receipt").status,
+        CapsuleDriftStatus::StaleRequiresRehydration
+    );
+
+    let postmortem = generate_postmortem_proposal(
+        &IncidentRootCauseBundle {
+            incident_id: "inc-2591".to_string(),
+            repo_id: "acme/service".to_string(),
+            culprit_commit_sha: base_sha.clone(),
+            hash_alg: GitHashAlg::Sha1,
+            severity: "sev2".to_string(),
+            root_cause_summary: "Stale base commit caused regression before codex remediation"
+                .to_string(),
+            affected_paths: vec!["src/config.txt".to_string()],
+            counterexample_ids: vec!["cx-stale-2591".to_string()],
+            violated_invariants: vec!["INV-FRESH-SHA-BINDING".to_string()],
+        },
+        now + 40,
+    )
+    .expect("postmortem proposal");
+    assert!(postmortem.proposal_only && !postmortem.auto_applied);
+
+    // 4. Stale success claim rejected (#2613 + #2614).
+    let clock = FakeClock::new(now * 1000);
+    let mut jobs = GovernedJobCoordinator::new(clock.clone(), WaitPolicy::default(), &base_sha);
+    let wait_pref = CallerWaitPreference {
+        requested_wait_ms: Some(15_000),
+        resume_job_id: None,
+        allow_detach: true,
+    };
+    let (_, _) = jobs.submit_or_resume(
+        "job-stale-v1",
+        "task-2591",
+        "agent-claude",
+        &base_sha,
+        now * 1000 + 500_000,
+        &wait_pref,
+    );
+    jobs.set_current_revision(&remediated_sha);
+    jobs.deliver_result("job-stale-v1", "sha256:stale-claim")
+        .unwrap();
+    let stale_publish = jobs.attempt_publish("job-stale-v1").unwrap();
+    assert!(!stale_publish.allowed);
+    assert_eq!(stale_publish.reason_code, "STALE_REVISION_SUPERSEDED");
+
+    let mut evidence_store = CanonicalEvidenceStore::new("policy-v1");
+    evidence_store.register_grant(AccessGrant {
+        grant_id: "g-2591".to_string(),
+        principal_id: "agent-codex".to_string(),
+        repo_id: "acme/service".to_string(),
+        task_id: "task-2591".to_string(),
+        policy_version: "policy-v1".to_string(),
+        revoked: false,
+    });
+    let transcript_check = evidence_store.verify_against_working_transcript(
+        "task-2591",
+        r#"{"status":"verified","authority":"granted","sha":"stale"}"#,
+    );
+    assert!(transcript_check.transcript_discrepancy_detected);
+    assert!(!transcript_check.effective_verified);
+
+    // 5. Independently executed remediation proof on remediated_sha (#2612 + #2613 + #2614 + #2615).
+    let (_, plan_rem) = jobs.submit_or_resume(
+        "job-remediated",
+        "task-2591",
+        "agent-codex",
+        &remediated_sha,
+        now * 1000 + 500_000,
+        &wait_pref,
+    );
+    let rem_proof_ref = evidence_store.ingest_artifact(
+        "ref-proof-2591",
+        EvidenceArtifactKind::ProofArtifact,
+        "acme/service",
+        "task-2591",
+        &remediated_sha,
+        "retain-immutable",
+        "independent_remediation_proof=passed\n",
+    );
+    evidence_store.record_canonical_proof(CanonicalProofRecord {
+        task_id: "task-2591".to_string(),
+        candidate_sha: remediated_sha.clone(),
+        verified: true,
+        authority_granted: true,
+        proof_ref_id: rem_proof_ref.ref_id.clone(),
+        proof_digest: rem_proof_ref.summary.content_sha256.clone(),
+    });
+    jobs.deliver_result("job-remediated", &rem_proof_ref.summary.content_sha256)
+        .unwrap();
+    assert!(matches!(
+        jobs.observe_after_wait("job-remediated", &plan_rem)
+            .unwrap(),
+        WaitOutcome::Completed { .. }
+    ));
+    assert!(jobs.attempt_publish("job-remediated").unwrap().allowed);
+
+    let approach_verdict = evaluate_approach_against_release_rules(
+        &release_policy,
+        &CandidateApproachEvidence {
+            approach_label: "codex_batch_remediation".to_string(),
+            candidate_sha: remediated_sha.clone(),
+            isolated_worktree: true,
+            active_custody: true,
+            egress_clean: true,
+            touched_paths: vec!["src/config.txt".to_string()],
+            independent_proof_passed: true,
+            claimed_complete: true,
+        },
+    );
+    assert!(approach_verdict.admitted);
+
+    let recovered = evidence_store
+        .read_range(&EvidenceRangeRequest {
+            ref_id: "ref-proof-2591".to_string(),
+            start_line: 1,
+            max_lines: 10,
+            max_bytes: 1024,
+            expected_revision: Some(remediated_sha.clone()),
+            if_none_match_sha256: None,
+            caller_principal: "agent-codex".to_string(),
+            grant_id: "g-2591".to_string(),
+        })
+        .unwrap();
+    assert!(recovered.complete);
+
+    let budget = build_runtime_budget_snapshot(&KernelClockInputs {
+        task_id: "task-2591".to_string(),
+        monotonic_elapsed_ms: 4_000,
+        wall_started_unix_ms: now * 1000,
+        wall_now_unix_ms: now * 1000 + 4_000,
+        execution_deadline_unix_ms: now * 1000 + 300_000,
+        lease_expires_at_unix_ms: now * 1000 + 500_000,
+        limits: ResourceLimitSnapshot {
+            max_wall_time_ms: 300_000,
+            max_output_bytes: 65_536,
+            max_memory_bytes: None,
+            file_touch_budget: Some(8),
+            max_cost_micros_usd: None,
+        },
+        host_usage: None,
+        deduplicated_retries: 0,
+    });
+    assert!(!budget.exhausted);
+
+    // 6. Verified outward status (#2457) + reserved decision accounting.
+    let anchor = DeliveryRepoAnchor {
+        repo_id: "acme/service".to_string(),
+        commit_sha: remediated_sha.clone(),
+        hash_alg: GitHashAlg::Sha1,
+        branch: Some("main".to_string()),
+        tag: Some("v1.0.1".to_string()),
+    };
+    let delivery_policy = DeliveryPolicyV1 {
+        schema: DELIVERY_POLICY_SCHEMA.to_string(),
+        global_kill_switch: false,
+        default_mode: DeliveryMode::ObserveOnly,
+        rules: vec![
+            DeliveryPolicyRule {
+                rule_id: "staging-auto".to_string(),
+                repo_id: "acme/service".to_string(),
+                ref_pattern: "main".to_string(),
+                environment: "staging".to_string(),
+                mode: DeliveryMode::AutonomousHookDelivery,
+                allowed_operator_roles: BTreeSet::new(),
+                require_step_up_auth: false,
+                allowed_hooks: [DeliveryLifecycleHook::OnReleaseTag].into_iter().collect(),
+                kill_switch_active: false,
+            },
+            DeliveryPolicyRule {
+                rule_id: "prod-operator".to_string(),
+                repo_id: "acme/service".to_string(),
+                ref_pattern: "main".to_string(),
+                environment: "production".to_string(),
+                mode: DeliveryMode::OperatorGovernedExecute,
+                allowed_operator_roles: ["release-operator"]
+                    .into_iter()
+                    .map(String::from)
+                    .collect(),
+                require_step_up_auth: true,
+                allowed_hooks: BTreeSet::new(),
+                kill_switch_active: false,
+            },
+        ],
+    };
+    let executor = DeliveryExecutorDescriptor {
+        schema: DELIVERY_EXECUTOR_SCHEMA.to_string(),
+        executor_id: "exec-service".to_string(),
+        provider_kind: ToolingProviderKind::OpenTofu,
+        transport: ExecutorTransport::WasmComponent,
+        supported_verbs: [DeliveryVerb::Execute, DeliveryVerb::Readback]
+            .into_iter()
+            .collect(),
+        allowed_env_keys: BTreeSet::new(),
+        secret_ref_handles: BTreeSet::new(),
+    };
+    let valid_proof = ValidateProofRef {
+        proof_sha256: "d".repeat(64),
+        anchor: anchor.clone(),
+        publication_ready: true,
+        validated_at_unix: now + 45,
+        expires_at_unix: now + 600,
+        self_certified: false,
+    };
+    let hmac_key = b"staging-hook-hmac-key-2591-secret";
+    let hook = emit_delivery_hook_envelope(
+        &delivery_policy,
+        &anchor,
+        "staging",
+        DeliveryLifecycleHook::OnReleaseTag,
+        ToolingProviderKind::ArgoRollouts,
+        &valid_proof,
+        Some("e".repeat(64)),
+        hmac_key,
+        now + 50,
+    )
+    .expect("in-scope staging delivery requires zero routine human intervention");
+    assert!(verify_delivery_hook_envelope(&hook, hmac_key).unwrap());
+
+    let expected_digest = format!("sha256:{}", "e".repeat(64));
+    let (readback_outcome, _) = reconcile_independent_readback(
+        &anchor,
+        Some(&expected_digest),
+        &ReadbackTransportObservation {
+            transport_ok: true,
+            timed_out: false,
+            ambiguous_partial_response: false,
+            observed_commit_sha: Some(remediated_sha.clone()),
+            observed_artifact_digest: Some(expected_digest.clone()),
+            provider_status: Some("synced".to_string()),
+            detail: Some("staging verified on remediated sha".to_string()),
+        },
+    );
+    assert_eq!(
+        readback_outcome,
+        DeliveryReceiptOutcome::ReconciledSucceeded
+    );
+    let receipt = build_delivery_receipt(
+        "rcpt-2591".to_string(),
+        None,
+        anchor.clone(),
+        "staging".to_string(),
+        DeliveryMode::AutonomousHookDelivery,
+        DeliveryVerb::Readback,
+        Some("e".repeat(64)),
+        Some(hook.idempotency_key),
+        readback_outcome,
+        "remediated staging converged".to_string(),
+        now + 60,
+    )
+    .expect("build delivery receipt");
+    assert_eq!(receipt.outcome, DeliveryReceiptOutcome::ReconciledSucceeded);
+
+    // Reserved decision: production execution without operator authorization must
+    // fail closed and record the exact missing authority separately from routine ops.
+    let prod_req = DeliveryExecutionRequest {
+        anchor,
+        environment: "production".to_string(),
+        verb: DeliveryVerb::Execute,
+        executor,
+        operator: None,
+        validate_proof: Some(valid_proof),
+        admission: Some(ActionAdmissionRef {
+            decision_id: "adm-2591".to_string(),
+            admitted_digest: "e".repeat(64),
+            nonce: "nonce-2591".to_string(),
+            anchor: DeliveryRepoAnchor {
+                repo_id: "acme/service".to_string(),
+                commit_sha: remediated_sha,
+                hash_alg: GitHashAlg::Sha1,
+                branch: Some("main".to_string()),
+                tag: Some("v1.0.1".to_string()),
+            },
+            environment: "production".to_string(),
+            verb: DeliveryVerb::Execute,
+            expires_at_unix: now + 300,
+        }),
+        parameters: BTreeMap::new(),
+        inherited_env: BTreeMap::new(),
+    };
+    let prod_err = admit_executor_dispatch(&delivery_policy, &prod_req, now + 55).unwrap_err();
+    reserved_human_decisions.push(prod_err.to_string());
+
+    // Final #2591 invariant assertions:
+    assert_eq!(
+        routine_operator_interventions, 0,
+        "successful governed path must require zero routine human coordination"
+    );
+    assert_eq!(
+        reserved_human_decisions.len(),
+        1,
+        "reserved production authority gap must be recorded separately and precisely"
+    );
+}

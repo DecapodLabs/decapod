@@ -1,5 +1,17 @@
 # Operations
 
+## Operating Freehand Executable Governance & Composed Fleet Lifecycles (#2612, #2613, #2614, #2615, #2591)
+
+- **Minimal host instructions & on-demand help (`#2612`)**: Regenerate managed host blocks via `instruction_surface::regenerate_managed_file_preserving_user_content` so user-authored team notes remain intact while optional procedures live under `on_demand_help_topic`. Agents may choose any valid shell strategy (direct edits or agent-authored batch scripts) so long as independent proof, scope, isolation, custody, and egress checks pass.
+- **Bounded waits without polling loops (`#2613`)**: Callers supply `CallerWaitPreference { requested_wait_ms, resume_job_id, allow_detach }` to `GovernedJobCoordinator::submit_or_resume`. When a wait window expires before job completion, `WaitOutcome::DetachedStillRunning` returns `implies_failure = false`, `implies_success = false`, and `polling_required = false`; reconnecting with the same `job_id` resumes observation without rerunning work or renewing custody.
+- **Voluntary context pruning & range recovery (`#2614`)**: Agents/hosts may drop intermediate logs or switch clients voluntarily via `CanonicalEvidenceStore::record_voluntary_prune` without following a prescribed compaction schedule, and recover exact redacted slices later via `read_range` using `if_none_match_sha256` to avoid re-injecting unchanged output.
+- **Piggybacked runtime budgets & fleet lifecycle checks (`#2615`, `#2591`)**: Inspect `RpcResponse.runtime_budget` for elapsed time, effective remaining deadline, lease margin, and reliable host counters (`OptionalCounter::Unknown` when absent) without extra model calls or telemetry. Run `cargo test --test freehand_executable_governance_2612_2615` and `cargo test --test horizon_wave4_federation_supplychain_fleet_delivery w4_2591` to verify the deterministic local-repo fixture (explicitly reporting `actual_host_qualification_claimed = false` and `routine_operator_interventions = 0`).
+
+## Recovery Checkpoint Container Coverage and Pushed-Work Recovery Operations (#2611, #2616)
+
+- **Operating recovery checkpoint container validation (`#2611`)**: Configure permitted containers in `RecoveryCheckpointContainerPolicy::allowlisted_containers` and explicitly list mandatory services in `required_containers` alongside canonical `allowed_bind_mount_roots`. When only a subset of optional allowlisted containers is running, inspect `absent_optional_allowlisted_containers` in `RecoveryCheckpointContainerCoverageReport` (`PartialAllowlistCoverageVerified`) rather than treating stopped optional services as a checkpoint failure; resolve any `UNALLOWLISTED_CONTAINER_RUNNING`, `CONTAINER_MOUNT_UNCONFINED`, `CONTAINER_MOUNT_MISSING`, `REQUIRED_CONTAINERS_NOT_FOUND`, or `NO_RUNNING_ALLOWLISTED_CONTAINERS` blocker before retrying.
+- **Recovering pushed branches without pull requests (`#2616`)**: At handoff or recovery, extract exact branch change sets with `extract_git_branch_change_set` (read-only) and call `reconcile_pushed_work` across live task claims, remote heads, accepted base, open/merged PRs, and publication receipts. Treat `IndependentlyActionable` branches as the only candidates for `resume_authorized_publications`; never treat a push banner as validation proof; inspect `blocked_deliveries` (`owner`, `gate_code`, `reason`, `retry_condition`) for any delivery held by stale validation, base movement, active-owner conflict, or a failing gate while independent deliveries proceed; and run post-merge base verification whenever `VerifyPostMergeOnBase` is emitted for an already-merged PR.
+
 ## Portable Cross-Platform Toolchains & Deterministic Spec Refresh Operations (#2597, #2598)
 
 - **Authoring cross-platform `repo.pr-readiness.v1` toolchains**: Declare stable package-manager symlinks (such as macOS Homebrew `/opt/homebrew/opt/<pkg>/bin/...` or Linux `/usr/bin:/bin`) under `[proof.repository_contract.executions.<name>.platforms.<target>]` alongside platform-scoped `[...platforms.<target>.environment]` `PATH` entries rather than forcing one shared `PATH` across macOS arm64, macOS x86_64, and Linux. When a host upgrades a symlinked binary (e.g. `brew upgrade`), proof evidence automatically records the new canonical target and executable digest.
@@ -735,8 +747,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d87a8620531b8be4d6ec6830d3ecdd00826d9d08c35c962a5e1c2d95f5d87c2a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (369 files), `tests/` (364 files)
+- Repository signal fingerprint: `c3a46341a52d4417e819db1ada9095ec984c6a7f0cd3bb15bdf16927f2cccba3`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (368 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

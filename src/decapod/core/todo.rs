@@ -2718,39 +2718,26 @@ fn summarize_task_context(
     store: &Store,
     task: &Task,
 ) -> Result<serde_json::Value, error::DecapodError> {
-    let mut hints = Vec::new();
-    let title_words: Vec<&str> = task
-        .title
-        .split_whitespace()
-        .filter(|w| w.len() >= 4)
-        .take(4)
-        .collect();
-
-    for word in title_words {
-        let hits = knowledge::search_knowledge(
-            store,
-            word,
-            knowledge::SearchOptions {
-                as_of: None,
-                window_days: None,
-                rank: "relevance",
-            },
-        )
-        .unwrap_or_default();
-        if !hits.is_empty() {
-            hints.push(serde_json::json!({
-                "query": word,
-                "knowledge_hits": hits.len()
-            }));
-        }
-    }
+    let repo_root = crate::plugins::memoria_bridge::repo_root_from_store(store)
+        .unwrap_or_else(|| store.root.clone());
+    let target_scopes = if task.scope.trim().is_empty() {
+        Vec::new()
+    } else {
+        crate::core::fleet_coord::parse_scope_entries(&task.scope).unwrap_or_default()
+    };
+    let ambient = crate::plugins::ambient_learning::resolve_orientation_knowledge(
+        &repo_root,
+        Some(&task.title),
+        Some(&task.id),
+        &target_scopes,
+    );
 
     Ok(serde_json::json!({
         "task_id": task.id,
         "title": task.title,
         "priority": task.priority,
         "category": task.category,
-        "hints": hints
+        "knowledge": ambient
     }))
 }
 
@@ -2769,7 +2756,7 @@ fn record_task_lesson(
         task.id,
         serde_json::to_string(context_summary).unwrap_or_else(|_| "{}".to_string())
     );
-    let _ = knowledge::add_knowledge(
+    if let Err(e) = knowledge::add_knowledge(
         store,
         knowledge::AddKnowledgeParams {
             id: &lesson_id,
@@ -2783,7 +2770,12 @@ fn record_task_lesson(
             ttl_policy: "persistent",
             expires_ts: None,
         },
-    );
+    ) {
+        eprintln!(
+            "warning: failed to persist durable task lesson '{}' for task '{}': {e}",
+            lesson_id, task.id
+        );
+    }
 
     let _ = federation::add_node(
         store,
@@ -7357,7 +7349,7 @@ fn handoff_task_impl(
         let content =
             format!("Handoff by {acting_agent} from {previous} to {to}. Summary: {summary}");
         let provenance = format!("event:{event_id}");
-        let _ = knowledge::add_knowledge(
+        if let Err(e) = knowledge::add_knowledge(
             store,
             knowledge::AddKnowledgeParams {
                 id: &knowledge_id,
@@ -7371,7 +7363,12 @@ fn handoff_task_impl(
                 ttl_policy: "persistent",
                 expires_ts: None,
             },
-        );
+        ) {
+            eprintln!(
+                "warning: failed to persist handoff knowledge '{}' for task '{}': {e}",
+                knowledge_id, id
+            );
+        }
         let obs = format!("Task {id} handoff to {to}: {summary}");
         let _ = aptitude::record_observation(store, &obs, Some("multi_agent"));
 

@@ -28761,6 +28761,7 @@ fn run_infer_orientation(
         duty_summary: None,
         delivery_endpoint: None,
         security: None,
+        knowledge: None,
     };
 
     let mut task_title: Option<String> = None;
@@ -28783,6 +28784,21 @@ fn run_infer_orientation(
             }
         }
     }
+
+    // Resolve bounded project-scoped ambient knowledge from `<repo>/.decapod/memoria/` (#2625).
+    let orientation_query = cli
+        .intent
+        .as_deref()
+        .or(task_title.as_deref())
+        .or(task_description.as_deref());
+    packet.knowledge = Some(
+        crate::plugins::ambient_learning::resolve_orientation_knowledge(
+            project_root,
+            orientation_query,
+            cli.task_id.as_deref(),
+            &packet.allowed_scope,
+        ),
+    );
 
     let plan = &packet.governed_plan;
     // The lineage reader checks membership in the plan, so a multi-task
