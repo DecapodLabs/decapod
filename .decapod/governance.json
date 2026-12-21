@@ -1415,6 +1415,11 @@
       "id": "ckpt-merge-daa9f2816",
       "summary": "Merge origin/master (daa9f2816, PR #2634) and reconcile governance artifacts",
       "input_digest": "sha256:92cc4b53dd457a58d6d313740f1f36d808a2e1255611bff42fddca66247a415b"
+    },
+    {
+      "id": "ckpt-specs-refresh-daa9f2816",
+      "summary": "Refresh managed spec projections and manifest after merging origin/master daa9f2816",
+      "input_digest": "sha256:ecfd30175f9525b01d50600aba6deeb49a8890c2b62ad0bd6393c2f4f85effdb"
     }
   ],
   "intents": {
