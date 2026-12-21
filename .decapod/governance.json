@@ -1361,6 +1361,11 @@
       "id": "cp-17-merge-origin-master-2635",
       "summary": "Merge origin/master (#2635) and reconcile living specs for #2618",
       "input_digest": "sha256:cd7718ce166a3380d22f52b85558637a92107f5f53a66be109b13c6458cd9ad0"
+    },
+    {
+      "id": "cp-18-refresh-manifest-2635",
+      "summary": "Refresh .decapod/managed/.manifest.json after merging origin/master (#2635) for #2618",
+      "input_digest": "sha256:29b6dd1c52257d9015f9ee5bcb9c64a6edfd43db16246f9839dd67ac83d0c4b4"
     }
   ],
   "intents": {
