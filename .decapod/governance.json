@@ -1290,6 +1290,11 @@
       "id": "ckpt-file-4",
       "summary": "feat(core): export cross_repo_recovery module (#2619)",
       "input_digest": "sha256:e2f8c6af8615335a13eb11a5356a4e5df323f54f904ab8ce1d4159e52b57864d"
+    },
+    {
+      "id": "ckpt-file-5",
+      "summary": "test(obligations): add full qualification suite for #2631, #2579, and #2619",
+      "input_digest": "sha256:40d2c290d4bf9015b26b4db3c4678cf29e6c7b91f310f1d5822796e9c2715d20"
     }
   ],
   "intents": {
