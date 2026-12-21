@@ -1284,6 +1284,11 @@
       "id": "cp-memoria-2622-2627",
       "summary": "Clean single-commit repository-owned Memoria implementation (#2622-#2627) with LTAW cleanup, entrypoint preservation, refreshed 0.197.0 projections, and bound spec reviews",
       "input_digest": "sha256:26c3d62c311d30187c1546da7010c6afc802db771475dd1f4e88e53cc96bd220"
+    },
+    {
+      "id": "cp-cleanup-bak",
+      "summary": "Remove backup file AGENTS.md.bak created by init --force",
+      "input_digest": "sha256:46b3aa59675ee336c7442b255d37ace040bd29a9d4fce4b576f3bd08dee5762c"
     }
   ],
   "intents": {
