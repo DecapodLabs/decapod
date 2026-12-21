@@ -432,9 +432,10 @@ pub fn spec_input_hash(project_root: &Path) -> Result<String, error::DecapodErro
             continue;
         }
         let body = fs::read_to_string(path).map_err(error::DecapodError::IoError)?;
+        let normalized = normalize_text_for_hash(&body);
         hasher.update(spec.path.as_bytes());
         hasher.update(b"\0");
-        hasher.update(hash_text(&body).as_bytes());
+        hasher.update(hash_text(&normalized).as_bytes());
         hasher.update(b"\n");
     }
     Ok(format!("{:x}", hasher.finalize()))
@@ -553,7 +554,112 @@ fn significant_repo_path(rel_str: &str, file_name: &str) -> bool {
     top_level_signal || path_signal || is_implementation_path(rel_str)
 }
 
-fn collect_significant_repo_paths(
+fn path_has_excluded_component(posix_rel: &str) -> bool {
+    if posix_rel == ".git" {
+        return true;
+    }
+    let mut parts = posix_rel.split('/').peekable();
+    while let Some(component) = parts.next() {
+        // Only directory components (not a regular leaf file named e.g. `src/target`)
+        // are excluded, matching `repo_signal_fingerprint_with_io`.
+        if parts.peek().is_some()
+            && matches!(
+                component,
+                ".git" | ".decapod" | "target" | "node_modules" | ".venv"
+            )
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn posix_relative_path(relative: &Path) -> String {
+    relative
+        .components()
+        .map(|component| component.as_os_str().to_string_lossy().into_owned())
+        .collect::<Vec<_>>()
+        .join("/")
+}
+
+/// Enumerate significant repository paths directly from the Git index when
+/// `project_root` is a Git repository root (normal clone or linked worktree).
+/// This eliminates OS, filesystem, worktree `.git`-file, untracked-file,
+/// `.gitignore`d build-output, and path-separator variance (#2598).
+///
+/// Returns `None` when `project_root` is not a Git checkout root or has an
+/// empty index (e.g. a freshly initialized test fixture before `git add`),
+/// allowing callers to fall back to the deterministic filesystem walk.
+fn git_tracked_significant_paths(project_root: &Path) -> Option<Vec<PathBuf>> {
+    if !project_root.join(".git").exists() {
+        return None;
+    }
+    let toplevel = std::process::Command::new("git")
+        .current_dir(project_root)
+        .env_remove("GIT_DIR")
+        .env_remove("GIT_WORK_TREE")
+        .env_remove("GIT_INDEX_FILE")
+        .args(["rev-parse", "--show-toplevel"])
+        .output()
+        .ok()?;
+    if !toplevel.status.success() {
+        return None;
+    }
+    let toplevel_str = String::from_utf8(toplevel.stdout).ok()?;
+    let toplevel_path = PathBuf::from(toplevel_str.trim());
+    let canonical_root = project_root.canonicalize().ok()?;
+    let canonical_top = toplevel_path.canonicalize().ok()?;
+    if canonical_root != canonical_top {
+        return None;
+    }
+
+    let output = std::process::Command::new("git")
+        .current_dir(project_root)
+        .env_remove("GIT_DIR")
+        .env_remove("GIT_WORK_TREE")
+        .env_remove("GIT_INDEX_FILE")
+        .args([
+            "ls-files",
+            "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
+        ])
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let records: Vec<&[u8]> = output
+        .stdout
+        .split(|byte| *byte == 0)
+        .filter(|record| !record.is_empty())
+        .collect();
+    if records.is_empty() {
+        return None;
+    }
+    let mut significant = BTreeMap::new();
+    for record in records {
+        let Ok(raw_rel) = std::str::from_utf8(record) else {
+            continue;
+        };
+        let posix_rel = raw_rel.replace('\\', "/");
+        if posix_rel.is_empty() || path_has_excluded_component(&posix_rel) {
+            continue;
+        }
+        let full_path = project_root.join(&posix_rel);
+        if !full_path.is_file() {
+            continue;
+        }
+        let file_name = posix_rel.rsplit('/').next().unwrap_or(posix_rel.as_str());
+        if significant_repo_path(&posix_rel, file_name) {
+            significant.insert(posix_rel, full_path);
+        }
+    }
+    Some(significant.into_values().collect())
+}
+
+fn collect_significant_repo_paths_fs(
     root: &Path,
     dir: &Path,
     out: &mut Vec<PathBuf>,
@@ -572,8 +678,11 @@ fn collect_significant_repo_paths(
     for entry in fs::read_dir(dir).map_err(error::DecapodError::IoError)? {
         let entry = entry.map_err(error::DecapodError::IoError)?;
         let path = entry.path();
+        if entry.file_name().to_str() == Some(".git") {
+            continue;
+        }
         if path.is_dir() {
-            collect_significant_repo_paths(root, &path, out)?;
+            collect_significant_repo_paths_fs(root, &path, out)?;
             continue;
         }
         if !path.is_file() {
@@ -583,13 +692,27 @@ fn collect_significant_repo_paths(
             Ok(p) => p,
             Err(_) => continue,
         };
-        let rel_str = rel.to_string_lossy();
-        let file_name = path.file_name().and_then(|s| s.to_str()).unwrap_or("");
-        if significant_repo_path(&rel_str, file_name) {
+        let posix_rel = posix_relative_path(rel);
+        let file_name = posix_rel.rsplit('/').next().unwrap_or(posix_rel.as_str());
+        if significant_repo_path(&posix_rel, file_name) {
             out.push(path);
         }
     }
     Ok(())
+}
+
+fn collect_significant_repo_paths(
+    root: &Path,
+    dir: &Path,
+    out: &mut Vec<PathBuf>,
+) -> Result<(), error::DecapodError> {
+    if root == dir
+        && let Some(tracked) = git_tracked_significant_paths(root)
+    {
+        out.extend(tracked);
+        return Ok(());
+    }
+    collect_significant_repo_paths_fs(root, dir, out)
 }
 
 pub fn repo_signal_fingerprint(project_root: &Path) -> Result<String, error::DecapodError> {
@@ -607,11 +730,7 @@ fn hash_repo_signal(
         .into_iter()
         .filter_map(|path| {
             let relative = path.strip_prefix(project_root).ok()?;
-            let stable_path = relative
-                .components()
-                .map(|component| component.as_os_str().to_string_lossy().into_owned())
-                .collect::<Vec<_>>()
-                .join("/");
+            let stable_path = posix_relative_path(relative);
             Some((stable_path, path))
         })
         .collect::<Vec<_>>();
@@ -622,7 +741,8 @@ fn hash_repo_signal(
         hasher.update(b"\0");
         if repo_signal_requires_content_hash(&rel) {
             let content = read(&path)?;
-            let content_hash = hash_text(&String::from_utf8_lossy(&content));
+            let normalized = normalize_text_for_hash(&String::from_utf8_lossy(&content));
+            let content_hash = hash_text(&normalized);
             hasher.update(content_hash.as_bytes());
         } else {
             hasher.update(b"path-only");
@@ -708,16 +828,28 @@ pub(crate) fn repo_signal_fingerprint_with_io(
                     "EPOCH_INPUT_UNSUPPORTED: path escaped repository".into(),
                 )
             })?;
-            let relative = relative.to_str().ok_or_else(|| {
+            let _ = relative.to_str().ok_or_else(|| {
                 error::DecapodError::ValidationError(
                     "EPOCH_INPUT_UNSUPPORTED: non-UTF-8 source path".into(),
                 )
             })?;
-            if significant_repo_path(relative, name.to_str().unwrap_or_default()) {
+            let posix_rel = posix_relative_path(relative);
+            if significant_repo_path(&posix_rel, name.to_str().unwrap_or_default()) {
                 files.push(path);
             }
         }
         Ok(())
+    }
+    if let Some(tracked) = git_tracked_significant_paths(root) {
+        for path in &tracked {
+            io.checkpoint()?;
+            if !io.regular_file(path)? {
+                return Err(error::DecapodError::ValidationError(
+                    "EPOCH_INPUT_UNSUPPORTED: source scan requires regular files and non-symlink directories".into(),
+                ));
+            }
+        }
+        return hash_repo_signal(root, tracked, &mut |path| io.read(path));
     }
     let mut files = Vec::new();
     walk(root, root, &mut files, io, 0, &mut 0)?;

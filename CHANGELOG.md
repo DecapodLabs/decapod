@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.197.0](https://github.com/DecapodLabs/decapod/compare/v0.196.4...v0.197.0) - 2026-12-21
+
+### Added
+
+- *(validation,specs)* support portable toolchain symlinks/platform env ([#2597](https://github.com/DecapodLabs/decapod/pull/2597)) and deterministic repo_signal_fingerprint ([#2598](https://github.com/DecapodLabs/decapod/pull/2598))
+- *(knowledge)* add Memoria migration bridge ([#2608](https://github.com/DecapodLabs/decapod/pull/2608)), ambient learning parity ([#2609](https://github.com/DecapodLabs/decapod/pull/2609)), and outcome measurement ([#2610](https://github.com/DecapodLabs/decapod/pull/2610))
+- *(governance,interop)* implement #2477 governance history replay and #2606 portable signed observation adapter
+- *(config)* add optional [agent.routing] schema and validation ([#2567](https://github.com/DecapodLabs/decapod/pull/2567))
+
+### Fixed
+
+- *(specs)* include unignored untracked sources via git ls-files --exclude-standard ([#2598](https://github.com/DecapodLabs/decapod/pull/2598))
+- *(knowledge)* satisfy clippy lints in ambient_learning and memoria_bridge
+
+### Other
+
+- Merge remote-tracking branch 'origin/master' into agent/antigravity-decapod-960-toolchain/feat-01mab18xqmm979tm
+- *(validation,governance)* satisfy clippy::type_complexity and bind canonical spec reviews
+- Merge remote-tracking branch 'origin/master' into agent/antigravity-decapod-960-toolchain/feat-01mab18xqmm979tm
+- *(merge)* reconcile with origin/master ([#2607](https://github.com/DecapodLabs/decapod/pull/2607)) and refresh specs
+- *(merge)* reconcile origin/master (v0.196.4) and refresh projections ([#2567](https://github.com/DecapodLabs/decapod/pull/2567))
+- *(merge)* reconcile origin/master ([#2603](https://github.com/DecapodLabs/decapod/pull/2603)) and rebind spec reviews ([#2567](https://github.com/DecapodLabs/decapod/pull/2567))
+- *(merge)* reconcile origin/master (v0.196.3) and rebind spec reviews ([#2567](https://github.com/DecapodLabs/decapod/pull/2567))
+- *(merge)* reconcile origin/master f1b874ad0 (v0.196.0) and refresh projections
+- *(specs)* refresh v0.196.0 manifest and Dockerfile projections ([#2567](https://github.com/DecapodLabs/decapod/pull/2567))
+
 ## [0.196.4](https://github.com/DecapodLabs/decapod/compare/v0.196.3...v0.196.4) - 2026-12-20
 
 ### Added

@@ -1233,6 +1233,14 @@
       "proof_refs": [
         "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
       ]
+    },
+    {
+      "id": "chk-2611-2616-merge-c7ab066e",
+      "summary": "Merge origin/master (#2620, v0.197.0 #2605), reconcile governance, and refresh specs",
+      "input_digest": "sha256:4c4937ce97068f07ba85e502b3f29279956178ec7471812f258dcea2f75c7261",
+      "proof_refs": [
+        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
+      ]
     }
   ],
   "intents": {
