@@ -1,5 +1,9 @@
 # Operations
 
+## Recovering Removed Versioned Host-Toolchain Paths Without Deadlock (#2633)
+
+- **Refreshing after a host package-manager upgrade**: When a local repository's accepted `.decapod/config.toml` pins a removed versioned host binary (e.g. `/opt/homebrew/Cellar/node/26.11.1/bin/node` failing with `MISSING_REQUIRED_PROOF_ADAPTER`), update only the missing `program`, `toolchain_files`, and `environment.PATH` entries in an isolated Decapod workspace to the installed newer version or stable symlink within the same package-manager family (e.g. `/opt/homebrew/opt/node/bin/node`), recompute `reviewed_commands_digest`, commit, and run plain `decapod validate`. Validation admits the non-weakening refresh autonomously without `POLICY_TRANSITION_DECISION_REQUIRED`, executes the proof suite under the refreshed binary, and binds the new `invocation_digest` and `toolchain_digest`.
+
 ## Operating Freehand Executable Governance & Composed Fleet Lifecycles (#2612, #2613, #2614, #2615, #2591)
 
 - **Minimal host instructions & on-demand help (`#2612`)**: Regenerate managed host blocks via `instruction_surface::regenerate_managed_file_preserving_user_content` so user-authored team notes remain intact while optional procedures live under `on_demand_help_topic`. Agents may choose any valid shell strategy (direct edits or agent-authored batch scripts) so long as independent proof, scope, isolation, custody, and egress checks pass.
@@ -747,8 +751,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5bda0f02a7a8dfbb064c304152397408d0c88a9cdf3df7e1104a1bd9bc85ccdc`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (369 files)
+- Repository signal fingerprint: `e19d7caf7bdf25986b196080faf46a8f4c496aefd03663beb64abd3ffb7ff600`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (368 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

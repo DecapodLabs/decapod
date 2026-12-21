@@ -461,11 +461,11 @@ impl Host for RepositoryHost<'_> {
     }
 }
 
-fn path_is_inside_checkout(path: &Path, root: &Path, canonical_root: &Path) -> bool {
+pub(crate) fn path_is_inside_checkout(path: &Path, root: &Path, canonical_root: &Path) -> bool {
     path.starts_with(root) || path.starts_with(canonical_root)
 }
 
-fn installed_file(raw_path: &str, root: &Path) -> io::Result<PathBuf> {
+pub(crate) fn installed_file(raw_path: &str, root: &Path) -> io::Result<PathBuf> {
     let path = PathBuf::from(raw_path);
     if raw_path.trim().is_empty() || !path.is_absolute() {
         return Err(invalid(format!(

@@ -1365,6 +1365,11 @@
       "id": "ckpt-final-rebind-2631",
       "summary": "Re-bound canonical spec reviews against final formatted diff for #2631/#2579/#2619.",
       "input_digest": "sha256:af16639a6ae86023f60adaf5faaae173172f140c1a4d903b0b2e4eab46b208fc"
+    },
+    {
+      "id": "ckpt-merge-737606f",
+      "summary": "Merged origin/master (737606f29), reconciled governance, and preserved #2631/#2579/#2619 specs.",
+      "input_digest": "sha256:299f24b967fbdb881a0bef284e9c2c0e764b265bfbb88b67b7d839f88761041d"
     }
   ],
   "intents": {

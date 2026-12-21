@@ -3426,3 +3426,442 @@ mod issue_2594_proof_repair {
         );
     }
 }
+
+mod issue_2633_host_toolchain_refresh {
+    use super::*;
+    use std::fs;
+    use std::path::Path;
+
+    #[test]
+    fn trusted_toolchain_install_family_classifies_package_managers_and_rejects_untrusted_paths() {
+        assert_eq!(
+            trusted_toolchain_install_family(Path::new(
+                "/opt/homebrew/Cellar/node/26.11.1/bin/node"
+            ))
+            .as_deref(),
+            Some("homebrew-arm64:node")
+        );
+        assert_eq!(
+            trusted_toolchain_install_family(Path::new("/opt/homebrew/opt/node/bin/node"))
+                .as_deref(),
+            Some("homebrew-arm64:node")
+        );
+        assert_eq!(
+            trusted_toolchain_install_family(Path::new("/usr/local/Cellar/node/26.11.1/bin/node"))
+                .as_deref(),
+            Some("homebrew-x86_64:node")
+        );
+        assert_eq!(
+            trusted_toolchain_install_family(Path::new("/usr/local/opt/node/bin/node")).as_deref(),
+            Some("homebrew-x86_64:node")
+        );
+        assert_eq!(
+            trusted_toolchain_install_family(Path::new("/usr/bin/env")).as_deref(),
+            Some("system-usr-bin")
+        );
+        assert_eq!(
+            trusted_toolchain_install_family(Path::new("/bin/env")).as_deref(),
+            Some("system-usr-bin")
+        );
+        // Different Homebrew package must never share a family.
+        assert_ne!(
+            trusted_toolchain_install_family(Path::new(
+                "/opt/homebrew/Cellar/node/26.11.1/bin/node"
+            )),
+            trusted_toolchain_install_family(Path::new(
+                "/opt/homebrew/Cellar/python/3.12.0/bin/node"
+            ))
+        );
+        // Untrusted, relative, or traversal paths must fail closed.
+        for untrusted in [
+            "/tmp/node",
+            "/Users/arx/bin/node",
+            "relative/bin/node",
+            "/opt/homebrew/Cellar/node/../../tmp/node",
+            "/var/tmp/node",
+        ] {
+            assert_eq!(
+                trusted_toolchain_install_family(Path::new(untrusted)),
+                None,
+                "expected None for untrusted path {untrusted}"
+            );
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn missing_homebrew_cellar_binary_refreshes_to_newer_cellar_or_opt_symlink_and_enforces_negative_controls()
+     {
+        use std::os::unix::fs::{PermissionsExt, symlink};
+
+        let storage = tempfile::tempdir().unwrap();
+        let root = storage.path().canonicalize().unwrap();
+        let checkout = root.join("checkout");
+        fs::create_dir_all(&checkout).unwrap();
+
+        let brew_root = root.join("homebrew");
+        let old_bin_dir = brew_root.join("Cellar/node/26.11.1/bin");
+        let old_node = old_bin_dir.join("node");
+        let old_npm = old_bin_dir.join("npm");
+        // Note: old_bin_dir / old_node / old_npm intentionally DO NOT EXIST (removed by brew upgrade).
+
+        let new_bin_dir = brew_root.join("Cellar/node/26.15.1_1/bin");
+        fs::create_dir_all(&new_bin_dir).unwrap();
+        let new_node = new_bin_dir.join("node");
+        let new_npm = new_bin_dir.join("npm");
+        for bin in [&new_node, &new_npm] {
+            fs::write(bin, b"#!/bin/sh\nexit 0\n").unwrap();
+            fs::set_permissions(bin, fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        let opt_node = brew_root.join("opt/node");
+        fs::create_dir_all(&opt_node).unwrap();
+        let opt_bin_dir = opt_node.join("bin");
+        symlink(&new_bin_dir, &opt_bin_dir).unwrap();
+        let opt_node_bin = opt_bin_dir.join("node");
+        let opt_npm_bin = opt_bin_dir.join("npm");
+
+        let make_contract = |cmd_prog: &str,
+                             exec_prog: &str,
+                             npm_path: &str,
+                             path_env: &str,
+                             extra_env: Option<(&str, &str)>,
+                             args: Vec<&str>,
+                             dir: &str,
+                             timeout: u64| {
+            let cmds = vec![ProofDef {
+                name: "unit".into(),
+                command: cmd_prog.into(),
+                args: args.into_iter().map(String::from).collect(),
+                description: String::new(),
+                required: true,
+            }];
+            let mut env = BTreeMap::from([
+                ("LANG".into(), "C".into()),
+                ("PATH".into(), path_env.into()),
+            ]);
+            if let Some((k, v)) = extra_env {
+                env.insert(k.into(), v.into());
+            }
+            let mut contract = RepositoryContract {
+                canonical_local_target: false,
+                reviewed_commands_digest: String::new(),
+                source_coverage: vec![SourceCoverage {
+                    source: ".github/workflows/ci.yml".into(),
+                    commands: vec!["unit".into()],
+                    ci_only: false,
+                    reason: None,
+                }],
+                executions: BTreeMap::from([(
+                    "unit".into(),
+                    RepositoryExecution {
+                        program: exec_prog.into(),
+                        toolchain_files: BTreeMap::from([
+                            ("node".into(), exec_prog.into()),
+                            ("npm".into(), npm_path.into()),
+                        ]),
+                        platforms: BTreeMap::new(),
+                        environment: env,
+                        directory: dir.into(),
+                        timeout_seconds: timeout,
+                    },
+                )]),
+                targets: BTreeMap::new(),
+                non_verification_paths: Vec::new(),
+            };
+            contract.reviewed_commands_digest = command_contract_digest(&cmds, &contract).unwrap();
+            (cmds, contract)
+        };
+
+        let (acc_cmds, acc_contract) = make_contract(
+            "node",
+            old_node.to_str().unwrap(),
+            old_npm.to_str().unwrap(),
+            old_bin_dir.to_str().unwrap(),
+            None,
+            vec!["--test", "test.mjs"],
+            ".",
+            60,
+        );
+
+        // Positive 1: refresh missing Cellar 26.11.1 -> installed Cellar 26.15.1_1.
+        let (cand_cmds_v2, cand_contract_v2) = make_contract(
+            "node",
+            new_node.to_str().unwrap(),
+            new_npm.to_str().unwrap(),
+            new_bin_dir.to_str().unwrap(),
+            None,
+            vec!["--test", "test.mjs"],
+            ".",
+            60,
+        );
+        preserve_accepted_with_host_refresh(
+            &checkout,
+            &[brew_root.as_path()],
+            &cand_cmds_v2,
+            Some(&cand_contract_v2),
+            &acc_cmds,
+            Some(&acc_contract),
+        )
+        .expect("missing Cellar binary refreshed to newer Cellar binary must be admitted");
+
+        // Positive 2: refresh missing Cellar 26.11.1 -> stable opt/node/bin/node symlink.
+        let (cand_cmds_opt, cand_contract_opt) = make_contract(
+            "node",
+            opt_node_bin.to_str().unwrap(),
+            opt_npm_bin.to_str().unwrap(),
+            opt_bin_dir.to_str().unwrap(),
+            None,
+            vec!["--test", "test.mjs"],
+            ".",
+            60,
+        );
+        preserve_accepted_with_host_refresh(
+            &checkout,
+            &[brew_root.as_path()],
+            &cand_cmds_opt,
+            Some(&cand_contract_opt),
+            &acc_cmds,
+            Some(&acc_contract),
+        )
+        .expect("missing Cellar binary refreshed to opt/ symlink must be admitted");
+
+        // Positive 3: multi-platform contract refreshing only the active host platform.
+        if let Some(host_key) = crate::core::native_proof::NativePlatform::current()
+            .ok()
+            .and_then(platform_key)
+        {
+            let mut acc_multi = acc_contract.clone();
+            let exec = acc_multi.executions.get_mut("unit").unwrap();
+            exec.program.clear();
+            exec.toolchain_files.clear();
+            exec.environment = BTreeMap::from([("LANG".into(), "C".into())]);
+            exec.platforms.insert(
+                host_key.into(),
+                PlatformExecution {
+                    program: old_node.to_string_lossy().into(),
+                    toolchain_files: BTreeMap::from([(
+                        "node".into(),
+                        old_node.to_string_lossy().into(),
+                    )]),
+                    environment: BTreeMap::from([(
+                        "PATH".into(),
+                        old_bin_dir.to_string_lossy().into(),
+                    )]),
+                },
+            );
+            acc_multi.reviewed_commands_digest =
+                command_contract_digest(&acc_cmds, &acc_multi).unwrap();
+
+            let mut cand_multi = acc_multi.clone();
+            let plat = cand_multi
+                .executions
+                .get_mut("unit")
+                .unwrap()
+                .platforms
+                .get_mut(host_key)
+                .unwrap();
+            plat.program = opt_node_bin.to_string_lossy().into();
+            plat.toolchain_files
+                .insert("node".into(), opt_node_bin.to_string_lossy().into());
+            plat.environment
+                .insert("PATH".into(), opt_bin_dir.to_string_lossy().into());
+            cand_multi.reviewed_commands_digest =
+                command_contract_digest(&acc_cmds, &cand_multi).unwrap();
+
+            preserve_accepted_with_host_refresh(
+                &checkout,
+                &[brew_root.as_path()],
+                &acc_cmds,
+                Some(&cand_multi),
+                &acc_cmds,
+                Some(&acc_multi),
+            )
+            .expect("multi-platform host refresh must be admitted");
+        }
+
+        // Negative 1: basename change (node -> true) must fail closed.
+        let new_true = new_bin_dir.join("true");
+        fs::write(&new_true, b"#!/bin/sh\nexit 0\n").unwrap();
+        fs::set_permissions(&new_true, fs::Permissions::from_mode(0o755)).unwrap();
+        let (bad_base_cmds, bad_base_contract) = make_contract(
+            "node",
+            new_true.to_str().unwrap(),
+            new_npm.to_str().unwrap(),
+            new_bin_dir.to_str().unwrap(),
+            None,
+            vec!["--test", "test.mjs"],
+            ".",
+            60,
+        );
+        assert!(
+            preserve_accepted_with_host_refresh(
+                &checkout,
+                &[brew_root.as_path()],
+                &bad_base_cmds,
+                Some(&bad_base_contract),
+                &acc_cmds,
+                Some(&acc_contract),
+            )
+            .is_err(),
+            "basename change node -> true must fail closed"
+        );
+
+        // Negative 2: args change must fail closed.
+        let (bad_args_cmds, bad_args_contract) = make_contract(
+            "node",
+            new_node.to_str().unwrap(),
+            new_npm.to_str().unwrap(),
+            new_bin_dir.to_str().unwrap(),
+            None,
+            vec!["--version"],
+            ".",
+            60,
+        );
+        assert!(
+            preserve_accepted_with_host_refresh(
+                &checkout,
+                &[brew_root.as_path()],
+                &bad_args_cmds,
+                Some(&bad_args_contract),
+                &acc_cmds,
+                Some(&acc_contract),
+            )
+            .is_err(),
+            "args weakening during refresh must fail closed"
+        );
+
+        // Negative 3: directory change, timeout shrink, and non-PATH env change must fail closed.
+        let (bad_dir_cmds, bad_dir_contract) = make_contract(
+            "node",
+            new_node.to_str().unwrap(),
+            new_npm.to_str().unwrap(),
+            new_bin_dir.to_str().unwrap(),
+            None,
+            vec!["--test", "test.mjs"],
+            "sub",
+            60,
+        );
+        assert!(
+            preserve_accepted_with_host_refresh(
+                &checkout,
+                &[brew_root.as_path()],
+                &bad_dir_cmds,
+                Some(&bad_dir_contract),
+                &acc_cmds,
+                Some(&acc_contract),
+            )
+            .is_err()
+        );
+        let (bad_timeout_cmds, bad_timeout_contract) = make_contract(
+            "node",
+            new_node.to_str().unwrap(),
+            new_npm.to_str().unwrap(),
+            new_bin_dir.to_str().unwrap(),
+            None,
+            vec!["--test", "test.mjs"],
+            ".",
+            30,
+        );
+        assert!(
+            preserve_accepted_with_host_refresh(
+                &checkout,
+                &[brew_root.as_path()],
+                &bad_timeout_cmds,
+                Some(&bad_timeout_contract),
+                &acc_cmds,
+                Some(&acc_contract),
+            )
+            .is_err()
+        );
+        let (bad_env_cmds, bad_env_contract) = make_contract(
+            "node",
+            new_node.to_str().unwrap(),
+            new_npm.to_str().unwrap(),
+            new_bin_dir.to_str().unwrap(),
+            Some(("LANG", "en_US.UTF-8")),
+            vec!["--test", "test.mjs"],
+            ".",
+            60,
+        );
+        assert!(
+            preserve_accepted_with_host_refresh(
+                &checkout,
+                &[brew_root.as_path()],
+                &bad_env_cmds,
+                Some(&bad_env_contract),
+                &acc_cmds,
+                Some(&acc_contract),
+            )
+            .is_err()
+        );
+
+        // Negative 4: candidate path inside source checkout must fail closed.
+        let in_checkout_node = checkout.join("node");
+        fs::write(&in_checkout_node, b"#!/bin/sh\nexit 0\n").unwrap();
+        let (bad_checkout_cmds, bad_checkout_contract) = make_contract(
+            "node",
+            in_checkout_node.to_str().unwrap(),
+            new_npm.to_str().unwrap(),
+            new_bin_dir.to_str().unwrap(),
+            None,
+            vec!["--test", "test.mjs"],
+            ".",
+            60,
+        );
+        assert!(
+            preserve_accepted_with_host_refresh(
+                &checkout,
+                &[brew_root.as_path()],
+                &bad_checkout_cmds,
+                Some(&bad_checkout_contract),
+                &acc_cmds,
+                Some(&acc_contract),
+            )
+            .is_err()
+        );
+
+        // Negative 5: different Homebrew package family (Cellar/other-pkg/1.0/bin/node) must fail closed.
+        let other_pkg_dir = brew_root.join("Cellar/other-pkg/1.0/bin");
+        fs::create_dir_all(&other_pkg_dir).unwrap();
+        let other_pkg_node = other_pkg_dir.join("node");
+        fs::write(&other_pkg_node, b"#!/bin/sh\nexit 0\n").unwrap();
+        let (bad_family_cmds, bad_family_contract) = make_contract(
+            "node",
+            other_pkg_node.to_str().unwrap(),
+            new_npm.to_str().unwrap(),
+            new_bin_dir.to_str().unwrap(),
+            None,
+            vec!["--test", "test.mjs"],
+            ".",
+            60,
+        );
+        assert!(
+            preserve_accepted_with_host_refresh(
+                &checkout,
+                &[brew_root.as_path()],
+                &bad_family_cmds,
+                Some(&bad_family_contract),
+                &acc_cmds,
+                Some(&acc_contract),
+            )
+            .is_err()
+        );
+
+        // Negative 6: when accepted binary STILL EXISTS on disk, refresh must fail closed.
+        fs::create_dir_all(&old_bin_dir).unwrap();
+        fs::write(&old_node, b"#!/bin/sh\nexit 0\n").unwrap();
+        fs::write(&old_npm, b"#!/bin/sh\nexit 0\n").unwrap();
+        assert!(
+            preserve_accepted_with_host_refresh(
+                &checkout,
+                &[brew_root.as_path()],
+                &cand_cmds_v2,
+                Some(&cand_contract_v2),
+                &acc_cmds,
+                Some(&acc_contract),
+            )
+            .is_err(),
+            "refresh when accepted binary still exists on disk must fail closed"
+        );
+    }
+}
