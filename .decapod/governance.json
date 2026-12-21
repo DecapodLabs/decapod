@@ -1249,6 +1249,11 @@
       "id": "fix-2619-test-v0198",
       "summary": "Update tests/replacement_agent_continuity_2619.rs for v0.198.0 MemoriaRepoStore confinement and MemoriaKnowledgeRecord fields.",
       "input_digest": "sha256:af521da9772c1ab444c00f8af8aa8182b7e1ce645662ad272d2b870ee931c536"
+    },
+    {
+      "id": "v0198-decapod-managed--manifest-json",
+      "summary": "Refresh v0.198.0 projection for .decapod/managed/.manifest.json (#2618, #2619).",
+      "input_digest": "sha256:c85ee6c302ef27a39390f18e64e9971966e7e88fdfab6eb400dae1a558664bdc"
     }
   ],
   "intents": {
