@@ -1284,6 +1284,14 @@
       "proof_refs": [
         "docs/studies/batch-admission.md"
       ]
+    },
+    {
+      "id": "batch-preparation",
+      "summary": "Distinguish local preparation from hosted validation and record signed candidate material verification",
+      "input_digest": "sha256:b237a08ed53886de1a84093a94600dc8efd451663582b820ff4f688a95b4904d",
+      "proof_refs": [
+        "docs/studies/batch-admission.md"
+      ]
     }
   ],
   "intents": {
@@ -1436,12 +1444,10 @@
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
+        "Local preparation only. Hosted proof requires push authority. Production activation is out of scope.",
         "No production activation or release or policy changes"
       ],
-      "artifact_hash": "sha256:ebfc437ebeb623c97e0f902dc72b177d6c17393f75caced7f0f4fdca56c2c37a",
-      "blockers": [
-        "No production authority. Full validation requires a workspace branch push."
-      ],
+      "artifact_hash": "sha256:0a17cd9de22b3cf87816d5ef6208e9228bd2274b9de67203edc225bfc48b57db",
       "checks": [
         {
           "name": "disposable_target",
@@ -1462,6 +1468,10 @@
         {
           "name": "provider_validation",
           "status": "unavailable"
+        },
+        {
+          "name": "publication_material",
+          "status": "passed"
         },
         {
           "name": "release_2629",
@@ -1507,10 +1517,17 @@
             "intent_id": "intent:change_01MACRT5PHS345K9NZD8W1BP4C",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MACRT5WXSAXY35TEPGQW39Y7",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MACRT5PHS345K9NZD8W1BP4C",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MACRT5WXSAXY35TEPGQW39Y7": {
@@ -1600,12 +1617,34 @@
                 "validation_findings": [
                   "The temporary signer and simulated lease and review issuer do not establish forge trust."
                 ]
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod govern artifacts verify-checkpoints --publication-material",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "Signed 162736874 passed exact publication-material checkpoint verification against 737606f29. Snapshot preparation does not require external publication authority. Full provider execution remains pending."
+                ],
+                "proof_refs": [
+                  "publication_material"
+                ],
+                "scope": [
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "docs/studies",
+                  "root",
+                  "src/decapod/core/source_merge_verdict.rs",
+                  "tests/batch_admission",
+                  "tests/source_merge_full_actions_verdict_2248.rs"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
+        "decapod govern artifacts verify-checkpoints --publication-material",
         "decapod rpc --op specs.refresh",
         "decapod validate --pre-build",
         "gh issue view, gh run list, git merge-tree, git diff",
@@ -1616,6 +1655,7 @@
       "destination": "pull request",
       "evidence": [
         "Same final clean tree 48a51186fbb4c618b23d0ad007fc8dd42973a25f for 8 and 1 validation passes. Signed Git disposable race fenced one worker. Local fixture evidence only.",
+        "Signed 162736874 passed exact publication-material checkpoint verification against 737606f29. Snapshot preparation does not require external publication authority. Full provider execution remains pending.",
         "docs/studies/batch-admission.md records a final paired replay, five passing local scenarios and qualification limits. All five structural gates passed after the supported specs refresh."
       ],
       "inspected_files": [
