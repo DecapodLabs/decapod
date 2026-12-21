@@ -1337,6 +1337,11 @@
       "id": "wire-cost",
       "summary": "Count complete page envelopes and represent unmeasured model usage as unknown across five recovery modes",
       "input_digest": "sha256:e210e186f6be20dbdb94ad5a527f745d17c9fd5942d057d3fde5593c7ad04abf"
+    },
+    {
+      "id": "review-2644-freshness",
+      "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
+      "input_digest": "sha256:60c2eacac25ea84d800fde261651d85a2f1e5ea8b181c95c01a8ceabb1809a4d"
     }
   ],
   "intents": {
@@ -1413,24 +1418,24 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Durable work records retain phase authority while the shared operation log handles duplicate effects within the fixture.",
-          "reviewed_code_fingerprint": "aff2c74f25b8cb8c00f9ebfcc5843b089a9dfaebb30c8845d2a1411ea9b99706",
-          "reviewed_diff_fingerprint": "65fb5eba10549f156e1cd8f8abc335be824ba192351d79c970fff01947c01733",
-          "spec_material_hash": "2bb3b76a12f51444fec3df8c17bbe781357fa7df7f9e10adff89fd929baf2fd2"
+          "reviewed_code_fingerprint": "562604561fb27baf9e9987310d6d0299b35430a1f4628516b172095a8f7c4669",
+          "reviewed_diff_fingerprint": "8f536b491b6e01a721e02cc23bce6b169261e8c743b1f19ca6c81ca879f64761",
+          "spec_material_hash": "248ea9a9299271059ad4ff89d7d2d8869a4f147b54be24806538734b6f86dccc"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Explicit release workflow paths survive selection with no effect on authority. The recover result now explicitly retains the observed request phase when no verification evidence exists.",
-          "reviewed_code_fingerprint": "aff2c74f25b8cb8c00f9ebfcc5843b089a9dfaebb30c8845d2a1411ea9b99706",
-          "reviewed_diff_fingerprint": "65fb5eba10549f156e1cd8f8abc335be824ba192351d79c970fff01947c01733",
-          "spec_material_hash": "7a74604ef4bd2197ca2ea636e9a9870bdb9236c34df1dfdb7c61d8f20fd8efba"
+          "reason": "Recovery counts exact wire bytes and rejects undersized caps. Explicit release workflow paths survive selection with no effect on authority. The recover result now explicitly retains the observed request phase when no verification evidence exists.",
+          "reviewed_code_fingerprint": "562604561fb27baf9e9987310d6d0299b35430a1f4628516b172095a8f7c4669",
+          "reviewed_diff_fingerprint": "8f536b491b6e01a721e02cc23bce6b169261e8c743b1f19ca6c81ca879f64761",
+          "spec_material_hash": "1e1556ba4ffb6eaeeed3e1809b422ae1c7af5c70571d5500cb1df90c9225aa5c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "A valid grant alone cannot disclose evidence processed under an obsolete redaction policy after regrant.",
-          "reviewed_code_fingerprint": "aff2c74f25b8cb8c00f9ebfcc5843b089a9dfaebb30c8845d2a1411ea9b99706",
-          "reviewed_diff_fingerprint": "65fb5eba10549f156e1cd8f8abc335be824ba192351d79c970fff01947c01733",
+          "reviewed_code_fingerprint": "562604561fb27baf9e9987310d6d0299b35430a1f4628516b172095a8f7c4669",
+          "reviewed_diff_fingerprint": "8f536b491b6e01a721e02cc23bce6b169261e8c743b1f19ca6c81ca879f64761",
           "spec_material_hash": "3ad40f700abe58f72bf658551c1b92e6d77093c6bd1df28360e9707e9203785c"
         }
       ],
@@ -1442,7 +1447,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797880322Z"
+      "updated_at": "1797888363Z"
     },
     "trajectory": {
       "active_boundaries": [
