@@ -1265,6 +1265,17 @@
     "base_commit": "0373797c028350bafe7a51ff98a2c50c22f14db7",
     "target_base": "origin/master"
   },
+  "claims": {
+    "decapod-docs-manifest-2618": {
+      "statement": "Decapod repository owns docs/docs.json mapping /docs/decapod/ portal pages without linking to .decapod/managed/specs, and .decapod/managed/specs/INTERFACES.md documents the manifest contract.",
+      "falsifier": "docs/docs.json fails JSON schema validation, references nonexistent markdown sources or .decapod/managed/specs, or pre-build-validate.sh fails.",
+      "status": "supported",
+      "proof_refs": [
+        ".decapod/managed/specs/INTERFACES.md",
+        "docs/docs.json"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "chk_decapod_2618_01",
@@ -1340,6 +1351,11 @@
       "id": "chk_decapod_2618_15",
       "summary": "Update docs/docs.json for Decapod docs/docs.json unified portal manifest (#2618)",
       "input_digest": "sha256:1596fcf7a2c1fcc369d1cf5f32cc7e7d961180523397369af1225e54743f5a0d"
+    },
+    {
+      "id": "cp-16-governance-claim",
+      "summary": "Record falsifiable PR claim in .decapod/governance.json for #2618",
+      "input_digest": "sha256:57ca33341a5cbe1087c9da9f9f783e9c1f7eac7bca911bd5c22788896f87b5df"
     }
   ],
   "intents": {
