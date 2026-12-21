@@ -1292,6 +1292,14 @@
       "proof_refs": [
         "docs/studies/batch-admission.md"
       ]
+    },
+    {
+      "id": "release2639",
+      "summary": "Merge accepted release #2639 and refresh batch qualification evidence",
+      "input_digest": "sha256:80752c8afa6e5136a77522cb9bffd7bf0212de9eb4156578d3f3d6f57d4ec539",
+      "proof_refs": [
+        "docs/studies/batch-admission.md"
+      ]
     }
   ],
   "intents": {
@@ -1401,33 +1409,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Separate the local Git assembler and transaction from the independent source_merge_verdict shadow comparison.",
-          "reviewed_code_fingerprint": "d9f57cfd9f853725c43cc70f4f0c2a652d6a1c242b4d94c8a79664f5e9cb0b79",
-          "reviewed_diff_fingerprint": "2e0f1a2b4799eac6686d8ecbbffe67bd4889a2c67db68d12b233f8000d7b7789",
+          "reason": "The release changes Cargo metadata only. The offline assembler and source verdict remain separate from the publisher.",
+          "reviewed_code_fingerprint": "2fe019484dc13cbe74c360dc5a2b25d5554d6da081236a036444ed9560631245",
+          "reviewed_diff_fingerprint": "2b6d5d067c3dc3b4ab87675046ef93881e598fe02f95430f90af31cb9fbfa31a",
           "spec_material_hash": "a70bbb4df5ebef6c1116e44bd5142bc600135a63bcfe731d2ba96678d1905917"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Specify ShadowBatch input provenance and the diagnostic return value of shadow_batch_evidence.",
-          "reviewed_code_fingerprint": "d9f57cfd9f853725c43cc70f4f0c2a652d6a1c242b4d94c8a79664f5e9cb0b79",
-          "reviewed_diff_fingerprint": "2e0f1a2b4799eac6686d8ecbbffe67bd4889a2c67db68d12b233f8000d7b7789",
+          "reason": "The release preserves ShadowBatch inputs, authenticated contribution receipt requirements and the diagnostic return value.",
+          "reviewed_code_fingerprint": "2fe019484dc13cbe74c360dc5a2b25d5554d6da081236a036444ed9560631245",
+          "reviewed_diff_fingerprint": "2b6d5d067c3dc3b4ab87675046ef93881e598fe02f95430f90af31cb9fbfa31a",
           "spec_material_hash": "485f087b28888bbda980385f4d10bc466adb6d85c762a3569c52c08a2d452c91"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Describe the drain, recovery and competing release procedure from docs/studies/batch-admission.md.",
-          "reviewed_code_fingerprint": "d9f57cfd9f853725c43cc70f4f0c2a652d6a1c242b4d94c8a79664f5e9cb0b79",
-          "reviewed_diff_fingerprint": "2e0f1a2b4799eac6686d8ecbbffe67bd4889a2c67db68d12b233f8000d7b7789",
+          "reason": "The live release advanced the base as expected. Rebuild the aggregate and retain the original contributor commits.",
+          "reviewed_code_fingerprint": "2fe019484dc13cbe74c360dc5a2b25d5554d6da081236a036444ed9560631245",
+          "reviewed_diff_fingerprint": "2b6d5d067c3dc3b4ab87675046ef93881e598fe02f95430f90af31cb9fbfa31a",
           "spec_material_hash": "8216f33bf9b7ac9d5556fa4cbf8860bcafecad7e972cc0609652d666f59a1bb8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Require trusted evidence authentication and atomic enforcement before any forge use of batch observations.",
-          "reviewed_code_fingerprint": "d9f57cfd9f853725c43cc70f4f0c2a652d6a1c242b4d94c8a79664f5e9cb0b79",
-          "reviewed_diff_fingerprint": "2e0f1a2b4799eac6686d8ecbbffe67bd4889a2c67db68d12b233f8000d7b7789",
+          "reason": "The observed rules require signatures and review but cannot enforce all aggregate evidence. Production stays serial under issue 2638.",
+          "reviewed_code_fingerprint": "2fe019484dc13cbe74c360dc5a2b25d5554d6da081236a036444ed9560631245",
+          "reviewed_diff_fingerprint": "2b6d5d067c3dc3b4ab87675046ef93881e598fe02f95430f90af31cb9fbfa31a",
           "spec_material_hash": "e7c5bb8f7838690928005f4ecb76bf3530490f571a09da67fd630e3c15f0274d"
         }
       ],
@@ -1439,7 +1447,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797873307Z"
+      "updated_at": "1797873904Z"
     },
     "trajectory": {
       "active_boundaries": [
@@ -1447,7 +1455,7 @@
         "Local preparation only. Hosted proof requires push authority. Production activation is out of scope.",
         "No production activation or release or policy changes"
       ],
-      "artifact_hash": "sha256:0a17cd9de22b3cf87816d5ef6208e9228bd2274b9de67203edc225bfc48b57db",
+      "artifact_hash": "sha256:88d92cc195d0655d7d3acc80b72715b51db30f7f0eac18abab1c7768db5412dd",
       "checks": [
         {
           "name": "disposable_target",
@@ -1466,6 +1474,10 @@
           "status": "passed"
         },
         {
+          "name": "prior_snapshot",
+          "status": "failed"
+        },
+        {
           "name": "provider_validation",
           "status": "unavailable"
         },
@@ -1482,7 +1494,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "Hosted qualification",
       "custody": {
         "events": [
           {
@@ -1524,10 +1536,17 @@
             "intent_id": "intent:change_01MACRT5PHS345K9NZD8W1BP4C",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01MACRT5WXSAXY35TEPGQW39Y7",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01MACRT5PHS345K9NZD8W1BP4C",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MACRT5WXSAXY35TEPGQW39Y7": {
@@ -1638,6 +1657,27 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "Hosted qualification",
+                "command": "git merge --no-commit --no-ff 6eddac8c8, decapod govern artifacts reconcile-merge, decapod rpc --op specs.refresh",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "User requested activation and authorized hosted validation. Release #2639 invalidated prior snapshot. Observed master requires signatures and one PR approval, with two required checks and no merge group workflows. #2638 requires serial delivery until the exact aggregate and reviews are enforced atomically."
+                ],
+                "proof_refs": [
+                  "prior_snapshot"
+                ],
+                "scope": [
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "docs/studies",
+                  "root",
+                  "src/decapod/core/source_merge_verdict.rs",
+                  "tests/batch_admission",
+                  "tests/source_merge_full_actions_verdict_2248.rs"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1648,6 +1688,7 @@
         "decapod rpc --op specs.refresh",
         "decapod validate --pre-build",
         "gh issue view, gh run list, git merge-tree, git diff",
+        "git merge --no-commit --no-ff 6eddac8c8, decapod govern artifacts reconcile-merge, decapod rpc --op specs.refresh",
         "python3 -B -m unittest discover -s tests/batch_admission -v",
         "python3 -B tests/batch_admission/replay.py",
         "ruff check, ruff format --check, rustfmt --check, git diff --check"
@@ -1656,6 +1697,7 @@
       "evidence": [
         "Same final clean tree 48a51186fbb4c618b23d0ad007fc8dd42973a25f for 8 and 1 validation passes. Signed Git disposable race fenced one worker. Local fixture evidence only.",
         "Signed 162736874 passed exact publication-material checkpoint verification against 737606f29. Snapshot preparation does not require external publication authority. Full provider execution remains pending.",
+        "User requested activation and authorized hosted validation. Release #2639 invalidated prior snapshot. Observed master requires signatures and one PR approval, with two required checks and no merge group workflows. #2638 requires serial delivery until the exact aggregate and reviews are enforced atomically.",
         "docs/studies/batch-admission.md records a final paired replay, five passing local scenarios and qualification limits. All five structural gates passed after the supported specs refresh."
       ],
       "inspected_files": [
