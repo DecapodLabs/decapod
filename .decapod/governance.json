@@ -1315,6 +1315,11 @@
       "id": "ckpt-final-2631",
       "summary": "Bound spec reviews, trajectory evidence, and final checkpoint for #2631, #2579, and #2619.",
       "input_digest": "sha256:993fa3869dc32f2ebdcd06a78c004eebe9f673d03f26c932fd43f17fdb0e1047"
+    },
+    {
+      "id": "ckpt-release-0198-projections",
+      "summary": "Refreshed .decapod/managed/Dockerfile.decapod and spec projections for Decapod 0.198.0.",
+      "input_digest": "sha256:86cf769d6594a93d6cb12b1bd12d5941fe2423a28ed2941f0a4f8627d53f51e8"
     }
   ],
   "intents": {
