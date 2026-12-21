@@ -1317,6 +1317,11 @@
       "id": "sync-2618",
       "summary": "Reconcile the documentation portal manifest with the recovery interface and refresh accepted projections",
       "input_digest": "sha256:86c79bb24d0c376dc1c49bad5c1577e7b73d10f75d7c6eb5e52a7e508e448a96"
+    },
+    {
+      "id": "review-2618-freshness",
+      "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
+      "input_digest": "sha256:083ef497d141ee33fa906d60abe02634703460369420fda17e2d6244095c04f4"
     }
   ],
   "intents": {
@@ -1394,7 +1399,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Durable work records retain phase authority while the shared operation log handles duplicate effects within the fixture.",
           "reviewed_code_fingerprint": "aff2c74f25b8cb8c00f9ebfcc5843b089a9dfaebb30c8845d2a1411ea9b99706",
-          "reviewed_diff_fingerprint": "3a5ecd5ec81b41416fcd985c3c07074b71ee2442304a6bc1c355d88606a3ba12",
+          "reviewed_diff_fingerprint": "65fb5eba10549f156e1cd8f8abc335be824ba192351d79c970fff01947c01733",
           "spec_material_hash": "2bb3b76a12f51444fec3df8c17bbe781357fa7df7f9e10adff89fd929baf2fd2"
         },
         {
@@ -1402,15 +1407,15 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Explicit release workflow paths survive selection with no effect on authority. The recover result now explicitly retains the observed request phase when no verification evidence exists.",
           "reviewed_code_fingerprint": "aff2c74f25b8cb8c00f9ebfcc5843b089a9dfaebb30c8845d2a1411ea9b99706",
-          "reviewed_diff_fingerprint": "3a5ecd5ec81b41416fcd985c3c07074b71ee2442304a6bc1c355d88606a3ba12",
-          "spec_material_hash": "f6585ae413991f10556ac1e4948c0c498adf97ea8332b1bde814d3402274abc4"
+          "reviewed_diff_fingerprint": "65fb5eba10549f156e1cd8f8abc335be824ba192351d79c970fff01947c01733",
+          "spec_material_hash": "7a74604ef4bd2197ca2ea636e9a9870bdb9236c34df1dfdb7c61d8f20fd8efba"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "A valid grant alone cannot disclose evidence processed under an obsolete redaction policy after regrant.",
           "reviewed_code_fingerprint": "aff2c74f25b8cb8c00f9ebfcc5843b089a9dfaebb30c8845d2a1411ea9b99706",
-          "reviewed_diff_fingerprint": "3a5ecd5ec81b41416fcd985c3c07074b71ee2442304a6bc1c355d88606a3ba12",
+          "reviewed_diff_fingerprint": "65fb5eba10549f156e1cd8f8abc335be824ba192351d79c970fff01947c01733",
           "spec_material_hash": "3ad40f700abe58f72bf658551c1b92e6d77093c6bd1df28360e9707e9203785c"
         }
       ],
@@ -1422,7 +1427,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797874950Z"
+      "updated_at": "1797880322Z"
     },
     "trajectory": {
       "active_boundaries": [
