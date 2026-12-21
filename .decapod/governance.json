@@ -1227,6 +1227,11 @@
       "id": "cp-spec-reviews-v0-197-0",
       "summary": "Bound all 4 canonical spec reviews after origin/master (v0.197.0) merge",
       "input_digest": "sha256:de5fc02eb55ab6989c578ecbff777323c6b7ade3100e4b86a9b3ebde8f4503e0"
+    },
+    {
+      "id": "cp-v0-197-0-projections",
+      "summary": "Refreshed v0.197.0 managed projections (.manifest.json, Dockerfile.decapod) and rebound all 4 canonical spec reviews",
+      "input_digest": "sha256:ff0f53c389c1bc40a7dba9938805db829bcfa17ec4f27f1521ce592e25052c5c"
     }
   ],
   "intents": {
@@ -1270,33 +1275,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified post-merge ARCHITECTURE.md against v0.197.0 (c7ab066eb) for Freehand (#2612-#2615, #2591)",
+          "reason": "Re-verified ARCHITECTURE.md against Decapod v0.197.0 projections for Freehand (#2612-#2615, #2591)",
           "reviewed_code_fingerprint": "9effd3ad6876d3ba624f73cd8363c78df2d90139b1f2232cff4ccc65bca3d908",
-          "reviewed_diff_fingerprint": "fdb8bb618017649e29482c170fa1cab9d41311453993e789e16498dbd5abe3fc",
+          "reviewed_diff_fingerprint": "8e06f093afcbb08b79f6a7db300d91bb806c5ef85696d57861e929076f5b5535",
           "spec_material_hash": "84c14e6d4f7b197670c0d9882c6131c0118c26c7b77811ebf178b8be389e87f2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified post-merge INTERFACES.md against v0.197.0 (c7ab066eb) for Freehand (#2612-#2615, #2591)",
+          "reason": "Re-verified INTERFACES.md against Decapod v0.197.0 projections for Freehand (#2612-#2615, #2591)",
           "reviewed_code_fingerprint": "9effd3ad6876d3ba624f73cd8363c78df2d90139b1f2232cff4ccc65bca3d908",
-          "reviewed_diff_fingerprint": "fdb8bb618017649e29482c170fa1cab9d41311453993e789e16498dbd5abe3fc",
+          "reviewed_diff_fingerprint": "8e06f093afcbb08b79f6a7db300d91bb806c5ef85696d57861e929076f5b5535",
           "spec_material_hash": "b0d654b5bcccc5f7ce0f7695be658554ef61ce1f7f7a307043218a0e952dbdc7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-verified post-merge OPERATIONS.md against v0.197.0 (c7ab066eb) for Freehand (#2612-#2615, #2591)",
+          "reason": "Re-verified OPERATIONS.md against Decapod v0.197.0 projections for Freehand (#2612-#2615, #2591)",
           "reviewed_code_fingerprint": "9effd3ad6876d3ba624f73cd8363c78df2d90139b1f2232cff4ccc65bca3d908",
-          "reviewed_diff_fingerprint": "fdb8bb618017649e29482c170fa1cab9d41311453993e789e16498dbd5abe3fc",
+          "reviewed_diff_fingerprint": "8e06f093afcbb08b79f6a7db300d91bb806c5ef85696d57861e929076f5b5535",
           "spec_material_hash": "48eb8dd0738a2b18aa9e4615fd774d291ee9d077062dad1e00326f685a52ae16"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified post-merge SECURITY.md against v0.197.0 (c7ab066eb) for Freehand (#2612-#2615, #2591)",
+          "reason": "Re-verified SECURITY.md against Decapod v0.197.0 projections for Freehand (#2612-#2615, #2591)",
           "reviewed_code_fingerprint": "9effd3ad6876d3ba624f73cd8363c78df2d90139b1f2232cff4ccc65bca3d908",
-          "reviewed_diff_fingerprint": "fdb8bb618017649e29482c170fa1cab9d41311453993e789e16498dbd5abe3fc",
+          "reviewed_diff_fingerprint": "8e06f093afcbb08b79f6a7db300d91bb806c5ef85696d57861e929076f5b5535",
           "spec_material_hash": "d19741c8942a1ffc8406faaea3df392aa42a7c820a297adb767fa0361a1a958a"
         }
       ],
@@ -1308,7 +1313,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797831453Z"
+      "updated_at": "1797834180Z"
     },
     "trajectory": {
       "active_boundaries": [
