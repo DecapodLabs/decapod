@@ -3670,8 +3670,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e19d7caf7bdf25986b196080faf46a8f4c496aefd03663beb64abd3ffb7ff600`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (368 files)
+- Repository signal fingerprint: `a443a461b5776bf7f2c89f599cc5c33371d7ea6f8fa7fa71c06093f592dc5384`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (369 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -4131,6 +4131,7 @@ All four Wave 6 CLI and RPC entrypoints dispatch through read-only zero-write pa
   - `decapod config upgrade-verify --base <rev> --upstream <rev> --candidate <rev>` / RPC `upgrade.verify` (`decapod.upgrade.verify.v1`): verifies candidate lineage and exact preserved blob/subtree OIDs, modes, and absence.
   - `decapod config upgrade-apply --base <rev> --upstream <rev> --candidate <rev>` / RPC `upgrade.apply` (`decapod.upgrade.apply.v1`): re-checks `HEAD == base`, working-tree cleanliness, and verification invariants before fast-forwarding without resetting local work.
 - **Qualification tests**: `tests/instance_config_upgrade_2601_2602.rs`.
+
 ## Unified Docs Manifest & Clean-Clone Continuity Verification Contracts (#2618, #2619)
 - **Product documentation manifest (`docs/docs.json`, `docs/book/src/SUMMARY.md`, `docs/book/src/workflows/clean-clone-continuity.md`, `#2618`)**:
   - Declarative JSON manifest (`schema_version = "1.0.0"`, `product = "decapod"`, `docs_root = "docs/book/src"`, `route_base = "/docs/decapod/"`) enumerating all 32 book chapters including `workflows/clean-clone-continuity` without duplicating prose or linking to `.decapod/managed/specs`.
