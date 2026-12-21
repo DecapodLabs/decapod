@@ -3667,7 +3667,9 @@ fn source_provenance_2394_traces_immutable_revisions_across_rename_path_reuse_ac
     assert!(!sp_a.target.line_granularity_supported);
     assert!(!sp_a.target.is_current_head);
     assert!(sp_a.applicability.historical_governance_present);
-    assert_eq!(sp_a.applicability.historical_proof_passed, Some(true));
+    // Bare status-only object (`{"status": "passed"}`) is NOT a verified typed ValidationReceipt (#2477).
+    assert!(!sp_a.applicability.historical_proof_receipt_present);
+    assert_eq!(sp_a.applicability.historical_proof_passed, None);
     assert!(sp_a.applicability.superseded_by_current_head);
     assert!(sp_a.applicability.policy_changed_since_revision);
     assert!(!sp_a.applicability.grants_current_readiness);
@@ -3779,6 +3781,23 @@ fn source_provenance_2394_traces_immutable_revisions_across_rename_path_reuse_ac
         sp_c.links
             .iter()
             .any(|l| l.relationship_kind == "revert" && l.is_revert && l.target_id == commit_c)
+    );
+    // #2477: C inherited B's unchanged .decapod/governance.json without a new checkpoint trailer,
+    // so C MUST NOT inherit B's executor, custody_holder, task, or checkpoint as attached to C's edit.
+    let contrib_c = sp_c
+        .links
+        .iter()
+        .find(|l| l.relationship_kind == "revert" && l.target_id == commit_c)
+        .expect("revert contribution C");
+    assert_eq!(contrib_c.roles.executor, None);
+    assert_eq!(contrib_c.roles.custody_holder, None);
+    assert!(
+        !sp_c.links.iter().any(|l| {
+            l.commit_sha.as_deref() == Some(commit_c.as_str())
+                && matches!(l.relationship_kind.as_str(), "task" | "checkpoint")
+                && l.link_class == obs::ProvenanceLinkClass::Explicit
+        }),
+        "C must not inherit B's explicit task/checkpoint solely from unchanged governance.json"
     );
 
     // 4. Deterministic pagination + repeat read stability + CLI & RPC parity.
