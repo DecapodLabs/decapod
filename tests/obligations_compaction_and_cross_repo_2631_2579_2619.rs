@@ -125,7 +125,13 @@ fn enumerate_all_pages(
             break;
         }
     }
-    (open_ids, blocking_reasons, first_next_action, pages, total_bytes)
+    (
+        open_ids,
+        blocking_reasons,
+        first_next_action,
+        pages,
+        total_bytes,
+    )
 }
 
 #[test]
@@ -142,7 +148,14 @@ fn issue_2631_and_2579_repeated_compaction_cold_replacement_overflow_and_stale_a
             Vec::new(),
         ),
         // 2. Forged completion in logs/model (`model_declared_done: true`, no evidence_ref) -> MUST remain open!
-        make_obligation("obl-02-forged-completion", rev, false, None, true, Vec::new()),
+        make_obligation(
+            "obl-02-forged-completion",
+            rev,
+            false,
+            None,
+            true,
+            Vec::new(),
+        ),
         // 3. Failed check -> MUST remain open!
         make_obligation(
             "obl-03-failed-check",
@@ -214,10 +227,17 @@ fn issue_2631_and_2579_repeated_compaction_cold_replacement_overflow_and_stale_a
         // Repeated idempotent read must produce identical open_ids without mutating claims or duplicating obligations!
         let (repeat_ids, _, _, _, _) = enumerate_all_pages(&state, frozen_cap, Vec::new());
         assert_eq!(open_ids, repeat_ids);
-        assert_eq!(open_ids.len(), 9, "1 resolved + 9 unresolved must yield exact 9 open obligations");
+        assert_eq!(
+            open_ids.len(),
+            9,
+            "1 resolved + 9 unresolved must yield exact 9 open obligations"
+        );
         assert!(!open_ids.contains(&"obl-01-resolved".to_string()));
         assert!(open_ids.contains(&"obl-02-forged-completion".to_string()));
-        assert!(pages >= 2, "frozen byte cap must exercise deterministic pagination");
+        assert!(
+            pages >= 2,
+            "frozen byte cap must exercise deterministic pagination"
+        );
 
         // Action admission MUST reject while open obligations remain (0 stale permits!).
         let verdict = admit_obligation_action(
@@ -300,9 +320,24 @@ fn issue_2631_and_2579_repeated_compaction_cold_replacement_overflow_and_stale_a
         },
     );
     assert!(!stale_verdict.admitted);
-    assert!(stale_verdict.denial_reasons.iter().any(|r| r.contains("stale_custody")));
-    assert!(stale_verdict.denial_reasons.iter().any(|r| r.contains("policy_changed")));
-    assert!(stale_verdict.denial_reasons.iter().any(|r| r.contains("branch_moved")));
+    assert!(
+        stale_verdict
+            .denial_reasons
+            .iter()
+            .any(|r| r.contains("stale_custody"))
+    );
+    assert!(
+        stale_verdict
+            .denial_reasons
+            .iter()
+            .any(|r| r.contains("policy_changed"))
+    );
+    assert!(
+        stale_verdict
+            .denial_reasons
+            .iter()
+            .any(|r| r.contains("branch_moved"))
+    );
 
     // Missing mandatory constraints MUST report incomplete_recovery and block dependent action even if 0 open obligations!
     let mut missing_constraints = state.clone();
@@ -340,7 +375,11 @@ fn issue_2619_cross_repo_dual_sha_cold_clone_and_optional_memoria_pairing() {
     fs::create_dir_all(proj_a_orig.join(".decapod/managed/specs")).unwrap();
     fs::create_dir_all(proj_a_orig.join(".decapod/data")).unwrap();
     fs::write(proj_a_orig.join(".gitignore"), ".decapod/data/\n").unwrap();
-    fs::write(proj_a_orig.join(".decapod/data/todo.db"), "LOCAL_SQLITE_NOT_CLONED").unwrap();
+    fs::write(
+        proj_a_orig.join(".decapod/data/todo.db"),
+        "LOCAL_SQLITE_NOT_CLONED",
+    )
+    .unwrap();
     fs::write(
         proj_a_orig.join(".decapod/managed/specs/ARCHITECTURE.md"),
         "# Alpha Architecture\nUse TLS 1.3 strict ALPN.\n",
@@ -359,7 +398,10 @@ fn issue_2619_cross_repo_dual_sha_cold_clone_and_optional_memoria_pairing() {
     )
     .unwrap();
     git_run(&proj_a_orig, &["add", "-A"]);
-    git_run(&proj_a_orig, &["commit", "-q", "-m", "commit A: TLS 1.3 approved"]);
+    git_run(
+        &proj_a_orig,
+        &["commit", "-q", "-m", "commit A: TLS 1.3 approved"],
+    );
     let sha_a = git_run(&proj_a_orig, &["rev-parse", "HEAD"]);
 
     // Project Alpha Commit B: input changed + reversing decision, WITHOUT editing Commit A!
@@ -376,7 +418,10 @@ fn issue_2619_cross_repo_dual_sha_cold_clone_and_optional_memoria_pairing() {
     )
     .unwrap();
     git_run(&proj_a_orig, &["add", "-A"]);
-    git_run(&proj_a_orig, &["commit", "-q", "-m", "commit B: reversing decision"]);
+    git_run(
+        &proj_a_orig,
+        &["commit", "-q", "-m", "commit B: reversing decision"],
+    );
     let sha_b = git_run(&proj_a_orig, &["rev-parse", "HEAD"]);
 
     // Clean clone of Project Alpha (leaves original SQLite & session history completely behind!).
@@ -416,7 +461,11 @@ fn issue_2619_cross_repo_dual_sha_cold_clone_and_optional_memoria_pairing() {
     let sha_ungov = git_run(&proj_ungov, &["rev-parse", "HEAD"]);
 
     // Denied Sibling: contains private secret that MUST NEVER leak!
-    fs::write(denied_sibling.join("SECRET.txt"), "DENIED_SIBLING_SECRET_XYZ\n").unwrap();
+    fs::write(
+        denied_sibling.join("SECRET.txt"),
+        "DENIED_SIBLING_SECRET_XYZ\n",
+    )
+    .unwrap();
     git_run(&denied_sibling, &["add", "-A"]);
     git_run(&denied_sibling, &["commit", "-q", "-m", "denied secret"]);
     let sha_denied = git_run(&denied_sibling, &["rev-parse", "HEAD"]);
@@ -506,9 +555,18 @@ fn issue_2619_cross_repo_dual_sha_cold_clone_and_optional_memoria_pairing() {
     let rep_revoked = recover_across_repos_readonly(&grant_revoked, &queries, &external_hints);
 
     // Identical verified governance decisions across available, unavailable, and revoked Memoria!
-    assert_eq!(rep_with_mem.decapod_verified_records, rep_no_mem.decapod_verified_records);
-    assert_eq!(rep_with_mem.decapod_verified_records, rep_revoked.decapod_verified_records);
-    assert_eq!(rep_with_mem.denied_repo_ids, vec!["denied_sibling".to_string()]);
+    assert_eq!(
+        rep_with_mem.decapod_verified_records,
+        rep_no_mem.decapod_verified_records
+    );
+    assert_eq!(
+        rep_with_mem.decapod_verified_records,
+        rep_revoked.decapod_verified_records
+    );
+    assert_eq!(
+        rep_with_mem.denied_repo_ids,
+        vec!["denied_sibling".to_string()]
+    );
     assert!(!rep_with_mem.home_directory_scanned);
     assert!(!rep_with_mem.private_notes_copied_into_project);
     assert!(!rep_with_mem.worktrees_mutated);
@@ -525,7 +583,10 @@ fn issue_2619_cross_repo_dual_sha_cold_clone_and_optional_memoria_pairing() {
     let rec_beta = &rep_with_mem.decapod_verified_records[2];
     let rec_ungov = &rep_with_mem.decapod_verified_records[3];
     assert!(rec_a.governed && !rec_a.grants_current_permission && !rec_a.sqlite_state_used);
-    assert_eq!(rec_a.proof_status, "historical_evidence_recorded_live_reverification_required");
+    assert_eq!(
+        rec_a.proof_status,
+        "historical_evidence_recorded_live_reverification_required"
+    );
     assert_eq!(rec_b.proof_status, "missing_or_incomplete_proof");
     assert!(rec_beta.governed && rec_beta.repo_id == "beta");
     assert!(!rec_ungov.governed && rec_ungov.proof_status == "ungoverned_no_committed_governance");

@@ -1350,6 +1350,11 @@
       "id": "ckpt-fmt-obligation_ledger-rs",
       "summary": "Format src/decapod/core/obligation_ledger.rs with rustfmt.",
       "input_digest": "sha256:139e401006a91bf7e180f4ace9d3c25e7230f4d3e99b38ca6f430e42641b88fb"
+    },
+    {
+      "id": "ckpt-fmt-obligations_compaction_and_cross_repo_2631_2579_2619-rs",
+      "summary": "Format tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs with rustfmt.",
+      "input_digest": "sha256:093e79c08e1de83a1d9b685c9fa382830cbb25162f2d7ac6ee8ac1d58fd3c6f6"
     }
   ],
   "intents": {
