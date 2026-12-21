@@ -1293,6 +1293,11 @@
       "id": "authored-docs-book-src-SUMMARY-md",
       "summary": "Add/update docs/book/src/SUMMARY.md for #2618 and #2619.",
       "input_digest": "sha256:2f3e835629ab1f63816a7dd6268bccc830bad9592e1843f47a2e46bf98b56e81"
+    },
+    {
+      "id": "authored-docs-book-src-workflows-clean-clone-continuity-md",
+      "summary": "Add/update docs/book/src/workflows/clean-clone-continuity.md for #2618 and #2619.",
+      "input_digest": "sha256:9e3289949598ba566611ec58fb880cdd3cad8a2c4d2f6a0ba0afd6f5dc1e3e7b"
     }
   ],
   "intents": {
