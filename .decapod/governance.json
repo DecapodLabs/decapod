@@ -1191,6 +1191,26 @@
     "base_commit": "1e63cefbb2492e28bb571d11c70f84510ad96783",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:deterministic-repo-signal-spec-hash-2598": {
+      "statement": "repo_signal_fingerprint and spec_input_hash produce identical SHA-256 digests across normal clones, linked worktrees, untracked/ignored workspace artifacts, and LF/CRLF line endings for the same tracked Git tree.",
+      "falsifier": "repo_signal_fingerprint or spec_input_hash diverges between a normal clone and linked worktree on the same commit, or changes when untracked/gitignored files or CRLF/LF line endings differ.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/project_specs.rs",
+        "tests/unit/core/project_specs_tests.rs"
+      ]
+    },
+    "claim:portable-toolchain-symlink-env-2597": {
+      "statement": "installed_file and declared_path safely resolve symlinks outside the checkout to canonical targets while detecting version upgrades, link retargeting, shadowing, and platform-scoped environment changes without altering legacy command_contract_digest when empty.",
+      "falsifier": "Any symlink inside checkout, broken symlink, shadowed PATH executable, concurrent symlink retargeting between select and execute, or platform environment mutation is accepted, or empty PlatformExecution.environment alters command_contract_digest.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/repository_host.rs",
+        "tests/unit/core/repository_profile_tests.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-2597-2598",
@@ -1201,6 +1221,11 @@
       "id": "cp-2597-2598-merge-reconcile",
       "summary": "Reconcile origin/master (#2607), refresh v0.196.4 projections, and re-bind all 4 canonical spec reviews",
       "input_digest": "sha256:fb65d4baa6c08257995562873d308297703bf2d10594feae44b42013489e0b0b"
+    },
+    {
+      "id": "cp-2597-2598-claims",
+      "summary": "Record falsifiable claims for #2597 and #2598 in .decapod/governance.json",
+      "input_digest": "sha256:e8812fe769502cee09030e1b78932fb2db1724897abacb60119ce761070d7381"
     }
   ],
   "intents": {
