@@ -1254,6 +1254,11 @@
       "id": "v0198-decapod-managed--manifest-json",
       "summary": "Refresh v0.198.0 projection for .decapod/managed/.manifest.json (#2618, #2619).",
       "input_digest": "sha256:c85ee6c302ef27a39390f18e64e9971966e7e88fdfab6eb400dae1a558664bdc"
+    },
+    {
+      "id": "v0198-decapod-managed-Dockerfile-decapod",
+      "summary": "Refresh v0.198.0 projection for .decapod/managed/Dockerfile.decapod (#2618, #2619).",
+      "input_digest": "sha256:a4f42de2a8abdc5bf5733d7188f3d6665aafef3f8ab5f8ee51fe9f1c620099fb"
     }
   ],
   "intents": {
