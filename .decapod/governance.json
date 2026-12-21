@@ -1343,6 +1343,11 @@
       "id": "cp-2633-dockerfile",
       "summary": "Refresh v0.198.0 managed Dockerfile pin for #2633",
       "input_digest": "sha256:fd53834e73fc4d2b2dc001f8aa0f77dece983e983bb0f208f04e2dc1279db3dd"
+    },
+    {
+      "id": "cp-2633-manifest",
+      "summary": "Refresh v0.198.0 specs manifest for #2633",
+      "input_digest": "sha256:969f7160e92d76a82c7d0b990a6909797c8476921d342808775a190591694e81"
     }
   ],
   "intents": {
