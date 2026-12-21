@@ -1323,6 +1323,11 @@
       "id": "spec-decapod-managed-specs-INTERFACES-md",
       "summary": "Update authored spec prose in .decapod/managed/specs/INTERFACES.md (#2618, #2619).",
       "input_digest": "sha256:5bed13e55695dad8247c96eeaf65da37c61fa01b154b876d6015c6d0f8c287fb"
+    },
+    {
+      "id": "proj-decapod-managed--manifest-json",
+      "summary": "Refresh v0.198.1 projection in .decapod/managed/.manifest.json (#2618, #2619).",
+      "input_digest": "sha256:b4154a66cafc153c2403df8aa1d57a6cf981e303181d9d17f5ae4a3747bfb7e6"
     }
   ],
   "intents": {
