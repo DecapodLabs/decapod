@@ -618,7 +618,13 @@ fn git_tracked_significant_paths(project_root: &Path) -> Option<Vec<PathBuf>> {
         .env_remove("GIT_DIR")
         .env_remove("GIT_WORK_TREE")
         .env_remove("GIT_INDEX_FILE")
-        .args(["ls-files", "-z", "--cached"])
+        .args([
+            "ls-files",
+            "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
+        ])
         .output()
         .ok()?;
     if !output.status.success() {
@@ -632,7 +638,7 @@ fn git_tracked_significant_paths(project_root: &Path) -> Option<Vec<PathBuf>> {
     if records.is_empty() {
         return None;
     }
-    let mut significant = Vec::new();
+    let mut significant = BTreeMap::new();
     for record in records {
         let Ok(raw_rel) = std::str::from_utf8(record) else {
             continue;
@@ -647,11 +653,10 @@ fn git_tracked_significant_paths(project_root: &Path) -> Option<Vec<PathBuf>> {
         }
         let file_name = posix_rel.rsplit('/').next().unwrap_or(posix_rel.as_str());
         if significant_repo_path(&posix_rel, file_name) {
-            significant.push((posix_rel, full_path));
+            significant.insert(posix_rel, full_path);
         }
     }
-    significant.sort_by(|left, right| left.0.cmp(&right.0));
-    Some(significant.into_iter().map(|(_, path)| path).collect())
+    Some(significant.into_values().collect())
 }
 
 fn collect_significant_repo_paths_fs(

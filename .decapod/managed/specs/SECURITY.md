@@ -3,7 +3,7 @@
 - **Checkout-escape & regular-file enforcement (`src/decapod/core/validation_runtime/repository_host.rs::installed_file`, `declared_path`)**: Symlinks in declared `program`, `toolchain_files`, and `PATH` entries are resolved via `fs::canonicalize` and rejected fail-closed whenever either the declared path or resolved canonical target lies inside `root` or `canonical_root` (`reason=inside_checkout`), dangles (`reason=symlink_target_missing`), or resolves to a non-regular file (`reason=not_regular_file`).
 - **TOCTOU link-retargeting & version-change detection (`AuthorizedRepositoryProof::verify`)**: Canonical executable and `PATH` directory paths are frozen into `Invocation`, and every observed symlink-to-canonical mapping is pinned in `AuthorizedRepositoryProof.verified_symlinks` and re-verified before and after `execute_native`. Retargeting a symlink between selection and launch fails closed with `REPOSITORY_PROOF_SEAL_MISMATCH`, while upgrading a binary behind a stable symlink alters both `invocation_digest` and `toolchain_digest`.
 - **Anti-shadowing & unmeasured-executable exclusion (`declared_path`)**: Empty `PATH` segments (`reason=empty_path_entry`), executables outside the reviewed `installed` closure (`reason=unmeasured_executable`), and distinct canonical executables sharing the same basename across `PATH` directories (`reason=ambiguous_shadowed_executable`) fail closed, while benign directory aliases (e.g. Linux `/bin -> /usr/bin`) deduplicate to one canonical directory.
-- **Tracked-tree signal integrity (`src/decapod/core/project_specs.rs::git_tracked_significant_paths`, `repo_signal_fingerprint_with_io`)**: Verifies `git rev-parse --show-toplevel` canonically matches `project_root` before reading `git ls-files -z --cached`, excluding untracked/ignored noise while preserving `BoundedEpochInput` `O_NOFOLLOW` and byte/file limits during bounded epoch capture.
+- **Tracked-tree signal integrity (`src/decapod/core/project_specs.rs::git_tracked_significant_paths`, `repo_signal_fingerprint_with_io`)**: Verifies `git rev-parse --show-toplevel` canonically matches `project_root` before reading `git ls-files -z --cached --others --exclude-standard`, excluding `.gitignore`d noise and worktree `.git` variance while binding unignored source edits and preserving `BoundedEpochInput` `O_NOFOLLOW` and byte/file limits during bounded epoch capture.
 
 ## Per-Commit Provenance Qualification and Zero-Elevation Signed Observation Boundaries (#2477, #2606)
 
@@ -2009,7 +2009,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e0380cf4a500c846344dccbd06cf1a6baf572d31d2d4bddc47001aece009e5b6`
+- Repository signal fingerprint: `bc38b8279a0b9abc01425b3e9a5bc0a7c6c182f6086e94e42424c7ad300ecf9e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (366 files), `tests/` (360 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

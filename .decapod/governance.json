@@ -1231,6 +1231,11 @@
       "id": "cp-2597-2598-clippy-and-reviews",
       "summary": "Factor VerifiedSymlinkMap/VerifiedSymlinksByCheck for clippy::type_complexity and re-bind all 4 canonical spec reviews",
       "input_digest": "sha256:3bb905a6eb1e4a2fc45f654d832a9ec1ff06b8a4b8e4d3fe7e3222d912174ea6"
+    },
+    {
+      "id": "cp-2598-exclude-standard",
+      "summary": "Use git ls-files --cached --others --exclude-standard so repo_signal_fingerprint excludes gitignored/worktree noise while still binding unignored source edits",
+      "input_digest": "sha256:b90ffdf6fa8d11f6c5d5c4e3da1121bf71bf9a397bb0094ec1ad9c0c87c187e4"
     }
   ],
   "intents": {
@@ -1274,34 +1279,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bound to final #2597/#2598 code after clippy type alias cleanup",
-          "reviewed_code_fingerprint": "e0380cf4a500c846344dccbd06cf1a6baf572d31d2d4bddc47001aece009e5b6",
-          "reviewed_diff_fingerprint": "72cebdb15dcc969496c4f524829300f8b181eef2784fad8b73b9e7122c6a9354",
-          "spec_material_hash": "3abbe323101ec163b024b3751a9a656ce02c6c17196f31ae90346b5008eb4b42"
+          "reason": "Updated #2598 spec for git ls-files --cached --others --exclude-standard preserving unignored source binding",
+          "reviewed_code_fingerprint": "bc38b8279a0b9abc01425b3e9a5bc0a7c6c182f6086e94e42424c7ad300ecf9e",
+          "reviewed_diff_fingerprint": "5b857074b66b985ee2fb38c9fca691896e22946ae3cc815812fe032851e3e1c8",
+          "spec_material_hash": "b681ab9de0bc753d5fa102152c08a8c3eb0181ee4f234d30e46f61f0d0275ac4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound to final #2597/#2598 code after clippy type alias cleanup",
-          "reviewed_code_fingerprint": "e0380cf4a500c846344dccbd06cf1a6baf572d31d2d4bddc47001aece009e5b6",
-          "reviewed_diff_fingerprint": "72cebdb15dcc969496c4f524829300f8b181eef2784fad8b73b9e7122c6a9354",
+          "reason": "Re-bound after #2598 git ls-files --exclude-standard refinement",
+          "reviewed_code_fingerprint": "bc38b8279a0b9abc01425b3e9a5bc0a7c6c182f6086e94e42424c7ad300ecf9e",
+          "reviewed_diff_fingerprint": "5b857074b66b985ee2fb38c9fca691896e22946ae3cc815812fe032851e3e1c8",
           "spec_material_hash": "69af4e4aeef831cd52a53a6531a4d93d45c8377d40fae6a5453d8d2ee7f2bd7d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bound to final #2597/#2598 code after clippy type alias cleanup",
-          "reviewed_code_fingerprint": "e0380cf4a500c846344dccbd06cf1a6baf572d31d2d4bddc47001aece009e5b6",
-          "reviewed_diff_fingerprint": "72cebdb15dcc969496c4f524829300f8b181eef2784fad8b73b9e7122c6a9354",
+          "reason": "Re-bound after #2598 git ls-files --exclude-standard refinement",
+          "reviewed_code_fingerprint": "bc38b8279a0b9abc01425b3e9a5bc0a7c6c182f6086e94e42424c7ad300ecf9e",
+          "reviewed_diff_fingerprint": "5b857074b66b985ee2fb38c9fca691896e22946ae3cc815812fe032851e3e1c8",
           "spec_material_hash": "a09be4a7f0aca659623ffe8ec74880ad11594d889f3b9ebd367de6929e85e170"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bound to final #2597/#2598 code after clippy type alias cleanup",
-          "reviewed_code_fingerprint": "e0380cf4a500c846344dccbd06cf1a6baf572d31d2d4bddc47001aece009e5b6",
-          "reviewed_diff_fingerprint": "72cebdb15dcc969496c4f524829300f8b181eef2784fad8b73b9e7122c6a9354",
-          "spec_material_hash": "2da57f6e37aaa4fde1aeba68a9963f1eeaebec78931e933733594f632a042170"
+          "reason": "Updated #2598 security boundary for git ls-files --cached --others --exclude-standard",
+          "reviewed_code_fingerprint": "bc38b8279a0b9abc01425b3e9a5bc0a7c6c182f6086e94e42424c7ad300ecf9e",
+          "reviewed_diff_fingerprint": "5b857074b66b985ee2fb38c9fca691896e22946ae3cc815812fe032851e3e1c8",
+          "spec_material_hash": "2b5f81d11ea036c753a12dae86e5b9db721f32aadee1fdd2b8b7d1456c624de7"
         }
       ],
       "state": "DRAFT",
@@ -1312,7 +1317,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797819481Z"
+      "updated_at": "1797821273Z"
     },
     "trajectory": {
       "active_boundaries": [

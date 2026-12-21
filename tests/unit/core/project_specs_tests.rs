@@ -717,7 +717,7 @@ fn repo_signal_fingerprint_and_spec_input_hash_are_deterministic_across_worktree
     fs::create_dir_all(main_repo.join(".decapod/managed/specs")).unwrap();
     fs::create_dir_all(main_repo.join(".decapod/workspaces")).unwrap();
 
-    fs::write(main_repo.join(".gitignore"), "build/\n*.tmp.rs\n").unwrap();
+    fs::write(main_repo.join(".gitignore"), "build/\ndist/\n*.tmp.rs\n").unwrap();
     fs::write(
         main_repo.join("Cargo.toml"),
         "[package]\nname = \"determinism\"\nversion = \"0.1.0\"\n",
@@ -775,14 +775,15 @@ fn repo_signal_fingerprint_and_spec_input_hash_are_deterministic_across_worktree
     assert!(normal_clone.join(".git").is_dir());
     assert!(worktree_dir.join(".git").is_file());
 
-    // Plant untracked and gitignored implementation-looking files in both checkouts.
+    // Plant gitignored build/output implementation-looking files in both checkouts.
     fs::create_dir_all(worktree_dir.join("build")).unwrap();
+    fs::create_dir_all(worktree_dir.join("dist")).unwrap();
     fs::write(
         worktree_dir.join("build/generated.ts"),
         "export const x = 1;\n",
     )
     .unwrap();
-    fs::write(worktree_dir.join("src/untracked.rs"), "pub fn noise() {}\n").unwrap();
+    fs::write(worktree_dir.join("dist/bundle.js"), "console.log(1);\n").unwrap();
     fs::write(normal_clone.join("scratch.tmp.rs"), "fn ignored() {}\n").unwrap();
 
     let fp_clone = repo_signal_fingerprint(&normal_clone).unwrap();

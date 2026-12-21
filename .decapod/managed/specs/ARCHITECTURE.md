@@ -6,7 +6,7 @@
 - **Platform-scoped `environment` (`src/decapod/core/repository_profile.rs`)**:
   - Extends `PlatformExecution` with optional `environment: BTreeMap<String, String>` (`#[serde(default, skip_serializing_if = "BTreeMap::is_empty")]`) and adds `RepositoryExecution::resolve_environment_for_platform` to merge platform-scoped entries over top-level `RepositoryExecution::environment`. Empty platform `environment` maps are omitted during serialization so existing `command_contract_digest` values remain byte-identical; non-empty maps participate in `command_contract_digest`, `preserve_accepted_monotonic`, and verifier-closure reference checks.
 - **Cross-platform `repo_signal_fingerprint` & `spec_input_hash` determinism (`src/decapod/core/project_specs.rs`)**:
-  - `git_tracked_significant_paths` enumerates significant files strictly from `git ls-files -z --cached` when `project_root` is a Git checkout root (normal clone or linked worktree), eliminating `.git`-file, untracked-file, `.gitignore`d build-output, and path-separator variance while falling back deterministically to `collect_significant_repo_paths_fs` with POSIX `/` normalization when outside Git or on an empty index. Both `hash_repo_signal` and `spec_input_hash` normalize `\r\n`/`\r` line endings before SHA-256 hashing, and `repo_signal_fingerprint_with_io` shares the same Git-tracked enumeration while retaining `RepoSignalIo` bounds.
+  - `git_tracked_significant_paths` enumerates significant files via `git ls-files -z --cached --others --exclude-standard` when `project_root` is a Git checkout root (normal clone or linked worktree), eliminating `.git`-file, `.gitignore`d build-output, and path-separator variance while continuing to bind unignored source edits and falling back deterministically to `collect_significant_repo_paths_fs` with POSIX `/` normalization when outside Git or on an empty index. Both `hash_repo_signal` and `spec_input_hash` normalize `\r\n`/`\r` line endings before SHA-256 hashing, and `repo_signal_fingerprint_with_io` shares the same Git enumeration while retaining `RepoSignalIo` bounds.
 
 ## Git-Backed Governance History Replay, Canonical Source Provenance, and Offline Portable Signed Observation Adapter (#2477, #2606)
 
@@ -2849,7 +2849,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e0380cf4a500c846344dccbd06cf1a6baf572d31d2d4bddc47001aece009e5b6`
+- Repository signal fingerprint: `bc38b8279a0b9abc01425b3e9a5bc0a7c6c182f6086e94e42424c7ad300ecf9e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (366 files), `tests/` (360 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
