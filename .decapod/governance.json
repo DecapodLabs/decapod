@@ -1237,6 +1237,11 @@
       "id": "cp-merge-pr-2621",
       "summary": "Merged origin/master (#2621, b74caf68c) preserving pushed_work_recovery and Freehand modules/specs",
       "input_digest": "sha256:22715babc47ebe52196c6ed60d922d9c3bcec67067c757f28b53b80c64891748"
+    },
+    {
+      "id": "cp-spec-reviews-pr-2621",
+      "summary": "Bound all 4 canonical spec reviews after origin/master (#2621) merge",
+      "input_digest": "sha256:e251732c18057abde19652e4947e3c2fa5020af71d906242acd4bc57769feb23"
     }
   ],
   "intents": {
@@ -1280,34 +1285,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified ARCHITECTURE.md against Decapod v0.197.0 projections for Freehand (#2612-#2615, #2591)",
-          "reviewed_code_fingerprint": "9effd3ad6876d3ba624f73cd8363c78df2d90139b1f2232cff4ccc65bca3d908",
-          "reviewed_diff_fingerprint": "8e06f093afcbb08b79f6a7db300d91bb806c5ef85696d57861e929076f5b5535",
-          "spec_material_hash": "84c14e6d4f7b197670c0d9882c6131c0118c26c7b77811ebf178b8be389e87f2"
+          "reason": "Re-verified post-merge ARCHITECTURE.md retaining both #2621 (#2611/#2616) and Freehand (#2612-#2615, #2591) sections",
+          "reviewed_code_fingerprint": "cdfbe01c7c6ffb828e98b6c04447a04f7ab02b8679f6892ae4f349627c9e1036",
+          "reviewed_diff_fingerprint": "a215920a7093303d20f9bbf6b1a1e1955f5280ef9416905134069fe9eb810e72",
+          "spec_material_hash": "1671dd7f18cb6b23a0682ba0c1069c9b25f1471266ac745570e81034195c0a3c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified INTERFACES.md against Decapod v0.197.0 projections for Freehand (#2612-#2615, #2591)",
-          "reviewed_code_fingerprint": "9effd3ad6876d3ba624f73cd8363c78df2d90139b1f2232cff4ccc65bca3d908",
-          "reviewed_diff_fingerprint": "8e06f093afcbb08b79f6a7db300d91bb806c5ef85696d57861e929076f5b5535",
-          "spec_material_hash": "b0d654b5bcccc5f7ce0f7695be658554ef61ce1f7f7a307043218a0e952dbdc7"
+          "reason": "Re-verified post-merge INTERFACES.md retaining both #2621 (#2611/#2616) and Freehand (#2612-#2615, #2591) contracts",
+          "reviewed_code_fingerprint": "cdfbe01c7c6ffb828e98b6c04447a04f7ab02b8679f6892ae4f349627c9e1036",
+          "reviewed_diff_fingerprint": "a215920a7093303d20f9bbf6b1a1e1955f5280ef9416905134069fe9eb810e72",
+          "spec_material_hash": "cb022958d5ab08907d36a5890c2410ed6cc571d423c6cd1bda0059a9324b01e8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-verified OPERATIONS.md against Decapod v0.197.0 projections for Freehand (#2612-#2615, #2591)",
-          "reviewed_code_fingerprint": "9effd3ad6876d3ba624f73cd8363c78df2d90139b1f2232cff4ccc65bca3d908",
-          "reviewed_diff_fingerprint": "8e06f093afcbb08b79f6a7db300d91bb806c5ef85696d57861e929076f5b5535",
-          "spec_material_hash": "48eb8dd0738a2b18aa9e4615fd774d291ee9d077062dad1e00326f685a52ae16"
+          "reason": "Re-verified post-merge OPERATIONS.md retaining both #2621 (#2611/#2616) and Freehand (#2612-#2615, #2591) operations",
+          "reviewed_code_fingerprint": "cdfbe01c7c6ffb828e98b6c04447a04f7ab02b8679f6892ae4f349627c9e1036",
+          "reviewed_diff_fingerprint": "a215920a7093303d20f9bbf6b1a1e1955f5280ef9416905134069fe9eb810e72",
+          "spec_material_hash": "ff72f21aa31a5a2d1fedda74d3fec582e2a3f95ccb0d0b3c286b4b19f0b61ad7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified SECURITY.md against Decapod v0.197.0 projections for Freehand (#2612-#2615, #2591)",
-          "reviewed_code_fingerprint": "9effd3ad6876d3ba624f73cd8363c78df2d90139b1f2232cff4ccc65bca3d908",
-          "reviewed_diff_fingerprint": "8e06f093afcbb08b79f6a7db300d91bb806c5ef85696d57861e929076f5b5535",
-          "spec_material_hash": "d19741c8942a1ffc8406faaea3df392aa42a7c820a297adb767fa0361a1a958a"
+          "reason": "Re-verified post-merge SECURITY.md retaining both #2621 (#2611/#2616) and Freehand (#2612-#2615, #2591) boundaries",
+          "reviewed_code_fingerprint": "cdfbe01c7c6ffb828e98b6c04447a04f7ab02b8679f6892ae4f349627c9e1036",
+          "reviewed_diff_fingerprint": "a215920a7093303d20f9bbf6b1a1e1955f5280ef9416905134069fe9eb810e72",
+          "spec_material_hash": "ca4944c4846867b6f64d8aab73f9ae2c8f2eb725813d4f2cf53a1f558266d0bb"
         }
       ],
       "state": "DRAFT",
@@ -1318,7 +1323,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797834180Z"
+      "updated_at": "1797838319Z"
     },
     "trajectory": {
       "active_boundaries": [
