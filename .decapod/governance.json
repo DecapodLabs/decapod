@@ -1459,6 +1459,11 @@
       "id": "v01981-decapod-managed-specs-SECURITY-md",
       "summary": "Refresh v0.198.1 projection for .decapod/managed/specs/SECURITY.md (#2618, #2619).",
       "input_digest": "sha256:b1be0f19cdd3aee63ef2e348496a75fa0e386599c32f03710f756d0090a731af"
+    },
+    {
+      "id": "v01981-decapod-managed-specs-SEMANTICS-md",
+      "summary": "Refresh v0.198.1 projection for .decapod/managed/specs/SEMANTICS.md (#2618, #2619).",
+      "input_digest": "sha256:26b1b3db831597a4433f16d023a32df4bceb043d8c6400415df1c1262a1435c4"
     }
   ],
   "intents": {
