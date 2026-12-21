@@ -1314,6 +1314,11 @@
       "id": "bind-spec-reviews-fmt",
       "summary": "Re-bind canonical spec reviews after rustfmt on tests/replacement_agent_continuity_2619.rs.",
       "input_digest": "sha256:15e420c6b1fe318c00c6169be50add3d8627b45f81b38b46f6d8edef5780b3db"
+    },
+    {
+      "id": "refresh-fmt-decapod-managed--manifest-json",
+      "summary": "Refresh codebase attestation fingerprint in .decapod/managed/.manifest.json after rustfmt (#2618, #2619).",
+      "input_digest": "sha256:a843e77626c3479fe907bad25d7bf30fc1733c0761fb45010024fd2e8ea61e09"
     }
   ],
   "intents": {
