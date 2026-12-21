@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "0373797c028350bafe7a51ff98a2c50c22f14db7",
+    "accepted_commit": "daa9f281608b9e6e28a3657b0cb3b9e2aa2d32ba",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1261,185 +1261,37 @@
     }
   },
   "change": {
-    "id": "change_01MACGWJGDXY7935G91DY3YPZJ",
-    "base_commit": "0373797c028350bafe7a51ff98a2c50c22f14db7",
+    "id": "change_01MAD5T30AP9NPFGCKJH1BDMQZ",
+    "base_commit": "daa9f281608b9e6e28a3657b0cb3b9e2aa2d32ba",
     "target_base": "origin/master"
   },
   "claims": {
-    "decapod-docs-manifest-2618": {
-      "statement": "Decapod repository owns docs/docs.json mapping /docs/decapod/ portal pages without linking to .decapod/managed/specs, and .decapod/managed/specs/INTERFACES.md documents the manifest contract.",
-      "falsifier": "docs/docs.json fails JSON schema validation, references nonexistent markdown sources or .decapod/managed/specs, or pre-build-validate.sh fails.",
+    "claim_2618_docs_manifest": {
+      "statement": "docs/docs.json exposes all 32 docs/book/src pages including workflows/clean-clone-continuity.md with zero .decapod/managed/specs links and optional Memoria quickstart cross-link.",
+      "falsifier": "Missing docs/docs.json page, broken link, or .decapod/managed/specs reference.",
       "status": "supported",
       "proof_refs": [
-        ".decapod/managed/specs/INTERFACES.md",
-        "docs/docs.json"
+        "tests/replacement_agent_continuity_2619.rs"
+      ]
+    },
+    "claim_2619_clean_clone_continuity": {
+      "statement": "tests/replacement_agent_continuity_2619.rs proves clean-clone SHA-1 vs SHA-2 vs ungoverned recovery, denied-sibling & MemoriaRepoStore isolation, adversarial revocation/conflict handling, and zero worktree mutation.",
+      "falsifier": "Any failure in cargo test --test replacement_agent_continuity_2619.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/replacement_agent_continuity_2619.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_decapod_2618_01",
-      "summary": "Update .decapod/managed/.manifest.json for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:c21d5fdaaa975c5e3e08b43a55f555d307e224c89e528575c1d6cfaa828c05ae"
-    },
-    {
-      "id": "chk_decapod_2618_02",
-      "summary": "Update .decapod/managed/Dockerfile.decapod for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:4babd210584ca1c1d8c841cbdf72e5e2ab4c9260d236d62473501c1d364182d5"
-    },
-    {
-      "id": "chk_decapod_2618_03",
-      "summary": "Update .decapod/managed/specs/ARCHITECTURE.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:4c1a1eb1ba94542d987ef33d4c633c9aa5aa57c65c05d7c131298cd2fd335cf5"
-    },
-    {
-      "id": "chk_decapod_2618_04",
-      "summary": "Update .decapod/managed/specs/INTENT.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:c1f233d51e46ddb7545fad0ecd3ddb176f0e573874300bc8ac4cce18680b9324"
-    },
-    {
-      "id": "chk_decapod_2618_05",
-      "summary": "Update .decapod/managed/specs/INTERFACES.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:505216d69010be1eba6496057718ac90981df29d7cc5b463a5961f2e73bdc18a"
-    },
-    {
-      "id": "chk_decapod_2618_06",
-      "summary": "Update .decapod/managed/specs/OPERATIONS.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:472d951f00ab38c99f5a109014b0e427f4d38c005129b271c4e582be39506e67"
-    },
-    {
-      "id": "chk_decapod_2618_07",
-      "summary": "Update .decapod/managed/specs/README.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:c4853e84c18bde6d056b419680aab9f7ecdb833a3ce26bd7cf25aba753965f29"
-    },
-    {
-      "id": "chk_decapod_2618_08",
-      "summary": "Update .decapod/managed/specs/SECURITY.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:cc9644ed40bdcaf504b1c5a86ef317f2ff757ff7b4c2ddae11a71cdcbbd07580"
-    },
-    {
-      "id": "chk_decapod_2618_09",
-      "summary": "Update .decapod/managed/specs/SEMANTICS.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:0e4defd0024f486d5f4989af6590bfa9f636deb3d944afb6da2e99ca1529e615"
-    },
-    {
-      "id": "chk_decapod_2618_10",
-      "summary": "Update .decapod/managed/specs/VALIDATION.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:435488014708631b1b34e47076edef0dc1a5d3b07e297964602628e49c12b912"
-    },
-    {
-      "id": "chk_decapod_2618_11",
-      "summary": "Update AGENTS.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:bf6b525648bb672e49e921e476a0f4c572bc86ac5f15726026eaf5a86406af2f"
-    },
-    {
-      "id": "chk_decapod_2618_12",
-      "summary": "Update CLAUDE.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:bd3eb24f90a10ebd5f1d6751340885c79fb2ab4d8b1223baa32f8fe34a9df1c8"
-    },
-    {
-      "id": "chk_decapod_2618_13",
-      "summary": "Update CODEX.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:81ee4b10ddbb7f925e2c5ae569b6ec220fb81c2b1b5ce5730248d625fb2e02ce"
-    },
-    {
-      "id": "chk_decapod_2618_14",
-      "summary": "Update GEMINI.md for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:544df3b812b30c6ee52cff2a342f0e23c8d8e6f5911cbccb4f81200fc293e5e0"
-    },
-    {
-      "id": "chk_decapod_2618_15",
-      "summary": "Update docs/docs.json for Decapod docs/docs.json unified portal manifest (#2618)",
-      "input_digest": "sha256:1596fcf7a2c1fcc369d1cf5f32cc7e7d961180523397369af1225e54743f5a0d"
-    },
-    {
-      "id": "cp-16-governance-claim",
-      "summary": "Record falsifiable PR claim in .decapod/governance.json for #2618",
-      "input_digest": "sha256:57ca33341a5cbe1087c9da9f9f783e9c1f7eac7bca911bd5c22788896f87b5df"
-    },
-    {
-      "id": "cp-17-merge-origin-master-2635",
-      "summary": "Merge origin/master (#2635) and reconcile living specs for #2618",
-      "input_digest": "sha256:cd7718ce166a3380d22f52b85558637a92107f5f53a66be109b13c6458cd9ad0"
-    },
-    {
-      "id": "cp-18-refresh-manifest-2635",
-      "summary": "Refresh .decapod/managed/.manifest.json after merging origin/master (#2635) for #2618",
-      "input_digest": "sha256:29b6dd1c52257d9015f9ee5bcb9c64a6edfd43db16246f9839dd67ac83d0c4b4"
-    },
-    {
-      "id": "cp-19-bind-spec-reviews-2635",
-      "summary": "Bind canonical spec reviews after merging origin/master (#2635) for #2618",
-      "input_digest": "sha256:a3b24e34c39f0a4f707b8aa833bf42529479d4c70142cafed9731654a1f56e45"
-    },
-    {
-      "id": "cp-20-merge-origin-master-v01981",
-      "summary": "Merge origin/master (v0.198.1, #2639) into #2634",
-      "input_digest": "sha256:1ab34510ec9abe48cd335e2d5123c6287f0adab916c3d065502f31bf44049bb3"
-    },
-    {
-      "id": "cp-21-v01981-decapod-managed--manifest-json",
-      "summary": "Refresh attestation in .decapod/managed/.manifest.json after merging v0.198.1 (#2639) for #2618",
-      "input_digest": "sha256:0da19a0de71a98eb15569beca42617354efab783ff2afe625ad0fb0e9a0cf615"
-    },
-    {
-      "id": "cp-22-v01981-decapod-managed-specs-ARCHITECTURE-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/ARCHITECTURE.md after merging v0.198.1 (#2639) for #2618",
-      "input_digest": "sha256:62e8777553af8ffbc324b070cca390240d09c64fdcc26d947b009c2db04047c1"
-    },
-    {
-      "id": "cp-23-v01981-decapod-managed-specs-INTENT-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/INTENT.md after merging v0.198.1 (#2639) for #2618",
-      "input_digest": "sha256:264f8fa6f73fedd35a4c7346fd9b3891967edbfac9675a361e8221b444c8fd81"
-    },
-    {
-      "id": "cp-24-v01981-decapod-managed-specs-INTERFACES-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/INTERFACES.md after merging v0.198.1 (#2639) for #2618",
-      "input_digest": "sha256:80dc20c538f1d2d57ff9ff06cc09d3a2f922287decba7859946127cf8d1dea31"
-    },
-    {
-      "id": "cp-25-v01981-decapod-managed-specs-OPERATIONS-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/OPERATIONS.md after merging v0.198.1 (#2639) for #2618",
-      "input_digest": "sha256:dc2c5f14b22c8efb1ad2cd414ab9d453120c61df3669582a7372515b6919ef16"
-    },
-    {
-      "id": "cp-26-v01981-decapod-managed-specs-README-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/README.md after merging v0.198.1 (#2639) for #2618",
-      "input_digest": "sha256:013f55f178dafe926517af036d48a52e3d699ffed27005384c731692e85fbbf8"
-    },
-    {
-      "id": "cp-27-v01981-decapod-managed-specs-SECURITY-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/SECURITY.md after merging v0.198.1 (#2639) for #2618",
-      "input_digest": "sha256:4ee600025aa8f9a7e101929a133591534c229810ceb848aeddd071ae9b51dfad"
-    },
-    {
-      "id": "cp-28-v01981-decapod-managed-specs-SEMANTICS-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/SEMANTICS.md after merging v0.198.1 (#2639) for #2618",
-      "input_digest": "sha256:b9ee647f4e4d32af348ac497c1d6bc3eda3cbd8f7b877656f9bf9def4c88ca63"
-    },
-    {
-      "id": "cp-29-v01981-decapod-managed-specs-VALIDATION-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/VALIDATION.md after merging v0.198.1 (#2639) for #2618",
-      "input_digest": "sha256:6755450abb0c4a98602a3395178ae3545903f6d08fa836b3c750f9e35c0679a8"
-    },
-    {
-      "id": "cp-30-bind-spec-reviews-v01981",
-      "summary": "Bind canonical spec reviews after merging v0.198.1 (#2639) for #2618",
-      "input_digest": "sha256:f44b34487a87f357a1a6cad3fe55f0d8006a8f7d8993c90c9997498ef0e17173"
-    },
-    {
-      "id": "cp-31-v01981-dockerfile",
-      "summary": "Align .decapod/managed/Dockerfile.decapod pin to v0.198.1 (#2618)",
-      "input_digest": "sha256:13b85521ed70498b1ea3d3b44a7e76ebdc9fe371ba38b776e9776fc42a204dc1"
-    },
-    {
-      "id": "cp-32-v01981-manifest",
-      "summary": "Align .decapod/managed/.manifest.json release metadata to v0.198.1 (#2618)",
-      "input_digest": "sha256:5b9bcc4e6f1efbc35ccfebc2880228a0c377970798e953530667d427fcf8bfcf"
+      "id": "authored-docs-docs-json",
+      "summary": "Add/update docs/docs.json for #2618 and #2619.",
+      "input_digest": "sha256:a3d768e4793d2c7a76343264182da941d2582222a53da9a3bf0d44dcca19acfa"
     }
   ],
   "intents": {
-    "intent:change_01MACGWJGDXY7935G91DY3YPZJ": {
+    "intent:change_01MAD5T30AP9NPFGCKJH1BDMQZ": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1449,7 +1301,7 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MACGWJGDXY7935G91DY3YPZJ",
+      "id": "intent:change_01MAD5T30AP9NPFGCKJH1BDMQZ",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
@@ -1469,74 +1321,40 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Expose product-oriented Decapod docs manifest (#2618)",
+      "intent": "Add clean-clone continuity walkthrough to docs/book/src and docs/docs.json (#2618) backed by reproducible multi-repo/multi-SHA verification harness (#2619).",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "cargo test --test replacement_agent_continuity_2619"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed attestation after v0.198.1 (#2639); adding docs/docs.json does not change Decapod architecture.",
-          "reviewed_code_fingerprint": "c8a2c945395b9e3d6e2889c41020750e38f822e845df99cb5773735e56b6ed61",
-          "reviewed_diff_fingerprint": "f2d798ddc24d8f93e58049b773bf3df7759b454b5aca99514f0c9e3f7e97ec7e",
-          "spec_material_hash": "1f7a6ff209492f474898df6106530a939c1f2088a3e6145a57d7aab6f7e06313"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refreshed attestation after v0.198.1 (#2639) while preserving the #2618 docs/docs.json portal manifest contract.",
-          "reviewed_code_fingerprint": "c8a2c945395b9e3d6e2889c41020750e38f822e845df99cb5773735e56b6ed61",
-          "reviewed_diff_fingerprint": "f2d798ddc24d8f93e58049b773bf3df7759b454b5aca99514f0c9e3f7e97ec7e",
-          "spec_material_hash": "f0cc82bf06364ba1e7ac42c63f76471b244f6f3c9a1081734fa4874a8743007e"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Refreshed attestation after v0.198.1 (#2639); adding docs/docs.json introduces no runtime operational change.",
-          "reviewed_code_fingerprint": "c8a2c945395b9e3d6e2889c41020750e38f822e845df99cb5773735e56b6ed61",
-          "reviewed_diff_fingerprint": "f2d798ddc24d8f93e58049b773bf3df7759b454b5aca99514f0c9e3f7e97ec7e",
-          "spec_material_hash": "ed942b748823a19bd9eaf50c1839284265dcc90ad116f6ba0aa4b93802ef50e2"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Refreshed attestation after v0.198.1 (#2639); adding docs/docs.json does not weaken security invariants.",
-          "reviewed_code_fingerprint": "c8a2c945395b9e3d6e2889c41020750e38f822e845df99cb5773735e56b6ed61",
-          "reviewed_diff_fingerprint": "f2d798ddc24d8f93e58049b773bf3df7759b454b5aca99514f0c9e3f7e97ec7e",
-          "spec_material_hash": "b91c6df7570f507315c49fb52d52ebf2cdda7d869b64f70c65822283acda094e"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Expose product-oriented Decapod docs manifest (#2618)",
+      "title": "Decapod #2618 clean-clone continuity docs and #2619 replacement-agent verification",
       "todo_ids": [
         "docs_01mabapzf7dhzmnv"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797874196Z"
+      "updated_at": "1797886172Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:b8afc04ab4ced43e22429defc99b4a52891b9046be521105fc7b9d43507ad63a",
+      "artifact_hash": "sha256:6f81654ec609bf900ab9bc4fd1e9aa1eac92c591caa8509c67e387fb66e885bb",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MACGWJGDXY7935G91DY3YPZJ",
+            "intent_id": "intent:change_01MAD5T30AP9NPFGCKJH1BDMQZ",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MACGWJGDXY7935G91DY3YPZJ",
+            "intent_id": "intent:change_01MAD5T30AP9NPFGCKJH1BDMQZ",
             "kind": "refined",
             "sequence": 3
           }
@@ -1550,7 +1368,7 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01MACGWJGDXY7935G91DY3YPZJ",
+      "intent_id": "intent:change_01MAD5T30AP9NPFGCKJH1BDMQZ",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1558,7 +1376,7 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MACGWJNJVYFJKAR8FMMMJZ02",
+      "run_id": "branch_01MAD5T351MVXTB7TS8NB4PGB4",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
       "task_id": "docs_01mabapzf7dhzmnv",
