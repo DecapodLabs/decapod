@@ -1,3 +1,4 @@
+pub mod ambient_learning;
 pub mod aptitude;
 pub mod archive;
 pub mod container;
@@ -14,8 +15,10 @@ pub mod health;
 pub mod heartbeat;
 pub mod internalize;
 pub mod knowledge;
+pub mod knowledge_outcome;
 pub mod lcm;
 pub mod map_ops;
+pub mod memoria_bridge;
 pub mod policy;
 pub mod primitives;
 pub mod reflex;

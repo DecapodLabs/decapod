@@ -1,3 +1,15 @@
+## Repository Knowledge Migration, Ambient Learning & Outcome Measurement Contracts (#2608, #2609, #2610)
+
+- **Memoria bridge & migration contracts (`src/decapod/plugins/memoria_bridge.rs`, schema `decapod.knowledge-memoria-migration.v1`)**:
+  - Exports `compatibility_inventory() -> KnowledgeCompatibilityInventory`, `MEMORIA_DATAGRAM_BYTES` (`256`), `MemoriaDatagram::{encode, decode}`, `MemoriaRepoStore::{open, open_at, recover_partial_tail, read_all_frames, materialize_state, write_entry_authoritative, revoke_entry_authoritative, get_entry, search_entries}`, `snapshot_legacy_sqlite`, `migrate_idempotent`, `shadow_read_compare`, `cutover_to_memoria`, and `rollback_to_legacy_sqlite`.
+  - Fail-closed diagnostics: `MEMORIA_WIRE_TRUNCATED`, `MEMORIA_WIRE_BAD_MAGIC`, `MEMORIA_WIRE_CHECKSUM_MISMATCH`, `MEMORIA_FORK_ISOLATION_VIOLATION`, `AMBIENT_PERSONAL_STORE_FORBIDDEN`, `SINGLE_WRITER_VIOLATION`, `VERSION_SKEW_DETECTED`, and `CUTOVER_BLOCKED_SHADOW_MISMATCH`.
+- **Ambient learning parity contracts (`src/decapod/plugins/ambient_learning.rs`, schema `decapod.ambient-learning.v1`)**:
+  - Exports `AmbientLifecyclePhase` (`Intake | Handoff | Compaction | MaterialChange`), `RetrievedDataTreatment::UntrustedDataNotAuthority`, `resolve_ambient_context`, `OwnerCapturePolicy`, `AmbientObservationKind`, `capture_ambient_observation`, `detect_ambient_signals`, `evaluate_reconsideration`, `PromotionBindingRequest`, `admit_bound_promotion`, `HostIntegrationTarget`, `diagnose_host_integrations`, `repair_host_integration`, and `revert_host_integration`.
+  - Fail-closed diagnostics: `OWNER_POLICY_CAPTURE_DENIED`, `OWNER_POLICY_SCOPE_DENIED`, `AMBIENT_CAPTURE_SECRET_REJECTED`, `REMEDY_EVIDENCE_REQUIRED`, `PROMOTION_SEPARATE_AUTHORIZATION_REQUIRED`, `STALE_APPROVAL_POLICY_DRIFT`, `STALE_APPROVAL_EXPIRED`, `STALE_APPROVAL_CONTENT_DRIFT`, and `STALE_APPROVAL_SCOPE_DRIFT`.
+- **Outcome measurement contracts (`src/decapod/plugins/knowledge_outcome.rs`, schemas `decapod.knowledge-outcome-observation.v1` and `decapod.knowledge-outcome-publication.v1`)**:
+  - Exports `KnowledgeStage` (`Discovered | Retrieved | Considered | Applied | Verified | Evaluated | Unknown`), `TrialArm` (`AgentAlone | GovernanceWithoutRecall | ApplicableRecall | SelectiveWithholding | StaleConflictingSyntheticControl`), `BackendUnderTest` (`LegacySqlite | Memoria`), `OutcomeObservation::{credits_success}`, `OutcomeObservationStore`, `wilson_95_interval`, `summarize_observations`, and `validate_and_publish_matched_trials`.
+  - Fail-closed diagnostics: `OUTCOME_BINDING_INCOMPLETE`, `UTILITY_CANNOT_CHANGE_AUTHORITY`, `OUTCOME_SECRET_REJECTED`, `SYNTHETIC_CONTROL_BLOCKED_IN_LIVE_WORK`, `MATCHED_TRIAL_CONDITION_MISMATCH`, and `PUBLICATION_PRIVACY_VIOLATION`.
+
 ## Git-Backed Governance History Replay & Portable Signed Observation Contracts (#2477, #2606)
 
 - **Canonical source provenance & Git-backed governance history replay (`src/decapod/core/governance_document.rs`, `src/decapod/core/governance_document/checkpoint_history.rs`, `src/decapod/core/observability_projections/source_provenance.rs`, `#2477`)**:
@@ -3603,8 +3615,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dfcf057181261135682b1fca4b18990dd64dfd205ca5cd70c67d35c91a0bf031`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (366 files), `tests/` (360 files)
+- Repository signal fingerprint: `ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (369 files), `tests/` (363 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

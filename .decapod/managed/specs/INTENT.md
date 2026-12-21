@@ -1,3 +1,11 @@
+## Repository Knowledge Migration to Memoria, Ambient Learning Parity & Outcome Measurement (#2608, #2609, #2610)
+
+Migrates repository-scoped knowledge persistence behind existing Decapod entry points while keeping governance, intent, custody, proof, publication, and unrelated SQLite state strictly in Decapod, preserving ambient learning parity without new routine commands, and adding versioned controlled outcome measurement:
+
+- **Memoria-compatible repository knowledge migration with verified rollback (`src/decapod/plugins/memoria_bridge.rs`, `docs/migration/knowledge_memoria_2608_inventory.md`, `#2608`)**: Publishes the source-grounded compatibility inventory mapping `src/decapod/plugins/knowledge.rs` and `#657`, `#2023`, `#2040`, `#2045`, `#2051`, `#2401`, `#2493`, and `#2557` to executable parity checks; embeds a standalone acyclic Memoria-format engine preserving 256-byte core datagram wire compatibility (`MEMO`, v1, SHA-256 checksummed) plus SHA-256-verified auxiliary attachment records for lossless long content, scopes, attestations, timestamps, TTL, revocations, supersessions, conflicts, feedback, promotions, and recipes; binds Git worktrees to their canonical repository while isolating forks and refusing ambient `~/.memoria` access; enforces one authoritative writer per migration stage with idempotent snapshot/migrate, shadow-read equivalence gating, and verified rollback that preserves post-cutover writes without resurrecting revoked entries.
+- **Ambient learning parity across agents, corrections & handoffs (`src/decapod/plugins/ambient_learning.rs`, `#2609`)**: Resolves bounded task context across `intake`, `handoff`, `compaction`, and `material_change` preferring authoritative project evidence, treating retrieved text strictly as non-authoritative data, withholding restricted scopes while allowing independent work, and explaining selection/omission/uncertainty on demand; captures corrections, preferences, discoveries, failure conditions, unsuccessful attempts, and verified remedies within owner policy with concurrent observation deduplication; detects repeated questions, missed guidance, and missing evidence; suggests reconsideration when conditions change without automatic invalidation; binds promotion approvals to exact content SHA-256, scope, policy version, and freshness window; and provides cross-host diagnosis and byte-exact reversible repair while preserving custom instructions and reporting unavailable hosts honestly.
+- **Versioned outcome measurement & matched isolated trials (`src/decapod/plugins/knowledge_outcome.rs`, `#2610`)**: Records minimal versioned outcome observations separately from knowledge bodies distinguishing `discovered`, `retrieved`, `considered`, `applied`, `verified`, `evaluated`, and `unknown`; deduplicates retries via `idempotency_key`; refuses success credit from retrieval or self-report alone; separates trimmed bytes, actual tokens, measured savings, and estimates alongside Wilson 95% confidence intervals, denominators, failures, and abstentions; enforces constant-condition matched isolated trials across `agent_alone`, `governance_without_recall`, `applicable_recall`, `selective_withholding`, and `stale_conflicting_synthetic_control` while blocking misleading controls from live work; guarantees utility never mutates truth or authority; and exercises `#2608` before and after migration.
+
 ## Repository-Level Agent Harness & Model Routing Preferences (`[agent.routing]`, #2567)
 
 Allows repository maintainers to declare optional default primary, secondary, and tertiary agent harness and model routes in `.decapod/config.toml` under `[agent.routing]` while preserving local user overrides in Darkmatter UI or inline in prompts (e.g. `"with antigravity"`):
@@ -1871,16 +1879,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 800 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (366), `tests/` (360)
-- Core modules: 218 | Workflows: 10 | Integration targets: 241
+- Tracked significant codebase files: 806 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (369), `tests/` (363)
+- Core modules: 218 | Workflows: 10 | Integration targets: 244
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dfcf057181261135682b1fca4b18990dd64dfd205ca5cd70c67d35c91a0bf031`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (366 files), `tests/` (360 files)
+- Repository signal fingerprint: `ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (369 files), `tests/` (363 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

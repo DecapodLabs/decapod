@@ -1187,43 +1187,60 @@
     }
   },
   "change": {
-    "id": "change_01MAARWERF5Y557W11NHTSPMHM",
+    "id": "change_01MAB1PQZBETDMPR93ZRR98HT9",
     "base_commit": "1e63cefbb2492e28bb571d11c70f84510ad96783",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2477": {
-      "statement": "Canonical governance document resolution, per-commit unchanged-journal qualification, typed validation receipt integrity, and deterministic read-only Git-backed governance history replay hold across A->B->A, unchanged journal, concurrent parents, merge reconciliation, shallow clone, and trusted-commit divergence.",
-      "falsifier": "Any regression in tests/governance_history_and_portable_observation.rs or tests/observability_projections.rs::source_provenance_2394",
+    "claim_2608_memoria_migration": {
+      "statement": "Embedded standalone memoria_bridge preserves 256-byte wire format, worktree/fork isolation, shadow-read equivalence, idempotent migration, and verified rollback without resurrecting revoked entries while keeping legacy SQLite recoverable.",
+      "falsifier": "Any failure in tests/knowledge_memoria_migration_2608.rs or non-zero resurrected_revoked_entries on rollback.",
       "status": "supported",
       "proof_refs": [
-        "tests/governance_history_and_portable_observation.rs",
-        "tests/observability_projections.rs"
+        "tests/knowledge_memoria_migration_2608.rs"
       ]
     },
-    "claim-2606": {
-      "statement": "Optional offline portable signed observation import/export adapter extends native_boundary with ring Ed25519 verification, bounded pre-persistence validation, 5 independent verification dimensions, idempotency, conflict/failed-check preservation, and zero elevation of readiness, custody, publication, or merge decisions.",
-      "falsifier": "Any elevation of readiness, custody, publication, or merge decisions after import, or any failure in portable_observation_2606_offline_import_export_and_zero_elevation",
+    "claim_2609_ambient_learning": {
+      "statement": "Ambient learning engine resolves bounded context across intake/handoff/compaction/material_change with non-authority of retrieved text, deduplicated capture, signal detection, reconsideration without auto-invalidation, exact-bound promotion, and reversible cross-host repair.",
+      "falsifier": "Any failure in tests/ambient_learning_parity_2609.rs or stale approval admission / automatic invalidation.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/interop/portable_observation.rs",
-        "tests/governance_history_and_portable_observation.rs"
+        "tests/ambient_learning_parity_2609.rs"
+      ]
+    },
+    "claim_2610_outcome_measurement": {
+      "statement": "Versioned outcome measurement distinguishes all 6 stages plus unknown, deduplicates retries, refuses retrieval/self-report success credit, blocks live synthetic controls, and compares matched isolated trials before and after #2608 migration.",
+      "falsifier": "Any failure in tests/knowledge_outcome_measurement_2610.rs or live synthetic control injection.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/knowledge_outcome_measurement_2610.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-2477-2606-01",
-      "summary": "Implement #2477 Git-backed governance history & canonical source provenance and #2606 offline portable signed observation adapter",
-      "input_digest": "sha256:56d89ba47690e4c1d768a7d70e740ea02535863b83219e96b8e3507c8d677745",
-      "proof_refs": [
-        "tests/governance_history_and_portable_observation.rs",
-        "tests/observability_projections.rs"
-      ]
+      "id": "chk_2608_2609_2610",
+      "summary": "Implemented Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610) with 10/10 passing integration tests and refreshed v0.196.4 specs.",
+      "input_digest": "sha256:a771c67db3d98ebbc7cf01cd86ca7b35387ca600f7097e78baea958255c72080"
+    },
+    {
+      "id": "chk_2608_2609_2610_claims",
+      "summary": "Added falsifiable claims for #2608, #2609, and #2610 and verified pre-build structural gate.",
+      "input_digest": "sha256:0384425b8463558de44b6ebc8613f782fd6db53bf5b9770ca7f2ea6512cd0873"
+    },
+    {
+      "id": "chk_2608_2609_2610_reconciled",
+      "summary": "Reconciled with origin/master (#2607), refreshed v0.196.4 specs, and re-bound all 4 canonical spec reviews.",
+      "input_digest": "sha256:0226a88529611cf92df5fb4b526dd697f7b3e07e37d3f65662f99e114c048f49"
+    },
+    {
+      "id": "chk_2608_2609_2610_clippy_fix",
+      "summary": "Fixed 2 clippy lints (manual_ignore_case_cmp and too_many_arguments), refreshed specs, and re-bound all 4 canonical spec reviews.",
+      "input_digest": "sha256:9cf1b2892e2c338bb104b25ddcd8f90185fa6fbfd6f491f4d180433777aa8d4d"
     }
   ],
   "intents": {
-    "intent:change_01MAARWERF5Y557W11NHTSPMHM": {
+    "intent:change_01MAB1PQZBETDMPR93ZRR98HT9": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1233,14 +1250,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAARWERF5Y557W11NHTSPMHM",
+      "id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement #2477 (Git-backed hash-linked governance history & source provenance) and #2606 (optional offline portable signed observation adapter)",
-      "refined_intent": "Implement #2477 (Git-backed hash-linked governance history & source provenance) and #2606 (optional offline portable signed observation adapter)",
+      "raw_intent": "Implement Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610)",
+      "refined_intent": "Implement Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1253,7 +1270,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement #2477 (Git-backed hash-linked governance history & source provenance) and #2606 (optional offline portable signed observation adapter)",
+      "intent": "Implement Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1263,62 +1280,66 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2477 canonical governance history replay & source provenance and #2606 offline portable signed observation adapter architecture",
-          "reviewed_code_fingerprint": "dfcf057181261135682b1fca4b18990dd64dfd205ca5cd70c67d35c91a0bf031",
-          "reviewed_diff_fingerprint": "d82b031e3ee30ac698d47a86edd66077f54f95fa576ceff2dfcaa7cd1ef981e3",
-          "spec_material_hash": "67ca574fbdd8e2a54d87a04cb8c9e062cb92f84369daa062b0da9f0b70207d6a"
+          "reason": "Re-verified after clippy lint fixes in ambient_learning.rs and memoria_bridge.rs.",
+          "reviewed_code_fingerprint": "ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f",
+          "reviewed_diff_fingerprint": "c00ee2e3d46ad0de2925e765e9cded5cbdf3a5d41e2f01303b23672fd5d2d240",
+          "spec_material_hash": "aadb1f91ee038961e6e48524ebd4db93227e0b62f21592f8e87e2eab19be5744"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2477 and #2606 public Rust and native_boundary interfaces and regression test contracts",
-          "reviewed_code_fingerprint": "dfcf057181261135682b1fca4b18990dd64dfd205ca5cd70c67d35c91a0bf031",
-          "reviewed_diff_fingerprint": "d82b031e3ee30ac698d47a86edd66077f54f95fa576ceff2dfcaa7cd1ef981e3",
-          "spec_material_hash": "7f567472cdb5ddb66bf1c242ac685428224614e22addd1b2587310dad71b33a0"
+          "reason": "Re-verified after clippy lint fixes; public APIs unchanged.",
+          "reviewed_code_fingerprint": "ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f",
+          "reviewed_diff_fingerprint": "c00ee2e3d46ad0de2925e765e9cded5cbdf3a5d41e2f01303b23672fd5d2d240",
+          "spec_material_hash": "c614818a91b8d04c22bcd3eda79413f1a44f334d994e0fb0168cf4b5a699875d"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented #2477 read-only history replay operations and #2606 offline portable observation import/export and redaction operations",
-          "reviewed_code_fingerprint": "dfcf057181261135682b1fca4b18990dd64dfd205ca5cd70c67d35c91a0bf031",
-          "reviewed_diff_fingerprint": "d82b031e3ee30ac698d47a86edd66077f54f95fa576ceff2dfcaa7cd1ef981e3",
+          "reason": "Re-verified after clippy lint fixes; no operational runtime changes.",
+          "reviewed_code_fingerprint": "ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f",
+          "reviewed_diff_fingerprint": "c00ee2e3d46ad0de2925e765e9cded5cbdf3a5d41e2f01303b23672fd5d2d240",
           "spec_material_hash": "463395e338a90437de4af17e8a9abf422f0288c2f75a5c7c6346cad0a2318fd5"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented #2477 per-commit provenance qualification boundaries and #2606 zero-elevation portable signed observation security invariants",
-          "reviewed_code_fingerprint": "dfcf057181261135682b1fca4b18990dd64dfd205ca5cd70c67d35c91a0bf031",
-          "reviewed_diff_fingerprint": "d82b031e3ee30ac698d47a86edd66077f54f95fa576ceff2dfcaa7cd1ef981e3",
+          "reason": "Re-verified after clippy lint fixes; all security invariants unchanged.",
+          "reviewed_code_fingerprint": "ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f",
+          "reviewed_diff_fingerprint": "c00ee2e3d46ad0de2925e765e9cded5cbdf3a5d41e2f01303b23672fd5d2d240",
           "spec_material_hash": "9873d8880f01cd9b5b89c073f5fc14e8a842c5cee45ec360b08b3e06395f1377"
         }
       ],
-      "state": "DRAFT",
+      "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Implement #2477 (Git-backed hash-linked governance history & source provenance) and #2606 (optional offline portable signed observation adapter)",
+      "title": "Implement Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610)",
       "todo_ids": [
-        "feat_01maaqsnf07be9rz"
+        "feat_01mab18g409q5nh9"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797806782Z"
+      "updated_at": "1797818769Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ab193122527d7427222c61205c521c537e417f361162212f2ee7e824fce9794e",
+      "artifact_hash": "sha256:757c8c3e43b8d7bedc8f1a9e103cfff5ea465cbf78bdf2927941362f220ed440",
       "checks": [
         {
-          "name": "cargo_fmt",
+          "name": "ambient_learning_parity_2609",
           "status": "passed"
         },
         {
-          "name": "governance_history_and_portable_observation",
+          "name": "cargo_fmt_check",
           "status": "passed"
         },
         {
-          "name": "source_provenance_2394",
+          "name": "knowledge_memoria_migration_2608",
+          "status": "passed"
+        },
+        {
+          "name": "knowledge_outcome_measurement_2610",
           "status": "passed"
         }
       ],
@@ -1327,56 +1348,79 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAARWERF5Y557W11NHTSPMHM",
+            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAARWERF5Y557W11NHTSPMHM",
+            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAARWEZ7C0NGDHBJ4VK2KNTH",
+            "detail": "trajectory:branch_01MAB1PR4DRNAX8M5Y3B9VSMSG",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAARWERF5Y557W11NHTSPMHM",
+            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAB1PR4DRNAX8M5Y3B9VSMSG",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAARWEZ7C0NGDHBJ4VK2KNTH": {
+          "branch_01MAB1PR4DRNAX8M5Y3B9VSMSG": {
             "evidence_only": true,
-            "id": "branch_01MAARWEZ7C0NGDHBJ4VK2KNTH",
-            "intent_id": "intent:change_01MAARWERF5Y557W11NHTSPMHM",
+            "id": "branch_01MAB1PR4DRNAX8M5Y3B9VSMSG",
+            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/governance_document.rs",
-                  "src/decapod/core/governance_document/checkpoint_history.rs",
-                  "src/decapod/core/observability_projections/source_provenance.rs",
-                  "src/decapod/core/interop.rs",
-                  "src/decapod/core/interop/native_boundary.rs",
-                  "src/decapod/core/interop/portable_observation.rs",
-                  "tests/observability_projections.rs",
-                  "tests/governance_history_and_portable_observation.rs",
-                  "tests/governance_history_and_portable_observation.rs: 3 passed, 0 failed; tests/observability_projections.rs::source_provenance_2394: 1 passed, 0 failed; cargo fmt --check: passed"
+                  "src/decapod/plugins/knowledge.rs",
+                  "src/decapod/core/schemas.rs",
+                  "src/decapod/core/storage.rs",
+                  "src/decapod/core/context_capsule.rs"
                 ],
-                "proof_refs": [
-                  "cargo_fmt",
-                  "governance_history_and_portable_observation",
-                  "source_provenance_2394"
-                ],
+                "proof_refs": [],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/plugins/memoria_bridge.rs",
+                  "src/decapod/plugins/ambient_learning.rs",
+                  "src/decapod/plugins/knowledge_outcome.rs",
+                  "src/decapod/plugins/mod.rs",
+                  "docs/migration/knowledge_memoria_2608_inventory.md",
+                  "tests/knowledge_memoria_migration_2608.rs",
+                  "tests/ambient_learning_parity_2609.rs",
+                  "tests/knowledge_outcome_measurement_2610.rs"
+                ],
+                "proof_refs": [
+                  "cargo_fmt_check",
+                  "knowledge_memoria_migration_2608",
+                  "ambient_learning_parity_2609",
+                  "knowledge_outcome_measurement_2610"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -1385,20 +1429,23 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "tests/governance_history_and_portable_observation.rs: 3 passed, 0 failed; tests/observability_projections.rs::source_provenance_2394: 1 passed, 0 failed; cargo fmt --check: passed"
+      "evidence": [],
+      "inspected_files": [
+        "src/decapod/core/context_capsule.rs",
+        "src/decapod/core/schemas.rs",
+        "src/decapod/core/storage.rs",
+        "src/decapod/plugins/knowledge.rs"
       ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MAARWERF5Y557W11NHTSPMHM",
+      "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
       "modified_files": [
-        "src/decapod/core/governance_document.rs",
-        "src/decapod/core/governance_document/checkpoint_history.rs",
-        "src/decapod/core/interop.rs",
-        "src/decapod/core/interop/native_boundary.rs",
-        "src/decapod/core/interop/portable_observation.rs",
-        "src/decapod/core/observability_projections/source_provenance.rs",
-        "tests/governance_history_and_portable_observation.rs",
-        "tests/observability_projections.rs"
+        "docs/migration/knowledge_memoria_2608_inventory.md",
+        "src/decapod/plugins/ambient_learning.rs",
+        "src/decapod/plugins/knowledge_outcome.rs",
+        "src/decapod/plugins/memoria_bridge.rs",
+        "src/decapod/plugins/mod.rs",
+        "tests/ambient_learning_parity_2609.rs",
+        "tests/knowledge_memoria_migration_2608.rs",
+        "tests/knowledge_outcome_measurement_2610.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1406,10 +1453,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAARWEZ7C0NGDHBJ4VK2KNTH",
+      "run_id": "branch_01MAB1PR4DRNAX8M5Y3B9VSMSG",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01maaqsnf07be9rz",
+      "task_id": "feat_01mab18g409q5nh9",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
