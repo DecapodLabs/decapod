@@ -1295,6 +1295,11 @@
       "id": "ckpt-file-5",
       "summary": "test(obligations): add full qualification suite for #2631, #2579, and #2619",
       "input_digest": "sha256:40d2c290d4bf9015b26b4db3c4678cf29e6c7b91f310f1d5822796e9c2715d20"
+    },
+    {
+      "id": "ckpt-file-6",
+      "summary": "docs(specs): update ARCHITECTURE.md for #2631, #2579, and #2619",
+      "input_digest": "sha256:e9cd25d8d085001d28da8f4188a5cbf0eb5109c9cade5321c48d13864523c6c8"
     }
   ],
   "intents": {
