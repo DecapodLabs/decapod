@@ -1338,6 +1338,11 @@
       "id": "cp-2633-spec-validation",
       "summary": "Refresh v0.198.0 projection in VALIDATION.md for #2633",
       "input_digest": "sha256:cda2cc21ec5fba79dc7766704f40e59dd83cb3090b77cebcfa9c422b51ffd9ae"
+    },
+    {
+      "id": "cp-2633-dockerfile",
+      "summary": "Refresh v0.198.0 managed Dockerfile pin for #2633",
+      "input_digest": "sha256:fd53834e73fc4d2b2dc001f8aa0f77dece983e983bb0f208f04e2dc1279db3dd"
     }
   ],
   "intents": {
