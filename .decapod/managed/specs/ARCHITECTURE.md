@@ -1,3 +1,11 @@
+## Non-Weakening Host-Toolchain Path Refresh Architecture (#2633)
+
+- **Shared `#2597` canonical verifier seam (`src/decapod/core/validation_runtime/repository_host.rs::installed_file`, `path_is_inside_checkout`)**:
+  - Exposes `installed_file` and `path_is_inside_checkout` as `pub(crate)` so monotonicity adjudication reuses the exact same canonical symlink resolution, checkout-escape denial, and regular-file checks as runtime execution.
+- **Monotonic host-toolchain path refresh (`src/decapod/core/repository_profile.rs::preserve_accepted_monotonic`, `host_toolchain_file_refresh_allowed`, `host_toolchain_files_refresh_allowed`, `host_toolchain_environment_refresh_allowed`, `trusted_toolchain_install_family_with_extra`)**:
+  - Both `verify_accepted_transition_mode` and `verify_kernel_reconcile_config` pass `Some(checkout_root)` into `preserve_accepted_monotonic`.
+  - When a pinned `program`, `toolchain_files` entry, or `environment.PATH` directory no longer exists on the current host (e.g. removed after a Homebrew upgrade), `preserve_accepted_monotonic` admits refreshing that path autonomously without `POLICY_TRANSITION_DECISION_REQUIRED` strictly when every semantic proof invariant (`command` logical identity, `args`, `directory`, `timeout_seconds >= accepted`, non-`PATH` environment, required checks, and source coverage) is preserved, the executable basename is identical, the refreshed path resolves via `installed_file()` to a canonical regular file outside the checkout, and accepted, declared candidate, and canonical target paths all belong to the same trusted system/package-manager installation family (e.g. `homebrew-arm64:<pkg>`, `homebrew-x86_64:<pkg>`, `linuxbrew:<pkg>`, `nix-store`, `system-usr-bin`, `system-usr-local-bin`, `system-usr-lib`, `apple-clt`, `macports`). For multi-platform contracts, refresh is restricted to the active host platform key.
+
 ## Freehand Executable Governance Primitives & Composed Fleet Lifecycle (#2612, #2613, #2614, #2615, #2591)
 
 - **Instruction surface inventory, on-demand help, user-preserving regeneration & strategy-agnostic proof (`src/decapod/core/instruction_surface.rs`, `#2612`)**:
@@ -2902,7 +2910,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c3a46341a52d4417e819db1ada9095ec984c6a7f0cd3bb15bdf16927f2cccba3`
+- Repository signal fingerprint: `e19d7caf7bdf25986b196080faf46a8f4c496aefd03663beb64abd3ffb7ff600`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (368 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1298,6 +1298,11 @@
       "id": "cp-2633-integration-test",
       "summary": "Add end-to-end consumer_readiness regression test for #2633 missing-binary refresh and execution",
       "input_digest": "sha256:974f465a67294d2e4652ac76e6eab60d0a64b488ce9266f46c38bc932253ccab"
+    },
+    {
+      "id": "cp-2633-spec-architecture",
+      "summary": "Document #2633 non-weakening host-toolchain path refresh architecture and trust-family invariants",
+      "input_digest": "sha256:bba91e472091c22b0684cbe2dc31ce8e2432eaaa5adde7459eba77d15037c94d"
     }
   ],
   "intents": {
