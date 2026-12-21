@@ -1283,6 +1283,11 @@
       "id": "cp-2633-repository-host",
       "summary": "Expose crate-internal installed_file and path_is_inside_checkout for #2633 host-toolchain path verification",
       "input_digest": "sha256:cc5035f0f307542ffaf955586184ae998116ae13e636d890a7e37eb7025d5d67"
+    },
+    {
+      "id": "cp-2633-repository-profile",
+      "summary": "Implement strict non-weakening host-toolchain path refresh admission in preserve_accepted_monotonic for #2633",
+      "input_digest": "sha256:e9982596d079fe46d7e617476a4064057421fe09767b7b03e4ccf68b7fdc3abc"
     }
   ],
   "intents": {
