@@ -10,6 +10,7 @@
 
 use serde::{Deserialize, Serialize};
 pub mod native_boundary;
+pub mod portable_observation;
 use std::collections::BTreeSet;
 
 /// Manifest schema version.

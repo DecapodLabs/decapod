@@ -10,6 +10,18 @@
   - Exports `KnowledgeStage` (`Discovered | Retrieved | Considered | Applied | Verified | Evaluated | Unknown`), `TrialArm` (`AgentAlone | GovernanceWithoutRecall | ApplicableRecall | SelectiveWithholding | StaleConflictingSyntheticControl`), `BackendUnderTest` (`LegacySqlite | Memoria`), `OutcomeObservation::{credits_success}`, `OutcomeObservationStore`, `wilson_95_interval`, `summarize_observations`, and `validate_and_publish_matched_trials`.
   - Fail-closed diagnostics: `OUTCOME_BINDING_INCOMPLETE`, `UTILITY_CANNOT_CHANGE_AUTHORITY`, `OUTCOME_SECRET_REJECTED`, `SYNTHETIC_CONTROL_BLOCKED_IN_LIVE_WORK`, `MATCHED_TRIAL_CONDITION_MISMATCH`, and `PUBLICATION_PRIVACY_VIOLATION`.
 
+## Git-Backed Governance History Replay & Portable Signed Observation Contracts (#2477, #2606)
+
+- **Canonical source provenance & Git-backed governance history replay (`src/decapod/core/governance_document.rs`, `src/decapod/core/governance_document/checkpoint_history.rs`, `src/decapod/core/observability_projections/source_provenance.rs`, `#2477`)**:
+  - `governance_document::parse_historical_bytes(&[u8])` and `expand_historical_section(&GovernanceDocument, &str)` parse and expand immutable Git-object `.decapod/governance.json` blobs strictly read-only.
+  - `checkpoint_history::parse_commit_checkpoint_trailers(&str)` parses both structured JSON `CommitCheckpoint` trailers and legacy plain checkpoint IDs; `checkpoint_history::replay_governance_history(root, head_ref, trusted_commit, max_commits)` returns a deterministic `GovernanceHistoryReplayReport` (`decapod.governance-history-replay.v1`, `read_only = true`) with per-revision `commit`, `parents`, `tree`, `journal_blob_oid`, `journal_changed_from_parents`, `material_changed_from_parents`, `status` (`verified | unverified | absent | inaccessible | invalid | diverged_from_trusted`), and SHA-256 `digest`.
+  - `source_provenance` preserves canonical keyed `intents`, keyed `claims`, trajectory `run`/`task` links, and typed `ValidationReceipt` integrity qualification while refusing to inherit parent executor/custody/task/checkpoint across an unchanged `.decapod/governance.json` without a valid commit trailer and never turning bare status strings into verified receipts.
+- **Offline portable signed observation adapter (`src/decapod/core/interop/portable_observation.rs`, `src/decapod/core/interop/native_boundary.rs`, `#2606`)**:
+  - Exports `import_portable_observation`, `export_portable_observation`, `compatibility_report`, `PortableObservationEnvelope`, `SignerAssertedObservation`, `LocalObservationAssociation`, `TrustedSignerKey`, `LocalObservationContext`, `RedactedArtifactOmission`, `PortableObservationAuthorityLimits`, `RingEd25519Verifier`, `UnavailableObservationVerifier`, and independent enums `SignatureStatus`, `ConfiguredTrustStatus`, `SubjectApplicabilityStatus`, `WitnessIndependenceStatus`, and `LocalValidationStatus`.
+  - Extends `native_boundary::Boundary` with `ImportPortableObservation` and `ExportPortableObservation`, preserving `publication_ready = false` and `merge_authorized = false` unconditionally and keeping idempotent repeated imports, repeated-event-across-runs detection, conflicting-claim detection, and failed-check preservation explicit.
+- **Verification (`tests/governance_history_and_portable_observation.rs`, `tests/observability_projections.rs`)**:
+  - Regression suites exercise canonical keyed intents/claims/trajectory/receipts, A→B→A revert lineage, unchanged journal across a material change, concurrent parents with `merge_reconcile::reconcile_merge`, shallow clone (`--depth=1`), trusted-commit divergence, offline signed observation round-trip, unknown/corrupt/wrong-revision/repeated-run/conflicting/unavailable-verifier/failed-check cases, and identical before/after readiness, custody, publication, and merge decisions.
+
 ## `.decapod/config.toml` `[agent.routing]` Schema & Validation Contract (#2567)
 
 - **Configuration types & validation (`src/decapod/cli.rs::AgentConfig`, `AgentRoutingConfig`, `AgentRouteTarget`, `DEFAULT_ORCHESTRATOR_POLICY`, `ALLOWED_ORCHESTRATOR_POLICIES`)**:
@@ -3603,8 +3615,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `40a2838ade48e9b1ebf4ff99e721ad14c7dbb459e81b7a805f17528b5deee391`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (368 files), `tests/` (362 files)
+- Repository signal fingerprint: `a185115505b04184baa7f48d1acd0baaafa77b4237a02ef45f5da7a2c611baa5`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (369 files), `tests/` (363 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

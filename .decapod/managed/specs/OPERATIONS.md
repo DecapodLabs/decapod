@@ -1,5 +1,10 @@
 # Operations
 
+## Replaying Git-Backed Governance History and Importing Offline Signed Observations (#2477, #2606)
+
+- **Read-only governance history replay (`#2477`)**: Use `checkpoint_history::replay_governance_history(root, head_ref, trusted_commit, max_commits)` and `observability_projections::project_evidence_ref` (`source_trace`) to inspect immutable Git-linked `.decapod/governance.json` revisions without mutating Git, SQLite, or the working tree. Shallow or grafted clones report `inaccessible` (`shallow_or_grafted = true`) rather than fabricating verification; branches that do not descend from a caller-supplied `trusted_commit` report `diverged_from_trusted = true`; child edits that inherit an unchanged `.decapod/governance.json` without a valid new `Decapod-Checkpoint:` trailer report `unverified` and keep parent executor/task/checkpoint facts scoped to the parent commit.
+- **Offline portable signed observation import/export (`#2606`)**: Supply offline Ed25519-signed `PortableObservationEnvelope` JSON payloads (`1.0.0` or `atrib.observation.v1`, `<= 64 KiB`) via `portable_observation::import_portable_observation` or `native_boundary::Boundary::ImportPortableObservation`. Exact original signed bytes are retained content-addressed under `.decapod/data/interop/portable_observations/<sha256>.envelope.json` and exported byte-identically via `export_portable_observation`. Repeated imports of identical bytes are idempotent (`idempotent_replay = true`), while repeated `event_id` values across distinct runs and conflicting outcome claims are surfaced explicitly. Non-disclosable private artifacts are omitted safely via `redacted_artifacts` (digest + reason only) and never written to `.decapod/governance.json`.
+
 ## Pre-Commit Working-State Verification and Cross-Session Recovery Operations (#2526)
 
 - **Working-state verification before commit**: After any unstaged edit, `git add`, or `git reset` at unchanged `HEAD`, inspect `decapod observe workspace --format json` and re-run required checks against the exact working state rather than reusing prior receipts. Staged-vs-unstaged (`MM`) splits invalidate prior completion evidence (`repository_state: fail`, never `current`) until re-verified on the current state or restored cleanly.
@@ -724,8 +729,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `40a2838ade48e9b1ebf4ff99e721ad14c7dbb459e81b7a805f17528b5deee391`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (368 files), `tests/` (362 files)
+- Repository signal fingerprint: `a185115505b04184baa7f48d1acd0baaafa77b4237a02ef45f5da7a2c611baa5`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (369 files), `tests/` (363 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

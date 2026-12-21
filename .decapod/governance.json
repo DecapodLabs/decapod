@@ -1227,6 +1227,11 @@
       "id": "chk_2608_2609_2610_claims",
       "summary": "Added falsifiable claims for #2608, #2609, and #2610 and verified pre-build structural gate.",
       "input_digest": "sha256:0384425b8463558de44b6ebc8613f782fd6db53bf5b9770ca7f2ea6512cd0873"
+    },
+    {
+      "id": "chk_2608_2609_2610_reconciled",
+      "summary": "Reconciled with origin/master (#2607), refreshed v0.196.4 specs, and re-bound all 4 canonical spec reviews.",
+      "input_digest": "sha256:0226a88529611cf92df5fb4b526dd697f7b3e07e37d3f65662f99e114c048f49"
     }
   ],
   "intents": {
@@ -1270,34 +1275,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented acyclic embedded memoria_bridge, ambient_learning, and knowledge_outcome module architecture.",
-          "reviewed_code_fingerprint": "40a2838ade48e9b1ebf4ff99e721ad14c7dbb459e81b7a805f17528b5deee391",
-          "reviewed_diff_fingerprint": "e4c4d7ce2e7a9d76bbf4dd200978f615736c0eb3cc99e2b5ee40c4b088209a69",
-          "spec_material_hash": "d7f8cd6dcddfa611babf7af6eadfc1a212a530837f3fa5ef5bcd73d471849249"
+          "reason": "Reconciled with origin/master (#2607) and documented acyclic embedded memoria_bridge, ambient_learning, and knowledge_outcome architecture.",
+          "reviewed_code_fingerprint": "a185115505b04184baa7f48d1acd0baaafa77b4237a02ef45f5da7a2c611baa5",
+          "reviewed_diff_fingerprint": "4a956c67c3179c5835be3d560548dca1f8ea5289de159e577c1eef1c6b228a17",
+          "spec_material_hash": "aadb1f91ee038961e6e48524ebd4db93227e0b62f21592f8e87e2eab19be5744"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented public APIs, schemas, and fail-closed diagnostics for memoria_bridge, ambient_learning, and knowledge_outcome.",
-          "reviewed_code_fingerprint": "40a2838ade48e9b1ebf4ff99e721ad14c7dbb459e81b7a805f17528b5deee391",
-          "reviewed_diff_fingerprint": "e4c4d7ce2e7a9d76bbf4dd200978f615736c0eb3cc99e2b5ee40c4b088209a69",
-          "spec_material_hash": "2e0a293633e6791f93f83765d29648db4cc50faed9a023382731c31779dea9cf"
+          "reason": "Reconciled with origin/master (#2607) and documented public APIs, schemas, and fail-closed diagnostics for #2608/#2609/#2610.",
+          "reviewed_code_fingerprint": "a185115505b04184baa7f48d1acd0baaafa77b4237a02ef45f5da7a2c611baa5",
+          "reviewed_diff_fingerprint": "4a956c67c3179c5835be3d560548dca1f8ea5289de159e577c1eef1c6b228a17",
+          "spec_material_hash": "c614818a91b8d04c22bcd3eda79413f1a44f334d994e0fb0168cf4b5a699875d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No daemon, deployment, or operational runtime changes; legacy SQLite path remains intact and recoverable with verified rollback.",
-          "reviewed_code_fingerprint": "40a2838ade48e9b1ebf4ff99e721ad14c7dbb459e81b7a805f17528b5deee391",
-          "reviewed_diff_fingerprint": "e4c4d7ce2e7a9d76bbf4dd200978f615736c0eb3cc99e2b5ee40c4b088209a69",
-          "spec_material_hash": "8dacd61c2fd7f2038c91676c6e0731e830b01da2a5cb3bb90a82f0872b398b82"
+          "reviewed_code_fingerprint": "a185115505b04184baa7f48d1acd0baaafa77b4237a02ef45f5da7a2c611baa5",
+          "reviewed_diff_fingerprint": "4a956c67c3179c5835be3d560548dca1f8ea5289de159e577c1eef1c6b228a17",
+          "spec_material_hash": "463395e338a90437de4af17e8a9abf422f0288c2f75a5c7c6346cad0a2318fd5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserved all existing security invariants; added fork isolation, personal-store blocking, secret rejection, non-authority of retrieved text, exact promotion binding, and live-work synthetic control blocking strictly within existing security boundaries.",
-          "reviewed_code_fingerprint": "40a2838ade48e9b1ebf4ff99e721ad14c7dbb459e81b7a805f17528b5deee391",
-          "reviewed_diff_fingerprint": "e4c4d7ce2e7a9d76bbf4dd200978f615736c0eb3cc99e2b5ee40c4b088209a69",
-          "spec_material_hash": "c9b73836cf385c4f663a2349e4c8ede18fb0d4d139650eca296fca4adf74f215"
+          "reason": "Preserved all existing security invariants across merge with origin/master; fork isolation, personal-store blocking, secret rejection, non-authority of retrieved text, exact promotion binding, and live-work synthetic control blocking remain strictly bounded.",
+          "reviewed_code_fingerprint": "a185115505b04184baa7f48d1acd0baaafa77b4237a02ef45f5da7a2c611baa5",
+          "reviewed_diff_fingerprint": "4a956c67c3179c5835be3d560548dca1f8ea5289de159e577c1eef1c6b228a17",
+          "spec_material_hash": "9873d8880f01cd9b5b89c073f5fc14e8a842c5cee45ec360b08b3e06395f1377"
         }
       ],
       "state": "APPROVED",
@@ -1308,7 +1313,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797816917Z"
+      "updated_at": "1797817397Z"
     },
     "trajectory": {
       "active_boundaries": [
