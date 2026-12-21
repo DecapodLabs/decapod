@@ -1295,6 +1295,11 @@
       "id": "chk-reconcile-3a06d58c473d",
       "summary": "merge: reconcile origin/master (3a06d58c473d) managed spec projections and governance journal",
       "input_digest": "sha256:39be24d6d0d38a042b8ef0442a5d00310ec12a8132f801f57297a4fdf8c2faf6"
+    },
+    {
+      "id": "homebrew-review",
+      "summary": "Published tap PR 7 verified across four platforms. Portal tests passed with native install guides and Nix route.",
+      "input_digest": "sha256:b21f9022ca8a6ab3db118daddee2f09e88cc4e0e45d14ecdc4a71b1bb8d51936"
     }
   ],
   "intents": {
@@ -1339,24 +1344,24 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Mapped the four existing cargo-dist targets to the external tap reconciler, preserving build and release authority.",
-          "reviewed_code_fingerprint": "d10912d0f468a245c8a701113abbeefe8e964de81fb2da8d89bd338033218a89",
-          "reviewed_diff_fingerprint": "40c20b5c794106073c2c47c4715242303f7084128a31a3183f202ed2735cab75",
-          "spec_material_hash": "327670764862d886732f1a1d913c7f9a1571ede9fba0271ad84004fb1e9885b9"
+          "reviewed_code_fingerprint": "ec6c57edc78c4fe9e5eb36085d6d966567883ed447c822b5a101cb4844dedbfd",
+          "reviewed_diff_fingerprint": "87c7fb525e084155d2e606cb11834a1e5ed7e903bc74e754f3dec4ebb7c8e0f3",
+          "spec_material_hash": "70956d1c41c05bbdc6f91f9d4213b9fb83f0485df8c763659a04e5fb0130db26"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Verified brew install, version discovery, test and initialization using the published tap.",
-          "reviewed_code_fingerprint": "d10912d0f468a245c8a701113abbeefe8e964de81fb2da8d89bd338033218a89",
-          "reviewed_diff_fingerprint": "40c20b5c794106073c2c47c4715242303f7084128a31a3183f202ed2735cab75",
-          "spec_material_hash": "55a6e05226693feb815bcc1233805d05315fef69fa62f320bbce52a2431d65e6"
+          "reviewed_code_fingerprint": "ec6c57edc78c4fe9e5eb36085d6d966567883ed447c822b5a101cb4844dedbfd",
+          "reviewed_diff_fingerprint": "87c7fb525e084155d2e606cb11834a1e5ed7e903bc74e754f3dec4ebb7c8e0f3",
+          "spec_material_hash": "46614324fd017d8eb020ddbe818348955794d9927be49660e2d2ddee769c68ee"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Reviewed the trust boundary between the public release and the tap. No cross-repository write token or new runtime permission.",
-          "reviewed_code_fingerprint": "d10912d0f468a245c8a701113abbeefe8e964de81fb2da8d89bd338033218a89",
-          "reviewed_diff_fingerprint": "40c20b5c794106073c2c47c4715242303f7084128a31a3183f202ed2735cab75",
+          "reviewed_code_fingerprint": "ec6c57edc78c4fe9e5eb36085d6d966567883ed447c822b5a101cb4844dedbfd",
+          "reviewed_diff_fingerprint": "87c7fb525e084155d2e606cb11834a1e5ed7e903bc74e754f3dec4ebb7c8e0f3",
           "spec_material_hash": "09167a19714ecd7f198039cd30a7cbb737b1f9b12bdf7d65767304343e4e44d6"
         }
       ],
@@ -1368,7 +1373,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797885920Z"
+      "updated_at": "1797887670Z"
     },
     "trajectory": {
       "active_boundaries": [
