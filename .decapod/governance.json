@@ -1370,6 +1370,11 @@
       "id": "ckpt-merge-737606f",
       "summary": "Merged origin/master (737606f29), reconciled governance, and preserved #2631/#2579/#2619 specs.",
       "input_digest": "sha256:299f24b967fbdb881a0bef284e9c2c0e764b265bfbb88b67b7d839f88761041d"
+    },
+    {
+      "id": "ckpt-specs-post-merge-737606f",
+      "summary": "Refreshed generated spec attestations after merging origin/master (737606f29).",
+      "input_digest": "sha256:af28c9b499ca6df3abe2b9f95eb7da3c3a7056cbb0efc7a1e91c9ec4c9503a99"
     }
   ],
   "intents": {
