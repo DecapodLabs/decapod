@@ -1390,6 +1390,11 @@
       "id": "ckpt-specs-refresh-6eddac8c8",
       "summary": "Refresh managed specs after merging origin/master 6eddac8c8",
       "input_digest": "sha256:f1cf32953a1e7888ec66960d313d5c81357212815d0c45228280d490f391814f"
+    },
+    {
+      "id": "ckpt-spec-review-6eddac8c8",
+      "summary": "Re-bind canonical spec reviews against synced candidate after origin/master 6eddac8c8",
+      "input_digest": "sha256:250d0c4c729087b551bbc43bf0c9ce02ae20fb6a99a7c55fd8eb43c27a86c6e0"
     }
   ],
   "intents": {
@@ -1433,33 +1438,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2631 bounded obligation recovery, #2579 context-pressure parity, and #2619 cross-repo recovery.",
-          "reviewed_code_fingerprint": "356b206573bb68e585e5b720c97ac9cda815ea4e6c97288a328fb4062d797ea2",
-          "reviewed_diff_fingerprint": "4f693f92b364b47682d1f42a9e994f2522f04fc9c64b31660b88c1b832ee9ef7",
+          "reason": "Documented #2631 read-only obligation recovery, #2579 context-pressure attribution, and #2619 cross-repo recovery architecture.",
+          "reviewed_code_fingerprint": "ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4",
+          "reviewed_diff_fingerprint": "7cb799de8611562bd61bcedbc9ba3c4cc4e0c8c01e136937ef056256107b93ca",
           "spec_material_hash": "639ae8cd07470704c3213abec04c681b9d37b4722660dbc99b49b3c50bc56159"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented new public APIs and schemas for #2631, #2579, and #2619.",
-          "reviewed_code_fingerprint": "356b206573bb68e585e5b720c97ac9cda815ea4e6c97288a328fb4062d797ea2",
-          "reviewed_diff_fingerprint": "4f693f92b364b47682d1f42a9e994f2522f04fc9c64b31660b88c1b832ee9ef7",
+          "reason": "Documented #2631, #2579, and #2619 Rust APIs, schema decapod.obligation-recovery.v1, and advisory boundaries.",
+          "reviewed_code_fingerprint": "ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4",
+          "reviewed_diff_fingerprint": "7cb799de8611562bd61bcedbc9ba3c4cc4e0c8c01e136937ef056256107b93ca",
           "spec_material_hash": "2823f344b3c168f55a7f5c1093c37ed47cbb5bb62e5b2d025e7524c1e749531c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment topology or CI workflow changes.",
-          "reviewed_code_fingerprint": "356b206573bb68e585e5b720c97ac9cda815ea4e6c97288a328fb4062d797ea2",
-          "reviewed_diff_fingerprint": "4f693f92b364b47682d1f42a9e994f2522f04fc9c64b31660b88c1b832ee9ef7",
+          "reason": "No operational daemon, runtime deployment, or CLI lifecycle changes; all new recovery interfaces are read-only library surfaces.",
+          "reviewed_code_fingerprint": "ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4",
+          "reviewed_diff_fingerprint": "7cb799de8611562bd61bcedbc9ba3c4cc4e0c8c01e136937ef056256107b93ca",
           "spec_material_hash": "ed942b748823a19bd9eaf50c1839284265dcc90ad116f6ba0aa4b93802ef50e2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Existing custody, read-only isolation, and non-authority invariants preserved and tested.",
-          "reviewed_code_fingerprint": "356b206573bb68e585e5b720c97ac9cda815ea4e6c97288a328fb4062d797ea2",
-          "reviewed_diff_fingerprint": "4f693f92b364b47682d1f42a9e994f2522f04fc9c64b31660b88c1b832ee9ef7",
+          "reason": "Existing fail-closed authority, workspace isolation, and read-only governance invariants are preserved and reinforced without relaxing security policy.",
+          "reviewed_code_fingerprint": "ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4",
+          "reviewed_diff_fingerprint": "7cb799de8611562bd61bcedbc9ba3c4cc4e0c8c01e136937ef056256107b93ca",
           "spec_material_hash": "b91c6df7570f507315c49fb52d52ebf2cdda7d869b64f70c65822283acda094e"
         }
       ],
@@ -1471,7 +1476,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797869378Z"
+      "updated_at": "1797873868Z"
     },
     "trajectory": {
       "active_boundaries": [
