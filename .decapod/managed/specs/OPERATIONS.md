@@ -1,7 +1,3 @@
-## Consumer readiness test budget
-
-Bazel target `//:consumer_readiness` uses the finite long timeout class in `.config/build/decapod.BUILD.bzl` after two aggregate timeouts at 300 seconds. This gives the existing CLI probes up to 900 seconds as a suite. Each individual probe retains its own deadline. A timeout still fails validation.
-
 # Operations
 
 ## Recovering Removed Versioned Host-Toolchain Paths Without Deadlock (#2633)

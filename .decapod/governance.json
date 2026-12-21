@@ -1352,6 +1352,11 @@
       "id": "review-bazel-freshness",
       "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
       "input_digest": "sha256:3144ccc03c37c6fd3168738adb4eb7586831d6ae1175d6274e7c17ae51f7d460"
+    },
+    {
+      "id": "restore-reviewed-contract",
+      "summary": "Restore accepted CI inventory after provider contract reconciliation stopped validation",
+      "input_digest": "sha256:ce225c20f58a45a1efe3251095de292737015d138bd7ecd9227d562cd5758ec6"
     }
   ],
   "intents": {
@@ -1471,10 +1476,14 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:bc59ec42ab106a81c9504b90c9c852ab4f1018b32ecda8aaddce9e2aa974b9d5",
+      "artifact_hash": "sha256:0aae7b4ac82a6cdbd387efd0337e3e9023d379cd331a976f16282889c05d63a6",
       "checks": [
         {
           "name": "GitHub jobs 157076414107 and 157134193855 consumer_readiness 300.1s timeout",
+          "status": "failed"
+        },
+        {
+          "name": "decapod validate 9c90c43 requires independently reviewed provider inventory despite all five green source runs",
           "status": "failed"
         },
         {
@@ -1551,10 +1560,17 @@
             "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
             "kind": "trajectory_step_recorded",
             "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 9,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MACRR5C8XSJYEWMWWDZZYTKV": {
@@ -1642,6 +1658,21 @@
                 ],
                 "sequence": 8,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:9",
+                "observations": [
+                  "src/decapod/core/readiness_profile.rs"
+                ],
+                "proof_refs": [
+                  "decapod validate 9c90c43 requires independently reviewed provider inventory despite all five green source runs"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 9,
+                "validation_findings": []
               }
             ]
           }
@@ -1657,6 +1688,7 @@
         "src/decapod/core/evidence_recovery.rs",
         "src/decapod/core/governed_transition.rs",
         "src/decapod/core/obligation_ledger.rs",
+        "src/decapod/core/readiness_profile.rs",
         "src/decapod/lib.rs",
         "tests/recovery_freshness.rs"
       ],

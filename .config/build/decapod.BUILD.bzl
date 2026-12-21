@@ -261,9 +261,7 @@ def decapod_targets():
             # Contract enforcement runs 22 real CLI cases sequentially; its
             # 300s aggregate expired after 16 completed cases in hosted CI.
             # The shared helper retains a separate 60s subprocess deadline.
-            # Consumer readiness reached 300s twice while its real CLI probes
-            # were still executing. Keep the individual probe deadlines intact.
-            timeout = "long" if path in ["tests/consumer_readiness.rs", "tests/gatling.rs", "tests/group_broker.rs", "tests/interop_conformance.rs", "tests/cli_contract_enforcement.rs", "tests/entrypoint_validation_contracts.rs"] else "moderate",
+            timeout = "long" if path in ["tests/gatling.rs", "tests/group_broker.rs", "tests/interop_conformance.rs", "tests/cli_contract_enforcement.rs", "tests/entrypoint_validation_contracts.rs"] else "moderate",
             # These suites depend on finite process/request deadlines. Rust's
             # test-threads flag alone does not isolate concurrent Bazel targets.
             # Keep all broker clients concurrent within its exclusive target.
