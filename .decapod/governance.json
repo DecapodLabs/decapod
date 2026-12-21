@@ -1280,6 +1280,11 @@
       "id": "homebrew",
       "summary": "Published tap PR 7 verified across four platforms. Portal tests passed with native install guides and Nix route.",
       "input_digest": "sha256:0c8ccf421081b72ad7a9a48deecbc22cf8369d2cf4fe642efe7acc41adc3473a"
+    },
+    {
+      "id": "reconcile-prose",
+      "summary": "Retain the new obligations sections on master and place native distribution after host tooling.",
+      "input_digest": "sha256:d00bc9d9eccca71eddbe0dd7988c7f7a8dd5c145d5c579e88288790b1766c1b4"
     }
   ],
   "intents": {

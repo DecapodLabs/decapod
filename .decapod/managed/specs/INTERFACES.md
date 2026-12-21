@@ -1,7 +1,3 @@
-## Native Homebrew distribution
-
-The public install command is `brew install DecapodLabs/tap/decapod`. The formula checks `decapod system version` and runs `decapod init --headless` in a temporary directory. The quickstart in docs/book/src/quickstart.md covers upgrades, removal and executable discovery.
-
 ## Non-Weakening Host-Toolchain Path Refresh Contract (#2633)
 
 - **Autonomous missing-tool-path admission (`src/decapod/core/repository_profile.rs::verify_accepted_transition_mode`, `verify_kernel_reconcile_config`)**:
@@ -9,6 +5,10 @@ The public install command is `brew install DecapodLabs/tap/decapod`. The formul
   - Preserves execution & evidence binding: the required check still executes under the refreshed binary and records its fresh `invocation_digest` and `toolchain_digest`.
 - **Verification (`tests/unit/core/repository_profile_tests.rs::issue_2633_host_toolchain_refresh`, `tests/consumer_readiness.rs::host_toolchain_path_refresh_executes_and_binds_new_digests_without_policy_decision_2633`)**:
   - Verifies Homebrew `Cellar/node/26.11.1/bin/node` -> `Cellar/node/26.15.1_1/bin/node` and `opt/node/bin/node` symlink refreshes, multi-platform host-only refresh, end-to-end `validate_repository` execution and digest binding, and fail-closed rejection of live-binary edits, basename changes, arg/dir/timeout/env weakening, checkout paths, cross-package moves, and untrusted prefixes.
+
+## Native Homebrew distribution
+
+The public install command is `brew install DecapodLabs/tap/decapod`. The formula checks `decapod system version` and runs `decapod init --headless` in a temporary directory. The quickstart in docs/book/src/quickstart.md covers upgrades, removal and executable discovery.
 
 ## Freehand Executable Governance & Fleet Lifecycle Contracts (#2612, #2613, #2614, #2615, #2591)
 

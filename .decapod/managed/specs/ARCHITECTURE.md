@@ -1,7 +1,3 @@
-## Native Homebrew distribution
-
-The four targets in dist-workspace.toml remain the source of native archives. DecapodLabs/homebrew-tap reconciles the latest stable GitHub release hourly using the existing cargo-dist SHA-256 sidecars and GitHub asset digests. The tap owns formula publication and requires no write credential in this repository.
-
 ## Non-Weakening Host-Toolchain Path Refresh Architecture (#2633)
 
 - **Shared `#2597` canonical verifier seam (`src/decapod/core/validation_runtime/repository_host.rs::installed_file`, `path_is_inside_checkout`)**:
@@ -9,6 +5,10 @@ The four targets in dist-workspace.toml remain the source of native archives. De
 - **Monotonic host-toolchain path refresh (`src/decapod/core/repository_profile.rs::preserve_accepted_monotonic`, `host_toolchain_file_refresh_allowed`, `host_toolchain_files_refresh_allowed`, `host_toolchain_environment_refresh_allowed`, `trusted_toolchain_install_family_with_extra`)**:
   - Both `verify_accepted_transition_mode` and `verify_kernel_reconcile_config` pass `Some(checkout_root)` into `preserve_accepted_monotonic`.
   - When a pinned `program`, `toolchain_files` entry, or `environment.PATH` directory no longer exists on the current host (e.g. removed after a Homebrew upgrade), `preserve_accepted_monotonic` admits refreshing that path autonomously without `POLICY_TRANSITION_DECISION_REQUIRED` strictly when every semantic proof invariant (`command` logical identity, `args`, `directory`, `timeout_seconds >= accepted`, non-`PATH` environment, required checks, and source coverage) is preserved, the executable basename is identical, the refreshed path resolves via `installed_file()` to a canonical regular file outside the checkout, and accepted, declared candidate, and canonical target paths all belong to the same trusted system/package-manager installation family (e.g. `homebrew-arm64:<pkg>`, `homebrew-x86_64:<pkg>`, `linuxbrew:<pkg>`, `nix-store`, `system-usr-bin`, `system-usr-local-bin`, `system-usr-lib`, `apple-clt`, `macports`). For multi-platform contracts, refresh is restricted to the active host platform key.
+
+## Native Homebrew distribution
+
+The four targets in dist-workspace.toml remain the source of native archives. DecapodLabs/homebrew-tap reconciles the latest stable GitHub release hourly using the existing cargo-dist SHA-256 sidecars and GitHub asset digests. The tap owns formula publication and requires no write credential in this repository.
 
 ## Freehand Executable Governance Primitives & Composed Fleet Lifecycle (#2612, #2613, #2614, #2615, #2591)
 
