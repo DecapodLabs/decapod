@@ -875,6 +875,10 @@ A conflict sets `retry_safe=false` and grants no automatic follow-up operation.
 
 # Interfaces
 
+## Unified Documentation Portal Manifest (`docs/docs.json`, `#2618`)
+
+- **`docs/docs.json` (`schema_version: "1.0.0"`, `route_base: "/docs/decapod/"`):** Indexes Decapod's repository-owned mdBook Markdown sources under `docs/book/src/` across 31 product documentation chapters for reproducible publication at `https://decapodlabs.ai/docs/decapod/` by `DecapodLabs/decapodlabs.github.io` (`scripts/build-docs.ts`). Strictly excludes `.decapod/managed/specs/` (engineering/governance specs) from user-facing documentation navigation.
+
 ## Batch custody transport, unbundled CI test targets & next-hop workflow admission (`#1400`, `#1573`, `#1672` Hop 1)
 
 - **`snapshot_provider::Runner::execute_batch` & `GithubWorkflowInventory::download_artifacts_batch`**:
@@ -3662,7 +3666,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c3a46341a52d4417e819db1ada9095ec984c6a7f0cd3bb15bdf16927f2cccba3`
+- Repository signal fingerprint: `bc66ecd467fc83f428a1320a4e5eb8e43584e3de3d6453f6ab0799b4ee40ce97`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (368 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
