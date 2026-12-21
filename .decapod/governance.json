@@ -1356,6 +1356,11 @@
       "id": "cp-16-governance-claim",
       "summary": "Record falsifiable PR claim in .decapod/governance.json for #2618",
       "input_digest": "sha256:57ca33341a5cbe1087c9da9f9f783e9c1f7eac7bca911bd5c22788896f87b5df"
+    },
+    {
+      "id": "cp-17-merge-origin-master-2635",
+      "summary": "Merge origin/master (#2635) and reconcile living specs for #2618",
+      "input_digest": "sha256:cd7718ce166a3380d22f52b85558637a92107f5f53a66be109b13c6458cd9ad0"
     }
   ],
   "intents": {

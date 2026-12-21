@@ -336,7 +336,272 @@ pub(crate) fn preserve_accepted(
         accepted_contract,
         None,
         None,
+        None,
+        &[],
     )
+}
+
+#[cfg(test)]
+pub(crate) fn preserve_accepted_with_host_refresh(
+    checkout_root: &Path,
+    extra_homebrew_roots: &[&Path],
+    commands: &[ProofDef],
+    contract: Option<&RepositoryContract>,
+    accepted_commands: &[ProofDef],
+    accepted_contract: Option<&RepositoryContract>,
+) -> Result<(), PlanningFailure> {
+    preserve_accepted_monotonic(
+        commands,
+        contract,
+        accepted_commands,
+        accepted_contract,
+        None,
+        None,
+        Some(checkout_root),
+        extra_homebrew_roots,
+    )
+}
+
+/// Classify a path into its trusted system/package-manager installation family (#2633).
+///
+/// Only explicit, version-family-scoped system/package-manager prefixes are
+/// admitted. Paths with `..`/`.` traversal components or under user/temp
+/// directories return `None` and fail closed.
+#[cfg(test)]
+pub(crate) fn trusted_toolchain_install_family(path: &Path) -> Option<String> {
+    trusted_toolchain_install_family_with_extra(path, &[])
+}
+
+fn trusted_toolchain_install_family_with_extra(
+    path: &Path,
+    extra_homebrew_roots: &[&Path],
+) -> Option<String> {
+    if !path.is_absolute() {
+        return None;
+    }
+    let mut parts = Vec::new();
+    for component in path.components() {
+        match component {
+            Component::RootDir => {}
+            Component::Normal(seg) => parts.push(seg.to_str()?),
+            Component::CurDir | Component::ParentDir | Component::Prefix(_) => return None,
+        }
+    }
+    for extra_root in extra_homebrew_roots {
+        if let Ok(rel) = path.strip_prefix(extra_root) {
+            let rel_parts: Option<Vec<&str>> = rel
+                .components()
+                .map(|c| match c {
+                    Component::Normal(s) => s.to_str(),
+                    _ => None,
+                })
+                .collect();
+            if let Some(rel_parts) = rel_parts
+                && let ["Cellar" | "opt", pkg, ..] = rel_parts.as_slice()
+                && !pkg.is_empty()
+            {
+                return Some(format!("test-homebrew:{pkg}"));
+            }
+        }
+    }
+    match parts.as_slice() {
+        ["opt", "homebrew", "Cellar" | "opt", pkg, ..] if !pkg.is_empty() => {
+            Some(format!("homebrew-arm64:{pkg}"))
+        }
+        ["usr", "local", "Cellar" | "opt", pkg, ..] if !pkg.is_empty() => {
+            Some(format!("homebrew-x86_64:{pkg}"))
+        }
+        ["home", "linuxbrew", ".linuxbrew", "Cellar" | "opt", pkg, ..] if !pkg.is_empty() => {
+            Some(format!("linuxbrew:{pkg}"))
+        }
+        ["nix", "store", entry, ..] if !entry.is_empty() => Some("nix-store".to_string()),
+        ["usr", "bin", ..] | ["bin", ..] => Some("system-usr-bin".to_string()),
+        ["usr", "local", "bin", ..] => Some("system-usr-local-bin".to_string()),
+        ["usr", "lib", ..] | ["usr", "libexec", ..] => Some("system-usr-lib".to_string()),
+        ["Library", "Developer", "CommandLineTools", ..] => Some("apple-clt".to_string()),
+        ["opt", "local", "bin", ..] | ["opt", "local", "lib", ..] => Some("macports".to_string()),
+        _ => None,
+    }
+}
+
+/// Strict #2633 host-toolchain file refresh predicate:
+/// - If unchanged, trivially allowed.
+/// - Otherwise, allowed ONLY when:
+///   1. The accepted path no longer exists on the current host.
+///   2. The executable basename is preserved identically.
+///   3. The candidate path resolves via #2597 `installed_file()` to a canonical
+///      regular file strictly outside the source checkout.
+///   4. Accepted path, candidate path, and canonical target all belong to the
+///      exact same trusted system/package-manager installation family.
+fn host_toolchain_file_refresh_allowed(
+    accepted_path: &str,
+    candidate_path: &str,
+    checkout_root: &Path,
+    extra_homebrew_roots: &[&Path],
+) -> bool {
+    if accepted_path == candidate_path {
+        return true;
+    }
+    let acc = Path::new(accepted_path);
+    let cand = Path::new(candidate_path);
+    if acc.exists() {
+        return false;
+    }
+    let Some(acc_base) = acc
+        .file_name()
+        .and_then(|n| n.to_str())
+        .filter(|n| !n.is_empty())
+    else {
+        return false;
+    };
+    let Some(cand_base) = cand
+        .file_name()
+        .and_then(|n| n.to_str())
+        .filter(|n| !n.is_empty())
+    else {
+        return false;
+    };
+    if acc_base != cand_base {
+        return false;
+    }
+    let Ok(canonical_cand) =
+        super::validation_runtime::repository_host::installed_file(candidate_path, checkout_root)
+    else {
+        return false;
+    };
+    let Some(acc_family) = trusted_toolchain_install_family_with_extra(acc, extra_homebrew_roots)
+    else {
+        return false;
+    };
+    let Some(cand_family) = trusted_toolchain_install_family_with_extra(cand, extra_homebrew_roots)
+    else {
+        return false;
+    };
+    let Some(canon_family) =
+        trusted_toolchain_install_family_with_extra(&canonical_cand, extra_homebrew_roots)
+    else {
+        return false;
+    };
+    acc_family == cand_family && acc_family == canon_family
+}
+
+fn host_toolchain_files_refresh_allowed(
+    accepted_files: &BTreeMap<String, String>,
+    candidate_files: &BTreeMap<String, String>,
+    checkout_root: Option<&Path>,
+    extra_homebrew_roots: &[&Path],
+) -> bool {
+    if accepted_files == candidate_files {
+        return true;
+    }
+    let Some(root) = checkout_root else {
+        return false;
+    };
+    if accepted_files.len() != candidate_files.len() {
+        return false;
+    }
+    accepted_files.iter().all(|(key, acc_path)| {
+        candidate_files.get(key).is_some_and(|cand_path| {
+            host_toolchain_file_refresh_allowed(acc_path, cand_path, root, extra_homebrew_roots)
+        })
+    })
+}
+
+fn host_toolchain_dir_refresh_allowed(
+    accepted_dir: &Path,
+    candidate_dir: &Path,
+    checkout_root: &Path,
+    extra_homebrew_roots: &[&Path],
+) -> bool {
+    if accepted_dir == candidate_dir {
+        return true;
+    }
+    if accepted_dir.exists() || !candidate_dir.is_absolute() {
+        return false;
+    }
+    let canonical_root = checkout_root
+        .canonicalize()
+        .unwrap_or_else(|_| checkout_root.to_path_buf());
+    if super::validation_runtime::repository_host::path_is_inside_checkout(
+        candidate_dir,
+        checkout_root,
+        &canonical_root,
+    ) {
+        return false;
+    }
+    let Ok(canonical_dir) = std::fs::canonicalize(candidate_dir) else {
+        return false;
+    };
+    if super::validation_runtime::repository_host::path_is_inside_checkout(
+        &canonical_dir,
+        checkout_root,
+        &canonical_root,
+    ) || !canonical_dir.is_dir()
+    {
+        return false;
+    }
+    let Some(acc_family) =
+        trusted_toolchain_install_family_with_extra(accepted_dir, extra_homebrew_roots)
+    else {
+        return false;
+    };
+    let Some(cand_family) =
+        trusted_toolchain_install_family_with_extra(candidate_dir, extra_homebrew_roots)
+    else {
+        return false;
+    };
+    let Some(canon_family) =
+        trusted_toolchain_install_family_with_extra(&canonical_dir, extra_homebrew_roots)
+    else {
+        return false;
+    };
+    acc_family == cand_family && acc_family == canon_family
+}
+
+fn host_toolchain_environment_refresh_allowed(
+    accepted_env: &BTreeMap<String, String>,
+    candidate_env: &BTreeMap<String, String>,
+    checkout_root: Option<&Path>,
+    extra_homebrew_roots: &[&Path],
+) -> bool {
+    if accepted_env == candidate_env {
+        return true;
+    }
+    let Some(root) = checkout_root else {
+        return false;
+    };
+    if accepted_env.len() != candidate_env.len() {
+        return false;
+    }
+    for (key, acc_val) in accepted_env {
+        let Some(cand_val) = candidate_env.get(key) else {
+            return false;
+        };
+        if key != "PATH" {
+            if cand_val != acc_val {
+                return false;
+            }
+            continue;
+        }
+        if cand_val == acc_val {
+            continue;
+        }
+        let acc_dirs: Vec<_> = std::env::split_paths(acc_val).collect();
+        let cand_dirs: Vec<_> = std::env::split_paths(cand_val).collect();
+        if acc_dirs.len() != cand_dirs.len() {
+            return false;
+        }
+        if !acc_dirs
+            .iter()
+            .zip(cand_dirs.iter())
+            .all(|(acc_dir, cand_dir)| {
+                host_toolchain_dir_refresh_allowed(acc_dir, cand_dir, root, extra_homebrew_roots)
+            })
+        {
+            return false;
+        }
+    }
+    true
 }
 
 fn is_trivial_noop_executable(raw: &str) -> bool {
@@ -385,6 +650,7 @@ fn is_trivial_noop_command(command: &ProofDef, exec: &RepositoryExecution) -> bo
     })
 }
 
+#[allow(clippy::too_many_arguments)]
 fn preserve_accepted_monotonic(
     commands: &[ProofDef],
     contract: Option<&RepositoryContract>,
@@ -392,6 +658,8 @@ fn preserve_accepted_monotonic(
     accepted_contract: Option<&RepositoryContract>,
     candidate_workflows: Option<&BTreeSet<String>>,
     missing_legacy_commands: Option<&BTreeSet<String>>,
+    checkout_root: Option<&Path>,
+    extra_homebrew_roots: &[&Path],
 ) -> Result<(), PlanningFailure> {
     let rejected =
         |detail: String| invalid(format!("ACCEPTED_REPOSITORY_CONTRACT_CHANGED: {detail}"));
@@ -534,11 +802,28 @@ fn preserve_accepted_monotonic(
         let expected_bare_name = Path::new(&acc_exec.program)
             .file_name()
             .and_then(|name| name.to_str());
+        let single_program_refreshed = acc_exec.platforms.is_empty()
+            && cand_exec.platforms.is_empty()
+            && cand_exec.program != acc_exec.program
+            && checkout_root.is_some_and(|root| {
+                host_toolchain_file_refresh_allowed(
+                    &acc_exec.program,
+                    &cand_exec.program,
+                    root,
+                    extra_homebrew_roots,
+                )
+            });
+        let single_program_preserved =
+            cand_exec.program == acc_exec.program || single_program_refreshed;
         let command_preserved = current.command == required.command
             || (is_single_to_multi
                 && expected_bare_name.is_some_and(|bare| current.command == bare)
                 && (required.command == acc_exec.program
-                    || expected_bare_name.is_some_and(|bare| required.command == bare)));
+                    || expected_bare_name.is_some_and(|bare| required.command == bare)))
+            || (single_program_refreshed
+                && required.command == acc_exec.program
+                && (current.command == cand_exec.program
+                    || expected_bare_name.is_some_and(|bare| current.command == bare)));
         if !command_preserved || current.args != required.args {
             return Err(rejected(format!(
                 "accepted required command {:?} cannot be weakened or have its command/args altered",
@@ -546,7 +831,12 @@ fn preserve_accepted_monotonic(
             )));
         }
         if cand_exec.directory != acc_exec.directory
-            || cand_exec.environment != acc_exec.environment
+            || !host_toolchain_environment_refresh_allowed(
+                &acc_exec.environment,
+                &cand_exec.environment,
+                checkout_root,
+                extra_homebrew_roots,
+            )
         {
             return Err(rejected(format!(
                 "execution directory or environment for accepted command {:?} cannot change",
@@ -555,8 +845,13 @@ fn preserve_accepted_monotonic(
         }
         if acc_exec.platforms.is_empty() {
             if cand_exec.platforms.is_empty() {
-                if cand_exec.program != acc_exec.program
-                    || cand_exec.toolchain_files != acc_exec.toolchain_files
+                if !single_program_preserved
+                    || !host_toolchain_files_refresh_allowed(
+                        &acc_exec.toolchain_files,
+                        &cand_exec.toolchain_files,
+                        checkout_root,
+                        extra_homebrew_roots,
+                    )
                 {
                     return Err(rejected(format!(
                         "execution program or toolchain_files for accepted command {:?} cannot change",
@@ -566,13 +861,38 @@ fn preserve_accepted_monotonic(
             } else {
                 // Single-platform -> multi-platform migration is allowed only when
                 // the exact accepted (program, toolchain_files) is preserved intact
-                // (including for the active host platform when applicable).
+                // (or refreshed via #2633 when the accepted host binary is absent).
                 let matches_accepted = |p: &PlatformExecution| {
                     p.program == acc_exec.program
                         && p.toolchain_files == acc_exec.toolchain_files
                         && p.environment.is_empty()
                 };
-                if !cand_exec.platforms.values().any(matches_accepted) {
+                let matches_refreshed = |p: &PlatformExecution| {
+                    checkout_root.is_some_and(|root| {
+                        host_toolchain_file_refresh_allowed(
+                            &acc_exec.program,
+                            &p.program,
+                            root,
+                            extra_homebrew_roots,
+                        )
+                    }) && host_toolchain_files_refresh_allowed(
+                        &acc_exec.toolchain_files,
+                        &p.toolchain_files,
+                        checkout_root,
+                        extra_homebrew_roots,
+                    ) && (p.environment.is_empty()
+                        || host_toolchain_environment_refresh_allowed(
+                            &acc_exec.environment,
+                            &p.environment,
+                            checkout_root,
+                            extra_homebrew_roots,
+                        ))
+                };
+                if !cand_exec
+                    .platforms
+                    .values()
+                    .any(|p| matches_accepted(p) || matches_refreshed(p))
+                {
                     return Err(rejected(format!(
                         "platform migration for accepted command {:?} must preserve exact accepted program and toolchain_files",
                         required.name
@@ -597,11 +917,40 @@ fn preserve_accepted_monotonic(
                 )));
             }
             for (pkey, acc_plat) in &acc_exec.platforms {
-                if cand_exec.platforms.get(pkey) != Some(acc_plat) {
+                let Some(cand_plat) = cand_exec.platforms.get(pkey) else {
                     return Err(rejected(format!(
                         "accepted platform {pkey:?} execution (program/toolchain_files/environment) for {:?} cannot be removed or altered",
                         required.name
                     )));
+                };
+                if cand_plat != acc_plat {
+                    let host_refresh_ok = current_host_platform == Some(pkey.as_str())
+                        && checkout_root.is_some_and(|root| {
+                            host_toolchain_file_refresh_allowed(
+                                &acc_plat.program,
+                                &cand_plat.program,
+                                root,
+                                extra_homebrew_roots,
+                            )
+                        })
+                        && host_toolchain_files_refresh_allowed(
+                            &acc_plat.toolchain_files,
+                            &cand_plat.toolchain_files,
+                            checkout_root,
+                            extra_homebrew_roots,
+                        )
+                        && host_toolchain_environment_refresh_allowed(
+                            &acc_plat.environment,
+                            &cand_plat.environment,
+                            checkout_root,
+                            extra_homebrew_roots,
+                        );
+                    if !host_refresh_ok {
+                        return Err(rejected(format!(
+                            "accepted platform {pkey:?} execution (program/toolchain_files/environment) for {:?} cannot be removed or altered",
+                            required.name
+                        )));
+                    }
                 }
             }
         }
@@ -982,6 +1331,8 @@ pub(crate) fn verify_non_weakening_proof_reconciliation_at_base(
             Some(accepted_contract),
             None,
             missing_legacy.as_ref(),
+            base_context.map(|(root, _)| root),
+            &[],
         ),
         None => {
             preserve_legacy_accepted_commands(&accepted.commands, &candidate.commands, contract)
@@ -1425,6 +1776,8 @@ pub(crate) fn verify_accepted_transition_mode(
                 Some(accepted),
                 Some(&candidate_workflows),
                 Some(&missing_legacy),
+                Some(checkout_root),
+                &[],
             )
         }
     };
