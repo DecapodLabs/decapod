@@ -1307,6 +1307,11 @@
       "id": "review-1981-freshness",
       "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
       "input_digest": "sha256:d6ea7c776bdac6d4021d99e5254784d9df2451c933403b6e3a0ef0706b2911ce"
+    },
+    {
+      "id": "docs-build-proof",
+      "summary": "Record preflight missing documentation workflow and preserve mandatory source checks for the retry",
+      "input_digest": "sha256:e87ba2bc7c35dff234e1bec0f436ddf62e2d71c159bc4f32b989059eae0bb12d"
     }
   ],
   "intents": {
@@ -1345,6 +1350,38 @@
       "proof_hooks": [
         "decapod validate"
       ],
+      "reflection": {
+        "custody_digest": "sha256:e8aa4b82721e7587beb778759a44dcbac536f424989876e8ebd33dfba022a33a",
+        "receipts": [
+          {
+            "evidence": [],
+            "input_digest": "sha256:f925b52796313c8a8029a669785801f20e8b2bde29ae6e636a5ebbc337c74cea",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:49bd503ee5c299db70c660b76372b3f2ed924abeee97ea73a595e664ad5fcc54",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "initial",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 2,
+              "round": 1,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:cad2036249f6026d545748ed3da1124e22b1b9ca5947dc25cd030012cf0afd34"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "kernel927-docs-validation",
+            "touched_paths": [
+              ".github/workflows/docs.yml"
+            ]
+          }
+        ],
+        "task_id": "cicd_01macmgpcn1tr5ae"
+      },
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
