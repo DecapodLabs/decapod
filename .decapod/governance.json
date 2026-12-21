@@ -1322,6 +1322,11 @@
       "id": "review-2618-freshness",
       "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
       "input_digest": "sha256:083ef497d141ee33fa906d60abe02634703460369420fda17e2d6244095c04f4"
+    },
+    {
+      "id": "sync-2644",
+      "summary": "Reconcile accepted paginated recovery baseline with interrupted-host behavior and projection freshness",
+      "input_digest": "sha256:3e8d84383398d578d278d94dbbd29174ad337e197f266cfc258ee56c2a951edf"
     }
   ],
   "intents": {

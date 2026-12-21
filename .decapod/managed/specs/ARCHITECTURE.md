@@ -2,6 +2,19 @@
 
 The durable transition record owns the last confirmed phase. A replacement host cannot infer application from silence. `tests/recovery_freshness.rs` exercises serialized handoff, replay against a shared operation log and independent checks over temporary Git commits. This fixture does not establish exactly-once execution across independent stores.
 
+## Obligation Preservation Across Compaction/Replacement, Context-Pressure Parity, and Cross-Repo Historical Recovery (#2631, #2579, #2619)
+
+- **Bounded revision-anchored obligation recovery & action-time admission (`src/decapod/core/obligation_ledger.rs`, `#2631`)**:
+  - Adds `LiveGovernedState`, `TranscriptHint`, `ObligationRecoveryQuery`, `RecoveredObligationItem`, `ObligationRecoveryPage` (`decapod.obligation-recovery.v1`), `recover_obligations_paginated`, `ActionAuthorityRequest`, `ActionAdmissionVerdict`, and `admit_obligation_action`.
+  - Purely read-only and idempotent: repeated reads never mutate claims or duplicate obligations. Prioritizes blockers deterministically, bounds serialized pages to `max_bytes` with a revision-anchored cursor (`rev:<observed_revision>:offset:<n>`) that fails closed on branch movement (`stale_cursor_revision`), separates untrusted transcript hints from verified state, ignores age/compaction/prose/forged completions/issue closure without verified evidence, and refuses dependent actions (`dependent_action_permitted = false`) whenever mandatory constraints are unestablished, pages are truncated, or blockers remain.
+  - `admit_obligation_action` rechecks live custody actor/generation, `policy_digest`, `observed_revision`, scope, mandatory constraints, and open obligations at action time, refusing stale authority after policy changes, branch movement, or custody transfers.
+- **Context-pressure parity & full delivery-cost comparison (`src/decapod/core/retrieval_attribution.rs`, `#2579`)**:
+  - Adds `ContextPressureRunMode` (`UninterruptedControl`, `AfterCompaction1..3`, `ColdReplacementNoTranscript`), `ObligationRecoveryPressureRun`, `ObligationRecoveryComparisonReport` (`decapod.obligation-recovery-pressure-comparison.v1`), and `compare_obligation_recovery_runs`.
+  - Verifies exact parity across uninterrupted control, three compactions, and cold zero-transcript replacement under a frozen small byte cap forcing pagination, reporting tool schema tokens, cached vs uncached input tokens, follow-up pages, total delivered bytes, latency, false completions (`0`), and stale permits (`0`).
+- **Read-only cross-repository & historical-SHA recovery (`src/decapod/core/cross_repo_recovery.rs`, exported in `src/decapod/core/mod.rs`, `#2619`)**:
+  - Adds `AuthorizedWorkspaceGrant`, `RepoShaQuery`, `ExternalMemoryHint`, `HistoricalCitation`, `HistoricalCommitRecord`, `AdvisoryMemoryLead`, `CrossRepoRecoveryReport` (`decapod.cross-repo-recovery.v1`), and `recover_across_repos_readonly`.
+  - Enforces explicit repository authorization (working directory alone grants zero authority; never scans `$HOME` or copies private notes), inspects committed `.decapod/governance.json` and `.decapod/managed/specs/*` via read-only `git show <sha>:<path>` without SQLite or worktree mutations, keeps sibling repository decisions separate, and separates optional external Memoria advisory leads (`grants_authority: false`, `attests_result: false`) from verified Decapod records so governance decisions remain byte-identical whether external memory is available, unavailable, or revoked.
+
 ## Non-Weakening Host-Toolchain Path Refresh Architecture (#2633)
 
 - **Shared `#2597` canonical verifier seam (`src/decapod/core/validation_runtime/repository_host.rs::installed_file`, `path_is_inside_checkout`)**:
@@ -2905,7 +2918,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (223): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+207 more)
+- Core modules (224): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+208 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2914,8 +2927,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `aff2c74f25b8cb8c00f9ebfcc5843b089a9dfaebb30c8845d2a1411ea9b99706`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (369 files)
+- Repository signal fingerprint: `082d089855d4a561545d3f59eb9a9e5c0cd6ce74ca880c6c883411578ce683ab`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (370 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

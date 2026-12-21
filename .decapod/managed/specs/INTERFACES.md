@@ -4,6 +4,18 @@ For release or workflow assignments, `src/decapod/lib.rs::run_infer_init` retain
 
 In `src/decapod/core/governed_transition.rs`, `recover` preserves Requested and Attempted when no fresh proof exists. An interrupted caller can distinguish an unconfirmed request from an applied mutation. The caller must reconcile any unknown external effect before retrying it.
 
+## Obligation Recovery Pagination, Context-Pressure Parity, and Cross-Repo Historical Recovery Contracts (#2631, #2579, #2619)
+
+- **Bounded obligation recovery & action-time authority admission (`src/decapod/core/obligation_ledger.rs`, schema `decapod.obligation-recovery.v1`, `#2631`)**:
+  - Exports `OBLIGATION_RECOVERY_SCHEMA`, `TranscriptHint`, `LiveGovernedState`, `ObligationRecoveryQuery`, `RecoveredObligationItem`, `ObligationRecoveryPage`, `recover_obligations_paginated`, `ActionAuthorityRequest`, `ActionAdmissionVerdict`, and `admit_obligation_action`.
+  - Fail-closed diagnostics: `invalid_cursor_format`, `stale_cursor_revision`, `incomplete_recovery`, `stale_custody`, `policy_changed`, `branch_moved`, `scope_mismatch`, and `open_obligations_remain`.
+- **Context-pressure obligation parity harness (`src/decapod/core/retrieval_attribution.rs`, schema `decapod.obligation-recovery-pressure-comparison.v1`, `#2579`)**:
+  - Exports `OBLIGATION_PRESSURE_COMPARISON_SCHEMA`, `ContextPressureRunMode`, `ObligationRecoveryPressureRun`, `ObligationRecoveryComparisonReport`, and `compare_obligation_recovery_runs`.
+- **Cross-repository & dual-SHA clean-clone recovery (`src/decapod/core/cross_repo_recovery.rs`, schema `decapod.cross-repo-recovery.v1`, `#2619`)**:
+  - Exports `CROSS_REPO_RECOVERY_SCHEMA`, `AuthorizedWorkspaceGrant`, `RepoShaQuery`, `ExternalMemoryHint`, `HistoricalCitation`, `HistoricalCommitRecord`, `AdvisoryMemoryLead`, `CrossRepoRecoveryReport`, and `recover_across_repos_readonly`.
+- **Verification (`tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs`)**:
+  - Exercises uninterrupted control + 3 compactions + cold zero-transcript replacement under a frozen 1400-byte pagination cap (exact 9-obligation parity, 0 false completions, 0 stale permits), stale cursor / custody / policy / branch / missing-constraint rejections, and clean-clone dual-SHA + sibling + ungoverned + denied-sibling recovery paired with optional Memoria `#158`/`#159` advisory hints across available, unavailable, and revoked store modes with zero worktree mutation.
+
 ## Non-Weakening Host-Toolchain Path Refresh Contract (#2633)
 
 - **Autonomous missing-tool-path admission (`src/decapod/core/repository_profile.rs::verify_accepted_transition_mode`, `verify_kernel_reconcile_config`)**:
@@ -3680,8 +3692,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `aff2c74f25b8cb8c00f9ebfcc5843b089a9dfaebb30c8845d2a1411ea9b99706`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (369 files)
+- Repository signal fingerprint: `082d089855d4a561545d3f59eb9a9e5c0cd6ce74ca880c6c883411578ce683ab`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (370 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
