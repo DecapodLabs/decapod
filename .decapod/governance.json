@@ -1413,6 +1413,11 @@
       "id": "post2644-decapod-managed-specs-SECURITY-md",
       "summary": "Refresh attestation in .decapod/managed/specs/SECURITY.md after merging #2644 (#2618).",
       "input_digest": "sha256:f740e9e2a410bc575e8abb7bf239c78a1ed80819b8e308a670bfc8967f89d614"
+    },
+    {
+      "id": "post2644-decapod-managed-specs-SEMANTICS-md",
+      "summary": "Refresh attestation in .decapod/managed/specs/SEMANTICS.md after merging #2644 (#2618).",
+      "input_digest": "sha256:fa58a28b270ab5931b7bfc6515d5649f089da209abdbd94fbec32a9f49597b82"
     }
   ],
   "intents": {
