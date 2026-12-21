@@ -49,6 +49,7 @@ pub mod context_capsule;
 pub mod coplayer;
 pub mod counterexample;
 pub mod counterfactual_sim;
+pub mod cross_repo_recovery;
 pub mod crypto_agility;
 pub mod custody;
 pub mod dactyl;

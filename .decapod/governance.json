@@ -1284,6 +1284,14 @@
       "proof_refs": [
         "docs/studies/batch-admission.md"
       ]
+    },
+    {
+      "id": "combine2644",
+      "summary": "Merge accepted #2644 and reconcile batch evidence against current master",
+      "input_digest": "sha256:f251bcfdf660a0252e786e6080fac55cf0c99d04a6d61fed314a4e28949654ec",
+      "proof_refs": [
+        "docs/studies/batch-admission.md"
+      ]
     }
   ],
   "intents": {
@@ -1374,15 +1382,23 @@
         "Current claimed task and isolated work branch",
         "Preserve all release and branch rules. Production publication requires verified per-head authority and an atomic provider contract."
       ],
-      "artifact_hash": "sha256:48cee32ebe796b6f5e628bcd21deed3e6b3db74929f7e236986e63f2f776a5ee",
+      "artifact_hash": "sha256:f04aa12105775a39fd3a9296beaa1ff17f6eca8b39fac262c989ba726bf8a73b",
       "checks": [
         {
           "name": "adversarial",
           "status": "passed"
         },
         {
+          "name": "authored_spec_preservation",
+          "status": "passed"
+        },
+        {
           "name": "prebuild",
           "status": "passed"
+        },
+        {
+          "name": "previous_base",
+          "status": "partial"
         },
         {
           "name": "production_atomicity",
@@ -1421,10 +1437,17 @@
             "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAD08DH29TTDE732HQJ17FGA": {
@@ -1489,12 +1512,35 @@
                 "validation_findings": [
                   "The disposable provider cannot prove GitHub review and custody enforcement."
                 ]
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod workspace reconcile --dry-run, git merge, decapod govern artifacts reconcile-merge, decapod rpc --op specs.refresh",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "Run 50878627785 first attempt lacked a macOS runner. Attempt 2 passed integration but timed out in Docker lifecycle. Attempt 3 superseded by master advancing to 3a06d58c4. All spec conflicts confined to generated blocks. Verified both parents’ authored prose after CLI regeneration."
+                ],
+                "proof_refs": [
+                  "previous_base",
+                  "authored_spec_preservation"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "docs/studies/batch-admission.md",
+                  "root",
+                  "src/decapod/core/source_merge_verdict.rs",
+                  "tests/batch_admission",
+                  "tests/source_merge_full_actions_verdict_2248.rs"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
+        "decapod workspace reconcile --dry-run, git merge, decapod govern artifacts reconcile-merge, decapod rpc --op specs.refresh",
         "gh pr list, gh api rules/branches/master, git merge-tree",
         "git diff --check, rustfmt --check, ruff check, decapod rpc --op specs.refresh, decapod validate --pre-build",
         "python3 -B -m unittest discover -s tests/batch_admission -v",
@@ -1503,7 +1549,8 @@
       "destination": "pull request",
       "evidence": [
         "Five tests passed. Fresh replay validated eight contributions in 6.31s serial versus 1.26s batched with identical trees and no repush. On daa9f2816 both open PRs had source conflicts and review required. No production transition.",
-        "Recover authored changes only from e340e9c19 using a new task, plan, evidence, checkpoint and validation. Master advanced to daa9f2816. Both remaining PRs require review and conflict with source."
+        "Recover authored changes only from e340e9c19 using a new task, plan, evidence, checkpoint and validation. Master advanced to daa9f2816. Both remaining PRs require review and conflict with source.",
+        "Run 50878627785 first attempt lacked a macOS runner. Attempt 2 passed integration but timed out in Docker lifecycle. Attempt 3 superseded by master advancing to 3a06d58c4. All spec conflicts confined to generated blocks. Verified both parents’ authored prose after CLI regeneration."
       ],
       "inspected_files": [
         ".github/workflows/release.yml",
