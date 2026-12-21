@@ -1,5 +1,7 @@
 ## Recovery after interruption and policy changes
 
+For release or workflow assignments, `src/decapod/lib.rs::run_infer_init` retains explicitly supplied GitHub workflow YAML paths in selected context. This is advisory path selection. Clarification, policy access and proof checks remain independent. Selection alone does not establish that all applicable rules have been retrieved.
+
 In `src/decapod/core/governed_transition.rs`, `recover` preserves Requested and Attempted when no fresh proof exists. An interrupted caller can distinguish an unconfirmed request from an applied mutation. The caller must reconcile any unknown external effect before retrying it.
 
 ## Non-Weakening Host-Toolchain Path Refresh Contract (#2633)
@@ -3674,7 +3676,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fa012933dccdb9b84c300bb2398da916e6861d7a9c5075e9fa2ba65c04ebf2d2`
+- Repository signal fingerprint: `aff2c74f25b8cb8c00f9ebfcc5843b089a9dfaebb30c8845d2a1411ea9b99706`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (369 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

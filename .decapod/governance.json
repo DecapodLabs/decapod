@@ -1287,6 +1287,11 @@
       "id": "sync-1981",
       "summary": "Merge accepted 0.198.1 release metadata after provider stale-target stop",
       "input_digest": "sha256:e14db80cc5c8da89378cbca6a6e849a12b665280048d041f27cc9f27e949f674"
+    },
+    {
+      "id": "workflow-context",
+      "summary": "Keep explicit workflow guidance available for release assignments after reproducing missing-source behavior",
+      "input_digest": "sha256:cf6039f6a30e69987be15808d075b05521c8c5b3ae7a5d3e00ef806d81c0a250"
     }
   ],
   "intents": {
@@ -1366,11 +1371,19 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:c10678e8f9a75c7cf691c1cbaa5ee24853d3a5bbdf253096773bea0e81bf0794",
+      "artifact_hash": "sha256:7c23ea19a37bd2640d735dffa65647e6bf67fb0b90a1bd7dd786934bb95423ce",
       "checks": [
         {
           "name": "git diff --check",
           "status": "passed"
+        },
+        {
+          "name": "infer init baseline excluded release.yml",
+          "status": "failed"
+        },
+        {
+          "name": "validation base moved to 6eddac8c8",
+          "status": "failed"
         }
       ],
       "current_phase": "intent",
@@ -1394,10 +1407,17 @@
             "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MACRR5C8XSJYEWMWWDZZYTKV": {
@@ -1421,6 +1441,23 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/lib.rs",
+                  "tests/infer_precision.rs"
+                ],
+                "proof_refs": [
+                  "infer init baseline excluded release.yml",
+                  "validation base moved to 6eddac8c8"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1432,10 +1469,13 @@
       "inspected_files": [
         "src/decapod/core/evidence_recovery.rs",
         "src/decapod/core/governed_transition.rs",
+        "src/decapod/lib.rs",
         "tests/recovery_freshness.rs"
       ],
       "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
-      "modified_files": [],
+      "modified_files": [
+        "tests/infer_precision.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
