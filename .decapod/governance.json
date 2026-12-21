@@ -1265,6 +1265,16 @@
     "base_commit": "0373797c028350bafe7a51ff98a2c50c22f14db7",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim-2631-2579-2619": {
+      "statement": "Bounded revision-anchored obligation recovery (#2631) preserves exact open obligations across 3 compactions and cold replacement under a frozen 1400-byte cap (#2579), and read-only cross-repo/dual-SHA recovery (#2619) yields identical verified governance records with optional Memoria available, unavailable, or revoked.",
+      "falsifier": "Any lost obligation, false completion, stale permit, cursor/authority drift, private-note/denied-sibling leak, or worktree mutation in tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "ckpt-00-init",
@@ -1325,6 +1335,11 @@
       "id": "ckpt-claims-2631",
       "summary": "Recorded falsifiable claim for #2631, #2579, and #2619 in .decapod/governance.json.",
       "input_digest": "sha256:86cf769d6594a93d6cb12b1bd12d5941fe2423a28ed2941f0a4f8627d53f51e8"
+    },
+    {
+      "id": "ckpt-claims-2631-v2",
+      "summary": "Recorded supported falsifiable claim for #2631, #2579, and #2619.",
+      "input_digest": "sha256:e9cafef2ec748290029e65d82c6f03cca630f8da929d0bb52d85bb917b5a7722"
     }
   ],
   "intents": {
