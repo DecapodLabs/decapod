@@ -7,6 +7,18 @@
 - **Verification (`tests/recovery_checkpoint_and_pushed_work_2611_2616.rs`)**:
   - Covers single-running-container homelab allowlist coverage, full coverage, fail-closed unallowlisted/mount-escape/missing-required/zero-running controls (`#2611`), and real-Git duplicate README branches on differing bases + unrelated feature, concurrent PR creation, push-banner non-readiness, stale validation, live base movement, already-merged post-merge verification, active-owner conflict, signed-history preservation, and scoped single-gate failure isolation (`#2616`).
 
+## Repository Knowledge Migration, Ambient Learning & Outcome Measurement Contracts (#2608, #2609, #2610)
+
+- **Memoria bridge & migration contracts (`src/decapod/plugins/memoria_bridge.rs`, schema `decapod.knowledge-memoria-migration.v1`)**:
+  - Exports `compatibility_inventory() -> KnowledgeCompatibilityInventory`, `MEMORIA_DATAGRAM_BYTES` (`256`), `MemoriaDatagram::{encode, decode}`, `MemoriaRepoStore::{open, open_at, recover_partial_tail, read_all_frames, materialize_state, write_entry_authoritative, revoke_entry_authoritative, get_entry, search_entries}`, `snapshot_legacy_sqlite`, `migrate_idempotent`, `shadow_read_compare`, `cutover_to_memoria`, and `rollback_to_legacy_sqlite`.
+  - Fail-closed diagnostics: `MEMORIA_WIRE_TRUNCATED`, `MEMORIA_WIRE_BAD_MAGIC`, `MEMORIA_WIRE_CHECKSUM_MISMATCH`, `MEMORIA_FORK_ISOLATION_VIOLATION`, `AMBIENT_PERSONAL_STORE_FORBIDDEN`, `SINGLE_WRITER_VIOLATION`, `VERSION_SKEW_DETECTED`, and `CUTOVER_BLOCKED_SHADOW_MISMATCH`.
+- **Ambient learning parity contracts (`src/decapod/plugins/ambient_learning.rs`, schema `decapod.ambient-learning.v1`)**:
+  - Exports `AmbientLifecyclePhase` (`Intake | Handoff | Compaction | MaterialChange`), `RetrievedDataTreatment::UntrustedDataNotAuthority`, `resolve_ambient_context`, `OwnerCapturePolicy`, `AmbientObservationKind`, `capture_ambient_observation`, `detect_ambient_signals`, `evaluate_reconsideration`, `PromotionBindingRequest`, `admit_bound_promotion`, `HostIntegrationTarget`, `diagnose_host_integrations`, `repair_host_integration`, and `revert_host_integration`.
+  - Fail-closed diagnostics: `OWNER_POLICY_CAPTURE_DENIED`, `OWNER_POLICY_SCOPE_DENIED`, `AMBIENT_CAPTURE_SECRET_REJECTED`, `REMEDY_EVIDENCE_REQUIRED`, `PROMOTION_SEPARATE_AUTHORIZATION_REQUIRED`, `STALE_APPROVAL_POLICY_DRIFT`, `STALE_APPROVAL_EXPIRED`, `STALE_APPROVAL_CONTENT_DRIFT`, and `STALE_APPROVAL_SCOPE_DRIFT`.
+- **Outcome measurement contracts (`src/decapod/plugins/knowledge_outcome.rs`, schemas `decapod.knowledge-outcome-observation.v1` and `decapod.knowledge-outcome-publication.v1`)**:
+  - Exports `KnowledgeStage` (`Discovered | Retrieved | Considered | Applied | Verified | Evaluated | Unknown`), `TrialArm` (`AgentAlone | GovernanceWithoutRecall | ApplicableRecall | SelectiveWithholding | StaleConflictingSyntheticControl`), `BackendUnderTest` (`LegacySqlite | Memoria`), `OutcomeObservation::{credits_success}`, `OutcomeObservationStore`, `wilson_95_interval`, `summarize_observations`, and `validate_and_publish_matched_trials`.
+  - Fail-closed diagnostics: `OUTCOME_BINDING_INCOMPLETE`, `UTILITY_CANNOT_CHANGE_AUTHORITY`, `OUTCOME_SECRET_REJECTED`, `SYNTHETIC_CONTROL_BLOCKED_IN_LIVE_WORK`, `MATCHED_TRIAL_CONDITION_MISMATCH`, and `PUBLICATION_PRIVACY_VIOLATION`.
+
 ## Git-Backed Governance History Replay & Portable Signed Observation Contracts (#2477, #2606)
 
 - **Canonical source provenance & Git-backed governance history replay (`src/decapod/core/governance_document.rs`, `src/decapod/core/governance_document/checkpoint_history.rs`, `src/decapod/core/observability_projections/source_provenance.rs`, `#2477`)**:
@@ -3612,8 +3624,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d866e98b901547412ae5fa4d05ed89d3cae24ea8f45d42fe7d79c18194e6d8fb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (367 files), `tests/` (361 files)
+- Repository signal fingerprint: `125bab7281ecf22818257b28d12aaefd4c56e84bea36c276201e9eb3064655e8`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (370 files), `tests/` (364 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

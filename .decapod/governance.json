@@ -1217,6 +1217,14 @@
       "proof_refs": [
         "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
       ]
+    },
+    {
+      "id": "chk-2611-2616-merge-be8ca479",
+      "summary": "Reconcile origin/master (#2617), refresh specs, and rebind canonical spec reviews for #2611 and #2616",
+      "input_digest": "sha256:942c371fddab982efa7201c65e4beba01c84f9fe3f74be5cb7cacd130f560d63",
+      "proof_refs": [
+        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
+      ]
     }
   ],
   "intents": {
@@ -1260,33 +1268,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2611 recovery checkpoint container allowlist/mount evaluator and #2616 daemonless pushed-work recovery & idempotent resumption architecture.",
-          "reviewed_code_fingerprint": "d866e98b901547412ae5fa4d05ed89d3cae24ea8f45d42fe7d79c18194e6d8fb",
-          "reviewed_diff_fingerprint": "3be303734901a5a26fbb5c63bf9ac0ab7d86fbe033f08ce1ab47459d855e06f9",
-          "spec_material_hash": "6f411917a63cf518dba067349e2b6ef8ab27334f44e9c084afcaa4a9deefa00c"
+          "reason": "Reconciled with origin/master (#2617) and re-verified #2611/#2616 architecture spec against merged tree.",
+          "reviewed_code_fingerprint": "125bab7281ecf22818257b28d12aaefd4c56e84bea36c276201e9eb3064655e8",
+          "reviewed_diff_fingerprint": "021b2b7acb30f9211462b5527a0200af89fccb2138c714ac409f5ff18a4f2d20",
+          "spec_material_hash": "7f25e418ea7ff617a4de0b2f29e04f9773fdd10214d2e4486548e2410579609a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2611 container coverage types/verdicts and #2616 pushed-work reconciliation & resumption contracts.",
-          "reviewed_code_fingerprint": "d866e98b901547412ae5fa4d05ed89d3cae24ea8f45d42fe7d79c18194e6d8fb",
-          "reviewed_diff_fingerprint": "3be303734901a5a26fbb5c63bf9ac0ab7d86fbe033f08ce1ab47459d855e06f9",
-          "spec_material_hash": "3a59afcb1aabde948f9444b955b110493248cdf0d3e9782beb94146ed32deeee"
+          "reason": "Reconciled with origin/master (#2617) and re-verified #2611/#2616 interfaces spec against merged tree.",
+          "reviewed_code_fingerprint": "125bab7281ecf22818257b28d12aaefd4c56e84bea36c276201e9eb3064655e8",
+          "reviewed_diff_fingerprint": "021b2b7acb30f9211462b5527a0200af89fccb2138c714ac409f5ff18a4f2d20",
+          "spec_material_hash": "d0afb53ba6e8573deee2a384bd7e7c3e8581fc9980f4e90100b4fffa14a83166"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented #2611 recovery checkpoint container coverage operations and #2616 pushed-work handoff/recovery operations.",
-          "reviewed_code_fingerprint": "d866e98b901547412ae5fa4d05ed89d3cae24ea8f45d42fe7d79c18194e6d8fb",
-          "reviewed_diff_fingerprint": "3be303734901a5a26fbb5c63bf9ac0ab7d86fbe033f08ce1ab47459d855e06f9",
+          "reason": "Reconciled with origin/master (#2617) and re-verified #2611/#2616 operations spec against merged tree.",
+          "reviewed_code_fingerprint": "125bab7281ecf22818257b28d12aaefd4c56e84bea36c276201e9eb3064655e8",
+          "reviewed_diff_fingerprint": "021b2b7acb30f9211462b5527a0200af89fccb2138c714ac409f5ff18a4f2d20",
           "spec_material_hash": "9d7f080dfa6bac813681123c70accabc86dbf0b955a56b01303977bc05fefaf4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented #2611 fail-closed container allowlist/mount boundaries and #2616 non-destructive anti-duplicate, push-banner, and custody boundaries.",
-          "reviewed_code_fingerprint": "d866e98b901547412ae5fa4d05ed89d3cae24ea8f45d42fe7d79c18194e6d8fb",
-          "reviewed_diff_fingerprint": "3be303734901a5a26fbb5c63bf9ac0ab7d86fbe033f08ce1ab47459d855e06f9",
+          "reason": "Reconciled with origin/master (#2617) and re-verified #2611/#2616 security spec against merged tree.",
+          "reviewed_code_fingerprint": "125bab7281ecf22818257b28d12aaefd4c56e84bea36c276201e9eb3064655e8",
+          "reviewed_diff_fingerprint": "021b2b7acb30f9211462b5527a0200af89fccb2138c714ac409f5ff18a4f2d20",
           "spec_material_hash": "2b99b589a0be92755969f19859800fe7c1deba73a7999ade4082d98af51928f8"
         }
       ],
@@ -1298,7 +1306,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797820643Z"
+      "updated_at": "1797822746Z"
     },
     "trajectory": {
       "active_boundaries": [

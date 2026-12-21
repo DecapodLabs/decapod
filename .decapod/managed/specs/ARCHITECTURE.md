@@ -8,6 +8,19 @@
   - `reconcile_pushed_work` deterministically reconciles `LiveTaskClaim`, `RemoteBranchHead`, `ForgePullRequestState`, and `PublicationReceiptRecord` into `PushedWorkRecoveryPlan` (`decapod.pushed-work-recovery.v1`), selecting at most one canonical candidate per identical substantive change set across differing bases and governance artifacts while marking duplicate peers `AlreadyRepresented` / `Superseded` with zero destructive authority.
   - `resume_authorized_publications` rechecks live head SHA, accepted base SHA, and concurrent open/merged PRs immediately before each publication, reusing or suppressing concurrent duplicates and scoping any failed gate strictly to its affected `BlockedDeliveryRecord` while independent branches proceed.
 
+## Embedded Memoria Knowledge Migration, Ambient Learning & Outcome Measurement Architecture (#2608, #2609, #2610)
+
+- **Acyclic embedded Memoria bridge (`src/decapod/plugins/memoria_bridge.rs`, exported via `src/decapod/plugins/mod.rs`)**:
+  - Implements the fixed 256-byte Memoria core datagram envelope (`MEMORIA_DATAGRAM_BYTES = 256`, `MEMORIA_MAGIC = b"MEMO"`, `MEMORIA_WIRE_VERSION = 1`, `MemoriaDatagram::{encode, decode}`) with SHA-256 header integrity, repository-ID hash binding, and truncation/bit-flip rejection, paired with length-indexed SHA-256-verified auxiliary attachment records (`AuxPayload::{Entry, Event, SnapshotMarker, Revocation}`) so arbitrary long bodies, lessons, attestations, and events round-trip losslessly outside the 256-byte wire header without depending on any sibling filesystem checkout.
+  - `MemoriaRepoStore` resolves canonical repository identity across Git worktrees (`canonical_repo_identity`), rejects fork cross-mounting (`MEMORIA_FORK_ISOLATION_VIOLATION`) and ambient personal stores (`AMBIENT_PERSONAL_STORE_FORBIDDEN`), serializes writes through an exclusive `fs2` lock, recovers interrupted partial tail frames (`recover_partial_tail`), and enforces single-writer stage transitions (`LegacySqliteAuthoritative -> ShadowReadActive -> MemoriaAuthoritative -> RolledBackToLegacy`) with generation CAS version-skew checks (`VERSION_SKEW_DETECTED`).
+  - `snapshot_legacy_sqlite`, `migrate_idempotent`, `shadow_read_compare`, `cutover_to_memoria`, and `rollback_to_legacy_sqlite` keep Legacy SQLite intact and recoverable while proving cutover equivalence and post-cutover rollback preservation with zero resurrected revocations.
+- **Ambient learning parity engine (`src/decapod/plugins/ambient_learning.rs`)**:
+  - Composes directly over `plugins::knowledge::{resolve_context, resolve_applicable_lessons, add_scoped_knowledge, get_knowledge, search_knowledge, record_promotion_event}` without adding routine commands or external services.
+  - Provides `resolve_ambient_context`, `capture_ambient_observation`, `detect_ambient_signals`, `evaluate_reconsideration`, `admit_bound_promotion`, `diagnose_host_integrations`, `repair_host_integration`, and `revert_host_integration`.
+- **Outcome measurement & matched trial harness (`src/decapod/plugins/knowledge_outcome.rs`)**:
+  - Persists minimal versioned `OutcomeObservation` records in an append-only `knowledge_outcome_observations.jsonl` log strictly separate from knowledge bodies (`OutcomeObservationStore::record` with `idempotency_key` deduplication and `gatekeeper::contains_secret_material` redaction).
+  - Evaluates Wilson 95% confidence intervals (`wilson_95_interval`), stage funnels (`summarize_observations`), and constant-condition matched trial publication (`validate_and_publish_matched_trials`) across both `BackendUnderTest::LegacySqlite` and `BackendUnderTest::Memoria`.
+
 ## Git-Backed Governance History Replay, Canonical Source Provenance, and Offline Portable Signed Observation Adapter (#2477, #2606)
 
 - **Canonical historical governance resolution & Git-backed history replay (`src/decapod/core/governance_document.rs`, `src/decapod/core/governance_document/checkpoint_history.rs`, `src/decapod/core/observability_projections/source_provenance.rs`, `#2477`)**:
@@ -2841,7 +2854,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - Core modules (219): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+203 more)
-- Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
+- Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
 
@@ -2849,8 +2862,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d866e98b901547412ae5fa4d05ed89d3cae24ea8f45d42fe7d79c18194e6d8fb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (367 files), `tests/` (361 files)
+- Repository signal fingerprint: `125bab7281ecf22818257b28d12aaefd4c56e84bea36c276201e9eb3064655e8`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (370 files), `tests/` (364 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
