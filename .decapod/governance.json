@@ -1323,6 +1323,11 @@
       "id": "cp-2633-spec-intent",
       "summary": "Refresh v0.198.0 projection in INTENT.md for #2633",
       "input_digest": "sha256:de6911689690bd29ebaa51c4e977c851c94aa89480838fd821fc74c0f175ab8e"
+    },
+    {
+      "id": "cp-2633-spec-readme",
+      "summary": "Refresh v0.198.0 projection in specs README.md for #2633",
+      "input_digest": "sha256:bbce3a2ef55b591a6de1e5d2f3f6d9964949e8f833e44321b7b3c2ea4dbdd8e7"
     }
   ],
   "intents": {
