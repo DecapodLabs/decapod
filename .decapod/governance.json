@@ -1241,6 +1241,14 @@
       "proof_refs": [
         "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
       ]
+    },
+    {
+      "id": "chk-2611-2616-rebind-v0197",
+      "summary": "Rebind all 4 canonical spec reviews against committed v0.197.0 merge tree for #2611 and #2616",
+      "input_digest": "sha256:dac27a654162601876a3e04c278741cb389044d06764805557567d924b0b82e6",
+      "proof_refs": [
+        "tests/recovery_checkpoint_and_pushed_work_2611_2616.rs"
+      ]
     }
   ],
   "intents": {
@@ -1284,34 +1292,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound canonical ARCHITECTURE spec review against committed merge tree for #2611 and #2616.",
-          "reviewed_code_fingerprint": "125bab7281ecf22818257b28d12aaefd4c56e84bea36c276201e9eb3064655e8",
-          "reviewed_diff_fingerprint": "789700a7dac840579c7d5b1f10b4b5a5877f54207d78092c720cd1bc15881133",
-          "spec_material_hash": "7f25e418ea7ff617a4de0b2f29e04f9773fdd10214d2e4486548e2410579609a"
+          "reason": "Re-bound canonical ARCHITECTURE spec review against committed merge tree (v0.197.0 + #2620) for #2611 and #2616.",
+          "reviewed_code_fingerprint": "6428c8b8e41743707b7d684a7a304001089609c20772ac2af0064827c3c9f592",
+          "reviewed_diff_fingerprint": "3c2602f59f746fda4fce95842e997fdfcfd7fe93ba9c66351df1935c88a10c46",
+          "spec_material_hash": "ff6430f77284efb3cb38bc94ee52bed6936ee38591cb2706c970bd729b711029"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound canonical INTERFACES spec review against committed merge tree for #2611 and #2616.",
-          "reviewed_code_fingerprint": "125bab7281ecf22818257b28d12aaefd4c56e84bea36c276201e9eb3064655e8",
-          "reviewed_diff_fingerprint": "789700a7dac840579c7d5b1f10b4b5a5877f54207d78092c720cd1bc15881133",
-          "spec_material_hash": "d0afb53ba6e8573deee2a384bd7e7c3e8581fc9980f4e90100b4fffa14a83166"
+          "reason": "Re-bound canonical INTERFACES spec review against committed merge tree (v0.197.0 + #2620) for #2611 and #2616.",
+          "reviewed_code_fingerprint": "6428c8b8e41743707b7d684a7a304001089609c20772ac2af0064827c3c9f592",
+          "reviewed_diff_fingerprint": "3c2602f59f746fda4fce95842e997fdfcfd7fe93ba9c66351df1935c88a10c46",
+          "spec_material_hash": "df98dc2b7de9f3c335f4041203feb2c2cff8b56b6fee40ba26007d06882f1abe"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound canonical OPERATIONS spec review against committed merge tree for #2611 and #2616.",
-          "reviewed_code_fingerprint": "125bab7281ecf22818257b28d12aaefd4c56e84bea36c276201e9eb3064655e8",
-          "reviewed_diff_fingerprint": "789700a7dac840579c7d5b1f10b4b5a5877f54207d78092c720cd1bc15881133",
-          "spec_material_hash": "9d7f080dfa6bac813681123c70accabc86dbf0b955a56b01303977bc05fefaf4"
+          "reason": "Re-bound canonical OPERATIONS spec review against committed merge tree (v0.197.0 + #2620) for #2611 and #2616.",
+          "reviewed_code_fingerprint": "6428c8b8e41743707b7d684a7a304001089609c20772ac2af0064827c3c9f592",
+          "reviewed_diff_fingerprint": "3c2602f59f746fda4fce95842e997fdfcfd7fe93ba9c66351df1935c88a10c46",
+          "spec_material_hash": "510db01931412d513e1ecf6be62c863f3638ccafc132038389b4d6e8e2543f99"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bound canonical SECURITY spec review against committed merge tree for #2611 and #2616.",
-          "reviewed_code_fingerprint": "125bab7281ecf22818257b28d12aaefd4c56e84bea36c276201e9eb3064655e8",
-          "reviewed_diff_fingerprint": "789700a7dac840579c7d5b1f10b4b5a5877f54207d78092c720cd1bc15881133",
-          "spec_material_hash": "2b99b589a0be92755969f19859800fe7c1deba73a7999ade4082d98af51928f8"
+          "reason": "Re-bound canonical SECURITY spec review against committed merge tree (v0.197.0 + #2620) for #2611 and #2616.",
+          "reviewed_code_fingerprint": "6428c8b8e41743707b7d684a7a304001089609c20772ac2af0064827c3c9f592",
+          "reviewed_diff_fingerprint": "3c2602f59f746fda4fce95842e997fdfcfd7fe93ba9c66351df1935c88a10c46",
+          "spec_material_hash": "2e5db839c6d0c694581a4cdb6641c13457cdf9f44eb219e5017b9fc79e818f6d"
         }
       ],
       "state": "DRAFT",
@@ -1322,7 +1330,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797825871Z"
+      "updated_at": "1797831497Z"
     },
     "trajectory": {
       "active_boundaries": [
