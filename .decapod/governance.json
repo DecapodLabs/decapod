@@ -1325,6 +1325,11 @@
       "id": "chk_decapod_2618_12",
       "summary": "Update CLAUDE.md for Decapod docs/docs.json unified portal manifest (#2618)",
       "input_digest": "sha256:bd3eb24f90a10ebd5f1d6751340885c79fb2ab4d8b1223baa32f8fe34a9df1c8"
+    },
+    {
+      "id": "chk_decapod_2618_13",
+      "summary": "Update CODEX.md for Decapod docs/docs.json unified portal manifest (#2618)",
+      "input_digest": "sha256:81ee4b10ddbb7f925e2c5ae569b6ec220fb81c2b1b5ce5730248d625fb2e02ce"
     }
   ],
   "intents": {
