@@ -1297,6 +1297,11 @@
       "id": "review-release-freshness",
       "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
       "input_digest": "sha256:12562b0b159c08a34879db82c2328ad07ab7824b5a231beaa3d9f245b712f8ba"
+    },
+    {
+      "id": "projections-1981",
+      "summary": "Refresh release-bound projections with Decapod 0.198.1 before full validation",
+      "input_digest": "sha256:00c0239fbc1519812e71314e18bb8c9a2f995dec1858057e1dc280dc9278f338"
     }
   ],
   "intents": {
@@ -1376,7 +1381,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:7c23ea19a37bd2640d735dffa65647e6bf67fb0b90a1bd7dd786934bb95423ce",
+      "artifact_hash": "sha256:8d1dc1d805c6d259605ba032b95d80c7e5bf7db8b72dae4843b086f0dc33ddd6",
       "checks": [
         {
           "name": "git diff --check",
@@ -1385,6 +1390,10 @@
         {
           "name": "infer init baseline excluded release.yml",
           "status": "failed"
+        },
+        {
+          "name": "project-check refreshed 0.198.1 projections before markdown timeout",
+          "status": "partial"
         },
         {
           "name": "validation base moved to 6eddac8c8",
@@ -1419,10 +1428,17 @@
             "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MACRR5C8XSJYEWMWWDZZYTKV": {
@@ -1462,6 +1478,19 @@
                   "root"
                 ],
                 "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [],
+                "proof_refs": [
+                  "project-check refreshed 0.198.1 projections before markdown timeout"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
                 "validation_findings": []
               }
             ]
