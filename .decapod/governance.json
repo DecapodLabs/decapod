@@ -1292,6 +1292,11 @@
       "id": "workflow-context",
       "summary": "Keep explicit workflow guidance available for release assignments after reproducing missing-source behavior",
       "input_digest": "sha256:cf6039f6a30e69987be15808d075b05521c8c5b3ae7a5d3e00ef806d81c0a250"
+    },
+    {
+      "id": "review-release-freshness",
+      "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
+      "input_digest": "sha256:12562b0b159c08a34879db82c2328ad07ab7824b5a231beaa3d9f245b712f8ba"
     }
   ],
   "intents": {
@@ -1336,24 +1341,24 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Durable work records retain phase authority while the shared operation log handles duplicate effects within the fixture.",
-          "reviewed_code_fingerprint": "fa012933dccdb9b84c300bb2398da916e6861d7a9c5075e9fa2ba65c04ebf2d2",
-          "reviewed_diff_fingerprint": "e42973b6239472c7217b3831ba85c4c61b16f3ac3db489dbf6f0c3ce9e344cb5",
+          "reviewed_code_fingerprint": "aff2c74f25b8cb8c00f9ebfcc5843b089a9dfaebb30c8845d2a1411ea9b99706",
+          "reviewed_diff_fingerprint": "9474bf8b7ce4bd228e2c931b0eced4575cf7a777e0647a36d7c9ffd729b962fd",
           "spec_material_hash": "2bb3b76a12f51444fec3df8c17bbe781357fa7df7f9e10adff89fd929baf2fd2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The recover result now explicitly retains the observed request phase when no verification evidence exists.",
-          "reviewed_code_fingerprint": "fa012933dccdb9b84c300bb2398da916e6861d7a9c5075e9fa2ba65c04ebf2d2",
-          "reviewed_diff_fingerprint": "e42973b6239472c7217b3831ba85c4c61b16f3ac3db489dbf6f0c3ce9e344cb5",
-          "spec_material_hash": "9573de801cd980161eed93fda54df53e8f64509fec88068f759ca27ce65f595d"
+          "reason": "Explicit release workflow paths survive selection with no effect on authority. The recover result now explicitly retains the observed request phase when no verification evidence exists.",
+          "reviewed_code_fingerprint": "aff2c74f25b8cb8c00f9ebfcc5843b089a9dfaebb30c8845d2a1411ea9b99706",
+          "reviewed_diff_fingerprint": "9474bf8b7ce4bd228e2c931b0eced4575cf7a777e0647a36d7c9ffd729b962fd",
+          "spec_material_hash": "f6585ae413991f10556ac1e4948c0c498adf97ea8332b1bde814d3402274abc4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "A valid grant alone cannot disclose evidence processed under an obsolete redaction policy after regrant.",
-          "reviewed_code_fingerprint": "fa012933dccdb9b84c300bb2398da916e6861d7a9c5075e9fa2ba65c04ebf2d2",
-          "reviewed_diff_fingerprint": "e42973b6239472c7217b3831ba85c4c61b16f3ac3db489dbf6f0c3ce9e344cb5",
+          "reviewed_code_fingerprint": "aff2c74f25b8cb8c00f9ebfcc5843b089a9dfaebb30c8845d2a1411ea9b99706",
+          "reviewed_diff_fingerprint": "9474bf8b7ce4bd228e2c931b0eced4575cf7a777e0647a36d7c9ffd729b962fd",
           "spec_material_hash": "3ad40f700abe58f72bf658551c1b92e6d77093c6bd1df28360e9707e9203785c"
         }
       ],
@@ -1365,7 +1370,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797873018Z"
+      "updated_at": "1797873817Z"
     },
     "trajectory": {
       "active_boundaries": [
