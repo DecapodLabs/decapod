@@ -711,7 +711,7 @@ Run this gate once when the agent starts and again after every new prompt or use
 - Agent-held request context (the prompt, conversation, and user clarifications) remains authoritative for request meaning across workspace isolation. The workspace is the detached filesystem for execution; todos govern ownership, collision avoidance, lifecycle, and handoff. A missing workspace-local todo projection does not invalidate the prompt. Preserve the discrepancy in trajectory/proof evidence and follow `TODO_PROJECTION_MISSING` recovery in `decapod docs` without redundant intent clarification. Clear context does not establish ownership or waive execution gates; continue when the applicable gates are satisfied, and resolve real ambiguity or conflicts.
 - Read `.decapod/config.toml` before planning; it captures project name, summary, architecture, primary languages, and entrypoint preferences.
 - Treat `.decapod/config.toml` as human-editable project context. You may update it when user intent or project direction changes.
-- Read `.decapod/OVERRIDE.md` when present; it is the repo-local place for constitution overrides.
+- Read `.decapod/OVERRIDE.md` when present; it is the repo-local place for constitution overrides. Use this repository's Memoria store at `.decapod/memoria/` to retain important project knowledge and consult it when relevant. Keep project knowledge inside this repository.
 - Do not mutate machine-owned Decapod state under `.decapod/` directly; use Decapod CLI surfaces for generated attestations, projections, data, workspaces, sessions, governance artifacts, and manifests. The authored semantic prose in `.decapod/managed/specs/*.md` is the narrow exception: edit it directly in the isolated workspace, preserve generated blocks, and refresh with the CLI afterward.
 
 ## Quick Start
@@ -865,10 +865,10 @@ Completion claims never prove completion: `passed`, `failed`, `partial`, `unavai
 - ✅ Workspace: Docker git workspaces | ✅ Privilege: request elevated permissions before Docker/container workspace commands
 
 ## Operating Notes
-- Read `.decapod/config.toml` and `.decapod/OVERRIDE.md`.
+- Read `.decapod/config.toml` and `.decapod/OVERRIDE.md`. Use `.decapod/memoria/` for project knowledge; keep it in this repository.
 - External task managers are allowed, but Decapod todos are still mandatory for workspace isolation.
-- Machine-owned `.decapod` state is accessed only via decapod CLI. Agents may read and edit authored semantic prose in `.decapod/managed/specs/*.md` directly from the isolated workspace; generated attestations, overlays, manifests, governance artifacts, data, sessions, workspaces, and other machine-owned state remain CLI-only.
-- Investigate conflicting or ambiguous requirements via bounded reflection (`decapod govern plan reflect`) before escalating to the human; ask only when escalation admission confirms irreducible ambiguity or missing authority. Respect the interface abstraction boundary.
+- Machine-owned `.decapod` state is accessed only via decapod CLI. Agents may read and edit authored semantic prose in `.decapod/managed/specs/*.md` directly from the isolated workspace; generated attestations, overlays, manifests, and other machine-owned state remain CLI-only.
+- Investigate conflicts via `decapod govern plan reflect`; ask the human only on admitted escalation or missing authority. Respect the interface abstraction boundary.
 <!-- decapod-validator-anchors
 Strict Dependency: You are strictly bound to the Decapod control plane
 Strict Dependency: You are strictly bound to the Decapod governance kernel

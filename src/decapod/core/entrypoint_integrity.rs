@@ -34,6 +34,49 @@ const RELEASE_MARKER: &str = "<!-- decapod-release:";
 const FINGERPRINT_MARKER: &str = "<!-- decapod-fingerprint:";
 const LEGACY_BINARY_MARKER: &str = "<!-- decapod-binary-sha256:";
 const FINGERPRINT_PLACEHOLDER: &str = "<fingerprint>";
+pub const USER_AUTHORED_START: &str = "<!-- decapod-user-authored-start -->";
+pub const USER_AUTHORED_END: &str = "<!-- decapod-user-authored-end -->";
+
+/// Split an entrypoint file into `(managed_prefix, optional_user_authored_block)`.
+///
+/// The managed prefix is validated byte-for-byte against the Decapod release pin and
+/// fingerprint. An optional trailing `<!-- decapod-user-authored-start --> ... <!-- decapod-user-authored-end -->`
+/// block is preserved verbatim across repeated `decapod init` and upgrade runs (#2622).
+pub fn split_managed_and_user_authored(content: &str) -> Result<(&str, Option<&str>), FindingKind> {
+    let Some(start_idx) = content.find(USER_AUTHORED_START) else {
+        if content.contains(USER_AUTHORED_END) {
+            return Err(FindingKind::PayloadModified);
+        }
+        return Ok((content, None));
+    };
+    let rest = &content[start_idx..];
+    let Some(end_rel) = rest.find(USER_AUTHORED_END) else {
+        return Err(FindingKind::PayloadModified);
+    };
+    let end_idx = start_idx + end_rel + USER_AUTHORED_END.len();
+    let trailing = &content[end_idx..];
+    if !trailing.trim().is_empty() {
+        return Err(FindingKind::PayloadModified);
+    }
+    let managed = &content[..start_idx];
+    let user_block = content[start_idx..end_idx].trim_end_matches('\n');
+    Ok((managed, Some(user_block)))
+}
+
+/// Merge a newly rendered Decapod-managed entrypoint with any user-authored block from `existing`.
+pub fn merge_managed_with_user_authored(managed: &str, existing: &str) -> String {
+    if let Ok((_, Some(user_block))) = split_managed_and_user_authored(existing) {
+        let mut out = managed.to_string();
+        if !out.ends_with('\n') {
+            out.push('\n');
+        }
+        out.push_str(user_block);
+        out.push('\n');
+        out
+    } else {
+        managed.to_string()
+    }
+}
 
 // Private development policy: no CLI flag, generated default, schema or agent
 // guidance advertises it. Configuration is still part of exact proof material.
@@ -281,8 +324,11 @@ pub fn refresh_entrypoint_metadata(project_root: &Path) -> Result<usize, error::
         }
 
         let existing = fs::read_to_string(&path).map_err(error::DecapodError::IoError)?;
+        let Ok((managed_existing, user_block)) = split_managed_and_user_authored(&existing) else {
+            continue;
+        };
         if matches!(
-            development_alignment(project_root, surface, &existing),
+            development_alignment(project_root, surface, managed_existing),
             Ok(Some(true))
         ) {
             continue;
@@ -290,12 +336,17 @@ pub fn refresh_entrypoint_metadata(project_root: &Path) -> Result<usize, error::
         let Some(rendered) = render_entrypoint(surface) else {
             continue;
         };
+        let target_rendered = if let Some(ub) = user_block {
+            format!("{rendered}{ub}\n")
+        } else {
+            rendered.clone()
+        };
         // Fast path: already matches evaluating release → verify-only, no write.
-        if existing == rendered {
+        if existing == target_rendered {
             continue;
         }
 
-        let mut lines = existing.splitn(3, '\n');
+        let mut lines = managed_existing.splitn(3, '\n');
         let Some(first) = lines.next() else {
             continue;
         };
@@ -342,7 +393,7 @@ pub fn refresh_entrypoint_metadata(project_root: &Path) -> Result<usize, error::
             continue;
         }
 
-        fs::write(&path, rendered).map_err(error::DecapodError::IoError)?;
+        fs::write(&path, target_rendered).map_err(error::DecapodError::IoError)?;
         updated += 1;
     }
     Ok(updated)
@@ -372,18 +423,21 @@ pub fn classify_entrypoint_alignment(
         }
         Err(error) => return Err(error::DecapodError::IoError(error)),
     };
+    let Ok((managed_existing, _)) = split_managed_and_user_authored(&existing) else {
+        return Ok(EntrypointAlignment::Divergent);
+    };
     let Some(rendered) = render_entrypoint(surface) else {
         return Ok(EntrypointAlignment::Divergent);
     };
-    match development_alignment(project_root, surface, &existing) {
+    match development_alignment(project_root, surface, managed_existing) {
         Ok(Some(true)) => return Ok(EntrypointAlignment::MatchesEvaluatingRelease),
         Ok(Some(false)) | Err(_) => return Ok(EntrypointAlignment::Divergent),
         Ok(None) => (),
     }
-    if existing == rendered {
+    if managed_existing == rendered {
         return Ok(EntrypointAlignment::MatchesEvaluatingRelease);
     }
-    let mut lines = existing.splitn(3, '\n');
+    let mut lines = managed_existing.splitn(3, '\n');
     let Some(_first) = lines.next() else {
         return Ok(EntrypointAlignment::Divergent);
     };
@@ -465,18 +519,20 @@ pub fn validate_entrypoint(project_root: &Path, surface: &str) -> Result<(), Box
         .map_err(|_| finding(surface, FindingKind::UnsupportedFileType, None, None))?;
     let content = String::from_utf8(bytes)
         .map_err(|_| finding(surface, FindingKind::PayloadModified, None, None))?;
-    match development_alignment(project_root, surface, &content) {
+    let (managed_content, _) = split_managed_and_user_authored(&content)
+        .map_err(|kind| finding(surface, kind, None, None))?;
+    match development_alignment(project_root, surface, managed_content) {
         Ok(Some(true)) => return Ok(()),
         Ok(Some(false)) | Err(_) => {
             return Err(finding(surface, FindingKind::PayloadModified, None, None));
         }
         Ok(None) => (),
     }
-    let mut lines = content.split_inclusive('\n');
+    let mut lines = managed_content.split_inclusive('\n');
     let first = lines.next().unwrap_or("");
     let second = lines.next().unwrap_or("");
     let payload_offset = first.len() + second.len();
-    let payload = &content[payload_offset..];
+    let payload = &managed_content[payload_offset..];
 
     let release = marker_value(first, RELEASE_MARKER);
     let declared_fingerprint = marker_value(second, FINGERPRINT_MARKER);

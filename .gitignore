@@ -46,6 +46,9 @@ dev/
 # Managed runtime outputs are non-canonical. Git history plus the trajectory
 # cookie are the durable governance record; these paths are current-run state.
 .decapod/managed/*
+.decapod/memoria/.local
+.decapod/memoria/.local/*
+.decapod/memoria/*.lock
 # Keep only the deterministic managed container build baseline and living specs tracked.
 !.decapod/data/
 !.decapod/managed/

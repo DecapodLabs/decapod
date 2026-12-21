@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "be8ca4790ba55b6d7b0ee314686084b1d315fd80",
+    "accepted_commit": "b74caf68cb233d95febb22c642da443c45081613",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -801,6 +801,80 @@
         "source_governance_blob": "dd27b54aa38e9211931a6b3d375fa8eb134f0dd4",
         "source_tree": "7a10608df3adc431c4c3be40f1bc6baafb304592"
       },
+      "history-recovery:46a7593ff17e2be210675b5ab0d6405eaa7aeb98": {
+        "actor": "antigravity-decapod-2622",
+        "assessment": {
+          "base_commit": "098f4cba9d657eb6f8a4987dcbf453cfc4410c65",
+          "disposition": "unproven_history",
+          "findings": [
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "18404931956f57fd7e4aa9b24e1350ef2be6717e",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 18404931956f57fd7e4aa9b24e1350ef2be6717e needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:251ad5958c03bb96d84acffb753f76ef672923cbf8feb0f88362719a11e4af21",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "7ad1f23104fd67d403ffa388e27862ed2f0103d4"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "c7ab066eb25e0eb5e764cf2afbf46a24e84ba374",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit c7ab066eb25e0eb5e764cf2afbf46a24e84ba374 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:251ad5958c03bb96d84acffb753f76ef672923cbf8feb0f88362719a11e4af21",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "7ad1f23104fd67d403ffa388e27862ed2f0103d4"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "315b47e3552114565eb20caf9a156ffb5900cd03",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 315b47e3552114565eb20caf9a156ffb5900cd03 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:ee163f07aa6167f710129b8549bceb702e5fd031b7775656deacf9a2c51067c4",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "14d0d21af4bbba76a475c6de76596c928613857d"
+            }
+          ],
+          "head_commit": "46a7593ff17e2be210675b5ab0d6405eaa7aeb98",
+          "history_proven": false,
+          "inspection_complete": true,
+          "publication_ready": false,
+          "schema": "decapod.checkpoint-history.v1",
+          "scope": "checkpoint_history",
+          "verified_commits": [
+            "dc3df18111d63298c12b3079b0432b1f6e74412a",
+            "b9200c8a3ca177717ca56416abe0aecbf36fd769",
+            "49fa194ba87745fc33c5b119e024aab6e6249974",
+            "63785b6edc77df4183e68f30455f49d155793c6c",
+            "9d996d76d8a35d0ec9cac5daee0237776e6cf1c9",
+            "a670ca707214055b1b1a9167e372f3b7c342084a",
+            "b227a0f13c5e749792504305217ebab815be3789",
+            "8e326a68dfcebba1dc5152600699a3fe268536f8",
+            "6edfc83f5ce96966e5f0809afc2bea421020e432",
+            "46a7593ff17e2be210675b5ab0d6405eaa7aeb98"
+          ]
+        },
+        "authority": "current_task_custody_only",
+        "destination_base": "b74caf68cb233d95febb22c642da443c45081613",
+        "destination_change": "change_01MABRG6ZB4KWYCZPCCCFQZHWB",
+        "exception_authorized": false,
+        "exception_identity_assurance": "none",
+        "historical_proof": "not_proven",
+        "history_proven": false,
+        "policy_permits_exceptional_admission": false,
+        "reason": "Reauthored reviewed #2622-#2627 changes onto clean origin/master branch because preserved source branch contained uncheckpointed merge commit 315b47e35",
+        "recovery": "reauthor_and_obtain_fresh_proof",
+        "schema": "decapod.history-recovery.v1",
+        "source_commit": "46a7593ff17e2be210675b5ab0d6405eaa7aeb98",
+        "source_governance_blob": "2e0f047dc9c3c3721233dab55767bafc657e0731",
+        "source_tree": "0905330dbe36bb00d073cc04784cf591162d0bd9"
+      },
       "history-recovery:97f56f7c946281b1cc6d3a310920de04ba0d0c27": {
         "actor": "codex-issue-iteration",
         "assessment": {
@@ -1187,65 +1261,48 @@
     }
   },
   "change": {
-    "id": "change_01MABDGTQYFWMZ0PNATD37EZ5X",
-    "base_commit": "be8ca4790ba55b6d7b0ee314686084b1d315fd80",
+    "id": "change_01MABRG6ZB4KWYCZPCCCFQZHWB",
+    "base_commit": "b74caf68cb233d95febb22c642da443c45081613",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2612-2615-2591": {
-      "statement": "Freehand executable governance primitives (#2612 instruction_surface, #2613 governed_wait, #2614 evidence_recovery, #2615 runtime_budget + RpcResponse piggybacking) and #2591 composed fleet lifecycle regression satisfy all positive and negative controls without adding any daemon or mandatory MCP server.",
-      "falsifier": "Any unit or integration test in instruction_surface, governed_wait, evidence_recovery, runtime_budget, freehand_executable_governance_2612_2615, or horizon_wave4_federation_supplychain_fleet_delivery fails, or decapod validate fails.",
+    "claim:repo-owned-memoria-2622-2627": {
+      "statement": "Repository-owned .decapod/memoria/ replaces legacy project knowledge across production plugins, resolve_context, standalone memoria CLI interop, ambient orientation/claim, 8 epistemic classes, 4 temporal axes, pre-ranking auth/conflict, and 7-stage per-item attribution (#2622-#2627)",
+      "falsifier": "Any failure in memoria_repo_store_2622_2623, memoria_git_portability_2624, knowledge_memoria_migration_2608, ambient_learning_e2e_2625, epistemic_history_conflict_2626, outcome_attribution_replay_2627, or decapod validate",
       "status": "supported",
       "proof_refs": [
-        "cargo test --test freehand_executable_governance_2612_2615",
-        "cargo test --test horizon_wave4_federation_supplychain_fleet_delivery"
+        "tests/ambient_learning_e2e_2625.rs",
+        "tests/epistemic_history_conflict_2626.rs",
+        "tests/memoria_git_portability_2624.rs",
+        "tests/memoria_repo_store_2622_2623.rs",
+        "tests/outcome_attribution_replay_2627.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-freehand-2612-2591-v2",
-      "summary": "Implemented #2612 #2613 #2614 #2615 #2591 with clippy-clean formatted sources, tests, claims, and bound canonical spec reviews",
-      "input_digest": "sha256:0d149cc6a9810e054b5e1bc10d70661f7d8da33bc8520bd65e970153792c91ea"
+      "id": "cp-memoria-2622-2627",
+      "summary": "Clean single-commit repository-owned Memoria implementation (#2622-#2627) with LTAW cleanup, entrypoint preservation, refreshed 0.197.0 projections, and bound spec reviews",
+      "input_digest": "sha256:26c3d62c311d30187c1546da7010c6afc802db771475dd1f4e88e53cc96bd220"
     },
     {
-      "id": "cp-merge-origin-master-098f4cb",
-      "summary": "Reconciled merge with origin/master (098f4cba9) and refreshed specs",
-      "input_digest": "sha256:6a1572c8dca29346fab4fcad962a53c9e4d0937d127a384dcd9a7022d89683ce"
+      "id": "cp-cleanup-bak",
+      "summary": "Remove backup file AGENTS.md.bak created by init --force",
+      "input_digest": "sha256:46b3aa59675ee336c7442b255d37ace040bd29a9d4fce4b576f3bd08dee5762c"
     },
     {
-      "id": "cp-spec-reviews-098f4cb",
-      "summary": "Bound all 4 canonical spec reviews after origin/master (098f4cba9) merge",
-      "input_digest": "sha256:c20ac1c30ff06b3aabe1a91074e4a2cf8c2bfa62a19aa184b0dfb31316710008"
+      "id": "cp-merge-master-934d52eb0",
+      "summary": "Merge origin/master (#2628) with reconciled governance, refreshed projections, and bound spec reviews",
+      "input_digest": "sha256:0a64b19d1306c99f4fec4f23b5a80e2aec7f18e6505b00e76840e94cba7d3088"
     },
     {
-      "id": "cp-merge-v0-197-0",
-      "summary": "Merged origin/master (v0.197.0, c7ab066eb) and refreshed specs",
-      "input_digest": "sha256:79b709b5c81e4a2ccae86fb62f31d8c9e81c959923d62c3b02c294fa70532293"
-    },
-    {
-      "id": "cp-spec-reviews-v0-197-0",
-      "summary": "Bound all 4 canonical spec reviews after origin/master (v0.197.0) merge",
-      "input_digest": "sha256:de5fc02eb55ab6989c578ecbff777323c6b7ade3100e4b86a9b3ebde8f4503e0"
-    },
-    {
-      "id": "cp-v0-197-0-projections",
-      "summary": "Refreshed v0.197.0 managed projections (.manifest.json, Dockerfile.decapod) and rebound all 4 canonical spec reviews",
-      "input_digest": "sha256:ff0f53c389c1bc40a7dba9938805db829bcfa17ec4f27f1521ce592e25052c5c"
-    },
-    {
-      "id": "cp-merge-pr-2621",
-      "summary": "Merged origin/master (#2621, b74caf68c) preserving pushed_work_recovery and Freehand modules/specs",
-      "input_digest": "sha256:22715babc47ebe52196c6ed60d922d9c3bcec67067c757f28b53b80c64891748"
-    },
-    {
-      "id": "cp-spec-reviews-pr-2621",
-      "summary": "Bound all 4 canonical spec reviews after origin/master (#2621) merge",
-      "input_digest": "sha256:e251732c18057abde19652e4947e3c2fa5020af71d906242acd4bc57769feb23"
+      "id": "cp-rebind-spec-reviews",
+      "summary": "Bind canonical spec reviews to exact committed origin/master..HEAD diff after #2628 merge",
+      "input_digest": "sha256:e7c8128f23ce9f1c3d8635c690e18d6c15e854cb6d46495fc6541aae2d92fa96"
     }
   ],
   "intents": {
-    "intent:change_01MABDGTQYFWMZ0PNATD37EZ5X": {
+    "intent:change_01MABRG6ZB4KWYCZPCCCFQZHWB": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1255,14 +1312,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MABDGTQYFWMZ0PNATD37EZ5X",
+      "id": "intent:change_01MABRG6ZB4KWYCZPCCCFQZHWB",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement and validate Freehand executable governance issues #2612 #2613 #2614 #2615 #2591",
-      "refined_intent": "Implement and validate Freehand executable governance issues #2612 #2613 #2614 #2615 #2591",
+      "raw_intent": "Clean history-recovery PR branch for repository-owned Memoria (#2622-#2627)",
+      "refined_intent": "Clean history-recovery PR branch for repository-owned Memoria (#2622-#2627)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1275,7 +1332,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement and validate Freehand executable governance issues #2612 #2613 #2614 #2615 #2591",
+      "intent": "Clean history-recovery PR branch for repository-owned Memoria (#2622-#2627)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1285,54 +1342,70 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified post-merge ARCHITECTURE.md retaining both #2621 (#2611/#2616) and Freehand (#2612-#2615, #2591) sections",
-          "reviewed_code_fingerprint": "cdfbe01c7c6ffb828e98b6c04447a04f7ab02b8679f6892ae4f349627c9e1036",
-          "reviewed_diff_fingerprint": "a215920a7093303d20f9bbf6b1a1e1955f5280ef9416905134069fe9eb810e72",
-          "spec_material_hash": "1671dd7f18cb6b23a0682ba0c1069c9b25f1471266ac745570e81034195c0a3c"
+          "reason": "Bound to committed origin/master..HEAD diff: repository-owned .decapod/memoria/ architecture, LTAW deletions, standalone memoria CLI adapter, ambient learning pipeline, and per-item attribution (#2622-#2627)",
+          "reviewed_code_fingerprint": "c3a46341a52d4417e819db1ada9095ec984c6a7f0cd3bb15bdf16927f2cccba3",
+          "reviewed_diff_fingerprint": "4d4bf4580b7c3a8c9246cbaf7d73ff321dab734fd6e740d9e4ba77a024a022b2",
+          "spec_material_hash": "3456a975054a0cce6c24f464b1464338536b2e922d8282ecca492f240e3b5746"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified post-merge INTERFACES.md retaining both #2621 (#2611/#2616) and Freehand (#2612-#2615, #2591) contracts",
-          "reviewed_code_fingerprint": "cdfbe01c7c6ffb828e98b6c04447a04f7ab02b8679f6892ae4f349627c9e1036",
-          "reviewed_diff_fingerprint": "a215920a7093303d20f9bbf6b1a1e1955f5280ef9416905134069fe9eb810e72",
-          "spec_material_hash": "cb022958d5ab08907d36a5890c2410ed6cc571d423c6cd1bda0059a9324b01e8"
+          "reason": "Bound to committed origin/master..HEAD diff: .decapod/memoria/ APIs, entrypoint preservation contract, 8 epistemic classes, 4 temporal axes, and 7-stage outcome attribution interfaces (#2622-#2627)",
+          "reviewed_code_fingerprint": "c3a46341a52d4417e819db1ada9095ec984c6a7f0cd3bb15bdf16927f2cccba3",
+          "reviewed_diff_fingerprint": "4d4bf4580b7c3a8c9246cbaf7d73ff321dab734fd6e740d9e4ba77a024a022b2",
+          "spec_material_hash": "5e324b4eb86515cd36e17b8722c9260f5dea9240baf5e1a436e0bf3e0538afd4"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-verified post-merge OPERATIONS.md retaining both #2621 (#2611/#2616) and Freehand (#2612-#2615, #2591) operations",
-          "reviewed_code_fingerprint": "cdfbe01c7c6ffb828e98b6c04447a04f7ab02b8679f6892ae4f349627c9e1036",
-          "reviewed_diff_fingerprint": "a215920a7093303d20f9bbf6b1a1e1955f5280ef9416905134069fe9eb810e72",
+          "reason": "Bound to committed origin/master..HEAD diff: existing operational runbooks remain accurate for predecessor migration/rollback, offline index rebuild, and 3-way branch reconciliation",
+          "reviewed_code_fingerprint": "c3a46341a52d4417e819db1ada9095ec984c6a7f0cd3bb15bdf16927f2cccba3",
+          "reviewed_diff_fingerprint": "4d4bf4580b7c3a8c9246cbaf7d73ff321dab734fd6e740d9e4ba77a024a022b2",
           "spec_material_hash": "ff72f21aa31a5a2d1fedda74d3fec582e2a3f95ccb0d0b3c286b4b19f0b61ad7"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified post-merge SECURITY.md retaining both #2621 (#2611/#2616) and Freehand (#2612-#2615, #2591) boundaries",
-          "reviewed_code_fingerprint": "cdfbe01c7c6ffb828e98b6c04447a04f7ab02b8679f6892ae4f349627c9e1036",
-          "reviewed_diff_fingerprint": "a215920a7093303d20f9bbf6b1a1e1955f5280ef9416905134069fe9eb810e72",
+          "reason": "Bound to committed origin/master..HEAD diff: existing security boundary invariants remain accurate and enforced by .decapod/memoria/ confinement and pre-ranking auth filtering",
+          "reviewed_code_fingerprint": "c3a46341a52d4417e819db1ada9095ec984c6a7f0cd3bb15bdf16927f2cccba3",
+          "reviewed_diff_fingerprint": "4d4bf4580b7c3a8c9246cbaf7d73ff321dab734fd6e740d9e4ba77a024a022b2",
           "spec_material_hash": "ca4944c4846867b6f64d8aab73f9ae2c8f2eb725813d4f2cf53a1f558266d0bb"
         }
       ],
       "state": "DRAFT",
       "stop_conditions": [],
-      "title": "Implement and validate Freehand executable governance issues #2612 #2613 #2614 #2615 #2591",
+      "title": "Clean history-recovery PR branch for repository-owned Memoria (#2622-#2627)",
       "todo_ids": [
-        "feat_01mab68r0c4v3172"
+        "code_01mabr12r51r9yv7"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797838319Z"
+      "updated_at": "1797843171Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:04e2d3cb11e1c03bb1765934b538a524e396c08f76e028e4f10794bb9554ccdf",
+      "artifact_hash": "sha256:b96a43046314e793fc9a09a6e41c0a78fc848e4dbd21a6252c9880f5449046db",
       "checks": [
         {
-          "name": "cargo_test_unit_and_integration",
+          "name": "assets_validation_contract_tests",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "entrypoint_correctness",
+          "status": "passed"
+        },
+        {
+          "name": "memoria_2622_2627_suites",
+          "status": "passed"
+        },
+        {
+          "name": "substrate_integrity",
           "status": "passed"
         }
       ],
@@ -1341,20 +1414,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MABDGTQYFWMZ0PNATD37EZ5X",
+            "intent_id": "intent:change_01MABRG6ZB4KWYCZPCCCFQZHWB",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MABDGTQYFWMZ0PNATD37EZ5X",
+            "intent_id": "intent:change_01MABRG6ZB4KWYCZPCCCFQZHWB",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MABDGTXCF7BG82P5KFD9TYV6",
+            "detail": "trajectory:branch_01MABRG72PP2ZZG8M62GBESRPJ",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MABDGTQYFWMZ0PNATD37EZ5X",
+            "intent_id": "intent:change_01MABRG6ZB4KWYCZPCCCFQZHWB",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1363,31 +1436,40 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MABDGTXCF7BG82P5KFD9TYV6": {
+          "branch_01MABRG72PP2ZZG8M62GBESRPJ": {
             "evidence_only": true,
-            "id": "branch_01MABDGTXCF7BG82P5KFD9TYV6",
-            "intent_id": "intent:change_01MABDGTQYFWMZ0PNATD37EZ5X",
+            "id": "branch_01MABRG72PP2ZZG8M62GBESRPJ",
+            "intent_id": "intent:change_01MABRG6ZB4KWYCZPCCCFQZHWB",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
+                  "src/decapod/plugins/memoria_bridge.rs",
+                  "src/decapod/plugins/knowledge.rs",
+                  "src/decapod/plugins/ambient_learning.rs",
+                  "src/decapod/plugins/knowledge_outcome.rs",
                   "src/decapod/core/assets.rs",
+                  "src/decapod/core/entrypoint_integrity.rs",
+                  "src/decapod/plugins/memoria_bridge.rs",
+                  "src/decapod/plugins/knowledge.rs",
+                  "src/decapod/plugins/ambient_learning.rs",
+                  "src/decapod/plugins/knowledge_outcome.rs",
+                  "src/decapod/core/assets.rs",
+                  "src/decapod/core/entrypoint_integrity.rs",
+                  "src/decapod/core/context_capsule.rs",
                   "src/decapod/core/rpc.rs",
-                  "src/decapod/core/fleet_workforce.rs",
-                  "tests/horizon_wave4_federation_supplychain_fleet_delivery.rs",
-                  "src/decapod/core/instruction_surface.rs",
-                  "src/decapod/core/governed_wait.rs",
-                  "src/decapod/core/evidence_recovery.rs",
-                  "src/decapod/core/runtime_budget.rs",
-                  "src/decapod/core/mod.rs",
-                  "src/decapod/core/rpc.rs",
-                  "tests/freehand_executable_governance_2612_2615.rs",
-                  "tests/horizon_wave4_federation_supplychain_fleet_delivery.rs",
-                  "tests/unit/core/projection_tests.rs"
+                  "src/decapod/core/scaffold.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/lib.rs",
+                  "Verified all 6 Memoria/ambient/epistemic/attribution integration suites against real published memoria-ai v0.1.0 with legacy SQLite knowledge table dropped, plus fmt, assets, entrypoint_correctness, and substrate_integrity."
                 ],
                 "proof_refs": [
-                  "cargo_test_unit_and_integration"
+                  "cargo_fmt",
+                  "assets_validation_contract_tests",
+                  "entrypoint_correctness",
+                  "substrate_integrity",
+                  "memoria_2622_2627_suites"
                 ],
                 "scope": [
                   "root"
@@ -1401,24 +1483,30 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "Verified all 6 Memoria/ambient/epistemic/attribution integration suites against real published memoria-ai v0.1.0 with legacy SQLite knowledge table dropped, plus fmt, assets, entrypoint_correctness, and substrate_integrity."
+      ],
       "inspected_files": [
         "src/decapod/core/assets.rs",
-        "src/decapod/core/fleet_workforce.rs",
-        "src/decapod/core/rpc.rs",
-        "tests/horizon_wave4_federation_supplychain_fleet_delivery.rs"
+        "src/decapod/core/entrypoint_integrity.rs",
+        "src/decapod/plugins/ambient_learning.rs",
+        "src/decapod/plugins/knowledge.rs",
+        "src/decapod/plugins/knowledge_outcome.rs",
+        "src/decapod/plugins/memoria_bridge.rs"
       ],
-      "intent_id": "intent:change_01MABDGTQYFWMZ0PNATD37EZ5X",
+      "intent_id": "intent:change_01MABRG6ZB4KWYCZPCCCFQZHWB",
       "modified_files": [
-        "src/decapod/core/evidence_recovery.rs",
-        "src/decapod/core/governed_wait.rs",
-        "src/decapod/core/instruction_surface.rs",
-        "src/decapod/core/mod.rs",
+        "src/decapod/core/assets.rs",
+        "src/decapod/core/context_capsule.rs",
+        "src/decapod/core/entrypoint_integrity.rs",
         "src/decapod/core/rpc.rs",
-        "src/decapod/core/runtime_budget.rs",
-        "tests/freehand_executable_governance_2612_2615.rs",
-        "tests/horizon_wave4_federation_supplychain_fleet_delivery.rs",
-        "tests/unit/core/projection_tests.rs"
+        "src/decapod/core/scaffold.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/ambient_learning.rs",
+        "src/decapod/plugins/knowledge.rs",
+        "src/decapod/plugins/knowledge_outcome.rs",
+        "src/decapod/plugins/memoria_bridge.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1426,10 +1514,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MABDGTXCF7BG82P5KFD9TYV6",
+      "run_id": "branch_01MABRG72PP2ZZG8M62GBESRPJ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01mab68r0c4v3172",
+      "task_id": "code_01mabr12r51r9yv7",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

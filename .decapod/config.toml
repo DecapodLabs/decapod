@@ -1,7 +1,23 @@
 schema_version = "1.0.0"
 
+[context]
+declared_sources = []
+
+[custody]
+isolation = "container"
+
+[governance]
+approval_categories = ["destructive_operations"]
+protected_paths = []
+
+[governance.rbac]
+journal_repair_roles = ["maintainer"]
+validation_bypass_roles = []
+
+[governance.rbac.actor_roles]
+operator = ["maintainer"]
+
 [init]
-specs = true
 ci = true
 diagram_style = "mermaid"
 entrypoints = [
@@ -10,26 +26,27 @@ entrypoints = [
     "GEMINI.md",
     "CODEX.md",
 ]
+readme_badge = true
+specs = true
+
+[laya]
+mode = "disabled"
+
+[proof]
+commands = []
+validation_buildkite_preflights = false
+validation_github_actions_preflights = true
+
+[proof.required_profile]
+id = "decapod.pr-readiness.v1"
+reviewed_sources_digest = "sha256:521f5846f263ab73eda76498b58d4c48ad06838035a2a7d31f2df9619435bf83"
 
 [repo]
 _allow_entrypoint_version_drift = true
-product_name = "decapod"
-product_summary = "Decapod is the daemonless, local-first governance kernel behind AI coding agents. Agents call it on demand to converge on human intent, shape context before inference, enforce boundaries, and deliver proof-backed completion across concurrent multi-agent work."
 architecture_direction = "cli"
-product_type = "service_or_library"
-done_criteria = "Decapod validate passes, required tests pass, and promotion-relevant artifacts are present."
-base_branch = "master"
-primary_languages = [
-    "Rust",
-    "rust",
-]
-detected_surfaces = [
-    "cargo",
-    "rust",
-]
-external_tracker = false
-container_workspaces = true
 backend = "local"
+base_branch = "master"
+container_workspaces = true
 declared_capabilities = [
     "agent-helper",
     "authentication",
@@ -42,49 +59,30 @@ declared_capabilities = [
     "persistent-state",
     "scheduled-jobs",
 ]
+detected_surfaces = [
+    "cargo",
+    "rust",
+]
+done_criteria = "Decapod validate passes, required tests pass, and promotion-relevant artifacts are present."
+external_tracker = false
+primary_languages = [
+    "Rust",
+    "rust",
+]
+product_name = "decapod"
+product_summary = "Decapod is the daemonless, local-first governance kernel behind AI coding agents. Agents call it on demand to converge on human intent, shape context before inference, enforce boundaries, and deliver proof-backed completion across concurrent multi-agent work."
+product_type = "service_or_library"
 
 [repo.migration_validation]
-command = "cargo"
 args = [
     "test",
     "--lib",
     "core::migration",
 ]
-working_directory = "."
-timeout_seconds = 120
+command = "cargo"
 expected_exit_code = 0
-
-[governance]
-protected_paths = []
-approval_categories = ["destructive_operations"]
-
-# Exceptional operations are denied unless explicitly granted here.
-# Actor labels are cooperative; protect this policy with human code review.
-[governance.rbac]
-journal_repair_roles = ["maintainer"]
-validation_bypass_roles = []
-
-[governance.rbac.actor_roles]
-operator = ["maintainer"]
-
-# Laya is strictly opt-in. Only 'required' runs post-proof inference.
-[laya]
-mode = "disabled"
-
-[proof]
-validation_buildkite_preflights = false
-validation_github_actions_preflights = true
-commands = []
-
-[proof.required_profile]
-id = "decapod.pr-readiness.v1"
-reviewed_sources_digest = "sha256:521f5846f263ab73eda76498b58d4c48ad06838035a2a7d31f2df9619435bf83"
-
-[custody]
-isolation = "container"
+timeout_seconds = 120
+working_directory = "."
 
 [tracker]
 provider = "decapod"
-
-[context]
-declared_sources = []

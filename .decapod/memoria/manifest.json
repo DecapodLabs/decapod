@@ -1,0 +1,13 @@
+{
+  "schema_version": "decapod.memoria.repo-store.v2",
+  "repo_id": "git-root:82a4997c9cb21794e3c8b3952bfe27482f1eaaee",
+  "stage": "legacy_sqlite_authoritative",
+  "authoritative_writer": "legacy_sqlite",
+  "generation": 0,
+  "last_snapshot_id": null,
+  "last_snapshot_sha256": null,
+  "last_shadow_equivalent": false,
+  "cutover_sequence": null,
+  "require_standalone_cli": false,
+  "updated_at": "1797838867Z"
+}

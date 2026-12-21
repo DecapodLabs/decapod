@@ -80,6 +80,14 @@ Provides vendor-neutral enterprise workforce and non-human agent authentication 
 - **Strictly read-only effective configuration (`decapod config effective`, RPC `config.effective`)**: Merges local `.decapod/config.toml` with optional authenticated remote effective-policy snapshots into a single non-secret `decapod.effective-config.v1` envelope reporting backend mode (`local | remote`), principal role/AAL, delivery policy mode (`observe_only | operator_governed_execute | autonomous_hook_delivery`), egress/PII guard posture, non-secret `decapod.secret.ref.v1` slot names only, and explicit `observed | unobserved | unavailable` honesty without exposing administrative org/billing/IdP mutations.
 - **Offline local-first preservation**: Local-mode repositories continue operating with zero account requirement, zero network egress, and physical zero-write invariance across read-only `auth status`, `auth whoami`, and `config effective` CLI and RPC surfaces.
 
+## Repository-Owned Memoria Project Knowledge, Ambient Learning, Epistemic Authority & Per-Item Attribution (#2622, #2623, #2624, #2625, #2626, #2627)
+
+Replaces legacy project knowledge persistence (`decapod.db:knowledge` and `#2608` `<data_root>/memoria_knowledge`) with repository-owned Memoria under `<repository-root>/.decapod/memoria/` and removes redundant binary-log, host-file repair, and synthetic telemetry machinery under *Let the Agent Work*:
+
+- **Repository-owned canonical store & Git portability (`#2622`, `#2624`)**: Binds project knowledge strictly to `<repository-root>/.decapod/memoria/` (resolved from nested directories and linked worktrees with portable `git-root:<oid>` repository identity, rejecting path escapes, symlinks, nested `.git`, and ambient `~/.memoria` fallback). Tracks canonical per-entry JSON, immutable events, revocations, and `manifest.json` in project Git history while gitignoring `.decapod/memoria/.local*` and `*.lock`; supports offline index rebuild and deterministic 3-way semantic branch reconciliation that preserves conflicts and prevents stale branches from reactivating revoked advice.
+- **Standalone `memoria` (`memoria-ai`) CLI interop, predecessor migration & rollback (`#2623`)**: Replaces duplicate 256-byte binary datagram encoding with a thin `MemoriaCliAdapter` that verifies an installed outside-checkout `memoria` executable (`version == 2`, `max_datagram_bytes == 256`), syncs public records to project-local `refs/heads/memoria/decapod-project`, and reads external permitted advisory facts into `resolve_context`. Migrates from both legacy SQLite and `#2608` binary bridges with crash-boundary recovery, restricted-data isolation, parity verification, single-writer cutover, and rollback preserving post-cutover writes and revocations.
+- **Ambient orientation/claim wiring, 8 epistemic classes, 4 temporal axes & per-item attribution (`#2625`, `#2626`, `#2627`)**: Wires bounded `.decapod/memoria/` resolution into `OrientationPacket.knowledge` and `todo.rs::build_task_context`, enforces pre-ranking authorization/scope filtering (zero hidden ID leaks) -> 4-axis temporal/expiry/revocation -> relevance/reconsideration/cycle-bounded dependency evaluation -> pre-truncation conflict detection -> order-invariant tiny-budget packing/abstention, wires exact-bound promotion into `decapod data knowledge promote`, preserves authored user prose in generated entrypoints via `<!-- decapod-user-authored-start --> ... <!-- decapod-user-authored-end -->`, and records 7-stage per-item observations directly in `.decapod/memoria/events/` with matched-commit 3-arm replay evaluation.
+
 ## Bound MCP schema discovery (#2033)
 
 A host may request only the known tool schemas relevant to its current task.
@@ -1886,16 +1894,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 813 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (374), `tests/` (365)
-- Core modules: 223 | Workflows: 10 | Integration targets: 246
+- Tracked significant codebase files: 816 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (374), `tests/` (368)
+- Core modules: 223 | Workflows: 10 | Integration targets: 249
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cdfbe01c7c6ffb828e98b6c04447a04f7ab02b8679f6892ae4f349627c9e1036`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (365 files)
+- Repository signal fingerprint: `c3a46341a52d4417e819db1ada9095ec984c6a7f0cd3bb15bdf16927f2cccba3`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (368 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
