@@ -52,6 +52,12 @@
 
 ## Recovering Managed Spec Projection Conflicts After an Accepted Merge (#2108)
 
+For the offline batch exercise, follow `docs/studies/batch-admission.md`.
+Stop issuing leases before draining. On acknowledgement loss, reconcile the
+durable record against the accepted ancestry and tree before retrying. Leave
+withdrawn or changed tips open. A competing release invalidates aggregate
+proof even if every contributor branch stayed fixed.
+
 - **Preview before mutating**: Inside a claimed isolated worktree, run `decapod workspace reconcile --dry-run --json` (or RPC `workspace.reconcile` with `{"dry_run": true}`) after fetching the updated accepted base. Preview leaves Git objects, the index, and the working tree untouched and classifies every conflicting path by family (`managed_spec_projection`, `authored_spec_review`, `managed_spec_manifest`, `governance_lineage`, `reviewed_configuration`, `source_conflict`).
 - **Deterministic projection-only recovery**: When preview reports `status = "recoverable_projection_only"`, run `decapod workspace reconcile --apply --commit --json` (or omit `--commit` to inspect staged changes with `MERGE_HEAD` active before recording a checkpoint and committing). Recovery replays `governance_document::reconcile_merge` and `project_specs::refresh_specs_from_codebase`, retains both branches' authored prose and signed parent commits, reports each step in `completed_steps` (and failed-step context if interrupted by contention), and surfaces any post-merge `STALE_SPEC_REVIEW` / `SPEC_REVIEW_REQUIRED` obligation.
 - **Post-reconciliation completion**: Re-review affected canonical specs against the current merged bytes via `decapod govern plan review-spec`, record a checkpoint and commit `.decapod/governance.json`, and run `decapod validate` against the exact new candidate head and accepted base before publication. When preview reports `manual_resolution_required` or `RECONCILE_BASE_ADVANCED`, resolve overlapping authored text, reviewed configuration drift, or source conflicts explicitly and re-preview.
@@ -751,8 +757,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e19d7caf7bdf25986b196080faf46a8f4c496aefd03663beb64abd3ffb7ff600`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (368 files)
+- Repository signal fingerprint: `d9f57cfd9f853725c43cc70f4f0c2a652d6a1c242b4d94c8a79664f5e9cb0b79`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (374 files), `tests/` (372 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
