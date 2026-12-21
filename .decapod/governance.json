@@ -1270,6 +1270,11 @@
       "id": "chk_decapod_2618_01",
       "summary": "Update .decapod/managed/.manifest.json for Decapod docs/docs.json unified portal manifest (#2618)",
       "input_digest": "sha256:c21d5fdaaa975c5e3e08b43a55f555d307e224c89e528575c1d6cfaa828c05ae"
+    },
+    {
+      "id": "chk_decapod_2618_02",
+      "summary": "Update .decapod/managed/Dockerfile.decapod for Decapod docs/docs.json unified portal manifest (#2618)",
+      "input_digest": "sha256:4babd210584ca1c1d8c841cbdf72e5e2ab4c9260d236d62473501c1d364182d5"
     }
   ],
   "intents": {
