@@ -3703,3 +3703,120 @@ fn reflexive_2043_pre_change_evaluator_negatives_and_atomic_subsequent_promotion
     assert!(fresh_sub.admissible, "{fresh_sub:?}");
     assert_eq!(fresh_sub.adjudicated_under_epoch, Some(2));
 }
+
+#[cfg(unix)]
+#[test]
+fn host_toolchain_path_refresh_executes_and_binds_new_digests_without_policy_decision_2633() {
+    use decapod::core::proof::ProofDef;
+    use std::collections::BTreeMap;
+    use std::path::Path;
+
+    let git_bin = Path::new("/usr/bin/git");
+    if !git_bin.is_file() {
+        return;
+    }
+    let mut fixture = Fixture::new();
+
+    // Pin a nonexistent versioned path in the same `system-usr-bin` installation family
+    // on the accepted base branch (`origin/main`), simulating a package-manager upgrade
+    // that removed the previously pinned versioned binary.
+    let missing_pinned = "/usr/bin/decapod-removed-v1/git";
+    assert!(!Path::new(missing_pinned).exists());
+    fixture.proof.commands = vec![ProofDef {
+        name: "inspect".into(),
+        command: "git".into(),
+        args: vec!["--version".into()],
+        description: String::new(),
+        required: true,
+    }];
+    let contract = fixture.proof.repository_contract.as_mut().unwrap();
+    contract.executions.clear();
+    contract.executions.insert(
+        "inspect".into(),
+        repository_profile::RepositoryExecution {
+            program: missing_pinned.into(),
+            toolchain_files: BTreeMap::from([("git".into(), missing_pinned.into())]),
+            platforms: BTreeMap::new(),
+            environment: BTreeMap::from([("LANG".into(), "C".into())]),
+            directory: ".".into(),
+            timeout_seconds: 30,
+        },
+    );
+    for row in &mut contract.source_coverage {
+        if !row.ci_only {
+            row.commands = vec!["inspect".into()];
+        }
+    }
+    fixture.review_commands();
+    fixture.save_config();
+    fixture.commit("pin removed versioned host binary on base");
+    git(&fixture.options.root, &["push", "origin", "HEAD:main"]);
+    git(&fixture.options.root, &["fetch", "origin", "main"]);
+
+    // 1. Keeping the missing path fails with MISSING_REQUIRED_PROOF_ADAPTER.
+    let mut host = fixture.host();
+    let dead_report = fixture.validate(&mut host);
+    assert!(
+        !dead_report.ready,
+        "missing pinned binary must fail validation"
+    );
+    assert!(
+        dead_report
+            .blockers
+            .iter()
+            .any(|b| b.code == "MISSING_REQUIRED_PROOF_ADAPTER"
+                && b.detail.contains("reason=missing")),
+        "expected MISSING_REQUIRED_PROOF_ADAPTER reason=missing, got: {:?}",
+        dead_report.blockers
+    );
+
+    // 2. Refreshing ONLY the missing host binary path to `/usr/bin/git` (same basename,
+    //    same trusted `system-usr-bin` family, identical args/directory/timeout/env)
+    //    passes full validation without POLICY_TRANSITION_DECISION_REQUIRED, executes
+    //    the check, and binds fresh invocation_digest + toolchain_digest.
+    let exec = fixture
+        .proof
+        .repository_contract
+        .as_mut()
+        .unwrap()
+        .executions
+        .get_mut("inspect")
+        .unwrap();
+    exec.program = git_bin.to_string_lossy().into();
+    exec.toolchain_files
+        .insert("git".into(), git_bin.to_string_lossy().into());
+    fixture.review_commands();
+    fixture.save_config();
+    fixture.commit("refresh missing host binary path to installed /usr/bin/git");
+
+    let mut refreshed_host = fixture.host();
+    let refreshed_report = fixture.validate(&mut refreshed_host);
+    assert!(
+        refreshed_report.ready,
+        "non-weakening host toolchain path refresh must pass without POLICY_TRANSITION_DECISION_REQUIRED: {refreshed_report:?}"
+    );
+    assert!(
+        refreshed_report.proof_ready,
+        "refreshed check must execute and satisfy proof readiness"
+    );
+
+    // 3. Negative control: once `/usr/bin/git` is accepted (and EXISTS on disk),
+    //    changing args still requires POLICY_TRANSITION_DECISION_REQUIRED.
+    git(&fixture.options.root, &["push", "origin", "HEAD:main"]);
+    git(&fixture.options.root, &["fetch", "origin", "main"]);
+    fixture.proof.commands[0].args = vec!["version".into()];
+    fixture.review_commands();
+    fixture.save_config();
+    fixture.commit("alter args after refresh");
+    let mut weakened_host = fixture.host();
+    let weakened_report = fixture.validate(&mut weakened_host);
+    assert!(!weakened_report.ready);
+    assert!(
+        weakened_report
+            .blockers
+            .iter()
+            .any(|b| b.detail.contains("POLICY_TRANSITION_DECISION_REQUIRED")),
+        "expected POLICY_TRANSITION_DECISION_REQUIRED, got: {:?}",
+        weakened_report.blockers
+    );
+}

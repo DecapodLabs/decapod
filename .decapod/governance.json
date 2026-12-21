@@ -1293,6 +1293,11 @@
       "id": "cp-2633-unit-tests",
       "summary": "Add unit tests and negative controls for #2633 host-toolchain path refresh admission",
       "input_digest": "sha256:86c25fe19d8bf966b949087d7a48cb2575bb4dc55755d2f37d48425950fc42b7"
+    },
+    {
+      "id": "cp-2633-integration-test",
+      "summary": "Add end-to-end consumer_readiness regression test for #2633 missing-binary refresh and execution",
+      "input_digest": "sha256:974f465a67294d2e4652ac76e6eab60d0a64b488ce9266f46c38bc932253ccab"
     }
   ],
   "intents": {
