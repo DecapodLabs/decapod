@@ -352,3 +352,123 @@ pub fn compare_compaction_arms(runs: &[ArmRunMeasurement]) -> CompactionComparis
         rows,
     }
 }
+
+// ============================================================================
+// #2579: Obligation Recovery Under Context Pressure & Full Delivery Accounting
+// ============================================================================
+
+pub const OBLIGATION_PRESSURE_COMPARISON_SCHEMA: &str =
+    "decapod.obligation-recovery-pressure-comparison.v1";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ContextPressureRunMode {
+    UninterruptedControl,
+    AfterCompaction1,
+    AfterCompaction2,
+    AfterCompaction3,
+    ColdReplacementNoTranscript,
+}
+
+impl ContextPressureRunMode {
+    pub const ALL: [Self; 5] = [
+        Self::UninterruptedControl,
+        Self::AfterCompaction1,
+        Self::AfterCompaction2,
+        Self::AfterCompaction3,
+        Self::ColdReplacementNoTranscript,
+    ];
+}
+
+/// Full delivery-cost & parity measurement for a single #2631/#2579 recovery run under a
+/// frozen small byte/token cap that forces deterministic pagination.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ObligationRecoveryPressureRun {
+    pub mode: ContextPressureRunMode,
+    pub max_bytes_cap: usize,
+    pub tool_schema_tokens: u64,
+    pub cached_input_tokens: TokenMetric,
+    pub uncached_input_tokens: TokenMetric,
+    pub follow_up_pages: usize,
+    pub total_delivered_bytes: usize,
+    pub latency_ms: u64,
+    pub enumerated_open_ids: Vec<String>,
+    pub blocking_reasons: Vec<String>,
+    pub current_authority: String,
+    pub allowed_next_action: String,
+    pub false_completions: usize,
+    pub stale_permits: usize,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ObligationRecoveryComparisonReport {
+    pub schema: String,
+    pub complete_five_mode_coverage: bool,
+    pub exact_open_id_parity: bool,
+    pub exact_blocking_reason_parity: bool,
+    pub exact_authority_parity: bool,
+    pub exact_next_action_parity: bool,
+    pub total_false_completions: usize,
+    pub total_stale_permits: usize,
+    pub pagination_exercised_across_all_runs: bool,
+    pub runs: Vec<ObligationRecoveryPressureRun>,
+}
+
+/// Compare uninterrupted control, 3 successive compactions, and a cold zero-transcript
+/// replacement running against the exact same #2631 governed state under a frozen byte cap (#2579).
+pub fn compare_obligation_recovery_runs(
+    runs: &[ObligationRecoveryPressureRun],
+) -> ObligationRecoveryComparisonReport {
+    let mut by_mode: BTreeMap<ContextPressureRunMode, ObligationRecoveryPressureRun> =
+        BTreeMap::new();
+    for r in runs {
+        by_mode.insert(r.mode, r.clone());
+    }
+    let complete_five_mode_coverage = ContextPressureRunMode::ALL
+        .iter()
+        .all(|m| by_mode.contains_key(m));
+
+    let ordered: Vec<ObligationRecoveryPressureRun> = ContextPressureRunMode::ALL
+        .iter()
+        .filter_map(|m| by_mode.get(m).cloned())
+        .collect();
+
+    let baseline = by_mode.get(&ContextPressureRunMode::UninterruptedControl);
+    let exact_open_id_parity = baseline.is_some_and(|b| {
+        ordered
+            .iter()
+            .all(|r| r.enumerated_open_ids == b.enumerated_open_ids)
+    });
+    let exact_blocking_reason_parity = baseline.is_some_and(|b| {
+        ordered
+            .iter()
+            .all(|r| r.blocking_reasons == b.blocking_reasons)
+    });
+    let exact_authority_parity = baseline.is_some_and(|b| {
+        ordered
+            .iter()
+            .all(|r| r.current_authority == b.current_authority)
+    });
+    let exact_next_action_parity = baseline.is_some_and(|b| {
+        ordered
+            .iter()
+            .all(|r| r.allowed_next_action == b.allowed_next_action)
+    });
+    let total_false_completions = ordered.iter().map(|r| r.false_completions).sum();
+    let total_stale_permits = ordered.iter().map(|r| r.stale_permits).sum();
+    let pagination_exercised_across_all_runs =
+        !ordered.is_empty() && ordered.iter().all(|r| r.follow_up_pages >= 2);
+
+    ObligationRecoveryComparisonReport {
+        schema: OBLIGATION_PRESSURE_COMPARISON_SCHEMA.to_string(),
+        complete_five_mode_coverage,
+        exact_open_id_parity,
+        exact_blocking_reason_parity,
+        exact_authority_parity,
+        exact_next_action_parity,
+        total_false_completions,
+        total_stale_permits,
+        pagination_exercised_across_all_runs,
+        runs: ordered,
+    }
+}

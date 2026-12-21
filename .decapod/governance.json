@@ -1290,6 +1290,11 @@
       "id": "preserve-upstream",
       "summary": "Defer Homebrew architecture paragraph until generated cross-repo recovery changes reconcile.",
       "input_digest": "sha256:fe64a7d56b8c1c276122844ab09d4fcbd0da513c41f16761965a71031099d1bb"
+    },
+    {
+      "id": "chk-reconcile-3a06d58c473d",
+      "summary": "merge: reconcile origin/master (3a06d58c473d) managed spec projections and governance journal",
+      "input_digest": "sha256:39be24d6d0d38a042b8ef0442a5d00310ec12a8132f801f57297a4fdf8c2faf6"
     }
   ],
   "intents": {
