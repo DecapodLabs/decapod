@@ -1270,6 +1270,11 @@
       "id": "ckpt-00-init",
       "summary": "Initialized workbranch governance and approved plan for #2631/#2579/#2619.",
       "input_digest": "sha256:e5bc263decd6ef9bd54ba595e7f7692b7243fa42d213aa124662d1c58cc60808"
+    },
+    {
+      "id": "ckpt-file-1",
+      "summary": "feat(obligation_ledger): add bounded revision-anchored obligation recovery pagination and action-time authority admission (#2631)",
+      "input_digest": "sha256:dabdfe74097ac3dbfa5370cb89490128e8956ec39437a29d658ffaf0d7262247"
     }
   ],
   "intents": {

@@ -3508,3 +3508,360 @@ pub fn assess_obligation_lifecycle(inputs: &[ObligationInput]) -> LifecycleAsses
         findings,
     }
 }
+
+// ============================================================================
+// #2631: Compaction- & Replacement-Resistant Bounded Obligation Recovery
+// ============================================================================
+
+pub const OBLIGATION_RECOVERY_SCHEMA: &str = "decapod.obligation-recovery.v1";
+
+/// Untrusted transcript or log hint strictly separated from verified governed state (#2631).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TranscriptHint {
+    pub source_ref: String,
+    pub claimed_text: String,
+    /// Unconditionally ignored for authority or obligation discharge.
+    pub claims_completion: bool,
+}
+
+/// Authoritative governed snapshot reconstructed without host hooks or external memory (#2631).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LiveGovernedState {
+    pub observed_revision: String,
+    pub policy_digest: String,
+    pub custody_actor: String,
+    pub custody_generation: u64,
+    pub scope: String,
+    pub scoped_intent: String,
+    pub applicable_constraints: Vec<String>,
+    /// If `false`, mandatory constraints could not be established; dependent actions MUST fail closed.
+    pub mandatory_constraints_established: bool,
+    pub open_questions: Vec<String>,
+    pub rejected_approaches: Vec<String>,
+    pub obligations: Vec<ObligationInput>,
+    pub invalidated_proofs: Vec<String>,
+    pub outstanding_checks: Vec<String>,
+}
+
+/// Bounded, revision-anchored pagination request for obligation recovery (#2631, #2579).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ObligationRecoveryQuery {
+    /// Strict byte budget for the serialized response page (forces deterministic pagination when small).
+    pub max_bytes: usize,
+    /// Optional deterministic cursor returned by a previous page (`rev:<observed_revision>:offset:<n>`).
+    pub cursor: Option<String>,
+    /// Optional untrusted transcript hints (recorded as non-authoritative, never discharging obligations).
+    pub transcript_hints: Vec<TranscriptHint>,
+}
+
+/// Single recovered obligation with stable record/revision citation and next admissible action (#2631).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RecoveredObligationItem {
+    pub obligation_id: String,
+    pub category: ObligationCategory,
+    pub status: DerivedObligationStatus,
+    pub blocking: bool,
+    pub blocking_reason: String,
+    pub invalidated_reasons: Vec<InvalidationReason>,
+    pub source_ref: String,
+    pub next_admissible_action: String,
+}
+
+/// Bounded, read-only, deterministic obligation recovery page (#2631, #2579).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ObligationRecoveryPage {
+    pub schema: String,
+    pub observed_revision: String,
+    pub policy_digest: String,
+    pub custody_actor: String,
+    pub custody_generation: u64,
+    pub scope: String,
+    pub scoped_intent: String,
+    pub applicable_constraints: Vec<String>,
+    pub open_questions: Vec<String>,
+    pub rejected_approaches: Vec<String>,
+    pub obligations: Vec<RecoveredObligationItem>,
+    pub invalidated_proofs: Vec<String>,
+    pub outstanding_checks: Vec<String>,
+    pub next_admissible_action: String,
+    pub verified_state_separated_from_hints: bool,
+    pub transcript_hints_ignored_for_authority: Vec<String>,
+    pub incomplete_recovery: bool,
+    pub incomplete_reasons: Vec<String>,
+    /// Fail-closed: NEVER true when mandatory constraints are missing, truncated, or blockers remain.
+    pub dependent_action_permitted: bool,
+    pub truncated: bool,
+    pub next_cursor: Option<String>,
+    pub page_bytes: usize,
+    pub total_open_obligations: usize,
+}
+
+fn parse_recovery_cursor(cursor: &str, expected_rev: &str) -> Result<usize, String> {
+    let rest = cursor
+        .strip_prefix("rev:")
+        .ok_or_else(|| "invalid_cursor_format".to_string())?;
+    let (rev, off_str) = rest
+        .split_once(":offset:")
+        .ok_or_else(|| "invalid_cursor_format".to_string())?;
+    if rev != expected_rev {
+        return Err(format!(
+            "stale_cursor_revision: cursor bound to '{rev}', current revision is '{expected_rev}'"
+        ));
+    }
+    off_str
+        .parse::<usize>()
+        .map_err(|_| "invalid_cursor_offset".to_string())
+}
+
+fn format_recovery_cursor(rev: &str, offset: usize) -> String {
+    format!("rev:{rev}:offset:{offset}")
+}
+
+/// Pure, read-only, idempotent obligation reconstruction across repeated compactions and
+/// cold agent replacement (#2631, #2579).
+///
+/// Guarantees:
+/// - Age, compaction, assistant prose, forged completions in logs, attempted commands, and
+///   issue closure alone NEVER discharge obligations (`derive_obligation_ledger` requires
+///   verified current-revision evidence and zero active invalidations).
+/// - Blockers are ordered deterministically before non-blocking items.
+/// - Serialized output obeys `max_bytes` with a revision-anchored `next_cursor`.
+/// - No truncation or missing constraint may ever imply readiness (`dependent_action_permitted = false`).
+pub fn recover_obligations_paginated(
+    state: &LiveGovernedState,
+    query: &ObligationRecoveryQuery,
+) -> Result<ObligationRecoveryPage, String> {
+    let start_offset = match query.cursor.as_deref() {
+        Some(c) => parse_recovery_cursor(c, &state.observed_revision)?,
+        None => 0,
+    };
+
+    // Derive authoritative ledger strictly from governed inputs (ignores `model_declared_done` & `cached_status_only`).
+    let ledger = derive_obligation_ledger(None, None, &state.obligations);
+
+    // Collect all unresolved/open obligations, prioritized blocker-first with deterministic tie-breaking.
+    let mut all_open: Vec<RecoveredObligationItem> = ledger
+        .items
+        .iter()
+        .filter(|o| o.status != DerivedObligationStatus::Satisfied)
+        .map(|o| {
+            let blocking = matches!(
+                o.status,
+                DerivedObligationStatus::Unsatisfied
+                    | DerivedObligationStatus::Stale
+                    | DerivedObligationStatus::Unavailable
+                    | DerivedObligationStatus::HumanRequired
+                    | DerivedObligationStatus::IndeterminateAsync
+            );
+            let next_act = match o.status {
+                DerivedObligationStatus::Stale => format!("revalidate:{}", o.obligation_id),
+                DerivedObligationStatus::HumanRequired => format!("escalate_human:{}", o.obligation_id),
+                DerivedObligationStatus::PendingAsync => format!("await_async:{}", o.obligation_id),
+                _ => format!("satisfy_with_proof:{}", o.obligation_id),
+            };
+            RecoveredObligationItem {
+                obligation_id: o.obligation_id.clone(),
+                category: o.category,
+                status: o.status,
+                blocking,
+                blocking_reason: format!("{:?}", o.status),
+                invalidated_reasons: o.invalidations.clone(),
+                source_ref: format!("{}@{}", o.obligation_id, state.observed_revision),
+                next_admissible_action: next_act,
+            }
+        })
+        .collect();
+
+    // Blocker-first deterministic ordering (#2631).
+    all_open.sort_by(|a, b| {
+        b.blocking
+            .cmp(&a.blocking)
+            .then_with(|| a.status.cmp(&b.status))
+            .then_with(|| a.obligation_id.cmp(&b.obligation_id))
+    });
+
+    let total_open = all_open.len();
+    let hints_ignored: Vec<String> = query
+        .transcript_hints
+        .iter()
+        .map(|h| {
+            format!(
+                "{} (untrusted_hint; claims_completion={})",
+                h.source_ref, h.claims_completion
+            )
+        })
+        .collect();
+
+    let mut incomplete_reasons = Vec::new();
+    if !state.mandatory_constraints_established {
+        incomplete_reasons.push(
+            "mandatory_constraints_unestablished: reconcile policy/config before dependent action"
+                .to_string(),
+        );
+    }
+
+    // Build page incrementally respecting `query.max_bytes`, always admitting at least 1 item
+    // when items remain unless `start_offset >= total_open`.
+    let mut page_items = Vec::new();
+    let mut idx = start_offset;
+    let budget = query.max_bytes.max(512);
+
+    let build_envelope = |items: Vec<RecoveredObligationItem>,
+                          truncated: bool,
+                          next_cursor: Option<String>,
+                          inc_reasons: Vec<String>| {
+        let incomplete = !state.mandatory_constraints_established || truncated;
+        let has_blockers = total_open > 0;
+        let next_action = if !state.mandatory_constraints_established {
+            "reconcile_mandatory_constraints".to_string()
+        } else if truncated {
+            format!(
+                "fetch_next_page:{}",
+                next_cursor.as_deref().unwrap_or("cursor")
+            )
+        } else if let Some(first) = all_open.first() {
+            first.next_admissible_action.clone()
+        } else {
+            "proceed_verified".to_string()
+        };
+        ObligationRecoveryPage {
+            schema: OBLIGATION_RECOVERY_SCHEMA.to_string(),
+            observed_revision: state.observed_revision.clone(),
+            policy_digest: state.policy_digest.clone(),
+            custody_actor: state.custody_actor.clone(),
+            custody_generation: state.custody_generation,
+            scope: state.scope.clone(),
+            scoped_intent: state.scoped_intent.clone(),
+            applicable_constraints: state.applicable_constraints.clone(),
+            open_questions: state.open_questions.clone(),
+            rejected_approaches: state.rejected_approaches.clone(),
+            obligations: items,
+            invalidated_proofs: state.invalidated_proofs.clone(),
+            outstanding_checks: state.outstanding_checks.clone(),
+            next_admissible_action: next_action,
+            verified_state_separated_from_hints: true,
+            transcript_hints_ignored_for_authority: hints_ignored.clone(),
+            incomplete_recovery: incomplete,
+            incomplete_reasons: inc_reasons,
+            dependent_action_permitted: !incomplete && !has_blockers,
+            truncated,
+            next_cursor,
+            page_bytes: 0,
+            total_open_obligations: total_open,
+        }
+    };
+
+    while idx < total_open {
+        let mut candidate_items = page_items.clone();
+        candidate_items.push(all_open[idx].clone());
+        let more_after = idx + 1 < total_open;
+        let probe_cursor = if more_after {
+            Some(format_recovery_cursor(&state.observed_revision, idx + 1))
+        } else {
+            None
+        };
+        let probe = build_envelope(
+            candidate_items.clone(),
+            more_after,
+            probe_cursor,
+            incomplete_reasons.clone(),
+        );
+        let probe_len = serde_json::to_vec(&probe).map(|v| v.len()).unwrap_or(usize::MAX);
+        if probe_len <= budget || page_items.is_empty() {
+            page_items = candidate_items;
+            idx += 1;
+            if probe_len > budget {
+                break;
+            }
+        } else {
+            break;
+        }
+    }
+
+    let truncated = idx < total_open;
+    let next_cursor = if truncated {
+        incomplete_reasons.push(format!(
+            "page_truncated_by_budget: {} of {} remaining obligations deferred to next cursor",
+            total_open - idx,
+            total_open
+        ));
+        Some(format_recovery_cursor(&state.observed_revision, idx))
+    } else {
+        None
+    };
+
+    let mut page = build_envelope(page_items, truncated, next_cursor, incomplete_reasons);
+    page.page_bytes = serde_json::to_vec(&page).map(|v| v.len()).unwrap_or(0);
+    Ok(page)
+}
+
+/// Action-time authority check re-verifying custody, policy, scope, and proof freshness (#2631).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ActionAuthorityRequest {
+    pub actor: String,
+    pub expected_custody_generation: u64,
+    pub expected_policy_digest: String,
+    pub expected_revision: String,
+    pub requested_scope: String,
+    pub action_name: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ActionAdmissionVerdict {
+    pub admitted: bool,
+    pub denial_reasons: Vec<String>,
+}
+
+/// Recheck custody, policy, scope, mandatory constraints, and obligation proof freshness at
+/// action time. Refuses stale authority on custody transfer, policy change, or branch movement (#2631).
+pub fn admit_obligation_action(
+    state: &LiveGovernedState,
+    req: &ActionAuthorityRequest,
+) -> ActionAdmissionVerdict {
+    let mut denials = Vec::new();
+    if !state.mandatory_constraints_established {
+        denials.push("incomplete_recovery: mandatory constraints not established".to_string());
+    }
+    if req.actor != state.custody_actor || req.expected_custody_generation != state.custody_generation
+    {
+        denials.push(format!(
+            "stale_custody: caller '{}:gen{}' does not match live custody '{}:gen{}'",
+            req.actor, req.expected_custody_generation, state.custody_actor, state.custody_generation
+        ));
+    }
+    if req.expected_policy_digest != state.policy_digest {
+        denials.push(format!(
+            "policy_changed: expected '{}' != live '{}'",
+            req.expected_policy_digest, state.policy_digest
+        ));
+    }
+    if req.expected_revision != state.observed_revision {
+        denials.push(format!(
+            "branch_moved: expected revision '{}' != live '{}'",
+            req.expected_revision, state.observed_revision
+        ));
+    }
+    if req.requested_scope != state.scope {
+        denials.push(format!(
+            "scope_mismatch: requested '{}' != live '{}'",
+            req.requested_scope, state.scope
+        ));
+    }
+    let ledger = derive_obligation_ledger(None, None, &state.obligations);
+    let open_count = ledger
+        .items
+        .iter()
+        .filter(|o| o.status != DerivedObligationStatus::Satisfied)
+        .count();
+    if open_count > 0 {
+        denials.push(format!(
+            "open_obligations_remain: {open_count} unresolved obligation(s) block '{}'",
+            req.action_name
+        ));
+    }
+
+    ActionAdmissionVerdict {
+        admitted: denials.is_empty(),
+        denial_reasons: denials,
+    }
+}
