@@ -1,3 +1,10 @@
+## Replacement-Agent Clean-Clone Continuity Verification & Product Documentation Manifest (#2618, #2619)
+
+Verifies what a replacement coding agent with no prior chat history can recover across repositories and historical Git commits using Decapod's existing read-only per-repository inspection surfaces and optional standalone Memoria leads, and exposes Decapod's product-oriented documentation manifest for unified portal publication at `https://decapodlabs.ai/docs/decapod/`:
+
+- **Reproducible clean-clone and multi-repo continuity verification (`tests/replacement_agent_continuity_2619.rs`, `tests/fixtures/replacement_agent_continuity_2619.json`, `#2619`)**: Proves offline with zero new daemons, orchestrators, or embedded memory dependencies that a stateless replacement agent answers *"Where did we make this decision, what changed, and what did we verify?"* with exact `(repo, SHA, file/record)` citations across two authorized governed repositories (`payments-service`, `checkout-web`), an unrelated denied sibling (`hr-payroll-private`), an ungoverned repository initialized today (`legacy-notifier`), and an optional separately authorized standalone Memoria store (`MemoriaRepoStore`). Confirms clean clones at `SHA-1` vs. `SHA-2` leave local SQLite/session state behind, recover only committed governance/specs/decisions/evidence, detect stale/missing proof on `SHA-2`, distinguish historical decisions from current permissions (`grants_current_readiness = false`), prove Memoria leads never authorize actions or attest results, handle no-Memoria / revoked-access / conflicting-sibling adversarial variations without leaking private content or silently merging authorities, and leave all source worktrees byte-identical.
+- **Declarative product docs manifest & clean-clone continuity guide (`docs/docs.json`, `docs/book/src/workflows/clean-clone-continuity.md`, `docs/book/src/SUMMARY.md`, `#2618`)**: Exposes Decapod's repository-owned `docs/book/src/` documentation via `docs/docs.json` (`route_base = "/docs/decapod/"`, zero links to `.decapod/managed/specs`) and adds the agent-first, vendor-neutral *"Continuity Through a Clean Clone"* walkthrough feeding `#2619`'s verified results into the published docs — explaining Git vs. local SQLite state, sibling recovery, missing/stale proof, ungoverned repos, conflicting changes from shared context, evidence-driven revision with independent checks and human-reserved decisions, optional Memoria quickstart cross-linking (`https://decapodlabs.ai/docs/memoria/`), and what the agent correlates versus what Decapod verifies.
+
 ## Repository Knowledge Migration to Memoria, Ambient Learning Parity & Outcome Measurement (#2608, #2609, #2610)
 
 Migrates repository-scoped knowledge persistence behind existing Decapod entry points while keeping governance, intent, custody, proof, publication, and unrelated SQLite state strictly in Decapod, preserving ambient learning parity without new routine commands, and adding versioned controlled outcome measurement:
@@ -1879,16 +1886,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 806 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (369), `tests/` (363)
-- Core modules: 218 | Workflows: 10 | Integration targets: 244
+- Tracked significant codebase files: 807 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (369), `tests/` (364)
+- Core modules: 218 | Workflows: 10 | Integration targets: 245
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (369 files), `tests/` (363 files)
+- Repository signal fingerprint: `04a2244c91bf541230cc60ae9499bc249163b65051d70b3a8e54a107cee137ae`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (369 files), `tests/` (364 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

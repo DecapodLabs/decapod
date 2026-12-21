@@ -1,3 +1,12 @@
+## Replacement-Agent Clean-Clone Continuity Harness & Unified Docs Manifest Architecture (#2618, #2619)
+
+- **Offline continuity verification harness (`tests/replacement_agent_continuity_2619.rs`, `tests/fixtures/replacement_agent_continuity_2619.json`, `#2619`)**:
+  - Composes directly over Decapod's existing read-only Git/governance verification surfaces (`checkpoint_history::replay_governance_history`, `governance_document::parse_historical_bytes`, `source_provenance::project_source_provenance`) and standalone Memoria store isolation (`plugins::memoria_bridge::{MemoriaRepoStore, canonical_repo_identity}`) without introducing any new runtime, daemon, orchestrator, or crate dependency.
+  - Builds isolated temporary Git repositories (`payments-service-origin`, clean clones at `SHA-1` and `SHA-2`, `checkout-web`, denied `hr-payroll-private`, ungoverned `legacy-notifier`, and a separately authorized external `MemoriaRepoStore`) to verify multi-repo authority isolation, refusal of `~/.memoria` (`AMBIENT_PERSONAL_STORE_FORBIDDEN`) and cross-repo mounting (`MEMORIA_FORK_ISOLATION_VIOLATION`), stale-proof detection across commits, non-authority of Memoria notes, adversarial resilience (no Memoria, revoked Memoria/sibling access, conflicting sibling decisions), and strict read-only worktree preservation (`WorktreeSnapshot`).
+- **Declarative product docs manifest & clean-clone walkthrough (`docs/docs.json`, `docs/book/src/workflows/clean-clone-continuity.md`, `docs/book/src/SUMMARY.md`, `#2618`)**:
+  - `docs/docs.json` declares `schema_version = "1.0.0"`, `docs_root = "docs/book/src"`, `route_base = "/docs/decapod/"`, and 32 pages across four sections (`Start Here`, `Workflows`, `Concepts`, `Reference`) with zero links to `.decapod/managed/specs`.
+  - `docs/book/src/workflows/clean-clone-continuity.md` documents the verified `#2619` clean-clone walkthrough, Git-vs-SQLite state separation, conflicting-agent divergence, evidence-contradicted revision with human-reserved decisions, optional Memoria cross-link (`https://decapodlabs.ai/docs/memoria/`), and the correlation-vs-verification responsibility boundary.
+
 ## Embedded Memoria Knowledge Migration, Ambient Learning & Outcome Measurement Architecture (#2608, #2609, #2610)
 
 - **Acyclic embedded Memoria bridge (`src/decapod/plugins/memoria_bridge.rs`, exported via `src/decapod/plugins/mod.rs`)**:
@@ -2852,8 +2861,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (369 files), `tests/` (363 files)
+- Repository signal fingerprint: `04a2244c91bf541230cc60ae9499bc249163b65051d70b3a8e54a107cee137ae`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (369 files), `tests/` (364 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

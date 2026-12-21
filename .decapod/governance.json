@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "1e63cefbb2492e28bb571d11c70f84510ad96783",
+    "accepted_commit": "be8ca4790ba55b6d7b0ee314686084b1d315fd80",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1187,77 +1187,63 @@
     }
   },
   "change": {
-    "id": "change_01MAB1PQZBETDMPR93ZRR98HT9",
-    "base_commit": "1e63cefbb2492e28bb571d11c70f84510ad96783",
+    "id": "change_01MABC59M2G1BJS70PM05VPPK9",
+    "base_commit": "be8ca4790ba55b6d7b0ee314686084b1d315fd80",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim_2608_memoria_migration": {
-      "statement": "Embedded standalone memoria_bridge preserves 256-byte wire format, worktree/fork isolation, shadow-read equivalence, idempotent migration, and verified rollback without resurrecting revoked entries while keeping legacy SQLite recoverable.",
-      "falsifier": "Any failure in tests/knowledge_memoria_migration_2608.rs or non-zero resurrected_revoked_entries on rollback.",
+    "claim_2618_docs_manifest_continuity": {
+      "statement": "docs/docs.json exposes Decapod's repository-owned docs/book/src/ corpus for /docs/decapod/ with zero .decapod/managed/specs links and includes the verified clean-clone continuity walkthrough cross-linking optional standalone Memoria.",
+      "falsifier": "Invalid docs/docs.json, missing referenced markdown file, any link to .decapod/managed/specs, or missing clean-clone continuity guide.",
       "status": "supported",
       "proof_refs": [
-        "tests/knowledge_memoria_migration_2608.rs"
+        "docs/book/src/workflows/clean-clone-continuity.md",
+        "docs/docs.json",
+        "tests/replacement_agent_continuity_2619.rs"
       ]
     },
-    "claim_2609_ambient_learning": {
-      "statement": "Ambient learning engine resolves bounded context across intake/handoff/compaction/material_change with non-authority of retrieved text, deduplicated capture, signal detection, reconsideration without auto-invalidation, exact-bound promotion, and reversible cross-host repair.",
-      "falsifier": "Any failure in tests/ambient_learning_parity_2609.rs or stale approval admission / automatic invalidation.",
+    "claim_2619_replacement_agent_continuity": {
+      "statement": "Offline replacement-agent continuity suite verifies multi-repo isolation, clean-clone SHA-1 vs SHA-2 stale-proof detection, ungoverned repo honesty, non-authority of standalone Memoria leads, adversarial resilience (no Memoria, revoked access, conflicting siblings), and read-only zero-mutation guarantees.",
+      "falsifier": "Any failure in tests/replacement_agent_continuity_2619.rs, canary leak from denied sibling, Memoria lead granting authority/attestation, or worktree mutation during recall.",
       "status": "supported",
       "proof_refs": [
-        "tests/ambient_learning_parity_2609.rs"
-      ]
-    },
-    "claim_2610_outcome_measurement": {
-      "statement": "Versioned outcome measurement distinguishes all 6 stages plus unknown, deduplicates retries, refuses retrieval/self-report success credit, blocks live synthetic controls, and compares matched isolated trials before and after #2608 migration.",
-      "falsifier": "Any failure in tests/knowledge_outcome_measurement_2610.rs or live synthetic control injection.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/knowledge_outcome_measurement_2610.rs"
+        "tests/fixtures/replacement_agent_continuity_2619.json",
+        "tests/replacement_agent_continuity_2619.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_2608_2609_2610",
-      "summary": "Implemented Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610) with 10/10 passing integration tests and refreshed v0.196.4 specs.",
-      "input_digest": "sha256:a771c67db3d98ebbc7cf01cd86ca7b35387ca600f7097e78baea958255c72080"
-    },
-    {
-      "id": "chk_2608_2609_2610_claims",
-      "summary": "Added falsifiable claims for #2608, #2609, and #2610 and verified pre-build structural gate.",
-      "input_digest": "sha256:0384425b8463558de44b6ebc8613f782fd6db53bf5b9770ca7f2ea6512cd0873"
-    },
-    {
-      "id": "chk_2608_2609_2610_reconciled",
-      "summary": "Reconciled with origin/master (#2607), refreshed v0.196.4 specs, and re-bound all 4 canonical spec reviews.",
-      "input_digest": "sha256:0226a88529611cf92df5fb4b526dd697f7b3e07e37d3f65662f99e114c048f49"
-    },
-    {
-      "id": "chk_2608_2609_2610_clippy_fix",
-      "summary": "Fixed 2 clippy lints (manual_ignore_case_cmp and too_many_arguments), refreshed specs, and re-bound all 4 canonical spec reviews.",
-      "input_digest": "sha256:9cf1b2892e2c338bb104b25ddcd8f90185fa6fbfd6f491f4d180433777aa8d4d"
+      "id": "chk_2618_2619_continuity_docs",
+      "summary": "Implement #2619 offline replacement-agent continuity verification and #2618 Decapod docs manifest with clean-clone continuity guide",
+      "input_digest": "sha256:3d6bc4ed22dc5b83941124897da89e137f5f862076d05e6f0bbb54512d55072c",
+      "proof_refs": [
+        "tests/fixtures/replacement_agent_continuity_2619.json",
+        "tests/replacement_agent_continuity_2619.rs"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MAB1PQZBETDMPR93ZRR98HT9": {
+    "intent:change_01MABC59M2G1BJS70PM05VPPK9": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "docs",
+        "tests",
+        ".config/build"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
+      "id": "intent:change_01MABC59M2G1BJS70PM05VPPK9",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610)",
-      "refined_intent": "Implement Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610)",
+      "raw_intent": "Verify replacement agent continuity (#2619) and publish Decapod docs manifest (#2618)",
+      "refined_intent": "Verify replacement agent continuity (#2619) and publish Decapod docs manifest (#2618)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1270,7 +1256,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610)",
+      "intent": "Verify replacement agent continuity (#2619) and publish Decapod docs manifest (#2618)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1280,66 +1266,58 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified after clippy lint fixes in ambient_learning.rs and memoria_bridge.rs.",
-          "reviewed_code_fingerprint": "ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f",
-          "reviewed_diff_fingerprint": "c00ee2e3d46ad0de2925e765e9cded5cbdf3a5d41e2f01303b23672fd5d2d240",
-          "spec_material_hash": "aadb1f91ee038961e6e48524ebd4db93227e0b62f21592f8e87e2eab19be5744"
+          "reason": "Documented #2618 unified docs manifest and #2619 offline clean-clone continuity verification harness.",
+          "reviewed_code_fingerprint": "04a2244c91bf541230cc60ae9499bc249163b65051d70b3a8e54a107cee137ae",
+          "reviewed_diff_fingerprint": "0a53d4ce841bdced26ca6eb5c310c6949cc81c11338af0e657d3997043ea4a01",
+          "spec_material_hash": "9f7e0728d65421517374a0ffd3abeb250c35846b72e2d9349af098a97060b438"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified after clippy lint fixes; public APIs unchanged.",
-          "reviewed_code_fingerprint": "ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f",
-          "reviewed_diff_fingerprint": "c00ee2e3d46ad0de2925e765e9cded5cbdf3a5d41e2f01303b23672fd5d2d240",
-          "spec_material_hash": "c614818a91b8d04c22bcd3eda79413f1a44f334d994e0fb0168cf4b5a699875d"
+          "reason": "Documented #2618 docs/docs.json contract and #2619 replacement-agent continuity test contracts.",
+          "reviewed_code_fingerprint": "04a2244c91bf541230cc60ae9499bc249163b65051d70b3a8e54a107cee137ae",
+          "reviewed_diff_fingerprint": "0a53d4ce841bdced26ca6eb5c310c6949cc81c11338af0e657d3997043ea4a01",
+          "spec_material_hash": "3baaa153a54a7605c3a424e4424cd6de92025e52ba13f3770f6e16554e91a273"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-verified after clippy lint fixes; no operational runtime changes.",
-          "reviewed_code_fingerprint": "ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f",
-          "reviewed_diff_fingerprint": "c00ee2e3d46ad0de2925e765e9cded5cbdf3a5d41e2f01303b23672fd5d2d240",
+          "reason": "No daemon, orchestrator, or operational deployment surface added.",
+          "reviewed_code_fingerprint": "04a2244c91bf541230cc60ae9499bc249163b65051d70b3a8e54a107cee137ae",
+          "reviewed_diff_fingerprint": "0a53d4ce841bdced26ca6eb5c310c6949cc81c11338af0e657d3997043ea4a01",
           "spec_material_hash": "463395e338a90437de4af17e8a9abf422f0288c2f75a5c7c6346cad0a2318fd5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified after clippy lint fixes; all security invariants unchanged.",
-          "reviewed_code_fingerprint": "ebb3773f85b9608018ff2eb5a3d0025b98bce9200bcdb920b60388560aaee64f",
-          "reviewed_diff_fingerprint": "c00ee2e3d46ad0de2925e765e9cded5cbdf3a5d41e2f01303b23672fd5d2d240",
+          "reason": "No runtime security policy or trust boundary relaxed; #2619 explicitly verifies existing multi-repo isolation, ambient ~/.memoria refusal, and read-only zero-mutation guarantees.",
+          "reviewed_code_fingerprint": "04a2244c91bf541230cc60ae9499bc249163b65051d70b3a8e54a107cee137ae",
+          "reviewed_diff_fingerprint": "0a53d4ce841bdced26ca6eb5c310c6949cc81c11338af0e657d3997043ea4a01",
           "spec_material_hash": "9873d8880f01cd9b5b89c073f5fc14e8a842c5cee45ec360b08b3e06395f1377"
         }
       ],
-      "state": "APPROVED",
+      "state": "DRAFT",
       "stop_conditions": [],
-      "title": "Implement Decapod knowledge migration (#2608), ambient learning parity (#2609), and outcome measurement (#2610)",
+      "title": "Verify replacement agent continuity (#2619) and publish Decapod docs manifest (#2618)",
       "todo_ids": [
-        "feat_01mab18g409q5nh9"
+        "docs_01mabbjbb6qgbm9d"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797818769Z"
+      "updated_at": "1797826874Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:757c8c3e43b8d7bedc8f1a9e103cfff5ea465cbf78bdf2927941362f220ed440",
+      "artifact_hash": "sha256:d14697bad78aeb3844834e61f12ecddae6e16c37bdfecdb6c1dd78aeca6f39cd",
       "checks": [
         {
-          "name": "ambient_learning_parity_2609",
+          "name": "clippy_replacement_agent_continuity_2619",
           "status": "passed"
         },
         {
-          "name": "cargo_fmt_check",
-          "status": "passed"
-        },
-        {
-          "name": "knowledge_memoria_migration_2608",
-          "status": "passed"
-        },
-        {
-          "name": "knowledge_outcome_measurement_2610",
+          "name": "replacement_agent_continuity_2619",
           "status": "passed"
         }
       ],
@@ -1348,79 +1326,53 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
+            "intent_id": "intent:change_01MABC59M2G1BJS70PM05VPPK9",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
+            "intent_id": "intent:change_01MABC59M2G1BJS70PM05VPPK9",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAB1PR4DRNAX8M5Y3B9VSMSG",
+            "detail": "trajectory:branch_01MABC59S8J28ZPAZWQM444J9P",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
+            "intent_id": "intent:change_01MABC59M2G1BJS70PM05VPPK9",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAB1PR4DRNAX8M5Y3B9VSMSG",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAB1PR4DRNAX8M5Y3B9VSMSG": {
+          "branch_01MABC59S8J28ZPAZWQM444J9P": {
             "evidence_only": true,
-            "id": "branch_01MAB1PR4DRNAX8M5Y3B9VSMSG",
-            "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
+            "id": "branch_01MABC59S8J28ZPAZWQM444J9P",
+            "intent_id": "intent:change_01MABC59M2G1BJS70PM05VPPK9",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/plugins/knowledge.rs",
-                  "src/decapod/core/schemas.rs",
-                  "src/decapod/core/storage.rs",
-                  "src/decapod/core/context_capsule.rs"
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "src/decapod/plugins/memoria_bridge.rs",
-                  "src/decapod/plugins/ambient_learning.rs",
-                  "src/decapod/plugins/knowledge_outcome.rs",
-                  "src/decapod/plugins/mod.rs",
-                  "docs/migration/knowledge_memoria_2608_inventory.md",
-                  "tests/knowledge_memoria_migration_2608.rs",
-                  "tests/ambient_learning_parity_2609.rs",
-                  "tests/knowledge_outcome_measurement_2610.rs"
+                  "docs/docs.json",
+                  "docs/book/src/SUMMARY.md",
+                  "docs/book/src/workflows/clean-clone-continuity.md",
+                  "tests/replacement_agent_continuity_2619.rs",
+                  "tests/fixtures/replacement_agent_continuity_2619.json"
                 ],
                 "proof_refs": [
-                  "cargo_fmt_check",
-                  "knowledge_memoria_migration_2608",
-                  "ambient_learning_parity_2609",
-                  "knowledge_outcome_measurement_2610"
+                  "replacement_agent_continuity_2619",
+                  "clippy_replacement_agent_continuity_2619"
                 ],
                 "scope": [
-                  "root"
+                  ".config/build",
+                  "docs",
+                  "tests"
                 ],
-                "sequence": 5,
+                "sequence": 4,
                 "validation_findings": []
               }
             ]
@@ -1430,33 +1382,27 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/context_capsule.rs",
-        "src/decapod/core/schemas.rs",
-        "src/decapod/core/storage.rs",
-        "src/decapod/plugins/knowledge.rs"
-      ],
-      "intent_id": "intent:change_01MAB1PQZBETDMPR93ZRR98HT9",
+      "inspected_files": [],
+      "intent_id": "intent:change_01MABC59M2G1BJS70PM05VPPK9",
       "modified_files": [
-        "docs/migration/knowledge_memoria_2608_inventory.md",
-        "src/decapod/plugins/ambient_learning.rs",
-        "src/decapod/plugins/knowledge_outcome.rs",
-        "src/decapod/plugins/memoria_bridge.rs",
-        "src/decapod/plugins/mod.rs",
-        "tests/ambient_learning_parity_2609.rs",
-        "tests/knowledge_memoria_migration_2608.rs",
-        "tests/knowledge_outcome_measurement_2610.rs"
+        "docs/book/src/SUMMARY.md",
+        "docs/book/src/workflows/clean-clone-continuity.md",
+        "docs/docs.json",
+        "tests/fixtures/replacement_agent_continuity_2619.json",
+        "tests/replacement_agent_continuity_2619.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        ".config/build",
+        "docs",
+        "tests"
       ],
-      "run_id": "branch_01MAB1PR4DRNAX8M5Y3B9VSMSG",
+      "run_id": "branch_01MABC59S8J28ZPAZWQM444J9P",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01mab18g409q5nh9",
+      "task_id": "docs_01mabbjbb6qgbm9d",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
