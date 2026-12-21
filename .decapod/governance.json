@@ -1400,6 +1400,11 @@
       "id": "ckpt-manifest-01981",
       "summary": "Refresh .decapod/managed/.manifest.json to Decapod 0.198.1",
       "input_digest": "sha256:c1e3aa90a4cd786250b0ccd8218f7bdc77716b3e20eda9dc35c90017ddaa8a87"
+    },
+    {
+      "id": "ckpt-dockerfile-01981",
+      "summary": "Refresh .decapod/managed/Dockerfile.decapod to Decapod 0.198.1",
+      "input_digest": "sha256:2eabc348a8805617a46cd09e8b6157df2e38d5476b55eb91dcdc74504e013429"
     }
   ],
   "intents": {
