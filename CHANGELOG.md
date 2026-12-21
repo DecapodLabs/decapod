@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.198.1](https://github.com/DecapodLabs/decapod/compare/v0.198.0...v0.198.1) - 2026-12-21
+
+### Added
+
+- *(repository_profile)* admit non-weakening host-toolchain path refresh when accepted binary is absent ([#2633](https://github.com/DecapodLabs/decapod/pull/2633))
+- *(validation_runtime)* expose installed_file and path_is_inside_checkout for #2633
+
+### Other
+
+- *(specs)* refresh v0.198.0 projection in README.md
+
 ## [0.198.0](https://github.com/DecapodLabs/decapod/compare/v0.197.0...v0.198.0) - 2026-12-21
 
 ### Added

@@ -1380,6 +1380,11 @@
       "id": "ckpt-final-rebind-737606f",
       "summary": "Re-bound canonical spec reviews against merged origin/master (737606f29) for #2631/#2579/#2619.",
       "input_digest": "sha256:77869cc18058e016a22071200c3d65dd60cbde771e764f6e7b66512ef174c0d9"
+    },
+    {
+      "id": "ckpt-merge-6eddac8c8",
+      "summary": "Merge origin/master (6eddac8c8, v0.198.1) and reconcile governance artifacts",
+      "input_digest": "sha256:7f55198aceecd5229c291cc536a1a236d29e435d922de1281ef5176f50416166"
     }
   ],
   "intents": {
