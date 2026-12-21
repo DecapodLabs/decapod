@@ -1303,6 +1303,11 @@
       "id": "authored-tests-fixtures-replacement_agent_continuity_2619-json",
       "summary": "Add/update tests/fixtures/replacement_agent_continuity_2619.json for #2618 and #2619.",
       "input_digest": "sha256:6cca61d618320686cde833491581e95c9f7eeafdafc72f758d486dc0d5c047e2"
+    },
+    {
+      "id": "authored-tests-replacement_agent_continuity_2619-rs",
+      "summary": "Add/update tests/replacement_agent_continuity_2619.rs for #2618 and #2619.",
+      "input_digest": "sha256:965ac2d01b78b6200d056b402f7c18548a2cf2958bad7bfdf71feeb54e355731"
     }
   ],
   "intents": {
