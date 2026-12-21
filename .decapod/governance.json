@@ -1217,6 +1217,11 @@
       "id": "cp-spec-reviews-098f4cb",
       "summary": "Bound all 4 canonical spec reviews after origin/master (098f4cba9) merge",
       "input_digest": "sha256:c20ac1c30ff06b3aabe1a91074e4a2cf8c2bfa62a19aa184b0dfb31316710008"
+    },
+    {
+      "id": "cp-merge-v0-197-0",
+      "summary": "Merged origin/master (v0.197.0, c7ab066eb) and refreshed specs",
+      "input_digest": "sha256:79b709b5c81e4a2ccae86fb62f31d8c9e81c959923d62c3b02c294fa70532293"
     }
   ],
   "intents": {
