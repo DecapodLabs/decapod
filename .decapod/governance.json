@@ -1310,6 +1310,11 @@
       "id": "ckpt-specs-refresh",
       "summary": "Refreshed generated spec attestations and manifest via specs.refresh.",
       "input_digest": "sha256:3494f05db0a7fcc1530295ee099f914e1dc0164ffbf4379da506ae0ab832c6c8"
+    },
+    {
+      "id": "ckpt-final-2631",
+      "summary": "Bound spec reviews, trajectory evidence, and final checkpoint for #2631, #2579, and #2619.",
+      "input_digest": "sha256:993fa3869dc32f2ebdcd06a78c004eebe9f673d03f26c932fd43f17fdb0e1047"
     }
   ],
   "intents": {
@@ -1349,6 +1354,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented #2631 bounded obligation recovery, #2579 context-pressure parity, and #2619 cross-repo recovery.",
+          "reviewed_code_fingerprint": "5bc3c4344e1cf92e538e888f863516cd70d464ae6eb34e853033ba8d4ea3303f",
+          "reviewed_diff_fingerprint": "fbb5d8a5d21534940fe8ef88aead9f3d007175d51516e96ad6a435a806cb84ab",
+          "spec_material_hash": "c82daf0db99c2c73577229353f7c30ba0e9ab0d6c2de813aeb3d472fc24fe2e2"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented new public APIs and schemas for #2631, #2579, and #2619.",
+          "reviewed_code_fingerprint": "5bc3c4344e1cf92e538e888f863516cd70d464ae6eb34e853033ba8d4ea3303f",
+          "reviewed_diff_fingerprint": "fbb5d8a5d21534940fe8ef88aead9f3d007175d51516e96ad6a435a806cb84ab",
+          "spec_material_hash": "571d139866cc5e4417c876dd4aa40ffb5b403a62d5907e28093d967446d6c680"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No deployment topology or CI workflow changes.",
+          "reviewed_code_fingerprint": "5bc3c4344e1cf92e538e888f863516cd70d464ae6eb34e853033ba8d4ea3303f",
+          "reviewed_diff_fingerprint": "fbb5d8a5d21534940fe8ef88aead9f3d007175d51516e96ad6a435a806cb84ab",
+          "spec_material_hash": "ff72f21aa31a5a2d1fedda74d3fec582e2a3f95ccb0d0b3c286b4b19f0b61ad7"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Existing custody, read-only isolation, and non-authority invariants preserved and tested.",
+          "reviewed_code_fingerprint": "5bc3c4344e1cf92e538e888f863516cd70d464ae6eb34e853033ba8d4ea3303f",
+          "reviewed_diff_fingerprint": "fbb5d8a5d21534940fe8ef88aead9f3d007175d51516e96ad6a435a806cb84ab",
+          "spec_material_hash": "ca4944c4846867b6f64d8aab73f9ae2c8f2eb725813d4f2cf53a1f558266d0bb"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Implement Decapod P0 #2631 (obligation preservation across compaction/replacement), #2579 (minimal bootstrap context-pressure qualification), and #2619 (cross-repo/historical-SHA recovery with optional Memoria fixtures)",
@@ -1357,14 +1396,23 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797864496Z"
+      "updated_at": "1797864522Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:8f2c9be2c55f2bfe09a6ab39b637dcca97928046296e62c23adf1cdb4d8075a0",
-      "checks": [],
+      "artifact_hash": "sha256:48d69d934ce7197a0421b0d195b8ad5a5f238bab9b6bd8c1b6bb13007878a845",
+      "checks": [
+        {
+          "name": "obligation_ledger_tests",
+          "status": "passed"
+        },
+        {
+          "name": "obligations_compaction_and_cross_repo_2631_2579_2619",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -1379,19 +1427,70 @@
             "intent_id": "intent:change_01MACH619JTDRMDYK6NCB0FWKN",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MACH61EKM4F9P6T0W18P4KWG",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MACH619JTDRMDYK6NCB0FWKN",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MACH61EKM4F9P6T0W18P4KWG": {
+            "evidence_only": true,
+            "id": "branch_01MACH61EKM4F9P6T0W18P4KWG",
+            "intent_id": "intent:change_01MACH619JTDRMDYK6NCB0FWKN",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/obligation_ledger.rs",
+                  "src/decapod/core/retrieval_attribution.rs",
+                  "src/decapod/core/inquisition/handoff.rs",
+                  "src/decapod/core/obligation_ledger.rs",
+                  "src/decapod/core/retrieval_attribution.rs",
+                  "src/decapod/core/cross_repo_recovery.rs",
+                  "src/decapod/core/mod.rs",
+                  "tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs",
+                  "cargo test --locked passed all 22 obligation_ledger_tests and #2631/#2579/#2619 qualification tests"
+                ],
+                "proof_refs": [
+                  "obligation_ledger_tests",
+                  "obligations_compaction_and_cross_repo_2631_2579_2619"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
+      "evidence": [
+        "cargo test --locked passed all 22 obligation_ledger_tests and #2631/#2579/#2619 qualification tests"
+      ],
+      "inspected_files": [
+        "src/decapod/core/inquisition/handoff.rs",
+        "src/decapod/core/obligation_ledger.rs",
+        "src/decapod/core/retrieval_attribution.rs"
+      ],
       "intent_id": "intent:change_01MACH619JTDRMDYK6NCB0FWKN",
-      "modified_files": [],
+      "modified_files": [
+        "src/decapod/core/cross_repo_recovery.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/obligation_ledger.rs",
+        "src/decapod/core/retrieval_attribution.rs",
+        "tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
