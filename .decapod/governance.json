@@ -1304,6 +1304,11 @@
       "id": "bind-spec-reviews-v0198-final",
       "summary": "Bind canonical spec reviews and approve plan for v0.198.0 (#2618, #2619).",
       "input_digest": "sha256:dceb1c3366721bbf8f0b0e1e6a5c5ffa8bb75788605a617a08e67a8659434fe3"
+    },
+    {
+      "id": "fmt-2619-test",
+      "summary": "Run rustfmt on tests/replacement_agent_continuity_2619.rs to satisfy CI Lint (fmt).",
+      "input_digest": "sha256:2c54baf9b2388d5625129a555a715204d37bdb80cdfbff6cbb7536ac47100add"
     }
   ],
   "intents": {

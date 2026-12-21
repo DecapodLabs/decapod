@@ -766,14 +766,9 @@ fn build_continuity_world() -> ContinuityFixtureWorld {
     };
     let store = MemoriaRepoStore::open_at(&memoria_repo, &memoria_store_dir).unwrap();
     memoria_bridge::migrate_idempotent(&seed_legacy, &memoria_repo, &store).unwrap();
-    let diff = memoria_bridge::shadow_read_compare(
-        &seed_legacy,
-        &memoria_repo,
-        &store,
-        &[""],
-        None,
-    )
-    .unwrap();
+    let diff =
+        memoria_bridge::shadow_read_compare(&seed_legacy, &memoria_repo, &store, &[""], None)
+            .unwrap();
     memoria_bridge::cutover_to_memoria(&store, &diff).unwrap();
     store
         .write_entry_authoritative(
