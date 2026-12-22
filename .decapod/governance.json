@@ -1874,6 +1874,11 @@
       "id": "chk-refresh-spec-validation-01990",
       "summary": "Refresh generated v0.199.0 attestations in .decapod/managed/specs/VALIDATION.md",
       "input_digest": "sha256:97c5bbcbe8efae557ff6ecb8105879d655121dc4eea8f18043110be39b1dd59f"
+    },
+    {
+      "id": "chk-refresh-manifest-01990",
+      "summary": "Refresh .decapod/managed/.manifest.json for v0.199.0 entrypoints, Dockerfile, and living specs",
+      "input_digest": "sha256:90e5d3da31b20ddc7a36f9834ef02b18f05332a81c52b8cb379b9c18547a8b58"
     }
   ],
   "intents": {
