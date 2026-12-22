@@ -1834,6 +1834,11 @@
       "id": "chk-config-reconcile-digest-01990",
       "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml after v0.199.0 release sync",
       "input_digest": "sha256:d1857febe62cf04ce08a3befd6ad4510752ae4b83af6e60f4f1f31c12db29a08"
+    },
+    {
+      "id": "chk-refresh-spec-architecture-01990",
+      "summary": "Refresh generated v0.199.0 attestations in .decapod/managed/specs/ARCHITECTURE.md",
+      "input_digest": "sha256:1fa24c29a137bd1d9035531b52c366958e85549ad9a32884edfdc03f60a87575"
     }
   ],
   "intents": {
