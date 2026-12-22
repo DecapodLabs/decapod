@@ -1339,6 +1339,11 @@
       "id": "ckpt-05-action_admission-rs",
       "summary": "feat(security): back action_admission custody with isolated Plane 4 HostWitnessStore (#2648)",
       "input_digest": "sha256:d929bdc1e06d72ffe4a34e867d1311125475a0857358c0b808beace4b8388ee9"
+    },
+    {
+      "id": "ckpt-06-state_backend-rs",
+      "summary": "feat(state): add typed backend traits and [state] <repo>.decapod config model (#2648, #2652)",
+      "input_digest": "sha256:da7bcb8be6b467de7060a554150303e4965b3b9fed8f01f31485b41fe3ae4d91"
     }
   ],
   "sections": {

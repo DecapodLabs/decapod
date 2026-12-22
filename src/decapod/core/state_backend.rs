@@ -1,0 +1,614 @@
+//! Backend-agnostic state traits and `[state]` sidecar configuration (`#2648`, `#2652`, `#2660`).
+//!
+//! ## Terraform State/Ops Mental Model
+//! Decapod separates immutable per-commit repository governance from mutable multi-agent
+//! operational state, exactly like Terraform separates `.tf` configuration from remote state:
+//! - **Project repo (`<repo>/.decapod/`) — Plane 1 (Immutable per commit):**
+//!   `config.toml`, `OVERRIDE.md`, `governance.json`, `managed/specs/*`, `.manifest.json`,
+//!   `Dockerfile.decapod`, and agent entrypoints permanently stay in the project repo,
+//!   cryptographically signed and attested on every commit.
+//! - **State repo (`<parent>/<repo>.decapod` ↔ `<org>/<repo>.decapod`) — Planes 2 & 3:**
+//!   An adjacent Git-native sibling repository powered by `memoria-core` serving three roles:
+//!   1. **Orchestration Plane (Plane 3):** Hot active task frontier + atomic Git multi-ref CAS leases.
+//!   2. **Knowledge Plane (Plane 2):** Live cross-agent and external non-coding Memoria capture/recall.
+//!   3. **Governance Dataset (Plane 2 archive):** Immutable Glacier-scale historical audit/proof datagrams.
+//! - **Host-local custody (`<repo>/.decapod/data/witnesses.db`) — Plane 4:**
+//!   Nonces, causal execution witnesses, and durable flow taints that stay strictly host-local.
+//!
+//! There is no half-Decapod opt-out: every Decapod repository selects one complete state backend
+//! (`sidecar`, legacy first-class `sqlite`, or commercial `cloud`).
+
+#![forbid(unsafe_code)]
+
+use crate::core::error::DecapodError;
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+/// Default suffix appended to the project repository name to form the sibling state repository.
+/// Example: `DecapodLabs/decapod` -> `DecapodLabs/decapod.decapod`.
+pub const DEFAULT_STATE_REPO_SUFFIX: &str = ".decapod";
+
+/// Default background/on-demand sync cadence hint in seconds.
+pub const DEFAULT_STATE_SYNC_INTERVAL_SECS: u64 = 30;
+
+/// Supported canonical operational state backends.
+///
+/// No opt-out mode exists: every Decapod repository operates with a full control-plane
+/// state store, either Git-native sidecar (`v1.0.0` default), legacy local SQLite
+/// (first-class `0.x` compatibility), or commercial hosted Cloud.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, clap::ValueEnum)]
+#[serde(rename_all = "snake_case")]
+pub enum StateBackendKind {
+    /// Git-native sibling state repo (`<repo>.decapod`) powered by `memoria-core`.
+    #[clap(name = "sidecar")]
+    Sidecar,
+    /// First-class legacy local SQLite datastore (`.decapod/data/decapod.db`).
+    #[default]
+    #[clap(name = "sqlite")]
+    Sqlite,
+    /// Commercial hosted state backend (Darkmatter / Propodus / Dactyl).
+    #[clap(name = "cloud")]
+    Cloud,
+}
+
+impl StateBackendKind {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Sidecar => "sidecar",
+            Self::Sqlite => "sqlite",
+            Self::Cloud => "cloud",
+        }
+    }
+}
+
+/// Authority model for creating the remote `<org>/<repo>.decapod` Git repository.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, clap::ValueEnum)]
+#[serde(rename_all = "snake_case")]
+pub enum RemoteProvisioningMode {
+    /// Human operator creates the private remote repository and attaches it (default).
+    #[default]
+    #[clap(name = "manual")]
+    Manual,
+    /// Explicit opt-in allowing Decapod-governed agent provisioning (`--private` enforced).
+    #[clap(name = "agent_authorized", alias = "agent-authorized")]
+    AgentAuthorized,
+}
+
+impl RemoteProvisioningMode {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Manual => "manual",
+            Self::AgentAuthorized => "agent_authorized",
+        }
+    }
+}
+
+fn default_state_repo_suffix() -> String {
+    DEFAULT_STATE_REPO_SUFFIX.to_string()
+}
+
+fn default_sync_interval_secs() -> u64 {
+    DEFAULT_STATE_SYNC_INTERVAL_SECS
+}
+
+fn default_true() -> bool {
+    true
+}
+
+/// Optional `[state]` section in `<repo>/.decapod/config.toml`.
+///
+/// Omitting `[state]` preserves 100% `0.x` legacy SQLite compatibility with zero warnings.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct StateRepoConfig {
+    /// Selected state backend (`sidecar` | `sqlite` | `cloud`).
+    /// `None` preserves pre-v1 default (`sqlite`) until opted in or migrated.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub backend: Option<StateBackendKind>,
+    /// Sibling repository name suffix (default `".decapod"`, yielding `<repo>.decapod`).
+    #[serde(default = "default_state_repo_suffix")]
+    pub suffix: String,
+    /// Optional explicit local path override for the sibling state repository.
+    /// Must NOT point inside the project repository worktree.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub local_path: Option<String>,
+    /// Optional explicit remote Git URL for the state repository.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remote_url: Option<String>,
+    /// Remote repository creation authority (`manual` default, or `agent_authorized`).
+    #[serde(default)]
+    pub remote_provisioning: RemoteProvisioningMode,
+    /// Enforce private-only remote provisioning (`true` by default; fail-closed if false).
+    #[serde(default = "default_true")]
+    pub private_only: bool,
+    /// Sync freshness interval hint in seconds.
+    #[serde(default = "default_sync_interval_secs")]
+    pub sync_interval_secs: u64,
+}
+
+impl Default for StateRepoConfig {
+    fn default() -> Self {
+        Self {
+            backend: None,
+            suffix: default_state_repo_suffix(),
+            local_path: None,
+            remote_url: None,
+            remote_provisioning: RemoteProvisioningMode::Manual,
+            private_only: true,
+            sync_interval_secs: default_sync_interval_secs(),
+        }
+    }
+}
+
+impl StateRepoConfig {
+    pub fn is_default(&self) -> bool {
+        self.backend.is_none()
+            && self.suffix == DEFAULT_STATE_REPO_SUFFIX
+            && self.local_path.is_none()
+            && self.remote_url.is_none()
+            && self.remote_provisioning == RemoteProvisioningMode::Manual
+            && self.private_only
+            && self.sync_interval_secs == DEFAULT_STATE_SYNC_INTERVAL_SECS
+    }
+
+    pub fn effective_backend(&self) -> StateBackendKind {
+        self.backend.unwrap_or(StateBackendKind::Sqlite)
+    }
+
+    pub fn validate(&self) -> Result<(), String> {
+        let suffix = self.suffix.trim();
+        if suffix.is_empty()
+            || suffix.contains('/')
+            || suffix.contains('\\')
+            || suffix.contains("..")
+            || suffix == "."
+        {
+            return Err(format!(
+                "[state].suffix must be a safe non-empty repository suffix like \".decapod\" (got {:?})",
+                self.suffix
+            ));
+        }
+        if !self.private_only {
+            return Err(
+                "[state].private_only cannot be disabled: operational state repositories carry task, audit, and private engineering memory and must remain private by default"
+                    .to_string(),
+            );
+        }
+        if let Some(ref local) = self.local_path
+            && local.trim().is_empty()
+        {
+            return Err("[state].local_path must not be blank when set".to_string());
+        }
+        if let Some(ref remote) = self.remote_url
+            && remote.trim().is_empty()
+        {
+            return Err("[state].remote_url must not be blank when set".to_string());
+        }
+        Ok(())
+    }
+
+    /// Resolve the sibling local directory and derived remote URL for a project repository.
+    ///
+    /// Rejects any configuration that would nest the state repository inside the project
+    /// repository (protecting the product codebase from superfluous state/note commits).
+    pub fn resolve_target(
+        &self,
+        project_root: &Path,
+        project_origin_url: Option<&str>,
+    ) -> Result<ResolvedStateRepoTarget, DecapodError> {
+        self.validate().map_err(DecapodError::Config)?;
+
+        let canonical_project = project_root
+            .canonicalize()
+            .unwrap_or_else(|_| project_root.to_path_buf());
+        let repo_name = canonical_project
+            .file_name()
+            .and_then(|s| s.to_str())
+            .filter(|s| !s.is_empty())
+            .ok_or_else(|| {
+                DecapodError::Config(format!(
+                    "cannot derive project repository name from path {}",
+                    canonical_project.display()
+                ))
+            })?
+            .to_string();
+        let state_repo_name = format!("{repo_name}{}", self.suffix.trim());
+
+        let local_state_dir = if let Some(ref explicit) = self.local_path {
+            let p = PathBuf::from(explicit);
+            if p.is_absolute() {
+                p
+            } else {
+                canonical_project
+                    .parent()
+                    .unwrap_or(&canonical_project)
+                    .join(p)
+            }
+        } else {
+            let parent = canonical_project.parent().ok_or_else(|| {
+                DecapodError::Config(format!(
+                    "project root {} has no parent directory for sibling state repo",
+                    canonical_project.display()
+                ))
+            })?;
+            parent.join(&state_repo_name)
+        };
+
+        // Never allow nesting the state repo inside the project repo checkout.
+        if local_state_dir == canonical_project || local_state_dir.starts_with(&canonical_project) {
+            return Err(DecapodError::Config(format!(
+                "STATE_REPO_NESTED_IN_PROJECT: state repo path '{}' must reside outside project repo '{}' (sibling convention: '../{}')",
+                local_state_dir.display(),
+                canonical_project.display(),
+                state_repo_name
+            )));
+        }
+
+        let (remote_url, github_slug) = if let Some(ref explicit) = self.remote_url {
+            let slug = extract_github_slug(explicit);
+            (Some(explicit.trim().to_string()), slug)
+        } else if let Some(origin) = project_origin_url {
+            match derive_state_remote_url(origin, self.suffix.trim()) {
+                Some((url, slug)) => (Some(url), slug),
+                None => (None, None),
+            }
+        } else {
+            (None, None)
+        };
+
+        Ok(ResolvedStateRepoTarget {
+            backend: self.effective_backend(),
+            project_root: canonical_project,
+            project_repo_name: repo_name,
+            state_repo_name,
+            local_state_dir,
+            remote_url,
+            github_slug,
+            remote_provisioning: self.remote_provisioning,
+            private_only: self.private_only,
+        })
+    }
+}
+
+/// Resolved filesystem and remote topology for `<repo>` ↔ `<repo>.decapod`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ResolvedStateRepoTarget {
+    pub backend: StateBackendKind,
+    pub project_root: PathBuf,
+    pub project_repo_name: String,
+    pub state_repo_name: String,
+    pub local_state_dir: PathBuf,
+    pub remote_url: Option<String>,
+    pub github_slug: Option<String>,
+    pub remote_provisioning: RemoteProvisioningMode,
+    pub private_only: bool,
+}
+
+impl ResolvedStateRepoTarget {
+    /// Human-readable Terraform-state/ops explanation surfaced by CLI help, `init`, and `state explain`.
+    pub fn terraform_ops_explanation(&self) -> String {
+        let remote_display = self
+            .github_slug
+            .as_deref()
+            .or(self.remote_url.as_deref())
+            .unwrap_or("<org>/<repo>.decapod (local-only until remote attached)");
+        format!(
+            "Decapod State Topology (Terraform State/Ops Model)\n\
+             - Project repo (Plane 1 — declarative contract & signed specs): {}\n\
+             - State repo   (Planes 2 & 3 — orchestration, knowledge & audit log): {}\n\
+             - Remote state target (private): {}\n\
+             - Host custody (Plane 4 — local nonces, witnesses & taints): {}/.decapod/data/witnesses.db\n\
+             - Backend: {} | Remote provisioning: {}\n\
+             Like Terraform separates declarative .tf code from locked remote state, keeping task claims,\n\
+             cross-agent memory, and audit datagrams in '{}' prevents thousands of operational commits\n\
+             from polluting '{}' while letting coding and external memory agents sync concurrently over Git.",
+            self.project_root.display(),
+            self.local_state_dir.display(),
+            remote_display,
+            self.project_root.display(),
+            self.backend.as_str(),
+            self.remote_provisioning.as_str(),
+            self.state_repo_name,
+            self.project_repo_name
+        )
+    }
+
+    /// Exact shell instructions for creating and attaching a private remote state repo.
+    pub fn manual_remote_provisioning_steps(&self) -> Vec<String> {
+        let slug = self
+            .github_slug
+            .clone()
+            .unwrap_or_else(|| format!("<org>/{}", self.state_repo_name));
+        let remote = self
+            .remote_url
+            .clone()
+            .unwrap_or_else(|| format!("https://github.com/{slug}.git"));
+        vec![
+            format!(
+                "gh repo create {slug} --private --description \"Decapod state, orchestration & knowledge store for {}\"",
+                self.project_repo_name
+            ),
+            format!(
+                "git -C \"{}\" remote add origin \"{}\"",
+                self.local_state_dir.display(),
+                remote
+            ),
+            format!(
+                "git -C \"{}\" push --all origin",
+                self.local_state_dir.display()
+            ),
+        ]
+    }
+}
+
+/// Derive `<org>/<repo>.decapod` remote URL from a project repository's `origin` URL.
+///
+/// Supports HTTPS (`https://host/org/repo[.git]`), SCP-style SSH (`git@host:org/repo[.git]`),
+/// `ssh://` URLs, and bare local paths (`/path/to/repo.git`).
+pub fn derive_state_remote_url(origin_url: &str, suffix: &str) -> Option<(String, Option<String>)> {
+    let trimmed = origin_url.trim().trim_end_matches('/');
+    if trimmed.is_empty() {
+        return None;
+    }
+    let has_dot_git = trimmed.ends_with(".git");
+    let stem = trimmed.strip_suffix(".git").unwrap_or(trimmed);
+    if stem.is_empty() {
+        return None;
+    }
+    let derived = if has_dot_git {
+        format!("{stem}{suffix}.git")
+    } else {
+        format!("{stem}{suffix}")
+    };
+    let slug = extract_github_slug(&derived);
+    Some((derived, slug))
+}
+
+/// Extract `<owner>/<repo>` slug from a GitHub HTTPS or SSH URL when recognizable.
+pub fn extract_github_slug(url: &str) -> Option<String> {
+    let trimmed = url.trim().trim_end_matches('/').trim_end_matches(".git");
+    if let Some(rest) = trimmed
+        .strip_prefix("https://github.com/")
+        .or_else(|| trimmed.strip_prefix("http://github.com/"))
+        .or_else(|| trimmed.strip_prefix("git@github.com:"))
+        .or_else(|| trimmed.strip_prefix("ssh://git@github.com/"))
+    {
+        let mut parts = rest.split('/');
+        let owner = parts.next()?.trim();
+        let repo = parts.next()?.trim();
+        if !owner.is_empty() && !repo.is_empty() && parts.next().is_none() {
+            return Some(format!("{owner}/{repo}"));
+        }
+    }
+    None
+}
+
+// ============================================================================
+// Backend-Agnostic Typed Domain Contracts (#2648, #2651, #2652)
+// ============================================================================
+
+/// Hard authority plane separation mirrored onto `memoria_core::DatagramPlane`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AuthorityPlane {
+    /// Non-authoritative engineering/external memory. Can NEVER mutate control plane
+    /// state, forge approvals/leases, or discharge obligations.
+    AdvisoryMemory,
+    /// Authoritative Decapod operational/governance state (frontier, leases, grants, proofs).
+    ControlPlane,
+}
+
+/// Truthful qualification of how a task lease was acquired.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LeaseAuthority {
+    /// Atomically committed via remote multi-ref CAS (`git push --atomic --force-with-lease`).
+    RemoteCasAuthoritative,
+    /// Atomically committed via local multi-ref CAS (`git update-ref --stdin`) with no remote configured.
+    LocalSingleHost,
+    /// Acquired offline while a configured remote was unreachable; MUST be reconciled
+    /// against remote CAS before PR publication or authoritative completion.
+    LocalProvisionalOffline,
+}
+
+/// Active task state stored in the hot frontier (`Plane 3`).
+///
+/// Completed/archived tasks roll over into immutable Glacier `ControlPlane` records,
+/// keeping the hot frontier O(|active_tasks|) independent of total historical volume.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FrontierTask {
+    pub id: String,
+    pub title: String,
+    #[serde(default)]
+    pub description: String,
+    pub status: String,
+    #[serde(default = "default_priority")]
+    pub priority: String,
+    #[serde(default)]
+    pub category: String,
+    #[serde(default)]
+    pub component: String,
+    #[serde(default = "default_scope")]
+    pub scope: String,
+    #[serde(default)]
+    pub dir_path: String,
+    #[serde(default)]
+    pub tags: Vec<String>,
+    #[serde(default)]
+    pub depends_on: Vec<String>,
+    #[serde(default)]
+    pub blocks: Vec<String>,
+    #[serde(default)]
+    pub assigned_to: Option<String>,
+    #[serde(default)]
+    pub lease_generation: u64,
+    #[serde(default)]
+    pub lease_expires_at: Option<u64>,
+    #[serde(default)]
+    pub lease_authority: Option<LeaseAuthority>,
+    #[serde(default)]
+    pub resource_locks: Vec<String>,
+    #[serde(default)]
+    pub revision: u64,
+    #[serde(default)]
+    pub intent_anchor: String,
+    pub created_at: u64,
+    pub updated_at: u64,
+    #[serde(default)]
+    pub completed_at: Option<u64>,
+}
+
+fn default_priority() -> String {
+    "medium".to_string()
+}
+
+fn default_scope() -> String {
+    "repo".to_string()
+}
+
+/// Lease receipt returned on atomic task claim or heartbeat.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LeaseReceipt {
+    pub task_id: String,
+    pub agent_id: String,
+    pub lease_generation: u64,
+    pub revision: u64,
+    pub lease_expires_at: u64,
+    pub authority: LeaseAuthority,
+    pub resource_locks: Vec<String>,
+    pub lease_ref: String,
+}
+
+/// Immutable completion record archived to Glacier `ControlPlane` on task completion.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TaskCompletionReceipt {
+    pub task_id: String,
+    pub title: String,
+    pub completed_by: String,
+    pub lease_generation: u64,
+    pub final_revision: u64,
+    pub proof_digest: String,
+    pub completed_at: u64,
+    pub archive_ref: String,
+}
+
+/// Policy approval record stored in Plane 3 control state.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PolicyApprovalRecord {
+    pub approval_id: String,
+    pub action_fingerprint: String,
+    pub actor: String,
+    pub ts: String,
+    pub scope: String,
+    pub expires_at: Option<String>,
+}
+
+/// Advisory knowledge record stored in Plane 2 (disjoint per-agent writer refs).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AdvisoryKnowledgeInput {
+    pub writer_id: String,
+    pub title: String,
+    pub body: String,
+    pub source: String,
+    #[serde(default)]
+    pub tags: Vec<String>,
+    #[serde(default)]
+    pub edges: Vec<(String, String)>,
+    pub event_time_secs: u64,
+}
+
+/// Retrieved advisory knowledge hit with provenance and plane qualification.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AdvisoryKnowledgeHit {
+    pub record_id: String,
+    pub writer_id: String,
+    pub source_ref: String,
+    pub plane: AuthorityPlane,
+    pub title: String,
+    pub body: String,
+    pub source: String,
+    pub recorded_at_secs: u64,
+    pub score: i64,
+}
+
+/// Immutable governance audit/proof entry written to Plane 2 Glacier `ControlPlane`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GovernanceAuditRecord {
+    pub stream: String,
+    pub event_id: String,
+    pub actor: String,
+    pub op: String,
+    pub subject_id: Option<String>,
+    pub recorded_at_secs: u64,
+    pub payload_json: String,
+    pub metadata: BTreeMap<String, String>,
+}
+
+/// Backend-agnostic orchestration contract (Plane 3).
+pub trait FrontierTodoStore: Send + Sync {
+    fn list_active(&self) -> Result<Vec<FrontierTask>, DecapodError>;
+    fn get_task(&self, task_id: &str) -> Result<Option<FrontierTask>, DecapodError>;
+    fn add_task(&self, task: FrontierTask) -> Result<FrontierTask, DecapodError>;
+    fn add_dependency(&self, task_id: &str, depends_on: &str) -> Result<(), DecapodError>;
+    fn claim_task(
+        &self,
+        task_id: &str,
+        agent_id: &str,
+        lease_secs: u64,
+        resource_locks: &[String],
+        now_secs: u64,
+    ) -> Result<LeaseReceipt, DecapodError>;
+    fn heartbeat_lease(
+        &self,
+        task_id: &str,
+        agent_id: &str,
+        expected_generation: u64,
+        lease_secs: u64,
+        now_secs: u64,
+    ) -> Result<LeaseReceipt, DecapodError>;
+    fn release_lease(
+        &self,
+        task_id: &str,
+        agent_id: &str,
+        expected_generation: u64,
+        now_secs: u64,
+    ) -> Result<(), DecapodError>;
+    fn complete_task(
+        &self,
+        task_id: &str,
+        agent_id: &str,
+        expected_generation: u64,
+        expected_revision: u64,
+        proof_digest: &str,
+        now_secs: u64,
+    ) -> Result<TaskCompletionReceipt, DecapodError>;
+}
+
+/// Backend-agnostic knowledge plane contract (Plane 2).
+pub trait KnowledgePlaneStore: Send + Sync {
+    fn capture_advisory(&self, input: &AdvisoryKnowledgeInput) -> Result<String, DecapodError>;
+    fn query_advisory(
+        &self,
+        query: &str,
+        limit: usize,
+    ) -> Result<Vec<AdvisoryKnowledgeHit>, DecapodError>;
+    fn list_writer_refs(&self) -> Result<Vec<String>, DecapodError>;
+}
+
+/// Backend-agnostic immutable governance dataset contract (Plane 2 `ControlPlane`).
+pub trait AuditDatasetLog: Send + Sync {
+    fn append_control_record(&self, record: &GovernanceAuditRecord)
+    -> Result<String, DecapodError>;
+    fn list_control_records(
+        &self,
+        stream: &str,
+        limit: usize,
+    ) -> Result<Vec<GovernanceAuditRecord>, DecapodError>;
+}
+
+/// Backend-agnostic policy grant contract (Plane 3).
+pub trait PolicyGrantStore: Send + Sync {
+    fn record_approval(&self, approval: &PolicyApprovalRecord) -> Result<(), DecapodError>;
+    fn list_approvals(&self) -> Result<Vec<PolicyApprovalRecord>, DecapodError>;
+}
