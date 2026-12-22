@@ -744,6 +744,7 @@ fn job_name_with_counts(
         }
         (".github/workflows/decapod-validate.yml", "validate") => "validate",
         (".github/workflows/docs.yml", "build") => "build",
+        (".github/workflows/docs_sync.yml", "docs-build") => "docs-build",
         (".github/workflows/docs_sync.yml", "sync-docs") => "sync-docs",
         (".github/workflows/ci.yml", "musl-publication") => return match matrix {
             Some("x86_64-unknown-linux-musl") => {

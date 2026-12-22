@@ -1285,6 +1285,11 @@
       "id": "code-assets-tools-source_ci_profile-rs",
       "summary": "Apply #2653/#2654 update to assets/tools/source_ci_profile.rs.",
       "input_digest": "sha256:951fcf53dccfa7b675cae046dbf9f5c9ac818294e35f68630e4bf2ad80fd32c5"
+    },
+    {
+      "id": "code-src-decapod-core-validation_runtime-snapshot-source_import-rs",
+      "summary": "Apply #2653/#2654 update to src/decapod/core/validation_runtime/snapshot/source_import.rs.",
+      "input_digest": "sha256:fd510988506b27f4e573501c0c2618b35ab148811e4ad0a29992b8ff1fc8793d"
     }
   ],
   "intents": {
