@@ -1679,6 +1679,11 @@
       "id": "chk-fix-assets-invariants-order",
       "summary": "Preserve mandatory version-detection invariant and bootstrap order alongside changelog_reader in agent entrypoint templates",
       "input_digest": "sha256:cfd24c889e33f74f3c61f37aac1c94911903c4a704c4decbd58f95cd5ceeda7d"
+    },
+    {
+      "id": "chk-fix-broker-init-compat-guard",
+      "summary": "Enforce fail-closed storage format write compatibility before DDL in is_schema_init zero-bloat path",
+      "input_digest": "sha256:ed2183837302d85bddd827821006db58dde59dfa8bc933ab4c229df3ced6d6e2"
     }
   ],
   "intents": {

@@ -422,10 +422,14 @@ impl DbBroker {
             result
         } else if is_schema_init && !self.should_audit_read_events() {
             // Idempotent DDL schema-ensure (`*.init`): serialize via write pool for
-            // `CREATE TABLE IF NOT EXISTS`, but suppress two-phase SQLite `broker`
+            // `CREATE TABLE IF NOT EXISTS`, enforce storage format write compatibility
+            // fail-closed before any DDL runs, and suppress two-phase SQLite `broker`
             // event writes by default (in production 86%+ of `decapod.db` broker rows
             // were repeated `*.init` pairs). Opt-in read audit preserves full logging.
-            let result = pool::global_pool().with_write(db_path, f);
+            let result = pool::global_pool().with_write(db_path, |conn| {
+                crate::core::storage_compaction::check_storage_format_compatibility(conn)?;
+                f(conn)
+            });
             let status = if result.is_ok() { "success" } else { "error" };
             record_read_telemetry(actor, op_name, &db_id, status, false);
             result
