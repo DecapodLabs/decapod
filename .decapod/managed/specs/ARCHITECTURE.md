@@ -2923,7 +2923,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4`
+- Repository signal fingerprint: `01fc4948784127fb5e7a2975291577a68b99ad4cfc80e5f96e9170c941270545`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (369 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3389,6 +3389,7 @@ The GitHub Actions preflight controller separates metadata polling, job-level fa
 - **External configuration isolation (`src/decapod/core/external_config.rs`)**: Resolves declared `[[external_configs]]` entries strictly as namespaced application settings (`authority = "application_only"`). Enforces component-wise `symlink_metadata` / Git mode checks, canonical repo-relative paths outside `.decapod/` and `.git/`, duplicate namespace/path collision rejection, forbidden governance-key rejection, and redirect/include key rejection.
 - **Accepted-policy-first upgrade engine (`src/decapod/core/instance_upgrade.rs`, `src/decapod/core/action_admission.rs`, `src/decapod/core/validate.rs`)**: Resolves `[upgrade]` and `[[external_configs]]` preservation from `<base>:.decapod/config.toml`, rejects upstream policy downgrades (`UPGRADE_POLICY_DOWNGRADE`) and candidate downgrades (`GOVERNANCE_POLICY_DOWNGRADE`), recursively splices Git trees via `git mktree -z` to preserve exact local blob/subtree OIDs, modes, and absence across upstream replacements, deletions, renames, introductions, and file/directory swaps, and separates read-only planning from clean fast-forward application.
 - **Unmanaged Git boundary**: Direct unmanaged Git commands (`git reset --hard`, `git checkout --`, manual merges) bypass Decapod's upgrade plane; governed upgrades require planning, verification, and application through Decapod's upgrade contract.
+
 ## Decoupled Documentation Build Evidence & Unified Portal Ownership (#2653, #2654)
 - **Active candidate build ownership (`.github/workflows/docs_sync.yml`, `assets/tools/source_ci_profile.rs`, `src/decapod/core/validation_runtime/snapshot/source_import.rs`):** Mandatory `docs-build` verification (SHA-256-verified `mdBook v0.4.40`, `assets/tools/source_ci/docs-build.sh`, `assets/tools/docs_seo.py`, and measured `SOURCE_CI_CUSTODY_ARTIFACT` upload) runs in active `.github/workflows/docs_sync.yml` (`docs-build` job) rather than the retired `.github/workflows/docs.yml` GitHub Pages deployment.
 - **Unified portal publisher separation:** `DecapodLabs/decapodlabs.github.io` (`.github/workflows/docs-publish.yml`) remains the sole publishing owner for `https://decapodlabs.ai/docs/decapod/`. Product workbranch validation proves candidate documentation build/integrity independently of site publication.
