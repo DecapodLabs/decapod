@@ -1344,6 +1344,11 @@
       "id": "ckpt-06-state_backend-rs",
       "summary": "feat(state): add typed backend traits and [state] <repo>.decapod config model (#2648, #2652)",
       "input_digest": "sha256:da7bcb8be6b467de7060a554150303e4965b3b9fed8f01f31485b41fe3ae4d91"
+    },
+    {
+      "id": "ckpt-07-Cargo-toml",
+      "summary": "chore(deps): depend on pure-Rust memoria-core v0.2.0 crate on v1/ecdysis (#2647)",
+      "input_digest": "sha256:0d5a492ced7b0e9799d5b3086c5be793cbddbe4b20e85f0e3d650244ba6067a3"
     }
   ],
   "sections": {
