@@ -1460,6 +1460,11 @@
       "id": "df01982-decapod-managed-Dockerfile-decapod",
       "summary": "Align .decapod/managed/Dockerfile.decapod to Decapod v0.198.2 (#2653, #2654).",
       "input_digest": "sha256:783666ba155f7081967b6b264b0de1501ea7732d41fce13d80bbe5054ee783a0"
+    },
+    {
+      "id": "bind-spec-reviews-df01982",
+      "summary": "Re-bind canonical spec reviews after v0.198.2 Dockerfile.decapod alignment.",
+      "input_digest": "sha256:b448abb26dfc70a1d343111311a80dfdfa261b0b055c2b47b6866afd2b22f72e"
     }
   ],
   "intents": {
@@ -1503,33 +1508,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Aligned docs_sync.yml job id 'build' for dual-root custody parity (#2653, #2654).",
+          "reason": "Aligned v0.198.2 Dockerfile.decapod and projections (#2653, #2654).",
           "reviewed_code_fingerprint": "339e4b20a86fa9881ca7c65a27941b4f9f0432bfa6bca2bc892260b37b971eaf",
-          "reviewed_diff_fingerprint": "a39fbe7715bbe3651f5ad482da98a7e1b51059890536f1b73f9986ee42052501",
+          "reviewed_diff_fingerprint": "364522172e61a29fed99d4c757ac8c05bc4c01d043debec8021e6a3b26d0bdcc",
           "spec_material_hash": "2ec32918851a7795201a1dfae51ba5474b8b3a46d14eaab52e3376ddc3e898d9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "CLI and RPC interfaces unchanged.",
+          "reason": "v0.198.2 projection alignment only.",
           "reviewed_code_fingerprint": "339e4b20a86fa9881ca7c65a27941b4f9f0432bfa6bca2bc892260b37b971eaf",
-          "reviewed_diff_fingerprint": "a39fbe7715bbe3651f5ad482da98a7e1b51059890536f1b73f9986ee42052501",
+          "reviewed_diff_fingerprint": "364522172e61a29fed99d4c757ac8c05bc4c01d043debec8021e6a3b26d0bdcc",
           "spec_material_hash": "b0e04eda7a08fe454d2f092e140cf983f619ca12f6061a2cb52b713cb5fc51bf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated docs_sync.yml reviewed digest and v0.198.2 projections (#2653, #2654).",
+          "reason": "Aligned v0.198.2 Dockerfile.decapod and projections (#2653, #2654).",
           "reviewed_code_fingerprint": "339e4b20a86fa9881ca7c65a27941b4f9f0432bfa6bca2bc892260b37b971eaf",
-          "reviewed_diff_fingerprint": "a39fbe7715bbe3651f5ad482da98a7e1b51059890536f1b73f9986ee42052501",
+          "reviewed_diff_fingerprint": "364522172e61a29fed99d4c757ac8c05bc4c01d043debec8021e6a3b26d0bdcc",
           "spec_material_hash": "6b68e7aa4e06392950264356a7562deadb82fa5932c82575fc958342bdb758cb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "All SHA-256 verification and measured custody invariants preserved.",
+          "reason": "v0.198.2 projection alignment only.",
           "reviewed_code_fingerprint": "339e4b20a86fa9881ca7c65a27941b4f9f0432bfa6bca2bc892260b37b971eaf",
-          "reviewed_diff_fingerprint": "a39fbe7715bbe3651f5ad482da98a7e1b51059890536f1b73f9986ee42052501",
+          "reviewed_diff_fingerprint": "364522172e61a29fed99d4c757ac8c05bc4c01d043debec8021e6a3b26d0bdcc",
           "spec_material_hash": "b91c6df7570f507315c49fb52d52ebf2cdda7d869b64f70c65822283acda094e"
         }
       ],
@@ -1541,7 +1546,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797904336Z"
+      "updated_at": "1797904569Z"
     },
     "trajectory": {
       "active_boundaries": [
