@@ -1,3 +1,7 @@
+## Measured tool lookup in shared installations (#2645)
+
+Let repository proofs use a shared system or package manager installation without requiring an operator to curate a directory or change accepted policy. Child lookup must stay within the reviewed program and declared toolchain.
+
 ## Recovery Checkpoint Container Coverage and Daemonless Pushed-Work Recovery (#2611, #2616)
 
 Eliminates two concrete recovery-path blockers while preserving Decapod's daemonless, local-first, fail-closed authority boundaries:
@@ -1902,7 +1906,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1327b7ab5c91a32d13d8daf265fbee9d7728f95f1fcdfd55081d20d90486466a`
+- Repository signal fingerprint: `cf97dc390aff544eb30bdda36a1327d1f859bb4a04cb821eabc530ae341e8d31`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (370 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2148,8 +2152,3 @@ Extends Decapod's local-first security and enterprise authentication contracts s
 
 ## Instance-Owned Path Preservation & External Configuration (#2601, #2602)
 Enables template-derived repositories to declare instance-owned paths and external TOML configuration files in `.decapod/config.toml` so application upgrades refresh distributed files while preserving local data, local settings, modes, and absence verbatim—without granting external TOML files any governance authority or embedding application-specific path literals in the Decapod kernel.
-
-## Replacement-Agent Clean-Clone Continuity Verification & Product Documentation Manifest (#2618, #2619)
-Verifies what a replacement coding agent with no prior chat history can recover across repositories and historical Git commits using Decapod's existing read-only per-repository inspection surfaces and optional standalone Memoria leads, and exposes Decapod's product-oriented documentation manifest for unified portal publication at `https://decapodlabs.ai/docs/decapod/`:
-- **Reproducible clean-clone and multi-repo continuity verification (`tests/replacement_agent_continuity_2619.rs`, `tests/fixtures/replacement_agent_continuity_2619.json`, `#2619`)**: Proves offline with zero new daemons, orchestrators, or embedded memory dependencies that a stateless replacement agent answers *"Where did we make this decision, what changed, and what did we verify?"* with exact `(repo, SHA, file/record)` citations across two authorized governed repositories (`payments-service`, `checkout-web`), an unrelated denied sibling (`hr-payroll-private`), an ungoverned repository initialized today (`legacy-notifier`), and an optional separately authorized standalone Memoria store (`MemoriaRepoStore`).
-- **Declarative product docs manifest & clean-clone continuity guide (`docs/docs.json`, `docs/book/src/workflows/clean-clone-continuity.md`, `docs/book/src/SUMMARY.md`, `#2618`)**: Exposes Decapod's repository-owned `docs/book/src/` documentation via `docs/docs.json` (`route_base = "/docs/decapod/"`, zero links to `.decapod/managed/specs`) and adds the agent-first, vendor-neutral *"Continuity Through a Clean Clone"* walkthrough feeding `#2619`'s verified results into the published docs.

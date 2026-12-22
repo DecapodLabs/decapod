@@ -1503,6 +1503,11 @@
       "id": "cp-2618-rereview-specs",
       "summary": "Re-review living specs against current branch diff after config.toml reconciliation",
       "input_digest": "sha256:3b91049347dd0139a1f7d396321a2bdf37d6c86b157a14ee7d08718b2cca0d98"
+    },
+    {
+      "id": "cp-2618-merge-master-2666",
+      "summary": "Merge origin/master (#2666) into #2618 branch and refresh living specs",
+      "input_digest": "sha256:8217be86925fb65bfee02bc7ec7733eec022b59589ea4c9cd8f7bdbd7e0fc54b"
     }
   ],
   "intents": {
@@ -1546,34 +1551,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-reviewed ARCHITECTURE.md against current branch diff after config.toml reviewed_sources_digest reconciliation.",
-          "reviewed_code_fingerprint": "1327b7ab5c91a32d13d8daf265fbee9d7728f95f1fcdfd55081d20d90486466a",
-          "reviewed_diff_fingerprint": "bb9d0d3426789941ee03835d8369af19b2a8045a08868ccc9211155b753d824b",
-          "spec_material_hash": "6402ce95206bdda3b14eb40395bcb5a659a44fb91905a6d580ae3016a22512e2"
+          "reason": "Re-reviewed ARCHITECTURE.md after merging origin/master (#2666) into #2618.",
+          "reviewed_code_fingerprint": "cf97dc390aff544eb30bdda36a1327d1f859bb4a04cb821eabc530ae341e8d31",
+          "reviewed_diff_fingerprint": "67c1733ee698e216f67ac52fcb4de197351baf2976b67545e35f4ceb5ba56eb9",
+          "spec_material_hash": "0c3b6246b4d51fc8b7bb0340b9417f932d82bb08bf137335a0a28f43d183d5c5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-reviewed INTERFACES.md against current branch diff after config.toml reviewed_sources_digest reconciliation.",
-          "reviewed_code_fingerprint": "1327b7ab5c91a32d13d8daf265fbee9d7728f95f1fcdfd55081d20d90486466a",
-          "reviewed_diff_fingerprint": "bb9d0d3426789941ee03835d8369af19b2a8045a08868ccc9211155b753d824b",
-          "spec_material_hash": "1a1a81eca28ff0bdd8b80d8440ed2b7063f78e9514005fb6737749362239f2be"
+          "reason": "Re-reviewed INTERFACES.md after merging origin/master (#2666) into #2618.",
+          "reviewed_code_fingerprint": "cf97dc390aff544eb30bdda36a1327d1f859bb4a04cb821eabc530ae341e8d31",
+          "reviewed_diff_fingerprint": "67c1733ee698e216f67ac52fcb4de197351baf2976b67545e35f4ceb5ba56eb9",
+          "spec_material_hash": "fe515ddbd1bd3b23366810ef68f1e02fd0b3c7e7a02e2a39b036c230476e1ef9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-reviewed OPERATIONS.md against current branch diff; #2663 docs_sync.yml operational surface remains accurate.",
-          "reviewed_code_fingerprint": "1327b7ab5c91a32d13d8daf265fbee9d7728f95f1fcdfd55081d20d90486466a",
-          "reviewed_diff_fingerprint": "bb9d0d3426789941ee03835d8369af19b2a8045a08868ccc9211155b753d824b",
-          "spec_material_hash": "6b68e7aa4e06392950264356a7562deadb82fa5932c82575fc958342bdb758cb"
+          "reason": "Re-reviewed OPERATIONS.md after merging origin/master (#2666); remains accurate.",
+          "reviewed_code_fingerprint": "cf97dc390aff544eb30bdda36a1327d1f859bb4a04cb821eabc530ae341e8d31",
+          "reviewed_diff_fingerprint": "67c1733ee698e216f67ac52fcb4de197351baf2976b67545e35f4ceb5ba56eb9",
+          "spec_material_hash": "657a874da4517d29e87631f810298f859559b573f509bbdb923462bdf080cfe9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-reviewed SECURITY.md against current branch diff; #2663 security invariants remain accurate.",
-          "reviewed_code_fingerprint": "1327b7ab5c91a32d13d8daf265fbee9d7728f95f1fcdfd55081d20d90486466a",
-          "reviewed_diff_fingerprint": "bb9d0d3426789941ee03835d8369af19b2a8045a08868ccc9211155b753d824b",
-          "spec_material_hash": "b91c6df7570f507315c49fb52d52ebf2cdda7d869b64f70c65822283acda094e"
+          "reason": "Re-reviewed SECURITY.md after merging origin/master (#2666); remains accurate.",
+          "reviewed_code_fingerprint": "cf97dc390aff544eb30bdda36a1327d1f859bb4a04cb821eabc530ae341e8d31",
+          "reviewed_diff_fingerprint": "67c1733ee698e216f67ac52fcb4de197351baf2976b67545e35f4ceb5ba56eb9",
+          "spec_material_hash": "529da52be982a8cc1cdc916b996e90bd0566e22dc9fcaa2c0e3536b59066ed48"
         }
       ],
       "state": "APPROVED",
@@ -1584,7 +1589,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797928487Z"
+      "updated_at": "1797930638Z"
     },
     "trajectory": {
       "active_boundaries": [
