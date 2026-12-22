@@ -1814,6 +1814,11 @@
       "id": "chk-refresh-claude-md-01990",
       "summary": "Refresh release-bound entrypoint CLAUDE.md to v0.199.0 canonical template with changelog_reader",
       "input_digest": "sha256:38498069947b40ee2a18342687710fa3338b9967ff0d0dbc0b32f607dc345f05"
+    },
+    {
+      "id": "chk-refresh-gemini-md-01990",
+      "summary": "Refresh release-bound entrypoint GEMINI.md to v0.199.0 canonical template with changelog_reader",
+      "input_digest": "sha256:11bcbccd8978a06f233ffd6a30b5894adc077107efd688ce412c61e4c064b48e"
     }
   ],
   "intents": {
