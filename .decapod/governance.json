@@ -1325,6 +1325,11 @@
       "id": "cp-2671-refresh-4",
       "summary": "Refresh generated projection .decapod/managed/specs/README.md",
       "input_digest": "sha256:9c86fe4eb5bbf6b3cfd3bdeebaa77d9e62344652ef572e30d3634ccb2e09cc7a"
+    },
+    {
+      "id": "cp-2671-refresh-5",
+      "summary": "Refresh generated projection .decapod/managed/specs/SECURITY.md",
+      "input_digest": "sha256:a5b6740eec5d76db502bcce1a6e9b1a08788da71c1b334d7c199573a3ac5f95b"
     }
   ],
   "intents": {
