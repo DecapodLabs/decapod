@@ -1424,6 +1424,11 @@
       "id": "chk-trajectory-task-bind",
       "summary": "Bind ecdysis-v1-foundation-01 trajectory to claimed task data_01madqz4dabckpfd for full publication validation.",
       "input_digest": "sha256:cca2b1ad060e51936c3f0456a5416fbdadb57273c699e5cc58e8a02e79467b6f"
+    },
+    {
+      "id": "chk-clippy-sidecar-state",
+      "summary": "Remove redundant unit let-binding in sidecar_state.rs to satisfy Rust 1.96.1 clippy -D warnings.",
+      "input_digest": "sha256:0ea1e058ec08e4e83bc3a07d901f7037432a678e90318509eb750d86faca3b36"
     }
   ],
   "intents": {

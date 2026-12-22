@@ -719,7 +719,7 @@ impl SidecarStateRepo {
         .map_err(DecapodError::ValidationError)?;
 
         // Also update archived_task_count on the frontier manifest without adding rows to active tasks.
-        let _ = self.mutate_frontier_cas("archive: bump archived_task_count", |f| {
+        self.mutate_frontier_cas("archive: bump archived_task_count", |f| {
             f.archived_task_count += records.len() as u64;
             Ok(())
         })?;
