@@ -1404,6 +1404,11 @@
       "id": "ckpt-18-specs-refresh-and-reviews",
       "summary": "Refresh managed spec projections under Decapod 0.198.2 and bind spec reviews for ARCHITECTURE.md and INTERFACES.md.",
       "input_digest": "sha256:d0a3d2d155cd67b9bd8c30a9f96ef665065c479cde431812de4a8d9b5c3543b8"
+    },
+    {
+      "id": "ckpt-19-fmt-core-mod",
+      "summary": "Sort sidecar_state and snapshot_provider module declarations in src/decapod/core/mod.rs to satisfy cargo fmt --check.",
+      "input_digest": "sha256:cffeea14c2b2f95b1b07651c5c10fbe757f531f858e904406bdf1c09c94f8da0"
     }
   ],
   "sections": {
