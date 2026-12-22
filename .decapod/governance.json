@@ -1364,6 +1364,14 @@
       "proof_refs": [
         "tests/batch_admission/current_master.py"
       ]
+    },
+    {
+      "id": "batch-merge-2664",
+      "summary": "Incorporate the approved 0.198.3 source release and repeat the publication race",
+      "input_digest": "sha256:d7fdb29bc2248e6de27e99731930b34a39cffb84f7480bdf84cc86a4d8e6b2ce",
+      "proof_refs": [
+        "tests/batch_admission/current_master.py"
+      ]
     }
   ],
   "intents": {
@@ -1410,32 +1418,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The signed Git assembler and guarded disposable target are isolated from the existing production publisher.",
-          "reviewed_code_fingerprint": "3f339a3394ce55d195064cc71db80cf4bbb037fb05a3b233dde6d49da344dbd7",
-          "reviewed_diff_fingerprint": "8fb1e9bd7b9162f28636a1d3786dce5fc64fffba94a86d7893347f3b17571b8a",
+          "reviewed_code_fingerprint": "e0af2592afa1636d3617353a2c9842c14fca419c0f7fd2c4f46359a7070537a9",
+          "reviewed_diff_fingerprint": "44c1d0da44f2d58ece42b6d58d9374b074c9c463443e1957259403eb7bc4867b",
           "spec_material_hash": "914b749c2cd86ab4713ede7945ae621035253a2a934dba27413cdfe8156c4014"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "ShadowBatch binds trusted constituent observations and the current Actions request. The return value supports auditing only.",
-          "reviewed_code_fingerprint": "3f339a3394ce55d195064cc71db80cf4bbb037fb05a3b233dde6d49da344dbd7",
-          "reviewed_diff_fingerprint": "8fb1e9bd7b9162f28636a1d3786dce5fc64fffba94a86d7893347f3b17571b8a",
+          "reviewed_code_fingerprint": "e0af2592afa1636d3617353a2c9842c14fca419c0f7fd2c4f46359a7070537a9",
+          "reviewed_diff_fingerprint": "44c1d0da44f2d58ece42b6d58d9374b074c9c463443e1957259403eb7bc4867b",
           "spec_material_hash": "8655c42c37a2861f27e064b3d2e0238f5896034edc28594bd3a6a3ac1584d8cc"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The latest master advance invalidated the prior observation. Rebuild the aggregate and retain the original contributor commits.",
-          "reviewed_code_fingerprint": "3f339a3394ce55d195064cc71db80cf4bbb037fb05a3b233dde6d49da344dbd7",
-          "reviewed_diff_fingerprint": "8fb1e9bd7b9162f28636a1d3786dce5fc64fffba94a86d7893347f3b17571b8a",
+          "reviewed_code_fingerprint": "e0af2592afa1636d3617353a2c9842c14fca419c0f7fd2c4f46359a7070537a9",
+          "reviewed_diff_fingerprint": "44c1d0da44f2d58ece42b6d58d9374b074c9c463443e1957259403eb7bc4867b",
           "spec_material_hash": "e3a1642718ec3b3fb5b005a2e43be75ab1128c6e5674778d26860a5fa2f07d64"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The observed rules require signatures and review but cannot enforce all aggregate evidence. Production stays serial under issue 2638.",
-          "reviewed_code_fingerprint": "3f339a3394ce55d195064cc71db80cf4bbb037fb05a3b233dde6d49da344dbd7",
-          "reviewed_diff_fingerprint": "8fb1e9bd7b9162f28636a1d3786dce5fc64fffba94a86d7893347f3b17571b8a",
+          "reviewed_code_fingerprint": "e0af2592afa1636d3617353a2c9842c14fca419c0f7fd2c4f46359a7070537a9",
+          "reviewed_diff_fingerprint": "44c1d0da44f2d58ece42b6d58d9374b074c9c463443e1957259403eb7bc4867b",
           "spec_material_hash": "e7c5bb8f7838690928005f4ecb76bf3530490f571a09da67fd630e3c15f0274d"
         }
       ],
@@ -1447,14 +1455,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797914841Z"
+      "updated_at": "1797923769Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Preserve all release and branch rules. Production publication requires verified per-head authority and an atomic provider contract."
       ],
-      "artifact_hash": "sha256:8c44db33249a677fea72fc7d324d9b852d0c6ddcd9ca165bc0cd5a4abf3769a4",
+      "artifact_hash": "sha256:0d059b49a22172d85c5df4eced80b67ba2b1a46a981855e8e6d6d3c7bc42b88e",
       "checks": [
         {
           "name": "adversarial",
@@ -1490,6 +1498,14 @@
         },
         {
           "name": "live-publication",
+          "status": "unavailable"
+        },
+        {
+          "name": "master-release-fixture",
+          "status": "passed"
+        },
+        {
+          "name": "native-controller",
           "status": "unavailable"
         },
         {
@@ -1587,10 +1603,17 @@
             "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
             "kind": "trajectory_step_recorded",
             "sequence": 11
+          },
+          {
+            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
+            "event_id": "event:12",
+            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
+            "kind": "trajectory_step_recorded",
+            "sequence": 12
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 11,
+        "next_sequence": 12,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAD08DH29TTDE732HQJ17FGA": {
@@ -1786,6 +1809,28 @@
                 ],
                 "sequence": 11,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "git merge --no-commit --no-ff 52be331465a06bd643610076a59deaf67290cda0",
+                "custody_event_id": "event:12",
+                "observations": [
+                  "The release merge supersedes b6bb5705a. The disposable trial on 52be33146 recovered eight fixture members after two workers contested one transition to tree 4945288d3c80ac1faadf0872a09beb50c3592c02. Native release controller awaiting macOS runner."
+                ],
+                "proof_refs": [
+                  "master-release-fixture",
+                  "native-controller"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "docs/studies/batch-admission.md",
+                  "root",
+                  "src/decapod/core/source_merge_verdict.rs",
+                  "tests/batch_admission",
+                  "tests/source_merge_full_actions_verdict_2248.rs"
+                ],
+                "sequence": 12,
+                "validation_findings": []
               }
             ]
           }
@@ -1797,6 +1842,7 @@
         "decapod workspace reconcile --dry-run, git merge, decapod govern artifacts reconcile-merge, decapod rpc --op specs.refresh",
         "gh pr list, gh api rules/branches/master, git merge-tree",
         "git diff --check, rustfmt --check, ruff check, decapod rpc --op specs.refresh, decapod validate --pre-build",
+        "git merge --no-commit --no-ff 52be331465a06bd643610076a59deaf67290cda0",
         "git merge --no-ff --no-commit 06c2889d6d691568abc0ebf15ecca1a89222415f",
         "git merge --no-ff --no-commit 9d3003d3b442083c13c56f74d9de064433bf9dda",
         "python3 -B -m unittest discover -s tests/batch_admission -v",
@@ -1810,6 +1856,7 @@
         "Recover authored changes only from e340e9c19 using a new task, plan, evidence, checkpoint and validation. Master advanced to daa9f2816. Both remaining PRs require review and conflict with source.",
         "Run 50878627785 first attempt lacked a macOS runner. Attempt 2 passed integration but timed out in Docker lifecycle. Attempt 3 superseded by master advancing to 3a06d58c4. All spec conflicts confined to generated blocks. Verified both parents’ authored prose after CLI regeneration.",
         "The b303bbebc push predated restoration of docs.yml and has no docs receipt. The accepted workflow became active at 00:36:39 UTC. Collect all workflows again on one signed head.",
+        "The release merge supersedes b6bb5705a. The disposable trial on 52be33146 recovered eight fixture members after two workers contested one transition to tree 4945288d3c80ac1faadf0872a09beb50c3592c02. Native release controller awaiting macOS runner.",
         "Trial on master 9d3003d3b produced tree e055d577d09afb74aa8fb038bd85633ef1eee6e5 with one transition from two workers and eight synthetic dispositions. The merged docs workflow and controller match master. Prior hosted proof is stale.",
         "docs/studies/batch-admission.md"
       ],
