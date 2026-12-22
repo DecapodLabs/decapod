@@ -1332,6 +1332,14 @@
       "proof_refs": [
         "docs/studies/batch-admission.md"
       ]
+    },
+    {
+      "id": "batch-full-workflow-retry",
+      "summary": "Collect all active workflows after the missed docs trigger without reusing partial validation",
+      "input_digest": "sha256:0dbbd081c833ce9973678ec7cce075c695e6f2139abf9825d690d92ed944d331",
+      "proof_refs": [
+        "docs/studies/batch-admission.md"
+      ]
     }
   ],
   "intents": {
@@ -1422,7 +1430,7 @@
         "Current claimed task and isolated work branch",
         "Preserve all release and branch rules. Production publication requires verified per-head authority and an atomic provider contract."
       ],
-      "artifact_hash": "sha256:c852049824df4a40059582d512cea381df3a00d4b0d923a0cb4f13699bb961d2",
+      "artifact_hash": "sha256:ee6b3e6086123b6c312092478fdc5bb25208542a53a108458034151736d675bb",
       "checks": [
         {
           "name": "adversarial",
@@ -1435,6 +1443,10 @@
         {
           "name": "batch-fixture-tests",
           "status": "passed"
+        },
+        {
+          "name": "docs-receipt-b303bbebc",
+          "status": "unavailable"
         },
         {
           "name": "live-admission",
@@ -1514,10 +1526,17 @@
             "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
             "kind": "trajectory_step_recorded",
             "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 9,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAD08DH29TTDE732HQJ17FGA": {
@@ -1648,6 +1667,27 @@
                 ],
                 "sequence": 8,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod validate",
+                "custody_event_id": "event:9",
+                "observations": [
+                  "The b303bbebc push predated restoration of docs.yml and has no docs receipt. The accepted workflow became active at 00:36:39 UTC. Collect all workflows again on one signed head."
+                ],
+                "proof_refs": [
+                  "docs-receipt-b303bbebc"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "docs/studies/batch-admission.md",
+                  "root",
+                  "src/decapod/core/source_merge_verdict.rs",
+                  "tests/batch_admission",
+                  "tests/source_merge_full_actions_verdict_2248.rs"
+                ],
+                "sequence": 9,
+                "validation_findings": []
               }
             ]
           }
@@ -1655,6 +1695,7 @@
       },
       "declared_commands": [
         "decapod govern project-check --refresh-specs",
+        "decapod validate",
         "decapod workspace reconcile --dry-run, git merge, decapod govern artifacts reconcile-merge, decapod rpc --op specs.refresh",
         "gh pr list, gh api rules/branches/master, git merge-tree",
         "git diff --check, rustfmt --check, ruff check, decapod rpc --op specs.refresh, decapod validate --pre-build",
@@ -1667,6 +1708,7 @@
         "Five tests passed. Fresh replay validated eight contributions in 6.31s serial versus 1.26s batched with identical trees and no repush. On daa9f2816 both open PRs had source conflicts and review required. No production transition.",
         "Recover authored changes only from e340e9c19 using a new task, plan, evidence, checkpoint and validation. Master advanced to daa9f2816. Both remaining PRs require review and conflict with source.",
         "Run 50878627785 first attempt lacked a macOS runner. Attempt 2 passed integration but timed out in Docker lifecycle. Attempt 3 superseded by master advancing to 3a06d58c4. All spec conflicts confined to generated blocks. Verified both parents’ authored prose after CLI regeneration.",
+        "The b303bbebc push predated restoration of docs.yml and has no docs receipt. The accepted workflow became active at 00:36:39 UTC. Collect all workflows again on one signed head.",
         "docs/studies/batch-admission.md"
       ],
       "inspected_files": [
