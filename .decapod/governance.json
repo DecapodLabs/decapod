@@ -1704,6 +1704,11 @@
       "id": "chk-refresh-agents-md-01983-v2",
       "summary": "Refresh AGENTS.md to v0.198.3 canonical template preserving version-detection invariant and changelog_reader",
       "input_digest": "sha256:33841cc3f223a797adaeb329c0141af63270b6df25180ad03c5f7b40f85e7670"
+    },
+    {
+      "id": "chk-refresh-claude-md-01983-v2",
+      "summary": "Refresh CLAUDE.md to v0.198.3 canonical template preserving version-detection invariant and changelog_reader",
+      "input_digest": "sha256:7bf3eea3669e813ad2575c885e0e70b16268ac8efea06331bab581de142d2a86"
     }
   ],
   "intents": {
