@@ -1310,6 +1310,11 @@
       "id": "code-tests-source_ci_profile_policy-rs",
       "summary": "Apply #2653/#2654 update to tests/source_ci_profile_policy.rs.",
       "input_digest": "sha256:672c77341cefbd15b97148302d3bb94bf68a0d6d020f0bbebf264534cd230e22"
+    },
+    {
+      "id": "spec-decapod-managed-specs-ARCHITECTURE-md",
+      "summary": "Update authored spec prose in .decapod/managed/specs/ARCHITECTURE.md (#2653, #2654).",
+      "input_digest": "sha256:374e891cd736e2fceb81c6a852a6f3edfa762609e8717202f018ddceb9ad5e4b"
     }
   ],
   "intents": {
