@@ -1514,6 +1514,11 @@
       "id": "chk-dactyl-fail-closed-state-route",
       "summary": "Fail closed if a BackendRoute::State is passed to Dactyl relational adapter rather than silently opening SQLite.",
       "input_digest": "sha256:4e79f24afa94878ef1a1cdf26bf2039cba8b35d9e2e747f83443a4cf9d3629d6"
+    },
+    {
+      "id": "chk-build-embed-changelog",
+      "summary": "Embed gzip-compressed bounded recent 25 releases from CHANGELOG.md at compile time for offline changelog_reader.",
+      "input_digest": "sha256:5bd07fb356e1da0d832876ff67f63275df32c2e40a3eec8ebadfe07263616b39"
     }
   ],
   "intents": {
