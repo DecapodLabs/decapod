@@ -59,6 +59,10 @@ pub struct WorkspaceStatus {
     /// `"decapod_managed"` or `"externally_provisioned"` (#2215).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ownership_kind: Option<String>,
+    /// Observational container snapshot policy blocker when `[custody] isolation = "container"`
+    /// is configured on a local backend without canonical `db.backup` authority (#2671).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub container_snapshot_blocker: Option<Blocker>,
 }
 
 /// Read-only source inventory shared by status and workspace creation.
@@ -486,6 +490,11 @@ pub fn get_workspace_status_for_actor(
         );
     }
     let credentials = resolve_workspace_credentials_report(repo_root, agent_id);
+    let container_snapshot_blocker = if container.in_container {
+        None
+    } else {
+        container_custody_snapshot_blocker(repo_root)
+    };
 
     Ok(WorkspaceStatus {
         can_work,
@@ -496,6 +505,7 @@ pub fn get_workspace_status_for_actor(
         root_isolation,
         credentials,
         ownership_kind,
+        container_snapshot_blocker,
     })
 }
 
@@ -1858,7 +1868,21 @@ fn build_workspace_image(
     Ok(())
 }
 
-fn container_snapshot_policy_blocker(worktree: &Path) -> Option<Blocker> {
+pub(crate) fn container_custody_snapshot_blocker(repo_root: &Path) -> Option<Blocker> {
+    let config = crate::core::db_maintenance::resolve_accepted_project_config(repo_root)
+        .map(|(_, accepted, _)| accepted)
+        .ok()
+        .or_else(|| crate::cli::DecapodProjectConfig::load(repo_root).ok())?;
+    if config.repo.effective_backend().is_cloud()
+        || (!config.repo.container_workspaces
+            && config.custody.isolation != crate::cli::IsolationMode::Container)
+    {
+        return None;
+    }
+    container_snapshot_policy_blocker(repo_root)
+}
+
+pub(crate) fn container_snapshot_policy_blocker(worktree: &Path) -> Option<Blocker> {
     let (code, detail) = match db_maintenance::resolve_canonical_policy(worktree) {
         Ok(policy) => {
             let (decision, code, detail) = db_maintenance::evaluate_capability_decision(
@@ -1876,7 +1900,7 @@ fn container_snapshot_policy_blocker(worktree: &Path) -> Option<Blocker> {
     Some(Blocker {
         kind: BlockerKind::Unauthorized,
         message: format!("WORKSPACE_CONTAINER_SNAPSHOT_DENIED ({code}): {detail}"),
-        resolve_hint: "Ask a repository maintainer to review the canonical database backup grant before retrying container preparation.".to_string(),
+        resolve_hint: "Container isolation ([custody] isolation = \"container\") requires canonical backup snapshot authority on the accepted base branch. Ask a repository maintainer to add a narrow backup-only grant (`[governance.db_maintenance]\\nenabled = true\\nallowed = [\"db.backup\"]`) to canonical `.decapod/config.toml`, or set `[custody] isolation = \"worktree\"` / `container_workspaces = false` if container isolation is not intended.".to_string(),
     })
 }
 
