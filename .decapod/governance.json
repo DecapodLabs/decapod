@@ -1554,6 +1554,11 @@
       "id": "chk-test-backend-state-route",
       "summary": "Add unit test verifying BackendSelection::resolve(State) routes to sibling <repo>.decapod + witnesses.db and rejects cloud credentials.",
       "input_digest": "sha256:495391f841f8c687cafe2a850577a332f22cafb35592ecdd9810c2886a18b2e7"
+    },
+    {
+      "id": "chk-test-eval-08-state-and-changelog",
+      "summary": "Add eval_08 verifying [repo] backend = state/local/darkmatter detection, embedded changelog_reader notice extraction, and AGENTS.md template wiring.",
+      "input_digest": "sha256:1f9c724ffbaee8cc63f917b0e6326dc66f6a3317c0d3a7ec0d1f9661d1599df4"
     }
   ],
   "intents": {

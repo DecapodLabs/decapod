@@ -1262,3 +1262,81 @@ fn eval_07_pristine_pre_v1_sqlite_migration_crash_resume_verify_rollback() {
         })
     );
 }
+
+/// Eval 08: First-class `[repo] backend = "state"` coexistence (`local` | `darkmatter` | `state`),
+/// embedded binary `changelog_reader` (`decapod docs changelog`), and `AGENTS.md` template wiring.
+#[test]
+fn eval_08_state_backend_selector_and_changelog_reader() {
+    let tmp = tempfile::tempdir().unwrap();
+    let project_root = tmp.path().join("alpha");
+    fs::create_dir_all(project_root.join(".decapod")).unwrap();
+
+    // 1. Write a legacy `local` config + old entrypoint header and verify `changelog_reader`.
+    fs::write(
+        project_root.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"local\"\n",
+    )
+    .unwrap();
+    fs::write(
+        project_root.join("AGENTS.md"),
+        "<!-- decapod-release: 0.190.0 -->\n# AGENTS.md\n",
+    )
+    .unwrap();
+
+    let report = decapod::core::docs_cli::build_changelog_report(
+        Some(&project_root),
+        None,
+        5,
+        "ok",
+        Some("9.99.0"),
+    );
+    assert_eq!(
+        report.schema_version,
+        decapod::core::docs_cli::CHANGELOG_REPORT_SCHEMA
+    );
+    assert_eq!(report.repo_recorded_version.as_deref(), Some("0.190.0"));
+    assert_eq!(report.active_repo_backend.as_deref(), Some("local"));
+    assert!(report.update_available);
+    assert!(report.upgrade_hint.is_some());
+    assert!(!report.releases.is_empty(), "embedded changelog must parse");
+    assert!(
+        report
+            .notices
+            .iter()
+            .any(|n| n.category == "update_available"),
+        "must emit update_available notice when crates.io is newer"
+    );
+    assert!(
+        report
+            .notices
+            .iter()
+            .any(|n| n.category == "feature_opt_in"),
+        "must surface opt-in [repo] backend = state guidance on legacy local repos"
+    );
+
+    // 2. Verify `[repo] backend = "state"` and `"darkmatter"` are both detected cleanly.
+    for (backend_val, expected) in [("state", "state"), ("darkmatter", "darkmatter")] {
+        fs::write(
+            project_root.join(".decapod/config.toml"),
+            format!("schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"{backend_val}\"\n"),
+        )
+        .unwrap();
+        let rep = decapod::core::docs_cli::build_changelog_report(
+            Some(&project_root),
+            None,
+            3,
+            "skipped",
+            None,
+        );
+        assert_eq!(rep.active_repo_backend.as_deref(), Some(expected));
+        assert!(
+            !rep.notices.iter().any(|n| n.category == "feature_opt_in"),
+            "non-local backend {expected} must not emit legacy local opt-in notice"
+        );
+    }
+
+    // 3. Verify AGENTS.md template embeds `changelog_reader` & `decapod docs changelog --check-update`.
+    let agents_tpl = decapod::core::assets::canonical_template("AGENTS.md").unwrap();
+    assert!(agents_tpl.contains("changelog_reader"));
+    assert!(agents_tpl.contains("decapod docs changelog --check-update"));
+}
