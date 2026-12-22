@@ -1,3 +1,7 @@
+## Container custody policy contradiction diagnostics (#2671)
+
+`WorkspaceStatus` (`src/decapod/core/workspace.rs`) and `ReconciliationReport` (`src/decapod/core/init_reconciliation/mod.rs`) expose an optional observational `container_snapshot_blocker: Option<Blocker>` field (omitted when `None` or inside a container) populated whenever local-backend container custody lacks canonical `db.backup` authority. `decapod init --dry-run` prints the blocker via `print_init_reconciliation`, `decapod workspace status` returns it under `workspace.container_snapshot_blocker`, and host `decapod validate` emits `CONTAINER_CUSTODY_POLICY_CONTRADICTION (container_workspace_required)` with the exact `WORKSPACE_CONTAINER_SNAPSHOT_DENIED` code (`POLICY_OPT_IN_DISABLED` or `CAPABILITY_NOT_ALLOWLISTED`) and narrow backup-only maintainer remediation (`[governance.db_maintenance] enabled = true`, `allowed = ["db.backup"]`).
+
 ## Decapod `v0.x` `[repo] backend = "state"` (`<repo>.decapod`), Embedded `changelog_reader`, WitnessStore & Broker Contracts (#2647, #2648, #2649, #2650, #2652, #2660)
 
 - **Zero-write read-only & schema-init broker telemetry (`src/decapod/core/broker.rs`, `#2648`)**:
@@ -3727,8 +3731,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a57d27e42ce908cb41f6815bedc95347de2a7690f3fbf2cf566d8da3f22cf756`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (377 files)
+- Repository signal fingerprint: `a38b0ee9a0d19cfb28da7238e93b2dabd1c98993154a6dcd112648e427f4cb56`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (378 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

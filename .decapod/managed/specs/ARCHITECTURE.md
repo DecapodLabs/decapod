@@ -1,3 +1,7 @@
+## Container custody policy contradiction detection (#2671)
+
+When a local-backend repository configures `[custody] isolation = "container"` (or `container_workspaces = true`) without granting canonical `db.backup` snapshot authority (`[governance.db_maintenance] enabled = true` with `db.backup` allowed), `src/decapod/core/workspace.rs::container_custody_snapshot_blocker` surfaces the contradiction upfront as an observational `container_snapshot_blocker` on both `WorkspaceStatus` (`decapod workspace status`) and `ReconciliationReport` (`decapod init --dry-run` / `agent.init`). In `src/decapod/core/validate.rs::validate_git_isolation_gate`, host-side code validation checks `container_snapshot_policy_blocker` before emitting `AUTOREMEDIABLE_VALIDATION_ERROR` and fails with `CONTAINER_CUSTODY_POLICY_CONTRADICTION (container_workspace_required)` when canonical backup authority is denied, preserving default-deny `[governance.db_maintenance]` while preventing dead-end remediation loops. Verified by `tests/container_custody_policy_contradiction_2671.rs`.
+
 ## Decapod `v0.x` Four-Plane `[repo] backend = "state"` (`<repo>.decapod`), Embedded `changelog_reader` & Migration Architecture (#2647, #2648, #2649, #2650, #2652, #2660)
 
 - **Zero-write read-only & schema-init broker + Plane 4 host-local witness isolation (`src/decapod/core/broker.rs`, `src/decapod/core/pool.rs`, `src/decapod/core/witness_store.rs`, `src/decapod/core/action_admission.rs`, `#2648`)**:
@@ -2958,8 +2962,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a57d27e42ce908cb41f6815bedc95347de2a7690f3fbf2cf566d8da3f22cf756`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (377 files)
+- Repository signal fingerprint: `a38b0ee9a0d19cfb28da7238e93b2dabd1c98993154a6dcd112648e427f4cb56`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (378 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
