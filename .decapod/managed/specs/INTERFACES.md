@@ -1,3 +1,7 @@
+## Measured tool lookup in shared installations (#2645)
+
+RepositoryExecution keeps the existing PATH syntax. Value::MeasuredPath binds canonical directories and a sorted name-to-target map to the invocation digest. The child receives the per-check directory. Pure measured directories retain literal PATH behavior.
+
 ## Obligation Recovery Pagination, Context-Pressure Parity, and Cross-Repo Historical Recovery Contracts (#2631, #2579, #2619)
 
 - **Bounded obligation recovery & action-time authority admission (`src/decapod/core/obligation_ledger.rs`, schema `decapod.obligation-recovery.v1`, `#2631`)**:
@@ -3686,7 +3690,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `339e4b20a86fa9881ca7c65a27941b4f9f0432bfa6bca2bc892260b37b971eaf`
+- Repository signal fingerprint: `433a20c35614c83ff31e7c817f2f65a5a3af74e10a295f8b5f5538a93aee5a69`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (369 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
