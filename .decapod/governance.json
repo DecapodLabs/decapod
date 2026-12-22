@@ -1689,6 +1689,11 @@
       "id": "chk-fix-policy-risk-zones-exists-guard",
       "summary": "Check sqlite_master before querying risk_zones in zone_policy_from_todo matching enforce_broker_mutation_policy_on_conn",
       "input_digest": "sha256:63fcf97c69530f049155ace94620ee208c3a1a49947aef857f72bf4704ba5157"
+    },
+    {
+      "id": "chk-specs-security-state-changelog",
+      "summary": "Update SECURITY.md for Plane 4 witnesses.db, fail-closed *.init compatibility guard, state backend isolation, and changelog_reader egress",
+      "input_digest": "sha256:0885a9dc9b2e3b8a220450ca08d15ac359cdba4b5824d70d666829d0a4a6a7b9"
     }
   ],
   "intents": {
