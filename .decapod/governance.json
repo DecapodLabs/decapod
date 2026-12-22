@@ -1324,6 +1324,11 @@
       "id": "ckpt-02-pool-rs",
       "summary": "feat(pool): upgrade StoragePool to RwLock for concurrent reads and post-crash replay (#2648)",
       "input_digest": "sha256:9b843e4cd87b7430838e5fc12a86970bffb2b9fee6eda83d30d2732cf2b016af"
+    },
+    {
+      "id": "ckpt-03-crash_consistency-rs",
+      "summary": "test(broker): assert zero SQLite writes on default read-only ops and opt-in lock order (#2648)",
+      "input_digest": "sha256:2e5ce65fbc2f9301c20ca9ad9c66158c09273f1e11e5cf72427d2d392cfb191a"
     }
   ],
   "sections": {
