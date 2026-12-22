@@ -1493,6 +1493,11 @@
       "id": "cp-2618-reconcile-sources-digest",
       "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml after #2663 docs_sync.yml migration",
       "input_digest": "sha256:e305dd1673de5be9cd95e5c01c6693128e375626d42460836d1735a4448624b9"
+    },
+    {
+      "id": "cp-2618-refresh-manifest-config-hash",
+      "summary": "Refresh .decapod/managed/.manifest.json config_input_hash after config.toml reconciliation",
+      "input_digest": "sha256:9783ecbbae33365932813d793271b573a0e878492b96866384210aafa5e1cdf3"
     }
   ],
   "intents": {
