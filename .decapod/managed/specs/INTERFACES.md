@@ -1,3 +1,11 @@
+## Recovery after interruption and policy changes
+
+`recover_obligations_paginated` counts the entire serialized JSON response, including the final size field and any continuation metadata, against the caller's exact cap. If no page with progress fits it returns `recovery_page_budget_too_small`. The five-mode Rust fixture records returned bytes and page counts. It cannot observe cached or uncached model tokens.
+
+For release or workflow assignments, `src/decapod/lib.rs::run_infer_init` retains explicitly supplied GitHub workflow YAML paths in selected context. This is advisory path selection. Clarification, policy access and proof checks remain independent. Selection alone does not establish that all applicable rules have been retrieved.
+
+In `src/decapod/core/governed_transition.rs`, `recover` preserves Requested and Attempted when no fresh proof exists. An interrupted caller can distinguish an unconfirmed request from an applied mutation. The caller must reconcile any unknown external effect before retrying it.
+
 ## Measured tool lookup in shared installations (#2645)
 
 RepositoryExecution keeps the existing PATH syntax. Value::MeasuredPath binds canonical directories and a sorted name-to-target map to the invocation digest. The child receives the per-check directory. Pure measured directories retain literal PATH behavior.
@@ -3690,8 +3698,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cf97dc390aff544eb30bdda36a1327d1f859bb4a04cb821eabc530ae341e8d31`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (370 files)
+- Repository signal fingerprint: `47d0141a91e42d7c94cb6c90212beaaced6fd4c9e883b2e0f450627c881c9e45`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (371 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

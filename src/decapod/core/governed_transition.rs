@@ -515,10 +515,6 @@ pub fn recover(work: Option<&DurableWork>, current: &StateIdentity, prose: &str)
         },
         current,
     );
-    let incomplete = matches!(
-        work.phase,
-        TransitionPhase::Attempted | TransitionPhase::Applied | TransitionPhase::Requested
-    ) && !judgment.is_success();
     let can_resume = judgment.is_success()
         || (work.authorized == *current
             && matches!(
@@ -528,13 +524,14 @@ pub fn recover(work: Option<&DurableWork>, current: &StateIdentity, prose: &str)
                     | TransitionPhase::Applied
                     | TransitionPhase::Validated
             ));
-    let reason = if incomplete {
-        "mutations were recorded without a fresh proof".to_string()
-    } else if work.authorized != *current && !judgment.is_success() {
+    let reason = if work.authorized != *current && !judgment.is_success() {
         "authorization was bound to a previous state".to_string()
     } else {
         match judgment {
             ProofJudgment::Proven => "evidence still matches canonical state".to_string(),
+            ProofJudgment::NotProven if work.phase == TransitionPhase::Applied => {
+                "mutations were recorded without a fresh proof".to_string()
+            }
             ProofJudgment::NotProven => "durable record does not prove completion".to_string(),
             ProofJudgment::Stale => "recorded evidence is stale".to_string(),
             ProofJudgment::Failed => "recorded evidence failed".to_string(),
@@ -545,8 +542,6 @@ pub fn recover(work: Option<&DurableWork>, current: &StateIdentity, prose: &str)
         judgment,
         phase: if judgment.is_success() {
             TransitionPhase::Proven
-        } else if incomplete {
-            TransitionPhase::Applied
         } else {
             work.phase
         },

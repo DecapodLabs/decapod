@@ -1508,6 +1508,11 @@
       "id": "cp-2618-merge-master-2666",
       "summary": "Merge origin/master (#2666) into #2618 branch and refresh living specs",
       "input_digest": "sha256:8217be86925fb65bfee02bc7ec7733eec022b59589ea4c9cd8f7bdbd7e0fc54b"
+    },
+    {
+      "id": "cp-2618-merge-master-2659",
+      "summary": "Merge origin/master (#2659) into #2618 branch and refresh living specs",
+      "input_digest": "sha256:9ec8a76d18f862bbfe33fa7f55ae331cb16951c198b502956156740116de5e51"
     }
   ],
   "intents": {

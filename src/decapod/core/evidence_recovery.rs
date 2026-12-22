@@ -302,6 +302,13 @@ impl CanonicalEvidenceStore {
             )));
         }
 
+        // A new grant cannot attest to how data was redacted before a policy change.
+        if artifact.meta.policy_version != self.current_policy_version {
+            return Err(DecapodError::ValidationError(
+                "POLICY_CHANGED: re-ingest evidence under the active policy".to_string(),
+            ));
+        }
+
         // 2. Recheck revision freshness on every read.
         if let Some(expected) = req.expected_revision.as_deref()
             && expected != artifact.meta.revision
