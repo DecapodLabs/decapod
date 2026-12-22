@@ -1,3 +1,11 @@
+## Reviewed source inventory after #2663 and #2664
+
+Keep the mandatory documentation build in the source catalog under docs_sync.yml alongside sync-docs. The reviewed 115-file inventory now includes the released workflow and its source_ci_profile.rs mapping plus the 0.198.3 Cargo manifest and lockfile. The shared PATH fix still requires all applicable provider checks and measured artifacts for the exact candidate.
+
+## Measured tool lookup in shared installations (#2645)
+
+Exercise mixed_path_excludes_siblings_and_rechecks_names_without_skipping_shadows for platform selection, alias drift, missing files and shadow order. A byte change to a declared helper at the same path must change the measured toolchain digest. Updating an excluded sibling must leave it stable. Resolve each changed search path independently to cover both measured-first and unmeasured-first collisions. In tests/consumer_readiness.rs run a child through a measured alias and verify the unrelated executable is absent from PATH. Remove the scratch link in a successful child and require validation to fail while the original installation remains intact.
+
 ## Repository Knowledge Migration, Ambient Learning & Outcome Measurement Verification (#2608, #2609, #2610)
 
 - **Memoria migration, shadow-read parity & verified rollback suite (`tests/knowledge_memoria_migration_2608.rs`)**:
@@ -3269,7 +3277,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e0af2592afa1636d3617353a2c9842c14fca419c0f7fd2c4f46359a7070537a9`
+- Repository signal fingerprint: `4c220bf0e497d9d01230146807dadfeaf5d833ff524441e9c031f974b8bdec01`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (374 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
