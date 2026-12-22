@@ -1337,6 +1337,11 @@
       "id": "post-v1983",
       "summary": "Bind measured lookup to the released 0.198.3 source contract",
       "input_digest": "sha256:3dc37d118305f255185e8887593a8c48be66035f63077e637b8ab43b90eb9ffb"
+    },
+    {
+      "id": "review-inventory-1983",
+      "summary": "Reconcile reviewed inventory with accepted docs-build mapping and release manifest",
+      "input_digest": "sha256:51be82206331a3c180e484d2b8bd55d3044f73c4e7d3e94cc91d55e2896f4a68"
     }
   ],
   "intents": {
@@ -1382,7 +1387,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The repository host resolves installed tools and inspects each declared directory within its existing entry budget. For mixed Unix installations it seals the measured names and canonical targets into the invocation. The native runner materializes links inside owned scratch and checks their membership before and after the process.",
           "reviewed_code_fingerprint": "433a20c35614c83ff31e7c817f2f65a5a3af74e10a295f8b5f5538a93aee5a69",
-          "reviewed_diff_fingerprint": "63d9d95a126bc263bdaca45fa16b83cd9156d59fd8929c06b8077d8a17e55a07",
+          "reviewed_diff_fingerprint": "139ed88bc5f84a255ae484ae874eea3f40a2994b6e47328b54294e493776b999",
           "spec_material_hash": "b42f5be36a521656ffc6c416c581806ca2f6c89cf4eeef89c3d5f9fe815ef7f9"
         },
         {
@@ -1390,7 +1395,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "RepositoryExecution keeps the existing PATH syntax. Value::MeasuredPath binds canonical directories and a sorted name-to-target map to the invocation digest. The child receives the per-check directory. Pure measured directories retain literal PATH behavior.",
           "reviewed_code_fingerprint": "433a20c35614c83ff31e7c817f2f65a5a3af74e10a295f8b5f5538a93aee5a69",
-          "reviewed_diff_fingerprint": "63d9d95a126bc263bdaca45fa16b83cd9156d59fd8929c06b8077d8a17e55a07",
+          "reviewed_diff_fingerprint": "139ed88bc5f84a255ae484ae874eea3f40a2994b6e47328b54294e493776b999",
           "spec_material_hash": "4218717c2ee8e14ace2545b63b1a05a6007d32cc52f6f648678cc8d732cd18ce"
         },
         {
@@ -1398,7 +1403,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Declare the executable and every required helper in the accepted platform contract. A shared search path can include a missing foreign platform program directory. Missing selected tools, other missing directories and broken links remain errors. Owned links expire with the proof scratch directory.",
           "reviewed_code_fingerprint": "433a20c35614c83ff31e7c817f2f65a5a3af74e10a295f8b5f5538a93aee5a69",
-          "reviewed_diff_fingerprint": "63d9d95a126bc263bdaca45fa16b83cd9156d59fd8929c06b8077d8a17e55a07",
+          "reviewed_diff_fingerprint": "139ed88bc5f84a255ae484ae874eea3f40a2994b6e47328b54294e493776b999",
           "spec_material_hash": "657a874da4517d29e87631f810298f859559b573f509bbdb923462bdf080cfe9"
         },
         {
@@ -1406,7 +1411,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Reject conflicting shadows of measured names in either order. Recheck the source mapping and declared symlinks, measure tool bytes and reject persistent changes to scratch links. This limits ordinary PATH lookup only. It grants no sandbox guarantee, new tool authority or permission to edit owner guidance.",
           "reviewed_code_fingerprint": "433a20c35614c83ff31e7c817f2f65a5a3af74e10a295f8b5f5538a93aee5a69",
-          "reviewed_diff_fingerprint": "63d9d95a126bc263bdaca45fa16b83cd9156d59fd8929c06b8077d8a17e55a07",
+          "reviewed_diff_fingerprint": "139ed88bc5f84a255ae484ae874eea3f40a2994b6e47328b54294e493776b999",
           "spec_material_hash": "529da52be982a8cc1cdc916b996e90bd0566e22dc9fcaa2c0e3536b59066ed48"
         }
       ],
@@ -1418,13 +1423,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797924575Z"
+      "updated_at": "1797924837Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:7a07d8a820156611eca6e65b83f1eac4d945032e2636f0e7d2f015b1a2abb53b",
+      "artifact_hash": "sha256:37ed4bb3df690ed92f6e0a78f8d640cb7bb69f50345658ae7b5243c79de47dc1",
       "checks": [
         {
           "name": "github_workflow_discovery",
@@ -1433,6 +1438,10 @@
         {
           "name": "initial_context",
           "status": "failed"
+        },
+        {
+          "name": "inventory_comparison",
+          "status": "passed"
         },
         {
           "name": "library_compile",
@@ -1576,10 +1585,17 @@
             "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
             "kind": "trajectory_step_recorded",
             "sequence": 16
+          },
+          {
+            "detail": "trajectory:branch_01MAD6MP3JHE9RVT0QK52SGHJG",
+            "event_id": "event:17",
+            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
+            "kind": "trajectory_step_recorded",
+            "sequence": 17
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 16,
+        "next_sequence": 17,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAD6MP3JHE9RVT0QK52SGHJG": {
@@ -1813,6 +1829,25 @@
                 ],
                 "sequence": 16,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "decapod rpc --op agent.init",
+                "custody_event_id": "event:17",
+                "observations": [
+                  ".github/workflows/docs_sync.yml",
+                  "assets/tools/source_ci_profile.rs",
+                  ".decapod/config.toml",
+                  "Verified both 115-file inventories. Only docs_sync.yml, source_ci_profile.rs and the Cargo manifest and lock changed. All four match v0.198.3, origin/master and HEAD byte for byte. Reviewed the retained docs-build and custody steps and changed only the inventory digest in config. No obligation removed."
+                ],
+                "proof_refs": [
+                  "inventory_comparison"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 17,
+                "validation_findings": []
               }
             ]
           }
@@ -1821,6 +1856,7 @@
       "declared_commands": [
         "decapod govern plan review-spec",
         "decapod govern project-check --refresh-specs",
+        "decapod rpc --op agent.init",
         "decapod rpc --op specs.refresh",
         "decapod validate",
         "git diff --cached --check",
@@ -1841,16 +1877,19 @@
         "Rust library job 157138880276 rejected the test closure with E0502. Specify the borrowed RepositoryExecution argument so consecutive searches have independent lifetimes.",
         "Separate docs ownership confirmed. Preserved the proposal at 902e55edf on #2653 and restored the #2645-only scope. No change to live workflow, controller workflow admission or publishing settings. Full proof still requires docs.yml.",
         "Unified portal returned HTTP 200. Site run 50857356663 succeeded. Product workflow 283154374 disabled_manually. Staged exact build-only digest for #2653 with catalog and negative tests. Current docs workflow unchanged. Fresh full validation required.",
+        "Verified both 115-file inventories. Only docs_sync.yml, source_ci_profile.rs and the Cargo manifest and lock changed. All four match v0.198.3, origin/master and HEAD byte for byte. Reviewed the retained docs-build and custody steps and changed only the inventory digest in config. No obligation removed.",
         "Verified v0.198.2 tag tree matches accepted master and release artifact from Actions 50925093196 matches the provider checksum. Project-check refreshed Dockerfile and manifest then timed out at Markdown roundtrip. Full validation pending."
       ],
       "inspected_files": [
         ".github/workflows/docs.yml",
+        ".github/workflows/docs_sync.yml",
         "AGENTS.md",
         "assets/tools/source_ci_profile.rs",
         "src/decapod/core/repository_profile.rs"
       ],
       "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
       "modified_files": [
+        ".decapod/config.toml",
         "docs/agent/config-schema.md",
         "docs/agent/repository-readiness.md",
         "src/decapod/core/native_proof.rs",
