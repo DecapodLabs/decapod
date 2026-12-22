@@ -1433,6 +1433,11 @@
       "id": "merge-origin-master-v01983",
       "summary": "Merge origin/master (v0.198.3, #2663/#2664) and preserve #2618 living specs.",
       "input_digest": "sha256:6b8ae7258663ace9f33c1b120197bffe88e8e852dfd5e16d062d05b2bcacfc3e"
+    },
+    {
+      "id": "v01983-decapod-managed--manifest-json",
+      "summary": "Refresh v0.198.3 projection in .decapod/managed/.manifest.json (#2618).",
+      "input_digest": "sha256:97eccf40e4ea19f22272f5b19d25b2e98d3b70a96dfe15241d9e2a6b7a8bf0c4"
     }
   ],
   "intents": {
