@@ -1275,6 +1275,11 @@
       "id": "cp-2671-authored-2",
       "summary": "fix(validate): emit CONTAINER_CUSTODY_POLICY_CONTRADICTION when db.backup is denied (#2671)",
       "input_digest": "sha256:6216ebe7d90dd14a0956714c6c698a45a628d00dd9fa15bca92906bd0d393121"
+    },
+    {
+      "id": "cp-2671-authored-3",
+      "summary": "fix(init): populate container_snapshot_blocker on ReconciliationReport (#2671)",
+      "input_digest": "sha256:d38b89be90c9341c2c561cefc75f1824515449c334ebc8eeab4ae67b0a6ecdbf"
     }
   ],
   "intents": {

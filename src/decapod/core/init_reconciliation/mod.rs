@@ -157,6 +157,9 @@ pub struct ReconciliationReport {
     pub rust_worker_recipes_digest: Option<String>,
     pub discovered_sources: BTreeMap<String, String>,
     pub repair_tasks: Vec<RepairTask>,
+    /// Observational only. Container preparation always rechecks the live grant (#2671).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub container_snapshot_blocker: Option<crate::core::rpc::Blocker>,
 }
 
 fn invalid(message: impl Into<String>) -> DecapodError {
@@ -445,6 +448,9 @@ pub fn inspect(
         }),
         discovered_sources: BTreeMap::new(),
         repair_tasks: Vec::new(),
+        container_snapshot_blocker: crate::core::workspace::container_custody_snapshot_blocker(
+            root,
+        ),
     };
     if let Some(configuration) = &proof.rust_workers {
         if proof
