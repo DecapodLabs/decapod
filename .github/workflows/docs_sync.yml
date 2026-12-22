@@ -49,3 +49,51 @@ jobs:
           if-no-files-found: ignore
           retention-days: 1
           compression-level: 0
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify immutable source context
+        id: context
+        uses: ./.github/actions/ci-context
+      - name: Install mdBook
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$(mktemp "$RUNNER_TEMP/mdbook.XXXXXX")"
+          trap 'rm -f -- "$archive"' EXIT
+          if ! curl --proto '=https' --proto-redir '=https' --tlsv1.2 \
+            --fail --silent --show-error --location \
+            --connect-timeout 10 --max-time 40 --retry 2 --retry-all-errors --retry-max-time 100 \
+            --output "$archive" \
+            'https://github.com/rust-lang/mdBook/releases/download/v0.4.40/mdbook-v0.4.40-x86_64-unknown-linux-gnu.tar.gz'; then
+            printf '::error::The pinned mdBook v0.4.40 archive could not be downloaded\n' >&2
+            exit 1
+          fi
+          # SHA-256 of the pinned official Linux x86_64 release asset.
+          if ! printf '%s  %s\n' '9ef07fd288ba58ff3b99d1c94e6d414d431c9a61fdb20348e5beb74b823d546b' "$archive" | sha256sum -c - >/dev/null; then
+            printf '::error::The mdBook archive failed SHA-256 verification\n' >&2
+            exit 1
+          fi
+          bin="$(mktemp -d "$RUNNER_TEMP/mdbook-bin.XXXXXX")"
+          tar -xzOf "$archive" mdbook > "$bin/mdbook"
+          chmod 0755 "$bin/mdbook"
+          printf '%s\n' "$bin" >> "$GITHUB_PATH"
+      - name: Prepare shared source-CI profile
+        uses: ./.github/actions/source-ci-profile
+      - name: Build with mdBook
+        run: '"$RUNNER_TEMP/source-ci-profile" run-ci --check docs-build'
+      - name: Upload measured source-CI custody
+        if: always() && env.SOURCE_CI_CUSTODY_ARTIFACT != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.SOURCE_CI_CUSTODY_ARTIFACT }}
+          path: ${{ runner.temp }}/source-ci-evidence
+          if-no-files-found: ignore
+          retention-days: 1
+          compression-level: 0

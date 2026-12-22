@@ -1372,6 +1372,11 @@
       "id": "review-1982-freshness",
       "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
       "input_digest": "sha256:b3a9a848db0bcffa0d739244d46ce2509e726261c08a9825d51f419b9292a8c3"
+    },
+    {
+      "id": "release-1983-freshness",
+      "summary": "Reconcile docs proof relocation and release 0.198.3 with scoped recovery specifications",
+      "input_digest": "sha256:1042d9bbb9c71b013427fd72a0ac23f6486d706c8aacdb3ed199d2d05cdd03e4"
     }
   ],
   "intents": {
@@ -1491,10 +1496,14 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:8361fc0ae08426ccae8ad1baa96cd811a07f6ababd57f5e528636f38452b8162",
+      "artifact_hash": "sha256:d993decb1ecdce7d71026e4eb12b26c9eb688539c178c8f688ab5f163abc1508",
       "checks": [
         {
           "name": "0.198.2 focused recovery, paginated obligations and infer precision regressions 16/16",
+          "status": "passed"
+        },
+        {
+          "name": "0.198.3 recovery, obligations and infer precision tests 16/16",
           "status": "passed"
         },
         {
@@ -1512,6 +1521,10 @@
         {
           "name": "git diff --check",
           "status": "passed"
+        },
+        {
+          "name": "host project-check refreshed projections with merge pending and container prerequisite unavailable",
+          "status": "failed"
         },
         {
           "name": "host project-check regenerated release projections during merge, container required for project suite",
@@ -1597,10 +1610,17 @@
             "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
             "kind": "trajectory_step_recorded",
             "sequence": 10
+          },
+          {
+            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
+            "event_id": "event:11",
+            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 11
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 10,
+        "next_sequence": 11,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MACRR5C8XSJYEWMWWDZZYTKV": {
@@ -1718,6 +1738,22 @@
                   "root"
                 ],
                 "sequence": 10,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:11",
+                "observations": [
+                  "Cargo.toml"
+                ],
+                "proof_refs": [
+                  "0.198.3 recovery, obligations and infer precision tests 16/16",
+                  "host project-check refreshed projections with merge pending and container prerequisite unavailable"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 11,
                 "validation_findings": []
               }
             ]
