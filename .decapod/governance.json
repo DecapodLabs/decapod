@@ -1644,6 +1644,11 @@
       "id": "chk-refresh-spec-operations-01983",
       "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/OPERATIONS.md",
       "input_digest": "sha256:d6a7296fa24ebcb97c26f6545a8b06f48a96c4861d53afed5c4f4d8ca0d79c5a"
+    },
+    {
+      "id": "chk-refresh-spec-readme-01983",
+      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/README.md",
+      "input_digest": "sha256:1d2338cc50720fe1397f868bc5eb2b72bad405f7b8fb8959d384103c7dac1aea"
     }
   ],
   "intents": {
