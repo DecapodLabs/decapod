@@ -1534,6 +1534,11 @@
       "id": "chk-docs-cli-changelog-reader",
       "summary": "Implement decapod docs changelog (changelog_reader) with Keep-a-Changelog parser, deprecation/sunset/config-migration notice extraction, and updated backend docs.",
       "input_digest": "sha256:9a7acf611240a8fa57dc8dc1f6925b9f0fe69569995e12b657d6cfcd6e60f4de"
+    },
+    {
+      "id": "chk-lib-state-init-and-changelog-check",
+      "summary": "Wire decapod init --backend state sibling repo bootstrap, active_repo_backend in state status, and decapod docs changelog --check-update crates.io check.",
+      "input_digest": "sha256:256f3d83e0fe2463218f315b8668625f357f35840163fb75944168e98acee64f"
     }
   ],
   "intents": {

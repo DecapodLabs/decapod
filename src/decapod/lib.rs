@@ -3287,11 +3287,7 @@ fn init_with_from_config(
         },
         validation_buildkite_preflights: Some(config.proof.validation_buildkite_preflights),
         restart_cloud_signin: false,
-        backend: if config.repo.effective_backend().is_cloud() {
-            crate::cli::BackendType::Cloud
-        } else {
-            crate::cli::BackendType::Local
-        },
+        backend: config.repo.effective_backend(),
         git: false,
         no_git: false,
     }
@@ -4473,6 +4469,41 @@ pub fn run() -> Result<(), error::DecapodError> {
         Command::Constitution(constitution_cli) => {
             return crate::core::constitution_cli::run_constitution_cli(constitution_cli);
         }
+        Command::Docs(docs_cli::DocsCli {
+            command:
+                docs_cli::DocsCommand::Changelog {
+                    since,
+                    limit,
+                    check_update,
+                    format,
+                },
+        }) => {
+            let env_check = std::env::var("DECAPOD_CHECK_LATEST")
+                .map(|v| matches!(v.trim(), "1" | "true" | "TRUE" | "yes" | "YES"))
+                .unwrap_or(false);
+            let config_auto_update = std::env::current_dir()
+                .ok()
+                .and_then(|d| find_decapod_project_root(&d).ok())
+                .and_then(|root| load_project_config_if_present(&root).ok().flatten())
+                .is_some_and(|cfg| cfg.repo.session_auto_update);
+            let should_check = check_update || env_check || config_auto_update;
+            let (update_status, latest_version) = if should_check {
+                match fetch_latest_crates_version() {
+                    Ok(latest) => ("ok", Some(latest)),
+                    Err(_) => ("unavailable", None),
+                }
+            } else {
+                ("skipped", None)
+            };
+            docs_cli::run_changelog_cli(
+                since.as_deref(),
+                limit,
+                &format,
+                update_status,
+                latest_version.as_deref(),
+            )?;
+            return Ok(());
+        }
         Command::Docs(docs_cli) => {
             let result = docs_cli::run_docs_cli(docs_cli)?;
             if result.ingested_core_constitution
@@ -5012,6 +5043,10 @@ pub fn run() -> Result<(), error::DecapodError> {
             apply_repo_context_cli_overrides(&mut repo_ctx, &init_with);
             if repo_ctx.effective_backend().is_cloud() && !init_with.backend.is_cloud() {
                 init_with.backend = crate::cli::BackendType::Cloud;
+            } else if repo_ctx.effective_backend().is_state()
+                && init_with.backend == crate::cli::BackendType::Local
+            {
+                init_with.backend = crate::cli::BackendType::State;
             }
             if existing_config.is_none() {
                 apply_substrate_adoption(&mut repo_ctx, &init_target);
@@ -5140,6 +5175,26 @@ pub fn run() -> Result<(), error::DecapodError> {
                 &config.proof,
                 config.repo.product_name.as_deref(),
             );
+            let mut initialized_state_target = None;
+            if !init_with.dry_run && config.repo.effective_backend().is_state() {
+                let mut effective_state_cfg = config.state.clone();
+                if effective_state_cfg.backend.is_none() {
+                    effective_state_cfg.backend =
+                        Some(core::state_backend::StateBackendKind::from_repo_backend(
+                            config.repo.effective_backend(),
+                        ));
+                }
+                let target = core::state_migrate::resolve_project_state_target(
+                    &target_dir,
+                    &effective_state_cfg,
+                )?;
+                let _ = core::sidecar_state::SidecarStateRepo::init_or_open(
+                    &target.local_state_dir,
+                    &target.project_repo_name,
+                    true,
+                )?;
+                initialized_state_target = Some(target);
+            }
             if !is_interactive {
                 print_init_reconciliation(&reconciliation);
                 if !init_with.dry_run {
@@ -5151,6 +5206,12 @@ pub fn run() -> Result<(), error::DecapodError> {
                             "Your agent will guide you through browser sign-in and enrollment at {} when needed, then resume automatically without an Admin setup wizard.",
                             core::cloud_client::CLOUD_SIGNUP_URL
                         );
+                    } else if let Some(ref target) = initialized_state_target {
+                        println!("{}", target.terraform_ops_explanation());
+                        println!("Private remote setup (manual default):");
+                        for step in target.manual_remote_provisioning_steps() {
+                            println!("  {step}");
+                        }
                     }
                 }
             }
@@ -5561,6 +5622,41 @@ pub fn run() -> Result<(), error::DecapodError> {
                 }
                 Command::Constitution(cli) => {
                     crate::core::constitution_cli::run_constitution_cli(cli)?
+                }
+                Command::Docs(docs_cli::DocsCli {
+                    command:
+                        docs_cli::DocsCommand::Changelog {
+                            since,
+                            limit,
+                            check_update,
+                            format,
+                        },
+                }) => {
+                    let env_check = std::env::var("DECAPOD_CHECK_LATEST")
+                        .map(|v| matches!(v.trim(), "1" | "true" | "TRUE" | "yes" | "YES"))
+                        .unwrap_or(false);
+                    let config_auto_update = std::env::current_dir()
+                        .ok()
+                        .and_then(|d| find_decapod_project_root(&d).ok())
+                        .and_then(|root| load_project_config_if_present(&root).ok().flatten())
+                        .is_some_and(|cfg| cfg.repo.session_auto_update);
+                    let should_check = check_update || env_check || config_auto_update;
+                    let (update_status, latest_version) = if should_check {
+                        match fetch_latest_crates_version() {
+                            Ok(latest) => ("ok", Some(latest)),
+                            Err(_) => ("unavailable", None),
+                        }
+                    } else {
+                        ("skipped", None)
+                    };
+                    docs_cli::run_changelog_cli(
+                        since.as_deref(),
+                        limit,
+                        &format,
+                        update_status,
+                        latest_version.as_deref(),
+                    )?;
+                    return Ok(());
                 }
                 Command::Docs(docs_cli) => {
                     let result = docs_cli::run_docs_cli(docs_cli)?;
@@ -7993,6 +8089,11 @@ fn check_and_update_version(session_auto_update: bool) -> Result<bool, error::De
 
         if install_decapod().is_ok() {
             eprintln!("{} Updated to v{}.", "✓".bright_green(), latest_version);
+            eprintln!(
+                "{} Run `decapod docs changelog --since {}` to review recent changes, deprecations, and config updates.",
+                "→".bright_cyan(),
+                current_version
+            );
 
             // Prompt to migrate/refresh config for new fields
             let project_root = std::env::current_dir()
@@ -18636,7 +18737,16 @@ fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
 
     let load_state_cfg = |project_root: &Path| -> StateRepoConfig {
         DecapodProjectConfig::load(project_root)
-            .map(|c| c.state)
+            .map(|c| {
+                let mut state_cfg = c.state;
+                if state_cfg.backend.is_none() {
+                    state_cfg.backend =
+                        Some(core::state_backend::StateBackendKind::from_repo_backend(
+                            c.repo.effective_backend(),
+                        ));
+                }
+                state_cfg
+            })
             .unwrap_or_default()
     };
 
@@ -18678,8 +18788,12 @@ fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
                 .ok()
                 .and_then(|w| w.count().ok())
                 .unwrap_or(0);
+            let active_repo_backend = DecapodProjectConfig::load(&project_root)
+                .map(|c| c.repo.effective_backend().as_str().to_string())
+                .unwrap_or_else(|_| "local".to_string());
             let read_telemetry = core::broker::read_audit_telemetry();
             let payload = serde_json::json!({
+                "active_repo_backend": active_repo_backend,
                 "target": target,
                 "sidecar_initialized": sidecar_status.is_some(),
                 "sidecar_status": sidecar_status,
