@@ -1429,6 +1429,11 @@
       "id": "chk-clippy-sidecar-state",
       "summary": "Remove redundant unit let-binding in sidecar_state.rs to satisfy Rust 1.96.1 clippy -D warnings.",
       "input_digest": "sha256:0ea1e058ec08e4e83bc3a07d901f7037432a678e90318509eb750d86faca3b36"
+    },
+    {
+      "id": "chk-clippy-state-migrate",
+      "summary": "Replace usize::MAX.min(100_000) with 100_000 in state_migrate.rs for Rust 1.96.1 clippy -D warnings.",
+      "input_digest": "sha256:dc24be36e262de61dbe5e20769d40ab0204eaed76500868812f5fcfbb342402d"
     }
   ],
   "intents": {

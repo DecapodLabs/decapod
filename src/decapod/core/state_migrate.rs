@@ -556,7 +556,7 @@ pub fn verify_migration(
         "policy_approvals_count".to_string(),
         approvals.len() == receipt.approvals_migrated,
     );
-    let knowledge_hits = sidecar.query_advisory("", usize::MAX.min(100_000))?;
+    let knowledge_hits = sidecar.query_advisory("", 100_000)?;
     let expected_knowledge_total =
         receipt.knowledge_entries_migrated + receipt.legacy_repo_memoria_entries_migrated;
     live_query_checks.insert(
