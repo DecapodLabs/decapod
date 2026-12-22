@@ -74,11 +74,16 @@ fn setup_workspace_with_policy(policy: &str) -> (TempDir, std::path::PathBuf, St
         .expect("decapod init");
     assert!(out.status.success(), "decapod init failed");
 
-    if !policy.is_empty() {
-        let config = dir.join(".decapod/config.toml");
-        let contents = std::fs::read_to_string(&config).expect("read initialized config");
-        std::fs::write(&config, format!("{contents}\n{policy}\n")).expect("write fixture policy");
+    let config = dir.join(".decapod/config.toml");
+    let contents = std::fs::read_to_string(&config).expect("read initialized config");
+    let mut updated = contents;
+    if !policy.contains("[workspace]") {
+        updated.push_str("\n[workspace]\nmin_free_bytes = 0\n");
     }
+    if !policy.is_empty() {
+        updated.push_str(&format!("\n{policy}\n"));
+    }
+    std::fs::write(&config, updated).expect("write fixture policy");
 
     // Commit the initialized control plane on the protected base before
     // creating the feature branch. Workspace ensure intentionally starts new
@@ -679,11 +684,39 @@ fn check_container_coordination(backup_allowed: bool) {
                 .as_str()
                 .is_some_and(|message| message.contains("POLICY_OPT_IN_DISABLED"))
         }));
+        assert!(blockers.iter().any(|blocker| {
+            blocker["resolve_hint"].as_str().is_some_and(|hint| {
+                hint.contains("[governance.db_maintenance]") && hint.contains("db.backup")
+            })
+        }));
         assert!(!blockers.iter().any(|blocker| {
             blocker["resolve_hint"]
                 .as_str()
                 .is_some_and(|hint| hint.contains("snapshot_dir="))
         }));
+        let status_out = Command::new(resolve_decapod_bin())
+            .args(["workspace", "status"])
+            .current_dir(&dir)
+            .env("DECAPOD_AGENT_ID", agent_id)
+            .env("DECAPOD_SESSION_PASSWORD", &password)
+            .output()
+            .expect("workspace status");
+        assert!(status_out.status.success());
+        let status_json: serde_json::Value =
+            serde_json::from_slice(&status_out.stdout).expect("workspace status json");
+        let actions = status_json["workspace"]["required_actions"]
+            .as_array()
+            .or_else(|| status_json["required_actions"].as_array())
+            .expect("required_actions");
+        assert!(
+            actions.iter().any(|action| {
+                action.as_str().is_some_and(|text| {
+                    text.contains("WORKSPACE_CONTAINER_SNAPSHOT_DENIED")
+                        && text.contains("[governance.db_maintenance]")
+                })
+            }),
+            "workspace status must surface container snapshot policy contradiction upfront: {status_json}"
+        );
     }
     let branch = json["branch"].as_str().expect("branch");
     let worktree_path = json["worktree_path"].as_str().expect("worktree_path");

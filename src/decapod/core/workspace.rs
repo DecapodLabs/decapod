@@ -485,6 +485,18 @@ pub fn get_workspace_status_for_actor(
             "Run `decapod cloud login` to authenticate Darkmatter access".to_string(),
         );
     }
+    if !container.in_container
+        && let Ok((_, accepted_cfg, _)) =
+            crate::core::db_maintenance::resolve_accepted_project_config(repo_root)
+        && (accepted_cfg.repo.container_workspaces
+            || accepted_cfg.custody.isolation == crate::cli::IsolationMode::Container)
+        && let Some(snapshot_blocker) = container_snapshot_policy_blocker(repo_root)
+    {
+        required_actions.push(format!(
+            "Container snapshot policy requires maintainer opt-in ({}): {}",
+            snapshot_blocker.message, snapshot_blocker.resolve_hint
+        ));
+    }
     let credentials = resolve_workspace_credentials_report(repo_root, agent_id);
 
     Ok(WorkspaceStatus {
@@ -583,11 +595,15 @@ fn check_git_status_at_root(repo_root: &Path) -> Result<GitStatus, DecapodError>
     })
 }
 
-fn check_container_status(_repo_root: &Path) -> Result<ContainerStatus, DecapodError> {
-    let in_container = Path::new("/.dockerenv").exists()
+pub(crate) fn is_in_container_runtime() -> bool {
+    Path::new("/.dockerenv").exists()
         || Path::new("/run/.containerenv").exists()
         || std::env::var("CONTAINER_ID").is_ok()
-        || std::env::var("DECAPOD_CONTAINER").ok().as_deref() == Some("1");
+        || std::env::var("DECAPOD_CONTAINER").ok().as_deref() == Some("1")
+}
+
+fn check_container_status(_repo_root: &Path) -> Result<ContainerStatus, DecapodError> {
+    let in_container = is_in_container_runtime();
 
     let container_id = if in_container {
         std::fs::read_to_string("/etc/hostname")
@@ -1858,7 +1874,7 @@ fn build_workspace_image(
     Ok(())
 }
 
-fn container_snapshot_policy_blocker(worktree: &Path) -> Option<Blocker> {
+pub(crate) fn container_snapshot_policy_blocker(worktree: &Path) -> Option<Blocker> {
     let (code, detail) = match db_maintenance::resolve_canonical_policy(worktree) {
         Ok(policy) => {
             let (decision, code, detail) = db_maintenance::evaluate_capability_decision(
@@ -1873,10 +1889,15 @@ fn container_snapshot_policy_blocker(worktree: &Path) -> Option<Blocker> {
         }
         Err(error) => error,
     };
+    let resolve_hint = if matches!(code, "POLICY_OPT_IN_DISABLED" | "CAPABILITY_NOT_ALLOWLISTED") {
+        "Ask a repository maintainer to enable canonical container snapshot backups in .decapod/config.toml on the accepted base branch ([governance.db_maintenance] enabled = true, allowed = [\"db.backup\"]) before retrying container preparation.".to_string()
+    } else {
+        "Ask a repository maintainer to review the canonical database backup grant before retrying container preparation.".to_string()
+    };
     Some(Blocker {
         kind: BlockerKind::Unauthorized,
         message: format!("WORKSPACE_CONTAINER_SNAPSHOT_DENIED ({code}): {detail}"),
-        resolve_hint: "Ask a repository maintainer to review the canonical database backup grant before retrying container preparation.".to_string(),
+        resolve_hint,
     })
 }
 
@@ -1923,7 +1944,7 @@ fn container_workspace_launch_command(
         store_tmpfs = shell_quote(&format!("{store_root}:rw,nosuid,nodev,mode=0700")),
         image = shell_quote(image_tag),
         seed_command = shell_quote(&format!(
-            "cp -- /tmp/decapod-store.db {store_root}/decapod.db && exec bash",
+            "mkdir -p -m 700 {store_root}/workspace-leases && cp -- /tmp/decapod-store.db {store_root}/decapod.db && exec bash",
             store_root = shell_quote(store_root),
         )),
     ))

@@ -6482,6 +6482,16 @@ fn validate_git_workspace_context(
             "Container workspace relaxation: only non-code files (docs, config, specs) are modified. Host-side execution is permitted for these tasks.",
             ctx,
         );
+    } else if let Some(snapshot_blocker) =
+        crate::core::workspace::container_snapshot_policy_blocker(repo_root)
+    {
+        fail(
+            &format!(
+                "container_workspace_required: Container workspace proof is required (claim.git.container_workspace_required), but canonical container snapshot preparation is blocked by policy: {} Remediation: {}",
+                snapshot_blocker.message, snapshot_blocker.resolve_hint
+            ),
+            ctx,
+        );
     } else {
         fail(
             &auto_remediable_validation_message(
