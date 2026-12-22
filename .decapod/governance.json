@@ -1594,6 +1594,11 @@
       "id": "chk-merge-origin-master-01983",
       "summary": "Merge origin/master (52be33146, v0.198.3 release) so candidate aligns with latest accepted base",
       "input_digest": "sha256:ea5dc935febcc4f0aa39ea3a3c5960b607108d72ca73ae2dcc51c04f21094c8a"
+    },
+    {
+      "id": "chk-refresh-agents-md-01983",
+      "summary": "Refresh release-bound entrypoint AGENTS.md to v0.198.3 canonical template with changelog_reader",
+      "input_digest": "sha256:8c1fa214e92ceb16d93e5c31823536ffdcf56f8370de48a9cd6d34a22dc0e228"
     }
   ],
   "intents": {
