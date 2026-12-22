@@ -1302,6 +1302,11 @@
       "id": "docs-build-transition",
       "summary": "Preserve candidate docs proof across migration to unified portal ownership",
       "input_digest": "sha256:3e4c8b63e051bf417b9868450bc61fd88133613f2fbaf23b3be79d0f08eaea75"
+    },
+    {
+      "id": "align-release-1982",
+      "summary": "Bind current specs and managed Dockerfile to the accepted controller release",
+      "input_digest": "sha256:0e43a38087fa424a3a2254097fad0d428cef373f7b05dd5c601ba2a3ecc14e18"
     }
   ],
   "intents": {
@@ -1347,7 +1352,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The source controller stages the build-only docs.yml digest before workflow activation. The unified portal owns publication independently of product source checks.",
           "reviewed_code_fingerprint": "4b90a5bcd559c8bf8ba67773e242768aace93e16d7c9aa4f751d04a2d22c5cf7",
-          "reviewed_diff_fingerprint": "7ae48ee6de2e089c3512dfe4b11438f3550ad0218038d32b330d79703fec4efa",
+          "reviewed_diff_fingerprint": "ab578310133390391242aae42117b15bad43a5f101691317eb063e9cc1f67b1c",
           "spec_material_hash": "58046ea67b6202a7a7aa4e0aee0da762bcaebd8dad2631add0fbd6d71535073f"
         },
         {
@@ -1355,7 +1360,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The controller recognizes the exact tests/fixtures/docs_build_only_2653.yml bytes only at .github/workflows/docs.yml. Both source providers keep the same build job identity and obligations.",
           "reviewed_code_fingerprint": "4b90a5bcd559c8bf8ba67773e242768aace93e16d7c9aa4f751d04a2d22c5cf7",
-          "reviewed_diff_fingerprint": "7ae48ee6de2e089c3512dfe4b11438f3550ad0218038d32b330d79703fec4efa",
+          "reviewed_diff_fingerprint": "ab578310133390391242aae42117b15bad43a5f101691317eb063e9cc1f67b1c",
           "spec_material_hash": "a281bc37bb325b74b752b185b05e92ff0df8ffea48cc831191af04387eeaa12f"
         },
         {
@@ -1363,7 +1368,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Ship the controller before replacing docs.yml. The old workflow must remain available for initial validation. Activate the build-only workflow separately with fresh custody and leave deployment to the unified site.",
           "reviewed_code_fingerprint": "4b90a5bcd559c8bf8ba67773e242768aace93e16d7c9aa4f751d04a2d22c5cf7",
-          "reviewed_diff_fingerprint": "7ae48ee6de2e089c3512dfe4b11438f3550ad0218038d32b330d79703fec4efa",
+          "reviewed_diff_fingerprint": "ab578310133390391242aae42117b15bad43a5f101691317eb063e9cc1f67b1c",
           "spec_material_hash": "c96bc334b31239f38aaec6dd828f940dbcaed7526355542f6dec7069952fedc4"
         },
         {
@@ -1371,7 +1376,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Admit only the reviewed build-only workflow digest at its existing path. Reject edits to source context, the build command or custody upload. Require fresh provider evidence for each candidate.",
           "reviewed_code_fingerprint": "4b90a5bcd559c8bf8ba67773e242768aace93e16d7c9aa4f751d04a2d22c5cf7",
-          "reviewed_diff_fingerprint": "7ae48ee6de2e089c3512dfe4b11438f3550ad0218038d32b330d79703fec4efa",
+          "reviewed_diff_fingerprint": "ab578310133390391242aae42117b15bad43a5f101691317eb063e9cc1f67b1c",
           "spec_material_hash": "4dc0158045760c0b8387c54fa9f77b0c0c034aa161d876be40ec52a160878394"
         }
       ],
@@ -1384,13 +1389,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797897993Z"
+      "updated_at": "1797898344Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:04124d21d0fe163a66e7f80a4e1ba9c1893123b578a74c8d49c16f1e08062fa0",
+      "artifact_hash": "sha256:ad7d8f860cb2f4f2ae699e9328ee17c677958639ffab8a0e04791807c651c449",
       "checks": [
         {
           "name": "github_workflow_discovery",
@@ -1410,6 +1415,14 @@
         },
         {
           "name": "previous_source_ci",
+          "status": "passed"
+        },
+        {
+          "name": "project_check",
+          "status": "failed"
+        },
+        {
+          "name": "release_projection_refresh",
           "status": "passed"
         },
         {
@@ -1477,10 +1490,17 @@
             "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
             "kind": "trajectory_step_recorded",
             "sequence": 9
+          },
+          {
+            "detail": "trajectory:branch_01MAD6MP3JHE9RVT0QK52SGHJG",
+            "event_id": "event:10",
+            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
+            "kind": "trajectory_step_recorded",
+            "sequence": 10
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 9,
+        "next_sequence": 10,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAD6MP3JHE9RVT0QK52SGHJG": {
@@ -1600,12 +1620,30 @@
                 ],
                 "sequence": 9,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "decapod govern project-check --refresh-specs",
+                "custody_event_id": "event:10",
+                "observations": [
+                  "Verified v0.198.2 tag tree matches accepted master and release artifact from Actions 50925093196 matches the provider checksum. Project-check refreshed Dockerfile and manifest then timed out at Markdown roundtrip. Full validation pending."
+                ],
+                "proof_refs": [
+                  "release_projection_refresh",
+                  "project_check"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 10,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
+        "decapod govern project-check --refresh-specs",
         "decapod rpc --op specs.refresh",
         "decapod validate",
         "git diff --cached --check",
@@ -1619,7 +1657,8 @@
         "Memoria proof selection rejected unrelated clippy-driver in a shared Homebrew installation. Added mixed directory, shadow, alias drift and child execution regressions for #2645. Full checks pending governed validation.",
         "Provider discovery for 588d4da27 reported workflow filename resolution mismatch/inactive. Required docs.yml was disabled manually between pushes. Added a regression for successful child removal of a measured link and clarified the protected directive boundary.",
         "Rust library job 157138880276 rejected the test closure with E0502. Specify the borrowed RepositoryExecution argument so consecutive searches have independent lifetimes.",
-        "Unified portal returned HTTP 200. Site run 50857356663 succeeded. Product workflow 283154374 disabled_manually. Staged exact build-only digest for #2653 with catalog and negative tests. Current docs workflow unchanged. Fresh full validation required."
+        "Unified portal returned HTTP 200. Site run 50857356663 succeeded. Product workflow 283154374 disabled_manually. Staged exact build-only digest for #2653 with catalog and negative tests. Current docs workflow unchanged. Fresh full validation required.",
+        "Verified v0.198.2 tag tree matches accepted master and release artifact from Actions 50925093196 matches the provider checksum. Project-check refreshed Dockerfile and manifest then timed out at Markdown roundtrip. Full validation pending."
       ],
       "inspected_files": [
         ".github/workflows/docs.yml",
