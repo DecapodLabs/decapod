@@ -1492,6 +1492,14 @@
       "proof_refs": [
         "tests/batch_admission/current_master.py"
       ]
+    },
+    {
+      "id": "batch-refresh-2665",
+      "summary": "Synchronize the generated manifest with the accepted #2665 entrypoint templates",
+      "input_digest": "sha256:c8ecd37f34638d246ff0f4db400fff5e6ff1c046edd102535da210fca71448f3",
+      "proof_refs": [
+        "tests/batch_admission/current_master.py"
+      ]
     }
   ],
   "intents": {
@@ -1582,7 +1590,7 @@
         "Current claimed task and isolated work branch",
         "Preserve all release and branch rules. Production publication requires verified per-head authority and an atomic provider contract."
       ],
-      "artifact_hash": "sha256:783dce739237501262d4e451e6ab633c90ec8e4e6ea68d1244ad157a16b53c57",
+      "artifact_hash": "sha256:37f09bb7048c7abe04ff99256860268efda65d05cb40347896be90d59d48ca3f",
       "checks": [
         {
           "name": "adversarial",
@@ -1602,6 +1610,10 @@
         },
         {
           "name": "batch-fixture-tests",
+          "status": "passed"
+        },
+        {
+          "name": "controller-manifest",
           "status": "passed"
         },
         {
@@ -1791,10 +1803,17 @@
             "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
             "kind": "trajectory_step_recorded",
             "sequence": 19
+          },
+          {
+            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
+            "event_id": "event:20",
+            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
+            "kind": "trajectory_step_recorded",
+            "sequence": 20
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 19,
+        "next_sequence": 20,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAD08DH29TTDE732HQJ17FGA": {
@@ -2159,6 +2178,27 @@
                 ],
                 "sequence": 19,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod rpc --op specs.refresh",
+                "custody_event_id": "event:20",
+                "observations": [
+                  "The controller built in the merged #2665 workspace has the accepted source discovery limit and entrypoint templates. Regeneration matches all four template hashes and fingerprints in hosted job 158024888053."
+                ],
+                "proof_refs": [
+                  "controller-manifest"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "docs/studies/batch-admission.md",
+                  "root",
+                  "src/decapod/core/source_merge_verdict.rs",
+                  "tests/batch_admission",
+                  "tests/source_merge_full_actions_verdict_2248.rs"
+                ],
+                "sequence": 20,
+                "validation_findings": []
               }
             ]
           }
@@ -2167,6 +2207,7 @@
       "declared_commands": [
         "decapod govern project-check --refresh-specs",
         "decapod rpc --op agent.init",
+        "decapod rpc --op specs.refresh",
         "decapod validate",
         "decapod workspace reconcile --dry-run, git merge, decapod govern artifacts reconcile-merge, decapod rpc --op specs.refresh",
         "gh pr list, gh api rules/branches/master, git merge-tree",
@@ -2197,6 +2238,7 @@
         "Recover authored changes only from e340e9c19 using a new task, plan, evidence, checkpoint and validation. Master advanced to daa9f2816. Both remaining PRs require review and conflict with source.",
         "Run 50878627785 first attempt lacked a macOS runner. Attempt 2 passed integration but timed out in Docker lifecycle. Attempt 3 superseded by master advancing to 3a06d58c4. All spec conflicts confined to generated blocks. Verified both parents’ authored prose after CLI regeneration.",
         "The b303bbebc push predated restoration of docs.yml and has no docs receipt. The accepted workflow became active at 00:36:39 UTC. Collect all workflows again on one signed head.",
+        "The controller built in the merged #2665 workspace has the accepted source discovery limit and entrypoint templates. Regeneration matches all four template hashes and fingerprints in hosted job 158024888053.",
         "The release merge supersedes b6bb5705a. The disposable trial on 52be33146 recovered eight fixture members after two workers contested one transition to tree 4945288d3c80ac1faadf0872a09beb50c3592c02. Native release controller awaiting macOS runner.",
         "Trial on master 9d3003d3b produced tree e055d577d09afb74aa8fb038bd85633ef1eee6e5 with one transition from two workers and eight synthetic dispositions. The merged docs workflow and controller match master. Prior hosted proof is stale.",
         "docs/studies/batch-admission.md"
