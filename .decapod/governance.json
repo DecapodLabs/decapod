@@ -1494,6 +1494,11 @@
       "id": "chk-migrate-config-backend-cutover",
       "summary": "Atomically update [repo].backend to 'state' on verified migration cutover and restore 'local' on verified rollback.",
       "input_digest": "sha256:6ee73b915046c6aa47cb432957ac4b02b22b168c2c94f811db097fa159318f70"
+    },
+    {
+      "id": "chk-cloud-parity-state-arm",
+      "summary": "Handle BackendType::State exhaustively in inspect_cloud_parity without altering local/cloud parity contracts.",
+      "input_digest": "sha256:71b2deb985b6fd21413e8ee98334873703fb6b7e6f91ab2a7c11dedc60245e6a"
     }
   ],
   "intents": {
