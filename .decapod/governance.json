@@ -1394,6 +1394,11 @@
       "id": "ckpt-16-ARCHITECTURE-md",
       "summary": "docs(specs): document v1/ecdysis four-plane <repo>.decapod architecture in ARCHITECTURE.md",
       "input_digest": "sha256:7b213aba44ece30024868a92481ff6ed5dee270400204a681eced568fe27cd74"
+    },
+    {
+      "id": "ckpt-17-INTERFACES-md",
+      "summary": "docs(specs): document v1/ecdysis <repo>.decapod state and CLI contracts in INTERFACES.md",
+      "input_digest": "sha256:301c6dd0afd20b19922ac96956a5b917c1a220818284878fceb262d8e84ea8e6"
     }
   ],
   "sections": {
