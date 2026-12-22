@@ -1549,6 +1549,11 @@
       "id": "chk-test-cli-state-backend-selector",
       "summary": "Add unit test verifying [repo] backend = 'state' (and alias 'sidecar') coexists cleanly with 'local' and 'darkmatter'.",
       "input_digest": "sha256:1747e43acc6429eebc3e5cea5677e205fb899e22d3fb3b419fd20f35135fd39a"
+    },
+    {
+      "id": "chk-test-backend-state-route",
+      "summary": "Add unit test verifying BackendSelection::resolve(State) routes to sibling <repo>.decapod + witnesses.db and rejects cloud credentials.",
+      "input_digest": "sha256:495391f841f8c687cafe2a850577a332f22cafb35592ecdd9810c2886a18b2e7"
     }
   ],
   "intents": {
