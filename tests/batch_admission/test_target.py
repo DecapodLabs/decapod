@@ -1,4 +1,5 @@
 import copy
+import json
 import subprocess
 import tempfile
 import threading
@@ -72,6 +73,12 @@ class Publication(unittest.TestCase):
             with self.assertRaisesRegex(Denied, "compare failed"):
                 target.publish(target.issue(), change)
         git("update-ref", "refs/heads/pr/1", original.head)
+        lease = target.custody_ref(1)
+        original_lease = git("rev-parse", lease)
+        reassigned = target.custody_oid("task-1/generation-2")
+        with self.assertRaisesRegex(Denied, "compare failed"):
+            target.publish(target.issue(), lambda: git("update-ref", lease, reassigned))
+        git("update-ref", lease, original_lease, reassigned)
         self.assertEqual(git("rev-parse", TARGET), lab.base)
 
         git("checkout", "-q", "--detach", lab.base)
@@ -113,6 +120,19 @@ class Publication(unittest.TestCase):
             target.reconcile()
         self.assertFalse(git("for-each-ref", "refs/lab/closed"))
         git("update-ref", "refs/heads/pr/1", original.head)
+        git("update-ref", lease, reassigned, original_lease)
+        with self.assertRaises(subprocess.CalledProcessError):
+            target.reconcile()
+        self.assertFalse(git("for-each-ref", "refs/lab/closed"))
+        git("update-ref", lease, original_lease, reassigned)
+        damaged = json.loads(git("cat-file", "blob", ticket.state))
+        damaged["receipt"]["obligations"].pop()
+        bad = git("hash-object", "-w", "--stdin", stdin=json.dumps(damaged))
+        git("update-ref", target.record, bad, ticket.state)
+        with self.assertRaisesRegex(Denied, "invalid acceptance evidence"):
+            target.reconcile()
+        self.assertFalse(git("for-each-ref", "refs/lab/closed"))
+        git("update-ref", target.record, ticket.state, bad)
         closed = target.reconcile()
         self.assertEqual(closed, target.reconcile())
         self.assertEqual(len(closed), 8)

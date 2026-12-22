@@ -51,7 +51,15 @@ spec text or establish review of a new head.
 `tests/batch_admission/replay.py` exercises those boundaries on a restricted
 fixture. `target.py` tests a disposable Git transaction with an immutable
 acceptance record. Recovery attributes each contribution only after checking
-the accepted candidate, signed ancestry, review and tree. This model has no
+the accepted candidate, signed ancestry, review, complete obligation list and
+tree. Publication and recovery compare each task generation in the same Git
+transaction as the corresponding update. A reassignment with an unchanged
+head must leave all closure records untouched. Run
+`python3 -B tests/batch_admission/current_master.py` after fetching origin/master
+to race two workers against a disposable target rooted at the verified
+GitHub master commit. The trial borrows Git objects and checks the protected
+base and tree before and after. Its eight synthetic members and fixture
+checks cannot establish live PR readiness. This model has no
 forge authority. Real admission still requires the complete source verdict
 above, canonical task and publication readiness, and provider enforcement of
 all these predicates at the same transition. Serial admission remains active.
@@ -3261,8 +3269,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b25d4275c65e7f0b5c95b9e9b318c5c5954b74575d5fffe863b9f0ce1a9fbe32`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (373 files)
+- Repository signal fingerprint: `c06ea8b55bb9d52702856f6082b113a99496c445163decbaaa899f48baa40566`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (374 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

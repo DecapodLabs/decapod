@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 import subprocess
 import tempfile
 import time
@@ -40,10 +41,16 @@ def render(source, version):
         result[name] = template.replace(
             "<fingerprint>", digest(f"decapod-entrypoint:{name}\n{template}"), 1
         )
-    result[DOCKER] = (
-        source[DOCKER]
-        .replace("v0.197.0-debian", f"v{version}-debian")
-        .replace("ARG DECAPOD_VERSION=0.197.0", f"ARG DECAPOD_VERSION={version}")
+    docker = source[DOCKER]
+    versions = re.findall(
+        r"^ARG DECAPOD_VERSION=(\d+\.\d+\.\d+)$", docker, re.MULTILINE
+    )
+    require(len(versions) == 1, "unknown Dockerfile version")
+    old = versions[0]
+    image = f"ARG DECAPOD_IMAGE=ghcr.io/decapodlabs/decapod:v{old}-debian"
+    require(docker.splitlines().count(image) == 1, "unknown Dockerfile image")
+    result[DOCKER] = docker.replace(image, image.replace(old, version)).replace(
+        f"ARG DECAPOD_VERSION={old}\n", f"ARG DECAPOD_VERSION={version}\n"
     )
     return result
 
@@ -69,7 +76,7 @@ class Manifest:
 
 
 class Lab:
-    def __init__(self, directory):
+    def __init__(self, directory, protected_base=None):
         self.path = directory / "repo"
         self.path.mkdir()
         self.env = {
@@ -95,26 +102,62 @@ class Lab:
             "commit.gpgsign": "true",
         }.items():
             self.git("config", k, str(v))
+        self.protected_base = protected_base
+        self.version = "0.198.0"
+        if protected_base:
+            # Borrow immutable Git objects only. No remote, ref or index is shared.
+            require(re.fullmatch("[a-f0-9]{40}", protected_base), "invalid base")
+            objects = subprocess.check_output(
+                ["git", "rev-parse", "--path-format=absolute", "--git-path", "objects"],
+                cwd=ROOT,
+                text=True,
+                env=self.env,
+            ).strip()
+            self.env["GIT_ALTERNATE_OBJECT_DIRECTORIES"] = objects
+            self.git("checkout", "-q", "--detach", protected_base)
+            cargo = (self.path / "Cargo.toml").read_text()
+            version = re.search(
+                r'^version = "(\d+\.\d+\.\d+)"$',
+                cargo.split("[package]", 1)[1].split("[", 1)[0],
+                re.MULTILINE,
+            )
+            require(version, "unsupported release")
+            self.version = version[1]
         self.source = {
             p: subprocess.check_output(
-                ["git", "show", f"{BOUNDARY}:{p}"],
+                ["git", "show", f"{protected_base or BOUNDARY}:{p}"],
                 cwd=ROOT,
                 text=True,
                 env=dict(self.env, GIT_NO_LAZY_FETCH="1"),
             )
             for p in PINS
         }
-        require(render(self.source, "0.197.0") == self.source, "canonical payload")
+        for name in ENTRY:
+            header = re.match(
+                r"<!-- decapod-release: (\d+\.\d+\.\d+) -->\n", self.source[name]
+            )
+            require(
+                header and render(self.source, header[1])[name] == self.source[name],
+                "canonical payload",
+            )
         self.policy = digest(json.dumps(REQUIRED))
         self.generator = digest(Path(__file__).read_text())
-        self.write({**self.source, "release": "0.198.0", "policy": self.policy})
-        self.base = self.commit("release " + BOUNDARY)
+        if protected_base:
+            self.base = protected_base
+            self.policy = digest(
+                self.policy + self.git("show", self.base + ":.decapod/config.toml")
+            )
+        else:
+            self.write({**self.source, "release": self.version, "policy": self.policy})
+            self.base = self.commit("release " + BOUNDARY)
+            self.git("verify-commit", self.base)
         self.live = {}
         self.proofs = {}
         self.bases = {self.base}
-        self.git("verify-commit", self.base)
         self.members = tuple(
-            self.contribute(i, render(self.source, "0.198.0") if i in (2, 4) else None)
+            self.contribute(
+                i, render(self.source, self.version) if i in (2, 4) else None
+            )
             for i in range(1, 9)
         )
         self.reset()
@@ -188,7 +231,7 @@ class Lab:
         changed = set(self.git("diff", "--name-only", self.base, head).splitlines())
         material = {f"src/{i}", f"specs/{i}.md"}
         require(changed - set(PINS) == material, "unexplained change")
-        canonical = render(self.source, "0.198.0")
+        canonical = render(self.source, self.version)
         for name in changed:
             row = self.git("ls-tree", head, "--", name)
             require(row.startswith("100644 blob "), "mode")
@@ -212,9 +255,12 @@ class Lab:
         require(1 <= len(manifest.members) <= 8, "batch size")
         require(
             manifest.generator == digest(Path(__file__).read_text()) == self.generator
-            and manifest.policy
-            == self.policy
-            == self.git("show", manifest.base + ":policy"),
+            and manifest.policy == self.policy
+            and (
+                self.protected_base == manifest.base
+                if self.protected_base
+                else self.policy == self.git("show", manifest.base + ":policy")
+            ),
             "identity drift",
         )
         seen = set()
@@ -234,14 +280,19 @@ class Lab:
                 paths.append((member.head, name))
         return paths
 
+    def release_pins(self):
+        version = (
+            self.version if self.protected_base else (self.path / "release").read_text()
+        )
+        return render(self.source, version)
+
     def assemble(self, manifest):
         paths = self.preflight(manifest)
         self.git("checkout", "-q", "--detach", manifest.base)
         # Import only verified material. No contributor projection reaches the index.
         for head, name in paths:
             self.git("restore", "--source", head, "--worktree", "--staged", "--", name)
-        version = (self.path / "release").read_text()
-        pins = render(self.source, version)
+        pins = self.release_pins()
         changes = {p: s for p, s in pins.items() if (self.path / p).read_text() != s}
         self.metrics["reconciliations"] += 1
         self.metrics["writes"] += len(changes)
@@ -267,7 +318,12 @@ class Lab:
             self.git("show", "-s", "--format=%P", candidate).split() == expected,
             "parents",
         )
-        self.git("verify-commit", candidate, *expected)
+        # The protected base is authenticated by GitHub before and after the trial.
+        self.git(
+            "verify-commit",
+            candidate,
+            *(expected[1:] if self.protected_base else expected),
+        )
         changed = set(
             self.git("diff", "--name-only", manifest.base, candidate).splitlines()
         )
@@ -294,7 +350,7 @@ class Lab:
                     == self.git("rev-parse", f"{m.head}:{path}"),
                     "lost material",
                 )
-        pins = render(self.source, (self.path / "release").read_text())
+        pins = self.release_pins()
         require(
             all((self.path / p).read_text() == v for p, v in pins.items()),
             "idempotence",

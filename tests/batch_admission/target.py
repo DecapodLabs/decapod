@@ -27,8 +27,22 @@ class Target:
         hook.write_text("#!/bin/sh\nexit 1\n")
         hook.chmod(0o700)
         self.git("update-ref", TARGET, manifest.base, "")
+        for member in manifest.members:
+            self.git(
+                "update-ref",
+                self.custody_ref(member.number),
+                self.custody_oid(member.custody),
+                "",
+            )
         self.epoch = 0
         self.bind(manifest, receipt)
+
+    @staticmethod
+    def custody_ref(number):
+        return f"refs/lab/custody/{number}"
+
+    def custody_oid(self, generation):
+        return self.git("hash-object", "-w", "--stdin", stdin=generation)
 
     def bind(self, manifest, receipt):
         self.manifest = manifest
@@ -79,6 +93,10 @@ class Target:
             "start",
             f"verify {STATE} {ticket.state}",
             *(f"verify refs/heads/pr/{p.number} {p.head}" for p in m.members),
+            *(
+                f"verify {self.custody_ref(p.number)} {self.custody_oid(p.custody)}"
+                for p in m.members
+            ),
             f"update {TARGET} {self.candidate} {m.base}",
             f"create {self.record} {ticket.state}",
             "prepare",
@@ -123,7 +141,25 @@ class Target:
             and r["tree"] == self.git("rev-parse", candidate + "^{tree}"),
             "tree",
         )
-        self.git("merge-base", "--is-ancestor", candidate, TARGET)
+        accepted = self.git("rev-parse", TARGET)
+        self.git("merge-base", "--is-ancestor", candidate, accepted)
+        require(
+            r["checks"] == dict.fromkeys(REQUIRED, "success")
+            and r["manifest"] == json.loads(self.manifest.encode())
+            and r["diff"]
+            == self.git("diff", "--raw", "--no-abbrev", self.manifest.base, candidate)
+            and r["obligations"]
+            == [
+                {
+                    "number": m.number,
+                    "reviewed": m.head,
+                    "custody": m.custody,
+                    "material": self.git("rev-parse", f"{m.head}:specs/{m.number}.md"),
+                }
+                for m in self.manifest.members
+            ],
+            "invalid acceptance evidence",
+        )
         self.git("verify-commit", candidate)
         require(
             json.loads(self.git("show", "-s", "--format=%B", candidate))
@@ -144,9 +180,11 @@ class Target:
             }
         # Persist idempotent dispositions scoped to the exact custody generation.
         # A fresh PR tip must never be closed by an old acknowledgement.
-        updates = [f"verify {self.record} {state}"]
+        updates = [f"verify {self.record} {state}", f"verify {TARGET} {accepted}"]
         for number, disposition in closed.items():
             updates.append(f"verify refs/heads/pr/{number} {disposition['head']}")
+            generation = self.custody_oid(disposition["released"])
+            updates.append(f"verify {self.custody_ref(number)} {generation}")
             ref = f"refs/lab/closed/{candidate}/{number}"
             blob = self.git(
                 "hash-object",
