@@ -1281,6 +1281,11 @@
       "id": "reviewed-link-helpers",
       "summary": "Restrict Cargo helper additions to exact reviewed paths with matching admission and validation tests",
       "input_digest": "sha256:f2778d072153182d2515eeb75f8aa27512b67359fb884df8058dacb4a8fa3a71"
+    },
+    {
+      "id": "review-link-helpers",
+      "summary": "Bind interface, architecture and security reviews to the committed implementation",
+      "input_digest": "sha256:e4d85a478cfc96644bb13b2ad6d073178b9c2f53385f7e42784d85e6fd0d9dbc"
     }
   ],
   "intents": {
@@ -1357,6 +1362,32 @@
         "task_id": "cicd_01mafma5qkbs4md6"
       },
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "One contract comparison serves protected-path action admission and validation while runtime lookup stays independent.",
+          "reviewed_code_fingerprint": "8597c09f7c33d290530789fb816e91dcf86289f4f669406badb7998dc02fc5e6",
+          "reviewed_diff_fingerprint": "8d4c254f9108670549356a7c3f1745cea596febbbedd95e2828e7748d525afb4",
+          "spec_material_hash": "5ae6b124ea138774d20f3fd1da39455a1b4613175400ca2fbb652503f4049db3"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Describe exact measured cc and platform helper pairs under Cargo test and the narrower full Git fixture rule.",
+          "reviewed_code_fingerprint": "8597c09f7c33d290530789fb816e91dcf86289f4f669406badb7998dc02fc5e6",
+          "reviewed_diff_fingerprint": "8d4c254f9108670549356a7c3f1745cea596febbbedd95e2828e7748d525afb4",
+          "spec_material_hash": "7de719846b9bbea3382ffb6c4598ed6e701098a6f263000cf8a128afd3287a43"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Existing authorization, command, executable identity, environment, target and time boundaries are fixed for this narrowly additive transition.",
+          "reviewed_code_fingerprint": "8597c09f7c33d290530789fb816e91dcf86289f4f669406badb7998dc02fc5e6",
+          "reviewed_diff_fingerprint": "8d4c254f9108670549356a7c3f1745cea596febbbedd95e2828e7748d525afb4",
+          "spec_material_hash": "1d3553a8f21473aff1697b1e1d2fa3aa2131aa5658786f2d4ecae50aba1f01f4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Review minimum OS helpers for locked Cargo fixtures",
@@ -1365,7 +1396,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797968919Z"
+      "updated_at": "1797970039Z"
     },
     "trajectory": {
       "active_boundaries": [
