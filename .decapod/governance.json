@@ -1779,6 +1779,11 @@
       "id": "chk-bind-spec-reviews-post-pr2666",
       "summary": "Re-bind all four canonical spec reviews after syncing origin/master (#2666)",
       "input_digest": "sha256:337609945f58c7ba19ed324381e2e5fc0d7950044803a33e691a3b0dbd0d68d2"
+    },
+    {
+      "id": "chk-regen-config-schema-post-pr2666",
+      "summary": "Regenerate docs/agent/config-schema.md via decapod docs build to incorporate PR #2666 repository-readiness changes",
+      "input_digest": "sha256:4f9e4d2aea17669fdcd24e52916cd84b38e10a27f4d86fbd54787d2bc3dd4893"
     }
   ],
   "intents": {
