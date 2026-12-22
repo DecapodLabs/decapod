@@ -1849,6 +1849,11 @@
       "id": "chk-refresh-spec-interfaces-01990",
       "summary": "Refresh generated v0.199.0 attestations in .decapod/managed/specs/INTERFACES.md",
       "input_digest": "sha256:babcc559b9555c4dde569ed7ae23bc076e4773608160867b7f81ea2764135924"
+    },
+    {
+      "id": "chk-refresh-spec-operations-01990",
+      "summary": "Refresh generated v0.199.0 attestations in .decapod/managed/specs/OPERATIONS.md",
+      "input_digest": "sha256:d2a2eba01d8ad3c03cb033b34f79ea9e7fa1f2faa892dbd59afa548fa8879fb4"
     }
   ],
   "intents": {
