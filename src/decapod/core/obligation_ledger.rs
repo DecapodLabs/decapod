@@ -3702,11 +3702,9 @@ pub fn recover_obligations_paginated(
         );
     }
 
-    // Build page incrementally respecting `query.max_bytes`, always admitting at least 1 item
-    // when items remain unless `start_offset >= total_open`.
-    let mut page_items = Vec::new();
-    let mut idx = start_offset;
-    let budget = query.max_bytes.max(512);
+    if start_offset > total_open {
+        return Err("invalid_cursor_offset".to_string());
+    }
 
     let build_envelope = |items: Vec<RecoveredObligationItem>,
                           truncated: bool,
@@ -3753,50 +3751,30 @@ pub fn recover_obligations_paginated(
         }
     };
 
-    while idx < total_open {
-        let mut candidate_items = page_items.clone();
-        candidate_items.push(all_open[idx].clone());
-        let more_after = idx + 1 < total_open;
-        let probe_cursor = if more_after {
-            Some(format_recovery_cursor(&state.observed_revision, idx + 1))
-        } else {
-            None
-        };
-        let probe = build_envelope(
-            candidate_items.clone(),
-            more_after,
-            probe_cursor,
-            incomplete_reasons.clone(),
-        );
-        let probe_len = serde_json::to_vec(&probe)
-            .map(|v| v.len())
-            .unwrap_or(usize::MAX);
-        if probe_len <= budget || page_items.is_empty() {
-            page_items = candidate_items;
-            idx += 1;
-            if probe_len > budget {
+    // Charge the complete wire envelope, including truncation metadata and the
+    // decimal width of page_bytes itself. Never silently raise the caller's cap.
+    let mut best = None;
+    for end in (start_offset + usize::from(start_offset < total_open))..=total_open {
+        let more = end < total_open;
+        let cursor = more.then(|| format_recovery_cursor(&state.observed_revision, end));
+        let mut reasons = incomplete_reasons.clone();
+        if more {
+            reasons.push("page_truncated_by_budget".to_string());
+        }
+        let mut page = build_envelope(all_open[start_offset..end].to_vec(), more, cursor, reasons);
+        loop {
+            let size = serde_json::to_vec(&page).map_err(|e| e.to_string())?.len();
+            if size == page.page_bytes {
                 break;
             }
-        } else {
+            page.page_bytes = size;
+        }
+        if page.page_bytes > query.max_bytes {
             break;
         }
+        best = Some(page);
     }
-
-    let truncated = idx < total_open;
-    let next_cursor = if truncated {
-        incomplete_reasons.push(format!(
-            "page_truncated_by_budget: {} of {} remaining obligations deferred to next cursor",
-            total_open - idx,
-            total_open
-        ));
-        Some(format_recovery_cursor(&state.observed_revision, idx))
-    } else {
-        None
-    };
-
-    let mut page = build_envelope(page_items, truncated, next_cursor, incomplete_reasons);
-    page.page_bytes = serde_json::to_vec(&page).map(|v| v.len()).unwrap_or(0);
-    Ok(page)
+    best.ok_or_else(|| "recovery_page_budget_too_small".to_string())
 }
 
 /// Action-time authority check re-verifying custody, policy, scope, and proof freshness (#2631).

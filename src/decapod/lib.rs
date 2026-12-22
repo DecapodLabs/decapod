@@ -28626,11 +28626,20 @@ fn run_infer_init(cli: InferInitCli, project_root: &Path) -> Result<(), error::D
         "unknown"
     };
 
+    // Explicit workflow inputs can carry the permission rule being changed.
+    // Keep the normal clarification and authorization checks independent.
+    let workflow_intent = intent
+        .split(|c: char| !c.is_alphanumeric())
+        .any(|word| matches!(word, "release" | "workflow" | "workflows"));
     for file in &context_files {
         let path = project_root.join(file);
         if path.exists() {
             let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
-            if excluded_extensions.contains(&ext) && intent_type != "docs" {
+            let workflow = workflow_intent
+                && matches!(ext, "yml" | "yaml")
+                && std::path::Path::new(file).parent()
+                    == Some(std::path::Path::new(".github/workflows"));
+            if excluded_extensions.contains(&ext) && intent_type != "docs" && !workflow {
                 excluded_context.push(file.clone());
                 continue;
             }

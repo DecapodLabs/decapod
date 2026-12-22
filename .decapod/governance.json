@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "daa9f281608b9e6e28a3657b0cb3b9e2aa2d32ba",
+    "accepted_commit": "737606f2989fc2b3c3578003dc7e87f24375e670",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1261,91 +1261,141 @@
     }
   },
   "change": {
-    "id": "change_01MAD6MNY1HSWNWTWRNE7X112Q",
-    "base_commit": "daa9f281608b9e6e28a3657b0cb3b9e2aa2d32ba",
+    "id": "change_01MACRR54WTMNF16Y6445MV5Z8",
+    "base_commit": "737606f2989fc2b3c3578003dc7e87f24375e670",
     "target_base": "origin/master"
   },
   "claims": {
-    "measured-path": {
-      "statement": "A shared directory can supply declared child tools while unrelated executables remain absent from proof PATH",
-      "falsifier": "A sibling resolves in a proof process, a declared helper fails, or a shadow survives verification",
+    "pagination": {
+      "statement": "Recovery measures exact JSON bytes, refuses an undersized cap, returns expected blocked obligations and labels model usage unknown in the direct fixture.",
+      "falsifier": "A returned page exceeds the cap, loses an expected ID, understates follow-up delivery, or attributes an estimate to observed model usage.",
+      "status": "open"
+    },
+    "recovery": {
+      "statement": "Silent hosts preserve requested and attempted phases and reissued grants cannot revive obsolete policy evidence",
+      "falsifier": "Recover returns an unobserved mutation or expired evidence is readable after regrant",
       "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "measured-path-candidate",
-      "summary": "Isolate measured repository helpers from shared installations and check lookup integrity across native execution",
-      "input_digest": "sha256:5b92dc9b5be149e87b9928c78ca1d5bf89aa33153a6fadeaee13b63f84ab9aac"
+      "id": "recovery-freshness",
+      "summary": "Preserve confirmed phase, reject stale artifact grants and qualify exact-commit recovery with a Git fixture",
+      "input_digest": "sha256:8c715b4a8f8c9d5322c2c14f124588ba0fc5c789e8cf12ade52d491da328af89"
+    },
+    {
+      "id": "review-freshness",
+      "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
+      "input_digest": "sha256:a13622a887336c73e00d7a35b2020c7264b3047a435488271b46f2107df6c9ef"
+    },
+    {
+      "id": "sync-1981",
+      "summary": "Merge accepted 0.198.1 release metadata after provider stale-target stop",
+      "input_digest": "sha256:e14db80cc5c8da89378cbca6a6e849a12b665280048d041f27cc9f27e949f674"
+    },
+    {
+      "id": "workflow-context",
+      "summary": "Keep explicit workflow guidance available for release assignments after reproducing missing-source behavior",
+      "input_digest": "sha256:cf6039f6a30e69987be15808d075b05521c8c5b3ae7a5d3e00ef806d81c0a250"
+    },
+    {
+      "id": "review-release-freshness",
+      "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
+      "input_digest": "sha256:12562b0b159c08a34879db82c2328ad07ab7824b5a231beaa3d9f245b712f8ba"
+    },
+    {
+      "id": "projections-1981",
+      "summary": "Refresh release-bound projections with Decapod 0.198.1 before full validation",
+      "input_digest": "sha256:00c0239fbc1519812e71314e18bb8c9a2f995dec1858057e1dc280dc9278f338"
+    },
+    {
+      "id": "review-1981-freshness",
+      "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
+      "input_digest": "sha256:d6ea7c776bdac6d4021d99e5254784d9df2451c933403b6e3a0ef0706b2911ce"
+    },
+    {
+      "id": "docs-build-proof",
+      "summary": "Record preflight missing documentation workflow and preserve mandatory source checks for the retry",
+      "input_digest": "sha256:e87ba2bc7c35dff234e1bec0f436ddf62e2d71c159bc4f32b989059eae0bb12d"
+    },
+    {
+      "id": "sync-2618",
+      "summary": "Reconcile the documentation portal manifest with the recovery interface and refresh accepted projections",
+      "input_digest": "sha256:86c79bb24d0c376dc1c49bad5c1577e7b73d10f75d7c6eb5e52a7e508e448a96"
+    },
+    {
+      "id": "review-2618-freshness",
+      "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
+      "input_digest": "sha256:083ef497d141ee33fa906d60abe02634703460369420fda17e2d6244095c04f4"
     },
     {
       "id": "sync-2644",
-      "summary": "Reconcile measured tool lookup with merged obligation and recovery work in master",
-      "input_digest": "sha256:c797c957ed6bc03899f35db6a255e2bdcda9bf936a78cf877790db6235b2dba2"
+      "summary": "Reconcile accepted paginated recovery baseline with interrupted-host behavior and projection freshness",
+      "input_digest": "sha256:3e8d84383398d578d278d94dbbd29174ad337e197f266cfc258ee56c2a951edf"
     },
     {
-      "id": "lookup-integrity",
-      "summary": "Exercise scratch link removal by a successful child and clarify contributor guidance",
-      "input_digest": "sha256:f7f78dd756e98c2d5a3ce038734e889f5ba59061714b8e2df91e4cda71a94b5f"
+      "id": "wire-cost",
+      "summary": "Count complete page envelopes and represent unmeasured model usage as unknown across five recovery modes",
+      "input_digest": "sha256:e210e186f6be20dbdb94ad5a527f745d17c9fd5942d057d3fde5593c7ad04abf"
     },
     {
-      "id": "lookup-borrow",
-      "summary": "Scope each test lookup to its own borrow",
-      "input_digest": "sha256:d09d512efd0c4fea26e7d6e6be48b98134065c94970cd2a8a1bdd5140968379d"
+      "id": "review-2644-freshness",
+      "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
+      "input_digest": "sha256:60c2eacac25ea84d800fde261651d85a2f1e5ea8b181c95c01a8ceabb1809a4d"
     },
     {
-      "id": "sync-2640",
-      "summary": "Reconcile measured tool lookup with release 0.198.2",
-      "input_digest": "sha256:b33ac52bec5e62fbff2203ae16272959936e38606cd5ff34e3ca40913f3e59e6"
+      "id": "consumer-budget",
+      "summary": "Allow the complete consumer readiness suite to finish under the existing finite long timeout class",
+      "input_digest": "sha256:0234713603fd977afe24e17268c485c04290be966819418747446d9b309a6826"
     },
     {
-      "id": "docs-build-transition",
-      "summary": "Preserve candidate docs proof across migration to unified portal ownership",
-      "input_digest": "sha256:3e4c8b63e051bf417b9868450bc61fd88133613f2fbaf23b3be79d0f08eaea75"
+      "id": "review-bazel-freshness",
+      "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
+      "input_digest": "sha256:3144ccc03c37c6fd3168738adb4eb7586831d6ae1175d6274e7c17ae51f7d460"
     },
     {
-      "id": "align-release-1982",
-      "summary": "Bind current specs and managed Dockerfile to the accepted controller release",
-      "input_digest": "sha256:0e43a38087fa424a3a2254097fad0d428cef373f7b05dd5c601ba2a3ecc14e18"
+      "id": "restore-reviewed-contract",
+      "summary": "Restore accepted CI inventory after provider contract reconciliation stopped validation",
+      "input_digest": "sha256:ce225c20f58a45a1efe3251095de292737015d138bd7ecd9227d562cd5758ec6"
     },
     {
-      "id": "isolate-2645",
-      "summary": "Separate the docs transition from the measured tool lookup change",
-      "input_digest": "sha256:05b5ce0864bc9958da82e830198a22669bc069f6e7ba7c5b817abe5e6ec7fd78"
+      "id": "review-restored-contract",
+      "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
+      "input_digest": "sha256:07c227a70c8d51df0bac8922fb3a6ede249e9d8b3ce9de3745c045308ecaa4c0"
     },
     {
-      "id": "path-byte-integrity",
-      "summary": "Exercise same-path tool mutation and excluded sibling updates",
-      "input_digest": "sha256:ab067205e9302b29ae5daaf7ad4f54bf7aab8869884d603f0c58df8437fb4afa"
+      "id": "release-1982-freshness",
+      "summary": "Align generated projections to accepted release 0.198.2 after release merge",
+      "input_digest": "sha256:22284c1e5dcaf0cc2d05591ec074f747e2987104d497abd8fa61ba18aeb98eb1"
     },
     {
-      "id": "sync-2663",
-      "summary": "Reconcile the measured PATH change with accepted documentation workflow migration",
-      "input_digest": "sha256:214f0094e00449f09bf2da86dd7c790eea406a628c12113e62ce2d1f0d9271d7"
+      "id": "review-1982-freshness",
+      "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
+      "input_digest": "sha256:b3a9a848db0bcffa0d739244d46ce2509e726261c08a9825d51f419b9292a8c3"
     },
     {
-      "id": "committed-2663",
-      "summary": "Bind all four spec reviews to committed post-merge material",
-      "input_digest": "sha256:4dd6efd06627a530f55261ddccb14b2270e04ca2e122b9de41ecf25657e8946c"
+      "id": "release-1983-freshness",
+      "summary": "Reconcile docs proof relocation and release 0.198.3 with scoped recovery specifications",
+      "input_digest": "sha256:1042d9bbb9c71b013427fd72a0ac23f6486d706c8aacdb3ed199d2d05cdd03e4"
     },
     {
-      "id": "merge-v1983",
-      "summary": "Bind measured lookup to the released 0.198.3 source contract",
-      "input_digest": "sha256:7ed27f95a541d204c8c3621aef2ed7f6828fd12eb61acf51abe227c64b0dbef6"
+      "id": "review-release1983",
+      "summary": "Bind recovery reviews to the committed implementation after release merge",
+      "input_digest": "sha256:d4004d2530f757e070353617a6fcc9a9988bb05863868793605088fc707e2be3"
     },
     {
-      "id": "post-v1983",
-      "summary": "Bind measured lookup to the released 0.198.3 source contract",
-      "input_digest": "sha256:3dc37d118305f255185e8887593a8c48be66035f63077e637b8ab43b90eb9ffb"
+      "id": "reconcile-2666",
+      "summary": "Reconcile accepted provider inventory and PATH fixes with recovery work",
+      "input_digest": "sha256:1f3d6addc9148c8399c2fe9eaf07adfb753c54caec0e1d68d2dee750e14267ee"
     },
     {
-      "id": "review-inventory-1983",
-      "summary": "Reconcile reviewed inventory with accepted docs-build mapping and release manifest",
-      "input_digest": "sha256:51be82206331a3c180e484d2b8bd55d3044f73c4e7d3e94cc91d55e2896f4a68"
+      "id": "review-inventory2666",
+      "summary": "Bind recovery reviews to the committed implementation after release merge",
+      "input_digest": "sha256:8726029cf1c6ac89173239212814e9d8d846d07842535eadf768db20386fcccb"
     }
   ],
   "intents": {
-    "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q": {
+    "intent:change_01MACRR54WTMNF16Y6445MV5Z8": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1355,14 +1405,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
+      "id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Repair shared tool directory validation without operator intervention #2645",
-      "refined_intent": "Repair shared tool directory validation without operator intervention #2645",
+      "raw_intent": "Qualify cold obligation recovery, silent hosts and incident recurrence (#2579 #2572 #2586)",
+      "refined_intent": "Qualify cold obligation recovery, silent hosts and incident recurrence (#2579 #2572 #2586)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1375,250 +1425,234 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Repair #2645 without editing accepted policy. For mixed repository PATH directories expose only measured executables through per-check scratch, preserve sealed name resolution and failure on shadows, validate real child lookup. Keep #2653 and docs publication with separate ownership. Merge and release through existing workflows.",
+      "intent": "Qualify #2572 #2579 #2586 through scoped recovery regressions without treating proposals as proof",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
+      "reflection": {
+        "custody_digest": "sha256:e8aa4b82721e7587beb778759a44dcbac536f424989876e8ebd33dfba022a33a",
+        "receipts": [
+          {
+            "evidence": [],
+            "input_digest": "sha256:f925b52796313c8a8029a669785801f20e8b2bde29ae6e636a5ebbc337c74cea",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:49bd503ee5c299db70c660b76372b3f2ed924abeee97ea73a595e664ad5fcc54",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "initial",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 2,
+              "round": 1,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:cad2036249f6026d545748ed3da1124e22b1b9ca5947dc25cd030012cf0afd34"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "kernel927-docs-validation",
+            "touched_paths": [
+              ".github/workflows/docs.yml"
+            ]
+          }
+        ],
+        "task_id": "cicd_01macmgpcn1tr5ae"
+      },
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The repository host resolves installed tools and inspects each declared directory within its existing entry budget. For mixed Unix installations it seals the measured names and canonical targets into the invocation. The native runner materializes links inside owned scratch and checks their membership before and after the process.",
-          "reviewed_code_fingerprint": "433a20c35614c83ff31e7c817f2f65a5a3af74e10a295f8b5f5538a93aee5a69",
-          "reviewed_diff_fingerprint": "139ed88bc5f84a255ae484ae874eea3f40a2994b6e47328b54294e493776b999",
-          "spec_material_hash": "b42f5be36a521656ffc6c416c581806ca2f6c89cf4eeef89c3d5f9fe815ef7f9"
+          "reason": "Durable work records retain phase authority while the shared operation log handles duplicate effects within the fixture.",
+          "reviewed_code_fingerprint": "d8ba31d913290815df24b3463ae13dba004a7a4e931f1c1e4f683f302b8b54a4",
+          "reviewed_diff_fingerprint": "19e5ec8d4569119e19388f8e82d6162e1da2d1c94734c23fea7fac0587afd0ea",
+          "spec_material_hash": "10e4b834c1dc445c82acfdd0d24b607923fe55b2f4e3b33942dc96df10aa40d2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "RepositoryExecution keeps the existing PATH syntax. Value::MeasuredPath binds canonical directories and a sorted name-to-target map to the invocation digest. The child receives the per-check directory. Pure measured directories retain literal PATH behavior.",
-          "reviewed_code_fingerprint": "433a20c35614c83ff31e7c817f2f65a5a3af74e10a295f8b5f5538a93aee5a69",
-          "reviewed_diff_fingerprint": "139ed88bc5f84a255ae484ae874eea3f40a2994b6e47328b54294e493776b999",
-          "spec_material_hash": "4218717c2ee8e14ace2545b63b1a05a6007d32cc52f6f648678cc8d732cd18ce"
+          "reason": "Recovery counts exact wire bytes and rejects undersized caps. Explicit release workflow paths survive selection with no effect on authority. The recover result retains the observed request phase when no verification evidence exists.",
+          "reviewed_code_fingerprint": "d8ba31d913290815df24b3463ae13dba004a7a4e931f1c1e4f683f302b8b54a4",
+          "reviewed_diff_fingerprint": "19e5ec8d4569119e19388f8e82d6162e1da2d1c94734c23fea7fac0587afd0ea",
+          "spec_material_hash": "a68841159cccab7f6fd596a97bb31cde8ed207aeb2d28e3b1b7b7ebcc377656b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Declare the executable and every required helper in the accepted platform contract. A shared search path can include a missing foreign platform program directory. Missing selected tools, other missing directories and broken links remain errors. Owned links expire with the proof scratch directory.",
-          "reviewed_code_fingerprint": "433a20c35614c83ff31e7c817f2f65a5a3af74e10a295f8b5f5538a93aee5a69",
-          "reviewed_diff_fingerprint": "139ed88bc5f84a255ae484ae874eea3f40a2994b6e47328b54294e493776b999",
-          "spec_material_hash": "657a874da4517d29e87631f810298f859559b573f509bbdb923462bdf080cfe9"
+          "reason": "The consumer readiness CLI suite receives the existing long aggregate budget, preserving assertions, individual command deadlines and executor selection.",
+          "reviewed_code_fingerprint": "562604561fb27baf9e9987310d6d0299b35430a1f4628516b172095a8f7c4669",
+          "reviewed_diff_fingerprint": "a767951f7afe0690a823315681583288e0d32d72c92769147737206301cf52df",
+          "spec_material_hash": "817bf2ff27728c11e22bfbb7e7ea5a0417efb972ac0bdae6dea49903ac0e0270"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reject conflicting shadows of measured names in either order. Recheck the source mapping and declared symlinks, measure tool bytes and reject persistent changes to scratch links. This limits ordinary PATH lookup only. It grants no sandbox guarantee, new tool authority or permission to edit owner guidance.",
-          "reviewed_code_fingerprint": "433a20c35614c83ff31e7c817f2f65a5a3af74e10a295f8b5f5538a93aee5a69",
-          "reviewed_diff_fingerprint": "139ed88bc5f84a255ae484ae874eea3f40a2994b6e47328b54294e493776b999",
-          "spec_material_hash": "529da52be982a8cc1cdc916b996e90bd0566e22dc9fcaa2c0e3536b59066ed48"
+          "reason": "A valid grant alone cannot disclose evidence processed under an obsolete redaction policy after regrant.",
+          "reviewed_code_fingerprint": "d8ba31d913290815df24b3463ae13dba004a7a4e931f1c1e4f683f302b8b54a4",
+          "reviewed_diff_fingerprint": "19e5ec8d4569119e19388f8e82d6162e1da2d1c94734c23fea7fac0587afd0ea",
+          "spec_material_hash": "dddba23c7eed1c82a1a611f03322b90e64e0fdc40004e0ca747df5ee6a4a33b1"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Repair shared tool directory validation without operator intervention #2645",
+      "title": "Preserve transition phase and policy freshness across recovery",
       "todo_ids": [
-        "code_01mad67ezj01wkpp"
+        "cicd_01macmgpcn1tr5ae"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797924837Z"
+      "updated_at": "1797930604Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:37ed4bb3df690ed92f6e0a78f8d640cb7bb69f50345658ae7b5243c79de47dc1",
+      "artifact_hash": "sha256:d993decb1ecdce7d71026e4eb12b26c9eb688539c178c8f688ab5f163abc1508",
       "checks": [
         {
-          "name": "github_workflow_discovery",
+          "name": "0.198.2 focused recovery, paginated obligations and infer precision regressions 16/16",
+          "status": "passed"
+        },
+        {
+          "name": "0.198.3 recovery, obligations and infer precision tests 16/16",
+          "status": "passed"
+        },
+        {
+          "name": "GitHub jobs 157076414107 and 157134193855 consumer_readiness 300.1s timeout",
           "status": "failed"
         },
         {
-          "name": "initial_context",
+          "name": "decapod validate 9c90c43 requires independently reviewed provider inventory despite all five green source runs",
           "status": "failed"
         },
         {
-          "name": "inventory_comparison",
+          "name": "five focused tests",
           "status": "passed"
         },
         {
-          "name": "library_compile",
+          "name": "git diff --check",
+          "status": "passed"
+        },
+        {
+          "name": "host project-check refreshed projections with merge pending and container prerequisite unavailable",
           "status": "failed"
         },
         {
-          "name": "merged_spec_review",
+          "name": "host project-check regenerated release projections during merge, container required for project suite",
           "status": "failed"
         },
         {
-          "name": "portal_http",
-          "status": "passed"
-        },
-        {
-          "name": "previous_source_ci",
-          "status": "passed"
-        },
-        {
-          "name": "project_check",
+          "name": "infer init baseline excluded release.yml",
           "status": "failed"
         },
         {
-          "name": "release_projection_refresh",
+          "name": "project-check refreshed 0.198.1 projections before markdown timeout",
+          "status": "partial"
+        },
+        {
+          "name": "recovery JSON size and nine expected open IDs across five modes",
           "status": "passed"
         },
         {
-          "name": "scope_review",
-          "status": "passed"
-        },
-        {
-          "name": "specs_refresh",
-          "status": "passed"
-        },
-        {
-          "name": "whitespace",
-          "status": "passed"
+          "name": "validation base moved to 6eddac8c8",
+          "status": "failed"
         }
       ],
-      "current_phase": "validation",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
+            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
+            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAD6MP3JHE9RVT0QK52SGHJG",
+            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
+            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01MAD6MP3JHE9RVT0QK52SGHJG",
+            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
             "event_id": "event:5",
-            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
+            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
             "kind": "trajectory_step_recorded",
             "sequence": 5
           },
           {
-            "detail": "trajectory:branch_01MAD6MP3JHE9RVT0QK52SGHJG",
+            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
             "event_id": "event:6",
-            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
+            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
             "kind": "trajectory_step_recorded",
             "sequence": 6
           },
           {
-            "detail": "trajectory:branch_01MAD6MP3JHE9RVT0QK52SGHJG",
+            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
             "event_id": "event:7",
-            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
+            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
             "kind": "trajectory_step_recorded",
             "sequence": 7
           },
           {
-            "detail": "trajectory:branch_01MAD6MP3JHE9RVT0QK52SGHJG",
+            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
             "event_id": "event:8",
-            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
+            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
             "kind": "trajectory_step_recorded",
             "sequence": 8
           },
           {
-            "detail": "trajectory:branch_01MAD6MP3JHE9RVT0QK52SGHJG",
+            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
             "event_id": "event:9",
-            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
+            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
             "kind": "trajectory_step_recorded",
             "sequence": 9
           },
           {
-            "detail": "trajectory:branch_01MAD6MP3JHE9RVT0QK52SGHJG",
+            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
             "event_id": "event:10",
-            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
+            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
             "kind": "trajectory_step_recorded",
             "sequence": 10
           },
           {
-            "detail": "trajectory:branch_01MAD6MP3JHE9RVT0QK52SGHJG",
+            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
             "event_id": "event:11",
-            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
+            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
             "kind": "trajectory_step_recorded",
             "sequence": 11
-          },
-          {
-            "detail": "trajectory:branch_01MAD6MP3JHE9RVT0QK52SGHJG",
-            "event_id": "event:12",
-            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
-            "kind": "trajectory_step_recorded",
-            "sequence": 12
-          },
-          {
-            "detail": "trajectory:branch_01MAD6MP3JHE9RVT0QK52SGHJG",
-            "event_id": "event:13",
-            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
-            "kind": "trajectory_step_recorded",
-            "sequence": 13
-          },
-          {
-            "detail": "trajectory:branch_01MAD6MP3JHE9RVT0QK52SGHJG",
-            "event_id": "event:14",
-            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
-            "kind": "trajectory_step_recorded",
-            "sequence": 14
-          },
-          {
-            "detail": "trajectory:branch_01MAD6MP3JHE9RVT0QK52SGHJG",
-            "event_id": "event:15",
-            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
-            "kind": "trajectory_step_recorded",
-            "sequence": 15
-          },
-          {
-            "detail": "trajectory:branch_01MAD6MP3JHE9RVT0QK52SGHJG",
-            "event_id": "event:16",
-            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
-            "kind": "trajectory_step_recorded",
-            "sequence": 16
-          },
-          {
-            "detail": "trajectory:branch_01MAD6MP3JHE9RVT0QK52SGHJG",
-            "event_id": "event:17",
-            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
-            "kind": "trajectory_step_recorded",
-            "sequence": 17
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 17,
+        "next_sequence": 11,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAD6MP3JHE9RVT0QK52SGHJG": {
+          "branch_01MACRR5C8XSJYEWMWWDZZYTKV": {
             "evidence_only": true,
-            "id": "branch_01MAD6MP3JHE9RVT0QK52SGHJG",
-            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
+            "id": "branch_01MACRR5C8XSJYEWMWWDZZYTKV",
+            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
             "steps": [
               {
-                "action": "validation",
-                "command": "git diff --check",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "AGENTS.md",
-                  "src/decapod/core/repository_profile.rs",
-                  "src/decapod/core/native_proof.rs",
-                  "src/decapod/core/validation_runtime/repository_host.rs",
-                  "tests/consumer_readiness.rs",
-                  "docs/agent/repository-readiness.md",
-                  "Memoria proof selection rejected unrelated clippy-driver in a shared Homebrew installation. Added mixed directory, shadow, alias drift and child execution regressions for #2645. Full checks pending governed validation."
+                  "src/decapod/core/governed_transition.rs",
+                  "src/decapod/core/evidence_recovery.rs",
+                  "tests/recovery_freshness.rs"
                 ],
                 "proof_refs": [
-                  "whitespace",
-                  "specs_refresh"
+                  "git diff --check"
                 ],
                 "scope": [
                   "root"
@@ -1627,14 +1661,15 @@
                 "validation_findings": []
               },
               {
-                "action": "validation",
-                "command": "git merge --no-commit --no-ff origin/master",
+                "action": "trajectory.record",
                 "custody_event_id": "event:5",
                 "observations": [
-                  "CI run 50899913152 rejected stale merge base following #2644. Integrated accepted master 3a06d58c4, retained both semantic changes and refreshed specs. No execution evidence reused."
+                  "src/decapod/lib.rs",
+                  "tests/infer_precision.rs"
                 ],
                 "proof_refs": [
-                  "initial_context"
+                  "infer init baseline excluded release.yml",
+                  "validation base moved to 6eddac8c8"
                 ],
                 "scope": [
                   "root"
@@ -1643,16 +1678,11 @@
                 "validation_findings": []
               },
               {
-                "action": "validation",
-                "command": "decapod validate",
+                "action": "trajectory.record",
                 "custody_event_id": "event:6",
-                "observations": [
-                  "tests/consumer_readiness.rs",
-                  "docs/agent/repository-readiness.md",
-                  "Provider discovery for 588d4da27 reported workflow filename resolution mismatch/inactive. Required docs.yml was disabled manually between pushes. Added a regression for successful child removal of a measured link and clarified the protected directive boundary."
-                ],
+                "observations": [],
                 "proof_refs": [
-                  "github_workflow_discovery"
+                  "project-check refreshed 0.198.1 projections before markdown timeout"
                 ],
                 "scope": [
                   "root"
@@ -1661,15 +1691,16 @@
                 "validation_findings": []
               },
               {
-                "action": "validation",
-                "command": "decapod validate",
+                "action": "trajectory.record",
+                "command": "cargo test --locked --test obligations_compaction_and_cross_repo_2631_2579_2619 --test recovery_freshness -- --nocapture",
                 "custody_event_id": "event:7",
                 "observations": [
-                  "src/decapod/core/validation_runtime/repository_host.rs",
-                  "Rust library job 157138880276 rejected the test closure with E0502. Specify the borrowed RepositoryExecution argument so consecutive searches have independent lifetimes."
+                  "src/decapod/core/obligation_ledger.rs",
+                  "tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs"
                 ],
                 "proof_refs": [
-                  "library_compile"
+                  "five focused tests",
+                  "recovery JSON size and nine expected open IDs across five modes"
                 ],
                 "scope": [
                   "root"
@@ -1678,14 +1709,14 @@
                 "validation_findings": []
               },
               {
-                "action": "validation",
-                "command": "git merge --no-commit --no-ff origin/master",
+                "action": "trajectory.record",
                 "custody_event_id": "event:8",
                 "observations": [
-                  "CI run 50911034173 passed on aa4d880fd. Full validation blocked on disabled docs.yml. Integrated release #2640 at 06c2889d6 and refreshed specs. Fresh proof required."
+                  ".config/build/decapod.BUILD.bzl",
+                  ".config/build/decapod.BUILD.bzl"
                 ],
                 "proof_refs": [
-                  "previous_source_ci"
+                  "GitHub jobs 157076414107 and 157134193855 consumer_readiness 300.1s timeout"
                 ],
                 "scope": [
                   "root"
@@ -1694,21 +1725,13 @@
                 "validation_findings": []
               },
               {
-                "action": "validation",
-                "command": "git diff --cached --check",
+                "action": "trajectory.record",
                 "custody_event_id": "event:9",
                 "observations": [
-                  ".github/workflows/docs.yml",
-                  "assets/tools/source_ci_profile.rs",
-                  "src/decapod/core/readiness_profile.rs",
-                  "src/decapod/core/readiness_profile/tests.rs",
-                  "tests/fixtures/docs_build_only_2653.yml",
-                  "docs/agent/config-schema.md",
-                  "Unified portal returned HTTP 200. Site run 50857356663 succeeded. Product workflow 283154374 disabled_manually. Staged exact build-only digest for #2653 with catalog and negative tests. Current docs workflow unchanged. Fresh full validation required."
+                  "src/decapod/core/readiness_profile.rs"
                 ],
                 "proof_refs": [
-                  "whitespace",
-                  "portal_http"
+                  "decapod validate 9c90c43 requires independently reviewed provider inventory despite all five green source runs"
                 ],
                 "scope": [
                   "root"
@@ -1717,15 +1740,14 @@
                 "validation_findings": []
               },
               {
-                "action": "validation",
-                "command": "decapod govern project-check --refresh-specs",
+                "action": "trajectory.record",
                 "custody_event_id": "event:10",
                 "observations": [
-                  "Verified v0.198.2 tag tree matches accepted master and release artifact from Actions 50925093196 matches the provider checksum. Project-check refreshed Dockerfile and manifest then timed out at Markdown roundtrip. Full validation pending."
+                  "Cargo.toml"
                 ],
                 "proof_refs": [
-                  "release_projection_refresh",
-                  "project_check"
+                  "0.198.2 focused recovery, paginated obligations and infer precision regressions 16/16",
+                  "host project-check regenerated release projections during merge, container required for project suite"
                 ],
                 "scope": [
                   "root"
@@ -1734,119 +1756,19 @@
                 "validation_findings": []
               },
               {
-                "action": "validation",
-                "command": "git diff --check",
+                "action": "trajectory.record",
                 "custody_event_id": "event:11",
                 "observations": [
-                  "Separate docs ownership confirmed. Preserved the proposal at 902e55edf on #2653 and restored the #2645-only scope. No change to live workflow, controller workflow admission or publishing settings. Full proof still requires docs.yml."
+                  "Cargo.toml"
                 ],
                 "proof_refs": [
-                  "scope_review"
+                  "0.198.3 recovery, obligations and infer precision tests 16/16",
+                  "host project-check refreshed projections with merge pending and container prerequisite unavailable"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 11,
-                "validation_findings": []
-              },
-              {
-                "action": "validation",
-                "command": "git diff --check",
-                "custody_event_id": "event:12",
-                "observations": [
-                  "src/decapod/core/validation_runtime/repository_host.rs",
-                  "Added in-place declared tool mutation and excluded sibling control. The push of aace91780 preceded docs workflow activation and had no docs build. Use fresh validation for this exact candidate. Public documentation follow-up tracked in DecapodLabs/decapodlabs.github.io#303."
-                ],
-                "proof_refs": [
-                  "whitespace"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 12,
-                "validation_findings": []
-              },
-              {
-                "action": "validation",
-                "command": "git merge --no-commit --no-ff origin/master",
-                "custody_event_id": "event:13",
-                "observations": [
-                  "CI 50937182044 attempt 3 passed at e20e52689 but provider discovery blocked full readiness. Integrated accepted docs workflow transition #2663 at 9d3003d3b, preserving both sets of specs. Revalidate the merged candidate independently."
-                ],
-                "proof_refs": [
-                  "previous_source_ci"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 13,
-                "validation_findings": []
-              },
-              {
-                "action": "validation",
-                "command": "decapod govern plan review-spec",
-                "custody_event_id": "event:14",
-                "observations": [
-                  "CI job 157386024917 observed different merge-base diff identity after #2663 with matching code and spec hashes. Re-reviewed all four specs against committed merge a77153286 and accepted 9d3003d3b."
-                ],
-                "proof_refs": [
-                  "merged_spec_review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 14,
-                "validation_findings": []
-              },
-              {
-                "action": "validation",
-                "command": "git diff --check",
-                "custody_event_id": "event:15",
-                "observations": [
-                  "Integrated release #2664 at 52be33146. Session updater acquired the released 0.198.3 controller from crates.io in an isolated prefix. Archive checksum and release tag source revision verified. Regenerated managed projections."
-                ],
-                "proof_refs": [
-                  "whitespace"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 15,
-                "validation_findings": []
-              },
-              {
-                "action": "validation",
-                "command": "git diff --check",
-                "custody_event_id": "event:16",
-                "observations": [
-                  "Re-reviewed committed release projections and #2645 source against the new accepted target following merge. The earlier stale diff fingerprint was resolved by reviewing the completed merge."
-                ],
-                "proof_refs": [
-                  "whitespace"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 16,
-                "validation_findings": []
-              },
-              {
-                "action": "validation",
-                "command": "decapod rpc --op agent.init",
-                "custody_event_id": "event:17",
-                "observations": [
-                  ".github/workflows/docs_sync.yml",
-                  "assets/tools/source_ci_profile.rs",
-                  ".decapod/config.toml",
-                  "Verified both 115-file inventories. Only docs_sync.yml, source_ci_profile.rs and the Cargo manifest and lock changed. All four match v0.198.3, origin/master and HEAD byte for byte. Reviewed the retained docs-build and custody steps and changed only the inventory digest in config. No obligation removed."
-                ],
-                "proof_refs": [
-                  "inventory_comparison"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 17,
                 "validation_findings": []
               }
             ]
@@ -1854,50 +1776,25 @@
         }
       },
       "declared_commands": [
-        "decapod govern plan review-spec",
-        "decapod govern project-check --refresh-specs",
-        "decapod rpc --op agent.init",
-        "decapod rpc --op specs.refresh",
-        "decapod validate",
-        "git diff --cached --check",
-        "git diff --check",
-        "git merge --no-commit --no-ff origin/master"
+        "cargo test --locked --test obligations_compaction_and_cross_repo_2631_2579_2619 --test recovery_freshness -- --nocapture"
       ],
       "destination": "pull request",
-      "evidence": [
-        "Added in-place declared tool mutation and excluded sibling control. The push of aace91780 preceded docs workflow activation and had no docs build. Use fresh validation for this exact candidate. Public documentation follow-up tracked in DecapodLabs/decapodlabs.github.io#303.",
-        "CI 50937182044 attempt 3 passed at e20e52689 but provider discovery blocked full readiness. Integrated accepted docs workflow transition #2663 at 9d3003d3b, preserving both sets of specs. Revalidate the merged candidate independently.",
-        "CI job 157386024917 observed different merge-base diff identity after #2663 with matching code and spec hashes. Re-reviewed all four specs against committed merge a77153286 and accepted 9d3003d3b.",
-        "CI run 50899913152 rejected stale merge base following #2644. Integrated accepted master 3a06d58c4, retained both semantic changes and refreshed specs. No execution evidence reused.",
-        "CI run 50911034173 passed on aa4d880fd. Full validation blocked on disabled docs.yml. Integrated release #2640 at 06c2889d6 and refreshed specs. Fresh proof required.",
-        "Integrated release #2664 at 52be33146. Session updater acquired the released 0.198.3 controller from crates.io in an isolated prefix. Archive checksum and release tag source revision verified. Regenerated managed projections.",
-        "Memoria proof selection rejected unrelated clippy-driver in a shared Homebrew installation. Added mixed directory, shadow, alias drift and child execution regressions for #2645. Full checks pending governed validation.",
-        "Provider discovery for 588d4da27 reported workflow filename resolution mismatch/inactive. Required docs.yml was disabled manually between pushes. Added a regression for successful child removal of a measured link and clarified the protected directive boundary.",
-        "Re-reviewed committed release projections and #2645 source against the new accepted target following merge. The earlier stale diff fingerprint was resolved by reviewing the completed merge.",
-        "Rust library job 157138880276 rejected the test closure with E0502. Specify the borrowed RepositoryExecution argument so consecutive searches have independent lifetimes.",
-        "Separate docs ownership confirmed. Preserved the proposal at 902e55edf on #2653 and restored the #2645-only scope. No change to live workflow, controller workflow admission or publishing settings. Full proof still requires docs.yml.",
-        "Unified portal returned HTTP 200. Site run 50857356663 succeeded. Product workflow 283154374 disabled_manually. Staged exact build-only digest for #2653 with catalog and negative tests. Current docs workflow unchanged. Fresh full validation required.",
-        "Verified both 115-file inventories. Only docs_sync.yml, source_ci_profile.rs and the Cargo manifest and lock changed. All four match v0.198.3, origin/master and HEAD byte for byte. Reviewed the retained docs-build and custody steps and changed only the inventory digest in config. No obligation removed.",
-        "Verified v0.198.2 tag tree matches accepted master and release artifact from Actions 50925093196 matches the provider checksum. Project-check refreshed Dockerfile and manifest then timed out at Markdown roundtrip. Full validation pending."
-      ],
+      "evidence": [],
       "inspected_files": [
-        ".github/workflows/docs.yml",
-        ".github/workflows/docs_sync.yml",
-        "AGENTS.md",
-        "assets/tools/source_ci_profile.rs",
-        "src/decapod/core/repository_profile.rs"
-      ],
-      "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
-      "modified_files": [
-        ".decapod/config.toml",
-        "docs/agent/config-schema.md",
-        "docs/agent/repository-readiness.md",
-        "src/decapod/core/native_proof.rs",
+        ".config/build/decapod.BUILD.bzl",
+        "Cargo.toml",
+        "src/decapod/core/evidence_recovery.rs",
+        "src/decapod/core/governed_transition.rs",
+        "src/decapod/core/obligation_ledger.rs",
         "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "src/decapod/core/validation_runtime/repository_host.rs",
-        "tests/consumer_readiness.rs",
-        "tests/fixtures/docs_build_only_2653.yml"
+        "src/decapod/lib.rs",
+        "tests/recovery_freshness.rs"
+      ],
+      "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
+      "modified_files": [
+        ".config/build/decapod.BUILD.bzl",
+        "tests/infer_precision.rs",
+        "tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1905,10 +1802,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAD6MP3JHE9RVT0QK52SGHJG",
+      "run_id": "branch_01MACRR5C8XSJYEWMWWDZZYTKV",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01mad67ezj01wkpp",
+      "task_id": "cicd_01macmgpcn1tr5ae",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
