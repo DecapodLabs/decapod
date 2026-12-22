@@ -1486,6 +1486,59 @@ fn repinned_local_policy_removal_execution_and_coverage_changes_fail_before_sele
     }
 }
 
+#[cfg(unix)]
+#[test]
+fn native_check_can_spawn_measured_helper_from_a_shared_installation() {
+    use std::os::unix::fs::symlink;
+    let mut fixture = Fixture::new();
+    let bin = tempfile::tempdir().unwrap();
+    let execution = fixture
+        .proof
+        .repository_contract
+        .as_mut()
+        .unwrap()
+        .executions
+        .get_mut("inspect-second")
+        .unwrap();
+    symlink(&execution.program, bin.path().join("helper")).unwrap();
+    symlink("/bin/sh", bin.path().join("unrelated")).unwrap();
+    execution
+        .environment
+        .insert("PATH".into(), bin.path().to_string_lossy().into_owned());
+    let check = fixture
+        .proof
+        .commands
+        .iter_mut()
+        .find(|check| check.name == "inspect-second")
+        .unwrap();
+    check.args[4].push_str(
+        r#"
+import os, shutil, subprocess
+assert os.listdir(os.environ["PATH"]) == ["helper"]
+assert shutil.which("unrelated") is None
+assert subprocess.check_output(["helper", "-I", "-S", "-B", "-c", "print(42)"]).strip() == b"42"
+if os.path.exists("remove-helper.txt"):
+    os.unlink(os.path.join(os.environ["PATH"], "helper"))
+"#,
+    );
+    fixture.review_commands();
+    fixture.save_config();
+    fixture.commit("review helper lookup in shared directory");
+    git(&fixture.options.root, &["push", "origin", "HEAD:main"]);
+    git(&fixture.options.root, &["fetch", "origin", "main"]);
+    let report = fixture.validate(&mut fixture.host());
+    assert!(report.ready && report.proof_ready, "{report:?}");
+
+    // Even a process exiting successfully cannot leave a damaged projection.
+    fs::write(fixture.options.root.join("remove-helper.txt"), "remove").unwrap();
+    fixture.commit("exercise post-execution lookup integrity");
+    let mut host = fixture.host();
+    let changed = fixture.validate(&mut host);
+    assert_eq!(host.execution_attempts, 1);
+    assert!(!changed.ready && !changed.proof_ready, "{changed:?}");
+    assert!(bin.path().join("helper").exists());
+}
+
 #[test]
 fn accepted_local_contract_executes_current_checks_and_never_reuses_an_old_source_pass() {
     let fixture = Fixture::new();

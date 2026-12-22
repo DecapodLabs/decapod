@@ -5,6 +5,10 @@
 - **Private-only sidecar & cloud credential separation (`src/decapod/core/backend.rs`, `src/decapod/core/state_backend.rs`, `src/decapod/core/dactyl.rs`, `src/decapod/core/sidecar_state.rs`)**: `[repo] backend = "state"` rejects cloud URI/bearer credentials fail-closed (`StorageContext::resolve`, `dactyl.rs`), forbids nesting `<repo>.decapod` inside the product repository, enforces `private_only = true` remote provisioning and `receive.fsckObjects = true` / `receive.unpackLimit = 1` on local bare remotes.
 - **Inventoried `changelog_reader` egress & non-authorizing version check (`src/decapod/lib.rs`, `src/decapod/core/assets.rs`, `src/decapod/core/docs_cli.rs`, `docs/trust-and-egress-inventory.md`)**: `decapod docs changelog --check-update` keeps `docs_cli.rs` free of outbound sinks, reuses the inventoried `crates_version_check` HTTPS sink in `lib.rs` with offline-safe fallback, and preserves the mandatory `"never authorizes a toolchain change"` invariant in all generated agent entrypoints.
 
+## Measured tool lookup in shared installations (#2645)
+
+Reject conflicting shadows of measured names in either order. Recheck the source mapping and declared symlinks, measure tool bytes and reject persistent changes to scratch links. This limits ordinary PATH lookup only. It grants no sandbox guarantee, new tool authority or permission to edit owner guidance.
+
 ## Host-Toolchain Path Refresh Anti-Substitution & Non-Weakening Boundaries (#2633)
 
 - **Fail-closed refresh invariants (`src/decapod/core/repository_profile.rs::host_toolchain_file_refresh_allowed`, `host_toolchain_environment_refresh_allowed`, `trusted_toolchain_install_family_with_extra`)**:
@@ -2034,7 +2038,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `142f0e6d3d71704506590035ce5942192fdfa23e21bf856c9bb32b2440d9f30a`
+- Repository signal fingerprint: `cac363bf2729862da5d2262d7a0d2994892442d0514afbdef23f63e62e11c5d4`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (370 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

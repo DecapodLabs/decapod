@@ -1,3 +1,7 @@
+## Measured tool lookup in shared installations (#2645)
+
+Declare the executable and every required helper in the accepted platform contract. A shared search path can include a missing foreign platform program directory. Missing selected tools, other missing directories and broken links remain errors. Owned links expire with the proof scratch directory.
+
 # Operations
 
 ## Operating `[repo] backend = "state"`, Pre-Cutover Migration & Embedded `changelog_reader` (#2648, #2650, #2652, #2660)
@@ -757,7 +761,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `142f0e6d3d71704506590035ce5942192fdfa23e21bf856c9bb32b2440d9f30a`
+- Repository signal fingerprint: `cac363bf2729862da5d2262d7a0d2994892442d0514afbdef23f63e62e11c5d4`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (370 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

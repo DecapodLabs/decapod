@@ -1769,6 +1769,11 @@
       "id": "chk-bind-all-four-spec-reviews-01983-v2",
       "summary": "Bind all four canonical spec reviews (ARCHITECTURE, INTERFACES, SECURITY, OPERATIONS) and final CI fix verification evidence",
       "input_digest": "sha256:b25f72107c143f8cde84a2007a4c7f349cb949df67d33f25c6b6e2b2fb6f6d7a"
+    },
+    {
+      "id": "chk-merge-origin-master-pr2666",
+      "summary": "Merge origin/master (a99d38b42, PR #2666 measured tool lookup) preserving all authored living specs and refreshed v0.198.3 projections",
+      "input_digest": "sha256:3ae2a3bc58ede6ca4e5b6a703d0435b0a79dd7bd4db5320f8533338f6702f73b"
     }
   ],
   "intents": {

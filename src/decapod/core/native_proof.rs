@@ -72,6 +72,12 @@ pub enum ReviewedCapabilities {
 pub enum Value {
     Literal(String),
     ScratchPath(String),
+    /// The reviewed lookup names and canonical targets are part of the
+    /// invocation digest. The ephemeral scratch location is not.
+    MeasuredPath {
+        directories: String,
+        links: BTreeMap<String, PathBuf>,
+    },
 }
 
 /// Another direct command in the same reviewed check. It shares only the owned
@@ -1033,15 +1039,35 @@ fn validate_invocation(
                     "recursive validation/publication or malformed argument",
                 ));
             }
+            Value::MeasuredPath { links, .. }
+                if argument_index.is_some()
+                    || invocation.capabilities
+                        != ReviewedCapabilities::RepositoryDeclaredLocalCheck
+                    || !invocation.following.is_empty()
+                    || links.len() > 4096
+                    || links.iter().any(|(name, target)| {
+                        name.contains('\0')
+                            || Path::new(name).file_name() != Some(std::ffi::OsStr::new(name))
+                            || !target.is_absolute()
+                            || (target != &invocation.program
+                                && !invocation
+                                    .toolchain_files
+                                    .values()
+                                    .any(|file| file == target))
+                    }) =>
+            {
+                return Err(invalid("invalid measured repository PATH"));
+            }
             Value::ScratchPath(path) if !relative(Path::new(path), false) => {
                 return Err(invalid("invalid scratch path"));
             }
             _ => {}
         }
     }
-    for key in invocation.environment.keys() {
+    for (key, value) in &invocation.environment {
         let upper = key.to_ascii_uppercase();
         if key.is_empty()
+            || (key != "PATH" && matches!(value, Value::MeasuredPath { .. }))
             || key.contains(['=', '\0'])
             || ["TMPDIR", "TMP", "TEMP", "DECAPOD_NATIVE_PROOF_ACTIVE"].contains(&key.as_str())
             || ["TOKEN", "PASSWORD", "SECRET", "CREDENTIAL"]
@@ -1063,7 +1089,51 @@ fn expand(value: &Value, scratch: &Path) -> std::ffi::OsString {
     match value {
         Value::Literal(v) => v.into(),
         Value::ScratchPath(v) => scratch.join(v).into_os_string(),
+        Value::MeasuredPath { .. } => scratch.join("measured-bin").into_os_string(),
     }
+}
+
+fn prepare_measured_path(invocation: &Invocation, scratch: &Path) -> io::Result<()> {
+    if let Some(Value::MeasuredPath { links, .. }) = invocation.environment.get("PATH") {
+        #[cfg(unix)]
+        {
+            let bin = scratch.join("measured-bin");
+            fs::create_dir(&bin)?;
+            for (name, target) in links {
+                std::os::unix::fs::symlink(target, bin.join(name))?;
+            }
+        }
+        #[cfg(not(unix))]
+        {
+            let _ = (links, scratch);
+            return Err(invalid("measured PATH requires Unix symlinks"));
+        }
+    }
+    Ok(())
+}
+
+fn verify_measured_path(invocation: &Invocation, scratch: &Path) -> io::Result<()> {
+    let Some(Value::MeasuredPath { links, .. }) = invocation.environment.get("PATH") else {
+        return Ok(());
+    };
+    let bin = scratch.join("measured-bin");
+    if !fs::symlink_metadata(&bin)?.is_dir() {
+        return Err(invalid("measured PATH directory replaced"));
+    }
+    let mut count = 0;
+    for entry in fs::read_dir(bin)? {
+        let entry = entry?;
+        let name = entry.file_name();
+        let target = fs::read_link(entry.path())?;
+        if name.to_str().and_then(|key| links.get(key)) != Some(&target) {
+            return Err(invalid("measured PATH link changed"));
+        }
+        count += 1;
+    }
+    if count != links.len() {
+        return Err(invalid("measured PATH link missing"));
+    }
+    Ok(())
 }
 
 fn execute_commands(
@@ -1492,6 +1562,8 @@ pub(crate) fn run_native_controlled(
             // The repository host reserves HOME for this owned directory;
             // ambient HOME is not inherited. This is not an OS sandbox.
             fs::create_dir(scratch.path().join("home"))?;
+            prepare_measured_path(invocation, scratch.path())?;
+            verify_measured_path(invocation, scratch.path())?;
         }
         let execution_id = format!(
             "native:{}:{}",
@@ -1511,7 +1583,11 @@ pub(crate) fn run_native_controlled(
             remaining_output,
             &actual_tool_digest,
             &mut process_check,
-        );
+        )
+        .and_then(|capture| {
+            verify_measured_path(invocation, scratch.path())?;
+            Ok(capture)
+        });
         let (captured, steps, execution_error) = match captured {
             Ok(capture) => capture,
             Err(error) => {

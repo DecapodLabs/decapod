@@ -524,6 +524,7 @@ pub(crate) fn installed_file(raw_path: &str, root: &Path) -> io::Result<PathBuf>
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct ResolvedDeclaredPath {
     canonical_path: String,
+    projection: Option<BTreeMap<String, PathBuf>>,
     verified_symlinks: BTreeMap<PathBuf, PathBuf>,
 }
 
@@ -533,18 +534,26 @@ fn declared_path(
     root: &Path,
     budget: &RuntimeBudget<'_>,
 ) -> io::Result<ResolvedDeclaredPath> {
-    let Some(path) = path else {
+    inspect_path(path, installed, root, budget, false)
+}
+
+/// Literal search paths must still contain only reviewed tools. During selection
+/// we may instead freeze a name-to-object map and never expose the original PATH.
+fn inspect_path(
+    path: Option<&String>,
+    installed: &BTreeSet<PathBuf>,
+    root: &Path,
+    budget: &RuntimeBudget<'_>,
+    allow_projection: bool,
+) -> io::Result<ResolvedDeclaredPath> {
+    let Some(path) = path.filter(|p| !p.is_empty()) else {
         return Ok(ResolvedDeclaredPath {
             canonical_path: String::new(),
+            projection: None,
             verified_symlinks: BTreeMap::new(),
         });
     };
-    if path.is_empty() {
-        return Ok(ResolvedDeclaredPath {
-            canonical_path: String::new(),
-            verified_symlinks: BTreeMap::new(),
-        });
-    }
+    let mut excluded = BTreeSet::new();
     let canonical_root = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
     let mut entries_left = 4096_usize;
     let mut canonical_dirs = Vec::new();
@@ -623,7 +632,7 @@ fn declared_path(
             let entry = entry?;
             let entry_path = entry.path();
             let file_type = entry.file_type()?;
-            if file_type.is_symlink() {
+            let target = if file_type.is_symlink() {
                 let target = fs::canonicalize(&entry_path).map_err(|error| {
                     let reason = if error.kind() == io::ErrorKind::NotFound {
                         "symlink_target_missing"
@@ -666,57 +675,62 @@ fn declared_path(
                         target.display()
                     )));
                 }
-                if !installed.contains(&target) {
-                    return Err(invalid(format!(
-                        "repository PATH entry {:?} -> {:?} rejected (reason=unmeasured_executable): repository PATH exposes an executable outside the declared toolchain; use a dedicated reviewed tool directory",
-                        entry_path.display(),
-                        target.display()
-                    )));
-                }
-                if let Some(existing) = seen_executables.get(&entry.file_name())
-                    && existing != &target
-                {
-                    return Err(invalid(format!(
-                        "repository PATH entry {:?} -> {:?} rejected (reason=ambiguous_shadowed_executable): shadows earlier executable {:?}",
-                        entry_path.display(),
-                        target.display(),
-                        existing.display()
-                    )));
-                }
-                seen_executables.insert(entry.file_name(), target.clone());
-                verified_symlinks.insert(entry_path, target);
-                continue;
-            }
-            let metadata = fs::symlink_metadata(&entry_path)?;
-            if !metadata.is_file() {
-                continue;
-            }
-            #[cfg(unix)]
-            {
-                use std::os::unix::fs::PermissionsExt;
-                if metadata.permissions().mode() & 0o111 == 0 {
+                target
+            } else {
+                let metadata = fs::symlink_metadata(&entry_path)?;
+                if !metadata.is_file() {
                     continue;
                 }
-            }
-            let canonical_entry = fs::canonicalize(&entry_path)?;
-            if !installed.contains(&canonical_entry) {
+                #[cfg(unix)]
+                {
+                    use std::os::unix::fs::PermissionsExt;
+                    if metadata.permissions().mode() & 0o111 == 0 {
+                        continue;
+                    }
+                }
+                fs::canonicalize(&entry_path)?
+            };
+            let name = entry.file_name();
+            let measured = installed.contains(&target);
+            if !measured && (!allow_projection || !cfg!(unix)) {
                 return Err(invalid(format!(
                     "repository PATH entry {:?} rejected (reason=unmeasured_executable): repository PATH exposes an executable outside the declared toolchain; use a dedicated reviewed tool directory",
                     entry_path.display()
                 )));
             }
-            if let Some(existing) = seen_executables.get(&entry.file_name())
-                && existing != &canonical_entry
+            // Never skip over a shadow to reach a differently resolved tool.
+            if (measured && excluded.contains(&name))
+                || seen_executables
+                    .get(&name)
+                    .is_some_and(|prior| prior != &target)
             {
                 return Err(invalid(format!(
-                    "repository PATH entry {:?} rejected (reason=ambiguous_shadowed_executable): shadows earlier executable {:?}",
-                    entry_path.display(),
-                    existing.display()
+                    "repository PATH entry {:?} rejected (reason=ambiguous_shadowed_executable)",
+                    entry_path.display()
                 )));
             }
-            seen_executables.insert(entry.file_name(), canonical_entry);
+            if !measured {
+                excluded.insert(name);
+                continue;
+            }
+            if file_type.is_symlink() {
+                verified_symlinks.insert(entry_path, target.clone());
+            }
+            seen_executables.insert(name, target);
         }
     }
+    let projection = if excluded.is_empty() {
+        None
+    } else {
+        let mut links = BTreeMap::new();
+        for (name, target) in seen_executables {
+            let name = name
+                .into_string()
+                .map_err(|_| invalid("non-UTF8 measured tool name"))?;
+            links.insert(name, target);
+        }
+        Some(links)
+    };
     let joined = std::env::join_paths(&canonical_dirs)
         .map_err(|error| invalid(format!("failed to join canonical repository PATH: {error}")))?;
     let canonical_path = joined
@@ -724,6 +738,7 @@ fn declared_path(
         .map_err(|_| invalid("canonical repository PATH is not valid UTF-8"))?;
     Ok(ResolvedDeclaredPath {
         canonical_path,
+        projection,
         verified_symlinks,
     })
 }
@@ -742,6 +757,16 @@ fn verify_invocation_path(
     match invocation.environment.get("PATH") {
         Some(native_proof::Value::Literal(path)) => {
             declared_path(Some(path), &installed, root, budget)?;
+            Ok(())
+        }
+        Some(native_proof::Value::MeasuredPath { directories, links }) => {
+            let current = inspect_path(Some(directories), &installed, root, budget, true)?;
+            if current.projection.as_ref() != Some(links) || &current.canonical_path != directories
+            {
+                return Err(invalid(
+                    "REPOSITORY_PROOF_SEAL_MISMATCH: measured PATH changed",
+                ));
+            }
             Ok(())
         }
         _ => Err(invalid(
@@ -813,7 +838,38 @@ fn command_invocation_for_platform(
         .cloned()
         .chain(std::iter::once(program.clone()))
         .collect();
-    let resolved_path = declared_path(resolved_env.get("PATH"), &installed, root, budget)?;
+    // Older cross-platform contracts may include another platform's missing
+    // program directory in their shared PATH. Only omit that exact directory.
+    let mut search = resolved_env.get("PATH").cloned();
+    if let Some(path) = search.as_ref().filter(|p| !p.is_empty()) {
+        if std::env::split_paths(path).any(|dir| dir.as_os_str().is_empty()) {
+            return Err(invalid(
+                "repository PATH rejected (reason=empty_path_entry)",
+            ));
+        }
+        let key = repository_profile::platform_key(platform);
+        let dirs = std::env::split_paths(path).filter(|dir| {
+            let foreign = execution.platforms.iter().any(|(name, other)| {
+                repository_profile::is_valid_platform_key(name)
+                    && Some(name.as_str()) != key
+                    && Path::new(&other.program).parent() == Some(dir.as_path())
+            });
+            !(foreign
+                && dir.is_absolute()
+                && !dir
+                    .components()
+                    .any(|c| c == std::path::Component::ParentDir)
+                && Path::new(declared_program).parent() != Some(dir.as_path())
+                && fs::symlink_metadata(dir).is_err_and(|e| e.kind() == io::ErrorKind::NotFound))
+        });
+        search = Some(
+            std::env::join_paths(dirs)
+                .map_err(|_| invalid("invalid PATH"))?
+                .into_string()
+                .map_err(|_| invalid("non-UTF8 PATH"))?,
+        );
+    }
+    let resolved_path = inspect_path(search.as_ref(), &installed, root, budget, true)?;
     verified_symlinks.extend(resolved_path.verified_symlinks);
     if resolved_env.contains_key("HOME") {
         return Err(invalid(
@@ -834,7 +890,13 @@ fn command_invocation_for_platform(
     // redirect PATH resolution after verification.
     environment.insert(
         "PATH".into(),
-        native_proof::Value::Literal(resolved_path.canonical_path),
+        match resolved_path.projection {
+            Some(links) => native_proof::Value::MeasuredPath {
+                directories: resolved_path.canonical_path,
+                links,
+            },
+            None => native_proof::Value::Literal(resolved_path.canonical_path),
+        },
     );
     Ok((
         Invocation {
@@ -1196,6 +1258,124 @@ mod tests {
             .environment
             .insert("HOME".into(), "/home/user".into());
         assert!(command_invocation(&command, &execution, &source, &budget).is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn mixed_path_excludes_siblings_and_rechecks_names_without_skipping_shadows() {
+        use native_proof::NativePlatform::MacosAarch64;
+        use std::os::unix::fs::{PermissionsExt, symlink};
+        let storage = tempfile::tempdir().unwrap();
+        let root = storage.path().canonicalize().unwrap();
+        let bin = root.join("bin");
+        let shadow = root.join("shadow");
+        let source = root.join("source");
+        for dir in [&bin, &shadow, &source] {
+            fs::create_dir(dir).unwrap();
+        }
+        let cargo = bin.join("cargo");
+        let rustc = bin.join("rustc");
+        let sibling = bin.join("clippy-driver");
+        for tool in [&cargo, &rustc, &sibling] {
+            fs::write(tool, b"fixture executable").unwrap();
+            fs::set_permissions(tool, fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        let alias = bin.join("compiler");
+        symlink(&rustc, &alias).unwrap();
+        let foreign = root.join("intel/bin");
+        let selected = repository_profile::PlatformExecution {
+            program: cargo.to_string_lossy().into_owned(),
+            toolchain_files: BTreeMap::from([(
+                "rustc".into(),
+                rustc.to_string_lossy().into_owned(),
+            )]),
+            environment: BTreeMap::new(),
+        };
+        let other = repository_profile::PlatformExecution {
+            program: foreign.join("cargo").to_string_lossy().into_owned(),
+            ..selected.clone()
+        };
+        let mut execution = repository_profile::RepositoryExecution {
+            program: String::new(),
+            toolchain_files: BTreeMap::new(),
+            platforms: BTreeMap::from([
+                ("macos-aarch64".into(), selected),
+                ("macos-x86_64".into(), other),
+            ]),
+            environment: BTreeMap::from([(
+                "PATH".into(),
+                format!("{}:{}", bin.display(), foreign.display()),
+            )]),
+            directory: ".".into(),
+            timeout_seconds: 5,
+        };
+        let command = ProofDef {
+            name: "inspect-source".into(),
+            command: "cargo".into(),
+            args: vec![],
+            description: String::new(),
+            required: true,
+        };
+        let cancel = Cancellation::default();
+        let budget = RuntimeBudget {
+            deadline: Instant::now() + Duration::from_secs(5),
+            cancel: &cancel,
+            max_output_bytes: 1024,
+            bytes_left: 1024,
+        };
+        let select = |exec: &repository_profile::RepositoryExecution| {
+            command_invocation_for_platform(&command, exec, &source, &budget, MacosAarch64)
+        };
+        let (invocation, _) = select(&execution).unwrap();
+        assert_eq!(
+            invocation.environment["PATH"],
+            native_proof::Value::MeasuredPath {
+                directories: bin.to_string_lossy().into_owned(),
+                links: BTreeMap::from([
+                    ("cargo".into(), cargo),
+                    ("rustc".into(), rustc.clone()),
+                    ("compiler".into(), rustc.clone())
+                ]),
+            }
+        );
+        verify_invocation_path(&invocation, &source, &budget).unwrap();
+        // Changing an excluded sibling must not affect the measured toolchain.
+        // Replacing a declared helper in place must invalidate its proof even
+        // though the name-to-target mapping has not changed.
+        let digest = || {
+            native_proof::toolchain_digest_bounded(&invocation, Duration::from_secs(5), &cancel)
+                .unwrap()
+        };
+        let original = digest();
+        fs::write(&sibling, b"updated sibling").unwrap();
+        assert_eq!(digest(), original);
+        fs::write(&rustc, b"updated compiler").unwrap();
+        assert_ne!(digest(), original);
+        verify_invocation_path(&invocation, &source, &budget).unwrap();
+        fs::remove_file(&alias).unwrap();
+        symlink(&sibling, &alias).unwrap();
+        assert!(verify_invocation_path(&invocation, &source, &budget).is_err());
+        symlink(&sibling, shadow.join("rustc")).unwrap();
+        for (first, second) in [(&bin, &shadow), (&shadow, &bin)] {
+            execution.environment.insert(
+                "PATH".into(),
+                format!("{}:{}", first.display(), second.display()),
+            );
+            assert!(
+                select(&execution)
+                    .unwrap_err()
+                    .to_string()
+                    .contains("ambiguous_shadowed_executable")
+            );
+        }
+        execution.environment.insert(
+            "PATH".into(),
+            root.join("missing").to_string_lossy().into_owned(),
+        );
+        assert!(select(&execution).is_err());
+        execution.environment.clear();
+        fs::remove_file(rustc).unwrap();
+        assert!(select(&execution).is_err());
     }
 
     #[cfg(unix)]
