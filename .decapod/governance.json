@@ -1484,6 +1484,11 @@
       "id": "chk-backend-route-state",
       "summary": "Add BackendRoute::State resolving sibling <parent>/<repo>.decapod and Plane 4 witnesses.db while rejecting cloud URIs and bearer tokens.",
       "input_digest": "sha256:7de3c4fbd1f8f7306191a2c6d4d95afa7ca0708ba6a41c47d7b8116fffad11f4"
+    },
+    {
+      "id": "chk-state-backend-repo-mapping",
+      "summary": "Add StateBackendKind serde aliases and bidirectional mapping to canonical [repo].backend (local | darkmatter | state).",
+      "input_digest": "sha256:bce2ac40509e7162a862dea88385220d0e8645e7b31e4ab8d9d3b35622010cc1"
     }
   ],
   "intents": {

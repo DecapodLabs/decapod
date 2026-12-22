@@ -40,15 +40,18 @@ pub const DEFAULT_STATE_SYNC_INTERVAL_SECS: u64 = 30;
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, clap::ValueEnum)]
 #[serde(rename_all = "snake_case")]
 pub enum StateBackendKind {
-    /// Git-native sibling state repo (`<repo>.decapod`) powered by `memoria-core`.
-    #[clap(name = "sidecar")]
+    /// Git-native sibling state repo (`<repo>.decapod`) powered by `memoria-core` (`[repo] backend = "state"`).
+    #[serde(alias = "state")]
+    #[clap(name = "sidecar", alias = "state")]
     Sidecar,
-    /// First-class legacy local SQLite datastore (`.decapod/data/decapod.db`).
+    /// First-class legacy local SQLite datastore (`.decapod/data/decapod.db`, `[repo] backend = "local"`).
     #[default]
-    #[clap(name = "sqlite")]
+    #[serde(alias = "local")]
+    #[clap(name = "sqlite", alias = "local")]
     Sqlite,
-    /// Commercial hosted state backend (Darkmatter / Propodus / Dactyl).
-    #[clap(name = "cloud")]
+    /// Commercial hosted state backend (Darkmatter / Propodus / Dactyl, `[repo] backend = "darkmatter"`).
+    #[serde(alias = "darkmatter")]
+    #[clap(name = "cloud", alias = "darkmatter")]
     Cloud,
 }
 
@@ -58,6 +61,24 @@ impl StateBackendKind {
             Self::Sidecar => "sidecar",
             Self::Sqlite => "sqlite",
             Self::Cloud => "cloud",
+        }
+    }
+
+    /// Map canonical `[repo].backend` (`local` | `darkmatter` | `state`) into `StateBackendKind`.
+    pub const fn from_repo_backend(backend: crate::cli::BackendType) -> Self {
+        match backend {
+            crate::cli::BackendType::Local => Self::Sqlite,
+            crate::cli::BackendType::Cloud => Self::Cloud,
+            crate::cli::BackendType::State => Self::Sidecar,
+        }
+    }
+
+    /// Map `StateBackendKind` back into canonical `[repo].backend`.
+    pub const fn to_repo_backend(self) -> crate::cli::BackendType {
+        match self {
+            Self::Sqlite => crate::cli::BackendType::Local,
+            Self::Cloud => crate::cli::BackendType::Cloud,
+            Self::Sidecar => crate::cli::BackendType::State,
         }
     }
 }
