@@ -300,11 +300,11 @@ pub const CHECKS: &[Check] = &[
         )
     },
     Check {
-        workflow: "docs.yml",
+        workflow: "docs_sync.yml",
         skipped_for_release_only: false,
         ..check!(
             "docs-build",
-            "build",
+            "docs-build",
             &["bash", "mdbook", "mdbook:0.4.40", "python3"]
         )
     },
@@ -1397,7 +1397,7 @@ pub fn inventory_with_consumer_proof(
     }
     add("constitution-sync.yml", "validate-constitution", None, true);
     add("decapod-validate.yml", "validate", None, true);
-    add("docs.yml", "build", None, true);
+    add("docs_sync.yml", "docs-build", None, true);
     add("docs_sync.yml", "sync-docs", None, docs_sync_changed(paths));
     result
 }

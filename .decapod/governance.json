@@ -1280,6 +1280,11 @@
       "id": "code-github-workflows-docs_sync-yml",
       "summary": "Apply #2653/#2654 update to .github/workflows/docs_sync.yml.",
       "input_digest": "sha256:c0fc8f19ef331151c5ebdd74fb9223e5a3e3a178f1f0581686a82fd0b63235e1"
+    },
+    {
+      "id": "code-assets-tools-source_ci_profile-rs",
+      "summary": "Apply #2653/#2654 update to assets/tools/source_ci_profile.rs.",
+      "input_digest": "sha256:951fcf53dccfa7b675cae046dbf9f5c9ac818294e35f68630e4bf2ad80fd32c5"
     }
   ],
   "intents": {
