@@ -16,6 +16,10 @@
 - **Source discovery bound alignment (`src/decapod/core/init_reconciliation/mod.rs`)**:
   - Aligns `init_reconciliation::MAX_FILE_BYTES` (4 MiB) and `MAX_TOTAL_BYTES` (16 MiB) with `source_policy::regular_source_hash` so Bazel `MODULE.bazel.lock` (>1 MiB with `crate_universe` graphs) remains discoverable without weakening per-file bounds.
 
+## Recovery after interruption and policy changes
+
+The durable transition record owns the last confirmed phase. A replacement host cannot infer application from silence. `tests/recovery_freshness.rs` exercises serialized handoff, replay against a shared operation log and independent checks over temporary Git commits. This fixture does not establish exactly-once execution across independent stores.
+
 ## Measured tool lookup in shared installations (#2645)
 
 The repository host resolves installed tools and inspects each declared directory within its existing entry budget. For mixed Unix installations it seals the measured names and canonical targets into the invocation. The native runner materializes links inside owned scratch and checks their membership before and after the process.
@@ -2945,8 +2949,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cac363bf2729862da5d2262d7a0d2994892442d0514afbdef23f63e62e11c5d4`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (370 files)
+- Repository signal fingerprint: `85a2e481289a7bd1f685e218365e1ffd34a16a317568f36a6c6495ed251ab8e5`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (371 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

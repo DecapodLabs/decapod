@@ -1789,6 +1789,11 @@
       "id": "chk-bind-spec-reviews-final-post-pr2666",
       "summary": "Re-bind all four canonical spec reviews after regenerating docs/agent/config-schema.md",
       "input_digest": "sha256:b06ab19d04e7f43b085b791bd66bcb62e7f48e85868e7ba921fd7cae9454b728"
+    },
+    {
+      "id": "chk-merge-origin-master-pr2659",
+      "summary": "Merge origin/master (50337ca22, PR #2659 recovery freshness) preserving all authored living specs and v0.198.3 projections",
+      "input_digest": "sha256:64320c2a6b38196ce11220160e427a545c3f0ec1dbb3956632d51cc2a8ff0f24"
     }
   ],
   "intents": {
