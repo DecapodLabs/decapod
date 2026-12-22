@@ -1455,6 +1455,11 @@
       "id": "bind-spec-reviews-v01982",
       "summary": "Re-bind canonical spec reviews after v0.198.2 projection refresh (#2653, #2654).",
       "input_digest": "sha256:071f343163724edcd47983cada77123a8c34cd56ec003f54dc059f3a71732d57"
+    },
+    {
+      "id": "df01982-decapod-managed-Dockerfile-decapod",
+      "summary": "Align .decapod/managed/Dockerfile.decapod to Decapod v0.198.2 (#2653, #2654).",
+      "input_digest": "sha256:783666ba155f7081967b6b264b0de1501ea7732d41fce13d80bbe5054ee783a0"
     }
   ],
   "intents": {
