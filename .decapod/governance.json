@@ -1719,6 +1719,11 @@
       "id": "chk-refresh-codex-md-01983-v2",
       "summary": "Refresh CODEX.md to v0.198.3 canonical template preserving version-detection invariant and changelog_reader",
       "input_digest": "sha256:7610370c77a536cea954c4a0cfdb39e95e9851425666d8b5b57e311ec6ba156e"
+    },
+    {
+      "id": "chk-refresh-spec-architecture-01983-v2",
+      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/ARCHITECTURE.md after invariant and policy fixes",
+      "input_digest": "sha256:3952f954fcd522458348f88ecd4e1f5807f1ff877ec794af02abf56e93a45b8c"
     }
   ],
   "intents": {
