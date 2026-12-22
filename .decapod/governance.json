@@ -1889,6 +1889,11 @@
       "id": "chk-merge-origin-master-pr2669",
       "summary": "Merge origin/master (e48780d5c, PR #2669 clean-clone continuity docs/tests) preserving all authored living specs and v0.199.0 projections",
       "input_digest": "sha256:0d919634d778f16c3fda791e1f93e8195d229eaf8ae8a301b435c89145fd701c"
+    },
+    {
+      "id": "chk-bind-spec-reviews-post-pr2669",
+      "summary": "Re-bind all four canonical spec reviews after syncing origin/master (#2669)",
+      "input_digest": "sha256:996f1bc399d7b9ef9bbe4c46fdca272290abe47042b4fc5869a03c8ef256ecec"
     }
   ],
   "intents": {
@@ -1930,33 +1935,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Confirmed ARCHITECTURE.md remains current after v0.199.0 release alignment.",
-          "reviewed_code_fingerprint": "4727217d189000a1e15e9ef497eb796fea4696aaf0d8edcfb87ffb70fd073051",
-          "reviewed_diff_fingerprint": "5798f60cd3bc3fb74748bf186d6c42122a7a00677b7518e7e74fa9c23cee78a2",
-          "spec_material_hash": "75dc64c8005bb5dbd09500456cba1abf29b52f941838750637342e7458979530"
+          "reason": "Confirmed ARCHITECTURE.md merges PR #2669 continuity specs and additive v0.x [repo] backend = state + changelog_reader accurately.",
+          "reviewed_code_fingerprint": "d4346f7e46431f691abdd7adbe365e271e48fe6a476929df4216ca027151939e",
+          "reviewed_diff_fingerprint": "8cb6bc2fe541aa176bc83cb49dbc871495137a09213baec27aff3d90c727ef76",
+          "spec_material_hash": "1d3d47e5bce166ab8062eb338b08a711210927089da49bb3c0146e7fa63b9dc2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Confirmed INTERFACES.md remains current after v0.199.0 release alignment.",
-          "reviewed_code_fingerprint": "4727217d189000a1e15e9ef497eb796fea4696aaf0d8edcfb87ffb70fd073051",
-          "reviewed_diff_fingerprint": "5798f60cd3bc3fb74748bf186d6c42122a7a00677b7518e7e74fa9c23cee78a2",
-          "spec_material_hash": "123db2afd2645e7fc6e597ce29ff8e9090fd5c7eabd52856b889df44c71e5a89"
+          "reason": "Confirmed INTERFACES.md merges PR #2669 continuity specs and [repo] backend = state + decapod docs changelog contracts accurately.",
+          "reviewed_code_fingerprint": "d4346f7e46431f691abdd7adbe365e271e48fe6a476929df4216ca027151939e",
+          "reviewed_diff_fingerprint": "8cb6bc2fe541aa176bc83cb49dbc871495137a09213baec27aff3d90c727ef76",
+          "spec_material_hash": "7d49bcc1c552a86d2d3c51546c263254c4dfe11e2f0796beb26cacf597dccde4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Confirmed OPERATIONS.md remains current after v0.199.0 release alignment.",
-          "reviewed_code_fingerprint": "4727217d189000a1e15e9ef497eb796fea4696aaf0d8edcfb87ffb70fd073051",
-          "reviewed_diff_fingerprint": "5798f60cd3bc3fb74748bf186d6c42122a7a00677b7518e7e74fa9c23cee78a2",
+          "reason": "Confirmed OPERATIONS.md merges PR #2669 continuity operations and [repo] backend = state / migrate / changelog_reader operations accurately.",
+          "reviewed_code_fingerprint": "d4346f7e46431f691abdd7adbe365e271e48fe6a476929df4216ca027151939e",
+          "reviewed_diff_fingerprint": "8cb6bc2fe541aa176bc83cb49dbc871495137a09213baec27aff3d90c727ef76",
           "spec_material_hash": "93659871ceea9eaf7ca4a86939102b8de8f527257abf71e5e42052d1ef45f7d9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Confirmed SECURITY.md remains current after v0.199.0 release alignment.",
-          "reviewed_code_fingerprint": "4727217d189000a1e15e9ef497eb796fea4696aaf0d8edcfb87ffb70fd073051",
-          "reviewed_diff_fingerprint": "5798f60cd3bc3fb74748bf186d6c42122a7a00677b7518e7e74fa9c23cee78a2",
+          "reason": "Confirmed SECURITY.md merges PR #2669 boundaries and Plane 4 witnesses.db / broker / state / changelog_reader boundaries accurately.",
+          "reviewed_code_fingerprint": "d4346f7e46431f691abdd7adbe365e271e48fe6a476929df4216ca027151939e",
+          "reviewed_diff_fingerprint": "8cb6bc2fe541aa176bc83cb49dbc871495137a09213baec27aff3d90c727ef76",
           "spec_material_hash": "36f6698589fcb642bcd683e9ac4cd81ff81b8a6ba7cd5c1a41b1116245747255"
         }
       ],
@@ -1968,7 +1973,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797938202Z"
+      "updated_at": "1797967364Z"
     },
     "trajectory": {
       "active_boundaries": [
