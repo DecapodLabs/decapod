@@ -1459,6 +1459,11 @@
       "id": "chk-witness-store-pk-keyset-migration",
       "summary": "Use O(N) primary-key keyset pagination (request_id > cursor) and batched BEGIN IMMEDIATE transactions in HostWitnessStore::migrate_from_legacy_db for WITHOUT ROWID compatibility.",
       "input_digest": "sha256:01df1ddcef6cf02901ec02d7585074d54a0923b5049bacb8d718b16a6653d423"
+    },
+    {
+      "id": "chk-sidecar-batch-reader-local-flock",
+      "summary": "Reuse single GitBatchReader across frontier+leases (1.6-1.9x faster list_active), add single-commit add_tasks_batch, enable receive.unpackLimit=1 + fsckObjects, and add daemonless flock guard for local filesystem bare remotes.",
+      "input_digest": "sha256:73c5392b6661a531ccf5683dc309bc842f67424deb0c80600c1862d1270319ac"
     }
   ],
   "intents": {

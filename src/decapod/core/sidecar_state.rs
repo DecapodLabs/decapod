@@ -33,6 +33,7 @@ use crate::core::state_backend::{
     FrontierTodoStore, GovernanceAuditRecord, KnowledgePlaneStore, LeaseAuthority, LeaseReceipt,
     PolicyApprovalRecord, PolicyGrantStore, ResolvedStateRepoTarget, TaskCompletionReceipt,
 };
+use fs2::FileExt;
 use memoria_core::{
     DatagramPlane, Metadata, NodeKind, RecordId, Sensitivity,
     codec::sha256_hex,
@@ -199,6 +200,24 @@ impl SidecarStateRepo {
             // Allow non-fast-forward atomic CAS updates on custom `refs/decapod/*` namespaces
             // (used for lease/resource CAS transitions) while leaving standard branches untouched.
             let _ = git_in_dir(state_repo_path, &["config", "gc.auto", "0"], &[]);
+            // Keep received pushes as immutable packfiles (`objects/pack/pack-*.{pack,idx}`)
+            // rather than unpacking loose objects into racing `objects/XX/` fan-out directories
+            // when dozens of concurrent agents push to a shared local bare state repo.
+            let _ = git_in_dir(
+                state_repo_path,
+                &["config", "receive.unpackLimit", "1"],
+                &[],
+            );
+            let _ = git_in_dir(
+                state_repo_path,
+                &["config", "receive.fsckObjects", "true"],
+                &[],
+            );
+            let _ = git_in_dir(
+                state_repo_path,
+                &["config", "transfer.fsckObjects", "true"],
+                &[],
+            );
         }
 
         let repo = Self {
@@ -404,6 +423,7 @@ impl SidecarStateRepo {
         if refspecs.is_empty() {
             return Ok(());
         }
+        let _remote_guard = acquire_local_remote_lock(&self.repo_root, remote, true)?;
         let mut args: Vec<&str> = vec!["push", "--atomic", remote.as_str()];
         for spec in &refspecs {
             args.push(spec.as_str());
@@ -417,6 +437,7 @@ impl SidecarStateRepo {
         let Some(ref remote) = self.remote else {
             return Ok(());
         };
+        let _remote_guard = acquire_local_remote_lock(&self.repo_root, remote, false)?;
         // Prune deleted remote lease/resource refs locally so completed tasks vanish immediately.
         let _ = git_in_dir(
             &self.repo_root,
@@ -441,6 +462,7 @@ impl SidecarStateRepo {
         let Some(ref remote) = self.remote else {
             return Ok(());
         };
+        let _remote_guard = acquire_local_remote_lock(&self.repo_root, remote, false)?;
         fetch_targeted_refs(
             &self.repo_root,
             remote,
@@ -455,6 +477,7 @@ impl SidecarStateRepo {
         let Some(ref remote) = self.remote else {
             return Ok(0);
         };
+        let _remote_guard = acquire_local_remote_lock(&self.repo_root, remote, true)?;
         let wref = writer_ref_name(REF_WRITERS_PREFIX, &sanitize_ref_segment(writer_id))
             .map_err(DecapodError::ValidationError)?;
         push_writer_ref_with_retry(&self.repo_root, remote, &wref, 5)
@@ -731,6 +754,15 @@ impl SidecarStateRepo {
     // ------------------------------------------------------------------------
 
     fn load_frontier_raw(&self) -> Result<ActiveFrontierState, DecapodError> {
+        let mut reader =
+            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
+        self.load_frontier_raw_with_reader(&mut reader)
+    }
+
+    fn load_frontier_raw_with_reader(
+        &self,
+        reader: &mut GitBatchReader,
+    ) -> Result<ActiveFrontierState, DecapodError> {
         let Some(oid) = resolve_ref_opt(&self.repo_root, REF_FRONTIER_ACTIVE)
             .map_err(DecapodError::ValidationError)?
         else {
@@ -741,8 +773,6 @@ impl SidecarStateRepo {
                 archived_task_count: 0,
             });
         };
-        let mut reader =
-            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
         let Some(bytes) = reader
             .read_blob(&oid, "frontier/active.json")
             .map_err(DecapodError::ValidationError)?
@@ -757,6 +787,50 @@ impl SidecarStateRepo {
         serde_json::from_slice(&bytes).map_err(|e| {
             DecapodError::ValidationError(format!("corrupt frontier/active.json: {e}"))
         })
+    }
+
+    /// Insert a batch of active frontier tasks in ONE atomic frontier CAS commit
+    /// (skips task IDs already present in active or completed sets for idempotent resume).
+    pub fn add_tasks_batch(&self, tasks: Vec<FrontierTask>) -> Result<usize, DecapodError> {
+        if tasks.is_empty() {
+            return Ok(0);
+        }
+        self.mutate_frontier_cas(
+            &format!("todo.add_batch ({} tasks)", tasks.len()),
+            |frontier| {
+                let mut inserted = 0usize;
+                for mut task in tasks.clone() {
+                    if task.id.trim().is_empty() || task.title.trim().is_empty() {
+                        continue;
+                    }
+                    if frontier.tasks.contains_key(&task.id)
+                        || frontier.completed_ids.contains(&task.id)
+                    {
+                        continue;
+                    }
+                    task.depends_on.retain(|d| d != &task.id);
+                    task.revision = task.revision.max(1);
+                    frontier.tasks.insert(task.id.clone(), task);
+                    inserted += 1;
+                }
+                // Populate reverse `blocks` edges across the active frontier.
+                let dep_edges: Vec<(String, Vec<String>)> = frontier
+                    .tasks
+                    .values()
+                    .map(|t| (t.id.clone(), t.depends_on.clone()))
+                    .collect();
+                for (tid, deps) in dep_edges {
+                    for dep in deps {
+                        if let Some(dep_task) = frontier.tasks.get_mut(&dep)
+                            && !dep_task.blocks.contains(&tid)
+                        {
+                            dep_task.blocks.push(tid.clone());
+                        }
+                    }
+                }
+                Ok(inserted)
+            },
+        )
     }
 
     fn load_all_live_leases(
@@ -780,13 +854,21 @@ impl SidecarStateRepo {
         &self,
         ref_name: &str,
     ) -> Result<Option<(String, LeaseRefState)>, DecapodError> {
+        let mut reader =
+            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
+        self.read_lease_ref_with_reader(&mut reader, ref_name)
+    }
+
+    fn read_lease_ref_with_reader(
+        &self,
+        reader: &mut GitBatchReader,
+        ref_name: &str,
+    ) -> Result<Option<(String, LeaseRefState)>, DecapodError> {
         let Some(oid) =
             resolve_ref_opt(&self.repo_root, ref_name).map_err(DecapodError::ValidationError)?
         else {
             return Ok(None);
         };
-        let mut reader =
-            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
         let Some(bytes) = reader
             .read_blob(&oid, "lease.json")
             .map_err(DecapodError::ValidationError)?
@@ -885,6 +967,7 @@ impl SidecarStateRepo {
     /// Execute multi-ref CAS atomically against remote (when configured) OR locally.
     fn execute_multi_ref_cas(&self, ops: &[RefCasOp]) -> Result<LeaseAuthority, DecapodError> {
         if let Some(ref remote) = self.remote {
+            let _remote_guard = acquire_local_remote_lock(&self.repo_root, remote, true)?;
             atomic_push_refs_cas(&self.repo_root, remote, ops).map_err(|e| {
                 if is_remote_unreachable_error(&e) {
                     DecapodError::ValidationError(format!("REMOTE_UNREACHABLE: {e}"))
@@ -1051,9 +1134,9 @@ impl FrontierTodoStore for SidecarStateRepo {
     /// O(|active_tasks| + |active_leases|) live frontier listing — NEVER scans
     /// archived Glacier history!
     fn list_active(&self) -> Result<Vec<FrontierTask>, DecapodError> {
-        let mut frontier = self.load_frontier_raw()?;
         let mut reader =
             GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
+        let mut frontier = self.load_frontier_raw_with_reader(&mut reader)?;
         let leases = self.load_all_live_leases(&mut reader)?;
         for (task_id, task) in frontier.tasks.iter_mut() {
             if let Some((_, lease)) = leases.get(task_id) {
@@ -1072,12 +1155,14 @@ impl FrontierTodoStore for SidecarStateRepo {
     }
 
     fn get_task(&self, task_id: &str) -> Result<Option<FrontierTask>, DecapodError> {
-        let frontier = self.load_frontier_raw()?;
+        let mut reader =
+            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
+        let frontier = self.load_frontier_raw_with_reader(&mut reader)?;
         let Some(mut task) = frontier.tasks.get(task_id).cloned() else {
             return Ok(None);
         };
         let lease_ref = task_lease_ref(task_id);
-        if let Some((_, lease)) = self.read_lease_ref(&lease_ref)? {
+        if let Some((_, lease)) = self.read_lease_ref_with_reader(&mut reader, &lease_ref)? {
             task.assigned_to = Some(lease.agent_id);
             task.lease_generation = lease.lease_generation;
             task.lease_expires_at = Some(lease.lease_expires_at);
@@ -2080,6 +2165,50 @@ fn detect_origin_remote(repo_root: &Path) -> Option<String> {
     } else {
         None
     }
+}
+
+/// Acquire a kernel-managed `flock` on local filesystem bare remotes around `git push`
+/// (`exclusive = true`) and `git fetch` (`exclusive = false`) so uncoordinated local
+/// `git receive-pack` processes cannot race on `objects/incoming-*` migration or packfile
+/// visibility on APFS/POSIX. Returns `Ok(None)` immediately for network remotes
+/// (`https://`, `http://`, `ssh://`, `git@`) where the hosting server coordinates ingestion,
+/// or when a local remote directory is missing/unreachable (letting Git report offline error).
+fn acquire_local_remote_lock(
+    repo_root: &Path,
+    remote: &str,
+    exclusive: bool,
+) -> Result<Option<fs::File>, DecapodError> {
+    let Ok(out) = git_in_dir(repo_root, &["remote", "get-url", remote], &[]) else {
+        return Ok(None);
+    };
+    let url = String::from_utf8_lossy(&out).trim().to_string();
+    if url.is_empty()
+        || url.starts_with("https://")
+        || url.starts_with("http://")
+        || url.starts_with("ssh://")
+        || url.starts_with("git@")
+    {
+        return Ok(None);
+    }
+    let raw_path = url.strip_prefix("file://").unwrap_or(&url);
+    let remote_dir = PathBuf::from(raw_path);
+    if !remote_dir.is_dir() {
+        return Ok(None);
+    }
+    let lock_path = remote_dir.join(".decapod-receive.lock");
+    let file = fs::OpenOptions::new()
+        .create(true)
+        .read(true)
+        .write(true)
+        .truncate(false)
+        .open(&lock_path)
+        .map_err(DecapodError::IoError)?;
+    if exclusive {
+        file.lock_exclusive().map_err(DecapodError::IoError)?;
+    } else {
+        file.lock_shared().map_err(DecapodError::IoError)?;
+    }
+    Ok(Some(file))
 }
 
 fn is_remote_unreachable_error(err: &str) -> bool {
