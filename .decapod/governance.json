@@ -1439,6 +1439,11 @@
       "id": "chk-bazel-lock-memoria-core",
       "summary": "Refresh MODULE.bazel.lock via bazelisk mod deps to bind memoria-core v0.2.0 and pass cargo_inputs_policy.",
       "input_digest": "sha256:762442608b7262275c5695a6f069afd14976daead5313d047ed6234efaa970e5"
+    },
+    {
+      "id": "chk-init-reconcile-max-file-bytes",
+      "summary": "Align init_reconciliation::MAX_FILE_BYTES (4 MiB) and MAX_TOTAL_BYTES (16 MiB) with source_policy::regular_source_hash so Bazel MODULE.bazel.lock (>1 MiB) stays discoverable.",
+      "input_digest": "sha256:7f62506b293ae01f1e960d21305390af6fad16b5d99dfa24d2d4e7189a814105"
     }
   ],
   "intents": {
