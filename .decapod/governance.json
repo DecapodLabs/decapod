@@ -1879,6 +1879,11 @@
       "id": "chk-refresh-manifest-01990",
       "summary": "Refresh .decapod/managed/.manifest.json for v0.199.0 entrypoints, Dockerfile, and living specs",
       "input_digest": "sha256:90e5d3da31b20ddc7a36f9834ef02b18f05332a81c52b8cb379b9c18547a8b58"
+    },
+    {
+      "id": "chk-bind-spec-reviews-01990",
+      "summary": "Re-bind all four canonical spec reviews after v0.199.0 release alignment",
+      "input_digest": "sha256:39b6cc662a8a24f16337be6a0533a747c9405e9d28e5e2c45c3bd4508dcd7c7e"
     }
   ],
   "intents": {
@@ -1920,33 +1925,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Confirmed ARCHITECTURE.md merges PR #2659 recovery freshness and additive v0.x [repo] backend = state + changelog_reader accurately.",
-          "reviewed_code_fingerprint": "85a2e481289a7bd1f685e218365e1ffd34a16a317568f36a6c6495ed251ab8e5",
-          "reviewed_diff_fingerprint": "7759d1884e74bd7cb8f98d645ca4b53114d0066de275a52af32caeaeffe144b2",
+          "reason": "Confirmed ARCHITECTURE.md remains current after v0.199.0 release alignment.",
+          "reviewed_code_fingerprint": "4727217d189000a1e15e9ef497eb796fea4696aaf0d8edcfb87ffb70fd073051",
+          "reviewed_diff_fingerprint": "5798f60cd3bc3fb74748bf186d6c42122a7a00677b7518e7e74fa9c23cee78a2",
           "spec_material_hash": "75dc64c8005bb5dbd09500456cba1abf29b52f941838750637342e7458979530"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Confirmed INTERFACES.md merges PR #2659 recovery interfaces and [repo] backend = state + decapod docs changelog contracts accurately.",
-          "reviewed_code_fingerprint": "85a2e481289a7bd1f685e218365e1ffd34a16a317568f36a6c6495ed251ab8e5",
-          "reviewed_diff_fingerprint": "7759d1884e74bd7cb8f98d645ca4b53114d0066de275a52af32caeaeffe144b2",
+          "reason": "Confirmed INTERFACES.md remains current after v0.199.0 release alignment.",
+          "reviewed_code_fingerprint": "4727217d189000a1e15e9ef497eb796fea4696aaf0d8edcfb87ffb70fd073051",
+          "reviewed_diff_fingerprint": "5798f60cd3bc3fb74748bf186d6c42122a7a00677b7518e7e74fa9c23cee78a2",
           "spec_material_hash": "123db2afd2645e7fc6e597ce29ff8e9090fd5c7eabd52856b889df44c71e5a89"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Confirmed OPERATIONS.md merges PR #2659 recovery operations and [repo] backend = state / migrate / changelog_reader operations accurately.",
-          "reviewed_code_fingerprint": "85a2e481289a7bd1f685e218365e1ffd34a16a317568f36a6c6495ed251ab8e5",
-          "reviewed_diff_fingerprint": "7759d1884e74bd7cb8f98d645ca4b53114d0066de275a52af32caeaeffe144b2",
+          "reason": "Confirmed OPERATIONS.md remains current after v0.199.0 release alignment.",
+          "reviewed_code_fingerprint": "4727217d189000a1e15e9ef497eb796fea4696aaf0d8edcfb87ffb70fd073051",
+          "reviewed_diff_fingerprint": "5798f60cd3bc3fb74748bf186d6c42122a7a00677b7518e7e74fa9c23cee78a2",
           "spec_material_hash": "93659871ceea9eaf7ca4a86939102b8de8f527257abf71e5e42052d1ef45f7d9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Confirmed SECURITY.md merges PR #2659 recovery boundaries and Plane 4 witnesses.db / broker / state / changelog_reader boundaries accurately.",
-          "reviewed_code_fingerprint": "85a2e481289a7bd1f685e218365e1ffd34a16a317568f36a6c6495ed251ab8e5",
-          "reviewed_diff_fingerprint": "7759d1884e74bd7cb8f98d645ca4b53114d0066de275a52af32caeaeffe144b2",
+          "reason": "Confirmed SECURITY.md remains current after v0.199.0 release alignment.",
+          "reviewed_code_fingerprint": "4727217d189000a1e15e9ef497eb796fea4696aaf0d8edcfb87ffb70fd073051",
+          "reviewed_diff_fingerprint": "5798f60cd3bc3fb74748bf186d6c42122a7a00677b7518e7e74fa9c23cee78a2",
           "spec_material_hash": "36f6698589fcb642bcd683e9ac4cd81ff81b8a6ba7cd5c1a41b1116245747255"
         }
       ],
@@ -1958,7 +1963,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797935512Z"
+      "updated_at": "1797938202Z"
     },
     "trajectory": {
       "active_boundaries": [
