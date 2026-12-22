@@ -1569,6 +1569,11 @@
       "id": "chk-docs-command-contracts-state-changelog",
       "summary": "Regenerate docs/agent/command-contracts.md via decapod docs build for decapod state and decapod docs changelog.",
       "input_digest": "sha256:490f218c539bc2d91322cc92beaaeb725257c061b0407d4565c45f16446c95ad"
+    },
+    {
+      "id": "chk-docs-config-schema-state-backend",
+      "summary": "Regenerate docs/agent/config-schema.md via decapod docs build for [repo] backend = state and [state] topology.",
+      "input_digest": "sha256:74a3e9a3aefad0196ca7b0649569ad3c0edeb7013668b92e1fbff5cbea07f8bd"
     }
   ],
   "intents": {
