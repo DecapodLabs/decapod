@@ -1579,6 +1579,11 @@
       "id": "chk-specs-arch-state-changelog",
       "summary": "Update ARCHITECTURE.md for v0.x [repo] backend = state peer, embedded changelog_reader, and live 838.49 MiB benchmark telemetry",
       "input_digest": "sha256:01dfdc780538deb7646bb3ff684dda097b9c7e67b26f5a24ae9d008ba14c6ef4"
+    },
+    {
+      "id": "chk-specs-interfaces-state-changelog",
+      "summary": "Update INTERFACES.md for [repo] backend = state CLI/config contracts, BackendRoute::State, and decapod docs changelog --check-update",
+      "input_digest": "sha256:f75c26bcf309dfa52b4966604a8e29a2a17f99f85e22b998780d2f9e94913a5a"
     }
   ],
   "intents": {
