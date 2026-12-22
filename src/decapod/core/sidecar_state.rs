@@ -1,0 +1,2168 @@
+//! `<repo>.decapod` Git-native sidecar state, knowledge & orchestration engine
+//! (`DecapodLabs/decapod#2647`, `#2649`, `#2652`, `#2660`).
+//!
+//! Powered directly by the pure-Rust `memoria-core` v0.2.0 crate (`GlacierV2Record`,
+//! `DatagramPlane`, `RecordId`, `GitBatchReader`, `atomic_push_refs_cas`,
+//! `atomic_update_refs_local`, `commit_files_to_writer_ref`).
+//!
+//! ## Three-Role Ref Layout inside `<parent>/<repo>.decapod`
+//! - `refs/decapod/meta/manifest` — State repository identity & format contract.
+//! - **Plane 2 — Knowledge Plane (Disjoint Per-Agent Writer Refs, zero contention):**
+//!   - `refs/decapod/writers/<writer-id>` — Glacier v2 `DatagramPlane::AdvisoryMemory`
+//!     segments (`note-data/active/writers/<writer>/<id>.seg`) + SHA-256 verified
+//!     content-addressed overflow blobs (`note-data/aux/<xx>/<sha>.blob`).
+//!   - Shared seamlessly by both coding agents and external non-coding Memoria agents
+//!     with zero write access to the project codebase repository.
+//! - **Plane 2 — Governance Dataset (Immutable Glacier `ControlPlane` Audit Archive):**
+//!   - `refs/decapod/governance/<stream>` — Immutable `DatagramPlane::ControlPlane`
+//!     audit, completion, and proof records + optional sealed `MMBA0002` Glacier archives.
+//! - **Plane 3 — Orchestration Plane (Hot Frontier + Atomic Multi-Ref CAS Leases):**
+//!   - `refs/decapod/frontier/active` — Small O(|active|) frontier of open/in-progress/blocked
+//!     tasks + dependency DAG + completed-task ID set.
+//!   - `refs/decapod/leases/<task-id>` — Per-task exclusive CAS lease ref.
+//!   - `refs/decapod/resources/<sha256>` — Per-resource exclusive CAS lock ref.
+//!   - `refs/decapod/provisional/leases/<task-id>` — Local-only offline provisional claims
+//!     (never forged as remote authoritative; requires explicit reconciliation).
+//!   - `refs/decapod/policy/grants` — Plane 3 policy approval grants.
+
+#![forbid(unsafe_code)]
+
+use crate::core::error::DecapodError;
+use crate::core::state_backend::{
+    AdvisoryKnowledgeHit, AdvisoryKnowledgeInput, AuditDatasetLog, AuthorityPlane, FrontierTask,
+    FrontierTodoStore, GovernanceAuditRecord, KnowledgePlaneStore, LeaseAuthority, LeaseReceipt,
+    PolicyApprovalRecord, PolicyGrantStore, ResolvedStateRepoTarget, TaskCompletionReceipt,
+};
+use memoria_core::{
+    DatagramPlane, Metadata, NodeKind, RecordId, Sensitivity,
+    codec::sha256_hex,
+    git_transport::{
+        GitBatchReader, PartialCloneOptions, RefCasOp, atomic_push_refs_cas,
+        atomic_update_refs_local, commit_files_to_writer_ref, fetch_targeted_refs, git_in_dir,
+        is_bare_git_repository, is_git_repository, partial_clone_blobless,
+        push_writer_ref_with_retry, resolve_ref_opt, writer_ref_name,
+    },
+    scale_store::{
+        GlacierBitemporal, GlacierBitemporalStatus, GlacierV2Record, MAX_DATAGRAM_PAYLOAD_BYTES,
+        ScaleStore, decode_v2_records, encode_v2_records, normalize_words,
+    },
+};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::fs;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+
+pub const SIDECAR_SCHEMA_VERSION: &str = "decapod.sidecar-state.v1";
+pub const REF_MANIFEST: &str = "refs/decapod/meta/manifest";
+pub const REF_FRONTIER_ACTIVE: &str = "refs/decapod/frontier/active";
+pub const REF_POLICY_GRANTS: &str = "refs/decapod/policy/grants";
+pub const REF_WRITERS_PREFIX: &str = "refs/decapod/writers";
+pub const REF_LEASES_PREFIX: &str = "refs/decapod/leases";
+pub const REF_RESOURCES_PREFIX: &str = "refs/decapod/resources";
+pub const REF_PROVISIONAL_LEASES_PREFIX: &str = "refs/decapod/provisional/leases";
+pub const REF_GOVERNANCE_PREFIX: &str = "refs/decapod/governance";
+
+const MAX_FRONTIER_CAS_RETRIES: usize = 12;
+static STAGING_COMMIT_SEQ: AtomicU64 = AtomicU64::new(1);
+
+/// Manifest persisted at `refs/decapod/meta/manifest:manifest.json`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SidecarManifest {
+    pub schema_version: String,
+    pub project_repo_name: String,
+    pub state_repo_name: String,
+    pub created_at_secs: u64,
+    pub bare: bool,
+}
+
+/// Hot active frontier state persisted at `refs/decapod/frontier/active:frontier/active.json`.
+///
+/// Only non-completed tasks live in `tasks`; completed task IDs are tracked compactly in
+/// `completed_ids` (for O(1) dependency satisfaction checks) while full receipts live
+/// immutably in Glacier `ControlPlane` (`refs/decapod/governance/tasks`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ActiveFrontierState {
+    pub schema_version: String,
+    pub tasks: BTreeMap<String, FrontierTask>,
+    pub completed_ids: BTreeSet<String>,
+    pub archived_task_count: u64,
+}
+
+/// Exclusive per-task lease state persisted at `refs/decapod/leases/<task-id>:lease.json`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LeaseRefState {
+    pub schema_version: String,
+    pub task_id: String,
+    pub agent_id: String,
+    pub lease_generation: u64,
+    pub revision: u64,
+    pub lease_expires_at: u64,
+    pub acquired_at: u64,
+    pub authority: LeaseAuthority,
+    pub resource_locks: Vec<String>,
+    pub plane: AuthorityPlane,
+}
+
+/// Exclusive per-resource lock record persisted at `refs/decapod/resources/<hash>:resource.json`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ResourceLockState {
+    pub resource_key: String,
+    pub task_id: String,
+    pub agent_id: String,
+    pub lease_generation: u64,
+    pub lease_expires_at: u64,
+    pub plane: AuthorityPlane,
+}
+
+/// Result of reconciling an offline `local_provisional` claim against remote CAS.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ProvisionalReconcileReport {
+    pub promoted: Vec<LeaseReceipt>,
+    pub conflicts: Vec<ProvisionalConflict>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ProvisionalConflict {
+    pub task_id: String,
+    pub provisional_agent: String,
+    pub authoritative_holder: Option<String>,
+    pub reason: String,
+}
+
+/// Live inspection status of a `<repo>.decapod` sidecar state repository.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SidecarStatusReport {
+    pub schema_version: String,
+    pub state_repo_path: PathBuf,
+    pub is_bare: bool,
+    pub remote_name: Option<String>,
+    pub remote_url: Option<String>,
+    pub active_tasks: usize,
+    pub active_leases: usize,
+    pub provisional_leases: usize,
+    pub resource_locks: usize,
+    pub writer_refs: usize,
+    pub governance_streams: usize,
+    pub completed_tasks_tracked: usize,
+    pub archived_task_count: u64,
+    pub policy_approvals: usize,
+    pub disk_bytes: u64,
+}
+
+/// Pure-Git `<repo>.decapod` sidecar state repository powered by `memoria-core`.
+#[derive(Debug, Clone)]
+pub struct SidecarStateRepo {
+    repo_root: PathBuf,
+    remote: Option<String>,
+    allow_offline_provisional: bool,
+}
+
+impl SidecarStateRepo {
+    /// Initialize (idempotently) or open an existing `<repo>.decapod` state repository.
+    ///
+    /// Defaults to a bare Git repository (`bare = true`) so hundreds of concurrent agents
+    /// and containers operate directly on Git objects/refs with zero working-tree lock
+    /// contention; non-bare mode is also supported when a human wants a visible README.
+    pub fn init_or_open(
+        state_repo_path: &Path,
+        project_repo_name: &str,
+        bare: bool,
+    ) -> Result<Self, DecapodError> {
+        let state_repo_name = state_repo_path
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("repo.decapod")
+            .to_string();
+
+        if !is_git_repository(state_repo_path) {
+            fs::create_dir_all(state_repo_path).map_err(DecapodError::IoError)?;
+            if bare {
+                git_in_dir(state_repo_path, &["init", "--bare", "--quiet"], &[])
+                    .map_err(DecapodError::ValidationError)?;
+            } else {
+                git_in_dir(state_repo_path, &["init", "--quiet"], &[])
+                    .map_err(DecapodError::ValidationError)?;
+            }
+            let _ = git_in_dir(
+                state_repo_path,
+                &["config", "user.name", "Decapod State"],
+                &[],
+            );
+            let _ = git_in_dir(
+                state_repo_path,
+                &["config", "user.email", "state@decapod.local"],
+                &[],
+            );
+            // Allow non-fast-forward atomic CAS updates on custom `refs/decapod/*` namespaces
+            // (used for lease/resource CAS transitions) while leaving standard branches untouched.
+            let _ = git_in_dir(state_repo_path, &["config", "gc.auto", "0"], &[]);
+        }
+
+        let repo = Self {
+            repo_root: state_repo_path.to_path_buf(),
+            remote: detect_origin_remote(state_repo_path),
+            allow_offline_provisional: true,
+        };
+
+        if resolve_ref_opt(&repo.repo_root, REF_MANIFEST)
+            .map_err(DecapodError::ValidationError)?
+            .is_none()
+        {
+            let manifest = SidecarManifest {
+                schema_version: SIDECAR_SCHEMA_VERSION.to_string(),
+                project_repo_name: project_repo_name.to_string(),
+                state_repo_name,
+                created_at_secs: now_unix_secs(),
+                bare: is_bare_git_repository(&repo.repo_root),
+            };
+            let bytes = serde_json::to_vec_pretty(&manifest)
+                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+            let _ = commit_files_to_writer_ref(
+                &repo.repo_root,
+                REF_MANIFEST,
+                &[("manifest.json".to_string(), bytes)],
+                "Initialize Decapod <repo>.decapod sidecar state manifest",
+            )
+            .map_err(DecapodError::ValidationError)?;
+        }
+
+        if resolve_ref_opt(&repo.repo_root, REF_FRONTIER_ACTIVE)
+            .map_err(DecapodError::ValidationError)?
+            .is_none()
+        {
+            let frontier = ActiveFrontierState {
+                schema_version: SIDECAR_SCHEMA_VERSION.to_string(),
+                tasks: BTreeMap::new(),
+                completed_ids: BTreeSet::new(),
+                archived_task_count: 0,
+            };
+            let bytes = serde_json::to_vec(&frontier)
+                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+            let _ = commit_files_to_writer_ref(
+                &repo.repo_root,
+                REF_FRONTIER_ACTIVE,
+                &[("frontier/active.json".to_string(), bytes)],
+                "Initialize Decapod hot active task frontier",
+            )
+            .map_err(DecapodError::ValidationError)?;
+        }
+
+        Ok(repo)
+    }
+
+    /// Initialize from a `ResolvedStateRepoTarget` (honoring configured remote URL if present).
+    pub fn init_from_target(
+        target: &ResolvedStateRepoTarget,
+        bare: bool,
+    ) -> Result<Self, DecapodError> {
+        let mut repo =
+            Self::init_or_open(&target.local_state_dir, &target.project_repo_name, bare)?;
+        if let Some(ref url) = target.remote_url
+            && repo.remote.is_none()
+        {
+            let _ = git_in_dir(&repo.repo_root, &["remote", "add", "origin", url], &[]);
+            repo.remote = Some("origin".to_string());
+        }
+        Ok(repo)
+    }
+
+    /// Open an already-initialized `<repo>.decapod` repository.
+    pub fn open(state_repo_path: &Path) -> Result<Self, DecapodError> {
+        if !is_git_repository(state_repo_path) {
+            return Err(DecapodError::NotFound(format!(
+                "sidecar state repository not initialized at {}",
+                state_repo_path.display()
+            )));
+        }
+        Ok(Self {
+            repo_root: state_repo_path.to_path_buf(),
+            remote: detect_origin_remote(state_repo_path),
+            allow_offline_provisional: true,
+        })
+    }
+
+    /// Clone a remote `<repo>.decapod` repository for agent use.
+    ///
+    /// - For network remotes (`https://`, `http://`, `ssh://`, `git@`), uses
+    ///   `--filter=blob:none` blobless partial clone so sealed Glacier archives are
+    ///   fetched lazily on demand.
+    /// - For local filesystem bare remotes, uses `--no-local` (avoiding Git 2.54
+    ///   local-promisor packfile corruption under high-concurrency `receive-pack` pushes).
+    pub fn clone_partial_from_remote(
+        remote_url: &str,
+        dest: &Path,
+        bare: bool,
+    ) -> Result<Self, DecapodError> {
+        let is_network_remote = remote_url.starts_with("https://")
+            || remote_url.starts_with("http://")
+            || remote_url.starts_with("ssh://")
+            || remote_url.starts_with("git@");
+        if is_network_remote {
+            let opts = PartialCloneOptions {
+                bare,
+                no_checkout: true,
+                single_branch: None,
+            };
+            partial_clone_blobless(remote_url, dest, &opts)
+                .map_err(DecapodError::ValidationError)?;
+        } else {
+            if let Some(parent) = dest.parent() {
+                fs::create_dir_all(parent).map_err(DecapodError::IoError)?;
+            }
+            let dest_str = dest
+                .to_str()
+                .ok_or_else(|| DecapodError::ValidationError("non-UTF-8 clone path".into()))?;
+            let mut args = vec!["clone", "--no-local"];
+            if bare {
+                args.push("--bare");
+            } else {
+                args.push("--no-checkout");
+            }
+            args.push(remote_url);
+            args.push(dest_str);
+            let clone_parent = dest.parent().unwrap_or_else(|| Path::new("."));
+            git_in_dir(clone_parent, &args, &[]).map_err(DecapodError::ValidationError)?;
+        }
+        let _ = git_in_dir(dest, &["config", "user.name", "Decapod State"], &[]);
+        let _ = git_in_dir(dest, &["config", "user.email", "state@decapod.local"], &[]);
+        let _ = fetch_targeted_refs(
+            dest,
+            "origin",
+            &[
+                "+refs/decapod/meta/*:refs/decapod/meta/*",
+                "+refs/decapod/frontier/*:refs/decapod/frontier/*",
+                "+refs/decapod/leases/*:refs/decapod/leases/*",
+                "+refs/decapod/resources/*:refs/decapod/resources/*",
+                "+refs/decapod/policy/*:refs/decapod/policy/*",
+                "+refs/decapod/writers/*:refs/decapod/writers/*",
+            ],
+            is_network_remote,
+        );
+        Ok(Self {
+            repo_root: dest.to_path_buf(),
+            remote: Some("origin".to_string()),
+            allow_offline_provisional: true,
+        })
+    }
+
+    /// Attach or update the remote used for multi-agent sync and remote atomic CAS.
+    pub fn with_remote(mut self, remote_name: impl Into<String>) -> Self {
+        self.remote = Some(remote_name.into());
+        self
+    }
+
+    /// Disable remote push/fetch (strictly local single-host mode).
+    pub fn local_only(mut self) -> Self {
+        self.remote = None;
+        self
+    }
+
+    /// Control whether unreachable remote CAS falls back to explicit `LocalProvisionalOffline`.
+    pub fn with_offline_provisional(mut self, allowed: bool) -> Self {
+        self.allow_offline_provisional = allowed;
+        self
+    }
+
+    pub fn repo_root(&self) -> &Path {
+        &self.repo_root
+    }
+
+    pub fn remote_name(&self) -> Option<&str> {
+        self.remote.as_deref()
+    }
+
+    /// Attach a remote URL under `origin` (creating or updating it cleanly).
+    pub fn attach_remote_url(&mut self, url: &str) -> Result<(), DecapodError> {
+        if git_in_dir(&self.repo_root, &["remote", "get-url", "origin"], &[]).is_ok() {
+            git_in_dir(&self.repo_root, &["remote", "set-url", "origin", url], &[])
+                .map_err(DecapodError::ValidationError)?;
+        } else {
+            git_in_dir(&self.repo_root, &["remote", "add", "origin", url], &[])
+                .map_err(DecapodError::ValidationError)?;
+        }
+        self.remote = Some("origin".to_string());
+        Ok(())
+    }
+
+    /// Push initial bootstrap refs (`manifest`, `frontier`, `policy`) to remote.
+    pub fn push_bootstrap_refs(&self) -> Result<(), DecapodError> {
+        let Some(ref remote) = self.remote else {
+            return Ok(());
+        };
+        let mut refspecs = Vec::new();
+        for r in [REF_MANIFEST, REF_FRONTIER_ACTIVE, REF_POLICY_GRANTS] {
+            if resolve_ref_opt(&self.repo_root, r)
+                .map_err(DecapodError::ValidationError)?
+                .is_some()
+            {
+                refspecs.push(format!("{r}:{r}"));
+            }
+        }
+        if refspecs.is_empty() {
+            return Ok(());
+        }
+        let mut args: Vec<&str> = vec!["push", "--atomic", remote.as_str()];
+        for spec in &refspecs {
+            args.push(spec.as_str());
+        }
+        git_in_dir(&self.repo_root, &args, &[]).map_err(DecapodError::ValidationError)?;
+        Ok(())
+    }
+
+    /// Fetch latest orchestration frontier, lease, resource, and policy refs from remote.
+    pub fn fetch_control_refs(&self) -> Result<(), DecapodError> {
+        let Some(ref remote) = self.remote else {
+            return Ok(());
+        };
+        // Prune deleted remote lease/resource refs locally so completed tasks vanish immediately.
+        let _ = git_in_dir(
+            &self.repo_root,
+            &[
+                "fetch",
+                "--no-tags",
+                "--prune",
+                remote.as_str(),
+                "+refs/decapod/frontier/*:refs/decapod/frontier/*",
+                "+refs/decapod/leases/*:refs/decapod/leases/*",
+                "+refs/decapod/resources/*:refs/decapod/resources/*",
+                "+refs/decapod/policy/*:refs/decapod/policy/*",
+            ],
+            &[],
+        )
+        .map_err(DecapodError::ValidationError)?;
+        Ok(())
+    }
+
+    /// Fetch all disjoint agent/external writer refs (`refs/decapod/writers/*`) from remote.
+    pub fn fetch_writer_refs(&self) -> Result<(), DecapodError> {
+        let Some(ref remote) = self.remote else {
+            return Ok(());
+        };
+        fetch_targeted_refs(
+            &self.repo_root,
+            remote,
+            &["+refs/decapod/writers/*:refs/decapod/writers/*"],
+            false,
+        )
+        .map_err(DecapodError::ValidationError)
+    }
+
+    /// Push a single agent's disjoint writer ref to remote (zero cross-agent contention).
+    pub fn push_writer_ref(&self, writer_id: &str) -> Result<usize, DecapodError> {
+        let Some(ref remote) = self.remote else {
+            return Ok(0);
+        };
+        let wref = writer_ref_name(REF_WRITERS_PREFIX, &sanitize_ref_segment(writer_id))
+            .map_err(DecapodError::ValidationError)?;
+        push_writer_ref_with_retry(&self.repo_root, remote, &wref, 5)
+            .map_err(DecapodError::ValidationError)
+    }
+
+    /// Inspect live counts and disk usage of this `<repo>.decapod` sidecar repository.
+    pub fn status(&self) -> Result<SidecarStatusReport, DecapodError> {
+        let frontier = self.load_frontier_raw()?;
+        let leases = self.list_refs_under(REF_LEASES_PREFIX)?;
+        let provisional = self.list_refs_under(REF_PROVISIONAL_LEASES_PREFIX)?;
+        let resources = self.list_refs_under(REF_RESOURCES_PREFIX)?;
+        let writers = self.list_refs_under(REF_WRITERS_PREFIX)?;
+        let governance = self.list_refs_under(REF_GOVERNANCE_PREFIX)?;
+        let approvals = self.list_approvals()?;
+        let remote_url = self.remote.as_deref().and_then(|r| {
+            git_in_dir(&self.repo_root, &["remote", "get-url", r], &[])
+                .ok()
+                .map(|b| String::from_utf8_lossy(&b).trim().to_string())
+                .filter(|s| !s.is_empty())
+        });
+        Ok(SidecarStatusReport {
+            schema_version: SIDECAR_SCHEMA_VERSION.to_string(),
+            state_repo_path: self.repo_root.clone(),
+            is_bare: is_bare_git_repository(&self.repo_root),
+            remote_name: self.remote.clone(),
+            remote_url,
+            active_tasks: frontier.tasks.len(),
+            active_leases: leases.len(),
+            provisional_leases: provisional.len(),
+            resource_locks: resources.len(),
+            writer_refs: writers.len(),
+            governance_streams: governance.len(),
+            completed_tasks_tracked: frontier.completed_ids.len(),
+            archived_task_count: frontier.archived_task_count,
+            policy_approvals: approvals.len(),
+            disk_bytes: dir_size_bytes(&self.repo_root),
+        })
+    }
+
+    // ------------------------------------------------------------------------
+    // Plane 2: Knowledge Plane (Disjoint Per-Agent & External Memoria Writers)
+    // ------------------------------------------------------------------------
+
+    /// Capture an advisory engineering/project note onto the writer's disjoint Git ref
+    /// (`refs/decapod/writers/<writer-id>`) using `memoria-core` Glacier v2 encoding +
+    /// SHA-256 verified overflow blobs for bodies exceeding 240 bytes.
+    ///
+    /// Hard authority invariant: ALWAYS stamps `DatagramPlane::AdvisoryMemory`.
+    pub fn capture_advisory_and_sync(
+        &self,
+        input: &AdvisoryKnowledgeInput,
+        push_to_remote: bool,
+    ) -> Result<(String, String), DecapodError> {
+        let writer_slug = sanitize_ref_segment(&input.writer_id);
+        let wref = writer_ref_name(REF_WRITERS_PREFIX, &writer_slug)
+            .map_err(DecapodError::ValidationError)?;
+
+        let record_id = RecordId::generate(&writer_slug);
+        let combined = if input.title.trim().is_empty() {
+            input.body.trim().to_string()
+        } else if input.body.trim().is_empty() {
+            input.title.trim().to_string()
+        } else {
+            format!("{}: {}", input.title.trim(), input.body.trim())
+        };
+        if combined.is_empty() {
+            return Err(DecapodError::ValidationError(
+                "advisory knowledge entry must have non-empty title or body".to_string(),
+            ));
+        }
+
+        // Preserve Memoria's canonical 256-byte datagram contract: keep inline payload <= 240B
+        // and store full structured JSON envelope in SHA-256 content-addressed aux overflow blob.
+        let summary_payload = truncate_utf8(&combined, MAX_DATAGRAM_PAYLOAD_BYTES);
+        let envelope = serde_json::json!({
+            "schema_version": "decapod.advisory-knowledge.v1",
+            "plane": "advisory_memory",
+            "writer_id": input.writer_id,
+            "title": input.title,
+            "body": input.body,
+            "source": input.source,
+            "tags": input.tags,
+            "edges": input.edges,
+            "event_time_secs": input.event_time_secs,
+        });
+        let overflow_bytes = serde_json::to_vec(&envelope)
+            .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+        let overflow_sha = sha256_hex(&overflow_bytes);
+
+        let mut meta = Metadata::default();
+        meta.set(NodeKind::Note);
+        meta.set(Sensitivity::Internal);
+
+        let rec = GlacierV2Record {
+            record_id,
+            legacy_id: None,
+            plane: DatagramPlane::AdvisoryMemory,
+            metadata_bits: meta.bits(),
+            metadata_present: meta.presence(),
+            time_unix: input.event_time_secs,
+            source_id: fnv1a32(&input.source),
+            labels: input.tags.iter().map(|t| fnv1a32(t)).collect(),
+            payload: summary_payload,
+            provenance: input.source.clone(),
+            bitemporal: Some(GlacierBitemporal {
+                valid_from_unix: Some(input.event_time_secs),
+                valid_until_unix: None,
+                recorded_at_unix: now_unix_secs(),
+                status: GlacierBitemporalStatus::Active,
+                superseded_by: None,
+            }),
+            overflow_sha256: Some(overflow_sha.clone()),
+            overflow_len: overflow_bytes.len() as u64,
+            redacted: false,
+        };
+        rec.validate().map_err(DecapodError::ValidationError)?;
+
+        let seg_bytes = encode_v2_records(&[rec]);
+        let seg_rel = format!(
+            "note-data/active/writers/{}/{}.seg",
+            writer_slug,
+            record_id.to_hex()
+        );
+        let aux_rel = format!("note-data/aux/{}/{overflow_sha}.blob", &overflow_sha[..2]);
+
+        let commit_oid = commit_files_to_writer_ref(
+            &self.repo_root,
+            &wref,
+            &[(seg_rel, seg_bytes), (aux_rel, overflow_bytes)],
+            &format!(
+                "advisory: {} ({})",
+                truncate_utf8(&input.title, 60),
+                record_id.to_hex()
+            ),
+        )
+        .map_err(DecapodError::ValidationError)?;
+
+        if push_to_remote && self.remote.is_some() {
+            let _ = self.push_writer_ref(&writer_slug)?;
+        }
+
+        Ok((record_id.to_hex(), commit_oid))
+    }
+
+    /// Capture a note from an external non-coding Memoria agent (e.g. voice/chat/notes agent)
+    /// directly into `<repo>.decapod` with ZERO project codebase access.
+    pub fn capture_external_memoria_note(
+        &self,
+        external_agent_id: &str,
+        title: &str,
+        body: &str,
+        tags: &[String],
+        push_to_remote: bool,
+    ) -> Result<(String, String), DecapodError> {
+        let input = AdvisoryKnowledgeInput {
+            writer_id: format!("external-{external_agent_id}"),
+            title: title.to_string(),
+            body: body.to_string(),
+            source: format!("memoria:external:{external_agent_id}"),
+            tags: tags.to_vec(),
+            edges: Vec::new(),
+            event_time_secs: now_unix_secs(),
+        };
+        self.capture_advisory_and_sync(&input, push_to_remote)
+    }
+
+    // ------------------------------------------------------------------------
+    // Plane 2: Governance Dataset & Scale Archival (ControlPlane Only!)
+    // ------------------------------------------------------------------------
+
+    /// Enforce the hard authority wall: reject any `DatagramPlane::AdvisoryMemory` record
+    /// submitted as `ControlPlane` operational/governance evidence.
+    pub fn enforce_control_plane_record(rec: &GlacierV2Record) -> Result<(), DecapodError> {
+        if rec.plane != DatagramPlane::ControlPlane {
+            return Err(DecapodError::ValidationError(format!(
+                "AUTHORITY_WALL_VIOLATION: record {} carries plane '{:?}'; AdvisoryMemory can NEVER mutate ControlPlane state, forge leases/approvals, or discharge obligations",
+                rec.record_id, rec.plane
+            )));
+        }
+        Ok(())
+    }
+
+    /// Reject any attempt to feed an `AdvisoryMemory` record as a `ControlPlane` proof.
+    pub fn validate_control_proof_record(
+        &self,
+        source_ref: &str,
+        record_id_hex: &str,
+    ) -> Result<GlacierV2Record, DecapodError> {
+        let expected_id =
+            RecordId::from_hex(record_id_hex).map_err(DecapodError::ValidationError)?;
+        let commit = resolve_ref_opt(&self.repo_root, source_ref)
+            .map_err(DecapodError::ValidationError)?
+            .ok_or_else(|| {
+                DecapodError::NotFound(format!("control proof ref '{source_ref}' not found"))
+            })?;
+        let mut reader =
+            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
+        let raw_ls = git_in_dir(
+            &self.repo_root,
+            &["ls-tree", "-r", "--name-only", &commit, "note-data/active"],
+            &[],
+        )
+        .unwrap_or_default();
+        for path in String::from_utf8_lossy(&raw_ls)
+            .lines()
+            .filter(|p| p.ends_with(".seg"))
+        {
+            if let Some(bytes) = reader
+                .read_blob(&commit, path)
+                .map_err(DecapodError::ValidationError)?
+            {
+                for rec in decode_v2_records(&bytes).map_err(DecapodError::ValidationError)? {
+                    if rec.record_id == expected_id {
+                        Self::enforce_control_plane_record(&rec)?;
+                        return Ok(rec);
+                    }
+                }
+            }
+        }
+        Err(DecapodError::NotFound(format!(
+            "control proof record {record_id_hex} not found at {source_ref}"
+        )))
+    }
+
+    /// Bulk-seal synthetic or migrated archived `ControlPlane` records into immutable
+    /// Glacier `MMBA0002` archives under `refs/decapod/governance/archive` so scaling
+    /// benchmarks can evaluate hot-frontier latency against 10K / 100K / 1M+ archived records.
+    pub fn seed_sealed_glacier_archives(
+        &self,
+        records: &[GlacierV2Record],
+    ) -> Result<(usize, String), DecapodError> {
+        if records.is_empty() {
+            return Ok((0, String::new()));
+        }
+        for rec in records {
+            Self::enforce_control_plane_record(rec)?;
+        }
+        let stage = tempfile::tempdir().map_err(DecapodError::IoError)?;
+        let store = ScaleStore::open(stage.path()).map_err(DecapodError::ValidationError)?;
+        let mut sealed = 0usize;
+        for chunk in records.chunks(memoria_core::scale_store::ARCHIVE_CAPACITY) {
+            let mut batch = chunk.to_vec();
+            store
+                .seal_v2_archive_tiered(&mut batch)
+                .map_err(DecapodError::ValidationError)?;
+            sealed += 1;
+        }
+        let mut files = Vec::new();
+        collect_dir_files(stage.path(), stage.path(), "note-data", &mut files)?;
+        let target_ref = format!("{REF_GOVERNANCE_PREFIX}/archive");
+        let commit_oid = commit_files_to_writer_ref(
+            &self.repo_root,
+            &target_ref,
+            &files,
+            &format!(
+                "archive: seal {} ControlPlane Glacier v2 records across {} archives",
+                records.len(),
+                sealed
+            ),
+        )
+        .map_err(DecapodError::ValidationError)?;
+
+        // Also update archived_task_count on the frontier manifest without adding rows to active tasks.
+        let _ = self.mutate_frontier_cas("archive: bump archived_task_count", |f| {
+            f.archived_task_count += records.len() as u64;
+            Ok(())
+        })?;
+        Ok((sealed, commit_oid))
+    }
+
+    // ------------------------------------------------------------------------
+    // Plane 3: Hot Frontier & Atomic Multi-Ref CAS Leases
+    // ------------------------------------------------------------------------
+
+    fn load_frontier_raw(&self) -> Result<ActiveFrontierState, DecapodError> {
+        let Some(oid) = resolve_ref_opt(&self.repo_root, REF_FRONTIER_ACTIVE)
+            .map_err(DecapodError::ValidationError)?
+        else {
+            return Ok(ActiveFrontierState {
+                schema_version: SIDECAR_SCHEMA_VERSION.to_string(),
+                tasks: BTreeMap::new(),
+                completed_ids: BTreeSet::new(),
+                archived_task_count: 0,
+            });
+        };
+        let mut reader =
+            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
+        let Some(bytes) = reader
+            .read_blob(&oid, "frontier/active.json")
+            .map_err(DecapodError::ValidationError)?
+        else {
+            return Ok(ActiveFrontierState {
+                schema_version: SIDECAR_SCHEMA_VERSION.to_string(),
+                tasks: BTreeMap::new(),
+                completed_ids: BTreeSet::new(),
+                archived_task_count: 0,
+            });
+        };
+        serde_json::from_slice(&bytes).map_err(|e| {
+            DecapodError::ValidationError(format!("corrupt frontier/active.json: {e}"))
+        })
+    }
+
+    fn load_all_live_leases(
+        &self,
+        reader: &mut GitBatchReader,
+    ) -> Result<BTreeMap<String, (String, LeaseRefState)>, DecapodError> {
+        let mut out = BTreeMap::new();
+        for (ref_name, oid) in self.list_refs_with_oids(REF_LEASES_PREFIX)? {
+            if let Some(bytes) = reader
+                .read_blob(&oid, "lease.json")
+                .map_err(DecapodError::ValidationError)?
+                && let Ok(lease) = serde_json::from_slice::<LeaseRefState>(&bytes)
+            {
+                out.insert(lease.task_id.clone(), (ref_name, lease));
+            }
+        }
+        Ok(out)
+    }
+
+    fn read_lease_ref(
+        &self,
+        ref_name: &str,
+    ) -> Result<Option<(String, LeaseRefState)>, DecapodError> {
+        let Some(oid) =
+            resolve_ref_opt(&self.repo_root, ref_name).map_err(DecapodError::ValidationError)?
+        else {
+            return Ok(None);
+        };
+        let mut reader =
+            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
+        let Some(bytes) = reader
+            .read_blob(&oid, "lease.json")
+            .map_err(DecapodError::ValidationError)?
+        else {
+            return Ok(None);
+        };
+        let state: LeaseRefState = serde_json::from_slice(&bytes).map_err(|e| {
+            DecapodError::ValidationError(format!("corrupt lease ref {ref_name}: {e}"))
+        })?;
+        Ok(Some((oid, state)))
+    }
+
+    fn read_resource_ref(
+        &self,
+        ref_name: &str,
+    ) -> Result<Option<(String, ResourceLockState)>, DecapodError> {
+        let Some(oid) =
+            resolve_ref_opt(&self.repo_root, ref_name).map_err(DecapodError::ValidationError)?
+        else {
+            return Ok(None);
+        };
+        let mut reader =
+            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
+        let Some(bytes) = reader
+            .read_blob(&oid, "resource.json")
+            .map_err(DecapodError::ValidationError)?
+        else {
+            return Ok(None);
+        };
+        let state: ResourceLockState = serde_json::from_slice(&bytes).map_err(|e| {
+            DecapodError::ValidationError(format!("corrupt resource lock ref {ref_name}: {e}"))
+        })?;
+        Ok(Some((oid, state)))
+    }
+
+    /// Build a standalone commit object (not yet attached to a live ref) via `git fast-import`
+    /// so multiple commits can be published together in ONE atomic multi-ref CAS transaction.
+    fn create_unattached_commit(
+        &self,
+        parent_oid: Option<&str>,
+        files: &[(String, Vec<u8>)],
+        message: &str,
+    ) -> Result<String, DecapodError> {
+        let seq = STAGING_COMMIT_SEQ.fetch_add(1, Ordering::Relaxed);
+        let staging_ref = format!(
+            "refs/decapod-staging/c-{}-{seq}-{}",
+            std::process::id(),
+            now_unix_nanos()
+        );
+        let ident = format!(
+            "Decapod State <state@decapod.local> {} +0000",
+            now_unix_secs()
+        );
+        let mut stream = Vec::with_capacity(
+            files
+                .iter()
+                .map(|(p, b)| p.len() + b.len() + 64)
+                .sum::<usize>()
+                + 256,
+        );
+        let _ = write!(
+            stream,
+            "commit {staging_ref}\nmark :1\ncommitter {ident}\ndata {}\n{message}\n",
+            message.len()
+        );
+        if let Some(p) = parent_oid {
+            let _ = writeln!(stream, "from {p}");
+        }
+        for (rel, bytes) in files {
+            let clean = rel.trim_start_matches('/');
+            let _ = write!(stream, "M 100644 inline {clean}\ndata {}\n", bytes.len());
+            stream.extend_from_slice(bytes);
+            stream.push(b'\n');
+        }
+        stream.extend_from_slice(b"get-mark :1\ndone\n");
+
+        let out = git_in_dir(
+            &self.repo_root,
+            &[
+                "-c",
+                "pack.compression=1",
+                "-c",
+                "core.compression=1",
+                "fast-import",
+                "--quiet",
+                "--done",
+            ],
+            &stream,
+        )
+        .map_err(DecapodError::ValidationError)?;
+        let commit_oid = String::from_utf8_lossy(&out).trim().to_string();
+        let _ = git_in_dir(&self.repo_root, &["update-ref", "-d", &staging_ref], &[]);
+        Ok(commit_oid)
+    }
+
+    /// Execute multi-ref CAS atomically against remote (when configured) OR locally.
+    fn execute_multi_ref_cas(&self, ops: &[RefCasOp]) -> Result<LeaseAuthority, DecapodError> {
+        if let Some(ref remote) = self.remote {
+            atomic_push_refs_cas(&self.repo_root, remote, ops).map_err(|e| {
+                if is_remote_unreachable_error(&e) {
+                    DecapodError::ValidationError(format!("REMOTE_UNREACHABLE: {e}"))
+                } else {
+                    DecapodError::ValidationError(format!("CAS_CONFLICT: {e}"))
+                }
+            })?;
+            // Mirror committed remote refs locally without weakening remote CAS authority.
+            let _ = atomic_update_refs_local(&self.repo_root, ops);
+            Ok(LeaseAuthority::RemoteCasAuthoritative)
+        } else {
+            atomic_update_refs_local(&self.repo_root, ops)
+                .map_err(|e| DecapodError::ValidationError(format!("CAS_CONFLICT: {e}")))?;
+            Ok(LeaseAuthority::LocalSingleHost)
+        }
+    }
+
+    /// Perform a bounded fetch-mutate-CAS loop on `refs/decapod/frontier/active`.
+    fn mutate_frontier_cas<F, R>(&self, message: &str, mut mutate: F) -> Result<R, DecapodError>
+    where
+        F: FnMut(&mut ActiveFrontierState) -> Result<R, DecapodError>,
+    {
+        for attempt in 0..MAX_FRONTIER_CAS_RETRIES {
+            if self.remote.is_some() {
+                let _ = self.fetch_control_refs();
+            }
+            let base_oid = resolve_ref_opt(&self.repo_root, REF_FRONTIER_ACTIVE)
+                .map_err(DecapodError::ValidationError)?;
+            let mut frontier = self.load_frontier_raw()?;
+            let result = mutate(&mut frontier)?;
+            let bytes = serde_json::to_vec(&frontier)
+                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+            let new_oid = self.create_unattached_commit(
+                base_oid.as_deref(),
+                &[("frontier/active.json".to_string(), bytes)],
+                message,
+            )?;
+            let op = RefCasOp::Update {
+                ref_name: REF_FRONTIER_ACTIVE.to_string(),
+                new_oid,
+                expected_old_oid: base_oid,
+            };
+            match self.execute_multi_ref_cas(&[op]) {
+                Ok(_) => return Ok(result),
+                Err(DecapodError::ValidationError(msg))
+                    if msg.starts_with("CAS_CONFLICT:")
+                        && attempt + 1 < MAX_FRONTIER_CAS_RETRIES =>
+                {
+                    let jitter_ms = ((std::process::id() as u64) * 13 + (attempt as u64) * 17) % 25;
+                    std::thread::sleep(std::time::Duration::from_millis(10 + jitter_ms));
+                    continue;
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        Err(DecapodError::ValidationError(
+            "CAS_CONFLICT: exceeded bounded retries updating refs/decapod/frontier/active"
+                .to_string(),
+        ))
+    }
+
+    /// Reconcile offline `LocalProvisionalOffline` claims against the configured remote
+    /// once connectivity returns, promoting winners via remote atomic CAS and reporting
+    /// conflicts deterministically when another agent already won remote CAS.
+    pub fn reconcile_provisional_leases(
+        &self,
+        now_secs: u64,
+    ) -> Result<ProvisionalReconcileReport, DecapodError> {
+        if self.remote.is_none() {
+            return Err(DecapodError::ValidationError(
+                "cannot reconcile provisional leases without a configured remote".to_string(),
+            ));
+        }
+        self.fetch_control_refs()?;
+        let mut report = ProvisionalReconcileReport {
+            promoted: Vec::new(),
+            conflicts: Vec::new(),
+        };
+        let provisionals = self.list_refs_with_oids(REF_PROVISIONAL_LEASES_PREFIX)?;
+        for (prov_ref, prov_oid) in provisionals {
+            let Some((_, prov)) = self.read_lease_ref(&prov_ref)? else {
+                continue;
+            };
+            let ttl = prov.lease_expires_at.saturating_sub(now_secs).max(60);
+            match self.claim_task(
+                &prov.task_id,
+                &prov.agent_id,
+                ttl,
+                &prov.resource_locks,
+                now_secs,
+            ) {
+                Ok(receipt) if receipt.authority == LeaseAuthority::RemoteCasAuthoritative => {
+                    let _ = atomic_update_refs_local(
+                        &self.repo_root,
+                        &[RefCasOp::Delete {
+                            ref_name: prov_ref,
+                            expected_old_oid: prov_oid,
+                        }],
+                    );
+                    report.promoted.push(receipt);
+                }
+                Ok(_) => {
+                    report.conflicts.push(ProvisionalConflict {
+                        task_id: prov.task_id,
+                        provisional_agent: prov.agent_id,
+                        authoritative_holder: None,
+                        reason: "remote still unreachable during reconciliation".to_string(),
+                    });
+                }
+                Err(err) => {
+                    let lease_ref = task_lease_ref(&prov.task_id);
+                    let holder = self.read_lease_ref(&lease_ref)?.map(|(_, l)| l.agent_id);
+                    let _ = atomic_update_refs_local(
+                        &self.repo_root,
+                        &[RefCasOp::Delete {
+                            ref_name: prov_ref,
+                            expected_old_oid: prov_oid,
+                        }],
+                    );
+                    report.conflicts.push(ProvisionalConflict {
+                        task_id: prov.task_id,
+                        provisional_agent: prov.agent_id,
+                        authoritative_holder: holder,
+                        reason: err.to_string(),
+                    });
+                }
+            }
+        }
+        Ok(report)
+    }
+
+    fn list_refs_under(&self, prefix: &str) -> Result<Vec<String>, DecapodError> {
+        Ok(self
+            .list_refs_with_oids(prefix)?
+            .into_iter()
+            .map(|(r, _)| r)
+            .collect())
+    }
+
+    fn list_refs_with_oids(&self, prefix: &str) -> Result<Vec<(String, String)>, DecapodError> {
+        let raw = git_in_dir(
+            &self.repo_root,
+            &["for-each-ref", "--format=%(refname) %(objectname)", prefix],
+            &[],
+        )
+        .unwrap_or_default();
+        let mut out = Vec::new();
+        for line in String::from_utf8_lossy(&raw).lines() {
+            let mut parts = line.split_whitespace();
+            if let (Some(r), Some(oid)) = (parts.next(), parts.next()) {
+                out.push((r.to_string(), oid.to_string()));
+            }
+        }
+        Ok(out)
+    }
+}
+
+// ============================================================================
+// Trait Implementations: FrontierTodoStore, KnowledgePlaneStore,
+// AuditDatasetLog, PolicyGrantStore
+// ============================================================================
+
+impl FrontierTodoStore for SidecarStateRepo {
+    /// O(|active_tasks| + |active_leases|) live frontier listing — NEVER scans
+    /// archived Glacier history!
+    fn list_active(&self) -> Result<Vec<FrontierTask>, DecapodError> {
+        let mut frontier = self.load_frontier_raw()?;
+        let mut reader =
+            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
+        let leases = self.load_all_live_leases(&mut reader)?;
+        for (task_id, task) in frontier.tasks.iter_mut() {
+            if let Some((_, lease)) = leases.get(task_id) {
+                task.assigned_to = Some(lease.agent_id.clone());
+                task.lease_generation = lease.lease_generation;
+                task.lease_expires_at = Some(lease.lease_expires_at);
+                task.lease_authority = Some(lease.authority);
+                task.resource_locks = lease.resource_locks.clone();
+                task.revision = task.revision.max(lease.revision);
+                if task.status == "open" {
+                    task.status = "in_progress".to_string();
+                }
+            }
+        }
+        Ok(frontier.tasks.into_values().collect())
+    }
+
+    fn get_task(&self, task_id: &str) -> Result<Option<FrontierTask>, DecapodError> {
+        let frontier = self.load_frontier_raw()?;
+        let Some(mut task) = frontier.tasks.get(task_id).cloned() else {
+            return Ok(None);
+        };
+        let lease_ref = task_lease_ref(task_id);
+        if let Some((_, lease)) = self.read_lease_ref(&lease_ref)? {
+            task.assigned_to = Some(lease.agent_id);
+            task.lease_generation = lease.lease_generation;
+            task.lease_expires_at = Some(lease.lease_expires_at);
+            task.lease_authority = Some(lease.authority);
+            task.resource_locks = lease.resource_locks;
+            task.revision = task.revision.max(lease.revision);
+            if task.status == "open" {
+                task.status = "in_progress".to_string();
+            }
+        }
+        Ok(Some(task))
+    }
+
+    fn add_task(&self, mut task: FrontierTask) -> Result<FrontierTask, DecapodError> {
+        if task.id.trim().is_empty() {
+            return Err(DecapodError::ValidationError(
+                "FrontierTask.id must not be empty".to_string(),
+            ));
+        }
+        if task.title.trim().is_empty() {
+            return Err(DecapodError::ValidationError(
+                "FrontierTask.title must not be empty".to_string(),
+            ));
+        }
+        self.mutate_frontier_cas(&format!("todo.add {}", task.id), |frontier| {
+            if frontier.tasks.contains_key(&task.id) || frontier.completed_ids.contains(&task.id) {
+                return Err(DecapodError::ValidationError(format!(
+                    "TASK_ALREADY_EXISTS: task '{}' already exists",
+                    task.id
+                )));
+            }
+            // Validate declared dependencies do not self-reference.
+            if task.depends_on.iter().any(|d| d == &task.id) {
+                return Err(DecapodError::ValidationError(format!(
+                    "DEPENDENCY_CYCLE: task '{}' cannot depend on itself",
+                    task.id
+                )));
+            }
+            for dep in &task.depends_on {
+                if let Some(dep_task) = frontier.tasks.get_mut(dep)
+                    && !dep_task.blocks.contains(&task.id)
+                {
+                    dep_task.blocks.push(task.id.clone());
+                }
+            }
+            task.revision = task.revision.max(1);
+            frontier.tasks.insert(task.id.clone(), task.clone());
+            Ok(task.clone())
+        })
+    }
+
+    fn add_dependency(&self, task_id: &str, depends_on: &str) -> Result<(), DecapodError> {
+        if task_id == depends_on {
+            return Err(DecapodError::ValidationError(format!(
+                "DEPENDENCY_CYCLE: task '{task_id}' cannot depend on itself"
+            )));
+        }
+        self.mutate_frontier_cas(&format!("todo.dep {task_id} -> {depends_on}"), |frontier| {
+            if !frontier.tasks.contains_key(task_id) {
+                return Err(DecapodError::NotFound(format!(
+                    "task '{task_id}' not found in active frontier"
+                )));
+            }
+            if !frontier.tasks.contains_key(depends_on)
+                && !frontier.completed_ids.contains(depends_on)
+            {
+                return Err(DecapodError::NotFound(format!(
+                    "dependency target '{depends_on}' not found"
+                )));
+            }
+            // DFS cycle detection: check if `depends_on` transitively reaches `task_id`.
+            if reaches_dependency(&frontier.tasks, depends_on, task_id) {
+                return Err(DecapodError::ValidationError(format!(
+                    "DEPENDENCY_CYCLE: adding '{task_id} -> {depends_on}' would introduce a cycle"
+                )));
+            }
+            if let Some(t) = frontier.tasks.get_mut(task_id)
+                && !t.depends_on.iter().any(|d| d == depends_on)
+            {
+                t.depends_on.push(depends_on.to_string());
+                t.revision += 1;
+            }
+            if let Some(dep) = frontier.tasks.get_mut(depends_on)
+                && !dep.blocks.iter().any(|b| b == task_id)
+            {
+                dep.blocks.push(task_id.to_string());
+            }
+            Ok(())
+        })
+    }
+
+    /// Atomically acquire exclusive task lease + all requested shared resource locks in ONE
+    /// multi-ref CAS transaction (`refs/decapod/leases/<task>` + `refs/decapod/resources/<hash>`).
+    ///
+    /// Guarantees exact single-winner semantics across concurrent racing agents and zero
+    /// contention between agents claiming disjoint tasks/resources.
+    fn claim_task(
+        &self,
+        task_id: &str,
+        agent_id: &str,
+        lease_secs: u64,
+        resource_locks: &[String],
+        now_secs: u64,
+    ) -> Result<LeaseReceipt, DecapodError> {
+        if agent_id.trim().is_empty() {
+            return Err(DecapodError::ValidationError(
+                "claim_task requires non-empty agent_id".to_string(),
+            ));
+        }
+        let remote_reachable = if self.remote.is_some() {
+            self.fetch_control_refs().is_ok()
+        } else {
+            false
+        };
+
+        let frontier = self.load_frontier_raw()?;
+        let Some(task) = frontier.tasks.get(task_id) else {
+            return Err(DecapodError::NotFound(format!(
+                "task '{task_id}' not found in active frontier"
+            )));
+        };
+
+        // Check existing task lease ref (fail-closed if active and held by another agent).
+        let lease_ref = task_lease_ref(task_id);
+        let existing_lease = self.read_lease_ref(&lease_ref)?;
+        let (expected_lease_oid, next_generation, next_revision) = match existing_lease {
+            Some((oid, cur)) => {
+                if cur.lease_expires_at > now_secs && cur.agent_id != agent_id {
+                    return Err(DecapodError::ValidationError(format!(
+                        "TASK_LEASE_HELD: task '{task_id}' is actively leased by '{}' (gen={}, expires_at={})",
+                        cur.agent_id, cur.lease_generation, cur.lease_expires_at
+                    )));
+                }
+                (
+                    Some(oid),
+                    cur.lease_generation + 1,
+                    cur.revision.max(task.revision) + 1,
+                )
+            }
+            None => (None, task.lease_generation + 1, task.revision + 1),
+        };
+
+        // Canonical deduplicated resource lock set.
+        let mut sorted_resources: Vec<String> = resource_locks
+            .iter()
+            .map(|r| r.trim().to_string())
+            .filter(|r| !r.is_empty())
+            .collect();
+        sorted_resources.sort();
+        sorted_resources.dedup();
+
+        // Check all requested resource locks before building atomic multi-ref CAS ops.
+        let mut resource_expectations: Vec<(String, String, Option<String>)> =
+            Vec::with_capacity(sorted_resources.len());
+        for res_key in &sorted_resources {
+            let res_ref = resource_lock_ref(res_key);
+            let existing = self.read_resource_ref(&res_ref)?;
+            let expected_oid = match existing {
+                Some((oid, cur)) => {
+                    if cur.lease_expires_at > now_secs
+                        && (cur.agent_id != agent_id || cur.task_id != task_id)
+                    {
+                        return Err(DecapodError::ValidationError(format!(
+                            "RESOURCE_LOCK_HELD: resource '{res_key}' is actively locked by '{}' on task '{}' (expires_at={})",
+                            cur.agent_id, cur.task_id, cur.lease_expires_at
+                        )));
+                    }
+                    Some(oid)
+                }
+                None => None,
+            };
+            resource_expectations.push((res_key.clone(), res_ref, expected_oid));
+        }
+
+        let lease_expires_at = now_secs.saturating_add(lease_secs.max(1));
+        let intended_authority = if self.remote.is_some() {
+            if remote_reachable {
+                LeaseAuthority::RemoteCasAuthoritative
+            } else {
+                LeaseAuthority::LocalProvisionalOffline
+            }
+        } else {
+            LeaseAuthority::LocalSingleHost
+        };
+
+        // Explicit offline provisional fallback when a remote is configured but unreachable.
+        if intended_authority == LeaseAuthority::LocalProvisionalOffline {
+            if !self.allow_offline_provisional {
+                return Err(DecapodError::ValidationError(
+                    "REMOTE_UNREACHABLE: remote CAS unavailable and offline provisional leases are disabled"
+                        .to_string(),
+                ));
+            }
+            let prov_ref = format!(
+                "{REF_PROVISIONAL_LEASES_PREFIX}/{}",
+                sanitize_ref_segment(task_id)
+            );
+            let existing_prov = resolve_ref_opt(&self.repo_root, &prov_ref)
+                .map_err(DecapodError::ValidationError)?;
+            let state = LeaseRefState {
+                schema_version: SIDECAR_SCHEMA_VERSION.to_string(),
+                task_id: task_id.to_string(),
+                agent_id: agent_id.to_string(),
+                lease_generation: next_generation,
+                revision: next_revision,
+                lease_expires_at,
+                acquired_at: now_secs,
+                authority: LeaseAuthority::LocalProvisionalOffline,
+                resource_locks: sorted_resources.clone(),
+                plane: AuthorityPlane::ControlPlane,
+            };
+            let bytes = serde_json::to_vec(&state)
+                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+            let new_oid = self.create_unattached_commit(
+                existing_prov.as_deref(),
+                &[("lease.json".to_string(), bytes)],
+                &format!("provisional.claim {task_id} by {agent_id} (offline)"),
+            )?;
+            atomic_update_refs_local(
+                &self.repo_root,
+                &[RefCasOp::Update {
+                    ref_name: prov_ref.clone(),
+                    new_oid,
+                    expected_old_oid: existing_prov,
+                }],
+            )
+            .map_err(DecapodError::ValidationError)?;
+            return Ok(LeaseReceipt {
+                task_id: task_id.to_string(),
+                agent_id: agent_id.to_string(),
+                lease_generation: next_generation,
+                revision: next_revision,
+                lease_expires_at,
+                authority: LeaseAuthority::LocalProvisionalOffline,
+                resource_locks: sorted_resources,
+                lease_ref: prov_ref,
+            });
+        }
+
+        let lease_state = LeaseRefState {
+            schema_version: SIDECAR_SCHEMA_VERSION.to_string(),
+            task_id: task_id.to_string(),
+            agent_id: agent_id.to_string(),
+            lease_generation: next_generation,
+            revision: next_revision,
+            lease_expires_at,
+            acquired_at: now_secs,
+            authority: intended_authority,
+            resource_locks: sorted_resources.clone(),
+            plane: AuthorityPlane::ControlPlane,
+        };
+        let lease_bytes = serde_json::to_vec(&lease_state)
+            .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+        let new_lease_oid = self.create_unattached_commit(
+            expected_lease_oid.as_deref(),
+            &[("lease.json".to_string(), lease_bytes)],
+            &format!("lease.claim {task_id} by {agent_id} gen={next_generation}"),
+        )?;
+
+        let mut ops = Vec::with_capacity(1 + resource_expectations.len());
+        ops.push(RefCasOp::Update {
+            ref_name: lease_ref.clone(),
+            new_oid: new_lease_oid,
+            expected_old_oid: expected_lease_oid,
+        });
+        for (res_key, res_ref, expected_res_oid) in resource_expectations {
+            let rstate = ResourceLockState {
+                resource_key: res_key.clone(),
+                task_id: task_id.to_string(),
+                agent_id: agent_id.to_string(),
+                lease_generation: next_generation,
+                lease_expires_at,
+                plane: AuthorityPlane::ControlPlane,
+            };
+            let rbytes = serde_json::to_vec(&rstate)
+                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+            let new_res_oid = self.create_unattached_commit(
+                expected_res_oid.as_deref(),
+                &[("resource.json".to_string(), rbytes)],
+                &format!("resource.lock {res_key} for {task_id} by {agent_id}"),
+            )?;
+            ops.push(RefCasOp::Update {
+                ref_name: res_ref,
+                new_oid: new_res_oid,
+                expected_old_oid: expected_res_oid,
+            });
+        }
+
+        let authority = self.execute_multi_ref_cas(&ops)?;
+        Ok(LeaseReceipt {
+            task_id: task_id.to_string(),
+            agent_id: agent_id.to_string(),
+            lease_generation: next_generation,
+            revision: next_revision,
+            lease_expires_at,
+            authority,
+            resource_locks: sorted_resources,
+            lease_ref,
+        })
+    }
+
+    /// Extend an active lease's TTL under strict same-holder + same-generation CAS fencing.
+    fn heartbeat_lease(
+        &self,
+        task_id: &str,
+        agent_id: &str,
+        expected_generation: u64,
+        lease_secs: u64,
+        now_secs: u64,
+    ) -> Result<LeaseReceipt, DecapodError> {
+        if self.remote.is_some() {
+            self.fetch_control_refs()?;
+        }
+        let lease_ref = task_lease_ref(task_id);
+        let Some((cur_oid, mut cur)) = self.read_lease_ref(&lease_ref)? else {
+            return Err(DecapodError::ValidationError(format!(
+                "LEASE_NOT_FOUND: no active lease for task '{task_id}'"
+            )));
+        };
+        if cur.agent_id != agent_id || cur.lease_generation != expected_generation {
+            return Err(DecapodError::ValidationError(format!(
+                "LEASE_FENCING_MISMATCH: expected holder='{agent_id}' gen={expected_generation}, found holder='{}' gen={}",
+                cur.agent_id, cur.lease_generation
+            )));
+        }
+        if cur.lease_expires_at <= now_secs {
+            return Err(DecapodError::ValidationError(format!(
+                "LEASE_EXPIRED: lease for task '{task_id}' expired at {}",
+                cur.lease_expires_at
+            )));
+        }
+
+        cur.lease_expires_at = now_secs.saturating_add(lease_secs.max(1));
+        let lease_bytes =
+            serde_json::to_vec(&cur).map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+        let new_lease_oid = self.create_unattached_commit(
+            Some(&cur_oid),
+            &[("lease.json".to_string(), lease_bytes)],
+            &format!("lease.heartbeat {task_id} gen={expected_generation}"),
+        )?;
+
+        let mut ops = vec![RefCasOp::Update {
+            ref_name: lease_ref.clone(),
+            new_oid: new_lease_oid,
+            expected_old_oid: Some(cur_oid),
+        }];
+        for res_key in &cur.resource_locks {
+            let res_ref = resource_lock_ref(res_key);
+            if let Some((res_oid, mut rstate)) = self.read_resource_ref(&res_ref)? {
+                rstate.lease_expires_at = cur.lease_expires_at;
+                let rbytes = serde_json::to_vec(&rstate)
+                    .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+                let new_res_oid = self.create_unattached_commit(
+                    Some(&res_oid),
+                    &[("resource.json".to_string(), rbytes)],
+                    &format!("resource.heartbeat {res_key}"),
+                )?;
+                ops.push(RefCasOp::Update {
+                    ref_name: res_ref,
+                    new_oid: new_res_oid,
+                    expected_old_oid: Some(res_oid),
+                });
+            }
+        }
+        let authority = self.execute_multi_ref_cas(&ops)?;
+        Ok(LeaseReceipt {
+            task_id: cur.task_id,
+            agent_id: cur.agent_id,
+            lease_generation: cur.lease_generation,
+            revision: cur.revision,
+            lease_expires_at: cur.lease_expires_at,
+            authority,
+            resource_locks: cur.resource_locks,
+            lease_ref,
+        })
+    }
+
+    /// Release an active lease and atomically delete its task + resource lock refs.
+    fn release_lease(
+        &self,
+        task_id: &str,
+        agent_id: &str,
+        expected_generation: u64,
+        _now_secs: u64,
+    ) -> Result<(), DecapodError> {
+        if self.remote.is_some() {
+            self.fetch_control_refs()?;
+        }
+        let lease_ref = task_lease_ref(task_id);
+        let Some((cur_oid, cur)) = self.read_lease_ref(&lease_ref)? else {
+            return Err(DecapodError::NotFound(format!(
+                "no active lease found for task '{task_id}'"
+            )));
+        };
+        if cur.agent_id != agent_id || cur.lease_generation != expected_generation {
+            return Err(DecapodError::ValidationError(format!(
+                "LEASE_FENCING_MISMATCH: release rejected for '{task_id}'"
+            )));
+        }
+        let mut ops = vec![RefCasOp::Delete {
+            ref_name: lease_ref,
+            expected_old_oid: cur_oid,
+        }];
+        for res_key in &cur.resource_locks {
+            let res_ref = resource_lock_ref(res_key);
+            if let Some((res_oid, rstate)) = self.read_resource_ref(&res_ref)?
+                && rstate.task_id == task_id
+                && rstate.agent_id == agent_id
+            {
+                ops.push(RefCasOp::Delete {
+                    ref_name: res_ref,
+                    expected_old_oid: res_oid,
+                });
+            }
+        }
+        let _ = self.execute_multi_ref_cas(&ops)?;
+        Ok(())
+    }
+
+    /// Atomically complete a task:
+    /// 1. Enforces holder identity, monotonic `lease_generation`, exact `revision`,
+    ///    non-expired lease, non-provisional authority, non-empty `proof_digest`, and
+    ///    100% completed `depends_on` dependencies.
+    /// 2. Removes the completed task from hot `refs/decapod/frontier/active`, archives
+    ///    an immutable `ControlPlane` Glacier v2 completion receipt to
+    ///    `refs/decapod/governance/tasks`, and **deletes** both `refs/decapod/leases/<task>`
+    ///    and all held `refs/decapod/resources/<hash>` refs in ONE atomic multi-ref CAS transaction!
+    fn complete_task(
+        &self,
+        task_id: &str,
+        agent_id: &str,
+        expected_generation: u64,
+        expected_revision: u64,
+        proof_digest: &str,
+        now_secs: u64,
+    ) -> Result<TaskCompletionReceipt, DecapodError> {
+        if proof_digest.trim().is_empty() {
+            return Err(DecapodError::ValidationError(
+                "PROOF_REQUIRED: complete_task requires a non-empty verified proof_digest"
+                    .to_string(),
+            ));
+        }
+
+        // Fail closed immediately if an unreconciled offline provisional lease exists
+        // for this task (even when the remote is still unreachable!).
+        let prov_ref = format!(
+            "{REF_PROVISIONAL_LEASES_PREFIX}/{}",
+            sanitize_ref_segment(task_id)
+        );
+        if resolve_ref_opt(&self.repo_root, &prov_ref)
+            .map_err(DecapodError::ValidationError)?
+            .is_some()
+        {
+            return Err(DecapodError::ValidationError(format!(
+                "PROVISIONAL_LEASE_UNRECONCILED: task '{task_id}' holds only an offline local_provisional claim; reconcile against remote CAS before completion"
+            )));
+        }
+
+        for attempt in 0..MAX_FRONTIER_CAS_RETRIES {
+            if self.remote.is_some() {
+                self.fetch_control_refs()?;
+            }
+            let lease_ref = task_lease_ref(task_id);
+            let Some((lease_oid, lease)) = self.read_lease_ref(&lease_ref)? else {
+                return Err(DecapodError::ValidationError(format!(
+                    "TASK_EXCLUSIVE_CUSTODY_REQUIRED: no active authoritative lease for task '{task_id}'"
+                )));
+            };
+            if lease.authority == LeaseAuthority::LocalProvisionalOffline {
+                return Err(DecapodError::ValidationError(format!(
+                    "PROVISIONAL_LEASE_UNRECONCILED: task '{task_id}' lease is local_provisional"
+                )));
+            }
+            if lease.agent_id != agent_id || lease.lease_generation != expected_generation {
+                return Err(DecapodError::ValidationError(format!(
+                    "LEASE_FENCING_MISMATCH: expected holder='{agent_id}' gen={expected_generation}, found holder='{}' gen={}",
+                    lease.agent_id, lease.lease_generation
+                )));
+            }
+            if lease.lease_expires_at <= now_secs {
+                return Err(DecapodError::ValidationError(format!(
+                    "LEASE_EXPIRED: lease for '{task_id}' expired at {}",
+                    lease.lease_expires_at
+                )));
+            }
+
+            let frontier_oid = resolve_ref_opt(&self.repo_root, REF_FRONTIER_ACTIVE)
+                .map_err(DecapodError::ValidationError)?;
+            let mut frontier = self.load_frontier_raw()?;
+            let Some(task) = frontier.tasks.get(task_id).cloned() else {
+                return Err(DecapodError::NotFound(format!(
+                    "task '{task_id}' not found in active frontier"
+                )));
+            };
+            let current_rev = task.revision.max(lease.revision);
+            if current_rev != expected_revision {
+                return Err(DecapodError::ValidationError(format!(
+                    "TASK_REVISION_MISMATCH: expected revision={expected_revision}, actual revision={current_rev}"
+                )));
+            }
+            for dep in &task.depends_on {
+                if !frontier.completed_ids.contains(dep) {
+                    return Err(DecapodError::ValidationError(format!(
+                        "UNRESOLVED_DEPENDENCY: task '{task_id}' cannot complete while dependency '{dep}' is not done"
+                    )));
+                }
+            }
+
+            // Build updated hot frontier (removing completed task -> O(|active|) invariant!).
+            frontier.tasks.remove(task_id);
+            frontier.completed_ids.insert(task_id.to_string());
+            frontier.archived_task_count += 1;
+            let frontier_bytes = serde_json::to_vec(&frontier)
+                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+            let new_frontier_oid = self.create_unattached_commit(
+                frontier_oid.as_deref(),
+                &[("frontier/active.json".to_string(), frontier_bytes)],
+                &format!("todo.done {task_id} by {agent_id} gen={expected_generation}"),
+            )?;
+
+            // Build immutable Glacier v2 `ControlPlane` completion receipt.
+            let archive_ref = format!("{REF_GOVERNANCE_PREFIX}/tasks");
+            let archive_base = resolve_ref_opt(&self.repo_root, &archive_ref)
+                .map_err(DecapodError::ValidationError)?;
+            let final_revision = current_rev + 1;
+            let receipt = TaskCompletionReceipt {
+                task_id: task_id.to_string(),
+                title: task.title.clone(),
+                completed_by: agent_id.to_string(),
+                lease_generation: expected_generation,
+                final_revision,
+                proof_digest: proof_digest.to_string(),
+                completed_at: now_secs,
+                archive_ref: archive_ref.clone(),
+            };
+            let receipt_bytes = serde_json::to_vec(&receipt)
+                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+            let receipt_sha = sha256_hex(&receipt_bytes);
+            let rec_id = RecordId::generate("governance-tasks");
+            let mut meta = Metadata::default();
+            meta.set(NodeKind::Task);
+            meta.set(Sensitivity::Internal);
+            let glacier_rec = GlacierV2Record {
+                record_id: rec_id,
+                legacy_id: None,
+                plane: DatagramPlane::ControlPlane,
+                metadata_bits: meta.bits(),
+                metadata_present: meta.presence(),
+                time_unix: now_secs,
+                source_id: fnv1a32(agent_id),
+                labels: vec![fnv1a32("task.completed")],
+                payload: truncate_utf8(
+                    &format!("done:{task_id}:gen={expected_generation}:proof={proof_digest}"),
+                    MAX_DATAGRAM_PAYLOAD_BYTES,
+                ),
+                provenance: format!("decapod:control:todo.done:{agent_id}"),
+                bitemporal: Some(GlacierBitemporal {
+                    valid_from_unix: Some(now_secs),
+                    valid_until_unix: None,
+                    recorded_at_unix: now_secs,
+                    status: GlacierBitemporalStatus::Active,
+                    superseded_by: None,
+                }),
+                overflow_sha256: Some(receipt_sha.clone()),
+                overflow_len: receipt_bytes.len() as u64,
+                redacted: false,
+            };
+            let seg_bytes = encode_v2_records(&[glacier_rec]);
+            let new_archive_oid = self.create_unattached_commit(
+                archive_base.as_deref(),
+                &[
+                    (
+                        format!(
+                            "note-data/active/writers/governance/{}.seg",
+                            rec_id.to_hex()
+                        ),
+                        seg_bytes,
+                    ),
+                    (
+                        format!("note-data/aux/{}/{receipt_sha}.blob", &receipt_sha[..2]),
+                        receipt_bytes,
+                    ),
+                ],
+                &format!("governance.task.done {task_id}"),
+            )?;
+
+            // Atomic multi-ref CAS: frontier update + Glacier archive + delete task lease + delete all resource locks!
+            let mut ops = vec![
+                RefCasOp::Update {
+                    ref_name: REF_FRONTIER_ACTIVE.to_string(),
+                    new_oid: new_frontier_oid,
+                    expected_old_oid: frontier_oid,
+                },
+                RefCasOp::Update {
+                    ref_name: archive_ref,
+                    new_oid: new_archive_oid,
+                    expected_old_oid: archive_base,
+                },
+                RefCasOp::Delete {
+                    ref_name: lease_ref,
+                    expected_old_oid: lease_oid,
+                },
+            ];
+            for res_key in &lease.resource_locks {
+                let res_ref = resource_lock_ref(res_key);
+                if let Some((res_oid, rstate)) = self.read_resource_ref(&res_ref)?
+                    && rstate.task_id == task_id
+                    && rstate.agent_id == agent_id
+                {
+                    ops.push(RefCasOp::Delete {
+                        ref_name: res_ref,
+                        expected_old_oid: res_oid,
+                    });
+                }
+            }
+
+            match self.execute_multi_ref_cas(&ops) {
+                Ok(_) => return Ok(receipt),
+                Err(DecapodError::ValidationError(msg))
+                    if msg.starts_with("CAS_CONFLICT:")
+                        && attempt + 1 < MAX_FRONTIER_CAS_RETRIES =>
+                {
+                    let jitter_ms = ((std::process::id() as u64) * 19 + (attempt as u64) * 13) % 25;
+                    std::thread::sleep(std::time::Duration::from_millis(10 + jitter_ms));
+                    continue;
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        Err(DecapodError::ValidationError(
+            "CAS_CONFLICT: exceeded retries during atomic task completion".to_string(),
+        ))
+    }
+}
+
+impl KnowledgePlaneStore for SidecarStateRepo {
+    fn capture_advisory(&self, input: &AdvisoryKnowledgeInput) -> Result<String, DecapodError> {
+        let (record_id, _) = self.capture_advisory_and_sync(input, self.remote.is_some())?;
+        Ok(record_id)
+    }
+
+    /// Recall advisory knowledge across ALL disjoint writer refs (`refs/decapod/writers/*`)
+    /// using ONE scoped daemonless `GitBatchReader` session, SHA-256 verifying every overflow
+    /// blob and enforcing `DatagramPlane::AdvisoryMemory`.
+    fn query_advisory(
+        &self,
+        query: &str,
+        limit: usize,
+    ) -> Result<Vec<AdvisoryKnowledgeHit>, DecapodError> {
+        let qterms: HashSet<String> = normalize_words(query).into_iter().collect();
+        let cap = limit.max(1);
+        let writers = self.list_refs_with_oids(REF_WRITERS_PREFIX)?;
+        if writers.is_empty() {
+            return Ok(Vec::new());
+        }
+
+        let mut reader =
+            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
+        let mut hits = Vec::new();
+        let mut seen_ids: HashSet<RecordId> = HashSet::new();
+
+        for (wref, commit_oid) in writers {
+            let writer_id = wref
+                .strip_prefix(&format!("{REF_WRITERS_PREFIX}/"))
+                .unwrap_or(&wref)
+                .to_string();
+            let raw_ls = git_in_dir(
+                &self.repo_root,
+                &[
+                    "ls-tree",
+                    "-r",
+                    "--name-only",
+                    &commit_oid,
+                    "note-data/active/writers",
+                ],
+                &[],
+            )
+            .unwrap_or_default();
+            for seg_path in String::from_utf8_lossy(&raw_ls)
+                .lines()
+                .filter(|p| p.ends_with(".seg"))
+            {
+                let Some(seg_bytes) = reader
+                    .read_blob(&commit_oid, seg_path)
+                    .map_err(DecapodError::ValidationError)?
+                else {
+                    continue;
+                };
+                for rec in decode_v2_records(&seg_bytes).map_err(DecapodError::ValidationError)? {
+                    if rec.redacted || rec.plane != DatagramPlane::AdvisoryMemory {
+                        continue;
+                    }
+                    if !seen_ids.insert(rec.record_id) {
+                        continue;
+                    }
+                    // Load and SHA-256 verify overflow envelope when present.
+                    let (title, body, source) = if let Some(ref sha) = rec.overflow_sha256 {
+                        let aux_rel = format!("note-data/aux/{}/{sha}.blob", &sha[..2]);
+                        if let Some(blob) = reader
+                            .read_blob(&commit_oid, &aux_rel)
+                            .map_err(DecapodError::ValidationError)?
+                        {
+                            let actual = sha256_hex(&blob);
+                            if actual != *sha {
+                                return Err(DecapodError::ValidationError(format!(
+                                    "OVERFLOW_CORRUPTION: sha256 mismatch for {aux_rel} at {wref}: expected {sha}, got {actual}"
+                                )));
+                            }
+                            if let Ok(v) = serde_json::from_slice::<serde_json::Value>(&blob) {
+                                (
+                                    v["title"].as_str().unwrap_or("").to_string(),
+                                    v["body"].as_str().unwrap_or(&rec.payload).to_string(),
+                                    v["source"].as_str().unwrap_or(&rec.provenance).to_string(),
+                                )
+                            } else {
+                                (String::new(), rec.payload.clone(), rec.provenance.clone())
+                            }
+                        } else {
+                            (String::new(), rec.payload.clone(), rec.provenance.clone())
+                        }
+                    } else {
+                        (String::new(), rec.payload.clone(), rec.provenance.clone())
+                    };
+
+                    let searchable = format!("{title} {body} {source}");
+                    let rwords: HashSet<String> =
+                        normalize_words(&searchable).into_iter().collect();
+                    let matched = if qterms.is_empty() {
+                        1i64
+                    } else {
+                        qterms.iter().filter(|t| rwords.contains(*t)).count() as i64
+                    };
+                    if !qterms.is_empty() && matched == 0 {
+                        continue;
+                    }
+                    let title_words: HashSet<String> =
+                        normalize_words(&title).into_iter().collect();
+                    let title_bonus =
+                        qterms.iter().filter(|t| title_words.contains(*t)).count() as i64 * 3;
+                    let score = matched * 10 + title_bonus;
+                    hits.push(AdvisoryKnowledgeHit {
+                        record_id: rec.record_id.to_hex(),
+                        writer_id: writer_id.clone(),
+                        source_ref: wref.clone(),
+                        plane: AuthorityPlane::AdvisoryMemory,
+                        title,
+                        body,
+                        source,
+                        recorded_at_secs: rec.time_unix,
+                        score,
+                    });
+                }
+            }
+        }
+
+        hits.sort_by(|a, b| {
+            b.score
+                .cmp(&a.score)
+                .then_with(|| b.recorded_at_secs.cmp(&a.recorded_at_secs))
+                .then_with(|| a.record_id.cmp(&b.record_id))
+        });
+        hits.truncate(cap);
+        Ok(hits)
+    }
+
+    fn list_writer_refs(&self) -> Result<Vec<String>, DecapodError> {
+        self.list_refs_under(REF_WRITERS_PREFIX)
+    }
+}
+
+impl AuditDatasetLog for SidecarStateRepo {
+    fn append_control_record(
+        &self,
+        record: &GovernanceAuditRecord,
+    ) -> Result<String, DecapodError> {
+        let stream_slug = sanitize_ref_segment(&record.stream);
+        let target_ref = format!("{REF_GOVERNANCE_PREFIX}/{stream_slug}");
+        let rec_id = RecordId::generate(&format!("gov-{stream_slug}"));
+        let full_bytes =
+            serde_json::to_vec(record).map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+        let full_sha = sha256_hex(&full_bytes);
+
+        let mut meta = Metadata::default();
+        meta.set(NodeKind::Event);
+        meta.set(Sensitivity::Internal);
+        let glacier_rec = GlacierV2Record {
+            record_id: rec_id,
+            legacy_id: None,
+            plane: DatagramPlane::ControlPlane,
+            metadata_bits: meta.bits(),
+            metadata_present: meta.presence(),
+            time_unix: record.recorded_at_secs,
+            source_id: fnv1a32(&record.actor),
+            labels: vec![fnv1a32(&record.stream), fnv1a32(&record.op)],
+            payload: truncate_utf8(
+                &format!("{}:{}:{}", record.stream, record.op, record.event_id),
+                MAX_DATAGRAM_PAYLOAD_BYTES,
+            ),
+            provenance: format!("decapod:control:{}:{}", record.stream, record.actor),
+            bitemporal: Some(GlacierBitemporal {
+                valid_from_unix: Some(record.recorded_at_secs),
+                valid_until_unix: None,
+                recorded_at_unix: record.recorded_at_secs,
+                status: GlacierBitemporalStatus::Active,
+                superseded_by: None,
+            }),
+            overflow_sha256: Some(full_sha.clone()),
+            overflow_len: full_bytes.len() as u64,
+            redacted: false,
+        };
+        Self::enforce_control_plane_record(&glacier_rec)?;
+        let seg_bytes = encode_v2_records(&[glacier_rec]);
+
+        let _ = commit_files_to_writer_ref(
+            &self.repo_root,
+            &target_ref,
+            &[
+                (
+                    format!(
+                        "note-data/active/writers/gov-{}/{}.seg",
+                        stream_slug,
+                        rec_id.to_hex()
+                    ),
+                    seg_bytes,
+                ),
+                (
+                    format!("note-data/aux/{}/{full_sha}.blob", &full_sha[..2]),
+                    full_bytes,
+                ),
+            ],
+            &format!("governance.{stream_slug}: {}", record.op),
+        )
+        .map_err(DecapodError::ValidationError)?;
+
+        Ok(rec_id.to_hex())
+    }
+
+    fn list_control_records(
+        &self,
+        stream: &str,
+        limit: usize,
+    ) -> Result<Vec<GovernanceAuditRecord>, DecapodError> {
+        let stream_slug = sanitize_ref_segment(stream);
+        let target_ref = format!("{REF_GOVERNANCE_PREFIX}/{stream_slug}");
+        let Some(commit_oid) =
+            resolve_ref_opt(&self.repo_root, &target_ref).map_err(DecapodError::ValidationError)?
+        else {
+            return Ok(Vec::new());
+        };
+        let mut reader =
+            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
+        let raw_ls = git_in_dir(
+            &self.repo_root,
+            &[
+                "ls-tree",
+                "-r",
+                "--name-only",
+                &commit_oid,
+                "note-data/active/writers",
+            ],
+            &[],
+        )
+        .unwrap_or_default();
+        let mut out = Vec::new();
+        for seg_path in String::from_utf8_lossy(&raw_ls)
+            .lines()
+            .filter(|p| p.ends_with(".seg"))
+        {
+            if let Some(seg_bytes) = reader
+                .read_blob(&commit_oid, seg_path)
+                .map_err(DecapodError::ValidationError)?
+            {
+                for rec in decode_v2_records(&seg_bytes).map_err(DecapodError::ValidationError)? {
+                    if rec.plane != DatagramPlane::ControlPlane {
+                        continue;
+                    }
+                    if let Some(ref sha) = rec.overflow_sha256 {
+                        let aux_rel = format!("note-data/aux/{}/{sha}.blob", &sha[..2]);
+                        if let Some(blob) = reader
+                            .read_blob(&commit_oid, &aux_rel)
+                            .map_err(DecapodError::ValidationError)?
+                            && let Ok(parsed) =
+                                serde_json::from_slice::<GovernanceAuditRecord>(&blob)
+                        {
+                            out.push(parsed);
+                        }
+                    }
+                }
+            }
+        }
+        out.sort_by(|a, b| {
+            b.recorded_at_secs
+                .cmp(&a.recorded_at_secs)
+                .then_with(|| a.event_id.cmp(&b.event_id))
+        });
+        out.truncate(limit.max(1));
+        Ok(out)
+    }
+}
+
+impl PolicyGrantStore for SidecarStateRepo {
+    fn record_approval(&self, approval: &PolicyApprovalRecord) -> Result<(), DecapodError> {
+        let base_oid = resolve_ref_opt(&self.repo_root, REF_POLICY_GRANTS)
+            .map_err(DecapodError::ValidationError)?;
+        let mut approvals = self.list_approvals()?;
+        approvals.retain(|a| a.approval_id != approval.approval_id);
+        approvals.push(approval.clone());
+        let bytes = serde_json::to_vec_pretty(&approvals)
+            .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+        let new_oid = self.create_unattached_commit(
+            base_oid.as_deref(),
+            &[("policy/approvals.json".to_string(), bytes)],
+            &format!("policy.approval {}", approval.approval_id),
+        )?;
+        let _ = self.execute_multi_ref_cas(&[RefCasOp::Update {
+            ref_name: REF_POLICY_GRANTS.to_string(),
+            new_oid,
+            expected_old_oid: base_oid,
+        }])?;
+        Ok(())
+    }
+
+    fn list_approvals(&self) -> Result<Vec<PolicyApprovalRecord>, DecapodError> {
+        let Some(oid) = resolve_ref_opt(&self.repo_root, REF_POLICY_GRANTS)
+            .map_err(DecapodError::ValidationError)?
+        else {
+            return Ok(Vec::new());
+        };
+        let mut reader =
+            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
+        let Some(bytes) = reader
+            .read_blob(&oid, "policy/approvals.json")
+            .map_err(DecapodError::ValidationError)?
+        else {
+            return Ok(Vec::new());
+        };
+        serde_json::from_slice(&bytes).map_err(|e| {
+            DecapodError::ValidationError(format!("corrupt policy/approvals.json: {e}"))
+        })
+    }
+}
+
+// ============================================================================
+// Pure Helper Functions
+// ============================================================================
+
+pub fn sanitize_ref_segment(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len().min(64));
+    for ch in raw.chars() {
+        if ch.is_ascii_alphanumeric() || matches!(ch, '-' | '_') {
+            out.push(ch.to_ascii_lowercase());
+        } else {
+            out.push('_');
+        }
+        if out.len() >= 64 {
+            break;
+        }
+    }
+    let trimmed = out.trim_matches(['_', '.']).to_string();
+    if trimmed.is_empty() {
+        "anon".to_string()
+    } else {
+        trimmed
+    }
+}
+
+pub fn task_lease_ref(task_id: &str) -> String {
+    format!("{REF_LEASES_PREFIX}/{}", sanitize_ref_segment(task_id))
+}
+
+pub fn resource_lock_ref(resource_key: &str) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(resource_key.as_bytes());
+    let digest = format!("{:x}", hasher.finalize());
+    format!("{REF_RESOURCES_PREFIX}/{}", &digest[..32])
+}
+
+fn reaches_dependency(tasks: &BTreeMap<String, FrontierTask>, start: &str, target: &str) -> bool {
+    let mut visited = HashSet::new();
+    let mut stack = vec![start.to_string()];
+    while let Some(cur) = stack.pop() {
+        if cur == target {
+            return true;
+        }
+        if !visited.insert(cur.clone()) {
+            continue;
+        }
+        if let Some(t) = tasks.get(&cur) {
+            for dep in &t.depends_on {
+                stack.push(dep.clone());
+            }
+        }
+    }
+    false
+}
+
+fn detect_origin_remote(repo_root: &Path) -> Option<String> {
+    if git_in_dir(repo_root, &["remote", "get-url", "origin"], &[]).is_ok() {
+        Some("origin".to_string())
+    } else {
+        None
+    }
+}
+
+fn is_remote_unreachable_error(err: &str) -> bool {
+    let lower = err.to_ascii_lowercase();
+    lower.contains("does not appear to be a git repository")
+        || lower.contains("could not read from remote repository")
+        || lower.contains("unable to access")
+        || lower.contains("failed to connect")
+        || lower.contains("could not resolve host")
+        || lower.contains("connection refused")
+        || lower.contains("repository not found")
+}
+
+fn fnv1a32(s: &str) -> u32 {
+    let mut h: u32 = 0x811c_9dc5;
+    for &b in s.as_bytes() {
+        h ^= b as u32;
+        h = h.wrapping_mul(0x0100_0193);
+    }
+    h
+}
+
+fn truncate_utf8(s: &str, max_bytes: usize) -> String {
+    if s.len() <= max_bytes {
+        return s.to_string();
+    }
+    let mut end = max_bytes;
+    while end > 0 && !s.is_char_boundary(end) {
+        end -= 1;
+    }
+    s[..end].to_string()
+}
+
+fn now_unix_secs() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
+
+fn now_unix_nanos() -> u128 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0)
+}
+
+fn collect_dir_files(
+    root: &Path,
+    cur: &Path,
+    prefix: &str,
+    out: &mut Vec<(String, Vec<u8>)>,
+) -> Result<(), DecapodError> {
+    for entry in fs::read_dir(cur).map_err(DecapodError::IoError)? {
+        let p = entry.map_err(DecapodError::IoError)?.path();
+        if p.is_dir() {
+            collect_dir_files(root, &p, prefix, out)?;
+        } else if p.file_name().and_then(|n| n.to_str()) != Some("archive.lock") {
+            let rel = p
+                .strip_prefix(root)
+                .unwrap_or(&p)
+                .to_string_lossy()
+                .replace('\\', "/");
+            let full = format!("{prefix}/{rel}");
+            let bytes = fs::read(&p).map_err(DecapodError::IoError)?;
+            out.push((full, bytes));
+        }
+    }
+    Ok(())
+}
+
+fn dir_size_bytes(path: &Path) -> u64 {
+    let mut total = 0u64;
+    let Ok(entries) = fs::read_dir(path) else {
+        return 0;
+    };
+    for entry in entries.flatten() {
+        let p = entry.path();
+        if p.is_dir() {
+            total = total.saturating_add(dir_size_bytes(&p));
+        } else if let Ok(meta) = p.metadata() {
+            total = total.saturating_add(meta.len());
+        }
+    }
+    total
+}

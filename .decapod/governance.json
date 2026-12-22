@@ -1354,6 +1354,11 @@
       "id": "ckpt-08-Cargo-lock",
       "summary": "chore(deps): lock memoria-core v0.2.0 in Cargo.lock on v1/ecdysis (#2647)",
       "input_digest": "sha256:3d6ba50ad3140ab7820f4b88973c361806b94474ffdd0abc412d8a1030c9539c"
+    },
+    {
+      "id": "ckpt-09-sidecar_state-rs",
+      "summary": "feat(state): implement <repo>.decapod sidecar engine powered by memoria-core v0.2.0 (#2647, #2649)",
+      "input_digest": "sha256:2b411a5c228d973613a9e7b7c6eeaddf0b9df9fc263a1643f9de8bd08e585a2a"
     }
   ],
   "sections": {
