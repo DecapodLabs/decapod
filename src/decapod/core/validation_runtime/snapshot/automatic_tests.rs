@@ -1438,7 +1438,7 @@ fn retired_docs_workflow_disabled_does_not_block_readiness_when_docs_build_runs_
     assert!(
         blockers.iter().any(|b| {
             b.check.as_ref().is_some_and(|k| {
-                k.workflow == ".github/workflows/docs_sync.yml" && k.job == "docs-build"
+                k.workflow == ".github/workflows/docs_sync.yml" && k.job == "build"
             })
         }),
         "docs-build must be required from active docs_sync.yml: {:?}",
