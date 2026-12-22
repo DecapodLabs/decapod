@@ -1270,6 +1270,11 @@
       "id": "cp-2671-authored-1",
       "summary": "fix(workspace): expose container_snapshot_blocker on WorkspaceStatus (#2671)",
       "input_digest": "sha256:d9c823ae1cb1a54f5bcfe1f840b78942d0ec31c48e4d81405678efa4b9bdc5c5"
+    },
+    {
+      "id": "cp-2671-authored-2",
+      "summary": "fix(validate): emit CONTAINER_CUSTODY_POLICY_CONTRADICTION when db.backup is denied (#2671)",
+      "input_digest": "sha256:6216ebe7d90dd14a0956714c6c698a45a628d00dd9fa15bca92906bd0d393121"
     }
   ],
   "intents": {
