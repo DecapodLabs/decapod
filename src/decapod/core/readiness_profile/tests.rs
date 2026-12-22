@@ -613,6 +613,56 @@ fn reviewed_next_hop_docs_workflow_digest_preserves_checks_and_stays_path_bound(
 }
 
 #[test]
+fn build_only_docs_transition_preserves_the_catalog_and_requires_exact_bytes() {
+    const PATH: &str = ".github/workflows/docs.yml";
+    let workflow = include_str!("../../../../tests/fixtures/docs_build_only_2653.yml");
+    assert_eq!(bytes_digest(workflow.as_bytes()), DOCS_BUILD_ONLY_DIGEST);
+    assert!(!workflow.contains("deploy:"));
+    assert!(!workflow.contains("pages: write"));
+    assert!(!is_reviewed_workflow_digest(
+        ".github/workflows/ci.yml",
+        "prior",
+        Some(DOCS_BUILD_ONLY_DIGEST)
+    ));
+    let executor = accepted_executor();
+    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+    for provider in [Provider::GithubActions, Provider::Buildkite] {
+        let mut catalog = |digest: &str| {
+            sources.files.insert(PATH.into(), digest.to_owned());
+            declaration.reviewed_sources_digest = sources.digest().unwrap();
+            required_source_catalog_for_provider(
+                Some(&declaration),
+                &sources,
+                &facts,
+                Some(&executor),
+                provider,
+            )
+        };
+        let prior =
+            catalog("sha256:03c0add60a54485649b387151e9ec8a50c032fa5dcad05fb32d83a5d7a8677e2")
+                .unwrap();
+        let next = catalog(DOCS_BUILD_ONLY_DIGEST).unwrap();
+        assert_eq!(catalog_shape(&prior), catalog_shape(&next));
+        assert!(
+            next.obligations()
+                .iter()
+                .any(|item| item.key.workflow == PATH && item.key.job == "build")
+        );
+        for required in [
+            "uses: ./.github/actions/ci-context",
+            "run-ci --check docs-build",
+            "Upload measured source-CI custody",
+        ] {
+            let changed = workflow.replace(required, "");
+            assert!(matches!(
+                catalog(&bytes_digest(changed.as_bytes())),
+                Err(PlanningFailure::ControllerContractUnsupported(path)) if path == PATH
+            ));
+        }
+    }
+}
+
+#[test]
 fn reviewed_release_host_staging_digest_preserves_catalog_and_is_path_bound() {
     let release_path = ".github/workflows/release.yml";
     let other_path = ".github/workflows/docs.yml";

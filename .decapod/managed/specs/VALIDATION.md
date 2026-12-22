@@ -1,3 +1,7 @@
+## Documentation build after portal migration (#2653)
+
+Compare catalog shapes for both providers and reject a relocated digest or mutated fixture in build_only_docs_transition_preserves_the_catalog_and_requires_exact_bytes. Verify the real portal separately from candidate evidence.
+
 ## Measured tool lookup in shared installations (#2645)
 
 Exercise mixed_path_excludes_siblings_and_rechecks_names_without_skipping_shadows for platform selection, alias drift, missing files and shadow order. Resolve each changed search path independently to cover both measured-first and unmeasured-first collisions. In tests/consumer_readiness.rs run a child through a measured alias and verify the unrelated executable is absent from PATH. Remove the scratch link in a successful child and require validation to fail while the original installation remains intact.
@@ -3247,7 +3251,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `54d1f957e1e65fc014cd9802907b5e01c0cd4e18d3dbc4d27cde39ebe7a84577`
+- Repository signal fingerprint: `4b90a5bcd559c8bf8ba67773e242768aace93e16d7c9aa4f751d04a2d22c5cf7`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (369 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

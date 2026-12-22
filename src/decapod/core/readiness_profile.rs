@@ -142,6 +142,11 @@ pub(crate) const ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2: &str =
 pub(crate) const MUSL_TIMEOUT_WORKFLOW_DIGEST: &str =
     "sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6";
 
+// #2653. Ship support before activating the build-only workflow. The unified
+// site publishes product docs. This repository still owes docs.yml/build.
+const DOCS_BUILD_ONLY_DIGEST: &str =
+    "sha256:ea39a561482ef86d3cd3207fc60dccabcd6918d9e4e6986f64ed2509b7125b6a";
+
 pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static str)] {
     &[
         (
@@ -168,6 +173,7 @@ pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static
             ".github/workflows/docs.yml",
             "sha256:03c0add60a54485649b387151e9ec8a50c032fa5dcad05fb32d83a5d7a8677e2",
         ),
+        (".github/workflows/docs.yml", DOCS_BUILD_ONLY_DIGEST),
         // Scheduled documentation recovery projects drift from accepted master
         // and reports an exact matching PR or a patch for governed recovery.
         (
