@@ -1364,6 +1364,11 @@
       "id": "ckpt-10-state_migrate-rs",
       "summary": "feat(state): add streaming pre-v1 decapod.db migrator, verifier, and rollback (#2650, #2660)",
       "input_digest": "sha256:71878c37b91aff848d646c2bc29be771960fdd253195bdd14fa8d4f0ee09e036"
+    },
+    {
+      "id": "ckpt-11-mod-rs",
+      "summary": "feat(core): export witness_store, state_backend, sidecar_state, and state_migrate modules",
+      "input_digest": "sha256:d59132948175b5842a03a67372b893f4d1657346d14b139a92edc80b5c4cbd6b"
     }
   ],
   "sections": {
