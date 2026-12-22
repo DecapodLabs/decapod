@@ -1589,6 +1589,11 @@
       "id": "chk-specs-intent-state-changelog",
       "summary": "Update INTENT.md for additive v0.x [repo] backend = state, broker bloat elimination, and embedded changelog_reader",
       "input_digest": "sha256:ef71f62e7065e2c75279bd0a1846b21da78bf9aefaf537d076f048f6e4b3e396"
+    },
+    {
+      "id": "chk-merge-origin-master-01983",
+      "summary": "Merge origin/master (52be33146, v0.198.3 release) so candidate aligns with latest accepted base",
+      "input_digest": "sha256:ea5dc935febcc4f0aa39ea3a3c5960b607108d72ca73ae2dcc51c04f21094c8a"
     }
   ],
   "intents": {
