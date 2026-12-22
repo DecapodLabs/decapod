@@ -1305,6 +1305,11 @@
       "id": "code-src-decapod-core-validation_runtime-snapshot-automatic_tests-rs",
       "summary": "Apply #2653/#2654 update to src/decapod/core/validation_runtime/snapshot/automatic_tests.rs.",
       "input_digest": "sha256:6accaab3932cc7b4034ec27861fceadad18607d8abc48656fb61c5995246eb0c"
+    },
+    {
+      "id": "code-tests-source_ci_profile_policy-rs",
+      "summary": "Apply #2653/#2654 update to tests/source_ci_profile_policy.rs.",
+      "input_digest": "sha256:672c77341cefbd15b97148302d3bb94bf68a0d6d020f0bbebf264534cd230e22"
     }
   ],
   "intents": {
