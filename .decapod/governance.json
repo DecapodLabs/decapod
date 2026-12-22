@@ -1659,6 +1659,11 @@
       "id": "chk-refresh-spec-semantics-01983",
       "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/SEMANTICS.md",
       "input_digest": "sha256:eac5c0c049809bbc9f35ef3332d139ecea91cb42d1ab2ca96d90f6f5dd56525b"
+    },
+    {
+      "id": "chk-refresh-spec-validation-01983",
+      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/VALIDATION.md",
+      "input_digest": "sha256:9f861b3ec3e13c6cd6038450f1e136a5e38a94f093c3d5aa4daad906a2a10186"
     }
   ],
   "intents": {
