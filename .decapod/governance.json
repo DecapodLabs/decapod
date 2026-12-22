@@ -1444,6 +1444,11 @@
       "id": "chk-init-reconcile-max-file-bytes",
       "summary": "Align init_reconciliation::MAX_FILE_BYTES (4 MiB) and MAX_TOTAL_BYTES (16 MiB) with source_policy::regular_source_hash so Bazel MODULE.bazel.lock (>1 MiB) stays discoverable.",
       "input_digest": "sha256:7f62506b293ae01f1e960d21305390af6fad16b5d99dfa24d2d4e7189a814105"
+    },
+    {
+      "id": "chk-reconcile-sources-digest",
+      "summary": "Update reviewed_sources_digest in .decapod/config.toml after reviewing Cargo.toml, Cargo.lock, and MODULE.bazel.lock (memoria-core v0.2.0) and confirming cargo_inputs_policy, release_dependency_policy, release_distribution_policy, and Rust 1.96.1 clippy.",
+      "input_digest": "sha256:d7b42cc0b4e9c3c6cd8117fde9cd5cc4a63575581a642680b73b7c16c389032c"
     }
   ],
   "intents": {
