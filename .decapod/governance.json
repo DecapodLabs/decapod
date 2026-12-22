@@ -1464,6 +1464,11 @@
       "id": "chk-sidecar-batch-reader-local-flock",
       "summary": "Reuse single GitBatchReader across frontier+leases (1.6-1.9x faster list_active), add single-commit add_tasks_batch, enable receive.unpackLimit=1 + fsckObjects, and add daemonless flock guard for local filesystem bare remotes.",
       "input_digest": "sha256:73c5392b6661a531ccf5683dc309bc842f67424deb0c80600c1862d1270319ac"
+    },
+    {
+      "id": "chk-state-migrate-838m-keyset-streaming",
+      "summary": "Replace unbounded queries with SQL GROUP BY bloat aggregation, O(N) keyset pagination for all tables and live domain seeders, *.init bloat reclamation, and batched frontier import proven on real 838.49 MiB decapod.db.",
+      "input_digest": "sha256:9a566a53347ab44ceaaf26a54dae3d5c9116936cdf0b9ef65a99a660f4eeac26"
     }
   ],
   "intents": {

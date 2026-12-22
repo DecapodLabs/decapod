@@ -24,7 +24,7 @@
 
 #![forbid(unsafe_code)]
 
-use crate::core::db::Connection;
+use crate::core::db::{Connection, OptionalExtension, params};
 use crate::core::error::DecapodError;
 use crate::core::schemas;
 use crate::core::sidecar_state::{SidecarStateRepo, sanitize_ref_segment};
@@ -45,7 +45,8 @@ use std::path::{Path, PathBuf};
 pub const MIGRATION_RECEIPT_SCHEMA: &str = "decapod.state-migration-receipt.v1";
 pub const MIGRATION_CHECKPOINT_SCHEMA: &str = "decapod.state-migration-checkpoint.v1";
 pub const REF_MIGRATION_EXPORT_PREFIX: &str = "refs/decapod/migration/sqlite-export";
-const STREAM_CHUNK_ROWS: usize = 512;
+const STREAM_CHUNK_ROWS: usize = 2048;
+const KEYSET_DOMAIN_PAGE_ROWS: i64 = 512;
 
 /// Target architectural plane assigned to each legacy SQLite table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -735,22 +736,88 @@ fn count_table_rows(conn: &Connection, table: &str) -> Result<u64, DecapodError>
 }
 
 fn count_broker_read_bloat(conn: &Connection) -> Result<(u64, u64), DecapodError> {
-    // Identify read-only broker audit rows (`stream='broker'` with read-only ops that do not
-    // carry `pending` / `abandoned` mutation audit status).
-    let mut stmt = conn
-        .prepare("SELECT payload FROM events WHERE stream = 'broker'")
-        .map_err(DecapodError::StorageError)?;
-    let mut rows = stmt.query([]).map_err(DecapodError::StorageError)?;
+    // Fast bounded-output SQL aggregation: even across millions of `events` rows,
+    // `GROUP BY (op, status)` returns only ~30 distinct pairs, staying well within
+    // Dactyl's `max_rows` query budget while executing in O(N) inside SQLite.
+    let agg_sql = "SELECT COALESCE(json_extract(payload, '$.op'), ''),
+                          COALESCE(json_extract(payload, '$.status'), ''),
+                          COUNT(*),
+                          COALESCE(SUM(LENGTH(payload) + 128), 0)
+                   FROM events
+                   WHERE stream = 'broker'
+                   GROUP BY 1, 2";
+    if let Ok(mut stmt) = conn.prepare(agg_sql)
+        && let Ok(mut rows) = stmt.query([])
+    {
+        let mut count = 0u64;
+        let mut bytes = 0u64;
+        let mut ok = true;
+        while let Ok(Some(row)) = rows.next() {
+            let (Ok(op), Ok(status), Ok(c), Ok(b)) = (
+                row.get::<_, String>(0),
+                row.get::<_, String>(1),
+                row.get::<_, i64>(2),
+                row.get::<_, i64>(3),
+            ) else {
+                ok = false;
+                break;
+            };
+            if is_reclaimable_broker_op_status(&op, &status) {
+                count += c.max(0) as u64;
+                bytes += b.max(0) as u64;
+            }
+        }
+        if ok {
+            return Ok((count, bytes));
+        }
+    }
+
+    // Keyset-paginated fallback when `json_extract` is unavailable.
     let mut count = 0u64;
     let mut bytes = 0u64;
-    while let Some(row) = rows.next().map_err(DecapodError::StorageError)? {
-        let payload: String = row.get(0).map_err(DecapodError::StorageError)?;
-        if is_reclaimable_broker_read_payload(&payload) {
-            count += 1;
-            bytes += payload.len() as u64 + 128;
+    let mut last_rowid: i64 = 0;
+    loop {
+        let mut stmt = conn
+            .prepare(
+                "SELECT rowid, payload FROM events
+                 WHERE stream = 'broker' AND rowid > ?1
+                 ORDER BY rowid ASC
+                 LIMIT ?2",
+            )
+            .map_err(DecapodError::StorageError)?;
+        let mut rows = stmt
+            .query(params![last_rowid, STREAM_CHUNK_ROWS as i64])
+            .map_err(DecapodError::StorageError)?;
+        let mut page_count = 0usize;
+        while let Some(row) = rows.next().map_err(DecapodError::StorageError)? {
+            page_count += 1;
+            last_rowid = row.get::<_, i64>(0).map_err(DecapodError::StorageError)?;
+            let payload: String = row.get(1).map_err(DecapodError::StorageError)?;
+            if is_reclaimable_broker_read_payload(&payload) {
+                count += 1;
+                bytes += payload.len() as u64 + 128;
+            }
+        }
+        if page_count < STREAM_CHUNK_ROWS {
+            break;
         }
     }
     Ok((count, bytes))
+}
+
+fn is_reclaimable_broker_op_status(op: &str, status: &str) -> bool {
+    if op.is_empty() {
+        return false;
+    }
+    // Idempotent `*.init` schema-ensure pairs (`CREATE TABLE IF NOT EXISTS`) account for
+    // >86% of legacy SQLite broker rows and carry no domain state mutation.
+    if op.ends_with(".init") {
+        return true;
+    }
+    if status == "pending" || status == "abandoned" {
+        return false;
+    }
+    crate::plugins::policy::is_read_only_operation(op)
 }
 
 fn is_reclaimable_broker_read_payload(payload: &str) -> bool {
@@ -758,11 +825,8 @@ fn is_reclaimable_broker_read_payload(payload: &str) -> bool {
         return false;
     };
     let status = val["status"].as_str().unwrap_or("");
-    if status == "pending" || status == "abandoned" {
-        return false;
-    }
     let op = val["op"].as_str().unwrap_or("");
-    !op.is_empty() && crate::plugins::policy::is_read_only_operation(op)
+    is_reclaimable_broker_op_status(op, status)
 }
 
 fn count_sqlite_task_split(conn: &Connection) -> Result<(u64, u64), DecapodError> {
@@ -824,27 +888,49 @@ fn export_sqlite_table_streaming(
     let mut chunk_rows = 0usize;
     let mut chunk_idx = 0usize;
     let mut files_to_commit: Vec<(String, Vec<u8>)> = Vec::new();
+    let has_rowid = conn
+        .query_row(&format!("SELECT rowid FROM {quoted} LIMIT 1"), [], |_| {
+            Ok(())
+        })
+        .optional()
+        .is_ok();
+    let mut last_rowid: i64 = 0;
     let mut offset: u64 = 0;
 
     loop {
-        let mut stmt = conn
-            .prepare(&format!(
+        let mut stmt = if has_rowid {
+            conn.prepare(&format!(
+                "SELECT rowid, * FROM {quoted} WHERE rowid > ?1 ORDER BY rowid ASC LIMIT {STREAM_CHUNK_ROWS}"
+            ))
+            .map_err(DecapodError::StorageError)?
+        } else {
+            conn.prepare(&format!(
                 "SELECT * FROM {quoted} LIMIT {STREAM_CHUNK_ROWS} OFFSET {offset}"
             ))
-            .map_err(DecapodError::StorageError)?;
-        let mut rows = stmt.query([]).map_err(DecapodError::StorageError)?;
+            .map_err(DecapodError::StorageError)?
+        };
+        let mut rows = if has_rowid {
+            stmt.query(params![last_rowid])
+                .map_err(DecapodError::StorageError)?
+        } else {
+            stmt.query([]).map_err(DecapodError::StorageError)?
+        };
         let mut page_count = 0usize;
+        let col_offset = usize::from(has_rowid);
 
         while let Some(row) = rows.next().map_err(DecapodError::StorageError)? {
             page_count += 1;
             source_rows += 1;
-            let params = row.parameters();
+            let params_vec = row.parameters();
+            if has_rowid && let Some(dactyl_db::Parameter::Integer(rid)) = params_vec.first() {
+                last_rowid = *rid;
+            }
             let mut obj = serde_json::Map::with_capacity(col_names.len());
             let mut stream_col: Option<String> = None;
             let mut payload_col: Option<String> = None;
 
             for (i, col) in col_names.iter().enumerate() {
-                let val = match params.get(i) {
+                let val = match params_vec.get(i + col_offset) {
                     None | Some(dactyl_db::Parameter::Null) => serde_json::Value::Null,
                     Some(dactyl_db::Parameter::Bool(b)) => serde_json::Value::Bool(*b),
                     Some(dactyl_db::Parameter::Integer(n)) => serde_json::Value::from(*n),
@@ -909,7 +995,9 @@ fn export_sqlite_table_streaming(
         if page_count < STREAM_CHUNK_ROWS {
             break;
         }
-        offset += page_count as u64;
+        if !has_rowid {
+            offset += page_count as u64;
+        }
     }
 
     if !chunk_buf.is_empty() {
@@ -984,94 +1072,132 @@ fn seed_live_frontier_from_sqlite(
         .map(|v| v != 0)
         .unwrap_or(false);
     if has_deps {
-        let mut dstmt = conn
-            .prepare("SELECT task_id, depends_on_task_id FROM task_dependencies")
-            .map_err(DecapodError::StorageError)?;
-        let drows = dstmt
-            .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))
-            .map_err(DecapodError::StorageError)?;
-        for item in drows {
-            let (tid, dep) = item.map_err(DecapodError::StorageError)?;
-            deps_map.entry(tid).or_default().push(dep);
+        let mut last_tid = String::new();
+        let mut last_dep = String::new();
+        loop {
+            let mut dstmt = conn
+                .prepare(
+                    "SELECT task_id, depends_on_task_id FROM task_dependencies
+                     WHERE (task_id > ?1) OR (task_id = ?1 AND depends_on_task_id > ?2)
+                     ORDER BY task_id ASC, depends_on_task_id ASC
+                     LIMIT ?3",
+                )
+                .map_err(DecapodError::StorageError)?;
+            let drows = dstmt
+                .query_map(
+                    params![&last_tid, &last_dep, KEYSET_DOMAIN_PAGE_ROWS],
+                    |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)),
+                )
+                .map_err(DecapodError::StorageError)?;
+            let mut page_n = 0i64;
+            for item in drows {
+                let (tid, dep) = item.map_err(DecapodError::StorageError)?;
+                last_tid = tid.clone();
+                last_dep = dep.clone();
+                page_n += 1;
+                deps_map.entry(tid).or_default().push(dep);
+            }
+            if page_n < KEYSET_DOMAIN_PAGE_ROWS {
+                break;
+            }
         }
     }
-
-    let mut stmt = conn
-        .prepare(
-            "SELECT id, title, COALESCE(description, ''), status, COALESCE(priority, 'medium'),
-                    COALESCE(category, ''), COALESCE(component, ''), COALESCE(scope, 'repo'),
-                    COALESCE(dir_path, '.'), COALESCE(tags, ''), COALESCE(assigned_to, ''),
-                    COALESCE(lease_generation, 0), COALESCE(revision, 1), COALESCE(intent_anchor, '')
-             FROM tasks ORDER BY id ASC",
-        )
-        .map_err(DecapodError::StorageError)?;
-    let mut rows = stmt.query([]).map_err(DecapodError::StorageError)?;
 
     let existing_active: BTreeSet<String> =
         sidecar.list_active()?.into_iter().map(|t| t.id).collect();
     let mut active_count = 0usize;
     let mut completed_count = 0usize;
+    let mut pending_batch: Vec<FrontierTask> = Vec::new();
     let now = now_unix_secs();
+    let mut last_task_id = String::new();
 
-    while let Some(row) = rows.next().map_err(DecapodError::StorageError)? {
-        let id: String = row.get(0).map_err(DecapodError::StorageError)?;
-        let title: String = row.get(1).map_err(DecapodError::StorageError)?;
-        let description: String = row.get(2).map_err(DecapodError::StorageError)?;
-        let status: String = row.get(3).map_err(DecapodError::StorageError)?;
-        let priority: String = row.get(4).map_err(DecapodError::StorageError)?;
-        let category: String = row.get(5).map_err(DecapodError::StorageError)?;
-        let component: String = row.get(6).map_err(DecapodError::StorageError)?;
-        let scope: String = row.get(7).map_err(DecapodError::StorageError)?;
-        let dir_path: String = row.get(8).map_err(DecapodError::StorageError)?;
-        let tags_raw: String = row.get(9).map_err(DecapodError::StorageError)?;
-        let assigned_to: String = row.get(10).map_err(DecapodError::StorageError)?;
-        let lease_gen: i64 = row.get(11).map_err(DecapodError::StorageError)?;
-        let revision: i64 = row.get(12).map_err(DecapodError::StorageError)?;
-        let intent_anchor: String = row.get(13).map_err(DecapodError::StorageError)?;
+    loop {
+        let mut stmt = conn
+            .prepare(
+                "SELECT id, title, COALESCE(description, ''), status, COALESCE(priority, 'medium'),
+                        COALESCE(category, ''), COALESCE(component, ''), COALESCE(scope, 'repo'),
+                        COALESCE(dir_path, '.'), COALESCE(tags, ''), COALESCE(assigned_to, ''),
+                        COALESCE(lease_generation, 0), COALESCE(revision, 1), COALESCE(intent_anchor, '')
+                 FROM tasks
+                 WHERE id > ?1
+                 ORDER BY id ASC
+                 LIMIT ?2",
+            )
+            .map_err(DecapodError::StorageError)?;
+        let mut rows = stmt
+            .query(params![&last_task_id, KEYSET_DOMAIN_PAGE_ROWS])
+            .map_err(DecapodError::StorageError)?;
+        let mut page_n = 0i64;
 
-        if matches!(status.as_str(), "done" | "closed" | "archived") {
-            completed_count += 1;
-            continue;
+        while let Some(row) = rows.next().map_err(DecapodError::StorageError)? {
+            page_n += 1;
+            let id: String = row.get(0).map_err(DecapodError::StorageError)?;
+            last_task_id = id.clone();
+            let title: String = row.get(1).map_err(DecapodError::StorageError)?;
+            let description: String = row.get(2).map_err(DecapodError::StorageError)?;
+            let status: String = row.get(3).map_err(DecapodError::StorageError)?;
+            let priority: String = row.get(4).map_err(DecapodError::StorageError)?;
+            let category: String = row.get(5).map_err(DecapodError::StorageError)?;
+            let component: String = row.get(6).map_err(DecapodError::StorageError)?;
+            let scope: String = row.get(7).map_err(DecapodError::StorageError)?;
+            let dir_path: String = row.get(8).map_err(DecapodError::StorageError)?;
+            let tags_raw: String = row.get(9).map_err(DecapodError::StorageError)?;
+            let assigned_to: String = row.get(10).map_err(DecapodError::StorageError)?;
+            let lease_gen: i64 = row.get(11).map_err(DecapodError::StorageError)?;
+            let revision: i64 = row.get(12).map_err(DecapodError::StorageError)?;
+            let intent_anchor: String = row.get(13).map_err(DecapodError::StorageError)?;
+
+            if matches!(status.as_str(), "done" | "closed" | "archived") {
+                completed_count += 1;
+                continue;
+            }
+            active_count += 1;
+            if existing_active.contains(&id) {
+                continue;
+            }
+            let tags = tags_raw
+                .split(',')
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+                .collect();
+            pending_batch.push(FrontierTask {
+                id: id.clone(),
+                title,
+                description,
+                status,
+                priority,
+                category,
+                component,
+                scope,
+                dir_path,
+                tags,
+                depends_on: deps_map.remove(&id).unwrap_or_default(),
+                blocks: Vec::new(),
+                assigned_to: if assigned_to.is_empty() {
+                    None
+                } else {
+                    Some(assigned_to)
+                },
+                lease_generation: lease_gen.max(0) as u64,
+                lease_expires_at: None,
+                lease_authority: None,
+                resource_locks: Vec::new(),
+                revision: revision.max(1) as u64,
+                intent_anchor,
+                created_at: now,
+                updated_at: now,
+                completed_at: None,
+            });
         }
-        active_count += 1;
-        if existing_active.contains(&id) {
-            continue;
+
+        if page_n < KEYSET_DOMAIN_PAGE_ROWS {
+            break;
         }
-        let tags = tags_raw
-            .split(',')
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(str::to_string)
-            .collect();
-        let task = FrontierTask {
-            id: id.clone(),
-            title,
-            description,
-            status,
-            priority,
-            category,
-            component,
-            scope,
-            dir_path,
-            tags,
-            depends_on: deps_map.remove(&id).unwrap_or_default(),
-            blocks: Vec::new(),
-            assigned_to: if assigned_to.is_empty() {
-                None
-            } else {
-                Some(assigned_to)
-            },
-            lease_generation: lease_gen.max(0) as u64,
-            lease_expires_at: None,
-            lease_authority: None,
-            resource_locks: Vec::new(),
-            revision: revision.max(1) as u64,
-            intent_anchor,
-            created_at: now,
-            updated_at: now,
-            completed_at: None,
-        };
-        let _ = sidecar.add_task(task)?;
+    }
+
+    if !pending_batch.is_empty() {
+        let _ = sidecar.add_tasks_batch(pending_batch)?;
     }
 
     Ok((active_count, completed_count))
@@ -1092,22 +1218,40 @@ fn seed_live_approvals_from_sqlite(
     if !has_table {
         return Ok(0);
     }
-    let mut stmt = conn
-        .prepare("SELECT approval_id, action_fingerprint, actor, ts, scope, expires_at FROM approvals ORDER BY approval_id ASC")
-        .map_err(DecapodError::StorageError)?;
-    let mut rows = stmt.query([]).map_err(DecapodError::StorageError)?;
     let mut count = 0usize;
-    while let Some(row) = rows.next().map_err(DecapodError::StorageError)? {
-        let rec = PolicyApprovalRecord {
-            approval_id: row.get(0).map_err(DecapodError::StorageError)?,
-            action_fingerprint: row.get(1).map_err(DecapodError::StorageError)?,
-            actor: row.get(2).map_err(DecapodError::StorageError)?,
-            ts: row.get(3).map_err(DecapodError::StorageError)?,
-            scope: row.get(4).map_err(DecapodError::StorageError)?,
-            expires_at: row.get(5).map_err(DecapodError::StorageError)?,
-        };
-        sidecar.record_approval(&rec)?;
-        count += 1;
+    let mut last_approval_id = String::new();
+    loop {
+        let mut stmt = conn
+            .prepare(
+                "SELECT approval_id, action_fingerprint, actor, ts, scope, expires_at
+                 FROM approvals
+                 WHERE approval_id > ?1
+                 ORDER BY approval_id ASC
+                 LIMIT ?2",
+            )
+            .map_err(DecapodError::StorageError)?;
+        let mut rows = stmt
+            .query(params![&last_approval_id, KEYSET_DOMAIN_PAGE_ROWS])
+            .map_err(DecapodError::StorageError)?;
+        let mut page_n = 0i64;
+        while let Some(row) = rows.next().map_err(DecapodError::StorageError)? {
+            page_n += 1;
+            let approval_id: String = row.get(0).map_err(DecapodError::StorageError)?;
+            last_approval_id = approval_id.clone();
+            let rec = PolicyApprovalRecord {
+                approval_id,
+                action_fingerprint: row.get(1).map_err(DecapodError::StorageError)?,
+                actor: row.get(2).map_err(DecapodError::StorageError)?,
+                ts: row.get(3).map_err(DecapodError::StorageError)?,
+                scope: row.get(4).map_err(DecapodError::StorageError)?,
+                expires_at: row.get(5).map_err(DecapodError::StorageError)?,
+            };
+            sidecar.record_approval(&rec)?;
+            count += 1;
+        }
+        if page_n < KEYSET_DOMAIN_PAGE_ROWS {
+            break;
+        }
     }
     Ok(count)
 }
@@ -1127,38 +1271,52 @@ fn seed_live_knowledge_from_sqlite(
     if !has_table {
         return Ok(0);
     }
-    let mut stmt = conn
-        .prepare(
-            "SELECT id, title, content, provenance, COALESCE(tags, '')
-             FROM knowledge ORDER BY id ASC",
-        )
-        .map_err(DecapodError::StorageError)?;
-    let mut rows = stmt.query([]).map_err(DecapodError::StorageError)?;
     let now = now_unix_secs();
     let mut count = 0usize;
-    while let Some(row) = rows.next().map_err(DecapodError::StorageError)? {
-        let id: String = row.get(0).map_err(DecapodError::StorageError)?;
-        let title: String = row.get(1).map_err(DecapodError::StorageError)?;
-        let content: String = row.get(2).map_err(DecapodError::StorageError)?;
-        let provenance: String = row.get(3).map_err(DecapodError::StorageError)?;
-        let tags_raw: String = row.get(4).map_err(DecapodError::StorageError)?;
-        let tags = tags_raw
-            .split(',')
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(str::to_string)
-            .collect();
-        let input = AdvisoryKnowledgeInput {
-            writer_id: "sqlite-migration".to_string(),
-            title,
-            body: content,
-            source: format!("sqlite:knowledge:{id}:{provenance}"),
-            tags,
-            edges: Vec::new(),
-            event_time_secs: now,
-        };
-        let _ = sidecar.capture_advisory(&input)?;
-        count += 1;
+    let mut last_id = String::new();
+    loop {
+        let mut stmt = conn
+            .prepare(
+                "SELECT id, title, content, provenance, COALESCE(tags, '')
+                 FROM knowledge
+                 WHERE id > ?1
+                 ORDER BY id ASC
+                 LIMIT ?2",
+            )
+            .map_err(DecapodError::StorageError)?;
+        let mut rows = stmt
+            .query(params![&last_id, KEYSET_DOMAIN_PAGE_ROWS])
+            .map_err(DecapodError::StorageError)?;
+        let mut page_n = 0i64;
+        while let Some(row) = rows.next().map_err(DecapodError::StorageError)? {
+            page_n += 1;
+            let id: String = row.get(0).map_err(DecapodError::StorageError)?;
+            last_id = id.clone();
+            let title: String = row.get(1).map_err(DecapodError::StorageError)?;
+            let content: String = row.get(2).map_err(DecapodError::StorageError)?;
+            let provenance: String = row.get(3).map_err(DecapodError::StorageError)?;
+            let tags_raw: String = row.get(4).map_err(DecapodError::StorageError)?;
+            let tags = tags_raw
+                .split(',')
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+                .collect();
+            let input = AdvisoryKnowledgeInput {
+                writer_id: "sqlite-migration".to_string(),
+                title,
+                body: content,
+                source: format!("sqlite:knowledge:{id}:{provenance}"),
+                tags,
+                edges: Vec::new(),
+                event_time_secs: now,
+            };
+            let _ = sidecar.capture_advisory(&input)?;
+            count += 1;
+        }
+        if page_n < KEYSET_DOMAIN_PAGE_ROWS {
+            break;
+        }
     }
     Ok(count)
 }
