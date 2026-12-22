@@ -1430,6 +1430,11 @@
       "id": "v01982-decapod-managed-specs-OPERATIONS-md",
       "summary": "Refresh v0.198.2 projection in .decapod/managed/specs/OPERATIONS.md (#2653, #2654).",
       "input_digest": "sha256:9faa44cf7d4b194c125a73e5a8c9d0cdeb904bd51c1b78934834d6c9757aa5cd"
+    },
+    {
+      "id": "v01982-decapod-managed-specs-README-md",
+      "summary": "Refresh v0.198.2 projection in .decapod/managed/specs/README.md (#2653, #2654).",
+      "input_digest": "sha256:7de20c74853dbafd9933ba25169c4e92ff4767785ac6c26bddcafcc8d987f2d7"
     }
   ],
   "intents": {
