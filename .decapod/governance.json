@@ -1799,6 +1799,11 @@
       "id": "chk-bind-spec-reviews-post-pr2659",
       "summary": "Re-bind all four canonical spec reviews after syncing origin/master (#2659)",
       "input_digest": "sha256:d5daa70a045a8e0e5f7f51076964ea6e6395d57a05bff18ab7684710be841bc7"
+    },
+    {
+      "id": "chk-merge-origin-master-01990",
+      "summary": "Merge origin/master (c48c31819, v0.199.0 release) so PR #2665 aligns with latest accepted base",
+      "input_digest": "sha256:d7f108b1fd2a31a96e9125365ed3cea4c78faa36279be1819b89ab396ec268b9"
     }
   ],
   "intents": {
