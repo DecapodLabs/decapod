@@ -1804,6 +1804,11 @@
       "id": "chk-merge-origin-master-01990",
       "summary": "Merge origin/master (c48c31819, v0.199.0 release) so PR #2665 aligns with latest accepted base",
       "input_digest": "sha256:d7f108b1fd2a31a96e9125365ed3cea4c78faa36279be1819b89ab396ec268b9"
+    },
+    {
+      "id": "chk-refresh-agents-md-01990",
+      "summary": "Refresh release-bound entrypoint AGENTS.md to v0.199.0 canonical template with changelog_reader",
+      "input_digest": "sha256:49d0c7de95573d8d571ef65dbf36499c1e6dfc515d17afad641b440c08ec66ac"
     }
   ],
   "intents": {
