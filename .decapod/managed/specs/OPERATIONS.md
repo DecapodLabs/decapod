@@ -1,3 +1,7 @@
+## Local container validation without database backup (#2592, #2641)
+
+If snapshot preparation is denied, retain the lease, commit the reviewed branch and invoke the local runner from the canonical checkout with the branch, task and exact revision. Run full validation in the container and recheck the candidate and accepted base before publishing. No database backup is necessary.
+
 ## Measured tool lookup in shared installations (#2645)
 
 Declare the executable and every required helper in the accepted platform contract. A shared search path can include a missing foreign platform program directory. Missing selected tools, other missing directories and broken links remain errors. Owned links expire with the proof scratch directory.
@@ -755,8 +759,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `03f2d76ddb31c2ed2b856e35de89f6ce1f9a8da0ff2435f306b9d4df15da07ad`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (371 files)
+- Repository signal fingerprint: `89a406ec59a1918193018aad4228fadf72204c9b11461695eb6ce77c00643278`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (376 files), `tests/` (371 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

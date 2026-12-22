@@ -1858,7 +1858,7 @@ fn build_workspace_image(
     Ok(())
 }
 
-fn container_snapshot_policy_blocker(worktree: &Path) -> Option<Blocker> {
+pub(crate) fn container_snapshot_policy_blocker(worktree: &Path) -> Option<Blocker> {
     let (code, detail) = match db_maintenance::resolve_canonical_policy(worktree) {
         Ok(policy) => {
             let (decision, code, detail) = db_maintenance::evaluate_capability_decision(
@@ -1876,7 +1876,7 @@ fn container_snapshot_policy_blocker(worktree: &Path) -> Option<Blocker> {
     Some(Blocker {
         kind: BlockerKind::Unauthorized,
         message: format!("WORKSPACE_CONTAINER_SNAPSHOT_DENIED ({code}): {detail}"),
-        resolve_hint: "Ask a repository maintainer to review the canonical database backup grant before retrying container preparation.".to_string(),
+        resolve_hint: "Keep the claim and worktree. For a committed local candidate use decapod auto container run --headless --local-only --candidate <full-oid> --branch <task-branch> --agent <agent> --task-id <task-id> --cmd 'decapod docs ingest >/dev/null && decapod session acquire >/dev/null && decapod validate' from the canonical checkout. This uses the existing shared local store without a backup. Do not change backup permissions.".to_string(),
     })
 }
 

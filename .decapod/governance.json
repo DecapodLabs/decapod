@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "daa9f281608b9e6e28a3657b0cb3b9e2aa2d32ba",
+    "accepted_commit": "e48780d5ca0cdd1476121f69c58fa83dff0b8039",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1261,277 +1261,19 @@
     }
   },
   "change": {
-    "id": "change_01MAD5T30AP9NPFGCKJH1BDMQZ",
-    "base_commit": "daa9f281608b9e6e28a3657b0cb3b9e2aa2d32ba",
+    "id": "change_01MAFKNEAJX7FD2AH8KR5M7G5D",
+    "base_commit": "e48780d5ca0cdd1476121f69c58fa83dff0b8039",
     "target_base": "origin/master"
-  },
-  "claims": {
-    "claim_2618_docs_manifest": {
-      "statement": "docs/docs.json exposes all 32 docs/book/src pages including workflows/clean-clone-continuity.md with zero .decapod/managed/specs links and optional Memoria quickstart cross-link.",
-      "falsifier": "Missing docs/docs.json page, broken link, or .decapod/managed/specs reference.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/replacement_agent_continuity_2619.rs"
-      ]
-    },
-    "claim_2619_clean_clone_continuity": {
-      "statement": "tests/replacement_agent_continuity_2619.rs proves clean-clone SHA-1 vs SHA-2 vs ungoverned recovery, denied-sibling & MemoriaRepoStore isolation, adversarial revocation/conflict handling, and zero worktree mutation.",
-      "falsifier": "Any failure in cargo test --test replacement_agent_continuity_2619.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/replacement_agent_continuity_2619.rs"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "authored-docs-docs-json",
-      "summary": "Add/update docs/docs.json for #2618 and #2619.",
-      "input_digest": "sha256:a3d768e4793d2c7a76343264182da941d2582222a53da9a3bf0d44dcca19acfa"
-    },
-    {
-      "id": "authored-docs-book-src-SUMMARY-md",
-      "summary": "Add/update docs/book/src/SUMMARY.md for #2618 and #2619.",
-      "input_digest": "sha256:2f3e835629ab1f63816a7dd6268bccc830bad9592e1843f47a2e46bf98b56e81"
-    },
-    {
-      "id": "authored-docs-book-src-workflows-clean-clone-continuity-md",
-      "summary": "Add/update docs/book/src/workflows/clean-clone-continuity.md for #2618 and #2619.",
-      "input_digest": "sha256:9e3289949598ba566611ec58fb880cdd3cad8a2c4d2f6a0ba0afd6f5dc1e3e7b"
-    },
-    {
-      "id": "authored-tests-fixtures-replacement_agent_continuity_2619-json",
-      "summary": "Add/update tests/fixtures/replacement_agent_continuity_2619.json for #2618 and #2619.",
-      "input_digest": "sha256:6cca61d618320686cde833491581e95c9f7eeafdafc72f758d486dc0d5c047e2"
-    },
-    {
-      "id": "authored-tests-replacement_agent_continuity_2619-rs",
-      "summary": "Add/update tests/replacement_agent_continuity_2619.rs for #2618 and #2619.",
-      "input_digest": "sha256:965ac2d01b78b6200d056b402f7c18548a2cf2958bad7bfdf71feeb54e355731"
-    },
-    {
-      "id": "spec-decapod-managed-specs-INTENT-md",
-      "summary": "Update authored spec prose in .decapod/managed/specs/INTENT.md (#2618, #2619).",
-      "input_digest": "sha256:bf97f071a9613ac6c5b7f78a8b9ffcd7a2242295d939270fe889bc3395410e38"
-    },
-    {
-      "id": "spec-decapod-managed-specs-ARCHITECTURE-md",
-      "summary": "Update authored spec prose in .decapod/managed/specs/ARCHITECTURE.md (#2618, #2619).",
-      "input_digest": "sha256:7501c21991a87b1d36ee004833686319b61eb83e23d5980b34bb1d1ba1dd5d0c"
-    },
-    {
-      "id": "spec-decapod-managed-specs-INTERFACES-md",
-      "summary": "Update authored spec prose in .decapod/managed/specs/INTERFACES.md (#2618, #2619).",
-      "input_digest": "sha256:5bed13e55695dad8247c96eeaf65da37c61fa01b154b876d6015c6d0f8c287fb"
-    },
-    {
-      "id": "proj-decapod-managed--manifest-json",
-      "summary": "Refresh v0.198.1 projection in .decapod/managed/.manifest.json (#2618, #2619).",
-      "input_digest": "sha256:b4154a66cafc153c2403df8aa1d57a6cf981e303181d9d17f5ae4a3747bfb7e6"
-    },
-    {
-      "id": "proj-decapod-managed-specs-ARCHITECTURE-md",
-      "summary": "Refresh v0.198.1 projection in .decapod/managed/specs/ARCHITECTURE.md (#2618, #2619).",
-      "input_digest": "sha256:5c927d5d90f1fa9ef8b8a62d225c0763299aabb3e3c551d99c8edac55449dcb8"
-    },
-    {
-      "id": "proj-decapod-managed-specs-INTENT-md",
-      "summary": "Refresh v0.198.1 projection in .decapod/managed/specs/INTENT.md (#2618, #2619).",
-      "input_digest": "sha256:2b1e0d9c640757a2cf0110fbcdfd5e44986a25d604032988db5ff930b4e2ec08"
-    },
-    {
-      "id": "proj-decapod-managed-specs-INTERFACES-md",
-      "summary": "Refresh v0.198.1 projection in .decapod/managed/specs/INTERFACES.md (#2618, #2619).",
-      "input_digest": "sha256:bc9c8c8ce06f92cc3772b77f3e699a9d3e7172ba4f653d39d5a093a348cdd64e"
-    },
-    {
-      "id": "proj-decapod-managed-specs-OPERATIONS-md",
-      "summary": "Refresh v0.198.1 projection in .decapod/managed/specs/OPERATIONS.md (#2618, #2619).",
-      "input_digest": "sha256:9746449f1b7bf82b4870d92fb6e6228b650e6584a5184cd46a5c331afaaa93a0"
-    },
-    {
-      "id": "proj-decapod-managed-specs-README-md",
-      "summary": "Refresh v0.198.1 projection in .decapod/managed/specs/README.md (#2618, #2619).",
-      "input_digest": "sha256:10be0610685903b38487227687627c6f8306508d6c7dd3ea3b1502c7daf1098d"
-    },
-    {
-      "id": "proj-decapod-managed-specs-SECURITY-md",
-      "summary": "Refresh v0.198.1 projection in .decapod/managed/specs/SECURITY.md (#2618, #2619).",
-      "input_digest": "sha256:cb86e95034563f2081a6ce9f4815d9d87b5aa8eacabfa28c48419eb493275f21"
-    },
-    {
-      "id": "proj-decapod-managed-specs-SEMANTICS-md",
-      "summary": "Refresh v0.198.1 projection in .decapod/managed/specs/SEMANTICS.md (#2618, #2619).",
-      "input_digest": "sha256:ae4249d516166cce2ba321af78483fecf28789e6c682b6430960ee01e9331906"
-    },
-    {
-      "id": "proj-decapod-managed-specs-VALIDATION-md",
-      "summary": "Refresh v0.198.1 projection in .decapod/managed/specs/VALIDATION.md (#2618, #2619).",
-      "input_digest": "sha256:43f3d26b56b5308dc33448f6ec92545460d90b09d7eef17ad3ea05d116f2f296"
-    },
-    {
-      "id": "bind-spec-reviews-final",
-      "summary": "Bind canonical spec reviews and approve plan for #2618 and #2619.",
-      "input_digest": "sha256:8504379db68907603e8839f2ef6d86ccab6527a38bd35bf4cee8f810fc998dea"
-    },
-    {
-      "id": "merge-origin-master-2644",
-      "summary": "Merge origin/master (#2644) and preserve #2618/#2619 living specs.",
-      "input_digest": "sha256:8e2948b77421e2f155b31d3237d086397661392bba7c4b71ae0ded3571620705"
-    },
-    {
-      "id": "post2644-decapod-managed--manifest-json",
-      "summary": "Refresh attestation in .decapod/managed/.manifest.json after merging #2644 (#2618).",
-      "input_digest": "sha256:8d7c1a44c5185f5957e56a1ec2ea16901b0b99643f9820ddde2960c72382c2bf"
-    },
-    {
-      "id": "post2644-decapod-managed-specs-ARCHITECTURE-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/ARCHITECTURE.md after merging #2644 (#2618).",
-      "input_digest": "sha256:54b0898ca87cb53291215bf27411007df259e5e0627d7268a4306cb2386cf71f"
-    },
-    {
-      "id": "post2644-decapod-managed-specs-INTENT-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/INTENT.md after merging #2644 (#2618).",
-      "input_digest": "sha256:ee54ba2c7abb9d6fa37bb59ea7143cd375a2a10815d8f8cf0c83798627ab859b"
-    },
-    {
-      "id": "post2644-decapod-managed-specs-INTERFACES-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/INTERFACES.md after merging #2644 (#2618).",
-      "input_digest": "sha256:c03205696661568a530f4d0d1895b627f3fcffa335b98a482b5fc5f39b4e9ce7"
-    },
-    {
-      "id": "post2644-decapod-managed-specs-OPERATIONS-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/OPERATIONS.md after merging #2644 (#2618).",
-      "input_digest": "sha256:6c8917a65379e86984c01ba5ecb081da8920e2d740fcfdd9efb6f80f4f28d3bc"
-    },
-    {
-      "id": "post2644-decapod-managed-specs-README-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/README.md after merging #2644 (#2618).",
-      "input_digest": "sha256:f816f03fd6321302653a32698f71a8979935ac7f029f64db63eb23a35d50a2b7"
-    },
-    {
-      "id": "post2644-decapod-managed-specs-SECURITY-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/SECURITY.md after merging #2644 (#2618).",
-      "input_digest": "sha256:f740e9e2a410bc575e8abb7bf239c78a1ed80819b8e308a670bfc8967f89d614"
-    },
-    {
-      "id": "post2644-decapod-managed-specs-SEMANTICS-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/SEMANTICS.md after merging #2644 (#2618).",
-      "input_digest": "sha256:fa58a28b270ab5931b7bfc6515d5649f089da209abdbd94fbec32a9f49597b82"
-    },
-    {
-      "id": "post2644-decapod-managed-specs-VALIDATION-md",
-      "summary": "Refresh attestation in .decapod/managed/specs/VALIDATION.md after merging #2644 (#2618).",
-      "input_digest": "sha256:75bb2e6b8030d0aef6212d2ec0b690769bc0b486326d472b5acd9a8614cf89b7"
-    },
-    {
-      "id": "bind-spec-reviews-post-2644",
-      "summary": "Bind canonical spec reviews after merging #2644 (#2618).",
-      "input_digest": "sha256:0d4d0cda0217e10cff8fb4e86ab3a20934a2f3287339d0498ab528bf2978ee07"
-    },
-    {
-      "id": "merge-origin-master-v01983",
-      "summary": "Merge origin/master (v0.198.3, #2663/#2664) and preserve #2618 living specs.",
-      "input_digest": "sha256:6b8ae7258663ace9f33c1b120197bffe88e8e852dfd5e16d062d05b2bcacfc3e"
-    },
-    {
-      "id": "v01983-decapod-managed--manifest-json",
-      "summary": "Refresh v0.198.3 projection in .decapod/managed/.manifest.json (#2618).",
-      "input_digest": "sha256:97eccf40e4ea19f22272f5b19d25b2e98d3b70a96dfe15241d9e2a6b7a8bf0c4"
-    },
-    {
-      "id": "v01983-decapod-managed-Dockerfile-decapod",
-      "summary": "Refresh v0.198.3 projection in .decapod/managed/Dockerfile.decapod (#2618).",
-      "input_digest": "sha256:09125c48da84c21ac53675dbff47506b41c229bd47214971dab6abbf2bddefa8"
-    },
-    {
-      "id": "v01983-decapod-managed-specs-ARCHITECTURE-md",
-      "summary": "Refresh v0.198.3 projection in .decapod/managed/specs/ARCHITECTURE.md (#2618).",
-      "input_digest": "sha256:ab776fd2eb947927d90ad9f6c64d28261e7fd79ccb94fdcd2248e10e17549e02"
-    },
-    {
-      "id": "v01983-decapod-managed-specs-INTENT-md",
-      "summary": "Refresh v0.198.3 projection in .decapod/managed/specs/INTENT.md (#2618).",
-      "input_digest": "sha256:d38c8ab285af0bc327614567affc0d1742e98ea5b5f6d150f02d47e51fe931ff"
-    },
-    {
-      "id": "v01983-decapod-managed-specs-INTERFACES-md",
-      "summary": "Refresh v0.198.3 projection in .decapod/managed/specs/INTERFACES.md (#2618).",
-      "input_digest": "sha256:5f52a9aabe3f491c1d82defb69c3c15401a70bd15161cf4161db341517a8f57a"
-    },
-    {
-      "id": "v01983-decapod-managed-specs-OPERATIONS-md",
-      "summary": "Refresh v0.198.3 projection in .decapod/managed/specs/OPERATIONS.md (#2618).",
-      "input_digest": "sha256:ad214c0f35bcbc2d82e07446dadccd041267a44affae8f67bca635a92e76980a"
-    },
-    {
-      "id": "v01983-decapod-managed-specs-README-md",
-      "summary": "Refresh v0.198.3 projection in .decapod/managed/specs/README.md (#2618).",
-      "input_digest": "sha256:332e57d2b6bdc9b8b45df178c211ca3eed12cd15a1964c5dc846e0a8bbe21893"
-    },
-    {
-      "id": "v01983-decapod-managed-specs-SECURITY-md",
-      "summary": "Refresh v0.198.3 projection in .decapod/managed/specs/SECURITY.md (#2618).",
-      "input_digest": "sha256:e138bb053bfc81cbc85eacc9fbf640f52c5bd368e74a0a4ab8b5f66e98584065"
-    },
-    {
-      "id": "v01983-decapod-managed-specs-SEMANTICS-md",
-      "summary": "Refresh v0.198.3 projection in .decapod/managed/specs/SEMANTICS.md (#2618).",
-      "input_digest": "sha256:8d26a235c8dbc121401e00ecd82e6f3c8bfec9a0895d51a77bd75fab0a31f97f"
-    },
-    {
-      "id": "v01983-decapod-managed-specs-VALIDATION-md",
-      "summary": "Refresh v0.198.3 projection in .decapod/managed/specs/VALIDATION.md (#2618).",
-      "input_digest": "sha256:48b66d1086d2ea45791f372351e58e492ee9d63641164828994cbd423e1849f9"
-    },
-    {
-      "id": "bind-spec-reviews-v01983-2618",
-      "summary": "Bind canonical spec reviews for #2618 on v0.198.3.",
-      "input_digest": "sha256:e5c6a079a35a94181b6185fb8080bee902480a0bee6bd8e8780f7c72e1d5f209"
-    },
-    {
-      "id": "cp-2618-reconcile-sources-digest",
-      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml after #2663 docs_sync.yml migration",
-      "input_digest": "sha256:e305dd1673de5be9cd95e5c01c6693128e375626d42460836d1735a4448624b9"
-    },
-    {
-      "id": "cp-2618-refresh-manifest-config-hash",
-      "summary": "Refresh .decapod/managed/.manifest.json config_input_hash after config.toml reconciliation",
-      "input_digest": "sha256:9783ecbbae33365932813d793271b573a0e878492b96866384210aafa5e1cdf3"
-    },
-    {
-      "id": "cp-2618-rereview-specs",
-      "summary": "Re-review living specs against current branch diff after config.toml reconciliation",
-      "input_digest": "sha256:3b91049347dd0139a1f7d396321a2bdf37d6c86b157a14ee7d08718b2cca0d98"
-    },
-    {
-      "id": "cp-2618-merge-master-2666",
-      "summary": "Merge origin/master (#2666) into #2618 branch and refresh living specs",
-      "input_digest": "sha256:8217be86925fb65bfee02bc7ec7733eec022b59589ea4c9cd8f7bdbd7e0fc54b"
-    },
-    {
-      "id": "cp-2618-merge-master-2659",
-      "summary": "Merge origin/master (#2659) into #2618 branch and refresh living specs",
-      "input_digest": "sha256:9ec8a76d18f862bbfe33fa7f55ae331cb16951c198b502956156740116de5e51"
-    },
-    {
-      "id": "cp-2618-bind-reviews-2659",
-      "summary": "Bind living-spec reviews to committed merge with origin/master (#2659)",
-      "input_digest": "sha256:89451090dc024b5cffd4a76f4b0c98135730e6e1a1e998d26da171f69927fb31"
-    },
-    {
-      "id": "cp-2618-merge-v01990",
-      "summary": "Merge origin/master (v0.199.0), reconcile reviewed_sources_digest, and refresh v0.199.0 release projections",
-      "input_digest": "sha256:0bfe36e8d09f4d359fc8819079103e13ca36cb39ab896b9cc440069be62db066"
-    },
-    {
-      "id": "cp-2618-bind-reviews-v01990",
-      "summary": "Bind living-spec reviews to committed v0.199.0 merge",
-      "input_digest": "sha256:04bb6a00473c4b493f9b094478c4a1c169c5f1209a960b3bb375dbe1ad1104f6"
+      "id": "container-policy-tip",
+      "summary": "fix(container): validate the exact local task tip without a backup grant (#2592, #2641)",
+      "input_digest": "sha256:fb2d4673c30329dfe846cbc63e4940652d11e3b2aac65817a042b12b2b072a9f"
     }
   ],
   "intents": {
-    "intent:change_01MAD5T30AP9NPFGCKJH1BDMQZ": {
+    "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1541,14 +1283,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAD5T30AP9NPFGCKJH1BDMQZ",
+      "id": "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Expose product-oriented Decapod docs manifest (#2618)",
-      "refined_intent": "Expose product-oriented Decapod docs manifest (#2618)",
+      "raw_intent": "Recover headless local container validation without a database backup grant (#2592 #2641)\n\nPreserve default denial and recover Memoria #127/#166 through local-only container validation with the accepted policy pinned and no user action. Reconcile ee4ddeb8d and verify the policy boundary.",
+      "refined_intent": "Recover headless local container validation without a database backup grant (#2592 #2641)\n\nPreserve default denial and recover Memoria #127/#166 through local-only container validation with the accepted policy pinned and no user action. Reconcile ee4ddeb8d and verify the policy boundary.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1561,99 +1303,161 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Add clean-clone continuity walkthrough to docs/book/src and docs/docs.json (#2618) backed by reproducible multi-repo/multi-SHA verification harness (#2619).",
+      "intent": "Recover headless local container validation without a database backup grant (#2592 #2641)\n\nPreserve default denial and recover Memoria #127/#166 through local-only container validation with the accepted policy pinned and no user action. Reconcile ee4ddeb8d and verify the policy boundary.",
       "phases": [],
       "proof_hooks": [
-        "cargo test --test replacement_agent_continuity_2619"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bound ARCHITECTURE.md review to committed v0.199.0 merge.",
-          "reviewed_code_fingerprint": "03f2d76ddb31c2ed2b856e35de89f6ce1f9a8da0ff2435f306b9d4df15da07ad",
-          "reviewed_diff_fingerprint": "2922c591b57253da7a06ab420c1c2536f2b30f8295534338423432e1e307c104",
-          "spec_material_hash": "a5a77c9a5749096603e4d97fc4cb5ba3880df058b448b212a7e27f2c3937e78d"
+          "reason": "The local runner prepares a fresh clone from the accepted base. With an explicit candidate it fetches the task branch from the host and fast-forwards only after checking its tip and ancestry. A temporary read-only Git directory supplies the canonical policy resolver with the accepted commit, root tree, policy tree and configuration blob.",
+          "reviewed_code_fingerprint": "89a406ec59a1918193018aad4228fadf72204c9b11461695eb6ce77c00643278",
+          "reviewed_diff_fingerprint": "f9ac6a1044f60623d7f7dd9f78f9125701093848e53fea08b2012bef7c71bd14",
+          "spec_material_hash": "365d12eb89b0ac6f39f37089e7b5c51e87a7a5b2e419f7a5af76ef73104bf8c0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound INTERFACES.md review to committed v0.199.0 merge.",
-          "reviewed_code_fingerprint": "03f2d76ddb31c2ed2b856e35de89f6ce1f9a8da0ff2435f306b9d4df15da07ad",
-          "reviewed_diff_fingerprint": "2922c591b57253da7a06ab420c1c2536f2b30f8295534338423432e1e307c104",
-          "spec_material_hash": "a885ed315f5b2e856fb79a19faf9c0cf2a9726aace157e55db3057b3b7ad501c"
+          "reason": "The optional --candidate argument to decapod auto container run requires --local-only, --branch and --task-id. Supply the full object ID. A denied snapshot reports pending JSON and a failing exit with the retained branch. Initialization surfaces the same blocker for local container workspaces.",
+          "reviewed_code_fingerprint": "89a406ec59a1918193018aad4228fadf72204c9b11461695eb6ce77c00643278",
+          "reviewed_diff_fingerprint": "f9ac6a1044f60623d7f7dd9f78f9125701093848e53fea08b2012bef7c71bd14",
+          "spec_material_hash": "e997024cbbc66b1fad790ef347b9424bf686d71b1b08d2d4a5e2c25a4929d156"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bound OPERATIONS.md review to committed v0.199.0 merge; remains accurate.",
-          "reviewed_code_fingerprint": "03f2d76ddb31c2ed2b856e35de89f6ce1f9a8da0ff2435f306b9d4df15da07ad",
-          "reviewed_diff_fingerprint": "2922c591b57253da7a06ab420c1c2536f2b30f8295534338423432e1e307c104",
-          "spec_material_hash": "657a874da4517d29e87631f810298f859559b573f509bbdb923462bdf080cfe9"
+          "reason": "If snapshot preparation is denied, retain the lease, commit the reviewed branch and invoke the local runner from the canonical checkout with the branch, task and exact revision. Run full validation in the container and recheck the candidate and accepted base before publishing. No database backup is necessary.",
+          "reviewed_code_fingerprint": "89a406ec59a1918193018aad4228fadf72204c9b11461695eb6ce77c00643278",
+          "reviewed_diff_fingerprint": "f9ac6a1044f60623d7f7dd9f78f9125701093848e53fea08b2012bef7c71bd14",
+          "spec_material_hash": "ce6121540198c35167d02fae651df2da1c0dc0b21031133bd9c23e9dafbc3ca8"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bound SECURITY.md review to committed v0.199.0 merge; remains accurate.",
-          "reviewed_code_fingerprint": "03f2d76ddb31c2ed2b856e35de89f6ce1f9a8da0ff2435f306b9d4df15da07ad",
-          "reviewed_diff_fingerprint": "2922c591b57253da7a06ab420c1c2536f2b30f8295534338423432e1e307c104",
-          "spec_material_hash": "dddba23c7eed1c82a1a611f03322b90e64e0fdc40004e0ca747df5ee6a4a33b1"
+          "reason": "The accepted policy view excludes host remotes, hooks, unrelated blobs and history. The runner rejects stale authority and conflicting policy proposals. A candidate cannot grant backup to itself. The existing local runner shares coordination data, so use a trusted image and command.",
+          "reviewed_code_fingerprint": "89a406ec59a1918193018aad4228fadf72204c9b11461695eb6ce77c00643278",
+          "reviewed_diff_fingerprint": "f9ac6a1044f60623d7f7dd9f78f9125701093848e53fea08b2012bef7c71bd14",
+          "spec_material_hash": "e4bd48b231e9979544e5e2aaf99dd7cad1e1a87df48b33ea6a7fad6bc71fa0af"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Decapod #2618 clean-clone continuity docs and #2619 replacement-agent verification",
+      "title": "Recover headless local container validation without a database backup grant (#2592 #2641)",
       "todo_ids": [
-        "docs_01mabapzf7dhzmnv"
+        "bend_01mafjw82rtmn8p7"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797938401Z"
+      "updated_at": "1797967903Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:6f81654ec609bf900ab9bc4fd1e9aa1eac92c591caa8509c67e387fb66e885bb",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:67b0af3283c11b70dd1247ab166c8a00af5e2101dd9f666cf911d6d92debdfdd",
+      "checks": [
+        {
+          "name": "patch_whitespace",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAD5T30AP9NPFGCKJH1BDMQZ",
+            "intent_id": "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAD5T30AP9NPFGCKJH1BDMQZ",
+            "intent_id": "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MAFKNEF3JZJM7ATAZC7FNC0P",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MAFKNEF3JZJM7ATAZC7FNC0P": {
+            "evidence_only": true,
+            "id": "branch_01MAFKNEF3JZJM7ATAZC7FNC0P",
+            "intent_id": "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D",
+            "steps": [
+              {
+                "action": "validation",
+                "command": "git diff --check",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/db_maintenance.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/plugins/container.rs",
+                  "src/decapod/plugins/container/policy_view.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/init_reconciliation/mod.rs",
+                  "src/decapod/lib.rs",
+                  "tests/unit/plugins/container_tests.rs",
+                  "tests/todo_enforcement.rs",
+                  "docs/agent/payload-examples.md",
+                  "Adapt the accepted policy view and denial diagnostics from 53a530bb73eafc2124abcdecb972482c11f7ca82. Reproduced the denied backup in Memoria on 0.199.0. Give the agent a local-only route that fetches the exact task branch tip and keeps the accepted policy independent. Preserve default denial and the original worktree."
+                ],
+                "proof_refs": [
+                  "patch_whitespace"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "git diff --check"
+      ],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MAD5T30AP9NPFGCKJH1BDMQZ",
-      "modified_files": [],
+      "evidence": [
+        "Adapt the accepted policy view and denial diagnostics from 53a530bb73eafc2124abcdecb972482c11f7ca82. Reproduced the denied backup in Memoria on 0.199.0. Give the agent a local-only route that fetches the exact task branch tip and keeps the accepted policy independent. Preserve default denial and the original worktree."
+      ],
+      "inspected_files": [
+        "src/decapod/core/db_maintenance.rs",
+        "src/decapod/core/validate.rs"
+      ],
+      "intent_id": "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D",
+      "modified_files": [
+        "docs/agent/payload-examples.md",
+        "src/decapod/core/init_reconciliation/mod.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/container.rs",
+        "src/decapod/plugins/container/policy_view.rs",
+        "tests/todo_enforcement.rs",
+        "tests/unit/plugins/container_tests.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAD5T351MVXTB7TS8NB4PGB4",
+      "run_id": "branch_01MAFKNEF3JZJM7ATAZC7FNC0P",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01mabapzf7dhzmnv",
+      "task_id": "bend_01mafjw82rtmn8p7",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

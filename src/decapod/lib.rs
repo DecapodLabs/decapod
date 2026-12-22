@@ -4026,6 +4026,9 @@ fn print_init_reconciliation(report: &core::init_reconciliation::ReconciliationR
     if let Some(digest) = &report.command_contract_digest {
         println!("  Command contract digest (review aid; not approved): {digest}");
     }
+    if let Some(blocker) = &report.container_snapshot_blocker {
+        println!("{}\n  {}", blocker.message, blocker.resolve_hint);
+    }
     for task in &report.repair_tasks {
         println!("TASK [{}]: {}", task.code, task.title);
         println!("  {}", task.action);
@@ -19294,6 +19297,11 @@ fn run_workspace_command(
             };
             let status = workspace::ensure_workspace(project_root, config, &agent_id)?;
 
+            let snapshot_denied = status.blockers.iter().any(|blocker| {
+                blocker
+                    .message
+                    .starts_with("WORKSPACE_CONTAINER_SNAPSHOT_DENIED")
+            });
             println!(
                 "{}",
                 serde_json::json!({
@@ -19309,6 +19317,11 @@ fn run_workspace_command(
                     "root_isolation": status.root_isolation,
                 })
             );
+            if snapshot_denied {
+                return Err(error::DecapodError::ValidationError(
+                    "WORKSPACE_CONTAINER_SNAPSHOT_DENIED: retained claim and worktree; see JSON blockers for recovery".into(),
+                ));
+            }
         }
         WorkspaceCommand::Status => {
             let workspace_root = project_root;
