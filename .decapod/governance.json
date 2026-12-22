@@ -1291,6 +1291,11 @@
       "id": "reconcile-sidecar",
       "summary": "Preserve accepted #2665 sidecar and cargo helper scope",
       "input_digest": "sha256:5545351bf0ba8f958e019e576663aa06ae7478ab8ce5e8e5b8ede0f819eac1a6"
+    },
+    {
+      "id": "review-after-2665",
+      "summary": "Bind interface, architecture and security reviews to the committed implementation",
+      "input_digest": "sha256:288b12f9d842d16bdc287e911e261df44175ee07fbcea845abe460ba5b9a6a1b"
     }
   ],
   "intents": {
@@ -1372,25 +1377,25 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "One contract comparison serves protected-path action admission and validation while runtime lookup stays independent.",
-          "reviewed_code_fingerprint": "8597c09f7c33d290530789fb816e91dcf86289f4f669406badb7998dc02fc5e6",
-          "reviewed_diff_fingerprint": "8d4c254f9108670549356a7c3f1745cea596febbbedd95e2828e7748d525afb4",
-          "spec_material_hash": "5ae6b124ea138774d20f3fd1da39455a1b4613175400ca2fbb652503f4049db3"
+          "reviewed_code_fingerprint": "2b284a4098054bdaaf2bef8ea8e787126a7ba9967cedfe588247303d4c08d0d1",
+          "reviewed_diff_fingerprint": "5b380241d06edea8551333a84f5e577b0382bb232c23b41d723fff6dac978f08",
+          "spec_material_hash": "4b4082b9b21c093d9ac3a8aec5fde7b13cd1f3a0c2c79375c78046ca63b4702d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Describe exact measured cc and platform helper pairs under Cargo test and the narrower full Git fixture rule.",
-          "reviewed_code_fingerprint": "8597c09f7c33d290530789fb816e91dcf86289f4f669406badb7998dc02fc5e6",
-          "reviewed_diff_fingerprint": "8d4c254f9108670549356a7c3f1745cea596febbbedd95e2828e7748d525afb4",
-          "spec_material_hash": "7de719846b9bbea3382ffb6c4598ed6e701098a6f263000cf8a128afd3287a43"
+          "reviewed_code_fingerprint": "2b284a4098054bdaaf2bef8ea8e787126a7ba9967cedfe588247303d4c08d0d1",
+          "reviewed_diff_fingerprint": "5b380241d06edea8551333a84f5e577b0382bb232c23b41d723fff6dac978f08",
+          "spec_material_hash": "2863c6a2d12eb003c97ad50d0d3cf2d2cbdcc3b6078cc538f4c6a28651267a67"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Existing authorization, command, executable identity, environment, target and time boundaries are fixed for this narrowly additive transition.",
-          "reviewed_code_fingerprint": "8597c09f7c33d290530789fb816e91dcf86289f4f669406badb7998dc02fc5e6",
-          "reviewed_diff_fingerprint": "8d4c254f9108670549356a7c3f1745cea596febbbedd95e2828e7748d525afb4",
-          "spec_material_hash": "1d3553a8f21473aff1697b1e1d2fa3aa2131aa5658786f2d4ecae50aba1f01f4"
+          "reviewed_code_fingerprint": "2b284a4098054bdaaf2bef8ea8e787126a7ba9967cedfe588247303d4c08d0d1",
+          "reviewed_diff_fingerprint": "5b380241d06edea8551333a84f5e577b0382bb232c23b41d723fff6dac978f08",
+          "spec_material_hash": "b2cdcf6715767bf03ab59ff653a533758f114188a74f298a0c8e440bfdb259e1"
         }
       ],
       "state": "APPROVED",
@@ -1401,7 +1406,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797970039Z"
+      "updated_at": "1797972292Z"
     },
     "trajectory": {
       "active_boundaries": [
