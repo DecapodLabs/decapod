@@ -3720,8 +3720,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4727217d189000a1e15e9ef497eb796fea4696aaf0d8edcfb87ffb70fd073051`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (371 files)
+- Repository signal fingerprint: `d4346f7e46431f691abdd7adbe365e271e48fe6a476929df4216ca027151939e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (372 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -4181,3 +4181,7 @@ All four Wave 6 CLI and RPC entrypoints dispatch through read-only zero-write pa
   - `decapod config upgrade-verify --base <rev> --upstream <rev> --candidate <rev>` / RPC `upgrade.verify` (`decapod.upgrade.verify.v1`): verifies candidate lineage and exact preserved blob/subtree OIDs, modes, and absence.
   - `decapod config upgrade-apply --base <rev> --upstream <rev> --candidate <rev>` / RPC `upgrade.apply` (`decapod.upgrade.apply.v1`): re-checks `HEAD == base`, working-tree cleanliness, and verification invariants before fast-forwarding without resetting local work.
 - **Qualification tests**: `tests/instance_config_upgrade_2601_2602.rs`.
+
+## Unified Docs Manifest & Clean-Clone Continuity Verification Contracts (#2618, #2619)
+- **Product documentation manifest (`docs/docs.json`, `docs/book/src/SUMMARY.md`, `docs/book/src/workflows/clean-clone-continuity.md`, `#2618`)**: Declarative JSON manifest enumerating all 32 book chapters including `workflows/clean-clone-continuity` without duplicating prose or linking to `.decapod/managed/specs`, cross-linking standalone Memoria (`https://decapodlabs.ai/docs/memoria/`, `DecapodLabs/memoria#130`) as an optional lead source.
+- **Redacted continuity fixture & executable verification suite (`tests/fixtures/replacement_agent_continuity_2619.json`, `tests/replacement_agent_continuity_2619.rs`, `#2619`)**: Exercises clean clones at `SHA-1`/`SHA-2`, ungoverned repos, denied siblings, revoked access, no-Memoria mode, and conflicting sibling decisions with zero worktree mutation.

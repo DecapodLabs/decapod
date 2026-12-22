@@ -1884,6 +1884,11 @@
       "id": "chk-bind-spec-reviews-01990",
       "summary": "Re-bind all four canonical spec reviews after v0.199.0 release alignment",
       "input_digest": "sha256:39b6cc662a8a24f16337be6a0533a747c9405e9d28e5e2c45c3bd4508dcd7c7e"
+    },
+    {
+      "id": "chk-merge-origin-master-pr2669",
+      "summary": "Merge origin/master (e48780d5c, PR #2669 clean-clone continuity docs/tests) preserving all authored living specs and v0.199.0 projections",
+      "input_digest": "sha256:0d919634d778f16c3fda791e1f93e8195d229eaf8ae8a301b435c89145fd701c"
     }
   ],
   "intents": {

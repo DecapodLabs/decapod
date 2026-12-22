@@ -29,6 +29,7 @@
       "pages": [
         { "slug": "workflows/single-agent", "title": "Single-Agent Workflow", "file": "workflows/single-agent.md", "description": "End-to-end governed workflow for a single AI coding agent." },
         { "slug": "workflows/multi-agent", "title": "Multi-Agent Coordination", "file": "workflows/multi-agent.md", "description": "Coordinate concurrent agents with task claims, leases, and isolated worktrees." },
+        { "slug": "workflows/clean-clone-continuity", "title": "Clean-Clone Continuity", "file": "workflows/clean-clone-continuity.md", "description": "Recover decisions, changes, and proof across clean clones, historical commits, and sibling repositories without prior chat." },
         { "slug": "workflows/external-trackers", "title": "External Trackers", "file": "workflows/external-trackers.md", "description": "Pair Decapod todos with GitHub Issues or other external trackers." },
         { "slug": "workflows/workspace-isolation", "title": "Workspace Isolation", "file": "workflows/workspace-isolation.md", "description": "Protect main/master with git worktrees and container-isolated workspaces." }
       ]
