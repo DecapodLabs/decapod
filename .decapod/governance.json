@@ -1609,6 +1609,11 @@
       "id": "chk-refresh-gemini-md-01983",
       "summary": "Refresh release-bound entrypoint GEMINI.md to v0.198.3 canonical template with changelog_reader",
       "input_digest": "sha256:e8837289fb47c947849dbfd81b5992dd15142c740d1afe32a6306a3fe5d2a020"
+    },
+    {
+      "id": "chk-refresh-codex-md-01983",
+      "summary": "Refresh release-bound entrypoint CODEX.md to v0.198.3 canonical template with changelog_reader",
+      "input_digest": "sha256:1d8223f840b281eebeaa157d27c9adf9e1168336f381e49bdf586710ef2a30b9"
     }
   ],
   "intents": {
