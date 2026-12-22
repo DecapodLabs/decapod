@@ -1714,6 +1714,11 @@
       "id": "chk-refresh-gemini-md-01983-v2",
       "summary": "Refresh GEMINI.md to v0.198.3 canonical template preserving version-detection invariant and changelog_reader",
       "input_digest": "sha256:2b26df5b620cec7915541fd471115c78d7b1d1402859e9594c3b17261b9a92fd"
+    },
+    {
+      "id": "chk-refresh-codex-md-01983-v2",
+      "summary": "Refresh CODEX.md to v0.198.3 canonical template preserving version-detection invariant and changelog_reader",
+      "input_digest": "sha256:7610370c77a536cea954c4a0cfdb39e95e9851425666d8b5b57e311ec6ba156e"
     }
   ],
   "intents": {
