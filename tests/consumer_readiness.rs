@@ -3873,3 +3873,130 @@ fn host_toolchain_path_refresh_executes_and_binds_new_digests_without_policy_dec
         weakened_report.blockers
     );
 }
+
+#[test]
+fn locked_cargo_link_helpers_execute_in_measured_path_2674() {
+    use decapod::core::native_proof::NativePlatform;
+    use decapod::core::proof::ProofDef;
+    use repository_profile::{PlatformExecution, RepositoryExecution};
+    use std::{collections::BTreeMap, path::Path};
+
+    let platform = repository_profile::platform_key(NativePlatform::current().unwrap()).unwrap();
+    let (bin, helper) = match platform {
+        "macos-aarch64" => ("/opt/homebrew/opt/rust/bin", "xcrun"),
+        "macos-x86_64" => ("/usr/local/opt/rust/bin", "xcrun"),
+        _ => ("/usr/bin", "ld"),
+    };
+    let cargo = format!("{bin}/cargo");
+    if !Path::new(&cargo).is_file() {
+        // A rustup shim needs a separate unmeasured toolchain in HOME.
+        eprintln!("direct system Cargo unavailable at {cargo}");
+        return;
+    }
+    let mut fixture = Fixture::new();
+    let root = fixture.options.root.clone();
+    fs::write(root.join(".gitignore"), "/target/\n").unwrap();
+    fs::write(
+        root.join("Cargo.toml"),
+        "[package]\nname='link-check'\nversion='0.1.0'\nedition='2021'\n",
+    )
+    .unwrap();
+    fs::create_dir(root.join("src")).unwrap();
+    fs::write(
+        root.join("src/main.rs"),
+        r#"
+fn main() {}
+#[test]
+fn isolated() {
+    assert_eq!(std::env::var("DECAPOD_NATIVE_PROOF_ACTIVE").unwrap(), "1");
+    let path = std::env::var_os("PATH").unwrap();
+    let exposed = |name: &str| std::env::split_paths(&path).any(|dir| dir.join(name).is_file());
+    assert!(exposed("cc") && exposed("ssh-keygen"));
+    assert!(!exposed("sh"));
+}
+"#,
+    )
+    .unwrap();
+    fs::write(
+        root.join("Cargo.lock"),
+        "version = 3\n[[package]]\nname = \"link-check\"\nversion = \"0.1.0\"\n",
+    )
+    .unwrap();
+    let name = "locked-cargo";
+    fixture.proof.commands = vec![ProofDef {
+        name: name.into(),
+        command: "cargo".into(),
+        args: vec!["test".into(), "--locked".into()],
+        description: String::new(),
+        required: true,
+    }];
+    let contract = fixture.proof.repository_contract.as_mut().unwrap();
+    contract.executions = BTreeMap::from([(
+        name.into(),
+        RepositoryExecution {
+            program: String::new(),
+            toolchain_files: BTreeMap::new(),
+            platforms: BTreeMap::from([(
+                platform.into(),
+                PlatformExecution {
+                    program: cargo,
+                    toolchain_files: BTreeMap::from([
+                        ("git".into(), "/usr/bin/git".into()),
+                        ("rustc".into(), format!("{bin}/rustc")),
+                        ("rustdoc".into(), format!("{bin}/rustdoc")),
+                    ]),
+                    environment: BTreeMap::new(),
+                },
+            )]),
+            environment: BTreeMap::from([("PATH".into(), format!("{bin}:/usr/bin:/bin"))]),
+            directory: ".".into(),
+            timeout_seconds: 45,
+        },
+    )]);
+    contract.source_coverage[0].commands = vec![name.into()];
+    fixture.review_commands();
+    fixture.save_config();
+    fixture.commit("declare Cargo verifier");
+    fixture
+        .proof
+        .required_profile
+        .as_mut()
+        .unwrap()
+        .reviewed_sources_digest =
+        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
+            .unwrap()
+            .digest()
+            .unwrap();
+    fixture.save_config();
+    fixture.commit("review Cargo inventory");
+    git(&root, &["push", "origin", "HEAD:main"]);
+    git(&root, &["fetch", "origin", "main"]);
+    let mut baseline = fixture.host();
+    assert!(!fixture.validate(&mut baseline).ready);
+    assert_eq!(baseline.execution_attempts, 1);
+
+    let execution = fixture
+        .proof
+        .repository_contract
+        .as_mut()
+        .unwrap()
+        .executions
+        .get_mut(name)
+        .unwrap();
+    let tools = &mut execution
+        .platforms
+        .get_mut(platform)
+        .unwrap()
+        .toolchain_files;
+    for tool in ["cc", helper, "ssh-keygen"] {
+        tools.insert(tool.into(), format!("/usr/bin/{tool}"));
+    }
+    fixture.review_commands();
+    fixture.save_config();
+    fixture.commit("declare measured link helpers");
+    let mut host = fixture.host();
+    let report = fixture.validate(&mut host);
+    assert!(report.ready, "{:?}", report.blockers);
+    assert_eq!(host.execution_attempts, 1);
+    eprintln!("ran locked Cargo fixture through measured PATH on {platform}");
+}

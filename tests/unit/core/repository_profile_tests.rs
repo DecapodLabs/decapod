@@ -2997,6 +2997,154 @@ mod issue_2594_proof_repair {
     }
 
     #[test]
+    fn locked_cargo_helpers_admission_matches_validation_2674() {
+        let mut test = cmd("fixture", &["test", "--locked"]);
+        test.command = "cargo".into();
+        let mut base = contract_for(std::slice::from_ref(&test));
+        let exec = base.executions.get_mut("fixture").unwrap();
+        exec.program.clear();
+        exec.toolchain_files.clear();
+        for platform in CANONICAL_PLATFORM_KEYS {
+            exec.platforms.insert(
+                platform.into(),
+                PlatformExecution {
+                    program: "/usr/bin/cargo".into(),
+                    toolchain_files: BTreeMap::from([
+                        ("git".into(), "/usr/bin/git".into()),
+                        ("rustc".into(), "/usr/bin/rustc".into()),
+                    ]),
+                    environment: BTreeMap::new(),
+                },
+            );
+        }
+        let check = |command: &ProofDef,
+                     before: &RepositoryContract,
+                     after: &RepositoryContract,
+                     allowed| {
+            let commands = std::slice::from_ref(command);
+            let pinned = |contract: &RepositoryContract| {
+                let mut c = contract.clone();
+                c.reviewed_commands_digest = command_contract_digest(commands, &c).unwrap();
+                c
+            };
+            let before = pinned(before);
+            let after = pinned(after);
+            let config = |contract| {
+                config_toml(
+                    "maintainer",
+                    commands,
+                    contract,
+                    REQUIRED_PROFILE,
+                    &format!("sha256:{}", "a".repeat(64)),
+                )
+            };
+            let admission = verify_non_weakening_proof_reconciliation(
+                config(&before).as_bytes(),
+                config(&after).as_bytes(),
+            );
+            let validation = preserve_accepted(commands, Some(&after), commands, Some(&before));
+            assert_eq!(admission.is_ok(), allowed, "{admission:?}");
+            assert_eq!(validation.is_ok(), allowed, "{validation:?}");
+        };
+        let mut linked = base.clone();
+        for (key, platform) in &mut linked.executions.get_mut("fixture").unwrap().platforms {
+            let helper = if key.starts_with("linux-") {
+                "ld"
+            } else {
+                "xcrun"
+            };
+            for name in ["cc", helper] {
+                platform
+                    .toolchain_files
+                    .insert(name.into(), format!("/usr/bin/{name}"));
+            }
+        }
+        check(&test, &base, &linked, true);
+        check(&test, &linked, &base, false);
+        let mut filtered = test.clone();
+        filtered.args.extend(["--test".into(), "schema".into()]);
+        check(&filtered, &base, &linked, true);
+        for args in [
+            vec!["build", "--locked"],
+            vec!["test"],
+            vec!["test", "--release"],
+        ] {
+            let mut other = test.clone();
+            other.args = args.into_iter().map(str::to_owned).collect();
+            check(&other, &base, &linked, false);
+        }
+        let platform = |c: &mut RepositoryContract, edit: fn(&mut PlatformExecution)| {
+            edit(
+                c.executions
+                    .get_mut("fixture")
+                    .unwrap()
+                    .platforms
+                    .get_mut("linux-x86_64")
+                    .unwrap(),
+            );
+        };
+        let mut signed = linked.clone();
+        platform(&mut signed, |p| {
+            p.toolchain_files
+                .insert("ssh-keygen".into(), "/usr/bin/ssh-keygen".into());
+        });
+        check(&test, &base, &signed, true);
+        check(&filtered, &base, &signed, false);
+        check(&test, &linked, &signed, false);
+        let mut no_git = base.clone();
+        platform(&mut no_git, |p| {
+            p.toolchain_files.remove("git");
+        });
+        let mut signed_no_git = signed.clone();
+        platform(&mut signed_no_git, |p| {
+            p.toolchain_files.remove("git");
+        });
+        check(&test, &no_git, &signed_no_git, false);
+        for (name, path) in [
+            ("cc", "/usr/bin/./cc"),
+            ("ld", "/usr/bin//ld"),
+            ("ld", "/usr/bin/xcrun"),
+            ("git", "/tmp/git"),
+            ("rustc", "/tmp/rustc"),
+            ("shell", "/bin/sh"),
+            ("ssh-keygen", "/tmp/ssh-keygen"),
+        ] {
+            let mut bad = linked.clone();
+            let tools = &mut bad
+                .executions
+                .get_mut("fixture")
+                .unwrap()
+                .platforms
+                .get_mut("linux-aarch64")
+                .unwrap()
+                .toolchain_files;
+            tools.insert(name.into(), path.into());
+            check(&test, &base, &bad, false);
+        }
+        let mut bad = linked.clone();
+        platform(&mut bad, |p| {
+            p.toolchain_files.remove("ld");
+        });
+        check(&test, &base, &bad, false);
+        let mut bad = linked.clone();
+        platform(&mut bad, |p| {
+            p.program = "/tmp/cargo".into();
+        });
+        check(&test, &base, &bad, false);
+        let mut bad = linked.clone();
+        platform(&mut bad, |p| {
+            p.environment.insert("PATH".into(), "/tmp".into());
+        });
+        check(&test, &base, &bad, false);
+        let mut bad = linked.clone();
+        bad.executions.get_mut("fixture").unwrap().timeout_seconds += 1;
+        check(&test, &base, &bad, false);
+        let mut bad = linked.clone();
+        bad.source_coverage.clear();
+        check(&test, &base, &bad, false);
+    }
+
+    #[test]
     fn non_weakening_reorder_additive_and_digest_refresh_is_kernel_admissible() {
         let accepted_cmds = accepted_commands();
         let accepted_contract = contract_for(&accepted_cmds);

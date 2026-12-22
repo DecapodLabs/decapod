@@ -650,6 +650,68 @@ fn is_trivial_noop_command(command: &ProofDef, exec: &RepositoryExecution) -> bo
     })
 }
 
+/// #2674: Complete an existing locked Cargo test's measured PATH. Construct
+/// the only permitted delta from accepted declarations. Do not compose this
+/// exception with platform, environment, command, coverage or tool refreshes.
+fn reviewed_cargo_helper_addition(
+    commands: &[ProofDef],
+    candidate: &RepositoryContract,
+    accepted_commands: &[ProofDef],
+    accepted: &RepositoryContract,
+) -> bool {
+    if commands != accepted_commands || candidate.executions == accepted.executions {
+        return false;
+    }
+    let mut expected = accepted.clone();
+    for command in accepted_commands {
+        if !command.required
+            || command.command != "cargo"
+            || !matches!(command.args.as_slice(), [test, locked, ..] if test == "test" && locked == "--locked")
+        {
+            continue;
+        }
+        let (Some(before), Some(after)) = (
+            expected.executions.get_mut(&command.name),
+            candidate.executions.get(&command.name),
+        ) else {
+            return false;
+        };
+        for (platform, execution) in &mut before.platforms {
+            let Some(proposed) = after.platforms.get(platform) else {
+                return false;
+            };
+            if execution == proposed {
+                continue;
+            }
+            let (label, path) = match platform.as_str() {
+                "macos-aarch64" | "macos-x86_64" => ("xcrun", "/usr/bin/xcrun"),
+                "linux-aarch64" | "linux-x86_64" => ("ld", "/usr/bin/ld"),
+                _ => return false,
+            };
+            let tools = &mut execution.toolchain_files;
+            if !tools.contains_key("rustc") || tools.contains_key("cc") || tools.contains_key(label)
+            {
+                return false;
+            }
+            tools.insert("cc".into(), "/usr/bin/cc".into());
+            tools.insert(label.into(), path.into());
+            if command.args.len() == 2
+                && tools.get("git").is_some_and(|git| git == "/usr/bin/git")
+                && !tools.contains_key("ssh-keygen")
+                && proposed.toolchain_files.contains_key("ssh-keygen")
+            {
+                tools.insert("ssh-keygen".into(), "/usr/bin/ssh-keygen".into());
+            }
+        }
+    }
+    expected
+        .reviewed_commands_digest
+        .clone_from(&candidate.reviewed_commands_digest);
+    expected == *candidate
+        && command_contract_digest(commands, candidate)
+            .is_ok_and(|digest| digest == candidate.reviewed_commands_digest)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn preserve_accepted_monotonic(
     commands: &[ProofDef],
@@ -734,6 +796,9 @@ fn preserve_accepted_monotonic(
             )));
         }
     }
+
+    let cargo_helpers_only =
+        reviewed_cargo_helper_addition(commands, candidate, accepted_commands, accepted);
 
     // Command & execution monotonicity: every accepted command must remain
     // required=true with identical command, args, directory, environment,
@@ -923,7 +988,7 @@ fn preserve_accepted_monotonic(
                         required.name
                     )));
                 };
-                if cand_plat != acc_plat {
+                if cand_plat != acc_plat && !cargo_helpers_only {
                     let host_refresh_ok = current_host_platform == Some(pkey.as_str())
                         && checkout_root.is_some_and(|root| {
                             host_toolchain_file_refresh_allowed(
