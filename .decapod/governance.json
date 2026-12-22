@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "06c2889d6d691568abc0ebf15ecca1a89222415f",
+    "accepted_commit": "e48780d5ca0cdd1476121f69c58fa83dff0b8039",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1261,660 +1261,156 @@
     }
   },
   "change": {
-    "id": "ecdysis-v1-foundation",
-    "base_commit": "06c2889d6d691568abc0ebf15ecca1a89222415f",
+    "id": "change_01MAFM51SSMETG5HZWH6Z0X43Q",
+    "base_commit": "e48780d5ca0cdd1476121f69c58fa83dff0b8039",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:ecdysis-empirical-qualification": {
-      "statement": "Reproducible end-to-end Rust empirical benchmarks and adversarial soak tests measure real read-write amplification, 100-agent concurrent writes, 32-agent racing CAS contention, 0->10K->100K Glacier archive scale curves, external agent recall, and full pre-v1 migration/rollback parity without projections.",
-      "falsifier": "Any benchmark number is projected rather than measured from executing production code paths or fails to reproduce deterministically.",
+    "claim:container-custody-policy-contradiction-2671": {
+      "statement": "Local-backend repositories configuring container custody without canonical db.backup authority surface WORKSPACE_CONTAINER_SNAPSHOT_DENIED upfront on init, workspace status, and validate (CONTAINER_CUSTODY_POLICY_CONTRADICTION) while preserving default-deny db_maintenance.",
+      "falsifier": "Any repo with [custody] isolation = container and denied db.backup hides the contradiction on init or workspace status, misclassifies validate as AUTOREMEDIABLE_VALIDATION_ERROR, or silently bypasses default-deny db_maintenance.",
       "status": "supported",
       "proof_refs": [
-        "docs/benchmarks/v1-ecdysis-sidecar-evaluation.md",
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs"
-      ]
-    },
-    "claim:ecdysis-pristine-sqlite-migration": {
-      "statement": "Pre-v1 decapod.db migration streams all SQLite tables plus legacy .decapod/memoria/ in bounded 512-row pages, reports reclaimed broker read-amplification bloat, verifies 100% row-count, SHA-256 content digest, and live query parity, preserves an untouched frozen decapod.db backup + migration_receipt.json, survives crash-and-resume without duplicates, and rolls back non-destructively.",
-      "falsifier": "Any migrated non-ephemeral table loses a row or mismatches SHA-256 parity, migration mutates the pre-v1 backup, crash-resume creates duplicates, or rollback fails to restore exact pre-migration SQLite SHA-256.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs::eval_07_pristine_pre_v1_sqlite_migration_crash_resume_verify_rollback"
-      ]
-    },
-    "claim:ecdysis-sidecar-state-repo": {
-      "statement": "The <repo>.decapod sidecar state engine powered by pure-Rust memoria-core v0.2.0 delivers zero-contention disjoint writer-ref knowledge capture across 100 concurrent agents (git fsck --full clean), atomic Git multi-ref CAS task/resource leases with strict generation/revision fencing, O(|active|) hot frontier reads across 100K Glacier archives, external non-coding Memoria agent recall with zero code-repo access, explicit offline local_provisional reconciliation, and a hard AdvisoryMemory vs ControlPlane authority wall.",
-      "falsifier": "Any racing CAS lease admits >1 winner, any AdvisoryMemory datagram mutates ControlPlane state or confers readiness, any sidecar write creates a commit in the project repo, git fsck fails after concurrent soak, or hot-frontier open-task listing scales linearly with 100K archived Glacier records.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs::eval_03_100_agent_concurrent_disjoint_knowledge_soak",
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs::eval_04_32_agent_racing_atomic_cas_lease_and_resource_locks",
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs::eval_05_hot_frontier_scale_curve_vs_glacier_archives",
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs::eval_06_offline_provisional_reconciliation_and_authority_wall"
-      ]
-    },
-    "claim:ecdysis-witness-store-isolation": {
-      "statement": "Action admission nonces, decisions, denials, execution claims, causal witnesses, reconcile receipts, and flow taints persist in an isolated Plane 4 HostWitnessStore immune to group_broker request_dedupe pruning while preserving backward-compatible legacy reads.",
-      "falsifier": "Pruning ephemeral request_dedupe rows invalidates an admitted action witness or nonce replay guard, or legacy 0.x request_dedupe fixtures fail to read.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/action_admission_2031.rs",
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs::eval_02_witness_store_isolation_survives_request_dedupe_wipe"
-      ]
-    },
-    "claim:ecdysis-zero-read-write-amplification": {
-      "statement": "Default DbBroker::with_conn read-only operations write zero rows to SQLite events(stream='broker') while tracking lock-free read telemetry, preserving opt-in read-audit lock order, and allowing concurrent StoragePool readers.",
-      "falsifier": "Any default read-only broker operation inserts a row into SQLite events(stream='broker'), opt-in with_read_audit(true) violates pool-before-audit lock ordering, or post-crash verify_replay fails on poisoned unit lock.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/crash_consistency.rs::read_completion_audits_and_repairs_share_consistent_lock_order",
-        "tests/crash_consistency.rs::test_demonstrate_crash_divergence_risk",
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs::eval_01_broker_read_write_amplification_elimination"
+        "tests/container_custody_policy_contradiction_2671.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "ckpt-01-broker-rs",
-      "summary": "feat(broker): eliminate default SQLite write amplification on read-only ops (#2648)",
-      "input_digest": "sha256:190f642aa2a7e8381360f40d8ea9bb00bad7bfea4199cdb968f8b0243bbc7b16"
+      "id": "cp-2671-authored-1",
+      "summary": "fix(workspace): expose container_snapshot_blocker on WorkspaceStatus (#2671)",
+      "input_digest": "sha256:d9c823ae1cb1a54f5bcfe1f840b78942d0ec31c48e4d81405678efa4b9bdc5c5"
     },
     {
-      "id": "ckpt-02-pool-rs",
-      "summary": "feat(pool): upgrade StoragePool to RwLock for concurrent reads and post-crash replay (#2648)",
-      "input_digest": "sha256:9b843e4cd87b7430838e5fc12a86970bffb2b9fee6eda83d30d2732cf2b016af"
+      "id": "cp-2671-authored-2",
+      "summary": "fix(validate): emit CONTAINER_CUSTODY_POLICY_CONTRADICTION when db.backup is denied (#2671)",
+      "input_digest": "sha256:6216ebe7d90dd14a0956714c6c698a45a628d00dd9fa15bca92906bd0d393121"
     },
     {
-      "id": "ckpt-03-crash_consistency-rs",
-      "summary": "test(broker): assert zero SQLite writes on default read-only ops and opt-in lock order (#2648)",
-      "input_digest": "sha256:2e5ce65fbc2f9301c20ca9ad9c66158c09273f1e11e5cf72427d2d392cfb191a"
+      "id": "cp-2671-authored-3",
+      "summary": "fix(init): populate container_snapshot_blocker on ReconciliationReport (#2671)",
+      "input_digest": "sha256:d38b89be90c9341c2c561cefc75f1824515449c334ebc8eeab4ae67b0a6ecdbf"
     },
     {
-      "id": "ckpt-04-witness_store-rs",
-      "summary": "feat(security): isolate Plane 4 host-local HostWitnessStore from request_dedupe (#2648)",
-      "input_digest": "sha256:f6fa0b7fb83612470db16a061eefaaf2fc6378f1cabf41a1ea8643aae93685e2"
+      "id": "cp-2671-authored-4",
+      "summary": "fix(cli): print container_snapshot_blocker in init reconciliation (#2671)",
+      "input_digest": "sha256:da3a5ea9fd1794c74244ee4906bac5fc911fd9b841ef132c116caabb4255a5bb"
     },
     {
-      "id": "ckpt-05-action_admission-rs",
-      "summary": "feat(security): back action_admission custody with isolated Plane 4 HostWitnessStore (#2648)",
-      "input_digest": "sha256:d929bdc1e06d72ffe4a34e867d1311125475a0857358c0b808beace4b8388ee9"
+      "id": "cp-2671-authored-5",
+      "summary": "test(verify): initialize container_snapshot_blocker on WorkspaceStatus fixture (#2671)",
+      "input_digest": "sha256:dcb42958200eb8dbc45f8114e34388ab78efc8d5ecc82e362f59dd0e5cc43768"
     },
     {
-      "id": "ckpt-06-state_backend-rs",
-      "summary": "feat(state): add typed backend traits and [state] <repo>.decapod config model (#2648, #2652)",
-      "input_digest": "sha256:da7bcb8be6b467de7060a554150303e4965b3b9fed8f01f31485b41fe3ae4d91"
+      "id": "cp-2671-authored-6",
+      "summary": "test(custody): add integration tests for #2671 policy contradiction diagnostics",
+      "input_digest": "sha256:db03b6840054662134a8cd4e8d1f8b758adea760268a4855e70f8282470cfbf3"
     },
     {
-      "id": "ckpt-07-Cargo-toml",
-      "summary": "chore(deps): depend on pure-Rust memoria-core v0.2.0 crate on v1/ecdysis (#2647)",
-      "input_digest": "sha256:0d5a492ced7b0e9799d5b3086c5be793cbddbe4b20e85f0e3d650244ba6067a3"
+      "id": "cp-2671-authored-7",
+      "summary": "docs(specs): document #2671 container custody policy contradiction detection in ARCHITECTURE.md",
+      "input_digest": "sha256:ab539a32358bb7b68a85bbf66475a1377b1b58e09d39cbc8dcaf1162859e5c05"
     },
     {
-      "id": "ckpt-08-Cargo-lock",
-      "summary": "chore(deps): lock memoria-core v0.2.0 in Cargo.lock on v1/ecdysis (#2647)",
-      "input_digest": "sha256:3d6ba50ad3140ab7820f4b88973c361806b94474ffdd0abc412d8a1030c9539c"
+      "id": "cp-2671-authored-8",
+      "summary": "docs(specs): document #2671 container_snapshot_blocker interface in INTERFACES.md",
+      "input_digest": "sha256:c39ed01a2d0d61bd071cb972f7b31bfd63530b96230322ec24799d0a52f3e9d2"
     },
     {
-      "id": "ckpt-09-sidecar_state-rs",
-      "summary": "feat(state): implement <repo>.decapod sidecar engine powered by memoria-core v0.2.0 (#2647, #2649)",
-      "input_digest": "sha256:2b411a5c228d973613a9e7b7c6eeaddf0b9df9fc263a1643f9de8bd08e585a2a"
+      "id": "cp-2671-refresh-1",
+      "summary": "Refresh generated projection .decapod/managed/.manifest.json",
+      "input_digest": "sha256:fa72b90928cfd522239184ad864a1f9c9217ea1d5005d43dcc05569ccfb3675c"
     },
     {
-      "id": "ckpt-10-state_migrate-rs",
-      "summary": "feat(state): add streaming pre-v1 decapod.db migrator, verifier, and rollback (#2650, #2660)",
-      "input_digest": "sha256:71878c37b91aff848d646c2bc29be771960fdd253195bdd14fa8d4f0ee09e036"
+      "id": "cp-2671-refresh-2",
+      "summary": "Refresh generated projection .decapod/managed/specs/INTENT.md",
+      "input_digest": "sha256:7613ed29f623f8e7a2034cc8b1de33f44b3f4f363d910de88f18198f8f09f1f4"
     },
     {
-      "id": "ckpt-11-mod-rs",
-      "summary": "feat(core): export witness_store, state_backend, sidecar_state, and state_migrate modules",
-      "input_digest": "sha256:d59132948175b5842a03a67372b893f4d1657346d14b139a92edc80b5c4cbd6b"
+      "id": "cp-2671-refresh-3",
+      "summary": "Refresh generated projection .decapod/managed/specs/OPERATIONS.md",
+      "input_digest": "sha256:0fb8a1adf42fb039bd514e6b3c1645bbcfc81fecd4336961ac88138507114172"
     },
     {
-      "id": "ckpt-12-cli-rs",
-      "summary": "feat(cli): add [state] config schema and decapod state commands (#2650, #2652, #2660)",
-      "input_digest": "sha256:d60c26a1dbeed1c35a96c065929091e10e1a7edd7cbd0fcf342f15b135a4c6df"
+      "id": "cp-2671-refresh-4",
+      "summary": "Refresh generated projection .decapod/managed/specs/README.md",
+      "input_digest": "sha256:9c86fe4eb5bbf6b3cfd3bdeebaa77d9e62344652ef572e30d3634ccb2e09cc7a"
     },
     {
-      "id": "ckpt-13-lib-rs",
-      "summary": "feat(cli): dispatch decapod state subcommands and initialize state config default (#2650, #2652)",
-      "input_digest": "sha256:01cf8ed559c5cf8c695431aab8ff27d84a4646ec796a4c0531c85324551ebbfc"
+      "id": "cp-2671-refresh-5",
+      "summary": "Refresh generated projection .decapod/managed/specs/SECURITY.md",
+      "input_digest": "sha256:a5b6740eec5d76db502bcce1a6e9b1a08788da71c1b334d7c199573a3ac5f95b"
     },
     {
-      "id": "ckpt-14-ecdysis_v1_sidecar_empirical_eval-rs",
-      "summary": "test(ecdysis): add 7-part 100-agent soak, CAS race, 100K scale, and migration empirical eval suite (#2660)",
-      "input_digest": "sha256:ab515cefd6e473bbdbe0c4009f3fdc1e0e752bc48a2a04bed8d99864f042c5a4"
+      "id": "cp-2671-refresh-6",
+      "summary": "Refresh generated projection .decapod/managed/specs/SEMANTICS.md",
+      "input_digest": "sha256:48c6d019071d743542c4dd8c6054a72c3c977724e0e8ef0a3be832bbbeedb939"
     },
     {
-      "id": "ckpt-15-v1-ecdysis-sidecar-evaluation-md",
-      "summary": "docs(benchmarks): publish measured v1/ecdysis <repo>.decapod empirical evaluation report (#2660)",
-      "input_digest": "sha256:e8d2a8ba2e3ac9a3a8754e509994f185f72c303912073def5ffeff1583425787"
+      "id": "cp-2671-refresh-7",
+      "summary": "Refresh generated projection .decapod/managed/specs/VALIDATION.md",
+      "input_digest": "sha256:76b89dbc460e9f554283909aa5314bb1e4d3337dc155c2ddfc88b59fb17b002a"
     },
     {
-      "id": "ckpt-16-ARCHITECTURE-md",
-      "summary": "docs(specs): document v1/ecdysis four-plane <repo>.decapod architecture in ARCHITECTURE.md",
-      "input_digest": "sha256:7b213aba44ece30024868a92481ff6ed5dee270400204a681eced568fe27cd74"
+      "id": "cp-2671-bind-spec-reviews",
+      "summary": "Bind living-spec reviews to committed #2671 changes",
+      "input_digest": "sha256:a492a6007947b4441eddc488c9e260e3833c7a52d9861c6e35c11f4f5d230440"
     },
     {
-      "id": "ckpt-17-INTERFACES-md",
-      "summary": "docs(specs): document v1/ecdysis <repo>.decapod state and CLI contracts in INTERFACES.md",
-      "input_digest": "sha256:301c6dd0afd20b19922ac96956a5b917c1a220818284878fceb262d8e84ea8e6"
+      "id": "cp-2671-record-claim",
+      "summary": "Record falsifiable governance claim for #2671",
+      "input_digest": "sha256:41f50f054e06a0f30172007237caf47915be21592a7b7d3b827c4866de77859f"
     },
     {
-      "id": "ckpt-18-specs-refresh-and-reviews",
-      "summary": "Refresh managed spec projections under Decapod 0.198.2 and bind spec reviews for ARCHITECTURE.md and INTERFACES.md.",
-      "input_digest": "sha256:d0a3d2d155cd67b9bd8c30a9f96ef665065c479cde431812de4a8d9b5c3543b8"
+      "id": "cp-2671-merge-master-2665",
+      "summary": "Merge origin/master (#2665) into #2671 branch and refresh living specs",
+      "input_digest": "sha256:3fbdac1431c0a19f2108a23dbcf89edab7962011900c13cf16856dd55a9b4b22"
     },
     {
-      "id": "ckpt-19-fmt-core-mod",
-      "summary": "Sort sidecar_state and snapshot_provider module declarations in src/decapod/core/mod.rs to satisfy cargo fmt --check.",
-      "input_digest": "sha256:cffeea14c2b2f95b1b07651c5c10fbe757f531f858e904406bdf1c09c94f8da0"
+      "id": "cp-2671-bind-reviews-2665",
+      "summary": "Bind living-spec reviews to committed merge with origin/master (#2665)",
+      "input_digest": "sha256:3da57ef91cfbf99a1b71542f7606395c7228f22f9f3e67acabbd78245b045df1"
     },
     {
-      "id": "ckpt-20-fmt-lib-rs",
-      "summary": "Format dry_run_migration line wrap in src/decapod/lib.rs to satisfy cargo fmt --check.",
-      "input_digest": "sha256:ac9fd4ff4cceaee0d1928ad24514e05a7d702d14f6ee7aafd73ae5cd0628113a"
+      "id": "cp-2671-refresh-manifest-post-2665",
+      "summary": "Refresh .decapod/managed/.manifest.json template hashes from post-#2665 binary",
+      "input_digest": "sha256:e61d7b85331fc5dedb40657927192418add2af549ea26ec3c43f6a6a00cf11d5"
     },
     {
-      "id": "ckpt-21-trajectory-and-specs-refresh",
-      "summary": "Record v1/ecdysis run trajectory with empirical check evidence, refresh managed projections under 0.198.2, and bind spec reviews.",
-      "input_digest": "sha256:39dcaa802fe0c3d810545841f95fdb37bb5549816851ae17bd4be99d8c9be61b"
+      "id": "cp-2671-rebind-reviews-post-2665",
+      "summary": "Re-bind living-spec reviews after manifest refresh",
+      "input_digest": "sha256:ea287451e220f296764622b289d0fa6129cc3526e417105b258ec3c049b4649e"
     },
     {
-      "id": "chk-trajectory-task-bind",
-      "summary": "Bind ecdysis-v1-foundation-01 trajectory to claimed task data_01madqz4dabckpfd for full publication validation.",
-      "input_digest": "sha256:cca2b1ad060e51936c3f0456a5416fbdadb57273c699e5cc58e8a02e79467b6f"
+      "id": "cp-2671-merge-v02000",
+      "summary": "Merge origin/master (v0.200.0), reconcile reviewed_sources_digest, and refresh v0.200.0 release projections",
+      "input_digest": "sha256:6df86397dec9fc5cbb97cb0ff0e59442d220174c1d5fe7156248e771a660cc19"
     },
     {
-      "id": "chk-clippy-sidecar-state",
-      "summary": "Remove redundant unit let-binding in sidecar_state.rs to satisfy Rust 1.96.1 clippy -D warnings.",
-      "input_digest": "sha256:0ea1e058ec08e4e83bc3a07d901f7037432a678e90318509eb750d86faca3b36"
-    },
-    {
-      "id": "chk-clippy-state-migrate",
-      "summary": "Replace usize::MAX.min(100_000) with 100_000 in state_migrate.rs for Rust 1.96.1 clippy -D warnings.",
-      "input_digest": "sha256:dc24be36e262de61dbe5e20769d40ab0204eaed76500868812f5fcfbb342402d"
-    },
-    {
-      "id": "chk-bazel-lock-memoria-core",
-      "summary": "Refresh MODULE.bazel.lock via bazelisk mod deps to bind memoria-core v0.2.0 and pass cargo_inputs_policy.",
-      "input_digest": "sha256:762442608b7262275c5695a6f069afd14976daead5313d047ed6234efaa970e5"
-    },
-    {
-      "id": "chk-init-reconcile-max-file-bytes",
-      "summary": "Align init_reconciliation::MAX_FILE_BYTES (4 MiB) and MAX_TOTAL_BYTES (16 MiB) with source_policy::regular_source_hash so Bazel MODULE.bazel.lock (>1 MiB) stays discoverable.",
-      "input_digest": "sha256:7f62506b293ae01f1e960d21305390af6fad16b5d99dfa24d2d4e7189a814105"
-    },
-    {
-      "id": "chk-reconcile-sources-digest",
-      "summary": "Update reviewed_sources_digest in .decapod/config.toml after reviewing Cargo.toml, Cargo.lock, and MODULE.bazel.lock (memoria-core v0.2.0) and confirming cargo_inputs_policy, release_dependency_policy, release_distribution_policy, and Rust 1.96.1 clippy.",
-      "input_digest": "sha256:d7b42cc0b4e9c3c6cd8117fde9cd5cc4a63575581a642680b73b7c16c389032c"
-    },
-    {
-      "id": "chk-broker-suppress-schema-init-bloat",
-      "summary": "Suppress default SQLite broker event writes for idempotent *.init schema-ensure ops (86.15% of real 838 MiB decapod.db bloat) while preserving write-pool serialization and opt-in read audit.",
-      "input_digest": "sha256:87edce77d9c282f4b9a4539f2d994f89032eafba18c2ed40bcc2acc359ba1652"
-    },
-    {
-      "id": "chk-witness-store-pk-keyset-migration",
-      "summary": "Use O(N) primary-key keyset pagination (request_id > cursor) and batched BEGIN IMMEDIATE transactions in HostWitnessStore::migrate_from_legacy_db for WITHOUT ROWID compatibility.",
-      "input_digest": "sha256:01df1ddcef6cf02901ec02d7585074d54a0923b5049bacb8d718b16a6653d423"
-    },
-    {
-      "id": "chk-sidecar-batch-reader-local-flock",
-      "summary": "Reuse single GitBatchReader across frontier+leases (1.6-1.9x faster list_active), add single-commit add_tasks_batch, enable receive.unpackLimit=1 + fsckObjects, and add daemonless flock guard for local filesystem bare remotes.",
-      "input_digest": "sha256:73c5392b6661a531ccf5683dc309bc842f67424deb0c80600c1862d1270319ac"
-    },
-    {
-      "id": "chk-state-migrate-838m-keyset-streaming",
-      "summary": "Replace unbounded queries with SQL GROUP BY bloat aggregation, O(N) keyset pagination for all tables and live domain seeders, *.init bloat reclamation, and batched frontier import proven on real 838.49 MiB decapod.db.",
-      "input_digest": "sha256:9a566a53347ab44ceaaf26a54dae3d5c9116936cdf0b9ef65a99a660f4eeac26"
-    },
-    {
-      "id": "chk-benchmarks-838m-real-db-results",
-      "summary": "Document real 838.49 MiB production decapod.db migration benchmark (25.93x disk reduction to 32.33 MiB in 26.74s), 4/4 consecutive 100-agent soak runs, and discovered real-scale hazards.",
-      "input_digest": "sha256:b9a02f9efced651bda4b8affda450af75aaff4880084506bed9808f15e175396"
-    },
-    {
-      "id": "chk-cli-backend-state-enum",
-      "summary": "Add first-class [repo] backend = 'state' (alias 'sidecar') to BackendType alongside 'local' and 'darkmatter'.",
-      "input_digest": "sha256:983bfa5d16522f7b472e60bfe3c38e17df0d9772be34e3d93fe8e8e05dba693a"
-    },
-    {
-      "id": "chk-backend-route-state",
-      "summary": "Add BackendRoute::State resolving sibling <parent>/<repo>.decapod and Plane 4 witnesses.db while rejecting cloud URIs and bearer tokens.",
-      "input_digest": "sha256:7de3c4fbd1f8f7306191a2c6d4d95afa7ca0708ba6a41c47d7b8116fffad11f4"
-    },
-    {
-      "id": "chk-state-backend-repo-mapping",
-      "summary": "Add StateBackendKind serde aliases and bidirectional mapping to canonical [repo].backend (local | darkmatter | state).",
-      "input_digest": "sha256:bce2ac40509e7162a862dea88385220d0e8645e7b31e4ab8d9d3b35622010cc1"
-    },
-    {
-      "id": "chk-migrate-config-backend-cutover",
-      "summary": "Atomically update [repo].backend to 'state' on verified migration cutover and restore 'local' on verified rollback.",
-      "input_digest": "sha256:6ee73b915046c6aa47cb432957ac4b02b22b168c2c94f811db097fa159318f70"
-    },
-    {
-      "id": "chk-cloud-parity-state-arm",
-      "summary": "Handle BackendType::State exhaustively in inspect_cloud_parity without altering local/cloud parity contracts.",
-      "input_digest": "sha256:71b2deb985b6fd21413e8ee98334873703fb6b7e6f91ab2a7c11dedc60245e6a"
-    },
-    {
-      "id": "chk-library-seam-state-arm",
-      "summary": "Report 'state' backend label in LibraryProjectDiscovery when [repo].backend = 'state'.",
-      "input_digest": "sha256:9e737db26ce480379bb0cd9abd72d891635694e922558c9ed68b91c58300341b"
-    },
-    {
-      "id": "chk-db-maintenance-state-arm",
-      "summary": "Handle BackendType::State exhaustively in db_maintenance capability reports and backend labels.",
-      "input_digest": "sha256:bee2ffc24b72c63043ebb9621f8bd5e990ac45340cb1ccebbb420e41bac4f092"
-    },
-    {
-      "id": "chk-dactyl-fail-closed-state-route",
-      "summary": "Fail closed if a BackendRoute::State is passed to Dactyl relational adapter rather than silently opening SQLite.",
-      "input_digest": "sha256:4e79f24afa94878ef1a1cdf26bf2039cba8b35d9e2e747f83443a4cf9d3629d6"
-    },
-    {
-      "id": "chk-build-embed-changelog",
-      "summary": "Embed gzip-compressed bounded recent 25 releases from CHANGELOG.md at compile time for offline changelog_reader.",
-      "input_digest": "sha256:5bd07fb356e1da0d832876ff67f63275df32c2e40a3eec8ebadfe07263616b39"
-    },
-    {
-      "id": "chk-bazel-build-script-changelog-data",
-      "summary": "Add CHANGELOG.md to Bazel build_script data inputs so compress_constitution embeds the changelog deterministically.",
-      "input_digest": "sha256:6df789b3ccc5f2222f7e7e1ea71112ba0ce408c54e74911104454027406b333d"
-    },
-    {
-      "id": "chk-assets-changelog-reader-entrypoints",
-      "summary": "Expose get_embedded_changelog() and wire changelog_reader (decapod docs changelog --check-update) into AGENTS.md and agent entrypoints within existing line/byte budgets.",
-      "input_digest": "sha256:10590ce6ba1d30c82bdbb906178075172bae47b4460aeb2879bb36b25a805b24"
-    },
-    {
-      "id": "chk-docs-cli-changelog-reader",
-      "summary": "Implement decapod docs changelog (changelog_reader) with Keep-a-Changelog parser, deprecation/sunset/config-migration notice extraction, and updated backend docs.",
-      "input_digest": "sha256:9a7acf611240a8fa57dc8dc1f6925b9f0fe69569995e12b657d6cfcd6e60f4de"
-    },
-    {
-      "id": "chk-lib-state-init-and-changelog-check",
-      "summary": "Wire decapod init --backend state sibling repo bootstrap, active_repo_backend in state status, and decapod docs changelog --check-update crates.io check.",
-      "input_digest": "sha256:256f3d83e0fe2463218f315b8668625f357f35840163fb75944168e98acee64f"
-    },
-    {
-      "id": "chk-trust-egress-changelog-check-update",
-      "summary": "Document explicit decapod docs changelog --check-update under the existing crates_version_check egress channel.",
-      "input_digest": "sha256:9ef73ac0bd822d9ecfa2d6615de245e514d6ffa885a2e81ec542e6408fe6fefd"
-    },
-    {
-      "id": "chk-test-cli-state-backend-selector",
-      "summary": "Add unit test verifying [repo] backend = 'state' (and alias 'sidecar') coexists cleanly with 'local' and 'darkmatter'.",
-      "input_digest": "sha256:1747e43acc6429eebc3e5cea5677e205fb899e22d3fb3b419fd20f35135fd39a"
-    },
-    {
-      "id": "chk-test-backend-state-route",
-      "summary": "Add unit test verifying BackendSelection::resolve(State) routes to sibling <repo>.decapod + witnesses.db and rejects cloud credentials.",
-      "input_digest": "sha256:495391f841f8c687cafe2a850577a332f22cafb35592ecdd9810c2886a18b2e7"
-    },
-    {
-      "id": "chk-test-eval-08-state-and-changelog",
-      "summary": "Add eval_08 verifying [repo] backend = state/local/darkmatter detection, embedded changelog_reader notice extraction, and AGENTS.md template wiring.",
-      "input_digest": "sha256:1f9c724ffbaee8cc63f917b0e6326dc66f6a3317c0d3a7ec0d1f9661d1599df4"
-    },
-    {
-      "id": "chk-merge-origin-master-2663",
-      "summary": "Merge origin/master (PR #2663 docs_sync.yml readiness fix) cleanly while preserving active governance journal and living spec prose.",
-      "input_digest": "sha256:126abef8f1b868639e2b62263ece451e17d60da8e55c5464d77c2da71a53487d"
-    },
-    {
-      "id": "chk-docs-command-contracts-state-changelog",
-      "summary": "Regenerate docs/agent/command-contracts.md via decapod docs build for decapod state and decapod docs changelog.",
-      "input_digest": "sha256:490f218c539bc2d91322cc92beaaeb725257c061b0407d4565c45f16446c95ad"
-    },
-    {
-      "id": "chk-docs-config-schema-state-backend",
-      "summary": "Regenerate docs/agent/config-schema.md via decapod docs build for [repo] backend = state and [state] topology.",
-      "input_digest": "sha256:74a3e9a3aefad0196ca7b0649569ad3c0edeb7013668b92e1fbff5cbea07f8bd"
-    },
-    {
-      "id": "chk-specs-arch-state-changelog",
-      "summary": "Update ARCHITECTURE.md for v0.x [repo] backend = state peer, embedded changelog_reader, and live 838.49 MiB benchmark telemetry",
-      "input_digest": "sha256:01dfdc780538deb7646bb3ff684dda097b9c7e67b26f5a24ae9d008ba14c6ef4"
-    },
-    {
-      "id": "chk-specs-interfaces-state-changelog",
-      "summary": "Update INTERFACES.md for [repo] backend = state CLI/config contracts, BackendRoute::State, and decapod docs changelog --check-update",
-      "input_digest": "sha256:f75c26bcf309dfa52b4966604a8e29a2a17f99f85e22b998780d2f9e94913a5a"
-    },
-    {
-      "id": "chk-specs-intent-state-changelog",
-      "summary": "Update INTENT.md for additive v0.x [repo] backend = state, broker bloat elimination, and embedded changelog_reader",
-      "input_digest": "sha256:ef71f62e7065e2c75279bd0a1846b21da78bf9aefaf537d076f048f6e4b3e396"
-    },
-    {
-      "id": "chk-merge-origin-master-01983",
-      "summary": "Merge origin/master (52be33146, v0.198.3 release) so candidate aligns with latest accepted base",
-      "input_digest": "sha256:ea5dc935febcc4f0aa39ea3a3c5960b607108d72ca73ae2dcc51c04f21094c8a"
-    },
-    {
-      "id": "chk-refresh-agents-md-01983",
-      "summary": "Refresh release-bound entrypoint AGENTS.md to v0.198.3 canonical template with changelog_reader",
-      "input_digest": "sha256:8c1fa214e92ceb16d93e5c31823536ffdcf56f8370de48a9cd6d34a22dc0e228"
-    },
-    {
-      "id": "chk-refresh-claude-md-01983",
-      "summary": "Refresh release-bound entrypoint CLAUDE.md to v0.198.3 canonical template with changelog_reader",
-      "input_digest": "sha256:40f1417d231719de93fdf92f198c5a5fa707950ec5ec4ef3bde93b335b4b5dcc"
-    },
-    {
-      "id": "chk-refresh-gemini-md-01983",
-      "summary": "Refresh release-bound entrypoint GEMINI.md to v0.198.3 canonical template with changelog_reader",
-      "input_digest": "sha256:e8837289fb47c947849dbfd81b5992dd15142c740d1afe32a6306a3fe5d2a020"
-    },
-    {
-      "id": "chk-refresh-codex-md-01983",
-      "summary": "Refresh release-bound entrypoint CODEX.md to v0.198.3 canonical template with changelog_reader",
-      "input_digest": "sha256:1d8223f840b281eebeaa157d27c9adf9e1168336f381e49bdf586710ef2a30b9"
-    },
-    {
-      "id": "chk-refresh-dockerfile-01983",
-      "summary": "Align .decapod/managed/Dockerfile.decapod pin to Decapod v0.198.3",
-      "input_digest": "sha256:65934afb605fc43ea6ea25b9b5b9dea8fab56400d7ae2a1820748ad190bc78d4"
-    },
-    {
-      "id": "chk-config-reconcile-digest-01983",
-      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for v0.198.3 + changelog_reader build inputs + memoria-core lockfiles",
-      "input_digest": "sha256:67249d420cf216562115cbd54f45c45c033ba23b490ada368a655b122a83a98c"
-    },
-    {
-      "id": "chk-refresh-spec-architecture-01983",
-      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/ARCHITECTURE.md",
-      "input_digest": "sha256:c1193b9c6d7ec609119112d212636cd822755f55c0ba77a6f937a0afd0a11bf7"
-    },
-    {
-      "id": "chk-refresh-spec-intent-01983",
-      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/INTENT.md",
-      "input_digest": "sha256:4e0f113f56c310fadd4177df8554df42c35a00cbfad817b132548aee2258a35c"
-    },
-    {
-      "id": "chk-refresh-spec-interfaces-01983",
-      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/INTERFACES.md",
-      "input_digest": "sha256:07ab0b033cdb6a182f1bfa665084687045ae75a83b3c8385bdc70b53da6138d2"
-    },
-    {
-      "id": "chk-refresh-spec-operations-01983",
-      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/OPERATIONS.md",
-      "input_digest": "sha256:d6a7296fa24ebcb97c26f6545a8b06f48a96c4861d53afed5c4f4d8ca0d79c5a"
-    },
-    {
-      "id": "chk-refresh-spec-readme-01983",
-      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/README.md",
-      "input_digest": "sha256:1d2338cc50720fe1397f868bc5eb2b72bad405f7b8fb8959d384103c7dac1aea"
-    },
-    {
-      "id": "chk-refresh-spec-security-01983",
-      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/SECURITY.md",
-      "input_digest": "sha256:816141a498919c97f11b5d1551788c8e2df7f86a6a569a8afa3c51a5d8f9c773"
-    },
-    {
-      "id": "chk-refresh-spec-semantics-01983",
-      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/SEMANTICS.md",
-      "input_digest": "sha256:eac5c0c049809bbc9f35ef3332d139ecea91cb42d1ab2ca96d90f6f5dd56525b"
-    },
-    {
-      "id": "chk-refresh-spec-validation-01983",
-      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/VALIDATION.md",
-      "input_digest": "sha256:9f861b3ec3e13c6cd6038450f1e136a5e38a94f093c3d5aa4daad906a2a10186"
-    },
-    {
-      "id": "chk-refresh-manifest-01983",
-      "summary": "Refresh .decapod/managed/.manifest.json for v0.198.3 entrypoints, Dockerfile, and living specs",
-      "input_digest": "sha256:119b712152f0e8de13408da4aaaac99aae975ac0a9338c38876666a17cb3c992"
-    },
-    {
-      "id": "chk-bind-spec-reviews-01983",
-      "summary": "Re-bind canonical ARCHITECTURE/INTERFACES spec reviews, converged v0.x plan, and trajectory evidence after v0.198.3 alignment",
-      "input_digest": "sha256:6219168d817e7cb18e417c9efb7a977f7d6152e5118e932ad77df371c5c30d81"
-    },
-    {
-      "id": "chk-fix-assets-invariants-order",
-      "summary": "Preserve mandatory version-detection invariant and bootstrap order alongside changelog_reader in agent entrypoint templates",
-      "input_digest": "sha256:cfd24c889e33f74f3c61f37aac1c94911903c4a704c4decbd58f95cd5ceeda7d"
-    },
-    {
-      "id": "chk-fix-broker-init-compat-guard",
-      "summary": "Enforce fail-closed storage format write compatibility before DDL in is_schema_init zero-bloat path",
-      "input_digest": "sha256:ed2183837302d85bddd827821006db58dde59dfa8bc933ab4c229df3ced6d6e2"
-    },
-    {
-      "id": "chk-fix-policy-risk-zones-exists-guard",
-      "summary": "Check sqlite_master before querying risk_zones in zone_policy_from_todo matching enforce_broker_mutation_policy_on_conn",
-      "input_digest": "sha256:63fcf97c69530f049155ace94620ee208c3a1a49947aef857f72bf4704ba5157"
-    },
-    {
-      "id": "chk-specs-security-state-changelog",
-      "summary": "Update SECURITY.md for Plane 4 witnesses.db, fail-closed *.init compatibility guard, state backend isolation, and changelog_reader egress",
-      "input_digest": "sha256:0885a9dc9b2e3b8a220450ca08d15ac359cdba4b5824d70d666829d0a4a6a7b9"
-    },
-    {
-      "id": "chk-specs-operations-state-changelog",
-      "summary": "Update OPERATIONS.md for [repo] backend = state operations, 838.49 MiB migration/verify/rollback, and changelog_reader",
-      "input_digest": "sha256:5e207f738503be309f2c5f68dda27bb9b6c017659b9895ffdeec71fce8ddb297"
-    },
-    {
-      "id": "chk-refresh-agents-md-01983-v2",
-      "summary": "Refresh AGENTS.md to v0.198.3 canonical template preserving version-detection invariant and changelog_reader",
-      "input_digest": "sha256:33841cc3f223a797adaeb329c0141af63270b6df25180ad03c5f7b40f85e7670"
-    },
-    {
-      "id": "chk-refresh-claude-md-01983-v2",
-      "summary": "Refresh CLAUDE.md to v0.198.3 canonical template preserving version-detection invariant and changelog_reader",
-      "input_digest": "sha256:7bf3eea3669e813ad2575c885e0e70b16268ac8efea06331bab581de142d2a86"
-    },
-    {
-      "id": "chk-refresh-gemini-md-01983-v2",
-      "summary": "Refresh GEMINI.md to v0.198.3 canonical template preserving version-detection invariant and changelog_reader",
-      "input_digest": "sha256:2b26df5b620cec7915541fd471115c78d7b1d1402859e9594c3b17261b9a92fd"
-    },
-    {
-      "id": "chk-refresh-codex-md-01983-v2",
-      "summary": "Refresh CODEX.md to v0.198.3 canonical template preserving version-detection invariant and changelog_reader",
-      "input_digest": "sha256:7610370c77a536cea954c4a0cfdb39e95e9851425666d8b5b57e311ec6ba156e"
-    },
-    {
-      "id": "chk-refresh-spec-architecture-01983-v2",
-      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/ARCHITECTURE.md after invariant and policy fixes",
-      "input_digest": "sha256:3952f954fcd522458348f88ecd4e1f5807f1ff877ec794af02abf56e93a45b8c"
-    },
-    {
-      "id": "chk-refresh-spec-intent-01983-v2",
-      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/INTENT.md after invariant and policy fixes",
-      "input_digest": "sha256:7d86ebb4e387a140f870535feb7b884c422d0bbb041f7ce2c24a1e33bb635d6d"
-    },
-    {
-      "id": "chk-refresh-spec-interfaces-01983-v2",
-      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/INTERFACES.md after invariant and policy fixes",
-      "input_digest": "sha256:65f773b82f326a07f76994cb8535a41648b2b0277467ed3222cf57c482e08dbd"
-    },
-    {
-      "id": "chk-refresh-spec-operations-01983-v2",
-      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/OPERATIONS.md after invariant and policy fixes",
-      "input_digest": "sha256:03148ad57f8beeb16041fc7e885097ba2947c045d2606be4ba387c5556eca6b3"
-    },
-    {
-      "id": "chk-refresh-spec-readme-01983-v2",
-      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/README.md after invariant and policy fixes",
-      "input_digest": "sha256:b430a81e23a28ad84986e37a6a887cd1318a57a9887fa1d55c3720d77589c34b"
-    },
-    {
-      "id": "chk-refresh-spec-security-01983-v2",
-      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/SECURITY.md after invariant and policy fixes",
-      "input_digest": "sha256:977fe6d85dd5fd7a38e34d1449fe81c365cae2616fc61161e495a5f3e3a3e297"
-    },
-    {
-      "id": "chk-refresh-spec-semantics-01983-v2",
-      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/SEMANTICS.md after invariant and policy fixes",
-      "input_digest": "sha256:8a46c0c738dba5de1c5199b90e404120257eb77643fdf322f396b64e62c3bd0b"
-    },
-    {
-      "id": "chk-refresh-spec-validation-01983-v2",
-      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/VALIDATION.md after invariant and policy fixes",
-      "input_digest": "sha256:c871ace4a08af41e30becb14c250f9e0a9943603f17aedd791c2c6f143c9870a"
-    },
-    {
-      "id": "chk-refresh-manifest-01983-v2",
-      "summary": "Refresh .decapod/managed/.manifest.json after entrypoint and spec updates",
-      "input_digest": "sha256:7a7a4631dcd59f713f779accc64385c208555806f17ec31fb03d36888324bf35"
-    },
-    {
-      "id": "chk-bind-all-four-spec-reviews-01983-v2",
-      "summary": "Bind all four canonical spec reviews (ARCHITECTURE, INTERFACES, SECURITY, OPERATIONS) and final CI fix verification evidence",
-      "input_digest": "sha256:b25f72107c143f8cde84a2007a4c7f349cb949df67d33f25c6b6e2b2fb6f6d7a"
-    },
-    {
-      "id": "chk-merge-origin-master-pr2666",
-      "summary": "Merge origin/master (a99d38b42, PR #2666 measured tool lookup) preserving all authored living specs and refreshed v0.198.3 projections",
-      "input_digest": "sha256:3ae2a3bc58ede6ca4e5b6a703d0435b0a79dd7bd4db5320f8533338f6702f73b"
-    },
-    {
-      "id": "chk-bind-spec-reviews-post-pr2666",
-      "summary": "Re-bind all four canonical spec reviews after syncing origin/master (#2666)",
-      "input_digest": "sha256:337609945f58c7ba19ed324381e2e5fc0d7950044803a33e691a3b0dbd0d68d2"
-    },
-    {
-      "id": "chk-regen-config-schema-post-pr2666",
-      "summary": "Regenerate docs/agent/config-schema.md via decapod docs build to incorporate PR #2666 repository-readiness changes",
-      "input_digest": "sha256:4f9e4d2aea17669fdcd24e52916cd84b38e10a27f4d86fbd54787d2bc3dd4893"
-    },
-    {
-      "id": "chk-bind-spec-reviews-final-post-pr2666",
-      "summary": "Re-bind all four canonical spec reviews after regenerating docs/agent/config-schema.md",
-      "input_digest": "sha256:b06ab19d04e7f43b085b791bd66bcb62e7f48e85868e7ba921fd7cae9454b728"
-    },
-    {
-      "id": "chk-merge-origin-master-pr2659",
-      "summary": "Merge origin/master (50337ca22, PR #2659 recovery freshness) preserving all authored living specs and v0.198.3 projections",
-      "input_digest": "sha256:64320c2a6b38196ce11220160e427a545c3f0ec1dbb3956632d51cc2a8ff0f24"
-    },
-    {
-      "id": "chk-bind-spec-reviews-post-pr2659",
-      "summary": "Re-bind all four canonical spec reviews after syncing origin/master (#2659)",
-      "input_digest": "sha256:d5daa70a045a8e0e5f7f51076964ea6e6395d57a05bff18ab7684710be841bc7"
-    },
-    {
-      "id": "chk-merge-origin-master-01990",
-      "summary": "Merge origin/master (c48c31819, v0.199.0 release) so PR #2665 aligns with latest accepted base",
-      "input_digest": "sha256:d7f108b1fd2a31a96e9125365ed3cea4c78faa36279be1819b89ab396ec268b9"
-    },
-    {
-      "id": "chk-refresh-agents-md-01990",
-      "summary": "Refresh release-bound entrypoint AGENTS.md to v0.199.0 canonical template with changelog_reader",
-      "input_digest": "sha256:49d0c7de95573d8d571ef65dbf36499c1e6dfc515d17afad641b440c08ec66ac"
-    },
-    {
-      "id": "chk-refresh-claude-md-01990",
-      "summary": "Refresh release-bound entrypoint CLAUDE.md to v0.199.0 canonical template with changelog_reader",
-      "input_digest": "sha256:38498069947b40ee2a18342687710fa3338b9967ff0d0dbc0b32f607dc345f05"
-    },
-    {
-      "id": "chk-refresh-gemini-md-01990",
-      "summary": "Refresh release-bound entrypoint GEMINI.md to v0.199.0 canonical template with changelog_reader",
-      "input_digest": "sha256:11bcbccd8978a06f233ffd6a30b5894adc077107efd688ce412c61e4c064b48e"
-    },
-    {
-      "id": "chk-refresh-codex-md-01990",
-      "summary": "Refresh release-bound entrypoint CODEX.md to v0.199.0 canonical template with changelog_reader",
-      "input_digest": "sha256:ad9b41bc302969378f68c79d93a23d9fe49aebf222c5b495f8ae2fd148c8bf36"
-    },
-    {
-      "id": "chk-refresh-dockerfile-01990",
-      "summary": "Align .decapod/managed/Dockerfile.decapod pin to Decapod v0.199.0",
-      "input_digest": "sha256:f36acfc574097cabb75f636766240e8f4692104fbb3574ea89cf52e855e42a04"
-    },
-    {
-      "id": "chk-config-reconcile-digest-01990",
-      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml after v0.199.0 release sync",
-      "input_digest": "sha256:d1857febe62cf04ce08a3befd6ad4510752ae4b83af6e60f4f1f31c12db29a08"
-    },
-    {
-      "id": "chk-refresh-spec-architecture-01990",
-      "summary": "Refresh generated v0.199.0 attestations in .decapod/managed/specs/ARCHITECTURE.md",
-      "input_digest": "sha256:1fa24c29a137bd1d9035531b52c366958e85549ad9a32884edfdc03f60a87575"
-    },
-    {
-      "id": "chk-refresh-spec-intent-01990",
-      "summary": "Refresh generated v0.199.0 attestations in .decapod/managed/specs/INTENT.md",
-      "input_digest": "sha256:1ee3c598af6b2977427f466312483d1956b57300e1c51f6daae597936fc1e616"
-    },
-    {
-      "id": "chk-refresh-spec-interfaces-01990",
-      "summary": "Refresh generated v0.199.0 attestations in .decapod/managed/specs/INTERFACES.md",
-      "input_digest": "sha256:babcc559b9555c4dde569ed7ae23bc076e4773608160867b7f81ea2764135924"
-    },
-    {
-      "id": "chk-refresh-spec-operations-01990",
-      "summary": "Refresh generated v0.199.0 attestations in .decapod/managed/specs/OPERATIONS.md",
-      "input_digest": "sha256:d2a2eba01d8ad3c03cb033b34f79ea9e7fa1f2faa892dbd59afa548fa8879fb4"
-    },
-    {
-      "id": "chk-refresh-spec-readme-01990",
-      "summary": "Refresh generated v0.199.0 attestations in .decapod/managed/specs/README.md",
-      "input_digest": "sha256:6641895a5baab3d2eff4febede3819180386aa847eb4178e5312d3950b4f377b"
-    },
-    {
-      "id": "chk-refresh-spec-security-01990",
-      "summary": "Refresh generated v0.199.0 attestations in .decapod/managed/specs/SECURITY.md",
-      "input_digest": "sha256:b49e35e94789eb91dfe43454e0cecb880088dcc9081eae713cd46661d7bb4462"
-    },
-    {
-      "id": "chk-refresh-spec-semantics-01990",
-      "summary": "Refresh generated v0.199.0 attestations in .decapod/managed/specs/SEMANTICS.md",
-      "input_digest": "sha256:be819c8a69a431d3b7827db4e15497aaea509292631d828a5916f576aed95ba2"
-    },
-    {
-      "id": "chk-refresh-spec-validation-01990",
-      "summary": "Refresh generated v0.199.0 attestations in .decapod/managed/specs/VALIDATION.md",
-      "input_digest": "sha256:97c5bbcbe8efae557ff6ecb8105879d655121dc4eea8f18043110be39b1dd59f"
-    },
-    {
-      "id": "chk-refresh-manifest-01990",
-      "summary": "Refresh .decapod/managed/.manifest.json for v0.199.0 entrypoints, Dockerfile, and living specs",
-      "input_digest": "sha256:90e5d3da31b20ddc7a36f9834ef02b18f05332a81c52b8cb379b9c18547a8b58"
-    },
-    {
-      "id": "chk-bind-spec-reviews-01990",
-      "summary": "Re-bind all four canonical spec reviews after v0.199.0 release alignment",
-      "input_digest": "sha256:39b6cc662a8a24f16337be6a0533a747c9405e9d28e5e2c45c3bd4508dcd7c7e"
-    },
-    {
-      "id": "chk-merge-origin-master-pr2669",
-      "summary": "Merge origin/master (e48780d5c, PR #2669 clean-clone continuity docs/tests) preserving all authored living specs and v0.199.0 projections",
-      "input_digest": "sha256:0d919634d778f16c3fda791e1f93e8195d229eaf8ae8a301b435c89145fd701c"
-    },
-    {
-      "id": "chk-bind-spec-reviews-post-pr2669",
-      "summary": "Re-bind all four canonical spec reviews after syncing origin/master (#2669)",
-      "input_digest": "sha256:996f1bc399d7b9ef9bbe4c46fdca272290abe47042b4fc5869a03c8ef256ecec"
+      "id": "cp-2671-bind-reviews-v02000",
+      "summary": "Bind living-spec reviews to committed v0.200.0 merge",
+      "input_digest": "sha256:971c5d4e6405508e095d67fe310b43fc40950edc905de6b70adff8115e446816"
     }
   ],
   "intents": {
-    "intent:ecdysis-v1-foundation-01": {
+    "intent:change_01MAFM51SSMETG5HZWH6Z0X43Q": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Keep master untouched for 0.x customers; preserve Plane 1 project .decapod/ signing/specs; enforce AdvisoryMemory vs ControlPlane authority wall; one authored file per commit"
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "src/decapod/core/,src/decapod/cli.rs,src/decapod/lib.rs,Cargo.toml,Cargo.lock,tests/,docs/benchmarks/,.decapod/managed/specs/"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:ecdysis-v1-foundation-01",
+      "id": "intent:change_01MAFM51SSMETG5HZWH6Z0X43Q",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Build Decapod v1.0.0 (<repo>.decapod sidecar state/knowledge/orchestration + pristine pre-v1 decapod.db migration + Phase 2 SQLite bloat fix + empirical evaluation) on v1/ecdysis without affecting 0.x master customers",
-      "refined_intent": "Implement zero-read-write-amplification DbBroker, RwLock StoragePool, isolated Plane 4 HostWitnessStore, typed backend traits + [state] config, memoria-core v0.2.0 SidecarStateRepo engine, streaming pre-v1 StateMigrator + rollback, decapod state CLI, and 7-part empirical benchmark/soak suite",
+      "raw_intent": "Fix #2671: resolve container custody deadlock when [custody] isolation = container lacks [governance.db_maintenance] enabled = true",
+      "refined_intent": "Fix #2671: resolve container custody deadlock when [custody] isolation = container lacks [governance.db_maintenance] enabled = true",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1927,7 +1423,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Ship additive non-breaking [repo] backend = state (<repo>.decapod sidecar powered by memoria-core v0.2.0 + Plane 4 witnesses.db + zero-write read/init DbBroker + streaming pre-v1 migrator) and embedded binary changelog_reader with crates.io update awareness directly into master as a normal v0.x feature while preserving local and darkmatter backends and holding any v1.0.0 tag",
+      "intent": "Surface the [custody] isolation = container vs denied db.backup contradiction upfront in decapod init, decapod workspace status, and decapod validate (CONTAINER_CUSTODY_POLICY_CONTRADICTION) without weakening default-deny [governance.db_maintenance].",
       "phases": [],
       "proof_hooks": [],
       "schema_version": "1.1.0",
@@ -1935,335 +1431,89 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Confirmed ARCHITECTURE.md merges PR #2669 continuity specs and additive v0.x [repo] backend = state + changelog_reader accurately.",
-          "reviewed_code_fingerprint": "d4346f7e46431f691abdd7adbe365e271e48fe6a476929df4216ca027151939e",
-          "reviewed_diff_fingerprint": "8cb6bc2fe541aa176bc83cb49dbc871495137a09213baec27aff3d90c727ef76",
-          "spec_material_hash": "1d3d47e5bce166ab8062eb338b08a711210927089da49bb3c0146e7fa63b9dc2"
+          "reason": "Bound ARCHITECTURE.md review to committed v0.200.0 merge.",
+          "reviewed_code_fingerprint": "f1b6c0676dbdf597644b396aeeee72b0954445a89c1081843438fc029ffccc65",
+          "reviewed_diff_fingerprint": "b8eb261e93e6a6dd057114201baebe1567f67bb7dec8067f28cec9cfe04cb205",
+          "spec_material_hash": "0f18795b7f4641780c05300903ebeb62d8517a94bff659cffd08e98329a9ad78"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Confirmed INTERFACES.md merges PR #2669 continuity specs and [repo] backend = state + decapod docs changelog contracts accurately.",
-          "reviewed_code_fingerprint": "d4346f7e46431f691abdd7adbe365e271e48fe6a476929df4216ca027151939e",
-          "reviewed_diff_fingerprint": "8cb6bc2fe541aa176bc83cb49dbc871495137a09213baec27aff3d90c727ef76",
-          "spec_material_hash": "7d49bcc1c552a86d2d3c51546c263254c4dfe11e2f0796beb26cacf597dccde4"
+          "reason": "Bound INTERFACES.md review to committed v0.200.0 merge.",
+          "reviewed_code_fingerprint": "f1b6c0676dbdf597644b396aeeee72b0954445a89c1081843438fc029ffccc65",
+          "reviewed_diff_fingerprint": "b8eb261e93e6a6dd057114201baebe1567f67bb7dec8067f28cec9cfe04cb205",
+          "spec_material_hash": "e13d2149184854889078e73b0f0da5e313333157c75f28147317e60c03845c9c"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Confirmed OPERATIONS.md merges PR #2669 continuity operations and [repo] backend = state / migrate / changelog_reader operations accurately.",
-          "reviewed_code_fingerprint": "d4346f7e46431f691abdd7adbe365e271e48fe6a476929df4216ca027151939e",
-          "reviewed_diff_fingerprint": "8cb6bc2fe541aa176bc83cb49dbc871495137a09213baec27aff3d90c727ef76",
+          "reason": "Bound OPERATIONS.md review to committed v0.200.0 merge; remains accurate.",
+          "reviewed_code_fingerprint": "f1b6c0676dbdf597644b396aeeee72b0954445a89c1081843438fc029ffccc65",
+          "reviewed_diff_fingerprint": "b8eb261e93e6a6dd057114201baebe1567f67bb7dec8067f28cec9cfe04cb205",
           "spec_material_hash": "93659871ceea9eaf7ca4a86939102b8de8f527257abf71e5e42052d1ef45f7d9"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Confirmed SECURITY.md merges PR #2669 boundaries and Plane 4 witnesses.db / broker / state / changelog_reader boundaries accurately.",
-          "reviewed_code_fingerprint": "d4346f7e46431f691abdd7adbe365e271e48fe6a476929df4216ca027151939e",
-          "reviewed_diff_fingerprint": "8cb6bc2fe541aa176bc83cb49dbc871495137a09213baec27aff3d90c727ef76",
+          "reason": "Bound SECURITY.md review to committed v0.200.0 merge; remains accurate.",
+          "reviewed_code_fingerprint": "f1b6c0676dbdf597644b396aeeee72b0954445a89c1081843438fc029ffccc65",
+          "reviewed_diff_fingerprint": "b8eb261e93e6a6dd057114201baebe1567f67bb7dec8067f28cec9cfe04cb205",
           "spec_material_hash": "36f6698589fcb642bcd683e9ac4cd81ff81b8a6ba7cd5c1a41b1116245747255"
         }
       ],
-      "state": "DRAFT",
+      "state": "APPROVED",
       "stop_conditions": [],
-      "title": "v0.x [repo] backend = state (<repo>.decapod sidecar, broker bloat fix, Plane 4 WitnessStore, streaming migrator) & embedded changelog_reader",
+      "title": "Surface container custody policy contradiction upfront (#2671)",
       "todo_ids": [
-        "data_01madqz4dabckpfd"
+        "bugs_01mafkfhvyvb0m0x"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797967364Z"
+      "updated_at": "1797975137Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Keep master untouched for 0.x customers; preserve Plane 1 project .decapod/ signing/specs; enforce AdvisoryMemory vs ControlPlane authority wall; one authored file per commit"
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ac680d002fd6f0841108bf8b639fe53a0d6f75f72dc9f3d1dbf9a504e35d44bd",
-      "checks": [
-        {
-          "name": "bazel_build_script_and_cargo_inputs_policy",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_clippy_1_96_1",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_fmt_check",
-          "status": "passed"
-        },
-        {
-          "name": "core_broker_tests",
-          "status": "passed"
-        },
-        {
-          "name": "core_pool_tests",
-          "status": "passed"
-        },
-        {
-          "name": "datastore_encoding_compat_1937_below_floor_and_future",
-          "status": "passed"
-        },
-        {
-          "name": "docs_build_zero_drift",
-          "status": "passed"
-        },
-        {
-          "name": "ecdysis_empirical_eval_8_of_8_and_4x_100agent_soak",
-          "status": "passed"
-        },
-        {
-          "name": "ecdysis_v1_sidecar_empirical_eval",
-          "status": "passed"
-        },
-        {
-          "name": "entrypoint_integrity_29_tests",
-          "status": "passed"
-        },
-        {
-          "name": "fresh_init_four_invariants_gate",
-          "status": "passed"
-        },
-        {
-          "name": "lib_version_check_and_cli_bootstrap_tests",
-          "status": "passed"
-        },
-        {
-          "name": "live_838_mib_migration_verify_rollback",
-          "status": "passed"
-        },
-        {
-          "name": "pre_build_validate",
-          "status": "passed"
-        },
-        {
-          "name": "verify_checkpoints",
-          "status": "passed"
-        }
-      ],
-      "current_phase": "validation",
+      "artifact_hash": "sha256:e2bbb8af14f5e84442bf6ca23f411b895f41add0f393fafb91e11bd914b61a7c",
+      "checks": [],
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:ecdysis-v1-foundation-01",
+            "intent_id": "intent:change_01MAFM51SSMETG5HZWH6Z0X43Q",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:ecdysis-v1-foundation-01",
+            "intent_id": "intent:change_01MAFM51SSMETG5HZWH6Z0X43Q",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:ecdysis-v1-foundation-01",
-            "event_id": "event:4",
-            "intent_id": "intent:ecdysis-v1-foundation-01",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
-          },
-          {
-            "detail": "trajectory:ecdysis-v1-foundation-01",
-            "event_id": "event:5",
-            "intent_id": "intent:ecdysis-v1-foundation-01",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:ecdysis-v1-foundation-01",
-            "event_id": "event:6",
-            "intent_id": "intent:ecdysis-v1-foundation-01",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
-          },
-          {
-            "detail": "trajectory:ecdysis-v1-foundation-01",
-            "event_id": "event:7",
-            "intent_id": "intent:ecdysis-v1-foundation-01",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "ecdysis-v1-foundation-01": {
-            "evidence_only": true,
-            "id": "ecdysis-v1-foundation-01",
-            "intent_id": "intent:ecdysis-v1-foundation-01",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/core/broker.rs",
-                  "src/decapod/core/pool.rs",
-                  "src/decapod/core/action_admission.rs",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/schemas.rs",
-                  "src/decapod/core/broker.rs",
-                  "src/decapod/core/pool.rs",
-                  "src/decapod/core/witness_store.rs",
-                  "src/decapod/core/action_admission.rs",
-                  "src/decapod/core/state_backend.rs",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/core/mod.rs",
-                  "src/decapod/cli.rs",
-                  "src/decapod/lib.rs",
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "tests/crash_consistency.rs",
-                  "tests/ecdysis_v1_sidecar_empirical_eval.rs",
-                  "docs/benchmarks/v1-ecdysis-sidecar-evaluation.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md"
-                ],
-                "proof_refs": [
-                  "ecdysis_v1_sidecar_empirical_eval",
-                  "core_broker_tests",
-                  "core_pool_tests",
-                  "cargo_fmt_check",
-                  "verify_checkpoints"
-                ],
-                "scope": [
-                  "src/decapod/core/,src/decapod/cli.rs,src/decapod/lib.rs,Cargo.toml,Cargo.lock,tests/,docs/benchmarks/,.decapod/managed/specs/"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "validation",
-                "custody_event_id": "event:5",
-                "observations": [],
-                "proof_refs": [
-                  "pre_build_validate"
-                ],
-                "scope": [
-                  "src/decapod/core/,src/decapod/cli.rs,src/decapod/lib.rs,Cargo.toml,Cargo.lock,tests/,docs/benchmarks/,.decapod/managed/specs/"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "validation",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "src/decapod/core/backend.rs",
-                  "src/decapod/core/assets.rs",
-                  "src/decapod/core/docs_cli.rs",
-                  "src/decapod/core/dactyl.rs",
-                  "src/decapod/core/cloud_parity_matrix.rs",
-                  "src/decapod/core/library_seam.rs",
-                  "src/decapod/core/db_maintenance.rs",
-                  "src/decapod/core/init_reconciliation/mod.rs",
-                  "assets/build/compress_constitution.rs",
-                  ".config/build/decapod.BUILD.bzl",
-                  "docs/trust-and-egress-inventory.md",
-                  "docs/agent/command-contracts.md",
-                  "docs/agent/config-schema.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/config.toml"
-                ],
-                "proof_refs": [
-                  "cargo_clippy_1_96_1",
-                  "bazel_build_script_and_cargo_inputs_policy",
-                  "entrypoint_integrity_29_tests",
-                  "ecdysis_empirical_eval_8_of_8_and_4x_100agent_soak",
-                  "live_838_mib_migration_verify_rollback",
-                  "docs_build_zero_drift"
-                ],
-                "scope": [
-                  "src/decapod/core/,src/decapod/cli.rs,src/decapod/lib.rs,Cargo.toml,Cargo.lock,tests/,docs/benchmarks/,.decapod/managed/specs/"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:7",
-                "observations": [
-                  "src/decapod/plugins/policy.rs",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/OPERATIONS.md"
-                ],
-                "proof_refs": [
-                  "datastore_encoding_compat_1937_below_floor_and_future",
-                  "lib_version_check_and_cli_bootstrap_tests",
-                  "fresh_init_four_invariants_gate"
-                ],
-                "scope": [
-                  "src/decapod/core/,src/decapod/cli.rs,src/decapod/lib.rs,Cargo.toml,Cargo.lock,tests/,docs/benchmarks/,.decapod/managed/specs/"
-                ],
-                "sequence": 7,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
-      "destination": "Merge additive v0.x [repo] backend = state and embedded changelog_reader to master after full decapod validate",
+      "destination": "pull request",
       "evidence": [],
-      "inspected_files": [
-        "src/decapod/cli.rs",
-        "src/decapod/core/action_admission.rs",
-        "src/decapod/core/broker.rs",
-        "src/decapod/core/pool.rs",
-        "src/decapod/core/schemas.rs"
-      ],
-      "intent_id": "intent:ecdysis-v1-foundation-01",
-      "modified_files": [
-        ".config/build/decapod.BUILD.bzl",
-        ".decapod/config.toml",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/SECURITY.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "assets/build/compress_constitution.rs",
-        "docs/agent/command-contracts.md",
-        "docs/agent/config-schema.md",
-        "docs/benchmarks/v1-ecdysis-sidecar-evaluation.md",
-        "docs/trust-and-egress-inventory.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/action_admission.rs",
-        "src/decapod/core/assets.rs",
-        "src/decapod/core/backend.rs",
-        "src/decapod/core/broker.rs",
-        "src/decapod/core/cloud_parity_matrix.rs",
-        "src/decapod/core/dactyl.rs",
-        "src/decapod/core/db_maintenance.rs",
-        "src/decapod/core/docs_cli.rs",
-        "src/decapod/core/init_reconciliation/mod.rs",
-        "src/decapod/core/library_seam.rs",
-        "src/decapod/core/mod.rs",
-        "src/decapod/core/pool.rs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/state_backend.rs",
-        "src/decapod/core/state_migrate.rs",
-        "src/decapod/core/witness_store.rs",
-        "src/decapod/lib.rs",
-        "src/decapod/plugins/policy.rs",
-        "tests/crash_consistency.rs",
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs"
-      ],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MAFM51SSMETG5HZWH6Z0X43Q",
+      "modified_files": [],
       "next_transitions": [
-        "Run full decapod validate against origin/master (52be33146), open PR targeting master, verify green CI, and merge",
-        "Run full decapod validate and open PR targeting v1/ecdysis"
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "src/decapod/core/,src/decapod/cli.rs,src/decapod/lib.rs,Cargo.toml,Cargo.lock,tests/,docs/benchmarks/,.decapod/managed/specs/"
+        "root"
       ],
-      "run_id": "ecdysis-v1-foundation-01",
+      "run_id": "branch_01MAFM523G4VTRCN7RN0YBG19A",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "data_01madqz4dabckpfd",
+      "task_id": "bugs_01mafkfhvyvb0m0x",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

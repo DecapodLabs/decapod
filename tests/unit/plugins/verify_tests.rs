@@ -474,6 +474,7 @@ fn diagnose_task_includes_todo_scoped_tmp_cleanup_when_ready_to_publish() {
         root_isolation: None,
         credentials: None,
         ownership_kind: None,
+        container_snapshot_blocker: None,
     };
 
     // Before verification baseline exists, cleanup_guidance is null.
