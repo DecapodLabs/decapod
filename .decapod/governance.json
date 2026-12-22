@@ -1729,6 +1729,11 @@
       "id": "chk-refresh-spec-intent-01983-v2",
       "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/INTENT.md after invariant and policy fixes",
       "input_digest": "sha256:7d86ebb4e387a140f870535feb7b884c422d0bbb041f7ce2c24a1e33bb635d6d"
+    },
+    {
+      "id": "chk-refresh-spec-interfaces-01983-v2",
+      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/INTERFACES.md after invariant and policy fixes",
+      "input_digest": "sha256:65f773b82f326a07f76994cb8535a41648b2b0277467ed3222cf57c482e08dbd"
     }
   ],
   "intents": {
