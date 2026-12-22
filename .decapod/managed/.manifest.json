@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "template_version": "scaffold-v5",
-  "generated_at": "1797972275Z",
+  "generated_at": "1797973760Z",
   "repo_signal_fingerprint": "44a4f6c6ab87552dec0550e19cfaee1ffa2b9e32dd3507fe509f919952304116",
   "declared_capabilities": [
     "agent-helper",
@@ -22,27 +22,27 @@
   "entrypoints": [
     {
       "path": "AGENTS.md",
-      "template_hash": "db99845e68769d8dce9f5fd3ea19109789a0691564723a73fc52db80c168e8aa",
+      "template_hash": "50fc43e6cf58aaff83f4baf7679d2c4ea7305d4f1a0e6581718bed4dd3aaa8a6",
       "content_hash": "50fc43e6cf58aaff83f4baf7679d2c4ea7305d4f1a0e6581718bed4dd3aaa8a6",
-      "fingerprint": "c2ffd0ce411f6cf57befc6c06cb03acb8399c498552f8a03859c155ddd64dc85"
+      "fingerprint": "a517db03f13432f0ccf3d7c1e2b49be9d755a0cde80d086a61656bbf784a3766"
     },
     {
       "path": "CLAUDE.md",
-      "template_hash": "554060d0c990fe51bcb8129edc67cba88fefe8f2d59f83ec8d92dd0fe67782ec",
+      "template_hash": "cb101bccf7fc3bfbd2779efbacec38c18a8f3604b44d050ce22e68d768fe9f28",
       "content_hash": "cb101bccf7fc3bfbd2779efbacec38c18a8f3604b44d050ce22e68d768fe9f28",
-      "fingerprint": "179e03bbe1ef5775bc0b35b2349d05bec0946b69083d0633390da40edbe4dabb"
+      "fingerprint": "4c6340d12a3e1c4e60edae919d1ae88a23a31d3ae8c4fa0022cc68f2d5d0e0ba"
     },
     {
       "path": "GEMINI.md",
-      "template_hash": "45dee7f9b1ad65b777ad4ba4791542778dc3a9d8b77a42f5ba8f1d542fb756cd",
+      "template_hash": "062b6d8319ecbecf176be567733ee1ccf0438b8416df4848bd84be6a8f56ecdc",
       "content_hash": "062b6d8319ecbecf176be567733ee1ccf0438b8416df4848bd84be6a8f56ecdc",
-      "fingerprint": "1e4bb95995f6b5ceacad67b28fede0f75b95d0c4c2c8efb67e12d02e63084ce5"
+      "fingerprint": "1033c2d192e3a56476d0d0d807d441e9e340da7e6a5574230b6765a9d0909633"
     },
     {
       "path": "CODEX.md",
-      "template_hash": "4d21ab443cc70ec70d163e29f4f15a544748989860d98ea743ae950537c08cdc",
+      "template_hash": "5843ba8f8f5aaf6e891159724bbc84b9ca75d7da693d06478d9a602dd9420d3a",
       "content_hash": "5843ba8f8f5aaf6e891159724bbc84b9ca75d7da693d06478d9a602dd9420d3a",
-      "fingerprint": "e1623797896c52ffd2f95d3c9f5052942e39804dd033a7f1c0e7f6d9cfd2867f"
+      "fingerprint": "849e8aa6bc8242613686eb0e4917341774a36fd7242ddafe97afddc96a487d5f"
     }
   ],
   "files": [

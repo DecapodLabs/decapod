@@ -1370,6 +1370,11 @@
       "id": "cp-2671-bind-reviews-2665",
       "summary": "Bind living-spec reviews to committed merge with origin/master (#2665)",
       "input_digest": "sha256:3da57ef91cfbf99a1b71542f7606395c7228f22f9f3e67acabbd78245b045df1"
+    },
+    {
+      "id": "cp-2671-refresh-manifest-post-2665",
+      "summary": "Refresh .decapod/managed/.manifest.json template hashes from post-#2665 binary",
+      "input_digest": "sha256:e61d7b85331fc5dedb40657927192418add2af549ea26ec3c43f6a6a00cf11d5"
     }
   ],
   "intents": {
