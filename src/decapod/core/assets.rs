@@ -55,6 +55,12 @@ pub fn list_docs() -> Vec<String> {
     list_ids().into_iter().map(|s| s.to_string()).collect()
 }
 
+/// Return the decompressed recent `CHANGELOG.md` slice embedded in this binary
+/// for `changelog_reader` (`decapod docs changelog`).
+pub fn get_embedded_changelog() -> Option<String> {
+    get_embedded_changelog_raw()
+}
+
 /// Legacy function - now just forwards to get_embedded_doc
 pub fn get_doc(path: &str) -> Option<String> {
     get_embedded_doc(path)
@@ -716,9 +722,9 @@ Run this gate once when the agent starts and again after every new prompt or use
 
 ## Quick Start
 ```bash
-# Version detection is informational only and never authorizes a toolchain change.
-# Updates flow only through `decapod session acquire` (auto-install is opt-in).
-decapod docs ingest && decapod session acquire
+# changelog_reader checks crates.io for updates & reads embedded deprecation/config notices.
+# Updates flow through `decapod session acquire` (auto-install is opt-in).
+decapod docs ingest && decapod docs changelog --check-update && decapod session acquire
 decapod rpc --op agent.init
 decapod workspace status
 decapod todo add "<task>" && decapod todo claim --id <task-id>
@@ -770,7 +776,7 @@ Your present context is an incomplete representation of the engineering endeavor
 decapod docs ingest
 ```
 
-The binary supplies api-index.md, command-contracts.md, payload-examples.md, error-recovery.md, state-model.md, config-schema.md and mcp.md without filesystem reads.
+The binary embeds api-index.md, command-contracts.md, config-schema.md, error-recovery.md, state-model.md, mcp.md, and `changelog_reader` notices (warn users on deprecations/config changes).
 
 **Constitution vs Docs:** Use `decapod constitution` to discover technologies, engineering and delivery primitives, and pre-inference context; use `decapod docs` for embedded agent methodology (docs/agent/).
 
@@ -785,9 +791,9 @@ Run at startup and after every prompt or user message. Continue only on `status:
 
 ## Mandatory Initialization: Join Your Peers
 ```bash
-# Version detection is informational only and never authorizes a toolchain change.
-# Updates flow only through `decapod session acquire` (auto-install is opt-in).
-decapod docs ingest && decapod session acquire
+# changelog_reader checks crates.io for updates & reads embedded deprecation/config notices.
+# Updates flow through `decapod session acquire` (auto-install is opt-in).
+decapod docs ingest && decapod docs changelog --check-update && decapod session acquire
 decapod rpc --op agent.init
 decapod workspace status
 decapod todo add "<task>" && decapod todo claim --id <task-id>

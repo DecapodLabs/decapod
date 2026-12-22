@@ -1524,6 +1524,11 @@
       "id": "chk-bazel-build-script-changelog-data",
       "summary": "Add CHANGELOG.md to Bazel build_script data inputs so compress_constitution embeds the changelog deterministically.",
       "input_digest": "sha256:6df789b3ccc5f2222f7e7e1ea71112ba0ce408c54e74911104454027406b333d"
+    },
+    {
+      "id": "chk-assets-changelog-reader-entrypoints",
+      "summary": "Expose get_embedded_changelog() and wire changelog_reader (decapod docs changelog --check-update) into AGENTS.md and agent entrypoints within existing line/byte budgets.",
+      "input_digest": "sha256:10590ce6ba1d30c82bdbb906178075172bae47b4460aeb2879bb36b25a805b24"
     }
   ],
   "intents": {
