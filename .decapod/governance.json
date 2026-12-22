@@ -1824,6 +1824,11 @@
       "id": "chk-refresh-codex-md-01990",
       "summary": "Refresh release-bound entrypoint CODEX.md to v0.199.0 canonical template with changelog_reader",
       "input_digest": "sha256:ad9b41bc302969378f68c79d93a23d9fe49aebf222c5b495f8ae2fd148c8bf36"
+    },
+    {
+      "id": "chk-refresh-dockerfile-01990",
+      "summary": "Align .decapod/managed/Dockerfile.decapod pin to Decapod v0.199.0",
+      "input_digest": "sha256:f36acfc574097cabb75f636766240e8f4692104fbb3574ea89cf52e855e42a04"
     }
   ],
   "intents": {
