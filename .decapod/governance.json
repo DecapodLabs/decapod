@@ -1519,6 +1519,11 @@
       "id": "chk-build-embed-changelog",
       "summary": "Embed gzip-compressed bounded recent 25 releases from CHANGELOG.md at compile time for offline changelog_reader.",
       "input_digest": "sha256:5bd07fb356e1da0d832876ff67f63275df32c2e40a3eec8ebadfe07263616b39"
+    },
+    {
+      "id": "chk-bazel-build-script-changelog-data",
+      "summary": "Add CHANGELOG.md to Bazel build_script data inputs so compress_constitution embeds the changelog deterministically.",
+      "input_digest": "sha256:6df789b3ccc5f2222f7e7e1ea71112ba0ce408c54e74911104454027406b333d"
     }
   ],
   "intents": {
