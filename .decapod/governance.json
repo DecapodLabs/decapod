@@ -1396,6 +1396,14 @@
       "proof_refs": [
         "tests/batch_admission/current_master.py"
       ]
+    },
+    {
+      "id": "inventory-docs-sync-1983",
+      "summary": "Reconcile the reviewed inventory with the accepted docs build owner and 0.198.3 metadata",
+      "input_digest": "sha256:388459489649c7a65d8305bc8922ac89a562259913e6d1a2ab2823c756283e9d",
+      "proof_refs": [
+        ".decapod/config.toml"
+      ]
     }
   ],
   "intents": {
@@ -1486,7 +1494,7 @@
         "Current claimed task and isolated work branch",
         "Preserve all release and branch rules. Production publication requires verified per-head authority and an atomic provider contract."
       ],
-      "artifact_hash": "sha256:d0b8ed8ca3ec2f12f0bebb09694e959d938e4737ca98db635d76a048437a361c",
+      "artifact_hash": "sha256:905bcb14cae056c37fda47167ae740cbde4c947e1f4dc59a5ace261c2cdd3077",
       "checks": [
         {
           "name": "adversarial",
@@ -1558,6 +1566,10 @@
         },
         {
           "name": "replay",
+          "status": "passed"
+        },
+        {
+          "name": "source-inventory-review",
           "status": "passed"
         }
       ],
@@ -1645,10 +1657,17 @@
             "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
             "kind": "trajectory_step_recorded",
             "sequence": 13
+          },
+          {
+            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
+            "event_id": "event:14",
+            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
+            "kind": "trajectory_step_recorded",
+            "sequence": 14
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 13,
+        "next_sequence": 14,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAD08DH29TTDE732HQJ17FGA": {
@@ -1887,6 +1906,27 @@
                 ],
                 "sequence": 13,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod rpc --op agent.init",
+                "custody_event_id": "event:14",
+                "observations": [
+                  "Compared all 115 discovered source digests with accepted 52be33146. Since eff8df03b only Cargo version metadata, docs_sync.yml and source_ci_profile.rs changed. The adapter binds the mandatory mdBook build to docs_sync with measured custody. No required check, command, workflow or protection was removed."
+                ],
+                "proof_refs": [
+                  "source-inventory-review"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "docs/studies/batch-admission.md",
+                  "root",
+                  "src/decapod/core/source_merge_verdict.rs",
+                  "tests/batch_admission",
+                  "tests/source_merge_full_actions_verdict_2248.rs"
+                ],
+                "sequence": 14,
+                "validation_findings": []
               }
             ]
           }
@@ -1894,6 +1934,7 @@
       },
       "declared_commands": [
         "decapod govern project-check --refresh-specs",
+        "decapod rpc --op agent.init",
         "decapod validate",
         "decapod workspace reconcile --dry-run, git merge, decapod govern artifacts reconcile-merge, decapod rpc --op specs.refresh",
         "gh pr list, gh api rules/branches/master, git merge-tree",
@@ -1907,6 +1948,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "Compared all 115 discovered source digests with accepted 52be33146. Since eff8df03b only Cargo version metadata, docs_sync.yml and source_ci_profile.rs changed. The adapter binds the mandatory mdBook build to docs_sync with measured custody. No required check, command, workflow or protection was removed.",
         "Disposable trial on verified master 06c2889d6d691568abc0ebf15ecca1a89222415f produced tree c5ca2f70c00fa41a0ca77313dd4bb7a289f20d36 with eight signed fixture heads, two workers, one transition and eight recovered dispositions. All five tests passed. Live PRs 2482, 2484, 2659 and 2663 had 81 verified commits and no approval. The two mergeable PRs conflicted on governance, manifest and eight spec fingerprints. No production authority.",
         "Five tests passed. Fresh replay validated eight contributions in 6.31s serial versus 1.26s batched with identical trees and no repush. On daa9f2816 both open PRs had source conflicts and review required. No production transition.",
         "Native 0.198.3 matches release SHA-256. Generated Dockerfile and timestamp-normalized manifest match the hosted diff on 8f714c4a9. Standalone project-check reported three failures including container_workspace_required. Request full provider validation on the corrected commit.",
