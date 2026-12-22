@@ -1387,6 +1387,11 @@
       "id": "reconcile-2666",
       "summary": "Reconcile accepted provider inventory and PATH fixes with recovery work",
       "input_digest": "sha256:1f3d6addc9148c8399c2fe9eaf07adfb753c54caec0e1d68d2dee750e14267ee"
+    },
+    {
+      "id": "review-inventory2666",
+      "summary": "Bind recovery reviews to the committed implementation after release merge",
+      "input_digest": "sha256:8726029cf1c6ac89173239212814e9d8d846d07842535eadf768db20386fcccb"
     }
   ],
   "intents": {
@@ -1463,17 +1468,17 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Durable work records retain phase authority while the shared operation log handles duplicate effects within the fixture.",
-          "reviewed_code_fingerprint": "9fb51191535714ac2acd1b719cf07370a69dec66b7b38d242f9a50fdc5ba44ee",
-          "reviewed_diff_fingerprint": "f1c343627021472b302660f6ed997ae242ef05ae1e011fb4ba9679a463f0dfb2",
-          "spec_material_hash": "0a9162c75c6c160963dce0f1d2afe8db2290774a3af0472b77beea21bc31769f"
+          "reviewed_code_fingerprint": "d8ba31d913290815df24b3463ae13dba004a7a4e931f1c1e4f683f302b8b54a4",
+          "reviewed_diff_fingerprint": "19e5ec8d4569119e19388f8e82d6162e1da2d1c94734c23fea7fac0587afd0ea",
+          "spec_material_hash": "10e4b834c1dc445c82acfdd0d24b607923fe55b2f4e3b33942dc96df10aa40d2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Recovery counts exact wire bytes and rejects undersized caps. Explicit release workflow paths survive selection with no effect on authority. The recover result retains the observed request phase when no verification evidence exists.",
-          "reviewed_code_fingerprint": "9fb51191535714ac2acd1b719cf07370a69dec66b7b38d242f9a50fdc5ba44ee",
-          "reviewed_diff_fingerprint": "f1c343627021472b302660f6ed997ae242ef05ae1e011fb4ba9679a463f0dfb2",
-          "spec_material_hash": "1e1556ba4ffb6eaeeed3e1809b422ae1c7af5c70571d5500cb1df90c9225aa5c"
+          "reviewed_code_fingerprint": "d8ba31d913290815df24b3463ae13dba004a7a4e931f1c1e4f683f302b8b54a4",
+          "reviewed_diff_fingerprint": "19e5ec8d4569119e19388f8e82d6162e1da2d1c94734c23fea7fac0587afd0ea",
+          "spec_material_hash": "a68841159cccab7f6fd596a97bb31cde8ed207aeb2d28e3b1b7b7ebcc377656b"
         },
         {
           "disposition": "updated",
@@ -1487,9 +1492,9 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "A valid grant alone cannot disclose evidence processed under an obsolete redaction policy after regrant.",
-          "reviewed_code_fingerprint": "9fb51191535714ac2acd1b719cf07370a69dec66b7b38d242f9a50fdc5ba44ee",
-          "reviewed_diff_fingerprint": "f1c343627021472b302660f6ed997ae242ef05ae1e011fb4ba9679a463f0dfb2",
-          "spec_material_hash": "3ad40f700abe58f72bf658551c1b92e6d77093c6bd1df28360e9707e9203785c"
+          "reviewed_code_fingerprint": "d8ba31d913290815df24b3463ae13dba004a7a4e931f1c1e4f683f302b8b54a4",
+          "reviewed_diff_fingerprint": "19e5ec8d4569119e19388f8e82d6162e1da2d1c94734c23fea7fac0587afd0ea",
+          "spec_material_hash": "dddba23c7eed1c82a1a611f03322b90e64e0fdc40004e0ca747df5ee6a4a33b1"
         }
       ],
       "state": "APPROVED",
@@ -1500,7 +1505,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797920700Z"
+      "updated_at": "1797930604Z"
     },
     "trajectory": {
       "active_boundaries": [
