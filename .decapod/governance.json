@@ -1265,6 +1265,16 @@
     "base_commit": "e48780d5ca0cdd1476121f69c58fa83dff0b8039",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:container-custody-policy-contradiction-2671": {
+      "statement": "Local-backend repositories configuring container custody without canonical db.backup authority surface WORKSPACE_CONTAINER_SNAPSHOT_DENIED upfront on init, workspace status, and validate (CONTAINER_CUSTODY_POLICY_CONTRADICTION) while preserving default-deny db_maintenance.",
+      "falsifier": "Any repo with [custody] isolation = container and denied db.backup hides the contradiction on init or workspace status, misclassifies validate as AUTOREMEDIABLE_VALIDATION_ERROR, or silently bypasses default-deny db_maintenance.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/container_custody_policy_contradiction_2671.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-2671-authored-1",
@@ -1345,6 +1355,11 @@
       "id": "cp-2671-bind-spec-reviews",
       "summary": "Bind living-spec reviews to committed #2671 changes",
       "input_digest": "sha256:a492a6007947b4441eddc488c9e260e3833c7a52d9861c6e35c11f4f5d230440"
+    },
+    {
+      "id": "cp-2671-record-claim",
+      "summary": "Record falsifiable governance claim for #2671",
+      "input_digest": "sha256:41f50f054e06a0f30172007237caf47915be21592a7b7d3b827c4866de77859f"
     }
   ],
   "intents": {
