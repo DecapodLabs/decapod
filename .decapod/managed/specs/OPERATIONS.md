@@ -757,7 +757,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c06ea8b55bb9d52702856f6082b113a99496c445163decbaaa899f48baa40566`
+- Repository signal fingerprint: `3f339a3394ce55d195064cc71db80cf4bbb037fb05a3b233dde6d49da344dbd7`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (374 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -934,3 +934,7 @@ after the allocation lease is released.
 - **Observed operational bottleneck**: Following `v0.194.0` compile-time growth, `.github/workflows/ci.yml` job `musl-publication` (`timeout-minutes: 20` on `ubuntu-latest`) regularly hit the 20-minute ceiling during `Run musl no-replace publication regressions` after ~6m 45s in `Compile the release CLI for musl`, canceling green runs and blocking attempt-scoped custody collection.
 - **Step-1 controller admission (`src/decapod/core/readiness_profile.rs`, `tests/fixtures/ci_musl_timeout_2487.patch`)**: Admits `MUSL_TIMEOUT_WORKFLOW_DIGEST` (`sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6`) strictly for `.github/workflows/ci.yml` in `reviewed_next_hop_workflow_digests()` and `SourceInventory::consumer_proof()`, verified by `src/decapod/core/readiness_profile/tests.rs::musl_timeout_workflow_admits_only_the_reviewed_patch_and_preserves_checks` and `tests/source_ci_profile_policy.rs`.
 - **Step-2 activation (live under `v0.196.0`)**: Applied `tests/fixtures/ci_musl_timeout_2487.patch` to `.github/workflows/ci.yml` raising `musl-publication` `timeout-minutes` from `20` to `40` (`sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6`) and reconciled `.decapod/config.toml` `proof.required_profile.reviewed_sources_digest` (`sha256:521f5846f263ab73eda76498b58d4c48ad06838035a2a7d31f2df9619435bf83`) without altering any required checks, matrices, triggers, or custody uploads.
+
+## Retired Deploy Docs Migration & Controller Bootstrap Path (#2653, #2654)
+- **Reviewed digest transition (`src/decapod/core/readiness_profile.rs`):** Updates `.github/workflows/docs_sync.yml` to its reviewed digest (`sha256:152e9686c844bcf5c09a37c82b2b0a4baf645dd7f8594c0690dc20908407c2e9`) while retaining the prior `docs_sync.yml` digest (`sha256:c3953bd209b16656640984051555c61941a210fb7d9549419e79c6cd1a7f05fe`) in `reviewed_next_hop_workflow_digests()`.
+- **Bootstrap sequence for existing installed controllers:** Controllers cut before this change read `origin/master`'s prior `source_ci_profile.rs` referencing retired `docs.yml`. Once this PR merges to `master` and a new Decapod release is cut, installed controllers upgraded via `decapod session acquire` automatically require `docs-build` from active `docs_sync.yml` without reactivating retired `docs.yml`.

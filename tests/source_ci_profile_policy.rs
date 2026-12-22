@@ -531,7 +531,7 @@ fn finite_inventory_exactly_covers_pr_jobs_and_explicitly_excludes_other_jobs() 
             "ci.yml",
             &["propodus-live", "test-master", "release-build"][..],
         ),
-        ("docs.yml", &["deploy"][..]),
+        ("docs.yml", &["build", "deploy"][..]),
         ("constitution-sync.yml", &[][..]),
         ("decapod-validate.yml", &[][..]),
         ("docs_sync.yml", &[][..]),
@@ -989,7 +989,7 @@ fn release_only_keeps_required_checks_and_release_obligations() {
             ("ci.yml", "musl-publication"),
             ("constitution-sync.yml", "validate-constitution"),
             ("decapod-validate.yml", "validate"),
-            ("docs.yml", "build"),
+            ("docs_sync.yml", "build"),
             ("docs_sync.yml", "sync-docs")
         ])
     );
