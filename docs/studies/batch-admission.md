@@ -197,3 +197,24 @@ observation was no longer applicable. Repeating the inventory and merge
 checks on that exact base found both remaining tips unchanged. Both still
 required review and conflicted in the source paths described above.
 The required check set remained the same. No batch was admitted.
+
+### Release #2640 and the publication boundary
+
+On December 22 at 00:04 UTC, master was
+`06c2889d6d691568abc0ebf15ecca1a89222415f`. Release #2640 advanced Cargo
+and the changelog. Both remaining source tips in the table were unchanged.
+GitHub classified both as conflicting and requiring review. The live merge
+and enqueue inputs still exposed only a head precondition. No eligible
+cohort existed, and no protected publication was attempted.
+
+The last paired eight-head fixture on the pre-release checkout measured
+13.156 versus 1.998 seconds of validation, 24.711 versus 7.557 seconds
+elapsed, and eight versus one reconciliation passes, serial first. Each
+wrote five files and required zero contributor repushes. In the release race
+each retried once and wrote ten files. Batching increased mean ready time
+from 9.149 to 11.455 seconds in that race. These are local fixture timings.
+
+[Hosted push CI](https://github.com/DecapodLabs/decapod/actions/runs/50900942365)
+on `ed221db87` had 38 successful jobs, four skips and two cancellations.
+The Docker job timed out and the macOS job never acquired a runner.
+Deploy Docs was inactive. That attempt supplies no publication proof.
