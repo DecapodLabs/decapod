@@ -378,10 +378,11 @@ impl DbBroker {
     where
         F: FnOnce(&Connection) -> Result<R, error::DecapodError>,
     {
-        let is_read = policy::is_read_only_operation(op_name) && !op_name.ends_with(".init"); // .init ops do DDL writes; route through write pool
+        let is_schema_init = op_name.ends_with(".init");
+        let is_read = policy::is_read_only_operation(op_name) && !is_schema_init; // .init ops do DDL writes; route through write pool
         let effective_intent = if let Some(i) = intent_ref {
             Some(i.to_string())
-        } else if !is_read {
+        } else if !is_read && !is_schema_init {
             Some(format!(
                 "intent:auto:{}:{}",
                 op_name,
@@ -418,6 +419,15 @@ impl DbBroker {
             if persist {
                 self.log_event(actor, effective_intent.as_deref(), op_name, &db_id, status)?;
             }
+            result
+        } else if is_schema_init && !self.should_audit_read_events() {
+            // Idempotent DDL schema-ensure (`*.init`): serialize via write pool for
+            // `CREATE TABLE IF NOT EXISTS`, but suppress two-phase SQLite `broker`
+            // event writes by default (in production 86%+ of `decapod.db` broker rows
+            // were repeated `*.init` pairs). Opt-in read audit preserves full logging.
+            let result = pool::global_pool().with_write(db_path, f);
+            let status = if result.is_ok() { "success" } else { "error" };
+            record_read_telemetry(actor, op_name, &db_id, status, false);
             result
         } else {
             // Write path: acquire the operation lock once and keep the two-phase
