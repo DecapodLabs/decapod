@@ -1329,6 +1329,11 @@
       "id": "ckpt-03-crash_consistency-rs",
       "summary": "test(broker): assert zero SQLite writes on default read-only ops and opt-in lock order (#2648)",
       "input_digest": "sha256:2e5ce65fbc2f9301c20ca9ad9c66158c09273f1e11e5cf72427d2d392cfb191a"
+    },
+    {
+      "id": "ckpt-04-witness_store-rs",
+      "summary": "feat(security): isolate Plane 4 host-local HostWitnessStore from request_dedupe (#2648)",
+      "input_digest": "sha256:f6fa0b7fb83612470db16a061eefaaf2fc6378f1cabf41a1ea8643aae93685e2"
     }
   ],
   "sections": {
