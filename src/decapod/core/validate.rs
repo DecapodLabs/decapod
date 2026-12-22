@@ -6487,7 +6487,7 @@ fn validate_git_workspace_context(
     {
         fail(
             &format!(
-                "container_workspace_required: Container workspace proof is required (claim.git.container_workspace_required), but canonical container snapshot preparation is blocked by policy: {} Remediation: {}",
+                "CONTAINER_CUSTODY_POLICY_CONTRADICTION (container_workspace_required): Canonical `.decapod/config.toml` requires container isolation (`[custody] isolation = \"container\"` / `container_workspaces = true`), but container workspace snapshotting is denied ({}). Agents cannot self-elevate canonical policy on a work branch, so `decapod workspace ensure --container` cannot succeed. {}",
                 snapshot_blocker.message, snapshot_blocker.resolve_hint
             ),
             ctx,

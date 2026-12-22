@@ -1,8 +1,5 @@
-## Container-Validation Policy Diagnostics, Snapshot Classification, Derived Timeout Floor & Cross-VM Custody Architecture (#2671, #2677, #2678, #2679)
+## Container-Validation Snapshot Classification, Derived Timeout Floor & Cross-VM Custody Architecture (#2677, #2678, #2679)
 
-- **Upfront container snapshot policy diagnostics (`src/decapod/core/workspace.rs::container_snapshot_policy_blocker`, `get_workspace_status_for_actor`; `src/decapod/core/validate.rs`, `#2671`)**:
-  - Promotes `container_snapshot_policy_blocker` to `pub(crate)` and refines its `resolve_hint` for `POLICY_OPT_IN_DISABLED` and `CAPABILITY_NOT_ALLOWLISTED` to specify the exact canonical `[governance.db_maintenance] enabled = true, allowed = ["db.backup"]` configuration required on the accepted base branch without weakening `db_maintenance::evaluate_capability_decision`.
-  - Surfaces the contradiction in `WorkspaceStatus.required_actions` (without mutating `can_work` or `blockers`, keeping host worktree authoring intact) and in host `decapod validate`'s `container_workspace_required` gate so agents see the maintainer-actionable blocker immediately rather than entering a `validate -> workspace ensure --container` deadlock.
 - **Scoped ephemeral container snapshot classification (`src/decapod/core/dirty_classification.rs::is_container_store_snapshot_path`, `classify_path`, `#2677`)**:
   - Matches `.decapod/backups/container-store.<non-empty-suffix>` (excluding bare `.decapod/backups/container-store./...` and unrelated `.decapod/backups/*` files) as `DirtyFileClass::RuntimeEphemeral` in `classify_path`, preventing the exact snapshot created by `container_workspace_launch_command` from blocking `validate_commit_often_gate` while preserving fail-closed `DirtyFileClass::Unknown` classification for all other unrecognized `.decapod/` files.
 - **Bounded proof-aware outer validation timeout (`src/decapod/lib.rs::derive_validate_timeout_secs_from_config`, `validate_timeout_secs_for_workspace`, `#2678`)**:
@@ -10,6 +7,10 @@
 - **Container tmpfs lease directory & cross-VM authoring binding lookup (`src/decapod/core/workspace.rs::container_workspace_launch_command`, `is_in_container_runtime`; `src/decapod/core/authoring.rs::worktree_git_dir_suffix`, `query_container_rebound_binding`, `check_authoring`, `#2679`)**:
   - Prepends `mkdir -p -m 700 {store_root}/workspace-leases &&` inside `container_workspace_launch_command`'s `seed_command` before copying `/tmp/decapod-store.db` into the tmpfs `.decapod/data` mount.
   - Exposes `workspace::is_in_container_runtime()` and adds a container-only fallback in `authoring::check_authoring` (`query_container_rebound_binding`) that matches a unique host-created `authoring_bindings` row by `(repository_id, branch)` plus exact canonical `git_dir` suffix (`worktree_git_dir_suffix`) when virtiofs/VM container mounts change `st_dev`/`st_ino`/birth-time, failing closed on host runtimes, ambiguous matches, or mismatched `git_dir`/`task_id`/`agent_id`/`lease_generation`.
+
+## Container custody policy contradiction detection (#2671)
+
+When a local-backend repository configures `[custody] isolation = "container"` (or `container_workspaces = true`) without granting canonical `db.backup` snapshot authority (`[governance.db_maintenance] enabled = true` with `db.backup` allowed), `src/decapod/core/workspace.rs::container_custody_snapshot_blocker` surfaces the contradiction upfront as an observational `container_snapshot_blocker` on both `WorkspaceStatus` (`decapod workspace status`) and `ReconciliationReport` (`decapod init --dry-run` / `agent.init`). In `src/decapod/core/validate.rs::validate_git_isolation_gate`, host-side code validation checks `container_snapshot_policy_blocker` before emitting `AUTOREMEDIABLE_VALIDATION_ERROR` and fails with `CONTAINER_CUSTODY_POLICY_CONTRADICTION (container_workspace_required)` when canonical backup authority is denied, preserving default-deny `[governance.db_maintenance]` while preventing dead-end remediation loops. Verified by `tests/container_custody_policy_contradiction_2671.rs`.
 
 ## Decapod `v0.x` Four-Plane `[repo] backend = "state"` (`<repo>.decapod`), Embedded `changelog_reader` & Migration Architecture (#2647, #2648, #2649, #2650, #2652, #2660)
 
@@ -2962,8 +2963,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `55b5bb954ad31b346d40ffd082d955a5aa9a8f3488920998b4113696897a98e3`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (372 files)
+- Repository signal fingerprint: `a7d60fa124b3991c3f8b3bd25d8fd250a1c95897b2d56cc825821b6cd77f6002`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (373 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

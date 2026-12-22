@@ -1,9 +1,8 @@
-## Container-Validation Ergonomics, Ephemeral Snapshot Classification, Bounded Proof Timeouts & Lease Continuity (#2671, #2677, #2678, #2679)
+## Container-Validation Ephemeral Snapshot Classification, Bounded Proof Timeouts & Cross-VM Lease Continuity (#2677, #2678, #2679)
 
-Eliminates four concrete container-validation workflow friction points while preserving Decapod's default-deny `db_maintenance` security boundaries, `INV-BOUNDED-VALIDATE`, and fail-closed authoring custody:
+Eliminates three concrete in-container validation blockers while preserving Decapod's `INV-BOUNDED-VALIDATE` and fail-closed authoring custody boundaries:
 
-- **Upfront container snapshot policy contradiction diagnostics (`src/decapod/core/workspace.rs`, `src/decapod/core/validate.rs`, `#2671`)**: Preserves default-deny `POLICY_OPT_IN_DISABLED` enforcement for `[governance.db_maintenance]` (never bypassing canonical backup opt-in), while surfacing the `[custody] isolation = "container"` vs missing `[governance.db_maintenance] enabled = true` / `allowed = ["db.backup"]` contradiction upfront in `workspace status`, `workspace ensure --container`, and host `decapod validate` with the exact maintainer-actionable `.decapod/config.toml` remediation instead of looping agents into dead-end `workspace ensure --container` retries.
-- **Runtime-ephemeral classification for container store snapshots (`src/decapod/core/dirty_classification.rs`, `#2677`)**: Classifies `.decapod/backups/container-store.<suffix>` ephemeral container store snapshot paths created by the `decapod workspace ensure --container` launch command as `DirtyFileClass::RuntimeEphemeral` so in-container `decapod validate` never fails commit-often with `1 unclassified Decapod file(s)` while keeping unrelated `.decapod/backups/*` paths fail-closed (`DirtyFileClass::Unknown`).
+- **Runtime-ephemeral classification for container store snapshots (`src/decapod/core/dirty_classification.rs`, `#2677`)**: Classifies `.decapod/backups/container-store.<suffix>` ephemeral container store snapshot paths created by `decapod workspace ensure --container` as `DirtyFileClass::RuntimeEphemeral` so in-container `decapod validate` never trips commit-often with `1 unclassified Decapod file(s)` while keeping unrelated `.decapod/backups/*` paths fail-closed (`DirtyFileClass::Unknown`).
 - **Config-derived bounded `decapod validate` outer timeout floor (`src/decapod/lib.rs`, `#2678`)**: Derives the default outer validation timeout floor from configured `[proof.repository_contract.executions.*] timeout_seconds` plus fixed validation overhead (`120s`), clamped to `[120s, 3600s]` when `DECAPOD_VALIDATE_TIMEOUT_SECS` / `DECAPOD_VALIDATE_TIMEOUT_SECONDS` is unset, preserving `INV-BOUNDED-VALIDATE` while never prematurely terminating configured long-running proof commands (e.g., `600s` container `cargo test --locked` builds).
 - **Container tmpfs `workspace-leases/` seeding & cross-VM worktree authoring binding continuity (`src/decapod/core/workspace.rs`, `src/decapod/core/authoring.rs`, `#2679`)**: Seeds `{store_root}/workspace-leases` (`0700`) inside the container's `--tmpfs` `.decapod/data` mount before copying `/tmp/decapod-store.db`, and resolves host-recorded `authoring_bindings` across host-to-Linux-VM device/inode/btime differences when running inside a container runtime by strictly matching `(repository_id, branch, git_dir_path)` alongside active `(task_id, agent_id, lease_generation)` custody so `decapod validate` works out-of-the-box without manual `decapod workspace attach` on every container run.
 
@@ -1915,16 +1914,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 825 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (379), `tests/` (372)
-- Core modules: 228 | Workflows: 10 | Integration targets: 253
+- Tracked significant codebase files: 826 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (379), `tests/` (373)
+- Core modules: 228 | Workflows: 10 | Integration targets: 254
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `55b5bb954ad31b346d40ffd082d955a5aa9a8f3488920998b4113696897a98e3`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (372 files)
+- Repository signal fingerprint: `a7d60fa124b3991c3f8b3bd25d8fd250a1c95897b2d56cc825821b6cd77f6002`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (373 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

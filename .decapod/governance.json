@@ -1268,11 +1268,12 @@
   },
   "claims": {
     "claim-container-fixes-2671-2679": {
-      "statement": "Container validation fixes #2671, #2677, #2678, and #2679 surface snapshot policy contradictions upfront without bypassing db_maintenance, classify .decapod/backups/container-store.* as runtime_ephemeral, derive bounded validate timeout floor from proof.repository_contract.executions, and preserve container workspace-leases and cross-VM authoring bindings",
-      "falsifier": "Fails if any unit/integration test for #2671/#2677/#2678/#2679 fails, if POLICY_OPT_IN_DISABLED security tests regress, or if decapod validate fails",
+      "statement": "Merged origin/master (3bbb83078 / PR #2683 for #2671) cleanly and verified #2677 (runtime_ephemeral container-store snapshots), #2678 (bounded proof-derived validate timeout floor), and #2679 (container workspace-leases seeding and cross-VM authoring binding continuity)",
+      "falsifier": "Fails if any unit/integration test for #2671/#2677/#2678/#2679 fails or if decapod validate fails under decapod >= 0.200.0",
       "status": "supported",
       "proof_refs": [
         "cargo test --lib (7/7 passed)",
+        "cargo test --test container_custody_policy_contradiction_2671 (4/4 passed)",
         "cargo test --test todo_enforcement -- test_workspace_ensure_container (2/2 passed)"
       ]
     }
@@ -1282,6 +1283,11 @@
       "id": "chk-container-fixes-2671-2679",
       "summary": "Fix container validation issues #2671, #2677, #2678, and #2679 with unit/integration tests and living spec updates",
       "input_digest": "sha256:673dcd05e3634ef19c79d598dcf5daf68cd606d39906e119c1212fe0cce6d859"
+    },
+    {
+      "id": "chk-merge-origin-master-2677-2679",
+      "summary": "Merge origin/master (3bbb83078 / PR #2683) and reconcile #2677, #2678, #2679 with refreshed specs and passing tests",
+      "input_digest": "sha256:56e3123f122a78508339a4b9edb143aaa1694f15826d3ca38579636e024fa739"
     }
   ],
   "intents": {
@@ -1325,33 +1331,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented container snapshot policy diagnostics, dirty classification, derived timeout floor, and cross-VM authoring binding lookup in ARCHITECTURE.md",
-          "reviewed_code_fingerprint": "55b5bb954ad31b346d40ffd082d955a5aa9a8f3488920998b4113696897a98e3",
-          "reviewed_diff_fingerprint": "b5c5ff67b139b87f003f9cc8e0893bc3d8f5dc4aa9a4bfa9faa3dfc8dcbb414c",
-          "spec_material_hash": "ca1fb022733e090a963b2f46eade7690ff4a6759140da5efa693a90afd425d81"
+          "reason": "Reconciled with origin/master (#2683 for #2671) and documented #2677, #2678, and #2679 in ARCHITECTURE.md",
+          "reviewed_code_fingerprint": "a7d60fa124b3991c3f8b3bd25d8fd250a1c95897b2d56cc825821b6cd77f6002",
+          "reviewed_diff_fingerprint": "aea1d6e172f9feea78d185c13b281685c9acd454cadb92ece788de1cf44b019d",
+          "spec_material_hash": "ebdf79e05c4fdd0787aed794938f8439cbe1218eef2f0326e171cdfaa356921a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented updated container snapshot, dirty classification, timeout, and authoring custody contracts in INTERFACES.md",
-          "reviewed_code_fingerprint": "55b5bb954ad31b346d40ffd082d955a5aa9a8f3488920998b4113696897a98e3",
-          "reviewed_diff_fingerprint": "b5c5ff67b139b87f003f9cc8e0893bc3d8f5dc4aa9a4bfa9faa3dfc8dcbb414c",
-          "spec_material_hash": "fb9e74d64a3f536db6cec828186345fa21cf618dd77ab9b4e834d8b24ad0641a"
+          "reason": "Reconciled with origin/master (#2683 for #2671) and documented #2677, #2678, and #2679 contracts in INTERFACES.md",
+          "reviewed_code_fingerprint": "a7d60fa124b3991c3f8b3bd25d8fd250a1c95897b2d56cc825821b6cd77f6002",
+          "reviewed_diff_fingerprint": "aea1d6e172f9feea78d185c13b281685c9acd454cadb92ece788de1cf44b019d",
+          "spec_material_hash": "74abd829a51aad6784baa0cb975f0bc7dd874cdd1fa297f4b1a14632bbf243fc"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented container-isolated validation workflow operations in OPERATIONS.md",
-          "reviewed_code_fingerprint": "55b5bb954ad31b346d40ffd082d955a5aa9a8f3488920998b4113696897a98e3",
-          "reviewed_diff_fingerprint": "b5c5ff67b139b87f003f9cc8e0893bc3d8f5dc4aa9a4bfa9faa3dfc8dcbb414c",
-          "spec_material_hash": "11dc8eafb1a406a7358d79cc2524cadf3b5c3af6f0bb2e47452a484a16025963"
+          "reason": "Documented container-isolated validation workflow operations for #2677, #2678, and #2679 in OPERATIONS.md",
+          "reviewed_code_fingerprint": "a7d60fa124b3991c3f8b3bd25d8fd250a1c95897b2d56cc825821b6cd77f6002",
+          "reviewed_diff_fingerprint": "aea1d6e172f9feea78d185c13b281685c9acd454cadb92ece788de1cf44b019d",
+          "spec_material_hash": "a194b0d7f09c2e3162c7a4e19637d8f1bd3d300aa8a1e3c156c9125bb3a1bed8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Preserved default-deny db_maintenance POLICY_OPT_IN_DISABLED boundary and strict authoring custody checks; no security boundary was weakened",
-          "reviewed_code_fingerprint": "55b5bb954ad31b346d40ffd082d955a5aa9a8f3488920998b4113696897a98e3",
-          "reviewed_diff_fingerprint": "b5c5ff67b139b87f003f9cc8e0893bc3d8f5dc4aa9a4bfa9faa3dfc8dcbb414c",
+          "reviewed_code_fingerprint": "a7d60fa124b3991c3f8b3bd25d8fd250a1c95897b2d56cc825821b6cd77f6002",
+          "reviewed_diff_fingerprint": "aea1d6e172f9feea78d185c13b281685c9acd454cadb92ece788de1cf44b019d",
           "spec_material_hash": "36f6698589fcb642bcd683e9ac4cd81ff81b8a6ba7cd5c1a41b1116245747255"
         }
       ],
@@ -1363,14 +1369,26 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797980521Z"
+      "updated_at": "1797982991Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4e11c6f3e54ef17ac1f47bcf0fb274188f32d2d5ec25bc127f6e9de26ded7280",
+      "artifact_hash": "sha256:d9e5b2321318e771da9ee15c2ef63bf1f450ebb9f592d28963f58cea1a52802e",
       "checks": [
+        {
+          "name": "post_merge_2671_tests",
+          "status": "passed"
+        },
+        {
+          "name": "post_merge_todo_enforcement",
+          "status": "passed"
+        },
+        {
+          "name": "post_merge_unit_tests",
+          "status": "passed"
+        },
         {
           "name": "todo_enforcement_container_tests",
           "status": "passed"
@@ -1401,10 +1419,17 @@
             "intent_id": "intent:change_01MAFW87HS3EW18JEZWGVCN6TX",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAFW87VP4REQ65RAX34RCXP0",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAFW87HS3EW18JEZWGVCN6TX",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAFW87VP4REQ65RAX34RCXP0": {
@@ -1439,6 +1464,23 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "Merged origin/master 3bbb83078 cleanly; 7/7 unit tests, 2/2 todo_enforcement container tests, and 4/4 container_custody_policy_contradiction_2671 tests passed"
+                ],
+                "proof_refs": [
+                  "post_merge_unit_tests",
+                  "post_merge_todo_enforcement",
+                  "post_merge_2671_tests"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1447,7 +1489,8 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "7/7 targeted unit tests and 2/2 todo_enforcement container integration tests passed"
+        "7/7 targeted unit tests and 2/2 todo_enforcement container integration tests passed",
+        "Merged origin/master 3bbb83078 cleanly; 7/7 unit tests, 2/2 todo_enforcement container tests, and 4/4 container_custody_policy_contradiction_2671 tests passed"
       ],
       "inspected_files": [
         "src/decapod/core/authoring.rs",

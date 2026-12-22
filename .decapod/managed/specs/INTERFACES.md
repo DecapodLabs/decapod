@@ -1,8 +1,5 @@
-## Container-Validation Policy, Dirty Classification, Timeout Floor & Container Custody Contracts (#2671, #2677, #2678, #2679)
+## Container-Validation Dirty Classification, Timeout Floor & Container Custody Contracts (#2677, #2678, #2679)
 
-- **Container snapshot policy diagnostics (`src/decapod/core/workspace.rs::container_snapshot_policy_blocker`, `get_workspace_status_for_actor`; `src/decapod/core/validate.rs`, `#2671`)**:
-  - Preserves `WORKSPACE_CONTAINER_SNAPSHOT_DENIED (POLICY_OPT_IN_DISABLED)` and `CAPABILITY_NOT_ALLOWLISTED` denials from `db_maintenance::evaluate_capability_decision` without bypassing canonical `[governance.db_maintenance]` policy.
-  - Emits exact `[governance.db_maintenance] enabled = true, allowed = ["db.backup"]` remediation in `workspace ensure --container`, `workspace status` (`required_actions`), and host `decapod validate` (`container_workspace_required`).
 - **Ephemeral container store snapshot classification (`src/decapod/core/dirty_classification.rs::classify_path`, `#2677`)**:
   - Classifies `.decapod/backups/container-store.<suffix>` paths as `DirtyFileClass::RuntimeEphemeral` (state `"ignored"` in `DirtyClassification`, non-blocking in `validate_commit_often_gate`) while keeping `.decapod/backups/<other>` and empty-suffix `.decapod/backups/container-store./...` as `DirtyFileClass::Unknown`.
 - **Outer validation timeout contract (`src/decapod/lib.rs::validate_timeout_secs_for_workspace`, `derive_validate_timeout_secs_from_config`, `#2678`)**:
@@ -10,6 +7,10 @@
 - **Container launch seed & cross-VM authoring binding contract (`src/decapod/core/workspace.rs::container_workspace_launch_command`, `is_in_container_runtime`; `src/decapod/core/authoring.rs::worktree_git_dir_suffix`, `query_container_rebound_binding`, `#2679`)**:
   - `container_workspace_launch_command` initializes `{store_root}/workspace-leases` (`0700`) before copying `/tmp/decapod-store.db` into `{store_root}/decapod.db`.
   - Inside a container runtime (`DECAPOD_CONTAINER=1`, `/.dockerenv`, `/run/.containerenv`, or `CONTAINER_ID`), `check_authoring` accepts a unique host-recorded `authoring_bindings` row matching `(repository_id, branch, git_dir_path)` alongside active `(task_id, agent_id, lease_generation)` custody without requiring manual `decapod workspace attach`.
+
+## Container custody policy contradiction diagnostics (#2671)
+
+`WorkspaceStatus` (`src/decapod/core/workspace.rs`) and `ReconciliationReport` (`src/decapod/core/init_reconciliation/mod.rs`) expose an optional observational `container_snapshot_blocker: Option<Blocker>` field (omitted when `None` or inside a container) populated whenever local-backend container custody lacks canonical `db.backup` authority. `decapod init --dry-run` prints the blocker via `print_init_reconciliation`, `decapod workspace status` returns it under `workspace.container_snapshot_blocker`, and host `decapod validate` emits `CONTAINER_CUSTODY_POLICY_CONTRADICTION (container_workspace_required)` with the exact `WORKSPACE_CONTAINER_SNAPSHOT_DENIED` code (`POLICY_OPT_IN_DISABLED` or `CAPABILITY_NOT_ALLOWLISTED`) and narrow backup-only maintainer remediation (`[governance.db_maintenance] enabled = true`, `allowed = ["db.backup"]`).
 
 ## Decapod `v0.x` `[repo] backend = "state"` (`<repo>.decapod`), Embedded `changelog_reader`, WitnessStore & Broker Contracts (#2647, #2648, #2649, #2650, #2652, #2660)
 
@@ -3733,8 +3734,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `55b5bb954ad31b346d40ffd082d955a5aa9a8f3488920998b4113696897a98e3`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (372 files)
+- Repository signal fingerprint: `a7d60fa124b3991c3f8b3bd25d8fd250a1c95897b2d56cc825821b6cd77f6002`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (373 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
