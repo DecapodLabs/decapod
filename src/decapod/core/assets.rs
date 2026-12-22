@@ -722,9 +722,9 @@ Run this gate once when the agent starts and again after every new prompt or use
 
 ## Quick Start
 ```bash
-# changelog_reader checks crates.io for updates & reads embedded deprecation/config notices.
-# Updates flow through `decapod session acquire` (auto-install is opt-in).
-decapod docs ingest && decapod docs changelog --check-update && decapod session acquire
+# changelog_reader checks crates.io/embedded notices; never authorizes a toolchain change.
+# Updates flow via `decapod session acquire` (auto-install opt-in).
+decapod docs ingest && decapod session acquire && decapod docs changelog --check-update
 decapod rpc --op agent.init
 decapod workspace status
 decapod todo add "<task>" && decapod todo claim --id <task-id>
@@ -791,9 +791,9 @@ Run at startup and after every prompt or user message. Continue only on `status:
 
 ## Mandatory Initialization: Join Your Peers
 ```bash
-# changelog_reader checks crates.io for updates & reads embedded deprecation/config notices.
-# Updates flow through `decapod session acquire` (auto-install is opt-in).
-decapod docs ingest && decapod docs changelog --check-update && decapod session acquire
+# changelog_reader checks crates.io/embedded notices; never authorizes a toolchain change.
+# Updates flow via `decapod session acquire` (auto-install opt-in).
+decapod docs ingest && decapod session acquire && decapod docs changelog --check-update
 decapod rpc --op agent.init
 decapod workspace status
 decapod todo add "<task>" && decapod todo claim --id <task-id>

@@ -1674,6 +1674,11 @@
       "id": "chk-bind-spec-reviews-01983",
       "summary": "Re-bind canonical ARCHITECTURE/INTERFACES spec reviews, converged v0.x plan, and trajectory evidence after v0.198.3 alignment",
       "input_digest": "sha256:6219168d817e7cb18e417c9efb7a977f7d6152e5118e932ad77df371c5c30d81"
+    },
+    {
+      "id": "chk-fix-assets-invariants-order",
+      "summary": "Preserve mandatory version-detection invariant and bootstrap order alongside changelog_reader in agent entrypoint templates",
+      "input_digest": "sha256:cfd24c889e33f74f3c61f37aac1c94911903c4a704c4decbd58f95cd5ceeda7d"
     }
   ],
   "intents": {
