@@ -1469,6 +1469,11 @@
       "id": "chk-state-migrate-838m-keyset-streaming",
       "summary": "Replace unbounded queries with SQL GROUP BY bloat aggregation, O(N) keyset pagination for all tables and live domain seeders, *.init bloat reclamation, and batched frontier import proven on real 838.49 MiB decapod.db.",
       "input_digest": "sha256:9a566a53347ab44ceaaf26a54dae3d5c9116936cdf0b9ef65a99a660f4eeac26"
+    },
+    {
+      "id": "chk-benchmarks-838m-real-db-results",
+      "summary": "Document real 838.49 MiB production decapod.db migration benchmark (25.93x disk reduction to 32.33 MiB in 26.74s), 4/4 consecutive 100-agent soak runs, and discovered real-scale hazards.",
+      "input_digest": "sha256:b9a02f9efced651bda4b8affda450af75aaff4880084506bed9808f15e175396"
     }
   ],
   "intents": {
