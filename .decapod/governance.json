@@ -1434,6 +1434,11 @@
       "id": "chk-clippy-state-migrate",
       "summary": "Replace usize::MAX.min(100_000) with 100_000 in state_migrate.rs for Rust 1.96.1 clippy -D warnings.",
       "input_digest": "sha256:dc24be36e262de61dbe5e20769d40ab0204eaed76500868812f5fcfbb342402d"
+    },
+    {
+      "id": "chk-bazel-lock-memoria-core",
+      "summary": "Refresh MODULE.bazel.lock via bazelisk mod deps to bind memoria-core v0.2.0 and pass cargo_inputs_policy.",
+      "input_digest": "sha256:762442608b7262275c5695a6f069afd14976daead5313d047ed6234efaa970e5"
     }
   ],
   "intents": {
