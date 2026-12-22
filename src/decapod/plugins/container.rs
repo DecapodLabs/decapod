@@ -319,12 +319,12 @@ fn run_container(
     validate_container_publication_options(local_only, push, pr)?;
     let explicit_cgroup_parent = resolve_explicit_cgroup_parent(cgroup_parent)?;
     let repo = resolve_repo_path(repo_override)?;
+    let local_policy = repo.join(".decapod/config.toml").is_file()
+        && !crate::core::cloud_workspace::is_cloud_project(&repo)
+        && crate::cli::DecapodProjectConfig::load(&repo)
+            .is_ok_and(|cfg| cfg.repo.effective_backend().is_local());
     if candidate.is_some()
-        && (!local_only
-            || branch.is_none()
-            || task_id.is_none()
-            || crate::core::cloud_workspace::is_cloud_project(&repo)
-            || !repo.join(".decapod/config.toml").is_file())
+        && (!local_only || branch.is_none() || task_id.is_none() || !local_policy)
     {
         return Err(error::DecapodError::ValidationError(
             "CONTAINER_CANDIDATE_REQUIRES_LOCAL_TASK: use --local-only with an initialized local repository, branch and task".into(),
@@ -394,9 +394,7 @@ Agent must clear the disable marker through Decapod self-heal before retrying.",
         local_only,
     )?;
 
-    let _policy_view = if !crate::core::cloud_workspace::is_cloud_project(&repo)
-        && repo.join(".decapod/config.toml").is_file()
-    {
+    let _policy_view = if local_policy {
         let view = policy_view::prepare(&repo, &workspace.base_commit)?;
         let source = view.path().join(".git");
         let target = repo.join(".git");

@@ -2,6 +2,28 @@
 
 The optional --candidate argument to decapod auto container run requires --local-only, --branch and --task-id. Supply the full object ID. A denied snapshot reports pending JSON and a failing exit with the retained branch. Initialization surfaces the same blocker for local container workspaces.
 
+## Decapod `v0.x` `[repo] backend = "state"` (`<repo>.decapod`), Embedded `changelog_reader`, WitnessStore & Broker Contracts (#2647, #2648, #2649, #2650, #2652, #2660)
+
+- **Zero-write read-only & schema-init broker telemetry (`src/decapod/core/broker.rs`, `#2648`)**:
+  - Exports `AUDIT_READ_EVENTS_ENV` (`"DECAPOD_AUDIT_READ_EVENTS"`), `ReadAuditEntry`, `ReadAuditTelemetrySnapshot`, `read_audit_telemetry()`, and `DbBroker::with_read_audit(bool)`. Default `DbBroker::new` writes `0` SQLite rows on read-only operations and idempotent `*.init` schema-ensure DDL calls while recording lock-free telemetry; explicit opt-in preserves lock-ordered SQLite auditing.
+- **Plane 4 host-local witness contract (`src/decapod/core/witness_store.rs`, `#2648`)**:
+  - Exports `WITNESS_DB_NAME` (`"witnesses.db"`), `WitnessKind` (all 8 security-critical action custody classes), `WitnessRecord`, `WitnessMigrationReport`, `WitnessStore`, and `HostWitnessStore::{open, open_isolated, migrate_from_legacy_db}` (keyset-paginated over `WITHOUT ROWID` `request_dedupe`).
+- **First-class `[repo] backend = "state"` selector & optional `[state]` topology (`src/decapod/cli.rs`, `src/decapod/core/backend.rs`, `src/decapod/core/state_backend.rs`, `#2652`, `#2660`)**:
+  - Extends `BackendType` with `State` (`[repo] backend = "state"`, alias `"sidecar"`, `decapod init --backend state`) alongside `Local` (default) and `Cloud` (`"darkmatter"` / `"cloud"`), adding `BackendRoute::State { state_repo_path, witnesses_db_path }` and `StorageContext::is_state()` while failing closed on cloud URIs/bearers or Dactyl relational dispatch (`src/decapod/core/dactyl.rs`).
+  - Additively extends `DecapodProjectConfig` with optional `[state]` (`StateRepoConfig`, omitted by default so `0.x` configs remain byte-compatible) validated in `DecapodProjectConfig::parse` (`INVALID_CONFIG_SCHEMA` on unsafe suffix, `private_only = false`, or blank paths; `STATE_REPO_NESTED_IN_PROJECT` when nested inside the project repo).
+  - Exports `StateBackendKind::{from_repo_backend, to_repo_backend}` (`sidecar | sqlite | cloud`), `RemoteProvisioningMode` (`manual | agent_authorized`), `ResolvedStateRepoTarget::{terraform_ops_explanation, manual_remote_provisioning_steps}`, `derive_state_remote_url`, `extract_github_slug`, `AuthorityPlane`, `LeaseAuthority`, `FrontierTask`, `LeaseReceipt`, `TaskCompletionReceipt`, `PolicyApprovalRecord`, `AdvisoryKnowledgeInput`, `AdvisoryKnowledgeHit`, `GovernanceAuditRecord`, and traits `FrontierTodoStore`, `KnowledgePlaneStore`, `AuditDatasetLog`, and `PolicyGrantStore`.
+- **`<repo>.decapod` sidecar engine (`src/decapod/core/sidecar_state.rs`, schema `decapod.sidecar-state.v1`, `#2647`, `#2649`)**:
+  - Exports `SidecarStateRepo::{init_or_open, init_from_target, open, clone_partial_from_remote, attach_remote_url, push_bootstrap_refs, fetch_control_refs, fetch_writer_refs, push_writer_ref, add_tasks_batch, status, capture_advisory_and_sync, capture_external_memoria_note, enforce_control_plane_record, validate_control_proof_record, seed_sealed_glacier_archives, reconcile_provisional_leases}` implementing `FrontierTodoStore`, `KnowledgePlaneStore`, `AuditDatasetLog`, and `PolicyGrantStore`.
+  - Fail-closed diagnostics: `AUTHORITY_WALL_VIOLATION`, `CAS_CONFLICT`, `TASK_LEASE_HELD`, `RESOURCE_LOCK_HELD`, `DEPENDENCY_CYCLE`, `UNRESOLVED_DEPENDENCY`, `LEASE_FENCING_MISMATCH`, `LEASE_EXPIRED`, `TASK_REVISION_MISMATCH`, `PROVISIONAL_LEASE_UNRECONCILED`, `REMOTE_UNREACHABLE`, and `OVERFLOW_CORRUPTION`.
+- **SQLite -> `state` migration & CLI (`src/decapod/core/state_migrate.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`, schema `decapod.state-migration-receipt.v1`, `#2650`)**:
+  - Exports `MigrationOptions`, `TablePlaneClass`, `TableParityRecord`, `MigrationDryRunReport`, `MigrationCheckpoint`, `MigrationReceipt`, `MigrationVerifyReport`, `MigrationRollbackReport`, `dry_run_migration`, `migrate_sqlite_to_sidecar`, `verify_migration`, `rollback_migration`, `load_migration_receipt`, and `resolve_project_state_target`. Cutover atomically sets `[repo] backend = "state"` in `.decapod/config.toml`; `--rollback` restores `"local"` and exact backup SHA-256.
+  - Adds `decapod state {explain|status|init|migrate|verify|rollback} [--dir <PATH>] [--format text|json]`.
+- **Embedded binary `changelog_reader` (`src/decapod/core/docs_cli.rs`, `src/decapod/core/assets.rs`, `src/decapod/lib.rs`, schema `decapod.changelog-reader.v1`)**:
+  - Adds `decapod docs changelog [--since <SEMVER>] [--limit <N>] [--check-update] [--format text|json]`, exporting `CHANGELOG_REPORT_SCHEMA`, `ChangelogNotice`, `ChangelogRelease`, `ChangelogReport`, `parse_embedded_changelog`, `build_changelog_report`, `run_changelog_cli`, and `assets::get_embedded_changelog()`.
+  - Offline by default; `--check-update` (wired into `AGENTS.md` and agent entrypoint Quick Start) queries `crates.io` via `crates_version_check` (registered in `docs/trust-and-egress-inventory.md`), degrading cleanly offline without blocking local work.
+- **Empirical qualification (`tests/ecdysis_v1_sidecar_empirical_eval.rs`, `docs/benchmarks/v1-ecdysis-sidecar-evaluation.md`, `#2660`)**:
+  - 8-part reproducible benchmark & soak suite (`eval_01`–`eval_08`) plus real 838.49 MiB `DecapodLabs/decapod` `decapod.db` qualification (25.93x disk reduction to 32.33 MiB in 26.74 s, 36/36 SHA-256 verified, 4/4 consecutive 100-agent soak runs with `git fsck --full` exit 0).
+
 ## Recovery after interruption and policy changes
 
 `recover_obligations_paginated` counts the entire serialized JSON response, including the final size field and any continuation metadata, against the caller's exact cap. If no page with progress fits it returns `recovery_page_budget_too_small`. The five-mode Rust fixture records returned bytes and page counts. It cannot observe cached or uncached model tokens.
@@ -3702,8 +3724,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `89a406ec59a1918193018aad4228fadf72204c9b11461695eb6ce77c00643278`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (376 files), `tests/` (371 files)
+- Repository signal fingerprint: `6c70dd8aadf53131aa3c6288e036b18816b52b5a8e29b4a1ebe1589fb06c9d21`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (380 files), `tests/` (372 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

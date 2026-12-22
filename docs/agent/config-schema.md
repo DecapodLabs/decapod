@@ -66,6 +66,12 @@ pub struct DecapodProjectConfig {
     /// Optional default agent harness and model routing preferences (#2567).
     #[serde(default, skip_serializing_if = "AgentConfig::is_default")]
     pub agent: AgentConfig,
+    /// Optional operational state repository topology (`<repo>.decapod` sidecar, legacy `sqlite`, or `cloud`, #2652/#2660).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::state_backend::StateRepoConfig::is_default"
+    )]
+    pub state: crate::core::state_backend::StateRepoConfig,
 }
 ```
 
@@ -181,9 +187,10 @@ off prevents later uses but does not remove existing secondary owners. This is
 not an audited grant of verified trust or proof of human approval.
 
 
-## Repository Backends: Decapod Local and Darkmatter
+## Repository Backends: Decapod Local, State (`<repo>.decapod`), and Darkmatter
 
-- **Decapod Local (`repo.backend = "local"`, default):** Local-first SQLite and Git governance runtime stored under `.decapod/`. Works offline with no account or external endpoint required.
+- **Decapod Local (`repo.backend = "local"`, default):** Local-first SQLite and Git governance runtime stored under `.decapod/data/decapod.db`. Works offline with no account or external endpoint required.
+- **Decapod State (`repo.backend = "state"`, alias `"sidecar"`):** Git-native sibling state, knowledge, and orchestration repository (`<parent>/<repo>.decapod` ↔ `<org>/<repo>.decapod`) powered by `memoria-core` plus host-local Plane 4 `witnesses.db` (Terraform state/ops model; `decapod init --backend state`, `decapod state {explain|status|init|migrate|verify|rollback}`). Preserves `local` and `darkmatter` backends untouched.
 - **Darkmatter (`repo.backend = "darkmatter"`):** Optional hosted repository-bound backend via Dactyl (`decapod init --backend darkmatter`, `decapod cloud login|status|projects|project`). Cloud mode never falls back to local SQLite.
 - **Explicit cloud adapter environment:** Explicit adapter/test callers configure `DECAPOD_CLOUD_API_URL`, `DECAPOD_CLOUD_DATASTORE`, and `DECAPOD_CLOUD_PROVIDER` (`DECAPOD_PROPODUS_API_URL` remains a deprecated backwards-compatible alias that emits a structured deprecation warning; no obsolete preview URL default is assumed when unconfigured).
 
@@ -285,9 +292,21 @@ text, auto-installed tools, or ambient environment. The installed executable and
 all declared toolchain files are byte-measured before and after execution. Their
 transitive completeness and semantic coverage are repository-authored review
 assertions, not facts inferred by Decapod. Use pinned installations and declare the
-complete runtime closure. An explicit PATH must contain only declared executables;
-prefer direct executable paths. The default HOME and temporary files use owned
-scratch, with no caller credentials inherited. Direct shells, privilege/container
+complete runtime closure. Prefer direct executable paths. On Unix, when a declared
+PATH directory also contains unrelated executables, Decapod creates a temporary
+directory of links to measured programs for each check. Only those names are
+available through PATH. Declare every required helper explicitly. A conflicting
+name, broken link or missing tool fails validation. Decapod skips a missing
+PATH directory only when it is the declared program directory for another
+platform and differs from the selected program directory. No manual tool directory or policy edit is needed for mixed installations.
+
+Document ordinary workflow steps in repository contributor documentation.
+An existing directive in `.decapod/OVERRIDE.md` changes the repository constitution
+and remains subject to [owner authoring rules](state-model.md#4-constitution).
+Resolving tool lookup grants no permission to change that directive.
+
+The default HOME and temporary files use owned scratch, with no caller credentials
+inherited. Direct shells, privilege/container
 wrappers, recursive validators, daemon/network/external-write operations and
 publication/deployment are unsupported. This adapter is not an OS sandbox.
 

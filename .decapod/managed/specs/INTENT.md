@@ -2,6 +2,14 @@
 
 An agent validating a committed branch can continue when the repository denies database backup. Keep the existing task and its worktree. Use the local container runner with the exact commit and the existing coordination store. Never ask for a broader maintenance grant to finish this validation.
 
+## Additive `[repo] backend = "state"` (`<repo>.decapod` Sidecar), Broker Bloat Elimination & Embedded `changelog_reader` (#2647, #2648, #2649, #2650, #2652, #2660)
+
+Ships Decapod's Git-native adjacent `<repo>.decapod` state/knowledge/orchestration sidecar and embedded binary release-awareness as additive `v0.x` capabilities while keeping existing `"local"` (SQLite) and `"darkmatter"` (hosted cloud) repositories completely unbroken and holding any `v1.0.0` release tag:
+
+- **Three-way first-class `[repo] backend` coexistence (`src/decapod/cli.rs`, `src/decapod/core/backend.rs`, `src/decapod/core/state_backend.rs`, `#2652`, `#2660`)**: Adds `[repo] backend = "state"` (alias `"sidecar"`) alongside `"local"` (default SQLite) and `"darkmatter"` (alias `"cloud"`), isolating mutable multi-agent operational state in a sibling Git repository (`<parent>/<repo>.decapod`, powered by `memoria-core v0.2.0` Glacier storage) and strictly host-local custody artifacts in `<data_root>/witnesses.db` (Plane 4) so product repositories retain immutable per-commit governance without operational churn.
+- **Immediate `"local"` bloat relief & verified streaming migration (`src/decapod/core/broker.rs`, `src/decapod/core/pool.rs`, `src/decapod/core/witness_store.rs`, `src/decapod/core/state_migrate.rs`, `#2648`, `#2650`)**: Suppresses default SQLite `events(stream='broker')` writes on read-only and idempotent `*.init` schema-ensure operations (reclaiming 91.76% of historical broker rows on live 838.49 MiB `decapod.db` telemetry), lifts Plane 4 witnesses out of `request_dedupe`, and delivers crash-safe `decapod state migrate` / `verify` / `rollback` with SHA-256 verification and atomic `[repo].backend` switching (`838.49 MiB -> 32.33 MiB`, 25.93x reduction, 244.9 MB peak RSS, 36/36 tables verified).
+- **Offline-capable embedded `changelog_reader` & `crates.io` update awareness (`assets/build/compress_constitution.rs`, `src/decapod/core/assets.rs`, `src/decapod/core/docs_cli.rs`, `src/decapod/lib.rs`, `docs/trust-and-egress-inventory.md`)**: Compresses recent `CHANGELOG.md` releases into the binary at build time, exposes `decapod docs changelog [--limit N] [--since VER] [--check-update] [--format json|text]`, and wires `changelog_reader` into `AGENTS.md` and generated agent entrypoints so agents surface newer `crates.io` versions, deprecations, sunset warnings, and opt-in config migrations without breaking offline execution.
+
 ## Measured tool lookup in shared installations (#2645)
 
 Let repository proofs use a shared system or package manager installation without requiring an operator to curate a directory or change accepted policy. Child lookup must stay within the reviewed program and declared toolchain.
@@ -1902,16 +1910,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 821 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (376), `tests/` (371)
-- Core modules: 224 | Workflows: 10 | Integration targets: 252
+- Tracked significant codebase files: 826 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (380), `tests/` (372)
+- Core modules: 228 | Workflows: 10 | Integration targets: 253
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `89a406ec59a1918193018aad4228fadf72204c9b11461695eb6ce77c00643278`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (376 files), `tests/` (371 files)
+- Repository signal fingerprint: `6c70dd8aadf53131aa3c6288e036b18816b52b5a8e29b4a1ebe1589fb06c9d21`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (380 files), `tests/` (372 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -2,6 +2,13 @@
 
 The accepted policy view excludes host remotes, hooks, unrelated blobs and history. The runner rejects stale authority and conflicting policy proposals. A candidate cannot grant backup to itself. The existing local runner shares coordination data, so use a trusted image and command.
 
+## Four-Plane `[repo] backend = "state"` Custody, Broker Write-Guard & `changelog_reader` Egress Boundaries (#2648, #2650, #2652, #2660)
+
+- **Plane 4 host-local witness isolation (`src/decapod/core/witness_store.rs`, `src/decapod/core/action_admission.rs`, `#2648`)**: All 8 security-critical custody artifacts (`AdmissionNonce`, `AdmissionDecision`, `AdmissionDenial`, `ExecutionClaim`, `ExecutionWitness`, `ReconcileReceipt`, `WorktreeFlowTaint`, `TaskFlowTaint`) are persisted in host-local `<data_root>/witnesses.db` and never written into the `<repo>.decapod` Git sidecar or committed to product history; `action_admission.rs` reads Plane 4 first so pruning `request_dedupe` cannot destroy active replay guards or execution witnesses.
+- **Fail-closed storage format compatibility & policy guard (`src/decapod/core/broker.rs`, `src/decapod/plugins/policy.rs`, `#2648`)**: Suppressing default `events(stream='broker')` writes on read-only and `*.init` schema-ensure paths preserves `check_storage_format_compatibility(conn)?` strictly before any DDL runs in `is_schema_init` (guaranteeing zero on-disk mutation against incompatible `min_writer_version` stores), while `zone_policy_from_todo` checks `sqlite_master` for `risk_zones` consistently with `enforce_broker_mutation_policy_on_conn`.
+- **Private-only sidecar & cloud credential separation (`src/decapod/core/backend.rs`, `src/decapod/core/state_backend.rs`, `src/decapod/core/dactyl.rs`, `src/decapod/core/sidecar_state.rs`)**: `[repo] backend = "state"` rejects cloud URI/bearer credentials fail-closed (`StorageContext::resolve`, `dactyl.rs`), forbids nesting `<repo>.decapod` inside the product repository, enforces `private_only = true` remote provisioning and `receive.fsckObjects = true` / `receive.unpackLimit = 1` on local bare remotes.
+- **Inventoried `changelog_reader` egress & non-authorizing version check (`src/decapod/lib.rs`, `src/decapod/core/assets.rs`, `src/decapod/core/docs_cli.rs`, `docs/trust-and-egress-inventory.md`)**: `decapod docs changelog --check-update` keeps `docs_cli.rs` free of outbound sinks, reuses the inventoried `crates_version_check` HTTPS sink in `lib.rs` with offline-safe fallback, and preserves the mandatory `"never authorizes a toolchain change"` invariant in all generated agent entrypoints.
+
 ## Recovery after interruption and policy changes
 
 `CanonicalEvidenceStore::read_range` in `src/decapod/core/evidence_recovery.rs` checks the policy version at ingestion as well as the active access grant. Even a newly issued grant cannot disclose bytes processed under a previous policy. Regenerate the evidence under current policy before requesting a range.
@@ -2032,15 +2039,15 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Contract Snapshot
 
-- Security/policy/auth surfaces (47): `.config/build/cargo_inputs_policy.py`, `.github/workflows/security-audit.yml`, `src/decapod/core/agent_eval.rs`, `src/decapod/core/auth.rs`, `src/decapod/core/authoring.rs`, `src/decapod/core/capsule_policy.rs`, `src/decapod/core/cloud_ssh_auth.rs`, `src/decapod/core/compositional_authority.rs`, `src/decapod/core/enterprise_auth.rs`, `src/decapod/core/path_policy.rs`, `src/decapod/core/principal_authz.rs`, `src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/retrieval_attribution.rs`, `src/decapod/core/snapshot_provider/read_authorization.rs`, `src/decapod/core/trust_egress.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy.rs`, (+31 more)
+- Security/policy/auth surfaces (48): `.config/build/cargo_inputs_policy.py`, `.github/workflows/security-audit.yml`, `src/decapod/core/agent_eval.rs`, `src/decapod/core/auth.rs`, `src/decapod/core/authoring.rs`, `src/decapod/core/capsule_policy.rs`, `src/decapod/core/cloud_ssh_auth.rs`, `src/decapod/core/compositional_authority.rs`, `src/decapod/core/enterprise_auth.rs`, `src/decapod/core/path_policy.rs`, `src/decapod/core/principal_authz.rs`, `src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/retrieval_attribution.rs`, `src/decapod/core/snapshot_provider/read_authorization.rs`, `src/decapod/core/trust_egress.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy.rs`, (+32 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `89a406ec59a1918193018aad4228fadf72204c9b11461695eb6ce77c00643278`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (376 files), `tests/` (371 files)
+- Repository signal fingerprint: `6c70dd8aadf53131aa3c6288e036b18816b52b5a8e29b4a1ebe1589fb06c9d21`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (380 files), `tests/` (372 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

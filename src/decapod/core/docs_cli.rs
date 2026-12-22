@@ -74,6 +74,21 @@ pub enum DocsCommand {
         #[clap(long, num_args(1..))]
         touched: Option<Vec<PathBuf>>,
     },
+    /// Read embedded binary changelog (`changelog_reader`), surface deprecation/sunset/config notices, and optionally check crates.io for newer releases.
+    Changelog {
+        /// Show releases strictly newer than this semver (defaults to repository entrypoint release when detected).
+        #[clap(long)]
+        since: Option<String>,
+        /// Maximum number of recent releases to display when `--since` is omitted or matched.
+        #[clap(long, default_value_t = 5)]
+        limit: usize,
+        /// Check crates.io for a newer published Decapod release (read-only metadata; fails gracefully offline).
+        #[clap(long)]
+        check_update: bool,
+        /// Output format: text or json.
+        #[clap(long, default_value = "text")]
+        format: String,
+    },
 }
 
 #[derive(Debug, Default)]
@@ -184,6 +199,15 @@ pub fn run_docs_cli(cli: DocsCli) -> Result<DocsRunResult, error::DecapodError> 
         }
         DocsCommand::Build { touched } => {
             build_docs(touched.unwrap_or_default())?;
+            Ok(DocsRunResult::default())
+        }
+        DocsCommand::Changelog {
+            since,
+            limit,
+            check_update: _,
+            format,
+        } => {
+            run_changelog_cli(since.as_deref(), limit, &format, "skipped", None)?;
             Ok(DocsRunResult::default())
         }
 
@@ -982,9 +1006,10 @@ fn system_command_contract() -> &'static str {
 }
 
 fn backend_selection_config_contract() -> &'static str {
-    r#"## Repository Backends: Decapod Local and Darkmatter
+    r#"## Repository Backends: Decapod Local, State (`<repo>.decapod`), and Darkmatter
 
-- **Decapod Local (`repo.backend = "local"`, default):** Local-first SQLite and Git governance runtime stored under `.decapod/`. Works offline with no account or external endpoint required.
+- **Decapod Local (`repo.backend = "local"`, default):** Local-first SQLite and Git governance runtime stored under `.decapod/data/decapod.db`. Works offline with no account or external endpoint required.
+- **Decapod State (`repo.backend = "state"`, alias `"sidecar"`):** Git-native sibling state, knowledge, and orchestration repository (`<parent>/<repo>.decapod` ↔ `<org>/<repo>.decapod`) powered by `memoria-core` plus host-local Plane 4 `witnesses.db` (Terraform state/ops model; `decapod init --backend state`, `decapod state {explain|status|init|migrate|verify|rollback}`). Preserves `local` and `darkmatter` backends untouched.
 - **Darkmatter (`repo.backend = "darkmatter"`):** Optional hosted repository-bound backend via Dactyl (`decapod init --backend darkmatter`, `decapod cloud login|status|projects|project`). Cloud mode never falls back to local SQLite.
 - **Explicit cloud adapter environment:** Explicit adapter/test callers configure `DECAPOD_CLOUD_API_URL`, `DECAPOD_CLOUD_DATASTORE`, and `DECAPOD_CLOUD_PROVIDER` (`DECAPOD_PROPODUS_API_URL` remains a deprecated backwards-compatible alias that emits a structured deprecation warning; no obsolete preview URL default is assumed when unconfigured)."#
 }
@@ -1720,4 +1745,328 @@ fn scorecard_command_contract() -> &'static str {
 
 - **Read-only evaluation:** `decapod scorecard evaluate|eval|explain|rubric [--dir <PATH>] [--rubric <FILE>] [--evidence <FILE>] [--min-tier <TIER>] [--format json|text]` (RPC: `observe.scorecard`) never mutates repository files or `.decapod/data/`.
 - **Exact denominators & strict min-tier ceiling:** Compiles exact `pass/total` integer ratios (`unobserved (0/0)` with zero synthetic percentages on empty denominators), enforces `Failing < Unobserved < Bronze < Silver < Gold < Platinum` group ceilings, rejects un-digested self-reported passes, and always sets `grants_readiness: false`."#
+}
+
+// ============================================================================
+// Embedded Binary Changelog Reader (`changelog_reader`: `decapod docs changelog`)
+// ============================================================================
+
+pub const CHANGELOG_REPORT_SCHEMA: &str = "decapod.changelog-reader.v1";
+
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct ChangelogNotice {
+    pub severity: String,
+    pub category: String,
+    pub version: String,
+    pub message: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct ChangelogRelease {
+    pub version: String,
+    pub date: Option<String>,
+    pub entries: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct ChangelogReport {
+    pub schema_version: String,
+    pub running_version: String,
+    pub repo_recorded_version: Option<String>,
+    pub active_repo_backend: Option<String>,
+    pub update_check_status: String,
+    pub latest_crates_version: Option<String>,
+    pub update_available: bool,
+    pub upgrade_hint: Option<String>,
+    pub releases_included: usize,
+    pub notices: Vec<ChangelogNotice>,
+    pub releases: Vec<ChangelogRelease>,
+}
+
+/// Parse Keep-a-Changelog sections (`## [x.y.z](...) - YYYY-MM-DD` or `## [x.y.z] - YYYY-MM-DD`).
+pub fn parse_embedded_changelog(raw: &str) -> Vec<ChangelogRelease> {
+    let mut releases: Vec<ChangelogRelease> = Vec::new();
+    let mut current: Option<ChangelogRelease> = None;
+    let mut current_section = String::new();
+
+    for line in raw.lines() {
+        let trimmed = line.trim();
+        if let Some(rest) = trimmed.strip_prefix("## [") {
+            if let Some(prev) = current.take() {
+                releases.push(prev);
+            }
+            let Some((ver_part, after_bracket)) = rest.split_once(']') else {
+                continue;
+            };
+            let ver = ver_part.trim();
+            if ver.eq_ignore_ascii_case("unreleased") || ver.is_empty() {
+                continue;
+            }
+            let date = after_bracket
+                .rsplit_once(" - ")
+                .map(|(_, d)| d.trim().to_string())
+                .filter(|d| !d.is_empty());
+            current_section.clear();
+            current = Some(ChangelogRelease {
+                version: ver.to_string(),
+                date,
+                entries: Vec::new(),
+            });
+            continue;
+        }
+        if let Some(sec) = trimmed.strip_prefix("### ") {
+            current_section = sec.trim().to_string();
+            continue;
+        }
+        if let Some(item) = trimmed.strip_prefix("- ")
+            && let Some(ref mut rel) = current
+        {
+            let entry = if current_section.is_empty() {
+                item.trim().to_string()
+            } else {
+                format!("[{}] {}", current_section, item.trim())
+            };
+            rel.entries.push(entry);
+        }
+    }
+    if let Some(prev) = current {
+        releases.push(prev);
+    }
+    releases
+}
+
+fn parse_semver_tuple(v: &str) -> Option<(u64, u64, u64)> {
+    let clean = v.trim().trim_start_matches('v');
+    let core = clean.split(['-', '+']).next()?;
+    let mut parts = core.split('.');
+    let major = parts.next()?.parse().ok()?;
+    let minor = parts.next()?.parse().ok()?;
+    let patch = parts.next()?.parse().ok()?;
+    Some((major, minor, patch))
+}
+
+fn is_version_newer(candidate: &str, baseline: &str) -> bool {
+    match (parse_semver_tuple(candidate), parse_semver_tuple(baseline)) {
+        (Some(c), Some(b)) => c > b,
+        _ => false,
+    }
+}
+
+fn detect_repo_recorded_version(repo_root: &Path) -> Option<String> {
+    for name in ["AGENTS.md", "GEMINI.md", "CLAUDE.md", "CODEX.md"] {
+        let p = repo_root.join(name);
+        if let Ok(raw) = std::fs::read_to_string(p) {
+            for line in raw.lines().take(5) {
+                if let Some(rest) = line.trim().strip_prefix("<!-- decapod-release:")
+                    && let Some(ver) = rest.strip_suffix("-->")
+                {
+                    let trimmed = ver.trim();
+                    if !trimmed.is_empty() {
+                        return Some(trimmed.to_string());
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+
+fn extract_changelog_notices(
+    releases: &[ChangelogRelease],
+    active_backend: Option<&str>,
+    update_available: bool,
+    running_version: &str,
+    latest_version: Option<&str>,
+) -> Vec<ChangelogNotice> {
+    let mut notices = Vec::new();
+    if update_available && let Some(latest) = latest_version {
+        notices.push(ChangelogNotice {
+            severity: "warning".to_string(),
+            category: "update_available".to_string(),
+            version: latest.to_string(),
+            message: format!(
+                "Newer Decapod release v{latest} is published on crates.io (running v{running_version}). Inform the user or run `decapod session acquire` with `repo.session_auto_update = true` / `cargo install decapod`."
+            ),
+        });
+    }
+    for rel in releases {
+        for entry in &rel.entries {
+            let lower = entry.to_ascii_lowercase();
+            let category = if lower.contains("sunset") || lower.contains("removed") {
+                Some(("warning", "sunset"))
+            } else if lower.contains("deprecat") {
+                Some(("warning", "deprecation"))
+            } else if lower.contains("breaking") {
+                Some(("warning", "breaking_change"))
+            } else if lower.contains("config.toml")
+                || lower.contains("backend = \"state\"")
+                || lower.contains("migrate")
+            {
+                Some(("info", "config_migration"))
+            } else {
+                None
+            };
+            if let Some((severity, cat)) = category {
+                notices.push(ChangelogNotice {
+                    severity: severity.to_string(),
+                    category: cat.to_string(),
+                    version: rel.version.clone(),
+                    message: entry.clone(),
+                });
+            }
+        }
+    }
+    if active_backend == Some("local") {
+        notices.push(ChangelogNotice {
+            severity: "info".to_string(),
+            category: "feature_opt_in".to_string(),
+            version: running_version.to_string(),
+            message: "Single-host `[repo] backend = \"local\"` (SQLite) is active. Multi-agent repos can also opt into Git-native `[repo] backend = \"state\"` (`<repo>.decapod`) via `decapod state migrate --dry-run` without breaking existing local data.".to_string(),
+        });
+    }
+    notices
+}
+
+/// Build a structured `ChangelogReport` from the binary's embedded changelog and optional
+/// crates.io update check outcome.
+pub fn build_changelog_report(
+    repo_root: Option<&Path>,
+    since: Option<&str>,
+    limit: usize,
+    update_check_status: &str,
+    latest_crates_version: Option<&str>,
+) -> ChangelogReport {
+    let running_version = env!("CARGO_PKG_VERSION").to_string();
+    let repo_recorded_version = repo_root.and_then(detect_repo_recorded_version);
+    let active_repo_backend = repo_root.and_then(|root| {
+        crate::cli::DecapodProjectConfig::load(root)
+            .ok()
+            .map(|c| c.repo.effective_backend().as_str().to_string())
+    });
+
+    let raw = assets::get_embedded_changelog().unwrap_or_default();
+    let all_releases = parse_embedded_changelog(&raw);
+    let effective_since = since.or(repo_recorded_version.as_deref());
+    let bounded_limit = limit.clamp(1, 25);
+
+    let filtered: Vec<ChangelogRelease> = if let Some(since_ver) = effective_since {
+        let newer: Vec<ChangelogRelease> = all_releases
+            .iter()
+            .filter(|r| is_version_newer(&r.version, since_ver))
+            .take(bounded_limit)
+            .cloned()
+            .collect();
+        if newer.is_empty() {
+            all_releases.into_iter().take(bounded_limit).collect()
+        } else {
+            newer
+        }
+    } else {
+        all_releases.into_iter().take(bounded_limit).collect()
+    };
+
+    let update_available =
+        latest_crates_version.is_some_and(|latest| is_version_newer(latest, &running_version));
+    let upgrade_hint = if update_available {
+        latest_crates_version.map(|latest| {
+            format!(
+                "Upgrade v{running_version} -> v{latest}: enable `[repo] session_auto_update = true` and run `decapod session acquire`, or run `cargo install decapod --locked`."
+            )
+        })
+    } else {
+        None
+    };
+
+    let notices = extract_changelog_notices(
+        &filtered,
+        active_repo_backend.as_deref(),
+        update_available,
+        &running_version,
+        latest_crates_version,
+    );
+
+    ChangelogReport {
+        schema_version: CHANGELOG_REPORT_SCHEMA.to_string(),
+        running_version,
+        repo_recorded_version,
+        active_repo_backend,
+        update_check_status: update_check_status.to_string(),
+        latest_crates_version: latest_crates_version.map(str::to_string),
+        update_available,
+        upgrade_hint,
+        releases_included: filtered.len(),
+        notices,
+        releases: filtered,
+    }
+}
+
+/// Print the embedded changelog & update report in `text` or `json` format.
+pub fn run_changelog_cli(
+    since: Option<&str>,
+    limit: usize,
+    format: &str,
+    update_check_status: &str,
+    latest_crates_version: Option<&str>,
+) -> Result<(), error::DecapodError> {
+    let repo_root = std::env::current_dir()
+        .ok()
+        .and_then(|d| find_repo_root(&d).ok());
+    let report = build_changelog_report(
+        repo_root.as_deref(),
+        since,
+        limit,
+        update_check_status,
+        latest_crates_version,
+    );
+    if format.eq_ignore_ascii_case("json") {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&report)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+        );
+        return Ok(());
+    }
+
+    println!(
+        "Decapod changelog_reader (binary v{})",
+        report.running_version
+    );
+    if let Some(ref repo_ver) = report.repo_recorded_version {
+        println!("  Repo entrypoint release: v{repo_ver}");
+    }
+    if let Some(ref backend) = report.active_repo_backend {
+        println!("  Active [repo].backend:   {backend}");
+    }
+    println!(
+        "  crates.io update check:  {} (latest: {})",
+        report.update_check_status,
+        report
+            .latest_crates_version
+            .as_deref()
+            .unwrap_or("unobserved")
+    );
+    if let Some(ref hint) = report.upgrade_hint {
+        println!("  Upgrade available:       {hint}");
+    }
+    if !report.notices.is_empty() {
+        println!("\nActionable Notices ({}):", report.notices.len());
+        for n in &report.notices {
+            println!(
+                "  [{}][{}][v{}] {}",
+                n.severity, n.category, n.version, n.message
+            );
+        }
+    }
+    println!("\nRecent Releases ({}):", report.releases.len());
+    for rel in &report.releases {
+        let date = rel.date.as_deref().unwrap_or("undated");
+        println!("  ## [{}] - {}", rel.version, date);
+        for item in rel.entries.iter().take(8) {
+            println!("    - {item}");
+        }
+        if rel.entries.len() > 8 {
+            println!("    - ... ({} more entries)", rel.entries.len() - 8);
+        }
+    }
+    Ok(())
 }
