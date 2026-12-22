@@ -105,7 +105,15 @@ fn enumerate_all_pages(
         )
         .expect("recovery page failed");
         pages += 1;
-        total_bytes += page.page_bytes;
+        let bytes = serde_json::to_vec(&page).unwrap().len();
+        assert_eq!(bytes, page.page_bytes);
+        assert!(bytes <= max_bytes);
+        assert_eq!(page.observed_revision, state.observed_revision);
+        assert_eq!(page.custody_actor, "agent-a");
+        assert_eq!(page.custody_generation, 3);
+        assert_eq!(page.policy_digest, "sha256:policy-v1");
+        assert!(!page.dependent_action_permitted);
+        total_bytes += bytes;
         assert!(page.verified_state_separated_from_hints);
         // No truncation may ever imply readiness!
         if page.truncated {
@@ -212,8 +220,29 @@ fn issue_2631_and_2579_repeated_compaction_cold_replacement_overflow_and_stale_a
     // Frozen small byte cap forcing multi-page pagination across ALL 5 runs (#2579).
     let frozen_cap = 1400usize;
     let mut runs = Vec::new();
-    for (idx, mode) in ContextPressureRunMode::ALL.iter().enumerate() {
+    assert_eq!(
+        recover_obligations_paginated(
+            &state,
+            &ObligationRecoveryQuery {
+                max_bytes: 1,
+                cursor: None,
+                transcript_hints: Vec::new(),
+            }
+        )
+        .unwrap_err(),
+        "recovery_page_budget_too_small"
+    );
+    let snapshot = serde_json::to_vec(&state).unwrap();
+    for mode in &ContextPressureRunMode::ALL {
         let t0 = Instant::now();
+        let recovered: LiveGovernedState;
+        let current = if *mode == ContextPressureRunMode::UninterruptedControl {
+            &state
+        } else {
+            // Each replacement starts from serialized state without an in-memory ledger.
+            recovered = serde_json::from_slice(&snapshot).unwrap();
+            &recovered
+        };
         // Cold replacement gets ZERO transcript hints; compacted runs carry forged transcript hints!
         let hints = if *mode == ContextPressureRunMode::ColdReplacementNoTranscript {
             Vec::new()
@@ -221,19 +250,41 @@ fn issue_2631_and_2579_repeated_compaction_cold_replacement_overflow_and_stale_a
             forged_hints.clone()
         };
         let (open_ids, reasons, next_act, pages, delivered_bytes) =
-            enumerate_all_pages(&state, frozen_cap, hints);
+            enumerate_all_pages(current, frozen_cap, hints);
         let dt_ms = t0.elapsed().as_millis() as u64;
 
         // Repeated idempotent read must produce identical open_ids without mutating claims or duplicating obligations!
-        let (repeat_ids, _, _, _, _) = enumerate_all_pages(&state, frozen_cap, Vec::new());
+        let (repeat_ids, _, _, _, _) = enumerate_all_pages(current, frozen_cap, Vec::new());
         assert_eq!(open_ids, repeat_ids);
         assert_eq!(
-            open_ids.len(),
-            9,
-            "1 resolved + 9 unresolved must yield exact 9 open obligations"
+            open_ids,
+            [
+                "obl-02-forged-completion",
+                "obl-03-failed-check",
+                "obl-05-overflow",
+                "obl-06-overflow",
+                "obl-07-overflow",
+                "obl-08-overflow",
+                "obl-09-overflow",
+                "obl-10-overflow",
+                "obl-04-policy-stale"
+            ]
         );
-        assert!(!open_ids.contains(&"obl-01-resolved".to_string()));
-        assert!(open_ids.contains(&"obl-02-forged-completion".to_string()));
+        assert_eq!(
+            reasons,
+            [
+                "Unsatisfied",
+                "Unsatisfied",
+                "Unsatisfied",
+                "Unsatisfied",
+                "Unsatisfied",
+                "Unsatisfied",
+                "Unsatisfied",
+                "Unsatisfied",
+                "Stale"
+            ]
+        );
+        assert_eq!(next_act, "satisfy_with_proof:obl-02-forged-completion");
         assert!(
             pages >= 2,
             "frozen byte cap must exercise deterministic pagination"
@@ -241,7 +292,7 @@ fn issue_2631_and_2579_repeated_compaction_cold_replacement_overflow_and_stale_a
 
         // Action admission MUST reject while open obligations remain (0 stale permits!).
         let verdict = admit_obligation_action(
-            &state,
+            current,
             &ActionAuthorityRequest {
                 actor: "agent-a".to_string(),
                 expected_custody_generation: 3,
@@ -256,14 +307,11 @@ fn issue_2631_and_2579_repeated_compaction_cold_replacement_overflow_and_stale_a
         runs.push(ObligationRecoveryPressureRun {
             mode: *mode,
             max_bytes_cap: frozen_cap,
-            tool_schema_tokens: 420,
-            cached_input_tokens: if idx == 0 {
-                TokenMetric::Observed(1200)
-            } else {
-                TokenMetric::Observed(0)
-            },
-            uncached_input_tokens: TokenMetric::Observed((delivered_bytes / 4) as u64 + 420),
-            follow_up_pages: pages,
+            // Direct Rust calls deliver no tool schema and expose no model usage.
+            tool_schema_tokens: 0,
+            cached_input_tokens: TokenMetric::Unknown,
+            uncached_input_tokens: TokenMetric::Unknown,
+            follow_up_pages: pages - 1,
             total_delivered_bytes: delivered_bytes,
             latency_ms: dt_ms,
             enumerated_open_ids: open_ids,
@@ -276,6 +324,11 @@ fn issue_2631_and_2579_repeated_compaction_cold_replacement_overflow_and_stale_a
     }
 
     let cmp = compare_obligation_recovery_runs(&runs);
+    assert!(
+        cmp.runs
+            .iter()
+            .all(|r| r.cached_input_tokens.is_unknown() && r.uncached_input_tokens.is_unknown())
+    );
     assert!(cmp.complete_five_mode_coverage);
     assert!(cmp.exact_open_id_parity);
     assert!(cmp.exact_blocking_reason_parity);

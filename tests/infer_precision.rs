@@ -1135,3 +1135,37 @@ fn test_infer_surfaces_governed_plan_context_before_mutation() {
             .any(|policy| policy == "governed-plan")
     );
 }
+
+#[test]
+fn release_assignment_keeps_explicit_workflow_context() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    init_git_repo(root);
+    run_cmd(root, &["init", "--force"]);
+    run_cmd(root, &["session", "acquire"]);
+    let path = ".github/workflows/release.yml";
+    fs::create_dir_all(root.join(".github/workflows")).unwrap();
+    fs::write(root.join(path), "permissions: read-all\n").unwrap();
+    fs::write(root.join("archive.yml"), "obsolete").unwrap();
+    for (intent, expected) in [
+        ("change release permissions in workflow", true),
+        ("rename an unrelated source symbol", false),
+    ] {
+        let response = run_cmd(
+            root,
+            &[
+                "infer",
+                "init",
+                "--intent",
+                intent,
+                "--context",
+                ".github/workflows/release.yml,archive.yml",
+            ],
+        );
+        assert!(response.status.success());
+        let data = extract_json(&response);
+        let selected = data["selected_context"].as_array().unwrap();
+        assert_eq!(selected.iter().any(|item| item == path), expected);
+        assert!(!selected.iter().any(|item| item == "archive.yml"));
+    }
+}

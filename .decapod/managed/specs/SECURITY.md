@@ -1,3 +1,7 @@
+## Recovery after interruption and policy changes
+
+`CanonicalEvidenceStore::read_range` in `src/decapod/core/evidence_recovery.rs` checks the policy version at ingestion as well as the active access grant. Even a newly issued grant cannot disclose bytes processed under a previous policy. Regenerate the evidence under current policy before requesting a range.
+
 ## Measured tool lookup in shared installations (#2645)
 
 Reject conflicting shadows of measured names in either order. Recheck the source mapping and declared symlinks, measure tool bytes and reject persistent changes to scratch links. This limits ordinary PATH lookup only. It grants no sandbox guarantee, new tool authority or permission to edit owner guidance.
@@ -2037,8 +2041,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4c220bf0e497d9d01230146807dadfeaf5d833ff524441e9c031f974b8bdec01`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (374 files)
+- Repository signal fingerprint: `638125d5f96772d94b10a5d10a1ffdb6456c2c4b19d6b7f26117a5470a4afcf5`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
