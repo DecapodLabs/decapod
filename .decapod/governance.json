@@ -1300,6 +1300,11 @@
       "id": "cp-2671-authored-7",
       "summary": "docs(specs): document #2671 container custody policy contradiction detection in ARCHITECTURE.md",
       "input_digest": "sha256:ab539a32358bb7b68a85bbf66475a1377b1b58e09d39cbc8dcaf1162859e5c05"
+    },
+    {
+      "id": "cp-2671-authored-8",
+      "summary": "docs(specs): document #2671 container_snapshot_blocker interface in INTERFACES.md",
+      "input_digest": "sha256:c39ed01a2d0d61bd071cb972f7b31bfd63530b96230322ec24799d0a52f3e9d2"
     }
   ],
   "intents": {
