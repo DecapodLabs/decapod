@@ -1,7 +1,3 @@
-## Documentation build after portal migration (#2653)
-
-The controller recognizes the exact tests/fixtures/docs_build_only_2653.yml bytes only at .github/workflows/docs.yml. Both source providers keep the same build job identity and obligations.
-
 ## Measured tool lookup in shared installations (#2645)
 
 RepositoryExecution keeps the existing PATH syntax. Value::MeasuredPath binds canonical directories and a sorted name-to-target map to the invocation digest. The child receives the per-check directory. Pure measured directories retain literal PATH behavior.
@@ -3694,7 +3690,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4b90a5bcd559c8bf8ba67773e242768aace93e16d7c9aa4f751d04a2d22c5cf7`
+- Repository signal fingerprint: `54d1f957e1e65fc014cd9802907b5e01c0cd4e18d3dbc4d27cde39ebe7a84577`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (369 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

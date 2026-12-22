@@ -1307,6 +1307,11 @@
       "id": "align-release-1982",
       "summary": "Bind current specs and managed Dockerfile to the accepted controller release",
       "input_digest": "sha256:0e43a38087fa424a3a2254097fad0d428cef373f7b05dd5c601ba2a3ecc14e18"
+    },
+    {
+      "id": "isolate-2645",
+      "summary": "Separate the docs transition from the measured tool lookup change",
+      "input_digest": "sha256:05b5ce0864bc9958da82e830198a22669bc069f6e7ba7c5b817abe5e6ec7fd78"
     }
   ],
   "intents": {
@@ -1340,7 +1345,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Repair #2645 with sealed per-check measured PATH and real subprocess regressions. Prepare #2653 by admitting only the exact build-only docs workflow for the subsequent migration to the unified portal. Preserve the accepted workflow, mdBook proof and artifact custody. Merge and release through existing governance.",
+      "intent": "Repair #2645 without editing accepted policy. For mixed repository PATH directories expose only measured executables through per-check scratch, preserve sealed name resolution and failure on shadows, validate real child lookup. Keep #2653 and docs publication with separate ownership. Merge and release through existing workflows.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1350,52 +1355,51 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The source controller stages the build-only docs.yml digest before workflow activation. The unified portal owns publication independently of product source checks.",
-          "reviewed_code_fingerprint": "4b90a5bcd559c8bf8ba67773e242768aace93e16d7c9aa4f751d04a2d22c5cf7",
-          "reviewed_diff_fingerprint": "ab578310133390391242aae42117b15bad43a5f101691317eb063e9cc1f67b1c",
-          "spec_material_hash": "58046ea67b6202a7a7aa4e0aee0da762bcaebd8dad2631add0fbd6d71535073f"
+          "reason": "The repository host resolves installed tools and inspects each declared directory within its existing entry budget. For mixed Unix installations it seals the measured names and canonical targets into the invocation. The native runner materializes links inside owned scratch and checks their membership before and after the process.",
+          "reviewed_code_fingerprint": "54d1f957e1e65fc014cd9802907b5e01c0cd4e18d3dbc4d27cde39ebe7a84577",
+          "reviewed_diff_fingerprint": "a20ad2ff59eca752ffff9d950b905a2be3023a99f74f468937088f5a9efb56c8",
+          "spec_material_hash": "6543b9d4eaa8b26a9272e439a710f8c5ceea5c015bb11cdb70d4e19c4df3fbca"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The controller recognizes the exact tests/fixtures/docs_build_only_2653.yml bytes only at .github/workflows/docs.yml. Both source providers keep the same build job identity and obligations.",
-          "reviewed_code_fingerprint": "4b90a5bcd559c8bf8ba67773e242768aace93e16d7c9aa4f751d04a2d22c5cf7",
-          "reviewed_diff_fingerprint": "ab578310133390391242aae42117b15bad43a5f101691317eb063e9cc1f67b1c",
-          "spec_material_hash": "a281bc37bb325b74b752b185b05e92ff0df8ffea48cc831191af04387eeaa12f"
+          "reason": "RepositoryExecution keeps the existing PATH syntax. Value::MeasuredPath binds canonical directories and a sorted name-to-target map to the invocation digest. The child receives the per-check directory. Pure measured directories retain literal PATH behavior.",
+          "reviewed_code_fingerprint": "54d1f957e1e65fc014cd9802907b5e01c0cd4e18d3dbc4d27cde39ebe7a84577",
+          "reviewed_diff_fingerprint": "a20ad2ff59eca752ffff9d950b905a2be3023a99f74f468937088f5a9efb56c8",
+          "spec_material_hash": "4218717c2ee8e14ace2545b63b1a05a6007d32cc52f6f648678cc8d732cd18ce"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Ship the controller before replacing docs.yml. The old workflow must remain available for initial validation. Activate the build-only workflow separately with fresh custody and leave deployment to the unified site.",
-          "reviewed_code_fingerprint": "4b90a5bcd559c8bf8ba67773e242768aace93e16d7c9aa4f751d04a2d22c5cf7",
-          "reviewed_diff_fingerprint": "ab578310133390391242aae42117b15bad43a5f101691317eb063e9cc1f67b1c",
-          "spec_material_hash": "c96bc334b31239f38aaec6dd828f940dbcaed7526355542f6dec7069952fedc4"
+          "reason": "Declare the executable and every required helper in the accepted platform contract. A shared search path can include a missing foreign platform program directory. Missing selected tools, other missing directories and broken links remain errors. Owned links expire with the proof scratch directory.",
+          "reviewed_code_fingerprint": "54d1f957e1e65fc014cd9802907b5e01c0cd4e18d3dbc4d27cde39ebe7a84577",
+          "reviewed_diff_fingerprint": "a20ad2ff59eca752ffff9d950b905a2be3023a99f74f468937088f5a9efb56c8",
+          "spec_material_hash": "f9fa8c750e893015577c6d19a98288626cdbab6cdd96d1e0dc1d47b8521af9c0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Admit only the reviewed build-only workflow digest at its existing path. Reject edits to source context, the build command or custody upload. Require fresh provider evidence for each candidate.",
-          "reviewed_code_fingerprint": "4b90a5bcd559c8bf8ba67773e242768aace93e16d7c9aa4f751d04a2d22c5cf7",
-          "reviewed_diff_fingerprint": "ab578310133390391242aae42117b15bad43a5f101691317eb063e9cc1f67b1c",
-          "spec_material_hash": "4dc0158045760c0b8387c54fa9f77b0c0c034aa161d876be40ec52a160878394"
+          "reason": "Reject conflicting shadows of measured names in either order. Recheck the source mapping and declared symlinks, measure tool bytes and reject persistent changes to scratch links. This limits ordinary PATH lookup only. It grants no sandbox guarantee, new tool authority or permission to edit owner guidance.",
+          "reviewed_code_fingerprint": "54d1f957e1e65fc014cd9802907b5e01c0cd4e18d3dbc4d27cde39ebe7a84577",
+          "reviewed_diff_fingerprint": "a20ad2ff59eca752ffff9d950b905a2be3023a99f74f468937088f5a9efb56c8",
+          "spec_material_hash": "529da52be982a8cc1cdc916b996e90bd0566e22dc9fcaa2c0e3536b59066ed48"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Repair shared tool directory validation without operator intervention #2645",
       "todo_ids": [
-        "code_01mad67ezj01wkpp",
-        "docs_01madgzd62kktp8g"
+        "code_01mad67ezj01wkpp"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797898344Z"
+      "updated_at": "1797899668Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ad7d8f860cb2f4f2ae699e9328ee17c677958639ffab8a0e04791807c651c449",
+      "artifact_hash": "sha256:209e3a495468c1c14deac817c5fe573d8eb112819e22ef9554aaec028c1f221b",
       "checks": [
         {
           "name": "github_workflow_discovery",
@@ -1423,6 +1427,10 @@
         },
         {
           "name": "release_projection_refresh",
+          "status": "passed"
+        },
+        {
+          "name": "scope_review",
           "status": "passed"
         },
         {
@@ -1497,10 +1505,17 @@
             "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
             "kind": "trajectory_step_recorded",
             "sequence": 10
+          },
+          {
+            "detail": "trajectory:branch_01MAD6MP3JHE9RVT0QK52SGHJG",
+            "event_id": "event:11",
+            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
+            "kind": "trajectory_step_recorded",
+            "sequence": 11
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 10,
+        "next_sequence": 11,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAD6MP3JHE9RVT0QK52SGHJG": {
@@ -1637,6 +1652,22 @@
                 ],
                 "sequence": 10,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "git diff --check",
+                "custody_event_id": "event:11",
+                "observations": [
+                  "Separate docs ownership confirmed. Preserved the proposal at 902e55edf on #2653 and restored the #2645-only scope. No change to live workflow, controller workflow admission or publishing settings. Full proof still requires docs.yml."
+                ],
+                "proof_refs": [
+                  "scope_review"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 11,
+                "validation_findings": []
               }
             ]
           }
@@ -1657,6 +1688,7 @@
         "Memoria proof selection rejected unrelated clippy-driver in a shared Homebrew installation. Added mixed directory, shadow, alias drift and child execution regressions for #2645. Full checks pending governed validation.",
         "Provider discovery for 588d4da27 reported workflow filename resolution mismatch/inactive. Required docs.yml was disabled manually between pushes. Added a regression for successful child removal of a measured link and clarified the protected directive boundary.",
         "Rust library job 157138880276 rejected the test closure with E0502. Specify the borrowed RepositoryExecution argument so consecutive searches have independent lifetimes.",
+        "Separate docs ownership confirmed. Preserved the proposal at 902e55edf on #2653 and restored the #2645-only scope. No change to live workflow, controller workflow admission or publishing settings. Full proof still requires docs.yml.",
         "Unified portal returned HTTP 200. Site run 50857356663 succeeded. Product workflow 283154374 disabled_manually. Staged exact build-only digest for #2653 with catalog and negative tests. Current docs workflow unchanged. Fresh full validation required.",
         "Verified v0.198.2 tag tree matches accepted master and release artifact from Actions 50925093196 matches the provider checksum. Project-check refreshed Dockerfile and manifest then timed out at Markdown roundtrip. Full validation pending."
       ],

@@ -1,7 +1,3 @@
-## Documentation build after portal migration (#2653)
-
-Preserve a mandatory documentation build through the transfer of Pages publishing to the unified product site. A portal response cannot satisfy candidate proof.
-
 ## Measured tool lookup in shared installations (#2645)
 
 Let repository proofs use a shared system or package manager installation without requiring an operator to curate a directory or change accepted policy. Child lookup must stay within the reviewed program and declared toolchain.
@@ -1910,7 +1906,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4b90a5bcd559c8bf8ba67773e242768aace93e16d7c9aa4f751d04a2d22c5cf7`
+- Repository signal fingerprint: `54d1f957e1e65fc014cd9802907b5e01c0cd4e18d3dbc4d27cde39ebe7a84577`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (369 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

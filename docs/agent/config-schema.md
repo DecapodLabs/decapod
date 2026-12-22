@@ -207,22 +207,6 @@ provide the required capabilities before validate can authorize publication.
 A declaration matching the current inventory does not override the controller's
 compiled workflow/helper contract. For supported remote source-CI contracts, validation uses the accepted target’s independently verified executor to build and test the candidate, even when candidate helper bytes change. The controller keeps the required graph and final verdict; candidate output cannot authorize itself. `CONTROLLER_CONTRACT_UNSUPPORTED` identifies an unsupported carrier, protocol or accepted executor. Rerunning the same controller, repinning configuration or running a manual build cannot resolve that blocker; use an independently supported controller for this exact contract, and preserve the blocker if none is available. No automatic controller replacement is performed.
 
-### Documentation build and unified site publication
-
-Decapod's source profile requires the `build` job in `.github/workflows/docs.yml`
-for each candidate. The [unified portal](https://decapodlabs.ai/docs/decapod/)
-is published separately by the [site workflow](https://github.com/DecapodLabs/decapodlabs.github.io/blob/main/.github/workflows/docs-publish.yml).
-A live site cannot prove the candidate's build.
-
-The transition in #2653 uses two stages. First ship
-a controller that recognizes the exact bytes in `tests/fixtures/docs_build_only_2653.yml`
-alongside the existing workflow. The existing workflow must be active for that
-validation. Then use that controller to review a separate change installing
-the fixture at the original workflow path and updating deployment-specific
-tests. Keep the build workflow active and verify fresh source context, mdBook,
-SEO checks and custody upload on the new head. The build-only workflow has
-read access to the repository and no Pages deployment job.
-
 ## Repository-local readiness
 
 Consumer repositories may select `proof.required_profile.id = "repo.pr-readiness.v1"`.
