@@ -13,20 +13,121 @@ use crate::core::time;
 use crate::plugins::policy;
 use serde::{Deserialize, Serialize};
 use serde_json::Value as JsonValue;
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::env;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
+
+/// Environment variable that opts into persisting read-only `BrokerEvent` rows
+/// into SQLite `events(stream='broker')`. Disabled by default (`#2648`) so
+/// read-only queries never amplify SQLite writes.
+pub const AUDIT_READ_EVENTS_ENV: &str = "DECAPOD_AUDIT_READ_EVENTS";
+
+const READ_TELEMETRY_RING_CAPACITY: usize = 64;
+
+/// Ephemeral in-memory record of a brokered read-only operation.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+pub struct ReadAuditEntry {
+    pub ts: String,
+    pub actor: String,
+    pub op: String,
+    pub db_id: String,
+    pub status: String,
+}
+
+/// Process-local telemetry for brokered read-only operations.
+///
+/// Tracks zero-write read counts and bounded recent samples without touching
+/// canonical SQLite (`#2648`).
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+pub struct ReadAuditTelemetrySnapshot {
+    pub read_ok_count: u64,
+    pub read_err_count: u64,
+    pub sqlite_read_writes_suppressed: u64,
+    pub sqlite_read_writes_emitted: u64,
+    pub recent: Vec<ReadAuditEntry>,
+}
+
+static READ_OK_COUNT: AtomicU64 = AtomicU64::new(0);
+static READ_ERR_COUNT: AtomicU64 = AtomicU64::new(0);
+static SQLITE_READ_WRITES_SUPPRESSED: AtomicU64 = AtomicU64::new(0);
+static SQLITE_READ_WRITES_EMITTED: AtomicU64 = AtomicU64::new(0);
+
+fn read_telemetry_ring() -> &'static Mutex<VecDeque<ReadAuditEntry>> {
+    static RING: OnceLock<Mutex<VecDeque<ReadAuditEntry>>> = OnceLock::new();
+    RING.get_or_init(|| Mutex::new(VecDeque::with_capacity(READ_TELEMETRY_RING_CAPACITY)))
+}
+
+fn env_read_audit_enabled() -> bool {
+    env::var(AUDIT_READ_EVENTS_ENV)
+        .ok()
+        .map(|v| {
+            let trimmed = v.trim();
+            trimmed == "1"
+                || trimmed.eq_ignore_ascii_case("true")
+                || trimmed.eq_ignore_ascii_case("yes")
+        })
+        .unwrap_or(false)
+}
+
+fn record_read_telemetry(
+    actor: &str,
+    op: &str,
+    db_id: &str,
+    status: &str,
+    persisted_to_sqlite: bool,
+) {
+    if status == "success" {
+        READ_OK_COUNT.fetch_add(1, Ordering::Relaxed);
+    } else {
+        READ_ERR_COUNT.fetch_add(1, Ordering::Relaxed);
+    }
+    if persisted_to_sqlite {
+        SQLITE_READ_WRITES_EMITTED.fetch_add(1, Ordering::Relaxed);
+    } else {
+        SQLITE_READ_WRITES_SUPPRESSED.fetch_add(1, Ordering::Relaxed);
+    }
+    if let Ok(mut ring) = read_telemetry_ring().lock() {
+        if ring.len() >= READ_TELEMETRY_RING_CAPACITY {
+            ring.pop_front();
+        }
+        ring.push_back(ReadAuditEntry {
+            ts: time::now_epoch_z(),
+            actor: actor.to_string(),
+            op: op.to_string(),
+            db_id: db_id.to_string(),
+            status: status.to_string(),
+        });
+    }
+}
+
+/// Snapshot of process-local broker read telemetry counters and recent ring entries.
+pub fn read_audit_telemetry() -> ReadAuditTelemetrySnapshot {
+    let recent = read_telemetry_ring()
+        .lock()
+        .map(|ring| ring.iter().cloned().collect())
+        .unwrap_or_default();
+    ReadAuditTelemetrySnapshot {
+        read_ok_count: READ_OK_COUNT.load(Ordering::Relaxed),
+        read_err_count: READ_ERR_COUNT.load(Ordering::Relaxed),
+        sqlite_read_writes_suppressed: SQLITE_READ_WRITES_SUPPRESSED.load(Ordering::Relaxed),
+        sqlite_read_writes_emitted: SQLITE_READ_WRITES_EMITTED.load(Ordering::Relaxed),
+        recent,
+    }
+}
 
 /// Database broker providing serialized access to Decapod state.
 ///
 /// The DbBroker is the "Thin Waist" control plane for all state mutations.
-/// It provides read/write access with proper locking and full audit trail.
+/// Mutations write two-phase audit records to SQLite; read-only operations
+/// default to zero SQLite writes and record lock-free ephemeral telemetry.
 pub struct DbBroker {
     root: PathBuf,
     approval_target: Option<String>,
     caller_agent_id: Option<String>,
+    audit_read_events: Option<bool>,
 }
 
 #[derive(Clone)]
@@ -188,7 +289,21 @@ impl DbBroker {
             root: root.to_path_buf(),
             approval_target: None,
             caller_agent_id: None,
+            audit_read_events: None,
         }
+    }
+
+    /// Explicitly opt into or out of persisting SQLite `BrokerEvent` rows on
+    /// read-only operations. Defaults to `false` (or `DECAPOD_AUDIT_READ_EVENTS=1`)
+    /// so ordinary read queries never cause SQLite write amplification (`#2648`).
+    pub fn with_read_audit(mut self, enabled: bool) -> Self {
+        self.audit_read_events = Some(enabled);
+        self
+    }
+
+    fn should_audit_read_events(&self) -> bool {
+        self.audit_read_events
+            .unwrap_or_else(env_read_audit_enabled)
     }
 
     /// Pin explicit request-scoped caller identity for broker audit attribution
@@ -292,10 +407,17 @@ impl DbBroker {
             .to_string();
 
         if is_read {
-            // Read path: use pooled read connection (no mutex serialization)
+            // Read path: use pooled read connection with zero SQLite audit writes
+            // by default (#2648). Ephemeral counters/ring record read telemetry in
+            // memory; explicit opt-in (`with_read_audit(true)` or
+            // `DECAPOD_AUDIT_READ_EVENTS=1`) preserves lock-ordered SQLite auditing.
             let result = pool::global_pool().with_read(db_path, f);
             let status = if result.is_ok() { "success" } else { "error" };
-            self.log_event(actor, effective_intent.as_deref(), op_name, &db_id, status)?;
+            let persist = self.should_audit_read_events();
+            record_read_telemetry(actor, op_name, &db_id, status, persist);
+            if persist {
+                self.log_event(actor, effective_intent.as_deref(), op_name, &db_id, status)?;
+            }
             result
         } else {
             // Write path: acquire the operation lock once and keep the two-phase
