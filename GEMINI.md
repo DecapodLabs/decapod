@@ -1,5 +1,5 @@
-<!-- decapod-release: 0.198.0 -->
-<!-- decapod-fingerprint: ab9ca8c6f9a7507045cb8a147520fb957ae7356b0d8c6104712bd246d3486b68 -->
+<!-- decapod-release: 0.198.3 -->
+<!-- decapod-fingerprint: 0a8e79226d0fe87db3bcbd536b53ef9f97090ec3bc8584d523edcb60bed5fbfc -->
 # GEMINI.md - Agent Entrypoint
 
 You are working in a Decapod-managed repository.
@@ -29,9 +29,9 @@ Run this gate once when the agent starts and again after every new prompt or use
 
 ## Quick Start
 ```bash
-# Version detection is informational only and never authorizes a toolchain change.
-# Updates flow only through `decapod session acquire` (auto-install is opt-in).
-decapod docs ingest && decapod session acquire
+# changelog_reader checks crates.io for updates & reads embedded deprecation/config notices.
+# Updates flow through `decapod session acquire` (auto-install is opt-in).
+decapod docs ingest && decapod docs changelog --check-update && decapod session acquire
 decapod rpc --op agent.init
 decapod workspace status
 decapod todo add "<task>" && decapod todo claim --id <task-id>
