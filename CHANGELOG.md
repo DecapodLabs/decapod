@@ -7,6 +7,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.198.3](https://github.com/DecapodLabs/decapod/compare/v0.198.2...v0.198.3) - 2026-12-22
+
+### Fixed
+
+- *(#2653,#2654)* align docs_sync.yml build job id in src/decapod/core/validation_runtime/snapshot/source_import.rs
+- *(#2653,#2654)* align docs_sync.yml build job id in src/decapod/core/validation_runtime/snapshot/automatic_tests.rs
+- *(#2653,#2654)* align docs_sync.yml build job id in src/decapod/core/readiness_profile.rs
+- *(#2653,#2654)* align docs_sync.yml build job id in assets/tools/source_ci_profile.rs
+- *(#2653,#2654)* update src/decapod/core/validation_runtime/snapshot/automatic_tests.rs
+- *(#2653,#2654)* update src/decapod/core/snapshot_provider/github_artifacts.rs
+- *(#2653,#2654)* update src/decapod/core/readiness_profile.rs
+- *(#2653,#2654)* update src/decapod/core/validation_runtime/snapshot/source_import.rs
+- *(#2653,#2654)* update assets/tools/source_ci_profile.rs
+
+### Other
+
+- *(specs)* refresh v0.198.2 projection in .decapod/managed/specs/README.md (#2653, #2654)
+- *(specs)* refresh projection in .decapod/managed/specs/README.md (#2653, #2654)
+
+## [0.198.2](https://github.com/DecapodLabs/decapod/compare/v0.198.1...v0.198.2) - 2026-12-21
+
+### Added
+
+- *(core)* export cross_repo_recovery module ([#2619](https://github.com/DecapodLabs/decapod/pull/2619))
+- *(cross_repo_recovery)* add read-only multi-repo & historical-SHA recovery with optional Memoria advisory boundary ([#2619](https://github.com/DecapodLabs/decapod/pull/2619))
+- *(retrieval_attribution)* add #2579 context-pressure obligation-recovery parity & full token/page delivery accounting
+- *(obligation_ledger)* add bounded revision-anchored obligation recovery pagination and action-time authority admission ([#2631](https://github.com/DecapodLabs/decapod/pull/2631))
+
+### Other
+
+- *(specs)* refresh managed projections after PR #2634 sync
+- *(specs)* refresh attestation in .decapod/managed/specs/README.md after v0.198.1 ([#2618](https://github.com/DecapodLabs/decapod/pull/2618))
+- *(specs)* refresh managed projections after master sync
+- *(specs)* refresh spec attestations after merging origin/master
+- *(specs)* refresh spec attestations after rustfmt
+- *(fmt)* format src/decapod/core/obligation_ledger.rs
+- *(fmt)* format src/decapod/core/cross_repo_recovery.rs
+- *(specs)* refresh generated spec attestations and manifest
+- *(portal)* update .decapod/managed/specs/README.md ([#2618](https://github.com/DecapodLabs/decapod/pull/2618))
+
 ## [0.198.1](https://github.com/DecapodLabs/decapod/compare/v0.198.0...v0.198.1) - 2026-12-21
 
 ### Added

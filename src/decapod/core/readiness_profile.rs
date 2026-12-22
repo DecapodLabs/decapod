@@ -107,7 +107,7 @@ pub fn reviewed_workflow_digests() -> &'static [(&'static str, &'static str)] {
         ),
         (
             ".github/workflows/docs_sync.yml",
-            "sha256:c3953bd209b16656640984051555c61941a210fb7d9549419e79c6cd1a7f05fe",
+            "sha256:152e9686c844bcf5c09a37c82b2b0a4baf645dd7f8594c0690dc20908407c2e9",
         ),
         (
             ".github/workflows/nix-flake.yml",
@@ -173,6 +173,11 @@ pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static
         (
             ".github/workflows/docs_autosync.yml",
             "sha256:3350cbce1715f654898d0d49488a27dae5f1de3bc0d6e8dbf8b1f94bdddc67c3",
+        ),
+        // Prior docs_sync.yml digest before moving mandatory docs-build out of retired docs.yml (#2653, #2654).
+        (
+            ".github/workflows/docs_sync.yml",
+            "sha256:c3953bd209b16656640984051555c61941a210fb7d9549419e79c6cd1a7f05fe",
         ),
         (
             ".github/workflows/release.yml",
