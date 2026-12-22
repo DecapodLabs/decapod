@@ -1380,6 +1380,11 @@
       "id": "job-build-github-workflows-docs_sync-yml",
       "summary": "Use job id 'build' in docs_sync.yml for dual-root custody parity in .github/workflows/docs_sync.yml (#2653, #2654).",
       "input_digest": "sha256:a274db50f53664c97314a89507787bbdc94e6f6c9f80fac8a574d930be72b21c"
+    },
+    {
+      "id": "job-build-assets-tools-source_ci_profile-rs",
+      "summary": "Use job id 'build' in docs_sync.yml for dual-root custody parity in assets/tools/source_ci_profile.rs (#2653, #2654).",
+      "input_digest": "sha256:66ed6c81591a992a8196a65f4fa81ab5be32852f27919e8393a1ae2208737cb3"
     }
   ],
   "intents": {
