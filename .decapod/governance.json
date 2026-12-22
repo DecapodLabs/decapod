@@ -1409,6 +1409,11 @@
       "id": "ckpt-19-fmt-core-mod",
       "summary": "Sort sidecar_state and snapshot_provider module declarations in src/decapod/core/mod.rs to satisfy cargo fmt --check.",
       "input_digest": "sha256:cffeea14c2b2f95b1b07651c5c10fbe757f531f858e904406bdf1c09c94f8da0"
+    },
+    {
+      "id": "ckpt-20-fmt-lib-rs",
+      "summary": "Format dry_run_migration line wrap in src/decapod/lib.rs to satisfy cargo fmt --check.",
+      "input_digest": "sha256:ac9fd4ff4cceaee0d1928ad24514e05a7d702d14f6ee7aafd73ae5cd0628113a"
     }
   ],
   "sections": {

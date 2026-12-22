@@ -18764,7 +18764,8 @@ fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
                 fail_after_tables: None,
             };
             if dry_run {
-                let report = dry_run_migration(&project_root, &state_cfg, origin.as_deref(), &opts)?;
+                let report =
+                    dry_run_migration(&project_root, &state_cfg, origin.as_deref(), &opts)?;
                 if format == "json" {
                     println!(
                         "{}",
