@@ -1414,8 +1414,36 @@
       "id": "ckpt-20-fmt-lib-rs",
       "summary": "Format dry_run_migration line wrap in src/decapod/lib.rs to satisfy cargo fmt --check.",
       "input_digest": "sha256:ac9fd4ff4cceaee0d1928ad24514e05a7d702d14f6ee7aafd73ae5cd0628113a"
+    },
+    {
+      "id": "ckpt-21-trajectory-and-specs-refresh",
+      "summary": "Record v1/ecdysis run trajectory with empirical check evidence, refresh managed projections under 0.198.2, and bind spec reviews.",
+      "input_digest": "sha256:39dcaa802fe0c3d810545841f95fdb37bb5549816851ae17bd4be99d8c9be61b"
     }
   ],
+  "intents": {
+    "intent:ecdysis-v1-foundation-01": {
+      "acceptance_criteria": [],
+      "assumptions": [],
+      "boundaries": [
+        "Keep master untouched for 0.x customers; preserve Plane 1 project .decapod/ signing/specs; enforce AdvisoryMemory vs ControlPlane authority wall; one authored file per commit"
+      ],
+      "constraints": [
+        "src/decapod/core/,src/decapod/cli.rs,src/decapod/lib.rs,Cargo.toml,Cargo.lock,tests/,docs/benchmarks/,.decapod/managed/specs/"
+      ],
+      "created_sequence": 1,
+      "id": "intent:ecdysis-v1-foundation-01",
+      "instruction_origin": {
+        "source_ref": "caller:unverified"
+      },
+      "out_of_scope": [],
+      "proof_requirements": [],
+      "raw_intent": "Build Decapod v1.0.0 (<repo>.decapod sidecar state/knowledge/orchestration + pristine pre-v1 decapod.db migration + Phase 2 SQLite bloat fix + empirical evaluation) on v1/ecdysis without affecting 0.x master customers",
+      "refined_intent": "Implement zero-read-write-amplification DbBroker, RwLock StoragePool, isolated Plane 4 HostWitnessStore, typed backend traits + [state] config, memoria-core v0.2.0 SidecarStateRepo engine, streaming pre-v1 StateMigrator + rollback, decapod state CLI, and 7-part empirical benchmark/soak suite",
+      "status": "refined",
+      "updated_sequence": 3
+    }
+  },
   "sections": {
     "plan": {
       "constraints": {
@@ -1432,17 +1460,17 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented four-plane <repo>.decapod sidecar, zero-write DbBroker, RwLock StoragePool, Plane 4 HostWitnessStore, and pre-v1 streaming migrator.",
-          "reviewed_code_fingerprint": "51a4e0f038abd8da274b3c369b8d48e984f8494ca0ef7e22c3f70fcc195f4726",
-          "reviewed_diff_fingerprint": "4ba3342f5bb327ccaaefccbd1b3ead1b3d4b2245575fd6f8644c077c6e6a7c4b",
+          "reason": "Verified ARCHITECTURE.md covers four-plane <repo>.decapod sidecar, zero-write DbBroker, RwLock StoragePool, Plane 4 HostWitnessStore, and streaming pre-v1 migrator.",
+          "reviewed_code_fingerprint": "291d24467555acba685cc16ff763a64bdde9b1d48cee98be189fc175dac2254b",
+          "reviewed_diff_fingerprint": "1a71a62d66b586cc071fc3e1a23d87b4bfd4f54921f2f7407c5ccb57d4ce881a",
           "spec_material_hash": "0c230f8e1947023074691cabd60d91514ad7d783c0674e5c1581e863902ca5aa"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented [state] config, decapod state CLI, SidecarStateRepo, StateMigrator, HostWitnessStore, and broker telemetry APIs.",
-          "reviewed_code_fingerprint": "51a4e0f038abd8da274b3c369b8d48e984f8494ca0ef7e22c3f70fcc195f4726",
-          "reviewed_diff_fingerprint": "4ba3342f5bb327ccaaefccbd1b3ead1b3d4b2245575fd6f8644c077c6e6a7c4b",
+          "reason": "Verified INTERFACES.md covers [state] config, decapod state CLI, SidecarStateRepo, StateMigrator, HostWitnessStore, and broker telemetry APIs.",
+          "reviewed_code_fingerprint": "291d24467555acba685cc16ff763a64bdde9b1d48cee98be189fc175dac2254b",
+          "reviewed_diff_fingerprint": "1a71a62d66b586cc071fc3e1a23d87b4bfd4f54921f2f7407c5ccb57d4ce881a",
           "spec_material_hash": "19740d2ea5610f638e48dabe7feaae69f3a00b32b8f4236973fd4f568464e7e6"
         }
       ],
@@ -1454,7 +1482,147 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797909745Z"
+      "updated_at": "1797909886Z"
+    },
+    "trajectory": {
+      "active_boundaries": [
+        "Keep master untouched for 0.x customers; preserve Plane 1 project .decapod/ signing/specs; enforce AdvisoryMemory vs ControlPlane authority wall; one authored file per commit"
+      ],
+      "artifact_hash": "sha256:339988b51c7b4b4ef8ebe5e9adc5c64067e5deffa4d08bb7f8872b22bf1f6148",
+      "checks": [
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "core_broker_tests",
+          "status": "passed"
+        },
+        {
+          "name": "core_pool_tests",
+          "status": "passed"
+        },
+        {
+          "name": "ecdysis_v1_sidecar_empirical_eval",
+          "status": "passed"
+        },
+        {
+          "name": "verify_checkpoints",
+          "status": "passed"
+        }
+      ],
+      "custody": {
+        "events": [
+          {
+            "event_id": "event:2",
+            "intent_id": "intent:ecdysis-v1-foundation-01",
+            "kind": "created",
+            "sequence": 2
+          },
+          {
+            "event_id": "event:3",
+            "intent_id": "intent:ecdysis-v1-foundation-01",
+            "kind": "refined",
+            "sequence": 3
+          },
+          {
+            "detail": "trajectory:ecdysis-v1-foundation-01",
+            "event_id": "event:4",
+            "intent_id": "intent:ecdysis-v1-foundation-01",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
+          }
+        ],
+        "knowledge_candidates": [],
+        "next_sequence": 4,
+        "schema_version": "1.1.0",
+        "trajectories": {
+          "ecdysis-v1-foundation-01": {
+            "evidence_only": true,
+            "id": "ecdysis-v1-foundation-01",
+            "intent_id": "intent:ecdysis-v1-foundation-01",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/broker.rs",
+                  "src/decapod/core/pool.rs",
+                  "src/decapod/core/action_admission.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/schemas.rs",
+                  "src/decapod/core/broker.rs",
+                  "src/decapod/core/pool.rs",
+                  "src/decapod/core/witness_store.rs",
+                  "src/decapod/core/action_admission.rs",
+                  "src/decapod/core/state_backend.rs",
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/state_migrate.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  "tests/crash_consistency.rs",
+                  "tests/ecdysis_v1_sidecar_empirical_eval.rs",
+                  "docs/benchmarks/v1-ecdysis-sidecar-evaluation.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md"
+                ],
+                "proof_refs": [
+                  "ecdysis_v1_sidecar_empirical_eval",
+                  "core_broker_tests",
+                  "core_pool_tests",
+                  "cargo_fmt_check",
+                  "verify_checkpoints"
+                ],
+                "scope": [
+                  "src/decapod/core/,src/decapod/cli.rs,src/decapod/lib.rs,Cargo.toml,Cargo.lock,tests/,docs/benchmarks/,.decapod/managed/specs/"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
+      },
+      "declared_commands": [],
+      "evidence": [],
+      "inspected_files": [
+        "src/decapod/cli.rs",
+        "src/decapod/core/action_admission.rs",
+        "src/decapod/core/broker.rs",
+        "src/decapod/core/pool.rs",
+        "src/decapod/core/schemas.rs"
+      ],
+      "intent_id": "intent:ecdysis-v1-foundation-01",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        "Cargo.lock",
+        "Cargo.toml",
+        "docs/benchmarks/v1-ecdysis-sidecar-evaluation.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/action_admission.rs",
+        "src/decapod/core/broker.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/pool.rs",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/state_backend.rs",
+        "src/decapod/core/state_migrate.rs",
+        "src/decapod/core/witness_store.rs",
+        "src/decapod/lib.rs",
+        "tests/crash_consistency.rs",
+        "tests/ecdysis_v1_sidecar_empirical_eval.rs"
+      ],
+      "repo_scope": [
+        "src/decapod/core/,src/decapod/cli.rs,src/decapod/lib.rs,Cargo.toml,Cargo.lock,tests/,docs/benchmarks/,.decapod/managed/specs/"
+      ],
+      "run_id": "ecdysis-v1-foundation-01",
+      "schema_version": "1.1.0",
+      "shortcut_risk_signals": [],
+      "tool_calls": [],
+      "unresolved_assumptions": []
     }
   },
   "legacy_digests": {
