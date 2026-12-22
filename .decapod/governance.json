@@ -1380,6 +1380,11 @@
       "id": "cp-2671-rebind-reviews-post-2665",
       "summary": "Re-bind living-spec reviews after manifest refresh",
       "input_digest": "sha256:ea287451e220f296764622b289d0fa6129cc3526e417105b258ec3c049b4649e"
+    },
+    {
+      "id": "cp-2671-merge-v02000",
+      "summary": "Merge origin/master (v0.200.0), reconcile reviewed_sources_digest, and refresh v0.200.0 release projections",
+      "input_digest": "sha256:6df86397dec9fc5cbb97cb0ff0e59442d220174c1d5fe7156248e771a660cc19"
     }
   ],
   "intents": {
