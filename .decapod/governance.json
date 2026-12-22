@@ -1574,6 +1574,11 @@
       "id": "chk-docs-config-schema-state-backend",
       "summary": "Regenerate docs/agent/config-schema.md via decapod docs build for [repo] backend = state and [state] topology.",
       "input_digest": "sha256:74a3e9a3aefad0196ca7b0649569ad3c0edeb7013668b92e1fbff5cbea07f8bd"
+    },
+    {
+      "id": "chk-specs-arch-state-changelog",
+      "summary": "Update ARCHITECTURE.md for v0.x [repo] backend = state peer, embedded changelog_reader, and live 838.49 MiB benchmark telemetry",
+      "input_digest": "sha256:01dfdc780538deb7646bb3ff684dda097b9c7e67b26f5a24ae9d008ba14c6ef4"
     }
   ],
   "intents": {
