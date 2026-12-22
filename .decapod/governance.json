@@ -1290,6 +1290,11 @@
       "id": "code-src-decapod-core-validation_runtime-snapshot-source_import-rs",
       "summary": "Apply #2653/#2654 update to src/decapod/core/validation_runtime/snapshot/source_import.rs.",
       "input_digest": "sha256:fd510988506b27f4e573501c0c2618b35ab148811e4ad0a29992b8ff1fc8793d"
+    },
+    {
+      "id": "code-src-decapod-core-readiness_profile-rs",
+      "summary": "Apply #2653/#2654 update to src/decapod/core/readiness_profile.rs.",
+      "input_digest": "sha256:a5e89a15f4dfda954f3bc5c4a1a1c28167310e049523d2896c0f4eb586bcafc5"
     }
   ],
   "intents": {
