@@ -1334,6 +1334,11 @@
       "id": "ckpt-04-witness_store-rs",
       "summary": "feat(security): isolate Plane 4 host-local HostWitnessStore from request_dedupe (#2648)",
       "input_digest": "sha256:f6fa0b7fb83612470db16a061eefaaf2fc6378f1cabf41a1ea8643aae93685e2"
+    },
+    {
+      "id": "ckpt-05-action_admission-rs",
+      "summary": "feat(security): back action_admission custody with isolated Plane 4 HostWitnessStore (#2648)",
+      "input_digest": "sha256:d929bdc1e06d72ffe4a34e867d1311125475a0857358c0b808beace4b8388ee9"
     }
   ],
   "sections": {
