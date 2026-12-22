@@ -1694,6 +1694,11 @@
       "id": "chk-specs-security-state-changelog",
       "summary": "Update SECURITY.md for Plane 4 witnesses.db, fail-closed *.init compatibility guard, state backend isolation, and changelog_reader egress",
       "input_digest": "sha256:0885a9dc9b2e3b8a220450ca08d15ac359cdba4b5824d70d666829d0a4a6a7b9"
+    },
+    {
+      "id": "chk-specs-operations-state-changelog",
+      "summary": "Update OPERATIONS.md for [repo] backend = state operations, 838.49 MiB migration/verify/rollback, and changelog_reader",
+      "input_digest": "sha256:5e207f738503be309f2c5f68dda27bb9b6c017659b9895ffdeec71fce8ddb297"
     }
   ],
   "intents": {
