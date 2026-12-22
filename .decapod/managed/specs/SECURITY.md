@@ -2,6 +2,10 @@
 
 `CanonicalEvidenceStore::read_range` in `src/decapod/core/evidence_recovery.rs` checks the policy version at ingestion as well as the active access grant. Even a newly issued grant cannot disclose bytes processed under a previous policy. Regenerate the evidence under current policy before requesting a range.
 
+## Measured tool lookup in shared installations (#2645)
+
+Reject conflicting shadows of measured names in either order. Recheck the source mapping and declared symlinks, measure tool bytes and reject persistent changes to scratch links. This limits ordinary PATH lookup only. It grants no sandbox guarantee, new tool authority or permission to edit owner guidance.
+
 ## Host-Toolchain Path Refresh Anti-Substitution & Non-Weakening Boundaries (#2633)
 
 - **Fail-closed refresh invariants (`src/decapod/core/repository_profile.rs::host_toolchain_file_refresh_allowed`, `host_toolchain_environment_refresh_allowed`, `trusted_toolchain_install_family_with_extra`)**:
@@ -2031,7 +2035,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9fb51191535714ac2acd1b719cf07370a69dec66b7b38d242f9a50fdc5ba44ee`
+- Repository signal fingerprint: `d8ba31d913290815df24b3463ae13dba004a7a4e931f1c1e4f683f302b8b54a4`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (370 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

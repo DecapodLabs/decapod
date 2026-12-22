@@ -1,3 +1,7 @@
+## Measured tool lookup in shared installations (#2645)
+
+Let repository proofs use a shared system or package manager installation without requiring an operator to curate a directory or change accepted policy. Child lookup must stay within the reviewed program and declared toolchain.
+
 ## Recovery Checkpoint Container Coverage and Daemonless Pushed-Work Recovery (#2611, #2616)
 
 Eliminates two concrete recovery-path blockers while preserving Decapod's daemonless, local-first, fail-closed authority boundaries:
@@ -1902,7 +1906,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9fb51191535714ac2acd1b719cf07370a69dec66b7b38d242f9a50fdc5ba44ee`
+- Repository signal fingerprint: `d8ba31d913290815df24b3463ae13dba004a7a4e931f1c1e4f683f302b8b54a4`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (370 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

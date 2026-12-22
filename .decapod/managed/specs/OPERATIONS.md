@@ -1,3 +1,7 @@
+## Measured tool lookup in shared installations (#2645)
+
+Declare the executable and every required helper in the accepted platform contract. A shared search path can include a missing foreign platform program directory. Missing selected tools, other missing directories and broken links remain errors. Owned links expire with the proof scratch directory.
+
 # Operations
 
 ## Recovering Removed Versioned Host-Toolchain Paths Without Deadlock (#2633)
@@ -751,7 +755,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9fb51191535714ac2acd1b719cf07370a69dec66b7b38d242f9a50fdc5ba44ee`
+- Repository signal fingerprint: `d8ba31d913290815df24b3463ae13dba004a7a4e931f1c1e4f683f302b8b54a4`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (370 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

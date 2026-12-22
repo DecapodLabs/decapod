@@ -1382,6 +1382,11 @@
       "id": "review-release1983",
       "summary": "Bind recovery reviews to the committed implementation after release merge",
       "input_digest": "sha256:d4004d2530f757e070353617a6fcc9a9988bb05863868793605088fc707e2be3"
+    },
+    {
+      "id": "reconcile-2666",
+      "summary": "Reconcile accepted provider inventory and PATH fixes with recovery work",
+      "input_digest": "sha256:1f3d6addc9148c8399c2fe9eaf07adfb753c54caec0e1d68d2dee750e14267ee"
     }
   ],
   "intents": {

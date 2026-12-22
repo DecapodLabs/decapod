@@ -2,6 +2,10 @@
 
 The durable transition record owns the last confirmed phase. A replacement host cannot infer application from silence. `tests/recovery_freshness.rs` exercises serialized handoff, replay against a shared operation log and independent checks over temporary Git commits. This fixture does not establish exactly-once execution across independent stores.
 
+## Measured tool lookup in shared installations (#2645)
+
+The repository host resolves installed tools and inspects each declared directory within its existing entry budget. For mixed Unix installations it seals the measured names and canonical targets into the invocation. The native runner materializes links inside owned scratch and checks their membership before and after the process.
+
 ## Obligation Preservation Across Compaction/Replacement, Context-Pressure Parity, and Cross-Repo Historical Recovery (#2631, #2579, #2619)
 
 - **Bounded revision-anchored obligation recovery & action-time admission (`src/decapod/core/obligation_ledger.rs`, `#2631`)**:
@@ -2927,7 +2931,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9fb51191535714ac2acd1b719cf07370a69dec66b7b38d242f9a50fdc5ba44ee`
+- Repository signal fingerprint: `d8ba31d913290815df24b3463ae13dba004a7a4e931f1c1e4f683f302b8b54a4`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (370 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
