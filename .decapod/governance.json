@@ -1784,6 +1784,11 @@
       "id": "chk-regen-config-schema-post-pr2666",
       "summary": "Regenerate docs/agent/config-schema.md via decapod docs build to incorporate PR #2666 repository-readiness changes",
       "input_digest": "sha256:4f9e4d2aea17669fdcd24e52916cd84b38e10a27f4d86fbd54787d2bc3dd4893"
+    },
+    {
+      "id": "chk-bind-spec-reviews-final-post-pr2666",
+      "summary": "Re-bind all four canonical spec reviews after regenerating docs/agent/config-schema.md",
+      "input_digest": "sha256:b06ab19d04e7f43b085b791bd66bcb62e7f48e85868e7ba921fd7cae9454b728"
     }
   ],
   "intents": {
@@ -1825,33 +1830,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Confirmed ARCHITECTURE.md merges both PR #2666 measured tool lookup and additive v0.x [repo] backend = state + changelog_reader accurately.",
+          "reason": "Confirmed ARCHITECTURE.md remains current after regenerating docs/agent/config-schema.md post-PR #2666.",
           "reviewed_code_fingerprint": "cac363bf2729862da5d2262d7a0d2994892442d0514afbdef23f63e62e11c5d4",
-          "reviewed_diff_fingerprint": "712fb3fd74139c7dad6a7c13fd3ddd7ac9e7a75c3a585907de12caafcd5399cb",
+          "reviewed_diff_fingerprint": "2423e4e2e3ae119387138d7db86614ed9fa95b592d7e4179d7fcc6faf2c55d24",
           "spec_material_hash": "d7b5f20f13894295d7ff050038bec6d463bf89042cec4c837161e87a1b995608"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Confirmed INTERFACES.md merges both PR #2666 measured tool lookup and [repo] backend = state + decapod docs changelog contracts accurately.",
+          "reason": "Confirmed INTERFACES.md remains current after regenerating docs/agent/config-schema.md post-PR #2666.",
           "reviewed_code_fingerprint": "cac363bf2729862da5d2262d7a0d2994892442d0514afbdef23f63e62e11c5d4",
-          "reviewed_diff_fingerprint": "712fb3fd74139c7dad6a7c13fd3ddd7ac9e7a75c3a585907de12caafcd5399cb",
+          "reviewed_diff_fingerprint": "2423e4e2e3ae119387138d7db86614ed9fa95b592d7e4179d7fcc6faf2c55d24",
           "spec_material_hash": "a366e52285f10e729442e6f44e8a33bd7e2852284031c5bb04aaf681b219934b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Confirmed OPERATIONS.md merges both PR #2666 measured tool lookup operations and [repo] backend = state / migrate / changelog_reader operations accurately.",
+          "reason": "Confirmed OPERATIONS.md remains current after regenerating docs/agent/config-schema.md post-PR #2666.",
           "reviewed_code_fingerprint": "cac363bf2729862da5d2262d7a0d2994892442d0514afbdef23f63e62e11c5d4",
-          "reviewed_diff_fingerprint": "712fb3fd74139c7dad6a7c13fd3ddd7ac9e7a75c3a585907de12caafcd5399cb",
+          "reviewed_diff_fingerprint": "2423e4e2e3ae119387138d7db86614ed9fa95b592d7e4179d7fcc6faf2c55d24",
           "spec_material_hash": "93659871ceea9eaf7ca4a86939102b8de8f527257abf71e5e42052d1ef45f7d9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Confirmed SECURITY.md merges both PR #2666 measured tool lookup boundaries and Plane 4 witnesses.db / broker / state / changelog_reader boundaries accurately.",
+          "reason": "Confirmed SECURITY.md remains current after regenerating docs/agent/config-schema.md post-PR #2666.",
           "reviewed_code_fingerprint": "cac363bf2729862da5d2262d7a0d2994892442d0514afbdef23f63e62e11c5d4",
-          "reviewed_diff_fingerprint": "712fb3fd74139c7dad6a7c13fd3ddd7ac9e7a75c3a585907de12caafcd5399cb",
+          "reviewed_diff_fingerprint": "2423e4e2e3ae119387138d7db86614ed9fa95b592d7e4179d7fcc6faf2c55d24",
           "spec_material_hash": "58e96eb9a188a13c0962732638f25e441e9b030b6df5d81718250e05d430fba3"
         }
       ],
@@ -1863,7 +1868,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797931137Z"
+      "updated_at": "1797932173Z"
     },
     "trajectory": {
       "active_boundaries": [
