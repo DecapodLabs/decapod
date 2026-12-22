@@ -1370,6 +1370,11 @@
       "id": "bind-spec-reviews-2654",
       "summary": "Bind canonical spec reviews and approve plan for #2653/#2654.",
       "input_digest": "sha256:0c8f2db1f434c4358baa858c1afce7b6d41bb7032cd5d011976dadbb3a060ec3"
+    },
+    {
+      "id": "job-build-decapod-managed-specs-OPERATIONS-md",
+      "summary": "Use job id 'build' in docs_sync.yml for dual-root custody parity in .decapod/managed/specs/OPERATIONS.md (#2653, #2654).",
+      "input_digest": "sha256:a899dd488d0e3e7eaaecedb584188bad11973d8ccf4dd1c43250113d342f6977"
     }
   ],
   "intents": {
