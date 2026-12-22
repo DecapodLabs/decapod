@@ -1629,6 +1629,11 @@
       "id": "chk-refresh-spec-architecture-01983",
       "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/ARCHITECTURE.md",
       "input_digest": "sha256:c1193b9c6d7ec609119112d212636cd822755f55c0ba77a6f937a0afd0a11bf7"
+    },
+    {
+      "id": "chk-refresh-spec-intent-01983",
+      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/INTENT.md",
+      "input_digest": "sha256:4e0f113f56c310fadd4177df8554df42c35a00cbfad817b132548aee2258a35c"
     }
   ],
   "intents": {
