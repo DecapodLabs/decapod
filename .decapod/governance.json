@@ -1295,6 +1295,11 @@
       "id": "cp-2671-authored-6",
       "summary": "test(custody): add integration tests for #2671 policy contradiction diagnostics",
       "input_digest": "sha256:db03b6840054662134a8cd4e8d1f8b758adea760268a4855e70f8282470cfbf3"
+    },
+    {
+      "id": "cp-2671-authored-7",
+      "summary": "docs(specs): document #2671 container custody policy contradiction detection in ARCHITECTURE.md",
+      "input_digest": "sha256:ab539a32358bb7b68a85bbf66475a1377b1b58e09d39cbc8dcaf1162859e5c05"
     }
   ],
   "intents": {
