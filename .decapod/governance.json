@@ -1504,6 +1504,11 @@
       "id": "chk-library-seam-state-arm",
       "summary": "Report 'state' backend label in LibraryProjectDiscovery when [repo].backend = 'state'.",
       "input_digest": "sha256:9e737db26ce480379bb0cd9abd72d891635694e922558c9ed68b91c58300341b"
+    },
+    {
+      "id": "chk-db-maintenance-state-arm",
+      "summary": "Handle BackendType::State exhaustively in db_maintenance capability reports and backend labels.",
+      "input_digest": "sha256:bee2ffc24b72c63043ebb9621f8bd5e990ac45340cb1ccebbb420e41bac4f092"
     }
   ],
   "intents": {
