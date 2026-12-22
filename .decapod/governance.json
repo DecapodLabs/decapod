@@ -1774,6 +1774,11 @@
       "id": "chk-merge-origin-master-pr2666",
       "summary": "Merge origin/master (a99d38b42, PR #2666 measured tool lookup) preserving all authored living specs and refreshed v0.198.3 projections",
       "input_digest": "sha256:3ae2a3bc58ede6ca4e5b6a703d0435b0a79dd7bd4db5320f8533338f6702f73b"
+    },
+    {
+      "id": "chk-bind-spec-reviews-post-pr2666",
+      "summary": "Re-bind all four canonical spec reviews after syncing origin/master (#2666)",
+      "input_digest": "sha256:337609945f58c7ba19ed324381e2e5fc0d7950044803a33e691a3b0dbd0d68d2"
     }
   ],
   "intents": {
@@ -1815,34 +1820,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md covers additive v0.x [repo] backend = state peer, zero-write read/init DbBroker with fail-closed compatibility guard, RwLock StoragePool, Plane 4 HostWitnessStore, memoria-core sidecar, streaming migrator, and embedded changelog_reader.",
-          "reviewed_code_fingerprint": "142f0e6d3d71704506590035ce5942192fdfa23e21bf856c9bb32b2440d9f30a",
-          "reviewed_diff_fingerprint": "c1c2b6453cfa033bae7ab02830aab8e3df5876a87d18cce62d6aa5d6f6b04435",
-          "spec_material_hash": "0a6246740e468f3fabca46205bcaea42648361d3a4ba20b45a330045d3d31495"
+          "reason": "Confirmed ARCHITECTURE.md merges both PR #2666 measured tool lookup and additive v0.x [repo] backend = state + changelog_reader accurately.",
+          "reviewed_code_fingerprint": "cac363bf2729862da5d2262d7a0d2994892442d0514afbdef23f63e62e11c5d4",
+          "reviewed_diff_fingerprint": "712fb3fd74139c7dad6a7c13fd3ddd7ac9e7a75c3a585907de12caafcd5399cb",
+          "spec_material_hash": "d7b5f20f13894295d7ff050038bec6d463bf89042cec4c837161e87a1b995608"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md covers [repo] backend = state CLI/config/BackendRoute::State contracts, decapod state commands, and decapod docs changelog --check-update + AGENTS.md changelog_reader entrypoint contract.",
-          "reviewed_code_fingerprint": "142f0e6d3d71704506590035ce5942192fdfa23e21bf856c9bb32b2440d9f30a",
-          "reviewed_diff_fingerprint": "c1c2b6453cfa033bae7ab02830aab8e3df5876a87d18cce62d6aa5d6f6b04435",
-          "spec_material_hash": "d6e53e28bcbccca48653408937044d795ad9cef9ea24621154673733db9c38cd"
+          "reason": "Confirmed INTERFACES.md merges both PR #2666 measured tool lookup and [repo] backend = state + decapod docs changelog contracts accurately.",
+          "reviewed_code_fingerprint": "cac363bf2729862da5d2262d7a0d2994892442d0514afbdef23f63e62e11c5d4",
+          "reviewed_diff_fingerprint": "712fb3fd74139c7dad6a7c13fd3ddd7ac9e7a75c3a585907de12caafcd5399cb",
+          "spec_material_hash": "a366e52285f10e729442e6f44e8a33bd7e2852284031c5bb04aaf681b219934b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md for decapod init --backend state, decapod state migrate/verify/rollback/status operations on real 838.49 MiB store, DECAPOD_AUDIT_READ_EVENTS opt-in, and decapod docs changelog --check-update startup flow.",
-          "reviewed_code_fingerprint": "142f0e6d3d71704506590035ce5942192fdfa23e21bf856c9bb32b2440d9f30a",
-          "reviewed_diff_fingerprint": "c1c2b6453cfa033bae7ab02830aab8e3df5876a87d18cce62d6aa5d6f6b04435",
-          "spec_material_hash": "71af642f76bc7ba8323c389da5f62f44a66d4f839233cdcf8bd1eee2818758dd"
+          "reason": "Confirmed OPERATIONS.md merges both PR #2666 measured tool lookup operations and [repo] backend = state / migrate / changelog_reader operations accurately.",
+          "reviewed_code_fingerprint": "cac363bf2729862da5d2262d7a0d2994892442d0514afbdef23f63e62e11c5d4",
+          "reviewed_diff_fingerprint": "712fb3fd74139c7dad6a7c13fd3ddd7ac9e7a75c3a585907de12caafcd5399cb",
+          "spec_material_hash": "93659871ceea9eaf7ca4a86939102b8de8f527257abf71e5e42052d1ef45f7d9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md for Plane 4 witnesses.db custody isolation, fail-closed is_schema_init storage compatibility guard, risk_zones sqlite_master check, state-backend cloud credential rejection, private-only sidecar provisioning, and inventoried changelog_reader crates.io egress.",
-          "reviewed_code_fingerprint": "142f0e6d3d71704506590035ce5942192fdfa23e21bf856c9bb32b2440d9f30a",
-          "reviewed_diff_fingerprint": "c1c2b6453cfa033bae7ab02830aab8e3df5876a87d18cce62d6aa5d6f6b04435",
-          "spec_material_hash": "94a7c64bf147737e0b9d40d51db95caac9e70a3bd6d5500c66e3932a2a4722b9"
+          "reason": "Confirmed SECURITY.md merges both PR #2666 measured tool lookup boundaries and Plane 4 witnesses.db / broker / state / changelog_reader boundaries accurately.",
+          "reviewed_code_fingerprint": "cac363bf2729862da5d2262d7a0d2994892442d0514afbdef23f63e62e11c5d4",
+          "reviewed_diff_fingerprint": "712fb3fd74139c7dad6a7c13fd3ddd7ac9e7a75c3a585907de12caafcd5399cb",
+          "spec_material_hash": "58e96eb9a188a13c0962732638f25e441e9b030b6df5d81718250e05d430fba3"
         }
       ],
       "state": "DRAFT",
@@ -1853,7 +1858,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797924724Z"
+      "updated_at": "1797931137Z"
     },
     "trajectory": {
       "active_boundaries": [
