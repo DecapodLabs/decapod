@@ -1499,6 +1499,11 @@
       "id": "chk-cloud-parity-state-arm",
       "summary": "Handle BackendType::State exhaustively in inspect_cloud_parity without altering local/cloud parity contracts.",
       "input_digest": "sha256:71b2deb985b6fd21413e8ee98334873703fb6b7e6f91ab2a7c11dedc60245e6a"
+    },
+    {
+      "id": "chk-library-seam-state-arm",
+      "summary": "Report 'state' backend label in LibraryProjectDiscovery when [repo].backend = 'state'.",
+      "input_digest": "sha256:9e737db26ce480379bb0cd9abd72d891635694e922558c9ed68b91c58300341b"
     }
   ],
   "intents": {
