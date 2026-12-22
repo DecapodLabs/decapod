@@ -1829,6 +1829,11 @@
       "id": "chk-refresh-dockerfile-01990",
       "summary": "Align .decapod/managed/Dockerfile.decapod pin to Decapod v0.199.0",
       "input_digest": "sha256:f36acfc574097cabb75f636766240e8f4692104fbb3574ea89cf52e855e42a04"
+    },
+    {
+      "id": "chk-config-reconcile-digest-01990",
+      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml after v0.199.0 release sync",
+      "input_digest": "sha256:d1857febe62cf04ce08a3befd6ad4510752ae4b83af6e60f4f1f31c12db29a08"
     }
   ],
   "intents": {
