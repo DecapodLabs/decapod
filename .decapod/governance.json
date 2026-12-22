@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "0373797c028350bafe7a51ff98a2c50c22f14db7",
+    "accepted_commit": "06c2889d6d691568abc0ebf15ecca1a89222415f",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1261,174 +1261,214 @@
     }
   },
   "change": {
-    "id": "change_01MACH619JTDRMDYK6NCB0FWKN",
-    "base_commit": "0373797c028350bafe7a51ff98a2c50c22f14db7",
+    "id": "change_01MADHJ0908G04VXT32WEF18MG",
+    "base_commit": "06c2889d6d691568abc0ebf15ecca1a89222415f",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2631-2579-2619": {
-      "statement": "Bounded revision-anchored obligation recovery (#2631) preserves exact open obligations across 3 compactions and cold replacement under a frozen 1400-byte cap (#2579), and read-only cross-repo/dual-SHA recovery (#2619) yields identical verified governance records with optional Memoria available, unavailable, or revoked.",
-      "falsifier": "Any lost obligation, false completion, stale permit, cursor/authority drift, private-note/denied-sibling leak, or worktree mutation in tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs.",
+    "claim_2653_2654_docs_readiness": {
+      "statement": "docs-build runs in active docs_sync.yml with measured custody, retired disabled docs.yml no longer blocks readiness, and unexpectedly disabled required workflows fail closed naming the affected workflow and state.",
+      "falsifier": "Any failure in automatic_tests, readiness_profile, source_ci_profile_policy, or integration_custody_policy.",
       "status": "supported",
       "proof_refs": [
-        "tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs"
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "ckpt-00-init",
-      "summary": "Initialized workbranch governance and approved plan for #2631/#2579/#2619.",
-      "input_digest": "sha256:e5bc263decd6ef9bd54ba595e7f7692b7243fa42d213aa124662d1c58cc60808"
+      "id": "code-github-workflows-docs_sync-yml",
+      "summary": "Apply #2653/#2654 update to .github/workflows/docs_sync.yml.",
+      "input_digest": "sha256:c0fc8f19ef331151c5ebdd74fb9223e5a3e3a178f1f0581686a82fd0b63235e1"
     },
     {
-      "id": "ckpt-file-1",
-      "summary": "feat(obligation_ledger): add bounded revision-anchored obligation recovery pagination and action-time authority admission (#2631)",
-      "input_digest": "sha256:dabdfe74097ac3dbfa5370cb89490128e8956ec39437a29d658ffaf0d7262247"
+      "id": "code-assets-tools-source_ci_profile-rs",
+      "summary": "Apply #2653/#2654 update to assets/tools/source_ci_profile.rs.",
+      "input_digest": "sha256:951fcf53dccfa7b675cae046dbf9f5c9ac818294e35f68630e4bf2ad80fd32c5"
     },
     {
-      "id": "ckpt-file-2",
-      "summary": "feat(retrieval_attribution): add #2579 context-pressure obligation-recovery parity & full token/page delivery accounting",
-      "input_digest": "sha256:170bc5370f1ed852d2415a8b8aa0c24d3371e9cd1e9988fbdc3ac9531f4cd036"
+      "id": "code-src-decapod-core-validation_runtime-snapshot-source_import-rs",
+      "summary": "Apply #2653/#2654 update to src/decapod/core/validation_runtime/snapshot/source_import.rs.",
+      "input_digest": "sha256:fd510988506b27f4e573501c0c2618b35ab148811e4ad0a29992b8ff1fc8793d"
     },
     {
-      "id": "ckpt-file-3",
-      "summary": "feat(cross_repo_recovery): add read-only multi-repo & historical-SHA recovery with optional Memoria advisory boundary (#2619)",
-      "input_digest": "sha256:12aca8debd948b2d1c4418612bb77b0c99dad3007396f8d0e4668c365a25b1e6"
+      "id": "code-src-decapod-core-readiness_profile-rs",
+      "summary": "Apply #2653/#2654 update to src/decapod/core/readiness_profile.rs.",
+      "input_digest": "sha256:a5e89a15f4dfda954f3bc5c4a1a1c28167310e049523d2896c0f4eb586bcafc5"
     },
     {
-      "id": "ckpt-file-4",
-      "summary": "feat(core): export cross_repo_recovery module (#2619)",
-      "input_digest": "sha256:e2f8c6af8615335a13eb11a5356a4e5df323f54f904ab8ce1d4159e52b57864d"
+      "id": "code-src-decapod-core-snapshot_provider-github_artifacts-rs",
+      "summary": "Apply #2653/#2654 update to src/decapod/core/snapshot_provider/github_artifacts.rs.",
+      "input_digest": "sha256:ca7f7538d2484cc3aa26ee3a05b6674157a7b851c659406b15d5d63be7ee3bdf"
     },
     {
-      "id": "ckpt-file-5",
-      "summary": "test(obligations): add full qualification suite for #2631, #2579, and #2619",
-      "input_digest": "sha256:40d2c290d4bf9015b26b4db3c4678cf29e6c7b91f310f1d5822796e9c2715d20"
+      "id": "code-src-decapod-core-validation_runtime-snapshot-automatic_tests-rs",
+      "summary": "Apply #2653/#2654 update to src/decapod/core/validation_runtime/snapshot/automatic_tests.rs.",
+      "input_digest": "sha256:6accaab3932cc7b4034ec27861fceadad18607d8abc48656fb61c5995246eb0c"
     },
     {
-      "id": "ckpt-file-6",
-      "summary": "docs(specs): update ARCHITECTURE.md for #2631, #2579, and #2619",
-      "input_digest": "sha256:e9cd25d8d085001d28da8f4188a5cbf0eb5109c9cade5321c48d13864523c6c8"
+      "id": "code-tests-source_ci_profile_policy-rs",
+      "summary": "Apply #2653/#2654 update to tests/source_ci_profile_policy.rs.",
+      "input_digest": "sha256:672c77341cefbd15b97148302d3bb94bf68a0d6d020f0bbebf264534cd230e22"
     },
     {
-      "id": "ckpt-file-7",
-      "summary": "docs(specs): update INTERFACES.md for #2631, #2579, and #2619",
-      "input_digest": "sha256:e572e453331af3c2cf5756c544a8d5ad06d047acaf4c7c1f11e039707922798d"
+      "id": "spec-decapod-managed-specs-ARCHITECTURE-md",
+      "summary": "Update authored spec prose in .decapod/managed/specs/ARCHITECTURE.md (#2653, #2654).",
+      "input_digest": "sha256:374e891cd736e2fceb81c6a852a6f3edfa762609e8717202f018ddceb9ad5e4b"
     },
     {
-      "id": "ckpt-specs-refresh",
-      "summary": "Refreshed generated spec attestations and manifest via specs.refresh.",
-      "input_digest": "sha256:3494f05db0a7fcc1530295ee099f914e1dc0164ffbf4379da506ae0ab832c6c8"
+      "id": "spec-decapod-managed-specs-OPERATIONS-md",
+      "summary": "Update authored spec prose in .decapod/managed/specs/OPERATIONS.md (#2653, #2654).",
+      "input_digest": "sha256:f8bd61a03c09d7c0d01a68bd8a44de41eb7afd3ed7963b00049aea39b8753cc1"
     },
     {
-      "id": "ckpt-final-2631",
-      "summary": "Bound spec reviews, trajectory evidence, and final checkpoint for #2631, #2579, and #2619.",
-      "input_digest": "sha256:993fa3869dc32f2ebdcd06a78c004eebe9f673d03f26c932fd43f17fdb0e1047"
+      "id": "proj-decapod-managed--manifest-json",
+      "summary": "Refresh projection in .decapod/managed/.manifest.json (#2653, #2654).",
+      "input_digest": "sha256:a1a293ba796b20244fad6c211b911864fd248e67c162d923cca1664f00a4a5bb"
     },
     {
-      "id": "ckpt-release-0198-projections",
-      "summary": "Refreshed .decapod/managed/Dockerfile.decapod and spec projections for Decapod 0.198.0.",
-      "input_digest": "sha256:86cf769d6594a93d6cb12b1bd12d5941fe2423a28ed2941f0a4f8627d53f51e8"
+      "id": "proj-decapod-managed-specs-ARCHITECTURE-md",
+      "summary": "Refresh projection in .decapod/managed/specs/ARCHITECTURE.md (#2653, #2654).",
+      "input_digest": "sha256:aec1d7ccbf322f31076af45e3bc1713e0f91beb0cac2dc02df67ce1d0752fac4"
     },
     {
-      "id": "ckpt-claims-2631",
-      "summary": "Recorded falsifiable claim for #2631, #2579, and #2619 in .decapod/governance.json.",
-      "input_digest": "sha256:86cf769d6594a93d6cb12b1bd12d5941fe2423a28ed2941f0a4f8627d53f51e8"
+      "id": "proj-decapod-managed-specs-INTENT-md",
+      "summary": "Refresh projection in .decapod/managed/specs/INTENT.md (#2653, #2654).",
+      "input_digest": "sha256:4304c5a69b23c7e345e2c48fd72845f2bb2a8ea3b26e23798b5edce270d87b72"
     },
     {
-      "id": "ckpt-claims-2631-v2",
-      "summary": "Recorded supported falsifiable claim for #2631, #2579, and #2619.",
-      "input_digest": "sha256:e9cafef2ec748290029e65d82c6f03cca630f8da929d0bb52d85bb917b5a7722"
+      "id": "proj-decapod-managed-specs-INTERFACES-md",
+      "summary": "Refresh projection in .decapod/managed/specs/INTERFACES.md (#2653, #2654).",
+      "input_digest": "sha256:24bdafa3e0e7c64500d4fd30621b4a1aafad4dc033574f37f0d27f95fb0ebd69"
     },
     {
-      "id": "ckpt-fmt-cross_repo_recovery-rs",
-      "summary": "Format src/decapod/core/cross_repo_recovery.rs with rustfmt.",
-      "input_digest": "sha256:52e8d362012dd51f995346617c91aee1b3470ec792160c0e053e83b6be07004d"
+      "id": "proj-decapod-managed-specs-OPERATIONS-md",
+      "summary": "Refresh projection in .decapod/managed/specs/OPERATIONS.md (#2653, #2654).",
+      "input_digest": "sha256:cfc816850d1473286372502418da16298dbb67840e2fc7cede14e606c904f7fc"
     },
     {
-      "id": "ckpt-fmt-obligation_ledger-rs",
-      "summary": "Format src/decapod/core/obligation_ledger.rs with rustfmt.",
-      "input_digest": "sha256:139e401006a91bf7e180f4ace9d3c25e7230f4d3e99b38ca6f430e42641b88fb"
+      "id": "proj-decapod-managed-specs-README-md",
+      "summary": "Refresh projection in .decapod/managed/specs/README.md (#2653, #2654).",
+      "input_digest": "sha256:08ff6cd1df1074383466fefe4d22e8ceec148283df25bc6fbb956bbe1c5819ae"
     },
     {
-      "id": "ckpt-fmt-obligations_compaction_and_cross_repo_2631_2579_2619-rs",
-      "summary": "Format tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs with rustfmt.",
-      "input_digest": "sha256:093e79c08e1de83a1d9b685c9fa382830cbb25162f2d7ac6ee8ac1d58fd3c6f6"
+      "id": "proj-decapod-managed-specs-SECURITY-md",
+      "summary": "Refresh projection in .decapod/managed/specs/SECURITY.md (#2653, #2654).",
+      "input_digest": "sha256:2932180a16dfc1bf4799f73557aeed28001173157ad1272fb219ccf4bad3f4e0"
     },
     {
-      "id": "ckpt-specs-post-fmt",
-      "summary": "Refreshed spec attestations after rustfmt.",
-      "input_digest": "sha256:af6c06c76456e570cee0ffce9caf5f96e79802df9e449cb8de5e0c736c2bbc71"
+      "id": "proj-decapod-managed-specs-SEMANTICS-md",
+      "summary": "Refresh projection in .decapod/managed/specs/SEMANTICS.md (#2653, #2654).",
+      "input_digest": "sha256:58ce2a07a3f9feab888e465c37f5e7cfe9171a5f12647e9b8398032d54507b28"
     },
     {
-      "id": "ckpt-final-rebind-2631",
-      "summary": "Re-bound canonical spec reviews against final formatted diff for #2631/#2579/#2619.",
-      "input_digest": "sha256:af16639a6ae86023f60adaf5faaae173172f140c1a4d903b0b2e4eab46b208fc"
+      "id": "proj-decapod-managed-specs-VALIDATION-md",
+      "summary": "Refresh projection in .decapod/managed/specs/VALIDATION.md (#2653, #2654).",
+      "input_digest": "sha256:0f1702477540f2c8c5548db8b342f29734e8d1ac342da9922f0be3e23ddc9dbe"
     },
     {
-      "id": "ckpt-merge-737606f",
-      "summary": "Merged origin/master (737606f29), reconciled governance, and preserved #2631/#2579/#2619 specs.",
-      "input_digest": "sha256:299f24b967fbdb881a0bef284e9c2c0e764b265bfbb88b67b7d839f88761041d"
+      "id": "bind-spec-reviews-2654",
+      "summary": "Bind canonical spec reviews and approve plan for #2653/#2654.",
+      "input_digest": "sha256:0c8f2db1f434c4358baa858c1afce7b6d41bb7032cd5d011976dadbb3a060ec3"
     },
     {
-      "id": "ckpt-specs-post-merge-737606f",
-      "summary": "Refreshed generated spec attestations after merging origin/master (737606f29).",
-      "input_digest": "sha256:af28c9b499ca6df3abe2b9f95eb7da3c3a7056cbb0efc7a1e91c9ec4c9503a99"
+      "id": "job-build-decapod-managed-specs-OPERATIONS-md",
+      "summary": "Use job id 'build' in docs_sync.yml for dual-root custody parity in .decapod/managed/specs/OPERATIONS.md (#2653, #2654).",
+      "input_digest": "sha256:a899dd488d0e3e7eaaecedb584188bad11973d8ccf4dd1c43250113d342f6977"
     },
     {
-      "id": "ckpt-final-rebind-737606f",
-      "summary": "Re-bound canonical spec reviews against merged origin/master (737606f29) for #2631/#2579/#2619.",
-      "input_digest": "sha256:77869cc18058e016a22071200c3d65dd60cbde771e764f6e7b66512ef174c0d9"
+      "id": "job-build-github-workflows-docs_sync-yml",
+      "summary": "Use job id 'build' in docs_sync.yml for dual-root custody parity in .github/workflows/docs_sync.yml (#2653, #2654).",
+      "input_digest": "sha256:a274db50f53664c97314a89507787bbdc94e6f6c9f80fac8a574d930be72b21c"
     },
     {
-      "id": "ckpt-merge-6eddac8c8",
-      "summary": "Merge origin/master (6eddac8c8, v0.198.1) and reconcile governance artifacts",
-      "input_digest": "sha256:7f55198aceecd5229c291cc536a1a236d29e435d922de1281ef5176f50416166"
+      "id": "job-build-assets-tools-source_ci_profile-rs",
+      "summary": "Use job id 'build' in docs_sync.yml for dual-root custody parity in assets/tools/source_ci_profile.rs (#2653, #2654).",
+      "input_digest": "sha256:66ed6c81591a992a8196a65f4fa81ab5be32852f27919e8393a1ae2208737cb3"
     },
     {
-      "id": "ckpt-specs-refresh-6eddac8c8",
-      "summary": "Refresh managed specs after merging origin/master 6eddac8c8",
-      "input_digest": "sha256:f1cf32953a1e7888ec66960d313d5c81357212815d0c45228280d490f391814f"
+      "id": "job-build-src-decapod-core-readiness_profile-rs",
+      "summary": "Use job id 'build' in docs_sync.yml for dual-root custody parity in src/decapod/core/readiness_profile.rs (#2653, #2654).",
+      "input_digest": "sha256:2ff2c09d6fb62ed89002f663357b8d52e093be3776820e2a53ede0ab77ceff8b"
     },
     {
-      "id": "ckpt-spec-review-6eddac8c8",
-      "summary": "Re-bind canonical spec reviews against synced candidate after origin/master 6eddac8c8",
-      "input_digest": "sha256:250d0c4c729087b551bbc43bf0c9ce02ae20fb6a99a7c55fd8eb43c27a86c6e0"
+      "id": "job-build-src-decapod-core-validation_runtime-snapshot-automatic_tests-rs",
+      "summary": "Use job id 'build' in docs_sync.yml for dual-root custody parity in src/decapod/core/validation_runtime/snapshot/automatic_tests.rs (#2653, #2654).",
+      "input_digest": "sha256:7e5f44e55ffaea7e3a0e371df75084234be540eed4297521cab080f93c6578b2"
     },
     {
-      "id": "ckpt-manifest-01981",
-      "summary": "Refresh .decapod/managed/.manifest.json to Decapod 0.198.1",
-      "input_digest": "sha256:c1e3aa90a4cd786250b0ccd8218f7bdc77716b3e20eda9dc35c90017ddaa8a87"
+      "id": "job-build-src-decapod-core-validation_runtime-snapshot-source_import-rs",
+      "summary": "Use job id 'build' in docs_sync.yml for dual-root custody parity in src/decapod/core/validation_runtime/snapshot/source_import.rs (#2653, #2654).",
+      "input_digest": "sha256:c778aee1e1fddbe6f38a6e30900e57bca5b37cedc301af12b1bbacfce5cd7eef"
     },
     {
-      "id": "ckpt-dockerfile-01981",
-      "summary": "Refresh .decapod/managed/Dockerfile.decapod to Decapod 0.198.1",
-      "input_digest": "sha256:2eabc348a8805617a46cd09e8b6157df2e38d5476b55eb91dcdc74504e013429"
+      "id": "job-build-tests-source_ci_profile_policy-rs",
+      "summary": "Use job id 'build' in docs_sync.yml for dual-root custody parity in tests/source_ci_profile_policy.rs (#2653, #2654).",
+      "input_digest": "sha256:9e5574c1bcdba586a052e19e1d657c53d4dda34d973ee7e515e120e8bcec4d06"
     },
     {
-      "id": "ckpt-spec-review-01981",
-      "summary": "Re-bind canonical spec reviews for Decapod 0.198.1 projections",
-      "input_digest": "sha256:d3da832ccae1d1ef34b6ea5c11af595c53b1f9c2b87a50eac04d6d6f1628d589"
+      "id": "v01982-decapod-managed--manifest-json",
+      "summary": "Refresh v0.198.2 projection in .decapod/managed/.manifest.json (#2653, #2654).",
+      "input_digest": "sha256:d9e6355151a4237c3a3f77a7976e4096f4c0bbdd6bde968401b2eb99088faa15"
     },
     {
-      "id": "ckpt-merge-daa9f2816",
-      "summary": "Merge origin/master (daa9f2816, PR #2634) and reconcile governance artifacts",
-      "input_digest": "sha256:92cc4b53dd457a58d6d313740f1f36d808a2e1255611bff42fddca66247a415b"
+      "id": "v01982-decapod-managed-specs-ARCHITECTURE-md",
+      "summary": "Refresh v0.198.2 projection in .decapod/managed/specs/ARCHITECTURE.md (#2653, #2654).",
+      "input_digest": "sha256:1b1d3cd8ed31fae90c08e01f9a7e34e00bddfc9035b1d109581f995e25d9f5d6"
     },
     {
-      "id": "ckpt-specs-refresh-daa9f2816",
-      "summary": "Refresh managed spec projections and manifest after merging origin/master daa9f2816",
-      "input_digest": "sha256:ecfd30175f9525b01d50600aba6deeb49a8890c2b62ad0bd6393c2f4f85effdb"
+      "id": "v01982-decapod-managed-specs-INTENT-md",
+      "summary": "Refresh v0.198.2 projection in .decapod/managed/specs/INTENT.md (#2653, #2654).",
+      "input_digest": "sha256:57747ec756b9c3d4533ad5bd272604231078aed47d47d51f018e8a3cc3996da2"
     },
     {
-      "id": "ckpt-spec-review-daa9f2816",
-      "summary": "Re-bind canonical spec reviews against synced candidate daa9f2816",
-      "input_digest": "sha256:2a79382d4bb641cff3076a3f4e5b4c8d10a5a443316d3f54eb58234c31b29fbb"
+      "id": "v01982-decapod-managed-specs-INTERFACES-md",
+      "summary": "Refresh v0.198.2 projection in .decapod/managed/specs/INTERFACES.md (#2653, #2654).",
+      "input_digest": "sha256:33ea04987b1c6f7b52efc91515b638fd6d3025b473d537a3524a138c890aeae3"
+    },
+    {
+      "id": "v01982-decapod-managed-specs-OPERATIONS-md",
+      "summary": "Refresh v0.198.2 projection in .decapod/managed/specs/OPERATIONS.md (#2653, #2654).",
+      "input_digest": "sha256:9faa44cf7d4b194c125a73e5a8c9d0cdeb904bd51c1b78934834d6c9757aa5cd"
+    },
+    {
+      "id": "v01982-decapod-managed-specs-README-md",
+      "summary": "Refresh v0.198.2 projection in .decapod/managed/specs/README.md (#2653, #2654).",
+      "input_digest": "sha256:7de20c74853dbafd9933ba25169c4e92ff4767785ac6c26bddcafcc8d987f2d7"
+    },
+    {
+      "id": "v01982-decapod-managed-specs-SECURITY-md",
+      "summary": "Refresh v0.198.2 projection in .decapod/managed/specs/SECURITY.md (#2653, #2654).",
+      "input_digest": "sha256:4e8cbe420ac213b875316273b1ccc87519ff8a51741931cd7effa7955ac25570"
+    },
+    {
+      "id": "v01982-decapod-managed-specs-SEMANTICS-md",
+      "summary": "Refresh v0.198.2 projection in .decapod/managed/specs/SEMANTICS.md (#2653, #2654).",
+      "input_digest": "sha256:e39eb1c79e58833777b0ffa6438edbed4b8a929186630d4eba584934ecd827bd"
+    },
+    {
+      "id": "v01982-decapod-managed-specs-VALIDATION-md",
+      "summary": "Refresh v0.198.2 projection in .decapod/managed/specs/VALIDATION.md (#2653, #2654).",
+      "input_digest": "sha256:3acdecdcc37f0105fc7f5657b807e93c45e02218e9747c1cd6691103e33b2f92"
+    },
+    {
+      "id": "bind-spec-reviews-v01982",
+      "summary": "Re-bind canonical spec reviews after v0.198.2 projection refresh (#2653, #2654).",
+      "input_digest": "sha256:071f343163724edcd47983cada77123a8c34cd56ec003f54dc059f3a71732d57"
+    },
+    {
+      "id": "df01982-decapod-managed-Dockerfile-decapod",
+      "summary": "Align .decapod/managed/Dockerfile.decapod to Decapod v0.198.2 (#2653, #2654).",
+      "input_digest": "sha256:783666ba155f7081967b6b264b0de1501ea7732d41fce13d80bbe5054ee783a0"
+    },
+    {
+      "id": "bind-spec-reviews-df01982",
+      "summary": "Re-bind canonical spec reviews after v0.198.2 Dockerfile.decapod alignment.",
+      "input_digest": "sha256:b448abb26dfc70a1d343111311a80dfdfa261b0b055c2b47b6866afd2b22f72e"
     }
   ],
   "intents": {
-    "intent:change_01MACH619JTDRMDYK6NCB0FWKN": {
+    "intent:change_01MADHJ0908G04VXT32WEF18MG": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1438,14 +1478,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MACH619JTDRMDYK6NCB0FWKN",
+      "id": "intent:change_01MADHJ0908G04VXT32WEF18MG",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement Decapod P0 #2631 (obligation preservation across compaction/replacement), #2579 (minimal bootstrap context-pressure qualification), and #2619 (cross-repo/historical-SHA recovery with optional Memoria fixtures)",
-      "refined_intent": "Implement Decapod P0 #2631 (obligation preservation across compaction/replacement), #2579 (minimal bootstrap context-pressure qualification), and #2619 (cross-repo/historical-SHA recovery with optional Memoria fixtures)",
+      "raw_intent": "Decouple mandatory docs-build evidence from retired docs.yml and name inactive workflows (#2653, #2654)",
+      "refined_intent": "Decouple mandatory docs-build evidence from retired docs.yml and name inactive workflows (#2653, #2654)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1458,159 +1498,99 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement Decapod P0 #2631 (obligation preservation across compaction/replacement), #2579 (minimal bootstrap context-pressure qualification), and #2619 (cross-repo/historical-SHA recovery with optional Memoria fixtures)",
+      "intent": "Move candidate docs-build verification with measured custody into active docs_sync.yml, keep decapodlabs.github.io as unified portal publisher, name affected inactive workflows in diagnostics, and add regression coverage.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "cargo test --lib automatic_tests && cargo test --lib readiness_profile && cargo test --test source_ci_profile_policy --test integration_custody_policy"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2631 read-only obligation recovery, #2579 context-pressure attribution, and #2619 cross-repo recovery architecture.",
-          "reviewed_code_fingerprint": "ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4",
-          "reviewed_diff_fingerprint": "906f8bbd1bfa9b8a91a1066d42fc8cd3bdd06cec5f425ae78472d76d1ef8c991",
-          "spec_material_hash": "639ae8cd07470704c3213abec04c681b9d37b4722660dbc99b49b3c50bc56159"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2631, #2579, and #2619 Rust APIs, schema decapod.obligation-recovery.v1, and advisory boundaries.",
-          "reviewed_code_fingerprint": "ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4",
-          "reviewed_diff_fingerprint": "906f8bbd1bfa9b8a91a1066d42fc8cd3bdd06cec5f425ae78472d76d1ef8c991",
-          "spec_material_hash": "b0e04eda7a08fe454d2f092e140cf983f619ca12f6061a2cb52b713cb5fc51bf"
+          "reason": "Aligned v0.198.2 Dockerfile.decapod and projections (#2653, #2654).",
+          "reviewed_code_fingerprint": "339e4b20a86fa9881ca7c65a27941b4f9f0432bfa6bca2bc892260b37b971eaf",
+          "reviewed_diff_fingerprint": "364522172e61a29fed99d4c757ac8c05bc4c01d043debec8021e6a3b26d0bdcc",
+          "spec_material_hash": "2ec32918851a7795201a1dfae51ba5474b8b3a46d14eaab52e3376ddc3e898d9"
         },
         {
           "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "v0.198.2 projection alignment only.",
+          "reviewed_code_fingerprint": "339e4b20a86fa9881ca7c65a27941b4f9f0432bfa6bca2bc892260b37b971eaf",
+          "reviewed_diff_fingerprint": "364522172e61a29fed99d4c757ac8c05bc4c01d043debec8021e6a3b26d0bdcc",
+          "spec_material_hash": "b0e04eda7a08fe454d2f092e140cf983f619ca12f6061a2cb52b713cb5fc51bf"
+        },
+        {
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational daemon, runtime deployment, or CLI lifecycle changes; all new recovery interfaces are read-only library surfaces.",
-          "reviewed_code_fingerprint": "ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4",
-          "reviewed_diff_fingerprint": "906f8bbd1bfa9b8a91a1066d42fc8cd3bdd06cec5f425ae78472d76d1ef8c991",
-          "spec_material_hash": "ed942b748823a19bd9eaf50c1839284265dcc90ad116f6ba0aa4b93802ef50e2"
+          "reason": "Aligned v0.198.2 Dockerfile.decapod and projections (#2653, #2654).",
+          "reviewed_code_fingerprint": "339e4b20a86fa9881ca7c65a27941b4f9f0432bfa6bca2bc892260b37b971eaf",
+          "reviewed_diff_fingerprint": "364522172e61a29fed99d4c757ac8c05bc4c01d043debec8021e6a3b26d0bdcc",
+          "spec_material_hash": "6b68e7aa4e06392950264356a7562deadb82fa5932c82575fc958342bdb758cb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Existing fail-closed authority, workspace isolation, and read-only governance invariants are preserved and reinforced without relaxing security policy.",
-          "reviewed_code_fingerprint": "ec8b886f3b09d9d8951ae023f71fb5332b90cb8f66132e4b5408dccc215643a4",
-          "reviewed_diff_fingerprint": "906f8bbd1bfa9b8a91a1066d42fc8cd3bdd06cec5f425ae78472d76d1ef8c991",
+          "reason": "v0.198.2 projection alignment only.",
+          "reviewed_code_fingerprint": "339e4b20a86fa9881ca7c65a27941b4f9f0432bfa6bca2bc892260b37b971eaf",
+          "reviewed_diff_fingerprint": "364522172e61a29fed99d4c757ac8c05bc4c01d043debec8021e6a3b26d0bdcc",
           "spec_material_hash": "b91c6df7570f507315c49fb52d52ebf2cdda7d869b64f70c65822283acda094e"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Implement Decapod P0 #2631 (obligation preservation across compaction/replacement), #2579 (minimal bootstrap context-pressure qualification), and #2619 (cross-repo/historical-SHA recovery with optional Memoria fixtures)",
+      "title": "Decouple mandatory docs-build evidence from retired docs.yml and name inactive workflows (#2653, #2654)",
       "todo_ids": [
-        "feat_01macewye1mhc327"
+        "docs_01madh5c156nvfqk"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797880823Z"
+      "updated_at": "1797904569Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:48d69d934ce7197a0421b0d195b8ad5a5f238bab9b6bd8c1b6bb13007878a845",
-      "checks": [
-        {
-          "name": "obligation_ledger_tests",
-          "status": "passed"
-        },
-        {
-          "name": "obligations_compaction_and_cross_repo_2631_2579_2619",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:d08f594bc8787ad7ad048e51e7c6f1f1a6b6b9b14e59977bdd21b098428adbf1",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MACH619JTDRMDYK6NCB0FWKN",
+            "intent_id": "intent:change_01MADHJ0908G04VXT32WEF18MG",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MACH619JTDRMDYK6NCB0FWKN",
+            "intent_id": "intent:change_01MADHJ0908G04VXT32WEF18MG",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MACH61EKM4F9P6T0W18P4KWG",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MACH619JTDRMDYK6NCB0FWKN",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MACH61EKM4F9P6T0W18P4KWG": {
-            "evidence_only": true,
-            "id": "branch_01MACH61EKM4F9P6T0W18P4KWG",
-            "intent_id": "intent:change_01MACH619JTDRMDYK6NCB0FWKN",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/core/obligation_ledger.rs",
-                  "src/decapod/core/retrieval_attribution.rs",
-                  "src/decapod/core/inquisition/handoff.rs",
-                  "src/decapod/core/obligation_ledger.rs",
-                  "src/decapod/core/retrieval_attribution.rs",
-                  "src/decapod/core/cross_repo_recovery.rs",
-                  "src/decapod/core/mod.rs",
-                  "tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs",
-                  "cargo test --locked passed all 22 obligation_ledger_tests and #2631/#2579/#2619 qualification tests"
-                ],
-                "proof_refs": [
-                  "obligation_ledger_tests",
-                  "obligations_compaction_and_cross_repo_2631_2579_2619"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "cargo test --locked passed all 22 obligation_ledger_tests and #2631/#2579/#2619 qualification tests"
-      ],
-      "inspected_files": [
-        "src/decapod/core/inquisition/handoff.rs",
-        "src/decapod/core/obligation_ledger.rs",
-        "src/decapod/core/retrieval_attribution.rs"
-      ],
-      "intent_id": "intent:change_01MACH619JTDRMDYK6NCB0FWKN",
-      "modified_files": [
-        "src/decapod/core/cross_repo_recovery.rs",
-        "src/decapod/core/mod.rs",
-        "src/decapod/core/obligation_ledger.rs",
-        "src/decapod/core/retrieval_attribution.rs",
-        "tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs"
-      ],
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MADHJ0908G04VXT32WEF18MG",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MACH61EKM4F9P6T0W18P4KWG",
+      "run_id": "branch_01MADHJ0E6K7607EQ89GCF0KVR",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01macewye1mhc327",
+      "task_id": "docs_01madh5c156nvfqk",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

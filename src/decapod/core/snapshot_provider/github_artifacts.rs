@@ -903,18 +903,29 @@ pub fn discover_workflow_status(
         &format!("{}/actions/workflows/{filename}", repo.api()),
         budget,
     )?;
-    ensure(
-        workflow.id > 0
-            && workflow.path == workflow_path
-            && workflow.state == "active"
-            && workflow.url
-                == format!(
-                    "https://api.github.com/{}/actions/workflows/{}",
-                    repo.api(),
-                    workflow.id
-                ),
-        "workflow filename resolution mismatch/inactive",
-    )?;
+    if workflow.state != "active" {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!(
+                "required workflow '{workflow_path}' is inactive (state={}, id={})",
+                workflow.state, workflow.id
+            ),
+        ));
+    }
+    let expected_url = format!(
+        "https://api.github.com/{}/actions/workflows/{}",
+        repo.api(),
+        workflow.id
+    );
+    if workflow.id == 0 || workflow.path != workflow_path || workflow.url != expected_url {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!(
+                "workflow filename resolution mismatch for '{workflow_path}' (resolved_path={}, id={})",
+                workflow.path, workflow.id
+            ),
+        ));
+    }
     let branch = snapshot
         .request()
         .transport_ref()
