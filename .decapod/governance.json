@@ -1399,6 +1399,11 @@
       "id": "ckpt-17-INTERFACES-md",
       "summary": "docs(specs): document v1/ecdysis <repo>.decapod state and CLI contracts in INTERFACES.md",
       "input_digest": "sha256:301c6dd0afd20b19922ac96956a5b917c1a220818284878fceb262d8e84ea8e6"
+    },
+    {
+      "id": "ckpt-18-specs-refresh-and-reviews",
+      "summary": "Refresh managed spec projections under Decapod 0.198.2 and bind spec reviews for ARCHITECTURE.md and INTERFACES.md.",
+      "input_digest": "sha256:d0a3d2d155cd67b9bd8c30a9f96ef665065c479cde431812de4a8d9b5c3543b8"
     }
   ],
   "sections": {
@@ -1413,6 +1418,24 @@
       "phases": [],
       "proof_hooks": [],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented four-plane <repo>.decapod sidecar, zero-write DbBroker, RwLock StoragePool, Plane 4 HostWitnessStore, and pre-v1 streaming migrator.",
+          "reviewed_code_fingerprint": "51a4e0f038abd8da274b3c369b8d48e984f8494ca0ef7e22c3f70fcc195f4726",
+          "reviewed_diff_fingerprint": "4ba3342f5bb327ccaaefccbd1b3ead1b3d4b2245575fd6f8644c077c6e6a7c4b",
+          "spec_material_hash": "0c230f8e1947023074691cabd60d91514ad7d783c0674e5c1581e863902ca5aa"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented [state] config, decapod state CLI, SidecarStateRepo, StateMigrator, HostWitnessStore, and broker telemetry APIs.",
+          "reviewed_code_fingerprint": "51a4e0f038abd8da274b3c369b8d48e984f8494ca0ef7e22c3f70fcc195f4726",
+          "reviewed_diff_fingerprint": "4ba3342f5bb327ccaaefccbd1b3ead1b3d4b2245575fd6f8644c077c6e6a7c4b",
+          "spec_material_hash": "19740d2ea5610f638e48dabe7feaae69f3a00b32b8f4236973fd4f568464e7e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "v1/ecdysis: <repo>.decapod sidecar engine, zero-read-write DbBroker, Plane 4 WitnessStore, pre-v1 migrator & empirical evaluation",
@@ -1421,7 +1444,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797909594Z"
+      "updated_at": "1797909745Z"
     }
   },
   "legacy_digests": {
