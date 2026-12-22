@@ -1286,6 +1286,11 @@
       "id": "review-link-helpers",
       "summary": "Bind interface, architecture and security reviews to the committed implementation",
       "input_digest": "sha256:e4d85a478cfc96644bb13b2ad6d073178b9c2f53385f7e42784d85e6fd0d9dbc"
+    },
+    {
+      "id": "reconcile-sidecar",
+      "summary": "Preserve accepted #2665 sidecar and cargo helper scope",
+      "input_digest": "sha256:5545351bf0ba8f958e019e576663aa06ae7478ab8ce5e8e5b8ede0f819eac1a6"
     }
   ],
   "intents": {
