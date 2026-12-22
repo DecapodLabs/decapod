@@ -464,6 +464,9 @@ pub fn migrate_sqlite_to_sidecar(
     write_json_atomic(&receipt_path, &receipt)?;
     let _ = fs::remove_file(&checkpoint_path);
 
+    // Switch `[repo].backend` in `.decapod/config.toml` to `"state"` when config exists.
+    set_project_config_repo_backend(project_root, crate::cli::BackendType::State)?;
+
     Ok(receipt)
 }
 
@@ -636,6 +639,9 @@ pub fn rollback_migration(project_root: &Path) -> Result<MigrationRollbackReport
     }
     let restored_sha = sha256_file_streaming(live_db)?;
 
+    // Restore `[repo].backend` in `.decapod/config.toml` back to `"local"` when config exists.
+    set_project_config_repo_backend(project_root, crate::cli::BackendType::Local)?;
+
     // Inspect preserved sidecar repo non-destructively.
     let (active_tasks, writer_refs) = if let Ok(sidecar) =
         SidecarStateRepo::open(&receipt.target_state_repo).map(SidecarStateRepo::local_only)
@@ -656,6 +662,31 @@ pub fn rollback_migration(project_root: &Path) -> Result<MigrationRollbackReport
         post_migration_sidecar_active_tasks: active_tasks,
         post_migration_sidecar_writer_refs: writer_refs,
     })
+}
+
+/// Atomically update `[repo].backend` inside `.decapod/config.toml` when present,
+/// preserving every other project configuration field intact.
+fn set_project_config_repo_backend(
+    project_root: &Path,
+    backend: crate::cli::BackendType,
+) -> Result<(), DecapodError> {
+    let config_path = project_root.join(".decapod").join("config.toml");
+    if !config_path.exists() {
+        return Ok(());
+    }
+    let mut cfg = crate::cli::DecapodProjectConfig::load(project_root)?;
+    cfg.repo.set_backend(backend);
+    let rendered = toml::to_string_pretty(&cfg)
+        .map_err(|e| DecapodError::ValidationError(format!("serialize config.toml: {e}")))?;
+    let tmp = config_path.with_extension("toml.tmp");
+    {
+        let mut f = File::create(&tmp).map_err(DecapodError::IoError)?;
+        f.write_all(rendered.as_bytes())
+            .map_err(DecapodError::IoError)?;
+        f.sync_all().map_err(DecapodError::IoError)?;
+    }
+    fs::rename(&tmp, &config_path).map_err(DecapodError::IoError)?;
+    Ok(())
 }
 
 /// Load a previously written `migration_receipt.json` from `<project>/.decapod/data/`.

@@ -1489,6 +1489,11 @@
       "id": "chk-state-backend-repo-mapping",
       "summary": "Add StateBackendKind serde aliases and bidirectional mapping to canonical [repo].backend (local | darkmatter | state).",
       "input_digest": "sha256:bce2ac40509e7162a862dea88385220d0e8645e7b31e4ab8d9d3b35622010cc1"
+    },
+    {
+      "id": "chk-migrate-config-backend-cutover",
+      "summary": "Atomically update [repo].backend to 'state' on verified migration cutover and restore 'local' on verified rollback.",
+      "input_digest": "sha256:6ee73b915046c6aa47cb432957ac4b02b22b168c2c94f811db097fa159318f70"
     }
   ],
   "intents": {
