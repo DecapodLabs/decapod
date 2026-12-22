@@ -1327,6 +1327,11 @@
       "id": "committed-2663",
       "summary": "Bind all four spec reviews to committed post-merge material",
       "input_digest": "sha256:4dd6efd06627a530f55261ddccb14b2270e04ca2e122b9de41ecf25657e8946c"
+    },
+    {
+      "id": "merge-v1983",
+      "summary": "Bind measured lookup to the released 0.198.3 source contract",
+      "input_digest": "sha256:7ed27f95a541d204c8c3621aef2ed7f6828fd12eb61acf51abe227c64b0dbef6"
     }
   ],
   "intents": {
@@ -1371,32 +1376,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The repository host resolves installed tools and inspects each declared directory within its existing entry budget. For mixed Unix installations it seals the measured names and canonical targets into the invocation. The native runner materializes links inside owned scratch and checks their membership before and after the process.",
-          "reviewed_code_fingerprint": "eb8437e8fd2e9f4b925e960d8b6e2cf9b34b40dd5d52f0e5e78de8f9288ca05b",
-          "reviewed_diff_fingerprint": "6113e1e30bc1b54c4b0384983c9e1d00836879569c729b1fb532992990726b6c",
+          "reviewed_code_fingerprint": "433a20c35614c83ff31e7c817f2f65a5a3af74e10a295f8b5f5538a93aee5a69",
+          "reviewed_diff_fingerprint": "7cdec9183b982a71a7bfa0717bb01d338c4c46a33001a8fc61f018231adddc9b",
           "spec_material_hash": "b42f5be36a521656ffc6c416c581806ca2f6c89cf4eeef89c3d5f9fe815ef7f9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "RepositoryExecution keeps the existing PATH syntax. Value::MeasuredPath binds canonical directories and a sorted name-to-target map to the invocation digest. The child receives the per-check directory. Pure measured directories retain literal PATH behavior.",
-          "reviewed_code_fingerprint": "eb8437e8fd2e9f4b925e960d8b6e2cf9b34b40dd5d52f0e5e78de8f9288ca05b",
-          "reviewed_diff_fingerprint": "6113e1e30bc1b54c4b0384983c9e1d00836879569c729b1fb532992990726b6c",
+          "reviewed_code_fingerprint": "433a20c35614c83ff31e7c817f2f65a5a3af74e10a295f8b5f5538a93aee5a69",
+          "reviewed_diff_fingerprint": "7cdec9183b982a71a7bfa0717bb01d338c4c46a33001a8fc61f018231adddc9b",
           "spec_material_hash": "4218717c2ee8e14ace2545b63b1a05a6007d32cc52f6f648678cc8d732cd18ce"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Declare the executable and every required helper in the accepted platform contract. A shared search path can include a missing foreign platform program directory. Missing selected tools, other missing directories and broken links remain errors. Owned links expire with the proof scratch directory.",
-          "reviewed_code_fingerprint": "eb8437e8fd2e9f4b925e960d8b6e2cf9b34b40dd5d52f0e5e78de8f9288ca05b",
-          "reviewed_diff_fingerprint": "6113e1e30bc1b54c4b0384983c9e1d00836879569c729b1fb532992990726b6c",
+          "reviewed_code_fingerprint": "433a20c35614c83ff31e7c817f2f65a5a3af74e10a295f8b5f5538a93aee5a69",
+          "reviewed_diff_fingerprint": "7cdec9183b982a71a7bfa0717bb01d338c4c46a33001a8fc61f018231adddc9b",
           "spec_material_hash": "657a874da4517d29e87631f810298f859559b573f509bbdb923462bdf080cfe9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Reject conflicting shadows of measured names in either order. Recheck the source mapping and declared symlinks, measure tool bytes and reject persistent changes to scratch links. This limits ordinary PATH lookup only. It grants no sandbox guarantee, new tool authority or permission to edit owner guidance.",
-          "reviewed_code_fingerprint": "eb8437e8fd2e9f4b925e960d8b6e2cf9b34b40dd5d52f0e5e78de8f9288ca05b",
-          "reviewed_diff_fingerprint": "6113e1e30bc1b54c4b0384983c9e1d00836879569c729b1fb532992990726b6c",
+          "reviewed_code_fingerprint": "433a20c35614c83ff31e7c817f2f65a5a3af74e10a295f8b5f5538a93aee5a69",
+          "reviewed_diff_fingerprint": "7cdec9183b982a71a7bfa0717bb01d338c4c46a33001a8fc61f018231adddc9b",
           "spec_material_hash": "529da52be982a8cc1cdc916b996e90bd0566e22dc9fcaa2c0e3536b59066ed48"
         }
       ],
@@ -1408,13 +1413,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797917022Z"
+      "updated_at": "1797924545Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:3458b0e664af6297851c37c49976e7950b3355bbbed5b77ae43548b952385068",
+      "artifact_hash": "sha256:768b523b9912187e640c308447191a6230c2ae815a1f58c7cd791193ec0f8431",
       "checks": [
         {
           "name": "github_workflow_discovery",
@@ -1552,10 +1557,17 @@
             "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
             "kind": "trajectory_step_recorded",
             "sequence": 14
+          },
+          {
+            "detail": "trajectory:branch_01MAD6MP3JHE9RVT0QK52SGHJG",
+            "event_id": "event:15",
+            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
+            "kind": "trajectory_step_recorded",
+            "sequence": 15
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 14,
+        "next_sequence": 15,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAD6MP3JHE9RVT0QK52SGHJG": {
@@ -1757,6 +1769,22 @@
                 ],
                 "sequence": 14,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "git diff --check",
+                "custody_event_id": "event:15",
+                "observations": [
+                  "Integrated release #2664 at 52be33146. Session updater acquired the released 0.198.3 controller from crates.io in an isolated prefix. Archive checksum and release tag source revision verified. Regenerated managed projections."
+                ],
+                "proof_refs": [
+                  "whitespace"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 15,
+                "validation_findings": []
               }
             ]
           }
@@ -1778,6 +1806,7 @@
         "CI job 157386024917 observed different merge-base diff identity after #2663 with matching code and spec hashes. Re-reviewed all four specs against committed merge a77153286 and accepted 9d3003d3b.",
         "CI run 50899913152 rejected stale merge base following #2644. Integrated accepted master 3a06d58c4, retained both semantic changes and refreshed specs. No execution evidence reused.",
         "CI run 50911034173 passed on aa4d880fd. Full validation blocked on disabled docs.yml. Integrated release #2640 at 06c2889d6 and refreshed specs. Fresh proof required.",
+        "Integrated release #2664 at 52be33146. Session updater acquired the released 0.198.3 controller from crates.io in an isolated prefix. Archive checksum and release tag source revision verified. Regenerated managed projections.",
         "Memoria proof selection rejected unrelated clippy-driver in a shared Homebrew installation. Added mixed directory, shadow, alias drift and child execution regressions for #2645. Full checks pending governed validation.",
         "Provider discovery for 588d4da27 reported workflow filename resolution mismatch/inactive. Required docs.yml was disabled manually between pushes. Added a regression for successful child removal of a measured link and clarified the protected directive boundary.",
         "Rust library job 157138880276 rejected the test closure with E0502. Specify the borrowed RepositoryExecution argument so consecutive searches have independent lifetimes.",
