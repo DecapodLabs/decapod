@@ -1564,6 +1564,11 @@
       "id": "chk-merge-origin-master-2663",
       "summary": "Merge origin/master (PR #2663 docs_sync.yml readiness fix) cleanly while preserving active governance journal and living spec prose.",
       "input_digest": "sha256:126abef8f1b868639e2b62263ece451e17d60da8e55c5464d77c2da71a53487d"
+    },
+    {
+      "id": "chk-docs-command-contracts-state-changelog",
+      "summary": "Regenerate docs/agent/command-contracts.md via decapod docs build for decapod state and decapod docs changelog.",
+      "input_digest": "sha256:490f218c539bc2d91322cc92beaaeb725257c061b0407d4565c45f16446c95ad"
     }
   ],
   "intents": {
