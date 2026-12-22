@@ -1669,6 +1669,11 @@
       "id": "chk-refresh-manifest-01983",
       "summary": "Refresh .decapod/managed/.manifest.json for v0.198.3 entrypoints, Dockerfile, and living specs",
       "input_digest": "sha256:119b712152f0e8de13408da4aaaac99aae975ac0a9338c38876666a17cb3c992"
+    },
+    {
+      "id": "chk-bind-spec-reviews-01983",
+      "summary": "Re-bind canonical ARCHITECTURE/INTERFACES spec reviews, converged v0.x plan, and trajectory evidence after v0.198.3 alignment",
+      "input_digest": "sha256:6219168d817e7cb18e417c9efb7a977f7d6152e5118e932ad77df371c5c30d81"
     }
   ],
   "intents": {
@@ -1702,7 +1707,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Build Decapod v1.0.0 (<repo>.decapod sidecar state/knowledge/orchestration + pristine pre-v1 decapod.db migration + Phase 2 SQLite bloat fix + empirical evaluation) on v1/ecdysis without breaking 0.x master",
+      "intent": "Ship additive non-breaking [repo] backend = state (<repo>.decapod sidecar powered by memoria-core v0.2.0 + Plane 4 witnesses.db + zero-write read/init DbBroker + streaming pre-v1 migrator) and embedded binary changelog_reader with crates.io update awareness directly into master as a normal v0.x feature while preserving local and darkmatter backends and holding any v1.0.0 tag",
       "phases": [],
       "proof_hooks": [],
       "schema_version": "1.1.0",
@@ -1710,36 +1715,44 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md covers four-plane <repo>.decapod sidecar, zero-write DbBroker, RwLock StoragePool, Plane 4 HostWitnessStore, and streaming pre-v1 migrator.",
-          "reviewed_code_fingerprint": "291d24467555acba685cc16ff763a64bdde9b1d48cee98be189fc175dac2254b",
-          "reviewed_diff_fingerprint": "1a71a62d66b586cc071fc3e1a23d87b4bfd4f54921f2f7407c5ccb57d4ce881a",
-          "spec_material_hash": "0c230f8e1947023074691cabd60d91514ad7d783c0674e5c1581e863902ca5aa"
+          "reason": "Updated ARCHITECTURE.md for four-plane [repo] backend = state peer, zero-write read/init DbBroker, RwLock StoragePool, Plane 4 HostWitnessStore, memoria-core sidecar, streaming migrator, and embedded changelog_reader.",
+          "reviewed_code_fingerprint": "f1d3d847464da90ad95456456c2949da057440954073f238dd540a0379a1033e",
+          "reviewed_diff_fingerprint": "b4b7d681aac80fc8b333163d2391a25d519cb366a81728bf2cb69b1f171f14d6",
+          "spec_material_hash": "0a6246740e468f3fabca46205bcaea42648361d3a4ba20b45a330045d3d31495"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md covers [state] config, decapod state CLI, SidecarStateRepo, StateMigrator, HostWitnessStore, and broker telemetry APIs.",
-          "reviewed_code_fingerprint": "291d24467555acba685cc16ff763a64bdde9b1d48cee98be189fc175dac2254b",
-          "reviewed_diff_fingerprint": "1a71a62d66b586cc071fc3e1a23d87b4bfd4f54921f2f7407c5ccb57d4ce881a",
-          "spec_material_hash": "19740d2ea5610f638e48dabe7feaae69f3a00b32b8f4236973fd4f568464e7e6"
+          "reason": "Updated INTERFACES.md for [repo] backend = state CLI/config/BackendRoute::State contracts, decapod state commands, and decapod docs changelog --check-update + AGENTS.md changelog_reader entrypoint contract.",
+          "reviewed_code_fingerprint": "f1d3d847464da90ad95456456c2949da057440954073f238dd540a0379a1033e",
+          "reviewed_diff_fingerprint": "b4b7d681aac80fc8b333163d2391a25d519cb366a81728bf2cb69b1f171f14d6",
+          "spec_material_hash": "d6e53e28bcbccca48653408937044d795ad9cef9ea24621154673733db9c38cd"
         }
       ],
-      "state": "APPROVED",
+      "state": "DRAFT",
       "stop_conditions": [],
-      "title": "v1/ecdysis: <repo>.decapod sidecar engine, zero-read-write DbBroker, Plane 4 WitnessStore, pre-v1 migrator & empirical evaluation",
+      "title": "v0.x [repo] backend = state (<repo>.decapod sidecar, broker bloat fix, Plane 4 WitnessStore, streaming migrator) & embedded changelog_reader",
       "todo_ids": [
         "data_01madqz4dabckpfd"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797909886Z"
+      "updated_at": "1797921926Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Keep master untouched for 0.x customers; preserve Plane 1 project .decapod/ signing/specs; enforce AdvisoryMemory vs ControlPlane authority wall; one authored file per commit"
       ],
-      "artifact_hash": "sha256:fafb215c3f5fdf912f326636cdeac5d29f0d5dd5f882d9ad18786dd4092e2ed5",
+      "artifact_hash": "sha256:cc9e96bdf4a6fac0c5760c7953d6871b14e26d158eddbe62abb18f6a628dbaf0",
       "checks": [
+        {
+          "name": "bazel_build_script_and_cargo_inputs_policy",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_clippy_1_96_1",
+          "status": "passed"
+        },
         {
           "name": "cargo_fmt_check",
           "status": "passed"
@@ -1753,7 +1766,23 @@
           "status": "passed"
         },
         {
+          "name": "docs_build_zero_drift",
+          "status": "passed"
+        },
+        {
+          "name": "ecdysis_empirical_eval_8_of_8_and_4x_100agent_soak",
+          "status": "passed"
+        },
+        {
           "name": "ecdysis_v1_sidecar_empirical_eval",
+          "status": "passed"
+        },
+        {
+          "name": "entrypoint_integrity_29_tests",
+          "status": "passed"
+        },
+        {
+          "name": "live_838_mib_migration_verify_rollback",
           "status": "passed"
         },
         {
@@ -1793,10 +1822,17 @@
             "intent_id": "intent:ecdysis-v1-foundation-01",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:ecdysis-v1-foundation-01",
+            "event_id": "event:6",
+            "intent_id": "intent:ecdysis-v1-foundation-01",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "ecdysis-v1-foundation-01": {
@@ -1856,12 +1892,47 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/core/backend.rs",
+                  "src/decapod/core/assets.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/core/dactyl.rs",
+                  "src/decapod/core/cloud_parity_matrix.rs",
+                  "src/decapod/core/library_seam.rs",
+                  "src/decapod/core/db_maintenance.rs",
+                  "src/decapod/core/init_reconciliation/mod.rs",
+                  "assets/build/compress_constitution.rs",
+                  ".config/build/decapod.BUILD.bzl",
+                  "docs/trust-and-egress-inventory.md",
+                  "docs/agent/command-contracts.md",
+                  "docs/agent/config-schema.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/config.toml"
+                ],
+                "proof_refs": [
+                  "cargo_clippy_1_96_1",
+                  "bazel_build_script_and_cargo_inputs_policy",
+                  "entrypoint_integrity_29_tests",
+                  "ecdysis_empirical_eval_8_of_8_and_4x_100agent_soak",
+                  "live_838_mib_migration_verify_rollback",
+                  "docs_build_zero_drift"
+                ],
+                "scope": [
+                  "src/decapod/core/,src/decapod/cli.rs,src/decapod/lib.rs,Cargo.toml,Cargo.lock,tests/,docs/benchmarks/,.decapod/managed/specs/"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [],
+      "destination": "Merge additive v0.x [repo] backend = state and embedded changelog_reader to master after full decapod validate",
       "evidence": [],
       "inspected_files": [
         "src/decapod/cli.rs",
@@ -1872,14 +1943,29 @@
       ],
       "intent_id": "intent:ecdysis-v1-foundation-01",
       "modified_files": [
+        ".config/build/decapod.BUILD.bzl",
+        ".decapod/config.toml",
         ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         "Cargo.lock",
         "Cargo.toml",
+        "assets/build/compress_constitution.rs",
+        "docs/agent/command-contracts.md",
+        "docs/agent/config-schema.md",
         "docs/benchmarks/v1-ecdysis-sidecar-evaluation.md",
+        "docs/trust-and-egress-inventory.md",
         "src/decapod/cli.rs",
         "src/decapod/core/action_admission.rs",
+        "src/decapod/core/assets.rs",
+        "src/decapod/core/backend.rs",
         "src/decapod/core/broker.rs",
+        "src/decapod/core/cloud_parity_matrix.rs",
+        "src/decapod/core/dactyl.rs",
+        "src/decapod/core/db_maintenance.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/init_reconciliation/mod.rs",
+        "src/decapod/core/library_seam.rs",
         "src/decapod/core/mod.rs",
         "src/decapod/core/pool.rs",
         "src/decapod/core/sidecar_state.rs",
@@ -1891,6 +1977,7 @@
         "tests/ecdysis_v1_sidecar_empirical_eval.rs"
       ],
       "next_transitions": [
+        "Run full decapod validate against origin/master (52be33146), open PR targeting master, verify green CI, and merge",
         "Run full decapod validate and open PR targeting v1/ecdysis"
       ],
       "repo_scope": [
