@@ -433,9 +433,10 @@ pub(crate) struct InitGroupCli {
     /// Both providers execute the full required proof suite; omission preserves existing settings.
     #[clap(long, num_args = 0..=1, default_missing_value = "true", action = clap::ArgAction::Set)]
     pub validation_buildkite_preflights: Option<bool>,
-    /// Storage backend: 'local' (Decapod Local, default) or 'darkmatter' (account required, legacy alias 'cloud').
+    /// Storage backend: 'local' (Decapod Local SQLite, default), 'state' (Git-native `<repo>.decapod` sibling state repo, alias 'sidecar'), or 'darkmatter' (hosted account required, legacy alias 'cloud').
     ///
-    /// Decapod Local stores governed state locally in `.decapod/` with no account required.
+    /// Decapod Local stores governed state locally in `.decapod/data/decapod.db` with no account required.
+    /// Decapod State stores multi-agent state, knowledge, and orchestration in a sibling `<parent>/<repo>.decapod` Git repository powered by `memoria-core` plus host-local Plane 4 `witnesses.db`.
     /// Darkmatter records non-secret hosted intent in `.decapod/config.toml`;
     /// init starts or resumes managed sign-in through Dactyl and reports readiness only after service confirmation.
     #[clap(long, value_enum, default_value_t = BackendType::Local)]
@@ -629,9 +630,10 @@ pub(crate) struct InitWithCli {
     /// Both providers execute the full required proof suite; omission preserves existing settings.
     #[clap(long, num_args = 0..=1, default_missing_value = "true", action = clap::ArgAction::Set)]
     pub validation_buildkite_preflights: Option<bool>,
-    /// Storage backend: 'local' (Decapod Local, default) or 'darkmatter' (account required, legacy alias 'cloud').
+    /// Storage backend: 'local' (Decapod Local SQLite, default), 'state' (Git-native `<repo>.decapod` sibling state repo, alias 'sidecar'), or 'darkmatter' (hosted account required, legacy alias 'cloud').
     ///
-    /// Decapod Local stores governed state locally in `.decapod/` with no account required.
+    /// Decapod Local stores governed state locally in `.decapod/data/decapod.db` with no account required.
+    /// Decapod State stores multi-agent state, knowledge, and orchestration in a sibling `<parent>/<repo>.decapod` Git repository powered by `memoria-core` plus host-local Plane 4 `witnesses.db`.
     /// Darkmatter records non-secret hosted intent in `.decapod/config.toml`;
     /// init starts or resumes managed sign-in through Dactyl and reports readiness only after service confirmation.
     #[clap(long, value_enum, default_value_t = BackendType::Local)]
@@ -1048,11 +1050,32 @@ pub enum BackendType {
     #[serde(rename = "darkmatter", alias = "cloud")]
     #[value(name = "darkmatter", alias = "cloud")]
     Cloud,
+    /// Git-native `<repo>.decapod` sibling state, knowledge & orchestration plane
+    /// powered by `memoria-core` + Plane 4 host-local `witnesses.db` (Terraform state/ops).
+    #[serde(rename = "state", alias = "sidecar")]
+    #[value(name = "state", alias = "sidecar")]
+    State,
 }
 
 impl BackendType {
     pub fn is_cloud(self) -> bool {
         matches!(self, Self::Cloud)
+    }
+
+    pub fn is_state(self) -> bool {
+        matches!(self, Self::State)
+    }
+
+    pub fn is_local(self) -> bool {
+        matches!(self, Self::Local)
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Local => "local",
+            Self::Cloud => "darkmatter",
+            Self::State => "state",
+        }
     }
 }
 

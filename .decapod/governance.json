@@ -1474,6 +1474,11 @@
       "id": "chk-benchmarks-838m-real-db-results",
       "summary": "Document real 838.49 MiB production decapod.db migration benchmark (25.93x disk reduction to 32.33 MiB in 26.74s), 4/4 consecutive 100-agent soak runs, and discovered real-scale hazards.",
       "input_digest": "sha256:b9a02f9efced651bda4b8affda450af75aaff4880084506bed9808f15e175396"
+    },
+    {
+      "id": "chk-cli-backend-state-enum",
+      "summary": "Add first-class [repo] backend = 'state' (alias 'sidecar') to BackendType alongside 'local' and 'darkmatter'.",
+      "input_digest": "sha256:983bfa5d16522f7b472e60bfe3c38e17df0d9772be34e3d93fe8e8e05dba693a"
     }
   ],
   "intents": {
