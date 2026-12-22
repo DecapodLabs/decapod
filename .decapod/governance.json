@@ -1460,6 +1460,14 @@
       "proof_refs": [
         "tests/batch_admission/current_master.py"
       ]
+    },
+    {
+      "id": "batch-merge-2669",
+      "summary": "Incorporate accepted #2669 and refresh governed projections",
+      "input_digest": "sha256:560d5fff406433671ffa846150165b56152e5c3bf26aefbbe780eb13cbfd331f",
+      "proof_refs": [
+        "tests/batch_admission/current_master.py"
+      ]
     }
   ],
   "intents": {
@@ -1506,32 +1514,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The signed Git assembler and guarded disposable target are isolated from the existing production publisher.",
-          "reviewed_code_fingerprint": "3709d262291ee358339a7d7219a6a23ec93b94c6f085e66af934ec94ff1eceef",
-          "reviewed_diff_fingerprint": "32752c6b983f1112d3eaf3f676f28518ce6ca9b7648d7cd49b06d377ca11ed59",
-          "spec_material_hash": "4ced47289d055a94e3d46c4227d477ea15d93667ae36ea8e3cacceb58f10b0f5"
+          "reviewed_code_fingerprint": "9cd3a2c33241bfa9c27bbe01698ec3adbb1ef4ef36cd29d4697e2cc04f6a5a67",
+          "reviewed_diff_fingerprint": "54c8bd183af2f5878c503aacbf774e1984d1c326df77cd864a0facbacd360c8c",
+          "spec_material_hash": "fef66df4d6cb4734e7486c4922ee7461109b920a350db9493a6c187d0d98c126"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "ShadowBatch binds trusted constituent observations and the current Actions request. The return value supports auditing only.",
-          "reviewed_code_fingerprint": "3709d262291ee358339a7d7219a6a23ec93b94c6f085e66af934ec94ff1eceef",
-          "reviewed_diff_fingerprint": "32752c6b983f1112d3eaf3f676f28518ce6ca9b7648d7cd49b06d377ca11ed59",
-          "spec_material_hash": "faa37f3df63fc4c7d67df2b3ed37100001f538b9b3714875b38f5b0ac0fa3d7f"
+          "reviewed_code_fingerprint": "9cd3a2c33241bfa9c27bbe01698ec3adbb1ef4ef36cd29d4697e2cc04f6a5a67",
+          "reviewed_diff_fingerprint": "54c8bd183af2f5878c503aacbf774e1984d1c326df77cd864a0facbacd360c8c",
+          "spec_material_hash": "852107c08aab3fdf745c0dd2405cdd306f3ffd84b27493f060473c938de9cb07"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The latest master advance invalidated the prior observation. Rebuild the aggregate and retain the original contributor commits.",
-          "reviewed_code_fingerprint": "3709d262291ee358339a7d7219a6a23ec93b94c6f085e66af934ec94ff1eceef",
-          "reviewed_diff_fingerprint": "32752c6b983f1112d3eaf3f676f28518ce6ca9b7648d7cd49b06d377ca11ed59",
+          "reviewed_code_fingerprint": "9cd3a2c33241bfa9c27bbe01698ec3adbb1ef4ef36cd29d4697e2cc04f6a5a67",
+          "reviewed_diff_fingerprint": "54c8bd183af2f5878c503aacbf774e1984d1c326df77cd864a0facbacd360c8c",
           "spec_material_hash": "39a2e0076475c7fe8411426a8008d3c47764aac15e171a3504d02e44e3daff97"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The observed rules require signatures and review but cannot enforce all aggregate evidence. Production stays serial under issue 2638.",
-          "reviewed_code_fingerprint": "3709d262291ee358339a7d7219a6a23ec93b94c6f085e66af934ec94ff1eceef",
-          "reviewed_diff_fingerprint": "32752c6b983f1112d3eaf3f676f28518ce6ca9b7648d7cd49b06d377ca11ed59",
+          "reviewed_code_fingerprint": "9cd3a2c33241bfa9c27bbe01698ec3adbb1ef4ef36cd29d4697e2cc04f6a5a67",
+          "reviewed_diff_fingerprint": "54c8bd183af2f5878c503aacbf774e1984d1c326df77cd864a0facbacd360c8c",
           "spec_material_hash": "b9e4ff091fa9eeda2478f4d1c6e71c871aa5c24b5c3453336f9dccddb1c3a279"
         }
       ],
@@ -1543,14 +1551,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797942913Z"
+      "updated_at": "1797967484Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Preserve all release and branch rules. Production publication requires verified per-head authority and an atomic provider contract."
       ],
-      "artifact_hash": "sha256:62b33d974dac0d902965e22b3d72235ba993a9d812ec33823de9d4b0865a8de0",
+      "artifact_hash": "sha256:9ee6348566941bde7c4dabc95c46df7b400996c55a1bb4a26088b9c53ec9801f",
       "checks": [
         {
           "name": "adversarial",
@@ -1745,10 +1753,17 @@
             "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
             "kind": "trajectory_step_recorded",
             "sequence": 17
+          },
+          {
+            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
+            "event_id": "event:18",
+            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
+            "kind": "trajectory_step_recorded",
+            "sequence": 18
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 17,
+        "next_sequence": 18,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAD08DH29TTDE732HQJ17FGA": {
@@ -2071,6 +2086,27 @@
                 ],
                 "sequence": 17,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "git merge --no-commit --no-ff e48780d5ca0cdd1476121f69c58fa83dff0b8039",
+                "custody_event_id": "event:18",
+                "observations": [
+                  "New base e48780d5ca0cdd1476121f69c58fa83dff0b8039 after #2669 invalidates prior proof. The isolated race produced bb105720afd5f7fe38158fc10b1e1c4629818c27, one transition, eight synthetic dispositions. Signed contributors unchanged."
+                ],
+                "proof_refs": [
+                  "base-trial"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "docs/studies/batch-admission.md",
+                  "root",
+                  "src/decapod/core/source_merge_verdict.rs",
+                  "tests/batch_admission",
+                  "tests/source_merge_full_actions_verdict_2248.rs"
+                ],
+                "sequence": 18,
+                "validation_findings": []
               }
             ]
           }
@@ -2087,6 +2123,7 @@
         "git merge --no-commit --no-ff 52be331465a06bd643610076a59deaf67290cda0",
         "git merge --no-commit --no-ff a99d38b420de9be91f03fdd0ade5075f0efc0432",
         "git merge --no-commit --no-ff c48c31819c821f2ecc36d2307d2ab58081beb644",
+        "git merge --no-commit --no-ff e48780d5ca0cdd1476121f69c58fa83dff0b8039",
         "git merge --no-ff --no-commit 06c2889d6d691568abc0ebf15ecca1a89222415f",
         "git merge --no-ff --no-commit 9d3003d3b442083c13c56f74d9de064433bf9dda",
         "python3 -B -m unittest discover -s tests/batch_admission -v",
@@ -2102,6 +2139,7 @@
         "New base 50337ca22f0b41a1d3ec03365bf8b3069e7ea82c after #2659 invalidates prior proof. The isolated race produced f493330be84868fc80622a7cc5a3366d7b3becaf, one transition, eight synthetic dispositions. Signed contributors unchanged.",
         "New base a99d38b420de9be91f03fdd0ade5075f0efc0432 after #2666 invalidates prior proof. The isolated race produced 87473ae85507d0dbc5b9d97d6cb6ebb5c477909e, one transition, eight synthetic dispositions. Signed contributors unchanged.",
         "New base c48c31819c821f2ecc36d2307d2ab58081beb644 after #2667 invalidates prior proof. The isolated race produced 226740a6fd15ff26e70ad625b27e9f789f989b1a, one transition, eight synthetic dispositions. Signed contributors unchanged.",
+        "New base e48780d5ca0cdd1476121f69c58fa83dff0b8039 after #2669 invalidates prior proof. The isolated race produced bb105720afd5f7fe38158fc10b1e1c4629818c27, one transition, eight synthetic dispositions. Signed contributors unchanged.",
         "Recover authored changes only from e340e9c19 using a new task, plan, evidence, checkpoint and validation. Master advanced to daa9f2816. Both remaining PRs require review and conflict with source.",
         "Run 50878627785 first attempt lacked a macOS runner. Attempt 2 passed integration but timed out in Docker lifecycle. Attempt 3 superseded by master advancing to 3a06d58c4. All spec conflicts confined to generated blocks. Verified both parents’ authored prose after CLI regeneration.",
         "The b303bbebc push predated restoration of docs.yml and has no docs receipt. The accepted workflow became active at 00:36:39 UTC. Collect all workflows again on one signed head.",
