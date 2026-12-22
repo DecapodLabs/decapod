@@ -1518,6 +1518,11 @@
       "id": "cp-2618-bind-reviews-2659",
       "summary": "Bind living-spec reviews to committed merge with origin/master (#2659)",
       "input_digest": "sha256:89451090dc024b5cffd4a76f4b0c98135730e6e1a1e998d26da171f69927fb31"
+    },
+    {
+      "id": "cp-2618-merge-v01990",
+      "summary": "Merge origin/master (v0.199.0), reconcile reviewed_sources_digest, and refresh v0.199.0 release projections",
+      "input_digest": "sha256:0bfe36e8d09f4d359fc8819079103e13ca36cb39ab896b9cc440069be62db066"
     }
   ],
   "intents": {

@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.199.0](https://github.com/DecapodLabs/decapod/compare/v0.198.3...v0.199.0) - 2026-12-22
+
+### Fixed
+
+- *(readiness)* admit the build-only docs workflow before portal cutover ([#2653](https://github.com/DecapodLabs/decapod/pull/2653))
+- *(recovery)* enforce serialized page limits and distinguish unobserved token usage
+- *(validation)* isolate measured executables on shared search paths ([#2645](https://github.com/DecapodLabs/decapod/pull/2645))
+- *(infer)* retain explicit workflow context for release assignments
+- *(recovery)* preserve observed phases and reject stale evidence after policy changes
+
+### Other
+
+- Merge accepted proof inventory from #2666 and preserve recovery specs
+- Merge origin/master for Decapod 0.198.3 and align managed release projections
+- Merge accepted documentation proof and regenerate 0.198.3 release projections
+- Merge origin/master after #2663 and preserve measured PATH specifications
+- *(validation)* distinguish changed helper bytes from excluded siblings ([#2645](https://github.com/DecapodLabs/decapod/pull/2645))
+- separate docs workflow proposal from measured tool lookup ([#2645](https://github.com/DecapodLabs/decapod/pull/2645))
+- Merge released 0.198.2 and refresh managed workspace projections
+- Merge origin/master after #2640 and refresh measured lookup evidence
+- *(validation)* borrow each search configuration independently ([#2645](https://github.com/DecapodLabs/decapod/pull/2645))
+- *(validation)* reject successful checks that remove measured links ([#2645](https://github.com/DecapodLabs/decapod/pull/2645))
+- Merge origin/master obligation recovery and preserve handoff regressions
+- Merge origin/master after #2644 and refresh measured lookup evidence
+
 ## [0.198.3](https://github.com/DecapodLabs/decapod/compare/v0.198.2...v0.198.3) - 2026-12-22
 
 ### Fixed
