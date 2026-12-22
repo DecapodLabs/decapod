@@ -1349,6 +1349,11 @@
       "id": "ckpt-07-Cargo-toml",
       "summary": "chore(deps): depend on pure-Rust memoria-core v0.2.0 crate on v1/ecdysis (#2647)",
       "input_digest": "sha256:0d5a492ced7b0e9799d5b3086c5be793cbddbe4b20e85f0e3d650244ba6067a3"
+    },
+    {
+      "id": "ckpt-08-Cargo-lock",
+      "summary": "chore(deps): lock memoria-core v0.2.0 in Cargo.lock on v1/ecdysis (#2647)",
+      "input_digest": "sha256:3d6ba50ad3140ab7820f4b88973c361806b94474ffdd0abc412d8a1030c9539c"
     }
   ],
   "sections": {
