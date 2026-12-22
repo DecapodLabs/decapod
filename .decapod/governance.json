@@ -1410,6 +1410,11 @@
       "id": "v01982-decapod-managed--manifest-json",
       "summary": "Refresh v0.198.2 projection in .decapod/managed/.manifest.json (#2653, #2654).",
       "input_digest": "sha256:d9e6355151a4237c3a3f77a7976e4096f4c0bbdd6bde968401b2eb99088faa15"
+    },
+    {
+      "id": "v01982-decapod-managed-specs-ARCHITECTURE-md",
+      "summary": "Refresh v0.198.2 projection in .decapod/managed/specs/ARCHITECTURE.md (#2653, #2654).",
+      "input_digest": "sha256:1b1d3cd8ed31fae90c08e01f9a7e34e00bddfc9035b1d109581f995e25d9f5d6"
     }
   ],
   "intents": {
