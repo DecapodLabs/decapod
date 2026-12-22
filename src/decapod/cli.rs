@@ -721,6 +721,12 @@ pub struct DecapodProjectConfig {
     /// Optional default agent harness and model routing preferences (#2567).
     #[serde(default, skip_serializing_if = "AgentConfig::is_default")]
     pub agent: AgentConfig,
+    /// Optional operational state repository topology (`<repo>.decapod` sidecar, legacy `sqlite`, or `cloud`, #2652/#2660).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::state_backend::StateRepoConfig::is_default"
+    )]
+    pub state: crate::core::state_backend::StateRepoConfig,
 }
 
 pub const DEFAULT_ORCHESTRATOR_POLICY: &str = "primary_first";
@@ -1511,6 +1517,11 @@ impl DecapodProjectConfig {
                 "INVALID_CONFIG_SCHEMA: Invalid .decapod/config.toml schema: {error}\nAgent recovery: read `decapod docs show config-schema --source embedded` and `decapod data schema --deterministic`; correct the candidate configuration and retry. Schema validity does not grant policy authority."
             ))
         })?;
+        parsed.state.validate().map_err(|error| {
+            crate::error::DecapodError::Config(format!(
+                "INVALID_CONFIG_SCHEMA: Invalid .decapod/config.toml schema: {error}\nAgent recovery: read `decapod docs show config-schema --source embedded` and `decapod data schema --deterministic`; correct the candidate configuration and retry. Schema validity does not grant policy authority."
+            ))
+        })?;
         Ok(parsed)
     }
 
@@ -1547,6 +1558,7 @@ impl Default for DecapodProjectConfig {
             upgrade: crate::core::instance_upgrade::InstanceUpgradePolicyConfig::default(),
             external_configs: Vec::new(),
             agent: AgentConfig::default(),
+            state: crate::core::state_backend::StateRepoConfig::default(),
         }
     }
 }
@@ -3806,6 +3818,86 @@ pub(crate) enum Command {
     /// Federated post-quantum attestation exchange and 30-year archival custody sealing (#2463)
     #[clap(name = "attest")]
     Attest(AttestCli),
+
+    /// Operational state repository (`<repo>.decapod` sidecar, Terraform state/ops model, pre-v1 migration & rollback, #2650/#2652/#2660)
+    #[clap(name = "state")]
+    State(StateCli),
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct StateCli {
+    #[clap(subcommand)]
+    pub command: StateCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum StateCommand {
+    /// Explain the Terraform state/ops separation between `<repo>/.decapod/` (Plane 1) and sibling `<repo>.decapod` (Planes 2 & 3).
+    Explain {
+        /// Project repository root directory (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Output format: text or json.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Inspect current state backend, `<repo>.decapod` sidecar status, and Plane 4 host witness count.
+    Status {
+        /// Project repository root directory (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Output format: text or json.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Autonomously initialize the sibling `<parent>/<repo>.decapod` Git-native state repository (local-only until private remote is attached).
+    Init {
+        /// Project repository root directory (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Create a working-tree Git repository instead of the default bare state repository.
+        #[clap(long = "non-bare")]
+        non_bare: bool,
+        /// Output format: text or json.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Stream pre-v1 `.decapod/data/decapod.db` (+ `.decapod/memoria/`) into `<repo>.decapod` and Plane 4 `witnesses.db` with verified parity.
+    Migrate {
+        /// Project repository root directory (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Preview table counts, broker read-bloat reclamation, and provisioning steps without writing.
+        #[clap(long = "dry-run")]
+        dry_run: bool,
+        /// Retain read-only broker read-amplification events in the archive instead of reclaiming them.
+        #[clap(long = "preserve-broker-reads")]
+        preserve_broker_reads: bool,
+        /// Create a working-tree Git repository instead of the default bare state repository.
+        #[clap(long = "non-bare")]
+        non_bare: bool,
+        /// Output format: text or json.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Independently re-read `<repo>.decapod` to verify row counts, per-table SHA-256 parity, and live query parity against `migration_receipt.json`.
+    Verify {
+        /// Project repository root directory (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Output format: text or json.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Non-destructively roll back to legacy `sqlite` mode, verifying exact pre-migration backup SHA-256 while preserving `<repo>.decapod`.
+    Rollback {
+        /// Project repository root directory (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Output format: text or json.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+    },
 }
 
 #[derive(clap::Args, Debug)]
