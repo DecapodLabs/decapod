@@ -107,7 +107,7 @@ pub fn reviewed_workflow_digests() -> &'static [(&'static str, &'static str)] {
         ),
         (
             ".github/workflows/docs_sync.yml",
-            "sha256:32b003e5bc9cdf40ad7f4169122567c9c180f4cc66f6b44553c801414dd41a98",
+            "sha256:152e9686c844bcf5c09a37c82b2b0a4baf645dd7f8594c0690dc20908407c2e9",
         ),
         (
             ".github/workflows/nix-flake.yml",

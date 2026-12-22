@@ -1385,6 +1385,11 @@
       "id": "job-build-assets-tools-source_ci_profile-rs",
       "summary": "Use job id 'build' in docs_sync.yml for dual-root custody parity in assets/tools/source_ci_profile.rs (#2653, #2654).",
       "input_digest": "sha256:66ed6c81591a992a8196a65f4fa81ab5be32852f27919e8393a1ae2208737cb3"
+    },
+    {
+      "id": "job-build-src-decapod-core-readiness_profile-rs",
+      "summary": "Use job id 'build' in docs_sync.yml for dual-root custody parity in src/decapod/core/readiness_profile.rs (#2653, #2654).",
+      "input_digest": "sha256:2ff2c09d6fb62ed89002f663357b8d52e093be3776820e2a53ede0ab77ceff8b"
     }
   ],
   "intents": {
