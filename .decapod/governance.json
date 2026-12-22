@@ -1445,6 +1445,11 @@
       "id": "v01982-decapod-managed-specs-SEMANTICS-md",
       "summary": "Refresh v0.198.2 projection in .decapod/managed/specs/SEMANTICS.md (#2653, #2654).",
       "input_digest": "sha256:e39eb1c79e58833777b0ffa6438edbed4b8a929186630d4eba584934ecd827bd"
+    },
+    {
+      "id": "v01982-decapod-managed-specs-VALIDATION-md",
+      "summary": "Refresh v0.198.2 projection in .decapod/managed/specs/VALIDATION.md (#2653, #2654).",
+      "input_digest": "sha256:3acdecdcc37f0105fc7f5657b807e93c45e02218e9747c1cd6691103e33b2f92"
     }
   ],
   "intents": {
