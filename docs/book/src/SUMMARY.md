@@ -9,6 +9,7 @@
 - [Workflows]()
   - [Single-Agent](workflows/single-agent.md)
   - [Multi-Agent](workflows/multi-agent.md)
+  - [Clean-Clone Continuity](workflows/clean-clone-continuity.md)
   - [External Trackers](workflows/external-trackers.md)
   - [Workspace Isolation](workflows/workspace-isolation.md)
 

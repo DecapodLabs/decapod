@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "737606f2989fc2b3c3578003dc7e87f24375e670",
+    "accepted_commit": "daa9f281608b9e6e28a3657b0cb3b9e2aa2d32ba",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1261,141 +1261,277 @@
     }
   },
   "change": {
-    "id": "change_01MACRR54WTMNF16Y6445MV5Z8",
-    "base_commit": "737606f2989fc2b3c3578003dc7e87f24375e670",
+    "id": "change_01MAD5T30AP9NPFGCKJH1BDMQZ",
+    "base_commit": "daa9f281608b9e6e28a3657b0cb3b9e2aa2d32ba",
     "target_base": "origin/master"
   },
   "claims": {
-    "pagination": {
-      "statement": "Recovery measures exact JSON bytes, refuses an undersized cap, returns expected blocked obligations and labels model usage unknown in the direct fixture.",
-      "falsifier": "A returned page exceeds the cap, loses an expected ID, understates follow-up delivery, or attributes an estimate to observed model usage.",
-      "status": "open"
+    "claim_2618_docs_manifest": {
+      "statement": "docs/docs.json exposes all 32 docs/book/src pages including workflows/clean-clone-continuity.md with zero .decapod/managed/specs links and optional Memoria quickstart cross-link.",
+      "falsifier": "Missing docs/docs.json page, broken link, or .decapod/managed/specs reference.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/replacement_agent_continuity_2619.rs"
+      ]
     },
-    "recovery": {
-      "statement": "Silent hosts preserve requested and attempted phases and reissued grants cannot revive obsolete policy evidence",
-      "falsifier": "Recover returns an unobserved mutation or expired evidence is readable after regrant",
-      "status": "open"
+    "claim_2619_clean_clone_continuity": {
+      "statement": "tests/replacement_agent_continuity_2619.rs proves clean-clone SHA-1 vs SHA-2 vs ungoverned recovery, denied-sibling & MemoriaRepoStore isolation, adversarial revocation/conflict handling, and zero worktree mutation.",
+      "falsifier": "Any failure in cargo test --test replacement_agent_continuity_2619.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/replacement_agent_continuity_2619.rs"
+      ]
     }
   },
   "checkpoints": [
     {
-      "id": "recovery-freshness",
-      "summary": "Preserve confirmed phase, reject stale artifact grants and qualify exact-commit recovery with a Git fixture",
-      "input_digest": "sha256:8c715b4a8f8c9d5322c2c14f124588ba0fc5c789e8cf12ade52d491da328af89"
+      "id": "authored-docs-docs-json",
+      "summary": "Add/update docs/docs.json for #2618 and #2619.",
+      "input_digest": "sha256:a3d768e4793d2c7a76343264182da941d2582222a53da9a3bf0d44dcca19acfa"
     },
     {
-      "id": "review-freshness",
-      "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
-      "input_digest": "sha256:a13622a887336c73e00d7a35b2020c7264b3047a435488271b46f2107df6c9ef"
+      "id": "authored-docs-book-src-SUMMARY-md",
+      "summary": "Add/update docs/book/src/SUMMARY.md for #2618 and #2619.",
+      "input_digest": "sha256:2f3e835629ab1f63816a7dd6268bccc830bad9592e1843f47a2e46bf98b56e81"
     },
     {
-      "id": "sync-1981",
-      "summary": "Merge accepted 0.198.1 release metadata after provider stale-target stop",
-      "input_digest": "sha256:e14db80cc5c8da89378cbca6a6e849a12b665280048d041f27cc9f27e949f674"
+      "id": "authored-docs-book-src-workflows-clean-clone-continuity-md",
+      "summary": "Add/update docs/book/src/workflows/clean-clone-continuity.md for #2618 and #2619.",
+      "input_digest": "sha256:9e3289949598ba566611ec58fb880cdd3cad8a2c4d2f6a0ba0afd6f5dc1e3e7b"
     },
     {
-      "id": "workflow-context",
-      "summary": "Keep explicit workflow guidance available for release assignments after reproducing missing-source behavior",
-      "input_digest": "sha256:cf6039f6a30e69987be15808d075b05521c8c5b3ae7a5d3e00ef806d81c0a250"
+      "id": "authored-tests-fixtures-replacement_agent_continuity_2619-json",
+      "summary": "Add/update tests/fixtures/replacement_agent_continuity_2619.json for #2618 and #2619.",
+      "input_digest": "sha256:6cca61d618320686cde833491581e95c9f7eeafdafc72f758d486dc0d5c047e2"
     },
     {
-      "id": "review-release-freshness",
-      "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
-      "input_digest": "sha256:12562b0b159c08a34879db82c2328ad07ab7824b5a231beaa3d9f245b712f8ba"
+      "id": "authored-tests-replacement_agent_continuity_2619-rs",
+      "summary": "Add/update tests/replacement_agent_continuity_2619.rs for #2618 and #2619.",
+      "input_digest": "sha256:965ac2d01b78b6200d056b402f7c18548a2cf2958bad7bfdf71feeb54e355731"
     },
     {
-      "id": "projections-1981",
-      "summary": "Refresh release-bound projections with Decapod 0.198.1 before full validation",
-      "input_digest": "sha256:00c0239fbc1519812e71314e18bb8c9a2f995dec1858057e1dc280dc9278f338"
+      "id": "spec-decapod-managed-specs-INTENT-md",
+      "summary": "Update authored spec prose in .decapod/managed/specs/INTENT.md (#2618, #2619).",
+      "input_digest": "sha256:bf97f071a9613ac6c5b7f78a8b9ffcd7a2242295d939270fe889bc3395410e38"
     },
     {
-      "id": "review-1981-freshness",
-      "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
-      "input_digest": "sha256:d6ea7c776bdac6d4021d99e5254784d9df2451c933403b6e3a0ef0706b2911ce"
+      "id": "spec-decapod-managed-specs-ARCHITECTURE-md",
+      "summary": "Update authored spec prose in .decapod/managed/specs/ARCHITECTURE.md (#2618, #2619).",
+      "input_digest": "sha256:7501c21991a87b1d36ee004833686319b61eb83e23d5980b34bb1d1ba1dd5d0c"
     },
     {
-      "id": "docs-build-proof",
-      "summary": "Record preflight missing documentation workflow and preserve mandatory source checks for the retry",
-      "input_digest": "sha256:e87ba2bc7c35dff234e1bec0f436ddf62e2d71c159bc4f32b989059eae0bb12d"
+      "id": "spec-decapod-managed-specs-INTERFACES-md",
+      "summary": "Update authored spec prose in .decapod/managed/specs/INTERFACES.md (#2618, #2619).",
+      "input_digest": "sha256:5bed13e55695dad8247c96eeaf65da37c61fa01b154b876d6015c6d0f8c287fb"
     },
     {
-      "id": "sync-2618",
-      "summary": "Reconcile the documentation portal manifest with the recovery interface and refresh accepted projections",
-      "input_digest": "sha256:86c79bb24d0c376dc1c49bad5c1577e7b73d10f75d7c6eb5e52a7e508e448a96"
+      "id": "proj-decapod-managed--manifest-json",
+      "summary": "Refresh v0.198.1 projection in .decapod/managed/.manifest.json (#2618, #2619).",
+      "input_digest": "sha256:b4154a66cafc153c2403df8aa1d57a6cf981e303181d9d17f5ae4a3747bfb7e6"
     },
     {
-      "id": "review-2618-freshness",
-      "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
-      "input_digest": "sha256:083ef497d141ee33fa906d60abe02634703460369420fda17e2d6244095c04f4"
+      "id": "proj-decapod-managed-specs-ARCHITECTURE-md",
+      "summary": "Refresh v0.198.1 projection in .decapod/managed/specs/ARCHITECTURE.md (#2618, #2619).",
+      "input_digest": "sha256:5c927d5d90f1fa9ef8b8a62d225c0763299aabb3e3c551d99c8edac55449dcb8"
     },
     {
-      "id": "sync-2644",
-      "summary": "Reconcile accepted paginated recovery baseline with interrupted-host behavior and projection freshness",
-      "input_digest": "sha256:3e8d84383398d578d278d94dbbd29174ad337e197f266cfc258ee56c2a951edf"
+      "id": "proj-decapod-managed-specs-INTENT-md",
+      "summary": "Refresh v0.198.1 projection in .decapod/managed/specs/INTENT.md (#2618, #2619).",
+      "input_digest": "sha256:2b1e0d9c640757a2cf0110fbcdfd5e44986a25d604032988db5ff930b4e2ec08"
     },
     {
-      "id": "wire-cost",
-      "summary": "Count complete page envelopes and represent unmeasured model usage as unknown across five recovery modes",
-      "input_digest": "sha256:e210e186f6be20dbdb94ad5a527f745d17c9fd5942d057d3fde5593c7ad04abf"
+      "id": "proj-decapod-managed-specs-INTERFACES-md",
+      "summary": "Refresh v0.198.1 projection in .decapod/managed/specs/INTERFACES.md (#2618, #2619).",
+      "input_digest": "sha256:bc9c8c8ce06f92cc3772b77f3e699a9d3e7172ba4f653d39d5a093a348cdd64e"
     },
     {
-      "id": "review-2644-freshness",
-      "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
-      "input_digest": "sha256:60c2eacac25ea84d800fde261651d85a2f1e5ea8b181c95c01a8ceabb1809a4d"
+      "id": "proj-decapod-managed-specs-OPERATIONS-md",
+      "summary": "Refresh v0.198.1 projection in .decapod/managed/specs/OPERATIONS.md (#2618, #2619).",
+      "input_digest": "sha256:9746449f1b7bf82b4870d92fb6e6228b650e6584a5184cd46a5c331afaaa93a0"
     },
     {
-      "id": "consumer-budget",
-      "summary": "Allow the complete consumer readiness suite to finish under the existing finite long timeout class",
-      "input_digest": "sha256:0234713603fd977afe24e17268c485c04290be966819418747446d9b309a6826"
+      "id": "proj-decapod-managed-specs-README-md",
+      "summary": "Refresh v0.198.1 projection in .decapod/managed/specs/README.md (#2618, #2619).",
+      "input_digest": "sha256:10be0610685903b38487227687627c6f8306508d6c7dd3ea3b1502c7daf1098d"
     },
     {
-      "id": "review-bazel-freshness",
-      "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
-      "input_digest": "sha256:3144ccc03c37c6fd3168738adb4eb7586831d6ae1175d6274e7c17ae51f7d460"
+      "id": "proj-decapod-managed-specs-SECURITY-md",
+      "summary": "Refresh v0.198.1 projection in .decapod/managed/specs/SECURITY.md (#2618, #2619).",
+      "input_digest": "sha256:cb86e95034563f2081a6ce9f4815d9d87b5aa8eacabfa28c48419eb493275f21"
     },
     {
-      "id": "restore-reviewed-contract",
-      "summary": "Restore accepted CI inventory after provider contract reconciliation stopped validation",
-      "input_digest": "sha256:ce225c20f58a45a1efe3251095de292737015d138bd7ecd9227d562cd5758ec6"
+      "id": "proj-decapod-managed-specs-SEMANTICS-md",
+      "summary": "Refresh v0.198.1 projection in .decapod/managed/specs/SEMANTICS.md (#2618, #2619).",
+      "input_digest": "sha256:ae4249d516166cce2ba321af78483fecf28789e6c682b6430960ee01e9331906"
     },
     {
-      "id": "review-restored-contract",
-      "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
-      "input_digest": "sha256:07c227a70c8d51df0bac8922fb3a6ede249e9d8b3ce9de3745c045308ecaa4c0"
+      "id": "proj-decapod-managed-specs-VALIDATION-md",
+      "summary": "Refresh v0.198.1 projection in .decapod/managed/specs/VALIDATION.md (#2618, #2619).",
+      "input_digest": "sha256:43f3d26b56b5308dc33448f6ec92545460d90b09d7eef17ad3ea05d116f2f296"
     },
     {
-      "id": "release-1982-freshness",
-      "summary": "Align generated projections to accepted release 0.198.2 after release merge",
-      "input_digest": "sha256:22284c1e5dcaf0cc2d05591ec074f747e2987104d497abd8fa61ba18aeb98eb1"
+      "id": "bind-spec-reviews-final",
+      "summary": "Bind canonical spec reviews and approve plan for #2618 and #2619.",
+      "input_digest": "sha256:8504379db68907603e8839f2ef6d86ccab6527a38bd35bf4cee8f810fc998dea"
     },
     {
-      "id": "review-1982-freshness",
-      "summary": "Bind recovery interface, architecture and security reviews to the committed implementation",
-      "input_digest": "sha256:b3a9a848db0bcffa0d739244d46ce2509e726261c08a9825d51f419b9292a8c3"
+      "id": "merge-origin-master-2644",
+      "summary": "Merge origin/master (#2644) and preserve #2618/#2619 living specs.",
+      "input_digest": "sha256:8e2948b77421e2f155b31d3237d086397661392bba7c4b71ae0ded3571620705"
     },
     {
-      "id": "release-1983-freshness",
-      "summary": "Reconcile docs proof relocation and release 0.198.3 with scoped recovery specifications",
-      "input_digest": "sha256:1042d9bbb9c71b013427fd72a0ac23f6486d706c8aacdb3ed199d2d05cdd03e4"
+      "id": "post2644-decapod-managed--manifest-json",
+      "summary": "Refresh attestation in .decapod/managed/.manifest.json after merging #2644 (#2618).",
+      "input_digest": "sha256:8d7c1a44c5185f5957e56a1ec2ea16901b0b99643f9820ddde2960c72382c2bf"
     },
     {
-      "id": "review-release1983",
-      "summary": "Bind recovery reviews to the committed implementation after release merge",
-      "input_digest": "sha256:d4004d2530f757e070353617a6fcc9a9988bb05863868793605088fc707e2be3"
+      "id": "post2644-decapod-managed-specs-ARCHITECTURE-md",
+      "summary": "Refresh attestation in .decapod/managed/specs/ARCHITECTURE.md after merging #2644 (#2618).",
+      "input_digest": "sha256:54b0898ca87cb53291215bf27411007df259e5e0627d7268a4306cb2386cf71f"
     },
     {
-      "id": "reconcile-2666",
-      "summary": "Reconcile accepted provider inventory and PATH fixes with recovery work",
-      "input_digest": "sha256:1f3d6addc9148c8399c2fe9eaf07adfb753c54caec0e1d68d2dee750e14267ee"
+      "id": "post2644-decapod-managed-specs-INTENT-md",
+      "summary": "Refresh attestation in .decapod/managed/specs/INTENT.md after merging #2644 (#2618).",
+      "input_digest": "sha256:ee54ba2c7abb9d6fa37bb59ea7143cd375a2a10815d8f8cf0c83798627ab859b"
     },
     {
-      "id": "review-inventory2666",
-      "summary": "Bind recovery reviews to the committed implementation after release merge",
-      "input_digest": "sha256:8726029cf1c6ac89173239212814e9d8d846d07842535eadf768db20386fcccb"
+      "id": "post2644-decapod-managed-specs-INTERFACES-md",
+      "summary": "Refresh attestation in .decapod/managed/specs/INTERFACES.md after merging #2644 (#2618).",
+      "input_digest": "sha256:c03205696661568a530f4d0d1895b627f3fcffa335b98a482b5fc5f39b4e9ce7"
+    },
+    {
+      "id": "post2644-decapod-managed-specs-OPERATIONS-md",
+      "summary": "Refresh attestation in .decapod/managed/specs/OPERATIONS.md after merging #2644 (#2618).",
+      "input_digest": "sha256:6c8917a65379e86984c01ba5ecb081da8920e2d740fcfdd9efb6f80f4f28d3bc"
+    },
+    {
+      "id": "post2644-decapod-managed-specs-README-md",
+      "summary": "Refresh attestation in .decapod/managed/specs/README.md after merging #2644 (#2618).",
+      "input_digest": "sha256:f816f03fd6321302653a32698f71a8979935ac7f029f64db63eb23a35d50a2b7"
+    },
+    {
+      "id": "post2644-decapod-managed-specs-SECURITY-md",
+      "summary": "Refresh attestation in .decapod/managed/specs/SECURITY.md after merging #2644 (#2618).",
+      "input_digest": "sha256:f740e9e2a410bc575e8abb7bf239c78a1ed80819b8e308a670bfc8967f89d614"
+    },
+    {
+      "id": "post2644-decapod-managed-specs-SEMANTICS-md",
+      "summary": "Refresh attestation in .decapod/managed/specs/SEMANTICS.md after merging #2644 (#2618).",
+      "input_digest": "sha256:fa58a28b270ab5931b7bfc6515d5649f089da209abdbd94fbec32a9f49597b82"
+    },
+    {
+      "id": "post2644-decapod-managed-specs-VALIDATION-md",
+      "summary": "Refresh attestation in .decapod/managed/specs/VALIDATION.md after merging #2644 (#2618).",
+      "input_digest": "sha256:75bb2e6b8030d0aef6212d2ec0b690769bc0b486326d472b5acd9a8614cf89b7"
+    },
+    {
+      "id": "bind-spec-reviews-post-2644",
+      "summary": "Bind canonical spec reviews after merging #2644 (#2618).",
+      "input_digest": "sha256:0d4d0cda0217e10cff8fb4e86ab3a20934a2f3287339d0498ab528bf2978ee07"
+    },
+    {
+      "id": "merge-origin-master-v01983",
+      "summary": "Merge origin/master (v0.198.3, #2663/#2664) and preserve #2618 living specs.",
+      "input_digest": "sha256:6b8ae7258663ace9f33c1b120197bffe88e8e852dfd5e16d062d05b2bcacfc3e"
+    },
+    {
+      "id": "v01983-decapod-managed--manifest-json",
+      "summary": "Refresh v0.198.3 projection in .decapod/managed/.manifest.json (#2618).",
+      "input_digest": "sha256:97eccf40e4ea19f22272f5b19d25b2e98d3b70a96dfe15241d9e2a6b7a8bf0c4"
+    },
+    {
+      "id": "v01983-decapod-managed-Dockerfile-decapod",
+      "summary": "Refresh v0.198.3 projection in .decapod/managed/Dockerfile.decapod (#2618).",
+      "input_digest": "sha256:09125c48da84c21ac53675dbff47506b41c229bd47214971dab6abbf2bddefa8"
+    },
+    {
+      "id": "v01983-decapod-managed-specs-ARCHITECTURE-md",
+      "summary": "Refresh v0.198.3 projection in .decapod/managed/specs/ARCHITECTURE.md (#2618).",
+      "input_digest": "sha256:ab776fd2eb947927d90ad9f6c64d28261e7fd79ccb94fdcd2248e10e17549e02"
+    },
+    {
+      "id": "v01983-decapod-managed-specs-INTENT-md",
+      "summary": "Refresh v0.198.3 projection in .decapod/managed/specs/INTENT.md (#2618).",
+      "input_digest": "sha256:d38c8ab285af0bc327614567affc0d1742e98ea5b5f6d150f02d47e51fe931ff"
+    },
+    {
+      "id": "v01983-decapod-managed-specs-INTERFACES-md",
+      "summary": "Refresh v0.198.3 projection in .decapod/managed/specs/INTERFACES.md (#2618).",
+      "input_digest": "sha256:5f52a9aabe3f491c1d82defb69c3c15401a70bd15161cf4161db341517a8f57a"
+    },
+    {
+      "id": "v01983-decapod-managed-specs-OPERATIONS-md",
+      "summary": "Refresh v0.198.3 projection in .decapod/managed/specs/OPERATIONS.md (#2618).",
+      "input_digest": "sha256:ad214c0f35bcbc2d82e07446dadccd041267a44affae8f67bca635a92e76980a"
+    },
+    {
+      "id": "v01983-decapod-managed-specs-README-md",
+      "summary": "Refresh v0.198.3 projection in .decapod/managed/specs/README.md (#2618).",
+      "input_digest": "sha256:332e57d2b6bdc9b8b45df178c211ca3eed12cd15a1964c5dc846e0a8bbe21893"
+    },
+    {
+      "id": "v01983-decapod-managed-specs-SECURITY-md",
+      "summary": "Refresh v0.198.3 projection in .decapod/managed/specs/SECURITY.md (#2618).",
+      "input_digest": "sha256:e138bb053bfc81cbc85eacc9fbf640f52c5bd368e74a0a4ab8b5f66e98584065"
+    },
+    {
+      "id": "v01983-decapod-managed-specs-SEMANTICS-md",
+      "summary": "Refresh v0.198.3 projection in .decapod/managed/specs/SEMANTICS.md (#2618).",
+      "input_digest": "sha256:8d26a235c8dbc121401e00ecd82e6f3c8bfec9a0895d51a77bd75fab0a31f97f"
+    },
+    {
+      "id": "v01983-decapod-managed-specs-VALIDATION-md",
+      "summary": "Refresh v0.198.3 projection in .decapod/managed/specs/VALIDATION.md (#2618).",
+      "input_digest": "sha256:48b66d1086d2ea45791f372351e58e492ee9d63641164828994cbd423e1849f9"
+    },
+    {
+      "id": "bind-spec-reviews-v01983-2618",
+      "summary": "Bind canonical spec reviews for #2618 on v0.198.3.",
+      "input_digest": "sha256:e5c6a079a35a94181b6185fb8080bee902480a0bee6bd8e8780f7c72e1d5f209"
+    },
+    {
+      "id": "cp-2618-reconcile-sources-digest",
+      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml after #2663 docs_sync.yml migration",
+      "input_digest": "sha256:e305dd1673de5be9cd95e5c01c6693128e375626d42460836d1735a4448624b9"
+    },
+    {
+      "id": "cp-2618-refresh-manifest-config-hash",
+      "summary": "Refresh .decapod/managed/.manifest.json config_input_hash after config.toml reconciliation",
+      "input_digest": "sha256:9783ecbbae33365932813d793271b573a0e878492b96866384210aafa5e1cdf3"
+    },
+    {
+      "id": "cp-2618-rereview-specs",
+      "summary": "Re-review living specs against current branch diff after config.toml reconciliation",
+      "input_digest": "sha256:3b91049347dd0139a1f7d396321a2bdf37d6c86b157a14ee7d08718b2cca0d98"
+    },
+    {
+      "id": "cp-2618-merge-master-2666",
+      "summary": "Merge origin/master (#2666) into #2618 branch and refresh living specs",
+      "input_digest": "sha256:8217be86925fb65bfee02bc7ec7733eec022b59589ea4c9cd8f7bdbd7e0fc54b"
+    },
+    {
+      "id": "cp-2618-merge-master-2659",
+      "summary": "Merge origin/master (#2659) into #2618 branch and refresh living specs",
+      "input_digest": "sha256:9ec8a76d18f862bbfe33fa7f55ae331cb16951c198b502956156740116de5e51"
+    },
+    {
+      "id": "cp-2618-bind-reviews-2659",
+      "summary": "Bind living-spec reviews to committed merge with origin/master (#2659)",
+      "input_digest": "sha256:89451090dc024b5cffd4a76f4b0c98135730e6e1a1e998d26da171f69927fb31"
+    },
+    {
+      "id": "cp-2618-merge-v01990",
+      "summary": "Merge origin/master (v0.199.0), reconcile reviewed_sources_digest, and refresh v0.199.0 release projections",
+      "input_digest": "sha256:0bfe36e8d09f4d359fc8819079103e13ca36cb39ab896b9cc440069be62db066"
+    },
+    {
+      "id": "cp-2618-bind-reviews-v01990",
+      "summary": "Bind living-spec reviews to committed v0.199.0 merge",
+      "input_digest": "sha256:04bb6a00473c4b493f9b094478c4a1c169c5f1209a960b3bb375dbe1ad1104f6"
     }
   ],
   "intents": {
-    "intent:change_01MACRR54WTMNF16Y6445MV5Z8": {
+    "intent:change_01MAD5T30AP9NPFGCKJH1BDMQZ": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1405,14 +1541,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
+      "id": "intent:change_01MAD5T30AP9NPFGCKJH1BDMQZ",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Qualify cold obligation recovery, silent hosts and incident recurrence (#2579 #2572 #2586)",
-      "refined_intent": "Qualify cold obligation recovery, silent hosts and incident recurrence (#2579 #2572 #2586)",
+      "raw_intent": "Expose product-oriented Decapod docs manifest (#2618)",
+      "refined_intent": "Expose product-oriented Decapod docs manifest (#2618)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1425,387 +1561,99 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Qualify #2572 #2579 #2586 through scoped recovery regressions without treating proposals as proof",
+      "intent": "Add clean-clone continuity walkthrough to docs/book/src and docs/docs.json (#2618) backed by reproducible multi-repo/multi-SHA verification harness (#2619).",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "cargo test --test replacement_agent_continuity_2619"
       ],
-      "reflection": {
-        "custody_digest": "sha256:e8aa4b82721e7587beb778759a44dcbac536f424989876e8ebd33dfba022a33a",
-        "receipts": [
-          {
-            "evidence": [],
-            "input_digest": "sha256:f925b52796313c8a8029a669785801f20e8b2bde29ae6e636a5ebbc337c74cea",
-            "outcome": {
-              "challenge": null,
-              "completion_proven": false,
-              "context_digest": "sha256:49bd503ee5c299db70c660b76372b3f2ed924abeee97ea73a595e664ad5fcc54",
-              "disposition": "proceed",
-              "execution_blocked": false,
-              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
-              "progress": "initial",
-              "reason": "no_outstanding_reflective_gap",
-              "remaining_rounds": 2,
-              "round": 1,
-              "schema_version": "decapod.reflection.v1",
-              "terminal": false,
-              "token": "sha256:cad2036249f6026d545748ed3da1124e22b1b9ca5947dc25cd030012cf0afd34"
-            },
-            "pending_ids": [],
-            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "resolved_ids": [],
-            "submission_id": "kernel927-docs-validation",
-            "touched_paths": [
-              ".github/workflows/docs.yml"
-            ]
-          }
-        ],
-        "task_id": "cicd_01macmgpcn1tr5ae"
-      },
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Durable work records retain phase authority while the shared operation log handles duplicate effects within the fixture.",
-          "reviewed_code_fingerprint": "d8ba31d913290815df24b3463ae13dba004a7a4e931f1c1e4f683f302b8b54a4",
-          "reviewed_diff_fingerprint": "19e5ec8d4569119e19388f8e82d6162e1da2d1c94734c23fea7fac0587afd0ea",
-          "spec_material_hash": "10e4b834c1dc445c82acfdd0d24b607923fe55b2f4e3b33942dc96df10aa40d2"
+          "reason": "Bound ARCHITECTURE.md review to committed v0.199.0 merge.",
+          "reviewed_code_fingerprint": "03f2d76ddb31c2ed2b856e35de89f6ce1f9a8da0ff2435f306b9d4df15da07ad",
+          "reviewed_diff_fingerprint": "2922c591b57253da7a06ab420c1c2536f2b30f8295534338423432e1e307c104",
+          "spec_material_hash": "a5a77c9a5749096603e4d97fc4cb5ba3880df058b448b212a7e27f2c3937e78d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Recovery counts exact wire bytes and rejects undersized caps. Explicit release workflow paths survive selection with no effect on authority. The recover result retains the observed request phase when no verification evidence exists.",
-          "reviewed_code_fingerprint": "d8ba31d913290815df24b3463ae13dba004a7a4e931f1c1e4f683f302b8b54a4",
-          "reviewed_diff_fingerprint": "19e5ec8d4569119e19388f8e82d6162e1da2d1c94734c23fea7fac0587afd0ea",
-          "spec_material_hash": "a68841159cccab7f6fd596a97bb31cde8ed207aeb2d28e3b1b7b7ebcc377656b"
+          "reason": "Bound INTERFACES.md review to committed v0.199.0 merge.",
+          "reviewed_code_fingerprint": "03f2d76ddb31c2ed2b856e35de89f6ce1f9a8da0ff2435f306b9d4df15da07ad",
+          "reviewed_diff_fingerprint": "2922c591b57253da7a06ab420c1c2536f2b30f8295534338423432e1e307c104",
+          "spec_material_hash": "a885ed315f5b2e856fb79a19faf9c0cf2a9726aace157e55db3057b3b7ad501c"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The consumer readiness CLI suite receives the existing long aggregate budget, preserving assertions, individual command deadlines and executor selection.",
-          "reviewed_code_fingerprint": "562604561fb27baf9e9987310d6d0299b35430a1f4628516b172095a8f7c4669",
-          "reviewed_diff_fingerprint": "a767951f7afe0690a823315681583288e0d32d72c92769147737206301cf52df",
-          "spec_material_hash": "817bf2ff27728c11e22bfbb7e7ea5a0417efb972ac0bdae6dea49903ac0e0270"
+          "reason": "Bound OPERATIONS.md review to committed v0.199.0 merge; remains accurate.",
+          "reviewed_code_fingerprint": "03f2d76ddb31c2ed2b856e35de89f6ce1f9a8da0ff2435f306b9d4df15da07ad",
+          "reviewed_diff_fingerprint": "2922c591b57253da7a06ab420c1c2536f2b30f8295534338423432e1e307c104",
+          "spec_material_hash": "657a874da4517d29e87631f810298f859559b573f509bbdb923462bdf080cfe9"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "A valid grant alone cannot disclose evidence processed under an obsolete redaction policy after regrant.",
-          "reviewed_code_fingerprint": "d8ba31d913290815df24b3463ae13dba004a7a4e931f1c1e4f683f302b8b54a4",
-          "reviewed_diff_fingerprint": "19e5ec8d4569119e19388f8e82d6162e1da2d1c94734c23fea7fac0587afd0ea",
+          "reason": "Bound SECURITY.md review to committed v0.199.0 merge; remains accurate.",
+          "reviewed_code_fingerprint": "03f2d76ddb31c2ed2b856e35de89f6ce1f9a8da0ff2435f306b9d4df15da07ad",
+          "reviewed_diff_fingerprint": "2922c591b57253da7a06ab420c1c2536f2b30f8295534338423432e1e307c104",
           "spec_material_hash": "dddba23c7eed1c82a1a611f03322b90e64e0fdc40004e0ca747df5ee6a4a33b1"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Preserve transition phase and policy freshness across recovery",
+      "title": "Decapod #2618 clean-clone continuity docs and #2619 replacement-agent verification",
       "todo_ids": [
-        "cicd_01macmgpcn1tr5ae"
+        "docs_01mabapzf7dhzmnv"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797930604Z"
+      "updated_at": "1797938401Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:d993decb1ecdce7d71026e4eb12b26c9eb688539c178c8f688ab5f163abc1508",
-      "checks": [
-        {
-          "name": "0.198.2 focused recovery, paginated obligations and infer precision regressions 16/16",
-          "status": "passed"
-        },
-        {
-          "name": "0.198.3 recovery, obligations and infer precision tests 16/16",
-          "status": "passed"
-        },
-        {
-          "name": "GitHub jobs 157076414107 and 157134193855 consumer_readiness 300.1s timeout",
-          "status": "failed"
-        },
-        {
-          "name": "decapod validate 9c90c43 requires independently reviewed provider inventory despite all five green source runs",
-          "status": "failed"
-        },
-        {
-          "name": "five focused tests",
-          "status": "passed"
-        },
-        {
-          "name": "git diff --check",
-          "status": "passed"
-        },
-        {
-          "name": "host project-check refreshed projections with merge pending and container prerequisite unavailable",
-          "status": "failed"
-        },
-        {
-          "name": "host project-check regenerated release projections during merge, container required for project suite",
-          "status": "failed"
-        },
-        {
-          "name": "infer init baseline excluded release.yml",
-          "status": "failed"
-        },
-        {
-          "name": "project-check refreshed 0.198.1 projections before markdown timeout",
-          "status": "partial"
-        },
-        {
-          "name": "recovery JSON size and nine expected open IDs across five modes",
-          "status": "passed"
-        },
-        {
-          "name": "validation base moved to 6eddac8c8",
-          "status": "failed"
-        }
-      ],
+      "artifact_hash": "sha256:6f81654ec609bf900ab9bc4fd1e9aa1eac92c591caa8509c67e387fb66e885bb",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
+            "intent_id": "intent:change_01MAD5T30AP9NPFGCKJH1BDMQZ",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
+            "intent_id": "intent:change_01MAD5T30AP9NPFGCKJH1BDMQZ",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
-          },
-          {
-            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
-            "event_id": "event:7",
-            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
-          },
-          {
-            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
-            "event_id": "event:8",
-            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
-            "kind": "trajectory_step_recorded",
-            "sequence": 8
-          },
-          {
-            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
-            "event_id": "event:9",
-            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
-            "kind": "trajectory_step_recorded",
-            "sequence": 9
-          },
-          {
-            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
-            "event_id": "event:10",
-            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
-            "kind": "trajectory_step_recorded",
-            "sequence": 10
-          },
-          {
-            "detail": "trajectory:branch_01MACRR5C8XSJYEWMWWDZZYTKV",
-            "event_id": "event:11",
-            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
-            "kind": "trajectory_step_recorded",
-            "sequence": 11
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 11,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MACRR5C8XSJYEWMWWDZZYTKV": {
-            "evidence_only": true,
-            "id": "branch_01MACRR5C8XSJYEWMWWDZZYTKV",
-            "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/core/governed_transition.rs",
-                  "src/decapod/core/evidence_recovery.rs",
-                  "tests/recovery_freshness.rs"
-                ],
-                "proof_refs": [
-                  "git diff --check"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "src/decapod/lib.rs",
-                  "tests/infer_precision.rs"
-                ],
-                "proof_refs": [
-                  "infer init baseline excluded release.yml",
-                  "validation base moved to 6eddac8c8"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:6",
-                "observations": [],
-                "proof_refs": [
-                  "project-check refreshed 0.198.1 projections before markdown timeout"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "cargo test --locked --test obligations_compaction_and_cross_repo_2631_2579_2619 --test recovery_freshness -- --nocapture",
-                "custody_event_id": "event:7",
-                "observations": [
-                  "src/decapod/core/obligation_ledger.rs",
-                  "tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs"
-                ],
-                "proof_refs": [
-                  "five focused tests",
-                  "recovery JSON size and nine expected open IDs across five modes"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 7,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:8",
-                "observations": [
-                  ".config/build/decapod.BUILD.bzl",
-                  ".config/build/decapod.BUILD.bzl"
-                ],
-                "proof_refs": [
-                  "GitHub jobs 157076414107 and 157134193855 consumer_readiness 300.1s timeout"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 8,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:9",
-                "observations": [
-                  "src/decapod/core/readiness_profile.rs"
-                ],
-                "proof_refs": [
-                  "decapod validate 9c90c43 requires independently reviewed provider inventory despite all five green source runs"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 9,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:10",
-                "observations": [
-                  "Cargo.toml"
-                ],
-                "proof_refs": [
-                  "0.198.2 focused recovery, paginated obligations and infer precision regressions 16/16",
-                  "host project-check regenerated release projections during merge, container required for project suite"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 10,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:11",
-                "observations": [
-                  "Cargo.toml"
-                ],
-                "proof_refs": [
-                  "0.198.3 recovery, obligations and infer precision tests 16/16",
-                  "host project-check refreshed projections with merge pending and container prerequisite unavailable"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 11,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
-      "declared_commands": [
-        "cargo test --locked --test obligations_compaction_and_cross_repo_2631_2579_2619 --test recovery_freshness -- --nocapture"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [
-        ".config/build/decapod.BUILD.bzl",
-        "Cargo.toml",
-        "src/decapod/core/evidence_recovery.rs",
-        "src/decapod/core/governed_transition.rs",
-        "src/decapod/core/obligation_ledger.rs",
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/lib.rs",
-        "tests/recovery_freshness.rs"
-      ],
-      "intent_id": "intent:change_01MACRR54WTMNF16Y6445MV5Z8",
-      "modified_files": [
-        ".config/build/decapod.BUILD.bzl",
-        "tests/infer_precision.rs",
-        "tests/obligations_compaction_and_cross_repo_2631_2579_2619.rs"
-      ],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MAD5T30AP9NPFGCKJH1BDMQZ",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MACRR5C8XSJYEWMWWDZZYTKV",
+      "run_id": "branch_01MAD5T351MVXTB7TS8NB4PGB4",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01macmgpcn1tr5ae",
+      "task_id": "docs_01mabapzf7dhzmnv",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

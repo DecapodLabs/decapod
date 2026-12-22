@@ -2931,8 +2931,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d8ba31d913290815df24b3463ae13dba004a7a4e931f1c1e4f683f302b8b54a4`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (370 files)
+- Repository signal fingerprint: `03f2d76ddb31c2ed2b856e35de89f6ce1f9a8da0ff2435f306b9d4df15da07ad`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (371 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3402,3 +3402,7 @@ The GitHub Actions preflight controller separates metadata polling, job-level fa
 - **Active candidate build ownership (`.github/workflows/docs_sync.yml`, `assets/tools/source_ci_profile.rs`, `src/decapod/core/validation_runtime/snapshot/source_import.rs`):** Mandatory `docs-build` verification (SHA-256-verified `mdBook v0.4.40`, `assets/tools/source_ci/docs-build.sh`, `assets/tools/docs_seo.py`, and measured `SOURCE_CI_CUSTODY_ARTIFACT` upload) runs in active `.github/workflows/docs_sync.yml` (`docs-build` job) rather than the retired `.github/workflows/docs.yml` GitHub Pages deployment.
 - **Unified portal publisher separation:** `DecapodLabs/decapodlabs.github.io` (`.github/workflows/docs-publish.yml`) remains the sole publishing owner for `https://decapodlabs.ai/docs/decapod/`. Product workbranch validation proves candidate documentation build/integrity independently of site publication.
 - **Named inactive-workflow diagnostics (`src/decapod/core/snapshot_provider/github_artifacts.rs`):** `discover_workflow_status` names the exact `workflow_path`, `state`, and `id` whenever a required workflow is inactive or fails filename resolution, distinguishing retired non-required workflows (`docs.yml`) from unexpectedly disabled required workflows (`docs_sync.yml`).
+
+## Replacement-Agent Clean-Clone Continuity Harness & Unified Docs Manifest Architecture (#2618, #2619)
+- **Offline continuity verification harness (`tests/replacement_agent_continuity_2619.rs`, `tests/fixtures/replacement_agent_continuity_2619.json`, `#2619`)**: Composes over Decapod's read-only Git/governance verification surfaces and `MemoriaRepoStore` isolation without introducing any new runtime, daemon, orchestrator, or crate dependency.
+- **Declarative product docs manifest & clean-clone walkthrough (`docs/docs.json`, `docs/book/src/workflows/clean-clone-continuity.md`, `docs/book/src/SUMMARY.md`, `#2618`)**: Declares 32 pages across four sections (`Start Here`, `Workflows`, `Concepts`, `Reference`) with zero links to `.decapod/managed/specs`.
