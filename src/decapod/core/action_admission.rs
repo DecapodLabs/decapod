@@ -32,6 +32,7 @@ use crate::core::store::{Store, StoreKind};
 use crate::core::time;
 use crate::core::todo;
 use crate::core::trace::redact_string;
+use crate::core::witness_store::{HostWitnessStore, WitnessKind, WitnessRecord, WitnessStore};
 use crate::core::workspace;
 use crate::plugins::policy as decapod_policy;
 use ring::rand::{SecureRandom, SystemRandom};
@@ -2427,6 +2428,86 @@ fn ensure_request_dedupe_table(conn: &crate::core::db::Connection) -> Result<(),
     Ok(())
 }
 
+/// Read a Plane 4 security witness envelope from `HostWitnessStore` first,
+/// falling back to legacy `request_dedupe` on `conn` for `0.x` fixtures (#2648).
+fn witness_read_envelope(
+    store_root: &Path,
+    conn: &crate::core::db::Connection,
+    kind: WitnessKind,
+    key: &str,
+) -> Result<Option<String>, DecapodError> {
+    if let Ok(ws) = HostWitnessStore::open(store_root)
+        && let Ok(Some(rec)) = ws.get(kind, key)
+    {
+        return Ok(Some(rec.envelope_json));
+    }
+    let req_id = kind.legacy_request_id(key);
+    let raw: Option<String> = conn
+        .query_row(
+            "SELECT result_envelope FROM request_dedupe WHERE request_id = ?1 LIMIT 1",
+            [&req_id],
+            |row| row.get(0),
+        )
+        .optional()?;
+    Ok(raw)
+}
+
+/// Check whether a Plane 4 security witness exists in `HostWitnessStore` OR legacy `request_dedupe`.
+fn witness_exists(
+    store_root: &Path,
+    conn: &crate::core::db::Connection,
+    kind: WitnessKind,
+    key: &str,
+) -> Result<bool, DecapodError> {
+    if let Ok(ws) = HostWitnessStore::open(store_root)
+        && ws.get(kind, key)?.is_some()
+    {
+        return Ok(true);
+    }
+    let req_id = kind.legacy_request_id(key);
+    let legacy = conn
+        .query_row(
+            "SELECT 1 FROM request_dedupe WHERE request_id = ?1 LIMIT 1",
+            [&req_id],
+            |_| Ok(()),
+        )
+        .optional()?
+        .is_some();
+    Ok(legacy)
+}
+
+/// Persist a Plane 4 security witness durably in isolated `HostWitnessStore` (`witnesses.db`)
+/// so ephemeral `request_dedupe` pruning can never invalidate security custody (#2648).
+#[allow(clippy::too_many_arguments)]
+fn witness_persist_plane4(
+    store_root: &Path,
+    kind: WitnessKind,
+    key: &str,
+    payload_hash: &str,
+    status: &str,
+    commit_marker: &str,
+    envelope_json: &str,
+    created_at: &str,
+    overwrite: bool,
+) -> Result<(), DecapodError> {
+    let ws = HostWitnessStore::open(store_root)?;
+    let rec = WitnessRecord {
+        kind,
+        key: key.to_string(),
+        payload_hash: payload_hash.to_string(),
+        status: status.to_string(),
+        commit_marker: commit_marker.to_string(),
+        envelope_json: envelope_json.to_string(),
+        created_at: created_at.to_string(),
+    };
+    if overwrite {
+        ws.upsert(&rec)?;
+    } else {
+        let _ = ws.put_if_absent(&rec)?;
+    }
+    Ok(())
+}
+
 fn snapshot_workspace_targets(
     canonical_root: &Path,
     canonical_targets: &[String],
@@ -3593,44 +3674,36 @@ pub(crate) fn admit_action_authoritative_with_spec(
     // session rotation, tool renaming, worktree change, or delayed worker handoff cannot silently clear taint.
     let db_path = ctx.store_root.join(schemas::LOCAL_DB_NAME);
     let broker = DbBroker::new(&ctx.store_root);
-    let taint_key = format!(
-        "{ACTION_FLOW_TAINT_DEDUPE_PREFIX}{}",
-        compute_flow_taint_scope_hash(
-            &derived.policy.org_id,
-            &derived.policy.repo_id,
-            &derived.policy.active_worktree_id,
-        )
+    let taint_scope_hash = compute_flow_taint_scope_hash(
+        &derived.policy.org_id,
+        &derived.policy.repo_id,
+        &derived.policy.active_worktree_id,
     );
-    let task_taint_key = ctx
+    let taint_key = format!("{ACTION_FLOW_TAINT_DEDUPE_PREFIX}{taint_scope_hash}");
+    let task_taint_scope_hash = ctx
         .task_id
         .as_deref()
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .map(|tid| {
-            format!(
-                "{ACTION_TASK_FLOW_TAINT_DEDUPE_PREFIX}{}",
-                compute_flow_taint_scope_hash(&derived.policy.org_id, &derived.policy.repo_id, tid)
-            )
+            compute_flow_taint_scope_hash(&derived.policy.org_id, &derived.policy.repo_id, tid)
         });
+    let task_taint_key = task_taint_scope_hash
+        .as_ref()
+        .map(|h| format!("{ACTION_TASK_FLOW_TAINT_DEDUPE_PREFIX}{h}"));
     let (prior_taint, prior_task_taint): (
         Option<DurableFlowTaintRecord>,
         Option<DurableFlowTaintRecord>,
     ) = broker.with_conn(&db_path, &ctx.agent_id, None, "action.taint.read", |conn| {
         ensure_request_dedupe_table(conn)?;
-        let raw_wt: Option<String> = conn
-            .query_row(
-                "SELECT result_envelope FROM request_dedupe WHERE request_id = ?1 LIMIT 1",
-                [&taint_key],
-                |row| row.get(0),
-            )
-            .optional()?;
-        let raw_task: Option<String> = if let Some(ref tk) = task_taint_key {
-            conn.query_row(
-                "SELECT result_envelope FROM request_dedupe WHERE request_id = ?1 LIMIT 1",
-                [tk],
-                |row| row.get(0),
-            )
-            .optional()?
+        let raw_wt = witness_read_envelope(
+            &ctx.store_root,
+            conn,
+            WitnessKind::WorktreeFlowTaint,
+            &taint_scope_hash,
+        )?;
+        let raw_task = if let Some(ref th) = task_taint_scope_hash {
+            witness_read_envelope(&ctx.store_root, conn, WitnessKind::TaskFlowTaint, th)?
         } else {
             None
         };
@@ -3769,7 +3842,18 @@ pub(crate) fn admit_action_authoritative_with_spec(
                         &now_z
                     ],
                 )?;
-                if let Some(ref tk) = task_taint_key {
+                witness_persist_plane4(
+                    &ctx.store_root,
+                    WitnessKind::WorktreeFlowTaint,
+                    &taint_scope_hash,
+                    &taint_digest,
+                    "flow_taint",
+                    &effective_request.operation_id,
+                    &taint_json,
+                    &now_z,
+                    true,
+                )?;
+                if let (Some(tk), Some(th)) = (task_taint_key.as_ref(), task_taint_scope_hash.as_ref()) {
                     let mut merged_task_taint =
                         prior_task_taint.clone().unwrap_or(DurableFlowTaintRecord {
                             schema_version: DURABLE_FLOW_TAINT_SCHEMA.to_string(),
@@ -3815,17 +3899,21 @@ pub(crate) fn admit_action_authoritative_with_spec(
                             &now_z
                         ],
                     )?;
+                    witness_persist_plane4(
+                        &ctx.store_root,
+                        WitnessKind::TaskFlowTaint,
+                        th,
+                        &task_taint_digest,
+                        "flow_taint",
+                        &effective_request.operation_id,
+                        &task_taint_json,
+                        &now_z,
+                        true,
+                    )?;
                 }
             }
 
-            let already_used: Option<String> = conn
-                .query_row(
-                    "SELECT payload_hash FROM request_dedupe WHERE request_id = ?1 LIMIT 1",
-                    [&nonce_key],
-                    |row| row.get(0),
-                )
-                .optional()?;
-            if already_used.is_some() {
+            if witness_exists(&ctx.store_root, conn, WitnessKind::AdmissionNonce, &scope_hash)? {
                 return Ok(true);
             }
 
@@ -3902,6 +3990,28 @@ pub(crate) fn admit_action_authoritative_with_spec(
                      VALUES (?1, ?2, 'admitted_decision', ?3, ?4, NULL, ?5)",
                     crate::core::db::params![&decision_key, &admitted_digest, &decision_id, &envelope, &now_z],
                 )?;
+                witness_persist_plane4(
+                    &ctx.store_root,
+                    WitnessKind::AdmissionNonce,
+                    &scope_hash,
+                    &admitted_digest,
+                    "admitted",
+                    &decision_id,
+                    &envelope,
+                    &now_z,
+                    false,
+                )?;
+                witness_persist_plane4(
+                    &ctx.store_root,
+                    WitnessKind::AdmissionDecision,
+                    &admitted_digest,
+                    &admitted_digest,
+                    "admitted_decision",
+                    &decision_id,
+                    &envelope,
+                    &now_z,
+                    false,
+                )?;
             } else if decision.verdict == AdmissionVerdict::Deny {
                 // Persist kernel-issued denial with pre-denial baseline hashes under a dedicated
                 // denial key so authoritative post-denial reconciliation can verify witnessed
@@ -3971,6 +4081,17 @@ pub(crate) fn admit_action_authoritative_with_spec(
                     "INSERT OR REPLACE INTO request_dedupe (request_id, payload_hash, status, commit_marker, result_envelope, retry_after_ms_hint, created_at)
                      VALUES (?1, ?2, 'denied', ?3, ?4, NULL, ?5)",
                     crate::core::db::params![&denial_key, &scope_hash, &decision_id, &envelope, &now_z],
+                )?;
+                witness_persist_plane4(
+                    &ctx.store_root,
+                    WitnessKind::AdmissionDenial,
+                    &scope_hash,
+                    &scope_hash,
+                    "denied",
+                    &decision_id,
+                    &envelope,
+                    &now_z,
+                    true,
                 )?;
             }
             Ok(false)
@@ -4340,7 +4461,6 @@ pub fn execute_admitted_action_confined(
         &derived.policy.active_worktree_id,
         &request.nonce,
     );
-    let nonce_key = format!("{ACTION_NONCE_DEDUPE_PREFIX}{scope_hash}");
     let db_path = ctx.store_root.join(schemas::LOCAL_DB_NAME);
     let broker = DbBroker::new(&ctx.store_root);
 
@@ -4354,13 +4474,12 @@ pub fn execute_admitted_action_confined(
         "action.execute.claim",
         |conn| {
             ensure_request_dedupe_table(conn)?;
-            let envelope: Option<String> = conn
-                .query_row(
-                    "SELECT result_envelope FROM request_dedupe WHERE request_id = ?1 LIMIT 1",
-                    [&nonce_key],
-                    |row| row.get(0),
-                )
-                .optional()?;
+            let envelope = witness_read_envelope(
+                &ctx.store_root,
+                conn,
+                WitnessKind::AdmissionNonce,
+                &scope_hash,
+            )?;
             let Some(raw) = envelope else {
                 return Err(DecapodError::ValidationError(
                     "EXECUTION_WITNESS_ADMISSION_MISSING: no persisted kernel admission exists for this request/nonce"
@@ -4472,14 +4591,12 @@ pub fn execute_admitted_action_confined(
             }
 
             let claim_key = format!("{ACTION_EXEC_CLAIM_DEDUPE_PREFIX}{}", rec.admitted_digest);
-            let already_claimed = conn
-                .query_row(
-                    "SELECT 1 FROM request_dedupe WHERE request_id = ?1 LIMIT 1",
-                    [&claim_key],
-                    |_| Ok(()),
-                )
-                .optional()?
-                .is_some();
+            let already_claimed = witness_exists(
+                &ctx.store_root,
+                conn,
+                WitnessKind::ExecutionClaim,
+                &rec.admitted_digest,
+            )?;
             if already_claimed {
                 return Err(DecapodError::ValidationError(
                     "EXECUTION_WITNESS_REPLAY_DENIED: admitted action has already been executed"
@@ -4504,6 +4621,17 @@ pub fn execute_admitted_action_confined(
                 "INSERT INTO request_dedupe (request_id, payload_hash, status, commit_marker, result_envelope, retry_after_ms_hint, created_at)
                  VALUES (?1, ?2, 'executing', ?3, '{}', NULL, ?4)",
                 crate::core::db::params![&claim_key, &rec.admitted_digest, &rec.decision_id, &now_z],
+            )?;
+            witness_persist_plane4(
+                &ctx.store_root,
+                WitnessKind::ExecutionClaim,
+                &rec.admitted_digest,
+                &rec.admitted_digest,
+                "executing",
+                &rec.decision_id,
+                "{}",
+                &now_z,
+                false,
             )?;
 
             Ok(rec)
@@ -4858,6 +4986,17 @@ pub fn execute_admitted_action_confined(
                     &now_z
                 ],
             )?;
+            witness_persist_plane4(
+                &ctx.store_root,
+                WitnessKind::ExecutionWitness,
+                &persisted.admitted_digest,
+                &witness_digest,
+                "witnessed",
+                &witness_id,
+                &witness_json,
+                &now_z,
+                false,
+            )?;
             Ok(())
         },
     )?;
@@ -4883,7 +5022,6 @@ pub fn reconcile_action_effect_authoritative(
         &derived.policy.active_worktree_id,
         &request.nonce,
     );
-    let nonce_key = format!("{ACTION_NONCE_DEDUPE_PREFIX}{scope_hash}");
     let db_path = ctx.store_root.join(schemas::LOCAL_DB_NAME);
     let broker = DbBroker::new(&ctx.store_root);
     let intent_ref = if derived.policy.accepted_intent_revision.is_empty() {
@@ -4904,25 +5042,23 @@ pub fn reconcile_action_effect_authoritative(
             ensure_request_dedupe_table(conn)?;
             let mut notes = derived.notes.clone();
 
-            let envelope: Option<String> = conn
-                .query_row(
-                    "SELECT result_envelope FROM request_dedupe WHERE request_id = ?1 LIMIT 1",
-                    [&nonce_key],
-                    |row| row.get(0),
-                )
-                .optional()?;
+            let envelope = witness_read_envelope(
+                &ctx.store_root,
+                conn,
+                WitnessKind::AdmissionNonce,
+                &scope_hash,
+            )?;
             let persisted_opt = envelope
                 .and_then(|raw| serde_json::from_str::<PersistedAdmissionRecord>(&raw).ok());
-            let denial_key = format!("{ACTION_DENIAL_DEDUPE_PREFIX}{scope_hash}");
             let persisted_denial_opt = if persisted_opt.is_none()
                 && obs.decision.verdict == AdmissionVerdict::Deny
             {
-                conn.query_row(
-                    "SELECT result_envelope FROM request_dedupe WHERE request_id = ?1 LIMIT 1",
-                    [&denial_key],
-                    |row| row.get::<_, String>(0),
-                )
-                .optional()?
+                witness_read_envelope(
+                    &ctx.store_root,
+                    conn,
+                    WitnessKind::AdmissionDenial,
+                    &scope_hash,
+                )?
                 .and_then(|raw| serde_json::from_str::<PersistedAdmissionRecord>(&raw).ok())
             } else {
                 None
@@ -5117,14 +5253,12 @@ pub fn reconcile_action_effect_authoritative(
                 "{ACTION_RECONCILE_DEDUPE_PREFIX}{}",
                 persisted.admitted_digest
             );
-            let already_reconciled = conn
-                .query_row(
-                    "SELECT 1 FROM request_dedupe WHERE request_id = ?1 LIMIT 1",
-                    [&rec_key],
-                    |_| Ok(()),
-                )
-                .optional()?
-                .is_some();
+            let already_reconciled = witness_exists(
+                &ctx.store_root,
+                conn,
+                WitnessKind::ReconcileReceipt,
+                &persisted.admitted_digest,
+            )?;
             if already_reconciled {
                 let mut receipt = reconcile_action_effect(request, &derived.policy, obs);
                 receipt.governed_ready = false;
@@ -5294,20 +5428,15 @@ pub fn reconcile_action_effect_authoritative(
                 return Ok(receipt);
             }
 
-            // Load the kernel-persisted causal execution witness from `decapod.db::request_dedupe`
-            // (NEVER trusted from caller JSON) and verify authenticity, applicability, and causality.
-            let witness_key = format!(
-                "{ACTION_EXEC_WITNESS_DEDUPE_PREFIX}{}",
-                persisted.admitted_digest
-            );
-            let witness_opt = conn
-                .query_row(
-                    "SELECT result_envelope FROM request_dedupe WHERE request_id = ?1 LIMIT 1",
-                    [&witness_key],
-                    |row| row.get::<_, String>(0),
-                )
-                .optional()?
-                .and_then(|raw| serde_json::from_str::<KernelExecutionWitness>(&raw).ok());
+            // Load the kernel-persisted causal execution witness from Plane 4 `HostWitnessStore`
+            // (with legacy `decapod.db::request_dedupe` fallback; NEVER trusted from caller JSON).
+            let witness_opt = witness_read_envelope(
+                &ctx.store_root,
+                conn,
+                WitnessKind::ExecutionWitness,
+                &persisted.admitted_digest,
+            )?
+            .and_then(|raw| serde_json::from_str::<KernelExecutionWitness>(&raw).ok());
 
             let final_boundary = match require_causal_execution_witness(
                 witness_opt.as_ref(),
@@ -5384,6 +5513,17 @@ pub fn reconcile_action_effect_authoritative(
                     &receipt_json,
                     &now_z
                 ],
+            )?;
+            witness_persist_plane4(
+                &ctx.store_root,
+                WitnessKind::ReconcileReceipt,
+                &persisted.admitted_digest,
+                &receipt.receipt_digest,
+                "reconciled",
+                &persisted.decision_id,
+                &receipt_json,
+                &now_z,
+                false,
             )?;
 
             Ok(receipt)
@@ -5879,79 +6019,60 @@ fn load_local_security_evidence(
 ) -> Result<LoadedSecurityEvidence, DecapodError> {
     let mut loaded = LoadedSecurityEvidence::default();
     let db_path = store_root.join(schemas::LOCAL_DB_NAME);
-    if !db_path.exists() {
+    let witness_db_path = store_root.join(crate::core::witness_store::WITNESS_DB_NAME);
+    if !db_path.exists() && !witness_db_path.exists() {
         return Ok(loaded);
     }
 
-    let taint_wt_key = format!(
-        "{ACTION_FLOW_TAINT_DEDUPE_PREFIX}{}",
-        compute_flow_taint_scope_hash(org_id, repo_id, worktree_id)
-    );
-    let taint_task_key = task_id.map(str::trim).filter(|s| !s.is_empty()).map(|tid| {
-        format!(
-            "{ACTION_TASK_FLOW_TAINT_DEDUPE_PREFIX}{}",
-            compute_flow_taint_scope_hash(org_id, repo_id, tid)
-        )
-    });
+    let taint_wt_scope = compute_flow_taint_scope_hash(org_id, repo_id, worktree_id);
+    let taint_task_scope = task_id
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|tid| compute_flow_taint_scope_hash(org_id, repo_id, tid));
 
-    let conn = crate::core::db::db_connect(&db_path.to_string_lossy())?;
-    let has_dedupe_table: bool = conn
-        .query_row(
-            "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'request_dedupe')",
-            [],
-            |row| row.get::<_, i64>(0),
-        )
-        .map(|v| v != 0)
-        .unwrap_or(false);
-    let rows: Vec<(String, String)> = if has_dedupe_table {
-        let mut stmt = conn.prepare(
-            "SELECT request_id, result_envelope FROM request_dedupe
-             WHERE request_id LIKE 'action_%'",
-        )?;
-        let iter = stmt.query_map([], |row| {
-            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
-        })?;
-        let mut out = Vec::new();
-        for item in iter {
-            out.push(item?);
-        }
-        out
-    } else {
-        Vec::new()
-    };
-
-    for (req_id, envelope) in rows {
-        if let Some(admitted_digest) = req_id.strip_prefix(ACTION_DECISION_DEDUPE_PREFIX) {
-            if let Ok(rec) = serde_json::from_str::<PersistedAdmissionRecord>(&envelope)
-                && rec.org_id == org_id
-                && rec.repo_id == repo_id
-            {
-                loaded
-                    .persisted_admissions
-                    .insert(admitted_digest.to_string(), rec);
+    let witness_store = HostWitnessStore::open(store_root)?;
+    for rec in witness_store.list(None)? {
+        match rec.kind {
+            WitnessKind::AdmissionDecision => {
+                if let Ok(parsed) =
+                    serde_json::from_str::<PersistedAdmissionRecord>(&rec.envelope_json)
+                    && parsed.org_id == org_id
+                    && parsed.repo_id == repo_id
+                {
+                    loaded.persisted_admissions.insert(rec.key, parsed);
+                }
             }
-        } else if let Some(admitted_digest) = req_id.strip_prefix(ACTION_EXEC_CLAIM_DEDUPE_PREFIX) {
-            loaded.persisted_claims.insert(admitted_digest.to_string());
-        } else if let Some(admitted_digest) = req_id.strip_prefix(ACTION_EXEC_WITNESS_DEDUPE_PREFIX)
-        {
-            if let Ok(w) = serde_json::from_str::<KernelExecutionWitness>(&envelope)
-                && w.witness_digest == recompute_witness_digest(&w)
-                && w.exit_code == 0
-            {
-                loaded
-                    .persisted_witnesses
-                    .insert(admitted_digest.to_string(), w);
+            WitnessKind::ExecutionClaim => {
+                loaded.persisted_claims.insert(rec.key);
             }
-        } else if let Some(admitted_digest) = req_id.strip_prefix(ACTION_RECONCILE_DEDUPE_PREFIX) {
-            if let Ok(r) = serde_json::from_str::<ActionEffectReceipt>(&envelope) {
-                loaded
-                    .persisted_receipts
-                    .insert(admitted_digest.to_string(), r);
+            WitnessKind::ExecutionWitness => {
+                if let Ok(w) = serde_json::from_str::<KernelExecutionWitness>(&rec.envelope_json)
+                    && w.witness_digest == recompute_witness_digest(&w)
+                    && w.exit_code == 0
+                {
+                    loaded.persisted_witnesses.insert(rec.key, w);
+                }
             }
-        } else if (req_id == taint_wt_key || taint_task_key.as_deref() == Some(req_id.as_str()))
-            && let Ok(taint) = serde_json::from_str::<DurableFlowTaintRecord>(&envelope)
-        {
-            loaded.active_taint_labels.extend(taint.labels);
+            WitnessKind::ReconcileReceipt => {
+                if let Ok(r) = serde_json::from_str::<ActionEffectReceipt>(&rec.envelope_json) {
+                    loaded.persisted_receipts.insert(rec.key, r);
+                }
+            }
+            WitnessKind::WorktreeFlowTaint if rec.key == taint_wt_scope => {
+                if let Ok(taint) =
+                    serde_json::from_str::<DurableFlowTaintRecord>(&rec.envelope_json)
+                {
+                    loaded.active_taint_labels.extend(taint.labels);
+                }
+            }
+            WitnessKind::TaskFlowTaint if taint_task_scope.as_deref() == Some(rec.key.as_str()) => {
+                if let Ok(taint) =
+                    serde_json::from_str::<DurableFlowTaintRecord>(&rec.envelope_json)
+                {
+                    loaded.active_taint_labels.extend(taint.labels);
+                }
+            }
+            _ => {}
         }
     }
 

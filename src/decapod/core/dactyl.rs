@@ -317,6 +317,10 @@ impl DactylBridge {
         context.validate()?;
         match context.route() {
             BackendRoute::Local { path } => Self::open_local(path, access_mode),
+            BackendRoute::State { .. } => Err(DecapodError::Config(
+                "state backend uses Git-native <repo>.decapod via SidecarStateRepo plus host-local witnesses.db rather than a Dactyl relational connection"
+                    .to_string(),
+            )),
             BackendRoute::Cloud { uri, repository } => {
                 let bearer = context.bearer().ok_or_else(|| {
                     DecapodError::CloudAuth(CloudAuthDiagnostic::new(

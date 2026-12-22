@@ -465,6 +465,22 @@ fn darkmatter_backend_aliases_resolve_to_one_hosted_target() {
 }
 
 #[test]
+fn state_backend_selector_coexists_with_local_and_darkmatter() {
+    use clap::ValueEnum;
+    for name in ["state", "sidecar"] {
+        let cfg = super::DecapodProjectConfig::parse(&format!("[repo]\nbackend = \"{name}\"\n"))
+            .expect("state backend selector");
+        assert_eq!(cfg.repo.effective_backend(), BackendType::State);
+        assert!(cfg.repo.effective_backend().is_state());
+        assert!(!cfg.repo.effective_backend().is_cloud());
+        assert!(!cfg.repo.effective_backend().is_local());
+        assert_eq!(BackendType::from_str(name, false), Ok(BackendType::State));
+        let serialized = toml::to_string(&cfg.repo).unwrap();
+        assert!(serialized.contains("backend = \"state\""));
+    }
+}
+
+#[test]
 fn agent_routing_omitted_uses_sensible_defaults_and_omits_table_on_serialize() {
     let parsed = super::DecapodProjectConfig::parse(
         r#"

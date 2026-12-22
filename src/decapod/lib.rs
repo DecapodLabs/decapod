@@ -3287,11 +3287,7 @@ fn init_with_from_config(
         },
         validation_buildkite_preflights: Some(config.proof.validation_buildkite_preflights),
         restart_cloud_signin: false,
-        backend: if config.repo.effective_backend().is_cloud() {
-            crate::cli::BackendType::Cloud
-        } else {
-            crate::cli::BackendType::Local
-        },
+        backend: config.repo.effective_backend(),
         git: false,
         no_git: false,
     }
@@ -3553,6 +3549,7 @@ fn config_from_init_with(init: &InitWithCli, repo: RepoContext) -> DecapodProjec
         upgrade: Default::default(),
         external_configs: Vec::new(),
         agent: Default::default(),
+        state: Default::default(),
     }
 }
 
@@ -4476,6 +4473,41 @@ pub fn run() -> Result<(), error::DecapodError> {
         Command::Constitution(constitution_cli) => {
             return crate::core::constitution_cli::run_constitution_cli(constitution_cli);
         }
+        Command::Docs(docs_cli::DocsCli {
+            command:
+                docs_cli::DocsCommand::Changelog {
+                    since,
+                    limit,
+                    check_update,
+                    format,
+                },
+        }) => {
+            let env_check = std::env::var("DECAPOD_CHECK_LATEST")
+                .map(|v| matches!(v.trim(), "1" | "true" | "TRUE" | "yes" | "YES"))
+                .unwrap_or(false);
+            let config_auto_update = std::env::current_dir()
+                .ok()
+                .and_then(|d| find_decapod_project_root(&d).ok())
+                .and_then(|root| load_project_config_if_present(&root).ok().flatten())
+                .is_some_and(|cfg| cfg.repo.session_auto_update);
+            let should_check = check_update || env_check || config_auto_update;
+            let (update_status, latest_version) = if should_check {
+                match fetch_latest_crates_version() {
+                    Ok(latest) => ("ok", Some(latest)),
+                    Err(_) => ("unavailable", None),
+                }
+            } else {
+                ("skipped", None)
+            };
+            docs_cli::run_changelog_cli(
+                since.as_deref(),
+                limit,
+                &format,
+                update_status,
+                latest_version.as_deref(),
+            )?;
+            return Ok(());
+        }
         Command::Docs(docs_cli) => {
             let result = docs_cli::run_docs_cli(docs_cli)?;
             if result.ingested_core_constitution
@@ -4558,6 +4590,9 @@ pub fn run() -> Result<(), error::DecapodError> {
         }
         Command::Attest(attest_cli) => {
             return run_attest_command(attest_cli);
+        }
+        Command::State(state_cli) => {
+            return run_state_command(state_cli);
         }
         command => command,
     };
@@ -5012,6 +5047,10 @@ pub fn run() -> Result<(), error::DecapodError> {
             apply_repo_context_cli_overrides(&mut repo_ctx, &init_with);
             if repo_ctx.effective_backend().is_cloud() && !init_with.backend.is_cloud() {
                 init_with.backend = crate::cli::BackendType::Cloud;
+            } else if repo_ctx.effective_backend().is_state()
+                && init_with.backend == crate::cli::BackendType::Local
+            {
+                init_with.backend = crate::cli::BackendType::State;
             }
             if existing_config.is_none() {
                 apply_substrate_adoption(&mut repo_ctx, &init_target);
@@ -5140,6 +5179,26 @@ pub fn run() -> Result<(), error::DecapodError> {
                 &config.proof,
                 config.repo.product_name.as_deref(),
             );
+            let mut initialized_state_target = None;
+            if !init_with.dry_run && config.repo.effective_backend().is_state() {
+                let mut effective_state_cfg = config.state.clone();
+                if effective_state_cfg.backend.is_none() {
+                    effective_state_cfg.backend =
+                        Some(core::state_backend::StateBackendKind::from_repo_backend(
+                            config.repo.effective_backend(),
+                        ));
+                }
+                let target = core::state_migrate::resolve_project_state_target(
+                    &target_dir,
+                    &effective_state_cfg,
+                )?;
+                let _ = core::sidecar_state::SidecarStateRepo::init_or_open(
+                    &target.local_state_dir,
+                    &target.project_repo_name,
+                    true,
+                )?;
+                initialized_state_target = Some(target);
+            }
             if !is_interactive {
                 print_init_reconciliation(&reconciliation);
                 if !init_with.dry_run {
@@ -5151,6 +5210,12 @@ pub fn run() -> Result<(), error::DecapodError> {
                             "Your agent will guide you through browser sign-in and enrollment at {} when needed, then resume automatically without an Admin setup wizard.",
                             core::cloud_client::CLOUD_SIGNUP_URL
                         );
+                    } else if let Some(ref target) = initialized_state_target {
+                        println!("{}", target.terraform_ops_explanation());
+                        println!("Private remote setup (manual default):");
+                        for step in target.manual_remote_provisioning_steps() {
+                            println!("  {step}");
+                        }
                     }
                 }
             }
@@ -5562,6 +5627,41 @@ pub fn run() -> Result<(), error::DecapodError> {
                 Command::Constitution(cli) => {
                     crate::core::constitution_cli::run_constitution_cli(cli)?
                 }
+                Command::Docs(docs_cli::DocsCli {
+                    command:
+                        docs_cli::DocsCommand::Changelog {
+                            since,
+                            limit,
+                            check_update,
+                            format,
+                        },
+                }) => {
+                    let env_check = std::env::var("DECAPOD_CHECK_LATEST")
+                        .map(|v| matches!(v.trim(), "1" | "true" | "TRUE" | "yes" | "YES"))
+                        .unwrap_or(false);
+                    let config_auto_update = std::env::current_dir()
+                        .ok()
+                        .and_then(|d| find_decapod_project_root(&d).ok())
+                        .and_then(|root| load_project_config_if_present(&root).ok().flatten())
+                        .is_some_and(|cfg| cfg.repo.session_auto_update);
+                    let should_check = check_update || env_check || config_auto_update;
+                    let (update_status, latest_version) = if should_check {
+                        match fetch_latest_crates_version() {
+                            Ok(latest) => ("ok", Some(latest)),
+                            Err(_) => ("unavailable", None),
+                        }
+                    } else {
+                        ("skipped", None)
+                    };
+                    docs_cli::run_changelog_cli(
+                        since.as_deref(),
+                        limit,
+                        &format,
+                        update_status,
+                        latest_version.as_deref(),
+                    )?;
+                    return Ok(());
+                }
                 Command::Docs(docs_cli) => {
                     let result = docs_cli::run_docs_cli(docs_cli)?;
                     if result.ingested_core_constitution {
@@ -5811,6 +5911,7 @@ fn is_cloud_file_only_command(
         | Command::Identity(_)
         | Command::Scorecard(_)
         | Command::Attest(_)
+        | Command::State(_)
         | Command::Validate(_)
         | Command::Session(_)
         | Command::Mcp(_)
@@ -6087,6 +6188,7 @@ fn command_requires_worktree(command: &Command) -> bool {
         | Command::Identity(_)
         | Command::Scorecard(_)
         | Command::Attest(_)
+        | Command::State(_)
         | Command::Qa(_) => false,
         Command::Data(data_cli) => !matches!(
             &data_cli.command,
@@ -6142,6 +6244,7 @@ fn command_requires_todo_scoped_worktree(command: &Command) -> bool {
             | Command::Identity(_)
             | Command::Scorecard(_)
             | Command::Attest(_)
+            | Command::State(_)
             | Command::Qa(_)
     )
 }
@@ -6182,6 +6285,7 @@ fn command_requires_canonical_worktree_path(command: &Command) -> bool {
             | Command::Identity(_)
             | Command::Scorecard(_)
             | Command::Attest(_)
+            | Command::State(_)
             | Command::Qa(_)
     )
 }
@@ -6632,7 +6736,8 @@ fn requires_session_token(command: &Command) -> bool {
         | Command::Meter(_)
         | Command::Identity(_)
         | Command::Scorecard(_)
-        | Command::Attest(_) => false,
+        | Command::Attest(_)
+        | Command::State(_) => false,
         Command::Context(ContextGroupCli {
             command: ContextGroupCommand::Preflight(_) | ContextGroupCommand::Impact(_),
         }) => false,
@@ -7988,6 +8093,11 @@ fn check_and_update_version(session_auto_update: bool) -> Result<bool, error::De
 
         if install_decapod().is_ok() {
             eprintln!("{} Updated to v{}.", "✓".bright_green(), latest_version);
+            eprintln!(
+                "{} Run `decapod docs changelog --since {}` to review recent changes, deprecations, and config updates.",
+                "→".bright_cyan(),
+                current_version
+            );
 
             // Prompt to migrate/refresh config for new fields
             let project_root = std::env::current_dir()
@@ -18606,6 +18716,265 @@ fn run_formal_proof_command(cli: FormalProofCli) -> Result<(), error::DecapodErr
                     "FORMAL_PROOF_NOT_DISCHARGED: effective_outcome={}",
                     verdict.effective_outcome.as_str()
                 )));
+            }
+            Ok(())
+        }
+    }
+}
+
+fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
+    use crate::core::sidecar_state::SidecarStateRepo;
+    use crate::core::state_backend::StateRepoConfig;
+    use crate::core::state_migrate::{
+        MigrationOptions, dry_run_migration, load_migration_receipt, migrate_sqlite_to_sidecar,
+        resolve_project_state_target, rollback_migration, verify_migration,
+    };
+    use crate::core::witness_store::{HostWitnessStore, WitnessStore};
+
+    let resolve_root = |dir: Option<PathBuf>| -> Result<PathBuf, error::DecapodError> {
+        let base = match dir {
+            Some(p) => p,
+            None => std::env::current_dir()?,
+        };
+        Ok(find_decapod_project_root(&base).unwrap_or(base))
+    };
+
+    let load_state_cfg = |project_root: &Path| -> StateRepoConfig {
+        DecapodProjectConfig::load(project_root)
+            .map(|c| {
+                let mut state_cfg = c.state;
+                if state_cfg.backend.is_none() {
+                    state_cfg.backend =
+                        Some(core::state_backend::StateBackendKind::from_repo_backend(
+                            c.repo.effective_backend(),
+                        ));
+                }
+                state_cfg
+            })
+            .unwrap_or_default()
+    };
+
+    match cli.command {
+        StateCommand::Explain { dir, format } => {
+            let project_root = resolve_root(dir)?;
+            let state_cfg = load_state_cfg(&project_root);
+            let target = resolve_project_state_target(&project_root, &state_cfg)?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&serde_json::json!({
+                        "target": target,
+                        "explanation": target.terraform_ops_explanation(),
+                        "remote_provisioning_steps": target.manual_remote_provisioning_steps(),
+                    }))
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!("{}", target.terraform_ops_explanation());
+                println!("\nRemote private state repo setup (manual default):");
+                for step in target.manual_remote_provisioning_steps() {
+                    println!("  {step}");
+                }
+            }
+            Ok(())
+        }
+        StateCommand::Status { dir, format } => {
+            let project_root = resolve_root(dir)?;
+            let state_cfg = load_state_cfg(&project_root);
+            let target = resolve_project_state_target(&project_root, &state_cfg)?;
+            let sidecar_status = SidecarStateRepo::open(&target.local_state_dir)
+                .ok()
+                .and_then(|s| s.status().ok());
+            let data_dir = project_root.join(".decapod").join("data");
+            let sqlite_db = data_dir.join(core::schemas::LOCAL_DB_NAME);
+            let sqlite_bytes = std::fs::metadata(&sqlite_db).map(|m| m.len()).ok();
+            let witness_count = HostWitnessStore::open(&data_dir)
+                .ok()
+                .and_then(|w| w.count().ok())
+                .unwrap_or(0);
+            let active_repo_backend = DecapodProjectConfig::load(&project_root)
+                .map(|c| c.repo.effective_backend().as_str().to_string())
+                .unwrap_or_else(|_| "local".to_string());
+            let read_telemetry = core::broker::read_audit_telemetry();
+            let payload = serde_json::json!({
+                "active_repo_backend": active_repo_backend,
+                "target": target,
+                "sidecar_initialized": sidecar_status.is_some(),
+                "sidecar_status": sidecar_status,
+                "legacy_sqlite_path": sqlite_db,
+                "legacy_sqlite_bytes": sqlite_bytes,
+                "plane4_witness_count": witness_count,
+                "broker_read_telemetry": read_telemetry,
+            });
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&payload)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!("{}", target.terraform_ops_explanation());
+                println!(
+                    "- Sidecar initialized: {} | Legacy SQLite bytes: {:?} | Plane 4 witnesses: {}",
+                    sidecar_status.is_some(),
+                    sqlite_bytes,
+                    witness_count
+                );
+            }
+            Ok(())
+        }
+        StateCommand::Init {
+            dir,
+            non_bare,
+            format,
+        } => {
+            let project_root = resolve_root(dir)?;
+            let state_cfg = load_state_cfg(&project_root);
+            let target = resolve_project_state_target(&project_root, &state_cfg)?;
+            let sidecar = SidecarStateRepo::init_from_target(&target, !non_bare)?;
+            let status = sidecar.status()?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&serde_json::json!({
+                        "status": "initialized",
+                        "target": target,
+                        "sidecar_status": status,
+                        "remote_provisioning_steps": target.manual_remote_provisioning_steps(),
+                    }))
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Initialized sibling state repository at {} (bare={})",
+                    status.state_repo_path.display(),
+                    status.is_bare
+                );
+                println!("{}", target.terraform_ops_explanation());
+                println!("\nAttach a private remote when ready:");
+                for step in target.manual_remote_provisioning_steps() {
+                    println!("  {step}");
+                }
+            }
+            Ok(())
+        }
+        StateCommand::Migrate {
+            dir,
+            dry_run,
+            preserve_broker_reads,
+            non_bare,
+            format,
+        } => {
+            let project_root = resolve_root(dir)?;
+            let state_cfg = load_state_cfg(&project_root);
+            let origin = memoria_core::git_transport::git_in_dir(
+                &project_root,
+                &["remote", "get-url", "origin"],
+                &[],
+            )
+            .ok()
+            .map(|b| String::from_utf8_lossy(&b).trim().to_string())
+            .filter(|s| !s.is_empty());
+            let opts = MigrationOptions {
+                dry_run,
+                preserve_broker_reads,
+                bare_state_repo: !non_bare,
+                fail_after_tables: None,
+            };
+            if dry_run {
+                let report =
+                    dry_run_migration(&project_root, &state_cfg, origin.as_deref(), &opts)?;
+                if format == "json" {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&report)
+                            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                    );
+                } else {
+                    println!("{}", report.terraform_ops_summary);
+                    println!(
+                        "\nDry-run plan: {} tables, {} total rows ({} active tasks, {} completed, {} knowledge, {} legacy repo-memoria)",
+                        report.tables_discovered,
+                        report.total_source_rows,
+                        report.active_tasks_count,
+                        report.completed_tasks_count,
+                        report.knowledge_rows_count,
+                        report.legacy_repo_memoria_entries
+                    );
+                    println!(
+                        "Reclaimable broker read-amplification bloat: {} rows (~{} bytes)",
+                        report.reclaimed_broker_read_rows, report.reclaimed_broker_read_bytes_est
+                    );
+                }
+            } else {
+                let receipt =
+                    migrate_sqlite_to_sidecar(&project_root, &state_cfg, origin.as_deref(), &opts)?;
+                if format == "json" {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&receipt)
+                            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                    );
+                } else {
+                    println!(
+                        "Migrated {} tables ({} exported rows; reclaimed {} broker read rows) into {}",
+                        receipt.tables_migrated,
+                        receipt.total_exported_rows,
+                        receipt.reclaimed_broker_read_rows,
+                        receipt.target_state_repo.display()
+                    );
+                    println!(
+                        "Frozen pre-v1 backup verified: {} (sha256={})",
+                        receipt.backup_db_path.display(),
+                        receipt.backup_db_sha256
+                    );
+                    println!("Parity verified: {}", receipt.verified_parity);
+                }
+            }
+            Ok(())
+        }
+        StateCommand::Verify { dir, format } => {
+            let project_root = resolve_root(dir)?;
+            let receipt = load_migration_receipt(&project_root)?;
+            let report = verify_migration(&project_root, &receipt)?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Migration verify: ok={} | tables_checked={} | backup_intact={} | witnesses={}",
+                    report.verified_ok,
+                    report.tables_checked,
+                    report.backup_sha256_intact,
+                    report.witness_store_count
+                );
+            }
+            if !report.verified_ok {
+                return Err(error::DecapodError::ValidationError(
+                    "MIGRATION_VERIFY_FAILED: one or more parity checks failed".to_string(),
+                ));
+            }
+            Ok(())
+        }
+        StateCommand::Rollback { dir, format } => {
+            let project_root = resolve_root(dir)?;
+            let report = rollback_migration(&project_root)?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Rolled back to backend '{}' (backup_match={}, preserved sidecar={})",
+                    report.rolled_back_to_backend.as_str(),
+                    report.matches_pre_migration_backup,
+                    report.preserved_sidecar_repo.display()
+                );
             }
             Ok(())
         }

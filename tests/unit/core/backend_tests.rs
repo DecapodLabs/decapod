@@ -179,6 +179,46 @@ fn local_context_rejects_cloud_credentials() {
 }
 
 #[test]
+fn state_backend_routes_to_sibling_decapod_repo_and_rejects_cloud_credentials() {
+    let parent = TempDir::new().expect("parent directory");
+    let project_dir = parent.path().join("darkmatter");
+    std::fs::create_dir_all(&project_dir).expect("create project dir");
+    let selection =
+        BackendSelection::resolve(&project_dir, BackendType::State).expect("state selection");
+    assert_eq!(selection.backend(), BackendType::State);
+    assert!(selection.repository_identity().is_none());
+
+    let route = selection.route(None).expect("state route");
+    let canonical_parent = parent.path().canonicalize().expect("canonical parent");
+    assert_eq!(
+        route.state_repo_path(),
+        Some(canonical_parent.join("darkmatter.decapod").as_path())
+    );
+    assert_eq!(
+        route.witnesses_db_path(),
+        Some(project_dir.join(".decapod/data/witnesses.db").as_path())
+    );
+    assert!(route.local_path().is_none());
+    assert!(route.cloud_uri().is_none());
+
+    assert!(matches!(
+        selection.route(Some("https://datastore.example.test/x")),
+        Err(crate::core::error::DecapodError::Config(_))
+    ));
+    assert!(matches!(
+        selection.storage_context(None, Some("unexpected-cloud-token")),
+        Err(crate::core::error::DecapodError::Config(_))
+    ));
+    let ctx = selection
+        .storage_context(None, None)
+        .expect("state context");
+    assert!(ctx.is_state());
+    assert!(!ctx.is_local());
+    assert!(!ctx.is_remote());
+    assert!(ctx.validate().is_ok());
+}
+
+#[test]
 fn future_context_versions_fail_closed_before_driver_use() {
     let project = TempDir::new().expect("project directory");
     let selection =

@@ -1360,6 +1360,11 @@
       "id": "cp-2671-record-claim",
       "summary": "Record falsifiable governance claim for #2671",
       "input_digest": "sha256:41f50f054e06a0f30172007237caf47915be21592a7b7d3b827c4866de77859f"
+    },
+    {
+      "id": "cp-2671-merge-master-2665",
+      "summary": "Merge origin/master (#2665) into #2671 branch and refresh living specs",
+      "input_digest": "sha256:3fbdac1431c0a19f2108a23dbcf89edab7962011900c13cf16856dd55a9b4b22"
     }
   ],
   "intents": {

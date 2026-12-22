@@ -14,8 +14,10 @@ use std::path::{Component, Path};
 
 pub(crate) const MAX_ENTRIES: usize = 512;
 pub(crate) const MAX_DEPTH: usize = 8;
-pub(crate) const MAX_FILE_BYTES: usize = 1024 * 1024;
-pub(crate) const MAX_TOTAL_BYTES: usize = 8 * 1024 * 1024;
+// Match `source_policy::regular_source_hash` (4 MiB per source file) so Bazel
+// `MODULE.bazel.lock` (>1 MiB with crate_universe graphs) remains discoverable.
+pub(crate) const MAX_FILE_BYTES: usize = 4 * 1024 * 1024;
+pub(crate) const MAX_TOTAL_BYTES: usize = 16 * 1024 * 1024;
 // Resolving a fixed discovery root must not scan an unbounded parent directory.
 // Unrelated entries do not consume the smaller source-inventory entry budget.
 const MAX_NAME_LOOKUP_ENTRIES: usize = 8192;

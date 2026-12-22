@@ -1325,6 +1325,16 @@ fn zone_policy_from_todo(
     }
     let broker = DbBroker::new(root);
     broker.with_conn(&todo_db, "policy", None, "policy.zone.get", |conn| {
+        let has_risk_zones: bool = conn
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='risk_zones')",
+                [],
+                |row| row.get(0),
+            )
+            .map_err(error::DecapodError::StorageError)?;
+        if !has_risk_zones {
+            return Ok(None);
+        }
         let res = conn
             .query_row(
                 "SELECT required_trust_level, requires_approval FROM risk_zones WHERE zone_name = ?1",

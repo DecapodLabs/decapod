@@ -500,6 +500,9 @@ always stops at a decision gate; Decapod never force-pushes silently.
 - **Offline verification:** `decapod attest verify-upstream --artifact <FILE> [--policy <FILE>]` and RPC `attest.verify_upstream` verify payloads, Merkle roots, Ed25519 signatures, PQ transcript bindings, and append-only renewal chains completely offline without access to upstream private source or trajectories.
 - **Archival rollover:** `decapod attest renew --seal <FILE> --reason <REASON> --pq-alg <ALG> --pq-public-key-sha256 <DIGEST>` appends hash-chained key-rotation or algorithm-migration links across 10–30+ year horizons without mutating `genesis_payload_sha256`.
 
+## `decapod state`
+- **Intent:** Operational state repository (`<repo>.decapod` sidecar, Terraform state/ops model, pre-v1 migration & rollback, #2650/#2652/#2660)
+
 # RPC Operations (Auto-generated)
 
 ### Operation: `AgentInit`

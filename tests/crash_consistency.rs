@@ -565,11 +565,43 @@ fn concurrent_repair_appends_one_acknowledgment() {
 fn read_completion_audits_and_repairs_share_consistent_lock_order() {
     let tmp = tempfile::tempdir().unwrap();
     seed_dead_pending(tmp.path(), "orphan", "1Z");
+    let telemetry_before = decapod::core::broker::read_audit_telemetry();
+
+    // 1. Default DbBroker::new suppresses SQLite BrokerEvent writes on read-only ops (#2648).
+    {
+        let broker = DbBroker::new(tmp.path());
+        let path = events::canonical_db_path(tmp.path());
+        for _ in 0..20 {
+            let value: i64 = broker
+                .with_conn(&path, "read-zero-write-default", None, "todo.get", |conn| {
+                    Ok(conn.query_row("SELECT 1", [], |row| row.get(0))?)
+                })
+                .unwrap();
+            assert_eq!(value, 1);
+        }
+        let default_audit = events::query(tmp.path(), events::BROKER, usize::MAX).unwrap();
+        assert_eq!(
+            default_audit
+                .iter()
+                .filter(|event| event.payload["actor"] == "read-zero-write-default")
+                .count(),
+            0,
+            "default read-only DbBroker::with_conn must write zero SQLite broker events"
+        );
+        let telemetry_after = decapod::core::broker::read_audit_telemetry();
+        assert!(
+            telemetry_after.sqlite_read_writes_suppressed
+                >= telemetry_before.sqlite_read_writes_suppressed + 20,
+            "default read-only ops must record lock-free suppressed read telemetry"
+        );
+    }
+
+    // 2. Opt-in `with_read_audit(true)` preserves lock-ordered SQLite read completion audits.
     let barrier = std::sync::Barrier::new(3);
     std::thread::scope(|scope| {
         let reader = scope.spawn(|| {
             barrier.wait();
-            let broker = DbBroker::new(tmp.path());
+            let broker = DbBroker::new(tmp.path()).with_read_audit(true);
             let path = events::canonical_db_path(tmp.path());
             for _ in 0..20 {
                 let value: i64 = broker
