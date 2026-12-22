@@ -1419,6 +1419,11 @@
       "id": "ckpt-21-trajectory-and-specs-refresh",
       "summary": "Record v1/ecdysis run trajectory with empirical check evidence, refresh managed projections under 0.198.2, and bind spec reviews.",
       "input_digest": "sha256:39dcaa802fe0c3d810545841f95fdb37bb5549816851ae17bd4be99d8c9be61b"
+    },
+    {
+      "id": "chk-trajectory-task-bind",
+      "summary": "Bind ecdysis-v1-foundation-01 trajectory to claimed task data_01madqz4dabckpfd for full publication validation.",
+      "input_digest": "sha256:cca2b1ad060e51936c3f0456a5416fbdadb57273c699e5cc58e8a02e79467b6f"
     }
   ],
   "intents": {
@@ -1488,7 +1493,7 @@
       "active_boundaries": [
         "Keep master untouched for 0.x customers; preserve Plane 1 project .decapod/ signing/specs; enforce AdvisoryMemory vs ControlPlane authority wall; one authored file per commit"
       ],
-      "artifact_hash": "sha256:339988b51c7b4b4ef8ebe5e9adc5c64067e5deffa4d08bb7f8872b22bf1f6148",
+      "artifact_hash": "sha256:fafb215c3f5fdf912f326636cdeac5d29f0d5dd5f882d9ad18786dd4092e2ed5",
       "checks": [
         {
           "name": "cargo_fmt_check",
@@ -1507,10 +1512,15 @@
           "status": "passed"
         },
         {
+          "name": "pre_build_validate",
+          "status": "passed"
+        },
+        {
           "name": "verify_checkpoints",
           "status": "passed"
         }
       ],
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
@@ -1531,10 +1541,17 @@
             "intent_id": "intent:ecdysis-v1-foundation-01",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:ecdysis-v1-foundation-01",
+            "event_id": "event:5",
+            "intent_id": "intent:ecdysis-v1-foundation-01",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "ecdysis-v1-foundation-01": {
@@ -1581,6 +1598,19 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "custody_event_id": "event:5",
+                "observations": [],
+                "proof_refs": [
+                  "pre_build_validate"
+                ],
+                "scope": [
+                  "src/decapod/core/,src/decapod/cli.rs,src/decapod/lib.rs,Cargo.toml,Cargo.lock,tests/,docs/benchmarks/,.decapod/managed/specs/"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1615,12 +1645,16 @@
         "tests/crash_consistency.rs",
         "tests/ecdysis_v1_sidecar_empirical_eval.rs"
       ],
+      "next_transitions": [
+        "Run full decapod validate and open PR targeting v1/ecdysis"
+      ],
       "repo_scope": [
         "src/decapod/core/,src/decapod/cli.rs,src/decapod/lib.rs,Cargo.toml,Cargo.lock,tests/,docs/benchmarks/,.decapod/managed/specs/"
       ],
       "run_id": "ecdysis-v1-foundation-01",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
+      "task_id": "data_01madqz4dabckpfd",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
