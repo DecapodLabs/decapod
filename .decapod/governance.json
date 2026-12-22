@@ -1300,6 +1300,11 @@
       "id": "homebrew-review",
       "summary": "Published tap PR 7 verified across four platforms. Portal tests passed with native install guides and Nix route.",
       "input_digest": "sha256:b21f9022ca8a6ab3db118daddee2f09e88cc4e0e45d14ecdc4a71b1bb8d51936"
+    },
+    {
+      "id": "chk-reconcile-06c2889d6d69",
+      "summary": "merge: reconcile origin/master (06c2889d6d69) managed spec projections and governance journal",
+      "input_digest": "sha256:2a988a15b4d0a2c6e05ef43d37d5b96512f44cf3ea4ec32ce1a0b96afe6cf250"
     }
   ],
   "intents": {
