@@ -1684,6 +1684,11 @@
       "id": "chk-fix-broker-init-compat-guard",
       "summary": "Enforce fail-closed storage format write compatibility before DDL in is_schema_init zero-bloat path",
       "input_digest": "sha256:ed2183837302d85bddd827821006db58dde59dfa8bc933ab4c229df3ced6d6e2"
+    },
+    {
+      "id": "chk-fix-policy-risk-zones-exists-guard",
+      "summary": "Check sqlite_master before querying risk_zones in zone_policy_from_todo matching enforce_broker_mutation_policy_on_conn",
+      "input_digest": "sha256:63fcf97c69530f049155ace94620ee208c3a1a49947aef857f72bf4704ba5157"
     }
   ],
   "intents": {
