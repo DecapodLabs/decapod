@@ -1384,6 +1384,11 @@
       "id": "ckpt-14-ecdysis_v1_sidecar_empirical_eval-rs",
       "summary": "test(ecdysis): add 7-part 100-agent soak, CAS race, 100K scale, and migration empirical eval suite (#2660)",
       "input_digest": "sha256:ab515cefd6e473bbdbe0c4009f3fdc1e0e752bc48a2a04bed8d99864f042c5a4"
+    },
+    {
+      "id": "ckpt-15-v1-ecdysis-sidecar-evaluation-md",
+      "summary": "docs(benchmarks): publish measured v1/ecdysis <repo>.decapod empirical evaluation report (#2660)",
+      "input_digest": "sha256:e8d2a8ba2e3ac9a3a8754e509994f185f72c303912073def5ffeff1583425787"
     }
   ],
   "sections": {
