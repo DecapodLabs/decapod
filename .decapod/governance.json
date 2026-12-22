@@ -1340,6 +1340,11 @@
       "id": "cp-2671-refresh-7",
       "summary": "Refresh generated projection .decapod/managed/specs/VALIDATION.md",
       "input_digest": "sha256:76b89dbc460e9f554283909aa5314bb1e4d3337dc155c2ddfc88b59fb17b002a"
+    },
+    {
+      "id": "cp-2671-bind-spec-reviews",
+      "summary": "Bind living-spec reviews to committed #2671 changes",
+      "input_digest": "sha256:a492a6007947b4441eddc488c9e260e3833c7a52d9861c6e35c11f4f5d230440"
     }
   ],
   "intents": {
@@ -1377,6 +1382,40 @@
       "phases": [],
       "proof_hooks": [],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented #2671 container custody policy contradiction detection across workspace, init, and validate.",
+          "reviewed_code_fingerprint": "a0dce155fcaeb0f0352195812754ada945fe1087f3d5aa235283fb6522c37183",
+          "reviewed_diff_fingerprint": "454a4ce02e10ff17eb9bd7eee174071ce9f5f7d81e59f3d4327b56ed0163f9eb",
+          "spec_material_hash": "bde485dc6d7debd67521bb5003700a07381e2b9753e6f7d56e8ee809df24b056"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented #2671 container_snapshot_blocker on WorkspaceStatus and ReconciliationReport and CONTAINER_CUSTODY_POLICY_CONTRADICTION diagnostic.",
+          "reviewed_code_fingerprint": "a0dce155fcaeb0f0352195812754ada945fe1087f3d5aa235283fb6522c37183",
+          "reviewed_diff_fingerprint": "454a4ce02e10ff17eb9bd7eee174071ce9f5f7d81e59f3d4327b56ed0163f9eb",
+          "spec_material_hash": "2dbf08c1e507a417cae37a0e8dbeab3ca26bfeb2a34b2cd712a8b694081cd8df"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Operational workflows unchanged; #2671 surfaces existing canonical policy requirements upfront.",
+          "reviewed_code_fingerprint": "a0dce155fcaeb0f0352195812754ada945fe1087f3d5aa235283fb6522c37183",
+          "reviewed_diff_fingerprint": "454a4ce02e10ff17eb9bd7eee174071ce9f5f7d81e59f3d4327b56ed0163f9eb",
+          "spec_material_hash": "657a874da4517d29e87631f810298f859559b573f509bbdb923462bdf080cfe9"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Preserves default-deny [governance.db_maintenance] and anti-self-elevation security boundaries.",
+          "reviewed_code_fingerprint": "a0dce155fcaeb0f0352195812754ada945fe1087f3d5aa235283fb6522c37183",
+          "reviewed_diff_fingerprint": "454a4ce02e10ff17eb9bd7eee174071ce9f5f7d81e59f3d4327b56ed0163f9eb",
+          "spec_material_hash": "dddba23c7eed1c82a1a611f03322b90e64e0fdc40004e0ca747df5ee6a4a33b1"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Surface container custody policy contradiction upfront (#2671)",
@@ -1385,7 +1424,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797970701Z"
+      "updated_at": "1797970742Z"
     },
     "trajectory": {
       "active_boundaries": [
