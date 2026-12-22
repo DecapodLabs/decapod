@@ -1539,6 +1539,11 @@
       "id": "chk-lib-state-init-and-changelog-check",
       "summary": "Wire decapod init --backend state sibling repo bootstrap, active_repo_backend in state status, and decapod docs changelog --check-update crates.io check.",
       "input_digest": "sha256:256f3d83e0fe2463218f315b8668625f357f35840163fb75944168e98acee64f"
+    },
+    {
+      "id": "chk-trust-egress-changelog-check-update",
+      "summary": "Document explicit decapod docs changelog --check-update under the existing crates_version_check egress channel.",
+      "input_digest": "sha256:9ef73ac0bd822d9ecfa2d6615de245e514d6ffa885a2e81ec542e6408fe6fefd"
     }
   ],
   "intents": {
