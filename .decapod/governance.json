@@ -1305,6 +1305,11 @@
       "id": "chk-reconcile-06c2889d6d69",
       "summary": "merge: reconcile origin/master (06c2889d6d69) managed spec projections and governance journal",
       "input_digest": "sha256:2a988a15b4d0a2c6e05ef43d37d5b96512f44cf3ea4ec32ce1a0b96afe6cf250"
+    },
+    {
+      "id": "release-198-2",
+      "summary": "Refresh managed projections for Decapod 0.198.2. Verified tap upgrade, fresh install and native runner matrix.",
+      "input_digest": "sha256:6db9db250a68e4c64077d6247c61e49e76948b68b0765108d91e69da8d63726f"
     }
   ],
   "intents": {
