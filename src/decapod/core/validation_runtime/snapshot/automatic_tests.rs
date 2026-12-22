@@ -28,6 +28,8 @@ enum GithubFault {
     UnacquiredMacosAlwaysCancelled,
     AcquiredMacosCancelled,
     MixedUnacquiredMacosAndLinuxFailure,
+    RetiredDocsWorkflowDisabled,
+    RequiredDocsSyncWorkflowDisabled,
 }
 #[derive(Clone, Copy, Debug)]
 enum Scenario {
@@ -265,10 +267,17 @@ impl FixtureRunner {
                     "docs_sync.yml" => (5, ".github/workflows/docs_sync.yml"),
                     _ => panic!("unknown workflow file {wf}"),
                 };
+                let workflow_state = match (fault, wf) {
+                    (GithubFault::RetiredDocsWorkflowDisabled, "docs.yml") => "disabled_manually",
+                    (GithubFault::RequiredDocsSyncWorkflowDisabled, "docs_sync.yml") => {
+                        "disabled_manually"
+                    }
+                    _ => "active",
+                };
                 return Ok(json!({
                     "id": wf_id,
                     "path": wf_path,
-                    "state": "active",
+                    "state": workflow_state,
                     "url": format!("https://api.github.com/repos/fixture/decapod/actions/workflows/{wf_id}")
                 }));
             }
@@ -1404,4 +1413,78 @@ fn automatic_github_actions_never_retries_acquired_cancellation_or_mixed_failure
         drop(state);
         fixture.assert_source_preserved();
     }
+}
+
+#[test]
+fn retired_docs_workflow_disabled_does_not_block_readiness_when_docs_build_runs_in_docs_sync() {
+    let cancel = Cancellation::default();
+    let fixture = Fixture::new(
+        Scenario::GithubCarrier(GithubFault::RetiredDocsWorkflowDisabled),
+        &cancel,
+    );
+    let mut host = fixture.host();
+    let blockers = host
+        .select(
+            &fixture.project,
+            &runtime_budget(&cancel, Duration::from_secs(30)),
+        )
+        .err()
+        .expect("synthetic fixture omits custody archives after completing provider discovery");
+    assert!(
+        !blockers.iter().any(|b| b.code == "SNAPSHOT_NOT_READY"),
+        "retired docs.yml being disabled_manually must not trigger SNAPSHOT_NOT_READY: {:?}",
+        blockers
+    );
+    assert!(
+        blockers.iter().any(|b| {
+            b.check.as_ref().is_some_and(|k| {
+                k.workflow == ".github/workflows/docs_sync.yml" && k.job == "docs-build"
+            })
+        }),
+        "docs-build must be required from active docs_sync.yml: {:?}",
+        blockers
+    );
+    assert!(
+        !blockers.iter().any(|b| {
+            b.check
+                .as_ref()
+                .is_some_and(|k| k.workflow == ".github/workflows/docs.yml")
+                || b.detail.contains("docs.yml")
+        }),
+        "retired docs.yml must never be required or block readiness: {:?}",
+        blockers
+    );
+    fixture.assert_source_preserved();
+}
+
+#[test]
+fn unexpectedly_disabled_required_workflow_fails_closed_and_names_affected_workflow() {
+    let cancel = Cancellation::default();
+    let fixture = Fixture::new(
+        Scenario::GithubCarrier(GithubFault::RequiredDocsSyncWorkflowDisabled),
+        &cancel,
+    );
+    let mut host = fixture.host();
+    let blockers = host
+        .select(
+            &fixture.project,
+            &runtime_budget(&cancel, Duration::from_secs(30)),
+        )
+        .err()
+        .expect("unexpectedly disabled required workflow must fail closed");
+    assert_eq!(blockers[0].code, "SNAPSHOT_NOT_READY");
+    assert!(
+        blockers[0]
+            .detail
+            .contains(".github/workflows/docs_sync.yml"),
+        "diagnostic must name the affected workflow: {:?}",
+        blockers[0]
+    );
+    assert!(
+        blockers[0].detail.contains("disabled_manually"),
+        "diagnostic must include the inactive workflow state: {:?}",
+        blockers[0]
+    );
+    assert!(host.verified_checks.is_empty());
+    fixture.assert_source_preserved();
 }

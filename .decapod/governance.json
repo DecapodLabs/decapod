@@ -1300,6 +1300,11 @@
       "id": "code-src-decapod-core-snapshot_provider-github_artifacts-rs",
       "summary": "Apply #2653/#2654 update to src/decapod/core/snapshot_provider/github_artifacts.rs.",
       "input_digest": "sha256:ca7f7538d2484cc3aa26ee3a05b6674157a7b851c659406b15d5d63be7ee3bdf"
+    },
+    {
+      "id": "code-src-decapod-core-validation_runtime-snapshot-automatic_tests-rs",
+      "summary": "Apply #2653/#2654 update to src/decapod/core/validation_runtime/snapshot/automatic_tests.rs.",
+      "input_digest": "sha256:6accaab3932cc7b4034ec27861fceadad18607d8abc48656fb61c5995246eb0c"
     }
   ],
   "intents": {
