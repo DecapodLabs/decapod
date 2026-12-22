@@ -1749,6 +1749,11 @@
       "id": "chk-refresh-spec-security-01983-v2",
       "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/SECURITY.md after invariant and policy fixes",
       "input_digest": "sha256:977fe6d85dd5fd7a38e34d1449fe81c365cae2616fc61161e495a5f3e3a3e297"
+    },
+    {
+      "id": "chk-refresh-spec-semantics-01983-v2",
+      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/SEMANTICS.md after invariant and policy fixes",
+      "input_digest": "sha256:8a46c0c738dba5de1c5199b90e404120257eb77643fdf322f396b64e62c3bd0b"
     }
   ],
   "intents": {
