@@ -1544,6 +1544,11 @@
       "id": "chk-trust-egress-changelog-check-update",
       "summary": "Document explicit decapod docs changelog --check-update under the existing crates_version_check egress channel.",
       "input_digest": "sha256:9ef73ac0bd822d9ecfa2d6615de245e514d6ffa885a2e81ec542e6408fe6fefd"
+    },
+    {
+      "id": "chk-test-cli-state-backend-selector",
+      "summary": "Add unit test verifying [repo] backend = 'state' (and alias 'sidecar') coexists cleanly with 'local' and 'darkmatter'.",
+      "input_digest": "sha256:1747e43acc6429eebc3e5cea5677e205fb899e22d3fb3b419fd20f35135fd39a"
     }
   ],
   "intents": {
