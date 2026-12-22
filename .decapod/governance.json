@@ -1509,6 +1509,11 @@
       "id": "chk-db-maintenance-state-arm",
       "summary": "Handle BackendType::State exhaustively in db_maintenance capability reports and backend labels.",
       "input_digest": "sha256:bee2ffc24b72c63043ebb9621f8bd5e990ac45340cb1ccebbb420e41bac4f092"
+    },
+    {
+      "id": "chk-dactyl-fail-closed-state-route",
+      "summary": "Fail closed if a BackendRoute::State is passed to Dactyl relational adapter rather than silently opening SQLite.",
+      "input_digest": "sha256:4e79f24afa94878ef1a1cdf26bf2039cba8b35d9e2e747f83443a4cf9d3629d6"
     }
   ],
   "intents": {
