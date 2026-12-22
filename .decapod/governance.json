@@ -1295,6 +1295,11 @@
       "id": "code-src-decapod-core-readiness_profile-rs",
       "summary": "Apply #2653/#2654 update to src/decapod/core/readiness_profile.rs.",
       "input_digest": "sha256:a5e89a15f4dfda954f3bc5c4a1a1c28167310e049523d2896c0f4eb586bcafc5"
+    },
+    {
+      "id": "code-src-decapod-core-snapshot_provider-github_artifacts-rs",
+      "summary": "Apply #2653/#2654 update to src/decapod/core/snapshot_provider/github_artifacts.rs.",
+      "input_digest": "sha256:ca7f7538d2484cc3aa26ee3a05b6674157a7b851c659406b15d5d63be7ee3bdf"
     }
   ],
   "intents": {
