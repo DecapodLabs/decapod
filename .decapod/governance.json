@@ -1488,6 +1488,11 @@
       "id": "bind-spec-reviews-v01983-2618",
       "summary": "Bind canonical spec reviews for #2618 on v0.198.3.",
       "input_digest": "sha256:e5c6a079a35a94181b6185fb8080bee902480a0bee6bd8e8780f7c72e1d5f209"
+    },
+    {
+      "id": "cp-2618-reconcile-sources-digest",
+      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml after #2663 docs_sync.yml migration",
+      "input_digest": "sha256:e305dd1673de5be9cd95e5c01c6693128e375626d42460836d1735a4448624b9"
     }
   ],
   "intents": {
