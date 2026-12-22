@@ -1584,6 +1584,11 @@
       "id": "chk-specs-interfaces-state-changelog",
       "summary": "Update INTERFACES.md for [repo] backend = state CLI/config contracts, BackendRoute::State, and decapod docs changelog --check-update",
       "input_digest": "sha256:f75c26bcf309dfa52b4966604a8e29a2a17f99f85e22b998780d2f9e94913a5a"
+    },
+    {
+      "id": "chk-specs-intent-state-changelog",
+      "summary": "Update INTENT.md for additive v0.x [repo] backend = state, broker bloat elimination, and embedded changelog_reader",
+      "input_digest": "sha256:ef71f62e7065e2c75279bd0a1846b21da78bf9aefaf537d076f048f6e4b3e396"
     }
   ],
   "intents": {
