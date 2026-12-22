@@ -1794,6 +1794,11 @@
       "id": "chk-merge-origin-master-pr2659",
       "summary": "Merge origin/master (50337ca22, PR #2659 recovery freshness) preserving all authored living specs and v0.198.3 projections",
       "input_digest": "sha256:64320c2a6b38196ce11220160e427a545c3f0ec1dbb3956632d51cc2a8ff0f24"
+    },
+    {
+      "id": "chk-bind-spec-reviews-post-pr2659",
+      "summary": "Re-bind all four canonical spec reviews after syncing origin/master (#2659)",
+      "input_digest": "sha256:d5daa70a045a8e0e5f7f51076964ea6e6395d57a05bff18ab7684710be841bc7"
     }
   ],
   "intents": {
@@ -1835,34 +1840,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Confirmed ARCHITECTURE.md remains current after regenerating docs/agent/config-schema.md post-PR #2666.",
-          "reviewed_code_fingerprint": "cac363bf2729862da5d2262d7a0d2994892442d0514afbdef23f63e62e11c5d4",
-          "reviewed_diff_fingerprint": "2423e4e2e3ae119387138d7db86614ed9fa95b592d7e4179d7fcc6faf2c55d24",
-          "spec_material_hash": "d7b5f20f13894295d7ff050038bec6d463bf89042cec4c837161e87a1b995608"
+          "reason": "Confirmed ARCHITECTURE.md merges PR #2659 recovery freshness and additive v0.x [repo] backend = state + changelog_reader accurately.",
+          "reviewed_code_fingerprint": "85a2e481289a7bd1f685e218365e1ffd34a16a317568f36a6c6495ed251ab8e5",
+          "reviewed_diff_fingerprint": "7759d1884e74bd7cb8f98d645ca4b53114d0066de275a52af32caeaeffe144b2",
+          "spec_material_hash": "75dc64c8005bb5dbd09500456cba1abf29b52f941838750637342e7458979530"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Confirmed INTERFACES.md remains current after regenerating docs/agent/config-schema.md post-PR #2666.",
-          "reviewed_code_fingerprint": "cac363bf2729862da5d2262d7a0d2994892442d0514afbdef23f63e62e11c5d4",
-          "reviewed_diff_fingerprint": "2423e4e2e3ae119387138d7db86614ed9fa95b592d7e4179d7fcc6faf2c55d24",
-          "spec_material_hash": "a366e52285f10e729442e6f44e8a33bd7e2852284031c5bb04aaf681b219934b"
+          "reason": "Confirmed INTERFACES.md merges PR #2659 recovery interfaces and [repo] backend = state + decapod docs changelog contracts accurately.",
+          "reviewed_code_fingerprint": "85a2e481289a7bd1f685e218365e1ffd34a16a317568f36a6c6495ed251ab8e5",
+          "reviewed_diff_fingerprint": "7759d1884e74bd7cb8f98d645ca4b53114d0066de275a52af32caeaeffe144b2",
+          "spec_material_hash": "123db2afd2645e7fc6e597ce29ff8e9090fd5c7eabd52856b889df44c71e5a89"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Confirmed OPERATIONS.md remains current after regenerating docs/agent/config-schema.md post-PR #2666.",
-          "reviewed_code_fingerprint": "cac363bf2729862da5d2262d7a0d2994892442d0514afbdef23f63e62e11c5d4",
-          "reviewed_diff_fingerprint": "2423e4e2e3ae119387138d7db86614ed9fa95b592d7e4179d7fcc6faf2c55d24",
+          "reason": "Confirmed OPERATIONS.md merges PR #2659 recovery operations and [repo] backend = state / migrate / changelog_reader operations accurately.",
+          "reviewed_code_fingerprint": "85a2e481289a7bd1f685e218365e1ffd34a16a317568f36a6c6495ed251ab8e5",
+          "reviewed_diff_fingerprint": "7759d1884e74bd7cb8f98d645ca4b53114d0066de275a52af32caeaeffe144b2",
           "spec_material_hash": "93659871ceea9eaf7ca4a86939102b8de8f527257abf71e5e42052d1ef45f7d9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Confirmed SECURITY.md remains current after regenerating docs/agent/config-schema.md post-PR #2666.",
-          "reviewed_code_fingerprint": "cac363bf2729862da5d2262d7a0d2994892442d0514afbdef23f63e62e11c5d4",
-          "reviewed_diff_fingerprint": "2423e4e2e3ae119387138d7db86614ed9fa95b592d7e4179d7fcc6faf2c55d24",
-          "spec_material_hash": "58e96eb9a188a13c0962732638f25e441e9b030b6df5d81718250e05d430fba3"
+          "reason": "Confirmed SECURITY.md merges PR #2659 recovery boundaries and Plane 4 witnesses.db / broker / state / changelog_reader boundaries accurately.",
+          "reviewed_code_fingerprint": "85a2e481289a7bd1f685e218365e1ffd34a16a317568f36a6c6495ed251ab8e5",
+          "reviewed_diff_fingerprint": "7759d1884e74bd7cb8f98d645ca4b53114d0066de275a52af32caeaeffe144b2",
+          "spec_material_hash": "36f6698589fcb642bcd683e9ac4cd81ff81b8a6ba7cd5c1a41b1116245747255"
         }
       ],
       "state": "DRAFT",
@@ -1873,7 +1878,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797932173Z"
+      "updated_at": "1797935512Z"
     },
     "trajectory": {
       "active_boundaries": [
