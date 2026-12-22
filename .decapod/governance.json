@@ -1319,6 +1319,11 @@
       "id": "ckpt-01-broker-rs",
       "summary": "feat(broker): eliminate default SQLite write amplification on read-only ops (#2648)",
       "input_digest": "sha256:190f642aa2a7e8381360f40d8ea9bb00bad7bfea4199cdb968f8b0243bbc7b16"
+    },
+    {
+      "id": "ckpt-02-pool-rs",
+      "summary": "feat(pool): upgrade StoragePool to RwLock for concurrent reads and post-crash replay (#2648)",
+      "input_digest": "sha256:9b843e4cd87b7430838e5fc12a86970bffb2b9fee6eda83d30d2732cf2b016af"
     }
   ],
   "sections": {

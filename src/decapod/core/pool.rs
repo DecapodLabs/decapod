@@ -31,7 +31,7 @@ use crate::core::db::Connection;
 use crate::core::error::DecapodError;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, MutexGuard, OnceLock, TryLockError};
+use std::sync::{Mutex, OnceLock, RwLock, RwLockReadGuard, RwLockWriteGuard, TryLockError};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -49,9 +49,9 @@ const READ_BUSY_TIMEOUT_SECS: u32 = 5;
 /// Bound time spent waiting for another operation in this process.
 const OPERATION_LOCK_TIMEOUT_SECS: u64 = 5;
 
-/// Per-database entry holding a write mutex for serialized write access.
+/// Per-database entry holding an RwLock for shared concurrent reads and serialized writes (#2648).
 struct PoolEntry {
-    write_lock: Mutex<()>,
+    operation_lock: RwLock<()>,
     db_path: PathBuf,
 }
 
@@ -85,7 +85,7 @@ impl StoragePool {
             return Ok(*entry);
         }
         let entry = Box::leak(Box::new(PoolEntry {
-            write_lock: Mutex::new(()),
+            operation_lock: RwLock::new(()),
             db_path: canonical.clone(),
         }));
         entries.insert(canonical, entry);
@@ -97,7 +97,7 @@ impl StoragePool {
         &self,
         db_path: &Path,
     ) -> Result<bool, DecapodError> {
-        match self.get_entry(db_path)?.write_lock.try_lock() {
+        match self.get_entry(db_path)?.operation_lock.try_write() {
             Ok(_guard) => Ok(false),
             Err(TryLockError::WouldBlock) => Ok(true),
             Err(TryLockError::Poisoned(_)) => Err(DecapodError::ValidationError(
@@ -106,15 +106,15 @@ impl StoragePool {
         }
     }
 
-    /// Execute a closure with a write connection for the given DB path.
-    /// Write access is serialized per-DB via mutex.
+    /// Execute a closure with a serialized write connection for the given DB path.
+    /// Write access is serialized per-DB via exclusive write lock.
     #[inline]
     pub fn with_write<F, R>(&self, db_path: &Path, f: F) -> Result<R, DecapodError>
     where
         F: FnOnce(&Connection) -> Result<R, DecapodError>,
     {
         let entry = self.get_entry(db_path)?;
-        let _guard = operation_guard(entry, "write")?;
+        let _guard = write_operation_guard(entry)?;
 
         let conn =
             db::db_connect_pooled(&entry.db_path.to_string_lossy(), WRITE_BUSY_TIMEOUT_SECS)?;
@@ -122,18 +122,20 @@ impl StoragePool {
         f(&conn)
     }
 
-    /// Execute a closure with a serialized read connection.
+    /// Execute a closure with a concurrent shared read connection (#2648).
     ///
-    /// The sidecar coordinates cooperating processes, while this per-database
-    /// operation lock also prevents a burst of same-process readers from
-    /// overlapping SQLite lock transitions with a writer.
+    /// Readers share the per-database `RwLock` so concurrent reads do not block
+    /// behind each other while writers remain strictly exclusive. Because the lock
+    /// guards unit `()` coordination only (zero in-memory mutable state), read-only
+    /// inspection recovers a poisoned read guard so post-crash `verify_replay` can
+    /// inspect on-disk SQLite state honestly while subsequent writes still fail closed.
     #[inline]
     pub fn with_read<F, R>(&self, db_path: &Path, f: F) -> Result<R, DecapodError>
     where
         F: FnOnce(&Connection) -> Result<R, DecapodError>,
     {
         let entry = self.get_entry(db_path)?;
-        let _guard = operation_guard(entry, "read")?;
+        let _guard = read_operation_guard(entry)?;
         let conn =
             db::db_connect_read_pooled(&entry.db_path.to_string_lossy(), READ_BUSY_TIMEOUT_SECS)?;
 
@@ -141,23 +143,46 @@ impl StoragePool {
     }
 }
 
-fn operation_guard(
+fn write_operation_guard(
     entry: &'static PoolEntry,
-    mode: &str,
-) -> Result<MutexGuard<'static, ()>, DecapodError> {
+) -> Result<RwLockWriteGuard<'static, ()>, DecapodError> {
     let timeout = Duration::from_secs(OPERATION_LOCK_TIMEOUT_SECS);
     let started = Instant::now();
     loop {
-        match entry.write_lock.try_lock() {
+        match entry.operation_lock.try_write() {
             Ok(guard) => return Ok(guard),
             Err(TryLockError::Poisoned(_)) => {
-                return Err(DecapodError::ValidationError(format!(
-                    "STORAGE_POOL_LOCK_POISONED: local datastore {mode} operation lock is poisoned; restart the Decapod process before retrying."
-                )));
+                return Err(DecapodError::ValidationError(
+                    "STORAGE_POOL_LOCK_POISONED: local datastore write operation lock is poisoned; restart the Decapod process before retrying."
+                        .to_string(),
+                ));
             }
             Err(TryLockError::WouldBlock) if started.elapsed() >= timeout => {
                 return Err(DecapodError::ValidationError(format!(
-                    "STORAGE_POOL_LOCK_TIMEOUT: could not acquire the local datastore {mode} operation lock within {}ms. Another Decapod operation in this process is still running; retry after it exits.",
+                    "STORAGE_POOL_LOCK_TIMEOUT: could not acquire the local datastore write operation lock within {}ms. Another Decapod operation in this process is still running; retry after it exits.",
+                    timeout.as_millis()
+                )));
+            }
+            Err(TryLockError::WouldBlock) => {
+                let remaining = timeout.saturating_sub(started.elapsed());
+                thread::sleep(Duration::from_millis(25).min(remaining));
+            }
+        }
+    }
+}
+
+fn read_operation_guard(
+    entry: &'static PoolEntry,
+) -> Result<RwLockReadGuard<'static, ()>, DecapodError> {
+    let timeout = Duration::from_secs(OPERATION_LOCK_TIMEOUT_SECS);
+    let started = Instant::now();
+    loop {
+        match entry.operation_lock.try_read() {
+            Ok(guard) => return Ok(guard),
+            Err(TryLockError::Poisoned(poisoned)) => return Ok(poisoned.into_inner()),
+            Err(TryLockError::WouldBlock) if started.elapsed() >= timeout => {
+                return Err(DecapodError::ValidationError(format!(
+                    "STORAGE_POOL_LOCK_TIMEOUT: could not acquire the local datastore read operation lock within {}ms. Another Decapod operation in this process is still running; retry after it exits.",
                     timeout.as_millis()
                 )));
             }
