@@ -1500,6 +1500,14 @@
       "proof_refs": [
         "tests/batch_admission/current_master.py"
       ]
+    },
+    {
+      "id": "batch-reviews-final-2665",
+      "summary": "Bind canonical reviews to the synchronized manifest",
+      "input_digest": "sha256:f94a3c47becfa03869249b9ddfbe7e3e4abc4570b694edd251562a120da51f61",
+      "proof_refs": [
+        "tests/batch_admission/current_master.py"
+      ]
     }
   ],
   "intents": {
@@ -1583,7 +1591,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797972377Z"
+      "updated_at": "1797973152Z"
     },
     "trajectory": {
       "active_boundaries": [
