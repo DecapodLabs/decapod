@@ -1450,6 +1450,11 @@
       "id": "v01982-decapod-managed-specs-VALIDATION-md",
       "summary": "Refresh v0.198.2 projection in .decapod/managed/specs/VALIDATION.md (#2653, #2654).",
       "input_digest": "sha256:3acdecdcc37f0105fc7f5657b807e93c45e02218e9747c1cd6691103e33b2f92"
+    },
+    {
+      "id": "bind-spec-reviews-v01982",
+      "summary": "Re-bind canonical spec reviews after v0.198.2 projection refresh (#2653, #2654).",
+      "input_digest": "sha256:071f343163724edcd47983cada77123a8c34cd56ec003f54dc059f3a71732d57"
     }
   ],
   "intents": {
@@ -1493,33 +1498,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2653/#2654 docs-build migration to active docs_sync.yml and named inactive-workflow diagnostics.",
-          "reviewed_code_fingerprint": "01fc4948784127fb5e7a2975291577a68b99ad4cfc80e5f96e9170c941270545",
-          "reviewed_diff_fingerprint": "2d78a409315353a2ccf085f31f35213b8a54df34ff3b04070edac1d02cf047cb",
+          "reason": "Aligned docs_sync.yml job id 'build' for dual-root custody parity (#2653, #2654).",
+          "reviewed_code_fingerprint": "339e4b20a86fa9881ca7c65a27941b4f9f0432bfa6bca2bc892260b37b971eaf",
+          "reviewed_diff_fingerprint": "a39fbe7715bbe3651f5ad482da98a7e1b51059890536f1b73f9986ee42052501",
           "spec_material_hash": "2ec32918851a7795201a1dfae51ba5474b8b3a46d14eaab52e3376ddc3e898d9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "CLI and RPC interfaces unchanged; only internal GitHub Actions workflow catalog and diagnostic wording updated.",
-          "reviewed_code_fingerprint": "01fc4948784127fb5e7a2975291577a68b99ad4cfc80e5f96e9170c941270545",
-          "reviewed_diff_fingerprint": "2d78a409315353a2ccf085f31f35213b8a54df34ff3b04070edac1d02cf047cb",
+          "reason": "CLI and RPC interfaces unchanged.",
+          "reviewed_code_fingerprint": "339e4b20a86fa9881ca7c65a27941b4f9f0432bfa6bca2bc892260b37b971eaf",
+          "reviewed_diff_fingerprint": "a39fbe7715bbe3651f5ad482da98a7e1b51059890536f1b73f9986ee42052501",
           "spec_material_hash": "b0e04eda7a08fe454d2f092e140cf983f619ca12f6061a2cb52b713cb5fc51bf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented #2653/#2654 reviewed digest transition and controller bootstrap path.",
-          "reviewed_code_fingerprint": "01fc4948784127fb5e7a2975291577a68b99ad4cfc80e5f96e9170c941270545",
-          "reviewed_diff_fingerprint": "2d78a409315353a2ccf085f31f35213b8a54df34ff3b04070edac1d02cf047cb",
-          "spec_material_hash": "65e5e663085178f289de0d197de1fa41acd60ac96c26539b5d7f8b7f6cf23410"
+          "reason": "Updated docs_sync.yml reviewed digest and v0.198.2 projections (#2653, #2654).",
+          "reviewed_code_fingerprint": "339e4b20a86fa9881ca7c65a27941b4f9f0432bfa6bca2bc892260b37b971eaf",
+          "reviewed_diff_fingerprint": "a39fbe7715bbe3651f5ad482da98a7e1b51059890536f1b73f9986ee42052501",
+          "spec_material_hash": "6b68e7aa4e06392950264356a7562deadb82fa5932c82575fc958342bdb758cb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "All SHA-256 verification, measured custody, and fail-closed inactive-workflow invariants preserved.",
-          "reviewed_code_fingerprint": "01fc4948784127fb5e7a2975291577a68b99ad4cfc80e5f96e9170c941270545",
-          "reviewed_diff_fingerprint": "2d78a409315353a2ccf085f31f35213b8a54df34ff3b04070edac1d02cf047cb",
+          "reason": "All SHA-256 verification and measured custody invariants preserved.",
+          "reviewed_code_fingerprint": "339e4b20a86fa9881ca7c65a27941b4f9f0432bfa6bca2bc892260b37b971eaf",
+          "reviewed_diff_fingerprint": "a39fbe7715bbe3651f5ad482da98a7e1b51059890536f1b73f9986ee42052501",
           "spec_material_hash": "b91c6df7570f507315c49fb52d52ebf2cdda7d869b64f70c65822283acda094e"
         }
       ],
@@ -1531,7 +1536,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797900462Z"
+      "updated_at": "1797904336Z"
     },
     "trajectory": {
       "active_boundaries": [
