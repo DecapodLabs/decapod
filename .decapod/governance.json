@@ -1559,6 +1559,11 @@
       "id": "chk-test-eval-08-state-and-changelog",
       "summary": "Add eval_08 verifying [repo] backend = state/local/darkmatter detection, embedded changelog_reader notice extraction, and AGENTS.md template wiring.",
       "input_digest": "sha256:1f9c724ffbaee8cc63f917b0e6326dc66f6a3317c0d3a7ec0d1f9661d1599df4"
+    },
+    {
+      "id": "chk-merge-origin-master-2663",
+      "summary": "Merge origin/master (PR #2663 docs_sync.yml readiness fix) cleanly while preserving active governance journal and living spec prose.",
+      "input_digest": "sha256:126abef8f1b868639e2b62263ece451e17d60da8e55c5464d77c2da71a53487d"
     }
   ],
   "intents": {
