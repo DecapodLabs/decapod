@@ -1312,6 +1312,11 @@
       "id": "isolate-2645",
       "summary": "Separate the docs transition from the measured tool lookup change",
       "input_digest": "sha256:05b5ce0864bc9958da82e830198a22669bc069f6e7ba7c5b817abe5e6ec7fd78"
+    },
+    {
+      "id": "path-byte-integrity",
+      "summary": "Exercise same-path tool mutation and excluded sibling updates",
+      "input_digest": "sha256:ab067205e9302b29ae5daaf7ad4f54bf7aab8869884d603f0c58df8437fb4afa"
     }
   ],
   "intents": {
@@ -1356,32 +1361,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The repository host resolves installed tools and inspects each declared directory within its existing entry budget. For mixed Unix installations it seals the measured names and canonical targets into the invocation. The native runner materializes links inside owned scratch and checks their membership before and after the process.",
-          "reviewed_code_fingerprint": "54d1f957e1e65fc014cd9802907b5e01c0cd4e18d3dbc4d27cde39ebe7a84577",
-          "reviewed_diff_fingerprint": "a20ad2ff59eca752ffff9d950b905a2be3023a99f74f468937088f5a9efb56c8",
+          "reviewed_code_fingerprint": "99ce290a437fb8550c49a0bbb66ac2c01f5203574eceb3ef49b7da0ab62a19e3",
+          "reviewed_diff_fingerprint": "079585d58f4c085687e6f517eef5d480b8e8b12be75b5c8453a6f4dc7d38167f",
           "spec_material_hash": "6543b9d4eaa8b26a9272e439a710f8c5ceea5c015bb11cdb70d4e19c4df3fbca"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "RepositoryExecution keeps the existing PATH syntax. Value::MeasuredPath binds canonical directories and a sorted name-to-target map to the invocation digest. The child receives the per-check directory. Pure measured directories retain literal PATH behavior.",
-          "reviewed_code_fingerprint": "54d1f957e1e65fc014cd9802907b5e01c0cd4e18d3dbc4d27cde39ebe7a84577",
-          "reviewed_diff_fingerprint": "a20ad2ff59eca752ffff9d950b905a2be3023a99f74f468937088f5a9efb56c8",
+          "reviewed_code_fingerprint": "99ce290a437fb8550c49a0bbb66ac2c01f5203574eceb3ef49b7da0ab62a19e3",
+          "reviewed_diff_fingerprint": "079585d58f4c085687e6f517eef5d480b8e8b12be75b5c8453a6f4dc7d38167f",
           "spec_material_hash": "4218717c2ee8e14ace2545b63b1a05a6007d32cc52f6f648678cc8d732cd18ce"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Declare the executable and every required helper in the accepted platform contract. A shared search path can include a missing foreign platform program directory. Missing selected tools, other missing directories and broken links remain errors. Owned links expire with the proof scratch directory.",
-          "reviewed_code_fingerprint": "54d1f957e1e65fc014cd9802907b5e01c0cd4e18d3dbc4d27cde39ebe7a84577",
-          "reviewed_diff_fingerprint": "a20ad2ff59eca752ffff9d950b905a2be3023a99f74f468937088f5a9efb56c8",
+          "reviewed_code_fingerprint": "99ce290a437fb8550c49a0bbb66ac2c01f5203574eceb3ef49b7da0ab62a19e3",
+          "reviewed_diff_fingerprint": "079585d58f4c085687e6f517eef5d480b8e8b12be75b5c8453a6f4dc7d38167f",
           "spec_material_hash": "f9fa8c750e893015577c6d19a98288626cdbab6cdd96d1e0dc1d47b8521af9c0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Reject conflicting shadows of measured names in either order. Recheck the source mapping and declared symlinks, measure tool bytes and reject persistent changes to scratch links. This limits ordinary PATH lookup only. It grants no sandbox guarantee, new tool authority or permission to edit owner guidance.",
-          "reviewed_code_fingerprint": "54d1f957e1e65fc014cd9802907b5e01c0cd4e18d3dbc4d27cde39ebe7a84577",
-          "reviewed_diff_fingerprint": "a20ad2ff59eca752ffff9d950b905a2be3023a99f74f468937088f5a9efb56c8",
+          "reviewed_code_fingerprint": "99ce290a437fb8550c49a0bbb66ac2c01f5203574eceb3ef49b7da0ab62a19e3",
+          "reviewed_diff_fingerprint": "079585d58f4c085687e6f517eef5d480b8e8b12be75b5c8453a6f4dc7d38167f",
           "spec_material_hash": "529da52be982a8cc1cdc916b996e90bd0566e22dc9fcaa2c0e3536b59066ed48"
         }
       ],
@@ -1393,13 +1398,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797899668Z"
+      "updated_at": "1797899960Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:209e3a495468c1c14deac817c5fe573d8eb112819e22ef9554aaec028c1f221b",
+      "artifact_hash": "sha256:1e5988b264f1ccf8d4f469819913d1affe59392a57d2f6385e02875110c7b6d2",
       "checks": [
         {
           "name": "github_workflow_discovery",
@@ -1512,10 +1517,17 @@
             "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
             "kind": "trajectory_step_recorded",
             "sequence": 11
+          },
+          {
+            "detail": "trajectory:branch_01MAD6MP3JHE9RVT0QK52SGHJG",
+            "event_id": "event:12",
+            "intent_id": "intent:change_01MAD6MNY1HSWNWTWRNE7X112Q",
+            "kind": "trajectory_step_recorded",
+            "sequence": 12
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 11,
+        "next_sequence": 12,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAD6MP3JHE9RVT0QK52SGHJG": {
@@ -1668,6 +1680,23 @@
                 ],
                 "sequence": 11,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "git diff --check",
+                "custody_event_id": "event:12",
+                "observations": [
+                  "src/decapod/core/validation_runtime/repository_host.rs",
+                  "Added in-place declared tool mutation and excluded sibling control. The push of aace91780 preceded docs workflow activation and had no docs build. Use fresh validation for this exact candidate. Public documentation follow-up tracked in DecapodLabs/decapodlabs.github.io#303."
+                ],
+                "proof_refs": [
+                  "whitespace"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 12,
+                "validation_findings": []
               }
             ]
           }
@@ -1683,6 +1712,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "Added in-place declared tool mutation and excluded sibling control. The push of aace91780 preceded docs workflow activation and had no docs build. Use fresh validation for this exact candidate. Public documentation follow-up tracked in DecapodLabs/decapodlabs.github.io#303.",
         "CI run 50899913152 rejected stale merge base following #2644. Integrated accepted master 3a06d58c4, retained both semantic changes and refreshed specs. No execution evidence reused.",
         "CI run 50911034173 passed on aa4d880fd. Full validation blocked on disabled docs.yml. Integrated release #2640 at 06c2889d6 and refreshed specs. Fresh proof required.",
         "Memoria proof selection rejected unrelated clippy-driver in a shared Homebrew installation. Added mixed directory, shadow, alias drift and child execution regressions for #2645. Full checks pending governed validation.",

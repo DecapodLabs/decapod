@@ -1339,6 +1339,19 @@ mod tests {
             }
         );
         verify_invocation_path(&invocation, &source, &budget).unwrap();
+        // Changing an excluded sibling must not affect the measured toolchain.
+        // Replacing a declared helper in place must invalidate its proof even
+        // though the name-to-target mapping has not changed.
+        let digest = || {
+            native_proof::toolchain_digest_bounded(&invocation, Duration::from_secs(5), &cancel)
+                .unwrap()
+        };
+        let original = digest();
+        fs::write(&sibling, b"updated sibling").unwrap();
+        assert_eq!(digest(), original);
+        fs::write(&rustc, b"updated compiler").unwrap();
+        assert_ne!(digest(), original);
+        verify_invocation_path(&invocation, &source, &budget).unwrap();
         fs::remove_file(&alias).unwrap();
         symlink(&sibling, &alias).unwrap();
         assert!(verify_invocation_path(&invocation, &source, &budget).is_err());
