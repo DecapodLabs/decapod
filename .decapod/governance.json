@@ -1400,6 +1400,11 @@
       "id": "job-build-src-decapod-core-validation_runtime-snapshot-source_import-rs",
       "summary": "Use job id 'build' in docs_sync.yml for dual-root custody parity in src/decapod/core/validation_runtime/snapshot/source_import.rs (#2653, #2654).",
       "input_digest": "sha256:c778aee1e1fddbe6f38a6e30900e57bca5b37cedc301af12b1bbacfce5cd7eef"
+    },
+    {
+      "id": "job-build-tests-source_ci_profile_policy-rs",
+      "summary": "Use job id 'build' in docs_sync.yml for dual-root custody parity in tests/source_ci_profile_policy.rs (#2653, #2654).",
+      "input_digest": "sha256:9e5574c1bcdba586a052e19e1d657c53d4dda34d973ee7e515e120e8bcec4d06"
     }
   ],
   "intents": {

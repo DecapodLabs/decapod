@@ -989,7 +989,7 @@ fn release_only_keeps_required_checks_and_release_obligations() {
             ("ci.yml", "musl-publication"),
             ("constitution-sync.yml", "validate-constitution"),
             ("decapod-validate.yml", "validate"),
-            ("docs_sync.yml", "docs-build"),
+            ("docs_sync.yml", "build"),
             ("docs_sync.yml", "sync-docs")
         ])
     );
