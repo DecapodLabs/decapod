@@ -1285,6 +1285,11 @@
       "id": "cp-2671-authored-4",
       "summary": "fix(cli): print container_snapshot_blocker in init reconciliation (#2671)",
       "input_digest": "sha256:da3a5ea9fd1794c74244ee4906bac5fc911fd9b841ef132c116caabb4255a5bb"
+    },
+    {
+      "id": "cp-2671-authored-5",
+      "summary": "test(verify): initialize container_snapshot_blocker on WorkspaceStatus fixture (#2671)",
+      "input_digest": "sha256:dcb42958200eb8dbc45f8114e34388ab78efc8d5ecc82e362f59dd0e5cc43768"
     }
   ],
   "intents": {
