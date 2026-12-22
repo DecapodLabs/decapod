@@ -1809,6 +1809,11 @@
       "id": "chk-refresh-agents-md-01990",
       "summary": "Refresh release-bound entrypoint AGENTS.md to v0.199.0 canonical template with changelog_reader",
       "input_digest": "sha256:49d0c7de95573d8d571ef65dbf36499c1e6dfc515d17afad641b440c08ec66ac"
+    },
+    {
+      "id": "chk-refresh-claude-md-01990",
+      "summary": "Refresh release-bound entrypoint CLAUDE.md to v0.199.0 canonical template with changelog_reader",
+      "input_digest": "sha256:38498069947b40ee2a18342687710fa3338b9967ff0d0dbc0b32f607dc345f05"
     }
   ],
   "intents": {
