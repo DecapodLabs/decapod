@@ -1385,6 +1385,11 @@
       "id": "cp-2671-merge-v02000",
       "summary": "Merge origin/master (v0.200.0), reconcile reviewed_sources_digest, and refresh v0.200.0 release projections",
       "input_digest": "sha256:6df86397dec9fc5cbb97cb0ff0e59442d220174c1d5fe7156248e771a660cc19"
+    },
+    {
+      "id": "cp-2671-bind-reviews-v02000",
+      "summary": "Bind living-spec reviews to committed v0.200.0 merge",
+      "input_digest": "sha256:971c5d4e6405508e095d67fe310b43fc40950edc905de6b70adff8115e446816"
     }
   ],
   "intents": {
@@ -1426,33 +1431,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound ARCHITECTURE.md review after post-#2665 manifest refresh.",
-          "reviewed_code_fingerprint": "44a4f6c6ab87552dec0550e19cfaee1ffa2b9e32dd3507fe509f919952304116",
-          "reviewed_diff_fingerprint": "526de7d1cbe9277b2cfcf96fd9fafb52ba22cc48d7e6c77ce0d33b5d390a410c",
+          "reason": "Bound ARCHITECTURE.md review to committed v0.200.0 merge.",
+          "reviewed_code_fingerprint": "f1b6c0676dbdf597644b396aeeee72b0954445a89c1081843438fc029ffccc65",
+          "reviewed_diff_fingerprint": "b8eb261e93e6a6dd057114201baebe1567f67bb7dec8067f28cec9cfe04cb205",
           "spec_material_hash": "0f18795b7f4641780c05300903ebeb62d8517a94bff659cffd08e98329a9ad78"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound INTERFACES.md review after post-#2665 manifest refresh.",
-          "reviewed_code_fingerprint": "44a4f6c6ab87552dec0550e19cfaee1ffa2b9e32dd3507fe509f919952304116",
-          "reviewed_diff_fingerprint": "526de7d1cbe9277b2cfcf96fd9fafb52ba22cc48d7e6c77ce0d33b5d390a410c",
+          "reason": "Bound INTERFACES.md review to committed v0.200.0 merge.",
+          "reviewed_code_fingerprint": "f1b6c0676dbdf597644b396aeeee72b0954445a89c1081843438fc029ffccc65",
+          "reviewed_diff_fingerprint": "b8eb261e93e6a6dd057114201baebe1567f67bb7dec8067f28cec9cfe04cb205",
           "spec_material_hash": "e13d2149184854889078e73b0f0da5e313333157c75f28147317e60c03845c9c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound OPERATIONS.md review after post-#2665 manifest refresh.",
-          "reviewed_code_fingerprint": "44a4f6c6ab87552dec0550e19cfaee1ffa2b9e32dd3507fe509f919952304116",
-          "reviewed_diff_fingerprint": "526de7d1cbe9277b2cfcf96fd9fafb52ba22cc48d7e6c77ce0d33b5d390a410c",
+          "reason": "Bound OPERATIONS.md review to committed v0.200.0 merge; remains accurate.",
+          "reviewed_code_fingerprint": "f1b6c0676dbdf597644b396aeeee72b0954445a89c1081843438fc029ffccc65",
+          "reviewed_diff_fingerprint": "b8eb261e93e6a6dd057114201baebe1567f67bb7dec8067f28cec9cfe04cb205",
           "spec_material_hash": "93659871ceea9eaf7ca4a86939102b8de8f527257abf71e5e42052d1ef45f7d9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bound SECURITY.md review after post-#2665 manifest refresh.",
-          "reviewed_code_fingerprint": "44a4f6c6ab87552dec0550e19cfaee1ffa2b9e32dd3507fe509f919952304116",
-          "reviewed_diff_fingerprint": "526de7d1cbe9277b2cfcf96fd9fafb52ba22cc48d7e6c77ce0d33b5d390a410c",
+          "reason": "Bound SECURITY.md review to committed v0.200.0 merge; remains accurate.",
+          "reviewed_code_fingerprint": "f1b6c0676dbdf597644b396aeeee72b0954445a89c1081843438fc029ffccc65",
+          "reviewed_diff_fingerprint": "b8eb261e93e6a6dd057114201baebe1567f67bb7dec8067f28cec9cfe04cb205",
           "spec_material_hash": "36f6698589fcb642bcd683e9ac4cd81ff81b8a6ba7cd5c1a41b1116245747255"
         }
       ],
@@ -1464,7 +1469,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797973770Z"
+      "updated_at": "1797975137Z"
     },
     "trajectory": {
       "active_boundaries": [
