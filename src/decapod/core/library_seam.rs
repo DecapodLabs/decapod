@@ -771,6 +771,7 @@ fn discover_project_library_inner(cwd: &Path) -> Result<LibraryProjectDiscovery,
     let backend = match backend_type {
         BackendType::Local => "local".to_string(),
         BackendType::Cloud => "cloud".to_string(),
+        BackendType::State => "state".to_string(),
     };
 
     if !writable {

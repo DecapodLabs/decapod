@@ -104,6 +104,7 @@ def decapod_targets():
         edition = "2024",
         data = [
             "assets/constitution.json",
+            "CHANGELOG.md",
             "docs/agent/README.md",
             "docs/agent/api-index.md",
             "docs/agent/command-contracts.md",

@@ -83,6 +83,29 @@ impl BackendSelection {
                 })?)?;
                 BackendRoute::cloud(repository, uri)
             }
+            BackendType::State => {
+                if remote_uri.is_some() {
+                    return Err(DecapodError::Config(
+                        "state backend must not receive a cloud datastore URI; configure [state].remote_url instead"
+                            .to_string(),
+                    ));
+                }
+                let state_cfg = DecapodProjectConfig::load(&self.project_root)
+                    .map(|c| c.state)
+                    .unwrap_or_default();
+                let target = crate::core::state_migrate::resolve_project_state_target(
+                    &self.project_root,
+                    &state_cfg,
+                )?;
+                Ok(BackendRoute::State {
+                    state_repo_path: target.local_state_dir,
+                    witnesses_db_path: self
+                        .project_root
+                        .join(".decapod")
+                        .join("data")
+                        .join(crate::core::witness_store::WITNESS_DB_NAME),
+                })
+            }
         }
     }
 
@@ -112,6 +135,10 @@ pub enum BackendRoute {
         repository: RepositoryIdentity,
         uri: String,
     },
+    State {
+        state_repo_path: PathBuf,
+        witnesses_db_path: PathBuf,
+    },
 }
 
 impl std::fmt::Debug for BackendRoute {
@@ -122,6 +149,14 @@ impl std::fmt::Debug for BackendRoute {
                 .debug_struct("Cloud")
                 .field("repository", &repository.canonical_name)
                 .field("uri", &"[REDACTED]")
+                .finish(),
+            Self::State {
+                state_repo_path,
+                witnesses_db_path,
+            } => formatter
+                .debug_struct("State")
+                .field("state_repo_path", state_repo_path)
+                .field("witnesses_db_path", witnesses_db_path)
                 .finish(),
         }
     }
@@ -143,20 +178,38 @@ impl BackendRoute {
     pub fn local_path(&self) -> Option<&Path> {
         match self {
             Self::Local { path } => Some(path),
-            Self::Cloud { .. } => None,
+            Self::Cloud { .. } | Self::State { .. } => None,
+        }
+    }
+
+    pub fn state_repo_path(&self) -> Option<&Path> {
+        match self {
+            Self::State {
+                state_repo_path, ..
+            } => Some(state_repo_path),
+            Self::Local { .. } | Self::Cloud { .. } => None,
+        }
+    }
+
+    pub fn witnesses_db_path(&self) -> Option<&Path> {
+        match self {
+            Self::State {
+                witnesses_db_path, ..
+            } => Some(witnesses_db_path),
+            Self::Local { .. } | Self::Cloud { .. } => None,
         }
     }
 
     pub fn cloud_uri(&self) -> Option<&str> {
         match self {
-            Self::Local { .. } => None,
+            Self::Local { .. } | Self::State { .. } => None,
             Self::Cloud { uri, .. } => Some(uri),
         }
     }
 
     pub fn repository_identity(&self) -> Option<&RepositoryIdentity> {
         match self {
-            Self::Local { .. } => None,
+            Self::Local { .. } | Self::State { .. } => None,
             Self::Cloud { repository, .. } => Some(repository),
         }
     }
@@ -228,9 +281,12 @@ impl StorageContext {
     pub fn from_route(route: BackendRoute, bearer: Option<&str>) -> Result<Self, DecapodError> {
         let bearer = bearer.map(str::trim).filter(|value| !value.is_empty());
         match route {
-            BackendRoute::Local { .. } if bearer.is_some() => Err(DecapodError::Config(
-                "local storage context must not contain a cloud session credential".to_string(),
-            )),
+            BackendRoute::Local { .. } | BackendRoute::State { .. } if bearer.is_some() => {
+                Err(DecapodError::Config(
+                    "local/state storage context must not contain a cloud session credential"
+                        .to_string(),
+                ))
+            }
             BackendRoute::Cloud { .. } if bearer.is_none() => {
                 Err(DecapodError::CloudAuth(CloudAuthDiagnostic::new(
                     CloudAuthStatus::Missing,
@@ -249,9 +305,9 @@ impl StorageContext {
 
     /// Select an explicitly enabled HTTP capability without changing wire context.
     pub fn with_cloud_datastore(mut self, datastore: CloudDatastore) -> Result<Self, DecapodError> {
-        if self.is_local() {
+        if self.is_local() || self.is_state() {
             return Err(DecapodError::Config(
-                "local storage cannot select a cloud datastore".to_string(),
+                "local/state storage cannot select a cloud datastore".to_string(),
             ));
         }
         datastore.validate_available()?;
@@ -303,6 +359,10 @@ impl StorageContext {
 
     pub fn is_local(&self) -> bool {
         matches!(self.route, BackendRoute::Local { .. })
+    }
+
+    pub fn is_state(&self) -> bool {
+        matches!(self.route, BackendRoute::State { .. })
     }
 
     pub fn is_remote(&self) -> bool {
