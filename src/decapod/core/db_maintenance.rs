@@ -1964,10 +1964,13 @@ pub fn build_capabilities_report_with_cloud_authority(
         "backend": match policy.backend {
             BackendType::Local => "local",
             BackendType::Cloud => "cloud",
+            BackendType::State => "state",
         },
         "repo_identity": policy.repo_identity,
         "database": if policy.backend.is_cloud() {
             "cloud:propodus"
+        } else if policy.backend.is_state() {
+            "state:<repo>.decapod"
         } else {
             crate::core::schemas::LOCAL_DB_NAME
         },
@@ -3546,6 +3549,7 @@ fn backend_label(backend: BackendType) -> &'static str {
     match backend {
         BackendType::Local => "local",
         BackendType::Cloud => "cloud",
+        BackendType::State => "state",
     }
 }
 

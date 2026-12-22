@@ -47,6 +47,7 @@ struct ConstitutionLinks {
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("cargo:rerun-if-changed=assets/constitution.json");
+    println!("cargo:rerun-if-changed=CHANGELOG.md");
     println!("cargo:rerun-if-changed=docs/agent/");
     println!("cargo:rerun-if-changed=assets/build/compress_constitution.rs");
     println!("cargo:rerun-if-changed=assets/build/constitution_admission.rs");
@@ -72,9 +73,32 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ingest_docs_recursive(&docs_root, &agent_docs_dir, &mut graph)?;
     }
 
-    generate_rust_module(&graph, Path::new(&out_dir))?;
+    let changelog_slice =
+        read_recent_changelog_slice(&Path::new(&manifest_dir).join("CHANGELOG.md"), 25);
+    generate_rust_module(&graph, &changelog_slice, Path::new(&out_dir))?;
 
     Ok(())
+}
+
+/// Extract a bounded, deterministic slice containing the header and up to `max_releases`
+/// most recent `## [...]` Keep-a-Changelog release sections for embedding into the binary.
+fn read_recent_changelog_slice(path: &Path, max_releases: usize) -> String {
+    let Ok(raw) = fs::read_to_string(path) else {
+        return String::new();
+    };
+    let mut out = String::new();
+    let mut release_count = 0usize;
+    for line in raw.lines() {
+        if line.starts_with("## [") && !line.starts_with("## [Unreleased]") {
+            if release_count >= max_releases {
+                break;
+            }
+            release_count += 1;
+        }
+        out.push_str(line);
+        out.push('\n');
+    }
+    out
 }
 
 fn ingest_docs_recursive(
@@ -123,6 +147,7 @@ fn gzip_compress(data: &[u8]) -> Vec<u8> {
 
 fn generate_rust_module(
     graph: &ConstitutionGraph,
+    changelog_slice: &str,
     out_dir: &Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let out_path = out_dir.join("constitution_compressed.rs");
@@ -229,6 +254,32 @@ fn generate_rust_module(
     }
     writeln!(file, "        _ => None,")?;
     writeln!(file, "    }}")?;
+    writeln!(file, "}}")?;
+
+    // Embed bounded recent changelog slice for `decapod docs changelog` (`changelog_reader`).
+    let compressed_changelog = gzip_compress(changelog_slice.as_bytes());
+    writeln!(file)?;
+    writeln!(
+        file,
+        "/// Gzipped recent releases from CHANGELOG.md embedded at compile time."
+    )?;
+    writeln!(
+        file,
+        "pub const EMBEDDED_CHANGELOG_GZ: &[u8] = &{compressed_changelog:?};"
+    )?;
+    writeln!(file)?;
+    writeln!(file, "/// Decompress embedded recent CHANGELOG.md entries.")?;
+    writeln!(
+        file,
+        "pub fn get_embedded_changelog_raw() -> Option<String> {{"
+    )?;
+    writeln!(
+        file,
+        "    let mut decoder = GzDecoder::new(EMBEDDED_CHANGELOG_GZ);"
+    )?;
+    writeln!(file, "    let mut s = String::new();")?;
+    writeln!(file, "    decoder.read_to_string(&mut s).ok()?;")?;
+    writeln!(file, "    Some(s)")?;
     writeln!(file, "}}")?;
 
     Ok(())

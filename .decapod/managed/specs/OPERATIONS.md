@@ -4,6 +4,12 @@ Declare the executable and every required helper in the accepted platform contra
 
 # Operations
 
+## Operating `[repo] backend = "state"`, Pre-Cutover Migration & Embedded `changelog_reader` (#2648, #2650, #2652, #2660)
+
+- **Opting into `[repo] backend = "state"` without breaking `"local"` or `"darkmatter"`**: Run `decapod init --backend state` (alias `sidecar`) to configure `[repo] backend = "state"` and auto-provision the adjacent bare `<parent>/<repo>.decapod` sibling state/knowledge/orchestration repo plus host-local `<data_root>/witnesses.db`, then inspect status via `decapod state status --format json`. Legacy `"local"` (SQLite) and `"darkmatter"` (hosted cloud) repositories remain untouched and first-class; no `v1.0.0` tag is required.
+- **Migrating, verifying, and rolling back existing `.decapod/data/decapod.db` stores**: Run `decapod state migrate --dry-run` to inspect table/row/bloat counts, `decapod state migrate` to stream all tables with O(N) keyset pagination into `<repo>.decapod` + `witnesses.db` and atomically switch `[repo].backend = "state"` (measured on real 838.49 MiB `decapod.db`: 26.74s, 244.9 MB peak RSS, 25.93x smaller), `decapod state verify` to check 100% of table row counts and SHA-256 digests plus `git fsck --full`, and `decapod state rollback` to restore the exact pre-migration `decapod.db` and `[repo].backend = "local"` without deleting `<repo>.decapod`. Set `DECAPOD_AUDIT_READ_EVENTS=1` only when explicit SQLite audit logging of read/init operations is needed.
+- **Checking embedded changelog notices & `crates.io` updates**: Agents run `decapod docs ingest && decapod session acquire && decapod docs changelog --check-update` at startup (or `decapod docs changelog --since <ver> --limit N --format json`) to inspect recent embedded releases, deprecation/sunset/config-migration notices, and `crates.io` latest-version status offline-safely; version detection remains informational only and never authorizes a toolchain change.
+
 ## Recovering Removed Versioned Host-Toolchain Paths Without Deadlock (#2633)
 
 - **Refreshing after a host package-manager upgrade**: When a local repository's accepted `.decapod/config.toml` pins a removed versioned host binary (e.g. `/opt/homebrew/Cellar/node/26.11.1/bin/node` failing with `MISSING_REQUIRED_PROOF_ADAPTER`), update only the missing `program`, `toolchain_files`, and `environment.PATH` entries in an isolated Decapod workspace to the installed newer version or stable symlink within the same package-manager family (e.g. `/opt/homebrew/opt/node/bin/node`), recompute `reviewed_commands_digest`, commit, and run plain `decapod validate`. Validation admits the non-weakening refresh autonomously without `POLICY_TRANSITION_DECISION_REQUIRED`, executes the proof suite under the refreshed binary, and binds the new `invocation_digest` and `toolchain_digest`.
@@ -761,8 +767,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9cd3a2c33241bfa9c27bbe01698ec3adbb1ef4ef36cd29d4697e2cc04f6a5a67`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (375 files), `tests/` (376 files)
+- Repository signal fingerprint: `41fa1aba7719218d819d69c5250baed8e8ddba36a935e1c36d7eb625ef2ad184`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (377 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
