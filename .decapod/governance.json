@@ -1454,6 +1454,11 @@
       "id": "chk-broker-suppress-schema-init-bloat",
       "summary": "Suppress default SQLite broker event writes for idempotent *.init schema-ensure ops (86.15% of real 838 MiB decapod.db bloat) while preserving write-pool serialization and opt-in read audit.",
       "input_digest": "sha256:87edce77d9c282f4b9a4539f2d994f89032eafba18c2ed40bcc2acc359ba1652"
+    },
+    {
+      "id": "chk-witness-store-pk-keyset-migration",
+      "summary": "Use O(N) primary-key keyset pagination (request_id > cursor) and batched BEGIN IMMEDIATE transactions in HostWitnessStore::migrate_from_legacy_db for WITHOUT ROWID compatibility.",
+      "input_digest": "sha256:01df1ddcef6cf02901ec02d7585074d54a0923b5049bacb8d718b16a6653d423"
     }
   ],
   "intents": {

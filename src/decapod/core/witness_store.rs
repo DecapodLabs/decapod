@@ -353,49 +353,107 @@ impl HostWitnessStore {
         if !has_table {
             return Ok(report);
         }
-        let mut stmt = legacy_conn
-            .prepare(
-                "SELECT request_id, payload_hash, status, COALESCE(commit_marker, ''), COALESCE(result_envelope, ''), created_at
-                 FROM request_dedupe WHERE request_id LIKE 'action_%'",
-            )
-            .map_err(DecapodError::StorageError)?;
-        let rows = stmt
-            .query_map([], |r| {
-                Ok((
-                    r.get::<_, String>(0)?,
-                    r.get::<_, String>(1)?,
-                    r.get::<_, String>(2)?,
-                    r.get::<_, String>(3)?,
-                    r.get::<_, String>(4)?,
-                    r.get::<_, String>(5)?,
-                ))
-            })
-            .map_err(DecapodError::StorageError)?;
+        const PAGE_SIZE: i64 = 512;
+        // `request_dedupe` is `WITHOUT ROWID` with `PRIMARY KEY (request_id)`;
+        // keyset-paginate on `request_id` directly so it runs in O(N) over the
+        // primary B-tree index without exceeding Dactyl's `max_rows` query budget.
+        let mut last_request_id = String::new();
+        let dest_conn = self.connect()?;
 
-        for item in rows {
-            let (req_id, payload_hash, status, commit_marker, envelope_json, created_at) =
-                item.map_err(DecapodError::StorageError)?;
-            report.legacy_rows_scanned += 1;
-            let Some((kind, key)) = WitnessKind::from_legacy_request_id(&req_id) else {
-                continue;
-            };
-            let rec = WitnessRecord {
-                kind,
-                key: key.to_string(),
-                payload_hash,
-                status,
-                commit_marker,
-                envelope_json,
-                created_at,
-            };
-            *report
-                .counts_by_kind
-                .entry(kind.as_str().to_string())
-                .or_insert(0) += 1;
-            if self.put_if_absent_direct(&rec)? {
-                report.migrated_new += 1;
-            } else {
-                report.already_present += 1;
+        loop {
+            let mut stmt = legacy_conn
+                .prepare(
+                    "SELECT request_id, payload_hash, status, COALESCE(commit_marker, ''), COALESCE(result_envelope, ''), created_at
+                     FROM request_dedupe
+                     WHERE request_id LIKE 'action_%' AND request_id > ?1
+                     ORDER BY request_id ASC
+                     LIMIT ?2",
+                )
+                .map_err(DecapodError::StorageError)?;
+            let rows = stmt
+                .query_map(params![&last_request_id, PAGE_SIZE], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, String>(1)?,
+                        r.get::<_, String>(2)?,
+                        r.get::<_, String>(3)?,
+                        r.get::<_, String>(4)?,
+                        r.get::<_, String>(5)?,
+                    ))
+                })
+                .map_err(DecapodError::StorageError)?;
+
+            let mut page = Vec::new();
+            for item in rows {
+                page.push(item.map_err(DecapodError::StorageError)?);
+            }
+            if page.is_empty() {
+                break;
+            }
+            let page_len = page.len() as i64;
+            if let Some(last) = page.last() {
+                last_request_id = last.0.clone();
+            }
+
+            dest_conn
+                .execute_batch("BEGIN IMMEDIATE")
+                .map_err(DecapodError::StorageError)?;
+            let tx_res = (|| -> Result<(), DecapodError> {
+                for (req_id, payload_hash, status, commit_marker, envelope_json, created_at) in page
+                {
+                    report.legacy_rows_scanned += 1;
+                    let Some((kind, key)) = WitnessKind::from_legacy_request_id(&req_id) else {
+                        continue;
+                    };
+                    *report
+                        .counts_by_kind
+                        .entry(kind.as_str().to_string())
+                        .or_insert(0) += 1;
+                    let exists_direct: bool = dest_conn
+                        .query_row(
+                            "SELECT 1 FROM action_witnesses WHERE kind = ?1 AND key = ?2 LIMIT 1",
+                            params![kind.as_str(), key],
+                            |_| Ok(()),
+                        )
+                        .optional()
+                        .map_err(DecapodError::StorageError)?
+                        .is_some();
+                    if exists_direct {
+                        report.already_present += 1;
+                    } else {
+                        dest_conn
+                            .execute(
+                                "INSERT INTO action_witnesses(kind, key, payload_hash, status, commit_marker, envelope_json, created_at)
+                                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                                params![
+                                    kind.as_str(),
+                                    key,
+                                    payload_hash,
+                                    status,
+                                    commit_marker,
+                                    envelope_json,
+                                    created_at
+                                ],
+                            )
+                            .map_err(DecapodError::StorageError)?;
+                        report.migrated_new += 1;
+                    }
+                }
+                Ok(())
+            })();
+            match tx_res {
+                Ok(()) => {
+                    dest_conn
+                        .execute_batch("COMMIT")
+                        .map_err(DecapodError::StorageError)?;
+                }
+                Err(e) => {
+                    let _ = dest_conn.execute_batch("ROLLBACK");
+                    return Err(e);
+                }
+            }
+            if page_len < PAGE_SIZE {
+                break;
             }
         }
         Ok(report)
@@ -403,6 +461,7 @@ impl HostWitnessStore {
     /// Atomically insert `record` directly into `action_witnesses` checking ONLY
     /// `action_witnesses` (used when lifting legacy rows out of `request_dedupe` so
     /// the legacy read fallback does not falsely treat an unmigrated row as already lifted).
+    #[allow(dead_code)]
     fn put_if_absent_direct(&self, record: &WitnessRecord) -> Result<bool, DecapodError> {
         let conn = self.connect()?;
         conn.execute_batch("BEGIN IMMEDIATE")
