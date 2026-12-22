@@ -1619,6 +1619,11 @@
       "id": "chk-refresh-dockerfile-01983",
       "summary": "Align .decapod/managed/Dockerfile.decapod pin to Decapod v0.198.3",
       "input_digest": "sha256:65934afb605fc43ea6ea25b9b5b9dea8fab56400d7ae2a1820748ad190bc78d4"
+    },
+    {
+      "id": "chk-config-reconcile-digest-01983",
+      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for v0.198.3 + changelog_reader build inputs + memoria-core lockfiles",
+      "input_digest": "sha256:67249d420cf216562115cbd54f45c45c033ba23b490ada368a655b122a83a98c"
     }
   ],
   "intents": {
