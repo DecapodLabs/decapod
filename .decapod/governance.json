@@ -1379,6 +1379,11 @@
       "id": "ckpt-13-lib-rs",
       "summary": "feat(cli): dispatch decapod state subcommands and initialize state config default (#2650, #2652)",
       "input_digest": "sha256:01cf8ed559c5cf8c695431aab8ff27d84a4646ec796a4c0531c85324551ebbfc"
+    },
+    {
+      "id": "ckpt-14-ecdysis_v1_sidecar_empirical_eval-rs",
+      "summary": "test(ecdysis): add 7-part 100-agent soak, CAS race, 100K scale, and migration empirical eval suite (#2660)",
+      "input_digest": "sha256:ab515cefd6e473bbdbe0c4009f3fdc1e0e752bc48a2a04bed8d99864f042c5a4"
     }
   ],
   "sections": {
