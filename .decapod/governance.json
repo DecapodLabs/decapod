@@ -1709,6 +1709,11 @@
       "id": "chk-refresh-claude-md-01983-v2",
       "summary": "Refresh CLAUDE.md to v0.198.3 canonical template preserving version-detection invariant and changelog_reader",
       "input_digest": "sha256:7bf3eea3669e813ad2575c885e0e70b16268ac8efea06331bab581de142d2a86"
+    },
+    {
+      "id": "chk-refresh-gemini-md-01983-v2",
+      "summary": "Refresh GEMINI.md to v0.198.3 canonical template preserving version-detection invariant and changelog_reader",
+      "input_digest": "sha256:2b26df5b620cec7915541fd471115c78d7b1d1402859e9594c3b17261b9a92fd"
     }
   ],
   "intents": {
