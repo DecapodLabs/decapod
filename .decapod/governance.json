@@ -1374,6 +1374,11 @@
       "id": "ckpt-12-cli-rs",
       "summary": "feat(cli): add [state] config schema and decapod state commands (#2650, #2652, #2660)",
       "input_digest": "sha256:d60c26a1dbeed1c35a96c065929091e10e1a7edd7cbd0fcf342f15b135a4c6df"
+    },
+    {
+      "id": "ckpt-13-lib-rs",
+      "summary": "feat(cli): dispatch decapod state subcommands and initialize state config default (#2650, #2652)",
+      "input_digest": "sha256:01cf8ed559c5cf8c695431aab8ff27d84a4646ec796a4c0531c85324551ebbfc"
     }
   ],
   "sections": {
