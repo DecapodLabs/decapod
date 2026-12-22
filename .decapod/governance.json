@@ -1297,6 +1297,11 @@
       "id": "align-custody-2683",
       "summary": "Merge the v0.200.0 release and upstream custody diagnostics",
       "input_digest": "sha256:180c8ece9d90ca2d831a1821b0f918a24eedbc6e34ef9bb14295cee86dd9fc5b"
+    },
+    {
+      "id": "bind-custody-2683",
+      "summary": "Bind local recovery reviews to the committed custody merge",
+      "input_digest": "sha256:41ea400f96256e0a9ca4a4d7f2e947c05d24fa883ca4bff3c42d21cd18595224"
     }
   ],
   "intents": {
@@ -1342,7 +1347,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The local runner prepares a fresh clone from the accepted base. With an explicit candidate it fetches the task branch from the host and fast-forwards only after checking its tip and ancestry. A temporary read-only Git directory supplies the canonical policy resolver with the accepted commit, root tree, policy tree and configuration blob.",
           "reviewed_code_fingerprint": "40e6ad5af84b491dd39afacb619246a714d5d8b262d34b965862c756882e9957",
-          "reviewed_diff_fingerprint": "f5cd49d20c9afc2c0e8393284ac7dae79fce7b300d89b404a5e685e94dc4ac6e",
+          "reviewed_diff_fingerprint": "e2fe03556a132dcc02f0efa32d741dd73404278111c9690b7a2988ad6967231c",
           "spec_material_hash": "170bb72ae4fd5192842adb5a3101b9f1325002973f0accad54ff2dd605d3f721"
         },
         {
@@ -1350,7 +1355,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The optional --candidate argument to decapod auto container run requires --local-only, --branch and --task-id. Supply the full object ID. A denied snapshot reports pending JSON and a failing exit with the retained branch. Initialization surfaces the same blocker for local container workspaces.",
           "reviewed_code_fingerprint": "40e6ad5af84b491dd39afacb619246a714d5d8b262d34b965862c756882e9957",
-          "reviewed_diff_fingerprint": "f5cd49d20c9afc2c0e8393284ac7dae79fce7b300d89b404a5e685e94dc4ac6e",
+          "reviewed_diff_fingerprint": "e2fe03556a132dcc02f0efa32d741dd73404278111c9690b7a2988ad6967231c",
           "spec_material_hash": "a8bba7d1127f80a24506935a271a28aa6338a05ff6b011e8f8be824ef32182f4"
         },
         {
@@ -1358,7 +1363,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "If snapshot preparation is denied, retain the lease, commit the reviewed branch and invoke the local runner from the canonical checkout with the branch, task and exact revision. Run full validation in the container and recheck the candidate and accepted base before publishing. No database backup is necessary.",
           "reviewed_code_fingerprint": "40e6ad5af84b491dd39afacb619246a714d5d8b262d34b965862c756882e9957",
-          "reviewed_diff_fingerprint": "f5cd49d20c9afc2c0e8393284ac7dae79fce7b300d89b404a5e685e94dc4ac6e",
+          "reviewed_diff_fingerprint": "e2fe03556a132dcc02f0efa32d741dd73404278111c9690b7a2988ad6967231c",
           "spec_material_hash": "cef1d72f26ca10e6bc882f9f48fbb184ac921ee1f69cdaa08f00816b12702dab"
         },
         {
@@ -1366,7 +1371,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The accepted policy view excludes host remotes, hooks, unrelated blobs and history. The runner rejects stale authority and conflicting policy proposals. A candidate cannot grant backup to itself. The existing local runner shares coordination data, so use a trusted image and command.",
           "reviewed_code_fingerprint": "40e6ad5af84b491dd39afacb619246a714d5d8b262d34b965862c756882e9957",
-          "reviewed_diff_fingerprint": "f5cd49d20c9afc2c0e8393284ac7dae79fce7b300d89b404a5e685e94dc4ac6e",
+          "reviewed_diff_fingerprint": "e2fe03556a132dcc02f0efa32d741dd73404278111c9690b7a2988ad6967231c",
           "spec_material_hash": "31b7d654e6291a2098705f3b1d5084641cddddd4eeb31addf7c148273572ec15"
         }
       ],
@@ -1378,13 +1383,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797978265Z"
+      "updated_at": "1797978322Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:c8e175f0e22380da93698d06fdc7c065cb64fced481bc1c78bcd229bcf2e88c2",
+      "artifact_hash": "sha256:33a325b4bd4a893a8a74d359c324f675786026124f74bddb9f71a82755814104",
       "checks": [
         {
           "name": "patch_whitespace",
@@ -1440,10 +1445,17 @@
             "intent_id": "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D",
             "kind": "trajectory_step_recorded",
             "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01MAFKNEF3JZJM7ATAZC7FNC0P",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 9,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAFKNEF3JZJM7ATAZC7FNC0P": {
@@ -1580,6 +1592,32 @@
                 ],
                 "sequence": 8,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "git diff --check",
+                "custody_event_id": "event:9",
+                "observations": [
+                  "src/decapod/core/db_maintenance.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/plugins/container.rs",
+                  "src/decapod/plugins/container/policy_view.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/init_reconciliation/mod.rs",
+                  "src/decapod/lib.rs",
+                  "tests/unit/plugins/container_tests.rs",
+                  "tests/todo_enforcement.rs",
+                  "docs/agent/payload-examples.md",
+                  "Refresh task reviews against the reconciled policy and accepted worktree diagnostics on 3bbb83078."
+                ],
+                "proof_refs": [
+                  "patch_whitespace"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 9,
+                "validation_findings": []
               }
             ]
           }
@@ -1593,6 +1631,7 @@
         "Adapt the accepted policy view and denial diagnostics from 53a530bb73eafc2124abcdecb972482c11f7ca82. Reproduced the denied backup in Memoria on 0.199.0. Give the agent a local-only route that fetches the exact task branch tip and keeps the accepted policy independent. Preserve default denial and the original worktree.",
         "CI 51154503846 passed 40 jobs with four skips before the accepted base changed. Keep the new state backend outside the SQLite recovery path and preserve the accepted sidecar specs.",
         "Preserve the accepted #2683 diagnostics and canonical config. Offer the existing local runner with a pinned candidate when backup authority is absent.",
+        "Refresh task reviews against the reconciled policy and accepted worktree diagnostics on 3bbb83078.",
         "Review the resulting local-only recovery path and preserved sidecar boundaries on the committed merge against ae58ed4aa.",
         "The structural gate in run 51150217088 rejected the missing top-level claim. Record the exact local validation and policy invariants for CI verification."
       ],
