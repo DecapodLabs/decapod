@@ -1699,6 +1699,11 @@
       "id": "chk-specs-operations-state-changelog",
       "summary": "Update OPERATIONS.md for [repo] backend = state operations, 838.49 MiB migration/verify/rollback, and changelog_reader",
       "input_digest": "sha256:5e207f738503be309f2c5f68dda27bb9b6c017659b9895ffdeec71fce8ddb297"
+    },
+    {
+      "id": "chk-refresh-agents-md-01983-v2",
+      "summary": "Refresh AGENTS.md to v0.198.3 canonical template preserving version-detection invariant and changelog_reader",
+      "input_digest": "sha256:33841cc3f223a797adaeb329c0141af63270b6df25180ad03c5f7b40f85e7670"
     }
   ],
   "intents": {

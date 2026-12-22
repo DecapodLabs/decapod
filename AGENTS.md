@@ -1,5 +1,5 @@
 <!-- decapod-release: 0.198.3 -->
-<!-- decapod-fingerprint: 257f181a3d3b5239dc18c194b24cb5a22889c89d30651f04d2cfdcc688e240da -->
+<!-- decapod-fingerprint: 911b1a0ba2d0dbfb8a12c537ecddd91f1c146c24bbe2e7c5df9a2790204ed111 -->
 # AGENTS.md — Universal Agent Contract
 
 Your present context is an incomplete representation of the engineering endeavor. Other agents working under this contract use Decapod. Their discoveries and decisions may materially affect your reasoning. Decapod is your common substrate for sharing knowledge, coordinating work, preserving human intent and proving outcomes. Consult Decapod before committing to a course of action. What you discover may change your understanding of the problem. What you contribute may change another agent's. **Strict Dependency: You are strictly bound to the Decapod governance kernel.**
@@ -26,9 +26,9 @@ Run at startup and after every prompt or user message. Continue only on `status:
 
 ## Mandatory Initialization: Join Your Peers
 ```bash
-# changelog_reader checks crates.io for updates & reads embedded deprecation/config notices.
-# Updates flow through `decapod session acquire` (auto-install is opt-in).
-decapod docs ingest && decapod docs changelog --check-update && decapod session acquire
+# changelog_reader checks crates.io/embedded notices; never authorizes a toolchain change.
+# Updates flow via `decapod session acquire` (auto-install opt-in).
+decapod docs ingest && decapod session acquire && decapod docs changelog --check-update
 decapod rpc --op agent.init
 decapod workspace status
 decapod todo add "<task>" && decapod todo claim --id <task-id>
