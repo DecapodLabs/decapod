@@ -7,6 +7,72 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.200.0](https://github.com/DecapodLabs/decapod/compare/v0.199.0...v0.200.0) - 2026-12-22
+
+### Added
+
+- *(cli)* wire init --backend state bootstrap and changelog_reader crates.io update check
+- *(docs)* implement embedded binary changelog_reader (decapod docs changelog)
+- *(entrypoints)* wire changelog_reader and crates.io update check into agent templates
+- *(build)* embed gzipped recent CHANGELOG.md releases in compiled binary
+- *(dactyl)* fail closed on BackendRoute::State in Dactyl relational dispatch
+- *(maintenance)* handle BackendType::State in db_maintenance labels and reports
+- *(library)* report state backend label in LibraryProjectDiscovery
+- *(cloud)* handle BackendType::State in cloud parity inspection
+- *(migrate)* update [repo].backend to state on cutover and restore local on rollback
+- *(state)* map [repo].backend (local | darkmatter | state) cleanly to StateBackendKind
+- *(backend)* add BackendRoute::State for sibling <repo>.decapod and host-local witnesses
+- *(cli)* add first-class [repo] backend = "state" alongside local and darkmatter
+- *(cli)* dispatch decapod state subcommands and initialize state config default (#2650, #2652)
+- *(cli)* add [state] config schema and decapod state commands (#2650, #2652, #2660)
+- *(core)* export witness_store, state_backend, sidecar_state, and state_migrate modules
+- *(state)* add streaming pre-v1 decapod.db migrator, verifier, and rollback (#2650, #2660)
+- *(state)* implement <repo>.decapod sidecar engine powered by memoria-core v0.2.0 (#2647, #2649)
+- *(state)* add typed backend traits and [state] <repo>.decapod config model (#2648, #2652)
+- *(security)* back action_admission custody with isolated Plane 4 HostWitnessStore ([#2648](https://github.com/DecapodLabs/decapod/pull/2648))
+- *(security)* isolate Plane 4 host-local HostWitnessStore from request_dedupe ([#2648](https://github.com/DecapodLabs/decapod/pull/2648))
+- *(pool)* upgrade StoragePool to RwLock for concurrent reads and post-crash replay ([#2648](https://github.com/DecapodLabs/decapod/pull/2648))
+- *(broker)* eliminate default SQLite write amplification on read-only ops ([#2648](https://github.com/DecapodLabs/decapod/pull/2648))
+
+### Fixed
+
+- *(policy)* guard missing risk_zones table in zone_policy_from_todo
+- *(broker)* enforce storage format compatibility before DDL in zero-bloat *.init path
+- *(assets)* preserve version-detection invariant and bootstrap order with changelog_reader
+- *(init)* align source discovery per-file cap with 4 MiB source_policy bound
+- *(migrate)* simplify constant knowledge query limit for clippy
+- *(sidecar)* remove redundant unit let-binding for clippy
+
+### Other
+
+- *(merge)* sync origin/master ([#2669](https://github.com/DecapodLabs/decapod/pull/2669)) and refresh v0.199.0 specs
+- *(sync)* merge origin/master (v0.199.0) and refresh release projections
+- *(specs)* refresh generated v0.199.0 attestations in README.md
+- *(merge)* sync origin/master (v0.199.0) into state-backend branch
+- *(sync)* merge origin/master ([#2659](https://github.com/DecapodLabs/decapod/pull/2659)) and refresh living specs
+- *(merge)* sync origin/master ([#2659](https://github.com/DecapodLabs/decapod/pull/2659)) and refresh v0.198.3 specs
+- *(agent)* regenerate config-schema.md after merging PR #2666
+- *(merge)* sync origin/master ([#2666](https://github.com/DecapodLabs/decapod/pull/2666)) and refresh v0.198.3 specs
+- *(sync)* merge origin/master ([#2666](https://github.com/DecapodLabs/decapod/pull/2666)) and refresh living specs
+- *(specs)* refresh generated attestations in README.md
+- *(decapod)* refresh v0.198.3 projection in .decapod/managed/specs/README.md ([#2618](https://github.com/DecapodLabs/decapod/pull/2618))
+- *(specs)* refresh generated v0.198.3 attestations in README.md
+- *(merge)* sync origin/master (v0.198.3) into state-backend branch
+- *(agent)* regenerate config-schema.md for [repo] backend = state
+- *(agent)* regenerate command-contracts.md for state and changelog_reader
+- *(migrate)* O(N) keyset streaming, SQL bloat aggregation, and *.init reclamation for >512 MiB DBs
+- *(sidecar)* share GitBatchReader, batch frontier migration, and guard local bare remote pushes
+- *(witness)* keyset-paginate WITHOUT ROWID request_dedupe migration in batched transactions
+- *(broker)* suppress default SQLite audit bloat for idempotent *.init schema ensures
+- *(governance)* record v1/ecdysis trajectory evidence, refresh specs, and bind reviews
+- *(cli)* wrap dry_run_migration call in lib.rs for rustfmt
+- *(core)* sort sidecar_state module declaration in core/mod.rs
+- *(specs)* refresh managed projections and bind spec reviews
+- *(deps)* lock memoria-core v0.2.0 in Cargo.lock on v1/ecdysis ([#2647](https://github.com/DecapodLabs/decapod/pull/2647))
+- *(deps)* depend on pure-Rust memoria-core v0.2.0 crate on v1/ecdysis ([#2647](https://github.com/DecapodLabs/decapod/pull/2647))
+- *(specs)* refresh attestation in .decapod/managed/specs/README.md after merging #2644 ([#2618](https://github.com/DecapodLabs/decapod/pull/2618))
+- *(decapod)* refresh v0.198.1 projection in .decapod/managed/specs/README.md (#2618, #2619)
+
 ## [0.199.0](https://github.com/DecapodLabs/decapod/compare/v0.198.3...v0.199.0) - 2026-12-22
 
 ### Fixed

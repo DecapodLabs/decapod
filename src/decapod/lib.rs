@@ -4024,7 +4024,8 @@ fn print_init_reconciliation(report: &core::init_reconciliation::ReconciliationR
         println!("  Command contract digest (review aid; not approved): {digest}");
     }
     if let Some(blocker) = &report.container_snapshot_blocker {
-        println!("{}\n  {}", blocker.message, blocker.resolve_hint);
+        println!("  Container custody blocker: {}", blocker.message);
+        println!("    {}", blocker.resolve_hint);
     }
     for task in &report.repair_tasks {
         println!("TASK [{}]: {}", task.code, task.title);

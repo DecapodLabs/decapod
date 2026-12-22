@@ -2,6 +2,10 @@
 
 The optional --candidate argument to decapod auto container run requires --local-only, --branch and --task-id. Supply the full object ID. A denied snapshot reports pending JSON and a failing exit with the retained branch. Initialization surfaces the same blocker for local container workspaces.
 
+## Container custody policy contradiction diagnostics (#2671)
+
+`WorkspaceStatus` (`src/decapod/core/workspace.rs`) and `ReconciliationReport` (`src/decapod/core/init_reconciliation/mod.rs`) expose an optional observational `container_snapshot_blocker: Option<Blocker>` field (omitted when `None` or inside a container) populated whenever local-backend container custody lacks canonical `db.backup` authority. `decapod init --dry-run` prints the blocker via `print_init_reconciliation`, `decapod workspace status` returns it under `workspace.container_snapshot_blocker`, and host `decapod validate` emits `CONTAINER_CUSTODY_POLICY_CONTRADICTION (container_workspace_required)` with the exact `WORKSPACE_CONTAINER_SNAPSHOT_DENIED` code (`POLICY_OPT_IN_DISABLED` or `CAPABILITY_NOT_ALLOWLISTED`) and narrow backup-only maintainer remediation (`[governance.db_maintenance] enabled = true`, `allowed = ["db.backup"]`).
+
 ## Decapod `v0.x` `[repo] backend = "state"` (`<repo>.decapod`), Embedded `changelog_reader`, WitnessStore & Broker Contracts (#2647, #2648, #2649, #2650, #2652, #2660)
 
 - **Zero-write read-only & schema-init broker telemetry (`src/decapod/core/broker.rs`, `#2648`)**:
@@ -3724,8 +3728,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6c70dd8aadf53131aa3c6288e036b18816b52b5a8e29b4a1ebe1589fb06c9d21`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (380 files), `tests/` (372 files)
+- Repository signal fingerprint: `40e6ad5af84b491dd39afacb619246a714d5d8b262d34b965862c756882e9957`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (380 files), `tests/` (373 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

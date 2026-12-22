@@ -159,7 +159,7 @@ pub struct ReconciliationReport {
     pub rust_worker_recipes_digest: Option<String>,
     pub discovered_sources: BTreeMap<String, String>,
     pub repair_tasks: Vec<RepairTask>,
-    /// Observational only. Container preparation always rechecks the live grant.
+    /// Observational only. Container preparation always rechecks the live grant (#2671).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub container_snapshot_blocker: Option<crate::core::rpc::Blocker>,
 }
@@ -408,17 +408,6 @@ pub(crate) fn is_workflow(path: &str) -> bool {
         .contains(&path)
 }
 
-fn snapshot_blocker(root: &Path) -> Option<crate::core::rpc::Blocker> {
-    let config = crate::cli::DecapodProjectConfig::load(root).ok()?;
-    if !config.repo.effective_backend().is_local()
-        || (!config.repo.container_workspaces
-            && config.custody.isolation != crate::cli::IsolationMode::Container)
-    {
-        return None;
-    }
-    crate::core::workspace::container_snapshot_policy_blocker(root)
-}
-
 impl ReconciliationReport {
     fn task(&mut self, code: &str, title: &str, sources: Vec<String>, action: impl Into<String>) {
         self.repair_tasks.push(RepairTask {
@@ -461,7 +450,9 @@ pub fn inspect(
         }),
         discovered_sources: BTreeMap::new(),
         repair_tasks: Vec::new(),
-        container_snapshot_blocker: snapshot_blocker(root),
+        container_snapshot_blocker: crate::core::workspace::container_custody_snapshot_blocker(
+            root,
+        ),
     };
     if let Some(configuration) = &proof.rust_workers {
         if proof

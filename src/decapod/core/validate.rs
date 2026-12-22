@@ -6482,6 +6482,16 @@ fn validate_git_workspace_context(
             "Container workspace relaxation: only non-code files (docs, config, specs) are modified. Host-side execution is permitted for these tasks.",
             ctx,
         );
+    } else if let Some(snapshot_blocker) =
+        crate::core::workspace::container_snapshot_policy_blocker(repo_root)
+    {
+        fail(
+            &format!(
+                "CONTAINER_CUSTODY_POLICY_CONTRADICTION (container_workspace_required): Canonical `.decapod/config.toml` requires container isolation (`[custody] isolation = \"container\"` / `container_workspaces = true`), but container workspace snapshotting is denied ({}). Agents cannot self-elevate canonical policy on a work branch, so `decapod workspace ensure --container` cannot succeed. {}",
+                snapshot_blocker.message, snapshot_blocker.resolve_hint
+            ),
+            ctx,
+        );
     } else {
         fail(
             &auto_remediable_validation_message(
