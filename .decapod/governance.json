@@ -1624,6 +1624,11 @@
       "id": "chk-config-reconcile-digest-01983",
       "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for v0.198.3 + changelog_reader build inputs + memoria-core lockfiles",
       "input_digest": "sha256:67249d420cf216562115cbd54f45c45c033ba23b490ada368a655b122a83a98c"
+    },
+    {
+      "id": "chk-refresh-spec-architecture-01983",
+      "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/ARCHITECTURE.md",
+      "input_digest": "sha256:c1193b9c6d7ec609119112d212636cd822755f55c0ba77a6f937a0afd0a11bf7"
     }
   ],
   "intents": {
