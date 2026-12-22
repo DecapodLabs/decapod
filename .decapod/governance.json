@@ -1316,6 +1316,14 @@
       "proof_refs": [
         "docs/studies/batch-admission.md"
       ]
+    },
+    {
+      "id": "batch-pins-1982",
+      "summary": "Refresh the release-owned manifest and Dockerfile through Decapod 0.198.2",
+      "input_digest": "sha256:88f03542bb9edca6210f589ebde87f6f1eabb8506d70d3e950a39ef6f044d5c2",
+      "proof_refs": [
+        "docs/studies/batch-admission.md"
+      ]
     }
   ],
   "intents": {
@@ -1406,7 +1414,7 @@
         "Current claimed task and isolated work branch",
         "Preserve all release and branch rules. Production publication requires verified per-head authority and an atomic provider contract."
       ],
-      "artifact_hash": "sha256:6d00cab6ed4ae73e52d467cb72539c17e1b6a1c61767cbdcf338c6d0f6216d2a",
+      "artifact_hash": "sha256:c852049824df4a40059582d512cea381df3a00d4b0d923a0cb4f13699bb961d2",
       "checks": [
         {
           "name": "adversarial",
@@ -1414,6 +1422,10 @@
         },
         {
           "name": "authored_spec_preservation",
+          "status": "passed"
+        },
+        {
+          "name": "batch-fixture-tests",
           "status": "passed"
         },
         {
@@ -1431,6 +1443,10 @@
         {
           "name": "production_atomicity",
           "status": "unavailable"
+        },
+        {
+          "name": "project-check",
+          "status": "partial"
         },
         {
           "name": "release-2640",
@@ -1483,10 +1499,17 @@
             "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAD08DH29TTDE732HQJ17FGA": {
@@ -1595,12 +1618,35 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod govern project-check --refresh-specs",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "docs/studies/batch-admission.md"
+                ],
+                "proof_refs": [
+                  "batch-fixture-tests",
+                  "project-check"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "docs/studies/batch-admission.md",
+                  "root",
+                  "src/decapod/core/source_merge_verdict.rs",
+                  "tests/batch_admission",
+                  "tests/source_merge_full_actions_verdict_2248.rs"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
+        "decapod govern project-check --refresh-specs",
         "decapod workspace reconcile --dry-run, git merge, decapod govern artifacts reconcile-merge, decapod rpc --op specs.refresh",
         "gh pr list, gh api rules/branches/master, git merge-tree",
         "git diff --check, rustfmt --check, ruff check, decapod rpc --op specs.refresh, decapod validate --pre-build",
