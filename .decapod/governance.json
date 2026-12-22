@@ -1759,6 +1759,11 @@
       "id": "chk-refresh-spec-validation-01983-v2",
       "summary": "Refresh generated v0.198.3 attestations in .decapod/managed/specs/VALIDATION.md after invariant and policy fixes",
       "input_digest": "sha256:c871ace4a08af41e30becb14c250f9e0a9943603f17aedd791c2c6f143c9870a"
+    },
+    {
+      "id": "chk-refresh-manifest-01983-v2",
+      "summary": "Refresh .decapod/managed/.manifest.json after entrypoint and spec updates",
+      "input_digest": "sha256:7a7a4631dcd59f713f779accc64385c208555806f17ec31fb03d36888324bf35"
     }
   ],
   "intents": {
