@@ -1380,6 +1380,14 @@
       "proof_refs": [
         "tests/batch_admission/current_master.py"
       ]
+    },
+    {
+      "id": "batch-align-1983",
+      "summary": "Align the generated manifest and managed Dockerfile with the verified 0.198.3 release",
+      "input_digest": "sha256:21211f8a1f08639bcd84985419d0a106d9460f533b78a516277b2c4824f3b484",
+      "proof_refs": [
+        "tests/batch_admission/current_master.py"
+      ]
     }
   ],
   "intents": {
@@ -1470,7 +1478,7 @@
         "Current claimed task and isolated work branch",
         "Preserve all release and branch rules. Production publication requires verified per-head authority and an atomic provider contract."
       ],
-      "artifact_hash": "sha256:0d059b49a22172d85c5df4eced80b67ba2b1a46a981855e8e6d6d3c7bc42b88e",
+      "artifact_hash": "sha256:d0b8ed8ca3ec2f12f0bebb09694e959d938e4737ca98db635d76a048437a361c",
       "checks": [
         {
           "name": "adversarial",
@@ -1530,6 +1538,10 @@
         },
         {
           "name": "project-check",
+          "status": "partial"
+        },
+        {
+          "name": "project-prerequisites",
           "status": "partial"
         },
         {
@@ -1618,10 +1630,17 @@
             "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
             "kind": "trajectory_step_recorded",
             "sequence": 12
+          },
+          {
+            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
+            "event_id": "event:13",
+            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
+            "kind": "trajectory_step_recorded",
+            "sequence": 13
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 12,
+        "next_sequence": 13,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAD08DH29TTDE732HQJ17FGA": {
@@ -1839,6 +1858,27 @@
                 ],
                 "sequence": 12,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod govern project-check --refresh-specs",
+                "custody_event_id": "event:13",
+                "observations": [
+                  "Native 0.198.3 matches release SHA-256. Generated Dockerfile and timestamp-normalized manifest match the hosted diff on 8f714c4a9. Standalone project-check reported three failures including container_workspace_required. Request full provider validation on the corrected commit."
+                ],
+                "proof_refs": [
+                  "project-prerequisites"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "docs/studies/batch-admission.md",
+                  "root",
+                  "src/decapod/core/source_merge_verdict.rs",
+                  "tests/batch_admission",
+                  "tests/source_merge_full_actions_verdict_2248.rs"
+                ],
+                "sequence": 13,
+                "validation_findings": []
               }
             ]
           }
@@ -1861,6 +1901,7 @@
       "evidence": [
         "Disposable trial on verified master 06c2889d6d691568abc0ebf15ecca1a89222415f produced tree c5ca2f70c00fa41a0ca77313dd4bb7a289f20d36 with eight signed fixture heads, two workers, one transition and eight recovered dispositions. All five tests passed. Live PRs 2482, 2484, 2659 and 2663 had 81 verified commits and no approval. The two mergeable PRs conflicted on governance, manifest and eight spec fingerprints. No production authority.",
         "Five tests passed. Fresh replay validated eight contributions in 6.31s serial versus 1.26s batched with identical trees and no repush. On daa9f2816 both open PRs had source conflicts and review required. No production transition.",
+        "Native 0.198.3 matches release SHA-256. Generated Dockerfile and timestamp-normalized manifest match the hosted diff on 8f714c4a9. Standalone project-check reported three failures including container_workspace_required. Request full provider validation on the corrected commit.",
         "Recover authored changes only from e340e9c19 using a new task, plan, evidence, checkpoint and validation. Master advanced to daa9f2816. Both remaining PRs require review and conflict with source.",
         "Run 50878627785 first attempt lacked a macOS runner. Attempt 2 passed integration but timed out in Docker lifecycle. Attempt 3 superseded by master advancing to 3a06d58c4. All spec conflicts confined to generated blocks. Verified both parents’ authored prose after CLI regeneration.",
         "The b303bbebc push predated restoration of docs.yml and has no docs receipt. The accepted workflow became active at 00:36:39 UTC. Collect all workflows again on one signed head.",
