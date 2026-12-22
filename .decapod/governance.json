@@ -1359,6 +1359,11 @@
       "id": "ckpt-09-sidecar_state-rs",
       "summary": "feat(state): implement <repo>.decapod sidecar engine powered by memoria-core v0.2.0 (#2647, #2649)",
       "input_digest": "sha256:2b411a5c228d973613a9e7b7c6eeaddf0b9df9fc263a1643f9de8bd08e585a2a"
+    },
+    {
+      "id": "ckpt-10-state_migrate-rs",
+      "summary": "feat(state): add streaming pre-v1 decapod.db migrator, verifier, and rollback (#2650, #2660)",
+      "input_digest": "sha256:71878c37b91aff848d646c2bc29be771960fdd253195bdd14fa8d4f0ee09e036"
     }
   ],
   "sections": {
