@@ -1365,6 +1365,11 @@
       "id": "cp_refresh_postclippy_validation_md",
       "summary": "Refresh .decapod/managed/specs/VALIDATION.md signal fingerprint after clippy fixes (#2578)",
       "input_digest": "sha256:9b493f2a573517ddba3a9583d388aede65140e5804e08e93a9cae3864c99afaa"
+    },
+    {
+      "id": "cp_rebind_reviews_final_2578",
+      "summary": "Re-bind all 4 spec reviews to refreshed fingerprint 60b3238a (#2578, #2145)",
+      "input_digest": "sha256:03e7bfa81433d91dfd1681a2b390521907b0ab39e0faf27e076e750527aca785"
     }
   ],
   "intents": {
@@ -1446,7 +1451,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797989356Z"
+      "updated_at": "1797990067Z"
     },
     "trajectory": {
       "active_boundaries": [
