@@ -1307,6 +1307,14 @@
       "proof_refs": [
         "cargo test --lib core::readiness_profile::tests"
       ]
+    },
+    {
+      "id": "chk-sync-master-step1",
+      "summary": "Sync with origin/master (#2685), refresh specs, and re-bind canonical spec reviews for Step 1",
+      "input_digest": "sha256:95075004346243916ca4b37f14fef151ee246a7d1ca45d328e4e7041a1f4a0d5",
+      "proof_refs": [
+        "cargo test --lib core::readiness_profile::tests"
+      ]
     }
   ],
   "intents": {
@@ -1350,34 +1358,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented Step-1 DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST admission and pinned Step-2 release.yml patch fixture",
-          "reviewed_code_fingerprint": "cf9e575fb957b3600027894e896000d279038d4f4e2aa0438565936b4c9e1c7a",
-          "reviewed_diff_fingerprint": "c1ae77234d398c9a4223f69022ed5ab357fd874d3303206963deebcb41221bfd",
-          "spec_material_hash": "50af508bc74906b37088391326d23833b9cfee2085918e28c2cac486e0fb5297"
+          "reason": "Documented Step-1 DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST admission and pinned Step-2 release.yml patch fixture after syncing origin/master",
+          "reviewed_code_fingerprint": "381088dfc65a8a12ff047096a5ca7841b9600a698757aa5cdd678cb2875a775a",
+          "reviewed_diff_fingerprint": "f97c6d1dd42cea2dbe9e6606cd7035f6d768797ad99a6789bf557843a25f0832",
+          "spec_material_hash": "dbe1de171284be69cefef41ccbaba4148e8ea432f2fa458b4b0b5d422c56a924"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST contract and docs/docs.json v0.200.0 badge sync",
-          "reviewed_code_fingerprint": "cf9e575fb957b3600027894e896000d279038d4f4e2aa0438565936b4c9e1c7a",
-          "reviewed_diff_fingerprint": "c1ae77234d398c9a4223f69022ed5ab357fd874d3303206963deebcb41221bfd",
-          "spec_material_hash": "15752f39b290b09d893dce94a161439d208d95edb93deac0326bc5fbe839b1fd"
+          "reason": "Documented DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST contract and docs/docs.json v0.200.0 badge sync after syncing origin/master",
+          "reviewed_code_fingerprint": "381088dfc65a8a12ff047096a5ca7841b9600a698757aa5cdd678cb2875a775a",
+          "reviewed_diff_fingerprint": "f97c6d1dd42cea2dbe9e6606cd7035f6d768797ad99a6789bf557843a25f0832",
+          "spec_material_hash": "5ef3d9466ab98352579f3f23a98e2454a0f45a3d31398658d2b2fb4459fd38f4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Runtime operations unchanged; Step 1 only admits the reviewed next-hop release.yml digest and updates docs/docs.json",
-          "reviewed_code_fingerprint": "cf9e575fb957b3600027894e896000d279038d4f4e2aa0438565936b4c9e1c7a",
-          "reviewed_diff_fingerprint": "c1ae77234d398c9a4223f69022ed5ab357fd874d3303206963deebcb41221bfd",
-          "spec_material_hash": "93659871ceea9eaf7ca4a86939102b8de8f527257abf71e5e42052d1ef45f7d9"
+          "reviewed_code_fingerprint": "381088dfc65a8a12ff047096a5ca7841b9600a698757aa5cdd678cb2875a775a",
+          "reviewed_diff_fingerprint": "f97c6d1dd42cea2dbe9e6606cd7035f6d768797ad99a6789bf557843a25f0832",
+          "spec_material_hash": "cef1d72f26ca10e6bc882f9f48fbb184ac921ee1f69cdaa08f00816b12702dab"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Security invariants preserved: reviewed next-hop release.yml retains native-owner == true guard and repo-scoped GitHub App token",
-          "reviewed_code_fingerprint": "cf9e575fb957b3600027894e896000d279038d4f4e2aa0438565936b4c9e1c7a",
-          "reviewed_diff_fingerprint": "c1ae77234d398c9a4223f69022ed5ab357fd874d3303206963deebcb41221bfd",
-          "spec_material_hash": "5d94b14323d6aeb3b1dd2a3447487b0049f076623ad688e5afafc8319a156bb9"
+          "reviewed_code_fingerprint": "381088dfc65a8a12ff047096a5ca7841b9600a698757aa5cdd678cb2875a775a",
+          "reviewed_diff_fingerprint": "f97c6d1dd42cea2dbe9e6606cd7035f6d768797ad99a6789bf557843a25f0832",
+          "spec_material_hash": "a51e44f0bae09f02839a7eadb8119e9ad0379326dceca9018802ed50a5ae3008"
         }
       ],
       "state": "APPROVED",
@@ -1388,7 +1396,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798004679Z"
+      "updated_at": "1798005706Z"
     },
     "trajectory": {
       "active_boundaries": [
