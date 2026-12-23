@@ -1609,6 +1609,14 @@
       "proof_refs": [
         "tests/batch_admission/current_master.py"
       ]
+    },
+    {
+      "id": "batch-merge-2690",
+      "summary": "Reconcile accepted documentation readiness changes with batch evidence for PR 2684",
+      "input_digest": "sha256:6f34286ab7c28dd8c51387375fc8abf70401dda44390cafd6ab5e544a68d50b6",
+      "proof_refs": [
+        "tests/batch_admission/current_master.py"
+      ]
     }
   ],
   "intents": {
@@ -1655,32 +1663,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The signed Git assembler and guarded disposable target are isolated from the existing production publisher.",
-          "reviewed_code_fingerprint": "cf10bb7b836df5d42340507bc8f1d8ab3a98e828e469dabee3afde756cc6b535",
-          "reviewed_diff_fingerprint": "c743e4804dfa00f5302aff77cf1c24f322ec935b3e570915da22802f37944203",
-          "spec_material_hash": "ee9eaefdbf39facdefc2488ce08f19fec39ed4bb8cb7f222101bed2b3db6894b"
+          "reviewed_code_fingerprint": "da2fac5e9a62d9de44f1886e9a678ad78cc7e429a0ccee3adbaeb24234cd24fe",
+          "reviewed_diff_fingerprint": "9f28d7c53debd6d8e3547c358ffc4642bf7768817c6e2ee0d73373e52ed08c34",
+          "spec_material_hash": "6dde44aac95611b71072bd07113062ca0f678477b2fc8cee52448015c821a4ab"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "ShadowBatch binds trusted constituent observations and the current Actions request. The return value supports auditing only.",
-          "reviewed_code_fingerprint": "cf10bb7b836df5d42340507bc8f1d8ab3a98e828e469dabee3afde756cc6b535",
-          "reviewed_diff_fingerprint": "c743e4804dfa00f5302aff77cf1c24f322ec935b3e570915da22802f37944203",
-          "spec_material_hash": "5012d6fe629794396989d1b216bb63d773ac6840a5280b2f9920881b90a8a7f5"
+          "reviewed_code_fingerprint": "da2fac5e9a62d9de44f1886e9a678ad78cc7e429a0ccee3adbaeb24234cd24fe",
+          "reviewed_diff_fingerprint": "9f28d7c53debd6d8e3547c358ffc4642bf7768817c6e2ee0d73373e52ed08c34",
+          "spec_material_hash": "3be819ba9cb89a59488e42d2bee5adbc1d52767e766c423b6428b455ea2efc21"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The latest master advance invalidated the prior observation. Rebuild the aggregate and retain the original contributor commits.",
-          "reviewed_code_fingerprint": "cf10bb7b836df5d42340507bc8f1d8ab3a98e828e469dabee3afde756cc6b535",
-          "reviewed_diff_fingerprint": "c743e4804dfa00f5302aff77cf1c24f322ec935b3e570915da22802f37944203",
+          "reviewed_code_fingerprint": "da2fac5e9a62d9de44f1886e9a678ad78cc7e429a0ccee3adbaeb24234cd24fe",
+          "reviewed_diff_fingerprint": "9f28d7c53debd6d8e3547c358ffc4642bf7768817c6e2ee0d73373e52ed08c34",
           "spec_material_hash": "be31d3ccb3d69224040e9f41f7793a4cde2210fdb47474f7e1dc787fbcee019c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The observed rules require signatures and review but cannot enforce all aggregate evidence. Production stays serial under issue 2638.",
-          "reviewed_code_fingerprint": "cf10bb7b836df5d42340507bc8f1d8ab3a98e828e469dabee3afde756cc6b535",
-          "reviewed_diff_fingerprint": "c743e4804dfa00f5302aff77cf1c24f322ec935b3e570915da22802f37944203",
+          "reviewed_code_fingerprint": "da2fac5e9a62d9de44f1886e9a678ad78cc7e429a0ccee3adbaeb24234cd24fe",
+          "reviewed_diff_fingerprint": "9f28d7c53debd6d8e3547c358ffc4642bf7768817c6e2ee0d73373e52ed08c34",
           "spec_material_hash": "f4e106f40f3c82aed4b924a002e49b5aaffc3b330269e7067f016ca7b9b4cda3"
         }
       ],
@@ -1692,14 +1700,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798046523Z"
+      "updated_at": "1798056426Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Preserve all release and branch rules. Production publication requires verified per-head authority and an atomic provider contract."
       ],
-      "artifact_hash": "sha256:24c6dd8b213c6135ac0462c6255006e88c02d92d2a6d927cb3617a750fdbe5a5",
+      "artifact_hash": "sha256:8887888bc0726a7621d065296a635120004d0e93c0ed8199fc2a08eb373e549f",
       "checks": [
         {
           "name": "adversarial",
@@ -1961,10 +1969,17 @@
             "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
             "kind": "trajectory_step_recorded",
             "sequence": 26
+          },
+          {
+            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
+            "event_id": "event:27",
+            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
+            "kind": "trajectory_step_recorded",
+            "sequence": 27
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 26,
+        "next_sequence": 27,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAD08DH29TTDE732HQJ17FGA": {
@@ -2476,6 +2491,27 @@
                 ],
                 "sequence": 26,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "git merge --no-commit --no-ff 4a84b75ad871ab48c54b3630aefd3316ee95be9a",
+                "custody_event_id": "event:27",
+                "observations": [
+                  "Merge #2690 invalidated prior proof. Checked authored additions from both sides and regenerated conflicting projections. Two workers produced one disposable transition to b151fea31c164504ba70aaee788c8cb8fd27f4b2 and eight recovered synthetic dispositions. Independent review remains required for #2684."
+                ],
+                "proof_refs": [
+                  "base-trial"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "docs/studies/batch-admission.md",
+                  "root",
+                  "src/decapod/core/source_merge_verdict.rs",
+                  "tests/batch_admission",
+                  "tests/source_merge_full_actions_verdict_2248.rs"
+                ],
+                "sequence": 27,
+                "validation_findings": []
               }
             ]
           }
@@ -2491,6 +2527,7 @@
         "git diff --check, rustfmt --check, ruff check, decapod rpc --op specs.refresh, decapod validate --pre-build",
         "git merge --no-commit --no-ff 3a54f57d27e86e4c3f23d4efb47ff917fd87418d",
         "git merge --no-commit --no-ff 3bbb83078ffcf2527fa2edc98ecb4a1dcf539876",
+        "git merge --no-commit --no-ff 4a84b75ad871ab48c54b3630aefd3316ee95be9a",
         "git merge --no-commit --no-ff 50337ca22f0b41a1d3ec03365bf8b3069e7ea82c",
         "git merge --no-commit --no-ff 52be331465a06bd643610076a59deaf67290cda0",
         "git merge --no-commit --no-ff a99d38b420de9be91f03fdd0ade5075f0efc0432",
@@ -2515,6 +2552,7 @@
         "Merge #2683 invalidated prior proof. Offline race reproduced tree 527c104b8efca3bb07a903775da2c30c8b65aaee, one transition, eight synthetic dispositions. Accepted #2683 includes the generator source. Native 0.200.0 artifact 17599603285 verified by digest and code signature. Policy matches master. Only full independent controller validation may establish readiness.",
         "Merge #2685 invalidated prior proof. Checked authored additions from both sides and regenerated conflicting projections. Two workers produced one disposable transition to a807b3312d3e9e560798906707f5b54a812af0b9 and eight recovered synthetic dispositions. Independent review remains required for #2684.",
         "Merge #2687 invalidated prior proof. Checked authored additions from both sides and regenerated conflicting projections. Two workers produced one disposable transition to da1503f22ae318d6b4bdf06d046dabb4d7c8b3dd and eight recovered synthetic dispositions. Independent review remains required for #2684.",
+        "Merge #2690 invalidated prior proof. Checked authored additions from both sides and regenerated conflicting projections. Two workers produced one disposable transition to b151fea31c164504ba70aaee788c8cb8fd27f4b2 and eight recovered synthetic dispositions. Independent review remains required for #2684.",
         "Merge #2692 invalidated prior proof. Checked authored additions from both sides and regenerated conflicting projections. Two workers produced one disposable transition to 1e07129ad4a807651203973a0efd08707444d7f3 and eight recovered synthetic dispositions. Independent review remains required for #2684.",
         "Merge #2695 invalidated prior proof. Checked authored additions from both sides and regenerated conflicting projections. Two workers produced one disposable transition to affcba6434fccf9cac436e32de8c5b53a8d7754c and eight recovered synthetic dispositions. Independent review remains required for #2684.",
         "Native 0.198.3 matches release SHA-256. Generated Dockerfile and timestamp-normalized manifest match the hosted diff on 8f714c4a9. Standalone project-check reported three failures including container_workspace_required. Request full provider validation on the corrected commit.",

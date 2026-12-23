@@ -1,3 +1,10 @@
+## Automated Docs Site Dispatch Step-1 Admission and `v0.200.0` Docs Badge Sync
+
+Keeps the published Decapod documentation portal (`https://decapodlabs.ai/docs/decapod/`) synchronized with `v0.200.0` and prepares the governed two-step transition for automated post-release docs dispatch without weakening `decapod.pr-readiness.v1` or `native-owner` secret boundaries:
+
+- **Synchronized docs manifest (`docs/docs.json`)**: Updates the `docs/docs.json` version badge from `v0.197` to `v0.200.0` while verifying exact 1:1 chapter alignment with `docs/book/src/SUMMARY.md`.
+- **Step-1 reviewed next-hop admission (`src/decapod/core/readiness_profile.rs`, `tests/fixtures/release_announce_docs_dispatch.patch`)**: Admits `DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST` (`sha256:a07fb206e0addf823069f4b7c4cf339962e1ef635cb0bb4c0bd08dfc6de1fe3b`) in `reviewed_next_hop_workflow_digests()` and `validate_release_workflow_pair()` and pins the exact Step-2 `.github/workflows/release.yml` patch fixture (`tests/fixtures/release_announce_docs_dispatch.patch`) so once released in `v0.201.0`, Step 2 can activate the `announce` `repository_dispatch` (`event_type=docs-updated`, `client_payload[product]=decapod`, `client_payload[tag]`) to `DecapodLabs/decapodlabs.github.io` under `needs.release-owner.outputs.native-owner == 'true'` while keeping the current `v0.200.0` workflow contract untouched in Step 1.
+
 ## Live Runtime Wiring for `[repo] backend = "state"` (`<repo>.decapod` Sidecar + Plane 4 `witnesses.db`) (#2647, #2649, #2650, #2652, #2660, #2675)
 
 Completes end-to-end live runtime execution for `[repo] backend = "state"` across ordinary Decapod CLI, RPC, workspace, container, and validation workflows while keeping `[repo] backend = "local"` (legacy SQLite default) and `[repo] backend = "darkmatter"` (hosted cloud) 100% intact and untouched:
@@ -1933,7 +1940,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cf10bb7b836df5d42340507bc8f1d8ab3a98e828e469dabee3afde756cc6b535`
+- Repository signal fingerprint: `da2fac5e9a62d9de44f1886e9a678ad78cc7e429a0ccee3adbaeb24234cd24fe`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (380 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
