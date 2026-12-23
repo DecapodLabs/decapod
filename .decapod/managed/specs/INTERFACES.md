@@ -732,8 +732,12 @@ worktrees. `WORKSPACE_DISK_SPACE_LOW` reports the measured and required bytes.
 `WORKSPACE_DISK_SPACE_UNAVAILABLE` reports an unavailable measurement. An omitted
 or zero floor leaves the check disabled.
 
-## Integrated security CLI, RPC, orientation, and config contracts (#2145, #2031, #2032, #2047)
+## Integrated security CLI, RPC, orientation, and config contracts (#2145, #2031, #2032, #2047, #2578)
 
+- **Live delegated ceiling in authoritative admission (`src/decapod/core/action_admission.rs`, `src/decapod/core/effective_grant.rs`, `#2578`, `#2145`)**:
+  - `DelegationCeiling` adds `#[serde(default)] denied_write_subpaths: BTreeSet<String>` and `#[serde(default)] allowed_egress_hosts: Option<BTreeSet<String>>`.
+  - `derive_kernel_boundary_policy` resolves live delegated task grants from canonical `decapod.db` and accepted repository policy via `effective_grant::resolve_live_delegation_ceiling_for_task`, populating `BoundaryPolicy.delegation_ceiling` for delegated tasks and returning `None` for ordinary non-delegated root tasks.
+  - `admit_action` / `admit_action_authoritative` enforce `DelegationCeiling` before operator-override and allowlist checks, returning `AdmissionVerdict::Deny` with `AdmissionCauseCode::DelegationWideningDenied` on path widening, parent-denied subpaths, action-class widening, egress-host widening, expired/revoked delegation, custody rotation, or stale policy revision, while ignoring informational knowledge/recall/disclosure metadata for authority, custody, verification, and publication decisions.
 - **CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds `decapod init --security-profile <cooperative|host_mediated|oci_confined>` and `decapod action <matrix|status|audit|write|exec>`. `decapod action write` and `decapod action exec` execute the exact authoritative three-step kernel pipeline (`admit_action_authoritative` -> `execute_admitted_action_confined` -> `reconcile_action_effect_authoritative`) with governance-root session fallback across worktrees.
 - **RPC & capabilities (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`)**: Exposes read-only `action.status` and `action.audit` alongside `action.matrix`, `action.admit`, `action.execute_confined`, and `action.reconcile`; registers all six operations in `static_capabilities()`, populates `ContextCapsule.security` in `agent.init` / `context.resolve`, attaches `OrientationPacket.security` in `infer orientation`, and keeps `docs/agent/{command-contracts,config-schema,api-index,payload-examples,error-recovery,state-model}.md` synchronized via `decapod docs build`.
 
@@ -3724,7 +3728,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f1b6c0676dbdf597644b396aeeee72b0954445a89c1081843438fc029ffccc65`
+- Repository signal fingerprint: `db7690c267d582bade218cba57570901faa83f40d495725d0d4a10249242cc30`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (373 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
