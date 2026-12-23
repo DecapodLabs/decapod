@@ -1706,6 +1706,38 @@ fn evaluate_grant(
             reasons.push(GrantRejectionReason::MissingMandatoryField {
                 field: "task_id".into(),
             });
+        } else if broker.is_state() {
+            use crate::core::state_backend::FrontierTodoStore;
+            if let Ok(sidecar) = crate::core::state_runtime::open_sidecar_for_store(store_root)
+                && let Ok(Some(t)) = sidecar.get_task(task_id)
+            {
+                let row = TaskCustodyRow {
+                    id: t.id.clone(),
+                    status: t.status.clone(),
+                    scope: t.scope.clone(),
+                    parent_task_id: t.parent_task_id.clone(),
+                    assigned_to: t.assigned_to.clone().unwrap_or_default(),
+                    lease_generation: i64::try_from(t.lease_generation).unwrap_or(0),
+                    lease_expires_at: t.lease_expires_at.map(|ts| format!("{ts}Z")),
+                    lease_lifecycle: if t.assigned_to.is_some() {
+                        "claimed".to_string()
+                    } else {
+                        "unclaimed".to_string()
+                    },
+                    revision: i64::try_from(t.revision).unwrap_or(1),
+                };
+                current_task_row = Some(row.clone());
+                validate_task_custody(&row, req, now_s, historical_completion, &mut reasons);
+                match parse_scope_spec(&row.scope) {
+                    Ok(parsed) => {
+                        layers.push(DelegationLayer::from_parsed_scope(
+                            format!("task_scope:{}", row.id),
+                            parsed,
+                        ));
+                    }
+                    Err(err) => reasons.push(err),
+                }
+            }
         } else {
             let todo_db = todo_db_path(store_root);
             if todo_db.exists() {
@@ -2036,7 +2068,85 @@ fn evaluate_grant(
         let category_requires_approval = configured_approval_required(&cats, &req.operation);
         let risk_requires_approval = matches!(risk_level, RiskLevel::CRITICAL);
 
-        if policy_db.exists() {
+        if broker.is_state() {
+            let required_trust = required_trust_for_operation(&req.operation);
+            let actor_trust = if matches!(req.actor_id.as_str(), "decapod" | "cli" | "operator") {
+                "core".to_string()
+            } else {
+                "basic".to_string()
+            };
+            let trust_insufficient =
+                trust_level_to_int(&actor_trust) < trust_level_to_int(required_trust);
+            let hil = is_high_risk(risk_level) && actor_trust != "core";
+            let needs = risk_requires_approval
+                || category_requires_approval
+                || target_hits_protected_path
+                || hil;
+            let scope = req
+                .task_id
+                .as_deref()
+                .filter(|s| !s.is_empty())
+                .unwrap_or("global");
+            let scoped_fp = derive_fingerprint(&req.operation, policy_target, scope);
+            let store = crate::core::store::Store {
+                kind: crate::core::store::StoreKind::Repo,
+                root: store_root.to_path_buf(),
+            };
+            let has_global = crate::plugins::policy::check_approval(
+                &store,
+                &req.operation,
+                policy_target,
+                "global",
+            )
+            .unwrap_or(false);
+            let scoped_ids = crate::plugins::policy::live_scoped_approval_ids_state(
+                store_root, &scoped_fp, scope,
+            )
+            .unwrap_or_default();
+            let global_ids = crate::plugins::policy::live_scoped_approval_ids_state(
+                store_root, &target_fp, "global",
+            )
+            .unwrap_or_default();
+            let has_live = has_global || !scoped_ids.is_empty();
+            approval_required = needs;
+            approval_ids_matched = if !global_ids.is_empty() {
+                global_ids
+            } else {
+                scoped_ids
+            };
+            if trust_insufficient {
+                reasons.push(GrantRejectionReason::TrustLevelInsufficient {
+                    actor: req.actor_id.clone(),
+                    actor_trust,
+                    required_trust: required_trust.to_string(),
+                });
+            }
+            if let Some(tok) = &req.presented_approval_token
+                && !approval_ids_matched.iter().any(|id| id == tok)
+            {
+                reasons.push(GrantRejectionReason::ForgedOrUnknownApproval {
+                    detail: format!(
+                        "approval token '{tok}' is neither live nor bound to target '{target_fp}'"
+                    ),
+                });
+            }
+            if needs && !has_live {
+                if target_hits_protected_path {
+                    reasons.push(GrantRejectionReason::ProtectedPathApprovalRequired {
+                        path: req
+                            .target_path
+                            .clone()
+                            .unwrap_or_else(|| "<protected>".into()),
+                    });
+                } else {
+                    reasons.push(GrantRejectionReason::ApprovalRequired {
+                        operation: req.operation.clone(),
+                        target_fingerprint: target_fp.clone(),
+                        scope: "global".into(),
+                    });
+                }
+            }
+        } else if policy_db.exists() {
             let required_trust = required_trust_for_operation(&req.operation);
             let inspect_policy = |conn: &crate::core::db::Connection| {
                 let trust = if conn.has_table("agents")? {

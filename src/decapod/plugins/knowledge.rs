@@ -2166,6 +2166,69 @@ pub fn record_temporal_metadata(
     }
     let event_id = crate::core::ulid::new_ulid();
     let now = now_iso();
+    if DbBroker::new(&store.root).is_state() {
+        use crate::core::state_backend::{AuditDatasetLog, GovernanceAuditRecord};
+        let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
+        if sidecar.get_advisory_entry(entry_id)?.is_none() {
+            return Err(error::DecapodError::NotFound(format!(
+                "knowledge entry '{entry_id}' not found"
+            )));
+        }
+        let mut payload = serde_json::json!({
+            "event_id": event_id,
+            "ts": now,
+            "event_type": "knowledge.temporal_assertion",
+            "actor": actor,
+            "entry_id": entry_id,
+        });
+        if let Some(obj) = payload.as_object_mut() {
+            if let Some(ref v) = metadata.event_time {
+                obj.insert("event_time".into(), serde_json::json!(v));
+            }
+            if let Some(ref v) = metadata.observed_at {
+                obj.insert("observed_at".into(), serde_json::json!(v));
+            }
+            if let Some(ref v) = metadata.source_revision {
+                obj.insert("source_revision".into(), serde_json::json!(v));
+            }
+            if let Some(ref v) = metadata.decision_effective_at {
+                obj.insert("decision_effective_at".into(), serde_json::json!(v));
+            }
+            if let Some(ref v) = metadata.decision_revoked_at {
+                obj.insert("decision_revoked_at".into(), serde_json::json!(v));
+            }
+            if let Some(ref v) = metadata.repository {
+                obj.insert("repository".into(), serde_json::json!(v));
+            }
+            if let Some(v) = metadata.task_revision {
+                obj.insert("task_revision".into(), serde_json::json!(v));
+            }
+            if let Some(v) = metadata.custody_generation {
+                obj.insert("custody_generation".into(), serde_json::json!(v));
+            }
+            if let Some(v) = metadata.claim_evolution {
+                obj.insert("claim_evolution".into(), serde_json::json!(v));
+            }
+            if let Some(ref v) = metadata.claim_identity {
+                obj.insert("claim_identity".into(), serde_json::json!(v));
+            }
+            if let Some(ref v) = metadata.actor_trust {
+                obj.insert("actor_trust".into(), serde_json::json!(v));
+            }
+        }
+        let audit = GovernanceAuditRecord {
+            stream: "knowledge".to_string(),
+            event_id: event_id.clone(),
+            actor: actor.to_string(),
+            op: "knowledge.temporal_assertion".to_string(),
+            subject_id: Some(entry_id.to_string()),
+            recorded_at_secs: now_secs_for_state(),
+            payload_json: payload.to_string(),
+            metadata: BTreeMap::new(),
+        };
+        let _ = sidecar.append_control_record(&audit)?;
+        return Ok(event_id);
+    }
     if let Some(memoria) = authoritative_repo_memoria(store, None)? {
         if memoria.get_entry(entry_id)?.is_none() {
             return Err(error::DecapodError::NotFound(format!(
@@ -2314,6 +2377,71 @@ pub fn revoke_knowledge_decision(
         None => now.clone(),
     };
     let event_id = crate::core::ulid::new_ulid();
+    if DbBroker::new(&store.root).is_state() {
+        use crate::core::state_backend::{
+            AdvisoryKnowledgeInput, AdvisoryKnowledgeMetadata, AuditDatasetLog,
+            GovernanceAuditRecord,
+        };
+        let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
+        let existing = sidecar.get_advisory_entry(entry_id)?.ok_or_else(|| {
+            error::DecapodError::NotFound(format!("knowledge entry '{entry_id}' not found"))
+        })?;
+        if !matches!(existing.status.as_str(), "active" | "disputed") {
+            return Err(error::DecapodError::ValidationError(format!(
+                "cannot revoke knowledge entry '{entry_id}' with status '{}'",
+                existing.status
+            )));
+        }
+        let now_secs = now_secs_for_state();
+        let push_to_remote = sidecar.remote_name().is_some();
+        let dep_input = AdvisoryKnowledgeInput {
+            writer_id: actor.to_string(),
+            title: existing.title.clone(),
+            body: existing.body.clone(),
+            source: existing.source.clone(),
+            tags: existing.tags.clone(),
+            edges: Vec::new(),
+            event_time_secs: now_secs,
+        };
+        let dep_meta = AdvisoryKnowledgeMetadata {
+            id: Some(
+                existing
+                    .entry_id
+                    .clone()
+                    .unwrap_or_else(|| existing.record_id.clone()),
+            ),
+            scope: existing.scope.clone(),
+            merge_key: existing.merge_key.clone(),
+            supersedes_id: existing.supersedes_id.clone(),
+            status: "deprecated".to_string(),
+            ttl_policy: existing.ttl_policy.clone(),
+            expires_ts: existing.expires_ts.clone(),
+            claim_id: existing.claim_id.clone(),
+        };
+        let _ = sidecar.capture_advisory_with_metadata(&dep_input, &dep_meta, push_to_remote)?;
+        let payload = serde_json::json!({
+            "event_id": event_id,
+            "ts": now,
+            "event_type": "knowledge.decision_revoked",
+            "actor": actor,
+            "entry_id": entry_id,
+            "decision_revoked_at": effective_revoked_at,
+            "authorized_by": actor,
+            "reason": reason,
+        });
+        let audit = GovernanceAuditRecord {
+            stream: "knowledge".to_string(),
+            event_id: event_id.clone(),
+            actor: actor.to_string(),
+            op: "knowledge.decision_revoked".to_string(),
+            subject_id: Some(entry_id.to_string()),
+            recorded_at_secs: now_secs,
+            payload_json: payload.to_string(),
+            metadata: BTreeMap::from([("decision_revoked_at".to_string(), effective_revoked_at)]),
+        };
+        let _ = sidecar.append_control_record(&audit)?;
+        return Ok(event_id);
+    }
     if let Some(memoria) = authoritative_repo_memoria(store, None)? {
         let existing = memoria.get_entry(entry_id)?.ok_or_else(|| {
             error::DecapodError::NotFound(format!("knowledge entry '{entry_id}' not found"))
@@ -2507,7 +2635,23 @@ pub fn add_attested_knowledge(
         "content_sha256": content_sha256,
         "observed_source_sha256": observed_source_sha256,
     });
-    if let Some(memoria) = authoritative_repo_memoria(store, Some(repo_root))? {
+    if DbBroker::new(&store.root).is_state()
+        || crate::core::state_runtime::is_state_project(repo_root)
+    {
+        use crate::core::state_backend::{AuditDatasetLog, GovernanceAuditRecord};
+        let sidecar = crate::core::state_runtime::open_sidecar_for_project(repo_root)?;
+        let audit = GovernanceAuditRecord {
+            stream: "knowledge".to_string(),
+            event_id: att_event_id,
+            actor: current_actor_for_state(),
+            op: "knowledge.write_attestation".to_string(),
+            subject_id: Some(result.id.clone()),
+            recorded_at_secs: now_secs_for_state(),
+            payload_json: att_payload.to_string(),
+            metadata: BTreeMap::new(),
+        };
+        let _ = sidecar.append_control_record(&audit)?;
+    } else if let Some(memoria) = authoritative_repo_memoria(store, Some(repo_root))? {
         memoria.append_event_authoritative(
             crate::plugins::memoria_bridge::MemoriaKnowledgeEvent {
                 event_id: att_event_id,
@@ -2621,20 +2765,36 @@ pub fn add_attested_superseding_knowledge(
         "unavailable".to_string()
     };
     let content_sha256 = format!("sha256:{:x}", Sha256::digest(args.content.as_bytes()));
-    events::append(
-        &store.root,
-        events::KNOWLEDGE,
-        &serde_json::json!({
-            "event_id": crate::core::ulid::new_ulid(),
-            "ts": now_iso(),
-            "event_type": "knowledge.write_attestation",
-            "entry_id": result.id,
-            "scope": scope,
-            "provenance": args.provenance,
-            "content_sha256": content_sha256,
-            "observed_source_sha256": observed_source_sha256,
-        }),
-    )?;
+    let att_event_id = crate::core::ulid::new_ulid();
+    let att_payload = serde_json::json!({
+        "event_id": att_event_id,
+        "ts": now_iso(),
+        "event_type": "knowledge.write_attestation",
+        "entry_id": result.id,
+        "scope": scope,
+        "provenance": args.provenance,
+        "content_sha256": content_sha256,
+        "observed_source_sha256": observed_source_sha256,
+    });
+    if DbBroker::new(&store.root).is_state()
+        || crate::core::state_runtime::is_state_project(repo_root)
+    {
+        use crate::core::state_backend::{AuditDatasetLog, GovernanceAuditRecord};
+        let sidecar = crate::core::state_runtime::open_sidecar_for_project(repo_root)?;
+        let audit = GovernanceAuditRecord {
+            stream: "knowledge".to_string(),
+            event_id: att_event_id,
+            actor: current_actor_for_state(),
+            op: "knowledge.write_attestation".to_string(),
+            subject_id: Some(result.id.clone()),
+            recorded_at_secs: now_secs_for_state(),
+            payload_json: att_payload.to_string(),
+            metadata: BTreeMap::new(),
+        };
+        let _ = sidecar.append_control_record(&audit)?;
+    } else {
+        events::append(&store.root, events::KNOWLEDGE, &att_payload)?;
+    }
     Ok(result)
 }
 
@@ -3698,6 +3858,26 @@ pub fn log_retrieval_feedback_with_item_ratings(
         );
     }
 
+    if DbBroker::new(&store.root).is_state() {
+        use crate::core::state_backend::{AuditDatasetLog, GovernanceAuditRecord};
+        let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
+        let audit = GovernanceAuditRecord {
+            stream: "knowledge".to_string(),
+            event_id: event_id.clone(),
+            actor: current_actor_for_state(),
+            op: "knowledge.retrieval_feedback".to_string(),
+            subject_id: None,
+            recorded_at_secs: now_secs_for_state(),
+            payload_json: event.to_string(),
+            metadata: BTreeMap::from([("outcome".to_string(), outcome.to_string())]),
+        };
+        let _ = sidecar.append_control_record(&audit)?;
+        return Ok(RetrievalFeedbackResult {
+            event_id,
+            file: "sidecar:refs/decapod/governance/knowledge".to_string(),
+        });
+    }
+
     if let Some(memoria) = authoritative_repo_memoria(store, None)? {
         let ts = event
             .get("ts")
@@ -3743,6 +3923,92 @@ pub fn decay_knowledge(
     let as_of_owned = as_of.map(|s| s.to_string()).unwrap_or_else(now_iso);
     let as_of = as_of_owned.as_str();
     let as_of_secs = parse_epoch_z(as_of)?;
+    if DbBroker::new(&store.root).is_state() {
+        use crate::core::state_backend::{
+            AdvisoryKnowledgeInput, AdvisoryKnowledgeMetadata, AuditDatasetLog,
+            GovernanceAuditRecord,
+        };
+        let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
+        let entries = sidecar.list_advisory_entries()?;
+        let push_to_remote = sidecar.remote_name().is_some();
+        let actor = current_actor_for_state();
+        let now_secs = now_secs_for_state();
+        let mut stale_ids = Vec::new();
+        for hit in entries {
+            let entry_id = hit
+                .entry_id
+                .clone()
+                .filter(|s| !s.trim().is_empty())
+                .unwrap_or_else(|| hit.record_id.clone());
+            if hit.status == "active"
+                && matches!(hit.ttl_policy.as_str(), "decay" | "ephemeral")
+                && let Some(ref exp_ts) = hit.expires_ts
+            {
+                let exp_secs = exp_ts
+                    .trim_end_matches('Z')
+                    .parse::<u64>()
+                    .unwrap_or(u64::MAX);
+                if exp_secs <= as_of_secs {
+                    stale_ids.push(entry_id.clone());
+                    if !dry_run {
+                        let stale_input = AdvisoryKnowledgeInput {
+                            writer_id: actor.clone(),
+                            title: hit.title.clone(),
+                            body: hit.body.clone(),
+                            source: hit.source.clone(),
+                            tags: hit.tags.clone(),
+                            edges: Vec::new(),
+                            event_time_secs: now_secs,
+                        };
+                        let stale_meta = AdvisoryKnowledgeMetadata {
+                            id: Some(entry_id),
+                            scope: hit.scope.clone(),
+                            merge_key: hit.merge_key.clone(),
+                            supersedes_id: hit.supersedes_id.clone(),
+                            status: "stale".to_string(),
+                            ttl_policy: hit.ttl_policy.clone(),
+                            expires_ts: hit.expires_ts.clone(),
+                            claim_id: hit.claim_id.clone(),
+                        };
+                        let _ = sidecar.capture_advisory_with_metadata(
+                            &stale_input,
+                            &stale_meta,
+                            push_to_remote,
+                        )?;
+                    }
+                }
+            }
+        }
+        stale_ids.sort();
+        let event_id = crate::core::ulid::new_ulid();
+        let event = serde_json::json!({
+            "event_id": event_id,
+            "ts": now_iso(),
+            "event_type": "knowledge.decay",
+            "policy": policy,
+            "as_of": as_of,
+            "dry_run": dry_run,
+            "stale_ids": stale_ids,
+        });
+        let audit = GovernanceAuditRecord {
+            stream: "knowledge".to_string(),
+            event_id: event_id.clone(),
+            actor,
+            op: "knowledge.decay".to_string(),
+            subject_id: None,
+            recorded_at_secs: now_secs,
+            payload_json: event.to_string(),
+            metadata: BTreeMap::from([("policy".to_string(), policy.to_string())]),
+        };
+        let _ = sidecar.append_control_record(&audit)?;
+        return Ok(DecayResult {
+            as_of: as_of.to_string(),
+            policy: policy.to_string(),
+            dry_run,
+            stale_ids,
+            event_id,
+        });
+    }
     if let Some(memoria) = authoritative_repo_memoria(store, None)? {
         let mat = memoria.materialize_state()?;
         let mut stale_ids = Vec::new();
@@ -4033,6 +4299,27 @@ fn ensure_promotion_source_active(
     store: &Store,
     source_entry_id: &str,
 ) -> Result<(), error::DecapodError> {
+    if DbBroker::new(&store.root).is_state() {
+        let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
+        if let Some(hit) = sidecar.get_advisory_entry(source_entry_id)? {
+            if hit.status != "active" {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "PROMOTION_FIREWALL_BLOCKED: cannot promote non-active knowledge entry '{}' (status={})",
+                    source_entry_id, hit.status
+                )));
+            }
+            let now_secs = parse_epoch_z(&now_iso()).unwrap_or(0);
+            if let Some(expires_ts) = hit.expires_ts.as_deref()
+                && !parse_epoch_z(expires_ts).is_ok_and(|exp| exp > now_secs)
+            {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "PROMOTION_FIREWALL_BLOCKED: cannot promote expired knowledge entry '{}'",
+                    source_entry_id
+                )));
+            }
+        }
+        return Ok(());
+    }
     let db_path = knowledge_db_path(&store.root);
     if !db_path.exists() {
         return Ok(());
@@ -4084,6 +4371,23 @@ fn lookup_promotion_event(
     store: &Store,
     event_id: &str,
 ) -> Result<Option<KnowledgePromotionEvent>, error::DecapodError> {
+    if DbBroker::new(&store.root).is_state() {
+        use crate::core::state_backend::AuditDatasetLog;
+        let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
+        let records = sidecar.list_control_records("knowledge", 1000)?;
+        for rec in records {
+            if rec.event_id == event_id && rec.op == "knowledge.promoted" {
+                let parsed: KnowledgePromotionEvent = serde_json::from_str(&rec.payload_json)
+                    .map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "invalid knowledge promotion event in sidecar governance/knowledge: {e}"
+                        ))
+                    })?;
+                return Ok(Some(parsed));
+            }
+        }
+        return Ok(None);
+    }
     let db_path = events::canonical_db_path(&store.root);
     if !db_path.exists() {
         return Ok(None);
@@ -4664,8 +4968,37 @@ fn load_feedback_counts_by_entry(
 ) {
     let mut raw_counts: FeedbackSummaryMap = BTreeMap::new();
     let mut unattributed = KnowledgeFeedbackSummary::default();
-    let db_path = knowledge_db_path(&store.root);
     let broker = DbBroker::new(&store.root);
+    if broker.is_state() {
+        use crate::core::state_backend::AuditDatasetLog;
+        if let Ok(sidecar) = crate::core::state_runtime::open_sidecar_for_store(&store.root)
+            && let Ok(mut records) = sidecar.list_control_records("knowledge", 1000)
+        {
+            records.reverse();
+            let mut projections = KnowledgeEventProjections::default();
+            for (idx, rec) in records.into_iter().enumerate() {
+                if let Ok(val) = serde_json::from_str::<serde_json::Value>(&rec.payload_json) {
+                    let ts = format!("{}Z", rec.recorded_at_secs);
+                    apply_knowledge_event_to_projections(
+                        &mut projections,
+                        (idx as u64) + 1,
+                        &rec.event_id,
+                        &ts,
+                        &rec.op,
+                        &val,
+                    );
+                }
+            }
+            raw_counts = projections.feedback;
+            unattributed = projections.unattributed_feedback;
+        }
+        let converted = raw_counts
+            .into_iter()
+            .map(|(id, summary)| (id, LessonFeedbackCounts::from(summary)))
+            .collect();
+        return (converted, unattributed);
+    }
+    let db_path = knowledge_db_path(&store.root);
     let _ = broker.with_conn(
         &db_path,
         "decapod",
@@ -4717,39 +5050,72 @@ pub fn resolve_applicable_lessons(
         None => parse_epoch_z(&now_iso())?,
     };
 
-    let db_path = knowledge_db_path(&store.root);
     let broker = DbBroker::new(&store.root);
-    let all_entries: Vec<KnowledgeEntry> = broker.with_conn(
-        &db_path,
-        "decapod",
-        None,
-        "knowledge.lesson.resolve",
-        |conn| {
-            let mut stmt = conn.prepare(
-                "SELECT id, title, content, provenance, claim_id, merge_key, status,
-                        ttl_policy, expires_ts, supersedes_id, created_at, updated_at
-                 FROM knowledge ORDER BY id ASC",
-            )?;
-            let rows = stmt.query_map([], |row| {
-                Ok(KnowledgeEntry {
-                    id: row.get(0)?,
-                    title: row.get(1)?,
-                    content: row.get(2)?,
-                    provenance: row.get(3)?,
-                    claim_id: row.get(4)?,
-                    merge_key: row.get(5)?,
-                    status: row.get(6)?,
-                    ttl_policy: row.get(7)?,
-                    expires_ts: row.get(8)?,
-                    supersedes_id: row.get(9)?,
-                    created_at: row.get(10)?,
-                    updated_at: row.get(11)?,
-                    recency_score: None,
+    let is_state_backend = broker.is_state();
+    // Tuple: (entry, extra_tags, is_sidecar_advisory_note, source_ref, hit_scope)
+    let all_candidates: Vec<(KnowledgeEntry, Vec<String>, bool, String, String)> =
+        if is_state_backend {
+            let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
+            let mut hits = sidecar.list_advisory_entries()?;
+            hits.sort_by(|a, b| {
+                let ak = a
+                    .entry_id
+                    .as_deref()
+                    .filter(|s| !s.trim().is_empty())
+                    .unwrap_or(a.record_id.as_str());
+                let bk = b
+                    .entry_id
+                    .as_deref()
+                    .filter(|s| !s.trim().is_empty())
+                    .unwrap_or(b.record_id.as_str());
+                ak.cmp(bk)
+            });
+            hits.into_iter()
+                .map(|hit| {
+                    let entry = advisory_hit_to_knowledge_entry(&hit);
+                    let is_advisory =
+                        hit.plane == crate::core::state_backend::AuthorityPlane::AdvisoryMemory;
+                    (entry, hit.tags, is_advisory, hit.source_ref, hit.scope)
                 })
-            })?;
-            Ok(rows.collect::<Result<Vec<_>, _>>()?)
-        },
-    )?;
+                .collect()
+        } else {
+            let db_path = knowledge_db_path(&store.root);
+            let entries: Vec<KnowledgeEntry> = broker.with_conn(
+                &db_path,
+                "decapod",
+                None,
+                "knowledge.lesson.resolve",
+                |conn| {
+                    let mut stmt = conn.prepare(
+                        "SELECT id, title, content, provenance, claim_id, merge_key, status,
+                                ttl_policy, expires_ts, supersedes_id, created_at, updated_at
+                         FROM knowledge ORDER BY id ASC",
+                    )?;
+                    let rows = stmt.query_map([], |row| {
+                        Ok(KnowledgeEntry {
+                            id: row.get(0)?,
+                            title: row.get(1)?,
+                            content: row.get(2)?,
+                            provenance: row.get(3)?,
+                            claim_id: row.get(4)?,
+                            merge_key: row.get(5)?,
+                            status: row.get(6)?,
+                            ttl_policy: row.get(7)?,
+                            expires_ts: row.get(8)?,
+                            supersedes_id: row.get(9)?,
+                            created_at: row.get(10)?,
+                            updated_at: row.get(11)?,
+                            recency_score: None,
+                        })
+                    })?;
+                    Ok(rows.collect::<Result<Vec<_>, _>>()?)
+                },
+            )?;
+            entries
+                .into_iter()
+                .map(|e| (e, Vec::new(), false, String::new(), String::new()))
+                .collect()
+        };
 
     let (feedback_map, unattributed_raw) = load_feedback_counts_by_entry(store);
     let unattributed_feedback =
@@ -4788,9 +5154,52 @@ pub fn resolve_applicable_lessons(
     let mut total_candidates_scanned = 0usize;
     let mut scored: Vec<(bool, u32, SelectedLesson)> = Vec::new();
 
-    for entry in all_entries {
-        let Some(mut lesson) = parse_lesson_from_entry(&entry) else {
-            continue;
+    for (entry, extra_tags, is_sidecar_advisory, source_ref, hit_scope) in all_candidates {
+        let mut synthesized_external_note = false;
+        let mut lesson = match parse_lesson_from_entry(&entry) {
+            Some(parsed) => parsed,
+            None if is_state_backend && is_sidecar_advisory => {
+                if entry.title.trim().is_empty() && entry.content.trim().is_empty() {
+                    continue;
+                }
+                synthesized_external_note = true;
+                let scope_label = if hit_scope.trim().is_empty() {
+                    "repo".to_string()
+                } else {
+                    hit_scope.clone()
+                };
+                EngineeringLessonRecord {
+                    schema_version: LESSON_SCHEMA_VERSION.to_string(),
+                    provenance_class: LessonProvenanceClass::ExternalReference,
+                    symptom_or_requirement: if entry.title.trim().is_empty() {
+                        truncate_utf8_bytes(&entry.content, 160)
+                    } else {
+                        entry.title.clone()
+                    },
+                    applicability_scope: vec![scope_label],
+                    negative_scope: Vec::new(),
+                    failed_alternatives: Vec::new(),
+                    accepted_resolution: if entry.content.trim().is_empty() {
+                        entry.title.clone()
+                    } else {
+                        entry.content.clone()
+                    },
+                    verification_recipe: None,
+                    source_revision: if source_ref.is_empty() {
+                        "sidecar:advisory".to_string()
+                    } else {
+                        source_ref.clone()
+                    },
+                    claim_or_evidence_refs: vec![entry.provenance.clone()],
+                    limits: vec![
+                        "External sidecar AdvisoryMemory note; strictly advisory and never authoritative control-plane proof."
+                            .to_string(),
+                    ],
+                    advisory_only: true,
+                    old_proof_applies_to_new_candidate: false,
+                }
+            }
+            None => continue,
         };
         total_candidates_scanned += 1;
 
@@ -4816,8 +5225,17 @@ pub fn resolve_applicable_lessons(
         }
 
         // 2. Exclude inaccessible / unsafe stored records before ranking or conflict detection.
+        let provenance_ok = if is_state_backend && is_sidecar_advisory {
+            is_valid_state_advisory_provenance(&entry.provenance)
+        } else {
+            is_valid_provenance(&entry.provenance)
+        };
+        let forbidden_note_material = synthesized_external_note
+            && contains_forbidden_lesson_material(&format!("{} {}", entry.title, entry.content))
+                .is_some();
         if entry.provenance.trim().is_empty()
-            || !is_valid_provenance(&entry.provenance)
+            || !provenance_ok
+            || forbidden_note_material
             || [&entry.id, &entry.title, &entry.content, &entry.provenance]
                 .into_iter()
                 .any(|text| crate::core::gatekeeper::contains_secret_material(text))
@@ -4900,10 +5318,24 @@ pub fn resolve_applicable_lessons(
             }
         }
         let lesson_terms = tokenize_lesson_terms(&format!(
-            "{} {} {}",
-            entry.title, lesson.symptom_or_requirement, lesson.accepted_resolution
+            "{} {} {} {}",
+            entry.title,
+            lesson.symptom_or_requirement,
+            lesson.accepted_resolution,
+            extra_tags.join(" ")
         ));
         let term_hits: Vec<String> = query_terms.intersection(&lesson_terms).cloned().collect();
+        let is_repo_wide_external_note = synthesized_external_note
+            && lesson
+                .applicability_scope
+                .iter()
+                .any(|s| matches!(s.as_str(), "root" | "repo"));
+        if is_repo_wide_external_note
+            && scope_matches.is_empty()
+            && (!term_hits.is_empty() || query_terms.is_empty())
+        {
+            scope_matches.push("repo".to_string());
+        }
 
         if scope_matches.is_empty() && term_hits.is_empty() {
             all_omitted.push(OmittedLesson {
@@ -5321,6 +5753,40 @@ pub fn admit_lesson_promotion(
 // Plane 2 Advisory Knowledge Adapter for `[repo] backend = "state"`
 // ============================================================================
 
+fn current_actor_for_state() -> String {
+    let cur = crate::current_agent_id();
+    if cur.trim().is_empty() || cur.eq_ignore_ascii_case("unknown") {
+        "agent".to_string()
+    } else {
+        cur
+    }
+}
+
+fn now_secs_for_state() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
+
+fn is_valid_state_advisory_provenance(provenance: &str) -> bool {
+    if provenance
+        .chars()
+        .any(|c| c.is_control() || c.is_whitespace())
+    {
+        return false;
+    }
+    if is_valid_provenance(provenance) {
+        return true;
+    }
+    provenance
+        .strip_prefix("memoria:")
+        .or_else(|| provenance.strip_prefix("agent:"))
+        .or_else(|| provenance.strip_prefix("legacy-repo-memoria:"))
+        .or_else(|| provenance.strip_prefix("source://"))
+        .is_some_and(|rest| !rest.trim().is_empty())
+}
+
 fn advisory_hit_to_knowledge_entry(
     hit: &crate::core::state_backend::AdvisoryKnowledgeHit,
 ) -> KnowledgeEntry {
@@ -5362,6 +5828,37 @@ fn add_scoped_knowledge_state(
     expected_supersedes_id: Option<&str>,
 ) -> Result<AddKnowledgeResult, error::DecapodError> {
     use crate::core::state_backend::{AdvisoryKnowledgeInput, AdvisoryKnowledgeMetadata};
+
+    if is_procedural_entry_id(args.id) {
+        let event_id = args.provenance.strip_prefix("event:").ok_or_else(|| {
+            error::DecapodError::ValidationError(
+                "procedural knowledge entries require provenance in format `event:<promotion_event_id>`"
+                    .to_string(),
+            )
+        })?;
+        let event = lookup_promotion_event(store, event_id)?.ok_or_else(|| {
+            error::DecapodError::ValidationError(format!(
+                "missing promotion firewall event '{event_id}' in sidecar governance/knowledge"
+            ))
+        })?;
+        if event.target_class != "procedural" {
+            return Err(error::DecapodError::ValidationError(format!(
+                "promotion event '{}' target_class is '{}' (expected procedural)",
+                event_id, event.target_class
+            )));
+        }
+        if event.evidence_refs.is_empty() {
+            return Err(error::DecapodError::ValidationError(format!(
+                "promotion event '{event_id}' is missing evidence_refs"
+            )));
+        }
+        if event.approved_by.trim().is_empty() {
+            return Err(error::DecapodError::ValidationError(format!(
+                "promotion event '{event_id}' is missing approved_by"
+            )));
+        }
+        ensure_promotion_source_active(store, &event.source_entry_id)?;
+    }
 
     let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
     let now_secs = std::time::SystemTime::now()
@@ -5624,8 +6121,14 @@ fn resolve_context_state(
             continue;
         }
         if !q_lower.is_empty() {
-            let haystack =
-                format!("{} {} {}", hit.title, hit.body, hit.source).to_ascii_lowercase();
+            let haystack = format!(
+                "{} {} {} {}",
+                hit.title,
+                hit.body,
+                hit.source,
+                hit.tags.join(" ")
+            )
+            .to_ascii_lowercase();
             let h_words: BTreeSet<String> = memoria_core::scale_store::normalize_words(&haystack)
                 .into_iter()
                 .collect();

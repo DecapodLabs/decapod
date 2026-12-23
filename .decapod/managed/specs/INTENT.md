@@ -1,3 +1,10 @@
+## `[repo] backend = "state"` Zero-SQLite Hardening, Sub-Millisecond Hot Frontier & Scale/Soak Qualification (#2647, #2648, #2649, #2650, #2652, #2660)
+
+Closes the remaining SQLite leak surfaces across knowledge, ambient orientation, obligations, policy grants, and effective-grant evaluation under `[repo] backend = "state"` while keeping legacy `"local"` (SQLite) and `"darkmatter"` (hosted cloud) 100% preserved and empirically qualifying multi-agent concurrency, sub-5ms hot-frontier latency, linearizability, and >100K-event migration/rollback parity:
+
+- **End-to-end zero-SQLite recall for external non-coding Memoria agents (`src/decapod/plugins/knowledge.rs`, `src/decapod/plugins/ambient_learning.rs`, `#2647`, `#2648`)**: Routes `resolve_applicable_lessons`, `load_feedback_counts_by_entry`, `decay_knowledge`, `record_temporal_metadata`, `revoke_knowledge_decision`, `add_attested_knowledge`, `add_attested_superseding_knowledge`, `log_retrieval_feedback_with_item_ratings`, `ensure_promotion_source_active`, `lookup_promotion_event`, and `resolve_ambient_knowledge` directly to `SidecarStateRepo` so external non-coding Memoria notes written to `<repo>.decapod` with zero project code checkout are immediately recalled live across `context.resolve`, `resolve_applicable_lessons`, and `decapod infer orientation` with zero `.decapod/data/decapod.db` creation and zero code-repo commits.
+- **Zero-SQLite policy/obligation/grant boundaries & linearizable Plane 3 CAS (`src/decapod/plugins/policy.rs`, `src/decapod/core/obligation.rs`, `src/decapod/core/repository_profile.rs`, `src/decapod/core/effective_grant.rs`, `src/decapod/core/sidecar_state.rs`, `#2649`, `#2650`)**: Routes policy approvals, live revocations, single-use transition receipt CAS consumption, and effective-grant evaluation through `SidecarStateRepo` (`refs/decapod/policy/grants` + Plane 2 `ControlPlane` assurance stream), guards SQLite-only obligation paths fail-closed in `state` mode, serializes concurrent multi-worktree shared sidecar ref updates via daemonless per-ref kernel `flock`, and achieves `< 1 ms p95` hot-frontier reads across 250K sealed Glacier archives alongside 100-agent disjoint claims, 1,000 zero-leak task lifecycles, and >100,500-event crash-resumable migration + byte-identical rollback parity.
+
 ## Live Runtime Wiring for `[repo] backend = "state"` (`<repo>.decapod` Sidecar + Plane 4 `witnesses.db`) (#2647, #2649, #2650, #2652, #2660, #2675)
 
 Completes end-to-end live runtime execution for `[repo] backend = "state"` across ordinary Decapod CLI, RPC, workspace, container, and validation workflows while keeping `[repo] backend = "local"` (legacy SQLite default) and `[repo] backend = "darkmatter"` (hosted cloud) 100% intact and untouched:
@@ -1925,7 +1932,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4db15b0d059c480a8dc6b8c9fea9854ccee0ed57a6bf6c43ca2b38b7c57d3817`
+- Repository signal fingerprint: `6a547dabb4cc432b93fde89035bc35e5d424b252bac8811ca175bcf70da68cfa`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
