@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3bbb83078ffcf2527fa2edc98ecb4a1dcf539876",
+    "accepted_commit": "ab3829e927aa6b8309868905552dd7408419f037",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1261,204 +1261,29 @@
     }
   },
   "change": {
-    "id": "change_01MAG1J7BTETDAVJK58ZCY9FG1",
-    "base_commit": "3bbb83078ffcf2527fa2edc98ecb4a1dcf539876",
+    "id": "change_01MAJ22VEXV65PJYZCJAJT7QEM",
+    "base_commit": "ab3829e927aa6b8309868905552dd7408419f037",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:live-delegation-ceiling-admission": {
-      "statement": "Authoritative kernel action admission derives DelegationCeiling from canonical decapod.db task lineage, delegation policies, and accepted repository policy, failing closed on widening, expiry, revocation, rotation, or ambiguity, while informational knowledge/recall/disclosure metadata never confers authority.",
-      "falsifier": "A delegated child task widens paths, action classes, or egress hosts beyond its parent delegation ceiling, exercises an expired/revoked/rotated delegation, or uses knowledge/recall/disclosure metadata to bypass custody, protected paths, delegation ceilings, or remote publication gates.",
+    "claim-omnigent-2693": {
+      "statement": "Unmodified Omnigent 0.27.0 executes heterogeneous native harnesses (codex-native-ui and opencode-native-ui 2.0.32) over Decapod 0.199.0 without becoming a governance trust root",
+      "falsifier": "Any Omnigent completion status overrides Decapod not_proven readiness, mutates protected main, or bypasses host_mediated/oci_confined witnesses",
       "status": "supported",
       "proof_refs": [
-        "tests/action_admission_2031.rs::issue_2145_knowledge_recall_disclosure_metadata_cannot_confer_authority",
-        "tests/action_admission_2031.rs::issue_2578_live_delegation_ceiling_flows_into_authoritative_kernel_admission"
+        "docs/conformance/observed-omnigent-host-qualification-v0.199.md"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-2578-init",
-      "summary": "chore(governance): initialize branch trajectory and claim for live delegation ceiling (#2578, #2145)",
-      "input_digest": "sha256:14a90090a5d2b2dab8d4db1dd0b3702db3cdfb4f0349e70050be02bdba8595c1"
-    },
-    {
-      "id": "cp-2578-governance",
-      "summary": "chore(governance): record cumulative checkpoint for live delegation ceiling (#2578, #2145)",
-      "input_digest": "sha256:97d8b6650cc02a81fcaf6a637f4d0cf567d41f27e09d71bdea932834bc6de25e",
-      "proof_refs": [
-        "tests/action_admission_2031.rs::issue_2145_knowledge_recall_disclosure_metadata_cannot_confer_authority",
-        "tests/action_admission_2031.rs::issue_2578_live_delegation_ceiling_flows_into_authoritative_kernel_admission"
-      ]
-    },
-    {
-      "id": "cp_plan_approve_and_reviews_2578",
-      "summary": "Approve governance plan and bind all 4 spec reviews for #2578/#2145",
-      "input_digest": "sha256:d54a149653228eeea64340d836a9a678873167b3f4dfdd7958b606af73268a88"
-    },
-    {
-      "id": "cp_manifest_0200",
-      "summary": "Refresh .decapod/managed/.manifest.json for Decapod 0.200.0",
-      "input_digest": "sha256:a8b09fd8cf91e4ea52a54ca87de3c836ca51402ee4ca101ab86476af83ea73f4"
-    },
-    {
-      "id": "cp_dockerfile_0200",
-      "summary": "Refresh .decapod/managed/Dockerfile.decapod for Decapod 0.200.0",
-      "input_digest": "sha256:d948614c8d245ec7eaab1a46753bebe664fbd985957137dbbcdd3c102db33a26"
-    },
-    {
-      "id": "cp_clippy_action_admission",
-      "summary": "Fix clippy::collapsible_if in action_admission.rs (#2578)",
-      "input_digest": "sha256:aad962f0b423a1eacd90ca7017aaa7272abe309b850a2b5a16797bfe2791f8c4"
-    },
-    {
-      "id": "cp_clippy_effective_grant",
-      "summary": "Fix clippy::type_complexity in effective_grant.rs (#2578)",
-      "input_digest": "sha256:0a4feed2c47078e354bc09886e6acb5d825cd19f40493fc7cfea0e419226c25f"
-    },
-    {
-      "id": "cp_rebind_reviews_post_clippy",
-      "summary": "Re-bind all 4 spec reviews after clippy and 0.200.0 projection commits",
-      "input_digest": "sha256:9d69cdcecd8963a81ea00aa70fdcc7abfbfb451527a15ea6d7df806e01d9d860"
-    },
-    {
-      "id": "cp_refresh_postclippy__manifest_json",
-      "summary": "Refresh .decapod/managed/.manifest.json signal fingerprint after clippy fixes (#2578)",
-      "input_digest": "sha256:1d284ae6fe30100f0f6e6f6e8e133c4a02eb4b5d2bc94083b1b93de7935e9603"
-    },
-    {
-      "id": "cp_refresh_postclippy_architecture_md",
-      "summary": "Refresh .decapod/managed/specs/ARCHITECTURE.md signal fingerprint after clippy fixes (#2578)",
-      "input_digest": "sha256:ac356760bee3dcf04d7cd1be1d5f4acd6efbb1311c37ac6701f4b525da6a97bf"
-    },
-    {
-      "id": "cp_refresh_postclippy_intent_md",
-      "summary": "Refresh .decapod/managed/specs/INTENT.md signal fingerprint after clippy fixes (#2578)",
-      "input_digest": "sha256:e52cdc1d1d90c1aa0d8e49dd692e598bb08c96a07250bccf0c19f5cb1f69b6e9"
-    },
-    {
-      "id": "cp_refresh_postclippy_interfaces_md",
-      "summary": "Refresh .decapod/managed/specs/INTERFACES.md signal fingerprint after clippy fixes (#2578)",
-      "input_digest": "sha256:319bbda53d5f2b35e9caeac1898ea66ee1e151356cf6822e3f91082a8554be1b"
-    },
-    {
-      "id": "cp_refresh_postclippy_operations_md",
-      "summary": "Refresh .decapod/managed/specs/OPERATIONS.md signal fingerprint after clippy fixes (#2578)",
-      "input_digest": "sha256:51748945353cb2120212d40193686c521ea9f662311114b2c93f6f5bf8935174"
-    },
-    {
-      "id": "cp_refresh_postclippy_readme_md",
-      "summary": "Refresh .decapod/managed/specs/README.md signal fingerprint after clippy fixes (#2578)",
-      "input_digest": "sha256:ae96cb63cb53f104ed95cf530e4c7ef057c2afc64fe205e923a4a4b16acbc0b6"
-    },
-    {
-      "id": "cp_refresh_postclippy_security_md",
-      "summary": "Refresh .decapod/managed/specs/SECURITY.md signal fingerprint after clippy fixes (#2578)",
-      "input_digest": "sha256:aa75f74ad236b182878c9d4f8c128e21db5a9bf23ae63581c0ed5e51e4b8c51b"
-    },
-    {
-      "id": "cp_refresh_postclippy_semantics_md",
-      "summary": "Refresh .decapod/managed/specs/SEMANTICS.md signal fingerprint after clippy fixes (#2578)",
-      "input_digest": "sha256:c3b42d846b07030240686065abf1be6b7224c707170489b392df0bed5c8db553"
-    },
-    {
-      "id": "cp_refresh_postclippy_validation_md",
-      "summary": "Refresh .decapod/managed/specs/VALIDATION.md signal fingerprint after clippy fixes (#2578)",
-      "input_digest": "sha256:9b493f2a573517ddba3a9583d388aede65140e5804e08e93a9cae3864c99afaa"
-    },
-    {
-      "id": "cp_rebind_reviews_final_2578",
-      "summary": "Re-bind all 4 spec reviews to refreshed fingerprint 60b3238a (#2578, #2145)",
-      "input_digest": "sha256:03e7bfa81433d91dfd1681a2b390521907b0ab39e0faf27e076e750527aca785"
-    },
-    {
-      "id": "cp_clippy_test_2031",
-      "summary": "Fix clippy::single_element_loop in tests/action_admission_2031.rs (#2578)",
-      "input_digest": "sha256:f76ff4f0fccdf07b421192151b2b471f6622692de5c76aaed670e9f46181af89"
-    },
-    {
-      "id": "cp_refresh_posttest__manifest_json",
-      "summary": "Refresh .decapod/managed/.manifest.json signal fingerprint after test clippy fix (#2578)",
-      "input_digest": "sha256:679fe28ea9eeb59ff559c6a87892b239ff7cd004bb72fea141a14fff49c8168b"
-    },
-    {
-      "id": "cp_refresh_posttest_architecture_md",
-      "summary": "Refresh .decapod/managed/specs/ARCHITECTURE.md signal fingerprint after test clippy fix (#2578)",
-      "input_digest": "sha256:e22d28d5568ec9c96eb628e9c59aaff9ca687cc80760633a28d89405c7e95824"
-    },
-    {
-      "id": "cp_refresh_posttest_intent_md",
-      "summary": "Refresh .decapod/managed/specs/INTENT.md signal fingerprint after test clippy fix (#2578)",
-      "input_digest": "sha256:9c4fb11677930f7407eeae13e467bad908637c4a1de6ac71ec4c512f6fa92cdd"
-    },
-    {
-      "id": "cp_refresh_posttest_interfaces_md",
-      "summary": "Refresh .decapod/managed/specs/INTERFACES.md signal fingerprint after test clippy fix (#2578)",
-      "input_digest": "sha256:adddf802bc50deebf9846a12c237dc978878fbeb30d93f9a317980e29f48d084"
-    },
-    {
-      "id": "cp_refresh_posttest_operations_md",
-      "summary": "Refresh .decapod/managed/specs/OPERATIONS.md signal fingerprint after test clippy fix (#2578)",
-      "input_digest": "sha256:ecac47a328c8e7f3424b1eeaa0bee72abf7751a97c2119f9980b6bb95787e850"
-    },
-    {
-      "id": "cp_refresh_posttest_readme_md",
-      "summary": "Refresh .decapod/managed/specs/README.md signal fingerprint after test clippy fix (#2578)",
-      "input_digest": "sha256:2ed16661d23e8f49ff67357a7ae6b0721cbb94058b78b1aacfa9916926b7a8f0"
-    },
-    {
-      "id": "cp_refresh_posttest_security_md",
-      "summary": "Refresh .decapod/managed/specs/SECURITY.md signal fingerprint after test clippy fix (#2578)",
-      "input_digest": "sha256:e48abe9a5bfbe0ef86bd16cff51ac41b477da0ea57375caa95268881a2f48a42"
-    },
-    {
-      "id": "cp_refresh_posttest_semantics_md",
-      "summary": "Refresh .decapod/managed/specs/SEMANTICS.md signal fingerprint after test clippy fix (#2578)",
-      "input_digest": "sha256:ba74fb21a44ad292213e84b45dbb07f2393acb96c9ddc072807e6364144c4351"
-    },
-    {
-      "id": "cp_refresh_posttest_validation_md",
-      "summary": "Refresh .decapod/managed/specs/VALIDATION.md signal fingerprint after test clippy fix (#2578)",
-      "input_digest": "sha256:35b96936ef6606cac77ac762b210c11f97a1c228f08a2d5c906d476431256bd8"
-    },
-    {
-      "id": "cp_rebind_reviews_final2_2578",
-      "summary": "Re-bind all 4 spec reviews after test clippy fix (#2578, #2145)",
-      "input_digest": "sha256:2de46e987746f458ac5c252cf970284f51ad8f5af11cc69ff8a89ad61c7b7312"
-    },
-    {
-      "id": "cp_merge_origin_master_acee1f34d",
-      "summary": "Merge origin/master acee1f34d (PR #2687) with refreshed specs",
-      "input_digest": "sha256:390da480f816562029e27a2a308ad108d2595faefb55e4fa7221306b2bf4e98b"
-    },
-    {
-      "id": "cp_reviews_acee1f34d",
-      "summary": "Bind all 4 spec reviews against origin/master acee1f34d",
-      "input_digest": "sha256:7c146ec6dd81918035647169d818d7bd323bc6861f48ebb96ff5679f18b4897f"
-    },
-    {
-      "id": "cp_merge_origin_master_a9b301979",
-      "summary": "Merge origin/master a9b301979 (PR #2685) with refreshed specs",
-      "input_digest": "sha256:c42f7f708f31527e7bb608090dc0a7c1c7ae916d8e788de02dd2895899e7d2ff"
-    },
-    {
-      "id": "cp_reviews_a9b301979",
-      "summary": "Bind all 4 spec reviews against origin/master a9b301979",
-      "input_digest": "sha256:2511bf814a94c9c9aa977cd34dbd967d928243a256a2f6e68aa9119e47662631"
-    },
-    {
-      "id": "cp_merge_origin_master_bd36af33c",
-      "summary": "Merge origin/master bd36af33c (PR #2692 with bazelrc opt-level=1) with refreshed specs",
-      "input_digest": "sha256:94ec02354dc7e9d65f4c55b8682f1c04687070269e92669f32d8659d1b04c6f4"
-    },
-    {
-      "id": "cp_reviews_bd36af33c",
-      "summary": "Bind all 4 spec reviews against origin/master bd36af33c",
-      "input_digest": "sha256:30bb475e07c1c08de2b16070a858c451a504509c0276108c8fa7e04be8508982"
+      "id": "cp-omnigent-2693",
+      "summary": "Retain sanitized Omnigent 0.27.0 qualification report in docs/conformance/ (#2693, #2694)",
+      "input_digest": "sha256:c152e2992f3d3d275885addb1737faebb28fd66c4fae6b89a0294e75f8cb5b91"
     }
   ],
   "intents": {
-    "intent:change_01MAG1J7BTETDAVJK58ZCY9FG1": {
+    "intent:change_01MAJ22VEXV65PJYZCJAJT7QEM": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1468,14 +1293,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAG1J7BTETDAVJK58ZCY9FG1",
+      "id": "intent:change_01MAJ22VEXV65PJYZCJAJT7QEM",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Wire live delegated task grants and ceilings into action admission kernel boundary policy (#2578, #2145)",
-      "refined_intent": "Wire live delegated task grants and ceilings into action admission kernel boundary policy (#2578, #2145)",
+      "raw_intent": "Retain sanitized Omnigent 0.27.0 qualification bundle (#2693, #2694)",
+      "refined_intent": "Retain sanitized Omnigent 0.27.0 qualification bundle (#2693, #2694)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1488,7 +1313,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Wire live delegated task grants and ceilings into action admission kernel boundary policy (#2578, #2145)",
+      "intent": "Retain sanitized Omnigent 0.27.0 qualification bundle (#2693, #2694)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1496,155 +1321,91 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md to document live delegation lineage resolution in effective_grant.rs wired into derive_kernel_boundary_policy against origin/master bd36af33c.",
+          "reason": "Documentation-only conformance qualification bundle (#2693, #2694); kernel architecture, security, and operations unchanged",
           "reviewed_code_fingerprint": "098927e35e54665b504bf8ffefac4e086995a456339226979a689a275ed31b3b",
-          "reviewed_diff_fingerprint": "1e96080299bacf3bdc44f38d8d6d9038a48c789ddc96b70fbe9fbb5c4ecae900",
+          "reviewed_diff_fingerprint": "dfa8308f53dcb7d0b91a0d2557179f01e5092898d4aa87842d933bdeec244909",
           "spec_material_hash": "669815cbd04ed35a5e3814bb05c7e01774f7ce4cd7440733ce3ac75e905a1977"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md to document DelegationCeiling fields (denied_write_subpaths, allowed_egress_hosts) and authoritative admission enforcement against origin/master bd36af33c.",
+          "reason": "Recorded Omnigent 0.27.0 external meta-harness qualification receipt (#2693, #2694)",
           "reviewed_code_fingerprint": "098927e35e54665b504bf8ffefac4e086995a456339226979a689a275ed31b3b",
-          "reviewed_diff_fingerprint": "1e96080299bacf3bdc44f38d8d6d9038a48c789ddc96b70fbe9fbb5c4ecae900",
-          "spec_material_hash": "32eb2b6d2c546dd6efb8ca2cdb1a32adac488fa66d15b31404975375f6822b8b"
+          "reviewed_diff_fingerprint": "dfa8308f53dcb7d0b91a0d2557179f01e5092898d4aa87842d933bdeec244909",
+          "spec_material_hash": "0f8705b9bfdab494bc78da78eff3fdabe1c203495db87f48ce0eeea9f1ee1541"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md against origin/master bd36af33c: live delegation ceiling wiring uses canonical decapod.db without adding daemons, external services, or operational steps.",
+          "reason": "Documentation-only conformance qualification bundle (#2693, #2694); kernel architecture, security, and operations unchanged",
           "reviewed_code_fingerprint": "098927e35e54665b504bf8ffefac4e086995a456339226979a689a275ed31b3b",
-          "reviewed_diff_fingerprint": "1e96080299bacf3bdc44f38d8d6d9038a48c789ddc96b70fbe9fbb5c4ecae900",
+          "reviewed_diff_fingerprint": "dfa8308f53dcb7d0b91a0d2557179f01e5092898d4aa87842d933bdeec244909",
           "spec_material_hash": "874b7b4d6f5afcc394c589809319c269bcb72a54e7c4d1b7153d82347c237d3c"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md to document fail-closed live delegation ceiling enforcement and non-authority of knowledge/recall/disclosure metadata (#2578, #2145) against origin/master bd36af33c.",
+          "reason": "Documentation-only conformance qualification bundle (#2693, #2694); kernel architecture, security, and operations unchanged",
           "reviewed_code_fingerprint": "098927e35e54665b504bf8ffefac4e086995a456339226979a689a275ed31b3b",
-          "reviewed_diff_fingerprint": "1e96080299bacf3bdc44f38d8d6d9038a48c789ddc96b70fbe9fbb5c4ecae900",
+          "reviewed_diff_fingerprint": "dfa8308f53dcb7d0b91a0d2557179f01e5092898d4aa87842d933bdeec244909",
           "spec_material_hash": "870174c9ab68bdbcc26477fa416ef30da581e411836e862dc9eecd29612c78de"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Wire live delegated task grants and ceilings into action admission kernel boundary policy (#2578, #2145)",
+      "title": "Retain sanitized Omnigent 0.27.0 qualification bundle (#2693, #2694)",
       "todo_ids": [
-        "code_01mag14qhxdwe3x5"
+        "code_01mahzkatjw3036r"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798042579Z"
+      "updated_at": "1798050037Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:179aa9441e0f33fb89d2ba88b854a1561c9d0b5e11c2dc5e45300988f0cefa1a",
-      "checks": [
-        {
-          "name": "cargo_fmt_check",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_action_admission_2031",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_lib_effective_grant",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:27e35422794c43d99047cd7f5d2f5c9c381a4892eea4aa280d05570008191f93",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAG1J7BTETDAVJK58ZCY9FG1",
+            "intent_id": "intent:change_01MAJ22VEXV65PJYZCJAJT7QEM",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAG1J7BTETDAVJK58ZCY9FG1",
+            "intent_id": "intent:change_01MAJ22VEXV65PJYZCJAJT7QEM",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MAG1J7KJPTNHQSYZKT696QCS",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MAG1J7BTETDAVJK58ZCY9FG1",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MAG1J7KJPTNHQSYZKT696QCS": {
-            "evidence_only": true,
-            "id": "branch_01MAG1J7KJPTNHQSYZKT696QCS",
-            "intent_id": "intent:change_01MAG1J7BTETDAVJK58ZCY9FG1",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/core/action_admission.rs",
-                  "src/decapod/core/effective_grant.rs",
-                  "tests/action_admission_2031.rs",
-                  "src/decapod/core/effective_grant.rs",
-                  "src/decapod/core/action_admission.rs",
-                  "tests/action_admission_2031.rs",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md"
-                ],
-                "proof_refs": [
-                  "cargo_fmt_check",
-                  "cargo_test_action_admission_2031",
-                  "cargo_test_lib_effective_grant"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/action_admission.rs",
-        "src/decapod/core/effective_grant.rs",
-        "tests/action_admission_2031.rs"
-      ],
-      "intent_id": "intent:change_01MAG1J7BTETDAVJK58ZCY9FG1",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        "src/decapod/core/action_admission.rs",
-        "src/decapod/core/effective_grant.rs",
-        "tests/action_admission_2031.rs"
-      ],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MAJ22VEXV65PJYZCJAJT7QEM",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAG1J7KJPTNHQSYZKT696QCS",
+      "run_id": "branch_01MAJ22VMQ6750SPBYEEYPHF59",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01mag14qhxdwe3x5",
+      "task_id": "code_01mahzkatjw3036r",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
