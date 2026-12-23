@@ -1,3 +1,8 @@
+## Release-to-Docs Repository Dispatch Contract (`.github/workflows/release.yml`, `docs/docs.json`)
+
+- **`repository_dispatch` contract (`DecapodLabs/decapodlabs.github.io`)**: Upon successful `host` release publication on native GitHub Actions (`needs.release-owner.outputs.native-owner == 'true'`), `release.yml`'s `announce` job dispatches `POST /repos/DecapodLabs/decapodlabs.github.io/dispatches` with `event_type = "docs-updated"`, `client_payload.product = "decapod"`, and `client_payload.tag = "${{ needs.plan.outputs.tag }}"` using a `DecapodLabs/decapodlabs.github.io`-scoped GitHub App token (`environment: release`).
+- **Docs manifest & workflow policy verification (`docs/docs.json`, `tests/release_workflow_policy.rs::release_announce_dispatches_docs_updated_under_native_owner`)**: Sets `docs/docs.json` `"badge"` to `"v0.200.0"` aligned with `docs/book/src/SUMMARY.md` and verifies the `announce` dispatch contract in `tests/release_workflow_policy.rs`.
+
 ## Container custody policy contradiction diagnostics (#2671)
 
 `WorkspaceStatus` (`src/decapod/core/workspace.rs`) and `ReconciliationReport` (`src/decapod/core/init_reconciliation/mod.rs`) expose an optional observational `container_snapshot_blocker: Option<Blocker>` field (omitted when `None` or inside a container) populated whenever local-backend container custody lacks canonical `db.backup` authority. `decapod init --dry-run` prints the blocker via `print_init_reconciliation`, `decapod workspace status` returns it under `workspace.container_snapshot_blocker`, and host `decapod validate` emits `CONTAINER_CUSTODY_POLICY_CONTRADICTION (container_workspace_required)` with the exact `WORKSPACE_CONTAINER_SNAPSHOT_DENIED` code (`POLICY_OPT_IN_DISABLED` or `CAPABILITY_NOT_ALLOWLISTED`) and narrow backup-only maintainer remediation (`[governance.db_maintenance] enabled = true`, `allowed = ["db.backup"]`).
@@ -3724,7 +3729,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `893b2a4989ba6edd35af01edb02f644ded896858610d57fae169595c73af75fb`
+- Repository signal fingerprint: `74641b180c8c4bd86cfbe89e6ac37fabba6e3cf4940fd1f8aa8745ee1220fb10`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (380 files), `tests/` (374 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

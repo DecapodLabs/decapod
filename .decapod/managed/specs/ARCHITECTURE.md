@@ -1,3 +1,8 @@
+## Post-Release Docs Site Dispatch Architecture (`.github/workflows/release.yml`)
+
+- **Credential-scoped cross-repository dispatch (`announce` job)**: Runs only after `release-owner` proves native GitHub-hosted ownership (`needs.release-owner.outputs.native-owner == 'true'`) and `host` finishes publishing the GitHub Release (`needs.host.result == 'success'`), preserving Buildkite/imported-runner secret isolation. Under `environment: release`, `actions/create-github-app-token@v2` mints a short-lived token scoped strictly to `owner: DecapodLabs` and `repositories: decapodlabs.github.io`, and a `bash` step invokes `gh api --method POST /repos/DecapodLabs/decapodlabs.github.io/dispatches` with `event_type=docs-updated`, `client_payload[product]=decapod`, and `client_payload[tag]=${RELEASE_TAG}` (bound via step `env` from `needs.plan.outputs.tag`).
+- **Docs manifest & policy boundary (`docs/docs.json`, `tests/release_workflow_policy.rs`)**: `docs/docs.json` advances its static fallback badge to `v0.200.0` (matching `docs/book/src/SUMMARY.md`), while `release_announce_dispatches_docs_updated_under_native_owner` enforces the native-owner gate, scoped GitHub App token configuration, and `docs-updated` dispatch payload without coupling `docs/docs.json` to `Cargo.toml` during version-only `release-plz` PRs.
+
 ## Container custody policy contradiction detection (#2671)
 
 When a local-backend repository configures `[custody] isolation = "container"` (or `container_workspaces = true`) without granting canonical `db.backup` snapshot authority (`[governance.db_maintenance] enabled = true` with `db.backup` allowed), `src/decapod/core/workspace.rs::container_custody_snapshot_blocker` surfaces the contradiction upfront as an observational `container_snapshot_blocker` on both `WorkspaceStatus` (`decapod workspace status`) and `ReconciliationReport` (`decapod init --dry-run` / `agent.init`). In `src/decapod/core/validate.rs::validate_git_isolation_gate`, host-side code validation checks `container_snapshot_policy_blocker` before emitting `AUTOREMEDIABLE_VALIDATION_ERROR` and fails with `CONTAINER_CUSTODY_POLICY_CONTRADICTION (container_workspace_required)` when canonical backup authority is denied, preserving default-deny `[governance.db_maintenance]` while preventing dead-end remediation loops. Verified by `tests/container_custody_policy_contradiction_2671.rs`.
@@ -2953,7 +2958,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `893b2a4989ba6edd35af01edb02f644ded896858610d57fae169595c73af75fb`
+- Repository signal fingerprint: `74641b180c8c4bd86cfbe89e6ac37fabba6e3cf4940fd1f8aa8745ee1220fb10`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (380 files), `tests/` (374 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

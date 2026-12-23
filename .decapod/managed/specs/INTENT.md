@@ -1,3 +1,10 @@
+## Automated Docs Site Dispatch on Release Cuts and `v0.200.0` Docs Badge Sync
+
+Keeps the published Decapod documentation portal (`https://decapodlabs.ai/docs/decapod/`) synchronized with `v0.200.0` and every subsequent tagged release without adding a release-plz CI conflict or weakening native-owner secret boundaries:
+
+- **Synchronized docs manifest (`docs/docs.json`)**: Updates the `docs/docs.json` version badge from `v0.197` to `v0.200.0` while verifying exact 1:1 chapter alignment with `docs/book/src/SUMMARY.md`.
+- **Native-owner post-release docs dispatch (`.github/workflows/release.yml`, `tests/release_workflow_policy.rs`)**: Extends the `announce` job (strictly gated on `needs.release-owner.outputs.native-owner == 'true'` and `needs.host.result == 'success'`) to mint a repository-scoped GitHub App token for `DecapodLabs/decapodlabs.github.io` under `environment: release` and send a `repository_dispatch` event (`event_type=docs-updated`, `client_payload[product]=decapod`, `client_payload[tag]=${{ needs.plan.outputs.tag }}`) so `docs-publish.yml` rebuilds the live site automatically after each release cut.
+
 ## Additive `[repo] backend = "state"` (`<repo>.decapod` Sidecar), Broker Bloat Elimination & Embedded `changelog_reader` (#2647, #2648, #2649, #2650, #2652, #2660)
 
 Ships Decapod's Git-native adjacent `<repo>.decapod` state/knowledge/orchestration sidecar and embedded binary release-awareness as additive `v0.x` capabilities while keeping existing `"local"` (SQLite) and `"darkmatter"` (hosted cloud) repositories completely unbroken and holding any `v1.0.0` release tag:
@@ -1914,7 +1921,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `893b2a4989ba6edd35af01edb02f644ded896858610d57fae169595c73af75fb`
+- Repository signal fingerprint: `74641b180c8c4bd86cfbe89e6ac37fabba6e3cf4940fd1f8aa8745ee1220fb10`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (380 files), `tests/` (374 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

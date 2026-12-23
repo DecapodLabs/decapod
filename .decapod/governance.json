@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3bbb83078ffcf2527fa2edc98ecb4a1dcf539876",
+    "accepted_commit": "acee1f34d72e96881ad9036b99d147ec0bd81151",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1261,69 +1261,32 @@
     }
   },
   "change": {
-    "id": "change_01MAFZD9P24TYG5FJP0920TCHA",
-    "base_commit": "3bbb83078ffcf2527fa2edc98ecb4a1dcf539876",
+    "id": "change_01MAGN0G477YS50R94PDQASEQK",
+    "base_commit": "acee1f34d72e96881ad9036b99d147ec0bd81151",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:2681-delegation-revocation-fencing": {
-      "statement": "Persisted task.delegation.revoke events in the existing events table fail-close evaluate_effective_grant and enforce_task_operation_if_delegated with GrantRejectionReason::DelegationRevoked.",
-      "falsifier": "A delegated or scoped task continues to receive GrantDecision::Allowed after an authorized task.delegation.revoke event is persisted for the task or an ancestor.",
+    "docs-release-dispatch": {
+      "statement": "docs/docs.json badge is v0.200.0 and release.yml announce dispatches docs-updated to DecapodLabs/decapodlabs.github.io under native-owner == true",
+      "falsifier": "cargo test --test release_workflow_policy --test release_metadata_policy fails or docs/docs.json badge != v0.200.0",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/effective_grant.rs",
-        "tests/peer_collaboration_2681.rs",
-        "tests/unit/core/effective_grant_tests.rs"
-      ]
-    },
-    "claim:2681-forged-sender-fencing": {
-      "statement": "Explicit wrong DECAPOD_SESSION_PASSWORD and spoofed --agent/--actor CLI flags fail closed with INVALID_SESSION / AGENT_IDENTITY_FORGED while todo comments and obligations record the authenticated session actor.",
-      "falsifier": "Any shared-state CLI write accepts a mismatched session password via silent auto-acquire, allows a spoofed --agent/--actor under an authenticated DECAPOD_AGENT_ID, or attributes comments/obligations to hardcoded 'decapod' when an authenticated actor is present.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/peer_collaboration_2681.rs",
-        "tests/unit/lib_init_prompt_tests.rs"
-      ]
-    },
-    "claim:2681-peer-collaboration-no-manager": {
-      "statement": "Two independently authorized principal sessions collaborate via bounded shared events without a manager, broker, scheduler, or new authority role; proposals never create custody/rewrite intent/grant authority/satisfy checks; concurrent gaps preserve multi-actor provenance and explicit uncertainty; green local checks cannot discharge broken or omitted composed integration; unsubstantiated impossibility claims downgrade to non-discharging hypotheses while substantiated blocked states survive cold session replacement.",
-      "falsifier": "A proposal or knowledge note creates custody/rewrites intent/grants authority/satisfies checks, individually green local checks discharge broken or behavior-omitting composed integration, an unsubstantiated impossibility claim closes an obligation, or explicit blocked disposition is lost across cold session replacement.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/peer_collaboration.rs",
-        "tests/peer_collaboration_2681.rs"
+        "cargo test --test release_workflow_policy --test release_metadata_policy"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "peer-collab-2681-impl",
-      "summary": "Qualify cross-principal peer collaboration without a manager (#2681): forged-sender/session-password fixes, delegation revocation fencing, peer_collaboration module & RPCs, E2E/adversarial suite, and living specs",
-      "input_digest": "sha256:61ee4e84fc71ebf4b5ed00c39ce3e007f753167eb32fdb90dffdfc03ab7be82c",
+      "id": "chk-docs-release-dispatch",
+      "summary": "Update docs/docs.json badge to v0.200.0, dispatch docs-updated from release.yml announce under native-owner, add policy test, and update living specs",
+      "input_digest": "sha256:02d74f4b31d5f61b0ca4eaebe7527bca100db02636b950c9655dd95fe9bd2bc8",
       "proof_refs": [
-        "src/decapod/core/effective_grant.rs",
-        "src/decapod/core/peer_collaboration.rs",
-        "tests/peer_collaboration_2681.rs"
+        "cargo test --test release_workflow_policy --test release_metadata_policy"
       ]
-    },
-    {
-      "id": "peer-collab-2681-v0200-sync",
-      "summary": "Align managed Dockerfile and spec manifest projections with accepted v0.200.0 release controller and re-bind canonical spec reviews.",
-      "input_digest": "sha256:3f4b4a812a9933e6bce78c3ad866f245e326f9c49d3b6b2781f682680eaca342"
-    },
-    {
-      "id": "peer-collab-2681-spec-reviews-v0200",
-      "summary": "Bind canonical living-spec reviews to aligned v0.200.0 commit.",
-      "input_digest": "sha256:a34989fcc96224a7ee1ad88c5ab45674808422e8d59fd08f8fb5c15b65c6d646"
-    },
-    {
-      "id": "peer-collab-2681-ci-repair",
-      "summary": "Fix clippy derivable_impls, defer SESSION_P_VAL caching until after session verification/auto-acquire, align test_agent_session_requires_password, and refresh spec attestations/reviews.",
-      "input_digest": "sha256:33112643bd449f7b7dce74063aedb63d5cadc9dd81c05bacef147886f664cd10"
     }
   ],
   "intents": {
-    "intent:change_01MAFZD9P24TYG5FJP0920TCHA": {
+    "intent:change_01MAGN0G477YS50R94PDQASEQK": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1333,14 +1296,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAFZD9P24TYG5FJP0920TCHA",
+      "id": "intent:change_01MAGN0G477YS50R94PDQASEQK",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Qualify cross-principal peer collaboration through shared governed state without a manager (#2681)",
-      "refined_intent": "Qualify cross-principal peer collaboration through shared governed state without a manager (#2681)",
+      "raw_intent": "Sync docs badge to v0.200.0 and dispatch docs-updated from release announce",
+      "refined_intent": "Sync docs badge to v0.200.0 and dispatch docs-updated from release announce",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1353,297 +1316,99 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Close demonstrated forged-sender and session-password gaps on shared-state writes, add delegation revocation fencing, implement portable daemonless cross-principal peer collaboration and composed verification over existing events, and qualify positive and adversarial flows on a disposable repository with guarded publication.",
+      "intent": "Sync docs badge to v0.200.0 and dispatch docs-updated from release announce",
       "phases": [],
       "proof_hooks": [
-        "decapod validate",
-        "cargo test --test peer_collaboration_2681",
-        "cargo test --lib core::effective_grant core::peer_collaboration"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed attestation after session password cache and clippy repair for #2681.",
-          "reviewed_code_fingerprint": "893b2a4989ba6edd35af01edb02f644ded896858610d57fae169595c73af75fb",
-          "reviewed_diff_fingerprint": "0b144c6d73ee2bc09f43ca2f0a0b7e84c9e998d353901783b62cde7e6d456dc3",
-          "spec_material_hash": "d1f36f51b07cae75d193772f437bf07a03103bda325d0bc2fa1213c43a831f9c"
+          "reason": "Documented release.yml announce cross-repo GitHub App token and docs-updated dispatch architecture",
+          "reviewed_code_fingerprint": "74641b180c8c4bd86cfbe89e6ac37fabba6e3cf4940fd1f8aa8745ee1220fb10",
+          "reviewed_diff_fingerprint": "e943dcf7f029b1711dcf9a8ccfc42d735dfa4a224eefc5d82f2e26191dd32dc9",
+          "spec_material_hash": "669f152592d9493ababc0675f4fed2ac68586706a7968e4c4861403b902e8451"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refreshed attestation after session password cache and clippy repair for #2681.",
-          "reviewed_code_fingerprint": "893b2a4989ba6edd35af01edb02f644ded896858610d57fae169595c73af75fb",
-          "reviewed_diff_fingerprint": "0b144c6d73ee2bc09f43ca2f0a0b7e84c9e998d353901783b62cde7e6d456dc3",
-          "spec_material_hash": "cf597aa9ade0304777468f66f0d9d761d9018e8ca8a5dcec7221d572d6c6514b"
+          "reason": "Documented repository_dispatch contract for DecapodLabs/decapodlabs.github.io and policy test",
+          "reviewed_code_fingerprint": "74641b180c8c4bd86cfbe89e6ac37fabba6e3cf4940fd1f8aa8745ee1220fb10",
+          "reviewed_diff_fingerprint": "e943dcf7f029b1711dcf9a8ccfc42d735dfa4a224eefc5d82f2e26191dd32dc9",
+          "spec_material_hash": "a4ee6351bebf7c66b45321956f317cac478ab444e235e203fb5fbc4850300b5d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operator runbook or daemon changes; attestation refreshed after source repair.",
-          "reviewed_code_fingerprint": "893b2a4989ba6edd35af01edb02f644ded896858610d57fae169595c73af75fb",
-          "reviewed_diff_fingerprint": "0b144c6d73ee2bc09f43ca2f0a0b7e84c9e998d353901783b62cde7e6d456dc3",
+          "reason": "Runtime operations unchanged; post-release docs dispatch operates in GitHub Actions release.yml",
+          "reviewed_code_fingerprint": "74641b180c8c4bd86cfbe89e6ac37fabba6e3cf4940fd1f8aa8745ee1220fb10",
+          "reviewed_diff_fingerprint": "e943dcf7f029b1711dcf9a8ccfc42d735dfa4a224eefc5d82f2e26191dd32dc9",
           "spec_material_hash": "93659871ceea9eaf7ca4a86939102b8de8f527257abf71e5e42052d1ef45f7d9"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Refreshed attestation after deferring SESSION_P_VAL caching until after session verification/auto-acquire.",
-          "reviewed_code_fingerprint": "893b2a4989ba6edd35af01edb02f644ded896858610d57fae169595c73af75fb",
-          "reviewed_diff_fingerprint": "0b144c6d73ee2bc09f43ca2f0a0b7e84c9e998d353901783b62cde7e6d456dc3",
+          "reason": "Security invariants preserved: announce remains gated on native-owner == true with repo-scoped GitHub App token",
+          "reviewed_code_fingerprint": "74641b180c8c4bd86cfbe89e6ac37fabba6e3cf4940fd1f8aa8745ee1220fb10",
+          "reviewed_diff_fingerprint": "e943dcf7f029b1711dcf9a8ccfc42d735dfa4a224eefc5d82f2e26191dd32dc9",
           "spec_material_hash": "5d94b14323d6aeb3b1dd2a3447487b0049f076623ad688e5afafc8319a156bb9"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Qualify cross-principal peer collaboration through shared governed state without a manager (#2681)",
+      "title": "Sync docs badge to v0.200.0 and dispatch docs-updated from release announce",
       "todo_ids": [
-        "cicd_01mafyxk7x6m81hz"
+        "docs_01magmd45f5dwrx2"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797991803Z"
+      "updated_at": "1798003135Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:2d4201836fbe7cfa6d3e6ac5198a8801f6aa22afe5adc363c7fddad182351fca",
-      "checks": [
-        {
-          "name": "cargo-fmt",
-          "status": "passed"
-        },
-        {
-          "name": "clippy-touched-targets",
-          "status": "passed"
-        },
-        {
-          "name": "dactyl_consumer_qualification_166_168",
-          "status": "passed"
-        },
-        {
-          "name": "effective_grant_cli_contracts",
-          "status": "passed"
-        },
-        {
-          "name": "entrypoint_correctness",
-          "status": "passed"
-        },
-        {
-          "name": "peer_collaboration_2681",
-          "status": "passed"
-        },
-        {
-          "name": "plugins_federation_tests",
-          "status": "passed"
-        },
-        {
-          "name": "plugins_obligation_tests",
-          "status": "passed"
-        },
-        {
-          "name": "unit_tests",
-          "status": "passed"
-        }
-      ],
-      "current_phase": "verification",
+      "artifact_hash": "sha256:46b40ca013fe293474662e689bb7d740f1b2a84f8fbd4028c22a624b99433855",
+      "checks": [],
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAFZD9P24TYG5FJP0920TCHA",
+            "intent_id": "intent:change_01MAGN0G477YS50R94PDQASEQK",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAFZD9P24TYG5FJP0920TCHA",
+            "intent_id": "intent:change_01MAGN0G477YS50R94PDQASEQK",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MAFZD9XMM0FERRQ7243WQMVG",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MAFZD9P24TYG5FJP0920TCHA",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAFZD9XMM0FERRQ7243WQMVG",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAFZD9P24TYG5FJP0920TCHA",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01MAFZD9XMM0FERRQ7243WQMVG",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01MAFZD9P24TYG5FJP0920TCHA",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MAFZD9XMM0FERRQ7243WQMVG": {
-            "evidence_only": true,
-            "id": "branch_01MAFZD9XMM0FERRQ7243WQMVG",
-            "intent_id": "intent:change_01MAFZD9P24TYG5FJP0920TCHA",
-            "steps": [
-              {
-                "action": "implementation",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/lib.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/plugins/federation.rs",
-                  "src/decapod/core/obligation.rs",
-                  "src/decapod/core/effective_grant.rs",
-                  "src/decapod/core/events.rs",
-                  "src/decapod/core/interop.rs",
-                  "src/decapod/core/principal_authz.rs",
-                  "src/decapod/core/epistemic_claims.rs",
-                  "src/decapod/lib.rs",
-                  "src/decapod/core/events.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/plugins/federation.rs",
-                  "src/decapod/core/obligation.rs",
-                  "src/decapod/core/effective_grant.rs",
-                  "src/decapod/core/peer_collaboration.rs",
-                  "src/decapod/core/mod.rs",
-                  "src/decapod/core/interop.rs",
-                  "tests/peer_collaboration_2681.rs",
-                  "tests/unit/core/effective_grant_tests.rs",
-                  "tests/unit/lib_init_prompt_tests.rs"
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "command": "cargo fmt --all -- --check",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "src/decapod/core/task_journal.rs",
-                  "tests/claim_conflict_coordination_2048.rs",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "Verified 3/3 peer_collaboration_2681 E2E/adversarial tests, 5/5 dactyl_consumer_qualification_166_168, 24/24 plugins_obligation_tests, 24/24 plugins_federation_tests, 1/1 plugins_todo_tests, 35/35 targeted lib unit tests, plus prior 4/4 claim_conflict_coordination_2048, 6/6 todo_enforcement, 4/4 native_actor_isolation_2236, 10/10 shared_state_semantics_1247, and cargo fmt --check. Full GitHub Actions preflight via decapod validate pending."
-                ],
-                "proof_refs": [
-                  "cargo-fmt",
-                  "peer_collaboration_2681",
-                  "dactyl_consumer_qualification_166_168",
-                  "plugins_obligation_tests",
-                  "plugins_federation_tests",
-                  "unit_tests"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "src/decapod/core/peer_collaboration.rs",
-                  "src/decapod/lib.rs",
-                  "tests/entrypoint_correctness.rs",
-                  "Fixed all 3 CI run 51215018444 failures: derived Default on PeerProposalNonAuthorityInvariants (clippy::derivable_impls), deferred SESSION_P_VAL caching until after ensure_session_valid_in_dir validates or auto-acquires (fixing group-broker password propagation in effective_grant_cli_contracts 3/3), and aligned test_agent_session_requires_password with fail-closed AGENT_IDENTITY_FORGED contract (entrypoint_correctness 29/29, peer_collaboration_2681 3/3)."
-                ],
-                "proof_refs": [
-                  "cargo-fmt",
-                  "clippy-touched-targets",
-                  "effective_grant_cli_contracts",
-                  "entrypoint_correctness",
-                  "peer_collaboration_2681"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
-      "declared_commands": [
-        "cargo fmt --all -- --check",
-        "cargo test --lib -- core::peer_collaboration core::effective_grant explicit_wrong_session_password_fails_closed_without_auto_acquire advertised_rpc_sessions_match_the_actual_entry_guards core::interop::tests",
-        "cargo test --test dactyl_consumer_qualification_166_168",
-        "cargo test --test peer_collaboration_2681",
-        "cargo test --test plugins_federation_tests",
-        "cargo test --test plugins_obligation_tests",
-        "cargo test --test plugins_todo_tests -- test_claim_modes_and_owner_consolidation"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "Fixed all 3 CI run 51215018444 failures: derived Default on PeerProposalNonAuthorityInvariants (clippy::derivable_impls), deferred SESSION_P_VAL caching until after ensure_session_valid_in_dir validates or auto-acquires (fixing group-broker password propagation in effective_grant_cli_contracts 3/3), and aligned test_agent_session_requires_password with fail-closed AGENT_IDENTITY_FORGED contract (entrypoint_correctness 29/29, peer_collaboration_2681 3/3).",
-        "Verified 3/3 peer_collaboration_2681 E2E/adversarial tests, 5/5 dactyl_consumer_qualification_166_168, 24/24 plugins_obligation_tests, 24/24 plugins_federation_tests, 1/1 plugins_todo_tests, 35/35 targeted lib unit tests, plus prior 4/4 claim_conflict_coordination_2048, 6/6 todo_enforcement, 4/4 native_actor_isolation_2236, 10/10 shared_state_semantics_1247, and cargo fmt --check. Full GitHub Actions preflight via decapod validate pending."
-      ],
-      "inspected_files": [
-        "src/decapod/core/effective_grant.rs",
-        "src/decapod/core/epistemic_claims.rs",
-        "src/decapod/core/events.rs",
-        "src/decapod/core/interop.rs",
-        "src/decapod/core/obligation.rs",
-        "src/decapod/core/principal_authz.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/lib.rs",
-        "src/decapod/plugins/federation.rs"
-      ],
-      "intent_id": "intent:change_01MAFZD9P24TYG5FJP0920TCHA",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/SEMANTICS.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/effective_grant.rs",
-        "src/decapod/core/events.rs",
-        "src/decapod/core/interop.rs",
-        "src/decapod/core/mod.rs",
-        "src/decapod/core/obligation.rs",
-        "src/decapod/core/peer_collaboration.rs",
-        "src/decapod/core/task_journal.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/lib.rs",
-        "src/decapod/plugins/federation.rs",
-        "tests/claim_conflict_coordination_2048.rs",
-        "tests/entrypoint_correctness.rs",
-        "tests/peer_collaboration_2681.rs",
-        "tests/unit/core/effective_grant_tests.rs",
-        "tests/unit/lib_init_prompt_tests.rs"
-      ],
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MAGN0G477YS50R94PDQASEQK",
+      "modified_files": [],
       "next_transitions": [
-        "Checkpoint staged material, commit candidate, and run full decapod validate",
-        "Commit checkpointed repair and run full plain decapod validate against official v0.200.0 controller",
-        "Refine plan and declare falsifiable checks",
-        "Verify targeted unit/integration tests, format, clippy, spec reviews, checkpoint, commit, and run full decapod validate"
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAFZD9XMM0FERRQ7243WQMVG",
+      "run_id": "branch_01MAGN0G92R9N3SEVCYZP9071V",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01mafyxk7x6m81hz",
+      "task_id": "docs_01magmd45f5dwrx2",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
