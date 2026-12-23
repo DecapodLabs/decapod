@@ -1300,6 +1300,11 @@
       "id": "cp_manifest_0200",
       "summary": "Refresh .decapod/managed/.manifest.json for Decapod 0.200.0",
       "input_digest": "sha256:a8b09fd8cf91e4ea52a54ca87de3c836ca51402ee4ca101ab86476af83ea73f4"
+    },
+    {
+      "id": "cp_dockerfile_0200",
+      "summary": "Refresh .decapod/managed/Dockerfile.decapod for Decapod 0.200.0",
+      "input_digest": "sha256:d948614c8d245ec7eaab1a46753bebe664fbd985957137dbbcdd3c102db33a26"
     }
   ],
   "intents": {
