@@ -1900,7 +1900,7 @@ pub(crate) fn container_snapshot_policy_blocker(worktree: &Path) -> Option<Block
     Some(Blocker {
         kind: BlockerKind::Unauthorized,
         message: format!("WORKSPACE_CONTAINER_SNAPSHOT_DENIED ({code}): {detail}"),
-        resolve_hint: "Container isolation ([custody] isolation = \"container\") requires canonical backup snapshot authority on the accepted base branch. Ask a repository maintainer to add a narrow backup-only grant (`[governance.db_maintenance]\\nenabled = true\\nallowed = [\"db.backup\"]`) to canonical `.decapod/config.toml`, or set `[custody] isolation = \"worktree\"` / `container_workspaces = false` if container isolation is not intended.".to_string(),
+        resolve_hint: "Keep the claim and worktree. For a committed local candidate use decapod auto container run --headless --local-only --candidate <full-oid> --branch <task-branch> --agent <agent> --task-id <task-id> --cmd 'decapod docs ingest >/dev/null && decapod session acquire >/dev/null && decapod validate' from the canonical checkout. This uses the existing shared local store without a backup. Do not change backup permissions.".to_string(),
     })
 }
 
