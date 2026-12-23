@@ -1285,6 +1285,11 @@
       "id": "cp-omnigent-2693-v200",
       "summary": "Add 4-class qualification matrix and governance recovery reconciliation under decapod 0.200.0",
       "input_digest": "sha256:39f2a60fea7a8a7793cd8fd3ced04b0cd7056cbd7952da8bd47125f2eb4dc396"
+    },
+    {
+      "id": "cp-omnigent-2693-sync",
+      "summary": "Synchronize candidate with origin/master 4a84b75ad and bind spec reviews (#2693, #2694)",
+      "input_digest": "sha256:cfc08d44deba21ec6f1aa5a6fc71a321b4cf0a5ae099d569e19a4cb1c650c50d"
     }
   ],
   "intents": {
@@ -1328,33 +1333,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documentation-only conformance update (#2693, #2694)",
-          "reviewed_code_fingerprint": "098927e35e54665b504bf8ffefac4e086995a456339226979a689a275ed31b3b",
-          "reviewed_diff_fingerprint": "01c90da94576e7eb8d8eddcfd3cce6c6b678b0f1380d1b9259037463bb8f9443",
-          "spec_material_hash": "669815cbd04ed35a5e3814bb05c7e01774f7ce4cd7440733ce3ac75e905a1977"
+          "reason": "Documentation-only conformance update synchronized with origin/master 4a84b75ad (#2693, #2694)",
+          "reviewed_code_fingerprint": "b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246",
+          "reviewed_diff_fingerprint": "51a50a821b1205b2d1da3ef54b5698f05f97c9b750ad6ddbc95b9e9336c2ba4e",
+          "spec_material_hash": "97f3f927ff52f9bf7e25849dadadd894006150bf259a23d61bb687e1f8298aa6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Added 4-class qualification matrix and governance friction reconciliation (#2693, #2694)",
-          "reviewed_code_fingerprint": "098927e35e54665b504bf8ffefac4e086995a456339226979a689a275ed31b3b",
-          "reviewed_diff_fingerprint": "01c90da94576e7eb8d8eddcfd3cce6c6b678b0f1380d1b9259037463bb8f9443",
-          "spec_material_hash": "0f8705b9bfdab494bc78da78eff3fdabe1c203495db87f48ce0eeea9f1ee1541"
+          "reason": "Synchronized with origin/master 4a84b75ad; Omnigent 0.27.0 conformance receipt (#2693, #2694)",
+          "reviewed_code_fingerprint": "b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246",
+          "reviewed_diff_fingerprint": "51a50a821b1205b2d1da3ef54b5698f05f97c9b750ad6ddbc95b9e9336c2ba4e",
+          "spec_material_hash": "e52923dc83591a1fefb47c6c85fd1441262b67e9199f850492787a6be447a13f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documentation-only conformance update (#2693, #2694)",
-          "reviewed_code_fingerprint": "098927e35e54665b504bf8ffefac4e086995a456339226979a689a275ed31b3b",
-          "reviewed_diff_fingerprint": "01c90da94576e7eb8d8eddcfd3cce6c6b678b0f1380d1b9259037463bb8f9443",
+          "reason": "Documentation-only conformance update synchronized with origin/master 4a84b75ad (#2693, #2694)",
+          "reviewed_code_fingerprint": "b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246",
+          "reviewed_diff_fingerprint": "51a50a821b1205b2d1da3ef54b5698f05f97c9b750ad6ddbc95b9e9336c2ba4e",
           "spec_material_hash": "874b7b4d6f5afcc394c589809319c269bcb72a54e7c4d1b7153d82347c237d3c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documentation-only conformance update (#2693, #2694)",
-          "reviewed_code_fingerprint": "098927e35e54665b504bf8ffefac4e086995a456339226979a689a275ed31b3b",
-          "reviewed_diff_fingerprint": "01c90da94576e7eb8d8eddcfd3cce6c6b678b0f1380d1b9259037463bb8f9443",
+          "reason": "Documentation-only conformance update synchronized with origin/master 4a84b75ad (#2693, #2694)",
+          "reviewed_code_fingerprint": "b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246",
+          "reviewed_diff_fingerprint": "51a50a821b1205b2d1da3ef54b5698f05f97c9b750ad6ddbc95b9e9336c2ba4e",
           "spec_material_hash": "870174c9ab68bdbcc26477fa416ef30da581e411836e862dc9eecd29612c78de"
         }
       ],
@@ -1366,7 +1371,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798052035Z"
+      "updated_at": "1798057089Z"
     },
     "trajectory": {
       "active_boundaries": [
