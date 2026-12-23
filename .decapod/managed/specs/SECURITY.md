@@ -1,3 +1,9 @@
+## Live `[repo] backend = "state"` Custody, Non-Downgrade & Zero-SQLite Isolation Boundaries (#2647, #2649, #2650, #2652, #2660)
+
+- **Strict Plane 4 host-local isolation (`src/decapod/core/witness_store.rs`, `src/decapod/core/authoring.rs`, `src/decapod/core/action_admission.rs`)**: In `state` mode, `HostWitnessStore::open_for_store` always calls `HostWitnessStore::open_isolated(&store_root.join("witnesses.db"))` so legacy `decapod.db::request_dedupe` is never opened as a fallback. Worktree authoring bindings (`WitnessKind::AuthoringBinding`) remain strictly host-local and are never pushed into `<repo>.decapod` Git refs; retiring, yielding, handing off, completing, or archiving a task atomically deletes its host-local binding.
+- **Monotonic lease generation fencing (`src/decapod/core/sidecar_state.rs::release_lease`)**: Releasing an exclusive lease atomically commits `frontier.tasks[task_id].lease_generation` in the same multi-ref CAS transaction as deleting `refs/decapod/leases/<task-id>` and resource locks, preventing generation rollback (`1 -> 2` strictly monotonic across release/re-claim) and fencing stale lease holders.
+- **Fail-closed candidate non-downgrade & SQLite refusal (`src/decapod/core/validate.rs`, `src/decapod/core/db_maintenance.rs`, `src/decapod/core/todo_state.rs`)**: `validate_project_config_toml` blocks candidate branches from downgrading accepted `[repo] backend = "state"` to `"local"` (`BACKEND_POLICY_DOWNGRADE`), `validate_repo_store_dogfood` rejects unreconciled offline provisional leases (`PROVISIONAL_LEASE_UNRECONCILED`), `db_maintenance` rejects local SQLite maintenance capabilities (`STATE_LOCAL_SQLITE_UNSUPPORTED`), and `knowledge::record_promotion_event` enforces `approved_by != actor` (`PROMOTION_SEPARATE_AUTHORIZATION_REQUIRED`) before appending `DatagramPlane::ControlPlane` records to `refs/decapod/governance/knowledge`.
+
 ## Local container validation without database backup (#2592, #2641)
 
 The accepted policy view excludes host remotes, hooks, unrelated blobs and history. The runner rejects stale authority and conflicting policy proposals. A candidate cannot grant backup to itself. The existing local runner shares coordination data, so use a trusted image and command.
@@ -2052,8 +2058,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8b798f91c5303a046a7d4e10d26cc524bd1af1637727b33c6dfb2a8af7092ea8`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (381 files), `tests/` (379 files)
+- Repository signal fingerprint: `ef0b02321de9be3074496ab94d6ab759a506bb6dc4f4a1d964569b02450ec6bf`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (380 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

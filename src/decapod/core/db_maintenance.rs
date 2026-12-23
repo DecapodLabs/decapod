@@ -2359,6 +2359,15 @@ fn ensure_local_sqlite_maintenance_backend(
             ),
         ));
     }
+    if policy.backend.is_state() {
+        return Err((
+            "STATE_LOCAL_SQLITE_UNSUPPORTED",
+            format!(
+                "capability '{}' cannot open or mutate local SQLite .decapod/data/decapod.db when [repo].backend = \"state\"; operational state resides in the sibling <repo>.decapod sidecar repository",
+                capability.as_str()
+            ),
+        ));
+    }
     Ok(())
 }
 

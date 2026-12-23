@@ -57,10 +57,11 @@ pub enum WitnessKind {
     ReconcileReceipt,
     WorktreeFlowTaint,
     TaskFlowTaint,
+    AuthoringBinding,
 }
 
 impl WitnessKind {
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 9] = [
         Self::AdmissionNonce,
         Self::AdmissionDecision,
         Self::AdmissionDenial,
@@ -69,6 +70,7 @@ impl WitnessKind {
         Self::ReconcileReceipt,
         Self::WorktreeFlowTaint,
         Self::TaskFlowTaint,
+        Self::AuthoringBinding,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -81,6 +83,7 @@ impl WitnessKind {
             Self::ReconcileReceipt => "reconcile_receipt",
             Self::WorktreeFlowTaint => "worktree_flow_taint",
             Self::TaskFlowTaint => "task_flow_taint",
+            Self::AuthoringBinding => "authoring_binding",
         }
     }
 
@@ -94,6 +97,7 @@ impl WitnessKind {
             "reconcile_receipt" => Some(Self::ReconcileReceipt),
             "worktree_flow_taint" => Some(Self::WorktreeFlowTaint),
             "task_flow_taint" => Some(Self::TaskFlowTaint),
+            "authoring_binding" => Some(Self::AuthoringBinding),
             _ => None,
         }
     }
@@ -108,6 +112,7 @@ impl WitnessKind {
             Self::ReconcileReceipt => "action_reconcile_receipt:",
             Self::WorktreeFlowTaint => "action_flow_taint:",
             Self::TaskFlowTaint => "action_task_flow_taint:",
+            Self::AuthoringBinding => "action_authoring_binding:",
         }
     }
 
@@ -198,6 +203,37 @@ impl HostWitnessStore {
         };
         store.ensure_initialized()?;
         Ok(store)
+    }
+
+    /// Open the Plane 4 host-local witness store for `store_root`, enforcing strict
+    /// isolation (never opening `decapod.db`) when `[repo] backend = "state"`.
+    pub fn open_for_store(store_root: &Path) -> Result<Self, DecapodError> {
+        crate::core::state_runtime::open_witness_store_for_store(store_root)
+    }
+
+    /// Atomically remove a Plane 4 host-local witness entry (used for retiring
+    /// host-local worktree custody bindings on release/detach/handoff/done).
+    pub fn delete(&self, kind: WitnessKind, key: &str) -> Result<bool, DecapodError> {
+        let conn = self.connect()?;
+        conn.execute_batch("BEGIN IMMEDIATE")
+            .map_err(DecapodError::StorageError)?;
+        let res = conn
+            .execute(
+                "DELETE FROM action_witnesses WHERE kind = ?1 AND key = ?2",
+                params![kind.as_str(), key],
+            )
+            .map_err(DecapodError::StorageError);
+        match res {
+            Ok(changed) => {
+                conn.execute_batch("COMMIT")
+                    .map_err(DecapodError::StorageError)?;
+                Ok(changed > 0)
+            }
+            Err(err) => {
+                let _ = conn.execute_batch("ROLLBACK");
+                Err(err)
+            }
+        }
     }
 
     pub fn db_path(&self) -> &Path {

@@ -1913,7 +1913,8 @@ pub fn check_phase_entry_gates(
 pub fn collect_unverified_done_todos(
     store_root: &Path,
 ) -> Result<Vec<String>, error::DecapodError> {
-    if crate::core::broker::DbBroker::new(store_root).is_cloud() {
+    let broker = crate::core::broker::DbBroker::new(store_root);
+    if broker.is_cloud() || broker.is_state() {
         return Ok(Vec::new());
     }
     let db_path = crate::core::todo::todo_db_path(store_root);
@@ -1987,7 +1988,8 @@ pub fn collect_unverified_done_todos(
 }
 
 pub fn count_done_todos(store_root: &Path) -> Result<usize, error::DecapodError> {
-    if crate::core::broker::DbBroker::new(store_root).is_cloud() {
+    let broker = crate::core::broker::DbBroker::new(store_root);
+    if broker.is_cloud() || broker.is_state() {
         return Ok(0);
     }
     let db_path = crate::core::todo::todo_db_path(store_root);
