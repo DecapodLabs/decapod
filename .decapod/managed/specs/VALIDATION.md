@@ -1,3 +1,7 @@
+## Local container validation without database backup (#2592, #2641)
+
+Exercise default denial, explicit exclusion, allowed backup and repeated headless requests. Verify that an exact task tip advances only the disposable clone, stale or divergent tips fail, candidate grants stay unaccepted, and the policy view excludes host remotes and unrelated blobs. Full validation still decides publication readiness.
+
 ## Reviewed source inventory after #2663 and #2664
 
 Keep the mandatory documentation build in the source catalog under docs_sync.yml alongside sync-docs. The reviewed 115-file inventory now includes the released workflow and its source_ci_profile.rs mapping plus the 0.198.3 Cargo manifest and lockfile. The shared PATH fix still requires all applicable provider checks and measured artifacts for the exact candidate.
@@ -3277,8 +3281,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3caa8776b8b16340d6785e9cc8a68dff110f28feb9a8e36af9c8a086fd791846`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (380 files), `tests/` (379 files)
+- Repository signal fingerprint: `8b798f91c5303a046a7d4e10d26cc524bd1af1637727b33c6dfb2a8af7092ea8`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (381 files), `tests/` (379 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

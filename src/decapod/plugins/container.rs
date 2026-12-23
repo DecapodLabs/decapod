@@ -1,3 +1,5 @@
+mod policy_view;
+
 use crate::core::bounded_process::{BUILD_TIMEOUT, BoundedCommand, CONTROL_TIMEOUT};
 use crate::core::container_runtime;
 use crate::core::error;
@@ -80,6 +82,9 @@ pub enum ContainerCommand {
         inherit_env: bool,
         #[clap(long, default_value_t = false)]
         local_only: bool,
+        /// Start at the exact local task branch tip, retaining the accepted policy base.
+        #[clap(long, requires_all = ["local_only", "branch", "task_id"])]
+        candidate: Option<String>,
     },
 }
 
@@ -201,6 +206,7 @@ pub fn run_container_cli(store: &Store, cli: ContainerCli) -> Result<(), error::
             keep_worktree,
             inherit_env,
             local_only,
+            candidate,
         } => run_container(
             store,
             &agent,
@@ -222,6 +228,7 @@ pub fn run_container_cli(store: &Store, cli: ContainerCli) -> Result<(), error::
             keep_worktree,
             inherit_env,
             local_only,
+            candidate.as_deref(),
         )?,
     };
 
@@ -279,6 +286,7 @@ pub fn run_container_for_claim(
         keep_worktree,
         true,
         false,
+        None,
     )?;
 
     Ok(summary.value)
@@ -306,10 +314,22 @@ fn run_container(
     keep_worktree: bool,
     inherit_env: bool,
     local_only: bool,
+    candidate: Option<&str>,
 ) -> Result<RunSummary, error::DecapodError> {
     validate_container_publication_options(local_only, push, pr)?;
     let explicit_cgroup_parent = resolve_explicit_cgroup_parent(cgroup_parent)?;
     let repo = resolve_repo_path(repo_override)?;
+    let local_policy = repo.join(".decapod/config.toml").is_file()
+        && !crate::core::cloud_workspace::is_cloud_project(&repo)
+        && crate::cli::DecapodProjectConfig::load(&repo)
+            .is_ok_and(|cfg| cfg.repo.effective_backend().is_local());
+    if candidate.is_some()
+        && (!local_only || branch.is_none() || task_id.is_none() || !local_policy)
+    {
+        return Err(error::DecapodError::ValidationError(
+            "CONTAINER_CANDIDATE_REQUIRES_LOCAL_TASK: use --local-only with an initialized local repository, branch and task".into(),
+        ));
+    }
     let docker = match container_runtime::find_container_runtime() {
         Ok(runtime) => runtime,
         Err(_) => {
@@ -344,12 +364,18 @@ Agent must clear the disable marker through Decapod self-heal before retrying.",
         .unwrap_or_else(|| default_branch_name(agent, task_id));
     let base_branch = resolve_base_branch(&repo, pr_base);
     let workspace = prepare_workspace_clone(&repo, &branch_name, &base_branch, &docker)?;
-    workspace::initialize_workbranch_governance_at(
-        &workspace.path,
-        agent,
-        Some(&workspace.base_branch),
-        Some(&workspace.base_commit),
-    )?;
+    if let Some(oid) = candidate {
+        // Keep the candidate's committed governance intact. A fresh branch
+        // journal would invalidate the exact material being validated.
+        checkout_candidate(&repo, &workspace, oid, task_id)?;
+    } else {
+        workspace::initialize_workbranch_governance_at(
+            &workspace.path,
+            agent,
+            Some(&workspace.base_branch),
+            Some(&workspace.base_commit),
+        )?;
+    }
 
     let mut spec = build_docker_spec(
         &docker,
@@ -367,6 +393,32 @@ Agent must clear the disable marker through Decapod self-heal before retrying.",
         inherit_env,
         local_only,
     )?;
+
+    let _policy_view = if local_policy {
+        let view = policy_view::prepare(&repo, &workspace.base_commit)?;
+        let source = view.path().join(".git");
+        let target = repo.join(".git");
+        for path in [&source, &target] {
+            if path
+                .to_str()
+                .is_none_or(|s| s.contains([':', ',', '\n', '\r']))
+            {
+                return Err(error::DecapodError::PathError(
+                    "invalid policy mount path".into(),
+                ));
+            }
+        }
+        spec.args.splice(
+            1..1,
+            [
+                "-v".into(),
+                format!("{}:{}:ro", source.display(), target.display()),
+            ],
+        );
+        Some(view)
+    } else {
+        None
+    };
 
     spec.args.splice(
         1..1,
@@ -1375,6 +1427,53 @@ fn run_git(repo: &Path, args: &[&str]) -> Result<(), error::DecapodError> {
         args.join(" "),
         String::from_utf8_lossy(&output.stderr).trim()
     )))
+}
+
+fn checkout_candidate(
+    repo: &Path,
+    workspace: &WorkspaceSpec,
+    oid: &str,
+    task_id: Option<&str>,
+) -> Result<(), error::DecapodError> {
+    let invalid = || {
+        error::DecapodError::ValidationError(
+            "CONTAINER_CANDIDATE_MISMATCH: expected the full local task branch tip descending from the accepted base".into(),
+        )
+    };
+    let reference = format!("refs/heads/{}", workspace.branch);
+    let tasks = workspace::extract_task_ids_from_branch(&workspace.branch);
+    if oid.len() != workspace.base_commit.len()
+        || !oid.bytes().all(|byte| byte.is_ascii_hexdigit())
+        || !task_id.is_some_and(|task| tasks.iter().any(|id| id == task))
+    {
+        return Err(invalid());
+    }
+    run_git(repo, &["check-ref-format", &reference])?;
+    // Fetch into the disposable clone, without importing host configuration.
+    // Compare the fetched object itself so a concurrent ref move fails closed.
+    run_git(
+        &workspace.path,
+        &[
+            "fetch",
+            "--no-tags",
+            "--",
+            repo.to_str().ok_or_else(invalid)?,
+            &reference,
+        ],
+    )?;
+    let tip = Command::new("git")
+        .current_dir(&workspace.path)
+        .args(["rev-parse", "--verify", "FETCH_HEAD^{commit}"])
+        .bounded_output(CONTROL_TIMEOUT)?;
+    if !tip.status.success() || String::from_utf8_lossy(&tip.stdout).trim() != oid {
+        return Err(invalid());
+    }
+    run_git(
+        &workspace.path,
+        &["merge-base", "--is-ancestor", &workspace.base_commit, oid],
+    )
+    .map_err(|_| invalid())?;
+    run_git(&workspace.path, &["merge", "--ff-only", "--no-edit", oid])
 }
 
 fn prepare_workspace_clone(
