@@ -1,3 +1,10 @@
+## Observed Failure to Independently Verified Regression Fixture Qualification (#2696)
+
+Qualifies Decapod's existing evaluation, incident-proposal, portable-observation, governed-transition, prompt-safety, and causal-graph machinery to turn observed agent failures into reproducible, independently verified regression fixtures without introducing a new eval service, daemon, prompt CMS, collector, scheduler, or slash-command workflow:
+
+- **Proposal-only bounded scenario fixtures from redacted observations (`src/decapod/plugins/eval.rs::propose_regression_scenario_fixture`, `decapod qa eval propose-fixture`)**: Compiles authorized redacted observations/traces into bounded, content-addressed `decapod.eval-regression-fixture-proposal.v1` proposals (`proposal_only = true`, `auto_applied = false`, `grants_readiness = false`, `requires_governance_admission = true`) carrying bounded inputs, deterministic external-tool mocks, initial state, source/revision/intent/constraints, deterministic checks, partitioned required/optional cases, expected independently observable effects, exact applicable policy/compiler/test hashes, and explicit replay/fidelity limits while rejecting raw transcripts, hidden reasoning, secrets, private source copies, unfrozen holdouts, and weak or self-serving agent assertions.
+- **Explicit replay honesty, case partitioning, advisory model graders, and exact-subject invalidation (`src/decapod/plugins/eval.rs`, `tests/regression_fixture_qualification_2696.rs`)**: Separates `deterministic_offline_replay` (requiring `mocked_deterministic` external state) from `nondeterministic_live_rerun`, `repeated_run`, and `unknown_external_state`; partitions cases into `regression`, `adversarial`, and repair-independent frozen `holdout` sets where required-case failures dominate unchanged aggregate scores; records versioned advisory model grader disagreements, `unknown` verdicts, and judge model/prompt sensitivity without ever minting independent proof or overriding deterministic failures; and enforces failing baseline plus passing candidate bound to exact `(repo, revision, subject_digest)` with fail-closed invalidation whenever input, test, policy, compiler, repo, revision, or subject digest changes.
+
 ## Automated Docs Site Dispatch Step-1 Admission and `v0.200.0` Docs Badge Sync
 
 Keeps the published Decapod documentation portal (`https://decapodlabs.ai/docs/decapod/`) synchronized with `v0.200.0` and prepares the governed two-step transition for automated post-release docs dispatch without weakening `decapod.pr-readiness.v1` or `native-owner` secret boundaries:
@@ -1924,16 +1931,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 832 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (383), `tests/` (375)
-- Core modules: 231 | Workflows: 10 | Integration targets: 256
+- Tracked significant codebase files: 833 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (383), `tests/` (376)
+- Core modules: 231 | Workflows: 10 | Integration targets: 257
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
+- Repository signal fingerprint: `a8d9d0f2f0e61f9f4f96e666e07b6ce08b857a33dcb4395a29f8d31621aca030`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (376 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

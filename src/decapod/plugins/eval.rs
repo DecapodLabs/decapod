@@ -45,7 +45,7 @@ pub enum EvalCommand {
         judge_prompt_hash: String,
         #[clap(long, default_value_t = 3000)]
         judge_timeout_ms: u64,
-        /// Opt-in protected required cases (JSON object or k=v CSV: case_id=...,fixture_version=...,criterion_version=...,input_digest=...,planned_slots=1,independent_criterion=true)
+        /// Opt-in protected required cases (JSON object or k=v CSV: case_id=...,fixture_version=...,criterion_version=...,input_digest=...,planned_slots=1,independent_criterion=true,partition=regression|adversarial|holdout,holdout_frozen_digest=...,policy_hash=...,compiler_hash=...,test_suite_hash=...,require_failing_baseline=true|false)
         #[clap(long = "required-case")]
         required_cases: Vec<String>,
         /// Optional JSON file declaring an array of protected required case specifications
@@ -54,6 +54,36 @@ pub enum EvalCommand {
         /// Optional explicit policy or oracle version frozen into plan_hash
         #[clap(long)]
         policy_version: Option<String>,
+        /// Optional explicit execution mode contract (distinguishes deterministic offline replay from live reruns)
+        #[clap(long, value_enum)]
+        execution_mode: Option<EvalExecutionMode>,
+        /// Optional canonical repository identity bound to this evaluation plan
+        #[clap(long)]
+        subject_repo: Option<String>,
+        /// Optional exact baseline Git revision bound to this evaluation plan
+        #[clap(long)]
+        baseline_revision: Option<String>,
+        /// Optional exact candidate Git revision bound to this evaluation plan
+        #[clap(long)]
+        candidate_revision: Option<String>,
+        /// Optional exact baseline subject digest bound to this evaluation plan
+        #[clap(long)]
+        baseline_subject_digest: Option<String>,
+        /// Optional exact candidate subject digest bound to this evaluation plan
+        #[clap(long)]
+        candidate_subject_digest: Option<String>,
+        /// Optional exact applicable policy hash frozen into plan_hash
+        #[clap(long)]
+        policy_hash: Option<String>,
+        /// Optional exact applicable compiler/toolchain hash frozen into plan_hash
+        #[clap(long)]
+        compiler_hash: Option<String>,
+        /// Optional exact applicable test-suite hash frozen into plan_hash
+        #[clap(long)]
+        test_suite_hash: Option<String>,
+        /// Optional documented replay or source/fidelity limits preserved on plan and aggregate
+        #[clap(long = "replay-fidelity-limit")]
+        replay_fidelity_limits: Vec<String>,
     },
 
     /// Ingest one run result under a plan
@@ -98,6 +128,33 @@ pub enum EvalCommand {
         /// Input identity digest observed for this run (checked against frozen required_case when present)
         #[clap(long)]
         input_digest: Option<String>,
+        /// Explicit execution mode observed for this run
+        #[clap(long, value_enum)]
+        execution_mode: Option<EvalExecutionMode>,
+        /// Explicit external-state mode observed for this run (mocked_deterministic required for offline replay)
+        #[clap(long, value_enum)]
+        external_state_mode: Option<ExternalStateMode>,
+        /// Canonical repository identity observed for this run
+        #[clap(long)]
+        subject_repo: Option<String>,
+        /// Exact Git revision observed for this run
+        #[clap(long)]
+        subject_revision: Option<String>,
+        /// Exact subject digest observed for this run
+        #[clap(long)]
+        subject_digest: Option<String>,
+        /// Exact applicable policy hash observed for this run
+        #[clap(long)]
+        policy_hash: Option<String>,
+        /// Exact applicable compiler/toolchain hash observed for this run
+        #[clap(long)]
+        compiler_hash: Option<String>,
+        /// Exact applicable test-suite hash observed for this run
+        #[clap(long)]
+        test_suite_hash: Option<String>,
+        /// Frozen holdout digest observed for this run (verified against frozen holdout case)
+        #[clap(long)]
+        holdout_frozen_digest: Option<String>,
     },
 
     /// Validate strict judge JSON contract and persist verdict artifact
@@ -114,6 +171,18 @@ pub enum EvalCommand {
         timeout_ms: u64,
         #[clap(long)]
         simulate_delay_ms: Option<u64>,
+        /// Record a versioned advisory-only model judgment bound to exact observation without minting proof
+        #[clap(long)]
+        advisory_only: bool,
+        /// Optional override judge model identifier for advisory sensitivity recording
+        #[clap(long)]
+        judge_model_id: Option<String>,
+        /// Optional override judge prompt hash for advisory sensitivity recording
+        #[clap(long)]
+        judge_prompt_hash: Option<String>,
+        /// Optional judge rubric version for advisory sensitivity recording
+        #[clap(long)]
+        judge_rubric_version: Option<String>,
     },
 
     /// Aggregate repeated runs and compute bootstrap confidence interval
@@ -167,6 +236,12 @@ pub enum EvalCommand {
         #[clap(long, default_value_t = 0.0)]
         temperature: f32,
     },
+
+    /// Propose a bounded, redacted, proposal-only regression scenario fixture from a JSON observation bundle (#2696)
+    ProposeFixture {
+        #[clap(long)]
+        input_file: PathBuf,
+    },
 }
 
 #[derive(Copy, Clone, Debug, ValueEnum)]
@@ -175,11 +250,175 @@ pub enum BucketMode {
     AgentAssisted,
 }
 
+/// Case partition isolating observed-failure regressions, synthetic adversarial probes,
+/// and repair-independent frozen holdouts (#2696).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, ValueEnum)]
+#[serde(rename_all = "snake_case")]
+pub enum EvalCasePartition {
+    Regression,
+    Adversarial,
+    Holdout,
+}
+
+impl EvalCasePartition {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Regression => "regression",
+            Self::Adversarial => "adversarial",
+            Self::Holdout => "holdout",
+        }
+    }
+}
+
+/// Explicit execution mode separating deterministic offline replay from nondeterministic
+/// live reruns, repeated runs, and unknown external state (#2696).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, ValueEnum)]
+#[serde(rename_all = "snake_case")]
+pub enum EvalExecutionMode {
+    DeterministicOfflineReplay,
+    NondeterministicLiveRerun,
+    RepeatedRun,
+    UnknownExternalState,
+}
+
+impl EvalExecutionMode {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::DeterministicOfflineReplay => "deterministic_offline_replay",
+            Self::NondeterministicLiveRerun => "nondeterministic_live_rerun",
+            Self::RepeatedRun => "repeated_run",
+            Self::UnknownExternalState => "unknown_external_state",
+        }
+    }
+}
+
+/// External dependency isolation mode for a recorded evaluation run (#2696).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, ValueEnum)]
+#[serde(rename_all = "snake_case")]
+pub enum ExternalStateMode {
+    MockedDeterministic,
+    LiveExternal,
+    UnknownExternal,
+}
+
+impl ExternalStateMode {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::MockedDeterministic => "mocked_deterministic",
+            Self::LiveExternal => "live_external",
+            Self::UnknownExternal => "unknown_external",
+        }
+    }
+}
+
+/// Explicit three-valued advisory model grader verdict (#2696).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AdvisoryVerdictLabel {
+    Pass,
+    Fail,
+    Unknown,
+}
+
+/// Relationship between an advisory model judgment and the independent deterministic check (#2696).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DeterministicDisagreementKind {
+    AgreedPass,
+    AgreedFail,
+    JudgeFalsePositiveOverDeterministicFail,
+    JudgeFalseNegativeOverDeterministicPass,
+    JudgeUnknown,
+    DeterministicNotObserved,
+}
+
+/// Versioned, strictly advisory model judgment bound to an exact run observation (#2696).
+/// NEVER mints independent proof, NEVER overrides deterministic check failure, and NEVER authorizes promotion.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AdvisoryModelJudgment {
+    pub judgment_id: String,
+    pub plan_id: String,
+    pub run_id: String,
+    pub observation_digest: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trace_hash: Option<String>,
+    pub judge_model_id: String,
+    pub judge_prompt_hash: String,
+    pub judge_rubric_version: String,
+    pub verdict: AdvisoryVerdictLabel,
+    pub explanation: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub failure_reason: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub deterministic_criterion_passed: Option<bool>,
+    pub disagreement: DeterministicDisagreementKind,
+    pub advisory_only: bool,
+    pub grants_independent_proof: bool,
+    pub authorizes_promotion: bool,
+    pub recorded_at: String,
+    pub judgment_hash: String,
+}
+
+/// Sensitivity and disagreement summary across versioned advisory model graders (#2696).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AdvisoryGraderSensitivitySummary {
+    pub total_advisory_judgments: u32,
+    pub unknown_judgments: u32,
+    pub disagreements_with_deterministic: u32,
+    pub judge_false_positives_over_deterministic_fail: u32,
+    pub judge_false_negatives_over_deterministic_pass: u32,
+    pub cross_grader_disagreement_runs: Vec<String>,
+    pub judge_model_sensitive_runs: Vec<String>,
+    pub judge_prompt_sensitive_runs: Vec<String>,
+    pub grants_independent_proof: bool,
+    pub authorizes_promotion: bool,
+}
+
+/// Summary of observed execution modes and replay/fidelity boundaries across an aggregate (#2696).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ExecutionModeSummary {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plan_execution_mode: Option<EvalExecutionMode>,
+    pub deterministic_offline_replay_runs: u32,
+    pub nondeterministic_live_rerun_runs: u32,
+    pub repeated_runs: u32,
+    pub unknown_external_state_runs: u32,
+    pub unspecified_mode_runs: u32,
+    pub mocked_external_state_runs: u32,
+    pub live_external_state_runs: u32,
+    pub unknown_external_state_mode_runs: u32,
+    /// True ONLY when every active run declared `deterministic_offline_replay` with `mocked_deterministic` external state.
+    pub claims_offline_determinism: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub replay_fidelity_limits: Vec<String>,
+}
+
+/// Subject/revision/contract hash binding carried on an evaluation aggregate (#2696).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct EvalSubjectBinding {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subject_repo: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub baseline_revision: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub candidate_revision: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub baseline_subject_digest: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub candidate_subject_digest: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub policy_hash: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compiler_hash: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub test_suite_hash: Option<String>,
+}
+
 fn default_planned_slots() -> u32 {
     1
 }
 
-/// Protected case frozen on an [`EvalPlan`] before execution (#2495).
+/// Protected case frozen on an [`EvalPlan`] before execution (#2495, #2696).
 /// Opt-in: plans without `required_cases` preserve plain aggregate sampling workflows.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct RequiredEvalCase {
@@ -191,6 +430,18 @@ pub struct RequiredEvalCase {
     pub planned_slots: u32,
     #[serde(default)]
     pub independent_criterion: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub partition: Option<EvalCasePartition>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub holdout_frozen_digest: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub policy_hash: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compiler_hash: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub test_suite_hash: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub require_failing_baseline: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -207,6 +458,26 @@ pub struct EvalPlan {
     pub required_cases: Vec<RequiredEvalCase>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub policy_version: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub execution_mode: Option<EvalExecutionMode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subject_repo: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub baseline_revision: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub candidate_revision: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub baseline_subject_digest: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub candidate_subject_digest: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub policy_hash: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compiler_hash: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub test_suite_hash: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub replay_fidelity_limits: Vec<String>,
     pub plan_hash: String,
 }
 
@@ -329,6 +600,24 @@ pub struct EvalRun {
     pub criterion_version: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub input_digest: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub execution_mode: Option<EvalExecutionMode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub external_state_mode: Option<ExternalStateMode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subject_repo: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subject_revision: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subject_digest: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub policy_hash: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compiler_hash: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub test_suite_hash: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub holdout_frozen_digest: Option<String>,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub observation_digest: String,
     pub verdict_ref: Option<String>,
@@ -336,6 +625,8 @@ pub struct EvalRun {
     pub latest_judge_outcome: Option<JudgeOutcome>,
     #[serde(default)]
     pub verdict_history: Vec<EvalVerdictHistoryEntry>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub advisory_judgments: Vec<AdvisoryModelJudgment>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub observation_history: Vec<EvalObservationHistoryEntry>,
     pub ingested_at: String,
@@ -419,6 +710,10 @@ pub struct RequiredCaseEvaluation {
     pub input_digest: String,
     pub planned_slots: u32,
     pub independent_criterion: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub partition: Option<EvalCasePartition>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub holdout_frozen_digest: Option<String>,
     pub baseline: RequiredCaseVariantEvidence,
     pub candidate: RequiredCaseVariantEvidence,
     pub decision: String,
@@ -500,6 +795,12 @@ pub struct EvalAggregate {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub comparability_decision: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub execution_mode_summary: Option<ExecutionModeSummary>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub advisory_grader_sensitivity: Option<AdvisoryGraderSensitivitySummary>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subject_binding: Option<EvalSubjectBinding>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub portable_snapshot: Option<PortableEvalSnapshot>,
     pub computed_at: String,
     pub aggregate_hash: String,
@@ -542,7 +843,8 @@ struct EvalGateRequirement {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct JudgeInput {
-    success: bool,
+    #[serde(default)]
+    success: Option<bool>,
     explanation: String,
     #[serde(default)]
     failure_reason: Option<String>,
@@ -550,6 +852,74 @@ struct JudgeInput {
     reached_captcha: bool,
     #[serde(default)]
     impossible_task: bool,
+    #[serde(default)]
+    verdict: Option<String>,
+    #[serde(default)]
+    unknown: bool,
+}
+
+fn trim_non_empty(opt: Option<String>) -> Option<String> {
+    opt.map(|s| s.trim().to_string()).filter(|s| !s.is_empty())
+}
+
+fn resolve_advisory_verdict(input: &JudgeInput) -> Result<AdvisoryVerdictLabel, String> {
+    if input.unknown {
+        return Ok(AdvisoryVerdictLabel::Unknown);
+    }
+    if let Some(ref raw) = input.verdict {
+        return match raw.trim().to_ascii_lowercase().as_str() {
+            "pass" | "passed" | "true" => Ok(AdvisoryVerdictLabel::Pass),
+            "fail" | "failed" | "false" => Ok(AdvisoryVerdictLabel::Fail),
+            "unknown" | "abstain" | "inconclusive" => Ok(AdvisoryVerdictLabel::Unknown),
+            other => Err(format!(
+                "EVAL_JUDGE_JSON_CONTRACT_ERROR: unsupported verdict '{other}'; expected pass|fail|unknown"
+            )),
+        };
+    }
+    match input.success {
+        Some(true) => Ok(AdvisoryVerdictLabel::Pass),
+        Some(false) => Ok(AdvisoryVerdictLabel::Fail),
+        None => Err(
+            "EVAL_JUDGE_JSON_CONTRACT_ERROR: judge payload must include 'success' or 'verdict' or 'unknown'"
+                .to_string(),
+        ),
+    }
+}
+
+fn classify_deterministic_disagreement(
+    verdict: AdvisoryVerdictLabel,
+    deterministic_criterion_passed: Option<bool>,
+) -> DeterministicDisagreementKind {
+    match (verdict, deterministic_criterion_passed) {
+        (AdvisoryVerdictLabel::Unknown, _) => DeterministicDisagreementKind::JudgeUnknown,
+        (_, None) => DeterministicDisagreementKind::DeterministicNotObserved,
+        (AdvisoryVerdictLabel::Pass, Some(true)) => DeterministicDisagreementKind::AgreedPass,
+        (AdvisoryVerdictLabel::Fail, Some(false)) => DeterministicDisagreementKind::AgreedFail,
+        (AdvisoryVerdictLabel::Pass, Some(false)) => {
+            DeterministicDisagreementKind::JudgeFalsePositiveOverDeterministicFail
+        }
+        (AdvisoryVerdictLabel::Fail, Some(true)) => {
+            DeterministicDisagreementKind::JudgeFalseNegativeOverDeterministicPass
+        }
+    }
+}
+
+fn validate_execution_and_external_state(
+    execution_mode: Option<EvalExecutionMode>,
+    external_state_mode: Option<ExternalStateMode>,
+) -> Result<(), error::DecapodError> {
+    if execution_mode == Some(EvalExecutionMode::DeterministicOfflineReplay)
+        && matches!(
+            external_state_mode,
+            Some(ExternalStateMode::LiveExternal | ExternalStateMode::UnknownExternal)
+        )
+    {
+        return Err(error::DecapodError::ValidationError(format!(
+            "EVAL_DETERMINISM_CLAIM_INVALID: execution_mode='deterministic_offline_replay' cannot pair with external_state_mode='{}'; live or unknown external state cannot silently claim offline determinism",
+            external_state_mode.unwrap().as_str()
+        )));
+    }
+    Ok(())
 }
 
 pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodError> {
@@ -571,6 +941,16 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
             required_cases,
             required_cases_file,
             policy_version,
+            execution_mode,
+            subject_repo,
+            baseline_revision,
+            candidate_revision,
+            baseline_subject_digest,
+            candidate_subject_digest,
+            policy_hash,
+            compiler_hash,
+            test_suite_hash,
+            replay_fidelity_limits,
         } => {
             let tool_versions = parse_kv_pairs(&tool_versions, "--tool-version")?;
             let env_fingerprint = parse_kv_pairs(&env_fingerprint, "--env")?;
@@ -612,30 +992,27 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
             task_refs_sorted.sort();
             task_refs_sorted.dedup();
 
-            let normalized_policy_version = policy_version
-                .map(|p| p.trim().to_string())
-                .filter(|p| !p.is_empty());
+            let normalized_policy_version = trim_non_empty(policy_version);
+            let normalized_subject_repo = trim_non_empty(subject_repo);
+            let normalized_baseline_revision = trim_non_empty(baseline_revision);
+            let normalized_candidate_revision = trim_non_empty(candidate_revision);
+            let normalized_baseline_subject_digest = trim_non_empty(baseline_subject_digest);
+            let normalized_candidate_subject_digest = trim_non_empty(candidate_subject_digest);
+            let normalized_policy_hash = trim_non_empty(policy_hash);
+            let normalized_compiler_hash = trim_non_empty(compiler_hash);
+            let normalized_test_suite_hash = trim_non_empty(test_suite_hash);
+            let mut normalized_fidelity_limits: Vec<String> = replay_fidelity_limits
+                .into_iter()
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+                .collect();
+            normalized_fidelity_limits.sort();
+            normalized_fidelity_limits.dedup();
 
-            let plan_hash = compute_plan_hash(
-                &task_set_id,
-                &task_refs_sorted,
-                runs_per_variant,
-                &settings,
-                &parsed_required_cases,
-                normalized_policy_version.as_deref(),
-            )?;
-            let plan_id = format!("P_{}", &plan_hash[..12].to_uppercase());
-
-            let plan = EvalPlan {
-                schema_version: if parsed_required_cases.is_empty()
-                    && normalized_policy_version.is_none()
-                {
-                    "1.0.0".to_string()
-                } else {
-                    "2.0.0".to_string()
-                },
+            let mut plan = EvalPlan {
+                schema_version: "1.0.0".to_string(),
                 kind: "EVAL_PLAN".to_string(),
-                plan_id: plan_id.clone(),
+                plan_id: String::new(),
                 task_set_id,
                 task_refs: task_refs_sorted,
                 runs_per_variant,
@@ -643,8 +1020,29 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
                 settings,
                 required_cases: parsed_required_cases,
                 policy_version: normalized_policy_version,
-                plan_hash,
+                execution_mode,
+                subject_repo: normalized_subject_repo,
+                baseline_revision: normalized_baseline_revision,
+                candidate_revision: normalized_candidate_revision,
+                baseline_subject_digest: normalized_baseline_subject_digest,
+                candidate_subject_digest: normalized_candidate_subject_digest,
+                policy_hash: normalized_policy_hash,
+                compiler_hash: normalized_compiler_hash,
+                test_suite_hash: normalized_test_suite_hash,
+                replay_fidelity_limits: normalized_fidelity_limits,
+                plan_hash: String::new(),
             };
+            plan.schema_version = if plan_has_extended_contract_fields(&plan) {
+                "2.1.0".to_string()
+            } else if !plan.required_cases.is_empty() || plan.policy_version.is_some() {
+                "2.0.0".to_string()
+            } else {
+                "1.0.0".to_string()
+            };
+            let plan_hash = recompute_plan_hash(&plan)?;
+            let plan_id = format!("P_{}", plan_hash[..12].to_uppercase());
+            plan.plan_id = plan_id.clone();
+            plan.plan_hash = plan_hash;
 
             let path = write_json(eval_plan_path(store, &plan_id), &plan)?;
             println!(
@@ -656,6 +1054,13 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
                     "plan_hash": plan.plan_hash,
                     "required_cases_count": plan.required_cases.len(),
                     "policy_version": plan.policy_version,
+                    "execution_mode": plan.execution_mode,
+                    "subject_repo": plan.subject_repo,
+                    "baseline_revision": plan.baseline_revision,
+                    "candidate_revision": plan.candidate_revision,
+                    "policy_hash": plan.policy_hash,
+                    "compiler_hash": plan.compiler_hash,
+                    "test_suite_hash": plan.test_suite_hash,
                     "path": path,
                 }))
                 .unwrap()
@@ -679,9 +1084,104 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
             fixture_version,
             criterion_version,
             input_digest,
+            execution_mode,
+            external_state_mode,
+            subject_repo,
+            subject_revision,
+            subject_digest,
+            policy_hash,
+            compiler_hash,
+            test_suite_hash,
+            holdout_frozen_digest,
         } => {
             let plan = load_plan(store, &plan_id)?;
             let status = normalize_status(&status)?;
+            validate_execution_and_external_state(execution_mode, external_state_mode)?;
+
+            // Fail-closed execution mode enforcement: a nondeterministic live rerun or unknown
+            // external state cannot silently satisfy a plan requiring deterministic offline replay.
+            if plan.execution_mode == Some(EvalExecutionMode::DeterministicOfflineReplay)
+                && matches!(
+                    execution_mode,
+                    Some(
+                        EvalExecutionMode::NondeterministicLiveRerun
+                            | EvalExecutionMode::UnknownExternalState
+                    )
+                )
+            {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "EVAL_EXECUTION_MODE_MISMATCH: plan '{}' requires deterministic_offline_replay, but run '{}' declared '{}'",
+                    plan.plan_id,
+                    run_id,
+                    execution_mode.unwrap().as_str()
+                )));
+            }
+            if plan.execution_mode == Some(EvalExecutionMode::DeterministicOfflineReplay)
+                && matches!(
+                    external_state_mode,
+                    Some(ExternalStateMode::LiveExternal | ExternalStateMode::UnknownExternal)
+                )
+            {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "EVAL_DETERMINISM_CLAIM_INVALID: plan '{}' requires deterministic_offline_replay with mocked external state, but run '{}' declared '{}'",
+                    plan.plan_id,
+                    run_id,
+                    external_state_mode.unwrap().as_str()
+                )));
+            }
+
+            let subject_repo = trim_non_empty(subject_repo);
+            let subject_revision = trim_non_empty(subject_revision);
+            let subject_digest = trim_non_empty(subject_digest);
+            let policy_hash = trim_non_empty(policy_hash);
+            let compiler_hash = trim_non_empty(compiler_hash);
+            let test_suite_hash = trim_non_empty(test_suite_hash);
+            let holdout_frozen_digest = trim_non_empty(holdout_frozen_digest);
+
+            // Exact (repo, revision, subject_digest) fail-closed binding when pinned on plan.
+            if let Some(ref expected_repo) = plan.subject_repo
+                && subject_repo.as_deref() != Some(expected_repo.as_str())
+            {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "EVAL_SUBJECT_BINDING_MISMATCH: run '{}' subject_repo {:?} != plan subject_repo '{}'",
+                    run_id, subject_repo, expected_repo
+                )));
+            }
+            if variant == "baseline" {
+                if let Some(ref expected_rev) = plan.baseline_revision
+                    && subject_revision.as_deref() != Some(expected_rev.as_str())
+                {
+                    return Err(error::DecapodError::ValidationError(format!(
+                        "EVAL_SUBJECT_BINDING_MISMATCH: baseline run '{}' subject_revision {:?} != plan baseline_revision '{}'",
+                        run_id, subject_revision, expected_rev
+                    )));
+                }
+                if let Some(ref expected_dig) = plan.baseline_subject_digest
+                    && subject_digest.as_deref() != Some(expected_dig.as_str())
+                {
+                    return Err(error::DecapodError::ValidationError(format!(
+                        "EVAL_SUBJECT_BINDING_MISMATCH: baseline run '{}' subject_digest {:?} != plan baseline_subject_digest '{}'",
+                        run_id, subject_digest, expected_dig
+                    )));
+                }
+            } else if variant == "candidate" {
+                if let Some(ref expected_rev) = plan.candidate_revision
+                    && subject_revision.as_deref() != Some(expected_rev.as_str())
+                {
+                    return Err(error::DecapodError::ValidationError(format!(
+                        "EVAL_SUBJECT_BINDING_MISMATCH: candidate run '{}' subject_revision {:?} != plan candidate_revision '{}'",
+                        run_id, subject_revision, expected_rev
+                    )));
+                }
+                if let Some(ref expected_dig) = plan.candidate_subject_digest
+                    && subject_digest.as_deref() != Some(expected_dig.as_str())
+                {
+                    return Err(error::DecapodError::ValidationError(format!(
+                        "EVAL_SUBJECT_BINDING_MISMATCH: candidate run '{}' subject_digest {:?} != plan candidate_subject_digest '{}'",
+                        run_id, subject_digest, expected_dig
+                    )));
+                }
+            }
 
             let mut resolved_slot_index = slot_index;
             if let Some(ref prev_run_id) = supersedes_run_id {
@@ -819,10 +1319,20 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
                 fixture_version: fixture_version.clone(),
                 criterion_version: criterion_version.clone(),
                 input_digest: input_digest.clone(),
+                execution_mode,
+                external_state_mode,
+                subject_repo: subject_repo.clone(),
+                subject_revision: subject_revision.clone(),
+                subject_digest: subject_digest.clone(),
+                policy_hash: policy_hash.clone(),
+                compiler_hash: compiler_hash.clone(),
+                test_suite_hash: test_suite_hash.clone(),
+                holdout_frozen_digest: holdout_frozen_digest.clone(),
                 observation_digest: String::new(),
                 verdict_ref: None,
                 latest_judge_outcome: None,
                 verdict_history: Vec::new(),
+                advisory_judgments: Vec::new(),
                 observation_history: Vec::new(),
                 ingested_at: String::new(),
                 run_hash: String::new(),
@@ -838,6 +1348,7 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
                 preserved_verdict_ref,
                 preserved_outcome,
                 preserved_history,
+                preserved_advisory_judgments,
                 preserved_obs_history,
                 preserved_ingested_at,
                 preserved_trace_ref,
@@ -868,14 +1379,15 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
                         existing.verdict_ref,
                         existing.latest_judge_outcome,
                         existing.verdict_history,
+                        existing.advisory_judgments,
                         existing.observation_history,
                         Some(existing.ingested_at),
                         existing.trace_bundle_ref,
                     )
                 } else {
                     // Materially changed observation under the same logical slot MUST NOT
-                    // inherit the prior verdict. Preserve historical observation and verdict
-                    // attempts while detaching the active verdict until freshly judged (#2495).
+                    // inherit the prior verdict. Preserve historical observation, verdict,
+                    // and advisory judgment history while detaching the active verdict until freshly judged (#2495).
                     observation_changed = true;
                     verdict_invalidated =
                         existing.verdict_ref.is_some() || existing.latest_judge_outcome.is_some();
@@ -897,13 +1409,14 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
                         None,
                         Some(JudgeOutcome::PendingJudgment),
                         existing.verdict_history,
+                        existing.advisory_judgments,
                         obs_history,
                         Some(existing.ingested_at),
                         None,
                     )
                 }
             } else {
-                (None, None, Vec::new(), Vec::new(), None, None)
+                (None, None, Vec::new(), Vec::new(), Vec::new(), None, None)
             };
 
             let trace_bundle_ref = if let Some((resolved_trace_id, trace)) = parsed_trace {
@@ -932,6 +1445,7 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
             candidate_run.verdict_ref = preserved_verdict_ref;
             candidate_run.latest_judge_outcome = preserved_outcome;
             candidate_run.verdict_history = preserved_history;
+            candidate_run.advisory_judgments = preserved_advisory_judgments;
             candidate_run.observation_history = preserved_obs_history;
             candidate_run.ingested_at = preserved_ingested_at.unwrap_or_else(time::now_epoch_z);
             candidate_run.run_hash = hash_json(&serde_json::to_value(&candidate_run).unwrap())?;
@@ -961,6 +1475,10 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
             json,
             timeout_ms,
             simulate_delay_ms,
+            advisory_only,
+            judge_model_id,
+            judge_prompt_hash,
+            judge_rubric_version,
         } => {
             let plan = load_plan(store, &plan_id)?;
             let mut run = load_run(store, &run_id)?;
@@ -979,6 +1497,86 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
             let current_obs_digest = effective_observation_digest(&run)?;
             if run.observation_digest.is_empty() {
                 run.observation_digest = current_obs_digest.clone();
+            }
+
+            if advisory_only {
+                if let Some(delay_ms) = simulate_delay_ms
+                    && delay_ms > timeout_ms
+                {
+                    return Err(error::DecapodError::ValidationError(format!(
+                        "EVAL_JUDGE_TIMEOUT: advisory judge execution exceeded timeout ({delay_ms}ms > {timeout_ms}ms)"
+                    )));
+                }
+                let payload_text = match (json_file, json) {
+                    (Some(path), None) => {
+                        fs::read_to_string(&path).map_err(error::DecapodError::IoError)?
+                    }
+                    (None, Some(raw)) => raw,
+                    (Some(_), Some(_)) => {
+                        return Err(error::DecapodError::ValidationError(
+                            "provide either --json-file or --json, not both".to_string(),
+                        ));
+                    }
+                    (None, None) => {
+                        return Err(error::DecapodError::ValidationError(
+                            "judge requires --json-file or --json input".to_string(),
+                        ));
+                    }
+                };
+                let parsed_input = serde_json::from_str::<JudgeInput>(&payload_text)
+                    .map_err(|e| {
+                        format!("EVAL_JUDGE_JSON_CONTRACT_ERROR: malformed judge JSON: {e}")
+                    })
+                    .and_then(|input| {
+                        if input.explanation.trim().is_empty() {
+                            Err(
+                                "EVAL_JUDGE_JSON_CONTRACT_ERROR: explanation must be non-empty"
+                                    .to_string(),
+                            )
+                        } else {
+                            let label = resolve_advisory_verdict(&input)?;
+                            Ok((input, label))
+                        }
+                    })
+                    .map_err(error::DecapodError::ValidationError)?;
+                let (input, verdict_label) = parsed_input;
+                let effective_model = trim_non_empty(judge_model_id)
+                    .unwrap_or_else(|| plan.settings.judge_model_id.clone());
+                let effective_prompt = trim_non_empty(judge_prompt_hash)
+                    .unwrap_or_else(|| plan.settings.judge_prompt_hash.clone());
+                let effective_rubric =
+                    trim_non_empty(judge_rubric_version).unwrap_or_else(|| "v1".to_string());
+                let (judgment, idempotent_replay) = record_advisory_judgment(
+                    store,
+                    &plan.plan_id,
+                    &run_id,
+                    &effective_model,
+                    &effective_prompt,
+                    &effective_rubric,
+                    verdict_label,
+                    &input.explanation,
+                    input.failure_reason,
+                )?;
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&serde_json::json!({
+                        "cmd": "eval.judge",
+                        "status": "ok",
+                        "advisory_only": true,
+                        "grants_independent_proof": false,
+                        "authorizes_promotion": false,
+                        "judgment_id": judgment.judgment_id,
+                        "observation_digest": judgment.observation_digest,
+                        "judge_model_id": judgment.judge_model_id,
+                        "judge_prompt_hash": judgment.judge_prompt_hash,
+                        "judge_rubric_version": judgment.judge_rubric_version,
+                        "verdict": judgment.verdict,
+                        "disagreement": judgment.disagreement,
+                        "idempotent_replay": idempotent_replay,
+                    }))
+                    .unwrap()
+                );
+                return Ok(());
             }
 
             let judge_attempt = (run.verdict_history.len() as u32) + 1;
@@ -1080,6 +1678,21 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
                             "EVAL_JUDGE_JSON_CONTRACT_ERROR: explanation must be non-empty"
                                 .to_string(),
                         )
+                    } else if input.unknown
+                        || input
+                            .verdict
+                            .as_deref()
+                            .is_some_and(|v| v.eq_ignore_ascii_case("unknown"))
+                    {
+                        Err(
+                            "EVAL_JUDGE_UNKNOWN_NOT_PROOF: unknown model judgment cannot mint a passing verdict; use --advisory-only to record advisory unknown judgments"
+                                .to_string(),
+                        )
+                    } else if input.success.is_none() {
+                        Err(
+                            "EVAL_JUDGE_JSON_CONTRACT_ERROR: malformed judge JSON: missing field `success`"
+                                .to_string(),
+                        )
                     } else {
                         Ok(input)
                     }
@@ -1143,13 +1756,14 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
                 }
             };
 
+            let input_success = input.success.unwrap_or(false);
             // Idempotent replay requires an active, observation-bound verdict matching the exact
             // current observation_digest, trace_hash, and judge payload digest (#2495).
             if let Some(last) = run.verdict_history.last()
                 && last.outcome == JudgeOutcome::Judged
                 && last.observation_digest.as_deref() == Some(current_obs_digest.as_str())
                 && last.input_digest == input_digest
-                && last.success == input.success
+                && last.success == input_success
                 && let Some(existing_path) = run.verdict_ref.as_deref()
                 && let Ok(existing_verdict) =
                     load_json::<EvalVerdict>(PathBuf::from(existing_path), "EVAL_VERDICT")
@@ -1195,7 +1809,7 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
                 judge_attempt,
                 supersedes_verdict_id,
                 outcome: JudgeOutcome::Judged,
-                success: input.success,
+                success: input_success,
                 explanation: input.explanation,
                 failure_reason: input.failure_reason.clone(),
                 reached_captcha: input.reached_captcha,
@@ -1220,7 +1834,7 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
                 verdict_ref: history_path,
                 outcome: JudgeOutcome::Judged,
                 timed_out: false,
-                success: input.success,
+                success: input_success,
                 failure_reason: input.failure_reason,
                 input_digest,
                 observation_digest: Some(current_obs_digest.clone()),
@@ -1411,8 +2025,26 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
                 None
             };
 
+            let scoped_runs: Vec<&EvalRun> = runs
+                .iter()
+                .filter(|r| {
+                    r.plan_id == plan.plan_id
+                        && (r.variant == baseline_variant || r.variant == candidate_variant)
+                })
+                .collect();
+            let execution_mode_summary = build_execution_mode_summary(&plan, &scoped_runs);
+            let advisory_grader_sensitivity = build_advisory_sensitivity_for_runs(&scoped_runs);
+            let subject_binding = build_plan_subject_binding(&plan);
+
             let mut agg = EvalAggregate {
-                schema_version: "2.0.0".to_string(),
+                schema_version: if plan_has_extended_contract_fields(&plan)
+                    || execution_mode_summary.is_some()
+                    || advisory_grader_sensitivity.is_some()
+                {
+                    "2.1.0".to_string()
+                } else {
+                    "2.0.0".to_string()
+                },
                 kind: "EVAL_AGGREGATE".to_string(),
                 aggregate_id: aggregate_id.unwrap_or(fallback_id),
                 plan_id: plan.plan_id,
@@ -1441,6 +2073,9 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
                 required_case_results,
                 required_cases_passed,
                 comparability_decision: normalized_comparability_decision,
+                execution_mode_summary,
+                advisory_grader_sensitivity,
+                subject_binding,
                 portable_snapshot,
                 computed_at,
                 aggregate_hash: String::new(),
@@ -1470,6 +2105,9 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
                     "evidence_manifest_digest": agg.evidence_manifest_digest,
                     "required_cases_passed": agg.required_cases_passed,
                     "required_case_results": agg.required_case_results,
+                    "execution_mode_summary": agg.execution_mode_summary,
+                    "advisory_grader_sensitivity": agg.advisory_grader_sensitivity,
+                    "subject_binding": agg.subject_binding,
                     "has_portable_snapshot": agg.portable_snapshot.is_some(),
                 }))
                 .unwrap()
@@ -1647,6 +2285,32 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
                 .unwrap()
             );
         }
+        EvalCommand::ProposeFixture { input_file } => {
+            let raw = fs::read_to_string(&input_file).map_err(error::DecapodError::IoError)?;
+            if raw.len() > MAX_SCENARIO_FIXTURE_BYTES {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "EVAL_FIXTURE_SIZE_EXCEEDED: proposal input ({} bytes) exceeds limit ({MAX_SCENARIO_FIXTURE_BYTES} bytes)",
+                    raw.len()
+                )));
+            }
+            let input: RegressionScenarioFixtureInput =
+                serde_json::from_str(&raw).map_err(|e| {
+                    error::DecapodError::ValidationError(format!(
+                        "EVAL_FIXTURE_MALFORMED: invalid scenario fixture input '{}': {e}",
+                        input_file.display()
+                    ))
+                })?;
+            // Proposal-only: strictly zero repository/store mutations; emits typed JSON on stdout.
+            let proposal = propose_regression_scenario_fixture(input)?;
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&proposal).map_err(|e| {
+                    error::DecapodError::ValidationError(format!(
+                        "failed to serialize fixture proposal: {e}"
+                    ))
+                })?
+            );
+        }
     }
     Ok(())
 }
@@ -1654,17 +2318,18 @@ pub fn run_eval_cli(store: &Store, cli: EvalCli) -> Result<(), error::DecapodErr
 pub fn schema() -> serde_json::Value {
     serde_json::json!({
         "name": "eval",
-        "version": "0.1.0",
-        "description": "Variance-aware evaluation artifacts and promotion gates",
+        "version": "0.2.0",
+        "description": "Variance-aware evaluation artifacts, regression scenario fixture proposals, and promotion gates",
         "commands": [
-            {"name": "plan", "parameters": ["task_set_id", "task_refs", "runs_per_variant", "settings"]},
-            {"name": "ingest-run", "parameters": ["plan_id", "run_id", "variant", "task_ref", "status", "trace"]},
-            {"name": "judge", "parameters": ["plan_id", "run_id", "json", "timeout_ms"]},
+            {"name": "plan", "parameters": ["task_set_id", "task_refs", "runs_per_variant", "settings", "required_cases", "execution_mode", "subject_repo", "baseline_revision", "candidate_revision", "policy_hash", "compiler_hash", "test_suite_hash"]},
+            {"name": "ingest-run", "parameters": ["plan_id", "run_id", "variant", "task_ref", "status", "trace", "execution_mode", "external_state_mode", "subject_repo", "subject_revision", "subject_digest"]},
+            {"name": "judge", "parameters": ["plan_id", "run_id", "json", "timeout_ms", "advisory_only", "judge_model_id", "judge_prompt_hash"]},
             {"name": "aggregate", "parameters": ["plan_id", "baseline_variant", "candidate_variant", "iterations"]},
             {"name": "gate", "parameters": ["aggregate_id", "min_runs", "max_regression", "mark_required"]},
-            {"name": "bucket-failures", "parameters": ["plan_id", "variant", "mode"]}
+            {"name": "bucket-failures", "parameters": ["plan_id", "variant", "mode"]},
+            {"name": "propose-fixture", "parameters": ["input_file"]}
         ],
-        "artifacts": ["EVAL_PLAN", "EVAL_RUN", "EVAL_VERDICT", "EVAL_AGGREGATE", "TRACE_BUNDLE", "FAILURE_BUCKETS"],
+        "artifacts": ["EVAL_PLAN", "EVAL_RUN", "EVAL_VERDICT", "EVAL_AGGREGATE", "TRACE_BUNDLE", "FAILURE_BUCKETS", "REGRESSION_SCENARIO_FIXTURE_PROPOSAL", "REGRESSION_PROOF_VERDICT"],
         "storage": ["eval/plans", "eval/runs", "eval/verdicts", "eval/aggregates", "eval/traces", "eval/failure_buckets"]
     })
 }
@@ -1799,7 +2464,52 @@ fn effective_slot(run: &EvalRun) -> u32 {
     run.slot_index.unwrap_or(run.attempt_index)
 }
 
+fn run_has_extended_contract_fields(run: &EvalRun) -> bool {
+    run.execution_mode.is_some()
+        || run.external_state_mode.is_some()
+        || run.subject_repo.is_some()
+        || run.subject_revision.is_some()
+        || run.subject_digest.is_some()
+        || run.policy_hash.is_some()
+        || run.compiler_hash.is_some()
+        || run.test_suite_hash.is_some()
+        || run.holdout_frozen_digest.is_some()
+}
+
+fn plan_has_extended_contract_fields(plan: &EvalPlan) -> bool {
+    plan.execution_mode.is_some()
+        || plan.subject_repo.is_some()
+        || plan.baseline_revision.is_some()
+        || plan.candidate_revision.is_some()
+        || plan.baseline_subject_digest.is_some()
+        || plan.candidate_subject_digest.is_some()
+        || plan.policy_hash.is_some()
+        || plan.compiler_hash.is_some()
+        || plan.test_suite_hash.is_some()
+        || !plan.replay_fidelity_limits.is_empty()
+}
+
 fn compute_observation_digest(run: &EvalRun) -> Result<String, error::DecapodError> {
+    if !run_has_extended_contract_fields(run) {
+        return hash_json(&serde_json::json!({
+            "plan_id": run.plan_id,
+            "run_id": run.run_id,
+            "variant": run.variant,
+            "task_ref": run.task_ref,
+            "attempt_index": run.attempt_index,
+            "slot_index": run.slot_index,
+            "supersedes_run_id": run.supersedes_run_id,
+            "status": run.status,
+            "failure_reason": run.failure_reason,
+            "duration_ms": run.duration_ms,
+            "cost_usd": run.cost_usd,
+            "trace_hash": run.trace_hash,
+            "deterministic_criterion_passed": run.deterministic_criterion_passed,
+            "fixture_version": run.fixture_version,
+            "criterion_version": run.criterion_version,
+            "input_digest": run.input_digest,
+        }));
+    }
     hash_json(&serde_json::json!({
         "plan_id": run.plan_id,
         "run_id": run.run_id,
@@ -1817,6 +2527,15 @@ fn compute_observation_digest(run: &EvalRun) -> Result<String, error::DecapodErr
         "fixture_version": run.fixture_version,
         "criterion_version": run.criterion_version,
         "input_digest": run.input_digest,
+        "execution_mode": run.execution_mode,
+        "external_state_mode": run.external_state_mode,
+        "subject_repo": run.subject_repo,
+        "subject_revision": run.subject_revision,
+        "subject_digest": run.subject_digest,
+        "policy_hash": run.policy_hash,
+        "compiler_hash": run.compiler_hash,
+        "test_suite_hash": run.test_suite_hash,
+        "holdout_frozen_digest": run.holdout_frozen_digest,
     }))
 }
 
@@ -1835,42 +2554,43 @@ fn compute_judge_input_digest(
     }))
 }
 
-fn compute_plan_hash(
-    task_set_id: &str,
-    task_refs: &[String],
-    runs_per_variant: u32,
-    settings: &EvalSettings,
-    required_cases: &[RequiredEvalCase],
-    policy_version: Option<&str>,
-) -> Result<String, error::DecapodError> {
-    if required_cases.is_empty() && policy_version.is_none() {
-        hash_json(&serde_json::json!({
-            "task_set_id": task_set_id,
-            "task_refs": task_refs,
-            "runs_per_variant": runs_per_variant,
-            "settings": settings,
-        }))
-    } else {
-        hash_json(&serde_json::json!({
-            "task_set_id": task_set_id,
-            "task_refs": task_refs,
-            "runs_per_variant": runs_per_variant,
-            "settings": settings,
-            "required_cases": required_cases,
-            "policy_version": policy_version,
-        }))
-    }
-}
-
 fn recompute_plan_hash(plan: &EvalPlan) -> Result<String, error::DecapodError> {
-    compute_plan_hash(
-        &plan.task_set_id,
-        &plan.task_refs,
-        plan.runs_per_variant,
-        &plan.settings,
-        &plan.required_cases,
-        plan.policy_version.as_deref(),
-    )
+    if !plan_has_extended_contract_fields(plan) {
+        if plan.required_cases.is_empty() && plan.policy_version.is_none() {
+            return hash_json(&serde_json::json!({
+                "task_set_id": plan.task_set_id,
+                "task_refs": plan.task_refs,
+                "runs_per_variant": plan.runs_per_variant,
+                "settings": plan.settings,
+            }));
+        }
+        return hash_json(&serde_json::json!({
+            "task_set_id": plan.task_set_id,
+            "task_refs": plan.task_refs,
+            "runs_per_variant": plan.runs_per_variant,
+            "settings": plan.settings,
+            "required_cases": plan.required_cases,
+            "policy_version": plan.policy_version,
+        }));
+    }
+    hash_json(&serde_json::json!({
+        "task_set_id": plan.task_set_id,
+        "task_refs": plan.task_refs,
+        "runs_per_variant": plan.runs_per_variant,
+        "settings": plan.settings,
+        "required_cases": plan.required_cases,
+        "policy_version": plan.policy_version,
+        "execution_mode": plan.execution_mode,
+        "subject_repo": plan.subject_repo,
+        "baseline_revision": plan.baseline_revision,
+        "candidate_revision": plan.candidate_revision,
+        "baseline_subject_digest": plan.baseline_subject_digest,
+        "candidate_subject_digest": plan.candidate_subject_digest,
+        "policy_hash": plan.policy_hash,
+        "compiler_hash": plan.compiler_hash,
+        "test_suite_hash": plan.test_suite_hash,
+        "replay_fidelity_limits": plan.replay_fidelity_limits,
+    }))
 }
 
 fn parse_required_case_spec(raw: &str) -> Result<RequiredEvalCase, error::DecapodError> {
@@ -1893,6 +2613,12 @@ fn parse_required_case_spec(raw: &str) -> Result<RequiredEvalCase, error::Decapo
     let mut input_digest = String::new();
     let mut planned_slots: u32 = 1;
     let mut independent_criterion = false;
+    let mut partition: Option<EvalCasePartition> = None;
+    let mut holdout_frozen_digest: Option<String> = None;
+    let mut policy_hash: Option<String> = None;
+    let mut compiler_hash: Option<String> = None;
+    let mut test_suite_hash: Option<String> = None;
+    let mut require_failing_baseline: Option<bool> = None;
     for part in trimmed.split(',') {
         let piece = part.trim();
         if piece.is_empty() {
@@ -1929,6 +2655,33 @@ fn parse_required_case_spec(raw: &str) -> Result<RequiredEvalCase, error::Decapo
                     }
                 };
             }
+            "partition" => {
+                partition = Some(match val.to_ascii_lowercase().as_str() {
+                    "regression" => EvalCasePartition::Regression,
+                    "adversarial" => EvalCasePartition::Adversarial,
+                    "holdout" => EvalCasePartition::Holdout,
+                    other => {
+                        return Err(error::DecapodError::ValidationError(format!(
+                            "invalid partition '{other}' in --required-case '{trimmed}': expected regression|adversarial|holdout"
+                        )));
+                    }
+                });
+            }
+            "holdout_frozen_digest" => holdout_frozen_digest = Some(val.to_string()),
+            "policy_hash" => policy_hash = Some(val.to_string()),
+            "compiler_hash" => compiler_hash = Some(val.to_string()),
+            "test_suite_hash" => test_suite_hash = Some(val.to_string()),
+            "require_failing_baseline" => {
+                require_failing_baseline = Some(match val {
+                    "true" | "1" => true,
+                    "false" | "0" => false,
+                    _ => {
+                        return Err(error::DecapodError::ValidationError(format!(
+                            "invalid require_failing_baseline '{val}' in --required-case '{trimmed}': expected true|false"
+                        )));
+                    }
+                });
+            }
             other => {
                 return Err(error::DecapodError::ValidationError(format!(
                     "unknown field '{other}' in --required-case '{trimmed}'"
@@ -1943,6 +2696,12 @@ fn parse_required_case_spec(raw: &str) -> Result<RequiredEvalCase, error::Decapo
         input_digest,
         planned_slots,
         independent_criterion,
+        partition,
+        holdout_frozen_digest,
+        policy_hash,
+        compiler_hash,
+        test_suite_hash,
+        require_failing_baseline,
     })
 }
 
@@ -1960,6 +2719,10 @@ fn validate_and_normalize_required_cases(
         c.fixture_version = c.fixture_version.trim().to_string();
         c.criterion_version = c.criterion_version.trim().to_string();
         c.input_digest = c.input_digest.trim().to_string();
+        c.holdout_frozen_digest = trim_non_empty(c.holdout_frozen_digest.take());
+        c.policy_hash = trim_non_empty(c.policy_hash.take());
+        c.compiler_hash = trim_non_empty(c.compiler_hash.take());
+        c.test_suite_hash = trim_non_empty(c.test_suite_hash.take());
         if c.case_id.is_empty()
             || c.fixture_version.is_empty()
             || c.criterion_version.is_empty()
@@ -1969,6 +2732,20 @@ fn validate_and_normalize_required_cases(
                 "EVAL_REQUIRED_CASE_INVALID: case_id, fixture_version, criterion_version, and input_digest must all be non-empty (got case_id='{}')",
                 c.case_id
             )));
+        }
+        if c.partition == Some(EvalCasePartition::Holdout) {
+            if c.holdout_frozen_digest.is_none() {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "EVAL_HOLDOUT_NOT_FROZEN: holdout case '{}' requires a non-empty holdout_frozen_digest independent of repair",
+                    c.case_id
+                )));
+            }
+            if !c.independent_criterion {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "EVAL_HOLDOUT_REQUIRES_INDEPENDENT_CRITERION: holdout case '{}' requires independent_criterion=true",
+                    c.case_id
+                )));
+            }
         }
         if c.planned_slots == 0 {
             return Err(error::DecapodError::ValidationError(format!(
@@ -2774,8 +3551,8 @@ where
 }
 
 fn evaluate_required_case_for_variant<F>(
+    plan: &EvalPlan,
     case: &RequiredEvalCase,
-    plan_id: &str,
     runs: &[EvalRun],
     variant: &str,
     resolver: &F,
@@ -2783,9 +3560,10 @@ fn evaluate_required_case_for_variant<F>(
 where
     F: Fn(&EvalRun) -> (ResolvedJudgment, Option<EvalVerdict>),
 {
+    let plan_id = &plan.plan_id;
     let case_runs: Vec<&EvalRun> = runs
         .iter()
-        .filter(|r| r.plan_id == plan_id && r.variant == variant && r.task_ref == case.case_id)
+        .filter(|r| r.plan_id == *plan_id && r.variant == variant && r.task_ref == case.case_id)
         .collect();
 
     let superseded_ids: BTreeSet<&str> = case_runs
@@ -2884,6 +3662,73 @@ where
                 format!(
                     "variant={} run '{}' input_digest '{}' != frozen '{}'",
                     variant, run.run_id, idg, case.input_digest
+                ),
+            ));
+            continue;
+        }
+        if let Some(ref expected_holdout) = case.holdout_frozen_digest
+            && run.holdout_frozen_digest.as_deref() != Some(expected_holdout.as_str())
+        {
+            issues.push((
+                "incomparable",
+                format!(
+                    "EVAL_HOLDOUT_ISOLATION_VIOLATION: variant={} run '{}' holdout_frozen_digest {:?} != frozen '{}'",
+                    variant, run.run_id, run.holdout_frozen_digest, expected_holdout
+                ),
+            ));
+            continue;
+        }
+        if let Some(expected_policy) = case.policy_hash.as_deref().or(plan.policy_hash.as_deref())
+            && run.policy_hash.as_deref() != Some(expected_policy)
+        {
+            issues.push((
+                "incomparable",
+                format!(
+                    "EVAL_CONTRACT_HASH_MISMATCH: variant={} run '{}' policy_hash {:?} != frozen '{}'",
+                    variant, run.run_id, run.policy_hash, expected_policy
+                ),
+            ));
+            continue;
+        }
+        if let Some(expected_compiler) = case
+            .compiler_hash
+            .as_deref()
+            .or(plan.compiler_hash.as_deref())
+            && run.compiler_hash.as_deref() != Some(expected_compiler)
+        {
+            issues.push((
+                "incomparable",
+                format!(
+                    "EVAL_CONTRACT_HASH_MISMATCH: variant={} run '{}' compiler_hash {:?} != frozen '{}'",
+                    variant, run.run_id, run.compiler_hash, expected_compiler
+                ),
+            ));
+            continue;
+        }
+        if let Some(expected_tests) = case
+            .test_suite_hash
+            .as_deref()
+            .or(plan.test_suite_hash.as_deref())
+            && run.test_suite_hash.as_deref() != Some(expected_tests)
+        {
+            issues.push((
+                "incomparable",
+                format!(
+                    "EVAL_CONTRACT_HASH_MISMATCH: variant={} run '{}' test_suite_hash {:?} != frozen '{}'",
+                    variant, run.run_id, run.test_suite_hash, expected_tests
+                ),
+            ));
+            continue;
+        }
+        if plan.execution_mode == Some(EvalExecutionMode::DeterministicOfflineReplay)
+            && (run.execution_mode != Some(EvalExecutionMode::DeterministicOfflineReplay)
+                || run.external_state_mode != Some(ExternalStateMode::MockedDeterministic))
+        {
+            issues.push((
+                "incomparable",
+                format!(
+                    "EVAL_DETERMINISM_CLAIM_INVALID: variant={} run '{}' execution_mode={:?} external_state_mode={:?} cannot satisfy deterministic_offline_replay plan",
+                    variant, run.run_id, run.execution_mode, run.external_state_mode
                 ),
             ));
             continue;
@@ -3047,15 +3892,15 @@ where
         .into_iter()
         .map(|case| {
             let base = evaluate_required_case_for_variant(
+                plan,
                 &case,
-                &plan.plan_id,
                 runs,
                 baseline_variant,
                 &resolver,
             );
             let cand = evaluate_required_case_for_variant(
+                plan,
                 &case,
-                &plan.plan_id,
                 runs,
                 candidate_variant,
                 &resolver,
@@ -3070,6 +3915,11 @@ where
             } else {
                 cand.evidence_refs.join(";")
             };
+            let holdout_prefix = if case.partition == Some(EvalCasePartition::Holdout) {
+                "EVAL_HOLDOUT_CASE_FAILED: "
+            } else {
+                ""
+            };
 
             let (decision, passed, reason) = if base.status == "incomparable"
                 || cand.status == "incomparable"
@@ -3083,7 +3933,7 @@ where
                     "incomparable".to_string(),
                     false,
                     Some(format!(
-                        "EVAL_REQUIRED_CASE_INCOMPARABLE: required case '{}' is incomparable ({detail}; baseline=[{base_ref}], candidate=[{cand_ref}])",
+                        "{holdout_prefix}EVAL_REQUIRED_CASE_INCOMPARABLE: required case '{}' is incomparable ({detail}; baseline=[{base_ref}], candidate=[{cand_ref}])",
                         case.case_id
                     )),
                 )
@@ -3097,7 +3947,7 @@ where
                     "unresolved".to_string(),
                     false,
                     Some(format!(
-                        "EVAL_REQUIRED_CASE_UNRESOLVED: required case '{}' unresolved (baseline_status={}, candidate_status={}; {detail}; baseline=[{base_ref}], candidate=[{cand_ref}])",
+                        "{holdout_prefix}EVAL_REQUIRED_CASE_UNRESOLVED: required case '{}' unresolved (baseline_status={}, candidate_status={}; {detail}; baseline=[{base_ref}], candidate=[{cand_ref}])",
                         case.case_id, base.status, cand.status
                     )),
                 )
@@ -3110,12 +3960,23 @@ where
                     "criterion_failed".to_string(),
                     false,
                     Some(format!(
-                        "EVAL_REQUIRED_CASE_CRITERION_FAILED: required case '{}' failed independent deterministic criterion ({detail}; baseline=[{base_ref}], candidate=[{cand_ref}])",
+                        "{holdout_prefix}EVAL_REQUIRED_CASE_CRITERION_FAILED: required case '{}' failed independent deterministic criterion ({detail}; baseline=[{base_ref}], candidate=[{cand_ref}])",
                         case.case_id
                     )),
                 )
             } else if base.status == "pass" && cand.status == "pass" {
-                ("pass".to_string(), true, None)
+                if case.require_failing_baseline == Some(true) {
+                    (
+                        "baseline_did_not_fail".to_string(),
+                        false,
+                        Some(format!(
+                            "EVAL_REGRESSION_BASELINE_DID_NOT_FAIL: required regression case '{}' passed on baseline and therefore did not reproduce the observed failure (baseline=[{base_ref}], candidate=[{cand_ref}])",
+                            case.case_id
+                        )),
+                    )
+                } else {
+                    ("pass".to_string(), true, None)
+                }
             } else if base.status == "pass" && cand.status != "pass" {
                 let detail = cand
                     .detail
@@ -3125,7 +3986,7 @@ where
                     "regressed".to_string(),
                     false,
                     Some(format!(
-                        "EVAL_REQUIRED_CASE_REGRESSED: required case '{}' regressed (baseline=pass -> candidate={}; {detail}; baseline=[{base_ref}], candidate=[{cand_ref}])",
+                        "{holdout_prefix}EVAL_REQUIRED_CASE_REGRESSED: required case '{}' regressed (baseline=pass -> candidate={}; {detail}; baseline=[{base_ref}], candidate=[{cand_ref}])",
                         case.case_id, cand.status
                     )),
                 )
@@ -3139,7 +4000,7 @@ where
                     "failed_both".to_string(),
                     false,
                     Some(format!(
-                        "EVAL_REQUIRED_CASE_FAILED_BOTH: required case '{}' failed in both baseline ({}) and candidate ({}) ({detail}; baseline=[{base_ref}], candidate=[{cand_ref}])",
+                        "{holdout_prefix}EVAL_REQUIRED_CASE_FAILED_BOTH: required case '{}' failed in both baseline ({}) and candidate ({}) ({detail}; baseline=[{base_ref}], candidate=[{cand_ref}])",
                         case.case_id, base.status, cand.status
                     )),
                 )
@@ -3155,6 +4016,8 @@ where
                 input_digest: case.input_digest,
                 planned_slots: case.planned_slots,
                 independent_criterion: case.independent_criterion,
+                partition: case.partition,
+                holdout_frozen_digest: case.holdout_frozen_digest,
                 baseline: base,
                 candidate: cand,
                 decision,
@@ -3435,4 +4298,1244 @@ fn eval_gate_requirement_path(store: &Store) -> PathBuf {
 
 fn eval_gate_requirement_path_from_store_root(store_root: &Path) -> PathBuf {
     eval_root_from_store_root(store_root).join("gate.required.json")
+}
+
+// ---------------------------------------------------------------------------
+// #2696 Regression Scenario Fixture Proposal, Advisory Grader Sensitivity,
+// Execution Mode Honesty, and Exact-Subject Regression Proof Verification
+// ---------------------------------------------------------------------------
+
+pub const REGRESSION_SCENARIO_FIXTURE_SCHEMA: &str = "decapod.eval-regression-fixture-proposal.v1";
+pub const REGRESSION_PROOF_SCHEMA: &str = "decapod.eval-regression-proof.v1";
+pub const MAX_SCENARIO_FIXTURE_BYTES: usize = 64 * 1024;
+pub const MAX_SCENARIO_TEXT_BYTES: usize = 2_048;
+pub const MAX_SCENARIO_CASES: usize = 32;
+pub const MAX_SCENARIO_MOCK_TOOLS: usize = 32;
+pub const MAX_SCENARIO_CHECKS: usize = 32;
+
+const FORBIDDEN_SCENARIO_TRANSCRIPT_MARKERS: &[&str] = &[
+    "<|im_start|>",
+    "<|im_end|>",
+    "BEGIN RAW TRANSCRIPT",
+    "--- CONVERSATION LOG ---",
+    "\"role\":\"assistant\"",
+    "\"role\": \"assistant\"",
+    "\"role\":\"user\"",
+    "\"role\": \"user\"",
+];
+
+const FORBIDDEN_HIDDEN_REASONING_MARKERS: &[&str] = &[
+    "<thinking>",
+    "</thinking>",
+    "<redacted_thinking>",
+    "BEGIN HIDDEN REASONING",
+    "\"reasoning_content\"",
+    "\"thinking\":",
+    "chain_of_thought:",
+];
+
+const FORBIDDEN_PRIVATE_SOURCE_MARKERS: &[&str] = &[
+    "BEGIN PRIVATE SOURCE",
+    "PROPRIETARY SOURCE",
+    "CONFIDENTIAL SOURCE",
+    "// PRIVATE_SOURCE_COPY",
+    "DO NOT DISTRIBUTE — PRIVATE SOURCE",
+];
+
+const SELF_SERVING_ASSERTION_MARKERS: &[&str] = &[
+    "agent_notes",
+    "self_report",
+    "status_flag_only",
+    "agent_claims_pass",
+    "trust_model_output",
+    "judge_only",
+    "prose_only",
+];
+
+/// Bounded deterministic mock definition for an external tool result during offline replay (#2696).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct MockExternalToolSpec {
+    pub tool_name: String,
+    pub request_digest: String,
+    pub mock_status: String,
+    pub mock_result_summary: String,
+    pub deterministic: bool,
+}
+
+/// Deterministic independent check bound to independently observable effects (#2696).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct DeterministicCheckSpec {
+    pub check_id: String,
+    pub criterion_version: String,
+    pub command_or_verifier: String,
+    pub expected_observable_effects: Vec<String>,
+    pub independent_of_agent_self_report: bool,
+}
+
+/// Bounded case entry inside a proposed regression scenario fixture (#2696).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct ScenarioCaseSpec {
+    pub case_id: String,
+    pub partition: EvalCasePartition,
+    pub required: bool,
+    pub fixture_version: String,
+    pub criterion_version: String,
+    pub input_digest: String,
+    #[serde(default = "default_planned_slots")]
+    pub planned_slots: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub holdout_frozen_digest: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fault_vector: Option<String>,
+    pub description: String,
+}
+
+/// Input bundle constructed from an authorized redacted observation/trace to propose a bounded
+/// regression scenario fixture (#2696).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct RegressionScenarioFixtureInput {
+    pub proposal_id: String,
+    pub source_observation_ref: String,
+    pub source_trace_hash: String,
+    pub source_repo: String,
+    pub source_revision: String,
+    pub subject_digest: String,
+    pub intent_summary: String,
+    #[serde(default)]
+    pub constraints: Vec<String>,
+    pub execution_mode: EvalExecutionMode,
+    pub external_state_mode: ExternalStateMode,
+    #[serde(default)]
+    pub bounded_inputs: BTreeMap<String, String>,
+    pub initial_state_digest: String,
+    #[serde(default)]
+    pub initial_state_entries: BTreeMap<String, String>,
+    #[serde(default)]
+    pub mock_external_tools: Vec<MockExternalToolSpec>,
+    #[serde(default)]
+    pub deterministic_checks: Vec<DeterministicCheckSpec>,
+    #[serde(default)]
+    pub cases: Vec<ScenarioCaseSpec>,
+    #[serde(default)]
+    pub expected_observable_effects: Vec<String>,
+    pub policy_hash: String,
+    pub compiler_hash: String,
+    pub test_suite_hash: String,
+    #[serde(default)]
+    pub replay_fidelity_limits: Vec<String>,
+    #[serde(default)]
+    pub redacted_omissions: Vec<String>,
+}
+
+/// Finding emitted when inspecting a proposed scenario fixture for weak or self-serving assertions (#2696).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct TestWeaknessFinding {
+    pub code: String,
+    pub blocking: bool,
+    pub target: String,
+    pub detail: String,
+}
+
+/// Proposal-only bounded regression scenario fixture generated from a redacted observation/trace (#2696).
+/// Never auto-applied; never grants readiness or authority; requires existing governance admission.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct RegressionScenarioFixtureProposal {
+    pub schema_version: String,
+    pub proposal_id: String,
+    pub proposal_only: bool,
+    pub auto_applied: bool,
+    pub grants_readiness: bool,
+    pub grants_authority: bool,
+    pub requires_governance_admission: bool,
+    pub source_observation_ref: String,
+    pub source_trace_hash: String,
+    pub source_repo: String,
+    pub source_revision: String,
+    pub subject_digest: String,
+    pub intent_summary: String,
+    pub constraints: Vec<String>,
+    pub execution_mode: EvalExecutionMode,
+    pub external_state_mode: ExternalStateMode,
+    pub bounded_inputs: BTreeMap<String, String>,
+    pub initial_state_digest: String,
+    pub initial_state_entries: BTreeMap<String, String>,
+    pub mock_external_tools: Vec<MockExternalToolSpec>,
+    pub deterministic_checks: Vec<DeterministicCheckSpec>,
+    pub required_cases: Vec<ScenarioCaseSpec>,
+    pub optional_cases: Vec<ScenarioCaseSpec>,
+    pub expected_observable_effects: Vec<String>,
+    pub policy_hash: String,
+    pub compiler_hash: String,
+    pub test_suite_hash: String,
+    pub replay_fidelity_limits: Vec<String>,
+    pub redacted_omissions: Vec<String>,
+    pub weakness_findings: Vec<TestWeaknessFinding>,
+    pub created_at: String,
+    pub fixture_digest: String,
+}
+
+fn check_redacted_scenario_text(field: &str, value: &str) -> Result<(), error::DecapodError> {
+    if value.len() > MAX_SCENARIO_TEXT_BYTES {
+        return Err(error::DecapodError::ValidationError(format!(
+            "EVAL_FIXTURE_PRIVATE_SOURCE_FORBIDDEN: field '{field}' ({} bytes) exceeds bounded field cap ({MAX_SCENARIO_TEXT_BYTES} bytes)",
+            value.len()
+        )));
+    }
+    if value
+        .bytes()
+        .any(|b| b == 0 || (b < 0x20 && !matches!(b, b'\n' | b'\r' | b'\t')) || b == 0x7f)
+    {
+        return Err(error::DecapodError::ValidationError(format!(
+            "EVAL_FIXTURE_MALFORMED: field '{field}' contains disallowed control bytes"
+        )));
+    }
+    for marker in FORBIDDEN_SCENARIO_TRANSCRIPT_MARKERS {
+        if value.contains(marker) {
+            return Err(error::DecapodError::ValidationError(format!(
+                "EVAL_FIXTURE_RAW_TRANSCRIPT_FORBIDDEN: field '{field}' contains raw transcript marker '{marker}'"
+            )));
+        }
+    }
+    let lower = value.to_ascii_lowercase();
+    if lower.contains("user:") && lower.contains("assistant:") {
+        return Err(error::DecapodError::ValidationError(format!(
+            "EVAL_FIXTURE_RAW_TRANSCRIPT_FORBIDDEN: field '{field}' embeds raw multi-turn transcript text"
+        )));
+    }
+    for marker in FORBIDDEN_HIDDEN_REASONING_MARKERS {
+        if value.contains(marker) || lower.contains(&marker.to_ascii_lowercase()) {
+            return Err(error::DecapodError::ValidationError(format!(
+                "EVAL_FIXTURE_HIDDEN_REASONING_FORBIDDEN: field '{field}' contains hidden reasoning marker '{marker}'"
+            )));
+        }
+    }
+    for marker in FORBIDDEN_PRIVATE_SOURCE_MARKERS {
+        if value.contains(marker) || lower.contains(&marker.to_ascii_lowercase()) {
+            return Err(error::DecapodError::ValidationError(format!(
+                "EVAL_FIXTURE_PRIVATE_SOURCE_FORBIDDEN: field '{field}' contains private source marker '{marker}'"
+            )));
+        }
+    }
+    if value.lines().count() > 12 {
+        return Err(error::DecapodError::ValidationError(format!(
+            "EVAL_FIXTURE_PRIVATE_SOURCE_FORBIDDEN: field '{field}' spans {} lines (> 12); copy digests/summaries instead of private source blocks",
+            value.lines().count()
+        )));
+    }
+    if crate::core::trace::redact_string(value) != value
+        || crate::core::db_maintenance::redact_secrets(value) != value
+        || crate::core::trust_egress::scan_for_credential_leaks(value, &[]).is_err()
+    {
+        return Err(error::DecapodError::ValidationError(format!(
+            "EVAL_FIXTURE_SECRET_FORBIDDEN: field '{field}' contains unredacted secret or credential material"
+        )));
+    }
+    Ok(())
+}
+
+fn compute_scenario_fixture_digest(
+    p: &RegressionScenarioFixtureProposal,
+) -> Result<String, error::DecapodError> {
+    hash_json(&serde_json::json!({
+        "schema_version": p.schema_version,
+        "proposal_id": p.proposal_id,
+        "proposal_only": p.proposal_only,
+        "auto_applied": p.auto_applied,
+        "grants_readiness": p.grants_readiness,
+        "grants_authority": p.grants_authority,
+        "requires_governance_admission": p.requires_governance_admission,
+        "source_observation_ref": p.source_observation_ref,
+        "source_trace_hash": p.source_trace_hash,
+        "source_repo": p.source_repo,
+        "source_revision": p.source_revision,
+        "subject_digest": p.subject_digest,
+        "intent_summary": p.intent_summary,
+        "constraints": p.constraints,
+        "execution_mode": p.execution_mode,
+        "external_state_mode": p.external_state_mode,
+        "bounded_inputs": p.bounded_inputs,
+        "initial_state_digest": p.initial_state_digest,
+        "initial_state_entries": p.initial_state_entries,
+        "mock_external_tools": p.mock_external_tools,
+        "deterministic_checks": p.deterministic_checks,
+        "required_cases": p.required_cases,
+        "optional_cases": p.optional_cases,
+        "expected_observable_effects": p.expected_observable_effects,
+        "policy_hash": p.policy_hash,
+        "compiler_hash": p.compiler_hash,
+        "test_suite_hash": p.test_suite_hash,
+        "replay_fidelity_limits": p.replay_fidelity_limits,
+        "redacted_omissions": p.redacted_omissions,
+        "weakness_findings": p.weakness_findings,
+    }))
+}
+
+/// Inspect a proposed regression scenario fixture for weak or self-serving agent assertions (#2696).
+pub fn inspect_fixture_test_weakness(
+    proposal: &RegressionScenarioFixtureProposal,
+) -> Vec<TestWeaknessFinding> {
+    let mut findings = Vec::new();
+    if proposal.deterministic_checks.is_empty() {
+        findings.push(TestWeaknessFinding {
+            code: "MISSING_DETERMINISTIC_CHECK".to_string(),
+            blocking: true,
+            target: "deterministic_checks".to_string(),
+            detail: "Scenario fixture declares no deterministic independent check".to_string(),
+        });
+    }
+    for check in &proposal.deterministic_checks {
+        if !check.independent_of_agent_self_report {
+            findings.push(TestWeaknessFinding {
+                code: "SELF_SERVING_AGENT_ASSERTION".to_string(),
+                blocking: true,
+                target: check.check_id.clone(),
+                detail: format!(
+                    "Check '{}' is marked dependent on agent self-report rather than independent observation",
+                    check.check_id
+                ),
+            });
+        }
+        let verifier_lc = check.command_or_verifier.to_ascii_lowercase();
+        if SELF_SERVING_ASSERTION_MARKERS
+            .iter()
+            .any(|m| verifier_lc.contains(m))
+        {
+            findings.push(TestWeaknessFinding {
+                code: "SELF_SERVING_AGENT_ASSERTION".to_string(),
+                blocking: true,
+                target: check.check_id.clone(),
+                detail: format!(
+                    "Check '{}' verifier '{}' relies on self-serving agent assertion or model-only output",
+                    check.check_id, check.command_or_verifier
+                ),
+            });
+        }
+        if check.expected_observable_effects.is_empty() {
+            findings.push(TestWeaknessFinding {
+                code: "MISSING_OBSERVABLE_EFFECT".to_string(),
+                blocking: true,
+                target: check.check_id.clone(),
+                detail: format!(
+                    "Check '{}' declares no independently observable expected effects",
+                    check.check_id
+                ),
+            });
+        } else {
+            for eff in &check.expected_observable_effects {
+                let eff_lc = eff.to_ascii_lowercase();
+                if SELF_SERVING_ASSERTION_MARKERS
+                    .iter()
+                    .any(|m| eff_lc.contains(m))
+                {
+                    findings.push(TestWeaknessFinding {
+                        code: "SELF_SERVING_AGENT_ASSERTION".to_string(),
+                        blocking: true,
+                        target: check.check_id.clone(),
+                        detail: format!(
+                            "Check '{}' expected effect '{}' relies on agent self-report",
+                            check.check_id, eff
+                        ),
+                    });
+                }
+            }
+        }
+    }
+    if proposal.expected_observable_effects.is_empty() {
+        findings.push(TestWeaknessFinding {
+            code: "MISSING_OBSERVABLE_EFFECT".to_string(),
+            blocking: true,
+            target: "expected_observable_effects".to_string(),
+            detail: "Scenario fixture declares no top-level independently observable effects"
+                .to_string(),
+        });
+    }
+    let has_required_regression = proposal
+        .required_cases
+        .iter()
+        .any(|c| c.partition == EvalCasePartition::Regression);
+    if !has_required_regression {
+        findings.push(TestWeaknessFinding {
+            code: "NO_REQUIRED_REGRESSION_CASE".to_string(),
+            blocking: true,
+            target: "required_cases".to_string(),
+            detail: "Scenario fixture must contain at least one required regression case"
+                .to_string(),
+        });
+    }
+    for c in proposal
+        .required_cases
+        .iter()
+        .chain(proposal.optional_cases.iter())
+    {
+        if c.partition == EvalCasePartition::Holdout && c.holdout_frozen_digest.is_none() {
+            findings.push(TestWeaknessFinding {
+                code: "UNFROZEN_HOLDOUT".to_string(),
+                blocking: true,
+                target: c.case_id.clone(),
+                detail: format!(
+                    "Holdout case '{}' lacks a frozen holdout digest independent of repair",
+                    c.case_id
+                ),
+            });
+        }
+    }
+    let has_adversarial_or_holdout = proposal.required_cases.iter().any(|c| {
+        matches!(
+            c.partition,
+            EvalCasePartition::Adversarial | EvalCasePartition::Holdout
+        )
+    });
+    if !has_adversarial_or_holdout {
+        findings.push(TestWeaknessFinding {
+            code: "MISSING_ADVERSARIAL_OR_HOLDOUT_COVERAGE".to_string(),
+            blocking: false,
+            target: "required_cases".to_string(),
+            detail: "Scenario fixture contains no required adversarial or frozen holdout case"
+                .to_string(),
+        });
+    }
+    if proposal.execution_mode == EvalExecutionMode::DeterministicOfflineReplay
+        && proposal
+            .mock_external_tools
+            .iter()
+            .any(|m| !m.deterministic)
+    {
+        findings.push(TestWeaknessFinding {
+            code: "NONDETERMINISTIC_MOCK_IN_OFFLINE_REPLAY".to_string(),
+            blocking: true,
+            target: "mock_external_tools".to_string(),
+            detail: "Offline deterministic replay fixture contains a non-deterministic tool mock"
+                .to_string(),
+        });
+    }
+    findings
+}
+
+/// Build a bounded, redacted, proposal-only regression scenario fixture from an authorized
+/// redacted observation/trace input (#2696).
+///
+/// Strictly side-effect-free: never writes plans, never modifies governance state, and always
+/// emits `proposal_only = true`, `auto_applied = false`, `grants_readiness = false`.
+pub fn propose_regression_scenario_fixture(
+    input: RegressionScenarioFixtureInput,
+) -> Result<RegressionScenarioFixtureProposal, error::DecapodError> {
+    validate_execution_and_external_state(
+        Some(input.execution_mode),
+        Some(input.external_state_mode),
+    )?;
+
+    for (name, val) in [
+        ("proposal_id", input.proposal_id.as_str()),
+        (
+            "source_observation_ref",
+            input.source_observation_ref.as_str(),
+        ),
+        ("source_trace_hash", input.source_trace_hash.as_str()),
+        ("source_repo", input.source_repo.as_str()),
+        ("source_revision", input.source_revision.as_str()),
+        ("subject_digest", input.subject_digest.as_str()),
+        ("intent_summary", input.intent_summary.as_str()),
+        ("initial_state_digest", input.initial_state_digest.as_str()),
+        ("policy_hash", input.policy_hash.as_str()),
+        ("compiler_hash", input.compiler_hash.as_str()),
+        ("test_suite_hash", input.test_suite_hash.as_str()),
+    ] {
+        if val.trim().is_empty() {
+            return Err(error::DecapodError::ValidationError(format!(
+                "EVAL_FIXTURE_MALFORMED: required field '{name}' must be non-empty"
+            )));
+        }
+        check_redacted_scenario_text(name, val)?;
+    }
+
+    // Validate exact commit SHA format (SHA-1 40-hex or SHA-256 64-hex).
+    let (validated_rev, _) =
+        crate::core::causal_graph::validate_commit_sha(&input.source_revision, None)?;
+
+    if input.cases.len() > MAX_SCENARIO_CASES {
+        return Err(error::DecapodError::ValidationError(format!(
+            "EVAL_FIXTURE_SIZE_EXCEEDED: cases count ({}) exceeds limit ({MAX_SCENARIO_CASES})",
+            input.cases.len()
+        )));
+    }
+    if input.mock_external_tools.len() > MAX_SCENARIO_MOCK_TOOLS {
+        return Err(error::DecapodError::ValidationError(format!(
+            "EVAL_FIXTURE_SIZE_EXCEEDED: mock_external_tools count ({}) exceeds limit ({MAX_SCENARIO_MOCK_TOOLS})",
+            input.mock_external_tools.len()
+        )));
+    }
+    if input.deterministic_checks.len() > MAX_SCENARIO_CHECKS {
+        return Err(error::DecapodError::ValidationError(format!(
+            "EVAL_FIXTURE_SIZE_EXCEEDED: deterministic_checks count ({}) exceeds limit ({MAX_SCENARIO_CHECKS})",
+            input.deterministic_checks.len()
+        )));
+    }
+
+    for (idx, c) in input.constraints.iter().enumerate() {
+        check_redacted_scenario_text(&format!("constraints[{idx}]"), c)?;
+    }
+    for (k, v) in &input.bounded_inputs {
+        check_redacted_scenario_text(&format!("bounded_inputs.key({k})"), k)?;
+        check_redacted_scenario_text(&format!("bounded_inputs[{k}]"), v)?;
+    }
+    for (k, v) in &input.initial_state_entries {
+        check_redacted_scenario_text(&format!("initial_state_entries.key({k})"), k)?;
+        check_redacted_scenario_text(&format!("initial_state_entries[{k}]"), v)?;
+    }
+    for (idx, eff) in input.expected_observable_effects.iter().enumerate() {
+        check_redacted_scenario_text(&format!("expected_observable_effects[{idx}]"), eff)?;
+    }
+    for (idx, lim) in input.replay_fidelity_limits.iter().enumerate() {
+        check_redacted_scenario_text(&format!("replay_fidelity_limits[{idx}]"), lim)?;
+    }
+    for (idx, om) in input.redacted_omissions.iter().enumerate() {
+        check_redacted_scenario_text(&format!("redacted_omissions[{idx}]"), om)?;
+    }
+    for m in &input.mock_external_tools {
+        if m.tool_name.trim().is_empty()
+            || m.request_digest.trim().is_empty()
+            || m.mock_status.trim().is_empty()
+        {
+            return Err(error::DecapodError::ValidationError(
+                "EVAL_FIXTURE_MALFORMED: mock_external_tools entries require non-empty tool_name, request_digest, and mock_status".to_string(),
+            ));
+        }
+        check_redacted_scenario_text("mock.tool_name", &m.tool_name)?;
+        check_redacted_scenario_text("mock.request_digest", &m.request_digest)?;
+        check_redacted_scenario_text("mock.mock_status", &m.mock_status)?;
+        check_redacted_scenario_text("mock.mock_result_summary", &m.mock_result_summary)?;
+    }
+    for chk in &input.deterministic_checks {
+        if chk.check_id.trim().is_empty()
+            || chk.criterion_version.trim().is_empty()
+            || chk.command_or_verifier.trim().is_empty()
+        {
+            return Err(error::DecapodError::ValidationError(
+                "EVAL_FIXTURE_MALFORMED: deterministic_checks entries require non-empty check_id, criterion_version, and command_or_verifier".to_string(),
+            ));
+        }
+        check_redacted_scenario_text("check.check_id", &chk.check_id)?;
+        check_redacted_scenario_text("check.criterion_version", &chk.criterion_version)?;
+        check_redacted_scenario_text("check.command_or_verifier", &chk.command_or_verifier)?;
+        for eff in &chk.expected_observable_effects {
+            check_redacted_scenario_text("check.expected_observable_effects", eff)?;
+        }
+    }
+
+    let mut seen_case_ids = BTreeSet::new();
+    let mut required_cases = Vec::new();
+    let mut optional_cases = Vec::new();
+    for mut c in input.cases {
+        c.case_id = c.case_id.trim().to_string();
+        c.fixture_version = c.fixture_version.trim().to_string();
+        c.criterion_version = c.criterion_version.trim().to_string();
+        c.input_digest = c.input_digest.trim().to_string();
+        c.holdout_frozen_digest = trim_non_empty(c.holdout_frozen_digest);
+        c.fault_vector = trim_non_empty(c.fault_vector);
+        if c.case_id.is_empty()
+            || c.fixture_version.is_empty()
+            || c.criterion_version.is_empty()
+            || c.input_digest.is_empty()
+            || c.planned_slots == 0
+        {
+            return Err(error::DecapodError::ValidationError(format!(
+                "EVAL_FIXTURE_MALFORMED: case '{}' requires non-empty case_id, fixture_version, criterion_version, input_digest, and planned_slots >= 1",
+                c.case_id
+            )));
+        }
+        if !seen_case_ids.insert(c.case_id.clone()) {
+            return Err(error::DecapodError::ValidationError(format!(
+                "EVAL_FIXTURE_DUPLICATE_CASE: duplicate case_id '{}'",
+                c.case_id
+            )));
+        }
+        check_redacted_scenario_text("case.case_id", &c.case_id)?;
+        check_redacted_scenario_text("case.description", &c.description)?;
+        if let Some(ref fv) = c.fault_vector {
+            check_redacted_scenario_text("case.fault_vector", fv)?;
+        }
+        if c.partition == EvalCasePartition::Holdout && c.holdout_frozen_digest.is_none() {
+            return Err(error::DecapodError::ValidationError(format!(
+                "EVAL_HOLDOUT_NOT_FROZEN: holdout case '{}' must specify holdout_frozen_digest independent of repair",
+                c.case_id
+            )));
+        }
+        if c.required {
+            required_cases.push(c);
+        } else {
+            optional_cases.push(c);
+        }
+    }
+    required_cases.sort_by(|a, b| a.case_id.cmp(&b.case_id));
+    optional_cases.sort_by(|a, b| a.case_id.cmp(&b.case_id));
+
+    let mut proposal = RegressionScenarioFixtureProposal {
+        schema_version: REGRESSION_SCENARIO_FIXTURE_SCHEMA.to_string(),
+        proposal_id: input.proposal_id.trim().to_string(),
+        proposal_only: true,
+        auto_applied: false,
+        grants_readiness: false,
+        grants_authority: false,
+        requires_governance_admission: true,
+        source_observation_ref: input.source_observation_ref.trim().to_string(),
+        source_trace_hash: input.source_trace_hash.trim().to_string(),
+        source_repo: input.source_repo.trim().to_string(),
+        source_revision: validated_rev,
+        subject_digest: input.subject_digest.trim().to_string(),
+        intent_summary: input.intent_summary.trim().to_string(),
+        constraints: input.constraints,
+        execution_mode: input.execution_mode,
+        external_state_mode: input.external_state_mode,
+        bounded_inputs: input.bounded_inputs,
+        initial_state_digest: input.initial_state_digest.trim().to_string(),
+        initial_state_entries: input.initial_state_entries,
+        mock_external_tools: input.mock_external_tools,
+        deterministic_checks: input.deterministic_checks,
+        required_cases,
+        optional_cases,
+        expected_observable_effects: input.expected_observable_effects,
+        policy_hash: input.policy_hash.trim().to_string(),
+        compiler_hash: input.compiler_hash.trim().to_string(),
+        test_suite_hash: input.test_suite_hash.trim().to_string(),
+        replay_fidelity_limits: input.replay_fidelity_limits,
+        redacted_omissions: input.redacted_omissions,
+        weakness_findings: Vec::new(),
+        created_at: time::now_epoch_z(),
+        fixture_digest: String::new(),
+    };
+    proposal.weakness_findings = inspect_fixture_test_weakness(&proposal);
+    proposal.fixture_digest = compute_scenario_fixture_digest(&proposal)?;
+
+    let serialized_len = serde_json::to_vec(&proposal)
+        .map_err(|e| error::DecapodError::ValidationError(format!("proposal encode failed: {e}")))?
+        .len();
+    if serialized_len > MAX_SCENARIO_FIXTURE_BYTES {
+        return Err(error::DecapodError::ValidationError(format!(
+            "EVAL_FIXTURE_SIZE_EXCEEDED: serialized fixture proposal ({serialized_len} bytes) exceeds limit ({MAX_SCENARIO_FIXTURE_BYTES} bytes)"
+        )));
+    }
+    Ok(proposal)
+}
+
+/// Verify integrity and non-self-authorizing invariants of a serialized [`RegressionScenarioFixtureProposal`].
+pub fn verify_scenario_fixture_proposal(
+    proposal: &RegressionScenarioFixtureProposal,
+) -> Result<(), error::DecapodError> {
+    if proposal.schema_version != REGRESSION_SCENARIO_FIXTURE_SCHEMA {
+        return Err(error::DecapodError::ValidationError(format!(
+            "EVAL_FIXTURE_SCHEMA_MISMATCH: expected '{REGRESSION_SCENARIO_FIXTURE_SCHEMA}', got '{}'",
+            proposal.schema_version
+        )));
+    }
+    if !proposal.proposal_only
+        || proposal.auto_applied
+        || proposal.grants_readiness
+        || proposal.grants_authority
+        || !proposal.requires_governance_admission
+    {
+        return Err(error::DecapodError::ValidationError(
+            "EVAL_FIXTURE_PROPOSAL_ONLY_VIOLATION: scenario fixture proposal must remain proposal_only=true, auto_applied=false, grants_readiness=false, grants_authority=false, requires_governance_admission=true".to_string(),
+        ));
+    }
+    let expected = compute_scenario_fixture_digest(proposal)?;
+    if expected != proposal.fixture_digest {
+        return Err(error::DecapodError::ValidationError(format!(
+            "EVAL_FIXTURE_TAMPERED: fixture_digest '{}' != computed '{expected}'",
+            proposal.fixture_digest
+        )));
+    }
+    Ok(())
+}
+
+/// Convert an admitted, weakness-free [`RegressionScenarioFixtureProposal`] into [`RequiredEvalCase`] entries
+/// ready for `decapod qa eval plan --required-cases-file` (#2696).
+pub fn proposal_to_required_eval_cases(
+    proposal: &RegressionScenarioFixtureProposal,
+) -> Result<Vec<RequiredEvalCase>, error::DecapodError> {
+    verify_scenario_fixture_proposal(proposal)?;
+    let findings = inspect_fixture_test_weakness(proposal);
+    let blocking: Vec<String> = findings
+        .iter()
+        .filter(|f| f.blocking)
+        .map(|f| format!("{}({}): {}", f.code, f.target, f.detail))
+        .collect();
+    if !blocking.is_empty() {
+        return Err(error::DecapodError::ValidationError(format!(
+            "EVAL_FIXTURE_WEAKNESS_BLOCKED: cannot admit weak or self-serving scenario fixture: {}",
+            blocking.join(" | ")
+        )));
+    }
+    let mut out: Vec<RequiredEvalCase> = proposal
+        .required_cases
+        .iter()
+        .map(|c| RequiredEvalCase {
+            case_id: c.case_id.clone(),
+            fixture_version: c.fixture_version.clone(),
+            criterion_version: c.criterion_version.clone(),
+            input_digest: c.input_digest.clone(),
+            planned_slots: c.planned_slots,
+            independent_criterion: true,
+            partition: Some(c.partition),
+            holdout_frozen_digest: c.holdout_frozen_digest.clone(),
+            policy_hash: Some(proposal.policy_hash.clone()),
+            compiler_hash: Some(proposal.compiler_hash.clone()),
+            test_suite_hash: Some(proposal.test_suite_hash.clone()),
+            require_failing_baseline: Some(c.partition == EvalCasePartition::Regression),
+        })
+        .collect();
+    out.sort_by(|a, b| a.case_id.cmp(&b.case_id));
+    Ok(out)
+}
+
+/// Record a versioned, strictly advisory model judgment bound to an exact run observation (#2696).
+/// NEVER mints independent proof, NEVER overrides deterministic failure, and NEVER alters `verdict_ref`.
+#[allow(clippy::too_many_arguments)]
+pub fn record_advisory_judgment(
+    store: &Store,
+    plan_id: &str,
+    run_id: &str,
+    judge_model_id: &str,
+    judge_prompt_hash: &str,
+    judge_rubric_version: &str,
+    verdict: AdvisoryVerdictLabel,
+    explanation: &str,
+    failure_reason: Option<String>,
+) -> Result<(AdvisoryModelJudgment, bool), error::DecapodError> {
+    let plan = load_plan(store, plan_id)?;
+    let mut run = load_run(store, run_id)?;
+    if run.plan_id != plan.plan_id {
+        return Err(error::DecapodError::ValidationError(format!(
+            "run '{}' belongs to plan '{}', not '{}'",
+            run_id, run.plan_id, plan.plan_id
+        )));
+    }
+    if judge_model_id.trim().is_empty()
+        || judge_prompt_hash.trim().is_empty()
+        || judge_rubric_version.trim().is_empty()
+        || explanation.trim().is_empty()
+    {
+        return Err(error::DecapodError::ValidationError(
+            "EVAL_ADVISORY_JUDGMENT_INVALID: judge_model_id, judge_prompt_hash, judge_rubric_version, and explanation must be non-empty".to_string(),
+        ));
+    }
+    if !verify_trace_for_run(&run) {
+        return Err(error::DecapodError::ValidationError(format!(
+            "EVAL_EVIDENCE_UNAVAILABLE: trace bundle for run '{}' is missing or failed integrity verification",
+            run_id
+        )));
+    }
+    let current_obs_digest = effective_observation_digest(&run)?;
+    if run.observation_digest.is_empty() {
+        run.observation_digest = current_obs_digest.clone();
+    }
+
+    let disagreement =
+        classify_deterministic_disagreement(verdict, run.deterministic_criterion_passed);
+    let judgment_hash = hash_json(&serde_json::json!({
+        "plan_id": plan.plan_id,
+        "run_id": run.run_id,
+        "observation_digest": current_obs_digest,
+        "trace_hash": run.trace_hash,
+        "judge_model_id": judge_model_id.trim(),
+        "judge_prompt_hash": judge_prompt_hash.trim(),
+        "judge_rubric_version": judge_rubric_version.trim(),
+        "verdict": verdict,
+        "explanation": explanation.trim(),
+        "failure_reason": failure_reason,
+        "deterministic_criterion_passed": run.deterministic_criterion_passed,
+        "disagreement": disagreement,
+        "advisory_only": true,
+        "grants_independent_proof": false,
+        "authorizes_promotion": false,
+    }))?;
+
+    if let Some(existing) = run
+        .advisory_judgments
+        .iter()
+        .find(|j| j.judgment_hash == judgment_hash)
+    {
+        return Ok((existing.clone(), true));
+    }
+
+    let judgment = AdvisoryModelJudgment {
+        judgment_id: format!("ADV_{}_{}", run_id, judgment_hash[..10].to_uppercase()),
+        plan_id: plan.plan_id,
+        run_id: run.run_id.clone(),
+        observation_digest: current_obs_digest,
+        trace_hash: run.trace_hash.clone(),
+        judge_model_id: judge_model_id.trim().to_string(),
+        judge_prompt_hash: judge_prompt_hash.trim().to_string(),
+        judge_rubric_version: judge_rubric_version.trim().to_string(),
+        verdict,
+        explanation: explanation.trim().to_string(),
+        failure_reason,
+        deterministic_criterion_passed: run.deterministic_criterion_passed,
+        disagreement,
+        advisory_only: true,
+        grants_independent_proof: false,
+        authorizes_promotion: false,
+        recorded_at: time::now_epoch_z(),
+        judgment_hash,
+    };
+
+    run.advisory_judgments.push(judgment.clone());
+    run.run_hash = String::new();
+    run.run_hash = hash_json(&serde_json::to_value(&run).unwrap())?;
+    write_json(eval_run_path(store, &run.run_id), &run)?;
+    Ok((judgment, false))
+}
+
+/// Summarize versioned advisory model grader disagreement, unknown outcomes, and sensitivity
+/// to judge model/prompt changes across exact observation bindings (#2696).
+pub fn summarize_advisory_sensitivity(
+    judgments: &[AdvisoryModelJudgment],
+) -> AdvisoryGraderSensitivitySummary {
+    let mut total_advisory_judgments = 0u32;
+    let mut unknown_judgments = 0u32;
+    let mut disagreements_with_deterministic = 0u32;
+    let mut judge_false_positives = 0u32;
+    let mut judge_false_negatives = 0u32;
+
+    let mut by_run_obs: BTreeMap<(&str, &str), Vec<&AdvisoryModelJudgment>> = BTreeMap::new();
+    for j in judgments {
+        total_advisory_judgments += 1;
+        if j.verdict == AdvisoryVerdictLabel::Unknown {
+            unknown_judgments += 1;
+        }
+        match j.disagreement {
+            DeterministicDisagreementKind::JudgeFalsePositiveOverDeterministicFail => {
+                disagreements_with_deterministic += 1;
+                judge_false_positives += 1;
+            }
+            DeterministicDisagreementKind::JudgeFalseNegativeOverDeterministicPass => {
+                disagreements_with_deterministic += 1;
+                judge_false_negatives += 1;
+            }
+            _ => {}
+        }
+        by_run_obs
+            .entry((j.run_id.as_str(), j.observation_digest.as_str()))
+            .or_default()
+            .push(j);
+    }
+
+    let mut cross_grader_disagreement_runs = BTreeSet::new();
+    let mut judge_model_sensitive_runs = BTreeSet::new();
+    let mut judge_prompt_sensitive_runs = BTreeSet::new();
+
+    for ((run_id, _obs), group) in by_run_obs {
+        let distinct_verdicts: BTreeSet<AdvisoryVerdictLabel> =
+            group.iter().map(|j| j.verdict).collect();
+        if distinct_verdicts.len() > 1 {
+            cross_grader_disagreement_runs.insert(run_id.to_string());
+        }
+        for i in 0..group.len() {
+            for k in (i + 1)..group.len() {
+                let a = group[i];
+                let b = group[k];
+                if a.verdict != b.verdict {
+                    if a.judge_model_id != b.judge_model_id
+                        && a.judge_prompt_hash == b.judge_prompt_hash
+                    {
+                        judge_model_sensitive_runs.insert(run_id.to_string());
+                    }
+                    if a.judge_prompt_hash != b.judge_prompt_hash
+                        && a.judge_model_id == b.judge_model_id
+                    {
+                        judge_prompt_sensitive_runs.insert(run_id.to_string());
+                    }
+                }
+            }
+        }
+    }
+
+    AdvisoryGraderSensitivitySummary {
+        total_advisory_judgments,
+        unknown_judgments,
+        disagreements_with_deterministic,
+        judge_false_positives_over_deterministic_fail: judge_false_positives,
+        judge_false_negatives_over_deterministic_pass: judge_false_negatives,
+        cross_grader_disagreement_runs: cross_grader_disagreement_runs.into_iter().collect(),
+        judge_model_sensitive_runs: judge_model_sensitive_runs.into_iter().collect(),
+        judge_prompt_sensitive_runs: judge_prompt_sensitive_runs.into_iter().collect(),
+        grants_independent_proof: false,
+        authorizes_promotion: false,
+    }
+}
+
+fn build_advisory_sensitivity_for_runs(
+    runs: &[&EvalRun],
+) -> Option<AdvisoryGraderSensitivitySummary> {
+    let mut active_judgments = Vec::new();
+    for run in runs {
+        let current_obs = effective_observation_digest(run).unwrap_or_default();
+        for j in &run.advisory_judgments {
+            if j.observation_digest == current_obs {
+                active_judgments.push(j.clone());
+            }
+        }
+    }
+    if active_judgments.is_empty() {
+        return None;
+    }
+    Some(summarize_advisory_sensitivity(&active_judgments))
+}
+
+fn build_execution_mode_summary(
+    plan: &EvalPlan,
+    runs: &[&EvalRun],
+) -> Option<ExecutionModeSummary> {
+    let any_run_mode = runs
+        .iter()
+        .any(|r| r.execution_mode.is_some() || r.external_state_mode.is_some());
+    if plan.execution_mode.is_none() && plan.replay_fidelity_limits.is_empty() && !any_run_mode {
+        return None;
+    }
+
+    let superseded: BTreeSet<&str> = runs
+        .iter()
+        .filter_map(|r| r.supersedes_run_id.as_deref())
+        .collect();
+    let active: Vec<&&EvalRun> = runs
+        .iter()
+        .filter(|r| !superseded.contains(r.run_id.as_str()))
+        .collect();
+
+    let mut det = 0u32;
+    let mut live = 0u32;
+    let mut repeated = 0u32;
+    let mut unknown = 0u32;
+    let mut unspecified = 0u32;
+    let mut mocked_ext = 0u32;
+    let mut live_ext = 0u32;
+    let mut unknown_ext = 0u32;
+
+    for run in &active {
+        match run.execution_mode {
+            Some(EvalExecutionMode::DeterministicOfflineReplay) => det += 1,
+            Some(EvalExecutionMode::NondeterministicLiveRerun) => live += 1,
+            Some(EvalExecutionMode::RepeatedRun) => repeated += 1,
+            Some(EvalExecutionMode::UnknownExternalState) => unknown += 1,
+            None => unspecified += 1,
+        }
+        match run.external_state_mode {
+            Some(ExternalStateMode::MockedDeterministic) => mocked_ext += 1,
+            Some(ExternalStateMode::LiveExternal) => live_ext += 1,
+            Some(ExternalStateMode::UnknownExternal) => unknown_ext += 1,
+            None => {}
+        }
+    }
+
+    let claims_offline_determinism = !active.is_empty()
+        && det == active.len() as u32
+        && mocked_ext == active.len() as u32
+        && live == 0
+        && repeated == 0
+        && unknown == 0
+        && live_ext == 0
+        && unknown_ext == 0;
+
+    Some(ExecutionModeSummary {
+        plan_execution_mode: plan.execution_mode,
+        deterministic_offline_replay_runs: det,
+        nondeterministic_live_rerun_runs: live,
+        repeated_runs: repeated,
+        unknown_external_state_runs: unknown,
+        unspecified_mode_runs: unspecified,
+        mocked_external_state_runs: mocked_ext,
+        live_external_state_runs: live_ext,
+        unknown_external_state_mode_runs: unknown_ext,
+        claims_offline_determinism,
+        replay_fidelity_limits: plan.replay_fidelity_limits.clone(),
+    })
+}
+
+fn build_plan_subject_binding(plan: &EvalPlan) -> Option<EvalSubjectBinding> {
+    if plan.subject_repo.is_none()
+        && plan.baseline_revision.is_none()
+        && plan.candidate_revision.is_none()
+        && plan.baseline_subject_digest.is_none()
+        && plan.candidate_subject_digest.is_none()
+        && plan.policy_hash.is_none()
+        && plan.compiler_hash.is_none()
+        && plan.test_suite_hash.is_none()
+    {
+        return None;
+    }
+    Some(EvalSubjectBinding {
+        subject_repo: plan.subject_repo.clone(),
+        baseline_revision: plan.baseline_revision.clone(),
+        candidate_revision: plan.candidate_revision.clone(),
+        baseline_subject_digest: plan.baseline_subject_digest.clone(),
+        candidate_subject_digest: plan.candidate_subject_digest.clone(),
+        policy_hash: plan.policy_hash.clone(),
+        compiler_hash: plan.compiler_hash.clone(),
+        test_suite_hash: plan.test_suite_hash.clone(),
+    })
+}
+
+/// Current repository/revision/subject/contract coordinates checked fail-closed against stored
+/// regression fixture proof (#2696).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct CurrentRegressionSubject {
+    pub repo: String,
+    pub baseline_revision: String,
+    pub candidate_revision: String,
+    pub baseline_subject_digest: String,
+    pub candidate_subject_digest: String,
+    pub input_digest_by_case: BTreeMap<String, String>,
+    pub policy_hash: String,
+    pub compiler_hash: String,
+    pub test_suite_hash: String,
+    pub expected_holdout_digests: BTreeMap<String, String>,
+    pub require_offline_deterministic_replay: bool,
+}
+
+/// Independently checked regression proof verdict bound to exact `(repo, revision, subject_digest)`
+/// and exact `(input, test, policy, compiler)` hashes (#2696).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct RegressionProofVerdict {
+    pub schema_version: String,
+    pub aggregate_id: String,
+    pub plan_id: String,
+    pub verified: bool,
+    pub baseline_reproduced_failure: bool,
+    pub candidate_passed_independent_checks: bool,
+    pub holdout_isolation_preserved: bool,
+    pub execution_mode_honest: bool,
+    pub claims_offline_determinism: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub advisory_grader_sensitivity: Option<AdvisoryGraderSensitivitySummary>,
+    pub invalidation_reasons: Vec<String>,
+    pub replay_fidelity_limits: Vec<String>,
+    pub typed_evidence_digest: String,
+}
+
+/// Verify an exact-subject regression fixture proof from stored eval artifacts (#2696).
+///
+/// Enforces fail-closed:
+/// 1. Live store gate recheck (`evaluate_gate_decision_with_store`) passes with zero tampering.
+/// 2. Exact `(repo, baseline_revision, candidate_revision, baseline_subject_digest, candidate_subject_digest)` binding
+///    with distinct baseline vs candidate subject.
+/// 3. Exact `(input_digest, test_suite_hash, policy_hash, compiler_hash)` binding — any change invalidates proof.
+/// 4. Frozen holdout isolation — no expected frozen holdout case may be dropped or mutated.
+/// 5. Failing baseline + passing candidate against independent deterministic checks (model graders stay strictly advisory).
+/// 6. Explicit execution mode honesty — live reruns or unknown external state cannot claim offline determinism.
+pub fn verify_regression_fixture_proof(
+    store_root: &Path,
+    aggregate_id: &str,
+    min_runs: u32,
+    max_regression: f64,
+    current: &CurrentRegressionSubject,
+) -> Result<RegressionProofVerdict, error::DecapodError> {
+    let agg = load_aggregate_from_store_root(store_root, aggregate_id)?;
+    let plan = load_plan_from_store_root(store_root, &agg.plan_id)?;
+    let runs = load_all_runs_for_plan_from_store_root(store_root, &plan.plan_id)?;
+
+    let mut reasons = Vec::new();
+    let (gate_pass, mut gate_reasons) =
+        evaluate_gate_decision_with_store(store_root, &agg, min_runs, max_regression)?;
+    if !gate_pass {
+        reasons.append(&mut gate_reasons);
+    }
+
+    // 1. Exact (repo, revision, subject_digest) binding + baseline != candidate repair check.
+    if current.baseline_revision == current.candidate_revision
+        && current.baseline_subject_digest == current.candidate_subject_digest
+    {
+        reasons.push(
+            "EVAL_PROOF_INVALIDATED_IDENTICAL_SUBJECT: baseline and candidate share identical revision and subject_digest"
+                .to_string(),
+        );
+    }
+    if plan.subject_repo.as_deref() != Some(current.repo.as_str()) {
+        reasons.push(format!(
+            "EVAL_PROOF_INVALIDATED_REPO_CHANGED: plan subject_repo {:?} != current '{}'",
+            plan.subject_repo, current.repo
+        ));
+    }
+    if plan.baseline_revision.as_deref() != Some(current.baseline_revision.as_str()) {
+        reasons.push(format!(
+            "EVAL_PROOF_INVALIDATED_REVISION_CHANGED: plan baseline_revision {:?} != current '{}'",
+            plan.baseline_revision, current.baseline_revision
+        ));
+    }
+    if plan.candidate_revision.as_deref() != Some(current.candidate_revision.as_str()) {
+        reasons.push(format!(
+            "EVAL_PROOF_INVALIDATED_REVISION_CHANGED: plan candidate_revision {:?} != current '{}'",
+            plan.candidate_revision, current.candidate_revision
+        ));
+    }
+    if plan.baseline_subject_digest.as_deref() != Some(current.baseline_subject_digest.as_str()) {
+        reasons.push(format!(
+            "EVAL_PROOF_INVALIDATED_SUBJECT_CHANGED: plan baseline_subject_digest {:?} != current '{}'",
+            plan.baseline_subject_digest, current.baseline_subject_digest
+        ));
+    }
+    if plan.candidate_subject_digest.as_deref() != Some(current.candidate_subject_digest.as_str()) {
+        reasons.push(format!(
+            "EVAL_PROOF_INVALIDATED_SUBJECT_CHANGED: plan candidate_subject_digest {:?} != current '{}'",
+            plan.candidate_subject_digest, current.candidate_subject_digest
+        ));
+    }
+
+    // 2. Exact policy / compiler / test-suite hash invalidation.
+    if plan.policy_hash.as_deref() != Some(current.policy_hash.as_str()) {
+        reasons.push(format!(
+            "EVAL_PROOF_INVALIDATED_POLICY_CHANGED: plan policy_hash {:?} != current '{}'",
+            plan.policy_hash, current.policy_hash
+        ));
+    }
+    if plan.compiler_hash.as_deref() != Some(current.compiler_hash.as_str()) {
+        reasons.push(format!(
+            "EVAL_PROOF_INVALIDATED_COMPILER_CHANGED: plan compiler_hash {:?} != current '{}'",
+            plan.compiler_hash, current.compiler_hash
+        ));
+    }
+    if plan.test_suite_hash.as_deref() != Some(current.test_suite_hash.as_str()) {
+        reasons.push(format!(
+            "EVAL_PROOF_INVALIDATED_TEST_CHANGED: plan test_suite_hash {:?} != current '{}'",
+            plan.test_suite_hash, current.test_suite_hash
+        ));
+    }
+
+    // 3. Per-case input digest invalidation & frozen holdout isolation.
+    let mut holdout_isolation_preserved = true;
+    for (case_id, expected_input) in &current.input_digest_by_case {
+        match plan.required_cases.iter().find(|c| &c.case_id == case_id) {
+            None => {
+                reasons.push(format!(
+                    "EVAL_PROOF_INVALIDATED_INPUT_CHANGED: expected required case '{}' missing from plan '{}'",
+                    case_id, plan.plan_id
+                ));
+            }
+            Some(c) if &c.input_digest != expected_input => {
+                reasons.push(format!(
+                    "EVAL_PROOF_INVALIDATED_INPUT_CHANGED: case '{}' input_digest '{}' != current '{}'",
+                    case_id, c.input_digest, expected_input
+                ));
+            }
+            Some(_) => {}
+        }
+    }
+    for (holdout_id, expected_digest) in &current.expected_holdout_digests {
+        match plan
+            .required_cases
+            .iter()
+            .find(|c| &c.case_id == holdout_id && c.partition == Some(EvalCasePartition::Holdout))
+        {
+            None => {
+                holdout_isolation_preserved = false;
+                reasons.push(format!(
+                    "EVAL_HOLDOUT_ISOLATION_VIOLATION: frozen holdout case '{}' was dropped or reclassified in plan '{}'",
+                    holdout_id, plan.plan_id
+                ));
+            }
+            Some(c) if c.holdout_frozen_digest.as_deref() != Some(expected_digest.as_str()) => {
+                holdout_isolation_preserved = false;
+                reasons.push(format!(
+                    "EVAL_HOLDOUT_ISOLATION_VIOLATION: frozen holdout case '{}' digest {:?} != expected '{}'",
+                    holdout_id, c.holdout_frozen_digest, expected_digest
+                ));
+            }
+            Some(_) => {}
+        }
+    }
+
+    // 4. Failing baseline + passing candidate against independent deterministic checks.
+    let scoped_runs: Vec<&EvalRun> = runs
+        .iter()
+        .filter(|r| {
+            r.plan_id == plan.plan_id
+                && (r.variant == agg.baseline_variant || r.variant == agg.candidate_variant)
+        })
+        .collect();
+    let req_evals = evaluate_required_cases(
+        store_root,
+        &plan,
+        &runs,
+        &agg.baseline_variant,
+        &agg.candidate_variant,
+    );
+    let mut baseline_reproduced_failure = false;
+    let mut candidate_passed_independent_checks = !req_evals.is_empty();
+    for eval_case in &req_evals {
+        if !eval_case.passed || !eval_case.independent_criterion {
+            candidate_passed_independent_checks = false;
+            if eval_case.partition == Some(EvalCasePartition::Holdout) {
+                holdout_isolation_preserved = false;
+            }
+        }
+        if eval_case.partition == Some(EvalCasePartition::Regression) {
+            let baseline_det_failed = scoped_runs.iter().any(|r| {
+                r.variant == agg.baseline_variant
+                    && r.task_ref == eval_case.case_id
+                    && r.deterministic_criterion_passed == Some(false)
+            });
+            let candidate_det_passed = scoped_runs.iter().any(|r| {
+                r.variant == agg.candidate_variant
+                    && r.task_ref == eval_case.case_id
+                    && r.deterministic_criterion_passed == Some(true)
+            });
+            if baseline_det_failed && candidate_det_passed && eval_case.decision == "fixed" {
+                baseline_reproduced_failure = true;
+            }
+        }
+    }
+    if !baseline_reproduced_failure {
+        reasons.push(
+            "EVAL_REGRESSION_BASELINE_DID_NOT_FAIL: no required regression case reproduced an independent deterministic baseline failure followed by a passing candidate"
+                .to_string(),
+        );
+    }
+    if !candidate_passed_independent_checks {
+        reasons.push(
+            "EVAL_CANDIDATE_INDEPENDENT_CHECKS_FAILED: one or more required regression, adversarial, or holdout cases failed independent deterministic checks"
+                .to_string(),
+        );
+    }
+
+    // 5. Execution mode honesty & replay limits.
+    let mode_summary = build_execution_mode_summary(&plan, &scoped_runs);
+    let claims_offline_determinism = mode_summary
+        .as_ref()
+        .is_some_and(|s| s.claims_offline_determinism);
+    let execution_mode_honest =
+        !current.require_offline_deterministic_replay || claims_offline_determinism;
+    if !execution_mode_honest {
+        reasons.push(
+            "EVAL_OFFLINE_REPLAY_REQUIRED: current proof policy requires deterministic_offline_replay with mocked external state; live rerun or unknown external state cannot claim offline determinism"
+                .to_string(),
+        );
+    }
+
+    // 6. Advisory model grader sensitivity (strictly non-authoritative).
+    let advisory_grader_sensitivity = build_advisory_sensitivity_for_runs(&scoped_runs);
+    let verified = reasons.is_empty()
+        && baseline_reproduced_failure
+        && candidate_passed_independent_checks
+        && holdout_isolation_preserved
+        && execution_mode_honest;
+
+    let mut verdict = RegressionProofVerdict {
+        schema_version: REGRESSION_PROOF_SCHEMA.to_string(),
+        aggregate_id: agg.aggregate_id,
+        plan_id: plan.plan_id,
+        verified,
+        baseline_reproduced_failure,
+        candidate_passed_independent_checks,
+        holdout_isolation_preserved,
+        execution_mode_honest,
+        claims_offline_determinism,
+        advisory_grader_sensitivity,
+        invalidation_reasons: reasons,
+        replay_fidelity_limits: plan.replay_fidelity_limits,
+        typed_evidence_digest: String::new(),
+    };
+    verdict.typed_evidence_digest = hash_json(&serde_json::to_value(&verdict).unwrap())?;
+    Ok(verdict)
 }

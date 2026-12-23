@@ -1,3 +1,9 @@
+## Regression Scenario Redaction, Holdout Isolation & Non-Authorizing Advisory Grader Boundaries (#2696)
+
+- **Zero-egress redaction & private-material exclusion (`src/decapod/plugins/eval.rs::propose_regression_scenario_fixture`, `check_redacted_scenario_text`)**: Every text field in a scenario fixture proposal is rejected fail-closed if it contains raw conversation transcripts (`<|im_start|>`, `User:`/`Assistant:` logs), hidden reasoning markers (`<thinking>`, `reasoning_content`), credentials/secrets (`trace::redact_string`, `db_maintenance::redact_secrets`, `trust_egress::scan_for_credential_leaks`), private source markers, or >12-line copied source dumps, and total serialized size is capped at `64 KiB`. Proposals are strictly `proposal_only = true`, `auto_applied = false`, `grants_readiness = false`, and `grants_authority = false`.
+- **Frozen holdout isolation & anti-self-serving check enforcement (`inspect_fixture_test_weakness`, `proposal_to_required_eval_cases`, `verify_regression_fixture_proof`)**: Holdout cases require an immutable `holdout_frozen_digest` independent of repair and `independent_criterion = true`; mutating or dropping a frozen holdout fails closed with `EVAL_HOLDOUT_ISOLATION_VIOLATION`. Checks depending on agent self-report/notes or lacking independently observable effects are blocked from admission (`EVAL_FIXTURE_WEAKNESS_BLOCKED`).
+- **Model grader non-authority & exact-subject invalidation**: Advisory model judgments (`AdvisoryModelJudgment`, `AdvisoryGraderSensitivitySummary`) unconditionally carry `advisory_only = true`, `grants_independent_proof = false`, and `authorizes_promotion = false`, can never override a failed deterministic criterion or mint missing deterministic proof, and cannot substitute for exact `(repo, revision, subject_digest, input, test, policy, compiler)` binding. Typed evidence fed into `causal_graph::ingest_external_observation` remains bound by `CHECK(grants_readiness = 0)`.
+
 ## Live Delegated Task Ceilings & Zero-Authority Disclosure Metadata Boundaries (#2578, #2145)
 
 - **Fail-closed live delegation ceiling enforcement (`src/decapod/core/action_admission.rs::derive_kernel_boundary_policy`, `admit_action`, `src/decapod/core/effective_grant.rs::resolve_live_delegation_ceiling_for_task`, `#2578`)**:
@@ -2061,8 +2067,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
+- Repository signal fingerprint: `a8d9d0f2f0e61f9f4f96e666e07b6ce08b857a33dcb4395a29f8d31621aca030`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (376 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

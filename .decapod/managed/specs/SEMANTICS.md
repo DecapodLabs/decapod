@@ -1,5 +1,11 @@
 # Semantics
 
+## Regression fixture proposal, replay honesty, and advisory grader semantics (#2696)
+
+- **Proposal vs admitted fixture vs verified proof**: A `RegressionScenarioFixtureProposal` (`decapod.eval-regression-fixture-proposal.v1`) is an unaccepted proposal (`proposal_only = true`, `auto_applied = false`, `grants_readiness = false`). Admission into an `EvalPlan` occurs only through existing repository governance and explicit required-case registration; verified regression proof (`decapod.eval-regression-proof.v1`) requires actual failing baseline plus passing candidate execution against independent deterministic checks bound to exact `(repo, revision, subject_digest)` and exact `(input, test, policy, compiler)` hashes. A baseline that passes a `require_failing_baseline` regression case is classified `baseline_did_not_fail` (`EVAL_REGRESSION_BASELINE_DID_NOT_FAIL`), never `pass`.
+- **Execution mode & external state honesty**: `deterministic_offline_replay` is valid ONLY with `mocked_deterministic` external state. `nondeterministic_live_rerun`, `repeated_run`, and `unknown_external_state` runs preserve explicit mode counts and set `claims_offline_determinism = false`; live or unknown external state cannot silently claim offline determinism (`EVAL_DETERMINISM_CLAIM_INVALID` / `EVAL_EXECUTION_MODE_MISMATCH`).
+- **Case partitions & advisory model graders**: `regression`, `adversarial`, and frozen `holdout` partitions are evaluated per case so any required-case or holdout failure dominates an unchanged aggregate mean/CI. Versioned advisory model judgments (`pass | fail | unknown`) are observations bound to exact `observation_digest` that record deterministic disagreement and model/prompt sensitivity while remaining strictly non-authoritative (`grants_independent_proof = false`, `authorizes_promotion = false`).
+
 ## How agents use the project record
 
 The public mental model distinguishes the requested outcome, the agent’s interpretation, the authority for an action, and the evidence for a particular revision. A recorded business rule can explain why code changed. An earlier exception remains limited to its original scope. A later agent checks the current requirement and verifies the new candidate before claiming that the change satisfies it. Darkmatter exposes recorded work for inspection. Observing a decision grants no authority to repeat it.
@@ -460,7 +466,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
+- Repository signal fingerprint: `a8d9d0f2f0e61f9f4f96e666e07b6ce08b857a33dcb4395a29f8d31621aca030`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (376 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

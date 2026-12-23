@@ -1,3 +1,15 @@
+## Regression Scenario Fixture, Execution Mode & Advisory Grader Eval Interfaces (`src/decapod/plugins/eval.rs`, #2696)
+
+- **Proposal-only fixture contract (`decapod.eval-regression-fixture-proposal.v1`, `decapod qa eval propose-fixture --input-file <PATH>`)**:
+  - Exports `RegressionScenarioFixtureInput`, `RegressionScenarioFixtureProposal`, `MockExternalToolSpec`, `DeterministicCheckSpec`, `ScenarioCaseSpec`, `TestWeaknessFinding`, `propose_regression_scenario_fixture`, `inspect_fixture_test_weakness`, `verify_scenario_fixture_proposal`, and `proposal_to_required_eval_cases`.
+  - Fail-closed error codes: `EVAL_FIXTURE_RAW_TRANSCRIPT_FORBIDDEN`, `EVAL_FIXTURE_HIDDEN_REASONING_FORBIDDEN`, `EVAL_FIXTURE_SECRET_FORBIDDEN`, `EVAL_FIXTURE_PRIVATE_SOURCE_FORBIDDEN`, `EVAL_FIXTURE_SIZE_EXCEEDED`, `EVAL_HOLDOUT_NOT_FROZEN`, `EVAL_FIXTURE_TAMPERED`, `EVAL_FIXTURE_PROPOSAL_ONLY_VIOLATION`, and `EVAL_FIXTURE_WEAKNESS_BLOCKED`.
+- **Additive `qa eval plan`, `ingest-run`, `judge`, and `aggregate` flags & schemas**:
+  - `qa eval plan` adds optional `--execution-mode`, `--subject-repo`, `--baseline-revision`, `--candidate-revision`, `--baseline-subject-digest`, `--candidate-subject-digest`, `--policy-hash`, `--compiler-hash`, `--test-suite-hash`, and repeatable `--replay-fidelity-limit`; `--required-case` adds optional `partition=regression|adversarial|holdout`, `holdout_frozen_digest`, `policy_hash`, `compiler_hash`, `test_suite_hash`, and `require_failing_baseline`.
+  - `qa eval ingest-run` adds optional `--execution-mode`, `--external-state-mode`, `--subject-repo`, `--subject-revision`, `--subject-digest`, `--policy-hash`, `--compiler-hash`, `--test-suite-hash`, and `--holdout-frozen-digest`, rejecting invalid offline determinism claims (`EVAL_DETERMINISM_CLAIM_INVALID`), execution-mode mismatches (`EVAL_EXECUTION_MODE_MISMATCH`), and subject mismatches (`EVAL_SUBJECT_BINDING_MISMATCH`).
+  - `qa eval judge` adds optional `--advisory-only`, `--judge-model-id`, `--judge-prompt-hash`, and `--judge-rubric-version`, supporting explicit `pass|fail|unknown` verdicts via `record_advisory_judgment` and `summarize_advisory_sensitivity` while rejecting non-advisory `unknown` submissions (`EVAL_JUDGE_UNKNOWN_NOT_PROOF`).
+- **Exact-subject regression proof verification (`decapod.eval-regression-proof.v1`)**:
+  - Exports `CurrentRegressionSubject`, `RegressionProofVerdict`, and `verify_regression_fixture_proof`, surfacing fail-closed invalidation codes (`EVAL_PROOF_INVALIDATED_INPUT_CHANGED`, `EVAL_PROOF_INVALIDATED_TEST_CHANGED`, `EVAL_PROOF_INVALIDATED_POLICY_CHANGED`, `EVAL_PROOF_INVALIDATED_COMPILER_CHANGED`, `EVAL_PROOF_INVALIDATED_REPO_CHANGED`, `EVAL_PROOF_INVALIDATED_REVISION_CHANGED`, `EVAL_PROOF_INVALIDATED_SUBJECT_CHANGED`, `EVAL_PROOF_INVALIDATED_IDENTICAL_SUBJECT`, `EVAL_HOLDOUT_ISOLATION_VIOLATION`, `EVAL_REGRESSION_BASELINE_DID_NOT_FAIL`, `EVAL_OFFLINE_REPLAY_REQUIRED`) and a compact `typed_evidence_digest`.
+
 ## Release-to-Docs Step-1 Admission & Docs Manifest Contract (`src/decapod/core/readiness_profile.rs`, `docs/docs.json`)
 
 - **Admitted next-hop digest (`readiness_profile::DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST`)**: Exposes `sha256:a07fb206e0addf823069f4b7c4cf339962e1ef635cb0bb4c0bd08dfc6de1fe3b` in `reviewed_next_hop_workflow_digests()` and `validate_release_workflow_pair()` paired with `RELEASE_IMAGES_WORKFLOW_DIGEST` / `NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST`, bound by `tests/fixtures/release_announce_docs_dispatch.patch` and verified by `docs_dispatch_release_workflow_next_hop_digest_matches_reviewed_patch`. Step-2 activation of `.github/workflows/release.yml` remains pending `v0.201.0`.
@@ -3750,8 +3762,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
+- Repository signal fingerprint: `a8d9d0f2f0e61f9f4f96e666e07b6ce08b857a33dcb4395a29f8d31621aca030`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (376 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

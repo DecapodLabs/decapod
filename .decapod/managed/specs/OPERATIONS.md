@@ -1,3 +1,11 @@
+## Operating Observed-Failure Regression Fixture Qualification (`decapod qa eval`, #2696)
+
+- **Session-native regression fixture workflow (no slash command or new daemon)**:
+  1. Generate a bounded, redacted, proposal-only scenario fixture from an authorized redacted observation/trace via `decapod qa eval propose-fixture --input-file <bundle.json>` (or `eval::propose_regression_scenario_fixture`); inspect `weakness_findings` and resolve any blocking self-serving assertion or missing observable-effect diagnostics before admitting required cases under existing governance.
+  2. Freeze admitted `regression`, `adversarial`, and `holdout` (with immutable `holdout_frozen_digest`) cases alongside `--execution-mode`, `--subject-repo`, `--baseline-revision`, `--candidate-revision`, `--baseline-subject-digest`, `--candidate-subject-digest`, `--policy-hash`, `--compiler-hash`, `--test-suite-hash`, and `--replay-fidelity-limit` in `decapod qa eval plan`.
+  3. Ingest exact baseline (reproducing the independent deterministic failure) and candidate (passing independent deterministic checks) runs via `decapod qa eval ingest-run`, record optional versioned advisory model grader evaluations via `decapod qa eval judge --advisory-only --judge-model-id ... --judge-prompt-hash ...` to track disagreement/unknown/sensitivity without granting proof, run `decapod qa eval aggregate` and `decapod qa eval gate --mark-required`, and verify exact-subject non-invalidation with `eval::verify_regression_fixture_proof`.
+  4. Feed only the compact typed evidence (`RegressionProofVerdict` / `typed_evidence_digest`, `grants_readiness = false`) into existing causal-graph or governance trajectory projections; whenever input, test, policy, compiler, repo, revision, or subject digest changes, re-run verification against the exact new candidate rather than reusing invalidated proof.
+
 ## Operating Live `[repo] backend = "state"` Workflows, Containers & Multi-Agent Sync (#2647, #2649, #2650, #2652, #2660)
 
 - **Fresh repo onboarding (`decapod init --backend state`)**: Initializes `.decapod/config.toml` (`[repo] backend = "state"`) and sibling bare `<parent>/<repo>.decapod` without creating `.decapod/data/decapod.db`. Ordinary `docs ingest`, `session acquire`, `rpc --op agent.init`, `rpc --op context.resolve`, `todo add/list/get/claim/comment/edit/renew/yield/release/handoff/done/archive/heartbeat/presence`, `data knowledge add/search/show/promote`, `workspace status/ensure/attach/detach`, and `validate` run directly against `<repo>.decapod` + host-local `<data_root>/witnesses.db`.
@@ -773,8 +781,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
+- Repository signal fingerprint: `a8d9d0f2f0e61f9f4f96e666e07b6ce08b857a33dcb4395a29f8d31621aca030`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (376 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
