@@ -1281,6 +1281,15 @@
       "id": "cp-2578-init",
       "summary": "chore(governance): initialize branch trajectory and claim for live delegation ceiling (#2578, #2145)",
       "input_digest": "sha256:14a90090a5d2b2dab8d4db1dd0b3702db3cdfb4f0349e70050be02bdba8595c1"
+    },
+    {
+      "id": "cp-2578-governance",
+      "summary": "chore(governance): record cumulative checkpoint for live delegation ceiling (#2578, #2145)",
+      "input_digest": "sha256:97d8b6650cc02a81fcaf6a637f4d0cf567d41f27e09d71bdea932834bc6de25e",
+      "proof_refs": [
+        "tests/action_admission_2031.rs::issue_2145_knowledge_recall_disclosure_metadata_cannot_confer_authority",
+        "tests/action_admission_2031.rs::issue_2578_live_delegation_ceiling_flows_into_authoritative_kernel_admission"
+      ]
     }
   ],
   "intents": {
