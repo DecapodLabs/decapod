@@ -1375,6 +1375,11 @@
       "id": "cp_clippy_test_2031",
       "summary": "Fix clippy::single_element_loop in tests/action_admission_2031.rs (#2578)",
       "input_digest": "sha256:f76ff4f0fccdf07b421192151b2b471f6622692de5c76aaed670e9f46181af89"
+    },
+    {
+      "id": "cp_refresh_posttest__manifest_json",
+      "summary": "Refresh .decapod/managed/.manifest.json signal fingerprint after test clippy fix (#2578)",
+      "input_digest": "sha256:679fe28ea9eeb59ff559c6a87892b239ff7cd004bb72fea141a14fff49c8168b"
     }
   ],
   "intents": {
