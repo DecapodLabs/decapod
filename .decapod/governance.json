@@ -1295,6 +1295,11 @@
       "id": "cp_plan_approve_and_reviews_2578",
       "summary": "Approve governance plan and bind all 4 spec reviews for #2578/#2145",
       "input_digest": "sha256:d54a149653228eeea64340d836a9a678873167b3f4dfdd7958b606af73268a88"
+    },
+    {
+      "id": "cp_manifest_0200",
+      "summary": "Refresh .decapod/managed/.manifest.json for Decapod 0.200.0",
+      "input_digest": "sha256:a8b09fd8cf91e4ea52a54ca87de3c836ca51402ee4ca101ab86476af83ea73f4"
     }
   ],
   "intents": {
