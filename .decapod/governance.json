@@ -1270,6 +1270,13 @@
     "base_commit": "a9b301979384df73caed6017337329459789a3a9",
     "target_base": "origin/master"
   },
+  "claims": {
+    "native-release-201": {
+      "statement": "The 0.201.0 native release packages the accepted local container recovery and peer collaboration implementations without changing dependency resolution.",
+      "falsifier": "The native version differs, the local runner does not expose the candidate option, or the lockfile changes dependency versions relative to a9b301979.",
+      "status": "open"
+    }
+  },
   "checkpoints": [
     {
       "id": "release-201",
@@ -1285,6 +1292,11 @@
       "id": "release-inventory",
       "summary": "Bind the reviewed inventory to the two root version fields",
       "input_digest": "sha256:c230d96f09f07bb76369be5fbd1d4a1c6c225f87bed563906ce6687a77280284"
+    },
+    {
+      "id": "native-release-contract",
+      "summary": "Bind the release to the accepted local runner and unchanged dependency resolution",
+      "input_digest": "sha256:d4afc21d6c1f6cf160d8406b5e90e95dac967e77acdab0736f46e8121d647340"
     }
   ],
   "intents": {
