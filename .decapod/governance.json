@@ -1312,6 +1312,11 @@
       "id": "merge-registry17",
       "summary": "Merge master into v0.201.0 and retain registry state and delegated limits",
       "input_digest": "sha256:e42632ef3f549c827a27f19d2abb0bd647ede5f48148b52f0595331155fad6ba"
+    },
+    {
+      "id": "bind-registry17",
+      "summary": "Bind the 0.201.0 release manifest and reviews to ab3829e92",
+      "input_digest": "sha256:eada676a38cff77b0e3c39399a6b1f0dab654512be02c33a6ca6ed3b437d4827"
     }
   ],
   "intents": {
@@ -1357,7 +1362,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Release metadata preserves the accepted sidecar runtime and delegation design from #2692 and #2695.",
           "reviewed_code_fingerprint": "c0f81dd71495c73ac452bd06efcb575ff7beb795ac8d60c6ba56307aa3a2c143",
-          "reviewed_diff_fingerprint": "fed498f6085acc9b09ac55090a03587120aa359922089d2539d0cb3ca2077396",
+          "reviewed_diff_fingerprint": "c729b4500926b443761b08549eef69e1236d4a4fb45e836cb5c1ec2e0d921689",
           "spec_material_hash": "669815cbd04ed35a5e3814bb05c7e01774f7ce4cd7440733ce3ac75e905a1977"
         },
         {
@@ -1365,7 +1370,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The version bump preserves the CLI and RPC contracts accepted in ab3829e92.",
           "reviewed_code_fingerprint": "c0f81dd71495c73ac452bd06efcb575ff7beb795ac8d60c6ba56307aa3a2c143",
-          "reviewed_diff_fingerprint": "fed498f6085acc9b09ac55090a03587120aa359922089d2539d0cb3ca2077396",
+          "reviewed_diff_fingerprint": "c729b4500926b443761b08549eef69e1236d4a4fb45e836cb5c1ec2e0d921689",
           "spec_material_hash": "32eb2b6d2c546dd6efb8ca2cdb1a32adac488fa66d15b31404975375f6822b8b"
         },
         {
@@ -1373,7 +1378,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "For v0.201.0, verify the merged Cargo version and tag target before native publication. Keep the signed v0.200.0 tag intact. Record native archive digests separately from registry, Nix cache and container availability while #2675 remains open.",
           "reviewed_code_fingerprint": "c0f81dd71495c73ac452bd06efcb575ff7beb795ac8d60c6ba56307aa3a2c143",
-          "reviewed_diff_fingerprint": "fed498f6085acc9b09ac55090a03587120aa359922089d2539d0cb3ca2077396",
+          "reviewed_diff_fingerprint": "c729b4500926b443761b08549eef69e1236d4a4fb45e836cb5c1ec2e0d921689",
           "spec_material_hash": "25b2de06afa69f49a6c82d4e8f770b241895fcb4605d7a00076f6ca1fb808f49"
         },
         {
@@ -1381,7 +1386,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Inherited the new delegated action ceilings and registry checksum intact. The release grants no new authority.",
           "reviewed_code_fingerprint": "c0f81dd71495c73ac452bd06efcb575ff7beb795ac8d60c6ba56307aa3a2c143",
-          "reviewed_diff_fingerprint": "fed498f6085acc9b09ac55090a03587120aa359922089d2539d0cb3ca2077396",
+          "reviewed_diff_fingerprint": "c729b4500926b443761b08549eef69e1236d4a4fb45e836cb5c1ec2e0d921689",
           "spec_material_hash": "870174c9ab68bdbcc26477fa416ef30da581e411836e862dc9eecd29612c78de"
         }
       ],
@@ -1395,13 +1400,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798048746Z"
+      "updated_at": "1798048956Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:895ab51e6fdd70f70dca4f4ffd2242d21cba1f0fc304ef3b4ff77666c26e4961",
+      "artifact_hash": "sha256:2c1e5fbce9d51f4455241723e8fcf76933a2a6e33d73dd0edb8a08e676ca6e75",
       "checks": [
         {
           "name": "disposable_projection_check",
@@ -1468,10 +1473,17 @@
             "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
             "kind": "trajectory_step_recorded",
             "sequence": 9
+          },
+          {
+            "detail": "trajectory:branch_01MAGRQ0N16CSD0YQS80PFKDHJ",
+            "event_id": "event:10",
+            "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 10
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 9,
+        "next_sequence": 10,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAGRQ0N16CSD0YQS80PFKDHJ": {
@@ -1610,6 +1622,26 @@
                 ],
                 "sequence": 9,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "git diff --cached origin/master --check",
+                "custody_event_id": "event:10",
+                "observations": [
+                  "MODULE.bazel.lock",
+                  ".config/build/bazelrc",
+                  ".decapod/config.toml",
+                  ".decapod/managed/.manifest.json",
+                  "Reviewed the accepted registry lock and Bazel inputs from #2692 and delegated authority from #2695. Compared to ab3829e92, only root versions changed in Cargo.toml and Cargo.lock. Current inventory bb05bca4 retains all checks. Generated the manifest with the verified v0.201.0 candidate in an offline checkout. Disposable custody was unavailable. Only full branch validation establishes readiness."
+                ],
+                "proof_refs": [
+                  "patch_whitespace"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 10,
+                "validation_findings": []
               }
             ]
           }
@@ -1625,7 +1657,8 @@
         "CI artifact 17638000488 from e3ae1fea91d520c2fe41b408dabd309a8e08729a matched its SHA256 e949d72a747dd1b16fbb618ac129b01620c38c76ec6abcf48b6f7602455b4999. In an offline disposable checkout it regenerated both projections. The scratch project check did not prove custody. Full release readiness requires separate validation.",
         "Compared the accepted and proposed agent.init source inventories. Only Cargo.lock and Cargo.toml differ, both by the same version field. Release workflow 51261188028 could not calculate a version because the signed v0.200.0 tag is ahead of crates.io. The manifest and locked root package now agree at 0.201.0 with dependencies unchanged.",
         "Master a9b301979 contains #2685. Release workflow 51261188028 could not calculate a version because the signed v0.200.0 tag is ahead of crates.io. The manifest and locked root package now agree at 0.201.0 with dependencies unchanged.",
-        "Reviewed the accepted registry lock and Bazel inputs from #2692 and delegated authority from #2695. Compared to ab3829e92, only root versions changed in Cargo.toml and Cargo.lock. Current inventory bb05bca4 retains all checks."
+        "Reviewed the accepted registry lock and Bazel inputs from #2692 and delegated authority from #2695. Compared to ab3829e92, only root versions changed in Cargo.toml and Cargo.lock. Current inventory bb05bca4 retains all checks.",
+        "Reviewed the accepted registry lock and Bazel inputs from #2692 and delegated authority from #2695. Compared to ab3829e92, only root versions changed in Cargo.toml and Cargo.lock. Current inventory bb05bca4 retains all checks. Generated the manifest with the verified v0.201.0 candidate in an offline checkout. Disposable custody was unavailable. Only full branch validation establishes readiness."
       ],
       "inspected_files": [
         ".config/build/bazelrc",
