@@ -278,31 +278,22 @@ fn test_agent_session_requires_password() {
     assert!(success, "session acquire should succeed: {acquire_out}");
     let password = extract_password(&acquire_out).expect("acquire output should include password");
 
-    let (ok_missing, out_missing) = run_decapod_with_env(
-        &temp_path,
-        &["validate"],
-        &[("DECAPOD_AGENT_ID", "agent-secure")],
-    );
-    // With auto-acquire funnel, validate may auto-create session
-    // but workspace requirement still applies first
-    assert!(
-        !ok_missing || out_missing.contains("worktree") || out_missing.contains("session"),
-        "validate should either fail on workspace or auto-acquire session: {out_missing}"
-    );
-
+    // An explicit wrong password must fail closed (AGENT_IDENTITY_FORGED)
+    // and must NOT overwrite or auto-rotate the active session (#2681).
     let (ok_wrong, out_wrong) = run_decapod_with_env(
         &temp_path,
-        &["validate"],
+        &["govern", "project-check"],
         &[
             ("DECAPOD_AGENT_ID", "agent-secure"),
             ("DECAPOD_SESSION_PASSWORD", "wrong"),
+            ("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1"),
         ],
     );
-    // With auto-acquire funnel, wrong password triggers auto-recovery
-    // but workspace requirement still applies first
     assert!(
-        !ok_wrong || out_wrong.contains("worktree") || out_wrong.contains("session"),
-        "validate should either fail on workspace or auto-acquire session: {out_wrong}"
+        !ok_wrong
+            && (out_wrong.contains("AGENT_IDENTITY_FORGED")
+                || out_wrong.contains("INVALID_SESSION")),
+        "explicit wrong password must fail closed with AGENT_IDENTITY_FORGED / INVALID_SESSION: {out_wrong}"
     );
 
     let (ok_good, out_good) = run_decapod_with_env(
@@ -314,8 +305,9 @@ fn test_agent_session_requires_password() {
             ("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1"),
         ],
     );
-    // Correct authentication admits the diagnostic entrypoint check. This
-    // deliberately skipped Git check can never establish publication readiness.
+    // Correct authentication still admits the diagnostic entrypoint check
+    // after the rejected forged-password attempt. This deliberately skipped
+    // Git check can never establish publication readiness.
     assert!(
         ok_good,
         "authenticated prerequisites should pass: {out_good}"
@@ -323,6 +315,18 @@ fn test_agent_session_requires_password() {
     assert!(
         out_good.contains("PR readiness has not been assessed"),
         "prerequisites must retain their limited assurance scope: {out_good}"
+    );
+
+    let (ok_missing, out_missing) = run_decapod_with_env(
+        &temp_path,
+        &["validate"],
+        &[("DECAPOD_AGENT_ID", "agent-secure")],
+    );
+    // With auto-acquire funnel when no password is supplied, validate may
+    // auto-create a session, while the workspace requirement still applies.
+    assert!(
+        !ok_missing || out_missing.contains("worktree") || out_missing.contains("session"),
+        "validate should either fail on workspace or auto-acquire session: {out_missing}"
     );
 }
 

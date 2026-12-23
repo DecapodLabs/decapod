@@ -1,10 +1,11 @@
-## Container-Validation Ephemeral Snapshot Classification, Bounded Proof Timeouts & Cross-VM Lease Continuity (#2677, #2678, #2679)
+## Container-Validation Ergonomics, Ephemeral Snapshot Classification, Bounded Proof Timeouts, Cross-VM Lease Continuity & Deterministic Validate Output Normalization (#2677, #2678, #2679, #2686)
 
-Eliminates three concrete in-container validation blockers while preserving Decapod's `INV-BOUNDED-VALIDATE` and fail-closed authoring custody boundaries:
+Eliminates four concrete validation workflow blockers while preserving Decapod's `INV-BOUNDED-VALIDATE` and fail-closed authoring custody boundaries:
 
 - **Runtime-ephemeral classification for container store snapshots (`src/decapod/core/dirty_classification.rs`, `#2677`)**: Classifies `.decapod/backups/container-store.<suffix>` ephemeral container store snapshot paths created by `decapod workspace ensure --container` as `DirtyFileClass::RuntimeEphemeral` so in-container `decapod validate` never trips commit-often with `1 unclassified Decapod file(s)` while keeping unrelated `.decapod/backups/*` paths fail-closed (`DirtyFileClass::Unknown`).
 - **Config-derived bounded `decapod validate` outer timeout floor (`src/decapod/lib.rs`, `#2678`)**: Derives the default outer validation timeout floor from configured `[proof.repository_contract.executions.*] timeout_seconds` plus fixed validation overhead (`120s`), clamped to `[120s, 3600s]` when `DECAPOD_VALIDATE_TIMEOUT_SECS` / `DECAPOD_VALIDATE_TIMEOUT_SECONDS` is unset, preserving `INV-BOUNDED-VALIDATE` while never prematurely terminating configured long-running proof commands (e.g., `600s` container `cargo test --locked` builds).
 - **Container tmpfs `workspace-leases/` seeding & cross-VM worktree authoring binding continuity (`src/decapod/core/workspace.rs`, `src/decapod/core/authoring.rs`, `#2679`)**: Seeds `{store_root}/workspace-leases` (`0700`) inside the container's `--tmpfs` `.decapod/data` mount before copying `/tmp/decapod-store.db`, and resolves host-recorded `authoring_bindings` across host-to-Linux-VM device/inode/btime differences when running inside a container runtime by strictly matching `(repository_id, branch, git_dir_path)` alongside active `(task_id, agent_id, lease_generation)` custody so `decapod validate` works out-of-the-box without manual `decapod workspace attach` on every container run.
+- **Deterministic `qa verify recover` validate output normalization (`src/decapod/plugins/verify.rs`, `#2686`)**: Normalizes ephemeral tokens (`ve_[0-9a-f]+` validation epoch IDs, `decapod-readiness-*` temp directories, `remaining task claim lease (\d+s)` countdowns, `duration_ms`/`elapsed_ms`, and `10-digit` epoch timestamps) in `normalize_validate_output` while preserving every semantic gate/check pass/fail line so consecutive identical passing runs do not falsely roll back with `"validate output hash changed"`.
 
 ## Additive `[repo] backend = "state"` (`<repo>.decapod` Sidecar), Broker Bloat Elimination & Embedded `changelog_reader` (#2647, #2648, #2649, #2650, #2652, #2660)
 
@@ -1914,16 +1915,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 826 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (379), `tests/` (373)
-- Core modules: 228 | Workflows: 10 | Integration targets: 254
+- Tracked significant codebase files: 828 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (380), `tests/` (374)
+- Core modules: 229 | Workflows: 10 | Integration targets: 255
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a7d60fa124b3991c3f8b3bd25d8fd250a1c95897b2d56cc825821b6cd77f6002`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (373 files)
+- Repository signal fingerprint: `bb4ccd5517ef1b0f9c1437b73a0a63a0fb1bc049460c4e0439052ea1ad28562c`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (380 files), `tests/` (374 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2168,3 +2169,9 @@ Extends Decapod's local-first security and enterprise authentication contracts s
 
 ## Instance-Owned Path Preservation & External Configuration (#2601, #2602)
 Enables template-derived repositories to declare instance-owned paths and external TOML configuration files in `.decapod/config.toml` so application upgrades refresh distributed files while preserving local data, local settings, modes, and absence verbatim—without granting external TOML files any governance authority or embedding application-specific path literals in the Decapod kernel.
+
+## Cross-Principal Peer Collaboration Through Shared Governed State Without a Manager (#2681)
+Qualifies decentralized multi-principal collaboration over Decapod's existing daemonless, repo-native governance kernel so independently authorized principals and heterogeneous agent sessions can coordinate complementary slices toward one accepted outcome without introducing a central scheduler, broker, global transcript, peer-to-peer authority service, or mandatory planner/manager seat:
+- **Authenticated sender enforcement on shared-state writes (`src/decapod/lib.rs`, `src/decapod/core/todo.rs`, `src/decapod/plugins/federation.rs`, `src/decapod/core/obligation.rs`)**: Closes forged-sender and wrong-password silent auto-acquire gaps so explicit mismatched session credentials and spoofed `--agent`/`--actor` flags fail closed (`INVALID_SESSION` / `AGENT_IDENTITY_FORGED`), while `todo comment` and `obligation add` record the authenticated session actor.
+- **Delegation withdrawal & revocation fencing (`src/decapod/core/effective_grant.rs`)**: Persists `task.delegation.revoke` events in the canonical `events` table (`events::TODO`) and monotonically fences target and descendant grants with `GrantRejectionReason::DelegationRevoked`.
+- **Non-authoritative peer handoffs, concurrent gap reconciliation, composed verification, and cold-session durability (`src/decapod/core/peer_collaboration.rs`)**: Persists bounded `ScopedPeerRequest` proposals (`peer.request.propose` / `peer.request.withdraw`), concurrent `PeerGapProposal` reconciliations (`peer.gap.propose`), exact `(composed_head_sha, composed_tree_sha)` composed integration verdicts (`evaluate_composed_integration`), and epistemic impossibility/blocked records (`peer.obligation.impossibility_claim` / `peer.obligation.blocked`), ensuring proposals or knowledge notes never create custody, rewrite intent, widen scope, grant authority, or satisfy checks, green local checks alone never discharge broken or behavior-omitting composed integration, unsubstantiated impossibility claims downgrade to non-discharging hypotheses, and substantiated explicit `blocked` dispositions remain unresolved across cold session replacement.

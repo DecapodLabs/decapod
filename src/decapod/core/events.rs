@@ -376,6 +376,89 @@ pub fn query_all_on_conn(
     Ok(events)
 }
 
+/// Read canonical events matching `event_types` on a stream in ascending
+/// `(seq, event_id)` causal order, reconstructing compact-encoded payloads
+/// without materializing unrelated events.
+pub fn query_by_event_types_on_conn(
+    conn: &Connection,
+    stream: &str,
+    event_types: &[&str],
+) -> Result<Vec<StoredEvent>, error::DecapodError> {
+    if !is_known_stream(stream) {
+        return Err(error::DecapodError::ValidationError(format!(
+            "unknown event stream: {stream}"
+        )));
+    }
+    if event_types.is_empty() {
+        return Ok(Vec::new());
+    }
+    crate::core::storage_compaction::check_read_compatibility(conn)?;
+    if !conn.has_table(EVENTS_TABLE)? {
+        return Ok(Vec::new());
+    }
+
+    let placeholders: Vec<String> = (0..event_types.len())
+        .map(|idx| format!("?{}", idx + 2))
+        .collect();
+    let sql = format!(
+        "SELECT event_id, ts, seq, event_type, payload, actor, subject_kind, subject_id
+         FROM events
+         WHERE stream = ?1 AND event_type IN ({})
+         ORDER BY seq ASC, event_id ASC",
+        placeholders.join(", ")
+    );
+    let mut param_values: Vec<&dyn crate::core::db::types::ToSql> =
+        Vec::with_capacity(1 + event_types.len());
+    param_values.push(&stream);
+    for et in event_types {
+        param_values.push(et);
+    }
+
+    let mut stmt = conn.prepare(&sql)?;
+    let rows = stmt.query_map(param_values.as_slice(), |row| {
+        let payload: String = row.get(4)?;
+        Ok((
+            row.get::<_, String>(0)?,
+            row.get::<_, String>(1)?,
+            row.get::<_, u64>(2)?,
+            row.get::<_, String>(3)?,
+            payload,
+            row.get::<_, String>(5)?,
+            row.get::<_, Option<String>>(6)?,
+            row.get::<_, Option<String>>(7)?,
+        ))
+    })?;
+    let mut events = Vec::new();
+    for row in rows {
+        let (event_id, ts, seq, event_type, payload, actor, subject_kind, subject_id) = row?;
+        let payload = reconstruct_stored_payload(
+            stream,
+            &event_id,
+            &ts,
+            &event_type,
+            &actor,
+            subject_kind.as_deref(),
+            subject_id.as_deref(),
+            &payload,
+        )
+        .map_err(|err| {
+            error::DecapodError::ValidationError(format!(
+                "invalid canonical event payload in {event_id}: {err}"
+            ))
+        })?;
+        events.push(StoredEvent {
+            stream: stream.to_string(),
+            event_id,
+            ts,
+            seq,
+            event_type,
+            payload,
+            actor,
+        });
+    }
+    Ok(events)
+}
+
 /// Read one subject's complete bounded journal in ascending causal storage order.
 /// Unlike `query_all_on_conn`, this does not return newest-first results. Bounds
 /// are checked before materializing payloads; overflow is an error, not a partial

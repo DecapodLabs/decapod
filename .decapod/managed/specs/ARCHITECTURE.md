@@ -1,4 +1,4 @@
-## Container-Validation Snapshot Classification, Derived Timeout Floor & Cross-VM Custody Architecture (#2677, #2678, #2679)
+## Container-Validation Snapshot Classification, Derived Timeout Floor, Cross-VM Custody & Validate Output Normalization (#2677, #2678, #2679, #2686)
 
 - **Scoped ephemeral container snapshot classification (`src/decapod/core/dirty_classification.rs::is_container_store_snapshot_path`, `classify_path`, `#2677`)**:
   - Matches `.decapod/backups/container-store.<non-empty-suffix>` (excluding bare `.decapod/backups/container-store./...` and unrelated `.decapod/backups/*` files) as `DirtyFileClass::RuntimeEphemeral` in `classify_path`, preventing the exact snapshot created by `container_workspace_launch_command` from blocking `validate_commit_often_gate` while preserving fail-closed `DirtyFileClass::Unknown` classification for all other unrecognized `.decapod/` files.
@@ -7,6 +7,8 @@
 - **Container tmpfs lease directory & cross-VM authoring binding lookup (`src/decapod/core/workspace.rs::container_workspace_launch_command`, `is_in_container_runtime`; `src/decapod/core/authoring.rs::worktree_git_dir_suffix`, `query_container_rebound_binding`, `check_authoring`, `#2679`)**:
   - Prepends `mkdir -p -m 700 {store_root}/workspace-leases &&` inside `container_workspace_launch_command`'s `seed_command` before copying `/tmp/decapod-store.db` into the tmpfs `.decapod/data` mount.
   - Exposes `workspace::is_in_container_runtime()` and adds a container-only fallback in `authoring::check_authoring` (`query_container_rebound_binding`) that matches a unique host-created `authoring_bindings` row by `(repository_id, branch)` plus exact canonical `git_dir` suffix (`worktree_git_dir_suffix`) when virtiofs/VM container mounts change `st_dev`/`st_ino`/birth-time, failing closed on host runtimes, ambiguous matches, or mismatched `git_dir`/`task_id`/`agent_id`/`lease_generation`.
+- **Deterministic validate output normalization (`src/decapod/plugins/verify.rs::normalize_validate_output`, `#2686`)**:
+  - Normalizes ephemeral validation epoch IDs (`ve_[0-9a-fA-F]+`), readiness scratch paths (`decapod-readiness-*`), lease countdowns (`remaining task claim lease (\d+s)`), `duration_ms`/`elapsed_ms` fields, and 10-digit `Z` timestamps to canonical placeholders while keeping all semantic gate/check pass/fail lines intact.
 
 ## Container custody policy contradiction detection (#2671)
 
@@ -2954,7 +2956,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (228): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+212 more)
+- Core modules (229): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+213 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2963,8 +2965,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a7d60fa124b3991c3f8b3bd25d8fd250a1c95897b2d56cc825821b6cd77f6002`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (373 files)
+- Repository signal fingerprint: `bb4ccd5517ef1b0f9c1437b73a0a63a0fb1bc049460c4e0439052ea1ad28562c`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (380 files), `tests/` (374 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3438,3 +3440,12 @@ The GitHub Actions preflight controller separates metadata polling, job-level fa
 ## Replacement-Agent Clean-Clone Continuity Harness & Unified Docs Manifest Architecture (#2618, #2619)
 - **Offline continuity verification harness (`tests/replacement_agent_continuity_2619.rs`, `tests/fixtures/replacement_agent_continuity_2619.json`, `#2619`)**: Composes over Decapod's read-only Git/governance verification surfaces and `MemoriaRepoStore` isolation without introducing any new runtime, daemon, orchestrator, or crate dependency.
 - **Declarative product docs manifest & clean-clone walkthrough (`docs/docs.json`, `docs/book/src/workflows/clean-clone-continuity.md`, `docs/book/src/SUMMARY.md`, `#2618`)**: Declares 32 pages across four sections (`Start Here`, `Workflows`, `Concepts`, `Reference`) with zero links to `.decapod/managed/specs`.
+
+## Cross-Principal Peer Collaboration & Composed Reconciliation Architecture (#2681)
+- **Zero-new-storage event persistence (`src/decapod/core/events.rs`, `src/decapod/core/task_journal.rs`, `src/decapod/core/peer_collaboration.rs`, `src/decapod/core/effective_grant.rs`)**: Reuses the existing canonical `events` table on stream `events::TODO` through `DbBroker::with_transaction` and a targeted ascending event-type reader (`events::query_by_event_types_on_conn`), and registers non-row-mutating delegation-revocation and peer-collaboration event types in `task_journal::EXEMPT_SUFFIX_EVENT_TYPES_SQL` alongside `task.delegation.policy`/`task.delegation.reserve`, without adding any database, table, daemon, scheduler, broker, or new authority role.
+- **Monotonic delegation revocation fencing (`src/decapod/core/effective_grant.rs`)**: `record_delegation_revocation_on_conn` and `revoke_delegation` persist `DELEGATION_REVOKE_EVENT_TYPE` (`task.delegation.revoke`) after verifying caller custody or grantor/recipient authority; `evaluate_effective_grant`, `enforce_task_operation_if_delegated`, `task_requires_delegated_grant_on_conn`, and `record_delegation_policy_on_conn` enforce `GrantRejectionReason::DelegationRevoked` across the full ancestor-to-descendant task lineage.
+- **Four portable peer collaboration primitives (`src/decapod/core/peer_collaboration.rs`)**:
+  1. `propose_scoped_peer_request` / `withdraw_scoped_peer_request` / `list_open_peer_requests` / `verify_peer_request_active_for_claim`: bounded discovery reusing `principal_authz::DelegationChain` and `effective_grant::parse_scope_spec` with enforced non-authority invariants (`can_publish = false`, `creates_custody = false`, `rewrites_intent = false`, `grants_authority = false`, `satisfies_check = false`, `widens_scope = false`).
+  2. `record_gap_proposal` / `reconcile_gap_proposals`: deterministic grouping by normalized `gap_key` retaining multi-actor/multi-principal/evidence provenance across `MapsToAcceptedCriterion`, `PolicyRequiredGap`, `DuplicateMerged`, `ConflictExplicitUncertainty`, and `OutOfScopeProposalOnly` while preserving explicit uncertainty and refusing intent rewrites or authority grants.
+  3. `evaluate_composed_integration`: verifies peer contributions against exact `(base_sha, composed_head_sha, composed_tree_sha)` bindings and accepted behavioral criteria without hidden oracles or manager roles, failing closed on `GreenLocalBrokenIntegration`, `LocalChecksInsufficientAlone`, `StaleComposedCheckBinding`, and `OmittedAcceptedBehavior`.
+  4. `evaluate_impossibility_claim` / `record_impossibility_claim` / `recover_peer_collaboration_state`: reuses `epistemic_claims::KnowledgeStatus` to downgrade unsubstantiated impossibility assertions to `ReportedByOtherActor` (`DowngradedToHypothesis`) while persisting substantiated `DurableExplicitBlocked` records (`peer.obligation.blocked`) that remain unresolved and survive cold session replacement.

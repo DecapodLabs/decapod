@@ -1091,6 +1091,60 @@ rpc_catalog![
         session_required: false,
         description: "Apply a verified upgrade candidate via fast-forward merge after re-checking base, cleanliness, and preservation invariants (decapod.upgrade.apply.v1, #2601)",
     },
+    OpMeta {
+        op: "todo.delegation.revoke",
+        read_only: false,
+        session_required: true,
+        description: "Persist a task.delegation.revoke event in events::TODO and fail-close effective grants for the task lineage (#2681)",
+    },
+    OpMeta {
+        op: "peer.request.propose",
+        read_only: false,
+        session_required: true,
+        description: "Propose a bounded non-authoritative scoped peer request in events::TODO without creating custody or granting authority (#2681)",
+    },
+    OpMeta {
+        op: "peer.request.withdraw",
+        read_only: false,
+        session_required: true,
+        description: "Withdraw an open scoped peer request so peers fail closed on revoked scope (#2681)",
+    },
+    OpMeta {
+        op: "peer.request.list",
+        read_only: true,
+        session_required: true,
+        description: "Bounded read-only discovery of scoped peer requests persisted in events::TODO (#2681)",
+    },
+    OpMeta {
+        op: "peer.gap.propose",
+        read_only: false,
+        session_required: true,
+        description: "Record an independent peer gap/obligation proposal in events::TODO (#2681)",
+    },
+    OpMeta {
+        op: "peer.gap.reconcile",
+        read_only: true,
+        session_required: true,
+        description: "Deterministically reconcile concurrent peer gap proposals with provenance, deduplication, and explicit uncertainty (#2681)",
+    },
+    OpMeta {
+        op: "peer.integration.evaluate",
+        read_only: true,
+        session_required: true,
+        description: "Evaluate peer contributions against exact composed candidate (head_sha, tree_sha) and accepted behaviors (#2681)",
+    },
+    OpMeta {
+        op: "peer.impossibility.record",
+        read_only: false,
+        session_required: true,
+        description: "Evaluate and persist a peer impossibility claim (downgrading unsubstantiated claims to hypotheses and keeping substantiated blocked states unresolved, #2681)",
+    },
+    OpMeta {
+        op: "peer.state.recover",
+        read_only: true,
+        session_required: true,
+        description: "Recover bounded peer collaboration progress, withdrawn/revoked scopes, hypotheses, and explicit blocked obligations across cold session replacement (#2681)",
+    },
 ];
 
 /// Source coverage in the black-box suite, independent of whether it ran.

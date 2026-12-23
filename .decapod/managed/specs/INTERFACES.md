@@ -1,4 +1,4 @@
-## Container-Validation Dirty Classification, Timeout Floor & Container Custody Contracts (#2677, #2678, #2679)
+## Container-Validation Dirty Classification, Timeout Floor, Container Custody & Verify Normalization Contracts (#2677, #2678, #2679, #2686)
 
 - **Ephemeral container store snapshot classification (`src/decapod/core/dirty_classification.rs::classify_path`, `#2677`)**:
   - Classifies `.decapod/backups/container-store.<suffix>` paths as `DirtyFileClass::RuntimeEphemeral` (state `"ignored"` in `DirtyClassification`, non-blocking in `validate_commit_often_gate`) while keeping `.decapod/backups/<other>` and empty-suffix `.decapod/backups/container-store./...` as `DirtyFileClass::Unknown`.
@@ -7,6 +7,8 @@
 - **Container launch seed & cross-VM authoring binding contract (`src/decapod/core/workspace.rs::container_workspace_launch_command`, `is_in_container_runtime`; `src/decapod/core/authoring.rs::worktree_git_dir_suffix`, `query_container_rebound_binding`, `#2679`)**:
   - `container_workspace_launch_command` initializes `{store_root}/workspace-leases` (`0700`) before copying `/tmp/decapod-store.db` into `{store_root}/decapod.db`.
   - Inside a container runtime (`DECAPOD_CONTAINER=1`, `/.dockerenv`, `/run/.containerenv`, or `CONTAINER_ID`), `check_authoring` accepts a unique host-recorded `authoring_bindings` row matching `(repository_id, branch, git_dir_path)` alongside active `(task_id, agent_id, lease_generation)` custody without requiring manual `decapod workspace attach`.
+- **Validate output hash normalization (`src/decapod/plugins/verify.rs::normalize_validate_output`, `#2686`)**:
+  - Strips ANSI codes and `elapsed=\S+`, replaces `decapod_validate_user_`/`decapod_validate_repo_` paths, and normalizes `ve_[0-9a-fA-F]+`, `decapod-readiness-*` directories, `remaining task claim lease (\d+s)`, `duration_ms`/`elapsed_ms`, and `\b\d{10}Z\b` timestamps while preserving all gate/check status lines.
 
 ## Container custody policy contradiction diagnostics (#2671)
 
@@ -3734,8 +3736,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a7d60fa124b3991c3f8b3bd25d8fd250a1c95897b2d56cc825821b6cd77f6002`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (373 files)
+- Repository signal fingerprint: `bb4ccd5517ef1b0f9c1437b73a0a63a0fb1bc049460c4e0439052ea1ad28562c`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (380 files), `tests/` (374 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -4199,3 +4201,16 @@ All four Wave 6 CLI and RPC entrypoints dispatch through read-only zero-write pa
 ## Unified Docs Manifest & Clean-Clone Continuity Verification Contracts (#2618, #2619)
 - **Product documentation manifest (`docs/docs.json`, `docs/book/src/SUMMARY.md`, `docs/book/src/workflows/clean-clone-continuity.md`, `#2618`)**: Declarative JSON manifest enumerating all 32 book chapters including `workflows/clean-clone-continuity` without duplicating prose or linking to `.decapod/managed/specs`, cross-linking standalone Memoria (`https://decapodlabs.ai/docs/memoria/`, `DecapodLabs/memoria#130`) as an optional lead source.
 - **Redacted continuity fixture & executable verification suite (`tests/fixtures/replacement_agent_continuity_2619.json`, `tests/replacement_agent_continuity_2619.rs`, `#2619`)**: Exercises clean clones at `SHA-1`/`SHA-2`, ungoverned repos, denied siblings, revoked access, no-Memoria mode, and conflicting sibling decisions with zero worktree mutation.
+
+## Cross-Principal Peer Collaboration & Delegation Revocation Contracts (#2681)
+- **Session-authenticated RPC operations (`src/decapod/core/interop.rs`, `src/decapod/lib.rs`, schema `decapod.peer-collaboration.v1`)**:
+  - `todo.delegation.revoke`: persists `task.delegation.revoke` (`DelegationRevocationRecord`) scoped by `task_id`, optional `delegation_id`/`scope`, `epoch`, `revoked_by`, and `reason`.
+  - `peer.request.propose`, `peer.request.withdraw`, `peer.request.list`: bounded peer handoff proposal, authorized withdrawal, and read-only discovery (`grants_authority: false`, `creates_custody: false`).
+  - `peer.gap.propose`, `peer.gap.reconcile`: records independent gap proposals (`peer.gap.propose`) and emits deterministic `GapReconciliationReport` with multi-actor provenance and conflict preservation.
+  - `peer.integration.evaluate`: evaluates `PeerContribution[]` against exact `ComposedCandidate` (`base_sha`, `composed_head_sha`, `composed_tree_sha`, `composed_checks`, `accepted_criteria`) into `ComposedIntegrationVerdict`.
+  - `peer.impossibility.record`, `peer.state.recover`: evaluates/persists impossibility claims (`peer.obligation.impossibility_claim` / `peer.obligation.blocked`) and reconstructs read-only `PeerCollaborationRecoverySnapshot` across cold session replacement.
+- **CLI actor-identity contracts (`src/decapod/core/todo.rs`, `src/decapod/plugins/federation.rs`, `src/decapod/core/obligation.rs`)**:
+  - `decapod todo claim|renew|yield --agent <id>` fails closed with `AGENT_IDENTITY_FORGED` when `<id>` disagrees with an authenticated non-unknown `DECAPOD_AGENT_ID`.
+  - `decapod data federation add [--actor <id>]` rejects any explicit `--actor` conflicting with an authenticated non-unknown `DECAPOD_AGENT_ID` with `AGENT_IDENTITY_FORGED` while preserving the `"decapod"` system default when `--actor` is omitted.
+  - `decapod todo comment` and `decapod obligation add` record the authenticated session actor in canonical event/metadata provenance.
+- **Qualification suite**: `tests/peer_collaboration_2681.rs`.

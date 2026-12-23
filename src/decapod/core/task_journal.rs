@@ -36,7 +36,7 @@ const MAX_RECORDS: usize = 100_000;
 const MAX_BYTES: usize = 32 * 1024 * 1024;
 const MAX_RECORD_BYTES: usize = 8 * 1024 * 1024;
 const DEFAULT_VERIFY_PAGE_SIZE: usize = 256;
-const EXEMPT_SUFFIX_EVENT_TYPES_SQL: &str = "'task.journal.checkpoint','task.journal.restored','task.journal.gap_accepted','task.comment','task.worker.run','task.verify.capture_failed','task.delegation.policy','task.delegation.reserve'";
+const EXEMPT_SUFFIX_EVENT_TYPES_SQL: &str = "'task.journal.checkpoint','task.journal.restored','task.journal.gap_accepted','task.comment','task.worker.run','task.verify.capture_failed','task.delegation.policy','task.delegation.reserve','task.delegation.revoke','peer.request.propose','peer.request.withdraw','peer.gap.propose','peer.obligation.blocked','peer.obligation.impossibility_claim'";
 
 const COMP_TASK_DESCRIPTION: &str = "task.description";
 const COMP_TASK_SCOPE: &str = "task.scope";

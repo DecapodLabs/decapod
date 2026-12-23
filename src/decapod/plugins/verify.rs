@@ -343,6 +343,15 @@ fn validation_epoch_changed_reason(
 fn normalize_validate_output(raw: &str) -> String {
     let ansi = Regex::new(r"\x1B\[[0-9;]*[A-Za-z]").expect("valid ANSI regex");
     let elapsed_re = Regex::new(r" elapsed=\S+").expect("valid elapsed regex");
+    let epoch_re = Regex::new(r"\bve_[0-9a-fA-F]+\b").expect("valid epoch regex");
+    let readiness_dir_re = Regex::new(r#"(?:[^\s'"`)]*/)?decapod-readiness-[^\s'"`)/]+"#)
+        .expect("valid readiness dir regex");
+    let lease_countdown_re =
+        Regex::new(r"remaining task claim lease \(\d+s\)").expect("valid lease countdown regex");
+    let duration_ms_re =
+        Regex::new(r#"("?(?:duration_ms|elapsed_ms)"?\s*[:=]\s*)\d+"#)
+            .expect("valid duration regex");
+    let epoch_ts_re = Regex::new(r"\b\d{10}Z\b").expect("valid epoch ts regex");
     let stripped = ansi.replace_all(raw, "");
     stripped
         .lines()
@@ -352,8 +361,16 @@ fn normalize_validate_output(raw: &str) -> String {
             if line.contains("decapod_validate_user_") || line.contains("decapod_validate_repo_") {
                 "<tmp_validate_path>".to_string()
             } else {
-                // Strip non-deterministic elapsed timing from summary line
-                elapsed_re.replace_all(line, "").to_string()
+                // Strip non-deterministic elapsed timing, validation epoch IDs,
+                // readiness temp directories, lease countdowns, and timestamps
+                // while preserving all semantic gate/check pass/fail lines.
+                let line = elapsed_re.replace_all(line, "");
+                let line = epoch_re.replace_all(&line, "<validation_epoch>");
+                let line = readiness_dir_re.replace_all(&line, "<readiness_tmp_dir>");
+                let line = lease_countdown_re
+                    .replace_all(&line, "remaining task claim lease (<lease_remaining>)");
+                let line = duration_ms_re.replace_all(&line, "${1}0");
+                epoch_ts_re.replace_all(&line, "<epoch_ts>").to_string()
             }
         })
         .collect::<Vec<_>>()
@@ -4547,3 +4564,40 @@ mod completion_tests;
 #[cfg(test)]
 #[path = "../../../tests/unit/plugins/verify_historical_tests.rs"]
 mod historical_tests;
+
+#[cfg(test)]
+mod normalize_validate_output_tests {
+    use super::normalize_validate_output;
+
+    #[test]
+    fn normalizes_ephemeral_tokens_while_preserving_semantic_gate_lines() {
+        let run1 = "\
+VALIDATION_LEASE_TTL_LOW: remaining task claim lease (1459s) for 'bugs_01abc' is shorter than budget
+evidence dir: /tmp/decapod-readiness-01abc123/native-check.stdout
+epoch=ve_0123456789abcdef ts=1798013266Z duration_ms=421 elapsed_ms=399
+\"duration_ms\": 421, \"elapsed_ms\": 399
+PASS: Commit-often gate: working tree is clean elapsed=1.23s
+";
+        let run2 = "\
+VALIDATION_LEASE_TTL_LOW: remaining task claim lease (1120s) for 'bugs_01abc' is shorter than budget
+evidence dir: /private/tmp/decapod-readiness-99zzz888/native-check.stdout
+epoch=ve_fedcba9876543210 ts=1798013999Z duration_ms=987 elapsed_ms=901
+\"duration_ms\": 987, \"elapsed_ms\": 901
+PASS: Commit-often gate: working tree is clean elapsed=4.56s
+";
+        let norm1 = normalize_validate_output(run1);
+        let norm2 = normalize_validate_output(run2);
+        assert_eq!(norm1, norm2);
+        assert!(norm1.contains("PASS: Commit-often gate: working tree is clean"));
+        assert!(norm1.contains("<validation_epoch>"));
+        assert!(norm1.contains("<readiness_tmp_dir>/native-check.stdout"));
+        assert!(norm1.contains("remaining task claim lease (<lease_remaining>)"));
+        assert!(norm1.contains("<epoch_ts>"));
+
+        let failed = run2.replace(
+            "PASS: Commit-often gate: working tree is clean",
+            "FAIL: Commit-often gate: 1 unclassified Decapod file(s)",
+        );
+        assert_ne!(norm1, normalize_validate_output(&failed));
+    }
+}

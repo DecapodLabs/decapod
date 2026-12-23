@@ -230,8 +230,17 @@ pub fn add_obligation(
         .collect();
 
     let proof_json = serde_json::to_string(&proof_list).unwrap();
+    let actor = {
+        let current = crate::current_agent_id();
+        if crate::core::todo::authoring::is_missing_or_unknown_actor(&current) {
+            "decapod".to_string()
+        } else {
+            current
+        }
+    };
+    let metadata_json = serde_json::json!({ "actor": actor }).to_string();
 
-    broker.with_transaction(&db_path, "decapod", None, "obligation.add", |conn| {
+    broker.with_transaction(&db_path, &actor, None, "obligation.add", |conn| {
         // Check for cycles before adding edges
         for dep_id in &depends_on_ids {
             if read_obligation(conn, dep_id)?.is_none() {
@@ -247,9 +256,18 @@ pub fn add_obligation(
         }
 
         conn.execute(
-            "INSERT INTO obligations (id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
-            params![id, intent, risk, proof_json, ObligationStatus::Open.as_str(), now, now],
+            "INSERT INTO obligations (id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at, metadata)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+            params![
+                id,
+                intent,
+                risk,
+                proof_json,
+                ObligationStatus::Open.as_str(),
+                now,
+                now,
+                metadata_json
+            ],
         )?;
 
         for dep_id in depends_on_ids {
