@@ -1305,6 +1305,11 @@
       "id": "cp_dockerfile_0200",
       "summary": "Refresh .decapod/managed/Dockerfile.decapod for Decapod 0.200.0",
       "input_digest": "sha256:d948614c8d245ec7eaab1a46753bebe664fbd985957137dbbcdd3c102db33a26"
+    },
+    {
+      "id": "cp_clippy_action_admission",
+      "summary": "Fix clippy::collapsible_if in action_admission.rs (#2578)",
+      "input_digest": "sha256:aad962f0b423a1eacd90ca7017aaa7272abe309b850a2b5a16797bfe2791f8c4"
     }
   ],
   "intents": {

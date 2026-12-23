@@ -3378,13 +3378,12 @@ fn derive_kernel_boundary_policy(
                         Some(ops) => {
                             let mut mapped = BTreeSet::new();
                             for op in ops {
-                                if let Some(cls) = map_delegated_operation_to_action_class(op) {
-                                    if base_allowed_action_classes.contains(&cls)
+                                if let Some(cls) = map_delegated_operation_to_action_class(op)
+                                    && (base_allowed_action_classes.contains(&cls)
                                         || (cls == ActionClass::NetworkEgress
-                                            && !ceiling_egress_hosts.is_empty())
-                                    {
-                                        mapped.insert(cls);
-                                    }
+                                            && !ceiling_egress_hosts.is_empty()))
+                                {
+                                    mapped.insert(cls);
                                 }
                             }
                             mapped
