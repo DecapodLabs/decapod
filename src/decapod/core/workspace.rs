@@ -593,11 +593,15 @@ fn check_git_status_at_root(repo_root: &Path) -> Result<GitStatus, DecapodError>
     })
 }
 
-fn check_container_status(_repo_root: &Path) -> Result<ContainerStatus, DecapodError> {
-    let in_container = Path::new("/.dockerenv").exists()
+pub(crate) fn is_in_container_runtime() -> bool {
+    Path::new("/.dockerenv").exists()
         || Path::new("/run/.containerenv").exists()
         || std::env::var("CONTAINER_ID").is_ok()
-        || std::env::var("DECAPOD_CONTAINER").ok().as_deref() == Some("1");
+        || std::env::var("DECAPOD_CONTAINER").ok().as_deref() == Some("1")
+}
+
+fn check_container_status(_repo_root: &Path) -> Result<ContainerStatus, DecapodError> {
+    let in_container = is_in_container_runtime();
 
     let container_id = if in_container {
         std::fs::read_to_string("/etc/hostname")
@@ -1978,7 +1982,7 @@ pub fn container_workspace_launch_command(
         store_tmpfs = shell_quote(&format!("{store_root}:rw,nosuid,nodev,mode=0700")),
         image = shell_quote(image_tag),
         seed_command = shell_quote(&format!(
-            "cp -- /tmp/decapod-store.db {store_root}/decapod.db && exec bash",
+            "mkdir -p -m 700 {store_root}/workspace-leases && cp -- /tmp/decapod-store.db {store_root}/decapod.db && exec bash",
             store_root = shell_quote(store_root),
         )),
     ))
