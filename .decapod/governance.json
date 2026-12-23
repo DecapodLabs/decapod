@@ -1320,6 +1320,11 @@
       "id": "cp_rebind_reviews_post_clippy",
       "summary": "Re-bind all 4 spec reviews after clippy and 0.200.0 projection commits",
       "input_digest": "sha256:9d69cdcecd8963a81ea00aa70fdcc7abfbfb451527a15ea6d7df806e01d9d860"
+    },
+    {
+      "id": "cp_refresh_postclippy__manifest_json",
+      "summary": "Refresh .decapod/managed/.manifest.json signal fingerprint after clippy fixes (#2578)",
+      "input_digest": "sha256:1d284ae6fe30100f0f6e6f6e8e133c4a02eb4b5d2bc94083b1b93de7935e9603"
     }
   ],
   "intents": {
