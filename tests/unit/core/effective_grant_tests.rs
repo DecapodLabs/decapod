@@ -1012,3 +1012,96 @@ fn readiness_reports_a_refused_publication_grant() {
     assert_eq!(blocked.blockers[0].code, "PUBLICATION_GRANT_BLOCKED");
     assert_eq!(blocked.blockers[0].detail, expected);
 }
+
+#[test]
+fn delegation_revocation_fences_child_and_prevents_subdelegation() {
+    let fixture = init_git_repo_with_config(&[]);
+    let root = fixture.path();
+    let store_root = root.join(".decapod/data");
+
+    let parent_id = add_task_for_test(&store_root, root, "Parent task", "allow:[src/**]", None);
+    todo::claim_task_with_lease_local(
+        &store_root,
+        &parent_id,
+        "agent-parent",
+        ClaimMode::Exclusive,
+        Some(1800),
+        None,
+    )
+    .unwrap();
+
+    let child_id = add_task_for_test(
+        &store_root,
+        root,
+        "Child task",
+        "allow:[src/api/**]",
+        Some(&parent_id),
+    );
+    todo::claim_task_with_lease_local(
+        &store_root,
+        &child_id,
+        "agent-child",
+        ClaimMode::Exclusive,
+        Some(1800),
+        None,
+    )
+    .unwrap();
+
+    // Before revocation: Allowed.
+    let mut req = GrantEvaluationRequest::for_operation("workspace.publish", "agent-child");
+    req.task_id = Some(child_id.clone());
+    req.target_path = Some("src/api/routes.rs".into());
+    req.require_exclusive_custody = true;
+    req.now_epoch_s = Some(1_700_000_000);
+    assert_eq!(
+        evaluate_effective_grant(root, &store_root, &req).decision,
+        GrantDecision::Allowed
+    );
+
+    // Unrelated actor cannot revoke parent or child delegation.
+    let unauth = revoke_delegation(
+        &store_root,
+        "agent-intruder",
+        &parent_id,
+        Some("dlg-1"),
+        Some("allow:[src/**]"),
+        1,
+        "unauthorized revocation",
+    )
+    .unwrap_err();
+    assert!(unauth.to_string().contains("GRANT_CUSTODY_NOT_HELD"));
+
+    // Parent grantor revokes parent delegation -> cascades monotonically to child!
+    let rec = revoke_delegation(
+        &store_root,
+        "agent-parent",
+        &parent_id,
+        Some("dlg-1"),
+        Some("allow:[src/**]"),
+        2,
+        "scope withdrawn by parent",
+    )
+    .unwrap();
+    assert_eq!(rec.task_id, parent_id);
+    assert_eq!(rec.revoked_by, "agent-parent");
+
+    let post = evaluate_effective_grant(root, &store_root, &req);
+    assert_eq!(post.decision, GrantDecision::Denied);
+    assert!(
+        post.reasons
+            .iter()
+            .any(|r| matches!(r, GrantRejectionReason::DelegationRevoked { epoch: 2, .. }))
+    );
+
+    let enf_err = enforce_task_operation_if_delegated(
+        root,
+        &store_root,
+        "workspace.publish",
+        "agent-child",
+        &child_id,
+        None,
+        &["src/api/routes.rs".to_string()],
+    )
+    .unwrap_err();
+    assert!(enf_err.to_string().contains("GRANT_DELEGATION_REVOKED"));
+}

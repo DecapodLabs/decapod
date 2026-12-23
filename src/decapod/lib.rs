@@ -6388,6 +6388,15 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "workspace.storage"
             | "todo.done"
             | "todo.list"
+            | "todo.delegation.revoke"
+            | "peer.request.propose"
+            | "peer.request.withdraw"
+            | "peer.request.list"
+            | "peer.gap.propose"
+            | "peer.gap.reconcile"
+            | "peer.integration.evaluate"
+            | "peer.impossibility.record"
+            | "peer.state.recover"
             | "assurance.evaluate"
             | "mentor.obligations"
             | "context.resolve"
@@ -7534,10 +7543,7 @@ fn ensure_session_valid() -> Result<(), error::DecapodError> {
     let supplied_p = SESSION_P_VAL
         .get()
         .cloned()
-        .or_else(|| std::env::var("DECAPOD_SESSION_PASSWORD").ok())
-        .inspect(|p| {
-            let _ = SESSION_P_VAL.get_or_init(|| p.clone());
-        });
+        .or_else(|| std::env::var("DECAPOD_SESSION_PASSWORD").ok());
     ensure_session_valid_in_dir(&project_root, &agent_id, supplied_p.as_deref(), true)
 }
 
@@ -7917,12 +7923,12 @@ fn ensure_session_valid_in_dir(
                 "supplied session password does not match active session",
             ));
         }
-        if strict_no_auto {
-            return Err(error::DecapodError::ValidationError(format!(
-                "INVALID_SESSION: invalid session password for agent '{agent_id}'"
-            )));
-        }
-        return auto_acquire_session_with_cache(project_root, agent_id, true);
+        return Err(error::DecapodError::ValidationError(format!(
+            "INVALID_SESSION: AGENT_IDENTITY_FORGED: invalid session password for agent '{agent_id}'"
+        )));
+    }
+    if allow_process_cache {
+        let _ = SESSION_P_VAL.get_or_init(|| supplied_p.to_string());
     }
     Ok(())
 }
@@ -13099,6 +13105,15 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "upgrade.plan"
             | "upgrade.verify"
             | "upgrade.apply"
+            | "todo.delegation.revoke"
+            | "peer.request.propose"
+            | "peer.request.withdraw"
+            | "peer.request.list"
+            | "peer.gap.propose"
+            | "peer.gap.reconcile"
+            | "peer.integration.evaluate"
+            | "peer.impossibility.record"
+            | "peer.state.recover"
     )
 }
 
@@ -24021,6 +24036,314 @@ mod rpc_handlers {
         ))
     }
 
+    pub(crate) fn handle_todo_delegation_revoke(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        #[derive(serde::Deserialize)]
+        struct Params {
+            task_id: String,
+            #[serde(default)]
+            delegation_id: Option<String>,
+            #[serde(default)]
+            scope: Option<String>,
+            #[serde(default = "default_epoch_one")]
+            epoch: u64,
+            reason: String,
+        }
+        fn default_epoch_one() -> u64 {
+            1
+        }
+        let params: Params = serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+            error::DecapodError::ValidationError(format!(
+                "Invalid todo.delegation.revoke params: {e}"
+            ))
+        })?;
+        crate::core::todo::initialize_todo_db(&ctx.store.root)?;
+        let record = crate::core::effective_grant::revoke_delegation(
+            &ctx.store.root,
+            ctx.agent_id,
+            &params.task_id,
+            params.delegation_id.as_deref(),
+            params.scope.as_deref(),
+            params.epoch,
+            &params.reason,
+        )?;
+        let payload = serde_json::to_value(&record)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_peer_request_propose(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let input: crate::core::peer_collaboration::ProposePeerRequestInput =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid peer.request.propose params: {e}"
+                ))
+            })?;
+        crate::core::todo::initialize_todo_db(&ctx.store.root)?;
+        let record = crate::core::peer_collaboration::propose_scoped_peer_request(
+            &ctx.store.root,
+            ctx.agent_id,
+            input,
+        )?;
+        let payload = serde_json::to_value(&record)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_peer_request_withdraw(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        #[derive(serde::Deserialize)]
+        struct Params {
+            request_id: String,
+            epoch: u64,
+            reason: String,
+        }
+        let params: Params = serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+            error::DecapodError::ValidationError(format!(
+                "Invalid peer.request.withdraw params: {e}"
+            ))
+        })?;
+        let record = crate::core::peer_collaboration::withdraw_scoped_peer_request(
+            &ctx.store.root,
+            ctx.agent_id,
+            &params.request_id,
+            params.epoch,
+            &params.reason,
+        )?;
+        let payload = serde_json::to_value(&record)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_peer_request_list(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        #[derive(serde::Deserialize)]
+        struct Params {
+            #[serde(default = "default_open_only")]
+            open_only: bool,
+            #[serde(default = "default_list_limit")]
+            limit: usize,
+        }
+        fn default_open_only() -> bool {
+            true
+        }
+        fn default_list_limit() -> usize {
+            64
+        }
+        let params: Params = serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+            error::DecapodError::ValidationError(format!("Invalid peer.request.list params: {e}"))
+        })?;
+        let requests = crate::core::peer_collaboration::list_peer_requests(
+            &ctx.store.root,
+            params.open_only,
+            params.limit,
+        )?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(serde_json::json!({
+                "requests": requests,
+                "grants_authority": false,
+                "creates_custody": false,
+            })),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_peer_gap_propose(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let proposal: crate::core::peer_collaboration::PeerGapProposal =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid peer.gap.propose params: {e}"
+                ))
+            })?;
+        crate::core::todo::initialize_todo_db(&ctx.store.root)?;
+        let recorded = crate::core::peer_collaboration::record_gap_proposal(
+            &ctx.store.root,
+            ctx.agent_id,
+            &proposal,
+        )?;
+        let payload = serde_json::to_value(&recorded)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_peer_gap_reconcile(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        #[derive(serde::Deserialize)]
+        struct Params {
+            accepted_intent_ref: String,
+            #[serde(default)]
+            accepted_criteria: Vec<crate::core::peer_collaboration::AcceptedCriterion>,
+            #[serde(default)]
+            policy_rules: Vec<crate::core::peer_collaboration::PolicyGapRule>,
+            #[serde(default)]
+            proposals: Option<Vec<crate::core::peer_collaboration::PeerGapProposal>>,
+        }
+        let params: Params = serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+            error::DecapodError::ValidationError(format!("Invalid peer.gap.reconcile params: {e}"))
+        })?;
+        let proposals = match params.proposals {
+            Some(explicit) => explicit,
+            None => crate::core::peer_collaboration::list_gap_proposals(&ctx.store.root, None)?,
+        };
+        let report = crate::core::peer_collaboration::reconcile_gap_proposals(
+            &params.accepted_intent_ref,
+            &params.accepted_criteria,
+            &params.policy_rules,
+            &proposals,
+        );
+        let payload = serde_json::to_value(&report)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_peer_integration_evaluate(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        #[derive(serde::Deserialize)]
+        struct Params {
+            contributions: Vec<crate::core::peer_collaboration::PeerContribution>,
+            candidate: crate::core::peer_collaboration::ComposedCandidate,
+        }
+        let params: Params = serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+            error::DecapodError::ValidationError(format!(
+                "Invalid peer.integration.evaluate params: {e}"
+            ))
+        })?;
+        let verdict = crate::core::peer_collaboration::evaluate_composed_integration(
+            &params.contributions,
+            &params.candidate,
+        );
+        let payload = serde_json::to_value(&verdict)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_peer_impossibility_record(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let input: crate::core::peer_collaboration::ImpossibilityClaimInput =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid peer.impossibility.record params: {e}"
+                ))
+            })?;
+        crate::core::todo::initialize_todo_db(&ctx.store.root)?;
+        let record = crate::core::peer_collaboration::record_impossibility_claim(
+            &ctx.store.root,
+            ctx.agent_id,
+            &input,
+        )?;
+        let payload = serde_json::to_value(&record)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_peer_state_recover(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        #[derive(serde::Deserialize, Default)]
+        struct Params {
+            #[serde(default)]
+            intent_ref: Option<String>,
+        }
+        let params: Params = serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+            error::DecapodError::ValidationError(format!("Invalid peer.state.recover params: {e}"))
+        })?;
+        let snapshot = crate::core::peer_collaboration::recover_peer_collaboration_state(
+            &ctx.store.root,
+            params.intent_ref.as_deref(),
+        )?;
+        let payload = serde_json::to_value(&snapshot)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
     pub(crate) fn handle_observe(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
         match crate::core::observability_projections::dispatch_observe_rpc_op(
             ctx.project_root,
@@ -27954,6 +28277,15 @@ fn dispatch_rpc_request_internal(
         "inquisition.simulate" => rpc_handlers::handle_inquisition_simulate(&rpc_ctx),
         "maintenance.evaluate" => rpc_handlers::handle_maintenance_evaluate(&rpc_ctx),
         "attest.verify_upstream" => rpc_handlers::handle_attest_verify_upstream(&rpc_ctx),
+        "todo.delegation.revoke" => rpc_handlers::handle_todo_delegation_revoke(&rpc_ctx),
+        "peer.request.propose" => rpc_handlers::handle_peer_request_propose(&rpc_ctx),
+        "peer.request.withdraw" => rpc_handlers::handle_peer_request_withdraw(&rpc_ctx),
+        "peer.request.list" => rpc_handlers::handle_peer_request_list(&rpc_ctx),
+        "peer.gap.propose" => rpc_handlers::handle_peer_gap_propose(&rpc_ctx),
+        "peer.gap.reconcile" => rpc_handlers::handle_peer_gap_reconcile(&rpc_ctx),
+        "peer.integration.evaluate" => rpc_handlers::handle_peer_integration_evaluate(&rpc_ctx),
+        "peer.impossibility.record" => rpc_handlers::handle_peer_impossibility_record(&rpc_ctx),
+        "peer.state.recover" => rpc_handlers::handle_peer_state_recover(&rpc_ctx),
         "cloud.orgs" | "cloud.members" | "cloud.invites" | "cloud.identity" | "cloud.billing" => {
             let outcome = execute_cloud_admin_rpc(project_root, request);
             Ok(cloud_admin_rpc_response(
@@ -28343,10 +28675,7 @@ fn run_rpc_command(
     let supplied_p = SESSION_P_VAL
         .get()
         .cloned()
-        .or_else(|| std::env::var("DECAPOD_SESSION_PASSWORD").ok())
-        .inspect(|p| {
-            let _ = SESSION_P_VAL.get_or_init(|| p.clone());
-        });
+        .or_else(|| std::env::var("DECAPOD_SESSION_PASSWORD").ok());
     let response = dispatch_rpc_request_internal(
         project_root,
         &request,

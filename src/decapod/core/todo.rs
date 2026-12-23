@@ -3597,6 +3597,28 @@ fn mutation_actor(payload: Option<&JsonValue>) -> String {
         .unwrap_or_else(|| "decapod".to_string())
 }
 
+/// Resolve the acting agent for `todo claim` / `renew` / `yield`, failing closed
+/// with `AGENT_IDENTITY_FORGED` whenever an explicit `--agent` conflicts with
+/// the authenticated `DECAPOD_AGENT_ID` session identity (#2681).
+fn resolve_and_verify_claim_actor(
+    explicit_agent: Option<&str>,
+) -> Result<String, error::DecapodError> {
+    let authenticated = crate::current_agent_id();
+    if let Some(raw) = explicit_agent {
+        let trimmed = raw.trim();
+        if authoring::is_missing_or_unknown_actor(trimmed) {
+            return Err(authoring::authoring_actor_required_error());
+        }
+        if !authoring::is_missing_or_unknown_actor(&authenticated) && trimmed != authenticated {
+            return Err(error::DecapodError::ValidationError(format!(
+                "AGENT_IDENTITY_FORGED: explicit --agent '{trimmed}' conflicts with authenticated DECAPOD_AGENT_ID '{authenticated}'"
+            )));
+        }
+        return Ok(trimmed.to_string());
+    }
+    Ok(authenticated)
+}
+
 struct OwnershipClaimRecord<'a> {
     task_id: &'a str,
     agent_id: &'a str,
@@ -4529,11 +4551,19 @@ pub fn comment_task_with_expected_revision(
         )));
     }
     let ts = now_iso();
+    let actor = {
+        let current = crate::current_agent_id();
+        if authoring::is_missing_or_unknown_actor(&current) {
+            "decapod".to_string()
+        } else {
+            current
+        }
+    };
     let broker = DbBroker::new(root);
     let db_path = todo_db_path(root);
 
     let observed_revision =
-        broker.with_transaction(&db_path, "decapod", None, "todo.comment", |conn| {
+        broker.with_transaction(&db_path, &actor, None, "todo.comment", |conn| {
             ensure_schema(conn)?;
             let mut payload_extra = serde_json::json!({});
             let observed = if let Some(exp) = expected_revision {
@@ -4565,7 +4595,7 @@ pub fn comment_task_with_expected_revision(
                 root,
                 conn,
                 id,
-                "decapod",
+                &actor,
                 comment,
                 payload_extra,
                 &ts,
@@ -11474,9 +11504,8 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
             lease_seconds,
             intent_anchor,
         } => {
-            let default_agent =
-                env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "unknown".to_string());
-            let agent_id = agent.as_deref().unwrap_or(&default_agent);
+            let agent_id = resolve_and_verify_claim_actor(agent.as_deref())?;
+            let agent_id = agent_id.as_str();
             let mut out = claim_task_with_lease_local(
                 root,
                 id,
@@ -11539,9 +11568,8 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
             lease_seconds,
             heartbeat,
         } => {
-            let default_agent =
-                env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "unknown".to_string());
-            let agent_id = agent.as_deref().unwrap_or(&default_agent);
+            let agent_id = resolve_and_verify_claim_actor(agent.as_deref())?;
+            let agent_id = agent_id.as_str();
             let mut out = if *heartbeat {
                 heartbeat_claim_lease(root, id, agent_id, *lease_seconds, None)?
             } else {
@@ -11551,10 +11579,8 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
             out
         }
         TodoCommand::Yield { id, agent, reason } => {
-            let default_agent =
-                env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "unknown".to_string());
-            let agent_id = agent.as_deref().unwrap_or(&default_agent);
-            yield_claim_lease(root, id, agent_id, reason)?
+            let agent_id = resolve_and_verify_claim_actor(agent.as_deref())?;
+            yield_claim_lease(root, id, &agent_id, reason)?
         }
         TodoCommand::Fleet { agent } => fleet_health(root, agent.as_deref())?,
         TodoCommand::Delegate {

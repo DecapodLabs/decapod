@@ -857,3 +857,40 @@ fn valid_default_session_authenticates_when_issuance_policy_is_unavailable() {
     );
     remove_agent_session_files(root, "unknown").unwrap();
 }
+
+#[test]
+fn explicit_wrong_session_password_fails_closed_without_auto_acquire() {
+    let project = tempfile::tempdir().unwrap();
+    let root = project.path();
+    let store = root.join(".decapod/data");
+    std::fs::create_dir_all(&store).unwrap();
+    let agent = "peer-session-test-2681";
+    let token = new_session_token(configured_session_backend(root));
+    let password = generate_ephemeral_password().unwrap();
+    let issued = now_epoch_secs();
+    let record = AgentSessionRecord {
+        agent_id: agent.to_string(),
+        password_hash: hash_password(&password, &token),
+        token: token.clone(),
+        issued_at_epoch_secs: issued,
+        expires_at_epoch_secs: issued + 300,
+    };
+    write_agent_session(root, &record).unwrap();
+
+    // Explicit wrong password must fail closed even when allow_process_cache == true.
+    let err =
+        ensure_session_valid_in_dir(root, agent, Some("wrong-password-forged"), true).unwrap_err();
+    let msg = err.to_string();
+    assert!(
+        msg.contains("INVALID_SESSION") && msg.contains("AGENT_IDENTITY_FORGED"),
+        "expected INVALID_SESSION + AGENT_IDENTITY_FORGED, got: {msg}"
+    );
+    // Original session token must remain intact (not silently overwritten).
+    assert_eq!(
+        read_agent_session(root, agent).unwrap().unwrap().token,
+        token
+    );
+    // Correct password still authenticates.
+    ensure_session_valid_in_dir(root, agent, Some(&password), true).unwrap();
+    remove_agent_session_files(root, agent).unwrap();
+}
