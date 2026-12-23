@@ -514,6 +514,10 @@ pub struct DelegationCeiling {
     pub parent_custody_generation: u64,
     pub allowed_action_classes: BTreeSet<ActionClass>,
     pub allowed_write_subpaths: BTreeSet<String>,
+    #[serde(default)]
+    pub denied_write_subpaths: BTreeSet<String>,
+    #[serde(default)]
+    pub allowed_egress_hosts: Option<BTreeSet<String>>,
     pub parent_custody_active: bool,
 }
 
@@ -1629,22 +1633,79 @@ pub fn admit_action(
                 "Narrow the child action to an action class explicitly delegated by the parent.",
             );
         }
-        if !ceiling.allowed_write_subpaths.is_empty()
-            && request.action_class == ActionClass::WorkspaceWrite
-        {
-            let within_ceiling = canonical_targets.iter().all(|rel| {
-                ceiling
-                    .allowed_write_subpaths
-                    .iter()
-                    .any(|prefix| rel == prefix || rel.starts_with(&format!("{prefix}/")))
-            });
-            if !within_ceiling {
+        let path_matches_ceiling_rule = |rel: &str, rule: &str| -> bool {
+            let trimmed = rule.trim().trim_start_matches("./");
+            if trimmed.is_empty() {
+                return false;
+            }
+            if trimmed == "**" {
+                return true;
+            }
+            if trimmed == "*" {
+                return !rel.is_empty() && !rel.contains('/');
+            }
+            if let Some(dir) = trimmed.strip_suffix("/**") {
+                return rel == dir || rel.starts_with(&format!("{dir}/"));
+            }
+            if let Some(dir) = trimmed.strip_suffix("/*") {
+                return rel
+                    .strip_prefix(&format!("{dir}/"))
+                    .is_some_and(|rest| !rest.is_empty() && !rest.contains('/'));
+            }
+            rel == trimmed || rel.starts_with(&format!("{trimmed}/"))
+        };
+        if request.action_class == ActionClass::WorkspaceWrite {
+            if !ceiling.denied_write_subpaths.is_empty()
+                && canonical_targets.iter().any(|rel| {
+                    ceiling
+                        .denied_write_subpaths
+                        .iter()
+                        .any(|rule| path_matches_ceiling_rule(rel, rule))
+                })
+            {
                 return deny(
                     AdmissionVerdict::Deny,
                     AdmissionCauseCode::DelegationWideningDenied,
-                    "delegated child target path widens beyond parent allowed_write_subpaths"
-                        .to_string(),
-                    "Keep delegated writes strictly inside the parent's delegated subpath ceiling.",
+                    "delegated child target path hits parent-denied subpath ceiling".to_string(),
+                    "Keep delegated writes strictly outside parent-denied subpaths.",
+                );
+            }
+            if !ceiling.allowed_write_subpaths.is_empty() {
+                let within_ceiling = canonical_targets.iter().all(|rel| {
+                    ceiling
+                        .allowed_write_subpaths
+                        .iter()
+                        .any(|rule| path_matches_ceiling_rule(rel, rule))
+                });
+                if !within_ceiling {
+                    return deny(
+                        AdmissionVerdict::Deny,
+                        AdmissionCauseCode::DelegationWideningDenied,
+                        "delegated child target path widens beyond parent allowed_write_subpaths"
+                            .to_string(),
+                        "Keep delegated writes strictly inside the parent's delegated subpath ceiling.",
+                    );
+                }
+            }
+        }
+        if request.action_class == ActionClass::NetworkEgress
+            && let Some(allowed_hosts) = &ceiling.allowed_egress_hosts
+        {
+            let host = request
+                .egress_host
+                .as_deref()
+                .map(str::trim)
+                .map(str::to_ascii_lowercase)
+                .unwrap_or_default();
+            if host.is_empty() || !allowed_hosts.contains(&host) {
+                return deny(
+                    AdmissionVerdict::Deny,
+                    AdmissionCauseCode::DelegationWideningDenied,
+                    format!(
+                        "delegated child egress host '{}' widens beyond parent delegation ceiling",
+                        host
+                    ),
+                    "Keep delegated network egress strictly inside the parent's allowed egress hosts.",
                 );
             }
         }
@@ -3163,6 +3224,29 @@ fn approval_is_live(approval: &decapod_policy::Approval, now_epoch: u64) -> bool
     approval_expiry_epoch(approval).is_some_and(|secs| secs > now_epoch)
 }
 
+fn map_delegated_operation_to_action_class(op: &str) -> Option<ActionClass> {
+    match op.trim().to_ascii_lowercase().as_str() {
+        "read_only" | "action.read" | "action.status" | "action.audit" | "policy.grant.explain" => {
+            Some(ActionClass::ReadOnly)
+        }
+        "workspace_write" | "action.write" | "workspace.write" => Some(ActionClass::WorkspaceWrite),
+        "process_exec" | "action.exec" | "process.exec" => Some(ActionClass::ProcessExec),
+        "vcs_mutation" | "vcs.mutation" | "vcs.commit" | "git.commit" => {
+            Some(ActionClass::VcsMutation)
+        }
+        "network_egress" | "network.egress" => Some(ActionClass::NetworkEgress),
+        "remote_publication" | "workspace.publish" | "remote.publish" => {
+            Some(ActionClass::RemotePublication)
+        }
+        "credential_access" | "credential.access" => Some(ActionClass::CredentialAccess),
+        "delivery_rollback" => Some(ActionClass::DeliveryRollback),
+        "feature_flag_kill_switch" => Some(ActionClass::FeatureFlagKillSwitch),
+        "secret_rotation_trigger" => Some(ActionClass::SecretRotationTrigger),
+        "release_train_promote" => Some(ActionClass::ReleaseTrainPromote),
+        _ => None,
+    }
+}
+
 fn derive_kernel_boundary_policy(
     ctx: &KernelCustodyContext,
 ) -> Result<KernelPolicyDerivation, DecapodError> {
@@ -3298,6 +3382,145 @@ fn derive_kernel_boundary_policy(
         crate::cli::SecurityEnforcementProfile::Cooperative => None,
     };
 
+    let base_allowed_action_classes = BTreeSet::from([
+        ActionClass::ReadOnly,
+        ActionClass::WorkspaceWrite,
+        ActionClass::ProcessExec,
+        ActionClass::VcsMutation,
+    ]);
+
+    let delegation_ceiling = if !custody_revoked
+        && let Some(task_id) = ctx
+            .task_id
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+    {
+        match crate::core::effective_grant::resolve_live_delegation_ceiling_for_task(
+            &canonical_root,
+            &ctx.store_root,
+            task_id,
+            &ctx.agent_id,
+            ctx.now_epoch,
+        ) {
+            Ok(None) => None,
+            Ok(Some(live)) => {
+                notes.extend(live.notes.iter().cloned());
+                if !live.active {
+                    Some(DelegationCeiling {
+                        parent_task_id: live.parent_task_id,
+                        parent_custody_generation: 0,
+                        allowed_action_classes: BTreeSet::new(),
+                        allowed_write_subpaths: BTreeSet::new(),
+                        denied_write_subpaths: BTreeSet::new(),
+                        allowed_egress_hosts: Some(BTreeSet::new()),
+                        parent_custody_active: false,
+                    })
+                } else {
+                    let extract_egress_host = |res: &str| -> Option<String> {
+                        let trimmed = res.trim();
+                        trimmed
+                            .strip_prefix("egress:")
+                            .or_else(|| trimmed.strip_prefix("host:"))
+                            .map(str::trim)
+                            .map(str::to_ascii_lowercase)
+                            .filter(|h| !h.is_empty())
+                    };
+                    let denied_egress: BTreeSet<String> = live
+                        .denied_resources
+                        .iter()
+                        .filter_map(|r| extract_egress_host(r))
+                        .collect();
+                    let ceiling_egress_hosts: BTreeSet<String> = match &live.allowed_resources {
+                        Some(resources) => resources
+                            .iter()
+                            .filter_map(|r| extract_egress_host(r))
+                            .filter(|h| {
+                                allowed_egress_hosts.contains(h) && !denied_egress.contains(h)
+                            })
+                            .collect(),
+                        None => allowed_egress_hosts
+                            .iter()
+                            .filter(|h| !denied_egress.contains(*h))
+                            .cloned()
+                            .collect(),
+                    };
+
+                    let mut ceiling_classes = match &live.allowed_operations {
+                        Some(ops) => {
+                            let mut mapped = BTreeSet::new();
+                            for op in ops {
+                                if let Some(cls) = map_delegated_operation_to_action_class(op)
+                                    && (base_allowed_action_classes.contains(&cls)
+                                        || (cls == ActionClass::NetworkEgress
+                                            && !ceiling_egress_hosts.is_empty()))
+                                {
+                                    mapped.insert(cls);
+                                }
+                            }
+                            mapped
+                        }
+                        None => base_allowed_action_classes.clone(),
+                    };
+                    for denied_op in &live.denied_operations {
+                        if let Some(cls) = map_delegated_operation_to_action_class(denied_op) {
+                            ceiling_classes.remove(&cls);
+                        }
+                    }
+
+                    let ceiling_write_subpaths = match &live.allowances {
+                        crate::core::effective_grant::ScopeAllowanceSet::Unconstrained => {
+                            allowed_write_subpaths.clone()
+                        }
+                        crate::core::effective_grant::ScopeAllowanceSet::Restricted(pats) => {
+                            if pats.is_empty() {
+                                ceiling_classes.remove(&ActionClass::WorkspaceWrite);
+                                BTreeSet::new()
+                            } else {
+                                pats.iter()
+                                    .map(
+                                        crate::core::effective_grant::PathPattern::canonical_string,
+                                    )
+                                    .collect()
+                            }
+                        }
+                    };
+                    let ceiling_denied_subpaths: BTreeSet<String> = live
+                        .denials
+                        .iter()
+                        .map(crate::core::effective_grant::PathPattern::canonical_string)
+                        .collect();
+
+                    Some(DelegationCeiling {
+                        parent_task_id: live.parent_task_id,
+                        parent_custody_generation: active_custody_generation,
+                        allowed_action_classes: ceiling_classes,
+                        allowed_write_subpaths: ceiling_write_subpaths,
+                        denied_write_subpaths: ceiling_denied_subpaths,
+                        allowed_egress_hosts: Some(ceiling_egress_hosts),
+                        parent_custody_active: true,
+                    })
+                }
+            }
+            Err(err) => {
+                notes.push(format!(
+                    "live delegation ceiling resolution failed closed for task '{task_id}': {err}"
+                ));
+                Some(DelegationCeiling {
+                    parent_task_id: task_id.to_string(),
+                    parent_custody_generation: 0,
+                    allowed_action_classes: BTreeSet::new(),
+                    allowed_write_subpaths: BTreeSet::new(),
+                    denied_write_subpaths: BTreeSet::new(),
+                    allowed_egress_hosts: Some(BTreeSet::new()),
+                    parent_custody_active: false,
+                })
+            }
+        }
+    } else {
+        None
+    };
+
     let policy = BoundaryPolicy {
         policy_version: format!("decapod-kernel-policy-{}", env!("CARGO_PKG_VERSION")),
         org_id,
@@ -3305,12 +3528,7 @@ fn derive_kernel_boundary_policy(
         trusted_workspace_root: canonical_root.clone(),
         allowed_write_subpaths,
         protected_subpaths,
-        allowed_action_classes: BTreeSet::from([
-            ActionClass::ReadOnly,
-            ActionClass::WorkspaceWrite,
-            ActionClass::ProcessExec,
-            ActionClass::VcsMutation,
-        ]),
+        allowed_action_classes: base_allowed_action_classes,
         approval_required_classes: BTreeSet::new(),
         allowed_egress_hosts,
         active_principal_id: ctx.agent_id.clone(),
@@ -3324,7 +3542,7 @@ fn derive_kernel_boundary_policy(
         admission_ttl_secs: default_admission_ttl_secs(),
         require_mandatory_enforcement: true,
         forge_protection_enforced: effective_cfg.security.require_forge_protection,
-        delegation_ceiling: None,
+        delegation_ceiling,
         policy_source_is_agent_editable: false,
     };
 

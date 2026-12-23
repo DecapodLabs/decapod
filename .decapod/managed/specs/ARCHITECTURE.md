@@ -1,3 +1,14 @@
+## Live Delegation Ceiling Wiring into Authoritative Action Admission (#2578, #2145)
+
+- **Canonical `decapod.db` delegation lineage resolution (`src/decapod/core/effective_grant.rs::resolve_live_delegation_ceiling_for_task`, `LiveDelegationCeiling`, `record_delegation_policy_on_conn`)**:
+  - `record_delegation_policy_on_conn` records `parent_lease_generation` on `task.delegation.policy` events in `events::TODO` alongside the persisted `DelegationPolicyRecord`.
+  - `resolve_live_delegation_ceiling_for_task` inspects the live task row, full ancestor chain, `events::TODO` delegation policies, and accepted repository policy (`resolve_repository_policy`). Ordinary non-delegated root tasks without restrictive structured scope return `Ok(None)`, preserving existing non-delegated workflows.
+  - Delegated child tasks (tasks with `parent_task_id`, targeted `child_task_id` delegation policies, or restrictive structured scopes) compose ancestor and policy layers monotonically via `compose_layers_order_independent` and fail closed (`active = false`) on broken or cyclic lineage, ambiguous or malformed scopes, candidate policy widening, inactive/revoked/expired ancestor custody, ancestor actor or `lease_generation` rotation, stale `policy_revision`, exhausted delegation depth, recipient mismatch, or expired delegation timestamps.
+- **Authoritative kernel boundary policy wiring (`src/decapod/core/action_admission.rs::derive_kernel_boundary_policy`, `DelegationCeiling`, `admit_action`, `admit_action_authoritative`)**:
+  - `derive_kernel_boundary_policy` replaces its previously hardcoded `delegation_ceiling: None` by wiring `resolve_live_delegation_ceiling_for_task` into `BoundaryPolicy.delegation_ceiling`, failing closed on resolution errors or inactive ceilings.
+  - `DelegationCeiling` extends path and action-class enforcement with `denied_write_subpaths` and `allowed_egress_hosts: Option<BTreeSet<String>>`, ensuring delegated `WorkspaceWrite` and `NetworkEgress` requests remain strict subsets of both accepted repository policy and parent delegation ceilings (`DelegationWideningDenied`), while informational knowledge/recall/disclosure metadata in `provenance_labels` or `argument_metadata` never confers action, custody, verification, or publication authority (`is_completion_proof = false`).
+  - Verified end-to-end in `tests/action_admission_2031.rs::issue_2578_live_delegation_ceiling_flows_into_authoritative_kernel_admission` and `issue_2145_knowledge_recall_disclosure_metadata_cannot_confer_authority`.
+
 ## Live Four-Plane Runtime Wiring for `[repo] backend = "state"` & Registry-Pinned `memoria-core` (#2647, #2649, #2650, #2652, #2660, #2675)
 
 - **Central 3-way backend detection & sidecar lifecycle (`src/decapod/core/state_runtime.rs`, `src/decapod/core/broker.rs`, `src/decapod/core/witness_store.rs`)**:
@@ -2983,7 +2994,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ef0b02321de9be3074496ab94d6ab759a506bb6dc4f4a1d964569b02450ec6bf`
+- Repository signal fingerprint: `cf10bb7b836df5d42340507bc8f1d8ab3a98e828e469dabee3afde756cc6b535`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (380 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
