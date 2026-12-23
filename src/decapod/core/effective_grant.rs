@@ -42,6 +42,7 @@ use std::process::Command;
 pub const EFFECTIVE_GRANT_SCHEMA_VERSION: &str = "decapod.effective-grant.v1";
 pub const DELEGATION_POLICY_EVENT_TYPE: &str = "task.delegation.policy";
 pub const DELEGATION_RESERVE_EVENT_TYPE: &str = "task.delegation.reserve";
+pub const DELEGATION_REVOKE_EVENT_TYPE: &str = "task.delegation.revoke";
 
 const MAX_DELEGATION_CHAIN_DEPTH: usize = 64;
 
@@ -154,6 +155,13 @@ pub enum GrantRejectionReason {
     DelegationWideningRejected {
         layer_id: String,
         detail: String,
+    },
+    DelegationRevoked {
+        task_id: String,
+        delegation_id: Option<String>,
+        revoked_by: String,
+        epoch: u64,
+        reason: String,
     },
     BudgetExceeded {
         requested: u64,
@@ -298,6 +306,15 @@ impl GrantRejectionReason {
             }
             Self::DelegationWideningRejected { layer_id, detail } => format!(
                 "GRANT_DELEGATION_WIDENING: layer '{layer_id}' attempted to widen parent authority ({detail})"
+            ),
+            Self::DelegationRevoked {
+                task_id,
+                delegation_id,
+                revoked_by,
+                epoch,
+                reason,
+            } => format!(
+                "GRANT_DELEGATION_REVOKED: delegation for task '{task_id}' (delegation_id={delegation_id:?}, epoch={epoch}) was revoked by '{revoked_by}' ({reason})"
             ),
             Self::BudgetExceeded { requested, limit } => {
                 format!("GRANT_BUDGET_EXCEEDED: requested budget {requested} exceeds limit {limit}")
@@ -1205,6 +1222,20 @@ pub struct DelegationReservationRecord {
     pub status: ReservationStatus,
 }
 
+/// Persisted delegation or scoped-request withdrawal/revocation record in `events::TODO` (#2681).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DelegationRevocationRecord {
+    pub revocation_id: String,
+    pub task_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub delegation_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scope: Option<String>,
+    pub epoch: u64,
+    pub revoked_by: String,
+    pub reason: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CumulativeBudgetSnapshot {
     pub parent_task_id: String,
@@ -1680,7 +1711,7 @@ fn evaluate_grant(
             if todo_db.exists() {
                 let inspect_todo = |conn: &crate::core::db::Connection| {
                     if !conn.has_table("tasks")? {
-                        return Ok((None, Vec::new(), Vec::new(), Vec::new()));
+                        return Ok((None, Vec::new(), Vec::new(), Vec::new(), Vec::new()));
                     }
                     let task = load_task_custody_row(conn, task_id)?;
                     let all_events = if conn.has_table("events")? {
@@ -1690,12 +1721,13 @@ fn evaluate_grant(
                     };
                     let policies = extract_delegation_policies(&all_events);
                     let reservations = extract_delegation_reservations(&all_events);
+                    let revocations = extract_delegation_revocations(&all_events);
                     let ancestors = if let Some(t) = &task {
                         collect_ancestor_chain(conn, t)?
                     } else {
                         Vec::new()
                     };
-                    Ok((task, ancestors, policies, reservations))
+                    Ok((task, ancestors, policies, reservations, revocations))
                 };
                 let eval_res = if broker.is_cloud() {
                     broker.with_conn(
@@ -1715,7 +1747,7 @@ fn evaluate_grant(
                     )
                 };
                 match eval_res {
-                    Ok((Some(task), ancestors, policies, reservations)) => {
+                    Ok((Some(task), ancestors, policies, reservations, revocations)) => {
                         current_task_row = Some(task.clone());
                         validate_task_custody(
                             &task,
@@ -1729,6 +1761,19 @@ fn evaluate_grant(
                         let mut chain: Vec<TaskCustodyRow> = ancestors;
                         chain.reverse();
                         chain.push(task.clone());
+
+                        // Fail-closed monotonic revocation fencing along the entire task lineage (#2681).
+                        for node in &chain {
+                            if let Some(rev) = latest_revocation_for_task(&revocations, &node.id) {
+                                reasons.push(GrantRejectionReason::DelegationRevoked {
+                                    task_id: rev.task_id.clone(),
+                                    delegation_id: rev.delegation_id.clone(),
+                                    revoked_by: rev.revoked_by.clone(),
+                                    epoch: rev.epoch,
+                                    reason: rev.reason.clone(),
+                                });
+                            }
+                        }
 
                         let mut running_depth: Option<u32> = None;
                         for (idx, node) in chain.iter().enumerate() {
@@ -1836,7 +1881,7 @@ fn evaluate_grant(
                         }
                         remaining_depth = running_depth;
                     }
-                    Ok((None, _, _, _)) => {
+                    Ok((None, _, _, _, _)) => {
                         reasons.push(GrantRejectionReason::MissingMandatoryField {
                             field: format!("task:{task_id}"),
                         });
@@ -2347,9 +2392,20 @@ pub(crate) fn task_requires_delegated_grant_on_conn(
         Vec::new()
     };
     let policies = extract_delegation_policies(&all_events);
-    Ok(policies
+    if policies
         .iter()
-        .any(|p| p.parent_task_id == task_id || p.child_task_id.as_deref() == Some(task_id)))
+        .any(|p| p.parent_task_id == task_id || p.child_task_id.as_deref() == Some(task_id))
+    {
+        return Ok(true);
+    }
+    let revocations = extract_delegation_revocations(&all_events);
+    if latest_revocation_for_task(&revocations, task_id).is_some() {
+        return Ok(true);
+    }
+    let ancestors = collect_ancestor_chain(conn, &task)?;
+    Ok(ancestors
+        .iter()
+        .any(|anc| latest_revocation_for_task(&revocations, &anc.id).is_some()))
 }
 
 fn enforce_task_request_if_delegated(
@@ -2805,6 +2861,184 @@ pub fn extract_delegation_reservations(
     latest_by_key.into_values().collect()
 }
 
+pub fn extract_delegation_revocations(
+    events_list: &[events::StoredEvent],
+) -> Vec<DelegationRevocationRecord> {
+    let mut out = Vec::new();
+    for ev in events_list {
+        if ev.event_type != DELEGATION_REVOKE_EVENT_TYPE {
+            continue;
+        }
+        let payload = ev.payload.get("payload").unwrap_or(&ev.payload);
+        if let Ok(rec) = serde_json::from_value::<DelegationRevocationRecord>(payload.clone()) {
+            out.push(rec);
+        }
+    }
+    out
+}
+
+fn latest_revocation_for_task<'a>(
+    revocations: &'a [DelegationRevocationRecord],
+    task_id: &str,
+) -> Option<&'a DelegationRevocationRecord> {
+    revocations
+        .iter()
+        .filter(|r| r.task_id == task_id)
+        .max_by_key(|r| (r.epoch, r.revocation_id.clone()))
+}
+
+/// Atomically persist a delegation or scoped-request withdrawal/revocation event
+/// in `events::TODO` inside the caller's SQLite transaction (#2681).
+#[allow(clippy::too_many_arguments)]
+pub fn record_delegation_revocation_on_conn(
+    conn: &Connection,
+    ts: &str,
+    actor: &str,
+    task_id: &str,
+    delegation_id: Option<&str>,
+    scope: Option<&str>,
+    epoch: u64,
+    reason: &str,
+) -> Result<DelegationRevocationRecord, DecapodError> {
+    if is_missing_or_unknown_actor(actor) {
+        return Err(DecapodError::ValidationError(
+            GrantRejectionReason::ActorSpoofingRejected {
+                actor: actor.to_string(),
+                detail: "anonymous or 'unknown' actor cannot revoke delegation".into(),
+            }
+            .summary(),
+        ));
+    }
+    if task_id.trim().is_empty() {
+        return Err(DecapodError::ValidationError(
+            GrantRejectionReason::MissingMandatoryField {
+                field: "task_id".into(),
+            }
+            .summary(),
+        ));
+    }
+    if reason.trim().is_empty() {
+        return Err(DecapodError::ValidationError(
+            GrantRejectionReason::MissingMandatoryField {
+                field: "reason".into(),
+            }
+            .summary(),
+        ));
+    }
+    if let Some(raw_scope) = scope
+        && !raw_scope.trim().is_empty()
+    {
+        parse_scope_spec(raw_scope).map_err(|r| DecapodError::ValidationError(r.summary()))?;
+    }
+
+    let task = load_task_custody_row(conn, task_id)?.ok_or_else(|| {
+        DecapodError::ValidationError(format!(
+            "Task '{task_id}' not found for delegation revocation"
+        ))
+    })?;
+    let ancestors = collect_ancestor_chain(conn, &task)?;
+    let relevant_events = events::query_by_event_types_on_conn(
+        conn,
+        events::TODO,
+        &[DELEGATION_POLICY_EVENT_TYPE, DELEGATION_REVOKE_EVENT_TYPE],
+    )?;
+    let policies = extract_delegation_policies(&relevant_events);
+
+    let authorized = task.assigned_to == actor
+        || ancestors.iter().any(|anc| anc.assigned_to == actor)
+        || policies.iter().any(|p| {
+            (p.parent_task_id == task_id || p.child_task_id.as_deref() == Some(task_id))
+                && (p.grantor_actor == actor || p.recipient_actor.as_deref() == Some(actor))
+        });
+    if !authorized {
+        let holder = if task.assigned_to.is_empty() {
+            "<unclaimed>".to_string()
+        } else {
+            task.assigned_to.clone()
+        };
+        return Err(DecapodError::ValidationError(
+            GrantRejectionReason::CustodyNotHeld {
+                task_id: task.id,
+                holder,
+                actor: actor.to_string(),
+            }
+            .summary(),
+        ));
+    }
+
+    let revocation_id = format!(
+        "rev_{}",
+        &sha256_hex(
+            serde_json::json!({
+                "ts": ts,
+                "actor": actor,
+                "task_id": task_id,
+                "delegation_id": delegation_id,
+                "scope": scope,
+                "epoch": epoch,
+                "reason": reason,
+                "seq_hint": relevant_events.len(),
+            })
+            .to_string()
+            .as_bytes()
+        )[..20]
+    );
+    let record = DelegationRevocationRecord {
+        revocation_id: revocation_id.clone(),
+        task_id: task_id.to_string(),
+        delegation_id: delegation_id
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_string),
+        scope: scope
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_string),
+        epoch,
+        revoked_by: actor.to_string(),
+        reason: reason.trim().to_string(),
+    };
+    let event = serde_json::json!({
+        "ts": ts,
+        "event_id": revocation_id,
+        "event_type": DELEGATION_REVOKE_EVENT_TYPE,
+        "status": "success",
+        "task_id": task_id,
+        "actor": actor,
+        "payload": record,
+    });
+    append_on_conn(conn, events::TODO, &event)?;
+    Ok(record)
+}
+
+/// Persist a delegation revocation event in `events::TODO` through the canonical broker (#2681).
+#[allow(clippy::too_many_arguments)]
+pub fn revoke_delegation(
+    store_root: &Path,
+    actor: &str,
+    task_id: &str,
+    delegation_id: Option<&str>,
+    scope: Option<&str>,
+    epoch: u64,
+    reason: &str,
+) -> Result<DelegationRevocationRecord, DecapodError> {
+    let ts = now_epoch_z();
+    let broker = DbBroker::new(store_root);
+    let db_path = todo_db_path(store_root);
+    broker.with_transaction(&db_path, actor, None, "todo.delegation.revoke", |conn| {
+        record_delegation_revocation_on_conn(
+            conn,
+            &ts,
+            actor,
+            task_id,
+            delegation_id,
+            scope,
+            epoch,
+            reason,
+        )
+    })
+}
+
 fn select_applicable_delegation_policy<'a>(
     policies: &'a [DelegationPolicyRecord],
     parent_id: &str,
@@ -2879,11 +3113,27 @@ pub fn record_delegation_policy_on_conn(
 
     let all_events = query_all_on_conn(conn, events::TODO)?;
     let policies = extract_delegation_policies(&all_events);
+    let revocations = extract_delegation_revocations(&all_events);
 
     // Build effective ancestor scope to prevent widening by an intermediate parent.
     let mut ancestors = collect_ancestor_chain(conn, &parent_task)?;
     ancestors.reverse();
     ancestors.push(parent_task.clone());
+
+    for node in &ancestors {
+        if let Some(rev) = latest_revocation_for_task(&revocations, &node.id) {
+            return Err(DecapodError::ValidationError(
+                GrantRejectionReason::DelegationRevoked {
+                    task_id: rev.task_id.clone(),
+                    delegation_id: rev.delegation_id.clone(),
+                    revoked_by: rev.revoked_by.clone(),
+                    epoch: rev.epoch,
+                    reason: rev.reason.clone(),
+                }
+                .summary(),
+            ));
+        }
+    }
 
     let mut parent_layers = Vec::new();
     let mut parent_remaining_depth: Option<u32> = None;

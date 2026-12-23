@@ -2849,6 +2849,60 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "todo.delegation.revoke".to_string(),
+                description: "Persist task.delegation.revoke in events::TODO and fail-close effective grants across task lineage (#2681)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "peer.request.propose".to_string(),
+                description: "Propose a bounded non-authoritative scoped peer request in events::TODO without creating custody or granting authority (#2681)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "peer.request.withdraw".to_string(),
+                description: "Withdraw an open scoped peer request so peers fail closed on revoked scope (#2681)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "peer.request.list".to_string(),
+                description: "Bounded read-only discovery of scoped peer requests persisted in events::TODO (#2681)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "peer.gap.propose".to_string(),
+                description: "Record an independent peer gap/obligation proposal in events::TODO (#2681)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "peer.gap.reconcile".to_string(),
+                description: "Deterministically reconcile concurrent peer gap proposals with provenance, deduplication, and explicit uncertainty (#2681)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "peer.integration.evaluate".to_string(),
+                description: "Evaluate peer contributions against exact composed candidate (head_sha, tree_sha) and accepted behaviors (#2681)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "peer.impossibility.record".to_string(),
+                description: "Evaluate and persist a peer impossibility claim, downgrading unsubstantiated claims and preserving unresolved explicit blocked states (#2681)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "peer.state.recover".to_string(),
+                description: "Recover bounded peer collaboration state, withdrawn/revoked scopes, hypotheses, and explicit blocked obligations across cold session replacement (#2681)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "verify.envelope.evaluate".to_string(),
                 description: "Read-only verification depth envelopes (flakiness, mutation/fuzz, hardware-pinned perf, 5-state chaos/DR) and AI/ML artifact lineage gates (#2452)".to_string(),
                 stability: "beta".to_string(),
@@ -3630,6 +3684,10 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "auth.status"
                 | "auth.whoami"
                 | "config.effective"
+                | "peer.request.list"
+                | "peer.gap.reconcile"
+                | "peer.integration.evaluate"
+                | "peer.state.recover"
         )
 }
 

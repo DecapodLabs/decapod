@@ -1425,6 +1425,11 @@
       "id": "cp_rebind_reviews_final2_2578",
       "summary": "Re-bind all 4 spec reviews after test clippy fix (#2578, #2145)",
       "input_digest": "sha256:2de46e987746f458ac5c252cf970284f51ad8f5af11cc69ff8a89ad61c7b7312"
+    },
+    {
+      "id": "cp_merge_origin_master_acee1f34d",
+      "summary": "Merge origin/master acee1f34d (PR #2687) with refreshed specs",
+      "input_digest": "sha256:390da480f816562029e27a2a308ad108d2595faefb55e4fa7221306b2bf4e98b"
     }
   ],
   "intents": {

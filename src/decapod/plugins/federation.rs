@@ -106,9 +106,9 @@ pub enum FederationCommand {
         /// When this claim became valid (ISO 8601)
         #[clap(long)]
         effective_from: Option<String>,
-        /// Actor (defaults to 'decapod')
-        #[clap(long, default_value = "decapod")]
-        actor: String,
+        /// Explicit actor override (must match authenticated DECAPOD_AGENT_ID when present; defaults to 'decapod' when omitted)
+        #[clap(long)]
+        actor: Option<String>,
     },
     /// Get a node by ID (with sources and edges).
     Get {
@@ -2542,6 +2542,25 @@ pub fn run_federation_cli(store: &Store, cli: FederationCli) -> Result<(), error
             effective_from,
             actor,
         } => {
+            let authenticated = crate::current_agent_id();
+            let resolved_actor = match actor {
+                Some(explicit) => {
+                    let trimmed = explicit.trim();
+                    if !crate::core::todo::authoring::is_missing_or_unknown_actor(&authenticated)
+                        && trimmed != authenticated
+                    {
+                        return Err(error::DecapodError::ValidationError(format!(
+                            "AGENT_IDENTITY_FORGED: explicit --actor '{trimmed}' conflicts with authenticated DECAPOD_AGENT_ID '{authenticated}'"
+                        )));
+                    }
+                    if trimmed.is_empty() {
+                        "decapod".to_string()
+                    } else {
+                        trimmed.to_string()
+                    }
+                }
+                None => "decapod".to_string(),
+            };
             let node = add_node(
                 store,
                 &title,
@@ -2553,7 +2572,7 @@ pub fn run_federation_cli(store: &Store, cli: FederationCli) -> Result<(), error
                 &tags,
                 &scope,
                 effective_from.as_deref(),
-                &actor,
+                &resolved_actor,
             )?;
 
             match cli.format {
