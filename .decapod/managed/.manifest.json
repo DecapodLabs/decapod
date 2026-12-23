@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "template_version": "scaffold-v5",
-  "generated_at": "1798003093Z",
+  "generated_at": "1798003383Z",
   "repo_signal_fingerprint": "74641b180c8c4bd86cfbe89e6ac37fabba6e3cf4940fd1f8aa8745ee1220fb10",
   "declared_capabilities": [
     "agent-helper",
@@ -16,7 +16,7 @@
     "scheduled-jobs"
   ],
   "capability_definition_version": "1.0.0",
-  "config_input_hash": "c2e63b416aa8d52c95230f451b4da662730620b7ccc47478af008d9493d905cf",
+  "config_input_hash": "4bb6cfc9ec11189c7e9039f681f1bd72b95d803697ce2ca4dd9ab2d9753dfbd0",
   "spec_input_hash": "b1b8c4ff9091f1bcb7622db3a02962a1f7e1f9055a6eb7ad0dea1b5d675db96b",
   "decapod_release": "0.200.0",
   "entrypoints": [

@@ -1283,6 +1283,14 @@
       "proof_refs": [
         "cargo test --test release_workflow_policy --test release_metadata_policy"
       ]
+    },
+    {
+      "id": "chk-reconcile-sources-digest",
+      "summary": "Reconcile proof.required_profile.reviewed_sources_digest for updated release.yml",
+      "input_digest": "sha256:ad168b300542980ce9a92489011ff5f5406e11051de23252eb74e1adca92a191",
+      "proof_refs": [
+        "cargo test --test release_workflow_policy --test release_metadata_policy"
+      ]
     }
   ],
   "intents": {
@@ -1326,17 +1334,17 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented release.yml announce cross-repo GitHub App token and docs-updated dispatch architecture",
+          "reason": "Documented release.yml announce cross-repo GitHub App token and docs-updated dispatch architecture; reconciled reviewed_sources_digest",
           "reviewed_code_fingerprint": "74641b180c8c4bd86cfbe89e6ac37fabba6e3cf4940fd1f8aa8745ee1220fb10",
-          "reviewed_diff_fingerprint": "e943dcf7f029b1711dcf9a8ccfc42d735dfa4a224eefc5d82f2e26191dd32dc9",
+          "reviewed_diff_fingerprint": "5c7887952560de54e74f32e809ec677ac42499573a397af4861e2acf5e418692",
           "spec_material_hash": "669f152592d9493ababc0675f4fed2ac68586706a7968e4c4861403b902e8451"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented repository_dispatch contract for DecapodLabs/decapodlabs.github.io and policy test",
+          "reason": "Documented repository_dispatch contract for DecapodLabs/decapodlabs.github.io and policy test; reconciled reviewed_sources_digest",
           "reviewed_code_fingerprint": "74641b180c8c4bd86cfbe89e6ac37fabba6e3cf4940fd1f8aa8745ee1220fb10",
-          "reviewed_diff_fingerprint": "e943dcf7f029b1711dcf9a8ccfc42d735dfa4a224eefc5d82f2e26191dd32dc9",
+          "reviewed_diff_fingerprint": "5c7887952560de54e74f32e809ec677ac42499573a397af4861e2acf5e418692",
           "spec_material_hash": "a4ee6351bebf7c66b45321956f317cac478ab444e235e203fb5fbc4850300b5d"
         },
         {
@@ -1344,7 +1352,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Runtime operations unchanged; post-release docs dispatch operates in GitHub Actions release.yml",
           "reviewed_code_fingerprint": "74641b180c8c4bd86cfbe89e6ac37fabba6e3cf4940fd1f8aa8745ee1220fb10",
-          "reviewed_diff_fingerprint": "e943dcf7f029b1711dcf9a8ccfc42d735dfa4a224eefc5d82f2e26191dd32dc9",
+          "reviewed_diff_fingerprint": "5c7887952560de54e74f32e809ec677ac42499573a397af4861e2acf5e418692",
           "spec_material_hash": "93659871ceea9eaf7ca4a86939102b8de8f527257abf71e5e42052d1ef45f7d9"
         },
         {
@@ -1352,7 +1360,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Security invariants preserved: announce remains gated on native-owner == true with repo-scoped GitHub App token",
           "reviewed_code_fingerprint": "74641b180c8c4bd86cfbe89e6ac37fabba6e3cf4940fd1f8aa8745ee1220fb10",
-          "reviewed_diff_fingerprint": "e943dcf7f029b1711dcf9a8ccfc42d735dfa4a224eefc5d82f2e26191dd32dc9",
+          "reviewed_diff_fingerprint": "5c7887952560de54e74f32e809ec677ac42499573a397af4861e2acf5e418692",
           "spec_material_hash": "5d94b14323d6aeb3b1dd2a3447487b0049f076623ad688e5afafc8319a156bb9"
         }
       ],
@@ -1364,7 +1372,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798003135Z"
+      "updated_at": "1798003390Z"
     },
     "trajectory": {
       "active_boundaries": [
