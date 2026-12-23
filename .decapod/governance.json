@@ -1345,6 +1345,11 @@
       "id": "cp_refresh_postclippy_operations_md",
       "summary": "Refresh .decapod/managed/specs/OPERATIONS.md signal fingerprint after clippy fixes (#2578)",
       "input_digest": "sha256:51748945353cb2120212d40193686c521ea9f662311114b2c93f6f5bf8935174"
+    },
+    {
+      "id": "cp_refresh_postclippy_readme_md",
+      "summary": "Refresh .decapod/managed/specs/README.md signal fingerprint after clippy fixes (#2578)",
+      "input_digest": "sha256:ae96cb63cb53f104ed95cf530e4c7ef057c2afc64fe205e923a4a4b16acbc0b6"
     }
   ],
   "intents": {
