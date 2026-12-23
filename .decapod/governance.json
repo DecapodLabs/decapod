@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a9b301979384df73caed6017337329459789a3a9",
+    "accepted_commit": "3bbb83078ffcf2527fa2edc98ecb4a1dcf539876",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -391,11 +391,6 @@
           "tests/plugins/todo.rs"
         ],
         "statement": "Independent task source overlap does not reserve a repository; task and observed checkout custody remain exclusive with fenced handoff and typed evaluation recovery.",
-        "status": "open"
-      },
-      "claim:local-container-policy": {
-        "falsifier": "The clone runs a different or divergent commit, the proposal grants itself backup, or recovery requires a maintainer grant.",
-        "statement": "Local container validation can select the exact committed task tip using accepted host policy without granting database backup.",
         "status": "open"
       },
       "claim:managed-project-native-routing": {
@@ -1266,53 +1261,204 @@
     }
   },
   "change": {
-    "id": "change_01MAGSAWQ545XDEJES3KPW2B1C",
-    "base_commit": "a9b301979384df73caed6017337329459789a3a9",
+    "id": "change_01MAG1J7BTETDAVJK58ZCY9FG1",
+    "base_commit": "3bbb83078ffcf2527fa2edc98ecb4a1dcf539876",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:state-backend-live-runtime": {
-      "statement": "Enabling [repo] backend = state routes CLI, RPC, todo, authoring, knowledge, workspace, container, action witness, and validation commands through <repo>.decapod and Plane 4 witnesses.db without creating or mutating .decapod/data/decapod.db, preserves monotonic lease_generation across release/re-claim, enforces single-winner remote CAS across concurrent clones, pins memoria-core = =0.2.0 from crates.io with zero Git-only dependencies for Cargo/Nix/GHCR packaging (#2675), and preserves local and cloud backends.",
-      "falsifier": "Any ordinary CLI/RPC/workspace/container/validation flow in backend=state creates or mutates .decapod/data/decapod.db, resets lease_generation on release/re-claim, admits a second concurrent CAS winner on a shared bare remote, downgrades accepted state to local without failure, leaves any Git/path dependency override in Cargo.toml or Cargo.lock, or regresses local/cloud backend tests.",
-      "status": "open",
+    "claim:live-delegation-ceiling-admission": {
+      "statement": "Authoritative kernel action admission derives DelegationCeiling from canonical decapod.db task lineage, delegation policies, and accepted repository policy, failing closed on widening, expiry, revocation, rotation, or ambiguity, while informational knowledge/recall/disclosure metadata never confers authority.",
+      "falsifier": "A delegated child task widens paths, action classes, or egress hosts beyond its parent delegation ceiling, exercises an expired/revoked/rotated delegation, or uses knowledge/recall/disclosure metadata to bypass custody, protected paths, delegation ceilings, or remote publication gates.",
+      "status": "supported",
       "proof_refs": [
-        "src/decapod/core/state_runtime.rs",
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
-        "tests/release_dependency_policy.rs",
-        "tests/state_backend_e2e.rs"
+        "tests/action_admission_2031.rs::issue_2145_knowledge_recall_disclosure_metadata_cannot_confer_authority",
+        "tests/action_admission_2031.rs::issue_2578_live_delegation_ceiling_flows_into_authoritative_kernel_admission"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "ckpt_state_backend_live_01",
-      "summary": "Wire live [repo] backend = state runtime across CLI, RPC, todo/authoring, knowledge, workspace/container, Plane 4 witnesses, and validation, and switch memoria-core to published crates.io =0.2.0 (#2647, #2649, #2650, #2652, #2660, #2675).",
-      "input_digest": "sha256:3f4799651772df4a09fe212939001f917ccdb14221b3ea8df6d0dde74e384d17",
+      "id": "cp-2578-init",
+      "summary": "chore(governance): initialize branch trajectory and claim for live delegation ceiling (#2578, #2145)",
+      "input_digest": "sha256:14a90090a5d2b2dab8d4db1dd0b3702db3cdfb4f0349e70050be02bdba8595c1"
+    },
+    {
+      "id": "cp-2578-governance",
+      "summary": "chore(governance): record cumulative checkpoint for live delegation ceiling (#2578, #2145)",
+      "input_digest": "sha256:97d8b6650cc02a81fcaf6a637f4d0cf567d41f27e09d71bdea932834bc6de25e",
       "proof_refs": [
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
-        "tests/release_dependency_policy.rs",
-        "tests/state_backend_e2e.rs"
+        "tests/action_admission_2031.rs::issue_2145_knowledge_recall_disclosure_metadata_cannot_confer_authority",
+        "tests/action_admission_2031.rs::issue_2578_live_delegation_ceiling_flows_into_authoritative_kernel_admission"
       ]
     },
     {
-      "id": "ckpt_reconcile_sources_digest",
-      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml after reviewing Cargo.toml (memoria-core = =0.2.0), Cargo.lock, and MODULE.bazel.lock (#2675) and refreshing spec projections.",
-      "input_digest": "sha256:c7c1dd1df2600a2aa918f345a342b7b3e5bd3b976de2c4be6ac4557d6bf1069a",
-      "proof_refs": [
-        "tests/release_dependency_policy.rs"
-      ]
+      "id": "cp_plan_approve_and_reviews_2578",
+      "summary": "Approve governance plan and bind all 4 spec reviews for #2578/#2145",
+      "input_digest": "sha256:d54a149653228eeea64340d836a9a678873167b3f4dfdd7958b606af73268a88"
     },
     {
-      "id": "ckpt_bazel_opt_level_1_custody_bound",
-      "summary": "Mirror .cargo/config.toml -Copt-level=1 in .config/build/bazelrc so setup-bazel decapod binary stays well under the 128 MiB custody artifact member bound, and reconcile reviewed_sources_digest.",
-      "input_digest": "sha256:3d33e1d00efde03639e055890492f1c9505df1a7c6d3b8ba39f202eae167132a",
-      "proof_refs": [
-        ".config/build/bazelrc"
-      ]
+      "id": "cp_manifest_0200",
+      "summary": "Refresh .decapod/managed/.manifest.json for Decapod 0.200.0",
+      "input_digest": "sha256:a8b09fd8cf91e4ea52a54ca87de3c836ca51402ee4ca101ab86476af83ea73f4"
+    },
+    {
+      "id": "cp_dockerfile_0200",
+      "summary": "Refresh .decapod/managed/Dockerfile.decapod for Decapod 0.200.0",
+      "input_digest": "sha256:d948614c8d245ec7eaab1a46753bebe664fbd985957137dbbcdd3c102db33a26"
+    },
+    {
+      "id": "cp_clippy_action_admission",
+      "summary": "Fix clippy::collapsible_if in action_admission.rs (#2578)",
+      "input_digest": "sha256:aad962f0b423a1eacd90ca7017aaa7272abe309b850a2b5a16797bfe2791f8c4"
+    },
+    {
+      "id": "cp_clippy_effective_grant",
+      "summary": "Fix clippy::type_complexity in effective_grant.rs (#2578)",
+      "input_digest": "sha256:0a4feed2c47078e354bc09886e6acb5d825cd19f40493fc7cfea0e419226c25f"
+    },
+    {
+      "id": "cp_rebind_reviews_post_clippy",
+      "summary": "Re-bind all 4 spec reviews after clippy and 0.200.0 projection commits",
+      "input_digest": "sha256:9d69cdcecd8963a81ea00aa70fdcc7abfbfb451527a15ea6d7df806e01d9d860"
+    },
+    {
+      "id": "cp_refresh_postclippy__manifest_json",
+      "summary": "Refresh .decapod/managed/.manifest.json signal fingerprint after clippy fixes (#2578)",
+      "input_digest": "sha256:1d284ae6fe30100f0f6e6f6e8e133c4a02eb4b5d2bc94083b1b93de7935e9603"
+    },
+    {
+      "id": "cp_refresh_postclippy_architecture_md",
+      "summary": "Refresh .decapod/managed/specs/ARCHITECTURE.md signal fingerprint after clippy fixes (#2578)",
+      "input_digest": "sha256:ac356760bee3dcf04d7cd1be1d5f4acd6efbb1311c37ac6701f4b525da6a97bf"
+    },
+    {
+      "id": "cp_refresh_postclippy_intent_md",
+      "summary": "Refresh .decapod/managed/specs/INTENT.md signal fingerprint after clippy fixes (#2578)",
+      "input_digest": "sha256:e52cdc1d1d90c1aa0d8e49dd692e598bb08c96a07250bccf0c19f5cb1f69b6e9"
+    },
+    {
+      "id": "cp_refresh_postclippy_interfaces_md",
+      "summary": "Refresh .decapod/managed/specs/INTERFACES.md signal fingerprint after clippy fixes (#2578)",
+      "input_digest": "sha256:319bbda53d5f2b35e9caeac1898ea66ee1e151356cf6822e3f91082a8554be1b"
+    },
+    {
+      "id": "cp_refresh_postclippy_operations_md",
+      "summary": "Refresh .decapod/managed/specs/OPERATIONS.md signal fingerprint after clippy fixes (#2578)",
+      "input_digest": "sha256:51748945353cb2120212d40193686c521ea9f662311114b2c93f6f5bf8935174"
+    },
+    {
+      "id": "cp_refresh_postclippy_readme_md",
+      "summary": "Refresh .decapod/managed/specs/README.md signal fingerprint after clippy fixes (#2578)",
+      "input_digest": "sha256:ae96cb63cb53f104ed95cf530e4c7ef057c2afc64fe205e923a4a4b16acbc0b6"
+    },
+    {
+      "id": "cp_refresh_postclippy_security_md",
+      "summary": "Refresh .decapod/managed/specs/SECURITY.md signal fingerprint after clippy fixes (#2578)",
+      "input_digest": "sha256:aa75f74ad236b182878c9d4f8c128e21db5a9bf23ae63581c0ed5e51e4b8c51b"
+    },
+    {
+      "id": "cp_refresh_postclippy_semantics_md",
+      "summary": "Refresh .decapod/managed/specs/SEMANTICS.md signal fingerprint after clippy fixes (#2578)",
+      "input_digest": "sha256:c3b42d846b07030240686065abf1be6b7224c707170489b392df0bed5c8db553"
+    },
+    {
+      "id": "cp_refresh_postclippy_validation_md",
+      "summary": "Refresh .decapod/managed/specs/VALIDATION.md signal fingerprint after clippy fixes (#2578)",
+      "input_digest": "sha256:9b493f2a573517ddba3a9583d388aede65140e5804e08e93a9cae3864c99afaa"
+    },
+    {
+      "id": "cp_rebind_reviews_final_2578",
+      "summary": "Re-bind all 4 spec reviews to refreshed fingerprint 60b3238a (#2578, #2145)",
+      "input_digest": "sha256:03e7bfa81433d91dfd1681a2b390521907b0ab39e0faf27e076e750527aca785"
+    },
+    {
+      "id": "cp_clippy_test_2031",
+      "summary": "Fix clippy::single_element_loop in tests/action_admission_2031.rs (#2578)",
+      "input_digest": "sha256:f76ff4f0fccdf07b421192151b2b471f6622692de5c76aaed670e9f46181af89"
+    },
+    {
+      "id": "cp_refresh_posttest__manifest_json",
+      "summary": "Refresh .decapod/managed/.manifest.json signal fingerprint after test clippy fix (#2578)",
+      "input_digest": "sha256:679fe28ea9eeb59ff559c6a87892b239ff7cd004bb72fea141a14fff49c8168b"
+    },
+    {
+      "id": "cp_refresh_posttest_architecture_md",
+      "summary": "Refresh .decapod/managed/specs/ARCHITECTURE.md signal fingerprint after test clippy fix (#2578)",
+      "input_digest": "sha256:e22d28d5568ec9c96eb628e9c59aaff9ca687cc80760633a28d89405c7e95824"
+    },
+    {
+      "id": "cp_refresh_posttest_intent_md",
+      "summary": "Refresh .decapod/managed/specs/INTENT.md signal fingerprint after test clippy fix (#2578)",
+      "input_digest": "sha256:9c4fb11677930f7407eeae13e467bad908637c4a1de6ac71ec4c512f6fa92cdd"
+    },
+    {
+      "id": "cp_refresh_posttest_interfaces_md",
+      "summary": "Refresh .decapod/managed/specs/INTERFACES.md signal fingerprint after test clippy fix (#2578)",
+      "input_digest": "sha256:adddf802bc50deebf9846a12c237dc978878fbeb30d93f9a317980e29f48d084"
+    },
+    {
+      "id": "cp_refresh_posttest_operations_md",
+      "summary": "Refresh .decapod/managed/specs/OPERATIONS.md signal fingerprint after test clippy fix (#2578)",
+      "input_digest": "sha256:ecac47a328c8e7f3424b1eeaa0bee72abf7751a97c2119f9980b6bb95787e850"
+    },
+    {
+      "id": "cp_refresh_posttest_readme_md",
+      "summary": "Refresh .decapod/managed/specs/README.md signal fingerprint after test clippy fix (#2578)",
+      "input_digest": "sha256:2ed16661d23e8f49ff67357a7ae6b0721cbb94058b78b1aacfa9916926b7a8f0"
+    },
+    {
+      "id": "cp_refresh_posttest_security_md",
+      "summary": "Refresh .decapod/managed/specs/SECURITY.md signal fingerprint after test clippy fix (#2578)",
+      "input_digest": "sha256:e48abe9a5bfbe0ef86bd16cff51ac41b477da0ea57375caa95268881a2f48a42"
+    },
+    {
+      "id": "cp_refresh_posttest_semantics_md",
+      "summary": "Refresh .decapod/managed/specs/SEMANTICS.md signal fingerprint after test clippy fix (#2578)",
+      "input_digest": "sha256:ba74fb21a44ad292213e84b45dbb07f2393acb96c9ddc072807e6364144c4351"
+    },
+    {
+      "id": "cp_refresh_posttest_validation_md",
+      "summary": "Refresh .decapod/managed/specs/VALIDATION.md signal fingerprint after test clippy fix (#2578)",
+      "input_digest": "sha256:35b96936ef6606cac77ac762b210c11f97a1c228f08a2d5c906d476431256bd8"
+    },
+    {
+      "id": "cp_rebind_reviews_final2_2578",
+      "summary": "Re-bind all 4 spec reviews after test clippy fix (#2578, #2145)",
+      "input_digest": "sha256:2de46e987746f458ac5c252cf970284f51ad8f5af11cc69ff8a89ad61c7b7312"
+    },
+    {
+      "id": "cp_merge_origin_master_acee1f34d",
+      "summary": "Merge origin/master acee1f34d (PR #2687) with refreshed specs",
+      "input_digest": "sha256:390da480f816562029e27a2a308ad108d2595faefb55e4fa7221306b2bf4e98b"
+    },
+    {
+      "id": "cp_reviews_acee1f34d",
+      "summary": "Bind all 4 spec reviews against origin/master acee1f34d",
+      "input_digest": "sha256:7c146ec6dd81918035647169d818d7bd323bc6861f48ebb96ff5679f18b4897f"
+    },
+    {
+      "id": "cp_merge_origin_master_a9b301979",
+      "summary": "Merge origin/master a9b301979 (PR #2685) with refreshed specs",
+      "input_digest": "sha256:c42f7f708f31527e7bb608090dc0a7c1c7ae916d8e788de02dd2895899e7d2ff"
+    },
+    {
+      "id": "cp_reviews_a9b301979",
+      "summary": "Bind all 4 spec reviews against origin/master a9b301979",
+      "input_digest": "sha256:2511bf814a94c9c9aa977cd34dbd967d928243a256a2f6e68aa9119e47662631"
+    },
+    {
+      "id": "cp_merge_origin_master_bd36af33c",
+      "summary": "Merge origin/master bd36af33c (PR #2692 with bazelrc opt-level=1) with refreshed specs",
+      "input_digest": "sha256:94ec02354dc7e9d65f4c55b8682f1c04687070269e92669f32d8659d1b04c6f4"
+    },
+    {
+      "id": "cp_reviews_bd36af33c",
+      "summary": "Bind all 4 spec reviews against origin/master bd36af33c",
+      "input_digest": "sha256:30bb475e07c1c08de2b16070a858c451a504509c0276108c8fa7e04be8508982"
     }
   ],
   "intents": {
-    "intent:change_01MAGSAWQ545XDEJES3KPW2B1C": {
+    "intent:change_01MAG1J7BTETDAVJK58ZCY9FG1": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1322,14 +1468,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAGSAWQ545XDEJES3KPW2B1C",
+      "id": "intent:change_01MAG1J7BTETDAVJK58ZCY9FG1",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Wire live runtime for [repo] backend = state across CLI, RPC, workspace, container, and validation (#2647 #2649 #2650 #2652 #2660 #2675)",
-      "refined_intent": "Wire live runtime for [repo] backend = state across CLI, RPC, workspace, container, and validation (#2647 #2649 #2650 #2652 #2660 #2675)",
+      "raw_intent": "Wire live delegated task grants and ceilings into action admission kernel boundary policy (#2578, #2145)",
+      "refined_intent": "Wire live delegated task grants and ceilings into action admission kernel boundary policy (#2578, #2145)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1342,7 +1488,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Wire live runtime for [repo] backend = state across CLI, RPC, workspace, container, and validation (#2647 #2649 #2650 #2652 #2660 #2675)",
+      "intent": "Wire live delegated task grants and ceilings into action admission kernel boundary policy (#2578, #2145)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1352,319 +1498,155 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated living spec and reconciled Bazel -Copt-level=1 parity with .cargo/config.toml so setup-bazel custody binary stays under the 128 MiB artifact member bound.",
-          "reviewed_code_fingerprint": "4db15b0d059c480a8dc6b8c9fea9854ccee0ed57a6bf6c43ca2b38b7c57d3817",
-          "reviewed_diff_fingerprint": "f50c596fe45eb496a4b5488f03e5e13bd053b7b10e7e94f2fd26f5af4c9a16b7",
-          "spec_material_hash": "7ef1e77fad362f220b90675edf226d4c192bd654233e9a096c367450c32c20b7"
+          "reason": "Updated ARCHITECTURE.md to document live delegation lineage resolution in effective_grant.rs wired into derive_kernel_boundary_policy against origin/master bd36af33c.",
+          "reviewed_code_fingerprint": "098927e35e54665b504bf8ffefac4e086995a456339226979a689a275ed31b3b",
+          "reviewed_diff_fingerprint": "1e96080299bacf3bdc44f38d8d6d9038a48c789ddc96b70fbe9fbb5c4ecae900",
+          "spec_material_hash": "669815cbd04ed35a5e3814bb05c7e01774f7ce4cd7440733ce3ac75e905a1977"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated living spec and reconciled Bazel -Copt-level=1 parity with .cargo/config.toml so setup-bazel custody binary stays under the 128 MiB artifact member bound.",
-          "reviewed_code_fingerprint": "4db15b0d059c480a8dc6b8c9fea9854ccee0ed57a6bf6c43ca2b38b7c57d3817",
-          "reviewed_diff_fingerprint": "f50c596fe45eb496a4b5488f03e5e13bd053b7b10e7e94f2fd26f5af4c9a16b7",
-          "spec_material_hash": "60c34f32531409db9bf5f5e1aad3cf8c00981754d0e4546d7f144a6983e32fc6"
+          "reason": "Updated INTERFACES.md to document DelegationCeiling fields (denied_write_subpaths, allowed_egress_hosts) and authoritative admission enforcement against origin/master bd36af33c.",
+          "reviewed_code_fingerprint": "098927e35e54665b504bf8ffefac4e086995a456339226979a689a275ed31b3b",
+          "reviewed_diff_fingerprint": "1e96080299bacf3bdc44f38d8d6d9038a48c789ddc96b70fbe9fbb5c4ecae900",
+          "spec_material_hash": "32eb2b6d2c546dd6efb8ca2cdb1a32adac488fa66d15b31404975375f6822b8b"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated living spec and reconciled Bazel -Copt-level=1 parity with .cargo/config.toml so setup-bazel custody binary stays under the 128 MiB artifact member bound.",
-          "reviewed_code_fingerprint": "4db15b0d059c480a8dc6b8c9fea9854ccee0ed57a6bf6c43ca2b38b7c57d3817",
-          "reviewed_diff_fingerprint": "f50c596fe45eb496a4b5488f03e5e13bd053b7b10e7e94f2fd26f5af4c9a16b7",
+          "reason": "Reviewed OPERATIONS.md against origin/master bd36af33c: live delegation ceiling wiring uses canonical decapod.db without adding daemons, external services, or operational steps.",
+          "reviewed_code_fingerprint": "098927e35e54665b504bf8ffefac4e086995a456339226979a689a275ed31b3b",
+          "reviewed_diff_fingerprint": "1e96080299bacf3bdc44f38d8d6d9038a48c789ddc96b70fbe9fbb5c4ecae900",
           "spec_material_hash": "874b7b4d6f5afcc394c589809319c269bcb72a54e7c4d1b7153d82347c237d3c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated living spec and reconciled Bazel -Copt-level=1 parity with .cargo/config.toml so setup-bazel custody binary stays under the 128 MiB artifact member bound.",
-          "reviewed_code_fingerprint": "4db15b0d059c480a8dc6b8c9fea9854ccee0ed57a6bf6c43ca2b38b7c57d3817",
-          "reviewed_diff_fingerprint": "f50c596fe45eb496a4b5488f03e5e13bd053b7b10e7e94f2fd26f5af4c9a16b7",
-          "spec_material_hash": "b69502bc2fa2a2813fe19cfd3d3f6fa44c221f389f9495a0bfc0e061d272dc9c"
+          "reason": "Updated SECURITY.md to document fail-closed live delegation ceiling enforcement and non-authority of knowledge/recall/disclosure metadata (#2578, #2145) against origin/master bd36af33c.",
+          "reviewed_code_fingerprint": "098927e35e54665b504bf8ffefac4e086995a456339226979a689a275ed31b3b",
+          "reviewed_diff_fingerprint": "1e96080299bacf3bdc44f38d8d6d9038a48c789ddc96b70fbe9fbb5c4ecae900",
+          "spec_material_hash": "870174c9ab68bdbcc26477fa416ef30da581e411836e862dc9eecd29612c78de"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Wire live runtime for [repo] backend = state across CLI, RPC, workspace, container, and validation (#2647 #2649 #2650 #2652 #2660 #2675)",
+      "title": "Wire live delegated task grants and ceilings into action admission kernel boundary policy (#2578, #2145)",
       "todo_ids": [
-        "bend_01magry1x3rkg7eb"
+        "code_01mag14qhxdwe3x5"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798020750Z"
+      "updated_at": "1798042579Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:095a84d6ad1f9f0a898f63e9b900349b631e774818e2e1a0ac3f7eb351f2a16a",
+      "artifact_hash": "sha256:179aa9441e0f33fb89d2ba88b854a1561c9d0b5e11c2dc5e45300988f0cefa1a",
       "checks": [
         {
-          "name": "bazel_binary_under_128mib_custody_bound",
+          "name": "cargo_fmt_check",
           "status": "passed"
         },
         {
-          "name": "bazel_cargo_inputs_policy",
+          "name": "cargo_test_action_admission_2031",
           "status": "passed"
         },
         {
-          "name": "cargo_fmt_and_clippy",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_package_locked_no_verify",
-          "status": "passed"
-        },
-        {
-          "name": "core_unit_regressions",
-          "status": "passed"
-        },
-        {
-          "name": "ecdysis_v1_sidecar_empirical_eval",
-          "status": "passed"
-        },
-        {
-          "name": "ecdysis_v1_sidecar_empirical_eval_crates_io_memoria",
-          "status": "passed"
-        },
-        {
-          "name": "release_dependency_policy",
-          "status": "passed"
-        },
-        {
-          "name": "state_backend_e2e",
-          "status": "passed"
-        },
-        {
-          "name": "state_backend_e2e_crates_io_memoria",
-          "status": "passed"
-        },
-        {
-          "name": "todo_workspace_validate_units",
+          "name": "cargo_test_lib_effective_grant",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAGSAWQ545XDEJES3KPW2B1C",
+            "intent_id": "intent:change_01MAG1J7BTETDAVJK58ZCY9FG1",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAGSAWQ545XDEJES3KPW2B1C",
+            "intent_id": "intent:change_01MAG1J7BTETDAVJK58ZCY9FG1",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAGSAWXV106XNRNPQZFKVNV0",
+            "detail": "trajectory:branch_01MAG1J7KJPTNHQSYZKT696QCS",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAGSAWQ545XDEJES3KPW2B1C",
+            "intent_id": "intent:change_01MAG1J7BTETDAVJK58ZCY9FG1",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAGSAWXV106XNRNPQZFKVNV0",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAGSAWQ545XDEJES3KPW2B1C",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01MAGSAWXV106XNRNPQZFKVNV0",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01MAGSAWQ545XDEJES3KPW2B1C",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAGSAWXV106XNRNPQZFKVNV0": {
+          "branch_01MAG1J7KJPTNHQSYZKT696QCS": {
             "evidence_only": true,
-            "id": "branch_01MAGSAWXV106XNRNPQZFKVNV0",
-            "intent_id": "intent:change_01MAGSAWQ545XDEJES3KPW2B1C",
+            "id": "branch_01MAG1J7KJPTNHQSYZKT696QCS",
+            "intent_id": "intent:change_01MAG1J7BTETDAVJK58ZCY9FG1",
             "steps": [
               {
-                "action": "verification",
-                "command": "cargo test --test state_backend_e2e",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/broker.rs",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_backend.rs",
-                  "src/decapod/core/witness_store.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/authoring.rs",
-                  "src/decapod/plugins/knowledge.rs",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/core/validate.rs",
                   "src/decapod/core/action_admission.rs",
-                  "src/decapod/core/state_runtime.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_backend.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/core/witness_store.rs",
-                  "src/decapod/core/broker.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/authoring.rs",
-                  "src/decapod/plugins/knowledge.rs",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/core/workspace_lifecycle.rs",
-                  "src/decapod/core/workspace_ledger.rs",
-                  "src/decapod/core/workspace_storage.rs",
-                  "src/decapod/core/workspace_gc.rs",
-                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/effective_grant.rs",
+                  "tests/action_admission_2031.rs",
+                  "src/decapod/core/effective_grant.rs",
                   "src/decapod/core/action_admission.rs",
-                  "src/decapod/lib.rs",
-                  "tests/state_backend_e2e.rs",
-                  "state_backend_e2e: 4/4 passed proving zero decapod.db writes across init/todo/knowledge/workspace/container/validate/release/reclaim/done, byte-identical decapod.db after state migrate cutover, and single-winner concurrent remote CAS",
-                  "ecdysis_v1_sidecar_empirical_eval: 8/8 passed; core regressions: 88/88 passed; todo/workspace/validate unit tests: 255/255 passed"
+                  "tests/action_admission_2031.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md"
                 ],
                 "proof_refs": [
-                  "state_backend_e2e",
-                  "ecdysis_v1_sidecar_empirical_eval",
-                  "core_unit_regressions",
-                  "todo_workspace_validate_units",
-                  "cargo_fmt_and_clippy"
+                  "cargo_fmt_check",
+                  "cargo_test_action_admission_2031",
+                  "cargo_test_lib_effective_grant"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": [
-                  "Waiting for memoria-core 0.2.0 crates.io publication (#2675) before updating Cargo.toml/Cargo.lock/MODULE.bazel.lock and running final full decapod validate + GitHub Actions CI"
-                ]
-              },
-              {
-                "action": "verification",
-                "command": "cargo update -p memoria-core",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "tests/release_dependency_policy.rs",
-                  "Cargo.toml pinned to crates.io memoria-core = =0.2.0 (checksum 76e322b6415aa19541a6b264bccc05a47e2fc41058f6385bb1f860351dd5ee9c); cargo package --locked --no-verify packaged 474 files cleanly; bazel //:cargo_inputs_policy passed; release_dependency_policy 7/7, state_backend_e2e 4/4, ecdysis_v1_sidecar_empirical_eval 8/8 passed"
-                ],
-                "proof_refs": [
-                  "release_dependency_policy",
-                  "bazel_cargo_inputs_policy",
-                  "cargo_package_locked_no_verify",
-                  "state_backend_e2e_crates_io_memoria",
-                  "ecdysis_v1_sidecar_empirical_eval_crates_io_memoria"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "command": "bazel build //:decapod && stat -f '%z bytes' -L bazel-bin/decapod",
-                "custody_event_id": "event:6",
-                "observations": [
-                  ".config/build/bazelrc",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  "CI run 51295111978 passed all 40+ jobs; custody collection flagged setup-bazel/execution/artifact-0 at 135,451,080 B vs 134,217,728 B limit because Bazel defaulted to -Copt-level=0. Mirroring .cargo/config.toml -Copt-level=1 in .config/build/bazelrc reduced bazel-bin/decapod to 79,778,472 B (76 MiB)."
-                ],
-                "proof_refs": [
-                  "bazel_binary_under_128mib_custody_bound"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
                 "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [
-        "bazel build //:decapod && stat -f '%z bytes' -L bazel-bin/decapod",
-        "bazel mod deps --lockfile_mode=update && bazel test --lockfile_mode=error //:cargo_inputs_policy",
-        "cargo clippy --lib --bins --test state_backend_e2e --test ecdysis_v1_sidecar_empirical_eval",
-        "cargo fmt --check",
-        "cargo package --locked --no-verify",
-        "cargo test --lib core::todo:: core::workspace:: core::validate::",
-        "cargo test --locked --test release_dependency_policy --test state_backend_e2e --test ecdysis_v1_sidecar_empirical_eval",
-        "cargo test --test ecdysis_v1_sidecar_empirical_eval",
-        "cargo test --test state_backend_e2e",
-        "cargo update -p memoria-core"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "CI run 51295111978 passed all 40+ jobs; custody collection flagged setup-bazel/execution/artifact-0 at 135,451,080 B vs 134,217,728 B limit because Bazel defaulted to -Copt-level=0. Mirroring .cargo/config.toml -Copt-level=1 in .config/build/bazelrc reduced bazel-bin/decapod to 79,778,472 B (76 MiB).",
-        "Cargo.toml pinned to crates.io memoria-core = =0.2.0 (checksum 76e322b6415aa19541a6b264bccc05a47e2fc41058f6385bb1f860351dd5ee9c); cargo package --locked --no-verify packaged 474 files cleanly; bazel //:cargo_inputs_policy passed; release_dependency_policy 7/7, state_backend_e2e 4/4, ecdysis_v1_sidecar_empirical_eval 8/8 passed",
-        "ecdysis_v1_sidecar_empirical_eval: 8/8 passed; core regressions: 88/88 passed; todo/workspace/validate unit tests: 255/255 passed",
-        "state_backend_e2e: 4/4 passed proving zero decapod.db writes across init/todo/knowledge/workspace/container/validate/release/reclaim/done, byte-identical decapod.db after state migrate cutover, and single-winner concurrent remote CAS"
-      ],
+      "evidence": [],
       "inspected_files": [
         "src/decapod/core/action_admission.rs",
-        "src/decapod/core/authoring.rs",
-        "src/decapod/core/broker.rs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/state_backend.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/core/validate.rs",
-        "src/decapod/core/witness_store.rs",
-        "src/decapod/core/workspace.rs",
-        "src/decapod/plugins/knowledge.rs"
+        "src/decapod/core/effective_grant.rs",
+        "tests/action_admission_2031.rs"
       ],
-      "intent_id": "intent:change_01MAGSAWQ545XDEJES3KPW2B1C",
+      "intent_id": "intent:change_01MAG1J7BTETDAVJK58ZCY9FG1",
       "modified_files": [
-        ".config/build/bazelrc",
-        ".decapod/config.toml",
-        ".decapod/managed/specs/OPERATIONS.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
         "src/decapod/core/action_admission.rs",
-        "src/decapod/core/authoring.rs",
-        "src/decapod/core/broker.rs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/state_backend.rs",
-        "src/decapod/core/state_migrate.rs",
-        "src/decapod/core/state_runtime.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/core/todo_state.rs",
-        "src/decapod/core/validate.rs",
-        "src/decapod/core/witness_store.rs",
-        "src/decapod/core/workspace.rs",
-        "src/decapod/core/workspace_gc.rs",
-        "src/decapod/core/workspace_ledger.rs",
-        "src/decapod/core/workspace_lifecycle.rs",
-        "src/decapod/core/workspace_storage.rs",
-        "src/decapod/lib.rs",
-        "src/decapod/plugins/knowledge.rs",
-        "tests/release_dependency_policy.rs",
-        "tests/state_backend_e2e.rs"
+        "src/decapod/core/effective_grant.rs",
+        "tests/action_admission_2031.rs"
       ],
       "next_transitions": [
-        "Checkpoint, commit candidate, run full decapod validate, open PR, verify all GitHub Actions checks pass, and merge to master",
-        "Coordinate Cargo.toml pin to crates.io memoria-core = =0.2.0 (#2675), refresh locks/specs, checkpoint, commit, run full decapod validate, open PR",
-        "Refine plan and declare falsifiable checks",
-        "Run plain decapod validate on repaired candidate, open PR, wait for all GitHub Actions checks (including Nix), merge to master"
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAGSAWXV106XNRNPQZFKVNV0",
+      "run_id": "branch_01MAG1J7KJPTNHQSYZKT696QCS",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bend_01magry1x3rkg7eb",
+      "task_id": "code_01mag14qhxdwe3x5",
       "tool_calls": [],
-      "unresolved_assumptions": [
-        "Waiting for memoria-core 0.2.0 crates.io publication (#2675) before updating Cargo.toml/Cargo.lock/MODULE.bazel.lock and running final full decapod validate + GitHub Actions CI"
-      ]
+      "unresolved_assumptions": []
     }
   },
   "legacy_digests": {
