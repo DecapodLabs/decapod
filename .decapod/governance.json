@@ -1314,6 +1314,11 @@
         "tests/ecdysis_v1_sidecar_empirical_eval.rs",
         "tests/state_backend_e2e.rs"
       ]
+    },
+    {
+      "id": "chk_reviews_4a84b75ad",
+      "summary": "Bind canonical spec reviews to origin/master 4a84b75ad (#2647 #2648 #2649 #2650 #2652 #2660)",
+      "input_digest": "sha256:139c430336f2d310de8d81134fc64d8578da19fc7bd193cff5161c4de429c0c2"
     }
   ],
   "intents": {
@@ -1357,33 +1362,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented zero-SQLite routing across knowledge/ambient_learning/obligation/policy/repository_profile/effective_grant, FD-bounded pooled reader + OID frontier cache, batched fast-import, per-ref flock, and migrated active lease seeding.",
-          "reviewed_code_fingerprint": "c89ce3b7a9ec666e75761084a5fbc3c5aa6b861550cfa2c22d741bb22dfa5f19",
-          "reviewed_diff_fingerprint": "f1bb1c22912e70f26aaceed16d08b372756a4f898a58f7d6d1579bc0e140ace8",
-          "spec_material_hash": "298cacd32c8cca06eeef1b29c5aee27a04825b29a054293808fe39e251fbe76b"
+          "reason": "Merged origin/master 4a84b75ad (#2690) with backend=state SQLite-leak elimination, sub-ms hot frontier, batched fast-import, per-ref flock, and migrated active lease seeding.",
+          "reviewed_code_fingerprint": "33d4fabe8dcaff14efd0442deaea81c4cfa75b0f4602ce3a8ec8ad31b9d19819",
+          "reviewed_diff_fingerprint": "2d049840c9ec629c032e3668b71c8670265395edce62017227828011752e979e",
+          "spec_material_hash": "39b375e2bdb82482ed4e1b9435068189460e34dd45331733b0db4da1ad975c1d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented PolicyTransitionReceiptState, extended PolicyGrantStore CAS methods, policy state helpers, obligation state fail-closed contract, and ambient state_sidecar packet contract.",
-          "reviewed_code_fingerprint": "c89ce3b7a9ec666e75761084a5fbc3c5aa6b861550cfa2c22d741bb22dfa5f19",
-          "reviewed_diff_fingerprint": "f1bb1c22912e70f26aaceed16d08b372756a4f898a58f7d6d1579bc0e140ace8",
-          "spec_material_hash": "4114ebb1ef2db6ef505cf191d1446ea16f5c714aa98ec3831cd56156c852eace"
+          "reason": "Merged origin/master 4a84b75ad (#2690) with PolicyTransitionReceiptState, PolicyGrantStore CAS methods, policy state helpers, obligation state contract, and state_sidecar ambient packet.",
+          "reviewed_code_fingerprint": "33d4fabe8dcaff14efd0442deaea81c4cfa75b0f4602ce3a8ec8ad31b9d19819",
+          "reviewed_diff_fingerprint": "2d049840c9ec629c032e3668b71c8670265395edce62017227828011752e979e",
+          "spec_material_hash": "e5df946820c15c5e1e7551e2cf596814750b7bf850367b3d9613fd4f88d181f5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Operational runbooks unchanged; backend=state migration/rollback/soak evidence recorded in VALIDATION.md and ARCHITECTURE.md.",
-          "reviewed_code_fingerprint": "c89ce3b7a9ec666e75761084a5fbc3c5aa6b861550cfa2c22d741bb22dfa5f19",
-          "reviewed_diff_fingerprint": "f1bb1c22912e70f26aaceed16d08b372756a4f898a58f7d6d1579bc0e140ace8",
+          "reviewed_code_fingerprint": "33d4fabe8dcaff14efd0442deaea81c4cfa75b0f4602ce3a8ec8ad31b9d19819",
+          "reviewed_diff_fingerprint": "2d049840c9ec629c032e3668b71c8670265395edce62017227828011752e979e",
           "spec_material_hash": "874b7b4d6f5afcc394c589809319c269bcb72a54e7c4d1b7153d82347c237d3c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Preserved delegation ceiling security section; zero-SQLite state isolation boundaries unchanged and extended with resolve_live_delegation_ceiling_for_task state guard.",
-          "reviewed_code_fingerprint": "c89ce3b7a9ec666e75761084a5fbc3c5aa6b861550cfa2c22d741bb22dfa5f19",
-          "reviewed_diff_fingerprint": "f1bb1c22912e70f26aaceed16d08b372756a4f898a58f7d6d1579bc0e140ace8",
+          "reviewed_code_fingerprint": "33d4fabe8dcaff14efd0442deaea81c4cfa75b0f4602ce3a8ec8ad31b9d19819",
+          "reviewed_diff_fingerprint": "2d049840c9ec629c032e3668b71c8670265395edce62017227828011752e979e",
           "spec_material_hash": "870174c9ab68bdbcc26477fa416ef30da581e411836e862dc9eecd29612c78de"
         }
       ],
@@ -1395,7 +1400,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798054666Z"
+      "updated_at": "1798056302Z"
     },
     "trajectory": {
       "active_boundaries": [
