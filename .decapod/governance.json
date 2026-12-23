@@ -1292,6 +1292,11 @@
       "id": "chk-2675-merge-4e3459f3c",
       "summary": "Sync origin/master (4e3459f3c / PR #2699) preserving both authored spec updates and regenerated manifest",
       "input_digest": "sha256:dd9b4571bcdf0b06194a0aaa5126af80d99529ee8c8e45fa7cf3bc025208af9a"
+    },
+    {
+      "id": "chk-2675-bind-reviews-4e3459f3c",
+      "summary": "Bind canonical spec reviews to committed origin/master merge (4e3459f3c)",
+      "input_digest": "sha256:bcc42e2ee7c063c7a43a1a25986de7240f90f08513d20d777f51c13f00d378fd"
     }
   ],
   "intents": {
@@ -1336,32 +1341,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented Cargo.toml binstall metadata, verify_release_convergence.py, and template_github_action architecture",
-          "reviewed_code_fingerprint": "fe0b4b0ba45edbb87581922e80ec5bb14d57e20de651a6d1bba462e29adc0e03",
-          "reviewed_diff_fingerprint": "73ca8101176e87cf3afe6cf4047b6370611234d9149528f70fa444dafa54a0f2",
-          "spec_material_hash": "e135166d0b9f9383ff4916858dc04703c11c68d0c953171cc1c5ed94d41964ed"
+          "reviewed_code_fingerprint": "d26b7d5e1a9627ed42a2fa91ccf876e6f0c4906779463a126b22358739b9447b",
+          "reviewed_diff_fingerprint": "eaaa60e2c38165bea4747a77c50ed8f9f605a5c92b60a7aa42c520bf1a068067",
+          "spec_material_hash": "44bd0f8cbccb8b1ce743db2f4e17253103a646106026de510e9059eaeeebf644"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented verify_release_convergence.py CLI/JSON contract and consumer CI workflow contract",
-          "reviewed_code_fingerprint": "fe0b4b0ba45edbb87581922e80ec5bb14d57e20de651a6d1bba462e29adc0e03",
-          "reviewed_diff_fingerprint": "73ca8101176e87cf3afe6cf4047b6370611234d9149528f70fa444dafa54a0f2",
-          "spec_material_hash": "99b390daa71954574241b4566da9978c04b7964be6b714df022947459c72e3e0"
+          "reviewed_code_fingerprint": "d26b7d5e1a9627ed42a2fa91ccf876e6f0c4906779463a126b22358739b9447b",
+          "reviewed_diff_fingerprint": "eaaa60e2c38165bea4747a77c50ed8f9f605a5c92b60a7aa42c520bf1a068067",
+          "spec_material_hash": "6a41fc1ed41799cc8bd343412e17c6544f59ab99889ced3f31f2b3324aa2c219"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Documented post-release 6-channel convergence verification, Homebrew-first human installs, and stale PATH binary remediation",
-          "reviewed_code_fingerprint": "fe0b4b0ba45edbb87581922e80ec5bb14d57e20de651a6d1bba462e29adc0e03",
-          "reviewed_diff_fingerprint": "73ca8101176e87cf3afe6cf4047b6370611234d9149528f70fa444dafa54a0f2",
-          "spec_material_hash": "d0f60125e77df8056cd415dabd135e5e940e4aaa24ab9ec990621efd292153c2"
+          "reviewed_code_fingerprint": "d26b7d5e1a9627ed42a2fa91ccf876e6f0c4906779463a126b22358739b9447b",
+          "reviewed_diff_fingerprint": "eaaa60e2c38165bea4747a77c50ed8f9f605a5c92b60a7aa42c520bf1a068067",
+          "spec_material_hash": "cf268aec8de8cef7f875b9ee16669ed240f79ca8223f22937fcced30bd95ada2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented SHA-256-verified exact-version CI installer and stale-shadowed controller refusal",
-          "reviewed_code_fingerprint": "fe0b4b0ba45edbb87581922e80ec5bb14d57e20de651a6d1bba462e29adc0e03",
-          "reviewed_diff_fingerprint": "73ca8101176e87cf3afe6cf4047b6370611234d9149528f70fa444dafa54a0f2",
+          "reviewed_code_fingerprint": "d26b7d5e1a9627ed42a2fa91ccf876e6f0c4906779463a126b22358739b9447b",
+          "reviewed_diff_fingerprint": "eaaa60e2c38165bea4747a77c50ed8f9f605a5c92b60a7aa42c520bf1a068067",
           "spec_material_hash": "113bf2db0cf8041e44f09063127e0187f0a3b9bc323be4b435dcfc58613be873"
         }
       ],
@@ -1373,7 +1378,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798065462Z"
+      "updated_at": "1798065532Z"
     },
     "trajectory": {
       "active_boundaries": [
