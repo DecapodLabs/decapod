@@ -2041,6 +2041,96 @@ fn reviewed_release_workflow_pair_preserves_source_obligations_and_rejects_parti
         glibc_v3_catalog.obligations().len()
     );
     assert_eq!(original.exclusions(), glibc_v3_catalog.exclusions());
+
+    // Reviewed docs-dispatch successor: release.yml dispatching `docs-updated` from
+    // `announce` under `native-owner == 'true'` preserves PR obligations and exclusions.
+    let mut docs_dispatch = split.clone();
+    docs_dispatch.files.insert(
+        RELEASE_WORKFLOW_PATH.into(),
+        DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST.into(),
+    );
+    docs_dispatch.files.insert(
+        RELEASE_IMAGES_WORKFLOW_PATH.into(),
+        NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST.into(),
+    );
+    let docs_dispatch_catalog = build_catalog(&mut declaration, &docs_dispatch).unwrap();
+    assert_eq!(
+        original.obligations().len(),
+        docs_dispatch_catalog.obligations().len()
+    );
+    assert_eq!(original.exclusions(), docs_dispatch_catalog.exclusions());
+
+    // Without the paired release-images.yml, docs-dispatch release.yml fails closed.
+    docs_dispatch.files.remove(RELEASE_IMAGES_WORKFLOW_PATH);
+    assert!(matches!(
+        build_catalog(&mut declaration, &docs_dispatch),
+        Err(PlanningFailure::MissingSource(path)) if path == RELEASE_IMAGES_WORKFLOW_PATH
+    ));
+}
+
+#[test]
+fn docs_dispatch_release_workflow_next_hop_digest_matches_reviewed_patch() {
+    assert!(is_reviewed_workflow_digest(
+        RELEASE_WORKFLOW_PATH,
+        "prior",
+        Some(DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST)
+    ));
+    assert!(!is_reviewed_workflow_digest(
+        ".github/workflows/ci.yml",
+        "prior",
+        Some(DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST)
+    ));
+
+    let current = include_bytes!("../../../../.github/workflows/release.yml");
+    let patched_bytes = if bytes_digest(current) == DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST {
+        current.to_vec()
+    } else {
+        let temp = tempfile::tempdir().unwrap();
+        let output = temp.path().join(RELEASE_WORKFLOW_PATH);
+        std::fs::create_dir_all(output.parent().unwrap()).unwrap();
+        std::fs::write(&output, current).unwrap();
+        let patch_path = temp.path().join("release_announce_docs_dispatch.patch");
+        std::fs::write(
+            &patch_path,
+            include_bytes!("../../../../tests/fixtures/release_announce_docs_dispatch.patch"),
+        )
+        .unwrap();
+        let result = std::process::Command::new("git")
+            .current_dir(temp.path())
+            .args(["apply", "--whitespace=nowarn"])
+            .arg(&patch_path)
+            .output()
+            .unwrap();
+        assert!(
+            result.status.success(),
+            "patch failed: {}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        let patched = std::fs::read(&output).unwrap();
+        assert_eq!(
+            bytes_digest(&patched),
+            DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST
+        );
+        patched
+    };
+
+    let patched_str = std::str::from_utf8(&patched_bytes).unwrap();
+    let announce = patched_str
+        .split_once("\n  announce:\n")
+        .expect("announce job exists")
+        .1;
+    assert!(announce.contains("needs.release-owner.outputs.native-owner == 'true'"));
+    assert!(announce.contains("environment: release"));
+    assert!(announce.contains("uses: actions/create-github-app-token@v2"));
+    assert!(announce.contains("app-id: ${{ secrets.GH_APP_ID }}"));
+    assert!(announce.contains("private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}"));
+    assert!(announce.contains("owner: DecapodLabs"));
+    assert!(announce.contains("repositories: decapodlabs.github.io"));
+    assert!(announce.contains("/repos/DecapodLabs/decapodlabs.github.io/dispatches"));
+    assert!(announce.contains("event_type=docs-updated"));
+    assert!(announce.contains("client_payload[product]=decapod"));
+    assert!(announce.contains("RELEASE_TAG: ${{ needs.plan.outputs.tag }}"));
+    assert!(announce.contains("client_payload[tag]=${RELEASE_TAG}"));
 }
 
 #[test]
