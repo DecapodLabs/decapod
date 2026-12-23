@@ -394,6 +394,11 @@
         "statement": "Independent task source overlap does not reserve a repository; task and observed checkout custody remain exclusive with fenced handoff and typed evaluation recovery.",
         "status": "open"
       },
+      "claim:local-container-policy": {
+        "falsifier": "The clone runs a different or divergent commit, the proposal grants itself backup, or recovery requires a maintainer grant.",
+        "statement": "Local container validation can select the exact committed task tip using accepted host policy without granting database backup.",
+        "status": "open"
+      },
       "claim:managed-project-native-routing": {
         "falsifier": "A selected project is ignored, a forged or foreign account reference authorizes data, a lost creation creates another project, refresh leaves the next native request using an old bearer, or cloud denial creates local storage.",
         "proof_refs": [
@@ -1308,6 +1313,11 @@
       "id": "chk-bind-reviews-a9b301979",
       "summary": "Bind canonical spec reviews to committed origin/master merge (a9b301979)",
       "input_digest": "sha256:20a7a62b2baf87d34f1e147924a0fdff236ee472a583eee82bd7b8a848033791"
+    },
+    {
+      "id": "chk-merge-4a84b75ad",
+      "summary": "Merge origin/master (4a84b75ad / PR #2690) cleanly with #2677, #2678, #2679, #2686",
+      "input_digest": "sha256:342aba7c5c6a0bb800936a516fd1f02e6cb890c30b7e8fa3c7ef9df06d67a19a"
     }
   ],
   "intents": {

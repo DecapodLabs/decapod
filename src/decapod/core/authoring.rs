@@ -162,6 +162,9 @@ pub fn lookup_authoring_binding(
     if !observed.registered || observed.worktree_id.is_empty() {
         return Ok(None);
     }
+    if broker.is_state() || crate::core::state_runtime::is_state_project(checkout) {
+        return state_lookup_authoring_binding(root, &observed.worktree_id);
+    }
     let db_path = todo_db_path(root);
     if !db_path.exists() {
         return Ok(None);
@@ -190,6 +193,14 @@ pub fn list_externally_provisioned_bindings(
     let broker = DbBroker::new(root);
     if broker.is_cloud() {
         return Ok(vec![]);
+    }
+    if broker.is_state() {
+        let mut out: Vec<AuthoringBindingInfo> = state_list_authoring_bindings(root)?
+            .into_iter()
+            .filter(|b| b.ownership_kind == OWNERSHIP_KIND_EXTERNALLY_PROVISIONED)
+            .collect();
+        out.sort_by(|a, b| a.worktree_id.cmp(&b.worktree_id));
+        return Ok(out);
     }
     let db_path = todo_db_path(root);
     if !db_path.exists() {
@@ -477,6 +488,13 @@ pub fn release_authoring_binding(
         }
         return Ok(false);
     }
+    if broker.is_state() || crate::core::state_runtime::is_state_project(Path::new(worktree_id)) {
+        let ws = crate::core::witness_store::HostWitnessStore::open_for_store(root)?;
+        return ws.delete(
+            crate::core::witness_store::WitnessKind::AuthoringBinding,
+            worktree_id,
+        );
+    }
     let db_path = todo_db_path(root);
     if !db_path.exists() {
         return Ok(false);
@@ -543,6 +561,14 @@ pub fn enforce_shared_resource_available(
     if broker.is_cloud() {
         return crate::core::cloud_workspace::enforce_cloud_shared_resources(
             root,
+            requested_resources,
+            affected_operation,
+        );
+    }
+    if broker.is_state() {
+        return state_enforce_shared_resource_available(
+            root,
+            actor,
             requested_resources,
             affected_operation,
         );
@@ -636,6 +662,9 @@ pub(crate) fn admit_external_authoring_for_operation(
             "AUTHORING_PROFILE_UNSUPPORTED",
             "cloud task profiles do not bind host-local external checkouts via local SQLite custody",
         ));
+    }
+    if broker.is_state() || crate::core::state_runtime::is_state_project(checkout) {
+        return state_admit_external_authoring(root, checkout, actor, task_id, external_ref);
     }
     if is_missing_or_unknown_actor(actor) {
         return Err(authoring_actor_required_error());
@@ -977,6 +1006,9 @@ pub fn detach_external_authoring(
             "cloud task profiles do not manage local external checkout bindings",
         ));
     }
+    if broker.is_state() || crate::core::state_runtime::is_state_project(checkout) {
+        return state_detach_external_authoring(root, checkout, actor);
+    }
     if is_missing_or_unknown_actor(actor) {
         return Err(authoring_actor_required_error());
     }
@@ -1075,6 +1107,9 @@ pub fn check_authoring(
         return crate::core::cloud_workspace::check_cloud_authoring(
             &main_root, checkout, actor, bind,
         );
+    }
+    if broker.is_state() || crate::core::state_runtime::is_state_project(checkout) {
+        return state_check_authoring(root, checkout, actor, bind);
     }
     if is_missing_or_unknown_actor(actor) {
         return Err(authoring_actor_required_error());
@@ -1452,6 +1487,547 @@ pub fn check_authoring(
             }
         }
     }
+}
+
+// ============================================================================
+// Plane 4 Host-Local Authoring Custody for `[repo] backend = "state"`
+// ============================================================================
+
+fn state_lookup_authoring_binding(
+    root: &Path,
+    worktree_id: &str,
+) -> Result<Option<AuthoringBindingInfo>, error::DecapodError> {
+    use crate::core::witness_store::{HostWitnessStore, WitnessKind, WitnessStore};
+    let witness_db = root.join(crate::core::witness_store::WITNESS_DB_NAME);
+    if !witness_db.exists() {
+        return Ok(None);
+    }
+    let ws = HostWitnessStore::open_for_store(root)?;
+    let Some(rec) = ws.get(WitnessKind::AuthoringBinding, worktree_id)? else {
+        return Ok(None);
+    };
+    let binding: AuthoringBindingInfo = serde_json::from_str(&rec.envelope_json).map_err(|e| {
+        error::DecapodError::ValidationError(format!("corrupt state authoring binding: {e}"))
+    })?;
+    Ok(Some(binding))
+}
+
+fn state_list_authoring_bindings(
+    root: &Path,
+) -> Result<Vec<AuthoringBindingInfo>, error::DecapodError> {
+    use crate::core::witness_store::{HostWitnessStore, WitnessKind, WitnessStore};
+    let witness_db = root.join(crate::core::witness_store::WITNESS_DB_NAME);
+    if !witness_db.exists() {
+        return Ok(Vec::new());
+    }
+    let ws = HostWitnessStore::open_for_store(root)?;
+    let mut out = Vec::new();
+    for rec in ws.list(Some(WitnessKind::AuthoringBinding))? {
+        if let Ok(binding) = serde_json::from_str::<AuthoringBindingInfo>(&rec.envelope_json) {
+            out.push(binding);
+        }
+    }
+    Ok(out)
+}
+
+fn state_upsert_authoring_binding(
+    root: &Path,
+    binding: &AuthoringBindingInfo,
+) -> Result<(), error::DecapodError> {
+    use crate::core::witness_store::{HostWitnessStore, WitnessKind, WitnessRecord, WitnessStore};
+    use sha2::{Digest, Sha256};
+    let ws = HostWitnessStore::open_for_store(root)?;
+    let envelope_json = serde_json::to_string(binding)
+        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+    let payload_hash = format!("sha256:{:x}", Sha256::digest(envelope_json.as_bytes()));
+    let rec = WitnessRecord {
+        kind: WitnessKind::AuthoringBinding,
+        key: binding.worktree_id.clone(),
+        payload_hash,
+        status: "active".to_string(),
+        commit_marker: format!("gen:{}", binding.lease_generation),
+        envelope_json,
+        created_at: now_iso(),
+    };
+    ws.upsert(&rec)
+}
+
+pub(crate) fn retire_state_task_bindings(
+    root: &Path,
+    task_id: &str,
+) -> Result<usize, error::DecapodError> {
+    use crate::core::witness_store::{HostWitnessStore, WitnessKind};
+    let bindings = state_list_authoring_bindings(root)?;
+    let mut removed = 0usize;
+    if bindings.is_empty() {
+        return Ok(0);
+    }
+    let ws = HostWitnessStore::open_for_store(root)?;
+    for binding in bindings {
+        if binding.task_id == task_id
+            && ws.delete(WitnessKind::AuthoringBinding, &binding.worktree_id)?
+        {
+            removed += 1;
+        }
+    }
+    Ok(removed)
+}
+
+pub(crate) fn renew_state_task_binding(
+    root: &Path,
+    task_id: &str,
+    actor: &str,
+    prev_generation: u64,
+    next_generation: u64,
+) -> Result<usize, error::DecapodError> {
+    let bindings = state_list_authoring_bindings(root)?;
+    let mut updated = 0usize;
+    for mut binding in bindings {
+        if binding.task_id == task_id
+            && binding.agent_id == actor
+            && binding.lease_generation == prev_generation as i64
+        {
+            binding.lease_generation = next_generation as i64;
+            state_upsert_authoring_binding(root, &binding)?;
+            updated += 1;
+        }
+    }
+    Ok(updated)
+}
+
+fn state_retire_inactive_bindings(
+    root: &Path,
+    sidecar: &crate::core::sidecar_state::SidecarStateRepo,
+    worktree_id: &str,
+    task_id: &str,
+    now_secs: u64,
+) -> Result<(), error::DecapodError> {
+    use crate::core::state_backend::FrontierTodoStore;
+    use crate::core::witness_store::{HostWitnessStore, WitnessKind};
+    let bindings = state_list_authoring_bindings(root)?;
+    if bindings.is_empty() {
+        return Ok(());
+    }
+    let ws = HostWitnessStore::open_for_store(root)?;
+    for binding in bindings {
+        if binding.worktree_id != worktree_id && binding.task_id != task_id {
+            continue;
+        }
+        let active_ok = sidecar.get_task(&binding.task_id)?.is_some_and(|t| {
+            matches!(t.status.as_str(), "open" | "in_progress")
+                && t.assigned_to.as_deref().is_some_and(|a| !a.is_empty())
+                && t.lease_expires_at.is_some_and(|exp| exp > now_secs)
+        });
+        if !active_ok {
+            let _ = ws.delete(WitnessKind::AuthoringBinding, &binding.worktree_id)?;
+        }
+    }
+    Ok(())
+}
+
+fn state_enforce_shared_resource_available(
+    root: &Path,
+    actor: &str,
+    requested_resources: &[&str],
+    affected_operation: &str,
+) -> Result<(), error::DecapodError> {
+    use crate::core::state_backend::FrontierTodoStore;
+    let sidecar = crate::core::state_runtime::open_sidecar_for_store(root)?;
+    let now_secs = now_unix_secs();
+    let has_verified_actor = !is_missing_or_unknown_actor(actor);
+
+    for lock in sidecar.list_resource_locks()? {
+        if lock.lease_expires_at <= now_secs {
+            continue;
+        }
+        if has_verified_actor && lock.agent_id == actor {
+            continue;
+        }
+        for requested in requested_resources {
+            if let Some(matched) =
+                fleet_coord::matching_resource_reservation(requested, &lock.resource_key)
+            {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "SHARED_RESOURCE_OCCUPIED: operation '{affected_operation}' requires shared resource '{matched}', which is exclusively reserved by active task '{}' (owner '{}', predicate=resource_reservation, affected_operation={affected_operation}).",
+                    lock.task_id, lock.agent_id
+                )));
+            }
+        }
+    }
+
+    for task in sidecar.list_active()? {
+        let Some(ref owner) = task.assigned_to else {
+            continue;
+        };
+        if owner.trim().is_empty() || task.lease_expires_at.is_none_or(|exp| exp <= now_secs) {
+            continue;
+        }
+        if has_verified_actor && owner == actor {
+            continue;
+        }
+        for requested in requested_resources {
+            if let Some(matched) =
+                fleet_coord::matching_resource_reservation(requested, &task.scope)
+            {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "SHARED_RESOURCE_OCCUPIED: operation '{affected_operation}' requires shared resource '{matched}', which is exclusively reserved by active task '{}' (owner '{}', predicate=resource_reservation, affected_operation={affected_operation}).",
+                    task.id, owner
+                )));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn state_admit_external_authoring(
+    root: &Path,
+    checkout: &Path,
+    actor: &str,
+    task_id: &str,
+    external_ref: Option<&str>,
+) -> Result<AuthoringBindingInfo, error::DecapodError> {
+    use crate::core::state_backend::FrontierTodoStore;
+    use crate::core::witness_store::{HostWitnessStore, WitnessKind};
+    if is_missing_or_unknown_actor(actor) {
+        return Err(authoring_actor_required_error());
+    }
+    let task_id = task_id.trim();
+    if task_id.is_empty() {
+        return Err(denied_with_detail(
+            "AUTHORING_TASK_REQUIRED",
+            "explicit --task-id is required to attach an externally provisioned workspace",
+        ));
+    }
+    if crate::core::workspace::has_symlink_alias(checkout) {
+        return Err(denied_with_detail(
+            "AUTHORING_CHECKOUT_UNVERIFIED",
+            "symlink-aliased checkout path is refused",
+        ));
+    }
+    let observed = crate::core::workspace::observe_checkout(checkout);
+    let main = crate::core::workspace::get_main_repo_root(checkout)?;
+    let expected_store = main.join(".decapod/data");
+    let expected_git = fs::canonicalize(main.join(".git")).ok();
+    let store_matches = fs::canonicalize(root)
+        .ok()
+        .zip(fs::canonicalize(&expected_store).ok())
+        .is_some_and(|(requested, expected)| requested == expected);
+    let is_main_checkout = fs::canonicalize(checkout)
+        .ok()
+        .zip(fs::canonicalize(&main).ok())
+        .is_some_and(|(candidate, main_dir)| candidate == main_dir);
+    if !observed.registered
+        || expected_git
+            .as_ref()
+            .is_none_or(|git| git.to_string_lossy() != observed.repository_id)
+        || is_main_checkout
+        || observed.branch.is_empty()
+        || crate::core::workspace::is_branch_protected(&observed.branch)
+        || !store_matches
+    {
+        return Err(denied_with_detail(
+            "AUTHORING_CHECKOUT_UNVERIFIED",
+            "checkout must be a registered non-main Git worktree of this repository on a non-protected branch",
+        ));
+    }
+
+    let sidecar = crate::core::state_runtime::open_sidecar_for_store(root)?;
+    let now_secs = now_unix_secs();
+    let Some(task) = sidecar.get_task(task_id)? else {
+        return Err(denied_with_detail(
+            "AUTHORING_TASK_NOT_FOUND",
+            &format!("task '{task_id}' does not exist in sidecar task custody"),
+        ));
+    };
+    let generation = task.lease_generation as i64;
+    if task.assigned_to.as_deref() != Some(actor)
+        || generation <= 0
+        || !matches!(task.status.as_str(), "open" | "in_progress")
+        || task.lease_expires_at.is_none_or(|exp| exp <= now_secs)
+    {
+        return Err(denied("AUTHORING_CUSTODY_STALE"));
+    }
+    if !super::todo_state::dependency_readiness_state(&sidecar, task_id)?.is_ready() {
+        return Err(denied("AUTHORING_DEPENDENCIES_BLOCKED"));
+    }
+
+    state_retire_inactive_bindings(root, &sidecar, &observed.worktree_id, task_id, now_secs)?;
+
+    let prior = state_lookup_authoring_binding(root, &observed.worktree_id)?;
+    let ws = HostWitnessStore::open_for_store(root)?;
+    if let Some(ref existing) = prior {
+        if existing.task_id != task_id {
+            return Err(denied("AUTHORING_CHECKOUT_OCCUPIED"));
+        }
+        if existing.branch != observed.branch || existing.repository_id != observed.repository_id {
+            return Err(denied_with_detail(
+                "AUTHORING_BINDING_STALE",
+                "worktree identity or branch changed after attachment; detach explicitly before re-attaching",
+            ));
+        }
+        if existing.agent_id != actor {
+            let _ = ws.delete(WitnessKind::AuthoringBinding, &observed.worktree_id)?;
+        }
+    }
+
+    for other in state_list_authoring_bindings(root)? {
+        if other.task_id == task_id && other.worktree_id != observed.worktree_id {
+            if other.agent_id != actor {
+                let _ = ws.delete(WitnessKind::AuthoringBinding, &other.worktree_id)?;
+            } else if crate::core::workspace::is_registered_worktree_id(&main, &other.worktree_id) {
+                return Err(denied_with_detail(
+                    "AUTHORING_TASK_ALREADY_BOUND",
+                    &format!(
+                        "task '{task_id}' already holds a live checkout binding on branch '{}' ({}); one active task lease may bind at most one live worktree",
+                        other.branch, other.worktree_id
+                    ),
+                ));
+            } else {
+                let _ = ws.delete(WitnessKind::AuthoringBinding, &other.worktree_id)?;
+            }
+        }
+    }
+
+    if crate::core::workspace::observe_checkout(checkout) != observed {
+        return Err(denied("AUTHORING_CHECKOUT_CHANGED"));
+    }
+
+    let normalized_external_ref = external_ref
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(str::to_owned)
+        .or_else(|| {
+            prior
+                .as_ref()
+                .filter(|existing| existing.agent_id == actor)
+                .and_then(|existing| existing.external_ref.clone())
+        });
+    let result = AuthoringBindingInfo {
+        worktree_id: observed.worktree_id.clone(),
+        task_id: task_id.to_owned(),
+        agent_id: actor.to_owned(),
+        lease_generation: generation,
+        branch: observed.branch.clone(),
+        repository_id: observed.repository_id.clone(),
+        ownership_kind: OWNERSHIP_KIND_EXTERNALLY_PROVISIONED.to_string(),
+        external_ref: normalized_external_ref,
+    };
+    state_upsert_authoring_binding(root, &result)?;
+    Ok(result)
+}
+
+fn state_detach_external_authoring(
+    root: &Path,
+    checkout: &Path,
+    actor: &str,
+) -> Result<Option<AuthoringBindingInfo>, error::DecapodError> {
+    use crate::core::state_backend::FrontierTodoStore;
+    use crate::core::witness_store::{HostWitnessStore, WitnessKind};
+    if is_missing_or_unknown_actor(actor) {
+        return Err(authoring_actor_required_error());
+    }
+    if crate::core::workspace::has_symlink_alias(checkout) {
+        return Err(denied_with_detail(
+            "AUTHORING_CHECKOUT_UNVERIFIED",
+            "symlink-aliased checkout path is refused",
+        ));
+    }
+    let observed = crate::core::workspace::observe_checkout(checkout);
+    if !observed.registered || observed.worktree_id.is_empty() {
+        return Err(denied("AUTHORING_CHECKOUT_UNVERIFIED"));
+    }
+    let Some(existing) = state_lookup_authoring_binding(root, &observed.worktree_id)? else {
+        return Ok(None);
+    };
+    if existing.ownership_kind != OWNERSHIP_KIND_EXTERNALLY_PROVISIONED {
+        return Err(denied_with_detail(
+            "WORKSPACE_DETACH_MANAGED_REFUSED",
+            "workspace detach applies only to externally provisioned workspaces; use `decapod todo release` or `decapod workspace prune` for Decapod-managed workspaces",
+        ));
+    }
+    if existing.agent_id != actor {
+        let sidecar = crate::core::state_runtime::open_sidecar_for_store(root)?;
+        let now_secs = now_unix_secs();
+        if let Some(task) = sidecar.get_task(&existing.task_id)? {
+            let other_active = task.assigned_to.as_deref() == Some(existing.agent_id.as_str())
+                && task.lease_generation > 0
+                && matches!(task.status.as_str(), "open" | "in_progress")
+                && task.lease_expires_at.is_some_and(|exp| exp > now_secs);
+            if other_active {
+                return Err(denied("AUTHORING_CHECKOUT_OCCUPIED"));
+            }
+        }
+    }
+    let ws = HostWitnessStore::open_for_store(root)?;
+    let _ = ws.delete(WitnessKind::AuthoringBinding, &observed.worktree_id)?;
+    Ok(Some(existing))
+}
+
+fn state_check_authoring(
+    root: &Path,
+    checkout: &Path,
+    actor: &str,
+    bind: bool,
+) -> Result<(), error::DecapodError> {
+    use crate::core::state_backend::FrontierTodoStore;
+    use crate::core::witness_store::{HostWitnessStore, WitnessKind};
+    if is_missing_or_unknown_actor(actor) {
+        return Err(authoring_actor_required_error());
+    }
+    if crate::core::workspace::has_symlink_alias(checkout) {
+        return Err(denied_with_detail(
+            "AUTHORING_CHECKOUT_UNVERIFIED",
+            "symlink-aliased checkout path is refused",
+        ));
+    }
+    let observed = crate::core::workspace::observe_checkout(checkout);
+    let main = crate::core::workspace::get_main_repo_root(checkout)?;
+    let expected_store = main.join(".decapod/data");
+    let expected_git = fs::canonicalize(main.join(".git")).ok();
+    let store_matches = fs::canonicalize(root)
+        .ok()
+        .zip(fs::canonicalize(&expected_store).ok())
+        .is_some_and(|(requested, expected)| requested == expected);
+    let is_main_checkout = fs::canonicalize(checkout)
+        .ok()
+        .zip(fs::canonicalize(&main).ok())
+        .is_some_and(|(candidate, main_dir)| candidate == main_dir);
+    let is_canonical_managed =
+        crate::core::workspace::is_canonical_decapod_workspace_path(checkout);
+    if !observed.registered
+        || expected_git
+            .as_ref()
+            .is_none_or(|git| git.to_string_lossy() != observed.repository_id)
+        || observed.branch.is_empty()
+        || crate::core::workspace::is_branch_protected(&observed.branch)
+        || is_main_checkout
+        || !store_matches
+    {
+        return Err(denied("AUTHORING_CHECKOUT_UNVERIFIED"));
+    }
+
+    let sidecar = crate::core::state_runtime::open_sidecar_for_store(root)?;
+    let now_secs = now_unix_secs();
+    let existing_binding = state_lookup_authoring_binding(root, &observed.worktree_id)?;
+
+    let (task_id, ownership_kind, preserved_external_ref) = if let Some(ref binding) =
+        existing_binding
+        && binding.ownership_kind == OWNERSHIP_KIND_EXTERNALLY_PROVISIONED
+    {
+        if binding.repository_id != observed.repository_id || binding.branch != observed.branch {
+            return Err(denied_with_detail(
+                "AUTHORING_BINDING_STALE",
+                "externally provisioned worktree identity or branch changed after attachment",
+            ));
+        }
+        (
+            binding.task_id.clone(),
+            OWNERSHIP_KIND_EXTERNALLY_PROVISIONED.to_string(),
+            binding.external_ref.clone(),
+        )
+    } else if is_canonical_managed {
+        let active = sidecar.list_active()?;
+        let mut ids = Vec::new();
+        for t in active {
+            let hash = if t.hash.is_empty() {
+                super::task_hash_from_id(&t.id)
+            } else {
+                t.hash.clone()
+            };
+            if crate::core::workspace::branch_names_task(&observed.branch, &t.id, &hash) {
+                ids.push(t.id);
+            }
+        }
+        if ids.len() != 1 {
+            return Err(denied("AUTHORING_TASK_AMBIGUOUS"));
+        }
+        (
+            ids.into_iter().next().unwrap(),
+            OWNERSHIP_KIND_DECAPOD_MANAGED.to_string(),
+            None,
+        )
+    } else {
+        return Err(denied("AUTHORING_CHECKOUT_UNVERIFIED"));
+    };
+
+    let Some(task) = sidecar.get_task(&task_id)? else {
+        return Err(denied("AUTHORING_CUSTODY_STALE"));
+    };
+    let generation = task.lease_generation as i64;
+    if task.assigned_to.as_deref() != Some(actor)
+        || generation <= 0
+        || !matches!(task.status.as_str(), "open" | "in_progress")
+        || task.lease_expires_at.is_none_or(|exp| exp <= now_secs)
+    {
+        return Err(denied("AUTHORING_CUSTODY_STALE"));
+    }
+    if !super::todo_state::dependency_readiness_state(&sidecar, &task_id)?.is_ready() {
+        return Err(denied("AUTHORING_DEPENDENCIES_BLOCKED"));
+    }
+
+    if bind {
+        state_retire_inactive_bindings(root, &sidecar, &observed.worktree_id, &task_id, now_secs)?;
+    }
+
+    let bound = state_lookup_authoring_binding(root, &observed.worktree_id)?;
+    let desired = AuthoringBindingInfo {
+        worktree_id: observed.worktree_id.clone(),
+        task_id: task_id.clone(),
+        agent_id: actor.to_owned(),
+        lease_generation: generation,
+        branch: observed.branch.clone(),
+        repository_id: observed.repository_id.clone(),
+        ownership_kind,
+        external_ref: preserved_external_ref,
+    };
+
+    if let Some(ref prior) = bound {
+        if prior.task_id != task_id {
+            return Err(denied("AUTHORING_CHECKOUT_OCCUPIED"));
+        }
+        if prior.branch != desired.branch || prior.repository_id != desired.repository_id {
+            return Err(denied("AUTHORING_BINDING_STALE"));
+        }
+        if !bind
+            && (prior.agent_id != desired.agent_id
+                || prior.lease_generation != desired.lease_generation)
+        {
+            return Err(denied("AUTHORING_BINDING_STALE"));
+        }
+    } else if !bind {
+        return Err(denied("AUTHORING_BINDING_REQUIRED"));
+    }
+
+    if bind {
+        let ws = HostWitnessStore::open_for_store(root)?;
+        for other in state_list_authoring_bindings(root)? {
+            if other.task_id == task_id && other.worktree_id != observed.worktree_id {
+                if other.agent_id != actor {
+                    let _ = ws.delete(WitnessKind::AuthoringBinding, &other.worktree_id)?;
+                } else if crate::core::workspace::is_registered_worktree_id(
+                    &main,
+                    &other.worktree_id,
+                ) {
+                    return Err(denied_with_detail(
+                        "AUTHORING_TASK_ALREADY_BOUND",
+                        &format!(
+                            "task '{task_id}' already holds a live checkout binding on branch '{}' ({}); one active task lease may bind at most one live worktree",
+                            other.branch, other.worktree_id
+                        ),
+                    ));
+                } else {
+                    let _ = ws.delete(WitnessKind::AuthoringBinding, &other.worktree_id)?;
+                }
+            }
+        }
+        if crate::core::workspace::observe_checkout(checkout) != observed {
+            return Err(denied("AUTHORING_CHECKOUT_CHANGED"));
+        }
+        if bound.as_ref() != Some(&desired) {
+            state_upsert_authoring_binding(root, &desired)?;
+        }
+    }
+    Ok(())
 }
 
 #[cfg(test)]

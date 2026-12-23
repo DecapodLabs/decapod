@@ -10,6 +10,24 @@
 - **Validate output hash normalization (`src/decapod/plugins/verify.rs::normalize_validate_output`, `#2686`)**:
   - Strips ANSI codes and `elapsed=\S+`, replaces `decapod_validate_user_`/`decapod_validate_repo_` paths, and normalizes `ve_[0-9a-fA-F]+`, `decapod-readiness-*` directories, `remaining task claim lease (\d+s)`, `duration_ms`/`elapsed_ms`, and `\b\d{10}Z\b` timestamps while preserving all gate/check status lines.
 
+## Release-to-Docs Step-1 Admission & Docs Manifest Contract (`src/decapod/core/readiness_profile.rs`, `docs/docs.json`)
+
+- **Admitted next-hop digest (`readiness_profile::DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST`)**: Exposes `sha256:a07fb206e0addf823069f4b7c4cf339962e1ef635cb0bb4c0bd08dfc6de1fe3b` in `reviewed_next_hop_workflow_digests()` and `validate_release_workflow_pair()` paired with `RELEASE_IMAGES_WORKFLOW_DIGEST` / `NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST`, bound by `tests/fixtures/release_announce_docs_dispatch.patch` and verified by `docs_dispatch_release_workflow_next_hop_digest_matches_reviewed_patch`. Step-2 activation of `.github/workflows/release.yml` remains pending `v0.201.0`.
+- **Docs manifest (`docs/docs.json`)**: Updates `"badge"` to `"v0.200.0"` aligned 1:1 with `docs/book/src/SUMMARY.md`.
+
+## Live `[repo] backend = "state"` Runtime, Capability & CLI/RPC Interfaces (#2647, #2649, #2650, #2652, #2660)
+
+- **Capability advertisement (`src/decapod/core/rpc.rs::static_capabilities`)**: Exposes backend `"state"` (`Decapod State Sidecar`, `account_required = false`) and capability `"backend.state"` alongside `"backend.local"` and `"backend.cloud"`.
+- **State runtime & Plane 4 custody contracts (`src/decapod/core/state_runtime.rs`, `src/decapod/core/broker.rs`, `src/decapod/core/witness_store.rs`)**:
+  - Exports `DbBroker::{effective_backend, is_state}`, `state_runtime::{effective_backend_for_project, project_root_from_store_root, is_state_project, is_state_store_root, resolve_state_config_for_project, resolve_target_for_project, open_sidecar_for_project, open_sidecar_for_store, open_witness_store_for_store}`, `WitnessKind::AuthoringBinding`, and `HostWitnessStore::{open_for_store, delete}`.
+- **Extended `SidecarStateRepo` & `state_backend` API (`src/decapod/core/state_backend.rs`, `src/decapod/core/sidecar_state.rs`)**:
+  - Adds `TaskCommentRecord`, `PresenceRecord`, `AdvisoryKnowledgeMetadata`, and `REF_PRESENCE_PREFIX` (`"refs/decapod/presence"`).
+  - Adds `SidecarStateRepo::{read_manifest, load_frontier_state, list_active_leases, list_provisional_leases, list_resource_locks, record_presence, list_presence, capture_advisory_with_metadata, list_advisory_entries, get_advisory_entry, edit_task, archive_task, comment_task, list_task_comments, renew_lease, yield_lease, release_task_by_actor, handoff_task, complete_task_for_cli, list_completed_tasks, get_completed_task}`.
+- **CLI/RPC & container contracts (`src/decapod/core/todo_state.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/db_maintenance.rs`)**:
+  - `todo list --status open` on `state` returns all active frontier tasks (`open` and `in_progress`); `--status in_progress` returns leased tasks; `--status done|completed` returns Glacier `ControlPlane` completion receipts; `--status all` returns both active and completed tasks.
+  - SQLite-only `todo rebuild`, `todo journal`, and `todo transfer` fail closed with `STATE_SQLITE_COMMAND_UNSUPPORTED`; SQLite `db_maintenance` capabilities fail closed with `STATE_LOCAL_SQLITE_UNSUPPORTED`.
+  - `workspace::container_workspace_launch_command` is public and in `state` mode emits `-v '<state_repo>:<state_repo>'` with zero `decapod data database backup` or `decapod.db` bind mount.
+
 ## Local container validation without database backup (#2592, #2641)
 
 The optional --candidate argument to decapod auto container run requires --local-only, --branch and --task-id. Supply the full object ID. A denied snapshot reports pending JSON and a failing exit with the retained branch. Initialization surfaces the same blocker for local container workspaces.
@@ -748,8 +766,12 @@ worktrees. `WORKSPACE_DISK_SPACE_LOW` reports the measured and required bytes.
 `WORKSPACE_DISK_SPACE_UNAVAILABLE` reports an unavailable measurement. An omitted
 or zero floor leaves the check disabled.
 
-## Integrated security CLI, RPC, orientation, and config contracts (#2145, #2031, #2032, #2047)
+## Integrated security CLI, RPC, orientation, and config contracts (#2145, #2031, #2032, #2047, #2578)
 
+- **Live delegated ceiling in authoritative admission (`src/decapod/core/action_admission.rs`, `src/decapod/core/effective_grant.rs`, `#2578`, `#2145`)**:
+  - `DelegationCeiling` adds `#[serde(default)] denied_write_subpaths: BTreeSet<String>` and `#[serde(default)] allowed_egress_hosts: Option<BTreeSet<String>>`.
+  - `derive_kernel_boundary_policy` resolves live delegated task grants from canonical `decapod.db` and accepted repository policy via `effective_grant::resolve_live_delegation_ceiling_for_task`, populating `BoundaryPolicy.delegation_ceiling` for delegated tasks and returning `None` for ordinary non-delegated root tasks.
+  - `admit_action` / `admit_action_authoritative` enforce `DelegationCeiling` before operator-override and allowlist checks, returning `AdmissionVerdict::Deny` with `AdmissionCauseCode::DelegationWideningDenied` on path widening, parent-denied subpaths, action-class widening, egress-host widening, expired/revoked delegation, custody rotation, or stale policy revision, while ignoring informational knowledge/recall/disclosure metadata for authority, custody, verification, and publication decisions.
 - **CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds `decapod init --security-profile <cooperative|host_mediated|oci_confined>` and `decapod action <matrix|status|audit|write|exec>`. `decapod action write` and `decapod action exec` execute the exact authoritative three-step kernel pipeline (`admit_action_authoritative` -> `execute_admitted_action_confined` -> `reconcile_action_effect_authoritative`) with governance-root session fallback across worktrees.
 - **RPC & capabilities (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`)**: Exposes read-only `action.status` and `action.audit` alongside `action.matrix`, `action.admit`, `action.execute_confined`, and `action.reconcile`; registers all six operations in `static_capabilities()`, populates `ContextCapsule.security` in `agent.init` / `context.resolve`, attaches `OrientationPacket.security` in `infer orientation`, and keeps `docs/agent/{command-contracts,config-schema,api-index,payload-examples,error-recovery,state-model}.md` synchronized via `decapod docs build`.
 
@@ -3740,8 +3762,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `72abe97074230c91705eeab15def0a50a443e57960f60705c839c4813162372d`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (381 files), `tests/` (374 files)
+- Repository signal fingerprint: `6192e2aaa93cfc00cf0bbbbae37114b8fd36dba19a71ca5792cc78fb27652512`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

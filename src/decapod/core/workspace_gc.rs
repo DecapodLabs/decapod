@@ -35,7 +35,9 @@ use crate::core::workspace_ledger::{
     self, ManagedResourceKind, ManagedResourceRecord, ManagedResourceState, MergeEvidence,
     MergeStrategy, ReclaimReceipt, TransitionPayload,
 };
-use crate::core::workspace_lifecycle::{self, cloud_lifecycle_dir, is_cloud_workspace_root};
+use crate::core::workspace_lifecycle::{
+    self, cloud_lifecycle_dir, is_cloud_workspace_root, is_state_workspace_root,
+};
 use crate::core::workspace_storage::{self, is_owner_process_alive};
 use crate::core::{container_runtime, fs_permissions, path_policy, time, todo};
 use serde::{Deserialize, Serialize};
@@ -5025,7 +5027,7 @@ fn configured_debounce_seconds(main_repo: &Path) -> u64 {
 }
 
 fn debounce_stamp_path(main_repo: &Path) -> Option<PathBuf> {
-    if is_cloud_workspace_root(main_repo) {
+    if is_cloud_workspace_root(main_repo) || is_state_workspace_root(main_repo) {
         cloud_lifecycle_dir(main_repo)
             .ok()
             .map(|dir| dir.join("workspace-gc.last"))

@@ -15,7 +15,7 @@
 
 use crate::core::error::DecapodError;
 use crate::core::workspace_lifecycle::{
-    self, DirectoryIdentity, cloud_lifecycle_dir, is_cloud_workspace_root,
+    self, DirectoryIdentity, cloud_lifecycle_dir, is_cloud_workspace_root, is_state_workspace_root,
 };
 use crate::core::{db, events, fs_permissions, time};
 use serde::{Deserialize, Serialize};
@@ -303,7 +303,7 @@ fn persist_record(repo_root: &Path, record: &ManagedResourceRecord) -> Result<()
     let main_repo = crate::core::workspace::get_main_repo_root(repo_root)
         .unwrap_or_else(|_| repo_root.to_path_buf());
     let root = main_repo.canonicalize().unwrap_or(main_repo);
-    if is_cloud_workspace_root(&root) {
+    if is_cloud_workspace_root(&root) || is_state_workspace_root(&root) {
         let dir = cloud_ledger_dir(&root)?;
         fs_permissions::ensure_private_dir(&dir)?;
         let path = cloud_record_file(&root, &record.resource_id)?;
@@ -353,7 +353,7 @@ pub(crate) fn list_resources_for_backend(
     let main_repo = crate::core::workspace::get_main_repo_root(repo_root)
         .unwrap_or_else(|_| repo_root.to_path_buf());
     let root = main_repo.canonicalize().unwrap_or(main_repo);
-    if cloud_mode || is_cloud_workspace_root(&root) {
+    if cloud_mode || is_cloud_workspace_root(&root) || is_state_workspace_root(&root) {
         let dir = cloud_ledger_dir(&root)?;
         match fs::symlink_metadata(&dir) {
             Ok(metadata) if metadata.is_dir() => {}
@@ -485,7 +485,7 @@ pub fn get_resource(
     let main_repo = crate::core::workspace::get_main_repo_root(repo_root)
         .unwrap_or_else(|_| repo_root.to_path_buf());
     let root = main_repo.canonicalize().unwrap_or(main_repo);
-    if is_cloud_workspace_root(&root) {
+    if is_cloud_workspace_root(&root) || is_state_workspace_root(&root) {
         let path = cloud_record_file(&root, resource_id)?;
         if !path.exists() {
             return Ok(None);

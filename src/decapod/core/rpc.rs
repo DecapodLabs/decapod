@@ -2000,6 +2000,13 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 account_required: false,
             },
             BackendCapability {
+                id: "state".to_string(),
+                name: "Decapod State Sidecar".to_string(),
+                description: "Git-native sibling <repo>.decapod sidecar state, knowledge & orchestration runtime powered by memoria-core + host-local witnesses.db".to_string(),
+                default: false,
+                account_required: false,
+            },
+            BackendCapability {
                 id: "cloud".to_string(),
                 name: "Darkmatter".to_string(),
                 description: "Hosted repository-bound task and coordination service via Dactyl".to_string(),
@@ -2012,6 +2019,12 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 name: "backend.local".to_string(),
                 description: "Decapod Local (local): default local-first SQLite and Git runtime with no account required".to_string(),
                 stability: "stable".to_string(),
+                cost: "none".to_string(),
+            },
+            Capability {
+                name: "backend.state".to_string(),
+                description: "Decapod State Sidecar (state): Git-native sibling <repo>.decapod operational state, knowledge, and multi-ref CAS orchestration with zero decapod.db writes".to_string(),
+                stability: "beta".to_string(),
                 cost: "none".to_string(),
             },
             Capability {

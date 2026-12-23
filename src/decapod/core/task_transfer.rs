@@ -275,9 +275,10 @@ fn validate(bundle: &Bundle) -> Result<(), DecapodError> {
 }
 
 fn repository(root: &Path) -> Result<(PathBuf, String), DecapodError> {
-    if DbBroker::new(root).is_cloud() {
+    let broker = DbBroker::new(root);
+    if broker.is_cloud() || broker.is_state() {
         return Err(fail(
-            "transfer supports the local canonical task schema only; no cloud fallback",
+            "transfer supports the local canonical SQLite task schema only; no cloud or state fallback",
         ));
     }
     let repo = repo_root_from_store_root(root)?;
