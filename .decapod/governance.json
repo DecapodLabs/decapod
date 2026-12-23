@@ -1273,6 +1273,14 @@
       "proof_refs": [
         "cargo test --test release_workflow_policy --test release_metadata_policy"
       ]
+    },
+    "docs-release-dispatch-step1": {
+      "statement": "docs/docs.json badge is v0.200.0 and readiness_profile admits DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST bound to tests/fixtures/release_announce_docs_dispatch.patch while preserving v0.200.0 workflow contract",
+      "falsifier": "cargo test --lib core::readiness_profile::tests fails or docs/docs.json badge != v0.200.0 or .github/workflows/release.yml differs from origin/master",
+      "status": "supported",
+      "proof_refs": [
+        "cargo test --lib core::readiness_profile::tests"
+      ]
     }
   },
   "checkpoints": [
@@ -1290,6 +1298,14 @@
       "input_digest": "sha256:ad168b300542980ce9a92489011ff5f5406e11051de23252eb74e1adca92a191",
       "proof_refs": [
         "cargo test --test release_workflow_policy --test release_metadata_policy"
+      ]
+    },
+    {
+      "id": "chk-docs-release-dispatch-step1",
+      "summary": "Step 1: sync docs/docs.json badge to v0.200.0, admit DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST in readiness_profile.rs with pinned Step-2 patch fixture and tests, and update living specs",
+      "input_digest": "sha256:6ab211def2946639a554e5e57dbae0ec60c490942e3a70d761bdd446b6b3c56c",
+      "proof_refs": [
+        "cargo test --lib core::readiness_profile::tests"
       ]
     }
   ],
@@ -1334,33 +1350,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented release.yml announce cross-repo GitHub App token and docs-updated dispatch architecture; reconciled reviewed_sources_digest",
-          "reviewed_code_fingerprint": "74641b180c8c4bd86cfbe89e6ac37fabba6e3cf4940fd1f8aa8745ee1220fb10",
-          "reviewed_diff_fingerprint": "5c7887952560de54e74f32e809ec677ac42499573a397af4861e2acf5e418692",
-          "spec_material_hash": "669f152592d9493ababc0675f4fed2ac68586706a7968e4c4861403b902e8451"
+          "reason": "Documented Step-1 DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST admission and pinned Step-2 release.yml patch fixture",
+          "reviewed_code_fingerprint": "cf9e575fb957b3600027894e896000d279038d4f4e2aa0438565936b4c9e1c7a",
+          "reviewed_diff_fingerprint": "c1ae77234d398c9a4223f69022ed5ab357fd874d3303206963deebcb41221bfd",
+          "spec_material_hash": "50af508bc74906b37088391326d23833b9cfee2085918e28c2cac486e0fb5297"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented repository_dispatch contract for DecapodLabs/decapodlabs.github.io and policy test; reconciled reviewed_sources_digest",
-          "reviewed_code_fingerprint": "74641b180c8c4bd86cfbe89e6ac37fabba6e3cf4940fd1f8aa8745ee1220fb10",
-          "reviewed_diff_fingerprint": "5c7887952560de54e74f32e809ec677ac42499573a397af4861e2acf5e418692",
-          "spec_material_hash": "a4ee6351bebf7c66b45321956f317cac478ab444e235e203fb5fbc4850300b5d"
+          "reason": "Documented DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST contract and docs/docs.json v0.200.0 badge sync",
+          "reviewed_code_fingerprint": "cf9e575fb957b3600027894e896000d279038d4f4e2aa0438565936b4c9e1c7a",
+          "reviewed_diff_fingerprint": "c1ae77234d398c9a4223f69022ed5ab357fd874d3303206963deebcb41221bfd",
+          "spec_material_hash": "15752f39b290b09d893dce94a161439d208d95edb93deac0326bc5fbe839b1fd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Runtime operations unchanged; post-release docs dispatch operates in GitHub Actions release.yml",
-          "reviewed_code_fingerprint": "74641b180c8c4bd86cfbe89e6ac37fabba6e3cf4940fd1f8aa8745ee1220fb10",
-          "reviewed_diff_fingerprint": "5c7887952560de54e74f32e809ec677ac42499573a397af4861e2acf5e418692",
+          "reason": "Runtime operations unchanged; Step 1 only admits the reviewed next-hop release.yml digest and updates docs/docs.json",
+          "reviewed_code_fingerprint": "cf9e575fb957b3600027894e896000d279038d4f4e2aa0438565936b4c9e1c7a",
+          "reviewed_diff_fingerprint": "c1ae77234d398c9a4223f69022ed5ab357fd874d3303206963deebcb41221bfd",
           "spec_material_hash": "93659871ceea9eaf7ca4a86939102b8de8f527257abf71e5e42052d1ef45f7d9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security invariants preserved: announce remains gated on native-owner == true with repo-scoped GitHub App token",
-          "reviewed_code_fingerprint": "74641b180c8c4bd86cfbe89e6ac37fabba6e3cf4940fd1f8aa8745ee1220fb10",
-          "reviewed_diff_fingerprint": "5c7887952560de54e74f32e809ec677ac42499573a397af4861e2acf5e418692",
+          "reason": "Security invariants preserved: reviewed next-hop release.yml retains native-owner == true guard and repo-scoped GitHub App token",
+          "reviewed_code_fingerprint": "cf9e575fb957b3600027894e896000d279038d4f4e2aa0438565936b4c9e1c7a",
+          "reviewed_diff_fingerprint": "c1ae77234d398c9a4223f69022ed5ab357fd874d3303206963deebcb41221bfd",
           "spec_material_hash": "5d94b14323d6aeb3b1dd2a3447487b0049f076623ad688e5afafc8319a156bb9"
         }
       ],
@@ -1372,7 +1388,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798003390Z"
+      "updated_at": "1798004679Z"
     },
     "trajectory": {
       "active_boundaries": [

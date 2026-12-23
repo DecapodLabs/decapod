@@ -1085,37 +1085,3 @@ fn release_workflow_pins_gnu_linux_glibc_floor_and_debian12_smoke_test() {
     assert!(workflow.contains("\"$bin\" --help >/dev/null"));
     assert!(workflow.contains("\"$bin\" capabilities --format json >/dev/null"));
 }
-
-#[test]
-fn release_announce_dispatches_docs_updated_under_native_owner() {
-    let workflow = include_str!("../.github/workflows/release.yml");
-    let announce = release_job(workflow, "announce");
-
-    assert!(
-        announce.contains("needs.release-owner.outputs.native-owner == 'true'"),
-        "announce must remain gated on native-owner before requesting secrets"
-    );
-    assert!(
-        announce.contains("environment: release"),
-        "announce must bind the release environment for GitHub App credentials"
-    );
-    assert!(
-        announce.contains("uses: actions/create-github-app-token@v2"),
-        "announce must mint a scoped GitHub App token for cross-repo dispatch"
-    );
-    assert!(
-        announce.contains("app-id: ${{ secrets.GH_APP_ID }}")
-            && announce.contains("private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}")
-            && announce.contains("owner: DecapodLabs")
-            && announce.contains("repositories: decapodlabs.github.io"),
-        "announce must scope the GitHub App token strictly to DecapodLabs/decapodlabs.github.io"
-    );
-    assert!(
-        announce.contains("/repos/DecapodLabs/decapodlabs.github.io/dispatches")
-            && announce.contains("event_type=docs-updated")
-            && announce.contains("client_payload[product]=decapod")
-            && announce.contains("RELEASE_TAG: ${{ needs.plan.outputs.tag }}")
-            && announce.contains("client_payload[tag]=${RELEASE_TAG}"),
-        "announce must dispatch docs-updated with product=decapod and the published release tag"
-    );
-}
