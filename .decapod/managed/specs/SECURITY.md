@@ -1,3 +1,12 @@
+## Live Delegated Task Ceilings & Zero-Authority Disclosure Metadata Boundaries (#2578, #2145)
+
+- **Fail-closed live delegation ceiling enforcement (`src/decapod/core/action_admission.rs::derive_kernel_boundary_policy`, `admit_action`, `src/decapod/core/effective_grant.rs::resolve_live_delegation_ceiling_for_task`, `#2578`)**:
+  - Authoritative kernel action admission derives `BoundaryPolicy.delegation_ceiling` directly from canonical `decapod.db` task lineage, `events::TODO` (`task.delegation.policy`) records, and accepted repository policy rather than leaving `delegation_ceiling: None`.
+  - Delegated child tasks remain strict subsets of both accepted policy and parent delegation ceilings across action classes, allowed/denied write subpaths (including empty-intersection fail-closed removal of `WorkspaceWrite`), and allowed egress hosts.
+  - Broken or cyclic parent lineage, ambiguous or malformed scopes, candidate policy widening, inactive/revoked/expired parent leases, parent actor or `lease_generation` rotation after delegation, stale `policy_revision`, exhausted delegation depth, recipient mismatches, and expired delegation timestamps all fail closed with `AdmissionCauseCode::DelegationWideningDenied`, while ordinary non-delegated root tasks retain unchanged behavior.
+- **Knowledge, recall, and disclosure metadata non-authority invariant (`src/decapod/core/action_admission.rs`, `tests/action_admission_2031.rs`, `#2145`)**:
+  - Allowed knowledge, recall, and disclosure metadata carried in `ActionAdmissionRequest.provenance_labels`, `argument_metadata`, or `stated_purpose` is strictly informational and never confers Decapod action authority, custody, protected-path override, verification/completion proof (`is_completion_proof = false`), or remote publication authority.
+
 ## Four-Plane `[repo] backend = "state"` Custody, Broker Write-Guard & `changelog_reader` Egress Boundaries (#2648, #2650, #2652, #2660)
 
 - **Plane 4 host-local witness isolation (`src/decapod/core/witness_store.rs`, `src/decapod/core/action_admission.rs`, `#2648`)**: All 8 security-critical custody artifacts (`AdmissionNonce`, `AdmissionDecision`, `AdmissionDenial`, `ExecutionClaim`, `ExecutionWitness`, `ReconcileReceipt`, `WorktreeFlowTaint`, `TaskFlowTaint`) are persisted in host-local `<data_root>/witnesses.db` and never written into the `<repo>.decapod` Git sidecar or committed to product history; `action_admission.rs` reads Plane 4 first so pruning `request_dedupe` cannot destroy active replay guards or execution witnesses.
@@ -2042,7 +2051,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f1b6c0676dbdf597644b396aeeee72b0954445a89c1081843438fc029ffccc65`
+- Repository signal fingerprint: `db7690c267d582bade218cba57570901faa83f40d495725d0d4a10249242cc30`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (373 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
