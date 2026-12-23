@@ -1,3 +1,9 @@
+## Post-Release Docs Site Dispatch Step-1 Admission Architecture (`src/decapod/core/readiness_profile.rs`)
+
+- **Two-step finite controller transition**: Because `decapod.pr-readiness.v1` enforces compiled SHA-256 digests for `.github/workflows/release.yml` paired with `.github/workflows/release-images.yml`, Step 1 keeps `.github/workflows/release.yml` and `.decapod/config.toml` unchanged on `v0.200.0` and registers `DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST` (`sha256:a07fb206e0addf823069f4b7c4cf339962e1ef635cb0bb4c0bd08dfc6de1fe3b`) in `reviewed_next_hop_workflow_digests()` and `SourceInventory::validate_release_workflow_pair()`.
+- **Cryptographically pinned Step-2 patch fixture (`tests/fixtures/release_announce_docs_dispatch.patch`, `src/decapod/core/readiness_profile/tests.rs`)**: Stores the exact `.github/workflows/release.yml` patch adding `environment: release`, `actions/create-github-app-token@v2` (`owner: DecapodLabs`, `repositories: decapodlabs.github.io`), and `gh api POST /repos/DecapodLabs/decapodlabs.github.io/dispatches` (`event_type=docs-updated`, `client_payload[product]=decapod`, `client_payload[tag]=${RELEASE_TAG}`) inside `announce` under `needs.release-owner.outputs.native-owner == 'true'`. `docs_dispatch_release_workflow_next_hop_digest_matches_reviewed_patch` verifies the fixture applies cleanly and matches `DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST` byte-for-byte.
+- **Docs manifest (`docs/docs.json`)**: Advances the static fallback badge from `v0.197` to `v0.200.0` (matching `docs/book/src/SUMMARY.md`) without coupling `docs/docs.json` to `Cargo.toml` during version-only `release-plz` PRs.
+
 ## Live Delegation Ceiling Wiring into Authoritative Action Admission (#2578, #2145)
 
 - **Canonical `decapod.db` delegation lineage resolution (`src/decapod/core/effective_grant.rs::resolve_live_delegation_ceiling_for_task`, `LiveDelegationCeiling`, `record_delegation_policy_on_conn`)**:
@@ -2985,7 +2991,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c0f81dd71495c73ac452bd06efcb575ff7beb795ac8d60c6ba56307aa3a2c143`
+- Repository signal fingerprint: `906da6eecfb60c5a804ca5e78de92f491e440c5a314415e01b71d94d3400463c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

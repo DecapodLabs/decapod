@@ -1,3 +1,8 @@
+## Release-to-Docs Step-1 Admission & Docs Manifest Contract (`src/decapod/core/readiness_profile.rs`, `docs/docs.json`)
+
+- **Admitted next-hop digest (`readiness_profile::DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST`)**: Exposes `sha256:a07fb206e0addf823069f4b7c4cf339962e1ef635cb0bb4c0bd08dfc6de1fe3b` in `reviewed_next_hop_workflow_digests()` and `validate_release_workflow_pair()` paired with `RELEASE_IMAGES_WORKFLOW_DIGEST` / `NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST`, bound by `tests/fixtures/release_announce_docs_dispatch.patch` and verified by `docs_dispatch_release_workflow_next_hop_digest_matches_reviewed_patch`. Step-2 activation of `.github/workflows/release.yml` remains pending `v0.201.0`.
+- **Docs manifest (`docs/docs.json`)**: Updates `"badge"` to `"v0.200.0"` aligned 1:1 with `docs/book/src/SUMMARY.md`.
+
 ## Live `[repo] backend = "state"` Runtime, Capability & CLI/RPC Interfaces (#2647, #2649, #2650, #2652, #2660)
 
 - **Capability advertisement (`src/decapod/core/rpc.rs::static_capabilities`)**: Exposes backend `"state"` (`Decapod State Sidecar`, `account_required = false`) and capability `"backend.state"` alongside `"backend.local"` and `"backend.cloud"`.
@@ -3745,7 +3750,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c0f81dd71495c73ac452bd06efcb575ff7beb795ac8d60c6ba56307aa3a2c143`
+- Repository signal fingerprint: `906da6eecfb60c5a804ca5e78de92f491e440c5a314415e01b71d94d3400463c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
