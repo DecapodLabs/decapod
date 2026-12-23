@@ -10,14 +10,27 @@ Initialize Decapod's metacognitive governance kernel in your repo once, then let
 
 ## 1. Install the binary (Human)
 
-Choose either prebuilt binary installation or building from source:
+Install Decapod with **Homebrew** (recommended):
 
 ```bash
-# Fastest when cargo-binstall is installed (requires Rust/Cargo + cargo-binstall):
+brew install decapodlabs/tap/decapod
+```
+
+Homebrew installs prebuilt native binaries for Apple Silicon and Intel macOS as well as ARM64 and x86-64 Linux via [`DecapodLabs/homebrew-tap`](https://github.com/DecapodLabs/homebrew-tap), with no Rust toolchain required. Upgrade later with `brew upgrade decapodlabs/tap/decapod`.
+
+### Alternative installation methods
+
+If you prefer Cargo or Nix:
+
+```bash
+# Cargo prebuilt binary (requires Rust/Cargo + cargo-binstall):
 cargo binstall decapod
 
 # Or compile directly from crates.io with locked dependencies:
 cargo install decapod --locked
+
+# Or install with Nix flakes:
+nix profile install github:DecapodLabs/decapod
 ```
 
 **Local SQLite prerequisite:** Default local mode (`backend = "local"`) uses a host SQLite shared library via Dactyl. If `decapod` reports `LOCAL_SQLITE_RUNTIME_REQUIRED`, install your OS SQLite runtime or set `DACTYL_SQLITE_LIBRARY`; see [Local Dactyl SQLite prerequisite](reference/errors.md#local-dactyl-sqlite-prerequisite). Cloud-backed repositories do not require local SQLite.

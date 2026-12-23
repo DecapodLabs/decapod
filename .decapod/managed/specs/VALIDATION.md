@@ -1,3 +1,7 @@
+## Homebrew-First Documentation Verification (`README.md`, `docs/book/src/**`)
+
+- **Doc alignment & static invariants**: Verified `README.md`, `docs/book/src/index.md` (including zero em-dash invariant and preserved Darkmatter/Local offering cards), `docs/book/src/quickstart.md` (preserving `#1-installation-human`..`#8-checkpoints-validation-and-proof-agent-invoked` anchors and Local SQLite prerequisite), `docs/book/src/configuration.md`, `docs/book/src/reference/nix.md`, and `docs/book/src/concepts/faq.md` against `tests/doc_alignment.rs`, `tests/unit/core/docs_tests.rs`, `Documentation Sync` (`docs_sync.yml` / mdBook build), and `decapod validate` on the exact candidate commit without modifying `src/` or `Cargo.toml`.
+
 ## Live `[repo] backend = "state"` End-to-End CLI, Cutover, Multi-Agent CAS & `#2675` Release-Dependency Verification (#2647, #2649, #2650, #2652, #2660, #2675)
 
 - **Compiled-binary E2E suite (`tests/state_backend_e2e.rs`)**:
@@ -3267,7 +3271,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246`
+- Repository signal fingerprint: `9464947d2012868dcd592852b5485ea0ca883a989128767e068b861d70b5efeb`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

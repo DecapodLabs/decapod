@@ -1,3 +1,8 @@
+## Homebrew-First Public Installation Surface (`README.md`, `docs/book/src/**`)
+
+- **Primary setup commands (`README.md`, `docs/book/src/index.md`, `docs/book/src/quickstart.md`)**: Present `brew install decapodlabs/tap/decapod && decapod init` (and `brew install decapodlabs/tap/decapod` / `brew upgrade decapodlabs/tap/decapod` in Quickstart) first, documenting prebuilt native binaries for Apple Silicon and Intel macOS as well as ARM64 and x86-64 Linux via `DecapodLabs/homebrew-tap` with no Rust toolchain required, while keeping Cargo (`cargo binstall decapod`, `cargo install decapod --locked`) and Nix (`nix profile install github:DecapodLabs/decapod`) documented immediately below as secondary alternatives.
+- **Upgrade, FAQ, and Nix reference alignment (`docs/book/src/configuration.md`, `docs/book/src/concepts/faq.md`, `docs/book/src/reference/nix.md`)**: Reference `brew upgrade decapodlabs/tap/decapod` first under Legacy Upgrades, document Homebrew-first install/upgrade in `concepts/faq.md`, and align `reference/nix.md` to declare Homebrew as primary with Cargo and Nix flakes as alternatives.
+
 ## Release-to-Docs Step-1 Admission & Docs Manifest Contract (`src/decapod/core/readiness_profile.rs`, `docs/docs.json`)
 
 - **Admitted next-hop digest (`readiness_profile::DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST`)**: Exposes `sha256:a07fb206e0addf823069f4b7c4cf339962e1ef635cb0bb4c0bd08dfc6de1fe3b` in `reviewed_next_hop_workflow_digests()` and `validate_release_workflow_pair()` paired with `RELEASE_IMAGES_WORKFLOW_DIGEST` / `NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST`, bound by `tests/fixtures/release_announce_docs_dispatch.patch` and verified by `docs_dispatch_release_workflow_next_hop_digest_matches_reviewed_patch`. Step-2 activation of `.github/workflows/release.yml` remains pending `v0.201.0`.
@@ -885,7 +890,7 @@ A conflict sets `retry_safe=false` and grants no automatic follow-up operation.
   - Exposes calm single-row cross-site header navigation (`Home`, `Docs`, `Pricing`, `Writing`, `Clack`, `GitHub ↗`) using `https://decapodlabs.ai/*`, `<button type="button" class="menu-title decapod-docs-chip">` for mdBook's `book.js` scroll-to-top handler (`0` page-load JS errors), versioned `additional_css` links (`?v=20261128-docs-ia`) for cache-consistent delivery, a `⌘K`/`Ctrl+K` search trigger (`#search-toggle`), semantic vertical `<ul class="decapod-rail-list"><li><a>` lists for `#decapod-page-toc`, `#decapod-inline-toc-nav`, and `.decapod-rail-links` (with `aria-current="location"` synchronized on scroll and `hashchange` and `↗` reserved strictly for external destinations), zero `.decapod-sidebar-mobile-links` duplication in `#sidebar`, `<link rel="help" type="text/plain" href="{{ path_to_root }}llms.txt">`, local DOM-to-Markdown export (`#decapod-copy-agent-btn` / `window.__decapodBuildAgentMarkdown`), and progressive per-codeblock `.clip-button` controls emitting visible success (`"Copied"` / `"Copied Markdown"`) and failure (`"Copy unavailable"`) feedback in `aria-live="polite"` status regions without external font or analytics requests.
   - Enforces readable `>= 4.5:1` prose, link, table, button, `pre > code`, and highlight.js token contrast across all five mdBook themes (`light`, `rust`, `navy`, `coal`, `ayu`), `>= 16px` body text, and `>= 14px` UI/sidebar/TOC/table typography without horizontal overflow (`320px..1440px` plus `1.25×` enlarged text).
 - **Onboarding & boundary contracts (`docs/book/src/index.md`, `docs/book/src/quickstart.md`, `docs/book/src/configuration.md`)**:
-  - Satisfies `tests/doc_alignment.rs::test_docs_landing_page_links_local_and_cloud_offerings`, avoids unqualified timing claims in `quickstart.md`, documents `cargo binstall decapod` vs `cargo install decapod --locked`, uses a short outcome-only coding-agent prompt (`Fix the failing retry-backoff test.`) paired with a visible proof summary, explains `[governance].main_merge` standing project delegation once in `configuration.md#standing-project-delegation` (preserving human PR review vs explicit opt-in merge distinction and labeling `#1981`/`#1982`/`#1983` target defaults as in-progress), preserves legacy Quickstart anchor IDs (`#1-installation-human` through `#8-checkpoints-validation-and-proof-agent-invoked`), and distinguishes exact-commit `decapod validate` gating (with stale-receipt invalidation on commit edits) from arbitrary semantic correctness.
+  - Satisfies `tests/doc_alignment.rs::test_docs_landing_page_links_local_and_cloud_offerings`, avoids unqualified timing claims in `quickstart.md`, leads with Homebrew (`brew install decapodlabs/tap/decapod`) while keeping Cargo (`cargo binstall decapod` vs `cargo install decapod --locked`) and Nix (`nix profile install github:DecapodLabs/decapod`) as secondary options, uses a short outcome-only coding-agent prompt (`Fix the failing retry-backoff test.`) paired with a visible proof summary, explains `[governance].main_merge` standing project delegation once in `configuration.md#standing-project-delegation` (preserving human PR review vs explicit opt-in merge distinction and labeling `#1981`/`#1982`/`#1983` target defaults as in-progress), preserves legacy Quickstart anchor IDs (`#1-installation-human` through `#8-checkpoints-validation-and-proof-agent-invoked`), and distinguishes exact-commit `decapod validate` gating (with stale-receipt invalidation on commit edits) from arbitrary semantic correctness.
 
 ## `#1809` Hosted Cloud lease fencing & candidate proof CLI/RPC contracts (`src/decapod/core/cloud_proof.rs`, `cloud_workspace.rs`, `dactyl_todo.rs`, `todo.rs`, `cli.rs`)
 
@@ -2038,9 +2043,12 @@ bootstrap review. It cannot report released-controller publication readiness for
 its own new policy. Subsequent changes use the accepted policy and released
 controller through ordinary validation.
 
-Human setup is `cargo binstall decapod && decapod init` in the project, followed
-by a task given to the person's coding agent. The README keeps this path short.
-Operational commands belong in the agent contract and agent documentation.
+Human setup is `brew install decapodlabs/tap/decapod && decapod init` in the
+project (with Cargo `cargo binstall decapod` / `cargo install decapod --locked`
+and Nix `nix profile install github:DecapodLabs/decapod` documented as secondary
+options), followed by a task given to the person's coding agent. The README
+keeps this path short. Operational commands belong in the agent contract and
+agent documentation.
 
 The human-facing README is a brief product overview: its existing visual layout
 and section order make capabilities easy to scan, while the introduction
@@ -3750,7 +3758,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246`
+- Repository signal fingerprint: `9464947d2012868dcd592852b5485ea0ca883a989128767e068b861d70b5efeb`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

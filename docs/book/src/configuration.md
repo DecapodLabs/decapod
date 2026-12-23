@@ -37,7 +37,7 @@ Repository configuration determines where a coding agent stops after implementin
 
 ## Legacy Upgrades and Config Backups
 
-When upgrading an existing Decapod repository after installing a newer `decapod` binary:
+When upgrading an existing Decapod repository after installing a newer `decapod` binary (for example, via `brew upgrade decapodlabs/tap/decapod`, `cargo binstall decapod`, `cargo install decapod --locked`, or `nix profile upgrade`):
 
 - **Idempotent store migration:** `decapod init`, `decapod validate`, and other governed commands one-shot-import any residual legacy event JSONL into the canonical SQLite event store (`.decapod/data/decapod.db`) and move retired files under `.decapod/data/.retired-jsonl/`. Runtime writers never append to JSONL, and legacy SQLite stores recreated by an older binary are copied forward and removed.
 - **Override preservation:** Existing `.decapod/OVERRIDE.md` body bytes are preserved while sections are rendered into fenced documentation source areas with visible authoring instructions; unsafe or ambiguous authority fails closed.

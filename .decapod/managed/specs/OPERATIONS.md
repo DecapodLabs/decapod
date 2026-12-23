@@ -234,10 +234,10 @@ agent or reviewer can continue without the original conversation.
 
 ## Human setup and agent responsibility
 
-The human starts in the project with:
+The human starts in the project with Homebrew (or alternatively Cargo `cargo binstall decapod` / `cargo install decapod --locked`, or Nix `nix profile install github:DecapodLabs/decapod`):
 
 ```sh
-cargo binstall decapod && decapod init
+brew install decapodlabs/tap/decapod && decapod init
 ```
 
 Then they use their coding agent normally. The agent owns orientation, task
@@ -773,7 +773,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246`
+- Repository signal fingerprint: `9464947d2012868dcd592852b5485ea0ca883a989128767e068b861d70b5efeb`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

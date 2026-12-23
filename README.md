@@ -39,11 +39,18 @@ That is the metacognitive loop: establish intent, do the work, check the result,
 
 ## Get started
 
-Run this inside your project:
+Install with Homebrew and initialize your project:
 
 ```bash
-cargo binstall decapod && decapod init
+brew install decapodlabs/tap/decapod && decapod init
 ```
+
+Homebrew installs prebuilt native binaries for Apple Silicon and Intel macOS as well as ARM64 and x86-64 Linux via [`DecapodLabs/homebrew-tap`](https://github.com/DecapodLabs/homebrew-tap) with no Rust toolchain required.
+
+Alternative installation methods:
+
+- **Cargo:** `cargo binstall decapod` (prebuilt binary) or `cargo install decapod --locked` (from source)
+- **Nix:** `nix profile install github:DecapodLabs/decapod` (see the [Nix reference](docs/book/src/reference/nix.md))
 
 Open your preferred coding agent and describe the change you want. Decapod supplies the project guidance and workflow the agent uses to plan, implement, and validate it.
 

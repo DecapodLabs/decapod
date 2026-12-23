@@ -1,3 +1,11 @@
+## Homebrew-First Distribution Documentation Across README and Docs Book
+
+Establishes **Homebrew** (`brew install decapodlabs/tap/decapod`) as the primary, first-shown installation and upgrade distribution medium across `README.md` and `docs/book/src/**` while preserving Cargo (`cargo binstall decapod`, `cargo install decapod --locked`) and Nix (`nix profile install github:DecapodLabs/decapod`) as clearly documented secondary options:
+
+- **Primary setup path (`README.md`, `docs/book/src/index.md`, `docs/book/src/quickstart.md`)**: Leads with `brew install decapodlabs/tap/decapod && decapod init` (and `brew install decapodlabs/tap/decapod` + `brew upgrade decapodlabs/tap/decapod` in Quickstart), noting prebuilt native binaries for Apple Silicon and Intel macOS as well as ARM64 and x86-64 Linux via `DecapodLabs/homebrew-tap` without requiring a Rust toolchain, followed immediately by Cargo and Nix secondary options.
+- **Upgrade, FAQ, and Nix packaging alignment (`docs/book/src/configuration.md`, `docs/book/src/concepts/faq.md`, `docs/book/src/reference/nix.md`)**: Aligns legacy upgrade instructions, adds an install/upgrade FAQ entry pointing to Homebrew first, and updates `reference/nix.md` so it identifies Homebrew (rather than Cargo) as Decapod's primary install path while keeping Cargo and Nix flake workflows accurately documented.
+- **Strict scope preservation**: Leaves Rust runtime code (`src/`), `Cargo.toml` version, and agent contract docs (`docs/agent/`) untouched.
+
 ## Automated Docs Site Dispatch Step-1 Admission and `v0.200.0` Docs Badge Sync
 
 Keeps the published Decapod documentation portal (`https://decapodlabs.ai/docs/decapod/`) synchronized with `v0.200.0` and prepares the governed two-step transition for automated post-release docs dispatch without weakening `decapod.pr-readiness.v1` or `native-owner` secret boundaries:
@@ -1120,10 +1128,10 @@ the evidence and decisions needed for delivery.
 
 ## Human and agent experience
 
-The human installs and initializes Decapod in the project:
+The human installs and initializes Decapod in the project (Homebrew primary, with Cargo and Nix as secondary alternatives):
 
 ```bash
-cargo binstall decapod && decapod init
+brew install decapodlabs/tap/decapod && decapod init
 ```
 
 They then give work to their coding agent, review its understanding and results,
@@ -1932,7 +1940,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246`
+- Repository signal fingerprint: `9464947d2012868dcd592852b5485ea0ca883a989128767e068b861d70b5efeb`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

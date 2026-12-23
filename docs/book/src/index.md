@@ -81,11 +81,16 @@
 
 ## Quick install
 
-Install once with `cargo-binstall` (or build from source via `cargo install decapod --locked`) and initialize your repository:
+Install once with Homebrew (prebuilt native binaries for Apple Silicon and Intel macOS and ARM64 and x86-64 Linux via [`DecapodLabs/homebrew-tap`](https://github.com/DecapodLabs/homebrew-tap), with no Rust toolchain required) and initialize your repository:
 
 ```sh
-cargo binstall decapod && decapod init
+brew install decapodlabs/tap/decapod && decapod init
 ```
+
+Alternative package managers:
+
+- **Cargo:** `cargo binstall decapod` (prebuilt binary) or `cargo install decapod --locked` (from source)
+- **Nix:** `nix profile install github:DecapodLabs/decapod`
 
 Then open Codex, Claude Code, Cursor, or Antigravity and describe your task. Generated entrypoints (`AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `GEMINI.md`) direct your agent to invoke Decapod at decision, workspace, and validation boundaries. See [Quickstart](quickstart.md) for prerequisites, agent boundary details, and your first governed result walkthrough.
 
