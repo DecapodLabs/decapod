@@ -1,3 +1,14 @@
+## Live Delegation Ceiling Wiring into Authoritative Action Admission (#2578, #2145)
+
+- **Canonical `decapod.db` delegation lineage resolution (`src/decapod/core/effective_grant.rs::resolve_live_delegation_ceiling_for_task`, `LiveDelegationCeiling`, `record_delegation_policy_on_conn`)**:
+  - `record_delegation_policy_on_conn` records `parent_lease_generation` on `task.delegation.policy` events in `events::TODO` alongside the persisted `DelegationPolicyRecord`.
+  - `resolve_live_delegation_ceiling_for_task` inspects the live task row, full ancestor chain, `events::TODO` delegation policies, and accepted repository policy (`resolve_repository_policy`). Ordinary non-delegated root tasks without restrictive structured scope return `Ok(None)`, preserving existing non-delegated workflows.
+  - Delegated child tasks (tasks with `parent_task_id`, targeted `child_task_id` delegation policies, or restrictive structured scopes) compose ancestor and policy layers monotonically via `compose_layers_order_independent` and fail closed (`active = false`) on broken or cyclic lineage, ambiguous or malformed scopes, candidate policy widening, inactive/revoked/expired ancestor custody, ancestor actor or `lease_generation` rotation, stale `policy_revision`, exhausted delegation depth, recipient mismatch, or expired delegation timestamps.
+- **Authoritative kernel boundary policy wiring (`src/decapod/core/action_admission.rs::derive_kernel_boundary_policy`, `DelegationCeiling`, `admit_action`, `admit_action_authoritative`)**:
+  - `derive_kernel_boundary_policy` replaces its previously hardcoded `delegation_ceiling: None` by wiring `resolve_live_delegation_ceiling_for_task` into `BoundaryPolicy.delegation_ceiling`, failing closed on resolution errors or inactive ceilings.
+  - `DelegationCeiling` extends path and action-class enforcement with `denied_write_subpaths` and `allowed_egress_hosts: Option<BTreeSet<String>>`, ensuring delegated `WorkspaceWrite` and `NetworkEgress` requests remain strict subsets of both accepted repository policy and parent delegation ceilings (`DelegationWideningDenied`), while informational knowledge/recall/disclosure metadata in `provenance_labels` or `argument_metadata` never confers action, custody, verification, or publication authority (`is_completion_proof = false`).
+  - Verified end-to-end in `tests/action_admission_2031.rs::issue_2578_live_delegation_ceiling_flows_into_authoritative_kernel_admission` and `issue_2145_knowledge_recall_disclosure_metadata_cannot_confer_authority`.
+
 ## Container custody policy contradiction detection (#2671)
 
 When a local-backend repository configures `[custody] isolation = "container"` (or `container_workspaces = true`) without granting canonical `db.backup` snapshot authority (`[governance.db_maintenance] enabled = true` with `db.backup` allowed), `src/decapod/core/workspace.rs::container_custody_snapshot_blocker` surfaces the contradiction upfront as an observational `container_snapshot_blocker` on both `WorkspaceStatus` (`decapod workspace status`) and `ReconciliationReport` (`decapod init --dry-run` / `agent.init`). In `src/decapod/core/validate.rs::validate_git_isolation_gate`, host-side code validation checks `container_snapshot_policy_blocker` before emitting `AUTOREMEDIABLE_VALIDATION_ERROR` and fails with `CONTAINER_CUSTODY_POLICY_CONTRADICTION (container_workspace_required)` when canonical backup authority is denied, preserving default-deny `[governance.db_maintenance]` while preventing dead-end remediation loops. Verified by `tests/container_custody_policy_contradiction_2671.rs`.
@@ -2953,7 +2964,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f1b6c0676dbdf597644b396aeeee72b0954445a89c1081843438fc029ffccc65`
+- Repository signal fingerprint: `db7690c267d582bade218cba57570901faa83f40d495725d0d4a10249242cc30`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (373 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
