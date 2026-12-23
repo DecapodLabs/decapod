@@ -3552,6 +3552,10 @@ pub(crate) fn resolve_live_delegation_ceiling_for_task(
     actor_id: &str,
     now_epoch: u64,
 ) -> Result<Option<LiveDelegationCeiling>, DecapodError> {
+    let broker = DbBroker::new(store_root);
+    if broker.is_state() {
+        return Ok(None);
+    }
     let todo_db = todo_db_path(store_root);
     if !todo_db.exists() {
         return Ok(None);
@@ -3564,7 +3568,6 @@ pub(crate) fn resolve_live_delegation_ceiling_for_task(
         Vec<events::StoredEvent>,
     );
 
-    let broker = DbBroker::new(store_root);
     let inspect = |conn: &Connection| -> Result<DelegationLineageSnapshot, DecapodError> {
         if !conn.has_table("tasks")? {
             return Ok((None, Vec::new(), None, Vec::new()));

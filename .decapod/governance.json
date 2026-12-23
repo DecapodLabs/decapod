@@ -1322,6 +1322,16 @@
         "tests/ecdysis_v1_sidecar_empirical_eval.rs",
         "tests/state_backend_e2e.rs"
       ]
+    },
+    {
+      "id": "chk_state_hardening_merge_02",
+      "summary": "Guard resolve_live_delegation_ceiling_for_task in backend=state, refresh specs and bind spec reviews after merging origin/master ab3829e92",
+      "input_digest": "sha256:7e6bbca9f117f5302c3bccf2de3a203326c3f396dbc88f2fe3d7920e1b3912f7",
+      "proof_refs": [
+        "tests/action_admission_2031.rs",
+        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
+        "tests/state_backend_e2e.rs"
+      ]
     }
   ],
   "intents": {
@@ -1365,34 +1375,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented zero-SQLite routing across knowledge/ambient_learning/obligation/policy/repository_profile/effective_grant, FD-bounded pooled reader + OID frontier cache, batched fast-import, per-ref flock, and migrated active lease seeding.",
-          "reviewed_code_fingerprint": "6a547dabb4cc432b93fde89035bc35e5d424b252bac8811ca175bcf70da68cfa",
-          "reviewed_diff_fingerprint": "ed8b867a864774b374d60d321ffcfa3a500414859a5b4dfdde216345a9bf6246",
-          "spec_material_hash": "3601d8e2b5fa0347d1734b23b7e9b52c38861db06ec3c02e7eaf68ffc08dfae0"
+          "reason": "Merged origin/master delegation ceiling prose with backend=state SQLite-leak elimination, sub-ms hot frontier, batched fast-import, per-ref flock, and migrated lease seeding.",
+          "reviewed_code_fingerprint": "c89ce3b7a9ec666e75761084a5fbc3c5aa6b861550cfa2c22d741bb22dfa5f19",
+          "reviewed_diff_fingerprint": "f1bb1c22912e70f26aaceed16d08b372756a4f898a58f7d6d1579bc0e140ace8",
+          "spec_material_hash": "298cacd32c8cca06eeef1b29c5aee27a04825b29a054293808fe39e251fbe76b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented PolicyTransitionReceiptState, extended PolicyGrantStore CAS methods, policy state helpers, obligation state fail-closed contract, and ambient state_sidecar packet contract.",
-          "reviewed_code_fingerprint": "6a547dabb4cc432b93fde89035bc35e5d424b252bac8811ca175bcf70da68cfa",
-          "reviewed_diff_fingerprint": "ed8b867a864774b374d60d321ffcfa3a500414859a5b4dfdde216345a9bf6246",
-          "spec_material_hash": "42c5e05344e01732370b89986e50cf624b5fa29aa7ceb5434ef8a7e5b6c92f7f"
+          "reason": "Merged origin/master DelegationCeiling interface updates with PolicyTransitionReceiptState, PolicyGrantStore CAS methods, obligation state contract, and state_sidecar ambient packet.",
+          "reviewed_code_fingerprint": "c89ce3b7a9ec666e75761084a5fbc3c5aa6b861550cfa2c22d741bb22dfa5f19",
+          "reviewed_diff_fingerprint": "f1bb1c22912e70f26aaceed16d08b372756a4f898a58f7d6d1579bc0e140ace8",
+          "spec_material_hash": "4114ebb1ef2db6ef505cf191d1446ea16f5c714aa98ec3831cd56156c852eace"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operational runbooks and release steps remain unchanged; state backend cutover and rollback CLI commands preserve existing contracts.",
-          "reviewed_code_fingerprint": "6a547dabb4cc432b93fde89035bc35e5d424b252bac8811ca175bcf70da68cfa",
-          "reviewed_diff_fingerprint": "ed8b867a864774b374d60d321ffcfa3a500414859a5b4dfdde216345a9bf6246",
+          "reason": "Operational runbooks unchanged; backend=state migration/rollback/soak evidence recorded in VALIDATION.md and ARCHITECTURE.md.",
+          "reviewed_code_fingerprint": "c89ce3b7a9ec666e75761084a5fbc3c5aa6b861550cfa2c22d741bb22dfa5f19",
+          "reviewed_diff_fingerprint": "f1bb1c22912e70f26aaceed16d08b372756a4f898a58f7d6d1579bc0e140ace8",
           "spec_material_hash": "874b7b4d6f5afcc394c589809319c269bcb72a54e7c4d1b7153d82347c237d3c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Trust boundaries and Plane 4 witness isolation model are preserved; policy revocation and single-use receipt CAS enforce existing security invariants.",
-          "reviewed_code_fingerprint": "6a547dabb4cc432b93fde89035bc35e5d424b252bac8811ca175bcf70da68cfa",
-          "reviewed_diff_fingerprint": "ed8b867a864774b374d60d321ffcfa3a500414859a5b4dfdde216345a9bf6246",
-          "spec_material_hash": "b69502bc2fa2a2813fe19cfd3d3f6fa44c221f389f9495a0bfc0e061d272dc9c"
+          "reason": "Preserved origin/master delegation ceiling security section; zero-SQLite state isolation boundaries unchanged and extended with resolve_live_delegation_ceiling_for_task state guard.",
+          "reviewed_code_fingerprint": "c89ce3b7a9ec666e75761084a5fbc3c5aa6b861550cfa2c22d741bb22dfa5f19",
+          "reviewed_diff_fingerprint": "f1bb1c22912e70f26aaceed16d08b372756a4f898a58f7d6d1579bc0e140ace8",
+          "spec_material_hash": "870174c9ab68bdbcc26477fa416ef30da581e411836e862dc9eecd29612c78de"
         }
       ],
       "state": "APPROVED",
@@ -1403,7 +1413,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798047218Z"
+      "updated_at": "1798048489Z"
     },
     "trajectory": {
       "active_boundaries": [
