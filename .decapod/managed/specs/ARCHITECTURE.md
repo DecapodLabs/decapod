@@ -2944,7 +2944,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (228): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+212 more)
+- Core modules (229): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+213 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2953,8 +2953,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f1b6c0676dbdf597644b396aeeee72b0954445a89c1081843438fc029ffccc65`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (373 files)
+- Repository signal fingerprint: `6227c2271ae6abcc34c10441a39e49e6a903674707d5231d7b7701e6ac95e082`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (380 files), `tests/` (374 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3428,3 +3428,12 @@ The GitHub Actions preflight controller separates metadata polling, job-level fa
 ## Replacement-Agent Clean-Clone Continuity Harness & Unified Docs Manifest Architecture (#2618, #2619)
 - **Offline continuity verification harness (`tests/replacement_agent_continuity_2619.rs`, `tests/fixtures/replacement_agent_continuity_2619.json`, `#2619`)**: Composes over Decapod's read-only Git/governance verification surfaces and `MemoriaRepoStore` isolation without introducing any new runtime, daemon, orchestrator, or crate dependency.
 - **Declarative product docs manifest & clean-clone walkthrough (`docs/docs.json`, `docs/book/src/workflows/clean-clone-continuity.md`, `docs/book/src/SUMMARY.md`, `#2618`)**: Declares 32 pages across four sections (`Start Here`, `Workflows`, `Concepts`, `Reference`) with zero links to `.decapod/managed/specs`.
+
+## Cross-Principal Peer Collaboration & Composed Reconciliation Architecture (#2681)
+- **Zero-new-storage event persistence (`src/decapod/core/events.rs`, `src/decapod/core/task_journal.rs`, `src/decapod/core/peer_collaboration.rs`, `src/decapod/core/effective_grant.rs`)**: Reuses the existing canonical `events` table on stream `events::TODO` through `DbBroker::with_transaction` and a targeted ascending event-type reader (`events::query_by_event_types_on_conn`), and registers non-row-mutating delegation-revocation and peer-collaboration event types in `task_journal::EXEMPT_SUFFIX_EVENT_TYPES_SQL` alongside `task.delegation.policy`/`task.delegation.reserve`, without adding any database, table, daemon, scheduler, broker, or new authority role.
+- **Monotonic delegation revocation fencing (`src/decapod/core/effective_grant.rs`)**: `record_delegation_revocation_on_conn` and `revoke_delegation` persist `DELEGATION_REVOKE_EVENT_TYPE` (`task.delegation.revoke`) after verifying caller custody or grantor/recipient authority; `evaluate_effective_grant`, `enforce_task_operation_if_delegated`, `task_requires_delegated_grant_on_conn`, and `record_delegation_policy_on_conn` enforce `GrantRejectionReason::DelegationRevoked` across the full ancestor-to-descendant task lineage.
+- **Four portable peer collaboration primitives (`src/decapod/core/peer_collaboration.rs`)**:
+  1. `propose_scoped_peer_request` / `withdraw_scoped_peer_request` / `list_open_peer_requests` / `verify_peer_request_active_for_claim`: bounded discovery reusing `principal_authz::DelegationChain` and `effective_grant::parse_scope_spec` with enforced non-authority invariants (`can_publish = false`, `creates_custody = false`, `rewrites_intent = false`, `grants_authority = false`, `satisfies_check = false`, `widens_scope = false`).
+  2. `record_gap_proposal` / `reconcile_gap_proposals`: deterministic grouping by normalized `gap_key` retaining multi-actor/multi-principal/evidence provenance across `MapsToAcceptedCriterion`, `PolicyRequiredGap`, `DuplicateMerged`, `ConflictExplicitUncertainty`, and `OutOfScopeProposalOnly` while preserving explicit uncertainty and refusing intent rewrites or authority grants.
+  3. `evaluate_composed_integration`: verifies peer contributions against exact `(base_sha, composed_head_sha, composed_tree_sha)` bindings and accepted behavioral criteria without hidden oracles or manager roles, failing closed on `GreenLocalBrokenIntegration`, `LocalChecksInsufficientAlone`, `StaleComposedCheckBinding`, and `OmittedAcceptedBehavior`.
+  4. `evaluate_impossibility_claim` / `record_impossibility_claim` / `recover_peer_collaboration_state`: reuses `epistemic_claims::KnowledgeStatus` to downgrade unsubstantiated impossibility assertions to `ReportedByOtherActor` (`DowngradedToHypothesis`) while persisting substantiated `DurableExplicitBlocked` records (`peer.obligation.blocked`) that remain unresolved and survive cold session replacement.

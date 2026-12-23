@@ -1906,16 +1906,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 826 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (379), `tests/` (373)
-- Core modules: 228 | Workflows: 10 | Integration targets: 254
+- Tracked significant codebase files: 828 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (380), `tests/` (374)
+- Core modules: 229 | Workflows: 10 | Integration targets: 255
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f1b6c0676dbdf597644b396aeeee72b0954445a89c1081843438fc029ffccc65`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (373 files)
+- Repository signal fingerprint: `6227c2271ae6abcc34c10441a39e49e6a903674707d5231d7b7701e6ac95e082`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (380 files), `tests/` (374 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2160,3 +2160,9 @@ Extends Decapod's local-first security and enterprise authentication contracts s
 
 ## Instance-Owned Path Preservation & External Configuration (#2601, #2602)
 Enables template-derived repositories to declare instance-owned paths and external TOML configuration files in `.decapod/config.toml` so application upgrades refresh distributed files while preserving local data, local settings, modes, and absence verbatim—without granting external TOML files any governance authority or embedding application-specific path literals in the Decapod kernel.
+
+## Cross-Principal Peer Collaboration Through Shared Governed State Without a Manager (#2681)
+Qualifies decentralized multi-principal collaboration over Decapod's existing daemonless, repo-native governance kernel so independently authorized principals and heterogeneous agent sessions can coordinate complementary slices toward one accepted outcome without introducing a central scheduler, broker, global transcript, peer-to-peer authority service, or mandatory planner/manager seat:
+- **Authenticated sender enforcement on shared-state writes (`src/decapod/lib.rs`, `src/decapod/core/todo.rs`, `src/decapod/plugins/federation.rs`, `src/decapod/core/obligation.rs`)**: Closes forged-sender and wrong-password silent auto-acquire gaps so explicit mismatched session credentials and spoofed `--agent`/`--actor` flags fail closed (`INVALID_SESSION` / `AGENT_IDENTITY_FORGED`), while `todo comment` and `obligation add` record the authenticated session actor.
+- **Delegation withdrawal & revocation fencing (`src/decapod/core/effective_grant.rs`)**: Persists `task.delegation.revoke` events in the canonical `events` table (`events::TODO`) and monotonically fences target and descendant grants with `GrantRejectionReason::DelegationRevoked`.
+- **Non-authoritative peer handoffs, concurrent gap reconciliation, composed verification, and cold-session durability (`src/decapod/core/peer_collaboration.rs`)**: Persists bounded `ScopedPeerRequest` proposals (`peer.request.propose` / `peer.request.withdraw`), concurrent `PeerGapProposal` reconciliations (`peer.gap.propose`), exact `(composed_head_sha, composed_tree_sha)` composed integration verdicts (`evaluate_composed_integration`), and epistemic impossibility/blocked records (`peer.obligation.impossibility_claim` / `peer.obligation.blocked`), ensuring proposals or knowledge notes never create custody, rewrite intent, widen scope, grant authority, or satisfy checks, green local checks alone never discharge broken or behavior-omitting composed integration, unsubstantiated impossibility claims downgrade to non-discharging hypotheses, and substantiated explicit `blocked` dispositions remain unresolved across cold session replacement.
