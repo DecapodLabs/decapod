@@ -4901,17 +4901,15 @@ fn issue_2578_live_delegation_ceiling_flows_into_authoritative_kernel_admission(
     assert_eq!(d_redel.verdict, AdmissionVerdict::Allow);
 
     // Rotate accepted policy on master by adding a protected path and committing on master.
-    for args in [&["checkout", "-q", "master"][..]] {
-        assert!(
-            Command::new("git")
-                .current_dir(&ws)
-                .args(args)
-                .bounded_output(BUILD_TIMEOUT)
-                .expect("git checkout master")
-                .status
-                .success()
-        );
-    }
+    assert!(
+        Command::new("git")
+            .current_dir(&ws)
+            .args(["checkout", "-q", "master"])
+            .bounded_output(BUILD_TIMEOUT)
+            .expect("git checkout master")
+            .status
+            .success()
+    );
     let rotated_cfg = fs::read_to_string(&cfg_path)
         .expect("read master config")
         .replace(

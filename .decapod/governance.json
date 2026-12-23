@@ -1370,6 +1370,11 @@
       "id": "cp_rebind_reviews_final_2578",
       "summary": "Re-bind all 4 spec reviews to refreshed fingerprint 60b3238a (#2578, #2145)",
       "input_digest": "sha256:03e7bfa81433d91dfd1681a2b390521907b0ab39e0faf27e076e750527aca785"
+    },
+    {
+      "id": "cp_clippy_test_2031",
+      "summary": "Fix clippy::single_element_loop in tests/action_admission_2031.rs (#2578)",
+      "input_digest": "sha256:f76ff4f0fccdf07b421192151b2b471f6622692de5c76aaed670e9f46181af89"
     }
   ],
   "intents": {
