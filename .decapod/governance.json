@@ -1405,6 +1405,11 @@
       "id": "cp_refresh_posttest_readme_md",
       "summary": "Refresh .decapod/managed/specs/README.md signal fingerprint after test clippy fix (#2578)",
       "input_digest": "sha256:2ed16661d23e8f49ff67357a7ae6b0721cbb94058b78b1aacfa9916926b7a8f0"
+    },
+    {
+      "id": "cp_refresh_posttest_security_md",
+      "summary": "Refresh .decapod/managed/specs/SECURITY.md signal fingerprint after test clippy fix (#2578)",
+      "input_digest": "sha256:e48abe9a5bfbe0ef86bd16cff51ac41b477da0ea57375caa95268881a2f48a42"
     }
   ],
   "intents": {
