@@ -1305,6 +1305,11 @@
         "src/decapod/core/peer_collaboration.rs",
         "tests/peer_collaboration_2681.rs"
       ]
+    },
+    {
+      "id": "peer-collab-2681-v0200-sync",
+      "summary": "Align managed Dockerfile and spec manifest projections with accepted v0.200.0 release controller and re-bind canonical spec reviews.",
+      "input_digest": "sha256:3f4b4a812a9933e6bce78c3ad866f245e326f9c49d3b6b2781f682680eaca342"
     }
   ],
   "intents": {
