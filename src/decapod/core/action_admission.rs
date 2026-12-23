@@ -514,6 +514,10 @@ pub struct DelegationCeiling {
     pub parent_custody_generation: u64,
     pub allowed_action_classes: BTreeSet<ActionClass>,
     pub allowed_write_subpaths: BTreeSet<String>,
+    #[serde(default)]
+    pub denied_write_subpaths: BTreeSet<String>,
+    #[serde(default)]
+    pub allowed_egress_hosts: Option<BTreeSet<String>>,
     pub parent_custody_active: bool,
 }
 
@@ -1629,22 +1633,79 @@ pub fn admit_action(
                 "Narrow the child action to an action class explicitly delegated by the parent.",
             );
         }
-        if !ceiling.allowed_write_subpaths.is_empty()
-            && request.action_class == ActionClass::WorkspaceWrite
-        {
-            let within_ceiling = canonical_targets.iter().all(|rel| {
-                ceiling
-                    .allowed_write_subpaths
-                    .iter()
-                    .any(|prefix| rel == prefix || rel.starts_with(&format!("{prefix}/")))
-            });
-            if !within_ceiling {
+        let path_matches_ceiling_rule = |rel: &str, rule: &str| -> bool {
+            let trimmed = rule.trim().trim_start_matches("./");
+            if trimmed.is_empty() {
+                return false;
+            }
+            if trimmed == "**" {
+                return true;
+            }
+            if trimmed == "*" {
+                return !rel.is_empty() && !rel.contains('/');
+            }
+            if let Some(dir) = trimmed.strip_suffix("/**") {
+                return rel == dir || rel.starts_with(&format!("{dir}/"));
+            }
+            if let Some(dir) = trimmed.strip_suffix("/*") {
+                return rel
+                    .strip_prefix(&format!("{dir}/"))
+                    .is_some_and(|rest| !rest.is_empty() && !rest.contains('/'));
+            }
+            rel == trimmed || rel.starts_with(&format!("{trimmed}/"))
+        };
+        if request.action_class == ActionClass::WorkspaceWrite {
+            if !ceiling.denied_write_subpaths.is_empty()
+                && canonical_targets.iter().any(|rel| {
+                    ceiling
+                        .denied_write_subpaths
+                        .iter()
+                        .any(|rule| path_matches_ceiling_rule(rel, rule))
+                })
+            {
                 return deny(
                     AdmissionVerdict::Deny,
                     AdmissionCauseCode::DelegationWideningDenied,
-                    "delegated child target path widens beyond parent allowed_write_subpaths"
-                        .to_string(),
-                    "Keep delegated writes strictly inside the parent's delegated subpath ceiling.",
+                    "delegated child target path hits parent-denied subpath ceiling".to_string(),
+                    "Keep delegated writes strictly outside parent-denied subpaths.",
+                );
+            }
+            if !ceiling.allowed_write_subpaths.is_empty() {
+                let within_ceiling = canonical_targets.iter().all(|rel| {
+                    ceiling
+                        .allowed_write_subpaths
+                        .iter()
+                        .any(|rule| path_matches_ceiling_rule(rel, rule))
+                });
+                if !within_ceiling {
+                    return deny(
+                        AdmissionVerdict::Deny,
+                        AdmissionCauseCode::DelegationWideningDenied,
+                        "delegated child target path widens beyond parent allowed_write_subpaths"
+                            .to_string(),
+                        "Keep delegated writes strictly inside the parent's delegated subpath ceiling.",
+                    );
+                }
+            }
+        }
+        if request.action_class == ActionClass::NetworkEgress
+            && let Some(allowed_hosts) = &ceiling.allowed_egress_hosts
+        {
+            let host = request
+                .egress_host
+                .as_deref()
+                .map(str::trim)
+                .map(str::to_ascii_lowercase)
+                .unwrap_or_default();
+            if host.is_empty() || !allowed_hosts.contains(&host) {
+                return deny(
+                    AdmissionVerdict::Deny,
+                    AdmissionCauseCode::DelegationWideningDenied,
+                    format!(
+                        "delegated child egress host '{}' widens beyond parent delegation ceiling",
+                        host
+                    ),
+                    "Keep delegated network egress strictly inside the parent's allowed egress hosts.",
                 );
             }
         }
@@ -2428,18 +2489,84 @@ fn ensure_request_dedupe_table(conn: &crate::core::db::Connection) -> Result<(),
     Ok(())
 }
 
+/// Serialize Plane 4 host-local witness read operations without opening `decapod.db`
+/// when `[repo] backend = "state"` is active; otherwise read through `DbBroker`.
+fn run_action_store_read<T, F>(
+    store_root: &Path,
+    agent_id: &str,
+    intent_ref: Option<&str>,
+    op: &str,
+    f: F,
+) -> Result<T, DecapodError>
+where
+    F: FnOnce(Option<&crate::core::db::Connection>) -> Result<T, DecapodError>,
+{
+    if crate::core::state_runtime::is_state_store_root(store_root) {
+        return f(None);
+    }
+    let db_path = store_root.join(schemas::LOCAL_DB_NAME);
+    let broker = DbBroker::new(store_root);
+    broker.with_conn(&db_path, agent_id, intent_ref, op, |conn| {
+        ensure_request_dedupe_table(conn)?;
+        f(Some(conn))
+    })
+}
+
+/// Serialize Plane 4 host-local witness transactions atomically without touching `decapod.db`
+/// when `[repo] backend = "state"` is active (using a host-local flock next to `witnesses.db`);
+/// otherwise serialize via `DbBroker::with_transaction` on `decapod.db`.
+fn run_action_store_tx<T, F>(
+    store_root: &Path,
+    agent_id: &str,
+    intent_ref: Option<&str>,
+    op: &str,
+    f: F,
+) -> Result<T, DecapodError>
+where
+    F: FnOnce(Option<&crate::core::db::Connection>) -> Result<T, DecapodError>,
+{
+    if crate::core::state_runtime::is_state_store_root(store_root) {
+        use fs2::FileExt;
+        std::fs::create_dir_all(store_root).map_err(DecapodError::IoError)?;
+        let lock_path = store_root.join("witnesses.tx.lock");
+        let lock_file = std::fs::OpenOptions::new()
+            .create(true)
+            .read(true)
+            .write(true)
+            .truncate(false)
+            .open(&lock_path)
+            .map_err(DecapodError::IoError)?;
+        lock_file.lock_exclusive().map_err(DecapodError::IoError)?;
+        let result = f(None);
+        let _ = lock_file.unlock();
+        return result;
+    }
+    let db_path = store_root.join(schemas::LOCAL_DB_NAME);
+    let broker = DbBroker::new(store_root);
+    broker.with_transaction(&db_path, agent_id, intent_ref, op, |conn| {
+        ensure_request_dedupe_table(conn)?;
+        f(Some(conn))
+    })
+}
+
 /// Read a Plane 4 security witness envelope from `HostWitnessStore` first,
 /// falling back to legacy `request_dedupe` on `conn` for `0.x` fixtures (#2648).
 fn witness_read_envelope(
     store_root: &Path,
-    conn: &crate::core::db::Connection,
+    conn: Option<&crate::core::db::Connection>,
     kind: WitnessKind,
     key: &str,
 ) -> Result<Option<String>, DecapodError> {
-    if let Ok(ws) = HostWitnessStore::open(store_root)
+    if let Ok(ws) = HostWitnessStore::open_for_store(store_root)
         && let Ok(Some(rec)) = ws.get(kind, key)
     {
         return Ok(Some(rec.envelope_json));
+    }
+    let Some(conn) = conn else {
+        return Ok(None);
+    };
+    if crate::core::state_runtime::is_state_store_root(store_root) {
+        return Ok(None);
     }
     let req_id = kind.legacy_request_id(key);
     let raw: Option<String> = conn
@@ -2455,14 +2582,20 @@ fn witness_read_envelope(
 /// Check whether a Plane 4 security witness exists in `HostWitnessStore` OR legacy `request_dedupe`.
 fn witness_exists(
     store_root: &Path,
-    conn: &crate::core::db::Connection,
+    conn: Option<&crate::core::db::Connection>,
     kind: WitnessKind,
     key: &str,
 ) -> Result<bool, DecapodError> {
-    if let Ok(ws) = HostWitnessStore::open(store_root)
+    if let Ok(ws) = HostWitnessStore::open_for_store(store_root)
         && ws.get(kind, key)?.is_some()
     {
         return Ok(true);
+    }
+    let Some(conn) = conn else {
+        return Ok(false);
+    };
+    if crate::core::state_runtime::is_state_store_root(store_root) {
+        return Ok(false);
     }
     let req_id = kind.legacy_request_id(key);
     let legacy = conn
@@ -2490,7 +2623,7 @@ fn witness_persist_plane4(
     created_at: &str,
     overwrite: bool,
 ) -> Result<(), DecapodError> {
-    let ws = HostWitnessStore::open(store_root)?;
+    let ws = HostWitnessStore::open_for_store(store_root)?;
     let rec = WitnessRecord {
         kind,
         key: key.to_string(),
@@ -3091,6 +3224,29 @@ fn approval_is_live(approval: &decapod_policy::Approval, now_epoch: u64) -> bool
     approval_expiry_epoch(approval).is_some_and(|secs| secs > now_epoch)
 }
 
+fn map_delegated_operation_to_action_class(op: &str) -> Option<ActionClass> {
+    match op.trim().to_ascii_lowercase().as_str() {
+        "read_only" | "action.read" | "action.status" | "action.audit" | "policy.grant.explain" => {
+            Some(ActionClass::ReadOnly)
+        }
+        "workspace_write" | "action.write" | "workspace.write" => Some(ActionClass::WorkspaceWrite),
+        "process_exec" | "action.exec" | "process.exec" => Some(ActionClass::ProcessExec),
+        "vcs_mutation" | "vcs.mutation" | "vcs.commit" | "git.commit" => {
+            Some(ActionClass::VcsMutation)
+        }
+        "network_egress" | "network.egress" => Some(ActionClass::NetworkEgress),
+        "remote_publication" | "workspace.publish" | "remote.publish" => {
+            Some(ActionClass::RemotePublication)
+        }
+        "credential_access" | "credential.access" => Some(ActionClass::CredentialAccess),
+        "delivery_rollback" => Some(ActionClass::DeliveryRollback),
+        "feature_flag_kill_switch" => Some(ActionClass::FeatureFlagKillSwitch),
+        "secret_rotation_trigger" => Some(ActionClass::SecretRotationTrigger),
+        "release_train_promote" => Some(ActionClass::ReleaseTrainPromote),
+        _ => None,
+    }
+}
+
 fn derive_kernel_boundary_policy(
     ctx: &KernelCustodyContext,
 ) -> Result<KernelPolicyDerivation, DecapodError> {
@@ -3226,6 +3382,145 @@ fn derive_kernel_boundary_policy(
         crate::cli::SecurityEnforcementProfile::Cooperative => None,
     };
 
+    let base_allowed_action_classes = BTreeSet::from([
+        ActionClass::ReadOnly,
+        ActionClass::WorkspaceWrite,
+        ActionClass::ProcessExec,
+        ActionClass::VcsMutation,
+    ]);
+
+    let delegation_ceiling = if !custody_revoked
+        && let Some(task_id) = ctx
+            .task_id
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+    {
+        match crate::core::effective_grant::resolve_live_delegation_ceiling_for_task(
+            &canonical_root,
+            &ctx.store_root,
+            task_id,
+            &ctx.agent_id,
+            ctx.now_epoch,
+        ) {
+            Ok(None) => None,
+            Ok(Some(live)) => {
+                notes.extend(live.notes.iter().cloned());
+                if !live.active {
+                    Some(DelegationCeiling {
+                        parent_task_id: live.parent_task_id,
+                        parent_custody_generation: 0,
+                        allowed_action_classes: BTreeSet::new(),
+                        allowed_write_subpaths: BTreeSet::new(),
+                        denied_write_subpaths: BTreeSet::new(),
+                        allowed_egress_hosts: Some(BTreeSet::new()),
+                        parent_custody_active: false,
+                    })
+                } else {
+                    let extract_egress_host = |res: &str| -> Option<String> {
+                        let trimmed = res.trim();
+                        trimmed
+                            .strip_prefix("egress:")
+                            .or_else(|| trimmed.strip_prefix("host:"))
+                            .map(str::trim)
+                            .map(str::to_ascii_lowercase)
+                            .filter(|h| !h.is_empty())
+                    };
+                    let denied_egress: BTreeSet<String> = live
+                        .denied_resources
+                        .iter()
+                        .filter_map(|r| extract_egress_host(r))
+                        .collect();
+                    let ceiling_egress_hosts: BTreeSet<String> = match &live.allowed_resources {
+                        Some(resources) => resources
+                            .iter()
+                            .filter_map(|r| extract_egress_host(r))
+                            .filter(|h| {
+                                allowed_egress_hosts.contains(h) && !denied_egress.contains(h)
+                            })
+                            .collect(),
+                        None => allowed_egress_hosts
+                            .iter()
+                            .filter(|h| !denied_egress.contains(*h))
+                            .cloned()
+                            .collect(),
+                    };
+
+                    let mut ceiling_classes = match &live.allowed_operations {
+                        Some(ops) => {
+                            let mut mapped = BTreeSet::new();
+                            for op in ops {
+                                if let Some(cls) = map_delegated_operation_to_action_class(op)
+                                    && (base_allowed_action_classes.contains(&cls)
+                                        || (cls == ActionClass::NetworkEgress
+                                            && !ceiling_egress_hosts.is_empty()))
+                                {
+                                    mapped.insert(cls);
+                                }
+                            }
+                            mapped
+                        }
+                        None => base_allowed_action_classes.clone(),
+                    };
+                    for denied_op in &live.denied_operations {
+                        if let Some(cls) = map_delegated_operation_to_action_class(denied_op) {
+                            ceiling_classes.remove(&cls);
+                        }
+                    }
+
+                    let ceiling_write_subpaths = match &live.allowances {
+                        crate::core::effective_grant::ScopeAllowanceSet::Unconstrained => {
+                            allowed_write_subpaths.clone()
+                        }
+                        crate::core::effective_grant::ScopeAllowanceSet::Restricted(pats) => {
+                            if pats.is_empty() {
+                                ceiling_classes.remove(&ActionClass::WorkspaceWrite);
+                                BTreeSet::new()
+                            } else {
+                                pats.iter()
+                                    .map(
+                                        crate::core::effective_grant::PathPattern::canonical_string,
+                                    )
+                                    .collect()
+                            }
+                        }
+                    };
+                    let ceiling_denied_subpaths: BTreeSet<String> = live
+                        .denials
+                        .iter()
+                        .map(crate::core::effective_grant::PathPattern::canonical_string)
+                        .collect();
+
+                    Some(DelegationCeiling {
+                        parent_task_id: live.parent_task_id,
+                        parent_custody_generation: active_custody_generation,
+                        allowed_action_classes: ceiling_classes,
+                        allowed_write_subpaths: ceiling_write_subpaths,
+                        denied_write_subpaths: ceiling_denied_subpaths,
+                        allowed_egress_hosts: Some(ceiling_egress_hosts),
+                        parent_custody_active: true,
+                    })
+                }
+            }
+            Err(err) => {
+                notes.push(format!(
+                    "live delegation ceiling resolution failed closed for task '{task_id}': {err}"
+                ));
+                Some(DelegationCeiling {
+                    parent_task_id: task_id.to_string(),
+                    parent_custody_generation: 0,
+                    allowed_action_classes: BTreeSet::new(),
+                    allowed_write_subpaths: BTreeSet::new(),
+                    denied_write_subpaths: BTreeSet::new(),
+                    allowed_egress_hosts: Some(BTreeSet::new()),
+                    parent_custody_active: false,
+                })
+            }
+        }
+    } else {
+        None
+    };
+
     let policy = BoundaryPolicy {
         policy_version: format!("decapod-kernel-policy-{}", env!("CARGO_PKG_VERSION")),
         org_id,
@@ -3233,12 +3528,7 @@ fn derive_kernel_boundary_policy(
         trusted_workspace_root: canonical_root.clone(),
         allowed_write_subpaths,
         protected_subpaths,
-        allowed_action_classes: BTreeSet::from([
-            ActionClass::ReadOnly,
-            ActionClass::WorkspaceWrite,
-            ActionClass::ProcessExec,
-            ActionClass::VcsMutation,
-        ]),
+        allowed_action_classes: base_allowed_action_classes,
         approval_required_classes: BTreeSet::new(),
         allowed_egress_hosts,
         active_principal_id: ctx.agent_id.clone(),
@@ -3252,7 +3542,7 @@ fn derive_kernel_boundary_policy(
         admission_ttl_secs: default_admission_ttl_secs(),
         require_mandatory_enforcement: true,
         forge_protection_enforced: effective_cfg.security.require_forge_protection,
-        delegation_ceiling: None,
+        delegation_ceiling,
         policy_source_is_agent_editable: false,
     };
 
@@ -3670,10 +3960,9 @@ pub(crate) fn admit_action_authoritative_with_spec(
     }
 
     // Load and merge durable worktree-scoped AND task-scoped provenance flow taint (`#2032`, `#2145`) from
-    // `decapod.db::request_dedupe` BEFORE evaluating `admit_action`, so process restart,
-    // session rotation, tool renaming, worktree change, or delayed worker handoff cannot silently clear taint.
-    let db_path = ctx.store_root.join(schemas::LOCAL_DB_NAME);
-    let broker = DbBroker::new(&ctx.store_root);
+    // Plane 4 `HostWitnessStore` (with legacy `decapod.db::request_dedupe` fallback in `local` mode)
+    // BEFORE evaluating `admit_action`, so process restart, session rotation, tool renaming,
+    // worktree change, or delayed worker handoff cannot silently clear taint.
     let taint_scope_hash = compute_flow_taint_scope_hash(
         &derived.policy.org_id,
         &derived.policy.repo_id,
@@ -3694,24 +3983,29 @@ pub(crate) fn admit_action_authoritative_with_spec(
     let (prior_taint, prior_task_taint): (
         Option<DurableFlowTaintRecord>,
         Option<DurableFlowTaintRecord>,
-    ) = broker.with_conn(&db_path, &ctx.agent_id, None, "action.taint.read", |conn| {
-        ensure_request_dedupe_table(conn)?;
-        let raw_wt = witness_read_envelope(
-            &ctx.store_root,
-            conn,
-            WitnessKind::WorktreeFlowTaint,
-            &taint_scope_hash,
-        )?;
-        let raw_task = if let Some(ref th) = task_taint_scope_hash {
-            witness_read_envelope(&ctx.store_root, conn, WitnessKind::TaskFlowTaint, th)?
-        } else {
-            None
-        };
-        Ok((
-            raw_wt.and_then(|s| serde_json::from_str::<DurableFlowTaintRecord>(&s).ok()),
-            raw_task.and_then(|s| serde_json::from_str::<DurableFlowTaintRecord>(&s).ok()),
-        ))
-    })?;
+    ) = run_action_store_read(
+        &ctx.store_root,
+        &ctx.agent_id,
+        None,
+        "action.taint.read",
+        |conn| {
+            let raw_wt = witness_read_envelope(
+                &ctx.store_root,
+                conn,
+                WitnessKind::WorktreeFlowTaint,
+                &taint_scope_hash,
+            )?;
+            let raw_task = if let Some(ref th) = task_taint_scope_hash {
+                witness_read_envelope(&ctx.store_root, conn, WitnessKind::TaskFlowTaint, th)?
+            } else {
+                None
+            };
+            Ok((
+                raw_wt.and_then(|s| serde_json::from_str::<DurableFlowTaintRecord>(&s).ok()),
+                raw_task.and_then(|s| serde_json::from_str::<DurableFlowTaintRecord>(&s).ok()),
+            ))
+        },
+    )?;
 
     let mut incoming_sensitive_taints: BTreeSet<String> = effective_request
         .taint_labels
@@ -3783,14 +4077,12 @@ pub(crate) fn admit_action_authoritative_with_spec(
         derived.policy.accepted_intent_revision.clone()
     };
 
-    let persisted_replay = broker.with_transaction(
-        &db_path,
+    let persisted_replay = run_action_store_tx(
+        &ctx.store_root,
         &ctx.agent_id,
         Some(&intent_ref),
         "action.admit.record",
         |conn| {
-            ensure_request_dedupe_table(conn)?;
-
             // Persist any newly observed sensitive provenance taint labels (bounded metadata only,
             // never raw secret values) under both worktree and task scopes so subsequent egress
             // cannot evade taint across restarts, worktree changes, or cross-agent handoffs.
@@ -3831,17 +4123,19 @@ pub(crate) fn admit_action_authoritative_with_spec(
                 taint_hasher.update(taint_json.as_bytes());
                 let taint_digest = format!("sha256:{:x}", taint_hasher.finalize());
                 let now_z = time::now_epoch_z();
-                conn.execute(
-                    "INSERT OR REPLACE INTO request_dedupe (request_id, payload_hash, status, commit_marker, result_envelope, retry_after_ms_hint, created_at)
-                     VALUES (?1, ?2, 'flow_taint', ?3, ?4, NULL, ?5)",
-                    crate::core::db::params![
-                        &taint_key,
-                        &taint_digest,
-                        &effective_request.operation_id,
-                        &taint_json,
-                        &now_z
-                    ],
-                )?;
+                if let Some(conn) = conn {
+                    conn.execute(
+                        "INSERT OR REPLACE INTO request_dedupe (request_id, payload_hash, status, commit_marker, result_envelope, retry_after_ms_hint, created_at)
+                         VALUES (?1, ?2, 'flow_taint', ?3, ?4, NULL, ?5)",
+                        crate::core::db::params![
+                            &taint_key,
+                            &taint_digest,
+                            &effective_request.operation_id,
+                            &taint_json,
+                            &now_z
+                        ],
+                    )?;
+                }
                 witness_persist_plane4(
                     &ctx.store_root,
                     WitnessKind::WorktreeFlowTaint,
@@ -3853,7 +4147,9 @@ pub(crate) fn admit_action_authoritative_with_spec(
                     &now_z,
                     true,
                 )?;
-                if let (Some(tk), Some(th)) = (task_taint_key.as_ref(), task_taint_scope_hash.as_ref()) {
+                if let (Some(tk), Some(th)) =
+                    (task_taint_key.as_ref(), task_taint_scope_hash.as_ref())
+                {
                     let mut merged_task_taint =
                         prior_task_taint.clone().unwrap_or(DurableFlowTaintRecord {
                             schema_version: DURABLE_FLOW_TAINT_SCHEMA.to_string(),
@@ -3880,25 +4176,28 @@ pub(crate) fn admit_action_authoritative_with_spec(
                             .push(effective_request.operation_id.clone());
                     }
                     merged_task_taint.updated_at_epoch = ctx.now_epoch;
-                    let task_taint_json = serde_json::to_string(&merged_task_taint).map_err(|e| {
-                        DecapodError::ValidationError(format!(
-                            "failed to serialize task durable flow taint record: {e}"
-                        ))
-                    })?;
+                    let task_taint_json =
+                        serde_json::to_string(&merged_task_taint).map_err(|e| {
+                            DecapodError::ValidationError(format!(
+                                "failed to serialize task durable flow taint record: {e}"
+                            ))
+                        })?;
                     let mut task_hasher = Sha256::new();
                     task_hasher.update(task_taint_json.as_bytes());
                     let task_taint_digest = format!("sha256:{:x}", task_hasher.finalize());
-                    conn.execute(
-                        "INSERT OR REPLACE INTO request_dedupe (request_id, payload_hash, status, commit_marker, result_envelope, retry_after_ms_hint, created_at)
-                         VALUES (?1, ?2, 'flow_taint', ?3, ?4, NULL, ?5)",
-                        crate::core::db::params![
-                            tk,
-                            &task_taint_digest,
-                            &effective_request.operation_id,
-                            &task_taint_json,
-                            &now_z
-                        ],
-                    )?;
+                    if let Some(conn) = conn {
+                        conn.execute(
+                            "INSERT OR REPLACE INTO request_dedupe (request_id, payload_hash, status, commit_marker, result_envelope, retry_after_ms_hint, created_at)
+                             VALUES (?1, ?2, 'flow_taint', ?3, ?4, NULL, ?5)",
+                            crate::core::db::params![
+                                tk,
+                                &task_taint_digest,
+                                &effective_request.operation_id,
+                                &task_taint_json,
+                                &now_z
+                            ],
+                        )?;
+                    }
                     witness_persist_plane4(
                         &ctx.store_root,
                         WitnessKind::TaskFlowTaint,
@@ -3913,7 +4212,12 @@ pub(crate) fn admit_action_authoritative_with_spec(
                 }
             }
 
-            if witness_exists(&ctx.store_root, conn, WitnessKind::AdmissionNonce, &scope_hash)? {
+            if witness_exists(
+                &ctx.store_root,
+                conn,
+                WitnessKind::AdmissionNonce,
+                &scope_hash,
+            )? {
                 return Ok(true);
             }
 
@@ -3979,17 +4283,19 @@ pub(crate) fn admit_action_authoritative_with_spec(
                     ))
                 })?;
                 let now_z = time::now_epoch_z();
-                conn.execute(
-                    "INSERT INTO request_dedupe (request_id, payload_hash, status, commit_marker, result_envelope, retry_after_ms_hint, created_at)
-                     VALUES (?1, ?2, 'admitted', ?3, ?4, NULL, ?5)",
-                    crate::core::db::params![&nonce_key, &admitted_digest, &decision_id, &envelope, &now_z],
-                )?;
-                let decision_key = format!("{ACTION_DECISION_DEDUPE_PREFIX}{admitted_digest}");
-                conn.execute(
-                    "INSERT OR IGNORE INTO request_dedupe (request_id, payload_hash, status, commit_marker, result_envelope, retry_after_ms_hint, created_at)
-                     VALUES (?1, ?2, 'admitted_decision', ?3, ?4, NULL, ?5)",
-                    crate::core::db::params![&decision_key, &admitted_digest, &decision_id, &envelope, &now_z],
-                )?;
+                if let Some(conn) = conn {
+                    conn.execute(
+                        "INSERT INTO request_dedupe (request_id, payload_hash, status, commit_marker, result_envelope, retry_after_ms_hint, created_at)
+                         VALUES (?1, ?2, 'admitted', ?3, ?4, NULL, ?5)",
+                        crate::core::db::params![&nonce_key, &admitted_digest, &decision_id, &envelope, &now_z],
+                    )?;
+                    let decision_key = format!("{ACTION_DECISION_DEDUPE_PREFIX}{admitted_digest}");
+                    conn.execute(
+                        "INSERT OR IGNORE INTO request_dedupe (request_id, payload_hash, status, commit_marker, result_envelope, retry_after_ms_hint, created_at)
+                         VALUES (?1, ?2, 'admitted_decision', ?3, ?4, NULL, ?5)",
+                        crate::core::db::params![&decision_key, &admitted_digest, &decision_id, &envelope, &now_z],
+                    )?;
+                }
                 witness_persist_plane4(
                     &ctx.store_root,
                     WitnessKind::AdmissionNonce,
@@ -4077,11 +4383,13 @@ pub(crate) fn admit_action_authoritative_with_spec(
                 })?;
                 let denial_key = format!("{ACTION_DENIAL_DEDUPE_PREFIX}{scope_hash}");
                 let now_z = time::now_epoch_z();
-                conn.execute(
-                    "INSERT OR REPLACE INTO request_dedupe (request_id, payload_hash, status, commit_marker, result_envelope, retry_after_ms_hint, created_at)
-                     VALUES (?1, ?2, 'denied', ?3, ?4, NULL, ?5)",
-                    crate::core::db::params![&denial_key, &scope_hash, &decision_id, &envelope, &now_z],
-                )?;
+                if let Some(conn) = conn {
+                    conn.execute(
+                        "INSERT OR REPLACE INTO request_dedupe (request_id, payload_hash, status, commit_marker, result_envelope, retry_after_ms_hint, created_at)
+                         VALUES (?1, ?2, 'denied', ?3, ?4, NULL, ?5)",
+                        crate::core::db::params![&denial_key, &scope_hash, &decision_id, &envelope, &now_z],
+                    )?;
+                }
                 witness_persist_plane4(
                     &ctx.store_root,
                     WitnessKind::AdmissionDenial,
@@ -4461,19 +4769,15 @@ pub fn execute_admitted_action_confined(
         &derived.policy.active_worktree_id,
         &request.nonce,
     );
-    let db_path = ctx.store_root.join(schemas::LOCAL_DB_NAME);
-    let broker = DbBroker::new(&ctx.store_root);
-
     // Validate TOCTOU spec digest and atomically claim the single-use execution slot BEFORE
     // launching any container or workspace write.
     let spec_digest = compute_execution_spec_digest(spec);
-    let persisted = broker.with_transaction(
-        &db_path,
+    let persisted = run_action_store_tx(
+        &ctx.store_root,
         &ctx.agent_id,
         None,
         "action.execute.claim",
         |conn| {
-            ensure_request_dedupe_table(conn)?;
             let envelope = witness_read_envelope(
                 &ctx.store_root,
                 conn,
@@ -4487,9 +4791,7 @@ pub fn execute_admitted_action_confined(
                 ));
             };
             let rec: PersistedAdmissionRecord = serde_json::from_str(&raw).map_err(|e| {
-                DecapodError::ValidationError(format!(
-                    "EXECUTION_WITNESS_CORRUPT_ADMISSION: {e}"
-                ))
+                DecapodError::ValidationError(format!("EXECUTION_WITNESS_CORRUPT_ADMISSION: {e}"))
             })?;
 
             if rec.decision.verdict != AdmissionVerdict::Allow {
@@ -4516,7 +4818,8 @@ pub fn execute_admitted_action_confined(
             }
             match request.host_profile.profile_id.as_str() {
                 "oci_container_mediated_wrapper"
-                    if rec.boundary_qualification != BoundaryQualification::ObservedOciIsolation =>
+                    if rec.boundary_qualification
+                        != BoundaryQualification::ObservedOciIsolation =>
                 {
                     return Err(DecapodError::ValidationError(
                         "EXECUTION_WITNESS_PROFILE_MISMATCH: admitted boundary qualification is not ObservedOciIsolation"
@@ -4524,7 +4827,8 @@ pub fn execute_admitted_action_confined(
                     ));
                 }
                 "host_mediated_workspace_wrapper"
-                    if rec.boundary_qualification != BoundaryQualification::ObservedHostMediated =>
+                    if rec.boundary_qualification
+                        != BoundaryQualification::ObservedHostMediated =>
                 {
                     return Err(DecapodError::ValidationError(
                         "EXECUTION_WITNESS_PROFILE_MISMATCH: admitted boundary qualification is not ObservedHostMediated"
@@ -4617,11 +4921,13 @@ pub fn execute_admitted_action_confined(
             }
 
             let now_z = time::now_epoch_z();
-            conn.execute(
-                "INSERT INTO request_dedupe (request_id, payload_hash, status, commit_marker, result_envelope, retry_after_ms_hint, created_at)
-                 VALUES (?1, ?2, 'executing', ?3, '{}', NULL, ?4)",
-                crate::core::db::params![&claim_key, &rec.admitted_digest, &rec.decision_id, &now_z],
-            )?;
+            if let Some(conn) = conn {
+                conn.execute(
+                    "INSERT INTO request_dedupe (request_id, payload_hash, status, commit_marker, result_envelope, retry_after_ms_hint, created_at)
+                     VALUES (?1, ?2, 'executing', ?3, '{}', NULL, ?4)",
+                    crate::core::db::params![&claim_key, &rec.admitted_digest, &rec.decision_id, &now_z],
+                )?;
+            }
             witness_persist_plane4(
                 &ctx.store_root,
                 WitnessKind::ExecutionClaim,
@@ -4967,25 +5273,26 @@ pub fn execute_admitted_action_confined(
         DecapodError::ValidationError(format!("failed to serialize kernel execution witness: {e}"))
     })?;
     let intent_ref = persisted.intent_revision.clone();
-    broker.with_transaction(
-        &db_path,
+    run_action_store_tx(
+        &ctx.store_root,
         &ctx.agent_id,
         Some(&intent_ref),
         "action.execute.witness",
         |conn| {
-            ensure_request_dedupe_table(conn)?;
             let now_z = time::now_epoch_z();
-            conn.execute(
-                "INSERT INTO request_dedupe (request_id, payload_hash, status, commit_marker, result_envelope, retry_after_ms_hint, created_at)
-                 VALUES (?1, ?2, 'witnessed', ?3, ?4, NULL, ?5)",
-                crate::core::db::params![
-                    &witness_key,
-                    &witness_digest,
-                    &witness_id,
-                    &witness_json,
-                    &now_z
-                ],
-            )?;
+            if let Some(conn) = conn {
+                conn.execute(
+                    "INSERT INTO request_dedupe (request_id, payload_hash, status, commit_marker, result_envelope, retry_after_ms_hint, created_at)
+                     VALUES (?1, ?2, 'witnessed', ?3, ?4, NULL, ?5)",
+                    crate::core::db::params![
+                        &witness_key,
+                        &witness_digest,
+                        &witness_id,
+                        &witness_json,
+                        &now_z
+                    ],
+                )?;
+            }
             witness_persist_plane4(
                 &ctx.store_root,
                 WitnessKind::ExecutionWitness,
@@ -5023,7 +5330,6 @@ pub fn reconcile_action_effect_authoritative(
         &request.nonce,
     );
     let db_path = ctx.store_root.join(schemas::LOCAL_DB_NAME);
-    let broker = DbBroker::new(&ctx.store_root);
     let intent_ref = if derived.policy.accepted_intent_revision.is_empty() {
         format!("intent:action.reconcile:{}", request.operation_id)
     } else {
@@ -5031,15 +5337,14 @@ pub fn reconcile_action_effect_authoritative(
     };
 
     // Execute admission lookup, causal witness verification, live filesystem readback,
-    // and single-winner receipt insertion atomically inside ONE `BEGIN IMMEDIATE` transaction
-    // so concurrent reconciliation invocations serialize cleanly with exactly one winner.
-    let receipt = broker.with_transaction(
-        &db_path,
+    // and single-winner receipt insertion atomically so concurrent reconciliation
+    // invocations serialize cleanly with exactly one winner.
+    let receipt = run_action_store_tx(
+        &ctx.store_root,
         &ctx.agent_id,
         Some(&intent_ref),
         "action.reconcile.record",
         |conn| {
-            ensure_request_dedupe_table(conn)?;
             let mut notes = derived.notes.clone();
 
             let envelope = witness_read_envelope(
@@ -5050,19 +5355,18 @@ pub fn reconcile_action_effect_authoritative(
             )?;
             let persisted_opt = envelope
                 .and_then(|raw| serde_json::from_str::<PersistedAdmissionRecord>(&raw).ok());
-            let persisted_denial_opt = if persisted_opt.is_none()
-                && obs.decision.verdict == AdmissionVerdict::Deny
-            {
-                witness_read_envelope(
-                    &ctx.store_root,
-                    conn,
-                    WitnessKind::AdmissionDenial,
-                    &scope_hash,
-                )?
-                .and_then(|raw| serde_json::from_str::<PersistedAdmissionRecord>(&raw).ok())
-            } else {
-                None
-            };
+            let persisted_denial_opt =
+                if persisted_opt.is_none() && obs.decision.verdict == AdmissionVerdict::Deny {
+                    witness_read_envelope(
+                        &ctx.store_root,
+                        conn,
+                        WitnessKind::AdmissionDenial,
+                        &scope_hash,
+                    )?
+                    .and_then(|raw| serde_json::from_str::<PersistedAdmissionRecord>(&raw).ok())
+                } else {
+                    None
+                };
 
             // Authoritative 3-way post-denial reconciliation when a kernel-persisted denial exists (#2145).
             if let Some(persisted_denial) = persisted_denial_opt {
@@ -5503,17 +5807,19 @@ pub fn reconcile_action_effect_authoritative(
                 ))
             })?;
             let now_z = time::now_epoch_z();
-            conn.execute(
-                "INSERT INTO request_dedupe (request_id, payload_hash, status, commit_marker, result_envelope, retry_after_ms_hint, created_at)
-                 VALUES (?1, ?2, 'reconciled', ?3, ?4, NULL, ?5)",
-                crate::core::db::params![
-                    &rec_key,
-                    &receipt.receipt_digest,
-                    &persisted.decision_id,
-                    &receipt_json,
-                    &now_z
-                ],
-            )?;
+            if let Some(conn) = conn {
+                conn.execute(
+                    "INSERT INTO request_dedupe (request_id, payload_hash, status, commit_marker, result_envelope, retry_after_ms_hint, created_at)
+                     VALUES (?1, ?2, 'reconciled', ?3, ?4, NULL, ?5)",
+                    crate::core::db::params![
+                        &rec_key,
+                        &receipt.receipt_digest,
+                        &persisted.decision_id,
+                        &receipt_json,
+                        &now_z
+                    ],
+                )?;
+            }
             witness_persist_plane4(
                 &ctx.store_root,
                 WitnessKind::ReconcileReceipt,
@@ -5531,8 +5837,11 @@ pub fn reconcile_action_effect_authoritative(
     )?;
 
     // Mirror the reconciled receipt onto Dactyl 0.23.0's versioned, hash-chained
-    // append-only receipt stream (`dactyl_action_receipts`, DecapodLabs/dactyl#163).
-    append_dactyl_action_receipt_mirror(&db_path, &derived.policy, request, &receipt);
+    // append-only receipt stream (`dactyl_action_receipts`, DecapodLabs/dactyl#163)
+    // for local SQLite repositories only (never creating `decapod.db` in `state` mode).
+    if !crate::core::state_runtime::is_state_store_root(&ctx.store_root) {
+        append_dactyl_action_receipt_mirror(&db_path, &derived.policy, request, &receipt);
+    }
 
     Ok(receipt)
 }
@@ -6018,9 +6327,14 @@ fn load_local_security_evidence(
     task_id: Option<&str>,
 ) -> Result<LoadedSecurityEvidence, DecapodError> {
     let mut loaded = LoadedSecurityEvidence::default();
+    let is_state = crate::core::state_runtime::is_state_store_root(store_root);
     let db_path = store_root.join(schemas::LOCAL_DB_NAME);
     let witness_db_path = store_root.join(crate::core::witness_store::WITNESS_DB_NAME);
-    if !db_path.exists() && !witness_db_path.exists() {
+    if is_state {
+        if !witness_db_path.exists() {
+            return Ok(loaded);
+        }
+    } else if !db_path.exists() && !witness_db_path.exists() {
         return Ok(loaded);
     }
 
@@ -6030,7 +6344,7 @@ fn load_local_security_evidence(
         .filter(|s| !s.is_empty())
         .map(|tid| compute_flow_taint_scope_hash(org_id, repo_id, tid));
 
-    let witness_store = HostWitnessStore::open(store_root)?;
+    let witness_store = HostWitnessStore::open_for_store(store_root)?;
     for rec in witness_store.list(None)? {
         match rec.kind {
             WitnessKind::AdmissionDecision => {

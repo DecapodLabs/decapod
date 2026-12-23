@@ -735,6 +735,7 @@ pub(crate) fn checkout_state_protection(
         || file.file_name() != "decapod.db"
         || data.next().transpose()?.is_some()
         || workspace_lifecycle::is_cloud_workspace_root(checkout)
+        || workspace_lifecycle::is_state_workspace_root(checkout)
     {
         return Ok(Some(CheckoutStateProtection::GovernanceState));
     }
@@ -932,7 +933,9 @@ pub(crate) fn measure_repo_storage_for_backend(
         .canonicalize()
         .unwrap_or_else(|_| main_repo.clone());
     let is_cloud = cloud_mode || workspace_lifecycle::is_cloud_workspace_root(&canonical_main);
-    let ledger_records = workspace_ledger::list_resources_for_backend(&canonical_main, is_cloud)
+    let is_state = !is_cloud && workspace_lifecycle::is_state_workspace_root(&canonical_main);
+    let ledger_records =
+        workspace_ledger::list_resources_for_backend(&canonical_main, is_cloud || is_state)
         .map_err(|error| {
             DecapodError::ValidationError(format!(
                 "WORKSPACE_LEDGER_UNAVAILABLE: cannot report storage or capacity from an unreadable lifecycle inventory: {error}"
@@ -1114,6 +1117,8 @@ pub(crate) fn measure_repo_storage_for_backend(
         measured_at: time::now_epoch_z(),
         backend_mode: if is_cloud {
             "cloud".to_string()
+        } else if is_state {
+            "state".to_string()
         } else {
             "local".to_string()
         },

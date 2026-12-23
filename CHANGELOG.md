@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Validate a committed local container candidate with `auto container run --local-only --candidate` when the accepted policy denies database backup. The runner checks the claimed branch and evaluates policy against the accepted base (#2685).
 - Support collaboration between independent principals without a central manager (#2687).
 
+### Changed
+
+- Run state-backed tasks against the Git sidecar and use the published memoria-core 0.2.0 package (#2692).
+- Enforce delegated task limits during action admission. Descriptive metadata cannot grant authority (#2695).
+
 ### Fixed
 
 - Report incompatible container snapshot requirements during initialization and return a failing exit status when preparation is blocked. Keep the task and worktree available for recovery (#2683, #2685).

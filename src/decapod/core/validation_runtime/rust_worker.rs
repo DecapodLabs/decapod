@@ -641,7 +641,9 @@ impl RustWorkerScratch {
         use crate::core::{workspace, workspace_ledger, workspace_lifecycle};
 
         let root = workspace::get_main_repo_root(repo).map_err(io::Error::other)?;
-        let ledger_ready = if workspace_lifecycle::is_cloud_workspace_root(&root) {
+        let ledger_ready = if workspace_lifecycle::is_cloud_workspace_root(&root)
+            || workspace_lifecycle::is_state_workspace_root(&root)
+        {
             true
         } else {
             let path = crate::core::events::canonical_db_path(&root.join(".decapod/data"));

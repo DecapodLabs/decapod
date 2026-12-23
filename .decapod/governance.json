@@ -1272,8 +1272,8 @@
   },
   "claims": {
     "native-release-201": {
-      "statement": "The 0.201.0 native release packages the accepted local container recovery and peer collaboration implementations without changing dependency resolution.",
-      "falsifier": "The native version differs, the local runner does not expose the candidate option, or the lockfile changes dependency versions relative to a9b301979.",
+      "statement": "The release includes local recovery, peer collaboration, live state and delegation enforcement with the dependency resolution accepted in ab3829e92.",
+      "falsifier": "The release binary lacks the candidate option, the version differs, or a dependency entry changes relative to ab3829e92.",
       "status": "open"
     }
   },
@@ -1307,6 +1307,11 @@
       "id": "release-final",
       "summary": "Bind the reviewed release surfaces to the generated container pin",
       "input_digest": "sha256:fd79ac86b5c5b72bcd02b52e8b7da732e7982dc8b2f50382729a998facc5f619"
+    },
+    {
+      "id": "merge-registry17",
+      "summary": "Merge master into v0.201.0 and retain registry state and delegated limits",
+      "input_digest": "sha256:e42632ef3f549c827a27f19d2abb0bd647ede5f48148b52f0595331155fad6ba"
     }
   ],
   "intents": {
@@ -1340,7 +1345,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Prepare a reviewed native v0.201.0 release including #2685, #2683 and #2687 from master a9b301979. Preserve existing signed archives and generator pins. Cargo, Nix and GHCR remain tracked by #2675.",
+      "intent": "Release v0.201.0 with merged recovery, peer collaboration, state-backed workflows and delegated action ceilings. Preserve the signed v0.200.0 release and the registry dependency in ab3829e92. Verify distribution channels independently under #2675.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1350,34 +1355,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed the release fingerprint. Existing execution and storage boundaries remain unchanged.",
-          "reviewed_code_fingerprint": "36aef18fd6ff2aa424e0ac2cfb6080c990e567017c551187a514a6716ce2494a",
-          "reviewed_diff_fingerprint": "fd69ca92ef6c999cea4acec55c00604834a8cbc0520a28287ec55db33b88b8d5",
-          "spec_material_hash": "d394d79ba4de3665e1b02df5cde54adb01db970a5cfb26293f12553440fd4df5"
+          "reason": "Release metadata preserves the accepted sidecar runtime and delegation design from #2692 and #2695.",
+          "reviewed_code_fingerprint": "c0f81dd71495c73ac452bd06efcb575ff7beb795ac8d60c6ba56307aa3a2c143",
+          "reviewed_diff_fingerprint": "fed498f6085acc9b09ac55090a03587120aa359922089d2539d0cb3ca2077396",
+          "spec_material_hash": "669815cbd04ed35a5e3814bb05c7e01774f7ce4cd7440733ce3ac75e905a1977"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated the fingerprint for the release advertising the merged candidate option and denied snapshot behavior. No further CLI or schema change.",
-          "reviewed_code_fingerprint": "36aef18fd6ff2aa424e0ac2cfb6080c990e567017c551187a514a6716ce2494a",
-          "reviewed_diff_fingerprint": "fd69ca92ef6c999cea4acec55c00604834a8cbc0520a28287ec55db33b88b8d5",
-          "spec_material_hash": "619bf5d2eb27f9a4f7a8ceaec15b01329c4abebb9e9b3b14a8f71978810d66e6"
+          "reason": "The version bump preserves the CLI and RPC contracts accepted in ab3829e92.",
+          "reviewed_code_fingerprint": "c0f81dd71495c73ac452bd06efcb575ff7beb795ac8d60c6ba56307aa3a2c143",
+          "reviewed_diff_fingerprint": "fed498f6085acc9b09ac55090a03587120aa359922089d2539d0cb3ca2077396",
+          "spec_material_hash": "32eb2b6d2c546dd6efb8ca2cdb1a32adac488fa66d15b31404975375f6822b8b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "For v0.201.0, verify the merged Cargo version and tag target before native publication. Keep the signed v0.200.0 tag intact. Record native archive digests separately from registry, Nix cache and container availability while #2675 remains open.",
-          "reviewed_code_fingerprint": "36aef18fd6ff2aa424e0ac2cfb6080c990e567017c551187a514a6716ce2494a",
-          "reviewed_diff_fingerprint": "fd69ca92ef6c999cea4acec55c00604834a8cbc0520a28287ec55db33b88b8d5",
-          "spec_material_hash": "ac9848c9c57d35d92aa0b7b625ca642294f240d1b6148fe67d2d98bc9e614e7d"
+          "reviewed_code_fingerprint": "c0f81dd71495c73ac452bd06efcb575ff7beb795ac8d60c6ba56307aa3a2c143",
+          "reviewed_diff_fingerprint": "fed498f6085acc9b09ac55090a03587120aa359922089d2539d0cb3ca2077396",
+          "spec_material_hash": "25b2de06afa69f49a6c82d4e8f770b241895fcb4605d7a00076f6ca1fb808f49"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated the release fingerprint. The signed v0.200.0 tag, trust policy and backup denial remain intact.",
-          "reviewed_code_fingerprint": "36aef18fd6ff2aa424e0ac2cfb6080c990e567017c551187a514a6716ce2494a",
-          "reviewed_diff_fingerprint": "fd69ca92ef6c999cea4acec55c00604834a8cbc0520a28287ec55db33b88b8d5",
-          "spec_material_hash": "a51e44f0bae09f02839a7eadb8119e9ad0379326dceca9018802ed50a5ae3008"
+          "reason": "Inherited the new delegated action ceilings and registry checksum intact. The release grants no new authority.",
+          "reviewed_code_fingerprint": "c0f81dd71495c73ac452bd06efcb575ff7beb795ac8d60c6ba56307aa3a2c143",
+          "reviewed_diff_fingerprint": "fed498f6085acc9b09ac55090a03587120aa359922089d2539d0cb3ca2077396",
+          "spec_material_hash": "870174c9ab68bdbcc26477fa416ef30da581e411836e862dc9eecd29612c78de"
         }
       ],
       "state": "APPROVED",
@@ -1390,13 +1395,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798010708Z"
+      "updated_at": "1798048746Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:f24f1015b3d05b2cf4e9efaa9502f31c07da539cd1b302219d1e0443323fb08f",
+      "artifact_hash": "sha256:895ab51e6fdd70f70dca4f4ffd2242d21cba1f0fc304ef3b4ff77666c26e4961",
       "checks": [
         {
           "name": "disposable_projection_check",
@@ -1456,10 +1461,17 @@
             "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
             "kind": "trajectory_step_recorded",
             "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01MAGRQ0N16CSD0YQS80PFKDHJ",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 9,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAGRQ0N16CSD0YQS80PFKDHJ": {
@@ -1578,6 +1590,26 @@
                 ],
                 "sequence": 8,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "git diff --cached origin/master --check",
+                "custody_event_id": "event:9",
+                "observations": [
+                  "MODULE.bazel.lock",
+                  ".config/build/bazelrc",
+                  ".decapod/config.toml",
+                  "CHANGELOG.md",
+                  "Reviewed the accepted registry lock and Bazel inputs from #2692 and delegated authority from #2695. Compared to ab3829e92, only root versions changed in Cargo.toml and Cargo.lock. Current inventory bb05bca4 retains all checks."
+                ],
+                "proof_refs": [
+                  "patch_whitespace"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 9,
+                "validation_findings": []
               }
             ]
           }
@@ -1585,17 +1617,21 @@
       },
       "declared_commands": [
         "decapod govern project-check --refresh-specs",
-        "git diff --cached --check"
+        "git diff --cached --check",
+        "git diff --cached origin/master --check"
       ],
       "destination": "pull request",
       "evidence": [
         "CI artifact 17638000488 from e3ae1fea91d520c2fe41b408dabd309a8e08729a matched its SHA256 e949d72a747dd1b16fbb618ac129b01620c38c76ec6abcf48b6f7602455b4999. In an offline disposable checkout it regenerated both projections. The scratch project check did not prove custody. Full release readiness requires separate validation.",
         "Compared the accepted and proposed agent.init source inventories. Only Cargo.lock and Cargo.toml differ, both by the same version field. Release workflow 51261188028 could not calculate a version because the signed v0.200.0 tag is ahead of crates.io. The manifest and locked root package now agree at 0.201.0 with dependencies unchanged.",
-        "Master a9b301979 contains #2685. Release workflow 51261188028 could not calculate a version because the signed v0.200.0 tag is ahead of crates.io. The manifest and locked root package now agree at 0.201.0 with dependencies unchanged."
+        "Master a9b301979 contains #2685. Release workflow 51261188028 could not calculate a version because the signed v0.200.0 tag is ahead of crates.io. The manifest and locked root package now agree at 0.201.0 with dependencies unchanged.",
+        "Reviewed the accepted registry lock and Bazel inputs from #2692 and delegated authority from #2695. Compared to ab3829e92, only root versions changed in Cargo.toml and Cargo.lock. Current inventory bb05bca4 retains all checks."
       ],
       "inspected_files": [
+        ".config/build/bazelrc",
         ".github/release.toml",
-        ".github/workflows/release.yml"
+        ".github/workflows/release.yml",
+        "MODULE.bazel.lock"
       ],
       "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
       "modified_files": [

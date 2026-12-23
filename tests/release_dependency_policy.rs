@@ -36,6 +36,92 @@ fn dactyl_release_uses_registry_version_and_matching_lockfile() {
 }
 
 #[test]
+fn memoria_core_release_uses_registry_version_and_matching_lockfile() {
+    let manifest = manifest();
+    let dependency = &manifest["dependencies"]["memoria-core"];
+    let version = dependency
+        .as_str()
+        .or_else(|| dependency.get("version").and_then(|v| v.as_str()));
+    assert_eq!(version, Some("=0.2.0"));
+    if let Some(table) = dependency.as_table() {
+        for source in ["git", "rev", "branch", "tag", "path"] {
+            assert!(
+                !table.contains_key(source),
+                "unexpected {source} override on memoria-core (#2675)"
+            );
+        }
+    }
+
+    let lock: toml::Value =
+        toml::from_str(include_str!("../Cargo.lock")).expect("valid Cargo lockfile");
+    let packages = lock["package"].as_array().expect("locked packages");
+    let memoria: Vec<_> = packages
+        .iter()
+        .filter(|package| package["name"].as_str() == Some("memoria-core"))
+        .collect();
+    assert_eq!(memoria.len(), 1, "one canonical memoria-core dependency");
+    assert_eq!(memoria[0]["version"].as_str(), Some("0.2.0"));
+    assert_eq!(
+        memoria[0]["source"].as_str(),
+        Some("registry+https://github.com/rust-lang/crates.io-index")
+    );
+    assert_eq!(
+        memoria[0]["checksum"].as_str(),
+        Some("76e322b6415aa19541a6b264bccc05a47e2fc41058f6385bb1f860351dd5ee9c")
+    );
+}
+
+#[test]
+fn publishable_dependencies_have_no_git_or_path_overrides() {
+    let manifest = manifest();
+    for section in ["dependencies", "build-dependencies"] {
+        let Some(table) = manifest.get(section).and_then(|v| v.as_table()) else {
+            continue;
+        };
+        for (name, spec) in table {
+            let Some(dep_table) = spec.as_table() else {
+                continue;
+            };
+            for forbidden in ["git", "rev", "branch", "tag", "path"] {
+                assert!(
+                    !dep_table.contains_key(forbidden),
+                    "publishable manifest [{section}].{name} must not carry a {forbidden} source override (#2675)"
+                );
+            }
+            assert!(
+                dep_table
+                    .get("version")
+                    .and_then(|v| v.as_str())
+                    .is_some_and(|v| !v.trim().is_empty()),
+                "publishable manifest [{section}].{name} must pin a registry version (#2675)"
+            );
+        }
+    }
+
+    let lock: toml::Value =
+        toml::from_str(include_str!("../Cargo.lock")).expect("valid Cargo lockfile");
+    let packages = lock["package"].as_array().expect("locked packages");
+    for package in packages {
+        let name = package["name"].as_str().unwrap_or("<unknown>");
+        if name == "decapod" {
+            continue;
+        }
+        let source = package.get("source").and_then(|v| v.as_str());
+        assert!(
+            source.is_some_and(|s| s.starts_with("registry+")),
+            "locked dependency {name} must come from crates.io registry (not git/path) so cargo package and Nix buildRustPackage succeed without outputHashes (#2675): source={source:?}"
+        );
+        assert!(
+            package
+                .get("checksum")
+                .and_then(|v| v.as_str())
+                .is_some_and(|c| c.len() == 64),
+            "locked dependency {name} must record a 64-hex crates.io checksum (#2675)"
+        );
+    }
+}
+
+#[test]
 fn locked_quinn_proto_preserves_the_patched_floor_including_inactive_entries() {
     let lock: toml::Value =
         toml::from_str(include_str!("../Cargo.lock")).expect("valid Cargo lockfile");
