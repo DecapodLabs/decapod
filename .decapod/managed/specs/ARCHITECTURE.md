@@ -1,3 +1,9 @@
+## Permanent Multi-Channel Release Convergence & Consumer CI Integrity Architecture (#2675)
+
+- **Cargo Binstall archive metadata (`Cargo.toml [package.metadata.binstall]`):** Pins `pkg-url = "{ repo }/releases/download/v{ version }/{ name }-{ target }.tar.xz"`, `bin-dir = "{ name }-{ target }/{ bin }{ binary-ext }"`, and `pkg-fmt = "txz"`, aligning Cargo Binstall directly with the four `cargo-dist` native targets in `dist-workspace.toml` without modifying `Cargo.lock` or `MODULE.bazel.lock`.
+- **Standalone convergence gate (`assets/tools/verify_release_convergence.py`, `.config/build/decapod.BUILD.bzl`, `tests/release_dependency_policy.rs`):** Dependency-free stdlib Python verifier supporting both offline `--fixture-json` regression tests (wired into Bazel `compile_data` and Cargo required `release_dependency_policy`) and live public-channel checks across crates.io sparse index, GitHub Releases, Cargo Binstall, Homebrew Tap, Nix/Cachix, GHCR multi-arch OCI indices, and local/CI PATH shadowing + `AGENTS.md` controller compatibility.
+- **Exact-version integrity-verified CI template (`src/decapod/core/assets.rs::template_github_action`, `tests/init_ci_scaffolding.rs`):** Extracts exact `<!-- decapod-release: X.Y.Z -->` from `AGENTS.md`, isolates the Actions cache by `${{ runner.os }}-decapod-release-v2-${version}`, downloads the exact Linux archive plus `.sha256` from GitHub Releases, validates `sha256sum --check --status` before unpacking, and fails closed with `INCOMPATIBLE_CONTROLLER_CONTRACT` if `decapod system version` diverges.
+
 ## Post-Release Docs Site Dispatch Step-1 Admission Architecture (`src/decapod/core/readiness_profile.rs`)
 
 - **Two-step finite controller transition**: Because `decapod.pr-readiness.v1` enforces compiled SHA-256 digests for `.github/workflows/release.yml` paired with `.github/workflows/release-images.yml`, Step 1 keeps `.github/workflows/release.yml` and `.decapod/config.toml` unchanged on `v0.200.0` and registers `DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST` (`sha256:a07fb206e0addf823069f4b7c4cf339962e1ef635cb0bb4c0bd08dfc6de1fe3b`) in `reviewed_next_hop_workflow_digests()` and `SourceInventory::validate_release_workflow_pair()`.
@@ -2991,8 +2997,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
+- Repository signal fingerprint: `fe0b4b0ba45edbb87581922e80ec5bb14d57e20de651a6d1bba462e29adc0e03`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

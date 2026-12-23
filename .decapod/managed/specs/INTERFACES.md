@@ -1,3 +1,8 @@
+## Multi-Channel Convergence CLI & Consumer CI Workflow Contract (#2675)
+
+- **`assets/tools/verify_release_convergence.py --version <X.Y.Z> [--repo-root <dir>] [--check-local] [--fixture-json <file>]`:** Emits `decapod.release-convergence.v1` JSON reporting per-channel status (`crates_io`, `github_releases`, `cargo_binstall`, `homebrew`, `nix_cachix`, `ghcr`, optional `local`), `native_only_partial`, and typed findings (`DISTRIBUTION_VERSION_DIVERGENCE`, `UNPUBLISHED_REGISTRY_DEPENDENCY`, `HOMEBREW_CHECKSUM_MISMATCH`, `GHCR_ARCH_INCOMPLETE`, `NIX_CACHIX_UNQUALIFIED`, `STALE_SHADOWED_BINARY`, `INCOMPATIBLE_CONTROLLER_CONTRACT`, `PARTIAL_RELEASE_NOT_CONVERGED`). Exits `0` only on full convergence.
+- **Consumer `.github/workflows/decapod-validate.yml` (`src/decapod/core/assets.rs::template_github_action`):** Resolves exact `decapod-release` semver from `AGENTS.md`, installs from exact GitHub Release `v${DECAPOD_VERSION}` with mandatory `sha256sum --check --status`, caches strictly under `${{ runner.os }}-decapod-release-v2-${version}`, and verifies `decapod system version` equals `${DECAPOD_VERSION}` before executing `decapod validate`.
+
 ## Release-to-Docs Step-1 Admission & Docs Manifest Contract (`src/decapod/core/readiness_profile.rs`, `docs/docs.json`)
 
 - **Admitted next-hop digest (`readiness_profile::DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST`)**: Exposes `sha256:a07fb206e0addf823069f4b7c4cf339962e1ef635cb0bb4c0bd08dfc6de1fe3b` in `reviewed_next_hop_workflow_digests()` and `validate_release_workflow_pair()` paired with `RELEASE_IMAGES_WORKFLOW_DIGEST` / `NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST`, bound by `tests/fixtures/release_announce_docs_dispatch.patch` and verified by `docs_dispatch_release_workflow_next_hop_digest_matches_reviewed_patch`. Step-2 activation of `.github/workflows/release.yml` remains pending `v0.201.0`.
@@ -3750,8 +3755,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
+- Repository signal fingerprint: `fe0b4b0ba45edbb87581922e80ec5bb14d57e20de651a6d1bba462e29adc0e03`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

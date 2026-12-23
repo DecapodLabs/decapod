@@ -1,3 +1,8 @@
+## Multi-Channel Release Convergence Verification & Local Shadowing Remediation (#2675)
+
+- **Post-release verification gate:** Run `python3 assets/tools/verify_release_convergence.py --version <X.Y.Z> --check-local` after any release cut. A green native GitHub Release workflow alone is never treated as release completion (`native_only_partial: true` exits non-zero until crates.io, Cargo Binstall, GitHub Releases, Homebrew Tap, Nix/Cachix, and GHCR all report matching `<X.Y.Z>` artifacts and digests).
+- **Human vs CI installation split:** Prefer Homebrew (`brew install decapodlabs/tap/decapod` / `brew upgrade decapodlabs/tap/decapod`) for human workstation installs and reconcile any stale `~/.cargo/bin/decapod` binaries so old versions cannot silently shadow Homebrew on `PATH`. Consumer CI workflows use exact-version, SHA-256-verified GitHub Release archives pinned to `AGENTS.md` rather than floating `cargo binstall`.
+
 ## Operating Live `[repo] backend = "state"` Workflows, Containers & Multi-Agent Sync (#2647, #2649, #2650, #2652, #2660)
 
 - **Fresh repo onboarding (`decapod init --backend state`)**: Initializes `.decapod/config.toml` (`[repo] backend = "state"`) and sibling bare `<parent>/<repo>.decapod` without creating `.decapod/data/decapod.db`. Ordinary `docs ingest`, `session acquire`, `rpc --op agent.init`, `rpc --op context.resolve`, `todo add/list/get/claim/comment/edit/renew/yield/release/handoff/done/archive/heartbeat/presence`, `data knowledge add/search/show/promote`, `workspace status/ensure/attach/detach`, and `validate` run directly against `<repo>.decapod` + host-local `<data_root>/witnesses.db`.
@@ -773,8 +778,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
+- Repository signal fingerprint: `fe0b4b0ba45edbb87581922e80ec5bb14d57e20de651a6d1bba462e29adc0e03`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
