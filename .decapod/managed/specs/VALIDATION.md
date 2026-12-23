@@ -1,3 +1,15 @@
+## Live `[repo] backend = "state"` End-to-End CLI, Cutover, Multi-Agent CAS & `#2675` Release-Dependency Verification (#2647, #2649, #2650, #2652, #2660, #2675)
+
+- **Compiled-binary E2E suite (`tests/state_backend_e2e.rs`)**:
+  - `state_init_full_cli_and_rpc_lifecycle_creates_zero_decapod_db`: exercises `init --backend state`, `docs ingest`, `session acquire`, `rpc --op agent.init`, `rpc --op context.resolve`, `todo add/list/get/claim/comment/edit/renew --heartbeat/heartbeat/presence`, `data knowledge add/search/show`, `workspace status/ensure`, container launch command verification mounting `<repo>.decapod` with zero `decapod.db` backup, `validate` in worktree, `todo release` + re-claim asserting monotonic `lease_generation == 2`, and `todo done`, asserting `!repo.join(".decapod/data/decapod.db").exists()`.
+  - `state_migrate_cutover_keeps_legacy_decapod_db_byte_identical`: populates a `local` SQLite repository with tasks and knowledge, runs `decapod state migrate`, records exact pre-cutover `decapod.db` SHA-256, executes post-cutover `todo`/`knowledge`/`workspace ensure`/`validate` operations verifying all migrated records remain accessible, and asserts `decapod.db` SHA-256 is byte-for-byte unchanged.
+  - `state_multi_agent_concurrent_bare_remote_cas_and_knowledge_sync`: runs two independent clones wired via `[state].remote_url` to a shared bare `<repo>.decapod` remote; verifies Agent B reads Agent A's task and knowledge via remote fetch, races both agents behind a barrier on `todo claim` asserting exactly one atomic CAS winner and zero `decapod.db` in either clone, and verifies the loser observes the winner's `todo done` completion via remote governance archive.
+  - `state_sqlite_only_commands_fail_closed_without_creating_decapod_db`: verifies `todo rebuild` and `todo journal verify` fail cleanly with `STATE_SQLITE_COMMAND_UNSUPPORTED` without creating `decapod.db`.
+- **Publishable dependency & packaging gate (`tests/release_dependency_policy.rs`, `#2675`)**:
+  - `memoria_core_release_uses_registry_version_and_matching_lockfile`: asserts `memoria-core` is pinned to `"=0.2.0"` with zero `git`/`rev`/`branch`/`tag`/`path` overrides and matches the exact crates.io source and 64-hex SHA-256 checksum in `Cargo.lock`.
+  - `publishable_dependencies_have_no_git_or_path_overrides`: fails closed if any `[dependencies]` or `[build-dependencies]` entry uses Git/path overrides or lacks a registry version, or if any external locked package in `Cargo.lock` lacks a `registry+` source and 64-hex checksum (preventing Cargo publish, Nix `buildRustPackage`, and GHCR release breakage before merge).
+- **Non-regression coverage**: Preserves 100% pass rate across existing `local` and `darkmatter` suites (`ecdysis_v1_sidecar_empirical_eval`, `todo`, `backend`, `effective_grant`, `peer_collaboration_2681`, `workspace`, and all CI conformance targets).
+
 ## Local container validation without database backup (#2592, #2641)
 
 Exercise default denial, explicit exclusion, allowed backup and repeated headless requests. Verify that an exact task tip advances only the disposable clone, stale or divergent tips fail, candidate grants stay unaccepted, and the policy view excludes host remotes and unrelated blobs. Full validation still decides publication readiness.
@@ -3248,15 +3260,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (10): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (255): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/ambient_learning_e2e_2625.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, (+239 more)
+- Integration test targets (256): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/ambient_learning_e2e_2625.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, (+240 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4a3db78cc8b88d3ae07be1abc1ddd371172a4ce9787bad96597ca49f5021f903`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (381 files), `tests/` (374 files)
+- Repository signal fingerprint: `098927e35e54665b504bf8ffefac4e086995a456339226979a689a275ed31b3b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

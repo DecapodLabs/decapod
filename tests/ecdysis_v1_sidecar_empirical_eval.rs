@@ -53,6 +53,7 @@ fn init_bare_remote(path: &Path) {
 fn make_task(id: &str, title: &str, now: u64) -> FrontierTask {
     FrontierTask {
         id: id.to_string(),
+        hash: id.chars().take(6).collect(),
         title: title.to_string(),
         description: format!("Description for {id}"),
         status: "open".to_string(),
@@ -61,6 +62,11 @@ fn make_task(id: &str, title: &str, now: u64) -> FrontierTask {
         component: "sidecar".to_string(),
         scope: "repo".to_string(),
         dir_path: ".".to_string(),
+        owner: String::new(),
+        r#ref: String::new(),
+        parent_task_id: None,
+        due: None,
+        one_shot: 0,
         tags: vec!["ecdysis".to_string()],
         depends_on: Vec::new(),
         blocks: Vec::new(),

@@ -392,7 +392,10 @@ impl AssuranceEngine {
         envelope["ts"] = serde_json::Value::String(timestamp);
         envelope["actor"] = serde_json::Value::String("decapod".into());
 
-        if !crate::core::broker::DbBroker::new(&self.data_root()).is_cloud() {
+        if crate::core::broker::DbBroker::new(&self.data_root())
+            .effective_backend()
+            .is_local()
+        {
             events::append(&self.data_root(), events::ASSURANCE, &envelope)?;
         }
 

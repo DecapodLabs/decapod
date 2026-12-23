@@ -395,9 +395,11 @@ pub fn run_policy_cli_as(
     cli: PolicyCli,
     caller: &str,
 ) -> Result<(), error::DecapodError> {
-    if DbBroker::new(&store.root).is_cloud() {
+    let broker = DbBroker::new(&store.root);
+    if broker.is_cloud() {
         return Err(error::DecapodError::NotImplemented("LOCAL_POLICY_PROFILE_UNSUPPORTED: local trust/approvals do not authorize Supabase repository operations".into()));
     }
+    let is_state = broker.is_state();
     let observing = matches!(
         &cli.command,
         PolicyCommand::Eval { .. }
@@ -406,7 +408,7 @@ pub fn run_policy_cli_as(
                 command: RiskmapSubcommand::Verify
             }
     );
-    if !observing {
+    if !observing && !is_state {
         crate::core::todo::initialize_todo_db(&store.root)?;
         initialize_policy_db(&store.root)?;
         // --actor records the approving decision, never the executing identity.
@@ -1955,6 +1957,21 @@ pub fn consume_transition_receipt_in_workspace(
     {
         return build_cloud_consumed_receipt(caller, caller, &verified);
     }
+    if DbBroker::new(&store.root).is_state() {
+        use crate::core::state_backend::{PolicyApprovalRecord, PolicyGrantStore};
+        let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
+        let receipt = build_cloud_consumed_receipt(caller, caller, &verified)?;
+        let rec = PolicyApprovalRecord {
+            approval_id: receipt.approval_id.clone(),
+            action_fingerprint: verified.transition_id.trim().to_ascii_lowercase(),
+            actor: verified.human_decision_maker.clone(),
+            ts: now_iso(),
+            scope: scope.to_string(),
+            expires_at: Some(format!("{}Z", verified.expires_at_epoch)),
+        };
+        sidecar.record_approval(&rec)?;
+        return Ok(receipt);
+    }
 
     persist_verified_transition_receipt(store, caller, caller, &verified)
 }
@@ -2231,6 +2248,22 @@ pub fn has_live_scoped_approval_on_conn(
 
 pub fn list_approvals(store: &Store) -> Result<Vec<Approval>, error::DecapodError> {
     let broker = DbBroker::new(&store.root);
+    if broker.is_state() {
+        use crate::core::state_backend::PolicyGrantStore;
+        let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
+        let records = sidecar.list_approvals()?;
+        return Ok(records
+            .into_iter()
+            .map(|r| Approval {
+                approval_id: r.approval_id,
+                action_id: r.action_fingerprint,
+                actor: r.actor,
+                ts: r.ts,
+                scope: r.scope,
+                expires_at: r.expires_at,
+            })
+            .collect());
+    }
     let db_path = policy_db_path(&store.root);
 
     broker.with_conn(&db_path, "decapod", None, "policy.list", |conn| {

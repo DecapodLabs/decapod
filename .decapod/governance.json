@@ -1445,6 +1445,11 @@
       "id": "cp_reviews_a9b301979",
       "summary": "Bind all 4 spec reviews against origin/master a9b301979",
       "input_digest": "sha256:2511bf814a94c9c9aa977cd34dbd967d928243a256a2f6e68aa9119e47662631"
+    },
+    {
+      "id": "cp_merge_origin_master_bd36af33c",
+      "summary": "Merge origin/master bd36af33c (PR #2692 with bazelrc opt-level=1) with refreshed specs",
+      "input_digest": "sha256:94ec02354dc7e9d65f4c55b8682f1c04687070269e92669f32d8659d1b04c6f4"
     }
   ],
   "intents": {

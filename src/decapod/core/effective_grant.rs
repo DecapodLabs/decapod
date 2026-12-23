@@ -2416,7 +2416,7 @@ fn enforce_task_request_if_delegated(
     historical_completion: Option<&HistoricalTaskBinding>,
 ) -> Result<Option<EffectiveOperationGrant>, DecapodError> {
     let broker = DbBroker::new(store_root);
-    if broker.is_cloud() {
+    if broker.is_cloud() || broker.is_state() {
         return Ok(None);
     }
     let todo_db = todo_db_path(store_root);
@@ -2448,6 +2448,35 @@ pub fn find_active_task_for_checkout(
     let broker = DbBroker::new(store_root);
     if broker.is_cloud() {
         return Ok(None);
+    }
+    if broker.is_state() || crate::core::state_runtime::is_state_project(project_root) {
+        if observed.registered
+            && !observed.worktree_id.is_empty()
+            && let Some(binding) =
+                crate::core::todo::lookup_authoring_binding(store_root, project_root)?
+            && binding.repository_id == observed.repository_id
+            && binding.branch == observed.branch
+        {
+            return Ok(Some(binding.task_id));
+        }
+        use crate::core::state_backend::FrontierTodoStore;
+        let sidecar = crate::core::state_runtime::open_sidecar_for_store(store_root)?;
+        let mut matched = Vec::new();
+        for task in sidecar.list_active()? {
+            let hash = if task.hash.is_empty() {
+                task.id.chars().take(6).collect::<String>()
+            } else {
+                task.hash.clone()
+            };
+            if crate::core::workspace::branch_names_task(&observed.branch, &task.id, &hash) {
+                matched.push(task.id);
+            }
+        }
+        return if matched.len() == 1 {
+            Ok(matched.into_iter().next())
+        } else {
+            Ok(None)
+        };
     }
     let todo_db = todo_db_path(store_root);
     if !todo_db.exists() {

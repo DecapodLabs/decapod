@@ -138,7 +138,7 @@ impl OwnedWorkspace {
     fn persist(&mut self) -> Result<(), DecapodError> {
         self.receipt.event_id = crate::core::ulid::new_ulid();
         self.receipt.ts = time::now_epoch_z();
-        if self.cloud_mode || is_cloud_workspace_target(&self.root, &self.receipt.path) {
+        if self.cloud_mode || is_non_sqlite_workspace_target(&self.root, &self.receipt.path) {
             let dir = cloud_lifecycle_dir(&self.root)?;
             fs_permissions::ensure_private_dir(&dir)?;
             let path = dir.join(format!("{}.receipt.json", key(&self.receipt.path)));
@@ -192,8 +192,15 @@ pub(crate) fn is_cloud_workspace_root(root: &Path) -> bool {
             .is_some_and(|cfg| cfg.repo.effective_backend().is_cloud())
 }
 
-fn is_cloud_workspace_target(root: &Path, target: &Path) -> bool {
-    is_cloud_workspace_root(root) || is_cloud_workspace_root(target)
+pub(crate) fn is_state_workspace_root(root: &Path) -> bool {
+    crate::core::state_runtime::is_state_project(root)
+}
+
+fn is_non_sqlite_workspace_target(root: &Path, target: &Path) -> bool {
+    is_cloud_workspace_root(root)
+        || is_cloud_workspace_root(target)
+        || is_state_workspace_root(root)
+        || is_state_workspace_root(target)
 }
 
 pub(crate) fn cloud_lifecycle_dir(root: &Path) -> Result<PathBuf, DecapodError> {
@@ -244,7 +251,7 @@ pub(crate) fn acquire_admission_lease(repo: &Path) -> Result<ResourceLease, Deca
 
 pub fn acquire_named_lease(repo: &Path, lease_name: &str) -> Result<ResourceLease, DecapodError> {
     let root = repo.canonicalize().unwrap_or_else(|_| repo.to_path_buf());
-    let locks = if is_cloud_workspace_root(&root) {
+    let locks = if is_cloud_workspace_root(&root) || is_state_workspace_root(&root) {
         cloud_lifecycle_dir(&root)?.join("leases")
     } else {
         root.join(".decapod/data/workspace-leases")
@@ -309,7 +316,7 @@ fn lease_with_mode(
     target: &Path,
     cloud_mode: bool,
 ) -> Result<WorkspaceLease, DecapodError> {
-    let locks = if cloud_mode || is_cloud_workspace_target(root, target) {
+    let locks = if cloud_mode || is_non_sqlite_workspace_target(root, target) {
         cloud_lifecycle_dir(root)?.join("leases")
     } else {
         root.join(".decapod/data/workspace-leases")
@@ -337,7 +344,7 @@ fn lookup_with_mode(
     target: &Path,
     cloud_mode: bool,
 ) -> Result<Option<Receipt>, DecapodError> {
-    if cloud_mode || is_cloud_workspace_target(root, target) {
+    if cloud_mode || is_non_sqlite_workspace_target(root, target) {
         let dir = cloud_lifecycle_dir(root)?;
         let path = dir.join(format!("{}.receipt.json", key(target)));
         if !path.exists() {
@@ -522,7 +529,7 @@ pub fn reserve_with_backend(
     cloud_mode: bool,
 ) -> Result<OwnedWorkspace, DecapodError> {
     let (root, target) = canonical_target(repo, target)?;
-    let effective_cloud = cloud_mode || is_cloud_workspace_target(&root, &target);
+    let effective_cloud = cloud_mode || is_non_sqlite_workspace_target(&root, &target);
     let lease = lease_with_mode(&root, &target, effective_cloud)?;
     if fs::symlink_metadata(&target).is_ok() {
         return Err(failure("target already exists; refusing adoption"));
@@ -591,7 +598,7 @@ pub fn acquire(repo: &Path, target: &Path) -> Result<Option<OwnedWorkspace>, Dec
     if receipt.path != target || !matches_identity(&target, &receipt) {
         return Ok(None);
     }
-    let cloud_mode = is_cloud_workspace_target(&root, &target);
+    let cloud_mode = is_non_sqlite_workspace_target(&root, &target);
     Ok(Some(OwnedWorkspace {
         root,
         cloud_mode,
@@ -606,7 +613,7 @@ pub fn acquire_registered(repo: &Path, target: &Path) -> Result<OwnedWorkspace, 
     use crate::core::bounded_process::{BoundedCommand, CONTROL_TIMEOUT};
     let (root, target) = canonical_target(repo, target)?;
     let lease = lease(&root, &target)?;
-    let cloud_mode = is_cloud_workspace_target(&root, &target);
+    let cloud_mode = is_non_sqlite_workspace_target(&root, &target);
     if let Some(receipt) = lookup_with_mode(&root, &target, cloud_mode)?
         && receipt.path == target
         && matches_identity(&target, &receipt)

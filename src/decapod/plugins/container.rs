@@ -321,8 +321,10 @@ fn run_container(
     let repo = resolve_repo_path(repo_override)?;
     let local_policy = repo.join(".decapod/config.toml").is_file()
         && !crate::core::cloud_workspace::is_cloud_project(&repo)
-        && crate::cli::DecapodProjectConfig::load(&repo)
-            .is_ok_and(|cfg| cfg.repo.effective_backend().is_local());
+        && crate::cli::DecapodProjectConfig::load(&repo).is_ok_and(|cfg| {
+            let backend = cfg.repo.effective_backend();
+            backend.is_local() || backend.is_state()
+        });
     if candidate.is_some()
         && (!local_only || branch.is_none() || task_id.is_none() || !local_policy)
     {
@@ -2234,6 +2236,7 @@ fn build_docker_spec(
     local_only: bool,
 ) -> Result<DockerSpec, error::DecapodError> {
     let is_cloud = crate::core::cloud_workspace::is_cloud_project(repo_root);
+    let is_state = crate::core::state_runtime::is_state_project(repo_root);
     let decapod_dir = repo_root.join(".decapod/data");
     if !is_cloud {
         crate::core::fs_permissions::ensure_storage_dir(&decapod_dir)
@@ -2316,6 +2319,21 @@ fn build_docker_spec(
         // Preserve Cloud backend selection even if host environment sets DATASTORE=sqlite.
         args.push("-e".to_string());
         args.push("DATASTORE=supabase".to_string());
+    } else if is_state {
+        let state_target = crate::core::state_runtime::resolve_target_for_project(repo_root)?;
+        let state_repo_str = state_target.local_state_dir.to_str().ok_or_else(|| {
+            error::DecapodError::PathError("invalid sidecar state repository path".to_string())
+        })?;
+        args.extend([
+            "-e".to_string(),
+            "DECAPOD_LOCAL_ONLY=1".to_string(),
+            "-v".to_string(),
+            format!("{state_repo_str}:{state_repo_str}"),
+            "-v".to_string(),
+            format!("{}:{}", decapod_dir_str, workspace_decapod_mount),
+            "-v".to_string(),
+            format!("{decapod_dir_str}:{decapod_dir_str}"),
+        ]);
     } else {
         args.extend([
             "-e".to_string(),
@@ -2341,7 +2359,7 @@ fn build_docker_spec(
         repo_root.join(".decapod/managed").display()
     ));
 
-    if !is_cloud {
+    if !is_cloud && !is_state {
         // The applied migration ledger is authoritative for this shared database.
         // Share its directory (atomic renames remain supported), not tracked specs.
         let migrations = repo_root.join(".decapod/managed/migrations");
