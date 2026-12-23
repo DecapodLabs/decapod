@@ -230,8 +230,29 @@ decapod todo done --id code_01H2... --validated --artifact "src/auth.rs"
 
 ### Ensure Container Workspace
 ```bash
-decapod workspace ensure --container --branch "feat/rate-limiting"
+decapod workspace ensure --headless --container --branch "agent/$DECAPOD_AGENT_ID/$TASK_ID-rate-limiting"
 ```
+
+For local storage, check `reconciliation.container_snapshot_blocker` at initialization.
+A denied snapshot prints the pending JSON result with a nonzero exit. Keep
+the returned branch and claim. For a local backend with an available runtime,
+commit the reviewed candidate in the retained workspace. From the clean
+canonical checkout, use the existing local runner with the same task.
+It shares the existing coordination store. Use only trusted commands and
+the approved image. This route needs no database backup grant.
+
+```bash
+branch="agent/$DECAPOD_AGENT_ID/$TASK_ID-rate-limiting"
+tip=$(git rev-parse --verify "refs/heads/$branch") || exit 1
+decapod auto container run --headless --local-only --agent "$DECAPOD_AGENT_ID" \
+  --task-id "$TASK_ID" --branch "$branch" --candidate "$tip" \
+  --cmd 'decapod docs ingest >/dev/null && decapod session acquire >/dev/null && decapod validate'
+```
+
+The clone must fast-forward from the accepted base to that exact task branch
+tip. The host's accepted policy remains authoritative. Recheck both revisions
+before publication. The local runner does not fold back changes or publish.
+Never include snapshots or runtime state in a template.
 
 ### Publish Changes
 ```bash

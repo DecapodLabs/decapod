@@ -9,6 +9,10 @@
   - `DelegationCeiling` extends path and action-class enforcement with `denied_write_subpaths` and `allowed_egress_hosts: Option<BTreeSet<String>>`, ensuring delegated `WorkspaceWrite` and `NetworkEgress` requests remain strict subsets of both accepted repository policy and parent delegation ceilings (`DelegationWideningDenied`), while informational knowledge/recall/disclosure metadata in `provenance_labels` or `argument_metadata` never confers action, custody, verification, or publication authority (`is_completion_proof = false`).
   - Verified end-to-end in `tests/action_admission_2031.rs::issue_2578_live_delegation_ceiling_flows_into_authoritative_kernel_admission` and `issue_2145_knowledge_recall_disclosure_metadata_cannot_confer_authority`.
 
+## Local container validation without database backup (#2592, #2641)
+
+The local runner prepares a fresh clone from the accepted base. With an explicit candidate it fetches the task branch from the host and fast-forwards only after checking its tip and ancestry. A temporary read-only Git directory supplies the canonical policy resolver with the accepted commit, root tree, policy tree and configuration blob.
+
 ## Container custody policy contradiction detection (#2671)
 
 When a local-backend repository configures `[custody] isolation = "container"` (or `container_workspaces = true`) without granting canonical `db.backup` snapshot authority (`[governance.db_maintenance] enabled = true` with `db.backup` allowed), `src/decapod/core/workspace.rs::container_custody_snapshot_blocker` surfaces the contradiction upfront as an observational `container_snapshot_blocker` on both `WorkspaceStatus` (`decapod workspace status`) and `ReconciliationReport` (`decapod init --dry-run` / `agent.init`). In `src/decapod/core/validate.rs::validate_git_isolation_gate`, host-side code validation checks `container_snapshot_policy_blocker` before emitting `AUTOREMEDIABLE_VALIDATION_ERROR` and fails with `CONTAINER_CUSTODY_POLICY_CONTRADICTION (container_workspace_required)` when canonical backup authority is denied, preserving default-deny `[governance.db_maintenance]` while preventing dead-end remediation loops. Verified by `tests/container_custody_policy_contradiction_2671.rs`.
@@ -2964,8 +2968,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f6fa003454361cb1a5e26118a8b21b700f118f6fb5aecb9a1ed77926a3bb0cb9`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (380 files), `tests/` (374 files)
+- Repository signal fingerprint: `4a3db78cc8b88d3ae07be1abc1ddd371172a4ce9787bad96597ca49f5021f903`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (381 files), `tests/` (374 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
