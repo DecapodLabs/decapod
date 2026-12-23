@@ -3168,16 +3168,15 @@ pub(crate) fn resolve_live_delegation_ceiling_for_task(
         return Ok(None);
     }
 
+    type DelegationLineageSnapshot = (
+        Option<TaskCustodyRow>,
+        Vec<TaskCustodyRow>,
+        Option<String>,
+        Vec<events::StoredEvent>,
+    );
+
     let broker = DbBroker::new(store_root);
-    let inspect = |conn: &Connection| -> Result<
-        (
-            Option<TaskCustodyRow>,
-            Vec<TaskCustodyRow>,
-            Option<String>,
-            Vec<events::StoredEvent>,
-        ),
-        DecapodError,
-    > {
+    let inspect = |conn: &Connection| -> Result<DelegationLineageSnapshot, DecapodError> {
         if !conn.has_table("tasks")? {
             return Ok((None, Vec::new(), None, Vec::new()));
         }
