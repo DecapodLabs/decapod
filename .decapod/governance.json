@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a9b301979384df73caed6017337329459789a3a9",
+    "accepted_commit": "4a84b75ad871ab48c54b3630aefd3316ee95be9a",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1266,64 +1266,29 @@
     }
   },
   "change": {
-    "id": "change_01MAGXHTZBXRT6X5K3XXA85W4G",
-    "base_commit": "a9b301979384df73caed6017337329459789a3a9",
+    "id": "change_01MAJEBWWXEGM6F52HGBVAJZ6H",
+    "base_commit": "4a84b75ad871ab48c54b3630aefd3316ee95be9a",
     "target_base": "origin/master"
   },
   "claims": {
-    "docs-release-dispatch-step1": {
-      "statement": "docs/docs.json badge is v0.200.0 and readiness_profile admits DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST bound to tests/fixtures/release_announce_docs_dispatch.patch while preserving v0.200.0 workflow contract",
-      "falsifier": "cargo test --lib core::readiness_profile::tests fails or docs/docs.json badge != v0.200.0 or .github/workflows/release.yml differs from origin/master",
+    "claim-omnigent-2693": {
+      "statement": "Unmodified Omnigent 0.27.0 executes heterogeneous native harnesses (codex-native-ui and opencode-native-ui 2.0.32) over Decapod without becoming a governance trust root",
+      "falsifier": "Any Omnigent completion status overrides Decapod not_proven readiness, mutates protected main, or bypasses host_mediated/oci_confined witnesses",
       "status": "supported",
       "proof_refs": [
-        "cargo test --lib core::readiness_profile::tests"
+        "docs/conformance/observed-omnigent-host-qualification-v0.199.md"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-docs-release-dispatch-step1",
-      "summary": "Step 1: sync docs/docs.json badge to v0.200.0, admit DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST in readiness_profile.rs with pinned Step-2 patch fixture and tests, and update living specs",
-      "input_digest": "sha256:f958ec8bdf7f1b7a95e740e0ab9f7081fd491023770d03900ddad11764ca56bc",
-      "proof_refs": [
-        "cargo test --lib core::readiness_profile::tests"
-      ]
-    },
-    {
-      "id": "chk-merge-master-2692",
-      "summary": "Merge origin/master (#2692), refresh specs, and re-bind canonical spec reviews for Step 1",
-      "input_digest": "sha256:b0230c72aa569296487e2ce618b9856b7b8d2c9526b5cf945c8ca38467540f64",
-      "proof_refs": [
-        "cargo test --lib core::readiness_profile::tests"
-      ]
-    },
-    {
-      "id": "chk-bind-reviews-post-merge",
-      "summary": "Re-bind canonical spec reviews to committed merge of origin/master (#2692)",
-      "input_digest": "sha256:8742a03e95d2aa57e15b7de0a7e80c756387239ed87be5609c6e3c565055b769",
-      "proof_refs": [
-        "cargo test --lib core::readiness_profile::tests"
-      ]
-    },
-    {
-      "id": "chk-merge-master-2695",
-      "summary": "Merge origin/master (#2695) and refresh specs for Step 1",
-      "input_digest": "sha256:dfec0f0090cc9b5abb635a3424e204454e75f5f982f1f8b9d53e0f54eebc35f7",
-      "proof_refs": [
-        "cargo test --lib core::readiness_profile::tests"
-      ]
-    },
-    {
-      "id": "chk-bind-reviews-2695",
-      "summary": "Re-bind canonical spec reviews to committed merge of origin/master (#2695)",
-      "input_digest": "sha256:b3562a16a417ee59b0d2f5d4c0389fac81f214bc661706c644a9092b3bb1b387",
-      "proof_refs": [
-        "cargo test --lib core::readiness_profile::tests"
-      ]
+      "id": "cp-omnigent-2693-clean",
+      "summary": "Retain sanitized Omnigent 0.27.0 qualification bundle, 4-class matrix, and friction reconciliation (#2693, #2694)",
+      "input_digest": "sha256:10ce4ed12c8da2477ce10fc97c255ad88b63d9103af182d493909029574712c9"
     }
   ],
   "intents": {
-    "intent:change_01MAGXHTZBXRT6X5K3XXA85W4G": {
+    "intent:change_01MAJEBWWXEGM6F52HGBVAJZ6H": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1333,14 +1298,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAGXHTZBXRT6X5K3XXA85W4G",
+      "id": "intent:change_01MAJEBWWXEGM6F52HGBVAJZ6H",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Sync docs badge to v0.200.0 and dispatch docs-updated from release announce",
-      "refined_intent": "Sync docs badge to v0.200.0 and dispatch docs-updated from release announce",
+      "raw_intent": "Retain sanitized Omnigent 0.27.0 qualification bundle (#2693, #2694)",
+      "refined_intent": "Retain sanitized Omnigent 0.27.0 qualification bundle (#2693, #2694)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1353,7 +1318,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Sync docs badge to v0.200.0 and dispatch docs-updated from release announce",
+      "intent": "Retain sanitized Omnigent 0.27.0 qualification bundle (#2693, #2694)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1361,66 +1326,66 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bind ARCHITECTURE.md review to committed merge of origin/master (#2695)",
+          "reason": "Documentation-only conformance qualification bundle (#2693, #2694); kernel architecture, security, and operations unchanged",
           "reviewed_code_fingerprint": "b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246",
-          "reviewed_diff_fingerprint": "197eff11575dde8a0517153bb9e025f93329385e6efb272b7532b720c8444b5c",
+          "reviewed_diff_fingerprint": "51a50a821b1205b2d1da3ef54b5698f05f97c9b750ad6ddbc95b9e9336c2ba4e",
           "spec_material_hash": "97f3f927ff52f9bf7e25849dadadd894006150bf259a23d61bb687e1f8298aa6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bind INTERFACES.md review to committed merge of origin/master (#2695)",
+          "reason": "Recorded Omnigent 0.27.0 external meta-harness qualification receipt, 4-class matrix, and governance friction reconciliation (#2693, #2694)",
           "reviewed_code_fingerprint": "b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246",
-          "reviewed_diff_fingerprint": "197eff11575dde8a0517153bb9e025f93329385e6efb272b7532b720c8444b5c",
-          "spec_material_hash": "264b9f4550064ca789e07d2269345bed9244643d68eabd6da09e0c1dcf6e8750"
+          "reviewed_diff_fingerprint": "51a50a821b1205b2d1da3ef54b5698f05f97c9b750ad6ddbc95b9e9336c2ba4e",
+          "spec_material_hash": "b51e84852b9a1f394ce1046efbe13b58bb294492844938271cb8d275422dd796"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Runtime operations unchanged; Step 1 only admits the reviewed next-hop release.yml digest and updates docs/docs.json",
+          "reason": "Documentation-only conformance qualification bundle (#2693, #2694); kernel architecture, security, and operations unchanged",
           "reviewed_code_fingerprint": "b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246",
-          "reviewed_diff_fingerprint": "197eff11575dde8a0517153bb9e025f93329385e6efb272b7532b720c8444b5c",
+          "reviewed_diff_fingerprint": "51a50a821b1205b2d1da3ef54b5698f05f97c9b750ad6ddbc95b9e9336c2ba4e",
           "spec_material_hash": "874b7b4d6f5afcc394c589809319c269bcb72a54e7c4d1b7153d82347c237d3c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security invariants preserved: reviewed next-hop release.yml retains native-owner == true guard and repo-scoped GitHub App token",
+          "reason": "Documentation-only conformance qualification bundle (#2693, #2694); kernel architecture, security, and operations unchanged",
           "reviewed_code_fingerprint": "b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246",
-          "reviewed_diff_fingerprint": "197eff11575dde8a0517153bb9e025f93329385e6efb272b7532b720c8444b5c",
+          "reviewed_diff_fingerprint": "51a50a821b1205b2d1da3ef54b5698f05f97c9b750ad6ddbc95b9e9336c2ba4e",
           "spec_material_hash": "870174c9ab68bdbcc26477fa416ef30da581e411836e862dc9eecd29612c78de"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Sync docs badge to v0.200.0 and dispatch docs-updated from release announce",
+      "title": "Retain sanitized Omnigent 0.27.0 qualification bundle (#2693, #2694)",
       "todo_ids": [
-        "docs_01magmd45f5dwrx2"
+        "code_01mahzkatjw3036r"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798046444Z"
+      "updated_at": "1798062891Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0f165e3e83abfe2bf06ee82716aef2121a45e5c95400af9bfa71d63e413e304d",
+      "artifact_hash": "sha256:feccb698f83a54e4a9862396013a854840fd7ff9773afc69746d58176fa1b4f1",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAGXHTZBXRT6X5K3XXA85W4G",
+            "intent_id": "intent:change_01MAJEBWWXEGM6F52HGBVAJZ6H",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAGXHTZBXRT6X5K3XXA85W4G",
+            "intent_id": "intent:change_01MAJEBWWXEGM6F52HGBVAJZ6H",
             "kind": "refined",
             "sequence": 3
           }
@@ -1434,7 +1399,7 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01MAGXHTZBXRT6X5K3XXA85W4G",
+      "intent_id": "intent:change_01MAJEBWWXEGM6F52HGBVAJZ6H",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1442,10 +1407,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAGXHV3G0SW1YC0J4Q83RTPS",
+      "run_id": "branch_01MAJEBX31HN51H9YJ7F4A5V81",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01magmd45f5dwrx2",
+      "task_id": "code_01mahzkatjw3036r",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
