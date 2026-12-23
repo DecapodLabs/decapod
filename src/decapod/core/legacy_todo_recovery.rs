@@ -1099,9 +1099,10 @@ pub(super) fn run_with_options(
     actor: &str,
     options: LegacyRecoveryOptions<'_>,
 ) -> Result<Value, DecapodError> {
-    if super::DbBroker::new(root).is_cloud() {
+    let broker = super::DbBroker::new(root);
+    if broker.is_cloud() || broker.is_state() {
         return Err(invalid(
-            "cloud authority never falls back to local recovery",
+            "cloud/state authority never falls back to local SQLite recovery",
         ));
     }
     if !valid_actor(actor) {

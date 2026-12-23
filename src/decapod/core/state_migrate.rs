@@ -29,9 +29,9 @@ use crate::core::error::DecapodError;
 use crate::core::schemas;
 use crate::core::sidecar_state::{SidecarStateRepo, sanitize_ref_segment};
 use crate::core::state_backend::{
-    AdvisoryKnowledgeInput, FrontierTask, FrontierTodoStore, KnowledgePlaneStore,
-    PolicyApprovalRecord, PolicyGrantStore, ResolvedStateRepoTarget, StateBackendKind,
-    StateRepoConfig,
+    AdvisoryKnowledgeInput, AdvisoryKnowledgeMetadata, FrontierTask, FrontierTodoStore,
+    KnowledgePlaneStore, PolicyApprovalRecord, PolicyGrantStore, ResolvedStateRepoTarget,
+    StateBackendKind, StateRepoConfig,
 };
 use crate::core::witness_store::{HostWitnessStore, WitnessMigrationReport, WitnessStore};
 use memoria_core::git_transport::{GitBatchReader, commit_files_to_writer_ref, resolve_ref_opt};
@@ -1143,18 +1143,46 @@ fn seed_live_frontier_from_sqlite(
     let mut last_task_id = String::new();
 
     loop {
-        let mut stmt = conn
-            .prepare(
-                "SELECT id, title, COALESCE(description, ''), status, COALESCE(priority, 'medium'),
-                        COALESCE(category, ''), COALESCE(component, ''), COALESCE(scope, 'repo'),
-                        COALESCE(dir_path, '.'), COALESCE(tags, ''), COALESCE(assigned_to, ''),
-                        COALESCE(lease_generation, 0), COALESCE(revision, 1), COALESCE(intent_anchor, '')
-                 FROM tasks
-                 WHERE id > ?1
-                 ORDER BY id ASC
-                 LIMIT ?2",
-            )
-            .map_err(DecapodError::StorageError)?;
+        let task_cols = conn.columns("tasks").unwrap_or_default();
+        let has_col = |name: &str| task_cols.iter().any(|c| c == name);
+        let hash_expr = if has_col("hash") {
+            "COALESCE(hash, '')"
+        } else {
+            "''"
+        };
+        let owner_expr = if has_col("owner") {
+            "COALESCE(owner, '')"
+        } else {
+            "''"
+        };
+        let ref_expr = if has_col("ref") {
+            "COALESCE(\"ref\", '')"
+        } else {
+            "''"
+        };
+        let parent_expr = if has_col("parent_task_id") {
+            "parent_task_id"
+        } else {
+            "NULL"
+        };
+        let due_expr = if has_col("due") { "due" } else { "NULL" };
+        let one_shot_expr = if has_col("one_shot") {
+            "COALESCE(one_shot, 0)"
+        } else {
+            "0"
+        };
+        let sql = format!(
+            "SELECT id, title, COALESCE(description, ''), status, COALESCE(priority, 'medium'),
+                    COALESCE(category, ''), COALESCE(component, ''), COALESCE(scope, 'repo'),
+                    COALESCE(dir_path, '.'), COALESCE(tags, ''), COALESCE(assigned_to, ''),
+                    COALESCE(lease_generation, 0), COALESCE(revision, 1), COALESCE(intent_anchor, ''),
+                    {hash_expr}, {owner_expr}, {ref_expr}, {parent_expr}, {due_expr}, {one_shot_expr}
+             FROM tasks
+             WHERE id > ?1
+             ORDER BY id ASC
+             LIMIT ?2"
+        );
+        let mut stmt = conn.prepare(&sql).map_err(DecapodError::StorageError)?;
         let mut rows = stmt
             .query(params![&last_task_id, KEYSET_DOMAIN_PAGE_ROWS])
             .map_err(DecapodError::StorageError)?;
@@ -1177,6 +1205,12 @@ fn seed_live_frontier_from_sqlite(
             let lease_gen: i64 = row.get(11).map_err(DecapodError::StorageError)?;
             let revision: i64 = row.get(12).map_err(DecapodError::StorageError)?;
             let intent_anchor: String = row.get(13).map_err(DecapodError::StorageError)?;
+            let hash: String = row.get(14).map_err(DecapodError::StorageError)?;
+            let owner: String = row.get(15).map_err(DecapodError::StorageError)?;
+            let task_ref: String = row.get(16).map_err(DecapodError::StorageError)?;
+            let parent_task_id: Option<String> = row.get(17).map_err(DecapodError::StorageError)?;
+            let due: Option<String> = row.get(18).map_err(DecapodError::StorageError)?;
+            let one_shot: i32 = row.get(19).map_err(DecapodError::StorageError)?;
 
             if matches!(status.as_str(), "done" | "closed" | "archived") {
                 completed_count += 1;
@@ -1194,6 +1228,7 @@ fn seed_live_frontier_from_sqlite(
                 .collect();
             pending_batch.push(FrontierTask {
                 id: id.clone(),
+                hash,
                 title,
                 description,
                 status,
@@ -1202,6 +1237,11 @@ fn seed_live_frontier_from_sqlite(
                 component,
                 scope,
                 dir_path,
+                owner,
+                r#ref: task_ref,
+                parent_task_id,
+                due,
+                one_shot,
                 tags,
                 depends_on: deps_map.remove(&id).unwrap_or_default(),
                 blocks: Vec::new(),
@@ -1305,16 +1345,58 @@ fn seed_live_knowledge_from_sqlite(
     let now = now_unix_secs();
     let mut count = 0usize;
     let mut last_id = String::new();
+    let know_cols = conn.columns("knowledge").unwrap_or_default();
+    let has_kcol = |name: &str| know_cols.iter().any(|c| c == name);
+    let tags_expr = if has_kcol("tags") {
+        "COALESCE(tags, '')"
+    } else {
+        "''"
+    };
+    let scope_expr = if has_kcol("scope") {
+        "COALESCE(scope, 'root')"
+    } else {
+        "'root'"
+    };
+    let merge_key_expr = if has_kcol("merge_key") {
+        "merge_key"
+    } else {
+        "NULL"
+    };
+    let supersedes_expr = if has_kcol("supersedes_id") {
+        "supersedes_id"
+    } else {
+        "NULL"
+    };
+    let status_expr = if has_kcol("status") {
+        "COALESCE(status, 'active')"
+    } else {
+        "'active'"
+    };
+    let ttl_expr = if has_kcol("ttl_policy") {
+        "COALESCE(ttl_policy, 'persistent')"
+    } else {
+        "'persistent'"
+    };
+    let expires_expr = if has_kcol("expires_ts") {
+        "expires_ts"
+    } else {
+        "NULL"
+    };
+    let claim_expr = if has_kcol("claim_id") {
+        "claim_id"
+    } else {
+        "NULL"
+    };
+    let ksql = format!(
+        "SELECT id, title, content, provenance, {tags_expr}, {scope_expr}, {merge_key_expr},
+                {supersedes_expr}, {status_expr}, {ttl_expr}, {expires_expr}, {claim_expr}
+         FROM knowledge
+         WHERE id > ?1
+         ORDER BY id ASC
+         LIMIT ?2"
+    );
     loop {
-        let mut stmt = conn
-            .prepare(
-                "SELECT id, title, content, provenance, COALESCE(tags, '')
-                 FROM knowledge
-                 WHERE id > ?1
-                 ORDER BY id ASC
-                 LIMIT ?2",
-            )
-            .map_err(DecapodError::StorageError)?;
+        let mut stmt = conn.prepare(&ksql).map_err(DecapodError::StorageError)?;
         let mut rows = stmt
             .query(params![&last_id, KEYSET_DOMAIN_PAGE_ROWS])
             .map_err(DecapodError::StorageError)?;
@@ -1327,6 +1409,13 @@ fn seed_live_knowledge_from_sqlite(
             let content: String = row.get(2).map_err(DecapodError::StorageError)?;
             let provenance: String = row.get(3).map_err(DecapodError::StorageError)?;
             let tags_raw: String = row.get(4).map_err(DecapodError::StorageError)?;
+            let scope: String = row.get(5).map_err(DecapodError::StorageError)?;
+            let merge_key: Option<String> = row.get(6).map_err(DecapodError::StorageError)?;
+            let supersedes_id: Option<String> = row.get(7).map_err(DecapodError::StorageError)?;
+            let status: String = row.get(8).map_err(DecapodError::StorageError)?;
+            let ttl_policy: String = row.get(9).map_err(DecapodError::StorageError)?;
+            let expires_ts: Option<String> = row.get(10).map_err(DecapodError::StorageError)?;
+            let claim_id: Option<String> = row.get(11).map_err(DecapodError::StorageError)?;
             let tags = tags_raw
                 .split(',')
                 .map(str::trim)
@@ -1337,12 +1426,22 @@ fn seed_live_knowledge_from_sqlite(
                 writer_id: "sqlite-migration".to_string(),
                 title,
                 body: content,
-                source: format!("sqlite:knowledge:{id}:{provenance}"),
+                source: provenance,
                 tags,
                 edges: Vec::new(),
                 event_time_secs: now,
             };
-            let _ = sidecar.capture_advisory(&input)?;
+            let meta = AdvisoryKnowledgeMetadata {
+                id: Some(id),
+                scope,
+                merge_key,
+                supersedes_id,
+                status,
+                ttl_policy,
+                expires_ts,
+                claim_id,
+            };
+            let _ = sidecar.capture_advisory_with_metadata(&input, &meta, false)?;
             count += 1;
         }
         if page_n < KEYSET_DOMAIN_PAGE_ROWS {

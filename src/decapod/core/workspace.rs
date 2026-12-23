@@ -851,17 +851,19 @@ pub(crate) fn initialize_workbranch_governance_with_task(
     })?;
     let main = get_main_repo_root(repo_root)?;
     let store_root = main.join(".decapod/data");
-    // In Cloud mode, never read or create `.decapod/data/decapod.db` when seeding
-    // workbranch governance; source task metadata comes from Cloud custody.
+    // In Cloud or State mode, never read or create `.decapod/data/decapod.db` when seeding
+    // workbranch governance; source task metadata comes from Cloud custody or `<repo>.decapod`.
     let is_cloud = crate::core::cloud_workspace::is_cloud_project(repo_root)
         || crate::core::cloud_workspace::is_cloud_project(&main);
+    let is_state = crate::core::state_runtime::is_state_project(repo_root)
+        || crate::core::state_runtime::is_state_project(&main);
     let bound_task_id = explicit_task_id
         .map(str::to_owned)
         .or_else(|| verified_external_authoring_binding(repo_root).map(|b| b.task_id));
     let mut explicit_selected: Option<todo::Task> = None;
     if let Some(ref task_id) = bound_task_id
         && !is_cloud
-        && store_root.join("decapod.db").exists()
+        && (is_state || store_root.join("decapod.db").exists())
     {
         explicit_selected = todo::get_task(&store_root, task_id)?;
     }
@@ -869,7 +871,7 @@ pub(crate) fn initialize_workbranch_governance_with_task(
         Vec::new()
     } else if is_cloud {
         crate::core::cloud_workspace::hosted_tasks_for_governance_seed(&main, repo_root, agent_id)?
-    } else if store_root.join("decapod.db").exists() {
+    } else if is_state || store_root.join("decapod.db").exists() {
         todo::list_tasks(&store_root, Some("open".into()), None, None, None, None)?
     } else {
         Vec::new()
@@ -979,16 +981,20 @@ pub fn attach_external_workspace(
     }
     let main_repo = get_main_repo_root(&checkout)?;
     let store_root = main_repo.join(".decapod").join("data");
+    let is_state = crate::core::state_runtime::is_state_project(&checkout)
+        || crate::core::state_runtime::is_state_project(&main_repo);
     db::storage_health_preflight(&store_root).map_err(|e| {
         DecapodError::ValidationError(format!(
             "AUTOREMEDIABLE_VALIDATION_ERROR code=WORKSPACE_STORAGE_PREFLIGHT_FAILED severity=transient auto_remediable=true audience=agent agent_action=\"verify .decapod/data directory is accessible and has correct permissions\" user_note=\"Workspace storage preflight failed.\"\n{e}"
         ))
     })?;
-    todo::initialize_todo_db(&store_root).map_err(|e| {
-        DecapodError::ValidationError(format!(
-            "AUTOREMEDIABLE_VALIDATION_ERROR code=WORKSPACE_SCHEMA_REPAIR_FAILED severity=transient auto_remediable=true audience=agent agent_action=\"rerun workspace attach after confirming .decapod/data is writable\" user_note=\"Decapod could not reconcile the canonical workspace datastore schema.\"\n{e}"
-        ))
-    })?;
+    if !is_state {
+        todo::initialize_todo_db(&store_root).map_err(|e| {
+            DecapodError::ValidationError(format!(
+                "AUTOREMEDIABLE_VALIDATION_ERROR code=WORKSPACE_SCHEMA_REPAIR_FAILED severity=transient auto_remediable=true audience=agent agent_action=\"rerun workspace attach after confirming .decapod/data is writable\" user_note=\"Decapod could not reconcile the canonical workspace datastore schema.\"\n{e}"
+            ))
+        })?;
+    }
 
     let binding =
         todo::admit_external_authoring(&store_root, &checkout, agent_id, task_id, external_ref)?;
@@ -1066,6 +1072,8 @@ pub fn ensure_workspace(
     verify_workspace_parent(&main_repo)?;
     let source_inventory = root_isolation(&main_repo)?;
     let store_root = main_repo.join(".decapod").join("data");
+    let is_state = crate::core::state_runtime::is_state_project(repo_root)
+        || crate::core::state_runtime::is_state_project(&main_repo);
     db::storage_health_preflight(&store_root).map_err(|e| {
         DecapodError::ValidationError(format!(
             "AUTOREMEDIABLE_VALIDATION_ERROR code=WORKSPACE_STORAGE_PREFLIGHT_FAILED severity=transient auto_remediable=true audience=agent agent_action=\"verify .decapod/data directory is accessible and has correct permissions; if storage is full, free up space or use a different store root\" user_note=\"Workspace storage preflight failed; the agent should verify storage health or report the concrete blocker.\"\n{e}"
@@ -1075,11 +1083,13 @@ pub fn ensure_workspace(
     // bypass the normal command migration funnel. Reconcile the canonical
     // todo/policy schema before any branch/task lookup so a partial datastore
     // cannot surface an internal `no such table` error (#1295).
-    todo::initialize_todo_db(&store_root).map_err(|e| {
-        DecapodError::ValidationError(format!(
-            "AUTOREMEDIABLE_VALIDATION_ERROR code=WORKSPACE_SCHEMA_REPAIR_FAILED severity=transient auto_remediable=true audience=agent agent_action=\"rerun workspace ensure after confirming .decapod/data is writable\" user_note=\"Decapod could not reconcile the canonical workspace datastore schema.\"\n{e}"
-        ))
-    })?;
+    if !is_state {
+        todo::initialize_todo_db(&store_root).map_err(|e| {
+            DecapodError::ValidationError(format!(
+                "AUTOREMEDIABLE_VALIDATION_ERROR code=WORKSPACE_SCHEMA_REPAIR_FAILED severity=transient auto_remediable=true audience=agent agent_action=\"rerun workspace ensure after confirming .decapod/data is writable\" user_note=\"Decapod could not reconcile the canonical workspace datastore schema.\"\n{e}"
+            ))
+        })?;
+    }
 
     // Best-effort bounded daemonless GC pass on workspace ensure (#2034).
     let _ = crate::core::workspace_gc::reconcile_bounded(&main_repo, "workspace.ensure", false);
@@ -1874,6 +1884,8 @@ pub(crate) fn container_custody_snapshot_blocker(repo_root: &Path) -> Option<Blo
         .ok()
         .or_else(|| crate::cli::DecapodProjectConfig::load(repo_root).ok())?;
     if config.repo.effective_backend().is_cloud()
+        || config.repo.effective_backend().is_state()
+        || crate::core::state_runtime::is_state_project(repo_root)
         || (!config.repo.container_workspaces
             && config.custody.isolation != crate::cli::IsolationMode::Container)
     {
@@ -1883,6 +1895,9 @@ pub(crate) fn container_custody_snapshot_blocker(repo_root: &Path) -> Option<Blo
 }
 
 pub(crate) fn container_snapshot_policy_blocker(worktree: &Path) -> Option<Blocker> {
+    if crate::core::state_runtime::is_state_project(worktree) {
+        return None;
+    }
     let (code, detail) = match db_maintenance::resolve_canonical_policy(worktree) {
         Ok(policy) => {
             let (decision, code, detail) = db_maintenance::evaluate_capability_decision(
@@ -1907,7 +1922,7 @@ pub(crate) fn container_snapshot_policy_blocker(worktree: &Path) -> Option<Block
 /// Build a repeatable launch hint without opening the host's live WAL in the VM.
 /// Shell quoting and runtime mount parsing are separate boundaries: reject path
 /// delimiters that Docker/Podman would otherwise reinterpret inside mount flags.
-fn container_workspace_launch_command(
+pub fn container_workspace_launch_command(
     main_repo: &Path,
     worktree: &Path,
     runtime: &str,
@@ -1928,6 +1943,22 @@ fn container_workspace_launch_command(
 
     let repo = mount_path(main_repo)?;
     let workspace = mount_path(worktree)?;
+    if crate::core::state_runtime::is_state_project(main_repo)
+        || crate::core::state_runtime::is_state_project(worktree)
+    {
+        let target = crate::core::state_runtime::resolve_target_for_project(main_repo)?;
+        let state_repo = mount_path(&target.local_state_dir)?;
+        return Ok(format!(
+            "{runtime} run --rm -it --label org.decapod.managed=workspace --label {workspace_label} --label {invocation_label} -e DECAPOD_CONTAINER=1 -v {repo_mount} -v {state_mount} -w {workspace} {image} bash",
+            runtime = shell_quote(runtime),
+            workspace_label = shell_quote(&format!("org.decapod.workspace.path={workspace}")),
+            invocation_label = shell_quote(&format!("org.decapod.invocation={invocation}")),
+            repo_mount = shell_quote(&format!("{repo}:{repo}")),
+            state_mount = shell_quote(&format!("{state_repo}:{state_repo}")),
+            workspace = shell_quote(workspace),
+            image = shell_quote(image_tag),
+        ));
+    }
     let store_root = main_repo.join(".decapod").join("data");
     let store_root = mount_path(&store_root)?;
     // mktemp runs when the hint is executed, not when it is printed. Each
@@ -3083,8 +3114,10 @@ fn resolve_explicit_local_git_delivery_remote(
     }
 
     let local_profile_eligible = |config: &crate::cli::DecapodProjectConfig| {
-        config.repo.effective_backend() == crate::cli::BackendType::Local
-            && !config.proof.uses_remote_preflight()
+        matches!(
+            config.repo.effective_backend(),
+            crate::cli::BackendType::Local | crate::cli::BackendType::State
+        ) && !config.proof.uses_remote_preflight()
             && config
                 .proof
                 .required_profile
@@ -3503,8 +3536,10 @@ fn canonical_local_readiness_repository(
     }
     let canonical = crate::cli::DecapodProjectConfig::load(&root)?;
     let local_profile = |config: &crate::cli::DecapodProjectConfig| {
-        config.repo.backend == Some(crate::cli::BackendType::Local)
-            && !config.proof.uses_remote_preflight()
+        matches!(
+            config.repo.backend,
+            Some(crate::cli::BackendType::Local | crate::cli::BackendType::State)
+        ) && !config.proof.uses_remote_preflight()
             && config
                 .proof
                 .required_profile
@@ -3629,8 +3664,10 @@ pub(crate) fn resolve_readiness_repository(
         }
     }
     let repo_local_profile_eligible = loaded_config.as_ref().is_some_and(|config| {
-        config.repo.effective_backend() == crate::cli::BackendType::Local
-            && !config.proof.uses_remote_preflight()
+        matches!(
+            config.repo.effective_backend(),
+            crate::cli::BackendType::Local | crate::cli::BackendType::State
+        ) && !config.proof.uses_remote_preflight()
             && config
                 .proof
                 .required_profile

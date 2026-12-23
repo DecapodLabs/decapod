@@ -324,19 +324,18 @@ impl DbBroker {
         self
     }
 
-    pub fn is_cloud(&self) -> bool {
+    pub fn effective_backend(&self) -> crate::cli::BackendType {
         let project_root =
             find_decapod_project_root(&self.root).unwrap_or_else(|_| self.root.clone());
-        if crate::core::db_maintenance::resolve_accepted_project_config(&project_root)
-            .ok()
-            .is_some_and(|(_main, cfg, _)| cfg.repo.effective_backend().is_cloud())
-        {
-            return true;
-        }
-        if let Ok(config) = crate::cli::DecapodProjectConfig::load(&project_root) {
-            return config.repo.effective_backend().is_cloud();
-        }
-        false
+        crate::core::state_runtime::effective_backend_for_project(&project_root)
+    }
+
+    pub fn is_cloud(&self) -> bool {
+        self.effective_backend().is_cloud()
+    }
+
+    pub fn is_state(&self) -> bool {
+        self.effective_backend().is_state()
     }
 
     /// Execute a write through the queue (synchronous for now) and return its

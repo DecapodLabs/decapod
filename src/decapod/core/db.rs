@@ -745,6 +745,9 @@ pub fn knowledge_db_path(root: &Path) -> PathBuf {
 }
 
 pub fn initialize_knowledge_db(root: &Path) -> Result<(), error::DecapodError> {
+    if crate::core::state_runtime::is_state_store_root(root) {
+        return Ok(());
+    }
     let db_path = knowledge_db_path(root);
     let parent_dir = db_path.parent().unwrap();
     fs::create_dir_all(parent_dir).map_err(error::DecapodError::IoError)?;
