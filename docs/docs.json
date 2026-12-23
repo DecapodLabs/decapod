@@ -4,7 +4,7 @@
   "title": "Decapod",
   "tagline": "Metacognition for AI coding agents.",
   "description": "Repo-native governance kernel for AI coding agents: isolated workspaces, living specifications, deterministic proof gates, and commit-anchored accountability.",
-  "badge": "v0.197",
+  "badge": "v0.200.0",
   "repo": "https://github.com/DecapodLabs/decapod",
   "default_branch": "master",
   "docs_root": "docs/book/src",

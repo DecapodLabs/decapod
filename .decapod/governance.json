@@ -1305,6 +1305,15 @@
         "tests/ecdysis_v1_sidecar_empirical_eval.rs",
         "tests/state_backend_e2e.rs"
       ]
+    },
+    {
+      "id": "chk_merge_master_4a84b75ad",
+      "summary": "Merge origin/master 4a84b75ad (#2690) and refresh specs",
+      "input_digest": "sha256:06a7d2ff0f93cfe8cf47e6c3655df3a474447036ddbeb5cf0a87fc0ea0421a24",
+      "proof_refs": [
+        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
+        "tests/state_backend_e2e.rs"
+      ]
     }
   ],
   "intents": {

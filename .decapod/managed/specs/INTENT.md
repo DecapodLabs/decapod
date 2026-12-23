@@ -5,6 +5,13 @@ Closes the remaining SQLite leak surfaces across knowledge, ambient orientation,
 - **End-to-end zero-SQLite recall for external non-coding Memoria agents (`src/decapod/plugins/knowledge.rs`, `src/decapod/plugins/ambient_learning.rs`, `#2647`, `#2648`)**: Routes `resolve_applicable_lessons`, `load_feedback_counts_by_entry`, `decay_knowledge`, `record_temporal_metadata`, `revoke_knowledge_decision`, `add_attested_knowledge`, `add_attested_superseding_knowledge`, `log_retrieval_feedback_with_item_ratings`, `ensure_promotion_source_active`, `lookup_promotion_event`, and `resolve_ambient_knowledge` directly to `SidecarStateRepo` so external non-coding Memoria notes written to `<repo>.decapod` with zero project code checkout are immediately recalled live across `context.resolve`, `resolve_applicable_lessons`, and `decapod infer orientation` with zero `.decapod/data/decapod.db` creation and zero code-repo commits.
 - **Zero-SQLite policy/obligation/grant boundaries & linearizable Plane 3 CAS (`src/decapod/plugins/policy.rs`, `src/decapod/core/obligation.rs`, `src/decapod/core/repository_profile.rs`, `src/decapod/core/effective_grant.rs`, `src/decapod/core/sidecar_state.rs`, `#2649`, `#2650`)**: Routes policy approvals, live revocations, single-use transition receipt CAS consumption, and effective-grant evaluation through `SidecarStateRepo` (`refs/decapod/policy/grants` + Plane 2 `ControlPlane` assurance stream), guards SQLite-only obligation paths fail-closed in `state` mode, serializes concurrent multi-worktree shared sidecar ref updates via daemonless per-ref kernel `flock`, and achieves `< 1 ms p95` hot-frontier reads across 250K sealed Glacier archives alongside 100-agent disjoint claims, 1,000 zero-leak task lifecycles, and >100,500-event crash-resumable migration + byte-identical rollback parity.
 
+## Automated Docs Site Dispatch Step-1 Admission and `v0.200.0` Docs Badge Sync
+
+Keeps the published Decapod documentation portal (`https://decapodlabs.ai/docs/decapod/`) synchronized with `v0.200.0` and prepares the governed two-step transition for automated post-release docs dispatch without weakening `decapod.pr-readiness.v1` or `native-owner` secret boundaries:
+
+- **Synchronized docs manifest (`docs/docs.json`)**: Updates the `docs/docs.json` version badge from `v0.197` to `v0.200.0` while verifying exact 1:1 chapter alignment with `docs/book/src/SUMMARY.md`.
+- **Step-1 reviewed next-hop admission (`src/decapod/core/readiness_profile.rs`, `tests/fixtures/release_announce_docs_dispatch.patch`)**: Admits `DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST` (`sha256:a07fb206e0addf823069f4b7c4cf339962e1ef635cb0bb4c0bd08dfc6de1fe3b`) in `reviewed_next_hop_workflow_digests()` and `validate_release_workflow_pair()` and pins the exact Step-2 `.github/workflows/release.yml` patch fixture (`tests/fixtures/release_announce_docs_dispatch.patch`) so once released in `v0.201.0`, Step 2 can activate the `announce` `repository_dispatch` (`event_type=docs-updated`, `client_payload[product]=decapod`, `client_payload[tag]`) to `DecapodLabs/decapodlabs.github.io` under `needs.release-owner.outputs.native-owner == 'true'` while keeping the current `v0.200.0` workflow contract untouched in Step 1.
+
 ## Live Runtime Wiring for `[repo] backend = "state"` (`<repo>.decapod` Sidecar + Plane 4 `witnesses.db`) (#2647, #2649, #2650, #2652, #2660, #2675)
 
 Completes end-to-end live runtime execution for `[repo] backend = "state"` across ordinary Decapod CLI, RPC, workspace, container, and validation workflows while keeping `[repo] backend = "local"` (legacy SQLite default) and `[repo] backend = "darkmatter"` (hosted cloud) 100% intact and untouched:
@@ -1932,7 +1939,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c89ce3b7a9ec666e75761084a5fbc3c5aa6b861550cfa2c22d741bb22dfa5f19`
+- Repository signal fingerprint: `33d4fabe8dcaff14efd0442deaea81c4cfa75b0f4602ce3a8ec8ad31b9d19819`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
