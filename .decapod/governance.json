@@ -1415,6 +1415,11 @@
       "id": "cp_refresh_posttest_semantics_md",
       "summary": "Refresh .decapod/managed/specs/SEMANTICS.md signal fingerprint after test clippy fix (#2578)",
       "input_digest": "sha256:ba74fb21a44ad292213e84b45dbb07f2393acb96c9ddc072807e6364144c4351"
+    },
+    {
+      "id": "cp_refresh_posttest_validation_md",
+      "summary": "Refresh .decapod/managed/specs/VALIDATION.md signal fingerprint after test clippy fix (#2578)",
+      "input_digest": "sha256:35b96936ef6606cac77ac762b210c11f97a1c228f08a2d5c906d476431256bd8"
     }
   ],
   "intents": {
