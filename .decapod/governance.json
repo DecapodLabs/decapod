@@ -1319,6 +1319,15 @@
       "id": "chk_reviews_4a84b75ad",
       "summary": "Bind canonical spec reviews to origin/master 4a84b75ad (#2647 #2648 #2649 #2650 #2652 #2660)",
       "input_digest": "sha256:139c430336f2d310de8d81134fc64d8578da19fc7bd193cff5161c4de429c0c2"
+    },
+    {
+      "id": "chk_merge_master_4e3459f3c",
+      "summary": "Merge origin/master 4e3459f3c (#2699) and refresh specs",
+      "input_digest": "sha256:cac5c3f6c26f3beeecb7e0b6343c40d98b6f2dc65d6a8c0cc3af4d37b282abb5",
+      "proof_refs": [
+        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
+        "tests/state_backend_e2e.rs"
+      ]
     }
   ],
   "intents": {
