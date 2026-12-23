@@ -1280,6 +1280,11 @@
       "id": "cp-omnigent-2693",
       "summary": "Retain sanitized Omnigent 0.27.0 qualification report in docs/conformance/ (#2693, #2694)",
       "input_digest": "sha256:c152e2992f3d3d275885addb1737faebb28fd66c4fae6b89a0294e75f8cb5b91"
+    },
+    {
+      "id": "cp-omnigent-2693-v200",
+      "summary": "Add 4-class qualification matrix and governance recovery reconciliation under decapod 0.200.0",
+      "input_digest": "sha256:39f2a60fea7a8a7793cd8fd3ced04b0cd7056cbd7952da8bd47125f2eb4dc396"
     }
   ],
   "intents": {
@@ -1323,33 +1328,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documentation-only conformance qualification bundle (#2693, #2694); kernel architecture, security, and operations unchanged",
+          "reason": "Documentation-only conformance update (#2693, #2694)",
           "reviewed_code_fingerprint": "098927e35e54665b504bf8ffefac4e086995a456339226979a689a275ed31b3b",
-          "reviewed_diff_fingerprint": "dfa8308f53dcb7d0b91a0d2557179f01e5092898d4aa87842d933bdeec244909",
+          "reviewed_diff_fingerprint": "01c90da94576e7eb8d8eddcfd3cce6c6b678b0f1380d1b9259037463bb8f9443",
           "spec_material_hash": "669815cbd04ed35a5e3814bb05c7e01774f7ce4cd7440733ce3ac75e905a1977"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Recorded Omnigent 0.27.0 external meta-harness qualification receipt (#2693, #2694)",
+          "reason": "Added 4-class qualification matrix and governance friction reconciliation (#2693, #2694)",
           "reviewed_code_fingerprint": "098927e35e54665b504bf8ffefac4e086995a456339226979a689a275ed31b3b",
-          "reviewed_diff_fingerprint": "dfa8308f53dcb7d0b91a0d2557179f01e5092898d4aa87842d933bdeec244909",
+          "reviewed_diff_fingerprint": "01c90da94576e7eb8d8eddcfd3cce6c6b678b0f1380d1b9259037463bb8f9443",
           "spec_material_hash": "0f8705b9bfdab494bc78da78eff3fdabe1c203495db87f48ce0eeea9f1ee1541"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documentation-only conformance qualification bundle (#2693, #2694); kernel architecture, security, and operations unchanged",
+          "reason": "Documentation-only conformance update (#2693, #2694)",
           "reviewed_code_fingerprint": "098927e35e54665b504bf8ffefac4e086995a456339226979a689a275ed31b3b",
-          "reviewed_diff_fingerprint": "dfa8308f53dcb7d0b91a0d2557179f01e5092898d4aa87842d933bdeec244909",
+          "reviewed_diff_fingerprint": "01c90da94576e7eb8d8eddcfd3cce6c6b678b0f1380d1b9259037463bb8f9443",
           "spec_material_hash": "874b7b4d6f5afcc394c589809319c269bcb72a54e7c4d1b7153d82347c237d3c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documentation-only conformance qualification bundle (#2693, #2694); kernel architecture, security, and operations unchanged",
+          "reason": "Documentation-only conformance update (#2693, #2694)",
           "reviewed_code_fingerprint": "098927e35e54665b504bf8ffefac4e086995a456339226979a689a275ed31b3b",
-          "reviewed_diff_fingerprint": "dfa8308f53dcb7d0b91a0d2557179f01e5092898d4aa87842d933bdeec244909",
+          "reviewed_diff_fingerprint": "01c90da94576e7eb8d8eddcfd3cce6c6b678b0f1380d1b9259037463bb8f9443",
           "spec_material_hash": "870174c9ab68bdbcc26477fa416ef30da581e411836e862dc9eecd29612c78de"
         }
       ],
@@ -1361,7 +1366,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798050037Z"
+      "updated_at": "1798052035Z"
     },
     "trajectory": {
       "active_boundaries": [
