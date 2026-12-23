@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "e48780d5ca0cdd1476121f69c58fa83dff0b8039",
+    "accepted_commit": "3bbb83078ffcf2527fa2edc98ecb4a1dcf539876",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1261,139 +1261,30 @@
     }
   },
   "change": {
-    "id": "change_01MAFM51SSMETG5HZWH6Z0X43Q",
-    "base_commit": "e48780d5ca0cdd1476121f69c58fa83dff0b8039",
+    "id": "change_01MAG1J7BTETDAVJK58ZCY9FG1",
+    "base_commit": "3bbb83078ffcf2527fa2edc98ecb4a1dcf539876",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:container-custody-policy-contradiction-2671": {
-      "statement": "Local-backend repositories configuring container custody without canonical db.backup authority surface WORKSPACE_CONTAINER_SNAPSHOT_DENIED upfront on init, workspace status, and validate (CONTAINER_CUSTODY_POLICY_CONTRADICTION) while preserving default-deny db_maintenance.",
-      "falsifier": "Any repo with [custody] isolation = container and denied db.backup hides the contradiction on init or workspace status, misclassifies validate as AUTOREMEDIABLE_VALIDATION_ERROR, or silently bypasses default-deny db_maintenance.",
+    "claim:live-delegation-ceiling-admission": {
+      "statement": "Authoritative kernel action admission derives DelegationCeiling from canonical decapod.db task lineage, delegation policies, and accepted repository policy, failing closed on widening, expiry, revocation, rotation, or ambiguity, while informational knowledge/recall/disclosure metadata never confers authority.",
+      "falsifier": "A delegated child task widens paths, action classes, or egress hosts beyond its parent delegation ceiling, exercises an expired/revoked/rotated delegation, or uses knowledge/recall/disclosure metadata to bypass custody, protected paths, delegation ceilings, or remote publication gates.",
       "status": "supported",
       "proof_refs": [
-        "tests/container_custody_policy_contradiction_2671.rs"
+        "tests/action_admission_2031.rs::issue_2145_knowledge_recall_disclosure_metadata_cannot_confer_authority",
+        "tests/action_admission_2031.rs::issue_2578_live_delegation_ceiling_flows_into_authoritative_kernel_admission"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-2671-authored-1",
-      "summary": "fix(workspace): expose container_snapshot_blocker on WorkspaceStatus (#2671)",
-      "input_digest": "sha256:d9c823ae1cb1a54f5bcfe1f840b78942d0ec31c48e4d81405678efa4b9bdc5c5"
-    },
-    {
-      "id": "cp-2671-authored-2",
-      "summary": "fix(validate): emit CONTAINER_CUSTODY_POLICY_CONTRADICTION when db.backup is denied (#2671)",
-      "input_digest": "sha256:6216ebe7d90dd14a0956714c6c698a45a628d00dd9fa15bca92906bd0d393121"
-    },
-    {
-      "id": "cp-2671-authored-3",
-      "summary": "fix(init): populate container_snapshot_blocker on ReconciliationReport (#2671)",
-      "input_digest": "sha256:d38b89be90c9341c2c561cefc75f1824515449c334ebc8eeab4ae67b0a6ecdbf"
-    },
-    {
-      "id": "cp-2671-authored-4",
-      "summary": "fix(cli): print container_snapshot_blocker in init reconciliation (#2671)",
-      "input_digest": "sha256:da3a5ea9fd1794c74244ee4906bac5fc911fd9b841ef132c116caabb4255a5bb"
-    },
-    {
-      "id": "cp-2671-authored-5",
-      "summary": "test(verify): initialize container_snapshot_blocker on WorkspaceStatus fixture (#2671)",
-      "input_digest": "sha256:dcb42958200eb8dbc45f8114e34388ab78efc8d5ecc82e362f59dd0e5cc43768"
-    },
-    {
-      "id": "cp-2671-authored-6",
-      "summary": "test(custody): add integration tests for #2671 policy contradiction diagnostics",
-      "input_digest": "sha256:db03b6840054662134a8cd4e8d1f8b758adea760268a4855e70f8282470cfbf3"
-    },
-    {
-      "id": "cp-2671-authored-7",
-      "summary": "docs(specs): document #2671 container custody policy contradiction detection in ARCHITECTURE.md",
-      "input_digest": "sha256:ab539a32358bb7b68a85bbf66475a1377b1b58e09d39cbc8dcaf1162859e5c05"
-    },
-    {
-      "id": "cp-2671-authored-8",
-      "summary": "docs(specs): document #2671 container_snapshot_blocker interface in INTERFACES.md",
-      "input_digest": "sha256:c39ed01a2d0d61bd071cb972f7b31bfd63530b96230322ec24799d0a52f3e9d2"
-    },
-    {
-      "id": "cp-2671-refresh-1",
-      "summary": "Refresh generated projection .decapod/managed/.manifest.json",
-      "input_digest": "sha256:fa72b90928cfd522239184ad864a1f9c9217ea1d5005d43dcc05569ccfb3675c"
-    },
-    {
-      "id": "cp-2671-refresh-2",
-      "summary": "Refresh generated projection .decapod/managed/specs/INTENT.md",
-      "input_digest": "sha256:7613ed29f623f8e7a2034cc8b1de33f44b3f4f363d910de88f18198f8f09f1f4"
-    },
-    {
-      "id": "cp-2671-refresh-3",
-      "summary": "Refresh generated projection .decapod/managed/specs/OPERATIONS.md",
-      "input_digest": "sha256:0fb8a1adf42fb039bd514e6b3c1645bbcfc81fecd4336961ac88138507114172"
-    },
-    {
-      "id": "cp-2671-refresh-4",
-      "summary": "Refresh generated projection .decapod/managed/specs/README.md",
-      "input_digest": "sha256:9c86fe4eb5bbf6b3cfd3bdeebaa77d9e62344652ef572e30d3634ccb2e09cc7a"
-    },
-    {
-      "id": "cp-2671-refresh-5",
-      "summary": "Refresh generated projection .decapod/managed/specs/SECURITY.md",
-      "input_digest": "sha256:a5b6740eec5d76db502bcce1a6e9b1a08788da71c1b334d7c199573a3ac5f95b"
-    },
-    {
-      "id": "cp-2671-refresh-6",
-      "summary": "Refresh generated projection .decapod/managed/specs/SEMANTICS.md",
-      "input_digest": "sha256:48c6d019071d743542c4dd8c6054a72c3c977724e0e8ef0a3be832bbbeedb939"
-    },
-    {
-      "id": "cp-2671-refresh-7",
-      "summary": "Refresh generated projection .decapod/managed/specs/VALIDATION.md",
-      "input_digest": "sha256:76b89dbc460e9f554283909aa5314bb1e4d3337dc155c2ddfc88b59fb17b002a"
-    },
-    {
-      "id": "cp-2671-bind-spec-reviews",
-      "summary": "Bind living-spec reviews to committed #2671 changes",
-      "input_digest": "sha256:a492a6007947b4441eddc488c9e260e3833c7a52d9861c6e35c11f4f5d230440"
-    },
-    {
-      "id": "cp-2671-record-claim",
-      "summary": "Record falsifiable governance claim for #2671",
-      "input_digest": "sha256:41f50f054e06a0f30172007237caf47915be21592a7b7d3b827c4866de77859f"
-    },
-    {
-      "id": "cp-2671-merge-master-2665",
-      "summary": "Merge origin/master (#2665) into #2671 branch and refresh living specs",
-      "input_digest": "sha256:3fbdac1431c0a19f2108a23dbcf89edab7962011900c13cf16856dd55a9b4b22"
-    },
-    {
-      "id": "cp-2671-bind-reviews-2665",
-      "summary": "Bind living-spec reviews to committed merge with origin/master (#2665)",
-      "input_digest": "sha256:3da57ef91cfbf99a1b71542f7606395c7228f22f9f3e67acabbd78245b045df1"
-    },
-    {
-      "id": "cp-2671-refresh-manifest-post-2665",
-      "summary": "Refresh .decapod/managed/.manifest.json template hashes from post-#2665 binary",
-      "input_digest": "sha256:e61d7b85331fc5dedb40657927192418add2af549ea26ec3c43f6a6a00cf11d5"
-    },
-    {
-      "id": "cp-2671-rebind-reviews-post-2665",
-      "summary": "Re-bind living-spec reviews after manifest refresh",
-      "input_digest": "sha256:ea287451e220f296764622b289d0fa6129cc3526e417105b258ec3c049b4649e"
-    },
-    {
-      "id": "cp-2671-merge-v02000",
-      "summary": "Merge origin/master (v0.200.0), reconcile reviewed_sources_digest, and refresh v0.200.0 release projections",
-      "input_digest": "sha256:6df86397dec9fc5cbb97cb0ff0e59442d220174c1d5fe7156248e771a660cc19"
-    },
-    {
-      "id": "cp-2671-bind-reviews-v02000",
-      "summary": "Bind living-spec reviews to committed v0.200.0 merge",
-      "input_digest": "sha256:971c5d4e6405508e095d67fe310b43fc40950edc905de6b70adff8115e446816"
+      "id": "cp-2578-init",
+      "summary": "chore(governance): initialize branch trajectory and claim for live delegation ceiling (#2578, #2145)",
+      "input_digest": "sha256:14a90090a5d2b2dab8d4db1dd0b3702db3cdfb4f0349e70050be02bdba8595c1"
     }
   ],
   "intents": {
-    "intent:change_01MAFM51SSMETG5HZWH6Z0X43Q": {
+    "intent:change_01MAG1J7BTETDAVJK58ZCY9FG1": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1403,117 +1294,140 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAFM51SSMETG5HZWH6Z0X43Q",
+      "id": "intent:change_01MAG1J7BTETDAVJK58ZCY9FG1",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix #2671: resolve container custody deadlock when [custody] isolation = container lacks [governance.db_maintenance] enabled = true",
-      "refined_intent": "Fix #2671: resolve container custody deadlock when [custody] isolation = container lacks [governance.db_maintenance] enabled = true",
+      "raw_intent": "Wire live delegated task grants and ceilings into action admission kernel boundary policy (#2578, #2145)",
+      "refined_intent": "Wire live delegated task grants and ceilings into action admission kernel boundary policy (#2578, #2145)",
       "status": "refined",
       "updated_sequence": 3
     }
   },
   "sections": {
     "plan": {
-      "constraints": {
-        "file_touch_budget": null,
-        "forbidden_paths": []
-      },
-      "deferred_questions": [],
-      "human_questions": [],
-      "intent": "Surface the [custody] isolation = container vs denied db.backup contradiction upfront in decapod init, decapod workspace status, and decapod validate (CONTAINER_CUSTODY_POLICY_CONTRADICTION) without weakening default-deny [governance.db_maintenance].",
-      "phases": [],
-      "proof_hooks": [],
+      "constraints": {},
+      "intent": "Wire live delegated task grants and ceilings into action admission kernel boundary policy (#2578, #2145)",
+      "proof_hooks": [
+        "decapod validate"
+      ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bound ARCHITECTURE.md review to committed v0.200.0 merge.",
-          "reviewed_code_fingerprint": "f1b6c0676dbdf597644b396aeeee72b0954445a89c1081843438fc029ffccc65",
-          "reviewed_diff_fingerprint": "b8eb261e93e6a6dd057114201baebe1567f67bb7dec8067f28cec9cfe04cb205",
-          "spec_material_hash": "0f18795b7f4641780c05300903ebeb62d8517a94bff659cffd08e98329a9ad78"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound INTERFACES.md review to committed v0.200.0 merge.",
-          "reviewed_code_fingerprint": "f1b6c0676dbdf597644b396aeeee72b0954445a89c1081843438fc029ffccc65",
-          "reviewed_diff_fingerprint": "b8eb261e93e6a6dd057114201baebe1567f67bb7dec8067f28cec9cfe04cb205",
-          "spec_material_hash": "e13d2149184854889078e73b0f0da5e313333157c75f28147317e60c03845c9c"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bound OPERATIONS.md review to committed v0.200.0 merge; remains accurate.",
-          "reviewed_code_fingerprint": "f1b6c0676dbdf597644b396aeeee72b0954445a89c1081843438fc029ffccc65",
-          "reviewed_diff_fingerprint": "b8eb261e93e6a6dd057114201baebe1567f67bb7dec8067f28cec9cfe04cb205",
-          "spec_material_hash": "93659871ceea9eaf7ca4a86939102b8de8f527257abf71e5e42052d1ef45f7d9"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bound SECURITY.md review to committed v0.200.0 merge; remains accurate.",
-          "reviewed_code_fingerprint": "f1b6c0676dbdf597644b396aeeee72b0954445a89c1081843438fc029ffccc65",
-          "reviewed_diff_fingerprint": "b8eb261e93e6a6dd057114201baebe1567f67bb7dec8067f28cec9cfe04cb205",
-          "spec_material_hash": "36f6698589fcb642bcd683e9ac4cd81ff81b8a6ba7cd5c1a41b1116245747255"
-        }
-      ],
-      "state": "APPROVED",
-      "stop_conditions": [],
-      "title": "Surface container custody policy contradiction upfront (#2671)",
+      "state": "DRAFT",
+      "title": "Wire live delegated task grants and ceilings into action admission kernel boundary policy (#2578, #2145)",
       "todo_ids": [
-        "bugs_01mafkfhvyvb0m0x"
+        "code_01mag14qhxdwe3x5"
       ],
-      "unknowns": [],
-      "unresolved_contradictions": [],
-      "updated_at": "1797975137Z"
+      "updated_at": "1797982330Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e2bbb8af14f5e84442bf6ca23f411b895f41add0f393fafb91e11bd914b61a7c",
-      "checks": [],
+      "artifact_hash": "sha256:179aa9441e0f33fb89d2ba88b854a1561c9d0b5e11c2dc5e45300988f0cefa1a",
+      "checks": [
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_action_admission_2031",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_lib_effective_grant",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAFM51SSMETG5HZWH6Z0X43Q",
+            "intent_id": "intent:change_01MAG1J7BTETDAVJK58ZCY9FG1",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAFM51SSMETG5HZWH6Z0X43Q",
+            "intent_id": "intent:change_01MAG1J7BTETDAVJK58ZCY9FG1",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MAG1J7KJPTNHQSYZKT696QCS",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MAG1J7BTETDAVJK58ZCY9FG1",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MAG1J7KJPTNHQSYZKT696QCS": {
+            "evidence_only": true,
+            "id": "branch_01MAG1J7KJPTNHQSYZKT696QCS",
+            "intent_id": "intent:change_01MAG1J7BTETDAVJK58ZCY9FG1",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/action_admission.rs",
+                  "src/decapod/core/effective_grant.rs",
+                  "tests/action_admission_2031.rs",
+                  "src/decapod/core/effective_grant.rs",
+                  "src/decapod/core/action_admission.rs",
+                  "tests/action_admission_2031.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md"
+                ],
+                "proof_refs": [
+                  "cargo_fmt_check",
+                  "cargo_test_action_admission_2031",
+                  "cargo_test_lib_effective_grant"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MAFM51SSMETG5HZWH6Z0X43Q",
-      "modified_files": [],
+      "inspected_files": [
+        "src/decapod/core/action_admission.rs",
+        "src/decapod/core/effective_grant.rs",
+        "tests/action_admission_2031.rs"
+      ],
+      "intent_id": "intent:change_01MAG1J7BTETDAVJK58ZCY9FG1",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/action_admission.rs",
+        "src/decapod/core/effective_grant.rs",
+        "tests/action_admission_2031.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAFM523G4VTRCN7RN0YBG19A",
+      "run_id": "branch_01MAG1J7KJPTNHQSYZKT696QCS",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mafkfhvyvb0m0x",
+      "task_id": "code_01mag14qhxdwe3x5",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
