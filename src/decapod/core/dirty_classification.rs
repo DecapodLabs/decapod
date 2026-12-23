@@ -207,7 +207,10 @@ pub fn classify_path(path: &str, pre_existing: &[String]) -> DirtyFileClass {
     if path == ".decapod/README.md" {
         return DirtyFileClass::DeterministicProjection;
     }
-    if path.starts_with(".decapod/data/") || path.starts_with(".decapod/workspaces/") {
+    if path.starts_with(".decapod/data/")
+        || path.starts_with(".decapod/workspaces/")
+        || is_container_store_snapshot_path(path)
+    {
         return DirtyFileClass::RuntimeEphemeral;
     }
     if path.starts_with(".decapod/") {
@@ -217,6 +220,13 @@ pub fn classify_path(path: &str, pre_existing: &[String]) -> DirtyFileClass {
         return DirtyFileClass::Unknown;
     }
     DirtyFileClass::UserAuthored
+}
+
+fn is_container_store_snapshot_path(path: &str) -> bool {
+    let Some(rest) = path.strip_prefix(".decapod/backups/container-store.") else {
+        return false;
+    };
+    !rest.is_empty() && !rest.starts_with('/')
 }
 
 fn parse_status_line(line: &str) -> Option<(String, String)> {
@@ -257,6 +267,22 @@ mod normalized_governance_tests {
         );
         assert_eq!(
             classify_path(".decapod/governance.json.extra", &[]),
+            DirtyFileClass::Unknown
+        );
+        assert_eq!(
+            classify_path(".decapod/backups/container-store.AbC123/decapod.db", &[]),
+            DirtyFileClass::RuntimeEphemeral
+        );
+        assert_eq!(
+            classify_path(".decapod/backups/container-store.AbC123/", &[]),
+            DirtyFileClass::RuntimeEphemeral
+        );
+        assert_eq!(
+            classify_path(".decapod/backups/unrelated.db", &[]),
+            DirtyFileClass::Unknown
+        );
+        assert_eq!(
+            classify_path(".decapod/backups/container-store./decapod.db", &[]),
             DirtyFileClass::Unknown
         );
     }

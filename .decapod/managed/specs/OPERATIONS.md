@@ -2,6 +2,10 @@
 
 For v0.201.0, verify the merged Cargo version and tag target before native publication. Keep the signed v0.200.0 tag intact. Record native archive digests separately from registry, Nix cache and container availability while #2675 remains open.
 
+## Running `decapod validate` & `qa verify recover` Inside Launched Container Workspaces (#2677, #2678, #2679, #2686)
+
+- Executing the launch command printed by `decapod workspace ensure --container` creates `.decapod/backups/container-store.XXXXXX/decapod.db` (automatically classified as `runtime_ephemeral` so commit-often never blocks), seeds `{store_root}/workspace-leases` inside the tmpfs mount, preserves worktree authoring custody across host-to-VM device/inode changes without manual `decapod workspace attach`, automatically scales the default outer `decapod validate` timeout floor from configured `[proof.repository_contract.executions.*] timeout_seconds` (bounded at `3600s`, overridable via `DECAPOD_VALIDATE_TIMEOUT_SECS`), and normalizes ephemeral validation epoch IDs, readiness temp dirs, lease countdowns, durations, and timestamps during `decapod qa verify recover` so identical passing runs do not falsely fail with `"validate output hash changed"`.
+
 ## Operating Live `[repo] backend = "state"` Workflows, Containers & Multi-Agent Sync (#2647, #2649, #2650, #2652, #2660)
 
 - **Fresh repo onboarding (`decapod init --backend state`)**: Initializes `.decapod/config.toml` (`[repo] backend = "state"`) and sibling bare `<parent>/<repo>.decapod` without creating `.decapod/data/decapod.db`. Ordinary `docs ingest`, `session acquire`, `rpc --op agent.init`, `rpc --op context.resolve`, `todo add/list/get/claim/comment/edit/renew/yield/release/handoff/done/archive/heartbeat/presence`, `data knowledge add/search/show/promote`, `workspace status/ensure/attach/detach`, and `validate` run directly against `<repo>.decapod` + host-local `<data_root>/witnesses.db`.
@@ -777,7 +781,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `906da6eecfb60c5a804ca5e78de92f491e440c5a314415e01b71d94d3400463c`
+- Repository signal fingerprint: `3e629956997dd0612060b4810a2435d8af931ca4a253e940a62853f13a557ab2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
