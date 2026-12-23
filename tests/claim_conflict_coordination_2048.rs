@@ -198,12 +198,19 @@ impl CoordinationFixture {
     }
 
     fn acquire_session(&self, agent: &str) -> String {
-        let pw = format!("pw-{agent}-2048-coord-secret");
+        let pw_file = self.home.join(format!("pw-{agent}.secret"));
         let out = self.run_cli(
             agent,
-            Some(&pw),
+            None,
             &self.repo,
-            &["session", "acquire", "--format", "json"],
+            &[
+                "session",
+                "acquire",
+                "--password-file",
+                pw_file.to_str().unwrap(),
+                "--format",
+                "json",
+            ],
         );
         assert!(
             out.success(),
@@ -211,7 +218,10 @@ impl CoordinationFixture {
             out.stdout,
             out.stderr
         );
-        pw
+        fs::read_to_string(&pw_file)
+            .expect("read session password file")
+            .trim()
+            .to_string()
     }
 }
 
