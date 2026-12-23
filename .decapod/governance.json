@@ -1304,6 +1304,14 @@
       "proof_refs": [
         "cargo test --lib core::readiness_profile::tests"
       ]
+    },
+    {
+      "id": "chk-merge-master-2695",
+      "summary": "Merge origin/master (#2695) and refresh specs for Step 1",
+      "input_digest": "sha256:dfec0f0090cc9b5abb635a3424e204454e75f5f982f1f8b9d53e0f54eebc35f7",
+      "proof_refs": [
+        "cargo test --lib core::readiness_profile::tests"
+      ]
     }
   ],
   "intents": {

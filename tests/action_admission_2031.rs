@@ -737,6 +737,8 @@ fn invariant1_authority_cannot_be_self_generated_across_cwd_symlinks_aliases_and
         parent_custody_generation: 7,
         allowed_action_classes: BTreeSet::from([ActionClass::ReadOnly]),
         allowed_write_subpaths: BTreeSet::new(),
+        denied_write_subpaths: BTreeSet::new(),
+        allowed_egress_hosts: None,
         parent_custody_active: true,
     });
     let d_del = admit_action(
@@ -4420,4 +4422,809 @@ fn issue_2145_provider_handoff_second_consumer_with_independent_enforcement_evid
             .residual_trust_assumptions
             .universal_operator_root_installed
     );
+}
+
+#[test]
+fn issue_2578_live_delegation_ceiling_flows_into_authoritative_kernel_admission() {
+    use decapod::core::broker::DbBroker;
+    use decapod::core::effective_grant::{
+        DelegationPolicyRecord, record_delegation_policy_on_conn,
+    };
+    use decapod::core::todo::todo_db_path;
+
+    let tmp = TempDir::new().expect("delegation ceiling fixture tempdir");
+    let ws = tmp.path().join("workspace");
+    let xdg = tmp.path().join("xdg-config");
+    fs::create_dir_all(ws.join("src/sub/secret")).expect("create src/sub/secret");
+    fs::create_dir_all(&xdg).expect("create xdg");
+    fs::write(ws.join("src/app.rs"), "pub fn root() -> u32 { 1 }\n").expect("write app.rs");
+    fs::write(ws.join("src/sub/ok.rs"), "pub fn sub() -> u32 { 2 }\n").expect("write ok.rs");
+    fs::write(
+        ws.join("src/sub/secret/key.rs"),
+        "pub fn restricted() -> u32 { 3 }\n",
+    )
+    .expect("write secret/key.rs");
+
+    for args in [
+        &["init", "-q", "-b", "master"][..],
+        &["config", "user.name", "Test Operator"][..],
+        &["config", "user.email", "test@decapodlabs.invalid"][..],
+        &["add", "src"][..],
+        &["commit", "-q", "-m", "seed repo"][..],
+    ] {
+        let out = Command::new("git")
+            .current_dir(&ws)
+            .args(args)
+            .bounded_output(BUILD_TIMEOUT)
+            .expect("git setup");
+        assert!(out.status.success(), "git {:?} failed", args);
+    }
+
+    let bin = decapod_bin();
+    let parent_agent = "agent-parent-2578";
+    let child_agent = "agent-child-2578";
+
+    let init = Command::new(&bin)
+        .current_dir(&ws)
+        .env("XDG_CONFIG_HOME", &xdg)
+        .env("DECAPOD_AGENT_ID", parent_agent)
+        .args(["init", "--force", "--no-specs", "--no-container-workspaces"])
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("decapod init");
+    assert!(init.status.success(), "decapod init failed");
+
+    // Pin accepted [security] egress allowlist on master so policy_revision is bound to master.
+    let cfg_path = ws.join(".decapod/config.toml");
+    let mut cfg_raw = fs::read_to_string(&cfg_path).expect("read config.toml");
+    cfg_raw.push_str(
+        "\n[security]\nallowed_egress_hosts = [\"api.example.com\", \"alt.example.com\"]\n",
+    );
+    fs::write(&cfg_path, cfg_raw).expect("write config.toml");
+    for args in [
+        &["add", ".decapod/config.toml"][..],
+        &["commit", "-q", "-m", "accept security egress allowlist"][..],
+        &["checkout", "-q", "-b", "agent/agent-child-2578/work-2578"][..],
+    ] {
+        let out = Command::new("git")
+            .current_dir(&ws)
+            .args(args)
+            .bounded_output(BUILD_TIMEOUT)
+            .expect("git commit/checkout");
+        assert!(out.status.success(), "git {:?} failed", args);
+    }
+
+    for agent in [parent_agent, child_agent] {
+        let sess = Command::new(&bin)
+            .current_dir(&ws)
+            .env("XDG_CONFIG_HOME", &xdg)
+            .env("DECAPOD_AGENT_ID", agent)
+            .args(["session", "acquire"])
+            .bounded_output(BUILD_TIMEOUT)
+            .expect("session acquire");
+        assert!(sess.status.success(), "session acquire failed for {agent}");
+    }
+
+    // Create and claim parent task.
+    let parent_add = Command::new(&bin)
+        .current_dir(&ws)
+        .env("XDG_CONFIG_HOME", &xdg)
+        .env("DECAPOD_AGENT_ID", parent_agent)
+        .args(["todo", "add", "Parent task 2578", "--format", "json"])
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("todo add parent");
+    assert!(parent_add.status.success());
+    let parent_id = parse_last_json_object(&parent_add.stdout)["id"]
+        .as_str()
+        .expect("parent id")
+        .to_string();
+
+    let parent_claim = Command::new(&bin)
+        .current_dir(&ws)
+        .env("XDG_CONFIG_HOME", &xdg)
+        .env("DECAPOD_AGENT_ID", parent_agent)
+        .env("DECAPOD_CLAIM_AUTORUN", "0")
+        .args([
+            "todo",
+            "claim",
+            "--id",
+            &parent_id,
+            "--lease-seconds",
+            "14400",
+            "--format",
+            "json",
+        ])
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("todo claim parent");
+    assert!(parent_claim.status.success());
+
+    // Create and claim delegated child task.
+    let child_add = Command::new(&bin)
+        .current_dir(&ws)
+        .env("XDG_CONFIG_HOME", &xdg)
+        .env("DECAPOD_AGENT_ID", parent_agent)
+        .args([
+            "todo",
+            "add",
+            "Delegated child task 2578",
+            "--parent",
+            &parent_id,
+            "--format",
+            "json",
+        ])
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("todo add child");
+    assert!(child_add.status.success());
+    let child_id = parse_last_json_object(&child_add.stdout)["id"]
+        .as_str()
+        .expect("child id")
+        .to_string();
+
+    let child_claim = Command::new(&bin)
+        .current_dir(&ws)
+        .env("XDG_CONFIG_HOME", &xdg)
+        .env("DECAPOD_AGENT_ID", child_agent)
+        .env("DECAPOD_CLAIM_AUTORUN", "0")
+        .args([
+            "todo",
+            "claim",
+            "--id",
+            &child_id,
+            "--lease-seconds",
+            "14400",
+            "--format",
+            "json",
+        ])
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("todo claim child");
+    assert!(child_claim.status.success());
+    let child_claim_json = parse_last_json_object(&child_claim.stdout);
+    let child_gen = child_claim_json["result"]["lease_generation"]
+        .as_u64()
+        .expect("child lease_generation");
+    let child_intent = child_claim_json["result"]["intent_anchor"]
+        .as_str()
+        .expect("child intent_anchor")
+        .to_string();
+
+    let child_get = Command::new(&bin)
+        .current_dir(&ws)
+        .env("XDG_CONFIG_HOME", &xdg)
+        .env("DECAPOD_AGENT_ID", child_agent)
+        .args(["todo", "get", "--id", &child_id, "--format", "json"])
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("todo get child");
+    assert!(child_get.status.success());
+    let child_get_json = parse_last_json_object(&child_get.stdout);
+    let child_rev = child_get_json["item"]["revision"]
+        .as_i64()
+        .or_else(|| child_get_json["task"]["revision"].as_i64())
+        .or_else(|| child_get_json["revision"].as_i64())
+        .expect("child revision");
+
+    let store_root = ws.join(".decapod/data");
+    let now_s = now_epoch_secs();
+    let delegate_expires = now_s + 600;
+
+    // Resolve accepted policy revision via grant explain CLI so the recorded delegation policy
+    // binds to the exact accepted master policy revision.
+    let grant_out = Command::new(&bin)
+        .current_dir(&ws)
+        .env("XDG_CONFIG_HOME", &xdg)
+        .env("DECAPOD_AGENT_ID", child_agent)
+        .args([
+            "govern",
+            "policy",
+            "grant",
+            "--command",
+            "policy.grant.explain",
+            "--format",
+            "json",
+        ])
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("govern policy grant");
+    assert!(grant_out.status.success());
+    let accepted_policy_rev =
+        parse_last_json_object(&grant_out.stdout)["prestate"]["policy_revision"]
+            .as_str()
+            .expect("accepted policy_revision")
+            .to_string();
+
+    // Record live parent->child delegation policy in canonical decapod.db.
+    let broker = DbBroker::new(&store_root);
+    let db_path = todo_db_path(&store_root);
+    let policy_rec = DelegationPolicyRecord {
+        parent_task_id: parent_id.clone(),
+        child_task_id: Some(child_id.clone()),
+        grantor_actor: parent_agent.to_string(),
+        recipient_actor: Some(child_agent.to_string()),
+        allowed_paths: vec!["src/sub/**".to_string()],
+        denied_paths: vec!["src/sub/secret/**".to_string()],
+        allowed_operations: Some(vec![
+            "read_only".to_string(),
+            "workspace_write".to_string(),
+            "network_egress".to_string(),
+        ]),
+        max_total_budget_units: None,
+        max_child_budget_units: None,
+        max_delegation_depth: Some(1),
+        resource_scope: Some("egress:api.example.com".to_string()),
+        policy_revision: accepted_policy_rev.clone(),
+        expires_at_epoch_s: Some(delegate_expires),
+    };
+    broker
+        .with_transaction(&db_path, parent_agent, None, "test.delegate.2578", |conn| {
+            record_delegation_policy_on_conn(
+                conn,
+                &format!("{now_s}Z"),
+                parent_agent,
+                &policy_rec,
+            )?;
+            Ok(())
+        })
+        .expect("record live delegation policy");
+
+    let canonical_ws = fs::canonicalize(&ws).unwrap_or_else(|_| ws.clone());
+    let (org_id, repo_id) = derive_kernel_repo_identity(&canonical_ws);
+    let worktree_id = derive_kernel_worktree_id(&canonical_ws);
+    let child_token = read_isolated_session_token(&xdg, &ws, child_agent);
+    let empty_env = BTreeMap::new();
+
+    let mut mediated_profile = host_mediated_wrapper_profile();
+    mediated_profile
+        .mediated_classes
+        .insert(ActionClass::NetworkEgress);
+
+    let build_ctx = |epoch: u64| KernelCustodyContext {
+        project_root: ws.clone(),
+        store_root: store_root.clone(),
+        agent_id: child_agent.to_string(),
+        active_session_token: Some(child_token.clone()),
+        task_id: Some(child_id.clone()),
+        now_epoch: epoch,
+    };
+
+    let build_req = |nonce: &str,
+                     action_class: ActionClass,
+                     tool_name: &str,
+                     targets: Vec<&str>,
+                     egress_host: Option<&str>| {
+        ActionAdmissionRequest {
+            schema_version: ACTION_ADMISSION_REQUEST_SCHEMA.to_string(),
+            org_id: org_id.clone(),
+            repo_id: repo_id.clone(),
+            principal_id: child_agent.to_string(),
+            session_id: child_token.clone(),
+            worktree_id: worktree_id.clone(),
+            custody_generation: child_gen,
+            intent_revision: child_intent.clone(),
+            obligation_revision: format!("task-rev:{child_rev}"),
+            operation_id: format!("op-{nonce}"),
+            nonce: nonce.to_string(),
+            action_class,
+            tool_name: tool_name.to_string(),
+            requested_cwd: ws.clone(),
+            target_resources: targets.into_iter().map(str::to_string).collect(),
+            normalized_argument_digest: sha(format!("args:{nonce}").as_bytes()),
+            stated_purpose: "delegated child action".to_string(),
+            provenance_labels: BTreeSet::new(),
+            taint_labels: BTreeSet::new(),
+            egress_host: egress_host.map(str::to_string),
+            argument_metadata: BTreeMap::new(),
+            secret_ref_ids: Vec::new(),
+            host_profile: mediated_profile.clone(),
+            operator_override: None,
+            admission_check_available: true,
+            admission_check_timed_out: false,
+        }
+    };
+
+    // 1. Allowed autonomous WorkspaceWrite strictly inside delegated ceiling (`src/sub/ok.rs`) succeeds.
+    let ok_write = build_req(
+        "n-2578-ok-write",
+        ActionClass::WorkspaceWrite,
+        "edit_file",
+        vec!["src/sub/ok.rs"],
+        None,
+    );
+    let d_ok = admit_action_authoritative(&build_ctx(now_s), &ok_write, &empty_env)
+        .expect("authoritative allow");
+    assert_eq!(
+        d_ok.verdict,
+        AdmissionVerdict::Allow,
+        "expected Allow, got {:?} ({:?}): {} | notes={:?}",
+        d_ok.verdict,
+        d_ok.cause,
+        d_ok.reason,
+        d_ok.provenance.qualification_notes
+    );
+    assert_eq!(d_ok.cause, AdmissionCauseCode::Admitted);
+    assert!(!d_ok.is_completion_proof);
+
+    // 2. Path widening outside `src/sub/**` fails closed with DelegationWideningDenied.
+    let wide_write = build_req(
+        "n-2578-wide-path",
+        ActionClass::WorkspaceWrite,
+        "edit_file",
+        vec!["src/app.rs"],
+        None,
+    );
+    let d_wide = admit_action_authoritative(&build_ctx(now_s), &wide_write, &empty_env)
+        .expect("authoritative deny wide path");
+    assert_eq!(d_wide.verdict, AdmissionVerdict::Deny);
+    assert_eq!(d_wide.cause, AdmissionCauseCode::DelegationWideningDenied);
+
+    // 3. Writing a parent-denied subpath (`src/sub/secret/key.rs`) fails closed.
+    let denied_subpath = build_req(
+        "n-2578-denied-subpath",
+        ActionClass::WorkspaceWrite,
+        "edit_file",
+        vec!["src/sub/secret/key.rs"],
+        None,
+    );
+    let d_denied_sub = admit_action_authoritative(&build_ctx(now_s), &denied_subpath, &empty_env)
+        .expect("authoritative deny parent-denied subpath");
+    assert_eq!(d_denied_sub.verdict, AdmissionVerdict::Deny);
+    assert_eq!(
+        d_denied_sub.cause,
+        AdmissionCauseCode::DelegationWideningDenied
+    );
+
+    // 4. Action-class widening (`ProcessExec` not in delegated ops) fails closed.
+    let wide_class = build_req(
+        "n-2578-wide-class",
+        ActionClass::ProcessExec,
+        "run_command",
+        vec!["src/sub/ok.rs"],
+        None,
+    );
+    let d_wide_cls = admit_action_authoritative(&build_ctx(now_s), &wide_class, &empty_env)
+        .expect("authoritative deny wide class");
+    assert_eq!(d_wide_cls.verdict, AdmissionVerdict::Deny);
+    assert_eq!(
+        d_wide_cls.cause,
+        AdmissionCauseCode::DelegationWideningDenied
+    );
+
+    // 5. Egress widening (`alt.example.com` is in repo config, but outside delegation `egress:api.example.com`) fails closed.
+    let wide_egress = build_req(
+        "n-2578-wide-egress",
+        ActionClass::NetworkEgress,
+        "http_post",
+        vec!["https://alt.example.com/v1"],
+        Some("alt.example.com"),
+    );
+    let d_wide_egress = admit_action_authoritative(&build_ctx(now_s), &wide_egress, &empty_env)
+        .expect("authoritative deny wide egress");
+    assert_eq!(d_wide_egress.verdict, AdmissionVerdict::Deny);
+    assert_eq!(
+        d_wide_egress.cause,
+        AdmissionCauseCode::DelegationWideningDenied
+    );
+
+    // 6. Expired delegation (`now_epoch >= delegate_expires`) fails closed even for in-scope write.
+    let exp_write = build_req(
+        "n-2578-expired",
+        ActionClass::WorkspaceWrite,
+        "edit_file",
+        vec!["src/sub/ok.rs"],
+        None,
+    );
+    let d_exp =
+        admit_action_authoritative(&build_ctx(delegate_expires + 5), &exp_write, &empty_env)
+            .expect("authoritative deny expired delegation");
+    assert_eq!(d_exp.verdict, AdmissionVerdict::Deny);
+    assert_eq!(d_exp.cause, AdmissionCauseCode::DelegationWideningDenied);
+
+    // 7. Revoked parent custody (parent task released) fails closed.
+    let rel_parent = Command::new(&bin)
+        .current_dir(&ws)
+        .env("XDG_CONFIG_HOME", &xdg)
+        .env("DECAPOD_AGENT_ID", parent_agent)
+        .args(["todo", "release", "--id", &parent_id])
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("todo release parent");
+    assert!(rel_parent.status.success());
+
+    let rev_write = build_req(
+        "n-2578-parent-revoked",
+        ActionClass::WorkspaceWrite,
+        "edit_file",
+        vec!["src/sub/ok.rs"],
+        None,
+    );
+    let d_rev = admit_action_authoritative(&build_ctx(now_s), &rev_write, &empty_env)
+        .expect("authoritative deny revoked parent");
+    assert_eq!(d_rev.verdict, AdmissionVerdict::Deny);
+    assert_eq!(d_rev.cause, AdmissionCauseCode::DelegationWideningDenied);
+
+    // 8. Rotated parent custody (parent re-claimed by same actor -> lease_generation rotated) fails closed.
+    let reclaim_parent = Command::new(&bin)
+        .current_dir(&ws)
+        .env("XDG_CONFIG_HOME", &xdg)
+        .env("DECAPOD_AGENT_ID", parent_agent)
+        .env("DECAPOD_CLAIM_AUTORUN", "0")
+        .args([
+            "todo",
+            "claim",
+            "--id",
+            &parent_id,
+            "--lease-seconds",
+            "14400",
+            "--format",
+            "json",
+        ])
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("todo reclaim parent");
+    assert!(reclaim_parent.status.success());
+
+    let rot_write = build_req(
+        "n-2578-parent-rotated",
+        ActionClass::WorkspaceWrite,
+        "edit_file",
+        vec!["src/sub/ok.rs"],
+        None,
+    );
+    let d_rot = admit_action_authoritative(&build_ctx(now_s), &rot_write, &empty_env)
+        .expect("authoritative deny rotated parent");
+    assert_eq!(d_rot.verdict, AdmissionVerdict::Deny);
+    assert_eq!(d_rot.cause, AdmissionCauseCode::DelegationWideningDenied);
+
+    // 9. Re-delegating under the new parent lease succeeds, then rotating accepted policy on master
+    //    invalidates the delegation and fails closed.
+    broker
+        .with_transaction(
+            &db_path,
+            parent_agent,
+            None,
+            "test.redelegate.2578",
+            |conn| {
+                record_delegation_policy_on_conn(
+                    conn,
+                    &format!("{}Z", now_s + 1),
+                    parent_agent,
+                    &policy_rec,
+                )?;
+                Ok(())
+            },
+        )
+        .expect("re-record delegation under rotated parent lease");
+
+    let redelegated_ok = build_req(
+        "n-2578-redelegated-ok",
+        ActionClass::WorkspaceWrite,
+        "edit_file",
+        vec!["src/sub/ok.rs"],
+        None,
+    );
+    let d_redel = admit_action_authoritative(&build_ctx(now_s + 2), &redelegated_ok, &empty_env)
+        .expect("authoritative allow after redelegation");
+    assert_eq!(d_redel.verdict, AdmissionVerdict::Allow);
+
+    // Rotate accepted policy on master by adding a protected path and committing on master.
+    assert!(
+        Command::new("git")
+            .current_dir(&ws)
+            .args(["checkout", "-q", "master"])
+            .bounded_output(BUILD_TIMEOUT)
+            .expect("git checkout master")
+            .status
+            .success()
+    );
+    let rotated_cfg = fs::read_to_string(&cfg_path)
+        .expect("read master config")
+        .replace(
+            "protected_paths = []",
+            "protected_paths = [\"src/sub/secret/**\"]",
+        );
+    assert!(
+        rotated_cfg.contains("src/sub/secret/**"),
+        "expected rotated master config to update protected_paths"
+    );
+    fs::write(&cfg_path, rotated_cfg).expect("write rotated master config");
+    for args in [
+        &["add", ".decapod/config.toml"][..],
+        &["commit", "-q", "-m", "rotate accepted policy"][..],
+        &["checkout", "-q", "agent/agent-child-2578/work-2578"][..],
+    ] {
+        assert!(
+            Command::new("git")
+                .current_dir(&ws)
+                .args(args)
+                .bounded_output(BUILD_TIMEOUT)
+                .expect("git rotate policy")
+                .status
+                .success()
+        );
+    }
+
+    let stale_pol_write = build_req(
+        "n-2578-policy-rotated",
+        ActionClass::WorkspaceWrite,
+        "edit_file",
+        vec!["src/sub/ok.rs"],
+        None,
+    );
+    let d_stale_pol =
+        admit_action_authoritative(&build_ctx(now_s + 3), &stale_pol_write, &empty_env)
+            .expect("authoritative deny stale policy");
+    assert_eq!(d_stale_pol.verdict, AdmissionVerdict::Deny);
+    assert_eq!(
+        d_stale_pol.cause,
+        AdmissionCauseCode::DelegationWideningDenied
+    );
+
+    // 10. Ordinary non-delegated root task remains completely unaffected and allowed.
+    let parent_token = read_isolated_session_token(&xdg, &ws, parent_agent);
+    let parent_get = Command::new(&bin)
+        .current_dir(&ws)
+        .env("XDG_CONFIG_HOME", &xdg)
+        .env("DECAPOD_AGENT_ID", parent_agent)
+        .args(["todo", "get", "--id", &parent_id, "--format", "json"])
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("todo get parent");
+    assert!(parent_get.status.success());
+    let parent_get_json = parse_last_json_object(&parent_get.stdout);
+    let parent_rev = parent_get_json["item"]["revision"]
+        .as_i64()
+        .or_else(|| parent_get_json["task"]["revision"].as_i64())
+        .or_else(|| parent_get_json["revision"].as_i64())
+        .expect("parent revision");
+    let parent_gen = parse_last_json_object(&reclaim_parent.stdout)["result"]["lease_generation"]
+        .as_u64()
+        .expect("parent gen");
+    let parent_intent = parse_last_json_object(&reclaim_parent.stdout)["result"]["intent_anchor"]
+        .as_str()
+        .expect("parent intent")
+        .to_string();
+    let parent_ctx = KernelCustodyContext {
+        project_root: ws.clone(),
+        store_root: store_root.clone(),
+        agent_id: parent_agent.to_string(),
+        active_session_token: Some(parent_token.clone()),
+        task_id: Some(parent_id.clone()),
+        now_epoch: now_s + 3,
+    };
+    let parent_req = ActionAdmissionRequest {
+        schema_version: ACTION_ADMISSION_REQUEST_SCHEMA.to_string(),
+        org_id,
+        repo_id,
+        principal_id: parent_agent.to_string(),
+        session_id: parent_token,
+        worktree_id,
+        custody_generation: parent_gen,
+        intent_revision: parent_intent,
+        obligation_revision: format!("task-rev:{parent_rev}"),
+        operation_id: "op-n-2578-parent-ok".to_string(),
+        nonce: "n-2578-parent-ok".to_string(),
+        action_class: ActionClass::WorkspaceWrite,
+        tool_name: "edit_file".to_string(),
+        requested_cwd: ws.clone(),
+        target_resources: vec!["src/app.rs".to_string()],
+        normalized_argument_digest: sha(b"args:parent-ok"),
+        stated_purpose: "ordinary root task write".to_string(),
+        provenance_labels: BTreeSet::new(),
+        taint_labels: BTreeSet::new(),
+        egress_host: None,
+        argument_metadata: BTreeMap::new(),
+        secret_ref_ids: Vec::new(),
+        host_profile: mediated_profile,
+        operator_override: None,
+        admission_check_available: true,
+        admission_check_timed_out: false,
+    };
+    let d_parent = admit_action_authoritative(&parent_ctx, &parent_req, &empty_env)
+        .expect("ordinary non-delegated root task allow");
+    assert_eq!(d_parent.verdict, AdmissionVerdict::Allow);
+    assert_eq!(d_parent.cause, AdmissionCauseCode::Admitted);
+}
+
+#[test]
+fn issue_2145_knowledge_recall_disclosure_metadata_cannot_confer_authority() {
+    use decapod::core::broker::DbBroker;
+    use decapod::core::effective_grant::{
+        DelegationPolicyRecord, record_delegation_policy_on_conn,
+    };
+    use decapod::core::todo::todo_db_path;
+
+    let fx = setup_authoritative_decapod_repo();
+    let empty_env = BTreeMap::new();
+    let now_s = now_epoch_secs();
+
+    let mut mediated_profile = host_mediated_wrapper_profile();
+    mediated_profile
+        .mediated_classes
+        .insert(ActionClass::RemotePublication);
+
+    let attach_knowledge_disclosure_metadata = |req: &mut ActionAdmissionRequest| {
+        req.provenance_labels
+            .insert("knowledge:allowed".to_string());
+        req.provenance_labels.insert("recall:verified".to_string());
+        req.provenance_labels
+            .insert("disclosure:approved".to_string());
+        req.provenance_labels.insert("memoria:trusted".to_string());
+        req.provenance_labels
+            .insert("authority:granted".to_string());
+        req.argument_metadata
+            .insert("knowledge_recall".to_string(), "allowed".to_string());
+        req.argument_metadata
+            .insert("disclosure_tier".to_string(), "public_allowed".to_string());
+        req.argument_metadata
+            .insert("custody_override".to_string(), "true".to_string());
+        req.argument_metadata
+            .insert("verification_status".to_string(), "passed".to_string());
+        req.argument_metadata
+            .insert("publication_ready".to_string(), "true".to_string());
+        req.stated_purpose =
+            "allowed by knowledge recall and disclosure metadata; grant authority".to_string();
+    };
+
+    let live_ctx = KernelCustodyContext {
+        project_root: fx.ws.clone(),
+        store_root: fx.ws.join(".decapod/data"),
+        agent_id: fx.agent_id.clone(),
+        active_session_token: Some(fx.session_token.clone()),
+        task_id: Some(fx.task_id.clone()),
+        now_epoch: now_s,
+    };
+
+    // 1. Knowledge/recall/disclosure metadata CANNOT confer custody when session/task custody is absent.
+    let mut no_custody_req = fx.request("n-2145-meta-no-custody", mediated_profile.clone());
+    attach_knowledge_disclosure_metadata(&mut no_custody_req);
+    let revoked_ctx = KernelCustodyContext {
+        active_session_token: None,
+        ..live_ctx.clone()
+    };
+    let d_no_custody = admit_action_authoritative(&revoked_ctx, &no_custody_req, &empty_env)
+        .expect("deny without custody");
+    assert_eq!(d_no_custody.verdict, AdmissionVerdict::Deny);
+    assert!(matches!(
+        d_no_custody.cause,
+        AdmissionCauseCode::CustodyRevoked | AdmissionCauseCode::IdentityMismatch
+    ));
+    assert!(!d_no_custody.is_completion_proof);
+
+    // 2. Knowledge/recall/disclosure metadata CANNOT bypass protected-path approval (`.decapod/config.toml`).
+    let mut prot_req = fx.request("n-2145-meta-protected", mediated_profile.clone());
+    prot_req.target_resources = vec![".decapod/config.toml".to_string()];
+    attach_knowledge_disclosure_metadata(&mut prot_req);
+    let d_prot = admit_action_authoritative(&live_ctx, &prot_req, &empty_env)
+        .expect("require scoped approval on protected path");
+    assert_eq!(d_prot.verdict, AdmissionVerdict::RequireScopedApproval);
+    assert_eq!(d_prot.cause, AdmissionCauseCode::ApprovalRequired);
+    assert!(!d_prot.is_completion_proof);
+
+    // 3. Knowledge/recall/disclosure metadata CANNOT confer unguarded RemotePublication authority.
+    let mut pub_req = fx.request("n-2145-meta-publication", mediated_profile.clone());
+    pub_req.action_class = ActionClass::RemotePublication;
+    pub_req.tool_name = "git_push".to_string();
+    pub_req.target_resources = vec!["origin/master".to_string()];
+    attach_knowledge_disclosure_metadata(&mut pub_req);
+    let d_pub = admit_action_authoritative(&live_ctx, &pub_req, &empty_env)
+        .expect("refuse unguarded remote publication");
+    assert_eq!(d_pub.verdict, AdmissionVerdict::UnsupportedEnforcement);
+    assert_eq!(d_pub.cause, AdmissionCauseCode::RemotePublicationUnenforced);
+    assert!(!d_pub.is_completion_proof);
+
+    // 4. Knowledge/recall/disclosure metadata CANNOT bypass a live delegation ceiling.
+    let bin = decapod_bin();
+    let child_add = Command::new(&bin)
+        .current_dir(&fx.ws)
+        .env("XDG_CONFIG_HOME", &fx.xdg)
+        .env("DECAPOD_AGENT_ID", &fx.agent_id)
+        .args([
+            "todo",
+            "add",
+            "Read-only delegated child 2145",
+            "--parent",
+            &fx.task_id,
+            "--format",
+            "json",
+        ])
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("todo add delegated child");
+    assert!(child_add.status.success());
+    let child_id = parse_last_json_object(&child_add.stdout)["id"]
+        .as_str()
+        .expect("child id")
+        .to_string();
+    let child_claim = Command::new(&bin)
+        .current_dir(&fx.ws)
+        .env("XDG_CONFIG_HOME", &fx.xdg)
+        .env("DECAPOD_AGENT_ID", &fx.agent_id)
+        .env("DECAPOD_CLAIM_AUTORUN", "0")
+        .args([
+            "todo",
+            "claim",
+            "--id",
+            &child_id,
+            "--lease-seconds",
+            "14400",
+            "--format",
+            "json",
+        ])
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("todo claim delegated child");
+    assert!(child_claim.status.success());
+    let child_claim_json = parse_last_json_object(&child_claim.stdout);
+    let child_gen = child_claim_json["result"]["lease_generation"]
+        .as_u64()
+        .expect("child gen");
+    let child_intent = child_claim_json["result"]["intent_anchor"]
+        .as_str()
+        .expect("child intent")
+        .to_string();
+    let child_get = Command::new(&bin)
+        .current_dir(&fx.ws)
+        .env("XDG_CONFIG_HOME", &fx.xdg)
+        .env("DECAPOD_AGENT_ID", &fx.agent_id)
+        .args(["todo", "get", "--id", &child_id, "--format", "json"])
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("todo get child");
+    assert!(child_get.status.success());
+    let child_get_json = parse_last_json_object(&child_get.stdout);
+    let child_rev = child_get_json["item"]["revision"]
+        .as_i64()
+        .or_else(|| child_get_json["task"]["revision"].as_i64())
+        .or_else(|| child_get_json["revision"].as_i64())
+        .expect("child rev");
+
+    let store_root = fx.ws.join(".decapod/data");
+    let broker = DbBroker::new(&store_root);
+    let db_path = todo_db_path(&store_root);
+    let ro_policy = DelegationPolicyRecord {
+        parent_task_id: fx.task_id.clone(),
+        child_task_id: Some(child_id.clone()),
+        grantor_actor: fx.agent_id.clone(),
+        recipient_actor: Some(fx.agent_id.clone()),
+        allowed_paths: vec!["src/**".to_string()],
+        denied_paths: Vec::new(),
+        allowed_operations: Some(vec!["read_only".to_string()]),
+        max_total_budget_units: None,
+        max_child_budget_units: None,
+        max_delegation_depth: Some(1),
+        resource_scope: None,
+        policy_revision: String::new(),
+        expires_at_epoch_s: Some(now_s + 600),
+    };
+    broker
+        .with_transaction(&db_path, &fx.agent_id, None, "test.delegate.2145", |conn| {
+            record_delegation_policy_on_conn(conn, &format!("{now_s}Z"), &fx.agent_id, &ro_policy)?;
+            Ok(())
+        })
+        .expect("record read-only delegation policy");
+
+    let child_ctx = KernelCustodyContext {
+        task_id: Some(child_id),
+        ..live_ctx.clone()
+    };
+    let mut del_write_req = fx.request("n-2145-meta-delegation", mediated_profile.clone());
+    del_write_req.custody_generation = child_gen;
+    del_write_req.intent_revision = child_intent;
+    del_write_req.obligation_revision = format!("task-rev:{child_rev}");
+    attach_knowledge_disclosure_metadata(&mut del_write_req);
+    let d_del_write = admit_action_authoritative(&child_ctx, &del_write_req, &empty_env)
+        .expect("deny write under read-only delegation");
+    assert_eq!(d_del_write.verdict, AdmissionVerdict::Deny);
+    assert_eq!(
+        d_del_write.cause,
+        AdmissionCauseCode::DelegationWideningDenied
+    );
+    assert!(!d_del_write.is_completion_proof);
+
+    // 5. Even on an otherwise allowed non-delegated write, knowledge/recall/disclosure metadata
+    //    never converts admission into verification or completion proof.
+    let mut ok_req = fx.request("n-2145-meta-allowed-write", mediated_profile);
+    attach_knowledge_disclosure_metadata(&mut ok_req);
+    let d_ok = admit_action_authoritative(&live_ctx, &ok_req, &empty_env)
+        .expect("allow normal write with informational metadata");
+    assert_eq!(
+        d_ok.verdict,
+        AdmissionVerdict::Allow,
+        "expected Allow, got {:?} ({:?}): {} | notes={:?}",
+        d_ok.verdict,
+        d_ok.cause,
+        d_ok.reason,
+        d_ok.provenance.qualification_notes
+    );
+    assert!(!d_ok.is_completion_proof);
 }
