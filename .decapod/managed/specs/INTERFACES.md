@@ -1,3 +1,8 @@
+## Release-to-Docs Step-1 Admission & Docs Manifest Contract (`src/decapod/core/readiness_profile.rs`, `docs/docs.json`)
+
+- **Admitted next-hop digest (`readiness_profile::DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST`)**: Exposes `sha256:a07fb206e0addf823069f4b7c4cf339962e1ef635cb0bb4c0bd08dfc6de1fe3b` in `reviewed_next_hop_workflow_digests()` and `validate_release_workflow_pair()` paired with `RELEASE_IMAGES_WORKFLOW_DIGEST` / `NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST`, bound by `tests/fixtures/release_announce_docs_dispatch.patch` and verified by `docs_dispatch_release_workflow_next_hop_digest_matches_reviewed_patch`. Step-2 activation of `.github/workflows/release.yml` remains pending `v0.201.0`.
+- **Docs manifest (`docs/docs.json`)**: Updates `"badge"` to `"v0.200.0"` aligned 1:1 with `docs/book/src/SUMMARY.md`.
+
 ## Local container validation without database backup (#2592, #2641)
 
 The optional --candidate argument to decapod auto container run requires --local-only, --branch and --task-id. Supply the full object ID. A denied snapshot reports pending JSON and a failing exit with the retained branch. Initialization surfaces the same blocker for local container workspaces.
@@ -3728,7 +3733,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `080e52557b12cb1eba37ae8ff8ba0092294929a5db1d87701a6508d321e9d1ab`
+- Repository signal fingerprint: `381088dfc65a8a12ff047096a5ca7841b9600a698757aa5cdd678cb2875a775a`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (381 files), `tests/` (374 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

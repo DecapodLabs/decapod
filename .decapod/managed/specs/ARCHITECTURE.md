@@ -1,3 +1,9 @@
+## Post-Release Docs Site Dispatch Step-1 Admission Architecture (`src/decapod/core/readiness_profile.rs`)
+
+- **Two-step finite controller transition**: Because `decapod.pr-readiness.v1` enforces compiled SHA-256 digests for `.github/workflows/release.yml` paired with `.github/workflows/release-images.yml`, Step 1 keeps `.github/workflows/release.yml` and `.decapod/config.toml` unchanged on `v0.200.0` and registers `DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST` (`sha256:a07fb206e0addf823069f4b7c4cf339962e1ef635cb0bb4c0bd08dfc6de1fe3b`) in `reviewed_next_hop_workflow_digests()` and `SourceInventory::validate_release_workflow_pair()`.
+- **Cryptographically pinned Step-2 patch fixture (`tests/fixtures/release_announce_docs_dispatch.patch`, `src/decapod/core/readiness_profile/tests.rs`)**: Stores the exact `.github/workflows/release.yml` patch adding `environment: release`, `actions/create-github-app-token@v2` (`owner: DecapodLabs`, `repositories: decapodlabs.github.io`), and `gh api POST /repos/DecapodLabs/decapodlabs.github.io/dispatches` (`event_type=docs-updated`, `client_payload[product]=decapod`, `client_payload[tag]=${RELEASE_TAG}`) inside `announce` under `needs.release-owner.outputs.native-owner == 'true'`. `docs_dispatch_release_workflow_next_hop_digest_matches_reviewed_patch` verifies the fixture applies cleanly and matches `DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST` byte-for-byte.
+- **Docs manifest (`docs/docs.json`)**: Advances the static fallback badge from `v0.197` to `v0.200.0` (matching `docs/book/src/SUMMARY.md`) without coupling `docs/docs.json` to `Cargo.toml` during version-only `release-plz` PRs.
+
 ## Local container validation without database backup (#2592, #2641)
 
 The local runner prepares a fresh clone from the accepted base. With an explicit candidate it fetches the task branch from the host and fast-forwards only after checking its tip and ancestry. A temporary read-only Git directory supplies the canonical policy resolver with the accepted commit, root tree, policy tree and configuration blob.
@@ -2957,7 +2963,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `080e52557b12cb1eba37ae8ff8ba0092294929a5db1d87701a6508d321e9d1ab`
+- Repository signal fingerprint: `381088dfc65a8a12ff047096a5ca7841b9600a698757aa5cdd678cb2875a775a`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (381 files), `tests/` (374 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
