@@ -100,25 +100,13 @@ impl Default for PeerPublicationRights {
 }
 
 /// Machine-checked non-authority invariants bound to every scoped peer request.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PeerProposalNonAuthorityInvariants {
     pub creates_custody: bool,
     pub rewrites_intent: bool,
     pub grants_authority: bool,
     pub satisfies_check: bool,
     pub widens_scope: bool,
-}
-
-impl Default for PeerProposalNonAuthorityInvariants {
-    fn default() -> Self {
-        Self {
-            creates_custody: false,
-            rewrites_intent: false,
-            grants_authority: false,
-            satisfies_check: false,
-            widens_scope: false,
-        }
-    }
 }
 
 impl PeerProposalNonAuthorityInvariants {

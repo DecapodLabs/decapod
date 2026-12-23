@@ -1315,6 +1315,11 @@
       "id": "peer-collab-2681-spec-reviews-v0200",
       "summary": "Bind canonical living-spec reviews to aligned v0.200.0 commit.",
       "input_digest": "sha256:a34989fcc96224a7ee1ad88c5ab45674808422e8d59fd08f8fb5c15b65c6d646"
+    },
+    {
+      "id": "peer-collab-2681-ci-repair",
+      "summary": "Fix clippy derivable_impls, defer SESSION_P_VAL caching until after session verification/auto-acquire, align test_agent_session_requires_password, and refresh spec attestations/reviews.",
+      "input_digest": "sha256:33112643bd449f7b7dce74063aedb63d5cadc9dd81c05bacef147886f664cd10"
     }
   ],
   "intents": {
@@ -1360,33 +1365,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed projections under official v0.200.0 controller; documented peer_collaboration, delegation revocation, and forged-sender fencing.",
-          "reviewed_code_fingerprint": "6227c2271ae6abcc34c10441a39e49e6a903674707d5231d7b7701e6ac95e082",
-          "reviewed_diff_fingerprint": "875ac3a055098cee6bed2101fb90db4bc16088505b2bb159ec4a861c9978da80",
+          "reason": "Refreshed attestation after session password cache and clippy repair for #2681.",
+          "reviewed_code_fingerprint": "893b2a4989ba6edd35af01edb02f644ded896858610d57fae169595c73af75fb",
+          "reviewed_diff_fingerprint": "0b144c6d73ee2bc09f43ca2f0a0b7e84c9e998d353901783b62cde7e6d456dc3",
           "spec_material_hash": "d1f36f51b07cae75d193772f437bf07a03103bda325d0bc2fa1213c43a831f9c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refreshed projections under official v0.200.0 controller; documented 9 session-gated peer/delegation RPC ops and CLI identity checks.",
-          "reviewed_code_fingerprint": "6227c2271ae6abcc34c10441a39e49e6a903674707d5231d7b7701e6ac95e082",
-          "reviewed_diff_fingerprint": "875ac3a055098cee6bed2101fb90db4bc16088505b2bb159ec4a861c9978da80",
+          "reason": "Refreshed attestation after session password cache and clippy repair for #2681.",
+          "reviewed_code_fingerprint": "893b2a4989ba6edd35af01edb02f644ded896858610d57fae169595c73af75fb",
+          "reviewed_diff_fingerprint": "0b144c6d73ee2bc09f43ca2f0a0b7e84c9e998d353901783b62cde7e6d456dc3",
           "spec_material_hash": "cf597aa9ade0304777468f66f0d9d761d9018e8ca8a5dcec7221d572d6c6514b"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operator runbook or daemon/service deployment changes; all peer collaboration state remains repo-native and daemonless in existing events table.",
-          "reviewed_code_fingerprint": "6227c2271ae6abcc34c10441a39e49e6a903674707d5231d7b7701e6ac95e082",
-          "reviewed_diff_fingerprint": "875ac3a055098cee6bed2101fb90db4bc16088505b2bb159ec4a861c9978da80",
+          "reason": "No operator runbook or daemon changes; attestation refreshed after source repair.",
+          "reviewed_code_fingerprint": "893b2a4989ba6edd35af01edb02f644ded896858610d57fae169595c73af75fb",
+          "reviewed_diff_fingerprint": "0b144c6d73ee2bc09f43ca2f0a0b7e84c9e998d353901783b62cde7e6d456dc3",
           "spec_material_hash": "93659871ceea9eaf7ca4a86939102b8de8f527257abf71e5e42052d1ef45f7d9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Refreshed projections under official v0.200.0 controller; documented fail-closed session password, actor spoofing, and revocation fencing.",
-          "reviewed_code_fingerprint": "6227c2271ae6abcc34c10441a39e49e6a903674707d5231d7b7701e6ac95e082",
-          "reviewed_diff_fingerprint": "875ac3a055098cee6bed2101fb90db4bc16088505b2bb159ec4a861c9978da80",
+          "reason": "Refreshed attestation after deferring SESSION_P_VAL caching until after session verification/auto-acquire.",
+          "reviewed_code_fingerprint": "893b2a4989ba6edd35af01edb02f644ded896858610d57fae169595c73af75fb",
+          "reviewed_diff_fingerprint": "0b144c6d73ee2bc09f43ca2f0a0b7e84c9e998d353901783b62cde7e6d456dc3",
           "spec_material_hash": "5d94b14323d6aeb3b1dd2a3447487b0049f076623ad688e5afafc8319a156bb9"
         }
       ],
@@ -1398,20 +1403,32 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797987868Z"
+      "updated_at": "1797991803Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:7344abdea49b1926e69791a0877331182440807ff86ff510be1e2c90cc66b45b",
+      "artifact_hash": "sha256:2d4201836fbe7cfa6d3e6ac5198a8801f6aa22afe5adc363c7fddad182351fca",
       "checks": [
         {
           "name": "cargo-fmt",
           "status": "passed"
         },
         {
+          "name": "clippy-touched-targets",
+          "status": "passed"
+        },
+        {
           "name": "dactyl_consumer_qualification_166_168",
+          "status": "passed"
+        },
+        {
+          "name": "effective_grant_cli_contracts",
+          "status": "passed"
+        },
+        {
+          "name": "entrypoint_correctness",
           "status": "passed"
         },
         {
@@ -1459,10 +1476,17 @@
             "intent_id": "intent:change_01MAFZD9P24TYG5FJP0920TCHA",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MAFZD9XMM0FERRQ7243WQMVG",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MAFZD9P24TYG5FJP0920TCHA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAFZD9XMM0FERRQ7243WQMVG": {
@@ -1531,6 +1555,28 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/core/peer_collaboration.rs",
+                  "src/decapod/lib.rs",
+                  "tests/entrypoint_correctness.rs",
+                  "Fixed all 3 CI run 51215018444 failures: derived Default on PeerProposalNonAuthorityInvariants (clippy::derivable_impls), deferred SESSION_P_VAL caching until after ensure_session_valid_in_dir validates or auto-acquires (fixing group-broker password propagation in effective_grant_cli_contracts 3/3), and aligned test_agent_session_requires_password with fail-closed AGENT_IDENTITY_FORGED contract (entrypoint_correctness 29/29, peer_collaboration_2681 3/3)."
+                ],
+                "proof_refs": [
+                  "cargo-fmt",
+                  "clippy-touched-targets",
+                  "effective_grant_cli_contracts",
+                  "entrypoint_correctness",
+                  "peer_collaboration_2681"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1547,6 +1593,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "Fixed all 3 CI run 51215018444 failures: derived Default on PeerProposalNonAuthorityInvariants (clippy::derivable_impls), deferred SESSION_P_VAL caching until after ensure_session_valid_in_dir validates or auto-acquires (fixing group-broker password propagation in effective_grant_cli_contracts 3/3), and aligned test_agent_session_requires_password with fail-closed AGENT_IDENTITY_FORGED contract (entrypoint_correctness 29/29, peer_collaboration_2681 3/3).",
         "Verified 3/3 peer_collaboration_2681 E2E/adversarial tests, 5/5 dactyl_consumer_qualification_166_168, 24/24 plugins_obligation_tests, 24/24 plugins_federation_tests, 1/1 plugins_todo_tests, 35/35 targeted lib unit tests, plus prior 4/4 claim_conflict_coordination_2048, 6/6 todo_enforcement, 4/4 native_actor_isolation_2236, 10/10 shared_state_semantics_1247, and cargo fmt --check. Full GitHub Actions preflight via decapod validate pending."
       ],
       "inspected_files": [
@@ -1579,12 +1626,14 @@
         "src/decapod/lib.rs",
         "src/decapod/plugins/federation.rs",
         "tests/claim_conflict_coordination_2048.rs",
+        "tests/entrypoint_correctness.rs",
         "tests/peer_collaboration_2681.rs",
         "tests/unit/core/effective_grant_tests.rs",
         "tests/unit/lib_init_prompt_tests.rs"
       ],
       "next_transitions": [
         "Checkpoint staged material, commit candidate, and run full decapod validate",
+        "Commit checkpointed repair and run full plain decapod validate against official v0.200.0 controller",
         "Refine plan and declare falsifiable checks",
         "Verify targeted unit/integration tests, format, clippy, spec reviews, checkpoint, commit, and run full decapod validate"
       ],

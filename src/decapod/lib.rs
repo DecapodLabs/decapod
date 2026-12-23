@@ -7543,10 +7543,7 @@ fn ensure_session_valid() -> Result<(), error::DecapodError> {
     let supplied_p = SESSION_P_VAL
         .get()
         .cloned()
-        .or_else(|| std::env::var("DECAPOD_SESSION_PASSWORD").ok())
-        .inspect(|p| {
-            let _ = SESSION_P_VAL.get_or_init(|| p.clone());
-        });
+        .or_else(|| std::env::var("DECAPOD_SESSION_PASSWORD").ok());
     ensure_session_valid_in_dir(&project_root, &agent_id, supplied_p.as_deref(), true)
 }
 
@@ -7929,6 +7926,9 @@ fn ensure_session_valid_in_dir(
         return Err(error::DecapodError::ValidationError(format!(
             "INVALID_SESSION: AGENT_IDENTITY_FORGED: invalid session password for agent '{agent_id}'"
         )));
+    }
+    if allow_process_cache {
+        let _ = SESSION_P_VAL.get_or_init(|| supplied_p.to_string());
     }
     Ok(())
 }
@@ -28665,10 +28665,7 @@ fn run_rpc_command(
     let supplied_p = SESSION_P_VAL
         .get()
         .cloned()
-        .or_else(|| std::env::var("DECAPOD_SESSION_PASSWORD").ok())
-        .inspect(|p| {
-            let _ = SESSION_P_VAL.get_or_init(|| p.clone());
-        });
+        .or_else(|| std::env::var("DECAPOD_SESSION_PASSWORD").ok());
     let response = dispatch_rpc_request_internal(
         project_root,
         &request,
