@@ -590,17 +590,20 @@ fn test_workspace_ensure_reuses_external_todo_ref_for_exclusive_claims() {
 
 #[test]
 fn test_workspace_ensure_container_creates_coordination_todo() {
-    check_container_coordination(true);
+    check_container_coordination(true, false);
 }
 
 #[test]
 fn test_workspace_ensure_container_reports_default_backup_denial_before_build() {
-    check_container_coordination(false);
+    check_container_coordination(false, false);
+    check_container_coordination(false, true);
 }
 
-fn check_container_coordination(backup_allowed: bool) {
+fn check_container_coordination(backup_allowed: bool, explicit_deny: bool) {
     let policy = if backup_allowed {
         "[governance.db_maintenance]\nenabled = true\nallowed = [\"db.backup\"]"
+    } else if explicit_deny {
+        "[governance.db_maintenance]\nenabled = true\nallowed = [\"db.inspect\"]"
     } else {
         ""
     };
@@ -644,9 +647,10 @@ fn check_container_coordination(backup_allowed: bool) {
         .output()
         .expect("workspace ensure --container");
 
-    assert!(
+    assert_eq!(
         out.status.success(),
-        "workspace ensure --container should create and claim a coordination todo: {}",
+        backup_allowed,
+        "workspace ensure --container must fail on a denied snapshot: {}",
         String::from_utf8_lossy(&out.stderr)
     );
 
@@ -680,9 +684,13 @@ fn check_container_coordination(backup_allowed: bool) {
     } else {
         assert_eq!(json["status"], "pending");
         assert!(blockers.iter().any(|blocker| {
-            blocker["message"]
-                .as_str()
-                .is_some_and(|message| message.contains("POLICY_OPT_IN_DISABLED"))
+            blocker["message"].as_str().is_some_and(|message| {
+                blocker["resolve_hint"].as_str().is_some_and(|hint| {
+                    hint.contains("auto container run --headless --local-only --candidate")
+                        && !hint.contains("Ask a repository maintainer")
+                }) && message.contains("WORKSPACE_CONTAINER_SNAPSHOT_DENIED")
+                    && (explicit_deny || message.contains("POLICY_OPT_IN_DISABLED"))
+            })
         }));
         assert!(!blockers.iter().any(|blocker| {
             blocker["resolve_hint"]
@@ -748,6 +756,26 @@ fn check_container_coordination(backup_allowed: bool) {
             "workspace container proof should pass local binary fallback build args, got: {runtime_args}"
         );
     } else {
+        let retry = Command::new(resolve_decapod_bin())
+            .args([
+                "workspace",
+                "ensure",
+                "--headless",
+                "--container",
+                "--branch",
+                branch,
+            ])
+            .current_dir(&dir)
+            .env("PATH", &fake_path)
+            .env("DECAPOD_AGENT_ID", agent_id)
+            .env("DECAPOD_SESSION_PASSWORD", &password)
+            .output()
+            .expect("retry denied snapshot");
+        assert!(!retry.status.success());
+        assert!(
+            String::from_utf8_lossy(&retry.stdout).contains("WORKSPACE_CONTAINER_SNAPSHOT_DENIED")
+        );
+        assert!(Path::new(worktree_path).join(".git").exists());
         assert!(
             !runtime_log.exists(),
             "denied snapshot must not invoke the runtime"

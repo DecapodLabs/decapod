@@ -2,6 +2,10 @@
 
 - Executing the launch command printed by `decapod workspace ensure --container` creates `.decapod/backups/container-store.XXXXXX/decapod.db` (automatically classified as `runtime_ephemeral` so commit-often never blocks), seeds `{store_root}/workspace-leases` inside the tmpfs mount, preserves worktree authoring custody across host-to-VM device/inode changes without manual `decapod workspace attach`, automatically scales the default outer `decapod validate` timeout floor from configured `[proof.repository_contract.executions.*] timeout_seconds` (bounded at `3600s`, overridable via `DECAPOD_VALIDATE_TIMEOUT_SECS`), and normalizes ephemeral validation epoch IDs, readiness temp dirs, lease countdowns, durations, and timestamps during `decapod qa verify recover` so identical passing runs do not falsely fail with `"validate output hash changed"`.
 
+## Local container validation without database backup (#2592, #2641)
+
+If snapshot preparation is denied, retain the lease, commit the reviewed branch and invoke the local runner from the canonical checkout with the branch, task and exact revision. Run full validation in the container and recheck the candidate and accepted base before publishing. No database backup is necessary.
+
 ## Measured tool lookup in shared installations (#2645)
 
 Declare the executable and every required helper in the accepted platform contract. A shared search path can include a missing foreign platform program directory. Missing selected tools, other missing directories and broken links remain errors. Owned links expire with the proof scratch directory.
@@ -765,8 +769,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ad311e5e81c8ae9ff2066b81c0b6bd2dbe4168528a2bbbddf7a7de24000092a0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (380 files), `tests/` (374 files)
+- Repository signal fingerprint: `72abe97074230c91705eeab15def0a50a443e57960f60705c839c4813162372d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (381 files), `tests/` (374 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

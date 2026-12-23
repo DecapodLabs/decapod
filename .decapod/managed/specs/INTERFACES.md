@@ -10,6 +10,10 @@
 - **Validate output hash normalization (`src/decapod/plugins/verify.rs::normalize_validate_output`, `#2686`)**:
   - Strips ANSI codes and `elapsed=\S+`, replaces `decapod_validate_user_`/`decapod_validate_repo_` paths, and normalizes `ve_[0-9a-fA-F]+`, `decapod-readiness-*` directories, `remaining task claim lease (\d+s)`, `duration_ms`/`elapsed_ms`, and `\b\d{10}Z\b` timestamps while preserving all gate/check status lines.
 
+## Local container validation without database backup (#2592, #2641)
+
+The optional --candidate argument to decapod auto container run requires --local-only, --branch and --task-id. Supply the full object ID. A denied snapshot reports pending JSON and a failing exit with the retained branch. Initialization surfaces the same blocker for local container workspaces.
+
 ## Container custody policy contradiction diagnostics (#2671)
 
 `WorkspaceStatus` (`src/decapod/core/workspace.rs`) and `ReconciliationReport` (`src/decapod/core/init_reconciliation/mod.rs`) expose an optional observational `container_snapshot_blocker: Option<Blocker>` field (omitted when `None` or inside a container) populated whenever local-backend container custody lacks canonical `db.backup` authority. `decapod init --dry-run` prints the blocker via `print_init_reconciliation`, `decapod workspace status` returns it under `workspace.container_snapshot_blocker`, and host `decapod validate` emits `CONTAINER_CUSTODY_POLICY_CONTRADICTION (container_workspace_required)` with the exact `WORKSPACE_CONTAINER_SNAPSHOT_DENIED` code (`POLICY_OPT_IN_DISABLED` or `CAPABILITY_NOT_ALLOWLISTED`) and narrow backup-only maintainer remediation (`[governance.db_maintenance] enabled = true`, `allowed = ["db.backup"]`).
@@ -3736,8 +3740,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ad311e5e81c8ae9ff2066b81c0b6bd2dbe4168528a2bbbddf7a7de24000092a0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (380 files), `tests/` (374 files)
+- Repository signal fingerprint: `72abe97074230c91705eeab15def0a50a443e57960f60705c839c4813162372d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (381 files), `tests/` (374 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

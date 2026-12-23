@@ -7,6 +7,10 @@ Eliminates four concrete validation workflow blockers while preserving Decapod's
 - **Container tmpfs `workspace-leases/` seeding & cross-VM worktree authoring binding continuity (`src/decapod/core/workspace.rs`, `src/decapod/core/authoring.rs`, `#2679`)**: Seeds `{store_root}/workspace-leases` (`0700`) inside the container's `--tmpfs` `.decapod/data` mount before copying `/tmp/decapod-store.db`, and resolves host-recorded `authoring_bindings` across host-to-Linux-VM device/inode/btime differences when running inside a container runtime by strictly matching `(repository_id, branch, git_dir_path)` alongside active `(task_id, agent_id, lease_generation)` custody so `decapod validate` works out-of-the-box without manual `decapod workspace attach` on every container run.
 - **Deterministic `qa verify recover` validate output normalization (`src/decapod/plugins/verify.rs`, `#2686`)**: Normalizes ephemeral tokens (`ve_[0-9a-f]+` validation epoch IDs, `decapod-readiness-*` temp directories, `remaining task claim lease (\d+s)` countdowns, `duration_ms`/`elapsed_ms`, and `10-digit` epoch timestamps) in `normalize_validate_output` while preserving every semantic gate/check pass/fail line so consecutive identical passing runs do not falsely roll back with `"validate output hash changed"`.
 
+## Local container validation without database backup (#2592, #2641)
+
+An agent validating a committed branch can continue when the repository denies database backup. Keep the existing task and its worktree. Use the local container runner with the exact commit and the existing coordination store. Never ask for a broader maintenance grant to finish this validation.
+
 ## Additive `[repo] backend = "state"` (`<repo>.decapod` Sidecar), Broker Bloat Elimination & Embedded `changelog_reader` (#2647, #2648, #2649, #2650, #2652, #2660)
 
 Ships Decapod's Git-native adjacent `<repo>.decapod` state/knowledge/orchestration sidecar and embedded binary release-awareness as additive `v0.x` capabilities while keeping existing `"local"` (SQLite) and `"darkmatter"` (hosted cloud) repositories completely unbroken and holding any `v1.0.0` release tag:
@@ -1915,7 +1919,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 828 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (380), `tests/` (374)
+- Tracked significant codebase files: 829 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (381), `tests/` (374)
 - Core modules: 229 | Workflows: 10 | Integration targets: 255
 <!-- decapod:codebase-contract:end -->
 
@@ -1923,8 +1927,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ad311e5e81c8ae9ff2066b81c0b6bd2dbe4168528a2bbbddf7a7de24000092a0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (380 files), `tests/` (374 files)
+- Repository signal fingerprint: `72abe97074230c91705eeab15def0a50a443e57960f60705c839c4813162372d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (381 files), `tests/` (374 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1298,6 +1298,11 @@
       "id": "chk-fmt-clippy-spec-reviews",
       "summary": "Fix cargo fmt, clippy let_and_return in authoring.rs, and re-bind spec reviews post-merge",
       "input_digest": "sha256:081876c3cd6ee1c911ef3167b04f8b3cc7496f38a47c8e5f473468576fff9e65"
+    },
+    {
+      "id": "chk-merge-a9b301979",
+      "summary": "Merge origin/master (a9b301979 / PR #2685) cleanly with #2677, #2678, #2679, #2686",
+      "input_digest": "sha256:eae29b214c2d9436e7fa9dbd4c959cbbbe99ee33e523afcb0874083a48bbc4df"
     }
   ],
   "intents": {
