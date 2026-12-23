@@ -1287,6 +1287,11 @@
       "id": "chk-2675-release-gates-1",
       "summary": "Add permanent 6-channel release convergence verifier, Cargo.toml binstall metadata, exact-version SHA-256 consumer CI installer, policy tests, reconciled reviewed_sources_digest, and living specs (#2675)",
       "input_digest": "sha256:ffc7343b724bcb411f37098755f5af7756f259542a948d76550295e56456830c"
+    },
+    {
+      "id": "chk-2675-merge-4e3459f3c",
+      "summary": "Sync origin/master (4e3459f3c / PR #2699) preserving both authored spec updates and regenerated manifest",
+      "input_digest": "sha256:dd9b4571bcdf0b06194a0aaa5126af80d99529ee8c8e45fa7cf3bc025208af9a"
     }
   ],
   "intents": {

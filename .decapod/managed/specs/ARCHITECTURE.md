@@ -4,6 +4,18 @@
 - **Standalone convergence gate (`assets/tools/verify_release_convergence.py`, `.config/build/decapod.BUILD.bzl`, `tests/release_dependency_policy.rs`):** Dependency-free stdlib Python verifier supporting both offline `--fixture-json` regression tests (wired into Bazel `compile_data` and Cargo required `release_dependency_policy`) and live public-channel checks across crates.io sparse index, GitHub Releases, Cargo Binstall, Homebrew Tap, Nix/Cachix, GHCR multi-arch OCI indices, and local/CI PATH shadowing + `AGENTS.md` controller compatibility.
 - **Exact-version integrity-verified CI template (`src/decapod/core/assets.rs::template_github_action`, `tests/init_ci_scaffolding.rs`):** Extracts exact `<!-- decapod-release: X.Y.Z -->` from `AGENTS.md`, isolates the Actions cache by `${{ runner.os }}-decapod-release-v2-${version}`, downloads the exact Linux archive plus `.sha256` from GitHub Releases, validates `sha256sum --check --status` before unpacking, and fails closed with `INCOMPATIBLE_CONTROLLER_CONTRACT` if `decapod system version` diverges.
 
+## Container-Validation Snapshot Classification, Derived Timeout Floor, Cross-VM Custody & Validate Output Normalization (#2677, #2678, #2679, #2686)
+
+- **Scoped ephemeral container snapshot classification (`src/decapod/core/dirty_classification.rs::is_container_store_snapshot_path`, `classify_path`, `#2677`)**:
+  - Matches `.decapod/backups/container-store.<non-empty-suffix>` (excluding bare `.decapod/backups/container-store./...` and unrelated `.decapod/backups/*` files) as `DirtyFileClass::RuntimeEphemeral` in `classify_path`, preventing the exact snapshot created by `container_workspace_launch_command` from blocking `validate_commit_often_gate` while preserving fail-closed `DirtyFileClass::Unknown` classification for all other unrecognized `.decapod/` files.
+- **Bounded proof-aware outer validation timeout (`src/decapod/lib.rs::derive_validate_timeout_secs_from_config`, `validate_timeout_secs_for_workspace`, `#2678`)**:
+  - Replaces the static 120s fallback in `validate_timeout_secs()` with `validate_timeout_secs_for_workspace(workspace_root)` across all three validation wrapper call sites. Explicit `DECAPOD_VALIDATE_TIMEOUT_SECS` / `DECAPOD_VALIDATE_TIMEOUT_SECONDS` overrides still take precedence; otherwise accepted config (falling back to workspace config) sums `[proof.repository_contract.executions.*].timeout_seconds` with saturating addition, adds `VALIDATE_PROOF_TIMEOUT_OVERHEAD_SECS` (`120s`) when non-zero, and clamps to `[120s, 3600s]` (`MAX_DERIVED_VALIDATE_TIMEOUT_SECS`) to preserve `INV-BOUNDED-VALIDATE`.
+- **Container tmpfs lease directory & cross-VM authoring binding lookup (`src/decapod/core/workspace.rs::container_workspace_launch_command`, `is_in_container_runtime`; `src/decapod/core/authoring.rs::worktree_git_dir_suffix`, `query_container_rebound_binding`, `check_authoring`, `#2679`)**:
+  - Prepends `mkdir -p -m 700 {store_root}/workspace-leases &&` inside `container_workspace_launch_command`'s `seed_command` before copying `/tmp/decapod-store.db` into the tmpfs `.decapod/data` mount.
+  - Exposes `workspace::is_in_container_runtime()` and adds a container-only fallback in `authoring::check_authoring` (`query_container_rebound_binding`) that matches a unique host-created `authoring_bindings` row by `(repository_id, branch)` plus exact canonical `git_dir` suffix (`worktree_git_dir_suffix`) when virtiofs/VM container mounts change `st_dev`/`st_ino`/birth-time, failing closed on host runtimes, ambiguous matches, or mismatched `git_dir`/`task_id`/`agent_id`/`lease_generation`.
+- **Deterministic validate output normalization (`src/decapod/plugins/verify.rs::normalize_validate_output`, `#2686`)**:
+  - Normalizes ephemeral validation epoch IDs (`ve_[0-9a-fA-F]+`), readiness scratch paths (`decapod-readiness-*`), lease countdowns (`remaining task claim lease (\d+s)`), `duration_ms`/`elapsed_ms` fields, and 10-digit `Z` timestamps to canonical placeholders while keeping all semantic gate/check pass/fail lines intact.
+
 ## Post-Release Docs Site Dispatch Step-1 Admission Architecture (`src/decapod/core/readiness_profile.rs`)
 
 - **Two-step finite controller transition**: Because `decapod.pr-readiness.v1` enforces compiled SHA-256 digests for `.github/workflows/release.yml` paired with `.github/workflows/release-images.yml`, Step 1 keeps `.github/workflows/release.yml` and `.decapod/config.toml` unchanged on `v0.200.0` and registers `DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST` (`sha256:a07fb206e0addf823069f4b7c4cf339962e1ef635cb0bb4c0bd08dfc6de1fe3b`) in `reviewed_next_hop_workflow_digests()` and `SourceInventory::validate_release_workflow_pair()`.
@@ -2997,7 +3009,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fe0b4b0ba45edbb87581922e80ec5bb14d57e20de651a6d1bba462e29adc0e03`
+- Repository signal fingerprint: `d26b7d5e1a9627ed42a2fa91ccf876e6f0c4906779463a126b22358739b9447b`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
