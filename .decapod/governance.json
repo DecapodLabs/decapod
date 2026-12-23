@@ -1297,6 +1297,11 @@
       "id": "native-release-contract",
       "summary": "Bind the release to the accepted local runner and unchanged dependency resolution",
       "input_digest": "sha256:d4afc21d6c1f6cf160d8406b5e90e95dac967e77acdab0736f46e8121d647340"
+    },
+    {
+      "id": "native-generated",
+      "summary": "Use the matching source CI binary to refresh generated release files",
+      "input_digest": "sha256:0e7bb8c11dde63c5f436b4725fe208a7049316068f7ee919b6a858782c5f6306"
     }
   ],
   "intents": {
@@ -1386,8 +1391,12 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:eb8b5aaa35970daa458e3f8dc1ace6ab34f56660419bbf0c63c9d7f6e8f6ea04",
+      "artifact_hash": "sha256:0ab0ae123d18275aafb5f03808de6fed1d0ccd4f951dd9d813967340a2244014",
       "checks": [
+        {
+          "name": "disposable_projection_check",
+          "status": "failed"
+        },
         {
           "name": "patch_whitespace",
           "status": "passed"
@@ -1428,10 +1437,17 @@
             "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MAGRQ0N16CSD0YQS80PFKDHJ",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAGRQ0N16CSD0YQS80PFKDHJ": {
@@ -1508,16 +1524,36 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "decapod govern project-check --refresh-specs",
+                "custody_event_id": "event:7",
+                "observations": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
+                  "CI artifact 17638000488 from e3ae1fea91d520c2fe41b408dabd309a8e08729a matched its SHA256 e949d72a747dd1b16fbb618ac129b01620c38c76ec6abcf48b6f7602455b4999. In an offline disposable checkout it regenerated both projections. The scratch project check did not prove custody. Full release readiness requires separate validation."
+                ],
+                "proof_refs": [
+                  "disposable_projection_check"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
+        "decapod govern project-check --refresh-specs",
         "git diff --cached --check"
       ],
       "destination": "pull request",
       "evidence": [
+        "CI artifact 17638000488 from e3ae1fea91d520c2fe41b408dabd309a8e08729a matched its SHA256 e949d72a747dd1b16fbb618ac129b01620c38c76ec6abcf48b6f7602455b4999. In an offline disposable checkout it regenerated both projections. The scratch project check did not prove custody. Full release readiness requires separate validation.",
         "Compared the accepted and proposed agent.init source inventories. Only Cargo.lock and Cargo.toml differ, both by the same version field. Release workflow 51261188028 could not calculate a version because the signed v0.200.0 tag is ahead of crates.io. The manifest and locked root package now agree at 0.201.0 with dependencies unchanged.",
         "Master a9b301979 contains #2685. Release workflow 51261188028 could not calculate a version because the signed v0.200.0 tag is ahead of crates.io. The manifest and locked root package now agree at 0.201.0 with dependencies unchanged."
       ],
@@ -1528,6 +1564,8 @@
       "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
       "modified_files": [
         ".decapod/config.toml",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/VALIDATION.md",
         "CHANGELOG.md",
