@@ -1,7 +1,8 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a9b301979384df73caed6017337329459789a3a9",
+    "accepted_commit": "3a54f57d27e86e4c3f23d4efb47ff917fd87418d",
+    "release": "v0.200.0",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1266,64 +1267,66 @@
     }
   },
   "change": {
-    "id": "change_01MAGXHTZBXRT6X5K3XXA85W4G",
-    "base_commit": "a9b301979384df73caed6017337329459789a3a9",
+    "id": "change_01MAFW87HS3EW18JEZWGVCN6TX",
+    "base_commit": "3a54f57d27e86e4c3f23d4efb47ff917fd87418d",
     "target_base": "origin/master"
   },
   "claims": {
-    "docs-release-dispatch-step1": {
-      "statement": "docs/docs.json badge is v0.200.0 and readiness_profile admits DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST bound to tests/fixtures/release_announce_docs_dispatch.patch while preserving v0.200.0 workflow contract",
-      "falsifier": "cargo test --lib core::readiness_profile::tests fails or docs/docs.json badge != v0.200.0 or .github/workflows/release.yml differs from origin/master",
+    "claim-container-fixes-2671-2679": {
+      "statement": "Merged origin/master (acee1f34d) cleanly and verified #2677 (runtime_ephemeral container-store snapshots), #2678 (bounded proof-derived validate timeout floor), #2679 (container workspace-leases seeding and cross-VM authoring binding continuity), and #2686 (deterministic normalize_validate_output for qa verify recover)",
+      "falsifier": "Fails if any unit/integration test for #2677/#2678/#2679/#2686 fails or if decapod validate fails",
       "status": "supported",
       "proof_refs": [
-        "cargo test --lib core::readiness_profile::tests"
+        "cargo test --lib (8/8 passed)",
+        "cargo test --test container_custody_policy_contradiction_2671 (4/4 passed)",
+        "cargo test --test todo_enforcement -- test_workspace_ensure_container (2/2 passed)"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-docs-release-dispatch-step1",
-      "summary": "Step 1: sync docs/docs.json badge to v0.200.0, admit DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST in readiness_profile.rs with pinned Step-2 patch fixture and tests, and update living specs",
-      "input_digest": "sha256:f958ec8bdf7f1b7a95e740e0ab9f7081fd491023770d03900ddad11764ca56bc",
-      "proof_refs": [
-        "cargo test --lib core::readiness_profile::tests"
-      ]
+      "id": "chk-container-fixes-2671-2679",
+      "summary": "Fix container validation issues #2671, #2677, #2678, and #2679 with unit/integration tests and living spec updates",
+      "input_digest": "sha256:673dcd05e3634ef19c79d598dcf5daf68cd606d39906e119c1212fe0cce6d859"
     },
     {
-      "id": "chk-merge-master-2692",
-      "summary": "Merge origin/master (#2692), refresh specs, and re-bind canonical spec reviews for Step 1",
-      "input_digest": "sha256:b0230c72aa569296487e2ce618b9856b7b8d2c9526b5cf945c8ca38467540f64",
-      "proof_refs": [
-        "cargo test --lib core::readiness_profile::tests"
-      ]
+      "id": "chk-merge-origin-master-2677-2679",
+      "summary": "Merge origin/master (3bbb83078 / PR #2683) and reconcile #2677, #2678, #2679 with refreshed specs and passing tests",
+      "input_digest": "sha256:56e3123f122a78508339a4b9edb143aaa1694f15826d3ca38579636e024fa739"
     },
     {
-      "id": "chk-bind-reviews-post-merge",
-      "summary": "Re-bind canonical spec reviews to committed merge of origin/master (#2692)",
-      "input_digest": "sha256:8742a03e95d2aa57e15b7de0a7e80c756387239ed87be5609c6e3c565055b769",
-      "proof_refs": [
-        "cargo test --lib core::readiness_profile::tests"
-      ]
+      "id": "chk-merge-acee1f34d-2677-2678-2679-2686",
+      "summary": "Merge origin/master (acee1f34d), fold #2686 normalize_validate_output fix alongside #2677/#2678/#2679, refresh specs and checkpoint",
+      "input_digest": "sha256:a156ac698a4f83a91f61e7cb36b34ed8cb1c9bad9f499f5affd59401c993cbac"
     },
     {
-      "id": "chk-merge-master-2695",
-      "summary": "Merge origin/master (#2695) and refresh specs for Step 1",
-      "input_digest": "sha256:dfec0f0090cc9b5abb635a3424e204454e75f5f982f1f8b9d53e0f54eebc35f7",
-      "proof_refs": [
-        "cargo test --lib core::readiness_profile::tests"
-      ]
+      "id": "chk-fmt-clippy-spec-reviews",
+      "summary": "Fix cargo fmt, clippy let_and_return in authoring.rs, and re-bind spec reviews post-merge",
+      "input_digest": "sha256:081876c3cd6ee1c911ef3167b04f8b3cc7496f38a47c8e5f473468576fff9e65"
     },
     {
-      "id": "chk-bind-reviews-2695",
-      "summary": "Re-bind canonical spec reviews to committed merge of origin/master (#2695)",
-      "input_digest": "sha256:b3562a16a417ee59b0d2f5d4c0389fac81f214bc661706c644a9092b3bb1b387",
-      "proof_refs": [
-        "cargo test --lib core::readiness_profile::tests"
-      ]
+      "id": "chk-merge-a9b301979",
+      "summary": "Merge origin/master (a9b301979 / PR #2685) cleanly with #2677, #2678, #2679, #2686",
+      "input_digest": "sha256:eae29b214c2d9436e7fa9dbd4c959cbbbe99ee33e523afcb0874083a48bbc4df"
+    },
+    {
+      "id": "chk-bind-reviews-a9b301979",
+      "summary": "Bind canonical spec reviews to committed origin/master merge (a9b301979)",
+      "input_digest": "sha256:20a7a62b2baf87d34f1e147924a0fdff236ee472a583eee82bd7b8a848033791"
+    },
+    {
+      "id": "chk-merge-4a84b75ad",
+      "summary": "Merge origin/master (4a84b75ad / PR #2690) cleanly with #2677, #2678, #2679, #2686",
+      "input_digest": "sha256:342aba7c5c6a0bb800936a516fd1f02e6cb890c30b7e8fa3c7ef9df06d67a19a"
+    },
+    {
+      "id": "chk-bind-reviews-4a84b75ad",
+      "summary": "Bind canonical spec reviews to committed origin/master merge (4a84b75ad)",
+      "input_digest": "sha256:23d9bbbefe5c51c00b0efddcdacd15ffbd3ad28396220a681377c96cfb74bee3"
     }
   ],
   "intents": {
-    "intent:change_01MAGXHTZBXRT6X5K3XXA85W4G": {
+    "intent:change_01MAFW87HS3EW18JEZWGVCN6TX": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1333,14 +1336,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAGXHTZBXRT6X5K3XXA85W4G",
+      "id": "intent:change_01MAFW87HS3EW18JEZWGVCN6TX",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Sync docs badge to v0.200.0 and dispatch docs-updated from release announce",
-      "refined_intent": "Sync docs badge to v0.200.0 and dispatch docs-updated from release announce",
+      "raw_intent": "Fix container validation issues #2671 #2677 #2678 #2679",
+      "refined_intent": "Fix container validation issues #2671 #2677 #2678 #2679",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1353,7 +1356,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Sync docs badge to v0.200.0 and dispatch docs-updated from release announce",
+      "intent": "Fix container validation issues #2671 #2677 #2678 #2679",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1363,89 +1366,225 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bind ARCHITECTURE.md review to committed merge of origin/master (#2695)",
-          "reviewed_code_fingerprint": "b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246",
-          "reviewed_diff_fingerprint": "197eff11575dde8a0517153bb9e025f93329385e6efb272b7532b720c8444b5c",
-          "spec_material_hash": "97f3f927ff52f9bf7e25849dadadd894006150bf259a23d61bb687e1f8298aa6"
+          "reason": "Re-bound post-merge with origin/master (4a84b75ad) for #2677, #2678, #2679, and #2686 in ARCHITECTURE.md",
+          "reviewed_code_fingerprint": "6192e2aaa93cfc00cf0bbbbae37114b8fd36dba19a71ca5792cc78fb27652512",
+          "reviewed_diff_fingerprint": "118d9ab59f91772d77d2785cd4c66dcb17c7f6b754fde27b009f308161fd7cb1",
+          "spec_material_hash": "99f36812ff622ac99308bd7183a1f4dcea14f7915fc18d42f35e3a996bf12b10"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bind INTERFACES.md review to committed merge of origin/master (#2695)",
-          "reviewed_code_fingerprint": "b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246",
-          "reviewed_diff_fingerprint": "197eff11575dde8a0517153bb9e025f93329385e6efb272b7532b720c8444b5c",
-          "spec_material_hash": "264b9f4550064ca789e07d2269345bed9244643d68eabd6da09e0c1dcf6e8750"
+          "reason": "Re-bound post-merge with origin/master (4a84b75ad) for #2677, #2678, #2679, and #2686 contracts in INTERFACES.md",
+          "reviewed_code_fingerprint": "6192e2aaa93cfc00cf0bbbbae37114b8fd36dba19a71ca5792cc78fb27652512",
+          "reviewed_diff_fingerprint": "118d9ab59f91772d77d2785cd4c66dcb17c7f6b754fde27b009f308161fd7cb1",
+          "spec_material_hash": "a601441c950245960b62bca5c76e25a831338d0e0ec36f94eb00e32e66a7377d"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Runtime operations unchanged; Step 1 only admits the reviewed next-hop release.yml digest and updates docs/docs.json",
-          "reviewed_code_fingerprint": "b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246",
-          "reviewed_diff_fingerprint": "197eff11575dde8a0517153bb9e025f93329385e6efb272b7532b720c8444b5c",
-          "spec_material_hash": "874b7b4d6f5afcc394c589809319c269bcb72a54e7c4d1b7153d82347c237d3c"
+          "reason": "Re-bound post-merge with origin/master (4a84b75ad) for #2677, #2678, #2679, and #2686 in OPERATIONS.md",
+          "reviewed_code_fingerprint": "6192e2aaa93cfc00cf0bbbbae37114b8fd36dba19a71ca5792cc78fb27652512",
+          "reviewed_diff_fingerprint": "118d9ab59f91772d77d2785cd4c66dcb17c7f6b754fde27b009f308161fd7cb1",
+          "spec_material_hash": "065940d67fb0186ba7cc6051bf11f4b0a279730e9c2650cd66800f6654e2389f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security invariants preserved: reviewed next-hop release.yml retains native-owner == true guard and repo-scoped GitHub App token",
-          "reviewed_code_fingerprint": "b9a3097dcf4f7f3ecc9d2865581f911fc4ade9383b02e50c27c2dec7f8689246",
-          "reviewed_diff_fingerprint": "197eff11575dde8a0517153bb9e025f93329385e6efb272b7532b720c8444b5c",
+          "reason": "Preserved default-deny db_maintenance POLICY_OPT_IN_DISABLED boundary and strict authoring custody checks; no security boundary was weakened",
+          "reviewed_code_fingerprint": "6192e2aaa93cfc00cf0bbbbae37114b8fd36dba19a71ca5792cc78fb27652512",
+          "reviewed_diff_fingerprint": "118d9ab59f91772d77d2785cd4c66dcb17c7f6b754fde27b009f308161fd7cb1",
           "spec_material_hash": "870174c9ab68bdbcc26477fa416ef30da581e411836e862dc9eecd29612c78de"
         }
       ],
-      "state": "APPROVED",
+      "state": "DRAFT",
       "stop_conditions": [],
-      "title": "Sync docs badge to v0.200.0 and dispatch docs-updated from release announce",
+      "title": "Fix container validation issues #2671 #2677 #2678 #2679",
       "todo_ids": [
-        "docs_01magmd45f5dwrx2"
+        "bugs_01mafvwnwa43ehgp"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798046444Z"
+      "updated_at": "1798057292Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0f165e3e83abfe2bf06ee82716aef2121a45e5c95400af9bfa71d63e413e304d",
-      "checks": [],
+      "artifact_hash": "sha256:ecab2770e6504af9d20c3f8d307b8d6f0f19ef4d1900e59516a7625e5bbfd71f",
+      "checks": [
+        {
+          "name": "post_merge_2671_tests",
+          "status": "passed"
+        },
+        {
+          "name": "post_merge_todo_enforcement",
+          "status": "passed"
+        },
+        {
+          "name": "post_merge_unit_tests",
+          "status": "passed"
+        },
+        {
+          "name": "todo_enforcement_container_tests",
+          "status": "passed"
+        },
+        {
+          "name": "unit_tests",
+          "status": "passed"
+        },
+        {
+          "name": "unit_tests_with_2686",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAGXHTZBXRT6X5K3XXA85W4G",
+            "intent_id": "intent:change_01MAFW87HS3EW18JEZWGVCN6TX",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAGXHTZBXRT6X5K3XXA85W4G",
+            "intent_id": "intent:change_01MAFW87HS3EW18JEZWGVCN6TX",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MAFW87VP4REQ65RAX34RCXP0",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MAFW87HS3EW18JEZWGVCN6TX",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAFW87VP4REQ65RAX34RCXP0",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAFW87HS3EW18JEZWGVCN6TX",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MAFW87VP4REQ65RAX34RCXP0",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MAFW87HS3EW18JEZWGVCN6TX",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MAFW87VP4REQ65RAX34RCXP0": {
+            "evidence_only": true,
+            "id": "branch_01MAFW87VP4REQ65RAX34RCXP0",
+            "intent_id": "intent:change_01MAFW87HS3EW18JEZWGVCN6TX",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/dirty_classification.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/authoring.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/dirty_classification.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/authoring.rs",
+                  "tests/todo_enforcement.rs",
+                  "tests/unit/core/workspace_tests.rs",
+                  "7/7 targeted unit tests and 2/2 todo_enforcement container integration tests passed"
+                ],
+                "proof_refs": [
+                  "unit_tests",
+                  "todo_enforcement_container_tests"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "Merged origin/master 3bbb83078 cleanly; 7/7 unit tests, 2/2 todo_enforcement container tests, and 4/4 container_custody_policy_contradiction_2671 tests passed"
+                ],
+                "proof_refs": [
+                  "post_merge_unit_tests",
+                  "post_merge_todo_enforcement",
+                  "post_merge_2671_tests"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/plugins/verify.rs",
+                  "src/decapod/plugins/verify.rs",
+                  "Merged origin/master acee1f34d cleanly; folded #2686 normalize_validate_output fix; 8/8 targeted unit tests passed"
+                ],
+                "proof_refs": [
+                  "unit_tests_with_2686"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MAGXHTZBXRT6X5K3XXA85W4G",
-      "modified_files": [],
+      "evidence": [
+        "7/7 targeted unit tests and 2/2 todo_enforcement container integration tests passed",
+        "Merged origin/master 3bbb83078 cleanly; 7/7 unit tests, 2/2 todo_enforcement container tests, and 4/4 container_custody_policy_contradiction_2671 tests passed",
+        "Merged origin/master acee1f34d cleanly; folded #2686 normalize_validate_output fix; 8/8 targeted unit tests passed"
+      ],
+      "inspected_files": [
+        "src/decapod/core/authoring.rs",
+        "src/decapod/core/dirty_classification.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/verify.rs"
+      ],
+      "intent_id": "intent:change_01MAFW87HS3EW18JEZWGVCN6TX",
+      "modified_files": [
+        "src/decapod/core/authoring.rs",
+        "src/decapod/core/dirty_classification.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/verify.rs",
+        "tests/todo_enforcement.rs",
+        "tests/unit/core/workspace_tests.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAGXHV3G0SW1YC0J4Q83RTPS",
+      "run_id": "branch_01MAFW87VP4REQ65RAX34RCXP0",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01magmd45f5dwrx2",
+      "task_id": "bugs_01mafvwnwa43ehgp",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

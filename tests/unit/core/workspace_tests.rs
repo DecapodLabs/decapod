@@ -1017,6 +1017,8 @@ exit "$RUNTIME_EXIT"
                 workspace.display()
             )));
             assert!(args.contains("--label\norg.decapod.invocation=test-invocation\n"));
+            assert!(args.contains("mkdir -p -m 700 "));
+            assert!(args.contains("/workspace-leases && cp -- /tmp/decapod-store.db "));
             assert!(args.contains("cp -- /tmp/decapod-store.db "));
             assert!(args.contains("/decapod.db && exec bash"));
         }
