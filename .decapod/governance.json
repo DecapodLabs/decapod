@@ -1296,6 +1296,14 @@
       "proof_refs": [
         "cargo test --lib core::readiness_profile::tests"
       ]
+    },
+    {
+      "id": "chk-bind-reviews-post-merge",
+      "summary": "Re-bind canonical spec reviews to committed merge of origin/master (#2692)",
+      "input_digest": "sha256:8742a03e95d2aa57e15b7de0a7e80c756387239ed87be5609c6e3c565055b769",
+      "proof_refs": [
+        "cargo test --lib core::readiness_profile::tests"
+      ]
     }
   ],
   "intents": {
@@ -1339,17 +1347,17 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented Step-1 DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST admission and pinned Step-2 release.yml patch fixture after merging origin/master (#2692)",
+          "reason": "Re-bind ARCHITECTURE.md review to committed merge of origin/master (#2692)",
           "reviewed_code_fingerprint": "38d07dee4170146d4c990ca282d14f5e96477ab8fb6379c3d4a7041382c01ae0",
-          "reviewed_diff_fingerprint": "6b1a0e953afb856256967dadc1dc0b0e3c3d6e365d6c5a8491cd02a26f9adf7c",
+          "reviewed_diff_fingerprint": "e00c68596429e8638f85f627b1c4bc601b361cba99ab057401060bb24ef78f1d",
           "spec_material_hash": "7c71343c9ce0b19df67f12ccc4c1d816257593e263b3077f73bc4a08e57fd779"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST contract and docs/docs.json v0.200.0 badge sync after merging origin/master (#2692)",
+          "reason": "Re-bind INTERFACES.md review to committed merge of origin/master (#2692)",
           "reviewed_code_fingerprint": "38d07dee4170146d4c990ca282d14f5e96477ab8fb6379c3d4a7041382c01ae0",
-          "reviewed_diff_fingerprint": "6b1a0e953afb856256967dadc1dc0b0e3c3d6e365d6c5a8491cd02a26f9adf7c",
+          "reviewed_diff_fingerprint": "e00c68596429e8638f85f627b1c4bc601b361cba99ab057401060bb24ef78f1d",
           "spec_material_hash": "cdec77202bb38bb00e04b61f7541412631e73182524c8705ab9d0ebfbad84f8f"
         },
         {
@@ -1357,7 +1365,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Runtime operations unchanged; Step 1 only admits the reviewed next-hop release.yml digest and updates docs/docs.json",
           "reviewed_code_fingerprint": "38d07dee4170146d4c990ca282d14f5e96477ab8fb6379c3d4a7041382c01ae0",
-          "reviewed_diff_fingerprint": "6b1a0e953afb856256967dadc1dc0b0e3c3d6e365d6c5a8491cd02a26f9adf7c",
+          "reviewed_diff_fingerprint": "e00c68596429e8638f85f627b1c4bc601b361cba99ab057401060bb24ef78f1d",
           "spec_material_hash": "874b7b4d6f5afcc394c589809319c269bcb72a54e7c4d1b7153d82347c237d3c"
         },
         {
@@ -1365,7 +1373,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Security invariants preserved: reviewed next-hop release.yml retains native-owner == true guard and repo-scoped GitHub App token",
           "reviewed_code_fingerprint": "38d07dee4170146d4c990ca282d14f5e96477ab8fb6379c3d4a7041382c01ae0",
-          "reviewed_diff_fingerprint": "6b1a0e953afb856256967dadc1dc0b0e3c3d6e365d6c5a8491cd02a26f9adf7c",
+          "reviewed_diff_fingerprint": "e00c68596429e8638f85f627b1c4bc601b361cba99ab057401060bb24ef78f1d",
           "spec_material_hash": "b69502bc2fa2a2813fe19cfd3d3f6fa44c221f389f9495a0bfc0e061d272dc9c"
         }
       ],
@@ -1377,7 +1385,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798042696Z"
+      "updated_at": "1798046066Z"
     },
     "trajectory": {
       "active_boundaries": [
