@@ -1290,6 +1290,11 @@
         "tests/action_admission_2031.rs::issue_2145_knowledge_recall_disclosure_metadata_cannot_confer_authority",
         "tests/action_admission_2031.rs::issue_2578_live_delegation_ceiling_flows_into_authoritative_kernel_admission"
       ]
+    },
+    {
+      "id": "cp_plan_approve_and_reviews_2578",
+      "summary": "Approve governance plan and bind all 4 spec reviews for #2578/#2145",
+      "input_digest": "sha256:d54a149653228eeea64340d836a9a678873167b3f4dfdd7958b606af73268a88"
     }
   ],
   "intents": {
@@ -1317,18 +1322,61 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Wire live delegated task grants and ceilings into action admission kernel boundary policy (#2578, #2145)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "state": "DRAFT",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md to document live delegation lineage resolution in effective_grant.rs wired into derive_kernel_boundary_policy.",
+          "reviewed_code_fingerprint": "db7690c267d582bade218cba57570901faa83f40d495725d0d4a10249242cc30",
+          "reviewed_diff_fingerprint": "2e0b2cfe2e4d48c23297666b5186e8458631bf8a60335ee6423cc4a857786023",
+          "spec_material_hash": "513db52056ffe5e5127a0f55711e051a0ffc8e37f71091aad361ca30a6969202"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md to document DelegationCeiling fields (denied_write_subpaths, allowed_egress_hosts) and authoritative admission enforcement.",
+          "reviewed_code_fingerprint": "db7690c267d582bade218cba57570901faa83f40d495725d0d4a10249242cc30",
+          "reviewed_diff_fingerprint": "2e0b2cfe2e4d48c23297666b5186e8458631bf8a60335ee6423cc4a857786023",
+          "spec_material_hash": "9618c7e317a8d9c159a056998e8f7dfe52be3073f604e99e430866f3910685db"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Reviewed OPERATIONS.md: live delegation ceiling wiring uses canonical decapod.db without adding daemons, external services, or operational steps.",
+          "reviewed_code_fingerprint": "db7690c267d582bade218cba57570901faa83f40d495725d0d4a10249242cc30",
+          "reviewed_diff_fingerprint": "2e0b2cfe2e4d48c23297666b5186e8458631bf8a60335ee6423cc4a857786023",
+          "spec_material_hash": "93659871ceea9eaf7ca4a86939102b8de8f527257abf71e5e42052d1ef45f7d9"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Updated SECURITY.md to document fail-closed live delegation ceiling enforcement and non-authority of knowledge/recall/disclosure metadata (#2578, #2145).",
+          "reviewed_code_fingerprint": "db7690c267d582bade218cba57570901faa83f40d495725d0d4a10249242cc30",
+          "reviewed_diff_fingerprint": "2e0b2cfe2e4d48c23297666b5186e8458631bf8a60335ee6423cc4a857786023",
+          "spec_material_hash": "3b987fb9304190da395829ce5bc481551818e7d532dfb96346ad7ff5070a7c91"
+        }
+      ],
+      "state": "APPROVED",
+      "stop_conditions": [],
       "title": "Wire live delegated task grants and ceilings into action admission kernel boundary policy (#2578, #2145)",
       "todo_ids": [
         "code_01mag14qhxdwe3x5"
       ],
-      "updated_at": "1797982330Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797987265Z"
     },
     "trajectory": {
       "active_boundaries": [
