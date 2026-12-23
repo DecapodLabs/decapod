@@ -1275,6 +1275,11 @@
       "id": "release-201",
       "summary": "Prepare native v0.201.0 metadata and release notes covering #2685",
       "input_digest": "sha256:dea1fe254dfe4daf5c4d78e0217c72568d01a537d6474112911131298cfba029"
+    },
+    {
+      "id": "release-reviews",
+      "summary": "Record unchanged interface, architecture and security reviews for #2685 release",
+      "input_digest": "sha256:d6c7617e0897d4b371613dbc388a0944c94cb57071288fa83e5f4bb87e7c7d53"
     }
   ],
   "intents": {
@@ -1316,7 +1321,7 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Refreshed the release fingerprint. Existing execution and storage boundaries remain unchanged.",
           "reviewed_code_fingerprint": "36aef18fd6ff2aa424e0ac2cfb6080c990e567017c551187a514a6716ce2494a",
@@ -1324,7 +1329,7 @@
           "spec_material_hash": "d394d79ba4de3665e1b02df5cde54adb01db970a5cfb26293f12553440fd4df5"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Updated the fingerprint for the release advertising the merged candidate option and denied snapshot behavior. No further CLI or schema change.",
           "reviewed_code_fingerprint": "36aef18fd6ff2aa424e0ac2cfb6080c990e567017c551187a514a6716ce2494a",
@@ -1340,7 +1345,7 @@
           "spec_material_hash": "ac9848c9c57d35d92aa0b7b625ca642294f240d1b6148fe67d2d98bc9e614e7d"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Updated the release fingerprint. The signed v0.200.0 tag, trust policy and backup denial remain intact.",
           "reviewed_code_fingerprint": "36aef18fd6ff2aa424e0ac2cfb6080c990e567017c551187a514a6716ce2494a",
@@ -1358,13 +1363,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798006673Z"
+      "updated_at": "1798006706Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:7929560aee54f919d424db42b7183e8223c052f71361381ae42c793e34bc502e",
+      "artifact_hash": "sha256:c885e328c2f03e39fd76d3a0931f67335cab39836486d11283826afcc0d0bd7c",
       "checks": [
         {
           "name": "patch_whitespace",
@@ -1392,10 +1397,17 @@
             "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAGRQ0N16CSD0YQS80PFKDHJ",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAGRQ0N16CSD0YQS80PFKDHJ": {
@@ -1424,6 +1436,29 @@
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "git diff --cached --check",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".github/workflows/release.yml",
+                  ".github/release.toml",
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  "CHANGELOG.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "Master a9b301979 contains #2685. Release workflow 51261188028 could not calculate a version because the signed v0.200.0 tag is ahead of crates.io. The manifest and locked root package now agree at 0.201.0 with dependencies unchanged."
+                ],
+                "proof_refs": [
+                  "patch_whitespace"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
