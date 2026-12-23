@@ -1292,6 +1292,15 @@
         "tests/eval_kernel.rs",
         "tests/regression_fixture_qualification_2696.rs"
       ]
+    },
+    {
+      "id": "cp-2696-merge-4e3459f3c",
+      "summary": "Merge origin/master 4e3459f3c (PR #2699) and reconcile living specs for #2696",
+      "input_digest": "sha256:e1081e0ea772ea1bf04e2d7b708cea6128230aff04220309010b5305009c9d20",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     }
   ],
   "intents": {
@@ -1337,33 +1346,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented additive session-native eval.rs architecture for #2696 scenario fixture proposals, weakness inspection, case partitioning, advisory sensitivity, and regression proof verification.",
-          "reviewed_code_fingerprint": "a8d9d0f2f0e61f9f4f96e666e07b6ce08b857a33dcb4395a29f8d31621aca030",
-          "reviewed_diff_fingerprint": "d44a595d2e53afd21846559a0cb78a879825ca71c3f810a71b9df0a7e864399b",
-          "spec_material_hash": "dfdbaeb81a2bb60631901b995a8244d4ba2a99e3b279fe8868ac6ed0b5cad342"
+          "reason": "Reconciled #2696 eval regression fixture architecture with merged origin/master 4e3459f3c (#2699).",
+          "reviewed_code_fingerprint": "806e0a0ca5de6bf00a5def9646d2b8e057a361700117781f54d0ba48f0518222",
+          "reviewed_diff_fingerprint": "ee9fc6e88f159fb32618fc14d1a738a4c0aa62326db0c5bb89aa0b466db92457",
+          "spec_material_hash": "d8cba3f525d204d13abdea2c0e0a097943deb77d5a1acffaa98f750279877e50"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2696 propose-fixture CLI/API, additive plan/ingest-run/judge/aggregate flags, error codes, and verify_regression_fixture_proof contract.",
-          "reviewed_code_fingerprint": "a8d9d0f2f0e61f9f4f96e666e07b6ce08b857a33dcb4395a29f8d31621aca030",
-          "reviewed_diff_fingerprint": "d44a595d2e53afd21846559a0cb78a879825ca71c3f810a71b9df0a7e864399b",
-          "spec_material_hash": "22e47bc8f618a889983ffbf0ad1514007f5661559a60316381fda1cd2f88521b"
+          "reason": "Reconciled #2696 eval regression fixture interfaces with merged origin/master 4e3459f3c (#2699).",
+          "reviewed_code_fingerprint": "806e0a0ca5de6bf00a5def9646d2b8e057a361700117781f54d0ba48f0518222",
+          "reviewed_diff_fingerprint": "ee9fc6e88f159fb32618fc14d1a738a4c0aa62326db0c5bb89aa0b466db92457",
+          "spec_material_hash": "8798ee1d57b744b12cf35ccd1808519982a50e8b038c9b33300d29ab3d2a50f1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented session-native #2696 regression fixture qualification workflow without slash commands, daemons, or new eval services.",
-          "reviewed_code_fingerprint": "a8d9d0f2f0e61f9f4f96e666e07b6ce08b857a33dcb4395a29f8d31621aca030",
-          "reviewed_diff_fingerprint": "d44a595d2e53afd21846559a0cb78a879825ca71c3f810a71b9df0a7e864399b",
-          "spec_material_hash": "5c6ae4f95d7ccb5193cbc9bd3b90413bd90e979716490da98e94e039892e4bbc"
+          "reason": "Reconciled #2696 session-native regression fixture workflow with merged origin/master 4e3459f3c (#2699).",
+          "reviewed_code_fingerprint": "806e0a0ca5de6bf00a5def9646d2b8e057a361700117781f54d0ba48f0518222",
+          "reviewed_diff_fingerprint": "ee9fc6e88f159fb32618fc14d1a738a4c0aa62326db0c5bb89aa0b466db92457",
+          "spec_material_hash": "30c814b586e370869a9b82f601ed1b9c7245bdb1542e86a62f49a3b2573f2305"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed zero-egress redaction, frozen holdout isolation, self-serving assertion blocking, and non-authorizing advisory grader boundaries for #2696.",
-          "reviewed_code_fingerprint": "a8d9d0f2f0e61f9f4f96e666e07b6ce08b857a33dcb4395a29f8d31621aca030",
-          "reviewed_diff_fingerprint": "d44a595d2e53afd21846559a0cb78a879825ca71c3f810a71b9df0a7e864399b",
+          "reason": "Reconciled #2696 redaction, holdout isolation, and non-authorizing advisory grader boundaries with merged origin/master 4e3459f3c (#2699).",
+          "reviewed_code_fingerprint": "806e0a0ca5de6bf00a5def9646d2b8e057a361700117781f54d0ba48f0518222",
+          "reviewed_diff_fingerprint": "ee9fc6e88f159fb32618fc14d1a738a4c0aa62326db0c5bb89aa0b466db92457",
           "spec_material_hash": "db1d643a019ce2f82fc3f3814f041bf3f8c21a818cc9926c1a3a75e6a3a9fdae"
         }
       ],
@@ -1375,13 +1384,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798065515Z"
+      "updated_at": "1798065610Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5b85ce856b59831175686afcb8abc347ef820a4f1a2c91ad37a5698c2fa8b2c2",
+      "artifact_hash": "sha256:b8d98c09669db16c591806d08c9a4822113342133a530b68a3b1ea57f0c6917f",
       "checks": [
         {
           "name": "clippy_modified_files",
@@ -1428,10 +1437,17 @@
             "intent_id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MAJE5WZ645V70QZY8DKGQ70Q",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAJE5WZ645V70QZY8DKGQ70Q": {
@@ -1494,6 +1510,20 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "git merge --no-commit --no-ff 4e3459f3cd0e12c5f2a0504acc70115c66411286",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "Merged origin/master 4e3459f3c (PR #2699) cleanly with zero source conflicts; preserved all authored living spec sections from both branches and refreshed .decapod/managed/.manifest.json (repo_signal_fingerprint 806e0a0ca5de6bf00a5def9646d2b8e057a361700117781f54d0ba48f0518222)."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1504,11 +1534,13 @@
         "cargo test --test eval_kernel",
         "cargo test --test regression_fixture_qualification_2696",
         "decapod rpc --op specs.refresh",
+        "git merge --no-commit --no-ff 4e3459f3cd0e12c5f2a0504acc70115c66411286",
         "rustfmt --edition 2024 --check src/decapod/plugins/eval.rs tests/regression_fixture_qualification_2696.rs"
       ],
       "destination": "pull request",
       "evidence": [
         "Local offline qualification passed: eval_kernel 11/11 passed, regression_fixture_qualification_2696 6/6 passed on exact formatted bytes, rustfmt clean, zero clippy warnings in src/decapod/plugins/eval.rs and tests/regression_fixture_qualification_2696.rs, specs refreshed (repo_signal_fingerprint a8d9d0f2f0e61f9f4f96e666e07b6ce08b857a33dcb4395a29f8d31621aca030). Full exact-candidate decapod validate remains authoritative for publication readiness.",
+        "Merged origin/master 4e3459f3c (PR #2699) cleanly with zero source conflicts; preserved all authored living spec sections from both branches and refreshed .decapod/managed/.manifest.json (repo_signal_fingerprint 806e0a0ca5de6bf00a5def9646d2b8e057a361700117781f54d0ba48f0518222).",
         "Oriented against DecapodLabs/decapod#2696 and related issues (#2586, #2478, #2587, #2494, #2495, #2446, #2460); identified 5 concrete contract gaps in src/decapod/plugins/eval.rs while confirming zero new eval service, daemon, CMS, collector, scheduler, or slash-command path is needed."
       ],
       "inspected_files": [

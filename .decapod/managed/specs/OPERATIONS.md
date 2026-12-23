@@ -6,6 +6,10 @@
   3. Ingest exact baseline (reproducing the independent deterministic failure) and candidate (passing independent deterministic checks) runs via `decapod qa eval ingest-run`, record optional versioned advisory model grader evaluations via `decapod qa eval judge --advisory-only --judge-model-id ... --judge-prompt-hash ...` to track disagreement/unknown/sensitivity without granting proof, run `decapod qa eval aggregate` and `decapod qa eval gate --mark-required`, and verify exact-subject non-invalidation with `eval::verify_regression_fixture_proof`.
   4. Feed only the compact typed evidence (`RegressionProofVerdict` / `typed_evidence_digest`, `grants_readiness = false`) into existing causal-graph or governance trajectory projections; whenever input, test, policy, compiler, repo, revision, or subject digest changes, re-run verification against the exact new candidate rather than reusing invalidated proof.
 
+## Running `decapod validate` & `qa verify recover` Inside Launched Container Workspaces (#2677, #2678, #2679, #2686)
+
+- Executing the launch command printed by `decapod workspace ensure --container` creates `.decapod/backups/container-store.XXXXXX/decapod.db` (automatically classified as `runtime_ephemeral` so commit-often never blocks), seeds `{store_root}/workspace-leases` inside the tmpfs mount, preserves worktree authoring custody across host-to-VM device/inode changes without manual `decapod workspace attach`, automatically scales the default outer `decapod validate` timeout floor from configured `[proof.repository_contract.executions.*] timeout_seconds` (bounded at `3600s`, overridable via `DECAPOD_VALIDATE_TIMEOUT_SECS`), and normalizes ephemeral validation epoch IDs, readiness temp dirs, lease countdowns, durations, and timestamps during `decapod qa verify recover` so identical passing runs do not falsely fail with `"validate output hash changed"`.
+
 ## Operating Live `[repo] backend = "state"` Workflows, Containers & Multi-Agent Sync (#2647, #2649, #2650, #2652, #2660)
 
 - **Fresh repo onboarding (`decapod init --backend state`)**: Initializes `.decapod/config.toml` (`[repo] backend = "state"`) and sibling bare `<parent>/<repo>.decapod` without creating `.decapod/data/decapod.db`. Ordinary `docs ingest`, `session acquire`, `rpc --op agent.init`, `rpc --op context.resolve`, `todo add/list/get/claim/comment/edit/renew/yield/release/handoff/done/archive/heartbeat/presence`, `data knowledge add/search/show/promote`, `workspace status/ensure/attach/detach`, and `validate` run directly against `<repo>.decapod` + host-local `<data_root>/witnesses.db`.
@@ -781,7 +785,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a8d9d0f2f0e61f9f4f96e666e07b6ce08b857a33dcb4395a29f8d31621aca030`
+- Repository signal fingerprint: `806e0a0ca5de6bf00a5def9646d2b8e057a361700117781f54d0ba48f0518222`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (376 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -10103,7 +10103,7 @@ fn emit_validation_timeout_json_if_applicable(
         "error_code": "VALIDATE_TIMEOUT_OR_LOCK",
         "reason_code": classify_validate_failure_reason(message),
         "error": message,
-        "timeout_secs": validate_timeout_secs(),
+        "timeout_secs": validate_timeout_secs_for_workspace(workspace_root),
         "active_gate": snapshot.gate,
         "active_gate_state": snapshot.state,
         "active_gate_elapsed_ms": snapshot.elapsed_ms,
@@ -12025,13 +12025,54 @@ pub(crate) fn cleanup_published_readiness_snapshot(
     }
 }
 
-fn validate_timeout_secs() -> u64 {
+const DEFAULT_VALIDATE_TIMEOUT_SECS: u64 = 120;
+const VALIDATE_PROOF_TIMEOUT_OVERHEAD_SECS: u64 = 120;
+const MAX_DERIVED_VALIDATE_TIMEOUT_SECS: u64 = 3600;
+
+fn validate_timeout_secs_from_env() -> Option<u64> {
     std::env::var("DECAPOD_VALIDATE_TIMEOUT_SECS")
         .ok()
         .or_else(|| std::env::var("DECAPOD_VALIDATE_TIMEOUT_SECONDS").ok())
         .and_then(|v| v.parse::<u64>().ok())
         .filter(|v| *v > 0)
-        .unwrap_or(120)
+}
+
+fn derive_validate_timeout_secs_from_config(config: &cli::DecapodProjectConfig) -> u64 {
+    let proof_budget: u64 = config
+        .proof
+        .repository_contract
+        .as_ref()
+        .map(|contract| {
+            contract
+                .executions
+                .values()
+                .fold(0u64, |acc, exec| acc.saturating_add(exec.timeout_seconds))
+        })
+        .unwrap_or(0);
+    if proof_budget == 0 {
+        DEFAULT_VALIDATE_TIMEOUT_SECS
+    } else {
+        proof_budget
+            .saturating_add(VALIDATE_PROOF_TIMEOUT_OVERHEAD_SECS)
+            .clamp(
+                DEFAULT_VALIDATE_TIMEOUT_SECS,
+                MAX_DERIVED_VALIDATE_TIMEOUT_SECS,
+            )
+    }
+}
+
+fn validate_timeout_secs_for_workspace(workspace_root: &Path) -> u64 {
+    if let Some(explicit) = validate_timeout_secs_from_env() {
+        return explicit;
+    }
+    let config = core::db_maintenance::resolve_accepted_project_config(workspace_root)
+        .ok()
+        .map(|(_, cfg, _)| cfg)
+        .or_else(|| cli::DecapodProjectConfig::load(workspace_root).ok());
+    config
+        .as_ref()
+        .map(derive_validate_timeout_secs_from_config)
+        .unwrap_or(DEFAULT_VALIDATE_TIMEOUT_SECS)
 }
 
 fn validate_diagnostics_enabled() -> bool {
@@ -12289,7 +12330,7 @@ fn run_validation_bounded_with_receipt_for_actor_and_snapshot(
 ) -> Result<validate::ValidationReport, error::DecapodError> {
     core::library_seam::check_cancelled_pre_effect(cancelled)?;
     core::workspace::initialize_workbranch_governance(workspace_root, agent_id, None)?;
-    let timeout_secs = validate_timeout_secs();
+    let timeout_secs = validate_timeout_secs_for_workspace(workspace_root);
     let started = std::time::Instant::now();
     let result = run_validation_in_child_process_for_actor_and_snapshot(
         store,
@@ -12356,7 +12397,7 @@ fn run_validation_in_process_for_library(
             subsystems::initialize_all_dbs,
         )?;
     }
-    let timeout_secs = validate_timeout_secs();
+    let timeout_secs = validate_timeout_secs_for_workspace(workspace_root);
     let started = std::time::Instant::now();
     let result = validate::run_validation_for_actor(
         store,
@@ -30100,3 +30141,71 @@ mod version_check_tests;
 #[cfg(test)]
 #[path = "../../tests/unit/lib_worker_isolation_2236_tests.rs"]
 mod worker_isolation_2236_tests;
+
+#[cfg(test)]
+mod validate_timeout_tests {
+    use super::*;
+    use crate::core::repository_profile::{RepositoryContract, RepositoryExecution};
+    use std::collections::BTreeMap;
+
+    fn exec_with_timeout(timeout_seconds: u64) -> RepositoryExecution {
+        RepositoryExecution {
+            program: "/usr/bin/true".to_string(),
+            toolchain_files: BTreeMap::new(),
+            platforms: BTreeMap::new(),
+            environment: BTreeMap::new(),
+            directory: ".".to_string(),
+            timeout_seconds,
+        }
+    }
+
+    fn config_with_executions(timeouts: &[(&str, u64)]) -> cli::DecapodProjectConfig {
+        let mut config = cli::DecapodProjectConfig::default();
+        let mut executions = BTreeMap::new();
+        for (name, timeout) in timeouts {
+            executions.insert((*name).to_string(), exec_with_timeout(*timeout));
+        }
+        config.proof.repository_contract = Some(RepositoryContract {
+            canonical_local_target: false,
+            reviewed_commands_digest: "sha256:test".to_string(),
+            source_coverage: Vec::new(),
+            executions,
+            targets: BTreeMap::new(),
+            non_verification_paths: Vec::new(),
+        });
+        config
+    }
+
+    #[test]
+    fn validate_timeout_defaults_to_120s_without_repository_contract() {
+        let config = cli::DecapodProjectConfig::default();
+        assert_eq!(
+            derive_validate_timeout_secs_from_config(&config),
+            DEFAULT_VALIDATE_TIMEOUT_SECS
+        );
+    }
+
+    #[test]
+    fn validate_timeout_scales_with_configured_proof_execution_budgets() {
+        let single = config_with_executions(&[("cargo-test", 600)]);
+        assert_eq!(
+            derive_validate_timeout_secs_from_config(&single),
+            600 + VALIDATE_PROOF_TIMEOUT_OVERHEAD_SECS
+        );
+
+        let multi = config_with_executions(&[("unit", 300), ("integration", 600)]);
+        assert_eq!(
+            derive_validate_timeout_secs_from_config(&multi),
+            900 + VALIDATE_PROOF_TIMEOUT_OVERHEAD_SECS
+        );
+    }
+
+    #[test]
+    fn validate_timeout_remains_bounded_for_inv_bounded_validate() {
+        let huge = config_with_executions(&[("huge", 999_999)]);
+        assert_eq!(
+            derive_validate_timeout_secs_from_config(&huge),
+            MAX_DERIVED_VALIDATE_TIMEOUT_SECS
+        );
+    }
+}

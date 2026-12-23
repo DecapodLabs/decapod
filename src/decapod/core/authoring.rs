@@ -18,6 +18,81 @@ pub struct AuthoringBindingInfo {
     pub external_ref: Option<String>,
 }
 
+fn worktree_git_dir_suffix(worktree_id: &str) -> Option<&str> {
+    if let Some((_, suffix)) = worktree_id.rsplit_once("):/") {
+        return Some(&worktree_id[worktree_id.len() - suffix.len() - 1..]);
+    }
+    if let Some((_, suffix)) = worktree_id.rsplit_once("None:/") {
+        return Some(&worktree_id[worktree_id.len() - suffix.len() - 1..]);
+    }
+    None
+}
+
+fn query_container_rebound_binding(
+    conn: &Connection,
+    observed: &crate::core::workspace::CheckoutIdentity,
+) -> Result<Option<AuthoringBindingInfo>, error::DecapodError> {
+    if !crate::core::workspace::is_in_container_runtime()
+        || !conn.has_table("authoring_bindings")?
+    {
+        return Ok(None);
+    }
+    let Some(observed_git_dir) = worktree_git_dir_suffix(&observed.worktree_id) else {
+        return Ok(None);
+    };
+    let rows: Vec<AuthoringBindingInfo> = match conn.prepare(
+        "SELECT worktree_id, task_id, agent_id, lease_generation, branch, repository_id, ownership_kind, external_ref
+         FROM authoring_bindings
+         WHERE repository_id = ?1 AND branch = ?2",
+    ) {
+        Ok(mut stmt) => stmt
+            .query_map(params![observed.repository_id, observed.branch], |r| {
+                Ok(AuthoringBindingInfo {
+                    worktree_id: r.get(0)?,
+                    task_id: r.get(1)?,
+                    agent_id: r.get(2)?,
+                    lease_generation: r.get(3)?,
+                    branch: r.get(4)?,
+                    repository_id: r.get(5)?,
+                    ownership_kind: r.get(6)?,
+                    external_ref: r.get(7)?,
+                })
+            })?
+            .collect::<Result<Vec<_>, _>>()?,
+        Err(err) if err.to_string().contains("no such column") => {
+            let mut stmt = conn.prepare(
+                "SELECT worktree_id, task_id, agent_id, lease_generation, branch, repository_id
+                 FROM authoring_bindings
+                 WHERE repository_id = ?1 AND branch = ?2",
+            )?;
+            let rows = stmt.query_map(params![observed.repository_id, observed.branch], |r| {
+                Ok(AuthoringBindingInfo {
+                    worktree_id: r.get(0)?,
+                    task_id: r.get(1)?,
+                    agent_id: r.get(2)?,
+                    lease_generation: r.get(3)?,
+                    branch: r.get(4)?,
+                    repository_id: r.get(5)?,
+                    ownership_kind: OWNERSHIP_KIND_DECAPOD_MANAGED.to_string(),
+                    external_ref: None,
+                })
+            })?;
+            rows.collect::<Result<Vec<_>, _>>()?
+        }
+        Err(err) => return Err(err.into()),
+    };
+    let mut matching = rows
+        .into_iter()
+        .filter(|row| worktree_git_dir_suffix(&row.worktree_id) == Some(observed_git_dir));
+    let Some(first) = matching.next() else {
+        return Ok(None);
+    };
+    if matching.next().is_some() {
+        return Ok(None);
+    }
+    Ok(Some(first))
+}
+
 fn query_binding_by_worktree_id(
     conn: &Connection,
     worktree_id: &str,
@@ -1080,7 +1155,10 @@ pub fn check_authoring(
                 "canonical task custody schema is absent",
             ));
         }
-        let existing_binding = query_binding_by_worktree_id(conn, &observed.worktree_id)?;
+        let existing_binding = match query_binding_by_worktree_id(conn, &observed.worktree_id)? {
+            Some(binding) => Some(binding),
+            None => query_container_rebound_binding(conn, &observed)?,
+        };
         let (task_id, ownership_kind, preserved_external_ref) = if let Some(ref binding) =
             existing_binding
             && binding.ownership_kind == OWNERSHIP_KIND_EXTERNALLY_PROVISIONED
@@ -1201,13 +1279,24 @@ pub fn check_authoring(
             }
         }
 
-        let bound: Option<(String, String, i64, String, String)> = conn
+        let mut bound: Option<(String, String, i64, String, String)> = conn
             .query_row(
                 "SELECT task_id,agent_id,lease_generation,branch,repository_id FROM authoring_bindings WHERE worktree_id=?1",
                 [&observed.worktree_id],
                 |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
             )
             .optional()?;
+        if bound.is_none()
+            && let Some(rebound) = query_container_rebound_binding(conn, &observed)?
+        {
+            bound = Some((
+                rebound.task_id,
+                rebound.agent_id,
+                rebound.lease_generation,
+                rebound.branch,
+                rebound.repository_id,
+            ));
+        }
         let current = (
             task_id.clone(),
             actor.to_owned(),
@@ -1939,4 +2028,92 @@ fn state_check_authoring(
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod container_rebinding_tests {
+    use super::*;
+
+    #[test]
+    fn worktree_git_dir_suffix_extracts_canonical_git_dir_for_some_and_none_btime() {
+        assert_eq!(
+            worktree_git_dir_suffix(
+                "16777234:99123:Some(SystemTime { tv_sec: 1700000000, tv_nsec: 42 }):/Users/arx/src/decapod/.git/worktrees/wt1"
+            ),
+            Some("/Users/arx/src/decapod/.git/worktrees/wt1")
+        );
+        assert_eq!(
+            worktree_git_dir_suffix("42:99123:None:/Users/arx/src/decapod/.git/worktrees/wt1"),
+            Some("/Users/arx/src/decapod/.git/worktrees/wt1")
+        );
+        assert_eq!(worktree_git_dir_suffix("invalid-id"), None);
+    }
+
+    #[test]
+    fn query_container_rebound_binding_matches_host_binding_across_vm_device_change() {
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let conn = Connection::open(tmp.path().join("authoring.db")).expect("sqlite db");
+        conn.execute_batch(
+            "CREATE TABLE authoring_bindings (
+                worktree_id TEXT PRIMARY KEY,
+                task_id TEXT NOT NULL,
+                agent_id TEXT NOT NULL,
+                lease_generation INTEGER NOT NULL,
+                branch TEXT NOT NULL,
+                repository_id TEXT NOT NULL,
+                ownership_kind TEXT NOT NULL DEFAULT 'decapod_managed',
+                external_ref TEXT
+            );",
+        )
+        .expect("create authoring_bindings");
+        conn.execute(
+            "INSERT INTO authoring_bindings (worktree_id, task_id, agent_id, lease_generation, branch, repository_id, ownership_kind)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![
+                "16777234:111:Some(SystemTime { tv_sec: 1700000000, tv_nsec: 0 }):/repo/.git/worktrees/wt-a",
+                "bugs_01test",
+                "agent-a",
+                1i64,
+                "agent/agent-a/bugs_01test-fix",
+                "/repo/.git",
+                OWNERSHIP_KIND_DECAPOD_MANAGED
+            ],
+        )
+        .expect("insert host binding");
+
+        let container_observed = crate::core::workspace::CheckoutIdentity {
+            repository_id: "/repo/.git".to_string(),
+            worktree_id: "42:111:None:/repo/.git/worktrees/wt-a".to_string(),
+            branch: "agent/agent-a/bugs_01test-fix".to_string(),
+            registered: true,
+        };
+        let wrong_git_dir = crate::core::workspace::CheckoutIdentity {
+            repository_id: "/repo/.git".to_string(),
+            worktree_id: "42:111:None:/repo/.git/worktrees/wt-b".to_string(),
+            branch: "agent/agent-a/bugs_01test-fix".to_string(),
+            registered: true,
+        };
+
+        // Temporarily simulate container runtime via DECAPOD_CONTAINER=1
+        let prev = std::env::var_os("DECAPOD_CONTAINER");
+        unsafe {
+            std::env::set_var("DECAPOD_CONTAINER", "1");
+        }
+        let matched = query_container_rebound_binding(&conn, &container_observed).expect("query");
+        let unmatched = query_container_rebound_binding(&conn, &wrong_git_dir).expect("query");
+        unsafe {
+            match prev {
+                Some(val) => std::env::set_var("DECAPOD_CONTAINER", val),
+                None => std::env::remove_var("DECAPOD_CONTAINER"),
+            }
+        }
+
+        let matched = matched.expect("should match host binding across VM device change");
+        assert_eq!(matched.task_id, "bugs_01test");
+        assert_eq!(matched.agent_id, "agent-a");
+        assert!(
+            unmatched.is_none(),
+            "different worktree git_dir must never match"
+        );
+    }
 }
