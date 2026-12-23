@@ -1293,6 +1293,14 @@
         "tests/release_dependency_policy.rs",
         "tests/state_backend_e2e.rs"
       ]
+    },
+    {
+      "id": "ckpt_reconcile_sources_digest",
+      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml after reviewing Cargo.toml (memoria-core = =0.2.0), Cargo.lock, and MODULE.bazel.lock (#2675) and refreshing spec projections.",
+      "input_digest": "sha256:c7c1dd1df2600a2aa918f345a342b7b3e5bd3b976de2c4be6ac4557d6bf1069a",
+      "proof_refs": [
+        "tests/release_dependency_policy.rs"
+      ]
     }
   ],
   "intents": {
@@ -1336,33 +1344,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated living spec to document live [repo] backend = state runtime wiring across CLI, RPC, todo/authoring, knowledge, workspace/container, Plane 4 witnesses, validation, and #2675 crates.io memoria-core = =0.2.0 dependency pin.",
+          "reason": "Updated living spec and reconciled reviewed_sources_digest for crates.io memoria-core = =0.2.0, Cargo.lock, and MODULE.bazel.lock (#2675).",
           "reviewed_code_fingerprint": "4db15b0d059c480a8dc6b8c9fea9854ccee0ed57a6bf6c43ca2b38b7c57d3817",
-          "reviewed_diff_fingerprint": "53c9719f157d6f5ca051cd08e4cfcadbf28f41e23f06cee50133f40134189f6e",
+          "reviewed_diff_fingerprint": "83765a30902fa6a61cebe979b3e7b429205bf3e8d9df7d1156064f9897c56357",
           "spec_material_hash": "7ef1e77fad362f220b90675edf226d4c192bd654233e9a096c367450c32c20b7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated living spec to document live [repo] backend = state runtime wiring across CLI, RPC, todo/authoring, knowledge, workspace/container, Plane 4 witnesses, validation, and #2675 crates.io memoria-core = =0.2.0 dependency pin.",
+          "reason": "Updated living spec and reconciled reviewed_sources_digest for crates.io memoria-core = =0.2.0, Cargo.lock, and MODULE.bazel.lock (#2675).",
           "reviewed_code_fingerprint": "4db15b0d059c480a8dc6b8c9fea9854ccee0ed57a6bf6c43ca2b38b7c57d3817",
-          "reviewed_diff_fingerprint": "53c9719f157d6f5ca051cd08e4cfcadbf28f41e23f06cee50133f40134189f6e",
+          "reviewed_diff_fingerprint": "83765a30902fa6a61cebe979b3e7b429205bf3e8d9df7d1156064f9897c56357",
           "spec_material_hash": "60c34f32531409db9bf5f5e1aad3cf8c00981754d0e4546d7f144a6983e32fc6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated living spec to document live [repo] backend = state runtime wiring across CLI, RPC, todo/authoring, knowledge, workspace/container, Plane 4 witnesses, validation, and #2675 crates.io memoria-core = =0.2.0 dependency pin.",
+          "reason": "Updated living spec and reconciled reviewed_sources_digest for crates.io memoria-core = =0.2.0, Cargo.lock, and MODULE.bazel.lock (#2675).",
           "reviewed_code_fingerprint": "4db15b0d059c480a8dc6b8c9fea9854ccee0ed57a6bf6c43ca2b38b7c57d3817",
-          "reviewed_diff_fingerprint": "53c9719f157d6f5ca051cd08e4cfcadbf28f41e23f06cee50133f40134189f6e",
+          "reviewed_diff_fingerprint": "83765a30902fa6a61cebe979b3e7b429205bf3e8d9df7d1156064f9897c56357",
           "spec_material_hash": "afef4d4a68640cec68bf8fb66541c6ecad7d9d954c0ac355c9be9dbc1cc8df3d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated living spec to document live [repo] backend = state runtime wiring across CLI, RPC, todo/authoring, knowledge, workspace/container, Plane 4 witnesses, validation, and #2675 crates.io memoria-core = =0.2.0 dependency pin.",
+          "reason": "Updated living spec and reconciled reviewed_sources_digest for crates.io memoria-core = =0.2.0, Cargo.lock, and MODULE.bazel.lock (#2675).",
           "reviewed_code_fingerprint": "4db15b0d059c480a8dc6b8c9fea9854ccee0ed57a6bf6c43ca2b38b7c57d3817",
-          "reviewed_diff_fingerprint": "53c9719f157d6f5ca051cd08e4cfcadbf28f41e23f06cee50133f40134189f6e",
+          "reviewed_diff_fingerprint": "83765a30902fa6a61cebe979b3e7b429205bf3e8d9df7d1156064f9897c56357",
           "spec_material_hash": "b69502bc2fa2a2813fe19cfd3d3f6fa44c221f389f9495a0bfc0e061d272dc9c"
         }
       ],
@@ -1374,7 +1382,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798016892Z"
+      "updated_at": "1798017113Z"
     },
     "trajectory": {
       "active_boundaries": [
