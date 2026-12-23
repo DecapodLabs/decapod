@@ -3,6 +3,18 @@
 - **Primary setup commands (`README.md`, `docs/book/src/index.md`, `docs/book/src/quickstart.md`)**: Present `brew install decapodlabs/tap/decapod && decapod init` (and `brew install decapodlabs/tap/decapod` / `brew upgrade decapodlabs/tap/decapod` in Quickstart) first, documenting prebuilt native binaries for Apple Silicon and Intel macOS as well as ARM64 and x86-64 Linux via `DecapodLabs/homebrew-tap` with no Rust toolchain required, while keeping Cargo (`cargo binstall decapod`, `cargo install decapod --locked`) and Nix (`nix profile install github:DecapodLabs/decapod`) documented immediately below as secondary alternatives.
 - **Upgrade, FAQ, and Nix reference alignment (`docs/book/src/configuration.md`, `docs/book/src/concepts/faq.md`, `docs/book/src/reference/nix.md`)**: Reference `brew upgrade decapodlabs/tap/decapod` first under Legacy Upgrades, document Homebrew-first install/upgrade in `concepts/faq.md`, and align `reference/nix.md` to declare Homebrew as primary with Cargo and Nix flakes as alternatives.
 
+## Container-Validation Dirty Classification, Timeout Floor, Container Custody & Verify Normalization Contracts (#2677, #2678, #2679, #2686)
+
+- **Ephemeral container store snapshot classification (`src/decapod/core/dirty_classification.rs::classify_path`, `#2677`)**:
+  - Classifies `.decapod/backups/container-store.<suffix>` paths as `DirtyFileClass::RuntimeEphemeral` (state `"ignored"` in `DirtyClassification`, non-blocking in `validate_commit_often_gate`) while keeping `.decapod/backups/<other>` and empty-suffix `.decapod/backups/container-store./...` as `DirtyFileClass::Unknown`.
+- **Outer validation timeout contract (`src/decapod/lib.rs::validate_timeout_secs_for_workspace`, `derive_validate_timeout_secs_from_config`, `#2678`)**:
+  - `DECAPOD_VALIDATE_TIMEOUT_SECS` / `DECAPOD_VALIDATE_TIMEOUT_SECONDS` (when positive) overrides all config derivation; otherwise `validate_timeout_secs_for_workspace` returns `120` when no `[proof.repository_contract.executions.*]` budgets are configured, or `(sum(timeout_seconds) + 120).clamp(120, 3600)` when configured.
+- **Container launch seed & cross-VM authoring binding contract (`src/decapod/core/workspace.rs::container_workspace_launch_command`, `is_in_container_runtime`; `src/decapod/core/authoring.rs::worktree_git_dir_suffix`, `query_container_rebound_binding`, `#2679`)**:
+  - `container_workspace_launch_command` initializes `{store_root}/workspace-leases` (`0700`) before copying `/tmp/decapod-store.db` into `{store_root}/decapod.db`.
+  - Inside a container runtime (`DECAPOD_CONTAINER=1`, `/.dockerenv`, `/run/.containerenv`, or `CONTAINER_ID`), `check_authoring` accepts a unique host-recorded `authoring_bindings` row matching `(repository_id, branch, git_dir_path)` alongside active `(task_id, agent_id, lease_generation)` custody without requiring manual `decapod workspace attach`.
+- **Validate output hash normalization (`src/decapod/plugins/verify.rs::normalize_validate_output`, `#2686`)**:
+  - Strips ANSI codes and `elapsed=\S+`, replaces `decapod_validate_user_`/`decapod_validate_repo_` paths, and normalizes `ve_[0-9a-fA-F]+`, `decapod-readiness-*` directories, `remaining task claim lease (\d+s)`, `duration_ms`/`elapsed_ms`, and `\b\d{10}Z\b` timestamps while preserving all gate/check status lines.
+
 ## Release-to-Docs Step-1 Admission & Docs Manifest Contract (`src/decapod/core/readiness_profile.rs`, `docs/docs.json`)
 
 - **Admitted next-hop digest (`readiness_profile::DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST`)**: Exposes `sha256:a07fb206e0addf823069f4b7c4cf339962e1ef635cb0bb4c0bd08dfc6de1fe3b` in `reviewed_next_hop_workflow_digests()` and `validate_release_workflow_pair()` paired with `RELEASE_IMAGES_WORKFLOW_DIGEST` / `NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST`, bound by `tests/fixtures/release_announce_docs_dispatch.patch` and verified by `docs_dispatch_release_workflow_next_hop_digest_matches_reviewed_patch`. Step-2 activation of `.github/workflows/release.yml` remains pending `v0.201.0`.
@@ -3758,7 +3770,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9464947d2012868dcd592852b5485ea0ca883a989128767e068b861d70b5efeb`
+- Repository signal fingerprint: `e36f2c66d31e70389a0aff995bdfcb6855521a094f5c4bc556d1db2817544a56`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

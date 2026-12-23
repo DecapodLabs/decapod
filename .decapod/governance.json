@@ -1290,6 +1290,11 @@
       "proof_refs": [
         "static_doc_invariants"
       ]
+    },
+    {
+      "id": "cp-02-sync-origin-master-4e3459f3c",
+      "summary": "Merge origin/master (4e3459f3c / PR #2699) cleanly with Homebrew-first README and docs updates",
+      "input_digest": "sha256:e70304f87f149beb65c771f7761523dadfc942d04d0b28abca834688eb987f57"
     }
   ],
   "intents": {

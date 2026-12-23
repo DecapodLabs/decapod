@@ -6,6 +6,15 @@ Establishes **Homebrew** (`brew install decapodlabs/tap/decapod`) as the primary
 - **Upgrade, FAQ, and Nix packaging alignment (`docs/book/src/configuration.md`, `docs/book/src/concepts/faq.md`, `docs/book/src/reference/nix.md`)**: Aligns legacy upgrade instructions, adds an install/upgrade FAQ entry pointing to Homebrew first, and updates `reference/nix.md` so it identifies Homebrew (rather than Cargo) as Decapod's primary install path while keeping Cargo and Nix flake workflows accurately documented.
 - **Strict scope preservation**: Leaves Rust runtime code (`src/`), `Cargo.toml` version, and agent contract docs (`docs/agent/`) untouched.
 
+## Container-Validation Ergonomics, Ephemeral Snapshot Classification, Bounded Proof Timeouts, Cross-VM Lease Continuity & Deterministic Validate Output Normalization (#2677, #2678, #2679, #2686)
+
+Eliminates four concrete validation workflow blockers while preserving Decapod's `INV-BOUNDED-VALIDATE` and fail-closed authoring custody boundaries:
+
+- **Runtime-ephemeral classification for container store snapshots (`src/decapod/core/dirty_classification.rs`, `#2677`)**: Classifies `.decapod/backups/container-store.<suffix>` ephemeral container store snapshot paths created by `decapod workspace ensure --container` as `DirtyFileClass::RuntimeEphemeral` so in-container `decapod validate` never trips commit-often with `1 unclassified Decapod file(s)` while keeping unrelated `.decapod/backups/*` paths fail-closed (`DirtyFileClass::Unknown`).
+- **Config-derived bounded `decapod validate` outer timeout floor (`src/decapod/lib.rs`, `#2678`)**: Derives the default outer validation timeout floor from configured `[proof.repository_contract.executions.*] timeout_seconds` plus fixed validation overhead (`120s`), clamped to `[120s, 3600s]` when `DECAPOD_VALIDATE_TIMEOUT_SECS` / `DECAPOD_VALIDATE_TIMEOUT_SECONDS` is unset, preserving `INV-BOUNDED-VALIDATE` while never prematurely terminating configured long-running proof commands (e.g., `600s` container `cargo test --locked` builds).
+- **Container tmpfs `workspace-leases/` seeding & cross-VM worktree authoring binding continuity (`src/decapod/core/workspace.rs`, `src/decapod/core/authoring.rs`, `#2679`)**: Seeds `{store_root}/workspace-leases` (`0700`) inside the container's `--tmpfs` `.decapod/data` mount before copying `/tmp/decapod-store.db`, and resolves host-recorded `authoring_bindings` across host-to-Linux-VM device/inode/btime differences when running inside a container runtime by strictly matching `(repository_id, branch, git_dir_path)` alongside active `(task_id, agent_id, lease_generation)` custody so `decapod validate` works out-of-the-box without manual `decapod workspace attach` on every container run.
+- **Deterministic `qa verify recover` validate output normalization (`src/decapod/plugins/verify.rs`, `#2686`)**: Normalizes ephemeral tokens (`ve_[0-9a-f]+` validation epoch IDs, `decapod-readiness-*` temp directories, `remaining task claim lease (\d+s)` countdowns, `duration_ms`/`elapsed_ms`, and `10-digit` epoch timestamps) in `normalize_validate_output` while preserving every semantic gate/check pass/fail line so consecutive identical passing runs do not falsely roll back with `"validate output hash changed"`.
+
 ## Automated Docs Site Dispatch Step-1 Admission and `v0.200.0` Docs Badge Sync
 
 Keeps the published Decapod documentation portal (`https://decapodlabs.ai/docs/decapod/`) synchronized with `v0.200.0` and prepares the governed two-step transition for automated post-release docs dispatch without weakening `decapod.pr-readiness.v1` or `native-owner` secret boundaries:
@@ -1940,7 +1949,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9464947d2012868dcd592852b5485ea0ca883a989128767e068b861d70b5efeb`
+- Repository signal fingerprint: `e36f2c66d31e70389a0aff995bdfcb6855521a094f5c4bc556d1db2817544a56`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

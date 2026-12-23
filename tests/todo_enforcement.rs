@@ -74,11 +74,16 @@ fn setup_workspace_with_policy(policy: &str) -> (TempDir, std::path::PathBuf, St
         .expect("decapod init");
     assert!(out.status.success(), "decapod init failed");
 
-    if !policy.is_empty() {
-        let config = dir.join(".decapod/config.toml");
-        let contents = std::fs::read_to_string(&config).expect("read initialized config");
-        std::fs::write(&config, format!("{contents}\n{policy}\n")).expect("write fixture policy");
+    let config = dir.join(".decapod/config.toml");
+    let contents = std::fs::read_to_string(&config).expect("read initialized config");
+    let mut updated = contents;
+    if !policy.contains("[workspace]") {
+        updated.push_str("\n[workspace]\nmin_free_bytes = 0\n");
     }
+    if !policy.is_empty() {
+        updated.push_str(&format!("\n{policy}\n"));
+    }
+    std::fs::write(&config, updated).expect("write fixture policy");
 
     // Commit the initialized control plane on the protected base before
     // creating the feature branch. Workspace ensure intentionally starts new
