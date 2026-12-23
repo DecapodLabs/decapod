@@ -1440,6 +1440,11 @@
       "id": "cp_merge_origin_master_a9b301979",
       "summary": "Merge origin/master a9b301979 (PR #2685) with refreshed specs",
       "input_digest": "sha256:c42f7f708f31527e7bb608090dc0a7c1c7ae916d8e788de02dd2895899e7d2ff"
+    },
+    {
+      "id": "cp_reviews_a9b301979",
+      "summary": "Bind all 4 spec reviews against origin/master a9b301979",
+      "input_digest": "sha256:2511bf814a94c9c9aa977cd34dbd967d928243a256a2f6e68aa9119e47662631"
     }
   ],
   "intents": {
@@ -1483,34 +1488,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md to document live delegation lineage resolution in effective_grant.rs wired into derive_kernel_boundary_policy against origin/master acee1f34d.",
-          "reviewed_code_fingerprint": "f6fa003454361cb1a5e26118a8b21b700f118f6fb5aecb9a1ed77926a3bb0cb9",
-          "reviewed_diff_fingerprint": "66f94679d3ebcd7e60216d92498c2fb46e8cea1af45ea3504079cddf2907d4f1",
-          "spec_material_hash": "544b2dd7556f176a121bd4dc13385913097a9ec3c5684f23235f9d3c9e89104f"
+          "reason": "Updated ARCHITECTURE.md to document live delegation lineage resolution in effective_grant.rs wired into derive_kernel_boundary_policy against origin/master a9b301979.",
+          "reviewed_code_fingerprint": "4a3db78cc8b88d3ae07be1abc1ddd371172a4ce9787bad96597ca49f5021f903",
+          "reviewed_diff_fingerprint": "01b63a4218f5894cb1300cb0693cb48997859d796eacd78f599c2218e956903a",
+          "spec_material_hash": "12406517a9f8d73f9382b5f57180f8b8288ca3d2fd2d60762ea7766363768eb7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md to document DelegationCeiling fields (denied_write_subpaths, allowed_egress_hosts) and authoritative admission enforcement against origin/master acee1f34d.",
-          "reviewed_code_fingerprint": "f6fa003454361cb1a5e26118a8b21b700f118f6fb5aecb9a1ed77926a3bb0cb9",
-          "reviewed_diff_fingerprint": "66f94679d3ebcd7e60216d92498c2fb46e8cea1af45ea3504079cddf2907d4f1",
-          "spec_material_hash": "0c15c4f0efad8b5aceddd328cbde672bb2081365191abd4e38dae3948b5c5bf1"
+          "reason": "Updated INTERFACES.md to document DelegationCeiling fields (denied_write_subpaths, allowed_egress_hosts) and authoritative admission enforcement against origin/master a9b301979.",
+          "reviewed_code_fingerprint": "4a3db78cc8b88d3ae07be1abc1ddd371172a4ce9787bad96597ca49f5021f903",
+          "reviewed_diff_fingerprint": "01b63a4218f5894cb1300cb0693cb48997859d796eacd78f599c2218e956903a",
+          "spec_material_hash": "30d7aa95f30db0651ebd8bc8688ed9f9e6c836cec7810d6b67d285fe622ab90a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md against origin/master acee1f34d: live delegation ceiling wiring uses canonical decapod.db without adding daemons, external services, or operational steps.",
-          "reviewed_code_fingerprint": "f6fa003454361cb1a5e26118a8b21b700f118f6fb5aecb9a1ed77926a3bb0cb9",
-          "reviewed_diff_fingerprint": "66f94679d3ebcd7e60216d92498c2fb46e8cea1af45ea3504079cddf2907d4f1",
-          "spec_material_hash": "93659871ceea9eaf7ca4a86939102b8de8f527257abf71e5e42052d1ef45f7d9"
+          "reason": "Reviewed OPERATIONS.md against origin/master a9b301979: live delegation ceiling wiring uses canonical decapod.db without adding daemons, external services, or operational steps.",
+          "reviewed_code_fingerprint": "4a3db78cc8b88d3ae07be1abc1ddd371172a4ce9787bad96597ca49f5021f903",
+          "reviewed_diff_fingerprint": "01b63a4218f5894cb1300cb0693cb48997859d796eacd78f599c2218e956903a",
+          "spec_material_hash": "cef1d72f26ca10e6bc882f9f48fbb184ac921ee1f69cdaa08f00816b12702dab"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md to document fail-closed live delegation ceiling enforcement and non-authority of knowledge/recall/disclosure metadata (#2578, #2145) against origin/master acee1f34d.",
-          "reviewed_code_fingerprint": "f6fa003454361cb1a5e26118a8b21b700f118f6fb5aecb9a1ed77926a3bb0cb9",
-          "reviewed_diff_fingerprint": "66f94679d3ebcd7e60216d92498c2fb46e8cea1af45ea3504079cddf2907d4f1",
-          "spec_material_hash": "95531cb312208cd43def29aaf248b995b874d9e9e5b7f324434534fd3bbc7d9f"
+          "reason": "Updated SECURITY.md to document fail-closed live delegation ceiling enforcement and non-authority of knowledge/recall/disclosure metadata (#2578, #2145) against origin/master a9b301979.",
+          "reviewed_code_fingerprint": "4a3db78cc8b88d3ae07be1abc1ddd371172a4ce9787bad96597ca49f5021f903",
+          "reviewed_diff_fingerprint": "01b63a4218f5894cb1300cb0693cb48997859d796eacd78f599c2218e956903a",
+          "spec_material_hash": "e054e4953d7d063fe7e08c3ac6798dd70f7a9e85b0ca0be8c47ab04a22dede67"
         }
       ],
       "state": "APPROVED",
@@ -1521,7 +1526,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797995856Z"
+      "updated_at": "1798005850Z"
     },
     "trajectory": {
       "active_boundaries": [
