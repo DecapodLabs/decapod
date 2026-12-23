@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "e48780d5ca0cdd1476121f69c58fa83dff0b8039",
+    "accepted_commit": "a9b301979384df73caed6017337329459789a3a9",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -391,6 +391,11 @@
           "tests/plugins/todo.rs"
         ],
         "statement": "Independent task source overlap does not reserve a repository; task and observed checkout custody remain exclusive with fenced handoff and typed evaluation recovery.",
+        "status": "open"
+      },
+      "claim:local-container-policy": {
+        "falsifier": "The clone runs a different or divergent commit, the proposal grants itself backup, or recovery requires a maintainer grant.",
+        "statement": "Local container validation can select the exact committed task tip using accepted host policy without granting database backup.",
         "status": "open"
       },
       "claim:managed-project-native-routing": {
@@ -1261,61 +1266,53 @@
     }
   },
   "change": {
-    "id": "change_01MAFKNEAJX7FD2AH8KR5M7G5D",
-    "base_commit": "e48780d5ca0cdd1476121f69c58fa83dff0b8039",
+    "id": "change_01MAGSAWQ545XDEJES3KPW2B1C",
+    "base_commit": "a9b301979384df73caed6017337329459789a3a9",
     "target_base": "origin/master"
   },
   "claims": {
-    "local-container-policy": {
-      "statement": "Local container validation can select the exact committed task tip using accepted host policy without granting database backup.",
-      "falsifier": "The clone runs a different or divergent commit, the proposal grants itself backup, or recovery requires a maintainer grant.",
-      "status": "open"
+    "claim:state-backend-live-runtime": {
+      "statement": "Enabling [repo] backend = state routes CLI, RPC, todo, authoring, knowledge, workspace, container, action witness, and validation commands through <repo>.decapod and Plane 4 witnesses.db without creating or mutating .decapod/data/decapod.db, preserves monotonic lease_generation across release/re-claim, enforces single-winner remote CAS across concurrent clones, pins memoria-core = =0.2.0 from crates.io with zero Git-only dependencies for Cargo/Nix/GHCR packaging (#2675), and preserves local and cloud backends.",
+      "falsifier": "Any ordinary CLI/RPC/workspace/container/validation flow in backend=state creates or mutates .decapod/data/decapod.db, resets lease_generation on release/re-claim, admits a second concurrent CAS winner on a shared bare remote, downgrades accepted state to local without failure, leaves any Git/path dependency override in Cargo.toml or Cargo.lock, or regresses local/cloud backend tests.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/state_runtime.rs",
+        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
+        "tests/release_dependency_policy.rs",
+        "tests/state_backend_e2e.rs"
+      ]
     }
   },
   "checkpoints": [
     {
-      "id": "container-policy-tip",
-      "summary": "fix(container): validate the exact local task tip without a backup grant (#2592, #2641)",
-      "input_digest": "sha256:fb2d4673c30329dfe846cbc63e4940652d11e3b2aac65817a042b12b2b072a9f"
+      "id": "ckpt_state_backend_live_01",
+      "summary": "Wire live [repo] backend = state runtime across CLI, RPC, todo/authoring, knowledge, workspace/container, Plane 4 witnesses, and validation, and switch memoria-core to published crates.io =0.2.0 (#2647, #2649, #2650, #2652, #2660, #2675).",
+      "input_digest": "sha256:3f4799651772df4a09fe212939001f917ccdb14221b3ea8df6d0dde74e384d17",
+      "proof_refs": [
+        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
+        "tests/release_dependency_policy.rs",
+        "tests/state_backend_e2e.rs"
+      ]
     },
     {
-      "id": "container-policy-claim",
-      "summary": "chore(governance): record the container policy claim before CI",
-      "input_digest": "sha256:4c02baa5e7330f1bcb05da1696427cab34b15fbea0158b033b156ad0420a3a67"
+      "id": "ckpt_reconcile_sources_digest",
+      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml after reviewing Cargo.toml (memoria-core = =0.2.0), Cargo.lock, and MODULE.bazel.lock (#2675) and refreshing spec projections.",
+      "input_digest": "sha256:c7c1dd1df2600a2aa918f345a342b7b3e5bd3b976de2c4be6ac4557d6bf1069a",
+      "proof_refs": [
+        "tests/release_dependency_policy.rs"
+      ]
     },
     {
-      "id": "sync-state-2665",
-      "summary": "Merge origin/master after #2665 and scope container recovery to local storage",
-      "input_digest": "sha256:36025e7b6312d06a89d7f685f5282f8c79a594c50401365fc8933e94722f10bd"
-    },
-    {
-      "id": "review-state-2665",
-      "summary": "chore(governance): bind container reviews to committed state integration",
-      "input_digest": "sha256:888bf1aaf9c451856eed30aa7433a25d3dfa70c4c5c494ffe6ac9d5ab0b66cda"
-    },
-    {
-      "id": "align-custody-2683",
-      "summary": "Merge the v0.200.0 release and upstream custody diagnostics",
-      "input_digest": "sha256:180c8ece9d90ca2d831a1821b0f918a24eedbc6e34ef9bb14295cee86dd9fc5b"
-    },
-    {
-      "id": "bind-custody-2683",
-      "summary": "Bind local recovery reviews to the committed custody merge",
-      "input_digest": "sha256:41ea400f96256e0a9ca4a4d7f2e947c05d24fa883ca4bff3c42d21cd18595224"
-    },
-    {
-      "id": "merge-peer",
-      "summary": "Merge peer collaboration into local container recovery",
-      "input_digest": "sha256:3b933c7918b2765bfd72d0a6493eb114ce8a82188cb8a10647fdf3d2e69e2ebb"
-    },
-    {
-      "id": "bind-peer",
-      "summary": "Refresh local recovery reviews against peer collaboration",
-      "input_digest": "sha256:591f6607bfd15a54b48d13a75af9fed85e2f0ce486aa47d829d8635960e7dac6"
+      "id": "ckpt_bazel_opt_level_1_custody_bound",
+      "summary": "Mirror .cargo/config.toml -Copt-level=1 in .config/build/bazelrc so setup-bazel decapod binary stays well under the 128 MiB custody artifact member bound, and reconcile reviewed_sources_digest.",
+      "input_digest": "sha256:3d33e1d00efde03639e055890492f1c9505df1a7c6d3b8ba39f202eae167132a",
+      "proof_refs": [
+        ".config/build/bazelrc"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D": {
+    "intent:change_01MAGSAWQ545XDEJES3KPW2B1C": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1325,14 +1322,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D",
+      "id": "intent:change_01MAGSAWQ545XDEJES3KPW2B1C",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Recover headless local container validation without a database backup grant (#2592 #2641)\n\nPreserve default denial and recover Memoria #127/#166 through local-only container validation with the accepted policy pinned and no user action. Reconcile ee4ddeb8d and verify the policy boundary.",
-      "refined_intent": "Recover headless local container validation without a database backup grant (#2592 #2641)\n\nPreserve default denial and recover Memoria #127/#166 through local-only container validation with the accepted policy pinned and no user action. Reconcile ee4ddeb8d and verify the policy boundary.",
+      "raw_intent": "Wire live runtime for [repo] backend = state across CLI, RPC, workspace, container, and validation (#2647 #2649 #2650 #2652 #2660 #2675)",
+      "refined_intent": "Wire live runtime for [repo] backend = state across CLI, RPC, workspace, container, and validation (#2647 #2649 #2650 #2652 #2660 #2675)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1345,7 +1342,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Recover headless local container validation without a database backup grant (#2592 #2641)\n\nPreserve default denial and recover Memoria #127/#166 through local-only container validation with the accepted policy pinned and no user action. Reconcile ee4ddeb8d and verify the policy boundary.",
+      "intent": "Wire live runtime for [repo] backend = state across CLI, RPC, workspace, container, and validation (#2647 #2649 #2650 #2652 #2660 #2675)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1355,183 +1352,212 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The local runner prepares a fresh clone from the accepted base. With an explicit candidate it fetches the task branch from the host and fast-forwards only after checking its tip and ancestry. A temporary read-only Git directory supplies the canonical policy resolver with the accepted commit, root tree, policy tree and configuration blob.",
-          "reviewed_code_fingerprint": "080e52557b12cb1eba37ae8ff8ba0092294929a5db1d87701a6508d321e9d1ab",
-          "reviewed_diff_fingerprint": "8f920cc913496e2cd64ec0cee997b2caa2135abf49473cf7dca0370ac1224e72",
-          "spec_material_hash": "d394d79ba4de3665e1b02df5cde54adb01db970a5cfb26293f12553440fd4df5"
+          "reason": "Updated living spec and reconciled Bazel -Copt-level=1 parity with .cargo/config.toml so setup-bazel custody binary stays under the 128 MiB artifact member bound.",
+          "reviewed_code_fingerprint": "4db15b0d059c480a8dc6b8c9fea9854ccee0ed57a6bf6c43ca2b38b7c57d3817",
+          "reviewed_diff_fingerprint": "f50c596fe45eb496a4b5488f03e5e13bd053b7b10e7e94f2fd26f5af4c9a16b7",
+          "spec_material_hash": "7ef1e77fad362f220b90675edf226d4c192bd654233e9a096c367450c32c20b7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The optional --candidate argument to decapod auto container run requires --local-only, --branch and --task-id. Supply the full object ID. A denied snapshot reports pending JSON and a failing exit with the retained branch. Initialization surfaces the same blocker for local container workspaces.",
-          "reviewed_code_fingerprint": "080e52557b12cb1eba37ae8ff8ba0092294929a5db1d87701a6508d321e9d1ab",
-          "reviewed_diff_fingerprint": "8f920cc913496e2cd64ec0cee997b2caa2135abf49473cf7dca0370ac1224e72",
-          "spec_material_hash": "619bf5d2eb27f9a4f7a8ceaec15b01329c4abebb9e9b3b14a8f71978810d66e6"
+          "reason": "Updated living spec and reconciled Bazel -Copt-level=1 parity with .cargo/config.toml so setup-bazel custody binary stays under the 128 MiB artifact member bound.",
+          "reviewed_code_fingerprint": "4db15b0d059c480a8dc6b8c9fea9854ccee0ed57a6bf6c43ca2b38b7c57d3817",
+          "reviewed_diff_fingerprint": "f50c596fe45eb496a4b5488f03e5e13bd053b7b10e7e94f2fd26f5af4c9a16b7",
+          "spec_material_hash": "60c34f32531409db9bf5f5e1aad3cf8c00981754d0e4546d7f144a6983e32fc6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "If snapshot preparation is denied, retain the lease, commit the reviewed branch and invoke the local runner from the canonical checkout with the branch, task and exact revision. Run full validation in the container and recheck the candidate and accepted base before publishing. No database backup is necessary.",
-          "reviewed_code_fingerprint": "080e52557b12cb1eba37ae8ff8ba0092294929a5db1d87701a6508d321e9d1ab",
-          "reviewed_diff_fingerprint": "8f920cc913496e2cd64ec0cee997b2caa2135abf49473cf7dca0370ac1224e72",
-          "spec_material_hash": "cef1d72f26ca10e6bc882f9f48fbb184ac921ee1f69cdaa08f00816b12702dab"
+          "reason": "Updated living spec and reconciled Bazel -Copt-level=1 parity with .cargo/config.toml so setup-bazel custody binary stays under the 128 MiB artifact member bound.",
+          "reviewed_code_fingerprint": "4db15b0d059c480a8dc6b8c9fea9854ccee0ed57a6bf6c43ca2b38b7c57d3817",
+          "reviewed_diff_fingerprint": "f50c596fe45eb496a4b5488f03e5e13bd053b7b10e7e94f2fd26f5af4c9a16b7",
+          "spec_material_hash": "874b7b4d6f5afcc394c589809319c269bcb72a54e7c4d1b7153d82347c237d3c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted policy view excludes host remotes, hooks, unrelated blobs and history. The runner rejects stale authority and conflicting policy proposals. A candidate cannot grant backup to itself. The existing local runner shares coordination data, so use a trusted image and command.",
-          "reviewed_code_fingerprint": "080e52557b12cb1eba37ae8ff8ba0092294929a5db1d87701a6508d321e9d1ab",
-          "reviewed_diff_fingerprint": "8f920cc913496e2cd64ec0cee997b2caa2135abf49473cf7dca0370ac1224e72",
-          "spec_material_hash": "a51e44f0bae09f02839a7eadb8119e9ad0379326dceca9018802ed50a5ae3008"
+          "reason": "Updated living spec and reconciled Bazel -Copt-level=1 parity with .cargo/config.toml so setup-bazel custody binary stays under the 128 MiB artifact member bound.",
+          "reviewed_code_fingerprint": "4db15b0d059c480a8dc6b8c9fea9854ccee0ed57a6bf6c43ca2b38b7c57d3817",
+          "reviewed_diff_fingerprint": "f50c596fe45eb496a4b5488f03e5e13bd053b7b10e7e94f2fd26f5af4c9a16b7",
+          "spec_material_hash": "b69502bc2fa2a2813fe19cfd3d3f6fa44c221f389f9495a0bfc0e061d272dc9c"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Recover headless local container validation without a database backup grant (#2592 #2641)",
+      "title": "Wire live runtime for [repo] backend = state across CLI, RPC, workspace, container, and validation (#2647 #2649 #2650 #2652 #2660 #2675)",
       "todo_ids": [
-        "bend_01mafjw82rtmn8p7"
+        "bend_01magry1x3rkg7eb"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797995933Z"
+      "updated_at": "1798020750Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:70fc8266dbac0227688e2793d7e43f6de62b86264d41a9cdcceb67fe20c6d749",
+      "artifact_hash": "sha256:095a84d6ad1f9f0a898f63e9b900349b631e774818e2e1a0ac3f7eb351f2a16a",
       "checks": [
         {
-          "name": "patch_whitespace",
+          "name": "bazel_binary_under_128mib_custody_bound",
+          "status": "passed"
+        },
+        {
+          "name": "bazel_cargo_inputs_policy",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt_and_clippy",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_package_locked_no_verify",
+          "status": "passed"
+        },
+        {
+          "name": "core_unit_regressions",
+          "status": "passed"
+        },
+        {
+          "name": "ecdysis_v1_sidecar_empirical_eval",
+          "status": "passed"
+        },
+        {
+          "name": "ecdysis_v1_sidecar_empirical_eval_crates_io_memoria",
+          "status": "passed"
+        },
+        {
+          "name": "release_dependency_policy",
+          "status": "passed"
+        },
+        {
+          "name": "state_backend_e2e",
+          "status": "passed"
+        },
+        {
+          "name": "state_backend_e2e_crates_io_memoria",
+          "status": "passed"
+        },
+        {
+          "name": "todo_workspace_validate_units",
           "status": "passed"
         }
       ],
-      "current_phase": "validation",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D",
+            "intent_id": "intent:change_01MAGSAWQ545XDEJES3KPW2B1C",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D",
+            "intent_id": "intent:change_01MAGSAWQ545XDEJES3KPW2B1C",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAFKNEF3JZJM7ATAZC7FNC0P",
+            "detail": "trajectory:branch_01MAGSAWXV106XNRNPQZFKVNV0",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D",
+            "intent_id": "intent:change_01MAGSAWQ545XDEJES3KPW2B1C",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01MAFKNEF3JZJM7ATAZC7FNC0P",
+            "detail": "trajectory:branch_01MAGSAWXV106XNRNPQZFKVNV0",
             "event_id": "event:5",
-            "intent_id": "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D",
+            "intent_id": "intent:change_01MAGSAWQ545XDEJES3KPW2B1C",
             "kind": "trajectory_step_recorded",
             "sequence": 5
           },
           {
-            "detail": "trajectory:branch_01MAFKNEF3JZJM7ATAZC7FNC0P",
+            "detail": "trajectory:branch_01MAGSAWXV106XNRNPQZFKVNV0",
             "event_id": "event:6",
-            "intent_id": "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D",
+            "intent_id": "intent:change_01MAGSAWQ545XDEJES3KPW2B1C",
             "kind": "trajectory_step_recorded",
             "sequence": 6
-          },
-          {
-            "detail": "trajectory:branch_01MAFKNEF3JZJM7ATAZC7FNC0P",
-            "event_id": "event:7",
-            "intent_id": "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
-          },
-          {
-            "detail": "trajectory:branch_01MAFKNEF3JZJM7ATAZC7FNC0P",
-            "event_id": "event:8",
-            "intent_id": "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D",
-            "kind": "trajectory_step_recorded",
-            "sequence": 8
-          },
-          {
-            "detail": "trajectory:branch_01MAFKNEF3JZJM7ATAZC7FNC0P",
-            "event_id": "event:9",
-            "intent_id": "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D",
-            "kind": "trajectory_step_recorded",
-            "sequence": 9
-          },
-          {
-            "detail": "trajectory:branch_01MAFKNEF3JZJM7ATAZC7FNC0P",
-            "event_id": "event:10",
-            "intent_id": "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D",
-            "kind": "trajectory_step_recorded",
-            "sequence": 10
-          },
-          {
-            "detail": "trajectory:branch_01MAFKNEF3JZJM7ATAZC7FNC0P",
-            "event_id": "event:11",
-            "intent_id": "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D",
-            "kind": "trajectory_step_recorded",
-            "sequence": 11
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 11,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAFKNEF3JZJM7ATAZC7FNC0P": {
+          "branch_01MAGSAWXV106XNRNPQZFKVNV0": {
             "evidence_only": true,
-            "id": "branch_01MAFKNEF3JZJM7ATAZC7FNC0P",
-            "intent_id": "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D",
+            "id": "branch_01MAGSAWXV106XNRNPQZFKVNV0",
+            "intent_id": "intent:change_01MAGSAWQ545XDEJES3KPW2B1C",
             "steps": [
               {
-                "action": "validation",
-                "command": "git diff --check",
+                "action": "verification",
+                "command": "cargo test --test state_backend_e2e",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/db_maintenance.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/plugins/container.rs",
-                  "src/decapod/plugins/container/policy_view.rs",
+                  "src/decapod/core/broker.rs",
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/state_backend.rs",
+                  "src/decapod/core/witness_store.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/authoring.rs",
+                  "src/decapod/plugins/knowledge.rs",
                   "src/decapod/core/workspace.rs",
-                  "src/decapod/core/init_reconciliation/mod.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/action_admission.rs",
+                  "src/decapod/core/state_runtime.rs",
+                  "src/decapod/core/todo_state.rs",
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/state_backend.rs",
+                  "src/decapod/core/state_migrate.rs",
+                  "src/decapod/core/witness_store.rs",
+                  "src/decapod/core/broker.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/authoring.rs",
+                  "src/decapod/plugins/knowledge.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/workspace_lifecycle.rs",
+                  "src/decapod/core/workspace_ledger.rs",
+                  "src/decapod/core/workspace_storage.rs",
+                  "src/decapod/core/workspace_gc.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/action_admission.rs",
                   "src/decapod/lib.rs",
-                  "tests/unit/plugins/container_tests.rs",
-                  "tests/todo_enforcement.rs",
-                  "docs/agent/payload-examples.md",
-                  "Adapt the accepted policy view and denial diagnostics from 53a530bb73eafc2124abcdecb972482c11f7ca82. Reproduced the denied backup in Memoria on 0.199.0. Give the agent a local-only route that fetches the exact task branch tip and keeps the accepted policy independent. Preserve default denial and the original worktree."
+                  "tests/state_backend_e2e.rs",
+                  "state_backend_e2e: 4/4 passed proving zero decapod.db writes across init/todo/knowledge/workspace/container/validate/release/reclaim/done, byte-identical decapod.db after state migrate cutover, and single-winner concurrent remote CAS",
+                  "ecdysis_v1_sidecar_empirical_eval: 8/8 passed; core regressions: 88/88 passed; todo/workspace/validate unit tests: 255/255 passed"
                 ],
                 "proof_refs": [
-                  "patch_whitespace"
+                  "state_backend_e2e",
+                  "ecdysis_v1_sidecar_empirical_eval",
+                  "core_unit_regressions",
+                  "todo_workspace_validate_units",
+                  "cargo_fmt_and_clippy"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
+                "validation_findings": [
+                  "Waiting for memoria-core 0.2.0 crates.io publication (#2675) before updating Cargo.toml/Cargo.lock/MODULE.bazel.lock and running final full decapod validate + GitHub Actions CI"
+                ]
               },
               {
-                "action": "validation",
-                "command": "git diff --check",
+                "action": "verification",
+                "command": "cargo update -p memoria-core",
                 "custody_event_id": "event:5",
                 "observations": [
-                  "src/decapod/core/db_maintenance.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/plugins/container.rs",
-                  "src/decapod/plugins/container/policy_view.rs",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/core/init_reconciliation/mod.rs",
-                  "src/decapod/lib.rs",
-                  "tests/unit/plugins/container_tests.rs",
-                  "tests/todo_enforcement.rs",
-                  "docs/agent/payload-examples.md",
-                  "The structural gate in run 51150217088 rejected the missing top-level claim. Record the exact local validation and policy invariants for CI verification."
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  "MODULE.bazel.lock",
+                  "tests/release_dependency_policy.rs",
+                  "Cargo.toml pinned to crates.io memoria-core = =0.2.0 (checksum 76e322b6415aa19541a6b264bccc05a47e2fc41058f6385bb1f860351dd5ee9c); cargo package --locked --no-verify packaged 474 files cleanly; bazel //:cargo_inputs_policy passed; release_dependency_policy 7/7, state_backend_e2e 4/4, ecdysis_v1_sidecar_empirical_eval 8/8 passed"
                 ],
                 "proof_refs": [
-                  "patch_whitespace"
+                  "release_dependency_policy",
+                  "bazel_cargo_inputs_policy",
+                  "cargo_package_locked_no_verify",
+                  "state_backend_e2e_crates_io_memoria",
+                  "ecdysis_v1_sidecar_empirical_eval_crates_io_memoria"
                 ],
                 "scope": [
                   "root"
@@ -1540,159 +1566,22 @@
                 "validation_findings": []
               },
               {
-                "action": "validation",
-                "command": "git diff --check",
+                "action": "verification",
+                "command": "bazel build //:decapod && stat -f '%z bytes' -L bazel-bin/decapod",
                 "custody_event_id": "event:6",
                 "observations": [
-                  "src/decapod/core/db_maintenance.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/plugins/container.rs",
-                  "src/decapod/plugins/container/policy_view.rs",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/core/init_reconciliation/mod.rs",
-                  "src/decapod/lib.rs",
-                  "tests/unit/plugins/container_tests.rs",
-                  "tests/todo_enforcement.rs",
-                  "docs/agent/payload-examples.md",
-                  "CI 51154503846 passed 40 jobs with four skips before the accepted base changed. Keep the new state backend outside the SQLite recovery path and preserve the accepted sidecar specs."
+                  ".config/build/bazelrc",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "CI run 51295111978 passed all 40+ jobs; custody collection flagged setup-bazel/execution/artifact-0 at 135,451,080 B vs 134,217,728 B limit because Bazel defaulted to -Copt-level=0. Mirroring .cargo/config.toml -Copt-level=1 in .config/build/bazelrc reduced bazel-bin/decapod to 79,778,472 B (76 MiB)."
                 ],
                 "proof_refs": [
-                  "patch_whitespace"
+                  "bazel_binary_under_128mib_custody_bound"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "validation",
-                "command": "git diff --check",
-                "custody_event_id": "event:7",
-                "observations": [
-                  "src/decapod/core/db_maintenance.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/plugins/container.rs",
-                  "src/decapod/plugins/container/policy_view.rs",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/core/init_reconciliation/mod.rs",
-                  "src/decapod/lib.rs",
-                  "tests/unit/plugins/container_tests.rs",
-                  "tests/todo_enforcement.rs",
-                  "docs/agent/payload-examples.md",
-                  "Review the resulting local-only recovery path and preserved sidecar boundaries on the committed merge against ae58ed4aa."
-                ],
-                "proof_refs": [
-                  "patch_whitespace"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 7,
-                "validation_findings": []
-              },
-              {
-                "action": "validation",
-                "command": "git diff --check",
-                "custody_event_id": "event:8",
-                "observations": [
-                  "src/decapod/core/db_maintenance.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/plugins/container.rs",
-                  "src/decapod/plugins/container/policy_view.rs",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/core/init_reconciliation/mod.rs",
-                  "src/decapod/lib.rs",
-                  "tests/unit/plugins/container_tests.rs",
-                  "tests/todo_enforcement.rs",
-                  "docs/agent/payload-examples.md",
-                  "Preserve the accepted #2683 diagnostics and canonical config. Offer the existing local runner with a pinned candidate when backup authority is absent."
-                ],
-                "proof_refs": [
-                  "patch_whitespace"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 8,
-                "validation_findings": []
-              },
-              {
-                "action": "validation",
-                "command": "git diff --check",
-                "custody_event_id": "event:9",
-                "observations": [
-                  "src/decapod/core/db_maintenance.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/plugins/container.rs",
-                  "src/decapod/plugins/container/policy_view.rs",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/core/init_reconciliation/mod.rs",
-                  "src/decapod/lib.rs",
-                  "tests/unit/plugins/container_tests.rs",
-                  "tests/todo_enforcement.rs",
-                  "docs/agent/payload-examples.md",
-                  "Refresh task reviews against the reconciled policy and accepted worktree diagnostics on 3bbb83078."
-                ],
-                "proof_refs": [
-                  "patch_whitespace"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 9,
-                "validation_findings": []
-              },
-              {
-                "action": "validation",
-                "command": "git diff --check",
-                "custody_event_id": "event:10",
-                "observations": [
-                  "src/decapod/core/db_maintenance.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/plugins/container.rs",
-                  "src/decapod/plugins/container/policy_view.rs",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/core/init_reconciliation/mod.rs",
-                  "src/decapod/lib.rs",
-                  "tests/unit/plugins/container_tests.rs",
-                  "tests/todo_enforcement.rs",
-                  "docs/agent/payload-examples.md",
-                  "Reconcile #2687 peer coordination and host session policy with local-only candidate validation."
-                ],
-                "proof_refs": [
-                  "patch_whitespace"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 10,
-                "validation_findings": []
-              },
-              {
-                "action": "validation",
-                "command": "git diff --check",
-                "custody_event_id": "event:11",
-                "observations": [
-                  "src/decapod/core/db_maintenance.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/plugins/container.rs",
-                  "src/decapod/plugins/container/policy_view.rs",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/core/init_reconciliation/mod.rs",
-                  "src/decapod/lib.rs",
-                  "tests/unit/plugins/container_tests.rs",
-                  "tests/todo_enforcement.rs",
-                  "docs/agent/payload-examples.md",
-                  "Bind local recovery reviews to accepted #2687 and the merged candidate."
-                ],
-                "proof_refs": [
-                  "patch_whitespace"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 11,
                 "validation_findings": []
               }
             ]
@@ -1700,46 +1589,82 @@
         }
       },
       "declared_commands": [
-        "git diff --check"
+        "bazel build //:decapod && stat -f '%z bytes' -L bazel-bin/decapod",
+        "bazel mod deps --lockfile_mode=update && bazel test --lockfile_mode=error //:cargo_inputs_policy",
+        "cargo clippy --lib --bins --test state_backend_e2e --test ecdysis_v1_sidecar_empirical_eval",
+        "cargo fmt --check",
+        "cargo package --locked --no-verify",
+        "cargo test --lib core::todo:: core::workspace:: core::validate::",
+        "cargo test --locked --test release_dependency_policy --test state_backend_e2e --test ecdysis_v1_sidecar_empirical_eval",
+        "cargo test --test ecdysis_v1_sidecar_empirical_eval",
+        "cargo test --test state_backend_e2e",
+        "cargo update -p memoria-core"
       ],
       "destination": "pull request",
       "evidence": [
-        "Adapt the accepted policy view and denial diagnostics from 53a530bb73eafc2124abcdecb972482c11f7ca82. Reproduced the denied backup in Memoria on 0.199.0. Give the agent a local-only route that fetches the exact task branch tip and keeps the accepted policy independent. Preserve default denial and the original worktree.",
-        "Bind local recovery reviews to accepted #2687 and the merged candidate.",
-        "CI 51154503846 passed 40 jobs with four skips before the accepted base changed. Keep the new state backend outside the SQLite recovery path and preserve the accepted sidecar specs.",
-        "Preserve the accepted #2683 diagnostics and canonical config. Offer the existing local runner with a pinned candidate when backup authority is absent.",
-        "Reconcile #2687 peer coordination and host session policy with local-only candidate validation.",
-        "Refresh task reviews against the reconciled policy and accepted worktree diagnostics on 3bbb83078.",
-        "Review the resulting local-only recovery path and preserved sidecar boundaries on the committed merge against ae58ed4aa.",
-        "The structural gate in run 51150217088 rejected the missing top-level claim. Record the exact local validation and policy invariants for CI verification."
+        "CI run 51295111978 passed all 40+ jobs; custody collection flagged setup-bazel/execution/artifact-0 at 135,451,080 B vs 134,217,728 B limit because Bazel defaulted to -Copt-level=0. Mirroring .cargo/config.toml -Copt-level=1 in .config/build/bazelrc reduced bazel-bin/decapod to 79,778,472 B (76 MiB).",
+        "Cargo.toml pinned to crates.io memoria-core = =0.2.0 (checksum 76e322b6415aa19541a6b264bccc05a47e2fc41058f6385bb1f860351dd5ee9c); cargo package --locked --no-verify packaged 474 files cleanly; bazel //:cargo_inputs_policy passed; release_dependency_policy 7/7, state_backend_e2e 4/4, ecdysis_v1_sidecar_empirical_eval 8/8 passed",
+        "ecdysis_v1_sidecar_empirical_eval: 8/8 passed; core regressions: 88/88 passed; todo/workspace/validate unit tests: 255/255 passed",
+        "state_backend_e2e: 4/4 passed proving zero decapod.db writes across init/todo/knowledge/workspace/container/validate/release/reclaim/done, byte-identical decapod.db after state migrate cutover, and single-winner concurrent remote CAS"
       ],
       "inspected_files": [
-        "src/decapod/core/db_maintenance.rs",
-        "src/decapod/core/validate.rs"
-      ],
-      "intent_id": "intent:change_01MAFKNEAJX7FD2AH8KR5M7G5D",
-      "modified_files": [
-        "docs/agent/payload-examples.md",
-        "src/decapod/core/init_reconciliation/mod.rs",
+        "src/decapod/core/action_admission.rs",
+        "src/decapod/core/authoring.rs",
+        "src/decapod/core/broker.rs",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/state_backend.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/core/witness_store.rs",
         "src/decapod/core/workspace.rs",
+        "src/decapod/plugins/knowledge.rs"
+      ],
+      "intent_id": "intent:change_01MAGSAWQ545XDEJES3KPW2B1C",
+      "modified_files": [
+        ".config/build/bazelrc",
+        ".decapod/config.toml",
+        ".decapod/managed/specs/OPERATIONS.md",
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock",
+        "src/decapod/core/action_admission.rs",
+        "src/decapod/core/authoring.rs",
+        "src/decapod/core/broker.rs",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/state_backend.rs",
+        "src/decapod/core/state_migrate.rs",
+        "src/decapod/core/state_runtime.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/todo_state.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/core/witness_store.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_gc.rs",
+        "src/decapod/core/workspace_ledger.rs",
+        "src/decapod/core/workspace_lifecycle.rs",
+        "src/decapod/core/workspace_storage.rs",
         "src/decapod/lib.rs",
-        "src/decapod/plugins/container.rs",
-        "src/decapod/plugins/container/policy_view.rs",
-        "tests/todo_enforcement.rs",
-        "tests/unit/plugins/container_tests.rs"
+        "src/decapod/plugins/knowledge.rs",
+        "tests/release_dependency_policy.rs",
+        "tests/state_backend_e2e.rs"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "Checkpoint, commit candidate, run full decapod validate, open PR, verify all GitHub Actions checks pass, and merge to master",
+        "Coordinate Cargo.toml pin to crates.io memoria-core = =0.2.0 (#2675), refresh locks/specs, checkpoint, commit, run full decapod validate, open PR",
+        "Refine plan and declare falsifiable checks",
+        "Run plain decapod validate on repaired candidate, open PR, wait for all GitHub Actions checks (including Nix), merge to master"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAFKNEF3JZJM7ATAZC7FNC0P",
+      "run_id": "branch_01MAGSAWXV106XNRNPQZFKVNV0",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bend_01mafjw82rtmn8p7",
+      "task_id": "bend_01magry1x3rkg7eb",
       "tool_calls": [],
-      "unresolved_assumptions": []
+      "unresolved_assumptions": [
+        "Waiting for memoria-core 0.2.0 crates.io publication (#2675) before updating Cargo.toml/Cargo.lock/MODULE.bazel.lock and running final full decapod validate + GitHub Actions CI"
+      ]
     }
   },
   "legacy_digests": {

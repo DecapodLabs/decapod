@@ -72,6 +72,9 @@ pub(crate) const SUBSYSTEMS: &[SubsystemInit] = &[
 
 /// Initialize all subsystem databases sequentially.
 pub(crate) fn initialize_all_dbs(data_root: &Path) -> Result<(), error::DecapodError> {
+    if crate::core::state_runtime::is_state_store_root(data_root) {
+        return Ok(());
+    }
     for sub in SUBSYSTEMS {
         (sub.initialize_db)(data_root)?;
     }

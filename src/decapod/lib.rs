@@ -4080,9 +4080,10 @@ fn run_init_apply_with_verbosity(
         // Sync override checksums
         let _ = docs_cli::sync_override_checksum(&target_dir, false, init_with.dry_run)?;
         if !init_with.dry_run
-            && !init_with.backend.is_cloud()
+            && init_with.backend.is_local()
             && !core::cloud_workspace::is_cloud_project(&target_dir)
-            && !repo_ctx.effective_backend().is_cloud()
+            && !core::state_runtime::is_state_project(&target_dir)
+            && repo_ctx.effective_backend().is_local()
         {
             // Existing projects upgrade autonomously on the same path as normal
             // governed commands. Legacy event files remain recovery inputs while
@@ -5428,8 +5429,9 @@ pub fn run() -> Result<(), error::DecapodError> {
             {
                 return Err(core::cloud_backend::unavailable_error());
             }
-            let local_storage_startup = !configured_backend.is_cloud() && !cloud_todo_command;
-            if local_storage_startup {
+            let local_sqlite_startup = configured_backend.is_local() && !cloud_todo_command;
+            let local_data_dir_startup = !configured_backend.is_cloud() && !cloud_todo_command;
+            if local_sqlite_startup {
                 core::dactyl::ensure_local_sqlite_runtime()?;
             }
             // Cloud todo operations use the Dactyl-managed session bearer for
@@ -5440,11 +5442,11 @@ pub fn run() -> Result<(), error::DecapodError> {
             if requires_session_token(&cli.command) && !cloud_todo_command {
                 ensure_session_valid()?;
             }
-            if local_storage_startup {
+            if local_data_dir_startup {
                 core::fs_permissions::ensure_storage_dir(&store_root)
                     .map_err(error::DecapodError::IoError)?;
             }
-            if local_storage_startup && !is_storage_independent_command(&cli.command) {
+            if local_sqlite_startup && !is_storage_independent_command(&cli.command) {
                 // A missing legacy path after interrupted archival is not a
                 // completed recovery. Fence normal work before broker routing.
                 todo::guard_pending_legacy_reconciliation(&store_root)?;
@@ -5457,14 +5459,14 @@ pub fn run() -> Result<(), error::DecapodError> {
 
             // Reject a full completion claim in the originating process before
             // an older broker can discard or inherit diagnostic environment.
-            if local_storage_startup
+            if local_sqlite_startup
                 && let Command::Todo(todo_cli) = &cli.command
                 && todo::is_validated_completion(todo_cli)
             {
                 core::validation_runtime::require_full_readiness_environment()?;
             }
 
-            if local_storage_startup && should_route_via_group_broker(&cli.command, &argv) {
+            if local_sqlite_startup && should_route_via_group_broker(&cli.command, &argv) {
                 struct PreparedDoneGuard {
                     store_root: PathBuf,
                     request_id: String,
@@ -5560,13 +5562,13 @@ pub fn run() -> Result<(), error::DecapodError> {
 
             let workspace_file_operation =
                 is_workspace_file_operation(&cli.command, predecoded_rpc_request.as_ref());
-            if local_storage_startup && workspace_file_operation {
+            if local_sqlite_startup && workspace_file_operation {
                 migration::guard_legacy_todo_before_checkpointing(&store_root)?;
             }
             // Workspace inspection and file-backed governance use read-only custody
             // verification. Schema maintenance and presence would make these
             // operations wait for unrelated SQLite writers.
-            let startup_writes = local_storage_startup
+            let startup_writes = local_sqlite_startup
                 && !is_storage_independent_command(&cli.command)
                 && !workspace_file_operation;
             // Backups are auto-created in .decapod/data only when schema upgrades are pending.
@@ -5586,7 +5588,7 @@ pub fn run() -> Result<(), error::DecapodError> {
 
             // Best-effort hygiene: routinely scrub stale git worktree metadata/config.
             // This must not block primary command execution.
-            if local_storage_startup
+            if local_data_dir_startup
                 && !is_storage_independent_command(&cli.command)
                 && let Err(e) = workspace::prune_stale_worktree_config(&workspace_root)
                 && !is_not_git_repository_error(&e)
@@ -7457,6 +7459,9 @@ fn cleanup_expired_session_assignments(
     store_root: &Path,
     expired_agents: &[String],
 ) -> Result<(), error::DecapodError> {
+    if core::broker::DbBroker::new(store_root).is_cloud() {
+        return Ok(());
+    }
     if fs::canonicalize(project_root)? == fs::canonicalize(find_governance_root(project_root))? {
         todo::cleanup_stale_agent_assignments(store_root, expired_agents, "session.expired")?;
         return Ok(());
@@ -12337,10 +12342,14 @@ fn run_validation_in_process_for_library(
 ) -> Result<validate::ValidationReport, error::DecapodError> {
     core::library_seam::check_cancelled_pre_effect(cancelled)?;
     core::workspace::initialize_workbranch_governance(workspace_root, agent_id, None)?;
-    let is_cloud = core::broker::DbBroker::new(&store.root).is_cloud()
+    let is_non_sqlite = !core::broker::DbBroker::new(&store.root)
+        .effective_backend()
+        .is_local()
         || core::cloud_workspace::is_cloud_project(workspace_root)
-        || core::cloud_workspace::is_cloud_project(governance_root);
-    if !is_cloud {
+        || core::cloud_workspace::is_cloud_project(governance_root)
+        || core::state_runtime::is_state_project(workspace_root)
+        || core::state_runtime::is_state_project(governance_root);
+    if !is_non_sqlite {
         validation_worker_lock_preflight(store)?;
         let _ = migration::check_and_migrate_with_backup_report(
             &governance_root.join(".decapod"),
@@ -12755,10 +12764,14 @@ fn run_validation_worker_command(validate_cli: ValidateCli) -> Result<(), error:
         },
         root: store_root,
     };
-    let is_cloud = core::broker::DbBroker::new(&store.root).is_cloud()
+    let is_non_sqlite = !core::broker::DbBroker::new(&store.root)
+        .effective_backend()
+        .is_local()
         || core::cloud_workspace::is_cloud_project(&workspace_root)
-        || core::cloud_workspace::is_cloud_project(&governance_root);
-    if !is_cloud {
+        || core::cloud_workspace::is_cloud_project(&governance_root)
+        || core::state_runtime::is_state_project(&workspace_root)
+        || core::state_runtime::is_state_project(&governance_root);
+    if !is_non_sqlite {
         if let Err(error) = validation_worker_lock_preflight(&store) {
             println!(
                 "{}",
@@ -14734,7 +14747,12 @@ fn run_data_command(
             }
         }
         DataCommand::Knowledge(knowledge_cli) => {
-            db::initialize_knowledge_db(store_root)?;
+            if core::broker::DbBroker::new(store_root)
+                .effective_backend()
+                .is_local()
+            {
+                db::initialize_knowledge_db(store_root)?;
+            }
             match knowledge_cli.command {
                 KnowledgeCommand::Add {
                     id,
@@ -18803,7 +18821,7 @@ fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
             let data_dir = project_root.join(".decapod").join("data");
             let sqlite_db = data_dir.join(core::schemas::LOCAL_DB_NAME);
             let sqlite_bytes = std::fs::metadata(&sqlite_db).map(|m| m.len()).ok();
-            let witness_count = HostWitnessStore::open(&data_dir)
+            let witness_count = HostWitnessStore::open_for_store(&data_dir)
                 .ok()
                 .and_then(|w| w.count().ok())
                 .unwrap_or(0);
@@ -20634,7 +20652,7 @@ mod rpc_handlers {
             parent: params.parent,
             one_shot: params.one_shot,
         };
-        if !core::cloud_workspace::is_cloud_project(ctx.project_root) {
+        if core::state_runtime::effective_backend_for_project(ctx.project_root).is_local() {
             subsystems::initialize_all_dbs(&ctx.store.root)?;
         }
         let mut outcome = todo::add_task_for_actor(&ctx.store.root, &cmd, Some(ctx.agent_id))?;
@@ -20699,7 +20717,7 @@ mod rpc_handlers {
             serde_json::from_value(ctx.request.params.clone()).map_err(|error| {
                 error::DecapodError::ValidationError(format!("Invalid params: {error}"))
             })?;
-        if !core::cloud_workspace::is_cloud_project(ctx.project_root) {
+        if core::state_runtime::effective_backend_for_project(ctx.project_root).is_local() {
             subsystems::initialize_all_dbs(&ctx.store.root)?;
         }
         let governance_root = super::find_governance_root(ctx.project_root);
@@ -20811,7 +20829,7 @@ mod rpc_handlers {
             serde_json::from_value(ctx.request.params.clone()).map_err(|error| {
                 error::DecapodError::ValidationError(format!("Invalid params: {error}"))
             })?;
-        if !core::cloud_workspace::is_cloud_project(ctx.project_root) {
+        if core::state_runtime::effective_backend_for_project(ctx.project_root).is_local() {
             subsystems::initialize_all_dbs(&ctx.store.root)?;
         }
         let outcome = todo::claim_task_with_lease(
@@ -21942,7 +21960,12 @@ mod rpc_handlers {
                     .unwrap_or("")
                     .to_string();
 
-                db::initialize_knowledge_db(&ctx.store.root)?;
+                if core::broker::DbBroker::new(&ctx.store.root)
+                    .effective_backend()
+                    .is_local()
+                {
+                    db::initialize_knowledge_db(&ctx.store.root)?;
+                }
                 let field = |name: &str| payload.and_then(|p| p.get(name)).and_then(|v| v.as_str());
                 let params = knowledge::AddKnowledgeParams {
                     id: &id,
@@ -22096,7 +22119,12 @@ mod rpc_handlers {
                     .and_then(|q| q.get("text"))
                     .and_then(|v| v.as_str())
                     .unwrap_or("");
-                db::initialize_knowledge_db(&ctx.store.root)?;
+                if core::broker::DbBroker::new(&ctx.store.root)
+                    .effective_backend()
+                    .is_local()
+                {
+                    db::initialize_knowledge_db(&ctx.store.root)?;
+                }
                 let entries = if let Some(id) = params
                     .query
                     .as_ref()
@@ -23091,7 +23119,7 @@ mod rpc_handlers {
                 parent: None,
                 one_shot: 0,
             };
-            if !core::cloud_workspace::is_cloud_project(ctx.project_root) {
+            if core::state_runtime::effective_backend_for_project(ctx.project_root).is_local() {
                 subsystems::initialize_all_dbs(&ctx.store.root)?;
             }
             let created = todo::add_task_for_actor(&ctx.store.root, &cmd, Some(ctx.agent_id))?;
@@ -24058,7 +24086,9 @@ mod rpc_handlers {
                 "Invalid todo.delegation.revoke params: {e}"
             ))
         })?;
-        crate::core::todo::initialize_todo_db(&ctx.store.root)?;
+        if core::state_runtime::effective_backend_for_project(ctx.project_root).is_local() {
+            crate::core::todo::initialize_todo_db(&ctx.store.root)?;
+        }
         let record = crate::core::effective_grant::revoke_delegation(
             &ctx.store.root,
             ctx.agent_id,
@@ -24091,7 +24121,9 @@ mod rpc_handlers {
                     "Invalid peer.request.propose params: {e}"
                 ))
             })?;
-        crate::core::todo::initialize_todo_db(&ctx.store.root)?;
+        if core::state_runtime::effective_backend_for_project(ctx.project_root).is_local() {
+            crate::core::todo::initialize_todo_db(&ctx.store.root)?;
+        }
         let record = crate::core::peer_collaboration::propose_scoped_peer_request(
             &ctx.store.root,
             ctx.agent_id,
@@ -24195,7 +24227,9 @@ mod rpc_handlers {
                     "Invalid peer.gap.propose params: {e}"
                 ))
             })?;
-        crate::core::todo::initialize_todo_db(&ctx.store.root)?;
+        if core::state_runtime::effective_backend_for_project(ctx.project_root).is_local() {
+            crate::core::todo::initialize_todo_db(&ctx.store.root)?;
+        }
         let recorded = crate::core::peer_collaboration::record_gap_proposal(
             &ctx.store.root,
             ctx.agent_id,
@@ -24295,7 +24329,9 @@ mod rpc_handlers {
                     "Invalid peer.impossibility.record params: {e}"
                 ))
             })?;
-        crate::core::todo::initialize_todo_db(&ctx.store.root)?;
+        if core::state_runtime::effective_backend_for_project(ctx.project_root).is_local() {
+            crate::core::todo::initialize_todo_db(&ctx.store.root)?;
+        }
         let record = crate::core::peer_collaboration::record_impossibility_claim(
             &ctx.store.root,
             ctx.agent_id,
@@ -27656,7 +27692,9 @@ fn initialize_project_library_inner(
         let data_root = target_dir.join(".decapod").join("data");
         core::fs_permissions::ensure_storage_dir(&data_root)
             .map_err(error::DecapodError::IoError)?;
-        subsystems::initialize_all_dbs(&data_root)?;
+        if config.repo.effective_backend().is_local() {
+            subsystems::initialize_all_dbs(&data_root)?;
+        }
     }
 
     let generated_entrypoints = if init_with.all {
