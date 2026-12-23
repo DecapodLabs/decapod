@@ -3446,10 +3446,506 @@ pub fn record_delegation_policy_on_conn(
         "status": "success",
         "task_id": record.parent_task_id,
         "actor": actor,
+        "parent_lease_generation": parent_task.lease_generation,
         "payload": record,
     });
     append_on_conn(conn, events::TODO, &event)?;
     Ok(event_id)
+}
+
+#[derive(Debug, Clone)]
+struct DelegationPolicyEntry {
+    record: DelegationPolicyRecord,
+    parent_lease_generation: Option<i64>,
+    event_seq: u64,
+}
+
+fn extract_delegation_policy_entries(
+    events_list: &[events::StoredEvent],
+) -> Vec<DelegationPolicyEntry> {
+    let mut out = Vec::new();
+    for ev in events_list {
+        if ev.event_type != DELEGATION_POLICY_EVENT_TYPE {
+            continue;
+        }
+        let payload = ev.payload.get("payload").unwrap_or(&ev.payload);
+        let parent_lease_generation = ev
+            .payload
+            .get("parent_lease_generation")
+            .and_then(|v| v.as_i64());
+        if let Ok(record) = serde_json::from_value::<DelegationPolicyRecord>(payload.clone()) {
+            out.push(DelegationPolicyEntry {
+                record,
+                parent_lease_generation,
+                event_seq: ev.seq,
+            });
+        }
+    }
+    out
+}
+
+fn select_applicable_delegation_policy_entry<'a>(
+    policies: &'a [DelegationPolicyEntry],
+    parent_id: &str,
+    child_id: &str,
+) -> Option<&'a DelegationPolicyEntry> {
+    policies
+        .iter()
+        .filter(|e| {
+            e.record.parent_task_id == parent_id
+                && e.record.child_task_id.as_deref() == Some(child_id)
+        })
+        .max_by_key(|e| e.event_seq)
+        .or_else(|| {
+            policies
+                .iter()
+                .filter(|e| {
+                    e.record.parent_task_id == parent_id && e.record.child_task_id.is_none()
+                })
+                .max_by_key(|e| e.event_seq)
+        })
+}
+
+/// Live delegation ceiling resolved from canonical `decapod.db` task lineage,
+/// `events::TODO` delegation policies, and accepted repository policy (`#2578`).
+#[derive(Debug, Clone)]
+pub(crate) struct LiveDelegationCeiling {
+    pub parent_task_id: String,
+    pub active: bool,
+    pub allowances: ScopeAllowanceSet,
+    pub denials: BTreeSet<PathPattern>,
+    pub allowed_operations: Option<BTreeSet<String>>,
+    pub denied_operations: BTreeSet<String>,
+    pub allowed_resources: Option<BTreeSet<String>>,
+    pub denied_resources: BTreeSet<String>,
+    pub notes: Vec<String>,
+}
+
+impl LiveDelegationCeiling {
+    fn fail_closed(parent_task_id: String, reason: String) -> Self {
+        Self {
+            parent_task_id,
+            active: false,
+            allowances: ScopeAllowanceSet::Restricted(BTreeSet::new()),
+            denials: BTreeSet::new(),
+            allowed_operations: Some(BTreeSet::new()),
+            denied_operations: BTreeSet::new(),
+            allowed_resources: Some(BTreeSet::new()),
+            denied_resources: BTreeSet::new(),
+            notes: vec![reason],
+        }
+    }
+}
+
+/// Resolve the live delegation ceiling for `task_id` from canonical `decapod.db`
+/// and accepted repository policy.
+///
+/// Returns `Ok(None)` for ordinary non-delegated root tasks without restrictive
+/// scope rules, and `Ok(Some(LiveDelegationCeiling))` for delegated tasks (failing
+/// closed with `active = false` on broken lineage, revoked/expired parent custody,
+/// parent custody rotation, policy revision rotation, recipient mismatch, depth
+/// exhaustion, or ambiguous scope/policy rules).
+pub(crate) fn resolve_live_delegation_ceiling_for_task(
+    project_root: &Path,
+    store_root: &Path,
+    task_id: &str,
+    actor_id: &str,
+    now_epoch: u64,
+) -> Result<Option<LiveDelegationCeiling>, DecapodError> {
+    let todo_db = todo_db_path(store_root);
+    if !todo_db.exists() {
+        return Ok(None);
+    }
+
+    type DelegationLineageSnapshot = (
+        Option<TaskCustodyRow>,
+        Vec<TaskCustodyRow>,
+        Option<String>,
+        Vec<events::StoredEvent>,
+    );
+
+    let broker = DbBroker::new(store_root);
+    let inspect = |conn: &Connection| -> Result<DelegationLineageSnapshot, DecapodError> {
+        if !conn.has_table("tasks")? {
+            return Ok((None, Vec::new(), None, Vec::new()));
+        }
+        let Some(task) = load_task_custody_row(conn, task_id)? else {
+            return Ok((None, Vec::new(), None, Vec::new()));
+        };
+        let all_events = if conn.has_table("events")? {
+            query_all_on_conn(conn, events::TODO)?
+        } else {
+            Vec::new()
+        };
+
+        let mut ancestors = Vec::new();
+        let mut seen = BTreeSet::from([task.id.clone()]);
+        let mut cursor = task.parent_task_id.clone();
+        let mut lineage_error: Option<String> = None;
+        while let Some(parent_id) = cursor {
+            if ancestors.len() >= MAX_DELEGATION_CHAIN_DEPTH {
+                lineage_error = Some(format!(
+                    "delegation lineage for task '{task_id}' exceeds maximum depth {MAX_DELEGATION_CHAIN_DEPTH}"
+                ));
+                break;
+            }
+            if !seen.insert(parent_id.clone()) {
+                lineage_error = Some(format!(
+                    "delegation lineage for task '{task_id}' contains a cycle at '{parent_id}'"
+                ));
+                break;
+            }
+            let Some(parent) = load_task_custody_row(conn, &parent_id)? else {
+                lineage_error = Some(format!(
+                    "delegation parent task '{parent_id}' for child '{task_id}' is missing"
+                ));
+                break;
+            };
+            cursor = parent.parent_task_id.clone();
+            ancestors.push(parent);
+        }
+
+        Ok((Some(task), ancestors, lineage_error, all_events))
+    };
+
+    let (task_opt, ancestors, lineage_error, all_events) = if broker.is_cloud() {
+        broker.with_conn(
+            &todo_db,
+            "decapod",
+            None,
+            "action_admission.delegation_ceiling",
+            inspect,
+        )?
+    } else {
+        crate::core::db::with_local_readonly_bounded(
+            &todo_db,
+            crate::core::db::DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT,
+            "action_admission.delegation_ceiling",
+            "Retry action admission once concurrent Local datastore transactions finish.",
+            inspect,
+        )?
+    };
+
+    let Some(task) = task_opt else {
+        return Ok(None);
+    };
+
+    let policy_entries = extract_delegation_policy_entries(&all_events);
+    let has_parent = task.parent_task_id.is_some();
+    let has_targeted_child_policy = policy_entries
+        .iter()
+        .any(|e| e.record.child_task_id.as_deref() == Some(task_id));
+
+    let immediate_parent_id = task
+        .parent_task_id
+        .clone()
+        .or_else(|| {
+            policy_entries
+                .iter()
+                .rev()
+                .find(|e| e.record.child_task_id.as_deref() == Some(task_id))
+                .map(|e| e.record.parent_task_id.clone())
+        })
+        .unwrap_or_else(|| task.id.clone());
+
+    let parsed_child_scope = match parse_scope_spec(&task.scope) {
+        Ok(parsed) => parsed,
+        Err(err) => {
+            return Ok(Some(LiveDelegationCeiling::fail_closed(
+                immediate_parent_id,
+                format!(
+                    "ambiguous or invalid scope on task '{task_id}': {}",
+                    err.summary()
+                ),
+            )));
+        }
+    };
+
+    let has_restrictive_self_scope = !parsed_child_scope.is_advisory_paths
+        && (!matches!(
+            parsed_child_scope.allowances,
+            ScopeAllowanceSet::Unconstrained
+        ) || !parsed_child_scope.denials.is_empty()
+            || parsed_child_scope.allowed_operations.is_some()
+            || parsed_child_scope.allowed_resources.is_some()
+            || parsed_child_scope.max_budget_units.is_some()
+            || parsed_child_scope.max_delegation_depth.is_some()
+            || parsed_child_scope.expected_recipient.is_some());
+
+    if !has_parent && !has_targeted_child_policy && !has_restrictive_self_scope {
+        return Ok(None);
+    }
+
+    if let Some(err) = lineage_error {
+        return Ok(Some(LiveDelegationCeiling::fail_closed(
+            immediate_parent_id,
+            err,
+        )));
+    }
+
+    let main_root = get_main_repo_root(project_root).unwrap_or_else(|_| project_root.to_path_buf());
+    let current_policy_revision = match resolve_repository_policy(&main_root) {
+        Ok((_raw, accepted_cfg, rev, violation)) => {
+            if let Some(msg) = violation {
+                return Ok(Some(LiveDelegationCeiling::fail_closed(
+                    immediate_parent_id,
+                    format!("candidate policy widening rejected: {msg}"),
+                )));
+            }
+            if let Some(widening) =
+                detect_candidate_policy_widening(project_root, &main_root, &accepted_cfg)
+            {
+                return Ok(Some(LiveDelegationCeiling::fail_closed(
+                    immediate_parent_id,
+                    widening.summary(),
+                )));
+            }
+            rev
+        }
+        Err((code, msg)) => {
+            return Ok(Some(LiveDelegationCeiling::fail_closed(
+                immediate_parent_id,
+                format!("accepted repository policy unavailable ({code}): {msg}"),
+            )));
+        }
+    };
+
+    let now_ts = format!("{now_epoch}Z");
+    let mut chain = ancestors;
+    chain.reverse();
+    chain.push(task.clone());
+
+    let mut layers: Vec<DelegationLayer> = Vec::new();
+    let mut notes: Vec<String> = Vec::new();
+    let mut running_depth: Option<u32> = None;
+
+    for (idx, node) in chain.iter().enumerate() {
+        let is_ancestor = idx + 1 < chain.len();
+        if is_ancestor {
+            if matches!(node.status.as_str(), "archived" | "done" | "cancelled") {
+                return Ok(Some(LiveDelegationCeiling::fail_closed(
+                    immediate_parent_id,
+                    format!(
+                        "delegation ancestor task '{}' is no longer active (status={})",
+                        node.id, node.status
+                    ),
+                )));
+            }
+            if node.assigned_to.is_empty() || node.lease_generation <= 0 {
+                return Ok(Some(LiveDelegationCeiling::fail_closed(
+                    immediate_parent_id,
+                    format!(
+                        "delegation ancestor task '{}' lacks active exclusive custody lease",
+                        node.id
+                    ),
+                )));
+            }
+            let lifecycle = LeaseLifecycle::parse(Some(&node.lease_lifecycle));
+            if !lifecycle.holds_exclusive_custody() {
+                return Ok(Some(LiveDelegationCeiling::fail_closed(
+                    immediate_parent_id,
+                    format!(
+                        "delegation ancestor task '{}' lease lifecycle '{}' does not hold active custody",
+                        node.id, node.lease_lifecycle
+                    ),
+                )));
+            }
+            if matches!(
+                lease_state(node.lease_expires_at.as_deref(), &now_ts),
+                LeaseState::Expired
+            ) {
+                return Ok(Some(LiveDelegationCeiling::fail_closed(
+                    immediate_parent_id,
+                    format!(
+                        "delegation ancestor task '{}' lease expired at {}",
+                        node.id,
+                        node.lease_expires_at.as_deref().unwrap_or("<unknown>")
+                    ),
+                )));
+            }
+        }
+
+        let parsed = if is_ancestor {
+            match parse_scope_spec(&node.scope) {
+                Ok(p) => p,
+                Err(err) => {
+                    return Ok(Some(LiveDelegationCeiling::fail_closed(
+                        immediate_parent_id,
+                        format!(
+                            "ambiguous or invalid scope on ancestor task '{}': {}",
+                            node.id,
+                            err.summary()
+                        ),
+                    )));
+                }
+            }
+        } else {
+            parsed_child_scope.clone()
+        };
+
+        if let Some(d) = parsed.max_delegation_depth {
+            running_depth = Some(match running_depth {
+                Some(prev) => prev.min(d),
+                None => d,
+            });
+        }
+        layers.push(DelegationLayer::from_parsed_scope(
+            format!("task_scope:{}", node.id),
+            parsed,
+        ));
+
+        if is_ancestor {
+            let child_node = &chain[idx + 1];
+            if let Some(entry) =
+                select_applicable_delegation_policy_entry(&policy_entries, &node.id, &child_node.id)
+            {
+                if !entry.record.grantor_actor.is_empty()
+                    && entry.record.grantor_actor != node.assigned_to
+                {
+                    return Ok(Some(LiveDelegationCeiling::fail_closed(
+                        immediate_parent_id,
+                        format!(
+                            "delegation grantor '{}' no longer matches live parent custody holder '{}' on '{}'",
+                            entry.record.grantor_actor, node.assigned_to, node.id
+                        ),
+                    )));
+                }
+                if let Some(delegated_gen) = entry.parent_lease_generation
+                    && delegated_gen > 0
+                    && node.lease_generation != delegated_gen
+                {
+                    return Ok(Some(LiveDelegationCeiling::fail_closed(
+                        immediate_parent_id,
+                        format!(
+                            "parent task '{}' lease generation rotated from {} to {} after delegation",
+                            node.id, delegated_gen, node.lease_generation
+                        ),
+                    )));
+                }
+                let parent_custody_rotated_later = all_events.iter().any(|ev| {
+                    if ev.seq <= entry.event_seq {
+                        return false;
+                    }
+                    let ev_task = ev
+                        .payload
+                        .get("task_id")
+                        .and_then(|v| v.as_str())
+                        .or_else(|| ev.payload.get("id").and_then(|v| v.as_str()));
+                    ev_task == Some(node.id.as_str())
+                        && matches!(
+                            ev.event_type.as_str(),
+                            "task.release" | "task.claim" | "task.archive" | "task.done"
+                        )
+                });
+                if parent_custody_rotated_later {
+                    return Ok(Some(LiveDelegationCeiling::fail_closed(
+                        immediate_parent_id,
+                        format!(
+                            "parent task '{}' custody changed after delegation policy was issued",
+                            node.id
+                        ),
+                    )));
+                }
+                if !entry.record.policy_revision.is_empty()
+                    && entry.record.policy_revision != current_policy_revision
+                {
+                    return Ok(Some(LiveDelegationCeiling::fail_closed(
+                        immediate_parent_id,
+                        format!(
+                            "delegation policy revision '{}' is stale relative to accepted policy '{}'",
+                            entry.record.policy_revision, current_policy_revision
+                        ),
+                    )));
+                }
+
+                let layer = match entry
+                    .record
+                    .to_layer(format!("delegation:{}->{}", node.id, child_node.id))
+                {
+                    Ok(l) => l,
+                    Err(err) => {
+                        return Ok(Some(LiveDelegationCeiling::fail_closed(
+                            immediate_parent_id,
+                            format!(
+                                "invalid delegation policy '{}->{}': {}",
+                                node.id,
+                                child_node.id,
+                                err.summary()
+                            ),
+                        )));
+                    }
+                };
+                if let Some(d) = entry.record.max_delegation_depth {
+                    running_depth = Some(match running_depth {
+                        Some(prev) => prev.min(d),
+                        None => d,
+                    });
+                }
+                layers.push(layer);
+                notes.push(format!(
+                    "applied live delegation policy '{}->{}' (grantor={}, policy_rev={})",
+                    node.id, child_node.id, entry.record.grantor_actor, current_policy_revision
+                ));
+            }
+
+            if let Some(d) = running_depth {
+                if d == 0 {
+                    return Ok(Some(LiveDelegationCeiling::fail_closed(
+                        immediate_parent_id,
+                        format!(
+                            "delegation depth exhausted along ancestor edge '{}->{}'",
+                            node.id, child_node.id
+                        ),
+                    )));
+                }
+                running_depth = Some(d.saturating_sub(1));
+            }
+        }
+    }
+
+    let composed = compose_layers_order_independent(&layers);
+
+    if let Some((expected, actual)) = &composed.recipient_conflict {
+        return Ok(Some(LiveDelegationCeiling::fail_closed(
+            immediate_parent_id,
+            format!("conflicting delegation recipient constraints ('{expected}' vs '{actual}')"),
+        )));
+    }
+    if let Some(expected_rec) = &composed.expected_recipient
+        && expected_rec != actor_id
+    {
+        return Ok(Some(LiveDelegationCeiling::fail_closed(
+            immediate_parent_id,
+            format!(
+                "delegation bound to recipient '{expected_rec}', cannot be exercised by '{actor_id}'"
+            ),
+        )));
+    }
+    if let Some(exp) = composed.min_expires_at_epoch_s
+        && now_epoch >= exp
+    {
+        return Ok(Some(LiveDelegationCeiling::fail_closed(
+            immediate_parent_id,
+            format!("delegation ceiling expired at {exp}Z (now={now_epoch}Z)"),
+        )));
+    }
+
+    notes.push(format!(
+        "delegation ceiling derived from decapod.db lineage (parent={immediate_parent_id}, child={task_id}, layers={})",
+        layers.len()
+    ));
+
+    Ok(Some(LiveDelegationCeiling {
+        parent_task_id: immediate_parent_id,
+        active: true,
+        allowances: composed.allowances,
+        denials: composed.denials,
+        allowed_operations: composed.allowed_operations,
+        denied_operations: composed.denied_operations,
+        allowed_resources: composed.allowed_resources,
+        denied_resources: composed.denied_resources,
+        notes,
+    }))
 }
 
 /// Atomically check cumulative shared-parent budget across all sibling children and record
