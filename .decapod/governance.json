@@ -1310,6 +1310,11 @@
       "id": "peer-collab-2681-v0200-sync",
       "summary": "Align managed Dockerfile and spec manifest projections with accepted v0.200.0 release controller and re-bind canonical spec reviews.",
       "input_digest": "sha256:3f4b4a812a9933e6bce78c3ad866f245e326f9c49d3b6b2781f682680eaca342"
+    },
+    {
+      "id": "peer-collab-2681-spec-reviews-v0200",
+      "summary": "Bind canonical living-spec reviews to aligned v0.200.0 commit.",
+      "input_digest": "sha256:a34989fcc96224a7ee1ad88c5ab45674808422e8d59fd08f8fb5c15b65c6d646"
     }
   ],
   "intents": {
@@ -1355,33 +1360,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2681 zero-new-DB event persistence, task_journal suffix exemptions, revocation fencing, and peer_collaboration module architecture.",
+          "reason": "Refreshed projections under official v0.200.0 controller; documented peer_collaboration, delegation revocation, and forged-sender fencing.",
           "reviewed_code_fingerprint": "6227c2271ae6abcc34c10441a39e49e6a903674707d5231d7b7701e6ac95e082",
-          "reviewed_diff_fingerprint": "ec61d636d3e908db87920b2553a67f4cf6533a20e818e5fc34975549af9c4a41",
+          "reviewed_diff_fingerprint": "875ac3a055098cee6bed2101fb90db4bc16088505b2bb159ec4a861c9978da80",
           "spec_material_hash": "d1f36f51b07cae75d193772f437bf07a03103bda325d0bc2fa1213c43a831f9c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2681 session-authenticated peer.* and todo.delegation.revoke RPC ops and CLI actor enforcement contracts.",
+          "reason": "Refreshed projections under official v0.200.0 controller; documented 9 session-gated peer/delegation RPC ops and CLI identity checks.",
           "reviewed_code_fingerprint": "6227c2271ae6abcc34c10441a39e49e6a903674707d5231d7b7701e6ac95e082",
-          "reviewed_diff_fingerprint": "ec61d636d3e908db87920b2553a67f4cf6533a20e818e5fc34975549af9c4a41",
+          "reviewed_diff_fingerprint": "875ac3a055098cee6bed2101fb90db4bc16088505b2bb159ec4a861c9978da80",
           "spec_material_hash": "cf597aa9ade0304777468f66f0d9d761d9018e8ca8a5dcec7221d572d6c6514b"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No runtime operations, deployment topology, or daemon lifecycle changed (#2681 remains strictly daemonless over existing events table); only generated attestation refreshed.",
+          "reason": "No operator runbook or daemon/service deployment changes; all peer collaboration state remains repo-native and daemonless in existing events table.",
           "reviewed_code_fingerprint": "6227c2271ae6abcc34c10441a39e49e6a903674707d5231d7b7701e6ac95e082",
-          "reviewed_diff_fingerprint": "ec61d636d3e908db87920b2553a67f4cf6533a20e818e5fc34975549af9c4a41",
+          "reviewed_diff_fingerprint": "875ac3a055098cee6bed2101fb90db4bc16088505b2bb159ec4a861c9978da80",
           "spec_material_hash": "93659871ceea9eaf7ca4a86939102b8de8f527257abf71e5e42052d1ef45f7d9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented #2681 fail-closed session password verification, anti-spoofing CLI/RPC checks, mid-flight revocation fencing, and observed host/authority boundaries.",
+          "reason": "Refreshed projections under official v0.200.0 controller; documented fail-closed session password, actor spoofing, and revocation fencing.",
           "reviewed_code_fingerprint": "6227c2271ae6abcc34c10441a39e49e6a903674707d5231d7b7701e6ac95e082",
-          "reviewed_diff_fingerprint": "ec61d636d3e908db87920b2553a67f4cf6533a20e818e5fc34975549af9c4a41",
+          "reviewed_diff_fingerprint": "875ac3a055098cee6bed2101fb90db4bc16088505b2bb159ec4a861c9978da80",
           "spec_material_hash": "5d94b14323d6aeb3b1dd2a3447487b0049f076623ad688e5afafc8319a156bb9"
         }
       ],
@@ -1393,7 +1398,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797987250Z"
+      "updated_at": "1797987868Z"
     },
     "trajectory": {
       "active_boundaries": [
