@@ -1104,6 +1104,108 @@ fn validate_repo_store_dogfood(
         }
         return Ok(());
     }
+    if DbBroker::new(&store.root).is_state()
+        || crate::core::state_runtime::is_state_project(working_root)
+    {
+        info(
+            "Store: state (<repo>.decapod sidecar + Plane 4 witnesses.db)",
+            ctx,
+        );
+        let sidecar = match crate::core::state_runtime::open_sidecar_for_project(working_root) {
+            Ok(repo) => repo,
+            Err(err) => {
+                fail(&format!("Sidecar state repository unavailable: {err}"), ctx);
+                return Ok(());
+            }
+        };
+        match sidecar.read_manifest() {
+            Ok(manifest) => pass(
+                &format!(
+                    "Sidecar manifest verified ({} -> {}, schema={})",
+                    manifest.project_repo_name, manifest.state_repo_name, manifest.schema_version
+                ),
+                ctx,
+            ),
+            Err(err) => {
+                fail(&format!("Sidecar manifest unreadable: {err}"), ctx);
+            }
+        }
+        match sidecar.load_frontier_state() {
+            Ok(frontier) => pass(
+                &format!(
+                    "Sidecar hot frontier verified ({} active task(s), {} completed tracked)",
+                    frontier.tasks.len(),
+                    frontier.completed_ids.len()
+                ),
+                ctx,
+            ),
+            Err(err) => {
+                fail(&format!("Sidecar hot frontier unreadable: {err}"), ctx);
+            }
+        }
+        match sidecar.list_provisional_leases() {
+            Ok(provisional) if provisional.is_empty() => {
+                pass("No unreconciled offline provisional leases", ctx);
+            }
+            Ok(provisional) => {
+                let ids: Vec<String> = provisional.into_iter().map(|l| l.task_id).collect();
+                fail(
+                    &format!(
+                        "PROVISIONAL_LEASE_UNRECONCILED: {} offline provisional lease(s) must be reconciled against remote CAS before publication: {}",
+                        ids.len(),
+                        ids.join(", ")
+                    ),
+                    ctx,
+                );
+            }
+            Err(err) => {
+                fail(
+                    &format!("Failed to inspect sidecar provisional leases: {err}"),
+                    ctx,
+                );
+            }
+        }
+        match crate::core::workspace::git_toplevel(working_root) {
+            Ok(Some(toplevel))
+                if crate::core::workspace::is_canonical_decapod_workspace_path(&toplevel)
+                    || crate::core::workspace::has_verified_external_authoring_binding(
+                        &toplevel,
+                    ) =>
+            {
+                if std::env::var("DECAPOD_VALIDATE_SKIP_GIT_GATES").is_ok() {
+                    skip(
+                        "State worktree authoring custody check skipped via DECAPOD_VALIDATE_SKIP_GIT_GATES",
+                        ctx,
+                    );
+                } else {
+                    match crate::core::todo::check_authoring(
+                        &store.root,
+                        &toplevel,
+                        &ctx.actor_id,
+                        false,
+                    ) {
+                        Ok(()) => pass(
+                            "State worktree authoring custody verified (Plane 4 witnesses.db + <repo>.decapod; no decapod.db required)",
+                            ctx,
+                        ),
+                        Err(err) => {
+                            fail(
+                                &format!("State worktree authoring custody invalid: {err}"),
+                                ctx,
+                            );
+                        }
+                    }
+                }
+            }
+            _ => {
+                pass(
+                    "State backend configured; no local decapod.db required",
+                    ctx,
+                );
+            }
+        }
+        return Ok(());
+    }
     info("Store: repo (dogfood backlog semantics)", ctx);
 
     let db_path = store.root.join(crate::core::schemas::LOCAL_DB_NAME);
@@ -2057,6 +2159,27 @@ fn validate_project_config_toml(
         );
     }
 
+    if typed_config.repo.effective_backend().is_state() {
+        match typed_config.state.validate() {
+            Ok(()) => {
+                match crate::core::state_migrate::resolve_project_state_target(
+                    repo_root,
+                    &typed_config.state,
+                ) {
+                    Ok(target) => pass(
+                        &format!(
+                            "Project config selects state backend; sibling sidecar target '{}' is valid",
+                            target.state_repo_name
+                        ),
+                        ctx,
+                    ),
+                    Err(err) => fail(&format!("Invalid [state] target configuration: {err}"), ctx),
+                }
+            }
+            Err(err) => fail(&format!("Invalid [state] configuration: {err}"), ctx),
+        }
+    }
+
     match crate::cli::canonical_repo_relative_paths(&typed_config.governance.protected_paths) {
         Ok(canonical) if canonical == typed_config.governance.protected_paths => pass(
             "Guided init protected paths are canonical and repository-relative",
@@ -2190,6 +2313,14 @@ fn validate_project_config_toml(
             {
                 fail(
                     "BACKEND_POLICY_DOWNGRADE: candidate cannot switch accepted cloud backend to local",
+                    ctx,
+                );
+            }
+            if accepted_cfg.repo.effective_backend().is_state()
+                && typed_config.repo.effective_backend().is_local()
+            {
+                fail(
+                    "BACKEND_POLICY_DOWNGRADE: candidate cannot switch accepted state backend to local",
                     ctx,
                 );
             }
@@ -4448,7 +4579,13 @@ fn get_current_task_type_for_actor(
             .ok()
             .and_then(|main_root| {
                 let store_root = main_root.join(".decapod").join("data");
-                if !DbBroker::new(&store_root).is_cloud()
+                let broker = DbBroker::new(&store_root);
+                if broker.is_state() || crate::core::state_runtime::is_state_project(working_root) {
+                    crate::core::todo::get_task(&store_root, &task_id)
+                        .ok()
+                        .flatten()
+                        .map(|task| task.category)
+                } else if !broker.is_cloud()
                     && !crate::core::cloud_workspace::is_cloud_project(working_root)
                     && store_root.join("decapod.db").is_file()
                     && !store_root.join("todo.db").exists()
@@ -7008,8 +7145,11 @@ fn validate_projection_consistency(
     }
 
     if !DbBroker::new(&data_root).is_cloud()
+        && !DbBroker::new(&data_root).is_state()
         && !crate::core::cloud_workspace::is_cloud_project(main_root)
         && !crate::core::cloud_workspace::is_cloud_project(working_root)
+        && !crate::core::state_runtime::is_state_project(main_root)
+        && !crate::core::state_runtime::is_state_project(working_root)
         && todo_db.exists()
         && events::exists(&data_root, events::TODO)?
     {
@@ -7183,8 +7323,11 @@ fn validate_projection_consistency(
                     ))
                 })?;
                 if !DbBroker::new(&data_root).is_cloud()
+                    && !DbBroker::new(&data_root).is_state()
                     && !crate::core::cloud_workspace::is_cloud_project(main_root)
                     && !crate::core::cloud_workspace::is_cloud_project(working_root)
+                    && !crate::core::state_runtime::is_state_project(main_root)
+                    && !crate::core::state_runtime::is_state_project(working_root)
                     && let Some(task_id) = manifest.get("task_id").and_then(|v| v.as_str())
                 {
                     let conn = db::db_connect_for_validate(&todo_db.to_string_lossy())?;
@@ -7340,6 +7483,9 @@ fn validate_plan_governed_execution_gate(
 
     let is_cloud_backend = DbBroker::new(&store.root).is_cloud()
         || crate::core::cloud_workspace::is_cloud_project(main_root);
+    let is_state_backend = DbBroker::new(&store.root).is_state()
+        || crate::core::state_runtime::is_state_project(main_root);
+    let skip_local_sqlite_plan_queries = is_cloud_backend || is_state_backend;
     let plan = plan_governance::load_plan(main_root)?;
     if let Some(plan) = plan {
         match plan_governance::validate_plan_progress_at_root(
@@ -7371,9 +7517,13 @@ fn validate_plan_governed_execution_gate(
         } else {
             pass("Plan artifact state allows governed execution", ctx);
         }
-    } else if is_cloud_backend {
+    } else if skip_local_sqlite_plan_queries {
         pass(
-            "Cloud backend active; skipping local SQLite done TODO check",
+            if is_state_backend {
+                "State backend active; skipping local SQLite done TODO check"
+            } else {
+                "Cloud backend active; skipping local SQLite done TODO check"
+            },
             ctx,
         );
     } else {
@@ -7393,9 +7543,13 @@ fn validate_plan_governed_execution_gate(
         }
     }
 
-    if is_cloud_backend {
+    if skip_local_sqlite_plan_queries {
         skip(
-            "Cloud backend active; skipping local SQLite done TODO proof and handoff checks",
+            if is_state_backend {
+                "State backend active; skipping local SQLite done TODO proof and handoff checks"
+            } else {
+                "Cloud backend active; skipping local SQLite done TODO proof and handoff checks"
+            },
             ctx,
         );
         return Ok(());
@@ -7457,7 +7611,7 @@ fn collect_active_todo_handoff_comments(
     store_root: &Path,
 ) -> Result<Vec<String>, error::DecapodError> {
     let broker = DbBroker::new(store_root);
-    if broker.is_cloud() {
+    if broker.is_cloud() || broker.is_state() {
         return Ok(Vec::new());
     }
     let canonical_path = crate::core::events::canonical_db_path(store_root);
@@ -9009,10 +9163,13 @@ pub fn run_validation_for_actor(
 
     let ctx = ValidationContext::for_actor(actor_id);
 
-    // Read broker evidence once through the canonical event boundary (skipped in Cloud mode).
+    // Read broker evidence once through the canonical event boundary (skipped in Cloud/State modes).
     let is_cloud_backend = DbBroker::new(&store.root).is_cloud()
         || crate::core::cloud_workspace::is_cloud_project(working_root);
-    let broker_content = if is_cloud_backend {
+    let is_state_backend = DbBroker::new(&store.root).is_state()
+        || crate::core::state_runtime::is_state_project(working_root);
+    let skip_local_sqlite = is_cloud_backend || is_state_backend;
+    let broker_content = if skip_local_sqlite {
         String::new()
     } else {
         events::query_serialized_lines(&store.root, events::BROKER)?
@@ -9230,14 +9387,14 @@ pub fn run_validation_for_actor(
             timings,
             ctx,
             "validate_legacy_jsonl_retired",
-            validate_legacy_jsonl_retired(ctx, main_root, is_cloud_backend)
+            validate_legacy_jsonl_retired(ctx, main_root, skip_local_sqlite)
         );
         gate!(
             s,
             timings,
             ctx,
             "validate_knowledge_promotions_if_present",
-            validate_knowledge_promotions_if_present(ctx, main_root, is_cloud_backend)
+            validate_knowledge_promotions_if_present(ctx, main_root, skip_local_sqlite)
         );
         gate!(
             s,
@@ -9265,14 +9422,14 @@ pub fn run_validation_for_actor(
             timings,
             ctx,
             "validate_database_schema_versions",
-            validate_database_schema_versions(store, ctx, is_cloud_backend)
+            validate_database_schema_versions(store, ctx, skip_local_sqlite)
         );
         gate!(
             s,
             timings,
             ctx,
             "validate_health_cache_integrity",
-            validate_health_cache_integrity(store, ctx, is_cloud_backend)
+            validate_health_cache_integrity(store, ctx, skip_local_sqlite)
         );
         gate!(
             s,
@@ -9293,21 +9450,21 @@ pub fn run_validation_for_actor(
             timings,
             ctx,
             "validate_policy_integrity",
-            validate_policy_integrity(store, ctx, broker, is_cloud_backend)
+            validate_policy_integrity(store, ctx, broker, skip_local_sqlite)
         );
         gate!(
             s,
             timings,
             ctx,
             "validate_knowledge_integrity",
-            validate_knowledge_integrity(store, ctx, broker, is_cloud_backend)
+            validate_knowledge_integrity(store, ctx, broker, skip_local_sqlite)
         );
         gate!(
             s,
             timings,
             ctx,
             "validate_lineage_hard_gate",
-            validate_lineage_hard_gate(store, ctx, is_cloud_backend)
+            validate_lineage_hard_gate(store, ctx, skip_local_sqlite)
         );
         gate!(
             s,
@@ -9321,7 +9478,7 @@ pub fn run_validation_for_actor(
             timings,
             ctx,
             "validate_watcher_audit",
-            validate_watcher_audit(store, ctx, is_cloud_backend)
+            validate_watcher_audit(store, ctx, skip_local_sqlite)
         );
         gate!(
             s,
@@ -9335,14 +9492,14 @@ pub fn run_validation_for_actor(
             timings,
             ctx,
             "validate_archive_integrity",
-            validate_archive_integrity(store, ctx, is_cloud_backend)
+            validate_archive_integrity(store, ctx, skip_local_sqlite)
         );
         gate!(
             s,
             timings,
             ctx,
             "validate_control_plane_contract",
-            validate_control_plane_contract(store, ctx, is_cloud_backend)
+            validate_control_plane_contract(store, ctx, skip_local_sqlite)
         );
         gate!(
             s,
@@ -9363,14 +9520,14 @@ pub fn run_validation_for_actor(
             timings,
             ctx,
             "validate_markdown_primitives_roundtrip_gate",
-            validate_markdown_primitives_roundtrip_gate(store, ctx, is_cloud_backend)
+            validate_markdown_primitives_roundtrip_gate(store, ctx, skip_local_sqlite)
         );
         gate!(
             s,
             timings,
             ctx,
             "validate_federation_gates",
-            validate_federation_gates(store, ctx, is_cloud_backend)
+            validate_federation_gates(store, ctx, skip_local_sqlite)
         );
         gate!(
             s,
@@ -9433,7 +9590,7 @@ pub fn run_validation_for_actor(
             timings,
             ctx,
             "validate_obligations",
-            validate_obligations(store, ctx, is_cloud_backend)
+            validate_obligations(store, ctx, skip_local_sqlite)
         );
 
         gate!(
@@ -9455,14 +9612,14 @@ pub fn run_validation_for_actor(
             timings,
             ctx,
             "validate_lcm_immutability",
-            validate_lcm_immutability(store, ctx, is_cloud_backend)
+            validate_lcm_immutability(store, ctx, skip_local_sqlite)
         );
         gate!(
             s,
             timings,
             ctx,
             "validate_lcm_rebuild_gate",
-            validate_lcm_rebuild_gate(store, ctx, is_cloud_backend)
+            validate_lcm_rebuild_gate(store, ctx, skip_local_sqlite)
         );
         gate!(
             s,

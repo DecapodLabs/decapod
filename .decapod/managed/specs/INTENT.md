@@ -1,3 +1,10 @@
+## Live Runtime Wiring for `[repo] backend = "state"` (`<repo>.decapod` Sidecar + Plane 4 `witnesses.db`) (#2647, #2649, #2650, #2652, #2660, #2675)
+
+Completes end-to-end live runtime execution for `[repo] backend = "state"` across ordinary Decapod CLI, RPC, workspace, container, and validation workflows while keeping `[repo] backend = "local"` (legacy SQLite default) and `[repo] backend = "darkmatter"` (hosted cloud) 100% intact and untouched:
+
+- **Zero-SQLite ordinary execution on `[repo] backend = "state"` (`src/decapod/core/state_runtime.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/authoring.rs`, `src/decapod/plugins/knowledge.rs`)**: Every active `todo` command (`add`, `list`, `get`/`show`, `claim`, `claim-status`, `work-claim`, `renew`, `yield`, `release`, `done`, `archive`, `comment`, `edit`, `handoff`, `fleet`, `heartbeat`, `presence`, `categories`, `register-agent`, `ownerships`, `owners`, `expertise`, `delegate`, `worker-run`), `data knowledge` (`add`, `search`, `show`, `promote`) and `rpc` (`agent.init`, `context.resolve`, `todo.*`, `store.*`) routes directly to the adjacent `<parent>/<repo>.decapod` Git sidecar (Planes 2 & 3) and strictly isolated host-local `<data_root>/witnesses.db` (Plane 4), never creating or mutating `.decapod/data/decapod.db` and leaving frozen pre-cutover `decapod.db` files byte-for-byte identical after `decapod state migrate`.
+- **Monotonic multi-agent coordination & remote CAS parity (`src/decapod/core/sidecar_state.rs`, `src/decapod/core/workspace.rs`, `src/decapod/plugins/container.rs`, `src/decapod/core/validate.rs`)**: Fixes `release_lease` lease-generation monotonicity by atomically persisting `lease_generation` into `refs/decapod/frontier/active` in the same multi-ref CAS as lease/resource deletion (`1 -> 2` on re-claim), adds best-effort remote fetch/push across control/governance/presence/writer refs, eliminates SQLite backup requirements for state-mode containers (bind-mounting `<repo>.decapod` directly), and wires `decapod validate` to verify sidecar manifest, frontier, provisional-lease absence, and Plane 4 worktree authoring custody while rejecting candidate downgrades from accepted `state` to `local`.
+
 ## Local container validation without database backup (#2592, #2641)
 
 An agent validating a committed branch can continue when the repository denies database backup. Keep the existing task and its worktree. Use the local container runner with the exact commit and the existing coordination store. Never ask for a broader maintenance grant to finish this validation.
@@ -1910,16 +1917,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 829 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (381), `tests/` (374)
-- Core modules: 229 | Workflows: 10 | Integration targets: 255
+- Tracked significant codebase files: 832 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (383), `tests/` (375)
+- Core modules: 231 | Workflows: 10 | Integration targets: 256
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `080e52557b12cb1eba37ae8ff8ba0092294929a5db1d87701a6508d321e9d1ab`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (381 files), `tests/` (374 files)
+- Repository signal fingerprint: `4db15b0d059c480a8dc6b8c9fea9854ccee0ed57a6bf6c43ca2b38b7c57d3817`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,3 +1,16 @@
+## Live `[repo] backend = "state"` Runtime, Capability & CLI/RPC Interfaces (#2647, #2649, #2650, #2652, #2660)
+
+- **Capability advertisement (`src/decapod/core/rpc.rs::static_capabilities`)**: Exposes backend `"state"` (`Decapod State Sidecar`, `account_required = false`) and capability `"backend.state"` alongside `"backend.local"` and `"backend.cloud"`.
+- **State runtime & Plane 4 custody contracts (`src/decapod/core/state_runtime.rs`, `src/decapod/core/broker.rs`, `src/decapod/core/witness_store.rs`)**:
+  - Exports `DbBroker::{effective_backend, is_state}`, `state_runtime::{effective_backend_for_project, project_root_from_store_root, is_state_project, is_state_store_root, resolve_state_config_for_project, resolve_target_for_project, open_sidecar_for_project, open_sidecar_for_store, open_witness_store_for_store}`, `WitnessKind::AuthoringBinding`, and `HostWitnessStore::{open_for_store, delete}`.
+- **Extended `SidecarStateRepo` & `state_backend` API (`src/decapod/core/state_backend.rs`, `src/decapod/core/sidecar_state.rs`)**:
+  - Adds `TaskCommentRecord`, `PresenceRecord`, `AdvisoryKnowledgeMetadata`, and `REF_PRESENCE_PREFIX` (`"refs/decapod/presence"`).
+  - Adds `SidecarStateRepo::{read_manifest, load_frontier_state, list_active_leases, list_provisional_leases, list_resource_locks, record_presence, list_presence, capture_advisory_with_metadata, list_advisory_entries, get_advisory_entry, edit_task, archive_task, comment_task, list_task_comments, renew_lease, yield_lease, release_task_by_actor, handoff_task, complete_task_for_cli, list_completed_tasks, get_completed_task}`.
+- **CLI/RPC & container contracts (`src/decapod/core/todo_state.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/db_maintenance.rs`)**:
+  - `todo list --status open` on `state` returns all active frontier tasks (`open` and `in_progress`); `--status in_progress` returns leased tasks; `--status done|completed` returns Glacier `ControlPlane` completion receipts; `--status all` returns both active and completed tasks.
+  - SQLite-only `todo rebuild`, `todo journal`, and `todo transfer` fail closed with `STATE_SQLITE_COMMAND_UNSUPPORTED`; SQLite `db_maintenance` capabilities fail closed with `STATE_LOCAL_SQLITE_UNSUPPORTED`.
+  - `workspace::container_workspace_launch_command` is public and in `state` mode emits `-v '<state_repo>:<state_repo>'` with zero `decapod data database backup` or `decapod.db` bind mount.
+
 ## Local container validation without database backup (#2592, #2641)
 
 The optional --candidate argument to decapod auto container run requires --local-only, --branch and --task-id. Supply the full object ID. A denied snapshot reports pending JSON and a failing exit with the retained branch. Initialization surfaces the same blocker for local container workspaces.
@@ -3728,8 +3741,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `080e52557b12cb1eba37ae8ff8ba0092294929a5db1d87701a6508d321e9d1ab`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (381 files), `tests/` (374 files)
+- Repository signal fingerprint: `4db15b0d059c480a8dc6b8c9fea9854ccee0ed57a6bf6c43ca2b38b7c57d3817`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -440,6 +440,8 @@ pub enum LeaseAuthority {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FrontierTask {
     pub id: String,
+    #[serde(default)]
+    pub hash: String,
     pub title: String,
     #[serde(default)]
     pub description: String,
@@ -454,6 +456,16 @@ pub struct FrontierTask {
     pub scope: String,
     #[serde(default)]
     pub dir_path: String,
+    #[serde(default)]
+    pub owner: String,
+    #[serde(default)]
+    pub r#ref: String,
+    #[serde(default)]
+    pub parent_task_id: Option<String>,
+    #[serde(default)]
+    pub due: Option<String>,
+    #[serde(default)]
+    pub one_shot: i32,
     #[serde(default)]
     pub tags: Vec<String>,
     #[serde(default)]
@@ -501,17 +513,121 @@ pub struct LeaseReceipt {
     pub lease_ref: String,
 }
 
+fn default_done_status() -> String {
+    "done".to_string()
+}
+
+fn default_knowledge_scope() -> String {
+    "root".to_string()
+}
+
+fn default_knowledge_status() -> String {
+    "active".to_string()
+}
+
+fn default_ttl_policy() -> String {
+    "persistent".to_string()
+}
+
 /// Immutable completion record archived to Glacier `ControlPlane` on task completion.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TaskCompletionReceipt {
     pub task_id: String,
+    #[serde(default)]
+    pub hash: String,
     pub title: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default = "default_done_status")]
+    pub status: String,
+    #[serde(default = "default_priority")]
+    pub priority: String,
+    #[serde(default)]
+    pub category: String,
+    #[serde(default)]
+    pub component: String,
+    #[serde(default = "default_scope")]
+    pub scope: String,
+    #[serde(default)]
+    pub dir_path: String,
+    #[serde(default)]
+    pub owner: String,
+    #[serde(default)]
+    pub r#ref: String,
+    #[serde(default)]
+    pub parent_task_id: Option<String>,
+    #[serde(default)]
+    pub due: Option<String>,
+    #[serde(default)]
+    pub one_shot: i32,
+    #[serde(default)]
+    pub tags: Vec<String>,
+    #[serde(default)]
+    pub created_at: u64,
     pub completed_by: String,
     pub lease_generation: u64,
     pub final_revision: u64,
     pub proof_digest: String,
     pub completed_at: u64,
     pub archive_ref: String,
+}
+
+/// Audit-only comment entry persisted in Plane 2 `ControlPlane` (`task_comments`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TaskCommentRecord {
+    pub task_id: String,
+    pub ts: String,
+    pub actor: String,
+    pub comment: String,
+    #[serde(default)]
+    pub kind: String,
+}
+
+/// Disjoint per-agent presence record persisted at `refs/decapod/presence/<agent-id>`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PresenceRecord {
+    pub agent_id: String,
+    pub last_seen: String,
+    pub status: String,
+    pub updated_at: String,
+    #[serde(default)]
+    pub recorded_at_secs: u64,
+}
+
+/// Rich Decapod knowledge metadata stored alongside Glacier v2 advisory payloads.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AdvisoryKnowledgeMetadata {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    #[serde(default = "default_knowledge_scope")]
+    pub scope: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub merge_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supersedes_id: Option<String>,
+    #[serde(default = "default_knowledge_status")]
+    pub status: String,
+    #[serde(default = "default_ttl_policy")]
+    pub ttl_policy: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expires_ts: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub claim_id: Option<String>,
+}
+
+impl Default for AdvisoryKnowledgeMetadata {
+    fn default() -> Self {
+        Self {
+            id: None,
+            scope: default_knowledge_scope(),
+            merge_key: None,
+            supersedes_id: None,
+            status: default_knowledge_status(),
+            ttl_policy: default_ttl_policy(),
+            expires_ts: None,
+            claim_id: None,
+        }
+    }
 }
 
 /// Policy approval record stored in Plane 3 control state.
@@ -543,12 +659,30 @@ pub struct AdvisoryKnowledgeInput {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AdvisoryKnowledgeHit {
     pub record_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub entry_id: Option<String>,
     pub writer_id: String,
     pub source_ref: String,
     pub plane: AuthorityPlane,
     pub title: String,
     pub body: String,
     pub source: String,
+    #[serde(default = "default_knowledge_scope")]
+    pub scope: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub merge_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supersedes_id: Option<String>,
+    #[serde(default = "default_knowledge_status")]
+    pub status: String,
+    #[serde(default = "default_ttl_policy")]
+    pub ttl_policy: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expires_ts: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub claim_id: Option<String>,
+    #[serde(default)]
+    pub tags: Vec<String>,
     pub recorded_at_secs: u64,
     pub score: i64,
 }

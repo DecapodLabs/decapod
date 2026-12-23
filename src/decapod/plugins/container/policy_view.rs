@@ -31,7 +31,8 @@ pub(super) fn prepare(repo: &Path, base: &str) -> Result<TempDir, DecapodError> 
     }
     let (_, cfg, revision, violation) =
         db_maintenance::resolve_repository_policy(repo).map_err(|(code, _)| invalid(code))?;
-    if !cfg.repo.effective_backend().is_local()
+    let effective_backend = cfg.repo.effective_backend();
+    if !(effective_backend.is_local() || effective_backend.is_state())
         || violation.is_some()
         || !matches!(revision.split_once(':'), Some((oid, "clean" | "accepted-ref")) if oid == base)
     {

@@ -1301,6 +1301,11 @@ pub fn compact_datastore_lossless(
             "DATA_COMPACT_CLOUD_UNSUPPORTED: backend=cloud compaction runs on the hosted PostgreSQL service; local SQLite compaction is unavailable in cloud mode".into(),
         ));
     }
+    if broker.is_state() {
+        return Err(DecapodError::ValidationError(
+            "DATA_COMPACT_STATE_UNSUPPORTED: backend=state uses a Git sidecar (<repo>.decapod) rather than local SQLite decapod.db; use Git/sidecar maintenance instead".into(),
+        ));
+    }
     let db_path = events::canonical_db_path(store_root);
     if !db_path.is_file() {
         return Err(DecapodError::NotFound(format!(
@@ -1581,6 +1586,12 @@ pub fn measure_datastore_growth_snapshot(
     if broker.is_cloud() {
         return Err(DecapodError::ValidationError(
             "DATA_COMPACT_CLOUD_UNSUPPORTED: local SQLite growth measurement is unavailable in cloud mode"
+                .into(),
+        ));
+    }
+    if broker.is_state() {
+        return Err(DecapodError::ValidationError(
+            "DATA_COMPACT_STATE_UNSUPPORTED: local SQLite growth measurement is unavailable in state mode"
                 .into(),
         ));
     }

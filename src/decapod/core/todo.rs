@@ -38,6 +38,8 @@ pub(crate) mod authoring;
 mod legacy_todo_recovery;
 #[path = "task_journal.rs"]
 mod task_journal;
+#[path = "todo_state.rs"]
+mod todo_state;
 pub use authoring::{
     AuthoringBindingInfo, OWNERSHIP_KIND_DECAPOD_MANAGED, OWNERSHIP_KIND_EXTERNALLY_PROVISIONED,
     admit_authoring, admit_external_authoring, check_authoring, detach_external_authoring,
@@ -64,6 +66,9 @@ pub(crate) fn reconcile_legacy_todo_with_options(
 }
 
 pub(crate) fn guard_pending_legacy_reconciliation(root: &Path) -> Result<(), error::DecapodError> {
+    if crate::core::state_runtime::is_state_store_root(root) {
+        return Ok(());
+    }
     legacy_todo_recovery::guard_pending(root)
 }
 
@@ -121,6 +126,9 @@ pub(crate) fn capture_validation_binding_at(
         return Err(error::DecapodError::NotImplemented(
             "VALIDATION_HISTORY_BACKEND_UNSUPPORTED: historical task proof requires the local canonical journal".into(),
         ));
+    }
+    if let Some(sidecar) = todo_state::state_runtime(store_root)? {
+        return todo_state::capture_validation_binding_state(&sidecar, task_id);
     }
     broker.with_conn(
         &todo_db_path(store_root),
@@ -204,6 +212,15 @@ pub(crate) fn ensure_validation_lease_ttl_for_actor(
         return Err(error::DecapodError::NotImplemented(
             "VALIDATION_HISTORY_BACKEND_UNSUPPORTED: historical task proof requires the local canonical journal".into(),
         ));
+    }
+    if let Some(sidecar) = todo_state::state_runtime(store_root)? {
+        return todo_state::ensure_validation_lease_ttl_state(
+            &sidecar,
+            task_id,
+            agent_id,
+            min_remaining_secs,
+            mode,
+        );
     }
     let now_ts = now_iso();
     let now_secs = parse_epoch_z(&now_ts).unwrap_or_else(now_unix_secs);
@@ -319,6 +336,15 @@ pub(crate) fn ensure_task_full_validation_plan(
         return Err(error::DecapodError::NotImplemented(
             "VALIDATION_HISTORY_BACKEND_UNSUPPORTED: no local fallback for cloud task proof".into(),
         ));
+    }
+    if let Some(sidecar) = todo_state::state_runtime(store_root)? {
+        use crate::core::state_backend::FrontierTodoStore;
+        let Some(_) = sidecar.get_task(task_id)? else {
+            return Err(error::DecapodError::NotFound(format!(
+                "task '{task_id}' not found in sidecar frontier"
+            )));
+        };
+        return Ok(());
     }
     broker.with_conn(
         &todo_db_path(store_root),
@@ -515,6 +541,9 @@ fn capture_execution_custody_inner(
 ) -> Result<JsonValue, error::DecapodError> {
     if DbBroker::new(root).is_cloud() {
         return Err(error::DecapodError::NotImplemented("execution custody requires the supported local lease contract; cloud mode never falls back locally".into()));
+    }
+    if let Some(sidecar) = todo_state::state_runtime(root)? {
+        return todo_state::capture_execution_custody_state(&sidecar, task_id, actor);
     }
     let path = todo_db_path(root);
     let conn = crate::core::db::db_connect_for_validate(path.to_str().ok_or_else(|| {
@@ -2024,6 +2053,9 @@ pub struct Category {
 }
 
 pub fn list_categories(root: &Path) -> Result<Vec<Category>, error::DecapodError> {
+    if crate::core::state_runtime::is_state_store_root(root) {
+        return Ok(todo_state::default_state_categories());
+    }
     let broker = DbBroker::new(root);
     let db_path = todo_db_path(root);
 
@@ -2449,6 +2481,12 @@ fn record_heartbeat(root: &Path, agent_id: &str) -> Result<serde_json::Value, er
 
 pub fn clock_in_agent_presence(store: &Store) -> Result<(), error::DecapodError> {
     let default_agent = env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "unknown".to_string());
+    if let Some(sidecar) = todo_state::state_runtime(&store.root)? {
+        if !authoring::is_missing_or_unknown_actor(&default_agent) {
+            let _ = sidecar.record_presence(&default_agent, "active", now_unix_secs())?;
+        }
+        return Ok(());
+    }
     let _ = record_heartbeat(&store.root, &default_agent)?;
     Ok(())
 }
@@ -2499,6 +2537,9 @@ fn cleanup_session_assignments(
 ) -> Result<usize, error::DecapodError> {
     if stale_agents.is_empty() {
         return Ok(0);
+    }
+    if let Some(sidecar) = todo_state::state_runtime(root)? {
+        return todo_state::cleanup_session_assignments_state(&sidecar, root, stale_agents);
     }
 
     let broker = DbBroker::new(root);
@@ -3110,6 +3151,9 @@ pub fn check_trust_level(
 }
 
 pub fn initialize_todo_db(root: &Path) -> Result<(), error::DecapodError> {
+    if crate::core::state_runtime::is_state_store_root(root) {
+        return Ok(());
+    }
     fs::create_dir_all(root).map_err(error::DecapodError::IoError)?;
     let broker = DbBroker::new(root);
     let db_path = todo_db_path(root);
@@ -3875,6 +3919,9 @@ pub fn add_task_for_actor(
             Some(&journal),
         );
     }
+    if let Some(sidecar) = todo_state::state_runtime(root)? {
+        return todo_state::add_task_state(&sidecar, root, args, explicit_actor);
+    }
     add_task_local_for_actor(root, args, explicit_actor)
 }
 
@@ -4543,6 +4590,9 @@ pub fn comment_task_with_expected_revision(
     comment: &str,
     expected_revision: Option<i64>,
 ) -> Result<serde_json::Value, error::DecapodError> {
+    if let Some(sidecar) = todo_state::state_runtime(root)? {
+        return todo_state::comment_task_state(&sidecar, root, id, comment, expected_revision);
+    }
     if let Some(exp) = expected_revision
         && exp < 0
     {
@@ -4636,6 +4686,18 @@ pub fn edit_task_with_expected_revision(
     category: Option<&str>,
     expected_revision: Option<i64>,
 ) -> Result<serde_json::Value, error::DecapodError> {
+    if let Some(sidecar) = todo_state::state_runtime(root)? {
+        return todo_state::edit_task_state(
+            &sidecar,
+            root,
+            id,
+            title,
+            description,
+            owner,
+            category,
+            expected_revision,
+        );
+    }
     if let Some(exp) = expected_revision
         && exp < 0
     {
@@ -4865,6 +4927,9 @@ fn cache_get_claim_status(db_path: &Path, id: &str) -> Option<(String, String, S
 }
 
 fn claim_status(root: &Path, id: &str) -> Result<serde_json::Value, error::DecapodError> {
+    if let Some(sidecar) = todo_state::state_runtime(root)? {
+        return todo_state::claim_status_state(&sidecar, root, id);
+    }
     let ts = now_iso();
     let db_path = todo_db_path(root);
     if let Some((status, assigned_to, updated_at)) = cache_get_claim_status(&db_path, id) {
@@ -4987,6 +5052,17 @@ pub fn claim_task_with_lease(
             &factory,
             None,
             None,
+        );
+    }
+    if let Some(sidecar) = todo_state::state_runtime(root)? {
+        return todo_state::claim_task_state(
+            &sidecar,
+            root,
+            id,
+            agent_id,
+            mode,
+            lease_seconds,
+            intent_anchor,
         );
     }
     claim_task_with_lease_local(root, id, agent_id, mode, lease_seconds, intent_anchor)
@@ -6130,6 +6206,16 @@ fn heartbeat_claim_lease_for_authenticated_actor_at(
             true,
         );
     }
+    if let Some(sidecar) = todo_state::state_runtime(root)? {
+        return todo_state::heartbeat_claim_lease_state(
+            &sidecar,
+            id,
+            agent_id,
+            lease_seconds,
+            expected_generation,
+            now_ts,
+        );
+    }
     let lease_secs = lease_seconds
         .unwrap_or(DEFAULT_CLAIM_LEASE_SECS)
         .clamp(1, MAX_CLAIM_LEASE_SECS);
@@ -6225,6 +6311,9 @@ pub fn renew_claim_lease(
 ) -> Result<serde_json::Value, error::DecapodError> {
     if authoring::is_missing_or_unknown_actor(agent_id) {
         return Err(authoring::authoring_actor_required_error());
+    }
+    if let Some(sidecar) = todo_state::state_runtime(root)? {
+        return todo_state::renew_claim_lease_state(&sidecar, root, id, agent_id, lease_seconds);
     }
     let ts = now_iso();
     let now_secs = parse_epoch_z(&ts).unwrap_or_else(now_unix_secs);
@@ -6394,6 +6483,9 @@ pub fn yield_claim_lease(
 ) -> Result<serde_json::Value, error::DecapodError> {
     if authoring::is_missing_or_unknown_actor(agent_id) {
         return Err(authoring::authoring_actor_required_error());
+    }
+    if let Some(sidecar) = todo_state::state_runtime(root)? {
+        return todo_state::yield_claim_lease_state(&sidecar, root, id, agent_id, reason);
     }
     let ts = now_iso();
     let broker = DbBroker::new(root);
@@ -6684,6 +6776,32 @@ fn dependency_completion_gate(
     if broker.is_cloud() {
         return Ok(None);
     }
+    if let Some(sidecar) = todo_state::state_runtime(root)? {
+        let readiness = todo_state::dependency_readiness_state(&sidecar, task_id)?;
+        if readiness.is_ready() {
+            return Ok(None);
+        }
+        let resolution = if readiness.state == fleet_coord::DependencyReadinessState::Cycle {
+            "repair_dependency_graph"
+        } else {
+            "satisfy_dependencies"
+        };
+        return Ok(Some(serde_json::json!({
+            "ts": now_iso(),
+            "cmd": "todo.done",
+            "status": "conflict",
+            "root": root.to_string_lossy(),
+            "id": task_id,
+            "result": {
+                "status": "conflict",
+                "resolution": resolution,
+                "message": format!(
+                    "Task {task_id} cannot complete until every dependency is complete with passing proof"
+                ),
+                "dependency_readiness": readiness
+            }
+        })));
+    }
     broker.with_conn(
         &todo_db_path(root),
         "decapod",
@@ -6731,6 +6849,9 @@ pub fn fleet_health(
     root: &Path,
     agent_filter: Option<&str>,
 ) -> Result<serde_json::Value, error::DecapodError> {
+    if let Some(sidecar) = todo_state::state_runtime(root)? {
+        return todo_state::fleet_health_state(&sidecar, root, agent_filter);
+    }
     let ts = now_iso();
     let broker = DbBroker::new(root);
     let db_path = todo_db_path(root);
@@ -6787,6 +6908,18 @@ pub fn handoff_task_as(
                 "HANDOFF_CALLER_MISSING: use the actual active caller identity; --from only asserts the previous owner".to_string(),
             ));
         }
+        if let Some(sidecar) = todo_state::state_runtime(&store.root)? {
+            return todo_state::handoff_task_state(
+                &sidecar,
+                &store.root,
+                id,
+                to,
+                from,
+                summary,
+                lease_seconds,
+                acting_agent,
+            );
+        }
         let project_root =
             project_root_from_store_root(&store.root).unwrap_or_else(|_| store.root.to_path_buf());
         crate::core::effective_grant::enforce_task_operation_if_delegated(
@@ -6817,7 +6950,7 @@ pub fn handoff_task_as(
         }
         Err(error::DecapodError::ValidationError(reason)) => {
             let mut recovery = handoff_recovery_diagnostic(id, to, from, acting_agent, &reason);
-            if !DbBroker::new(&store.root).is_cloud()
+            if DbBroker::new(&store.root).effective_backend().is_local()
                 && let Ok(Some((owner, generation))) = handoff_snapshot(&store.root, id)
             {
                 let target = handoff_approval_target(id, &owner, to, generation);
@@ -7851,6 +7984,9 @@ pub fn release_task_as_actor(
             None,
         );
     }
+    if let Some(sidecar) = todo_state::state_runtime(root)? {
+        return todo_state::release_task_state(&sidecar, root, id, actor);
+    }
     release_task_as_actor_local(root, id, actor)
 }
 
@@ -8007,6 +8143,9 @@ pub fn get_task(root: &Path, id: &str) -> Result<Option<Task>, error::DecapodErr
         })?;
         return Ok(Some(task_from_cloud_storage_task(&storage_task)));
     }
+    if let Some(sidecar) = todo_state::state_runtime(root)? {
+        return todo_state::get_task_state(&sidecar, id);
+    }
     get_task_local(root, id)
 }
 
@@ -8063,6 +8202,9 @@ pub fn get_work_claim(
     root: &Path,
     id: &str,
 ) -> Result<Option<work_claim::WorkClaim>, error::DecapodError> {
+    if let Some(sidecar) = todo_state::state_runtime(root)? {
+        return todo_state::get_work_claim_state(&sidecar, id);
+    }
     if !DbBroker::new(root).is_cloud() {
         return get_work_claim_local(root, id);
     }
@@ -8253,6 +8395,9 @@ pub fn list_tasks(
             .iter()
             .map(task_from_cloud_storage_task)
             .collect());
+    }
+    if let Some(sidecar) = todo_state::state_runtime(root)? {
+        return todo_state::list_tasks_state(&sidecar, status, scope, tags, title_search, dir);
     }
     list_tasks_local(root, status, scope, tags, title_search, dir)
 }
@@ -11042,6 +11187,18 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
     factory: &F,
 ) -> Result<(), error::DecapodError> {
     let root = &store.root;
+    if matches!(
+        cli.command,
+        TodoCommand::Transfer { .. }
+            | TodoCommand::Journal {
+                command: TodoJournalCommand::Verify
+            }
+    ) && crate::core::state_runtime::is_state_project(workspace_root)
+    {
+        return Err(error::DecapodError::ValidationError(
+            "STATE_SQLITE_COMMAND_UNSUPPORTED: `todo rebuild`, `todo journal`, and `todo transfer` operate only on local SQLite (`[repo] backend = \"local\"`); `[repo] backend = \"state\"` stores canonical tasks in the Git-native `<repo>.decapod` sidecar (inspect with `decapod state status`)".into(),
+        ));
+    }
     if let TodoCommand::Transfer { command } = &cli.command {
         let out = task_journal::transfer::run(root, command, &mutation_actor(None))?;
         println!(
@@ -11238,6 +11395,51 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
         return Err(error::DecapodError::ValidationError(
             "--operation-id requires the cloud backend; no local todo state was changed".into(),
         ));
+    }
+    if let Some(sidecar) = todo_state::state_runtime_for_project(workspace_root)? {
+        let mut out =
+            todo_state::run_state_todo_command(store, workspace_root, &sidecar, &cli.command)?;
+        if matches!(cli.command, TodoCommand::Add { .. }) {
+            attach_intent_intake_metadata(&mut out, admitted_intake.clone());
+        }
+        enrich_todo_output_external_intent_uri(&mut out);
+        match cli.format {
+            OutputFormat::Json => {
+                println!("{}", serde_json::to_string_pretty(&out).unwrap());
+            }
+            OutputFormat::Text => match &cli.command {
+                TodoCommand::List { .. } => {
+                    let items = out
+                        .get("items")
+                        .and_then(JsonValue::as_array)
+                        .cloned()
+                        .unwrap_or_default();
+                    if items.is_empty() {
+                        println!("No tasks found.");
+                    } else {
+                        println!("Tasks (state: {}):", sidecar.repo_root().display());
+                        for v in &items {
+                            let id = v.get("id").and_then(|x| x.as_str()).unwrap_or("?");
+                            let status = v.get("status").and_then(|x| x.as_str()).unwrap_or("?");
+                            let prio = v.get("priority").and_then(|x| x.as_str()).unwrap_or("?");
+                            let title = v.get("title").and_then(|x| x.as_str()).unwrap_or("");
+                            let scope = v.get("scope").and_then(|x| x.as_str()).unwrap_or("root");
+                            println!("- {id} [{status}|{prio}|{scope}] {title}");
+                        }
+                    }
+                }
+                TodoCommand::Claim { .. } => {
+                    if let Some(summary) = format_claim_conflict_stderr(&out) {
+                        eprintln!("{summary}");
+                    }
+                    println!("{}", serde_json::to_string(&out).unwrap());
+                }
+                _ => {
+                    println!("{}", serde_json::to_string(&out).unwrap());
+                }
+            },
+        }
+        return Ok(());
     }
     let mut out = match &cli.command {
         TodoCommand::Operations => unreachable!("handled without a task store"),
@@ -12048,6 +12250,16 @@ where
             &factory,
             None,
             Some(&journal),
+        );
+    }
+    if let Some(sidecar) = todo_state::state_runtime(root)? {
+        return todo_state::complete_task_state(
+            &sidecar,
+            root,
+            actor,
+            task_id,
+            validated,
+            expected_revision,
         );
     }
 
