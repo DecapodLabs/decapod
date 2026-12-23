@@ -32,7 +32,9 @@ fn query_container_rebound_binding(
     conn: &Connection,
     observed: &crate::core::workspace::CheckoutIdentity,
 ) -> Result<Option<AuthoringBindingInfo>, error::DecapodError> {
-    if !crate::core::workspace::is_in_container_runtime() || !conn.has_table("authoring_bindings")? {
+    if !crate::core::workspace::is_in_container_runtime()
+        || !conn.has_table("authoring_bindings")?
+    {
         return Ok(None);
     }
     let Some(observed_git_dir) = worktree_git_dir_suffix(&observed.worktree_id) else {
@@ -63,21 +65,19 @@ fn query_container_rebound_binding(
                  FROM authoring_bindings
                  WHERE repository_id = ?1 AND branch = ?2",
             )?;
-            let mapped = stmt
-                .query_map(params![observed.repository_id, observed.branch], |r| {
-                    Ok(AuthoringBindingInfo {
-                        worktree_id: r.get(0)?,
-                        task_id: r.get(1)?,
-                        agent_id: r.get(2)?,
-                        lease_generation: r.get(3)?,
-                        branch: r.get(4)?,
-                        repository_id: r.get(5)?,
-                        ownership_kind: OWNERSHIP_KIND_DECAPOD_MANAGED.to_string(),
-                        external_ref: None,
-                    })
-                })?
-                .collect::<Result<Vec<_>, _>>()?;
-            mapped
+            let rows = stmt.query_map(params![observed.repository_id, observed.branch], |r| {
+                Ok(AuthoringBindingInfo {
+                    worktree_id: r.get(0)?,
+                    task_id: r.get(1)?,
+                    agent_id: r.get(2)?,
+                    lease_generation: r.get(3)?,
+                    branch: r.get(4)?,
+                    repository_id: r.get(5)?,
+                    ownership_kind: OWNERSHIP_KIND_DECAPOD_MANAGED.to_string(),
+                    external_ref: None,
+                })
+            })?;
+            rows.collect::<Result<Vec<_>, _>>()?
         }
         Err(err) => return Err(err.into()),
     };

@@ -1293,6 +1293,11 @@
       "id": "chk-merge-acee1f34d-2677-2678-2679-2686",
       "summary": "Merge origin/master (acee1f34d), fold #2686 normalize_validate_output fix alongside #2677/#2678/#2679, refresh specs and checkpoint",
       "input_digest": "sha256:a156ac698a4f83a91f61e7cb36b34ed8cb1c9bad9f499f5affd59401c993cbac"
+    },
+    {
+      "id": "chk-fmt-clippy-spec-reviews",
+      "summary": "Fix cargo fmt, clippy let_and_return in authoring.rs, and re-bind spec reviews post-merge",
+      "input_digest": "sha256:081876c3cd6ee1c911ef3167b04f8b3cc7496f38a47c8e5f473468576fff9e65"
     }
   ],
   "intents": {
@@ -1336,33 +1341,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled with origin/master (acee1f34d) and documented #2677, #2678, #2679, and #2686 in ARCHITECTURE.md",
-          "reviewed_code_fingerprint": "bb4ccd5517ef1b0f9c1437b73a0a63a0fb1bc049460c4e0439052ea1ad28562c",
-          "reviewed_diff_fingerprint": "7d6561c4c0568c8dcf192e1543690e178a16e5450291eff2d7f72832ae9dbb88",
+          "reason": "Reconciled with origin/master (acee1f34d), formatted, and documented #2677, #2678, #2679, and #2686 in ARCHITECTURE.md",
+          "reviewed_code_fingerprint": "ad311e5e81c8ae9ff2066b81c0b6bd2dbe4168528a2bbbddf7a7de24000092a0",
+          "reviewed_diff_fingerprint": "812ba0a638b9a0255710eed2a4a4deac6e6a6a999248d2c2514c04568146295a",
           "spec_material_hash": "745b4ae4983464557219ddfd90a476aa14ba105f8f7080b7e49a7d0b632fb060"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled with origin/master (acee1f34d) and documented #2677, #2678, #2679, and #2686 contracts in INTERFACES.md",
-          "reviewed_code_fingerprint": "bb4ccd5517ef1b0f9c1437b73a0a63a0fb1bc049460c4e0439052ea1ad28562c",
-          "reviewed_diff_fingerprint": "7d6561c4c0568c8dcf192e1543690e178a16e5450291eff2d7f72832ae9dbb88",
+          "reason": "Reconciled with origin/master (acee1f34d), formatted, and documented #2677, #2678, #2679, and #2686 contracts in INTERFACES.md",
+          "reviewed_code_fingerprint": "ad311e5e81c8ae9ff2066b81c0b6bd2dbe4168528a2bbbddf7a7de24000092a0",
+          "reviewed_diff_fingerprint": "812ba0a638b9a0255710eed2a4a4deac6e6a6a999248d2c2514c04568146295a",
           "spec_material_hash": "37df3aa6d680e7fa664735dc3e5ec4ffa3d77089fb491e762a8ce620b9b16d08"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Documented container-isolated validation and qa verify recover normalization for #2677, #2678, #2679, and #2686 in OPERATIONS.md",
-          "reviewed_code_fingerprint": "bb4ccd5517ef1b0f9c1437b73a0a63a0fb1bc049460c4e0439052ea1ad28562c",
-          "reviewed_diff_fingerprint": "7d6561c4c0568c8dcf192e1543690e178a16e5450291eff2d7f72832ae9dbb88",
+          "reviewed_code_fingerprint": "ad311e5e81c8ae9ff2066b81c0b6bd2dbe4168528a2bbbddf7a7de24000092a0",
+          "reviewed_diff_fingerprint": "812ba0a638b9a0255710eed2a4a4deac6e6a6a999248d2c2514c04568146295a",
           "spec_material_hash": "df59e3426985635314f0f57a60c0a19da29f0e81b088c3278eb237f5774b6384"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Preserved default-deny db_maintenance POLICY_OPT_IN_DISABLED boundary and strict authoring custody checks; no security boundary was weakened",
-          "reviewed_code_fingerprint": "bb4ccd5517ef1b0f9c1437b73a0a63a0fb1bc049460c4e0439052ea1ad28562c",
-          "reviewed_diff_fingerprint": "7d6561c4c0568c8dcf192e1543690e178a16e5450291eff2d7f72832ae9dbb88",
+          "reviewed_code_fingerprint": "ad311e5e81c8ae9ff2066b81c0b6bd2dbe4168528a2bbbddf7a7de24000092a0",
+          "reviewed_diff_fingerprint": "812ba0a638b9a0255710eed2a4a4deac6e6a6a999248d2c2514c04568146295a",
           "spec_material_hash": "5d94b14323d6aeb3b1dd2a3447487b0049f076623ad688e5afafc8319a156bb9"
         }
       ],
@@ -1374,7 +1379,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797999661Z"
+      "updated_at": "1798002560Z"
     },
     "trajectory": {
       "active_boundaries": [

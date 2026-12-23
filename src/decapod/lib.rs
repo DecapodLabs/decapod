@@ -12049,7 +12049,10 @@ fn derive_validate_timeout_secs_from_config(config: &cli::DecapodProjectConfig) 
     } else {
         proof_budget
             .saturating_add(VALIDATE_PROOF_TIMEOUT_OVERHEAD_SECS)
-            .clamp(DEFAULT_VALIDATE_TIMEOUT_SECS, MAX_DERIVED_VALIDATE_TIMEOUT_SECS)
+            .clamp(
+                DEFAULT_VALIDATE_TIMEOUT_SECS,
+                MAX_DERIVED_VALIDATE_TIMEOUT_SECS,
+            )
     }
 }
 

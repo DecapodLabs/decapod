@@ -348,9 +348,8 @@ fn normalize_validate_output(raw: &str) -> String {
         .expect("valid readiness dir regex");
     let lease_countdown_re =
         Regex::new(r"remaining task claim lease \(\d+s\)").expect("valid lease countdown regex");
-    let duration_ms_re =
-        Regex::new(r#"("?(?:duration_ms|elapsed_ms)"?\s*[:=]\s*)\d+"#)
-            .expect("valid duration regex");
+    let duration_ms_re = Regex::new(r#"("?(?:duration_ms|elapsed_ms)"?\s*[:=]\s*)\d+"#)
+        .expect("valid duration regex");
     let epoch_ts_re = Regex::new(r"\b\d{10}Z\b").expect("valid epoch ts regex");
     let stripped = ansi.replace_all(raw, "");
     stripped
