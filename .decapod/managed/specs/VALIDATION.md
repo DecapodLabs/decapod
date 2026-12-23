@@ -1,3 +1,7 @@
+## Native release of container recovery
+
+Qualify v0.201.0 against the accepted master that includes #2685. Verify both Cargo version fields, unchanged dependencies and the four native archives. Check a denied backup with a claimed candidate and retain the failed snapshot result as distinct evidence from local validation.
+
 ## Local container validation without database backup (#2592, #2641)
 
 Exercise default denial, explicit exclusion, allowed backup and repeated headless requests. Verify that an exact task tip advances only the disposable clone, stale or divergent tips fail, candidate grants stay unaccepted, and the policy view excludes host remotes and unrelated blobs. Full validation still decides publication readiness.
@@ -3255,7 +3259,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `080e52557b12cb1eba37ae8ff8ba0092294929a5db1d87701a6508d321e9d1ab`
+- Repository signal fingerprint: `36aef18fd6ff2aa424e0ac2cfb6080c990e567017c551187a514a6716ce2494a`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (381 files), `tests/` (374 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
