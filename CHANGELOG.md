@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.201.2](https://github.com/DecapodLabs/decapod/compare/v0.201.1...v0.201.2) - 2026-12-24
+
+### Added
+
+- *(release)* add permanent 6-channel convergence gates and exact-version CI installer ([#2675](https://github.com/DecapodLabs/decapod/pull/2675))
+
+### Fixed
+
+- *(release)* add curl TLS 1.3 fallback for verify_release_convergence.py on macOS LibreSSL
+
+### Other
+
+- incorporate origin/master (f2ca05362 / PR #2709 v0.201.1)
+- sync origin/master (31895f41c / PR #2684)
+- sync origin/master (3c1ec2637 / PR #2689 v0.201.0)
+- sync origin/master (d4d77368f / PR #2698)
+- sync origin/master (4e3459f3c / PR #2699)
+
 ## [0.201.1](https://github.com/DecapodLabs/decapod/compare/v0.201.0...v0.201.1) - 2026-12-24
 
 ### Added
