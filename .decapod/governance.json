@@ -1337,6 +1337,15 @@
         "tests/eval_kernel.rs",
         "tests/regression_fixture_qualification_2696.rs"
       ]
+    },
+    {
+      "id": "cp-2696-bind-reviews-3c1ec2637",
+      "summary": "Bind canonical spec reviews to committed diff against origin/master 3c1ec2637 (#2696)",
+      "input_digest": "sha256:600ba68a3051b2ed023a42225b2edd2c04595db4ef2be83b08dbba86b9668267",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     }
   ],
   "intents": {
@@ -1382,33 +1391,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled #2696 eval regression fixture architecture with merged origin/master 3c1ec2637 (v0.201.0 / PR #2689).",
+          "reason": "Bound canonical ARCHITECTURE.md review to committed merge against origin/master 3c1ec2637 (#2696).",
           "reviewed_code_fingerprint": "43c5768ae872cbb19c621630597046ca08a95a73199df438122ed256a9919182",
-          "reviewed_diff_fingerprint": "8d70fd5ec41484e05c2136fd93fa46ed249e5434dd25657ad1da90b6d39f2778",
+          "reviewed_diff_fingerprint": "6e93c7eb2dba177c10c1e6c47520249430fc99f11e7be63110f2f4e572f63f01",
           "spec_material_hash": "848fa220516dd3fe78acc0cc6ce79511280f1d6534d3a7e5878ceefbcb997e26"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled #2696 eval regression fixture interfaces with merged origin/master 3c1ec2637 (v0.201.0 / PR #2689).",
+          "reason": "Bound canonical INTERFACES.md review to committed merge against origin/master 3c1ec2637 (#2696).",
           "reviewed_code_fingerprint": "43c5768ae872cbb19c621630597046ca08a95a73199df438122ed256a9919182",
-          "reviewed_diff_fingerprint": "8d70fd5ec41484e05c2136fd93fa46ed249e5434dd25657ad1da90b6d39f2778",
+          "reviewed_diff_fingerprint": "6e93c7eb2dba177c10c1e6c47520249430fc99f11e7be63110f2f4e572f63f01",
           "spec_material_hash": "c5b87bdc3e10a12a8478f430366462803415e85ea9d04986fb3e623709722f29"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled #2696 session-native regression fixture workflow with merged origin/master 3c1ec2637 (v0.201.0 / PR #2689).",
+          "reason": "Bound canonical OPERATIONS.md review to committed merge against origin/master 3c1ec2637 (#2696).",
           "reviewed_code_fingerprint": "43c5768ae872cbb19c621630597046ca08a95a73199df438122ed256a9919182",
-          "reviewed_diff_fingerprint": "8d70fd5ec41484e05c2136fd93fa46ed249e5434dd25657ad1da90b6d39f2778",
+          "reviewed_diff_fingerprint": "6e93c7eb2dba177c10c1e6c47520249430fc99f11e7be63110f2f4e572f63f01",
           "spec_material_hash": "eb5bc93751d5b237c55bbc7378da2c40e586dba06673807199c4045637abccfe"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reconciled #2696 redaction, holdout isolation, and non-authorizing advisory grader boundaries with merged origin/master 3c1ec2637 (v0.201.0 / PR #2689).",
+          "reason": "Bound canonical SECURITY.md review to committed merge against origin/master 3c1ec2637 (#2696).",
           "reviewed_code_fingerprint": "43c5768ae872cbb19c621630597046ca08a95a73199df438122ed256a9919182",
-          "reviewed_diff_fingerprint": "8d70fd5ec41484e05c2136fd93fa46ed249e5434dd25657ad1da90b6d39f2778",
+          "reviewed_diff_fingerprint": "6e93c7eb2dba177c10c1e6c47520249430fc99f11e7be63110f2f4e572f63f01",
           "spec_material_hash": "db1d643a019ce2f82fc3f3814f041bf3f8c21a818cc9926c1a3a75e6a3a9fdae"
         }
       ],
@@ -1420,7 +1429,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798083819Z"
+      "updated_at": "1798083840Z"
     },
     "trajectory": {
       "active_boundaries": [
