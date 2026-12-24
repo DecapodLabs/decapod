@@ -1328,6 +1328,15 @@
         "tests/eval_kernel.rs",
         "tests/regression_fixture_qualification_2696.rs"
       ]
+    },
+    {
+      "id": "cp-2696-merge-3c1ec2637",
+      "summary": "Merge origin/master 3c1ec2637 (PR #2689 / v0.201.0) and refresh living specs manifest for v0.201.0 (#2696)",
+      "input_digest": "sha256:09cc38340086034060a7e8f46f4c0a9d54848442f69ca890b87c135d4ddd5e72",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     }
   ],
   "intents": {
@@ -1373,33 +1382,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bound canonical ARCHITECTURE.md review to committed merge against origin/master d4d77368f (#2696).",
-          "reviewed_code_fingerprint": "4d253bb0b601c898476803a11ecbe7b0237ddab0537f6067a10a70f0ddce1f76",
-          "reviewed_diff_fingerprint": "dab125244c2a4893ca453cbcdaf736cf8d11f94730151a4037653a1057a9b727",
+          "reason": "Reconciled #2696 eval regression fixture architecture with merged origin/master 3c1ec2637 (v0.201.0 / PR #2689).",
+          "reviewed_code_fingerprint": "43c5768ae872cbb19c621630597046ca08a95a73199df438122ed256a9919182",
+          "reviewed_diff_fingerprint": "8d70fd5ec41484e05c2136fd93fa46ed249e5434dd25657ad1da90b6d39f2778",
           "spec_material_hash": "848fa220516dd3fe78acc0cc6ce79511280f1d6534d3a7e5878ceefbcb997e26"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound canonical INTERFACES.md review to committed merge against origin/master d4d77368f (#2696).",
-          "reviewed_code_fingerprint": "4d253bb0b601c898476803a11ecbe7b0237ddab0537f6067a10a70f0ddce1f76",
-          "reviewed_diff_fingerprint": "dab125244c2a4893ca453cbcdaf736cf8d11f94730151a4037653a1057a9b727",
+          "reason": "Reconciled #2696 eval regression fixture interfaces with merged origin/master 3c1ec2637 (v0.201.0 / PR #2689).",
+          "reviewed_code_fingerprint": "43c5768ae872cbb19c621630597046ca08a95a73199df438122ed256a9919182",
+          "reviewed_diff_fingerprint": "8d70fd5ec41484e05c2136fd93fa46ed249e5434dd25657ad1da90b6d39f2778",
           "spec_material_hash": "c5b87bdc3e10a12a8478f430366462803415e85ea9d04986fb3e623709722f29"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bound canonical OPERATIONS.md review to committed merge against origin/master d4d77368f (#2696).",
-          "reviewed_code_fingerprint": "4d253bb0b601c898476803a11ecbe7b0237ddab0537f6067a10a70f0ddce1f76",
-          "reviewed_diff_fingerprint": "dab125244c2a4893ca453cbcdaf736cf8d11f94730151a4037653a1057a9b727",
-          "spec_material_hash": "30c814b586e370869a9b82f601ed1b9c7245bdb1542e86a62f49a3b2573f2305"
+          "reason": "Reconciled #2696 session-native regression fixture workflow with merged origin/master 3c1ec2637 (v0.201.0 / PR #2689).",
+          "reviewed_code_fingerprint": "43c5768ae872cbb19c621630597046ca08a95a73199df438122ed256a9919182",
+          "reviewed_diff_fingerprint": "8d70fd5ec41484e05c2136fd93fa46ed249e5434dd25657ad1da90b6d39f2778",
+          "spec_material_hash": "eb5bc93751d5b237c55bbc7378da2c40e586dba06673807199c4045637abccfe"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bound canonical SECURITY.md review to committed merge against origin/master d4d77368f (#2696).",
-          "reviewed_code_fingerprint": "4d253bb0b601c898476803a11ecbe7b0237ddab0537f6067a10a70f0ddce1f76",
-          "reviewed_diff_fingerprint": "dab125244c2a4893ca453cbcdaf736cf8d11f94730151a4037653a1057a9b727",
+          "reason": "Reconciled #2696 redaction, holdout isolation, and non-authorizing advisory grader boundaries with merged origin/master 3c1ec2637 (v0.201.0 / PR #2689).",
+          "reviewed_code_fingerprint": "43c5768ae872cbb19c621630597046ca08a95a73199df438122ed256a9919182",
+          "reviewed_diff_fingerprint": "8d70fd5ec41484e05c2136fd93fa46ed249e5434dd25657ad1da90b6d39f2778",
           "spec_material_hash": "db1d643a019ce2f82fc3f3814f041bf3f8c21a818cc9926c1a3a75e6a3a9fdae"
         }
       ],
@@ -1411,13 +1420,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798074707Z"
+      "updated_at": "1798083819Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:1048856efbfd9b8b92aadb7759f3765503d7a6c2f7894beeca9ddd57e47a2c61",
+      "artifact_hash": "sha256:d4c506548975c0f6bb05d58f8003b6f7bc7342c3161eeef30258bdb04c98d6c1",
       "checks": [
         {
           "name": "clippy_modified_files",
@@ -1425,6 +1434,10 @@
         },
         {
           "name": "eval_kernel",
+          "status": "passed"
+        },
+        {
+          "name": "merge-origin-master-3c1ec2637-v02010",
           "status": "passed"
         },
         {
@@ -1441,6 +1454,10 @@
         },
         {
           "name": "specs-refresh-post-merge",
+          "status": "passed"
+        },
+        {
+          "name": "specs-refresh-v02010",
           "status": "passed"
         }
       ],
@@ -1486,10 +1503,17 @@
             "intent_id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01MAJE5WZ645V70QZY8DKGQ70Q",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAJE5WZ645V70QZY8DKGQ70Q": {
@@ -1585,6 +1609,24 @@
                   "root"
                 ],
                 "sequence": 7,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:8",
+                "observations": [
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  ".decapod/managed/.manifest.json"
+                ],
+                "proof_refs": [
+                  "merge-origin-master-3c1ec2637-v02010",
+                  "specs-refresh-v02010"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 8,
                 "validation_findings": []
               }
             ]

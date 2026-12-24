@@ -6,6 +6,10 @@
   3. Ingest exact baseline (reproducing the independent deterministic failure) and candidate (passing independent deterministic checks) runs via `decapod qa eval ingest-run`, record optional versioned advisory model grader evaluations via `decapod qa eval judge --advisory-only --judge-model-id ... --judge-prompt-hash ...` to track disagreement/unknown/sensitivity without granting proof, run `decapod qa eval aggregate` and `decapod qa eval gate --mark-required`, and verify exact-subject non-invalidation with `eval::verify_regression_fixture_proof`.
   4. Feed only the compact typed evidence (`RegressionProofVerdict` / `typed_evidence_digest`, `grants_readiness = false`) into existing causal-graph or governance trajectory projections; whenever input, test, policy, compiler, repo, revision, or subject digest changes, re-run verification against the exact new candidate rather than reusing invalidated proof.
 
+## Native release of container recovery
+
+For v0.201.0, verify the merged Cargo version and tag target before native publication. Keep the signed v0.200.0 tag intact. Record native archive digests separately from registry, Nix cache and container availability while #2675 remains open.
+
 ## Running `decapod validate` & `qa verify recover` Inside Launched Container Workspaces (#2677, #2678, #2679, #2686)
 
 - Executing the launch command printed by `decapod workspace ensure --container` creates `.decapod/backups/container-store.XXXXXX/decapod.db` (automatically classified as `runtime_ephemeral` so commit-often never blocks), seeds `{store_root}/workspace-leases` inside the tmpfs mount, preserves worktree authoring custody across host-to-VM device/inode changes without manual `decapod workspace attach`, automatically scales the default outer `decapod validate` timeout floor from configured `[proof.repository_contract.executions.*] timeout_seconds` (bounded at `3600s`, overridable via `DECAPOD_VALIDATE_TIMEOUT_SECS`), and normalizes ephemeral validation epoch IDs, readiness temp dirs, lease countdowns, durations, and timestamps during `decapod qa verify recover` so identical passing runs do not falsely fail with `"validate output hash changed"`.
@@ -785,7 +789,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4d253bb0b601c898476803a11ecbe7b0237ddab0537f6067a10a70f0ddce1f76`
+- Repository signal fingerprint: `43c5768ae872cbb19c621630597046ca08a95a73199df438122ed256a9919182`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (376 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

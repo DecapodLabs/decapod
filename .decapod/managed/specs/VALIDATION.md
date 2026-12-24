@@ -9,6 +9,10 @@
   - `qualification_2696_adversarial_fault_vectors_and_session_native_typed_projection`: verifies retrieval injection blocking (`core::agent_eval::evaluate_prompt`), context/rule drift (`evaluate_context_capsule_drift`), interrupted/replaced harness fencing & recovery (`compile_handoff_envelope_v2`, `governed_transition::recover`), single-turn tool denial vs multi-turn trace replay with forged tool success rejection, and typed-only projection into `causal_graph::ingest_external_observation` + `project_causal_graph_readonly` (`grants_readiness = false`).
 - **Documented replay and source/fidelity limits**: Offline mocked tool replay verifies deterministic local policy/code contracts and cannot by itself measure live network latency, third-party rate limits, external service state drift, or multi-region production concurrency; those boundaries remain explicitly carried in `EvalPlan.replay_fidelity_limits`, `ExecutionModeSummary.replay_fidelity_limits`, and `RegressionProofVerdict.replay_fidelity_limits`.
 
+## Native release of container recovery
+
+Qualify v0.201.0 against the accepted master that includes #2685. Verify both Cargo version fields, unchanged dependencies and the four native archives. Check a denied backup with a claimed candidate and retain the failed snapshot result as distinct evidence from local validation.
+
 ## `[repo] backend = "state"` Zero-SQLite Hardening & Scale/Soak Empirical Verification (#2647, #2648, #2649, #2650, #2652, #2660)
 
 - **Expanded compiled-binary E2E coverage (`tests/state_backend_e2e.rs`, `6/6` passed)**:
@@ -3289,7 +3293,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4d253bb0b601c898476803a11ecbe7b0237ddab0537f6067a10a70f0ddce1f76`
+- Repository signal fingerprint: `43c5768ae872cbb19c621630597046ca08a95a73199df438122ed256a9919182`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (376 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
