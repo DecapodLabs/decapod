@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "4e3459f3cd0e12c5f2a0504acc70115c66411286",
+    "accepted_commit": "31895f41cd11ef535c79ed912efe30031001f656",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1266,102 +1266,100 @@
     }
   },
   "change": {
-    "id": "change_01MAJR40ZQNFF3YYRQDH4Y5YGG",
-    "base_commit": "4e3459f3cd0e12c5f2a0504acc70115c66411286",
+    "id": "change_01MAKCS7Y8781J2BGEMVRTVE48",
+    "base_commit": "31895f41cd11ef535c79ed912efe30031001f656",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:docs-manifest-parity-2672": {
-      "statement": "docs/docs.json, docs/book/src/SUMMARY.md, and docs/book/src/**/*.md maintain exact 1:1 chapter parity including reference/nix.md and reference/extensions.md",
-      "falsifier": "Any missing, duplicate, or orphaned chapter across docs/docs.json, SUMMARY.md, or docs/book/src/**/*.md fails cargo test --test docs_manifest_parity",
+    "claim-crypto-vectors-2703": {
+      "statement": "Pure-Rust FIPS 202 SHA3-256, RFC 8032 Ed25519, RFC 7638 JWK thumbprint, RFC 9449 DPoP, constant-time bearer verification, and entrypoint integrity pass official reference vectors and negative controls",
+      "falsifier": "Any official NIST FIPS 202 / RFC 8032 / RFC 7638 / RFC 9449 vector mismatch, missing negative-control rejection, or unhealed tamper acceptance in tests/crypto_reference_vectors_2703.rs",
       "status": "supported",
       "proof_refs": [
-        "tests/docs_manifest_parity.rs"
+        "docs/conformance/empirical-assurance-report-2704.md",
+        "tests/crypto_reference_vectors_2703.rs"
       ]
     },
-    "claim:headless-onboarding-nonblocking": {
-      "statement": "decapod init --headless and DECAPOD_HEADLESS=1 never enter interactive TTY onboarding prompts",
-      "falsifier": "onboarding::interactive_with_state returns true when headless is true even with TTY stdin and stdout",
+    "claim-editorial-brand-doctrine": {
+      "statement": "Embedded constitution institutionalizes capability-first editorial doctrine and canonical Decapod Labs brand invariant while preserving all admission/schema/node-count invariants; README and mdBook fix dark-theme wordmark (logo-b.png), Homebrew-first install, capability-first lead, and current release badges",
+      "falsifier": "Failure of constitution_admission::validate, constitution.schema.json validation, constitution_doctrine_2400 tests, or remaining logo-c.png/stale v0.162.0/decapodlabs.github.io defects",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/onboarding.rs"
+        "assets/constitution.json",
+        "tests/constitution_doctrine_2400.rs",
+        "tests/doc_alignment.rs"
+      ]
+    },
+    "claim-empirical-report-2704": {
+      "statement": "Revision-bound empirical assurance report publishes exact SHA/binary/toolchain provenance, explicit mutation denominator, 5 recurring workflow-class comparative results, independent holdout replay receipt, and factual public summary",
+      "falsifier": "Missing provenance digests, unverified narrative claims, missing workflow-class measurements, or mismatch between JSON receipts and Markdown report",
+      "status": "supported",
+      "proof_refs": [
+        "docs/conformance/empirical-assurance-2704-replay.json",
+        "docs/conformance/empirical-assurance-2704.v1.json",
+        "docs/conformance/empirical-assurance-report-2704.md"
+      ]
+    },
+    "claim-mutation-replay-2703": {
+      "statement": "Frozen-fixture risk-ranked mutation campaign (>=10 real kernel contracts split train_calibration vs frozen_holdout) classifies strictly with 7-state taxonomy, catches synthetic bad implementations and weak verifiers, passes clean controls, and independently replays frozen holdout with matching verdicts",
+      "falsifier": "Any unhandled survivor on an active kernel contract, false kill on known-good controls, unknown counted as success, or holdout replay verdict mismatch",
+      "status": "supported",
+      "proof_refs": [
+        "docs/conformance/empirical-assurance-2704-replay.json",
+        "docs/conformance/empirical-assurance-2704.v1.json",
+        "tests/verification_qualification_2703/contracts.v1.json"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-ext-review-readiness",
-      "summary": "External-review readiness: #2700 sponsorship, #2672 docs manifest parity + test, headless onboarding fix, extension/observation boundary doc, and multi-agent walkthrough",
-      "input_digest": "sha256:36cb77af807fb60bf452c2e0bc0c2a53cc7efa1926ee83c88225471bc1f71e8c"
+      "id": "chk-2703-2704-brand-doctrine",
+      "summary": "Add crypto reference-vector conformance, frozen-fixture mutation campaign + holdout replay + 5-workflow-class harnesses, empirical assurance report (#2703, #2704), and editorial/brand doctrine + README/mdBook/showcase uplift",
+      "input_digest": "sha256:82a382375260ff9a7b2fb4f649f796dbb7211dee5b54eeb0100d2198acdf88b3"
     },
     {
-      "id": "cp-ext-review-merge-master",
-      "summary": "Merge origin/master d4d77368f and re-bind canonical spec reviews for external-review readiness",
-      "input_digest": "sha256:3831a5a4c01f23744d15ff63ba43724bc2a9d64f0b8477a2f0785e3f1aaf4974"
+      "id": "chk-merge-origin-master-f2ca05362",
+      "summary": "Merge origin/master (f2ca05362, v0.201.1) and reconcile governance journal and managed specs",
+      "input_digest": "sha256:f08709efd2979f2de80433aa07ac42f1c0ff08d784297d8de72b2cc8340fa148"
     },
     {
-      "id": "cp-ext-review-no-bzl-drift",
-      "summary": "Keep .config/build/decapod.BUILD.bzl untouched and use CARGO_MANIFEST_DIR in docs_manifest_parity",
-      "input_digest": "sha256:549581260232d46670e8db383fe45b583df2af24b60ca59e5b697228a1d8accc"
+      "id": "chk-refresh-manifest-v02011",
+      "summary": "Regenerate managed specs manifest and projections after v0.201.1 merge",
+      "input_digest": "sha256:cfdac614f368522c0492f7c281ad44b9c75bbf6128117918278a1afce1fd4e3c"
     },
     {
-      "id": "cp-ext-review-claims",
-      "summary": "Record falsifiable claims for #2672 docs manifest parity and headless onboarding fix",
-      "input_digest": "sha256:bd992e750d4732b6068fb2516aef22296637e1fcba8171bcff3b849e244d67a0"
+      "id": "chk-v02011-projections",
+      "summary": "Refresh managed projections (.manifest.json, Dockerfile.decapod) for Decapod 0.201.1",
+      "input_digest": "sha256:9054075124d57184b341f1666b7ad9c5583da0d8a26df286ec115d082eb222e4"
     },
     {
-      "id": "cp-ext-review-merge-v0201",
-      "summary": "Merge origin/master 3c1ec2637 (v0.201.0) and re-bind canonical spec reviews",
-      "input_digest": "sha256:e5f4de51713081614010e18033ff628d5040f4cc679fa014318eb2a202cffbbc"
+      "id": "chk-spec-reviews-2703-2704",
+      "summary": "Record canonical living-spec reviews for INTERFACES, ARCHITECTURE, SECURITY, and OPERATIONS on #2703/#2704",
+      "input_digest": "sha256:1294eed9e30fe319d96f4b57f4ae362726d4a6b2130c869bcc2d3628048228df"
     },
     {
-      "id": "cp-ext-review-v0201-projections",
-      "summary": "Regenerate v0.201.0 managed projections and re-bind canonical spec reviews",
-      "input_digest": "sha256:3c646158b9e7ab2f944a23c69cc57f76712c233756e17627fd950460cb017d97"
+      "id": "chk-merge-origin-master-48387cc3d",
+      "summary": "Merge origin/master (48387cc3d, PR #2714 + #2715 v0.201.2) and reconcile living specs and governance",
+      "input_digest": "sha256:5eb6e2071850862299e928d0fffafe91df112c6efdf9db1bde4cdaee3b210a94"
     },
     {
-      "id": "cp-ext-review-merge-31895f41c",
-      "summary": "Merge origin/master 31895f41c (#2684) and re-bind canonical spec reviews",
-      "input_digest": "sha256:6e7b558a7c784d8fa13341425b28d722217960305bb343330b4feb0692044670"
+      "id": "chk-v0-201-2-projection-and-spec-reviews",
+      "summary": "Refresh managed Dockerfile pin to Decapod 0.201.2 and bind canonical living-spec reviews to merged origin/master (48387cc3d)",
+      "input_digest": "sha256:aa3255c94a20d3602a24d1a0897af35ac8a184db3f7beaecc4fdf20c83560252"
     },
     {
-      "id": "cp-ext-review-brew-lowercase",
-      "summary": "Use lowercase brew install decapodlabs/tap/decapod to match docs_portal_test.ts",
-      "input_digest": "sha256:cf606de13d35bd54e3f666290cfa5f954f146e55b4324bb8a47a9f33de8497f7"
+      "id": "chk-merge-origin-master-e82b70d02",
+      "summary": "Merge origin/master (e82b70d02 / PR #2718) and reconcile README, quickstart, living specs, and governance",
+      "input_digest": "sha256:7e9774a0cb762032e2c708cd132185a5c788727569763510bba2cca9b9bcb58e"
     },
     {
-      "id": "cp-ext-review-merge-e58e5f386",
-      "summary": "Merge origin/master e58e5f386 (#2701) and re-bind canonical spec reviews",
-      "input_digest": "sha256:ce6f0c2899f16ef04fd19642164ae3b70f664720c6a3587b027a04631edb1a00"
-    },
-    {
-      "id": "cp-ext-review-merge-v0201-1",
-      "summary": "Merge origin/master f2ca05362 (v0.201.1) and re-bind canonical spec reviews",
-      "input_digest": "sha256:534110478d08c97967b12b91a61b1ea16eee55bc42c52c96789ef36b96d9dbef"
-    },
-    {
-      "id": "cp-ext-review-v0201-1-dockerfile",
-      "summary": "Refresh .decapod/managed/Dockerfile.decapod to v0.201.1 and re-bind canonical spec reviews",
-      "input_digest": "sha256:da9def861d978f54c4e2205abda745437865b3ff9e30409b01402620d116d852"
-    },
-    {
-      "id": "cp-ext-review-merge-216ec140b",
-      "summary": "Merge origin/master 216ec140b (#2714) and re-bind canonical spec reviews",
-      "input_digest": "sha256:b713de559b4d4c066d2392a36886f7171e8d150fdf322d3bc98d2f9840257b3c"
-    },
-    {
-      "id": "cp-ext-review-merge-v0201-2",
-      "summary": "Merge origin/master 48387cc3d (v0.201.2), refresh v0.201.2 projections and Dockerfile pin, and re-bind canonical spec reviews",
-      "input_digest": "sha256:33f00d72f057269bd40ca5fb1c478c732d1fcd41b45af8bf19901cf2518f198c"
-    },
-    {
-      "id": "cp-ext-review-bind-v0201-2",
-      "summary": "Bind canonical spec reviews to committed origin/master 48387cc3d (v0.201.2) merge",
-      "input_digest": "sha256:27e34b44762fd628aa699320d652f4406794199ef52a7878addc6706fdf90305"
+      "id": "chk-bind-spec-reviews-e82b70d02",
+      "summary": "Bind canonical living-spec reviews to merged origin/master (e82b70d02 / PR #2718)",
+      "input_digest": "sha256:0d7d2036d87bdc370e81ad22ba97039d7b4c032e893f6ca947c33e2dae954a98"
     }
   ],
   "intents": {
-    "intent:change_01MAJR40ZQNFF3YYRQDH4Y5YGG": {
+    "intent:change_01MAKCS7Y8781J2BGEMVRTVE48": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1371,14 +1369,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAJR40ZQNFF3YYRQDH4Y5YGG",
+      "id": "intent:change_01MAKCS7Y8781J2BGEMVRTVE48",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "External-review readiness: reconcile #2700 sponsorship, #2672 docs manifest parity, onboarding headless fix, and docs/extension/multi-agent updates",
-      "refined_intent": "External-review readiness: reconcile #2700 sponsorship, #2672 docs manifest parity, onboarding headless fix, and docs/extension/multi-agent updates",
+      "raw_intent": "Verification mutation campaign (#2703), empirical assurance report (#2704), crypto vector conformance, and editorial/brand doctrine",
+      "refined_intent": "Verification mutation campaign (#2703), empirical assurance report (#2704), crypto vector conformance, and editorial/brand doctrine",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1391,9 +1389,11 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "External-review readiness: reconcile #2700 sponsorship, #2672 docs manifest parity, onboarding headless fix, and docs/extension/multi-agent updates",
+      "intent": "Deliver independently replayable verification mutation campaign & NIST/RFC cryptographic reference-vector conformance (#2703), reproducible revision-bound empirical assurance report across mutation and 5 workflow classes (#2704), and capability-first editorial doctrine + canonical Decapod Labs brand invariant across embedded constitution, README, and mdBook docs.",
       "phases": [],
       "proof_hooks": [
+        "cargo test --locked --test crypto_reference_vectors_2703 --test constitution_doctrine_2400 --test entrypoint_validation_contracts --test security_guarantee_assurance_1964",
+        "python3 tests/verification_qualification_2703/run_campaign.py && python3 tests/verification_qualification_2703/replay_holdout.py && python3 tests/verification_qualification_2703/run_workflow_classes.py",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
@@ -1401,91 +1401,239 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented headless onboarding guard, docs parity test, and extension/observation boundary doc (bound to committed v0.201.2 merge)",
-          "reviewed_code_fingerprint": "c36fb563831a89913dcf5c341102e4b5f7480bb98fb558192c5240e409689fa2",
-          "reviewed_diff_fingerprint": "0d72b19f3393d72902db1ab5bfc393db25bc991f6f26f8cf61c5f17fb7447010",
-          "spec_material_hash": "1de363d36f1d395f2a0d5c8168dcffd3f7bd068a9b4041f0c3f1301a49d762d0"
+          "reason": "Updated ARCHITECTURE.md for #2703 and #2704 and reconciled with origin/master e82b70d02 (PR #2714, #2715 v0.201.2, #2718): documented isolated disposable-copy mutation campaign, independent holdout replay, 5-workflow-class comparative runner, public-API verification contract suites, and embedded constitution editorial/brand doctrine plus mdBook dark-surface logo-b.png alignment alongside #2675 and #2700/#2672 architecture.",
+          "reviewed_code_fingerprint": "3dbccfd69578c576aefbd41535cc28eca9d57872c7e761ee37843339e7956138",
+          "reviewed_diff_fingerprint": "abe7da280769c6a0c859ba6df1c4739bcefa2a234869e3b28fbfb63379b25994",
+          "spec_material_hash": "6bb1c9a0c7d6590f2fa398bc4bb4461cdaaeef50e40a2e54d2d8cf24d6d483d7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented headless init contract, docs manifest parity, sponsorship links, and lowercase brew install decapodlabs/tap/decapod (bound to committed v0.201.2 merge)",
-          "reviewed_code_fingerprint": "c36fb563831a89913dcf5c341102e4b5f7480bb98fb558192c5240e409689fa2",
-          "reviewed_diff_fingerprint": "0d72b19f3393d72902db1ab5bfc393db25bc991f6f26f8cf61c5f17fb7447010",
-          "spec_material_hash": "a466e4b474dfc697ed06ca119ecf0d7140c24d48c022caddaf5dcdb4b2661d85"
+          "reason": "Updated INTERFACES.md for #2703 and #2704 and reconciled with origin/master e82b70d02 (PR #2714, #2715 v0.201.2, #2718): documented frozen qualification contract schema, empirical assurance and holdout replay JSON receipts, cryptographic reference-vector suites, embedded constitution doctrine retrieval, and doc_alignment brand invariants alongside #2675 and #2700/#2672 contracts.",
+          "reviewed_code_fingerprint": "3dbccfd69578c576aefbd41535cc28eca9d57872c7e761ee37843339e7956138",
+          "reviewed_diff_fingerprint": "abe7da280769c6a0c859ba6df1c4739bcefa2a234869e3b28fbfb63379b25994",
+          "spec_material_hash": "6cb1f37fd918525e848476a4a1e2b95afabc0d76188444dd0918c8fe60b61b52"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational lifecycle or workflow contract changes (bound to committed v0.201.2 merge)",
-          "reviewed_code_fingerprint": "c36fb563831a89913dcf5c341102e4b5f7480bb98fb558192c5240e409689fa2",
-          "reviewed_diff_fingerprint": "0d72b19f3393d72902db1ab5bfc393db25bc991f6f26f8cf61c5f17fb7447010",
+          "reason": "Reviewed OPERATIONS.md against all modified paths after merging origin/master e82b70d02 (v0.201.2): candidate changes introduce offline test suites, disposable-copy qualification scripts, public conformance documentation, embedded constitution guidance, public docs/showcase updates, and the generated v0.201.2 managed Dockerfile pin refresh without altering CI workflow definitions, deployment topology, runtime services, or operational runbooks described in OPERATIONS.md.",
+          "reviewed_code_fingerprint": "3dbccfd69578c576aefbd41535cc28eca9d57872c7e761ee37843339e7956138",
+          "reviewed_diff_fingerprint": "abe7da280769c6a0c859ba6df1c4739bcefa2a234869e3b28fbfb63379b25994",
           "spec_material_hash": "e310194c706531d18299ff8dc09f43552d1d9bf2fd5e535ac6eb2de03e57f1e7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security boundary or policy changes; docs/book/src/reference/extensions.md documents existing grants_readiness=false and default-deny egress invariants (bound to committed v0.201.2 merge)",
-          "reviewed_code_fingerprint": "c36fb563831a89913dcf5c341102e4b5f7480bb98fb558192c5240e409689fa2",
-          "reviewed_diff_fingerprint": "0d72b19f3393d72902db1ab5bfc393db25bc991f6f26f8cf61c5f17fb7447010",
+          "reason": "Reviewed SECURITY.md against all modified paths after merging origin/master e82b70d02 (v0.201.2): candidate changes add read-only cryptographic reference-vector tests (NIST FIPS 202 SHA3-256, RFC 8032 Ed25519, RFC 7638 JWK thumbprint, RFC 9449 DPoP, constant-time bearer comparison), offline disposable-copy mutation tests that never mutate the working tree or publish mutated binaries, sanitized public empirical assurance reports, embedded editorial/brand doctrine, README/mdBook/showcase updates, and the v0.201.2 Dockerfile pin refresh. No runtime authentication boundary, custody gate, cryptography implementation, or security invariant in SECURITY.md was weakened or changed.",
+          "reviewed_code_fingerprint": "3dbccfd69578c576aefbd41535cc28eca9d57872c7e761ee37843339e7956138",
+          "reviewed_diff_fingerprint": "abe7da280769c6a0c859ba6df1c4739bcefa2a234869e3b28fbfb63379b25994",
           "spec_material_hash": "58f1d2745d7ee5ab93173c7b71345736eb57abac9f51e0398e96153050d5da2f"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "External-review readiness: reconcile #2700 sponsorship, #2672 docs manifest parity, onboarding headless fix, and docs/extension/multi-agent updates",
+      "title": "Verification mutation campaign (#2703), empirical assurance report (#2704), crypto vector conformance, and editorial/brand doctrine",
       "todo_ids": [
-        "bugs_01majqna5wz15ykd"
+        "docs_01makbqskb7qecy9"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798132034Z"
+      "updated_at": "1798136892Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:390761f093bb58e499eadb8367ace23caa01dd8c3f35c8936fc608884b242145",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:9a4b5f9d3be00bbcf554829d32a7db8880250250e2a39560c60b497c842121b4",
+      "checks": [
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "constitution_doctrine_2400",
+          "status": "passed"
+        },
+        {
+          "name": "crypto_reference_vectors_2703",
+          "status": "passed"
+        },
+        {
+          "name": "doc_alignment",
+          "status": "passed"
+        },
+        {
+          "name": "independent_holdout_replay_8_of_8",
+          "status": "passed"
+        },
+        {
+          "name": "mutation_campaign_12_of_12",
+          "status": "passed"
+        },
+        {
+          "name": "verification_contracts_2703",
+          "status": "passed"
+        },
+        {
+          "name": "workflow_classes_5_of_5",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAJR40ZQNFF3YYRQDH4Y5YGG",
+            "intent_id": "intent:change_01MAKCS7Y8781J2BGEMVRTVE48",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAJR40ZQNFF3YYRQDH4Y5YGG",
+            "intent_id": "intent:change_01MAKCS7Y8781J2BGEMVRTVE48",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MAKCS86KN5SGH0SDFZWSJ0GC",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MAKCS7Y8781J2BGEMVRTVE48",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MAKCS86KN5SGH0SDFZWSJ0GC": {
+            "evidence_only": true,
+            "id": "branch_01MAKCS86KN5SGH0SDFZWSJ0GC",
+            "intent_id": "intent:change_01MAKCS7Y8781J2BGEMVRTVE48",
+            "steps": [
+              {
+                "action": "verification",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/crypto_agility.rs",
+                  "src/decapod/core/cloud_dpop.rs",
+                  "src/decapod/core/http_transport.rs",
+                  "src/decapod/core/entrypoint_integrity.rs",
+                  "src/decapod/core/deterministic_verification.rs",
+                  "assets/build/constitution_admission.rs",
+                  "assets/schemas/constitution.schema.json",
+                  "tests/governance_fault_detection_1795.rs",
+                  "tests/security_guarantee_assurance_1964.rs",
+                  "tests/crypto_reference_vectors_2703.rs",
+                  "tests/verification_contracts_2703.rs",
+                  "tests/verification_qualification_2703/contracts.v1.json",
+                  "tests/verification_qualification_2703/run_campaign.py",
+                  "tests/verification_qualification_2703/replay_holdout.py",
+                  "tests/verification_qualification_2703/run_workflow_classes.py",
+                  "docs/conformance/empirical-assurance-2704.v1.json",
+                  "docs/conformance/empirical-assurance-2704-replay.json",
+                  "docs/conformance/empirical-assurance-report-2704.md",
+                  "assets/constitution.json",
+                  "README.md",
+                  "docs/book/theme/index.hbs",
+                  "docs/book/src/custom.css",
+                  "docs/book/src/index.md",
+                  "docs/book/src/introduction.md",
+                  "docs/book/src/quickstart.md",
+                  "assets/showcase/generated/decapod-showcase-poster.png",
+                  "assets/showcase/generated/decapod-showcase.gif",
+                  "assets/showcase/generated/decapod-showcase.mp4",
+                  "tests/constitution_doctrine_2400.rs",
+                  "tests/doc_alignment.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "sha256:98974380c824d3ed64d5c22e4576f15e133b573347f4f044e633ad1dc80efd4d docs/conformance/empirical-assurance-2704.v1.json (bad_impl=12/12, verifier_ctrl=1/1 survived, known_good=2/2 eq, workflow_classes=5/5)",
+                  "sha256:8906d4495d5c56d80ea4c8de95434049f79ed8e34f47816eaa72a50643b36827 docs/conformance/empirical-assurance-2704-replay.json (holdout_agreement=8/8)",
+                  "sha256:bbe3e45908a47e188d8906f296499f83c8346015703e4bd133543b8e5bf2bd26 tests/verification_qualification_2703/contracts.v1.json"
+                ],
+                "proof_refs": [
+                  "crypto_reference_vectors_2703",
+                  "verification_contracts_2703",
+                  "constitution_doctrine_2400",
+                  "doc_alignment",
+                  "mutation_campaign_12_of_12",
+                  "independent_holdout_replay_8_of_8",
+                  "workflow_classes_5_of_5",
+                  "cargo_fmt_check"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": [
+                  "Single-host macOS arm64 empirical run; full cross-OS CI matrix owned by decapod validate GitHub Actions preflight."
+                ]
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MAJR40ZQNFF3YYRQDH4Y5YGG",
-      "modified_files": [],
+      "evidence": [
+        "sha256:8906d4495d5c56d80ea4c8de95434049f79ed8e34f47816eaa72a50643b36827 docs/conformance/empirical-assurance-2704-replay.json (holdout_agreement=8/8)",
+        "sha256:98974380c824d3ed64d5c22e4576f15e133b573347f4f044e633ad1dc80efd4d docs/conformance/empirical-assurance-2704.v1.json (bad_impl=12/12, verifier_ctrl=1/1 survived, known_good=2/2 eq, workflow_classes=5/5)",
+        "sha256:bbe3e45908a47e188d8906f296499f83c8346015703e4bd133543b8e5bf2bd26 tests/verification_qualification_2703/contracts.v1.json"
+      ],
+      "inspected_files": [
+        "assets/build/constitution_admission.rs",
+        "assets/schemas/constitution.schema.json",
+        "src/decapod/core/cloud_dpop.rs",
+        "src/decapod/core/crypto_agility.rs",
+        "src/decapod/core/deterministic_verification.rs",
+        "src/decapod/core/entrypoint_integrity.rs",
+        "src/decapod/core/http_transport.rs",
+        "tests/governance_fault_detection_1795.rs",
+        "tests/security_guarantee_assurance_1964.rs"
+      ],
+      "intent_id": "intent:change_01MAKCS7Y8781J2BGEMVRTVE48",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        "README.md",
+        "assets/constitution.json",
+        "assets/showcase/generated/decapod-showcase-poster.png",
+        "assets/showcase/generated/decapod-showcase.gif",
+        "assets/showcase/generated/decapod-showcase.mp4",
+        "docs/book/src/custom.css",
+        "docs/book/src/index.md",
+        "docs/book/src/introduction.md",
+        "docs/book/src/quickstart.md",
+        "docs/book/theme/index.hbs",
+        "docs/conformance/empirical-assurance-2704-replay.json",
+        "docs/conformance/empirical-assurance-2704.v1.json",
+        "docs/conformance/empirical-assurance-report-2704.md",
+        "tests/constitution_doctrine_2400.rs",
+        "tests/crypto_reference_vectors_2703.rs",
+        "tests/doc_alignment.rs",
+        "tests/verification_contracts_2703.rs",
+        "tests/verification_qualification_2703/contracts.v1.json",
+        "tests/verification_qualification_2703/replay_holdout.py",
+        "tests/verification_qualification_2703/run_campaign.py",
+        "tests/verification_qualification_2703/run_workflow_classes.py"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAJR416F63AM323JKJ8GFGRW",
+      "run_id": "branch_01MAKCS86KN5SGH0SDFZWSJ0GC",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01majqna5wz15ykd",
+      "task_id": "docs_01makbqskb7qecy9",
       "tool_calls": [],
-      "unresolved_assumptions": []
+      "unresolved_assumptions": [
+        "Single-host macOS arm64 empirical run; full cross-OS CI matrix owned by decapod validate GitHub Actions preflight."
+      ]
     }
   },
   "legacy_digests": {
