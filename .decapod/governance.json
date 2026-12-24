@@ -1382,6 +1382,15 @@
         "tests/eval_kernel.rs",
         "tests/regression_fixture_qualification_2696.rs"
       ]
+    },
+    {
+      "id": "cp-2696-merge-f2ca05362",
+      "summary": "Merge origin/master f2ca05362 (PR #2709 / v0.201.1), refresh v0.201.1 release-bound projections, and reconcile reviewed_sources_digest (#2696)",
+      "input_digest": "sha256:efd217d009a7e5881c7e0676ce140395280c29e701a93e4d2067cf7c41b43863",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     }
   ],
   "intents": {
@@ -1427,33 +1436,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bound canonical ARCHITECTURE.md review to committed merge against origin/master e58e5f386 (#2696).",
-          "reviewed_code_fingerprint": "b54559e50778451b21cad8d4ebc1c0453f881280c1ad064dc354e2e5db33f3c0",
-          "reviewed_diff_fingerprint": "4ebf8081c872d994f9b7d8888a940453c3f8f988a2372478091a01c4060537b9",
+          "reason": "Reconciled #2696 eval regression fixture architecture with merged origin/master f2ca05362 (v0.201.1 / PR #2709) and refreshed release projections.",
+          "reviewed_code_fingerprint": "9d4e19d3f0ffcbbfbfb256594d6466021fa57658ec7435cb467aaf7ebafed6b1",
+          "reviewed_diff_fingerprint": "e139c89321cf845ae4412ac9a15b827f982287cc3f5fa1e278d4c85c30b3863e",
           "spec_material_hash": "38b0bfda4b87354e401d6a1b5d25674eee18395757d11e7ab64c748c98b31c57"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound canonical INTERFACES.md review to committed merge against origin/master e58e5f386 (#2696).",
-          "reviewed_code_fingerprint": "b54559e50778451b21cad8d4ebc1c0453f881280c1ad064dc354e2e5db33f3c0",
-          "reviewed_diff_fingerprint": "4ebf8081c872d994f9b7d8888a940453c3f8f988a2372478091a01c4060537b9",
+          "reason": "Reconciled #2696 eval regression fixture interfaces with merged origin/master f2ca05362 (v0.201.1 / PR #2709) and refreshed release projections.",
+          "reviewed_code_fingerprint": "9d4e19d3f0ffcbbfbfb256594d6466021fa57658ec7435cb467aaf7ebafed6b1",
+          "reviewed_diff_fingerprint": "e139c89321cf845ae4412ac9a15b827f982287cc3f5fa1e278d4c85c30b3863e",
           "spec_material_hash": "15a8c1a2951187cec502206871ba8f0f8cdf5946be0cb590bcc78d55c6514802"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bound canonical OPERATIONS.md review to committed merge against origin/master e58e5f386 (#2696).",
-          "reviewed_code_fingerprint": "b54559e50778451b21cad8d4ebc1c0453f881280c1ad064dc354e2e5db33f3c0",
-          "reviewed_diff_fingerprint": "4ebf8081c872d994f9b7d8888a940453c3f8f988a2372478091a01c4060537b9",
+          "reason": "Reconciled #2696 session-native regression fixture workflow with merged origin/master f2ca05362 (v0.201.1 / PR #2709) and refreshed v0.201.1 Dockerfile/entrypoint/source-inventory projections.",
+          "reviewed_code_fingerprint": "9d4e19d3f0ffcbbfbfb256594d6466021fa57658ec7435cb467aaf7ebafed6b1",
+          "reviewed_diff_fingerprint": "e139c89321cf845ae4412ac9a15b827f982287cc3f5fa1e278d4c85c30b3863e",
           "spec_material_hash": "04381c2cf71bae0023b68a1556ad1fba3c4ba681d60633d46991856e1271a94f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bound canonical SECURITY.md review to committed merge against origin/master e58e5f386 (#2696).",
-          "reviewed_code_fingerprint": "b54559e50778451b21cad8d4ebc1c0453f881280c1ad064dc354e2e5db33f3c0",
-          "reviewed_diff_fingerprint": "4ebf8081c872d994f9b7d8888a940453c3f8f988a2372478091a01c4060537b9",
+          "reason": "Reconciled #2696 redaction, holdout isolation, and non-authorizing advisory grader boundaries with merged origin/master f2ca05362 (v0.201.1 / PR #2709).",
+          "reviewed_code_fingerprint": "9d4e19d3f0ffcbbfbfb256594d6466021fa57658ec7435cb467aaf7ebafed6b1",
+          "reviewed_diff_fingerprint": "e139c89321cf845ae4412ac9a15b827f982287cc3f5fa1e278d4c85c30b3863e",
           "spec_material_hash": "233f870adaddb822a33e78cf3f9e6b0bd34b25c41b5ce588a31b428988936dd0"
         }
       ],
@@ -1465,13 +1474,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798099457Z"
+      "updated_at": "1798105443Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:db4b425a0156ee8f97b5497922d0a1686b7898d9f246dcb04a8d7c5b0bb64180",
+      "artifact_hash": "sha256:33644b56d823dd51b83417e905301aca0c85724aaa10472d7a6c84721ab0e5f1",
       "checks": [
         {
           "name": "clippy_modified_files",
@@ -1495,6 +1504,14 @@
         },
         {
           "name": "merge-origin-master-e58e5f386",
+          "status": "passed"
+        },
+        {
+          "name": "merge-origin-master-f2ca05362-v02011",
+          "status": "passed"
+        },
+        {
+          "name": "pre-build-validate-v02011",
           "status": "passed"
         },
         {
@@ -1585,10 +1602,17 @@
             "intent_id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
             "kind": "trajectory_step_recorded",
             "sequence": 10
+          },
+          {
+            "detail": "trajectory:branch_01MAJE5WZ645V70QZY8DKGQ70Q",
+            "event_id": "event:11",
+            "intent_id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
+            "kind": "trajectory_step_recorded",
+            "sequence": 11
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 10,
+        "next_sequence": 11,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAJE5WZ645V70QZY8DKGQ70Q": {
@@ -1735,6 +1759,28 @@
                 ],
                 "sequence": 10,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:11",
+                "observations": [
+                  ".decapod/config.toml",
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
+                  "AGENTS.md",
+                  "CLAUDE.md",
+                  "CODEX.md",
+                  "GEMINI.md"
+                ],
+                "proof_refs": [
+                  "merge-origin-master-f2ca05362-v02011",
+                  "pre-build-validate-v02011"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 11,
+                "validation_findings": []
               }
             ]
           }
@@ -1766,7 +1812,9 @@
       ],
       "intent_id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
       "modified_files": [
+        ".decapod/config.toml",
         ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
@@ -1774,6 +1822,10 @@
         ".decapod/managed/specs/SECURITY.md",
         ".decapod/managed/specs/SEMANTICS.md",
         ".decapod/managed/specs/VALIDATION.md",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "CODEX.md",
+        "GEMINI.md",
         "src/decapod/plugins/eval.rs",
         "tests/regression_fixture_qualification_2696.rs"
       ],
