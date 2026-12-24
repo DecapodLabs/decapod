@@ -1408,6 +1408,18 @@
       "id": "cp-18-specs-refresh-after-config",
       "summary": "Refresh .decapod/managed/.manifest.json config_input_hash after reviewed_sources_digest reconciliation (#2702)",
       "input_digest": "sha256:1ac130d6db5a1cb43642ad5026e71a4f67be9f74a7c2e05276bd9b838a69744a"
+    },
+    {
+      "id": "cp-19-bind-reviews-reconciled",
+      "summary": "Bind canonical spec reviews after reviewed_sources_digest reconciliation (#2702)",
+      "input_digest": "sha256:d6651f992de332eb082758a4cda8f11b9d75c35f1df5d1e413f1135d36ae11a6",
+      "proof_refs": [
+        "tests/cli_version_2702.rs",
+        "tests/doc_alignment.rs",
+        "tests/docs_sync_checkpoint_boundary.rs",
+        "tests/gatling.rs",
+        "tests/unit/cli_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1458,17 +1470,17 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architectural boundary or storage/control-plane architecture changed (#2702); docs_autosync_governed.sh session-acquire fix aligns with existing #2216 --password-stdin contract.",
+          "reason": "No architectural boundary or storage/control-plane architecture changed (#2702); reconciled reviewed_sources_digest for docs_autosync_governed.sh --password-stdin fix.",
           "reviewed_code_fingerprint": "e8f1436f34bcff8725e6e0e522a583df7ae496df13513d065603ec7aaef16bee",
-          "reviewed_diff_fingerprint": "793714482415e4445c47817752c178306d1d896c006ae192ca9c8cac1777f448",
+          "reviewed_diff_fingerprint": "8bc4409799f80e770b483af11c8989eb312f44d5d0c725cd5301168eb51f11a4",
           "spec_material_hash": "7e48e3fee54bc814e0f6936b8b1a581b36fe6ea5574adb2f3bf46c37eec044cf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated Version reporting and migration inspection in INTERFACES.md for top-level --version, -V, and version read-only CLI surfaces (#2702), bound against origin/master 3c1ec2637.",
+          "reason": "Updated Version reporting and migration inspection in INTERFACES.md for top-level --version, -V, and version read-only CLI surfaces (#2702), bound against origin/master 3c1ec2637 after config reconciliation.",
           "reviewed_code_fingerprint": "e8f1436f34bcff8725e6e0e522a583df7ae496df13513d065603ec7aaef16bee",
-          "reviewed_diff_fingerprint": "793714482415e4445c47817752c178306d1d896c006ae192ca9c8cac1777f448",
+          "reviewed_diff_fingerprint": "8bc4409799f80e770b483af11c8989eb312f44d5d0c725cd5301168eb51f11a4",
           "spec_material_hash": "bdce23d9301edc8a1758344e0476ba800a1039224cbbb7521c6e470b61b7e90c"
         },
         {
@@ -1476,15 +1488,15 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Preserved v0.201.0 native release operations prose; read-only version inspection adds zero operational side effects and docs_autosync_governed.sh uses documented --password-stdin.",
           "reviewed_code_fingerprint": "e8f1436f34bcff8725e6e0e522a583df7ae496df13513d065603ec7aaef16bee",
-          "reviewed_diff_fingerprint": "793714482415e4445c47817752c178306d1d896c006ae192ca9c8cac1777f448",
+          "reviewed_diff_fingerprint": "8bc4409799f80e770b483af11c8989eb312f44d5d0c725cd5301168eb51f11a4",
           "spec_material_hash": "baf32f8b24654ace22a49821359d8e2128c1c901ce0c8ef81b6d00c89e8b95b1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security and session/store isolation boundaries are preserved; --version/-V/version are strictly read-only and docs_autosync_governed.sh supplies session password strictly via --password-stdin.",
+          "reason": "Security and session/store isolation boundaries are preserved; --version/-V/version are strictly read-only, docs_autosync_governed.sh uses --password-stdin, and proof.required_profile keeps decapod.pr-readiness.v1 unchanged.",
           "reviewed_code_fingerprint": "e8f1436f34bcff8725e6e0e522a583df7ae496df13513d065603ec7aaef16bee",
-          "reviewed_diff_fingerprint": "793714482415e4445c47817752c178306d1d896c006ae192ca9c8cac1777f448",
+          "reviewed_diff_fingerprint": "8bc4409799f80e770b483af11c8989eb312f44d5d0c725cd5301168eb51f11a4",
           "spec_material_hash": "870174c9ab68bdbcc26477fa416ef30da581e411836e862dc9eecd29612c78de"
         }
       ],
@@ -1496,7 +1508,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798091697Z"
+      "updated_at": "1798091881Z"
     },
     "trajectory": {
       "active_boundaries": [
