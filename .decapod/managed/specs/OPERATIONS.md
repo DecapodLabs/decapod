@@ -1,3 +1,9 @@
+## Zero-Side-Effect CLI Version Checks, `docs_autosync` Session Auth & `v0.201.1` Proof Reconciliation (#2702)
+
+- **Read-only binary version probes (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Operators, container health checks, CI logs, and agent discovery loops can run `decapod --version`, `decapod -V`, or `decapod version` inside or outside any Git/Decapod repository without touching `.decapod/`, acquiring a session, or running `decapod docs ingest`; `decapod version` matches `decapod system version` directly and never triggers clap's `v` -> `validate` suggestion.
+- **Governed `docs_autosync` session acquisition (`assets/tools/docs_autosync_governed.sh`, `tests/docs_sync_checkpoint_boundary.rs`)**: Scheduled documentation auto-sync passes `SESSION_PASSWORD` strictly via `decapod session acquire --password-stdin` (aligned with `#2216` non-echoed session authentication), preventing `INVALID_SESSION: AGENT_IDENTITY_FORGED` during governed todo/worktree execution.
+- **Proof source inventory & `v0.201.1` container pin (`.decapod/config.toml`, `.decapod/managed/Dockerfile.decapod`)**: Reconciled `[proof.required_profile].reviewed_sources_digest` to cover the merged `v0.201.1` (`Cargo.toml`/`Cargo.lock`) release metadata and `assets/tools/docs_autosync_governed.sh` without weakening `decapod.pr-readiness.v1`, and aligned `.decapod/managed/Dockerfile.decapod` (`DECAPOD_IMAGE` / `DECAPOD_VERSION`) to `v0.201.1`.
+
 ## Native release of container recovery
 
 For v0.201.0, verify the merged Cargo version and tag target before native publication. Keep the signed v0.200.0 tag intact. Record native archive digests separately from registry, Nix cache and container availability while #2675 remains open.

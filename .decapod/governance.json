@@ -1486,6 +1486,11 @@
         "tests/gatling.rs",
         "tests/unit/cli_tests.rs"
       ]
+    },
+    {
+      "id": "cp-29-specs-operations-proof-reconciliation",
+      "summary": "Materially update OPERATIONS.md for [proof] reviewed_sources_digest reconciliation, v0.201.1 pin, docs_autosync --password-stdin, and CLI version probes (#2702)",
+      "input_digest": "sha256:8807a29a8f510241f112fa9cdd990251a25e87626f532d8e2fa158d9c2c223a4"
     }
   ],
   "intents": {
@@ -1580,7 +1585,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:855548426a5794fd578de111fd6c2e7473729d5dbd9bd24f42372efd45da9e1b",
+      "artifact_hash": "sha256:a70c7334413ff8c1881866ee0feedfe8a49e194b17d3970282f2a2a286f134d5",
       "checks": [
         {
           "name": "cargo-fmt",
@@ -1656,10 +1661,17 @@
             "intent_id": "intent:change_01MAJWGD89H8C7TAAGHH2VT05A",
             "kind": "trajectory_step_recorded",
             "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01MAJWGDCMJ7DR49XWZEJMZP3W",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01MAJWGD89H8C7TAAGHH2VT05A",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 9,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAJWGDCMJ7DR49XWZEJMZP3W": {
@@ -1790,6 +1802,28 @@
                 ],
                 "sequence": 8,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:9",
+                "observations": [
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "Updated OPERATIONS.md to cover [proof.required_profile] reviewed_sources_digest reconciliation, v0.201.1 Dockerfile pin, docs_autosync --password-stdin fix, and zero-side-effect CLI version probes"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/config.toml",
+                  ".decapod/managed/Dockerfile.decapod",
+                  ".decapod/managed/specs/",
+                  "assets/tools/docs_autosync_governed.sh",
+                  "docs/agent/command-contracts.md",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/lib.rs",
+                  "tests/"
+                ],
+                "sequence": 9,
+                "validation_findings": []
               }
             ]
           }
@@ -1809,6 +1843,7 @@
         "Aligned .decapod/managed/Dockerfile.decapod and .decapod/managed/.manifest.json release pins to merged origin/master v0.201.1 (f2ca05362)",
         "Fixed assets/tools/docs_autosync_governed.sh to pass SESSION_PASSWORD via session acquire --password-stdin; scheduled_docs_autosync_governed_lifecycle_covers_all_six_scenarios passed all 6 scenarios locally",
         "Reconciled [proof.required_profile] reviewed_sources_digest to sha256:86f05a0c63307256a7632ea5009b68ae2c1a189780ccaeb1fd834019165dbf14 after assets/tools/docs_autosync_governed.sh --password-stdin fix",
+        "Updated OPERATIONS.md to cover [proof.required_profile] reviewed_sources_digest reconciliation, v0.201.1 Dockerfile pin, docs_autosync --password-stdin fix, and zero-side-effect CLI version probes",
         "cargo test --lib cli::tests: 24 passed, 0 failed (including cli_supports_top_level_version_flags_and_subcommand_without_conflicts)",
         "cargo test --test cli_version_2702: 2 passed, 0 failed (verified --version, -V, version exit 0 with zero CWD/HOME/XDG/.decapod side effects outside and inside repos)",
         "cargo test --test doc_alignment test_agent_docs_command_contracts_alignment: 1 passed, 0 failed after docs build",
@@ -1830,6 +1865,7 @@
         ".decapod/config.toml",
         ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
         "assets/tools/docs_autosync_governed.sh",
         "docs/agent/command-contracts.md",
         "src/decapod/cli.rs",
