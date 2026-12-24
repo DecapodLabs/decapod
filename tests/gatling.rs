@@ -241,19 +241,29 @@ fn extract_task_id(dir: &Path) -> String {
 
 #[test]
 fn t001_version() {
-    let out = Command::new(resolve_decapod_bin())
-        .arg("--version")
-        .output()
-        .unwrap();
-    assert!(
-        !out.status.success(),
-        "--version flag should be rejected; use `decapod version`"
-    );
-    let s = String::from_utf8_lossy(&out.stderr);
-    assert!(
-        s.contains("unexpected argument '--version'") || s.contains("Usage: decapod <COMMAND>"),
-        "expected clap argument rejection for --version, got:\n{s}"
-    );
+    let expected = format!("decapod {}", env!("CARGO_PKG_VERSION"));
+    for flag in ["--version", "-V"] {
+        let out = Command::new(resolve_decapod_bin())
+            .arg(flag)
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "`decapod {flag}` should succeed with exit 0, stderr:\n{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(
+            stdout.trim(),
+            expected,
+            "`decapod {flag}` must print exact installed binary version"
+        );
+        assert!(
+            stderr.is_empty(),
+            "`decapod {flag}` must not write to stderr, got:\n{stderr}"
+        );
+    }
 }
 
 #[test]
@@ -275,13 +285,20 @@ fn t003_no_args_errors() {
 fn t004_version_command_works() {
     let (_tmp, dir) = setup_workspace();
 
-    let (success, output) = run(&dir, &["system", "version"]);
-    assert!(success, "version command should succeed, got:\n{output}");
     let expected = format!("Decapod version: {}", env!("CARGO_PKG_VERSION"));
-    assert!(
-        output.lines().any(|line| line.trim() == expected),
-        "expected exact version line {expected:?} in output:\n{output}"
-    );
+    for args in [&["system", "version"][..], &["version"][..]] {
+        let (success, output) = run(&dir, args);
+        assert!(
+            success,
+            "`decapod {}` should succeed, got:\n{output}",
+            args.join(" ")
+        );
+        assert!(
+            output.lines().any(|line| line.trim() == expected),
+            "expected exact version line {expected:?} for `decapod {}`, got:\n{output}",
+            args.join(" ")
+        );
+    }
 }
 
 // ---------------------------------------------------------------------------

@@ -1300,6 +1300,14 @@
       "proof_refs": [
         "tests/unit/cli_tests.rs"
       ]
+    },
+    {
+      "id": "cp-05-gatling-version-tests",
+      "summary": "Update gatling t001_version and t004_version_command_works to assert --version, -V, and version exit 0 (#2702)",
+      "input_digest": "sha256:2aaf6df88e9f054b835fa9561f7d4f4c561dfd557b34106c4c18aa69c6f08a89",
+      "proof_refs": [
+        "tests/gatling.rs"
+      ]
     }
   ],
   "intents": {
