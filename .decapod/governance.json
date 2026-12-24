@@ -1398,6 +1398,11 @@
       "id": "cp-19",
       "summary": "Merge origin/master (48387cc3d / v0.201.2), refresh managed projections to Decapod 0.201.2, and reconcile reviewed_sources_digest",
       "input_digest": "sha256:85aeddc013858229c6920d94b1ce578e38b5d607f54a489d1951ba101627cdc5"
+    },
+    {
+      "id": "cp-20",
+      "summary": "Bind canonical spec reviews to committed origin/master merge (48387cc3d / v0.201.2)",
+      "input_digest": "sha256:3f90c26b56a879a741e91406b0ab29f90ac174ad24a8c34c12fa194124f20849"
     }
   ],
   "intents": {
@@ -1445,33 +1450,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Merged origin/master (48387cc3d / v0.201.2) and refreshed projections to Decapod 0.201.2 while preserving #2710 architecture",
+          "reason": "Bound spec review to committed origin/master merge (48387cc3d / v0.201.2) preserving #2710 onboarding architecture",
           "reviewed_code_fingerprint": "05f6e151648910e9a2b4c06faccad4f3b1fc6b83bc222d477b2e7dd79ac1d50a",
-          "reviewed_diff_fingerprint": "c8259f726d6d321b3bd425e27aa1473cd0c2a0bd4547613778d1684c2843087c",
+          "reviewed_diff_fingerprint": "71fe03b8c2d2feb85d55888c556f4da19f590cee0090e24d803c3d25edf9d60d",
           "spec_material_hash": "3bf2a424d73fc43f69c9887d418d6675979df00af202986436efdef494c1a2d8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Merged origin/master (48387cc3d / v0.201.2) and preserved decapod onboarding CLI contract, onboarding.inspect capability, and docs/agent/product-field-guide.md",
+          "reason": "Bound spec review to committed origin/master merge (48387cc3d / v0.201.2) preserving decapod onboarding CLI contract and docs/agent/product-field-guide.md",
           "reviewed_code_fingerprint": "05f6e151648910e9a2b4c06faccad4f3b1fc6b83bc222d477b2e7dd79ac1d50a",
-          "reviewed_diff_fingerprint": "c8259f726d6d321b3bd425e27aa1473cd0c2a0bd4547613778d1684c2843087c",
+          "reviewed_diff_fingerprint": "71fe03b8c2d2feb85d55888c556f4da19f590cee0090e24d803c3d25edf9d60d",
           "spec_material_hash": "c2636c00f84f9185ba85bb6b6b372490fb2f93540587f483980b5dfe54108c2f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Merged origin/master (48387cc3d / v0.201.2) and preserved #2710 one-command Homebrew install and agent-first onboarding path",
+          "reason": "Bound spec review to committed origin/master merge (48387cc3d / v0.201.2) preserving #2710 one-command Homebrew onboarding path",
           "reviewed_code_fingerprint": "05f6e151648910e9a2b4c06faccad4f3b1fc6b83bc222d477b2e7dd79ac1d50a",
-          "reviewed_diff_fingerprint": "c8259f726d6d321b3bd425e27aa1473cd0c2a0bd4547613778d1684c2843087c",
+          "reviewed_diff_fingerprint": "71fe03b8c2d2feb85d55888c556f4da19f590cee0090e24d803c3d25edf9d60d",
           "spec_material_hash": "d25d5d665aae7778d7a88c40d7f3ed9ec0d9b2f14200fd92c46dbb7ebc8b9400"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Merged origin/master (48387cc3d / v0.201.2); read-only zero-network onboarding inspection, docs_autosync_governed.sh --password-stdin binding, and v0.201.2 projections preserve security posture",
+          "reason": "Bound spec review to committed origin/master merge (48387cc3d / v0.201.2); read-only zero-network onboarding and docs_autosync_governed.sh --password-stdin preserve security posture",
           "reviewed_code_fingerprint": "05f6e151648910e9a2b4c06faccad4f3b1fc6b83bc222d477b2e7dd79ac1d50a",
-          "reviewed_diff_fingerprint": "c8259f726d6d321b3bd425e27aa1473cd0c2a0bd4547613778d1684c2843087c",
+          "reviewed_diff_fingerprint": "71fe03b8c2d2feb85d55888c556f4da19f590cee0090e24d803c3d25edf9d60d",
           "spec_material_hash": "58f1d2745d7ee5ab93173c7b71345736eb57abac9f51e0398e96153050d5da2f"
         }
       ],
@@ -1483,13 +1488,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798130127Z"
+      "updated_at": "1798135666Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:66fdad30eb0a2784578aa6a973a03f884d99b2bd65b3da840c20bae147c758c5",
+      "artifact_hash": "sha256:aaa4ba5c0c8ed341d1110d10ebfc614aff56c1b77f1a6ffdf3333da9962612e5",
       "checks": [
         {
           "name": "cargo_fmt_check",
@@ -1529,6 +1534,10 @@
         },
         {
           "name": "source_inventory_reconciled",
+          "status": "passed"
+        },
+        {
+          "name": "spec_reviews_bound_to_48387cc3d",
           "status": "passed"
         },
         {
@@ -1599,10 +1608,17 @@
             "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
             "kind": "trajectory_step_recorded",
             "sequence": 10
+          },
+          {
+            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
+            "event_id": "event:11",
+            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
+            "kind": "trajectory_step_recorded",
+            "sequence": 11
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 10,
+        "next_sequence": 11,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V": {
@@ -1777,6 +1793,19 @@
                   "root"
                 ],
                 "sequence": 10,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:11",
+                "observations": [],
+                "proof_refs": [
+                  "spec_reviews_bound_to_48387cc3d"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 11,
                 "validation_findings": []
               }
             ]
