@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "4e3459f3cd0e12c5f2a0504acc70115c66411286",
+    "accepted_commit": "e58e5f386641ca70ee6c7c0339f5dfd75494333f",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1266,44 +1266,30 @@
     }
   },
   "change": {
-    "id": "change_01MAJFS2CWR0CZ6ACE1EZPFDQ4",
-    "base_commit": "4e3459f3cd0e12c5f2a0504acc70115c66411286",
+    "id": "change_01MAKJGX513D530V8C99A38Q3B",
+    "base_commit": "e58e5f386641ca70ee6c7c0339f5dfd75494333f",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-omnigent-2693": {
-      "statement": "Unmodified Omnigent 0.27.0 executes heterogeneous native harnesses (codex-native-ui and opencode-native-ui 2.0.32) over Decapod without becoming a governance trust root",
-      "falsifier": "Any Omnigent completion status overrides Decapod not_proven readiness, mutates protected main, or bypasses host_mediated/oci_confined witnesses",
+    "claim:cryptographic-admission-receipt-verification": {
+      "statement": "Detached cryptographic admission receipts verify offline against pinned trust roots and exact candidate/base/policy/manifest/release-fingerprint/checkpoint digests across Ed25519, ECDSA P-256 SHA-256, and hybrid PQ modes, failing closed on any tamper, stale epoch, revocation, or missing proof while leaving local and state backends completely offline and unchanged.",
+      "falsifier": "Any tampered file, copied receipt, forged signature, substituted public key, stale key epoch, revoked/suspended assurance state, expired receipt, malformed evidence digest, non-allow verdict, missing PQ backend/signature in hybrid mode, or local-mode manifest/network drift passes verification or validation.",
       "status": "supported",
       "proof_refs": [
-        "docs/conformance/observed-omnigent-host-qualification-v0.199.md"
+        "src/decapod/core/admission_receipt.rs",
+        "tests/admission_receipt_verification.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-omnigent-2693-v3",
-      "summary": "Retain sanitized Omnigent 0.27.0 qualification bundle on latest origin/master (#2693, #2694)",
-      "input_digest": "sha256:d0866804b452b5a460003b932f6a99d92999109770e0b3eca2bd3e18e6805de1"
-    },
-    {
-      "id": "cp-omnigent-2693-merge-v201",
-      "summary": "Merge origin/master 3c1ec263747c470d626a4af990cff73716b562f1 (v0.201.0) and bind canonical spec reviews (#2693, #2694)",
-      "input_digest": "sha256:5ca9435a6f40669630a559c368237dc756642b3124ab9ead242f94d1b74eef17"
-    },
-    {
-      "id": "cp-omnigent-2693-refresh-v201",
-      "summary": "Refresh managed projections (.manifest.json, Dockerfile.decapod) with Decapod 0.201.0 (#2693, #2694)",
-      "input_digest": "sha256:7f59bce51b20e6b81f6614e144019413e6f29a459d6d398c51eaf38104a5767e"
-    },
-    {
-      "id": "cp-omnigent-2693-merge-2684",
-      "summary": "Merge origin/master 31895f41cd11ef535c79ed912efe30031001f656 (#2684) and bind canonical spec reviews (#2693, #2694)",
-      "input_digest": "sha256:a702500f9c0bde5fba82ecaccd7ca880b3c484aeaf6bdde44c02e902b24228d0"
+      "id": "ckpt-admission-receipt-v1",
+      "summary": "Implement detached cryptographic admission receipt verification, offline verify-admission CLI, additive runtime/manifest public identity, darkmatter validation admission checks, forge-agnostic remote identity, living specs, and positive/negative tests",
+      "input_digest": "sha256:c7462a3634b393f4be27e26c0535bd7719420a6acf031ef3e1fdbfa2bd229342"
     }
   ],
   "intents": {
-    "intent:change_01MAJFS2CWR0CZ6ACE1EZPFDQ4": {
+    "intent:change_01MAKJGX513D530V8C99A38Q3B": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1313,14 +1299,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAJFS2CWR0CZ6ACE1EZPFDQ4",
+      "id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Retain sanitized Omnigent 0.27.0 qualification bundle (#2693, #2694)",
-      "refined_intent": "Retain sanitized Omnigent 0.27.0 qualification bundle (#2693, #2694)",
+      "raw_intent": "Implement public cryptographic admission receipt verification contract\n\nImplement generic detached cryptographic admission receipt schema, offline verification engine, runtime assurance identity, verify-admission CLI, and forge-agnostic remote identity support.",
+      "refined_intent": "Implement public cryptographic admission receipt verification contract\n\nImplement generic detached cryptographic admission receipt schema, offline verification engine, runtime assurance identity, verify-admission CLI, and forge-agnostic remote identity support.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1333,99 +1319,210 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Retain sanitized Omnigent 0.27.0 qualification bundle (#2693, #2694)",
+      "intent": "Implement public cryptographic admission receipt verification contract\n\nImplement generic detached cryptographic admission receipt schema, offline verification engine, runtime assurance identity, verify-admission CLI, and forge-agnostic remote identity support.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documentation-only conformance receipt reconciled with origin/master 31895f41cd11ef535c79ed912efe30031001f656 (#2684) (#2693, #2694)",
-          "reviewed_code_fingerprint": "0d5b8a653da929db22c8a8517ca1362aeea6bca3cdad33f4bca6ec1f2f7e7f21",
-          "reviewed_diff_fingerprint": "7713b4b7fff9c9f69be6f55e492abb56f21b6abdea5fb60ff11be21398824b02",
-          "spec_material_hash": "b2df02e9dfa6929f7b83ff83d960e81a4be8e837f4f53c7071a5e16553faf7a8"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled Omnigent 0.27.0 conformance receipt with origin/master 31895f41cd11ef535c79ed912efe30031001f656 (#2684) (#2693, #2694)",
-          "reviewed_code_fingerprint": "0d5b8a653da929db22c8a8517ca1362aeea6bca3cdad33f4bca6ec1f2f7e7f21",
-          "reviewed_diff_fingerprint": "7713b4b7fff9c9f69be6f55e492abb56f21b6abdea5fb60ff11be21398824b02",
-          "spec_material_hash": "c2cc49891dc833665426a802952ccb2c279c137a22488d075c8614f7554c792b"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documentation-only conformance receipt reconciled with origin/master 31895f41cd11ef535c79ed912efe30031001f656 (#2684) (#2693, #2694)",
-          "reviewed_code_fingerprint": "0d5b8a653da929db22c8a8517ca1362aeea6bca3cdad33f4bca6ec1f2f7e7f21",
-          "reviewed_diff_fingerprint": "7713b4b7fff9c9f69be6f55e492abb56f21b6abdea5fb60ff11be21398824b02",
-          "spec_material_hash": "5b329ac871a4f110a0259ab34cb8db0787c2df8ad25cb61878d46d9f474e20a8"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documentation-only conformance receipt reconciled with origin/master 31895f41cd11ef535c79ed912efe30031001f656 (#2684) (#2693, #2694)",
-          "reviewed_code_fingerprint": "0d5b8a653da929db22c8a8517ca1362aeea6bca3cdad33f4bca6ec1f2f7e7f21",
-          "reviewed_diff_fingerprint": "7713b4b7fff9c9f69be6f55e492abb56f21b6abdea5fb60ff11be21398824b02",
-          "spec_material_hash": "f4e106f40f3c82aed4b924a002e49b5aaffc3b330269e7067f016ca7b9b4cda3"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Retain sanitized Omnigent 0.27.0 qualification bundle (#2693, #2694)",
+      "title": "Implement public cryptographic admission receipt verification contract",
       "todo_ids": [
-        "code_01mahzkatjw3036r"
+        "feat_01makh332wnn9smg"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798092742Z"
+      "updated_at": "1798100867Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:95ad532bd0be95b38a272cc3dee8c5eab29e67978cb02143775237bded440315",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:de6332edb5d351a2127944a012345165440ba77079cf09b0d760d39f9ec16df0",
+      "checks": [
+        {
+          "name": "admission_receipt_verification_tests",
+          "status": "passed"
+        },
+        {
+          "name": "clippy_admission_receipt",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_proof_tests",
+          "status": "passed"
+        },
+        {
+          "name": "crypto_agility_tests",
+          "status": "passed"
+        },
+        {
+          "name": "docs_sync",
+          "status": "passed"
+        },
+        {
+          "name": "project_specs_tests",
+          "status": "passed"
+        },
+        {
+          "name": "repo_identity_tests",
+          "status": "passed"
+        },
+        {
+          "name": "rustfmt_check",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAJFS2CWR0CZ6ACE1EZPFDQ4",
+            "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAJFS2CWR0CZ6ACE1EZPFDQ4",
+            "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MAKJGXBRNZ06M1CSGC7MF70Q",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MAKJGXBRNZ06M1CSGC7MF70Q": {
+            "evidence_only": true,
+            "id": "branch_01MAKJGXBRNZ06M1CSGC7MF70Q",
+            "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
+            "steps": [
+              {
+                "action": "verification",
+                "command": "cargo test --test admission_receipt_verification",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/crypto_agility.rs",
+                  "src/decapod/core/proof_carrier.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/project_specs.rs",
+                  "src/decapod/core/enterprise_auth.rs",
+                  "src/decapod/core/cloud_proof.rs",
+                  "src/decapod/core/cloud_workspace.rs",
+                  "src/decapod/core/repo_identity.rs",
+                  "src/decapod/core/entrypoint_integrity.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/admission_receipt.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/crypto_agility.rs",
+                  "src/decapod/core/enterprise_auth.rs",
+                  "src/decapod/core/project_specs.rs",
+                  "src/decapod/core/scaffold.rs",
+                  "src/decapod/core/cloud_proof.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/repo_identity.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "docs/agent/command-contracts.md",
+                  "tests/admission_receipt_verification.rs",
+                  "tests/unit/core/repo_identity_tests.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "tests/admission_receipt_verification.rs: 11/11 passed (Ed25519 raw/SPKI, ECDSA P-256 ASN.1/fixed raw/SPKI, hybrid PQ, key rotation, detached 0600 storage, local invariance, darkmatter enforcement, offline verify-admission CLI)",
+                  "tests/unit/core/repo_identity_tests.rs: 5/5 passed (GitHub preserved + GitLab/Forgejo/Gitea/self-hosted additive remote identity and digest)",
+                  "core::project_specs::tests: 26/26 passed"
+                ],
+                "proof_refs": [
+                  "admission_receipt_verification_tests",
+                  "repo_identity_tests",
+                  "project_specs_tests",
+                  "cloud_proof_tests",
+                  "crypto_agility_tests",
+                  "rustfmt_check",
+                  "clippy_admission_receipt",
+                  "docs_sync"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "cargo fmt --all -- --check",
+        "cargo test --lib core::cloud_proof::tests",
+        "cargo test --lib core::crypto_agility::tests",
+        "cargo test --lib core::project_specs::tests",
+        "cargo test --lib core::repo_identity::tests",
+        "cargo test --test admission_receipt_verification",
+        "decapod docs build"
+      ],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MAJFS2CWR0CZ6ACE1EZPFDQ4",
-      "modified_files": [],
+      "evidence": [
+        "core::project_specs::tests: 26/26 passed",
+        "tests/admission_receipt_verification.rs: 11/11 passed (Ed25519 raw/SPKI, ECDSA P-256 ASN.1/fixed raw/SPKI, hybrid PQ, key rotation, detached 0600 storage, local invariance, darkmatter enforcement, offline verify-admission CLI)",
+        "tests/unit/core/repo_identity_tests.rs: 5/5 passed (GitHub preserved + GitLab/Forgejo/Gitea/self-hosted additive remote identity and digest)"
+      ],
+      "inspected_files": [
+        "src/decapod/cli.rs",
+        "src/decapod/core/cloud_proof.rs",
+        "src/decapod/core/cloud_workspace.rs",
+        "src/decapod/core/crypto_agility.rs",
+        "src/decapod/core/enterprise_auth.rs",
+        "src/decapod/core/entrypoint_integrity.rs",
+        "src/decapod/core/project_specs.rs",
+        "src/decapod/core/proof_carrier.rs",
+        "src/decapod/core/repo_identity.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/lib.rs"
+      ],
+      "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        "docs/agent/command-contracts.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/admission_receipt.rs",
+        "src/decapod/core/cloud_proof.rs",
+        "src/decapod/core/crypto_agility.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/enterprise_auth.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/project_specs.rs",
+        "src/decapod/core/repo_identity.rs",
+        "src/decapod/core/scaffold.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/lib.rs",
+        "tests/admission_receipt_verification.rs",
+        "tests/unit/core/repo_identity_tests.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAJFS2P0YS7M0W6T3W6CQ2X8",
+      "run_id": "branch_01MAKJGXBRNZ06M1CSGC7MF70Q",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01mahzkatjw3036r",
+      "task_id": "feat_01makh332wnn9smg",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

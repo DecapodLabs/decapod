@@ -1433,6 +1433,9 @@ pub fn refresh_project_specs(
         decapod_release: crate::core::entrypoint_integrity::RELEASE_VERSION.to_string(),
         entrypoints,
         files: manifest_entries,
+        assurance_key_id: None,
+        assurance_key_epoch: None,
+        assurance_public_key_fingerprint: None,
     };
 
     if let Some(existing) = existing_manifest.as_ref()
@@ -2157,6 +2160,9 @@ pub fn scaffold_project_entrypoints(
                 decapod_release,
                 entrypoints: entrypoint_list,
                 files: manifest_entries,
+                assurance_key_id: None,
+                assurance_key_epoch: None,
+                assurance_public_key_fingerprint: None,
             };
             let manifest_path = opts.target_dir.join(LOCAL_PROJECT_SPECS_MANIFEST);
             if let Err(e) = crate::core::fs_permissions::ensure_private_dir(

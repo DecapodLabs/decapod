@@ -397,6 +397,65 @@ fn default_secret_ref_schema() -> String {
     SECRET_REF_SCHEMA_VERSION.to_string()
 }
 
+/// Optional non-secret runtime assurance public key identity and protection posture
+/// surfaced on `EffectiveConfigV1` for hosted backends (`backend = "darkmatter"`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EffectiveAssuranceConfig {
+    pub mode: String,
+    pub protection_state: String,
+    pub scope_id: String,
+    pub key_id: String,
+    pub key_epoch: u64,
+    pub sig_alg: String,
+    pub public_key_encoding: String,
+    pub public_key_b64: String,
+    pub public_key_fingerprint: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub policy_digest: Option<String>,
+    #[serde(default)]
+    pub revocation_epoch: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tenant_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pq_public_key_b64: Option<String>,
+}
+
+impl EffectiveAssuranceConfig {
+    /// Convert this runtime assurance identity into a pinned offline trust root.
+    pub fn to_pinned_trust_root(
+        &self,
+        tenant_id: &str,
+        project_id: &str,
+    ) -> crate::core::admission_receipt::PinnedTrustRoot {
+        let lifecycle_state = match self.protection_state.as_str() {
+            "protected" => "active",
+            "revoked" => "revoked",
+            "suspended" => "suspended",
+            "superseded" => "superseded",
+            other => other,
+        };
+        crate::core::admission_receipt::PinnedTrustRoot {
+            tenant_id: self
+                .tenant_id
+                .clone()
+                .unwrap_or_else(|| tenant_id.to_string()),
+            project_id: project_id.to_string(),
+            scope_id: self.scope_id.clone(),
+            key_id: self.key_id.clone(),
+            active_epoch: self.key_epoch,
+            min_accepted_epoch: self.revocation_epoch.max(self.key_epoch),
+            lifecycle_state: lifecycle_state.to_string(),
+            sig_alg: self.sig_alg.clone(),
+            public_key_encoding: self.public_key_encoding.clone(),
+            public_key_b64: self.public_key_b64.clone(),
+            public_key_fingerprint: self.public_key_fingerprint.clone(),
+            policy_digest: self.policy_digest.clone(),
+            pq_public_key_b64: self.pq_public_key_b64.clone(),
+        }
+    }
+}
+
 /// Optional authenticated remote backend effective-policy projection snapshot.
 /// Strictly validated to contain zero plaintext secret values.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -420,6 +479,8 @@ pub struct RemoteEffectivePolicySnapshot {
     pub principal_role_override: Option<PrincipalRole>,
     #[serde(default)]
     pub require_aal2_for_mutations: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub assurance: Option<EffectiveAssuranceConfig>,
 }
 
 /// Persisted outside-repository enterprise session record.
@@ -711,6 +772,8 @@ pub struct EffectiveConfigV1 {
     pub data_governance: EffectiveConfigDataGovernance,
     pub observation_capabilities: EffectiveConfigObservationCapabilities,
     pub admin_boundary: EffectiveConfigAdminBoundary,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub assurance: Option<EffectiveAssuranceConfig>,
 }
 
 #[derive(Debug, Clone)]
@@ -1979,6 +2042,12 @@ pub fn resolve_effective_config(
         .and_then(|s| s.intake_enabled)
         .unwrap_or(false);
 
+    let assurance = if scope.backend_mode == BackendMode::Remote {
+        remote_snapshot.as_ref().and_then(|s| s.assurance.clone())
+    } else {
+        None
+    };
+
     let effective = EffectiveConfigV1 {
         schema: EFFECTIVE_CONFIG_SCHEMA_VERSION.to_string(),
         read_only: true,
@@ -2036,6 +2105,7 @@ pub fn resolve_effective_config(
             control_plane_note: "Read-only effective configuration view. Administrative organization, billing, and identity provider mutations are intentionally excluded from the CLI."
                 .to_string(),
         },
+        assurance,
     };
 
     assert_output_clean(&effective, active_session.as_ref())?;
@@ -2087,6 +2157,28 @@ pub fn validate_remote_policy_snapshot(
             return Err(DecapodError::ValidationError(format!(
                 "{ERR_EFFECTIVE_CONFIG_SECRET_LEAK}: secret_ref source must never carry plaintext secret values"
             )));
+        }
+    }
+    if let Some(ref assurance) = snapshot.assurance {
+        for field in [
+            assurance.mode.as_str(),
+            assurance.protection_state.as_str(),
+            assurance.scope_id.as_str(),
+            assurance.key_id.as_str(),
+            assurance.sig_alg.as_str(),
+            assurance.public_key_encoding.as_str(),
+            assurance.public_key_b64.as_str(),
+            assurance.public_key_fingerprint.as_str(),
+            assurance.policy_digest.as_deref().unwrap_or(""),
+        ] {
+            if field.contains("PRIVATE KEY")
+                || looks_like_static_api_key(field)
+                || looks_like_jwt(field)
+            {
+                return Err(DecapodError::ValidationError(format!(
+                    "{ERR_EFFECTIVE_CONFIG_SECRET_LEAK}: assurance configuration must carry public key metadata only"
+                )));
+            }
         }
     }
     Ok(())
