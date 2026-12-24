@@ -1427,6 +1427,15 @@
         "tests/eval_kernel.rs",
         "tests/regression_fixture_qualification_2696.rs"
       ]
+    },
+    {
+      "id": "cp-2696-bind-reviews-024c69f84",
+      "summary": "Bind canonical spec reviews to committed diff against origin/master 024c69f84 (#2696)",
+      "input_digest": "sha256:b4dc8a7dd5537941dd09c748778e2e09b890356c366ab2f5170de3210e3e3e42",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     }
   ],
   "intents": {
@@ -1472,34 +1481,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bound canonical ARCHITECTURE.md review to committed merge against origin/master f2ca05362 (#2696).",
-          "reviewed_code_fingerprint": "9d4e19d3f0ffcbbfbfb256594d6466021fa57658ec7435cb467aaf7ebafed6b1",
-          "reviewed_diff_fingerprint": "2775713638c8fbcbe6d615e944a71a342533ba64a44c618547dbe78754b3f1df",
-          "spec_material_hash": "38b0bfda4b87354e401d6a1b5d25674eee18395757d11e7ab64c748c98b31c57"
+          "reason": "Bound canonical ARCHITECTURE.md review to committed #2696 failure-families and origin/master 024c69f84 reconciliation.",
+          "reviewed_code_fingerprint": "015375f957a8454549e7a3007e2170e0eeb15507b226b7ff126ba914c15bc323",
+          "reviewed_diff_fingerprint": "89cab0f57d2827e14fa50d8cab84fe5878e62456f57b511768ed6b769ed5a293",
+          "spec_material_hash": "57072620737323281e938d54090d5f2672725a8cef8acfdcbbb6c10086b15295"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound canonical INTERFACES.md review to committed merge against origin/master f2ca05362 (#2696).",
-          "reviewed_code_fingerprint": "9d4e19d3f0ffcbbfbfb256594d6466021fa57658ec7435cb467aaf7ebafed6b1",
-          "reviewed_diff_fingerprint": "2775713638c8fbcbe6d615e944a71a342533ba64a44c618547dbe78754b3f1df",
-          "spec_material_hash": "15a8c1a2951187cec502206871ba8f0f8cdf5946be0cb590bcc78d55c6514802"
+          "reason": "Bound canonical INTERFACES.md review to committed #2696 failure-families and origin/master 024c69f84 reconciliation.",
+          "reviewed_code_fingerprint": "015375f957a8454549e7a3007e2170e0eeb15507b226b7ff126ba914c15bc323",
+          "reviewed_diff_fingerprint": "89cab0f57d2827e14fa50d8cab84fe5878e62456f57b511768ed6b769ed5a293",
+          "spec_material_hash": "63b7819787eb722bd2feb6d8615a98fd11a6cfec9be5418f84d737ab2a25e16c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bound canonical OPERATIONS.md review to committed merge against origin/master f2ca05362 (#2696).",
-          "reviewed_code_fingerprint": "9d4e19d3f0ffcbbfbfb256594d6466021fa57658ec7435cb467aaf7ebafed6b1",
-          "reviewed_diff_fingerprint": "2775713638c8fbcbe6d615e944a71a342533ba64a44c618547dbe78754b3f1df",
-          "spec_material_hash": "04381c2cf71bae0023b68a1556ad1fba3c4ba681d60633d46991856e1271a94f"
+          "reason": "Bound canonical OPERATIONS.md review to committed #2696 failure-families and origin/master 024c69f84 reconciliation.",
+          "reviewed_code_fingerprint": "015375f957a8454549e7a3007e2170e0eeb15507b226b7ff126ba914c15bc323",
+          "reviewed_diff_fingerprint": "89cab0f57d2827e14fa50d8cab84fe5878e62456f57b511768ed6b769ed5a293",
+          "spec_material_hash": "1a10e178f9b69411585e457b284b6f24466aeba635b23ae72a11a86741819b83"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bound canonical SECURITY.md review to committed merge against origin/master f2ca05362 (#2696).",
-          "reviewed_code_fingerprint": "9d4e19d3f0ffcbbfbfb256594d6466021fa57658ec7435cb467aaf7ebafed6b1",
-          "reviewed_diff_fingerprint": "2775713638c8fbcbe6d615e944a71a342533ba64a44c618547dbe78754b3f1df",
-          "spec_material_hash": "233f870adaddb822a33e78cf3f9e6b0bd34b25c41b5ce588a31b428988936dd0"
+          "reason": "Bound canonical SECURITY.md review to committed #2696 failure-families and origin/master 024c69f84 reconciliation.",
+          "reviewed_code_fingerprint": "015375f957a8454549e7a3007e2170e0eeb15507b226b7ff126ba914c15bc323",
+          "reviewed_diff_fingerprint": "89cab0f57d2827e14fa50d8cab84fe5878e62456f57b511768ed6b769ed5a293",
+          "spec_material_hash": "fa3c7a77f1e37936d21b884b8faf0f3919020e32d30a63a7098f4b0dd0dce3d4"
         }
       ],
       "state": "APPROVED",
@@ -1510,7 +1519,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798105482Z"
+      "updated_at": "1798152689Z"
     },
     "trajectory": {
       "active_boundaries": [
