@@ -1,3 +1,8 @@
+## Multi-Channel Release Convergence Verification & Local Shadowing Remediation (#2675)
+
+- **Post-release verification gate:** Run `python3 assets/tools/verify_release_convergence.py --version <X.Y.Z> --check-local` after any release cut. A green native GitHub Release workflow alone is never treated as release completion (`native_only_partial: true` exits non-zero until crates.io, Cargo Binstall, GitHub Releases, Homebrew Tap, Nix/Cachix, and GHCR all report matching `<X.Y.Z>` artifacts and digests).
+- **Human vs CI installation split:** Prefer Homebrew (`brew install decapodlabs/tap/decapod` / `brew upgrade decapodlabs/tap/decapod`) for human workstation installs and reconcile any stale `~/.cargo/bin/decapod` binaries so old versions cannot silently shadow Homebrew on `PATH`. Consumer CI workflows use exact-version, SHA-256-verified GitHub Release archives pinned to `AGENTS.md` rather than floating `cargo binstall`.
+
 ## Native release of container recovery
 
 For v0.201.0, verify the merged Cargo version and tag target before native publication. Keep the signed v0.200.0 tag intact. Record native archive digests separately from registry, Nix cache and container availability while #2675 remains open.
@@ -787,8 +792,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4f7c5cd679defa3b0271d3c650119b0cf201e9d67eb445f4f8f506446c5b76ea`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (381 files)
+- Repository signal fingerprint: `3a9bab7254dab6b058905412e96897e4ea80e65f8793f23c4683d8eeb310f37a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (381 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

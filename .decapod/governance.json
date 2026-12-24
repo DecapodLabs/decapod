@@ -1343,6 +1343,11 @@
       "id": "cp-ext-review-v0201-1-dockerfile",
       "summary": "Refresh .decapod/managed/Dockerfile.decapod to v0.201.1 and re-bind canonical spec reviews",
       "input_digest": "sha256:da9def861d978f54c4e2205abda745437865b3ff9e30409b01402620d116d852"
+    },
+    {
+      "id": "cp-ext-review-merge-216ec140b",
+      "summary": "Merge origin/master 216ec140b (#2714) and re-bind canonical spec reviews",
+      "input_digest": "sha256:b713de559b4d4c066d2392a36886f7171e8d150fdf322d3bc98d2f9840257b3c"
     }
   ],
   "intents": {
@@ -1386,34 +1391,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented headless onboarding guard, docs parity test, and extension/observation boundary doc (rebound after v0.201.1 Dockerfile.decapod pin)",
-          "reviewed_code_fingerprint": "4f7c5cd679defa3b0271d3c650119b0cf201e9d67eb445f4f8f506446c5b76ea",
-          "reviewed_diff_fingerprint": "a572fd0e757698c22d37af64585fe76de821e6e9137b3b2c668cf534ca155434",
-          "spec_material_hash": "5f6427f54ff71bde70e3dcda5247a4206434340d6f4b5825a641e8dd3e7e1bf9"
+          "reason": "Documented headless onboarding guard, docs parity test, and extension/observation boundary doc (rebound after origin/master 216ec140b #2714)",
+          "reviewed_code_fingerprint": "3a9bab7254dab6b058905412e96897e4ea80e65f8793f23c4683d8eeb310f37a",
+          "reviewed_diff_fingerprint": "9c58a670e080f52c7733b49840c678d300558bde1c2e9e299031e0cf3f7ef079",
+          "spec_material_hash": "1de363d36f1d395f2a0d5c8168dcffd3f7bd068a9b4041f0c3f1301a49d762d0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented headless init contract, docs manifest parity, sponsorship links, and lowercase brew install decapodlabs/tap/decapod (rebound after v0.201.1 Dockerfile.decapod pin)",
-          "reviewed_code_fingerprint": "4f7c5cd679defa3b0271d3c650119b0cf201e9d67eb445f4f8f506446c5b76ea",
-          "reviewed_diff_fingerprint": "a572fd0e757698c22d37af64585fe76de821e6e9137b3b2c668cf534ca155434",
-          "spec_material_hash": "3762c19e81048880faf98d07d35f796fad505a1d72818a11e16f2d87a18ebcd8"
+          "reason": "Documented headless init contract, docs manifest parity, sponsorship links, and lowercase brew install decapodlabs/tap/decapod (rebound after origin/master 216ec140b #2714)",
+          "reviewed_code_fingerprint": "3a9bab7254dab6b058905412e96897e4ea80e65f8793f23c4683d8eeb310f37a",
+          "reviewed_diff_fingerprint": "9c58a670e080f52c7733b49840c678d300558bde1c2e9e299031e0cf3f7ef079",
+          "spec_material_hash": "a466e4b474dfc697ed06ca119ecf0d7140c24d48c022caddaf5dcdb4b2661d85"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational lifecycle or workflow contract changes (rebound after v0.201.1 Dockerfile.decapod pin)",
-          "reviewed_code_fingerprint": "4f7c5cd679defa3b0271d3c650119b0cf201e9d67eb445f4f8f506446c5b76ea",
-          "reviewed_diff_fingerprint": "a572fd0e757698c22d37af64585fe76de821e6e9137b3b2c668cf534ca155434",
-          "spec_material_hash": "5b329ac871a4f110a0259ab34cb8db0787c2df8ad25cb61878d46d9f474e20a8"
+          "reason": "No operational lifecycle or workflow contract changes (rebound after origin/master 216ec140b #2714)",
+          "reviewed_code_fingerprint": "3a9bab7254dab6b058905412e96897e4ea80e65f8793f23c4683d8eeb310f37a",
+          "reviewed_diff_fingerprint": "9c58a670e080f52c7733b49840c678d300558bde1c2e9e299031e0cf3f7ef079",
+          "spec_material_hash": "e310194c706531d18299ff8dc09f43552d1d9bf2fd5e535ac6eb2de03e57f1e7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security boundary or policy changes; docs/book/src/reference/extensions.md documents existing grants_readiness=false and default-deny egress invariants (rebound after v0.201.1 Dockerfile.decapod pin)",
-          "reviewed_code_fingerprint": "4f7c5cd679defa3b0271d3c650119b0cf201e9d67eb445f4f8f506446c5b76ea",
-          "reviewed_diff_fingerprint": "a572fd0e757698c22d37af64585fe76de821e6e9137b3b2c668cf534ca155434",
-          "spec_material_hash": "f4e106f40f3c82aed4b924a002e49b5aaffc3b330269e7067f016ca7b9b4cda3"
+          "reason": "No security boundary or policy changes; docs/book/src/reference/extensions.md documents existing grants_readiness=false and default-deny egress invariants (rebound after origin/master 216ec140b #2714)",
+          "reviewed_code_fingerprint": "3a9bab7254dab6b058905412e96897e4ea80e65f8793f23c4683d8eeb310f37a",
+          "reviewed_diff_fingerprint": "9c58a670e080f52c7733b49840c678d300558bde1c2e9e299031e0cf3f7ef079",
+          "spec_material_hash": "58f1d2745d7ee5ab93173c7b71345736eb57abac9f51e0398e96153050d5da2f"
         }
       ],
       "state": "APPROVED",
@@ -1424,7 +1429,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798105592Z"
+      "updated_at": "1798122244Z"
     },
     "trajectory": {
       "active_boundaries": [

@@ -7,6 +7,12 @@ Reconciles GitHub issues `#2700` and `#2672` alongside confirmed P1/P2 external-
 - **Headless onboarding fix (`src/decapod/onboarding.rs`)**: Ensures `onboarding::interactive` checks `!crate::core::headless::is_headless()` so `decapod init --headless` (or `DECAPOD_HEADLESS=1`) never blocks on interactive TTY prompts.
 - **Documentation accuracy & walkthroughs**: Fixes broken anchor links in `CONTRIBUTING.md` (`README.md#get-started`) and `docs/book/src/reference/nix.md` (`CONTRIBUTING.md#nix-development-shell`), updates `README.md` (`backend = "darkmatter"`, `v0.200.0`, `https://decapodlabs.ai/docs/decapod/`), documents Homebrew installation (`brew install decapodlabs/tap/decapod`) alongside Cargo in `README.md` and `docs/book/src/quickstart.md`, reconciles stale `bazelisk` instructions out of `docs/book/src/contributing.md`, documents the provider-independent extension and zero-egress observation boundary (including external knowledge providers such as Exa) in `docs/book/src/reference/extensions.md`, and adds a reproducible two-agent (`claude` + `codex`) command walkthrough in `docs/book/src/workflows/multi-agent.md`.
 
+## Multi-Channel Release Convergence Gates & Exact-Version Integrity-Verified CI Installer (#2675)
+
+Prevents partial releases and downstream controller drift across crates.io, Cargo Binstall, GitHub Releases, Homebrew, Nix/Cachix, and GHCR:
+- **Exact-version, SHA-256-verified consumer CI installer (`src/decapod/core/assets.rs::template_github_action`, `tests/init_ci_scaffolding.rs`):** Replaces floating unpinned `cargo binstall --no-confirm decapod` (and stale-cache-poisonable `hashFiles('AGENTS.md')` keys) with an installer that parses the exact `<!-- decapod-release: X.Y.Z -->` pin from `AGENTS.md`, caches strictly by exact semver, downloads and verifies the GitHub Release archive with `sha256sum --check --status` before extraction, and verifies `decapod system version` equals the declared pin before running validation.
+- **Permanent 6-channel convergence & stale-binary gate (`assets/tools/verify_release_convergence.py`, `Cargo.toml [package.metadata.binstall]`, `tests/release_dependency_policy.rs`):** Adds `[package.metadata.binstall]` aligned with `dist-workspace.toml` targets and a standalone convergence verifier that fails closed on unpublished registry dependencies, native-vs-registry version divergence (`PARTIAL_RELEASE_NOT_CONVERGED`), Homebrew checksum mismatch, incomplete Nix/Cachix or GHCR multi-arch indices, stale shadowed local binaries, or `AGENTS.md` controller mismatches.
+
 ## `[repo] backend = "state"` Zero-SQLite Hardening, Sub-Millisecond Hot Frontier & Scale/Soak Qualification (#2647, #2648, #2649, #2650, #2652, #2660)
 
 Closes the remaining SQLite leak surfaces across knowledge, ambient orientation, obligations, policy grants, and effective-grant evaluation under `[repo] backend = "state"` while keeping legacy `"local"` (SQLite) and `"darkmatter"` (hosted cloud) 100% preserved and empirically qualifying multi-agent concurrency, sub-5ms hot-frontier latency, linearizability, and >100K-event migration/rollback parity:
@@ -1957,7 +1963,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 838 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (383), `tests/` (381)
+- Tracked significant codebase files: 839 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (383), `tests/` (381)
 - Core modules: 231 | Workflows: 10 | Integration targets: 257
 <!-- decapod:codebase-contract:end -->
 
@@ -1965,8 +1971,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4f7c5cd679defa3b0271d3c650119b0cf201e9d67eb445f4f8f506446c5b76ea`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (381 files)
+- Repository signal fingerprint: `3a9bab7254dab6b058905412e96897e4ea80e65f8793f23c4683d8eeb310f37a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (381 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

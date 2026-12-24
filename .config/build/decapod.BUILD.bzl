@@ -335,7 +335,7 @@ def decapod_targets():
             compile_data = native.glob(["assets/tools/source_ci/*.sh"]) + ["assets/tools/docs_seo.py"] + ([
                 "assets/constitution.json",
                 "assets/schemas/constitution.schema.json",
-            ] if path == "tests/constitution_scaffolding.rs" else ["src/decapod/lib.rs"] if path == "tests/consumer_readiness.rs" else [".github/actions/ci-context/action.yml"] if path == "tests/ci_event_context_policy.rs" else [".github/workflows/ci.yml", ".github/workflows/decapod-validate.yml", ".github/workflows/docs.yml", ".github/workflows/docs_sync.yml"] if path == "tests/integration_custody_policy.rs" else ["tests/fixtures/native_proof_fixture.rs"] if path == "tests/native_proof_execution.rs" else ["Cargo.toml", "Cargo.lock"] if path == "tests/release_dependency_policy.rs" else [
+            ] if path == "tests/constitution_scaffolding.rs" else ["src/decapod/lib.rs"] if path == "tests/consumer_readiness.rs" else [".github/actions/ci-context/action.yml"] if path == "tests/ci_event_context_policy.rs" else [".github/workflows/ci.yml", ".github/workflows/decapod-validate.yml", ".github/workflows/docs.yml", ".github/workflows/docs_sync.yml"] if path == "tests/integration_custody_policy.rs" else ["tests/fixtures/native_proof_fixture.rs"] if path == "tests/native_proof_execution.rs" else ["Cargo.toml", "Cargo.lock", "dist-workspace.toml", "assets/tools/verify_release_convergence.py"] if path == "tests/release_dependency_policy.rs" else [
                 ".github/workflows/ci.yml",
                 ".github/workflows/nix-flake.yml",
             ] if path == "tests/release_metadata_policy.rs" else [

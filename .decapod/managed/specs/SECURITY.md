@@ -1,3 +1,8 @@
+## Integrity-Verified Consumer CI Binary Installation & Stale-Shadow Rejection (#2675)
+
+- **SHA-256-verified exact-version CI bootstrap (`src/decapod/core/assets.rs::template_github_action`, `tests/init_ci_scaffolding.rs`)**: Consumer `.github/workflows/decapod-validate.yml` resolves the exact `<!-- decapod-release: X.Y.Z -->` pin from `AGENTS.md`, downloads the matching GitHub Release tarball and `.sha256` sidecar over HTTPS (`--proto '=https' --tlsv1.2`), enforces `sha256sum --check --status` before extraction, isolates cached binaries strictly by exact semver, and verifies `decapod system version` equals the declared pin before invoking `decapod validate` (eliminating unpinned `cargo binstall` installs and `hashFiles('AGENTS.md')` cache poisoning).
+- **Shadowed-controller and partial-release refusal (`assets/tools/verify_release_convergence.py`, `tests/release_dependency_policy.rs`)**: Rejects stale shadowed `decapod` executables on `PATH` (`STALE_SHADOWED_BINARY`), mismatched `AGENTS.md` controller versions (`INCOMPATIBLE_CONTROLLER_CONTRACT`), Homebrew/GitHub checksum divergence (`HOMEBREW_CHECKSUM_MISMATCH`), and native-only partial releases (`PARTIAL_RELEASE_NOT_CONVERGED`).
+
 ## Live Delegated Task Ceilings & Zero-Authority Disclosure Metadata Boundaries (#2578, #2145)
 
 - **Fail-closed live delegation ceiling enforcement (`src/decapod/core/action_admission.rs::derive_kernel_boundary_policy`, `admit_action`, `src/decapod/core/effective_grant.rs::resolve_live_delegation_ceiling_for_task`, `#2578`)**:
@@ -2067,8 +2072,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4f7c5cd679defa3b0271d3c650119b0cf201e9d67eb445f4f8f506446c5b76ea`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (381 files)
+- Repository signal fingerprint: `3a9bab7254dab6b058905412e96897e4ea80e65f8793f23c4683d8eeb310f37a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (381 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
