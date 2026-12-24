@@ -1535,6 +1535,11 @@
       "id": "cp-35-reconcile-sources-v02012",
       "summary": "Reconcile reviewed_sources_digest for merged v0.201.2 (48387cc3d) (#2702)",
       "input_digest": "sha256:20eca5d308b3534ee737dac499861728f788a425a31637221b2c4c77cfb801c9"
+    },
+    {
+      "id": "cp-36-dockerfile-pin-v02012",
+      "summary": "Align .decapod/managed/Dockerfile.decapod pin to merged v0.201.2 (48387cc3d) (#2702)",
+      "input_digest": "sha256:a238c981573841a7221d163b30c248cf3943c3f6a93faf70b7c1e9c2ad3aa637"
     }
   ],
   "intents": {
