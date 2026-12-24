@@ -609,6 +609,10 @@ fn issue_1083_stagnation_detection_resists_paraphrase_survives_compaction_and_di
         agent_proposal_prose: "First attempt: checking PR diff".into(),
         now_epoch: 1000,
         provider_wait: None,
+        attempt_id: None,
+        alternative_proposed_ref: None,
+        meaningful_non_edit_evidence_refs: BTreeSet::new(),
+        tool_call_count_without_state_delta: 0,
     };
     assert!(matches!(
         tracker.observe(&obs1).unwrap(),

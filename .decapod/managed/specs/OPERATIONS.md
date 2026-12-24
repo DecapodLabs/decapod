@@ -1,3 +1,10 @@
+## Operating Bounded Unattended Execution, Dormant Recovery & Opt-In Alternative Evaluation (#2589, #2585)
+
+- **Dispatching & stopping unattended workstreams (`#2589`)**: Validate required outcome, protected scope, proof obligations, active custody, and optional attempt ceiling through `GovernedJobCoordinator::submit_or_resume_checked` before launching execution. When a host cap, attempt ceiling, or cooperative boundary stops a job, persist `StopWitness` (`is_completion = false`, distinguishing `HostEnforced`, `Cooperative`, and `Unknown`) and `HostResourceLimitReceipt` so a replacement agent can continue from the authorized checkpoint and failure witnesses without fabricating completion or filling remaining time after voluntary early finish.
+- **Distinguishing prolonged investigation from stagnation (`#2589`)**: Record verifiable non-edit investigation outputs in `StagnationObservation.meaningful_non_edit_evidence_refs` so prolonged analysis without code edits stays `Progressing`, while repeated tool calls without governed state delta exhaust the finite stagnation budget or transition to `BlockedNoProgressAfterAlternative` after an unavailing scoped alternative while preserving prior accepted obligations and failure witnesses.
+- **Dormant wake, external prerequisites & poll-idempotent status checks (`#2589`)**: After zero surviving sessions, fresh agents reconstruct intent, blocked obligations, and handoff envelopes strictly from canonical state (never chat transcripts), reconcile unknown external effects via authoritative readback before retrying, and project fleet state via `project_unattended_fleet_status` across the 6-way taxonomy (`Ongoing`, `BlockedOnExternalPrerequisite`, `WaitingForAuthority`, `IdleOrUnknown`, `AgentReportedDone`, `IndependentlyQualifiedCompletion`) so repeated human status checks never mutate custody or create duplicate work.
+- **Opt-in candidate comparison & narrative-free review (`#2585`)**: Only tasks with `admits_candidate_attempts = true` run `evaluate_authorized_candidate_attempts` over isolated worktrees/custody/effect domains; optional narrative-free reviews run fresh independent sessions via `evaluate_narrative_free_advisory_review` and stay `advisory_only = true` unless contract-admitted independent evidence is recorded. Shared-module composed regressions block aggregate admission until repaired and requalified on the exact integrated `(head_sha, tree_sha)`.
+
 ## Multi-Channel Release Convergence Verification & Local Shadowing Remediation (#2675)
 
 - **Post-release verification gate:** Run `python3 assets/tools/verify_release_convergence.py --version <X.Y.Z> --check-local` after any release cut. A green native GitHub Release workflow alone is never treated as release completion (`native_only_partial: true` exits non-zero until crates.io, Cargo Binstall, GitHub Releases, Homebrew Tap, Nix/Cachix, and GHCR all report matching `<X.Y.Z>` artifacts and digests).
@@ -785,15 +792,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Operational/deployment/workflow surfaces (13): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`, `flake.nix`, `src/decapod/plugins/container/Dockerfile.template`, `tests/unit/lib_generated_dockerfile_heal_tests.rs`
+- Operational/deployment/workflow surfaces (14): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`, `flake.nix`, `src/decapod/plugins/container/Dockerfile.template`, `tests/composed_alternatives_and_review_2585.rs`, `tests/unit/lib_generated_dockerfile_heal_tests.rs`
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3dbccfd69578c576aefbd41535cc28eca9d57872c7e761ee37843339e7956138`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (386 files)
+- Repository signal fingerprint: `c3385fb61b1e5b0e155bf507bd142f03ba77b5b6f4ea9feaffd60af48d847b12`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (388 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

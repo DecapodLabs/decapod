@@ -1650,6 +1650,7 @@ fn w4_2591_composed_fleet_lifecycle_zero_routine_coordination_and_stale_rejectio
             max_memory_bytes: None,
             file_touch_budget: Some(8),
             max_cost_micros_usd: None,
+            max_attempts: None,
         },
         host_usage: None,
         deduplicated_retries: 0,

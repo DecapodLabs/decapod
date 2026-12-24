@@ -702,6 +702,7 @@ fn issue_2615_budget_piggybacking_dedup_skew_and_anti_spoofing() {
             max_memory_bytes: Some(512 * 1024 * 1024),
             file_touch_budget: Some(16),
             max_cost_micros_usd: Some(10_000),
+            max_attempts: None,
         },
         host_usage: Some(HostUsageInput {
             source: "host_provider_usage".to_string(),
@@ -763,6 +764,7 @@ fn issue_2615_budget_piggybacking_dedup_skew_and_anti_spoofing() {
             max_memory_bytes: None,
             file_touch_budget: None,
             max_cost_micros_usd: None,
+            max_attempts: None,
         },
         host_usage: None,
         deduplicated_retries: 0,

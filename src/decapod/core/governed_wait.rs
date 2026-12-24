@@ -179,9 +179,106 @@ pub enum GovernedJobState {
     Running,
     Completed,
     Cancelled,
+    Stopped,
     DeadlineExceeded,
     CustodyExpired,
     RevisionSuperseded,
+}
+
+/// Kernel distinction between host-enforced stop, cooperative stop, and unknown
+/// termination provenance (`DecapodLabs/decapod#2589`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum StopEnforcementKind {
+    HostEnforced,
+    Cooperative,
+    Unknown,
+}
+
+/// Distinguishes voluntary completion before deadline from a forced stop/reclaim
+/// boundary (`DecapodLabs/decapod#2589`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CompletionBasis {
+    VoluntaryBeforeDeadline,
+    ForcedStop,
+}
+
+/// Required contract bounds validated fail-closed at dispatch (`submit_or_resume_checked`)
+/// rather than inventing intent, scope, verification obligations, or custody.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DispatchContractRequirements {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accepted_outcome_ref: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub protected_scope: Option<String>,
+    #[serde(default)]
+    pub proof_obligations: Vec<String>,
+    pub custody_active: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_attempts: Option<u32>,
+}
+
+impl DispatchContractRequirements {
+    pub fn validate(&self) -> Result<(), DecapodError> {
+        if self
+            .accepted_outcome_ref
+            .as_deref()
+            .is_none_or(|s| s.trim().is_empty())
+        {
+            return Err(DecapodError::ValidationError(
+                "DISPATCH_CONTRACT_UNRESOLVED_OUTCOME: accepted_outcome_ref must be explicitly resolved before dispatch".to_string(),
+            ));
+        }
+        if self
+            .protected_scope
+            .as_deref()
+            .is_none_or(|s| s.trim().is_empty())
+        {
+            return Err(DecapodError::ValidationError(
+                "DISPATCH_CONTRACT_UNRESOLVED_SCOPE: protected_scope must be explicitly resolved before dispatch".to_string(),
+            ));
+        }
+        if self.proof_obligations.is_empty()
+            || self.proof_obligations.iter().any(|o| o.trim().is_empty())
+        {
+            return Err(DecapodError::ValidationError(
+                "DISPATCH_CONTRACT_UNRESOLVED_OBLIGATIONS: non-empty proof_obligations must be declared before dispatch".to_string(),
+            ));
+        }
+        if !self.custody_active {
+            return Err(DecapodError::ValidationError(
+                "DISPATCH_CONTRACT_INACTIVE_CUSTODY: active custody is required before dispatch"
+                    .to_string(),
+            ));
+        }
+        if self.max_attempts == Some(0) {
+            return Err(DecapodError::ValidationError(
+                "DISPATCH_CONTRACT_INVALID_MAX_ATTEMPTS: max_attempts must be >= 1 when specified"
+                    .to_string(),
+            ));
+        }
+        Ok(())
+    }
+}
+
+/// Durable stop witness preserving stop provenance, attempt count, outstanding
+/// obligations, authorized checkpoint ref, and failure witness refs for fresh-agent
+/// continuation. Invariant: `is_completion` is ALWAYS `false`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StopWitness {
+    pub stop_kind: StopEnforcementKind,
+    pub reason: String,
+    pub attempt_count: u32,
+    #[serde(default)]
+    pub outstanding_obligation_ids: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub authorized_checkpoint_ref: Option<String>,
+    #[serde(default)]
+    pub failure_witness_refs: Vec<String>,
+    /// Invariant: stop/cancel/reclaim is strictly separate from completion (`false`).
+    pub is_completion: bool,
+    pub recorded_at_unix_ms: u64,
 }
 
 /// Durable job record preserving identity, custody, revision, and privilege state.
@@ -197,12 +294,26 @@ pub struct GovernedJobRecord {
     pub state: GovernedJobState,
     /// Number of times execution was actually launched (must remain 1 across reconnects).
     pub execution_count: u32,
+    /// Number of governed execution attempts recorded for this job.
+    #[serde(default = "default_one")]
+    pub attempt_count: u32,
+    /// Optional bounded attempt ceiling for this job (no universal hardcoded limit).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_attempts: Option<u32>,
     pub privileges_revoked: bool,
     pub late_result_received: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub completion_basis: Option<CompletionBasis>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stop_witness: Option<StopWitness>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub proof_digest: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub termination_reason: Option<String>,
+}
+
+fn default_one() -> u32 {
+    1
 }
 
 /// Outcome returned when a caller waits for or resumes a governed job.
@@ -228,6 +339,11 @@ pub enum WaitOutcome {
         job_id: String,
         privileges_revoked: bool,
         reason: String,
+    },
+    Stopped {
+        job_id: String,
+        privileges_revoked: bool,
+        stop_witness: StopWitness,
     },
     CustodyExpired {
         job_id: String,
@@ -318,8 +434,12 @@ impl<C: Clock> GovernedJobCoordinator<C> {
             lease_expires_at_unix_ms,
             state: GovernedJobState::Running,
             execution_count: 1,
+            attempt_count: 1,
+            max_attempts: None,
             privileges_revoked: false,
             late_result_received: false,
+            completion_basis: None,
+            stop_witness: None,
             proof_digest: None,
             termination_reason: None,
         };
@@ -334,6 +454,135 @@ impl<C: Clock> GovernedJobCoordinator<C> {
         );
         self.jobs.insert(record.job_id.clone(), record.clone());
         (record, plan)
+    }
+
+    /// Fail-closed dispatch/resume validating accepted outcome, protected scope,
+    /// proof obligations, active custody, and optional `max_attempts` ceiling
+    /// before creating or resuming any governed job.
+    #[allow(clippy::too_many_arguments)]
+    pub fn submit_or_resume_checked(
+        &mut self,
+        job_id: &str,
+        task_id: &str,
+        actor_id: &str,
+        candidate_sha: &str,
+        lease_expires_at_unix_ms: u64,
+        pref: &CallerWaitPreference,
+        contract: &DispatchContractRequirements,
+    ) -> Result<(GovernedJobRecord, EffectiveWaitPlan), DecapodError> {
+        contract.validate()?;
+        let now = self.clock.now_unix_ms();
+        let target_id = pref.resume_job_id.as_deref().unwrap_or(job_id);
+        let is_new = !self.jobs.contains_key(target_id);
+        if is_new && lease_expires_at_unix_ms <= now {
+            return Err(DecapodError::ValidationError(
+                "DISPATCH_CONTRACT_INACTIVE_CUSTODY: custody lease is already expired at dispatch"
+                    .to_string(),
+            ));
+        }
+
+        let (mut record, plan) = self.submit_or_resume(
+            job_id,
+            task_id,
+            actor_id,
+            candidate_sha,
+            lease_expires_at_unix_ms,
+            pref,
+        );
+        if is_new && let Some(stored) = self.jobs.get_mut(&record.job_id) {
+            stored.max_attempts = contract.max_attempts;
+            record.max_attempts = contract.max_attempts;
+        }
+        Ok((record, plan))
+    }
+
+    /// Record a bounded execution attempt on a running job. If `max_attempts`
+    /// is exceeded, transitions fail-closed to `GovernedJobState::Stopped` with
+    /// a durable `StopWitness` (`is_completion = false`) and revokes privileges.
+    pub fn record_attempt(
+        &mut self,
+        job_id: &str,
+        stop_kind_if_exceeded: StopEnforcementKind,
+        outstanding_obligation_ids: Vec<String>,
+        authorized_checkpoint_ref: Option<String>,
+        failure_witness_refs: Vec<String>,
+    ) -> Result<GovernedJobRecord, DecapodError> {
+        let now = self.clock.now_unix_ms();
+        let record = self
+            .jobs
+            .get_mut(job_id)
+            .ok_or_else(|| DecapodError::ValidationError(format!("UNKNOWN_JOB_ID: {job_id}")))?;
+        reconcile_job_liveness(record, now, &self.current_repo_head_sha);
+
+        if record.state != GovernedJobState::Running {
+            record.privileges_revoked = true;
+            return Ok(record.clone());
+        }
+
+        let next_attempt = record.attempt_count.saturating_add(1);
+        if let Some(limit) = record.max_attempts
+            && next_attempt > limit
+        {
+            let reason = format!("max_attempts_exceeded:{limit}");
+            record.state = GovernedJobState::Stopped;
+            record.privileges_revoked = true;
+            record.completion_basis = Some(CompletionBasis::ForcedStop);
+            record.termination_reason = Some(reason.clone());
+            record.stop_witness = Some(StopWitness {
+                stop_kind: stop_kind_if_exceeded,
+                reason,
+                attempt_count: record.attempt_count,
+                outstanding_obligation_ids,
+                authorized_checkpoint_ref,
+                failure_witness_refs,
+                is_completion: false,
+                recorded_at_unix_ms: now,
+            });
+            return Ok(record.clone());
+        }
+
+        record.attempt_count = next_attempt;
+        Ok(record.clone())
+    }
+
+    /// Record an explicit stop/reclaim boundary (`HostEnforced`, `Cooperative`,
+    /// or `Unknown`) separate from completion, revoking publication privileges
+    /// and preserving outstanding obligations, checkpoint ref, and failure
+    /// witnesses for fresh-agent continuation.
+    pub fn record_stop(
+        &mut self,
+        job_id: &str,
+        stop_kind: StopEnforcementKind,
+        reason: &str,
+        outstanding_obligation_ids: Vec<String>,
+        authorized_checkpoint_ref: Option<String>,
+        failure_witness_refs: Vec<String>,
+    ) -> Result<GovernedJobRecord, DecapodError> {
+        let now = self.clock.now_unix_ms();
+        let record = self
+            .jobs
+            .get_mut(job_id)
+            .ok_or_else(|| DecapodError::ValidationError(format!("UNKNOWN_JOB_ID: {job_id}")))?;
+        reconcile_job_liveness(record, now, &self.current_repo_head_sha);
+
+        let witness = StopWitness {
+            stop_kind,
+            reason: reason.to_string(),
+            attempt_count: record.attempt_count,
+            outstanding_obligation_ids,
+            authorized_checkpoint_ref,
+            failure_witness_refs,
+            is_completion: false,
+            recorded_at_unix_ms: now,
+        };
+        record.privileges_revoked = true;
+        record.completion_basis = Some(CompletionBasis::ForcedStop);
+        record.termination_reason = Some(reason.to_string());
+        record.stop_witness = Some(witness);
+        if record.state == GovernedJobState::Running {
+            record.state = GovernedJobState::Stopped;
+        }
+        Ok(record.clone())
     }
 
     /// Observe job state at the end of the caller's bounded wait window (or on
@@ -373,6 +622,23 @@ impl<C: Clock> GovernedJobCoordinator<C> {
                     .termination_reason
                     .clone()
                     .unwrap_or_else(|| "caller_cancelled".to_string()),
+            },
+            GovernedJobState::Stopped => WaitOutcome::Stopped {
+                job_id: record.job_id.clone(),
+                privileges_revoked: record.privileges_revoked,
+                stop_witness: record.stop_witness.clone().unwrap_or_else(|| StopWitness {
+                    stop_kind: StopEnforcementKind::Unknown,
+                    reason: record
+                        .termination_reason
+                        .clone()
+                        .unwrap_or_else(|| "stopped".to_string()),
+                    attempt_count: record.attempt_count,
+                    outstanding_obligation_ids: Vec::new(),
+                    authorized_checkpoint_ref: None,
+                    failure_witness_refs: Vec::new(),
+                    is_completion: false,
+                    recorded_at_unix_ms: now,
+                }),
             },
             GovernedJobState::CustodyExpired => WaitOutcome::CustodyExpired {
                 job_id: record.job_id.clone(),
@@ -438,9 +704,10 @@ impl<C: Clock> GovernedJobCoordinator<C> {
 
         if record.state == GovernedJobState::Running {
             record.state = GovernedJobState::Completed;
+            record.completion_basis = Some(CompletionBasis::VoluntaryBeforeDeadline);
             record.proof_digest = Some(proof_digest.to_string());
         } else {
-            // Late result arriving after cancellation/expiry/supersession cannot
+            // Late result arriving after stop/cancellation/expiry/supersession cannot
             // resurrect the job or restore revoked privileges.
             record.late_result_received = true;
             record.privileges_revoked = true;
@@ -474,6 +741,17 @@ impl<C: Clock> GovernedJobCoordinator<C> {
                 job_id: record.job_id.clone(),
                 allowed: false,
                 reason_code: "STALE_REVISION_SUPERSEDED".to_string(),
+                privileges_revoked: true,
+            });
+        }
+        if record.stop_witness.is_some()
+            || record.completion_basis == Some(CompletionBasis::ForcedStop)
+        {
+            record.privileges_revoked = true;
+            return Ok(PublishVerdict {
+                job_id: record.job_id.clone(),
+                allowed: false,
+                reason_code: "FORCED_STOP_IS_NOT_COMPLETION".to_string(),
                 privileges_revoked: true,
             });
         }

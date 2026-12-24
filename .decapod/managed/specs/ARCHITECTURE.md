@@ -1,3 +1,17 @@
+## Bounded Unattended Execution, Fleet Continuity & Isolated Candidate/Review Qualification (#2589, #2585)
+
+- **Fail-closed dispatch, attempt limits & stop/completion separation (`src/decapod/core/governed_wait.rs`, `#2589`)**:
+  - Extends `GovernedJobCoordinator` and `GovernedJobRecord` with `StopEnforcementKind::{HostEnforced, Cooperative, Unknown}`, `CompletionBasis::{VoluntaryBeforeDeadline, ForcedStop}`, `DispatchContractRequirements` (`submit_or_resume_checked`), `StopWitness` (`is_completion = false`, carrying `stop_kind`, `attempt_count`, `outstanding_obligation_ids`, `authorized_checkpoint_ref`, and `failure_witness_refs`), `record_attempt`, and `record_stop`.
+  - Rejects unresolved accepted outcomes, protected scopes, proof obligations, inactive/expired custody, or zero attempt ceilings fail-closed at dispatch rather than inventing intent or verification, and keeps `attempt_publish` strictly fail-closed after stop, reclaim, revocation, or late worker delivery without introducing any scheduler or daemon.
+- **Attempt limits & typed host resource-limit receipts (`src/decapod/core/runtime_budget.rs`, `#2589`)**:
+  - Extends `ResourceLimitSnapshot` with optional `max_attempts`, adds `HostResourceLimitReceipt` (`enforcement_kind`, `source`, `limit_kind`, `observed_value`, `limit_value`, `is_completion: false`), and integrates attempt/host-limit enforcement into `enforce_budget_limit` / `enforce_budget_limit_with_receipt` without provider billing engines or agent-controlled budget expansion.
+- **Non-edit evidence progress & alternative stagnation dispositions (`src/decapod/core/obligation_ledger.rs`, `#2589`)**:
+  - Extends `StagnationObservation` with backward-compatible `#[serde(default)]` fields (`attempt_id`, `alternative_proposed_ref`, `meaningful_non_edit_evidence_refs`, `tool_call_count_without_state_delta`) and updates `StagnationTracker::observe`: advancing non-edit investigation evidence prevents false stagnation under elapsed wall time without code edits; repeated tool calls or rotated attempt IDs without governed state delta never reset stagnation; no progress after a scoped alternative emits durable `StagnationDisposition::BlockedNoProgressAfterAlternative` preserving prior accepted effects and failure witnesses across compaction.
+- **Pure opt-in candidate alternatives & narrative-free advisory review (`src/decapod/core/peer_collaboration.rs`, `#2585`)**:
+  - Adds opt-in evaluators (`evaluate_authorized_candidate_attempts` over `CandidateEvaluationContract`/`CandidateAttemptSpec` -> `CandidateEvaluationOutcome`, and `evaluate_narrative_free_advisory_review` over `NarrativeFreeAdvisoryReviewInput` -> `AdvisoryReviewVerdict`) with zero default lifecycle change, zero mandatory reviewer/council seat, and `can_publish = false`. Reuses `compositional_authority::ReviewerEvidenceClaim` independence semantics, enforces disjoint custody/worktree/effect domains and transcript-free rejection evidence, and checks weakened tests, missing behaviors, and composed failures rather than votes or diff size.
+- **Explicit 6-way unattended workstream status projection (`src/decapod/core/observability_projections/supervisory.rs`, `#2589`)**:
+  - Adds pure read-only, poll-idempotent `project_unattended_task_status` and `project_unattended_fleet_status` mapping task/custody/proof/signal snapshots into `UnattendedWorkStatus::{Ongoing, BlockedOnExternalPrerequisite, WaitingForAuthority, IdleOrUnknown, AgentReportedDone, IndependentlyQualifiedCompletion}`.
+
 ## Verification Mutation Campaign, Holdout Replay, Cryptographic Conformance & Editorial/Brand Architecture (#2703, #2704)
 
 - **Authoritative Rust conformance suites (`tests/crypto_reference_vectors_2703.rs`, `tests/verification_contracts_2703.rs`)**:
@@ -3047,8 +3061,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3dbccfd69578c576aefbd41535cc28eca9d57872c7e761ee37843339e7956138`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (386 files)
+- Repository signal fingerprint: `c3385fb61b1e5b0e155bf507bd142f03ba77b5b6f4ea9feaffd60af48d847b12`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (388 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

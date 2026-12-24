@@ -1,3 +1,19 @@
+## Bounded Unattended Execution, Candidate Alternatives & Narrative-Free Review Contracts (#2589, #2585)
+
+- **Governed wait & stop contracts (`src/decapod/core/governed_wait.rs`, `#2589`)**:
+  - Exports `StopEnforcementKind::{HostEnforced, Cooperative, Unknown}`, `CompletionBasis::{VoluntaryBeforeDeadline, ForcedStop}`, `DispatchContractRequirements`, `StopWitness`, `GovernedJobState::Stopped`, `WaitOutcome::Stopped`, and `GovernedJobCoordinator::{submit_or_resume_checked, record_attempt, record_stop}`.
+  - Fail-closed diagnostics: `DISPATCH_CONTRACT_UNRESOLVED_OUTCOME`, `DISPATCH_CONTRACT_UNRESOLVED_SCOPE`, `DISPATCH_CONTRACT_UNRESOLVED_OBLIGATIONS`, `DISPATCH_CONTRACT_INACTIVE_CUSTODY`, `DISPATCH_CONTRACT_INVALID_MAX_ATTEMPTS`, and `FORCED_STOP_IS_NOT_COMPLETION`.
+- **Runtime budget attempt ceiling & host resource receipt (`src/decapod/core/runtime_budget.rs`, `#2589`)**:
+  - Extends `ResourceLimitSnapshot` with `#[serde(default, skip_serializing_if = "Option::is_none")] pub max_attempts: Option<u32>`, adds `HostResourceLimitReceipt` (`is_completion: false`), extends `RuntimeBudgetSnapshot` with `with_attempts_observed` / `with_host_limit_receipt`, and extends `BudgetEnforcementVerdict` (`is_completion: false`, `host_limit_receipt`) alongside `enforce_budget_limit` / `enforce_budget_limit_with_receipt` (`HOST_RESOURCE_LIMIT_EXCEEDED`, `ATTEMPT_BUDGET_EXHAUSTED`).
+- **Stagnation non-edit evidence & alternative-blocked contract (`src/decapod/core/obligation_ledger.rs`, `#2589`)**:
+  - Extends `StagnationObservation` with `#[serde(default)]` fields `attempt_id`, `alternative_proposed_ref`, `meaningful_non_edit_evidence_refs`, and `tool_call_count_without_state_delta`, and adds `StagnationDisposition::BlockedNoProgressAfterAlternative` preserving `preserved_satisfied_obligations` and `failure_witness_refs`.
+- **Opt-in candidate alternatives & narrative-free review schemas (`src/decapod/core/peer_collaboration.rs`, `#2585`)**:
+  - Schemas `decapod.candidate-alternatives.v1` and `decapod.narrative-free-review.v1`.
+  - Exports `CandidateEvaluationContract`, `CandidateIndependentCheck`, `CandidateAttemptSpec`, `CandidateEvaluationOutcome::{AdmittedForContract, RejectedGreenButWrong, RejectedStaleOrChangedChecks, RejectedWeakenedTests, RejectedCustodyOrEffectViolation, BaselineUnchanged, Inconclusive}`, `CandidateAttemptEvaluation`, `CandidateAttemptsEvaluationReport`, `evaluate_authorized_candidate_attempts`, `NarrativeFreeAdvisoryReviewInput`, `AdvisoryReviewDisposition`, `AdvisoryReviewVerdict`, and `evaluate_narrative_free_advisory_review`.
+  - Fail-closed codes: `CANDIDATE_ATTEMPTS_NOT_ADMITTED`, `CANDIDATE_CONTRACT_INVALID`, `SIBLING_CUSTODY_CLAIM_FORBIDDEN`, `DISJOINT_CUSTODY_REQUIRED`, `DISJOINT_WORKTREE_REQUIRED`, `DISJOINT_EFFECT_DOMAIN_REQUIRED`, `REVIEWER_NOT_INDEPENDENT`, `REVIEWER_CANDIDATE_MISMATCH`, and `AUTHOR_NARRATIVE_OR_TRANSCRIPT_FORBIDDEN`.
+- **6-way unattended status projection contract (`src/decapod/core/observability_projections/supervisory.rs`, re-exported from `observability_projections.rs`, `#2589`)**:
+  - Schema `decapod.unattended-status.v1`. Exports `UnattendedWorkStatus`, `UnattendedTaskStatusInput`, `UnattendedTaskStatusProjection`, `project_unattended_task_status`, and `project_unattended_fleet_status` with `read_only = true`, `authoritative = false`, `mutated_state = false`, `duplicate_work_created = false`, and poll-count-invariant `projection_digest`.
+
 ## Verification Qualification Schemas, Conformance Receipts & Editorial/Brand Contracts (#2703, #2704)
 
 - **Frozen contract inventory (`tests/verification_qualification_2703/contracts.v1.json`, schema `decapod.verification-qualification-contracts.v1`)**:
@@ -3803,8 +3819,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3dbccfd69578c576aefbd41535cc28eca9d57872c7e761ee37843339e7956138`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (386 files)
+- Repository signal fingerprint: `c3385fb61b1e5b0e155bf507bd142f03ba77b5b6f4ea9feaffd60af48d847b12`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (388 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

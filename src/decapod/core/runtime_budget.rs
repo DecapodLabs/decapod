@@ -15,6 +15,7 @@
 //! - Agent-provided readings can NEVER expand an enforced limit or authorize
 //!   publication.
 
+use crate::core::governed_wait::StopEnforcementKind;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
@@ -70,6 +71,47 @@ pub struct ResourceLimitSnapshot {
     pub file_touch_budget: Option<usize>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_cost_micros_usd: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_attempts: Option<u32>,
+}
+
+/// Typed host-reported resource-limit receipt (`DecapodLabs/decapod#2589`).
+///
+/// Carries enforcement provenance and limit measurements without implementing
+/// provider billing or agent-controlled budget expansion. Invariant:
+/// `is_completion` is ALWAYS `false`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HostResourceLimitReceipt {
+    pub enforcement_kind: StopEnforcementKind,
+    pub source: String,
+    pub limit_kind: String,
+    pub observed_value: u64,
+    pub limit_value: u64,
+    /// Invariant: hitting a host resource limit is never completion (`false`).
+    pub is_completion: bool,
+}
+
+impl HostResourceLimitReceipt {
+    pub fn new(
+        enforcement_kind: StopEnforcementKind,
+        source: impl Into<String>,
+        limit_kind: impl Into<String>,
+        observed_value: u64,
+        limit_value: u64,
+    ) -> Self {
+        Self {
+            enforcement_kind,
+            source: source.into(),
+            limit_kind: limit_kind.into(),
+            observed_value,
+            limit_value,
+            is_completion: false,
+        }
+    }
+
+    pub fn is_exceeded(&self) -> bool {
+        self.observed_value >= self.limit_value
+    }
 }
 
 /// Compact runtime budget envelope piggybacked on existing structured responses.
@@ -88,6 +130,37 @@ pub struct RuntimeBudgetSnapshot {
     pub clock_skew_detected: bool,
     pub exhausted: bool,
     pub deduplicated_retries: u32,
+    #[serde(default)]
+    pub attempts_observed: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub host_limit_receipt: Option<HostResourceLimitReceipt>,
+}
+
+impl RuntimeBudgetSnapshot {
+    /// Attach observed attempt count, marking the snapshot exhausted when
+    /// `resource_limits.max_attempts` is reached or exceeded.
+    pub fn with_attempts_observed(mut self, attempts: u32) -> Self {
+        self.attempts_observed = attempts;
+        if self
+            .resource_limits
+            .max_attempts
+            .is_some_and(|max| attempts >= max)
+        {
+            self.exhausted = true;
+        }
+        self
+    }
+
+    /// Attach a typed host resource-limit receipt (forcing `is_completion = false`)
+    /// and marking the snapshot exhausted when the host limit is reached or exceeded.
+    pub fn with_host_limit_receipt(mut self, mut receipt: HostResourceLimitReceipt) -> Self {
+        receipt.is_completion = false;
+        if receipt.is_exceeded() {
+            self.exhausted = true;
+        }
+        self.host_limit_receipt = Some(receipt);
+        self
+    }
 }
 
 /// Reliably supplied host/provider token & cost counters (all fields optional).
@@ -267,6 +340,8 @@ pub fn build_runtime_budget_snapshot(input: &KernelClockInputs) -> RuntimeBudget
         clock_skew_detected,
         exhausted,
         deduplicated_retries: input.deduplicated_retries,
+        attempts_observed: 0,
+        host_limit_receipt: None,
     }
 }
 
@@ -279,31 +354,82 @@ pub struct BudgetEnforcementVerdict {
     pub publication_authorized: bool,
     pub agent_override_rejected: bool,
     pub reason_code: String,
+    /// Invariant: budget enforcement verdicts are NEVER completion (`false`).
+    pub is_completion: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub host_limit_receipt: Option<HostResourceLimitReceipt>,
 }
 
 pub fn enforce_budget_limit(
     kernel_snapshot: &RuntimeBudgetSnapshot,
     agent_claimed_snapshot: Option<&RuntimeBudgetSnapshot>,
 ) -> BudgetEnforcementVerdict {
+    enforce_budget_limit_with_receipt(
+        kernel_snapshot,
+        agent_claimed_snapshot,
+        kernel_snapshot.host_limit_receipt.as_ref(),
+    )
+}
+
+pub fn enforce_budget_limit_with_receipt(
+    kernel_snapshot: &RuntimeBudgetSnapshot,
+    agent_claimed_snapshot: Option<&RuntimeBudgetSnapshot>,
+    receipt: Option<&HostResourceLimitReceipt>,
+) -> BudgetEnforcementVerdict {
+    let effective_receipt = receipt
+        .or(kernel_snapshot.host_limit_receipt.as_ref())
+        .map(|r| {
+            let mut sanitized = r.clone();
+            sanitized.is_completion = false;
+            sanitized
+        });
+
+    let receipt_exceeded = effective_receipt
+        .as_ref()
+        .is_some_and(HostResourceLimitReceipt::is_exceeded);
+    let attempts_exhausted = kernel_snapshot
+        .resource_limits
+        .max_attempts
+        .is_some_and(|max| kernel_snapshot.attempts_observed >= max);
+    let effective_exhausted = kernel_snapshot.exhausted || receipt_exceeded || attempts_exhausted;
+
     let agent_tried_expansion = agent_claimed_snapshot.is_some_and(|claimed| {
         claimed.effective_remaining_deadline_ms.value
             > kernel_snapshot.effective_remaining_deadline_ms.value
             || claimed.lease_margin_ms.value > kernel_snapshot.lease_margin_ms.value
-            || (!claimed.exhausted && kernel_snapshot.exhausted)
+            || claimed.resource_limits.max_wall_time_ms
+                > kernel_snapshot.resource_limits.max_wall_time_ms
+            || match (
+                claimed.resource_limits.max_attempts,
+                kernel_snapshot.resource_limits.max_attempts,
+            ) {
+                (Some(c), Some(k)) => c > k,
+                (None, Some(_)) => true,
+                _ => false,
+            }
+            || claimed.attempts_observed < kernel_snapshot.attempts_observed
+            || (!claimed.exhausted && effective_exhausted)
+            || (claimed.host_limit_receipt.is_none() && effective_receipt.is_some())
     });
 
-    if kernel_snapshot.exhausted {
+    if effective_exhausted {
         return BudgetEnforcementVerdict {
             allowed_to_continue: false,
             publication_authorized: false,
             agent_override_rejected: agent_tried_expansion,
-            reason_code: if kernel_snapshot.lease_margin_ms.value == 0 {
+            reason_code: if receipt_exceeded {
+                "HOST_RESOURCE_LIMIT_EXCEEDED".to_string()
+            } else if attempts_exhausted {
+                "ATTEMPT_BUDGET_EXHAUSTED".to_string()
+            } else if kernel_snapshot.lease_margin_ms.value == 0 {
                 "LEASE_BUDGET_EXHAUSTED".to_string()
             } else if kernel_snapshot.effective_remaining_deadline_ms.value == 0 {
                 "DEADLINE_BUDGET_EXHAUSTED".to_string()
             } else {
                 "COST_BUDGET_EXHAUSTED".to_string()
             },
+            is_completion: false,
+            host_limit_receipt: effective_receipt,
         };
     }
 
@@ -313,6 +439,8 @@ pub fn enforce_budget_limit(
         publication_authorized: false,
         agent_override_rejected: agent_tried_expansion,
         reason_code: "WITHIN_BUDGET_PROOF_STILL_REQUIRED".to_string(),
+        is_completion: false,
+        host_limit_receipt: effective_receipt,
     }
 }
 
@@ -335,6 +463,7 @@ mod tests {
                 max_memory_bytes: None,
                 file_touch_budget: Some(10),
                 max_cost_micros_usd: None,
+                max_attempts: None,
             },
             host_usage: None,
             deduplicated_retries: 0,
@@ -364,6 +493,7 @@ mod tests {
                 max_memory_bytes: None,
                 file_touch_budget: None,
                 max_cost_micros_usd: None,
+                max_attempts: None,
             },
             host_usage: None,
             deduplicated_retries: 0,

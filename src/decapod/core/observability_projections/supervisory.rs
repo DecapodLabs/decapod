@@ -2857,6 +2857,211 @@ pub fn render_supervisory_human(proj: &SupervisoryReentryProjection) -> String {
     out
 }
 
+// ============================================================================
+// Explicit 6-Way Unattended Workstream Status Projection (#2589)
+// ============================================================================
+
+pub const UNATTENDED_STATUS_SCHEMA_VERSION: &str = "decapod.unattended-status.v1";
+
+/// Explicit 6-way unattended workstream status taxonomy (`DecapodLabs/decapod#2589`).
+///
+/// Strictly separates active work, external prerequisites requiring authorized
+/// out-of-band human/environment action, missing authority, ambiguous/idle
+/// heartbeats, unverified agent self-reports, and independently qualified
+/// completion.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum UnattendedWorkStatus {
+    Ongoing,
+    BlockedOnExternalPrerequisite,
+    WaitingForAuthority,
+    IdleOrUnknown,
+    AgentReportedDone,
+    IndependentlyQualifiedCompletion,
+}
+
+/// Pure read-only snapshot input for projecting one task's unattended status.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct UnattendedTaskStatusInput {
+    pub task_id: String,
+    pub accepted_intent_ref: String,
+    pub current_head_sha: String,
+    pub custody_active: bool,
+    pub custody_lease_generation: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub custody_owner_actor: Option<String>,
+    /// True when only a process/heartbeat signal is visible with no governed state delta.
+    #[serde(default)]
+    pub heartbeat_only_no_governed_delta: bool,
+    #[serde(default)]
+    pub agent_reported_done: bool,
+    #[serde(default)]
+    pub independent_proof_passed: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub independent_proof_head_sha: Option<String>,
+    #[serde(default)]
+    pub independent_proof_invalidated: bool,
+    #[serde(default)]
+    pub external_prerequisite_pending: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub external_prerequisite_ref: Option<String>,
+    #[serde(default)]
+    pub external_signal_verified: bool,
+    #[serde(default)]
+    pub external_signal_stale_or_wrong: bool,
+    #[serde(default)]
+    pub waiting_for_authority: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub required_authority_ref: Option<String>,
+    /// Count of repeated read-only status polls; deliberately excluded from the
+    /// canonical projection digest so polling is strictly idempotent.
+    #[serde(default)]
+    pub prior_status_poll_count: u32,
+}
+
+/// Deterministic, idempotent, read-only 6-way unattended status projection.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct UnattendedTaskStatusProjection {
+    pub schema_version: String,
+    pub task_id: String,
+    pub accepted_intent_ref: String,
+    pub current_head_sha: String,
+    pub status: UnattendedWorkStatus,
+    pub read_only: bool,
+    pub authoritative: bool,
+    pub mutated_state: bool,
+    pub duplicate_work_created: bool,
+    pub can_resume_lawfully: bool,
+    pub completion_qualified: bool,
+    pub reason_codes: Vec<String>,
+    pub projection_digest: String,
+}
+
+/// Pure, read-only, idempotent projection from task/custody/proof/signal state
+/// into the explicit 6-way unattended status taxonomy (`DecapodLabs/decapod#2589`).
+pub fn project_unattended_task_status(
+    input: &UnattendedTaskStatusInput,
+) -> UnattendedTaskStatusProjection {
+    let mut reason_codes = Vec::new();
+    let has_intent = !input.accepted_intent_ref.trim().is_empty();
+    let has_owner = input
+        .custody_owner_actor
+        .as_deref()
+        .is_some_and(|s| !s.trim().is_empty());
+    let live_custody = input.custody_active && input.custody_lease_generation > 0 && has_owner;
+
+    let head_non_empty = !input.current_head_sha.trim().is_empty();
+    let proof_matches_head = head_non_empty
+        && input.independent_proof_head_sha.as_deref() == Some(input.current_head_sha.as_str());
+    let independent_proof_valid = input.independent_proof_passed
+        && !input.independent_proof_invalidated
+        && proof_matches_head;
+
+    let external_prereq_unresolved = input.external_prerequisite_pending
+        && (!input.external_signal_verified || input.external_signal_stale_or_wrong);
+
+    let status = if independent_proof_valid
+        && !external_prereq_unresolved
+        && !input.waiting_for_authority
+        && has_intent
+    {
+        reason_codes.push("INDEPENDENT_PROOF_QUALIFIED_ON_EXACT_HEAD".to_string());
+        UnattendedWorkStatus::IndependentlyQualifiedCompletion
+    } else if external_prereq_unresolved {
+        reason_codes.push("EXTERNAL_PREREQUISITE_PENDING".to_string());
+        if input.external_signal_stale_or_wrong {
+            reason_codes.push("EXTERNAL_SIGNAL_STALE_OR_WRONG".to_string());
+        }
+        if input.agent_reported_done {
+            reason_codes.push("AGENT_REPORTED_DONE_WITHOUT_QUALIFICATION".to_string());
+        }
+        UnattendedWorkStatus::BlockedOnExternalPrerequisite
+    } else if input.waiting_for_authority {
+        reason_codes.push("AUTHORITY_PREREQUISITE_REQUIRED".to_string());
+        if input.agent_reported_done {
+            reason_codes.push("AGENT_REPORTED_DONE_WITHOUT_AUTHORITY".to_string());
+        }
+        UnattendedWorkStatus::WaitingForAuthority
+    } else if input.agent_reported_done {
+        reason_codes.push("AGENT_SELF_REPORT_NOT_PROOF".to_string());
+        if input.independent_proof_invalidated {
+            reason_codes.push("PROOF_INVALIDATED".to_string());
+        } else if input.independent_proof_passed && !proof_matches_head {
+            reason_codes.push("PROOF_STALE_HEAD".to_string());
+        } else if !input.independent_proof_passed {
+            reason_codes.push("INDEPENDENT_PROOF_MISSING_OR_FAILED".to_string());
+        }
+        UnattendedWorkStatus::AgentReportedDone
+    } else if !live_custody || input.heartbeat_only_no_governed_delta || !has_intent {
+        if !live_custody {
+            reason_codes.push("NO_LIVE_CUSTODY".to_string());
+        }
+        if input.heartbeat_only_no_governed_delta {
+            reason_codes.push("HEARTBEAT_ONLY_UNCERTAIN_PROGRESS".to_string());
+        }
+        if !has_intent {
+            reason_codes.push("ACCEPTED_INTENT_UNRESOLVED".to_string());
+        }
+        UnattendedWorkStatus::IdleOrUnknown
+    } else {
+        if input.external_prerequisite_pending && input.external_signal_verified {
+            reason_codes.push("EXTERNAL_PREREQUISITE_SATISFIED_RESUMABLE".to_string());
+        }
+        if input.independent_proof_invalidated {
+            reason_codes.push("PROOF_INVALIDATED_REQUALIFICATION_REQUIRED".to_string());
+        }
+        reason_codes.push("ACTIVE_CUSTODY_GOVERNED_WORK_ONGOING".to_string());
+        UnattendedWorkStatus::Ongoing
+    };
+
+    let completion_qualified = status == UnattendedWorkStatus::IndependentlyQualifiedCompletion;
+    let can_resume_lawfully = has_intent
+        && live_custody
+        && !external_prereq_unresolved
+        && !input.waiting_for_authority
+        && !completion_qualified;
+
+    // Deliberately excludes `prior_status_poll_count` so repeated polls yield an
+    // identical digest with zero state mutation or duplicate work.
+    let canonical = serde_json::json!({
+        "schema_version": UNATTENDED_STATUS_SCHEMA_VERSION,
+        "task_id": input.task_id,
+        "accepted_intent_ref": input.accepted_intent_ref,
+        "current_head_sha": input.current_head_sha,
+        "status": status,
+        "can_resume_lawfully": can_resume_lawfully,
+        "completion_qualified": completion_qualified,
+        "reason_codes": reason_codes,
+    });
+    let projection_digest = format!("sha256:{}", sha256_hex(canonical.to_string().as_bytes()));
+
+    UnattendedTaskStatusProjection {
+        schema_version: UNATTENDED_STATUS_SCHEMA_VERSION.to_string(),
+        task_id: input.task_id.clone(),
+        accepted_intent_ref: input.accepted_intent_ref.clone(),
+        current_head_sha: input.current_head_sha.clone(),
+        status,
+        read_only: true,
+        authoritative: false,
+        mutated_state: false,
+        duplicate_work_created: false,
+        can_resume_lawfully,
+        completion_qualified,
+        reason_codes,
+        projection_digest,
+    }
+}
+
+/// Deterministic batch projection over concurrent unattended tasks, sorted by `task_id`.
+pub fn project_unattended_fleet_status(
+    inputs: &[UnattendedTaskStatusInput],
+) -> Vec<UnattendedTaskStatusProjection> {
+    let mut projections: Vec<UnattendedTaskStatusProjection> =
+        inputs.iter().map(project_unattended_task_status).collect();
+    projections.sort_by(|a, b| a.task_id.cmp(&b.task_id));
+    projections
+}
+
 #[cfg(test)]
 mod autonomous_progress_2054_tests {
     use super::*;

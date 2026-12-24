@@ -25,6 +25,7 @@
 //!   `blocked` dispositions remain unresolved and survive cold session replacement.
 
 use crate::core::broker::DbBroker;
+use crate::core::compositional_authority::ReviewerEvidenceClaim;
 use crate::core::effective_grant::{
     DELEGATION_REVOKE_EVENT_TYPE, DelegationRevocationRecord, extract_delegation_revocations,
     parse_scope_spec,
@@ -1543,6 +1544,537 @@ pub fn recover_peer_collaboration_state(
             })
         },
     )
+}
+
+// ============================================================================
+// 5. Opt-In Isolated Alternative Candidate Attempts & Narrative-Free Review (#2585)
+// ============================================================================
+
+pub const CANDIDATE_ALTERNATIVES_SCHEMA_VERSION: &str = "decapod.candidate-alternatives.v1";
+pub const NARRATIVE_FREE_REVIEW_SCHEMA_VERSION: &str = "decapod.narrative-free-review.v1";
+
+const FORBIDDEN_NARRATIVE_MARKERS: &[&str] = &[
+    "<|im_start|>",
+    "<|im_end|>",
+    "BEGIN RAW TRANSCRIPT",
+    "--- CONVERSATION LOG ---",
+    "\"role\":\"assistant\"",
+    "\"role\": \"assistant\"",
+    "\"role\":\"user\"",
+    "\"role\": \"user\"",
+];
+
+fn contains_transcript_or_narrative_marker(text: &str) -> bool {
+    FORBIDDEN_NARRATIVE_MARKERS
+        .iter()
+        .any(|marker| text.contains(marker))
+}
+
+/// Task-level opt-in contract governing independent alternative candidate attempts.
+/// No default lifecycle change, no redundant work by default, and no new candidate
+/// selection authority.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CandidateEvaluationContract {
+    pub task_id: String,
+    /// Must be explicitly `true` to admit alternative attempts (opt-in only).
+    pub admits_candidate_attempts: bool,
+    pub accepted_outcome_ref: String,
+    pub accepted_constraints: BTreeSet<String>,
+    pub base_sha: String,
+    pub base_tree_sha: String,
+    pub policy_digest: String,
+    /// Required independent obligations that every admitted candidate must satisfy.
+    pub required_obligations: BTreeSet<String>,
+    /// Expected check definition digests (`check_id -> sha256`) to detect changed checks.
+    #[serde(default)]
+    pub expected_check_digests: BTreeMap<String, String>,
+    /// Minimum baseline assertions required so weakened/stripped tests fail closed.
+    pub min_baseline_assertions: usize,
+}
+
+/// Independent verification evidence attached to a candidate attempt.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CandidateIndependentCheck {
+    pub check_id: String,
+    pub check_definition_digest: String,
+    pub passed: bool,
+    pub commit_sha: String,
+    pub tree_sha: String,
+    pub evidence_ref: String,
+    pub executed_assertions: usize,
+    #[serde(default)]
+    pub satisfied_obligations: BTreeSet<String>,
+}
+
+/// One isolated candidate attempt competing under an explicitly authorized task contract.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CandidateAttemptSpec {
+    pub attempt_id: String,
+    pub task_id: String,
+    pub actor_id: String,
+    pub custody_id: String,
+    pub worktree_path: String,
+    pub effect_domain: String,
+    pub accepted_outcome_ref: String,
+    pub accepted_constraints: BTreeSet<String>,
+    pub base_sha: String,
+    pub policy_digest: String,
+    pub candidate_head_sha: String,
+    pub candidate_tree_sha: String,
+    /// True if this attempt unlawfully tried to claim or reuse sibling custody.
+    #[serde(default)]
+    pub claims_sibling_custody: bool,
+    /// Candidate's own local self-check status; NEVER authorizes publication alone.
+    pub self_checks_green: bool,
+    /// True when candidate weakened, skipped, or deleted baseline assertions/tests.
+    #[serde(default)]
+    pub weakened_or_removed_tests: bool,
+    /// True when independent evaluation could not conclude (unavailable/indeterminate).
+    #[serde(default)]
+    pub independent_evaluation_indeterminate: bool,
+    #[serde(default)]
+    pub independent_checks: Vec<CandidateIndependentCheck>,
+    /// Optional structured rejection/failure evidence digests (transcript-free).
+    #[serde(default)]
+    pub evidence_refs: Vec<String>,
+}
+
+/// Deterministic, non-collapsing evaluation outcome for an authorized candidate attempt.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CandidateEvaluationOutcome {
+    AdmittedForContract,
+    RejectedGreenButWrong,
+    RejectedStaleOrChangedChecks,
+    RejectedWeakenedTests,
+    RejectedCustodyOrEffectViolation,
+    BaselineUnchanged,
+    Inconclusive,
+}
+
+/// Per-candidate evaluation record preserving transcript-free rejection evidence.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CandidateAttemptEvaluation {
+    pub attempt_id: String,
+    pub actor_id: String,
+    pub custody_id: String,
+    pub outcome: CandidateEvaluationOutcome,
+    /// Invariant: ALWAYS `false`. Candidate evaluation never authorizes publication alone.
+    pub can_publish: bool,
+    pub self_check_sufficient_to_publish: bool,
+    pub raw_transcript_required: bool,
+    pub reasons: Vec<String>,
+    pub rejection_evidence_refs: Vec<String>,
+}
+
+/// Aggregate read-only evaluation report for authorized alternative candidate attempts.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CandidateAttemptsEvaluationReport {
+    pub schema_version: String,
+    pub task_id: String,
+    pub opt_in_only: bool,
+    /// Invariant: ALWAYS `false`. Evaluator creates no new candidate selection or publish authority.
+    pub creates_selection_authority: bool,
+    pub can_publish: bool,
+    pub raw_transcript_required: bool,
+    pub evaluations: Vec<CandidateAttemptEvaluation>,
+    pub admitted_attempt_ids: Vec<String>,
+    pub report_digest: String,
+}
+
+/// Pure opt-in evaluator comparing independent candidate attempts for one task
+/// under shared accepted outcome/constraints/base/policy with disjoint custody,
+/// worktree, and effect domains (`DecapodLabs/decapod#2585`).
+pub fn evaluate_authorized_candidate_attempts(
+    contract: &CandidateEvaluationContract,
+    attempts: &[CandidateAttemptSpec],
+) -> Result<CandidateAttemptsEvaluationReport, DecapodError> {
+    if !contract.admits_candidate_attempts {
+        return Err(DecapodError::ValidationError(
+            "CANDIDATE_ATTEMPTS_NOT_ADMITTED: task contract does not explicitly opt in to independent candidate attempts".into(),
+        ));
+    }
+    if contract.task_id.trim().is_empty()
+        || contract.accepted_outcome_ref.trim().is_empty()
+        || !is_valid_git_oid(&contract.base_sha)
+        || !is_valid_git_oid(&contract.base_tree_sha)
+        || contract.policy_digest.trim().is_empty()
+        || contract.required_obligations.is_empty()
+    {
+        return Err(DecapodError::ValidationError(
+            "CANDIDATE_CONTRACT_INVALID: task_id, accepted_outcome_ref, valid base_sha/base_tree_sha, policy_digest, and required_obligations are mandatory".into(),
+        ));
+    }
+
+    // Pre-scan custody, worktree, and effect domains to detect cross-attempt overlaps.
+    let mut custody_counts: BTreeMap<&str, usize> = BTreeMap::new();
+    let mut worktree_counts: BTreeMap<&str, usize> = BTreeMap::new();
+    let mut effect_counts: BTreeMap<&str, usize> = BTreeMap::new();
+    for att in attempts {
+        *custody_counts.entry(att.custody_id.trim()).or_insert(0) += 1;
+        *worktree_counts.entry(att.worktree_path.trim()).or_insert(0) += 1;
+        *effect_counts.entry(att.effect_domain.trim()).or_insert(0) += 1;
+    }
+
+    let mut evaluations = Vec::with_capacity(attempts.len());
+    let mut admitted_attempt_ids = Vec::new();
+
+    for att in attempts {
+        let mut reasons = Vec::new();
+        let mut rejection_evidence_refs: Vec<String> = att
+            .evidence_refs
+            .iter()
+            .filter(|r| !r.trim().is_empty() && !contains_transcript_or_narrative_marker(r))
+            .cloned()
+            .collect();
+
+        // 1. Disjoint custody, worktree, effect domain, and contract alignment checks.
+        let mut custody_or_contract_violation = false;
+        if att.claims_sibling_custody {
+            custody_or_contract_violation = true;
+            reasons.push("SIBLING_CUSTODY_CLAIM_FORBIDDEN".to_string());
+        }
+        if att.custody_id.trim().is_empty()
+            || custody_counts
+                .get(att.custody_id.trim())
+                .copied()
+                .unwrap_or(0)
+                > 1
+        {
+            custody_or_contract_violation = true;
+            reasons.push("DISJOINT_CUSTODY_REQUIRED".to_string());
+        }
+        if att.worktree_path.trim().is_empty()
+            || worktree_counts
+                .get(att.worktree_path.trim())
+                .copied()
+                .unwrap_or(0)
+                > 1
+        {
+            custody_or_contract_violation = true;
+            reasons.push("DISJOINT_WORKTREE_REQUIRED".to_string());
+        }
+        if att.effect_domain.trim().is_empty()
+            || effect_counts
+                .get(att.effect_domain.trim())
+                .copied()
+                .unwrap_or(0)
+                > 1
+        {
+            custody_or_contract_violation = true;
+            reasons.push("DISJOINT_EFFECT_DOMAIN_REQUIRED".to_string());
+        }
+        if att.task_id != contract.task_id
+            || att.accepted_outcome_ref != contract.accepted_outcome_ref
+            || att.accepted_constraints != contract.accepted_constraints
+            || att.base_sha != contract.base_sha
+            || att.policy_digest != contract.policy_digest
+            || !is_valid_git_oid(&att.candidate_head_sha)
+            || !is_valid_git_oid(&att.candidate_tree_sha)
+        {
+            custody_or_contract_violation = true;
+            reasons.push("SHARED_CONTRACT_BASE_OR_POLICY_MISMATCH".to_string());
+        }
+
+        let outcome = if custody_or_contract_violation {
+            CandidateEvaluationOutcome::RejectedCustodyOrEffectViolation
+        } else if att.candidate_head_sha == contract.base_sha
+            && att.candidate_tree_sha == contract.base_tree_sha
+        {
+            reasons.push("CANDIDATE_MATCHES_UNCHANGED_BASELINE".to_string());
+            CandidateEvaluationOutcome::BaselineUnchanged
+        } else {
+            // 2. Weakened-test checks.
+            let total_assertions: usize = att
+                .independent_checks
+                .iter()
+                .map(|c| c.executed_assertions)
+                .sum();
+            let missing_expected_check_id = contract
+                .expected_check_digests
+                .keys()
+                .any(|req_id| !att.independent_checks.iter().any(|c| &c.check_id == req_id));
+
+            if att.weakened_or_removed_tests
+                || (!att.independent_checks.is_empty()
+                    && total_assertions < contract.min_baseline_assertions)
+                || (!att.independent_checks.is_empty() && missing_expected_check_id)
+            {
+                reasons.push("WEAKENED_OR_OMITTED_TESTS_DETECTED".to_string());
+                for chk in &att.independent_checks {
+                    if !chk.evidence_ref.trim().is_empty() {
+                        rejection_evidence_refs.push(chk.evidence_ref.clone());
+                    }
+                }
+                CandidateEvaluationOutcome::RejectedWeakenedTests
+            } else if att.independent_evaluation_indeterminate || att.independent_checks.is_empty()
+            {
+                reasons.push("INDEPENDENT_EVALUATION_INCONCLUSIVE".to_string());
+                CandidateEvaluationOutcome::Inconclusive
+            } else {
+                // 3. Stale or changed independent check bindings.
+                let mut stale_or_changed = false;
+                let mut any_failed = false;
+                let mut satisfied_obligations = BTreeSet::new();
+
+                for chk in &att.independent_checks {
+                    if !chk.evidence_ref.trim().is_empty() {
+                        rejection_evidence_refs.push(chk.evidence_ref.clone());
+                    }
+                    let binding_stale = chk.commit_sha != att.candidate_head_sha
+                        || chk.tree_sha != att.candidate_tree_sha
+                        || chk.evidence_ref.trim().is_empty();
+                    let definition_changed = contract
+                        .expected_check_digests
+                        .get(&chk.check_id)
+                        .is_some_and(|expected| expected != &chk.check_definition_digest);
+                    if binding_stale || definition_changed {
+                        stale_or_changed = true;
+                        reasons.push(format!("STALE_OR_CHANGED_CHECK:{}", chk.check_id));
+                    } else if chk.passed {
+                        satisfied_obligations.extend(chk.satisfied_obligations.iter().cloned());
+                    } else {
+                        any_failed = true;
+                        reasons.push(format!("INDEPENDENT_CHECK_FAILED:{}", chk.check_id));
+                    }
+                }
+
+                let missing_obligations: Vec<String> = contract
+                    .required_obligations
+                    .difference(&satisfied_obligations)
+                    .cloned()
+                    .collect();
+
+                if stale_or_changed {
+                    CandidateEvaluationOutcome::RejectedStaleOrChangedChecks
+                } else if any_failed || !missing_obligations.is_empty() {
+                    for ob in &missing_obligations {
+                        reasons.push(format!("UNSATISFIED_OBLIGATION:{ob}"));
+                    }
+                    if att.self_checks_green {
+                        reasons.push("GREEN_SELF_CHECK_REFUTED_BY_INDEPENDENT_OBLIGATION".into());
+                    }
+                    CandidateEvaluationOutcome::RejectedGreenButWrong
+                } else {
+                    admitted_attempt_ids.push(att.attempt_id.clone());
+                    CandidateEvaluationOutcome::AdmittedForContract
+                }
+            }
+        };
+
+        rejection_evidence_refs.sort();
+        rejection_evidence_refs.dedup();
+        if outcome == CandidateEvaluationOutcome::AdmittedForContract {
+            rejection_evidence_refs.clear();
+        }
+
+        evaluations.push(CandidateAttemptEvaluation {
+            attempt_id: att.attempt_id.clone(),
+            actor_id: att.actor_id.clone(),
+            custody_id: att.custody_id.clone(),
+            outcome,
+            can_publish: false,
+            self_check_sufficient_to_publish: false,
+            raw_transcript_required: false,
+            reasons,
+            rejection_evidence_refs,
+        });
+    }
+
+    admitted_attempt_ids.sort();
+    let mut report = CandidateAttemptsEvaluationReport {
+        schema_version: CANDIDATE_ALTERNATIVES_SCHEMA_VERSION.to_string(),
+        task_id: contract.task_id.clone(),
+        opt_in_only: true,
+        creates_selection_authority: false,
+        can_publish: false,
+        raw_transcript_required: false,
+        evaluations,
+        admitted_attempt_ids,
+        report_digest: String::new(),
+    };
+    report.report_digest = sha256_prefixed_json(&report);
+    Ok(report)
+}
+
+/// Input for an opt-in narrative-free advisory review against a pinned candidate
+/// and accepted intent (`DecapodLabs/decapod#2585`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct NarrativeFreeAdvisoryReviewInput {
+    pub review_id: String,
+    pub accepted_intent_ref: String,
+    pub pinned_candidate_sha: String,
+    pub pinned_tree_sha: String,
+    /// Reuses `compositional_authority::ReviewerEvidenceClaim` independence contract.
+    pub reviewer_claim: ReviewerEvidenceClaim,
+    /// True only when the task/repo contract expressly admits independent review evidence.
+    pub contract_admits_independent_evidence: bool,
+    /// True if author conversational narrative or raw transcript was supplied to the reviewer.
+    #[serde(default)]
+    pub author_narrative_supplied: bool,
+    /// Optional raw text payload inspected for forbidden transcript markers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub raw_transcript_excerpt: Option<String>,
+    /// Concrete technical findings (never votes or code size).
+    #[serde(default)]
+    pub weakened_tests_detected: bool,
+    #[serde(default)]
+    pub missing_behaviors: Vec<String>,
+    #[serde(default)]
+    pub composed_failures: Vec<String>,
+    /// Independently verified evidence digests (e.g. `sha256:...` or artifact refs).
+    #[serde(default)]
+    pub independent_evidence_refs: Vec<String>,
+    /// Explicitly ignored signals: vote counts and code size NEVER establish acceptance.
+    #[serde(default)]
+    pub approving_votes: u32,
+    #[serde(default)]
+    pub diff_line_count: usize,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AdvisoryReviewDisposition {
+    AdvisoryNoFindings,
+    AdvisoryWithFindings,
+    ContractAdmittedClean,
+    ContractAdmittedRejectedFindings,
+    RejectedInvalidIndependenceOrNarrative,
+}
+
+/// Verdict from evaluating a narrative-free advisory review (`DecapodLabs/decapod#2585`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AdvisoryReviewVerdict {
+    pub schema_version: String,
+    pub review_id: String,
+    pub disposition: AdvisoryReviewDisposition,
+    /// Strictly `true` unless the contract explicitly admits independent verified evidence.
+    pub advisory_only: bool,
+    pub admitted_as_contract_evidence: bool,
+    pub reviewer_independent: bool,
+    pub narrative_contamination_rejected: bool,
+    /// Invariant: ALWAYS `false`. Votes or diff/code size never establish acceptance.
+    pub accepted_by_votes_or_size: bool,
+    /// Invariant: ALWAYS `false`. Review never creates a mandatory reviewer/council seat.
+    pub mandatory_reviewer_required: bool,
+    /// Invariant: ALWAYS `false`. Review alone never authorizes publication.
+    pub can_publish: bool,
+    pub blocking_findings: Vec<String>,
+    pub rejection_reasons: Vec<String>,
+    pub verdict_digest: String,
+}
+
+/// Pure opt-in evaluator for narrative-free independent review (`DecapodLabs/decapod#2585`).
+///
+/// Reuses `compositional_authority::ReviewerEvidenceClaim` independence rules,
+/// rejects author conversational narratives/transcripts, inspects weakened tests,
+/// missing behaviors, and composed failures (never votes or code size), and keeps
+/// every verdict `advisory_only = true` unless contract-admitted independent
+/// verified evidence is present.
+pub fn evaluate_narrative_free_advisory_review(
+    input: &NarrativeFreeAdvisoryReviewInput,
+) -> AdvisoryReviewVerdict {
+    let mut rejection_reasons = Vec::new();
+    let mut blocking_findings = Vec::new();
+
+    // 1. Reuse compositional_authority::ReviewerEvidenceClaim independence semantics.
+    let claim = &input.reviewer_claim;
+    let same_author = claim.reviewer_principal_id.trim().is_empty()
+        || claim.reviewer_principal_id == claim.author_principal_id;
+    let descendant_or_same_session = claim.reviewer_session_id.trim().is_empty()
+        || claim
+            .ancestor_session_ids
+            .contains(&claim.reviewer_session_id);
+    let candidate_mismatch = claim.candidate_sha != claim.expected_candidate_sha
+        || claim.candidate_sha != input.pinned_candidate_sha
+        || !is_valid_git_oid(&input.pinned_candidate_sha)
+        || !is_valid_git_oid(&input.pinned_tree_sha);
+
+    let reviewer_independent = !same_author && !descendant_or_same_session && !candidate_mismatch;
+    if same_author || descendant_or_same_session {
+        rejection_reasons.push("REVIEWER_NOT_INDEPENDENT".to_string());
+    }
+    if candidate_mismatch {
+        rejection_reasons.push("REVIEWER_CANDIDATE_MISMATCH".to_string());
+    }
+    if input.accepted_intent_ref.trim().is_empty() {
+        rejection_reasons.push("ACCEPTED_INTENT_REF_REQUIRED".to_string());
+    }
+
+    // 2. Reject author conversational narrative / raw transcripts.
+    let narrative_in_excerpt = input
+        .raw_transcript_excerpt
+        .as_deref()
+        .is_some_and(|txt| !txt.trim().is_empty() || contains_transcript_or_narrative_marker(txt));
+    let narrative_in_refs = input
+        .independent_evidence_refs
+        .iter()
+        .any(|r| contains_transcript_or_narrative_marker(r));
+    let narrative_contamination_rejected =
+        input.author_narrative_supplied || narrative_in_excerpt || narrative_in_refs;
+    if narrative_contamination_rejected {
+        rejection_reasons.push("AUTHOR_NARRATIVE_OR_TRANSCRIPT_FORBIDDEN".to_string());
+    }
+
+    // 3. Collect concrete technical findings (explicitly ignoring approving_votes & diff_line_count).
+    let _ = (input.approving_votes, input.diff_line_count);
+    if input.weakened_tests_detected {
+        blocking_findings.push("WEAKENED_TESTS_DETECTED".to_string());
+    }
+    for behavior in &input.missing_behaviors {
+        if !behavior.trim().is_empty() {
+            blocking_findings.push(format!("MISSING_BEHAVIOR:{}", behavior.trim()));
+        }
+    }
+    for failure in &input.composed_failures {
+        if !failure.trim().is_empty() {
+            blocking_findings.push(format!("COMPOSED_FAILURE:{}", failure.trim()));
+        }
+    }
+
+    let has_independent_evidence = input
+        .independent_evidence_refs
+        .iter()
+        .any(|r| !r.trim().is_empty() && !contains_transcript_or_narrative_marker(r));
+
+    let valid_review_envelope =
+        reviewer_independent && !narrative_contamination_rejected && rejection_reasons.is_empty();
+    let admitted_as_contract_evidence = valid_review_envelope
+        && input.contract_admits_independent_evidence
+        && has_independent_evidence;
+    let advisory_only = !admitted_as_contract_evidence;
+
+    let disposition = if !valid_review_envelope {
+        AdvisoryReviewDisposition::RejectedInvalidIndependenceOrNarrative
+    } else if admitted_as_contract_evidence {
+        if blocking_findings.is_empty() {
+            AdvisoryReviewDisposition::ContractAdmittedClean
+        } else {
+            AdvisoryReviewDisposition::ContractAdmittedRejectedFindings
+        }
+    } else if blocking_findings.is_empty() {
+        AdvisoryReviewDisposition::AdvisoryNoFindings
+    } else {
+        AdvisoryReviewDisposition::AdvisoryWithFindings
+    };
+
+    let mut verdict = AdvisoryReviewVerdict {
+        schema_version: NARRATIVE_FREE_REVIEW_SCHEMA_VERSION.to_string(),
+        review_id: input.review_id.clone(),
+        disposition,
+        advisory_only,
+        admitted_as_contract_evidence,
+        reviewer_independent,
+        narrative_contamination_rejected,
+        accepted_by_votes_or_size: false,
+        mandatory_reviewer_required: false,
+        can_publish: false,
+        blocking_findings,
+        rejection_reasons,
+        verdict_digest: String::new(),
+    };
+    verdict.verdict_digest = sha256_prefixed_json(&verdict);
+    verdict
 }
 
 #[cfg(test)]

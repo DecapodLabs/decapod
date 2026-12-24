@@ -363,6 +363,21 @@ pub struct StagnationObservation {
     pub agent_proposal_prose: String,
     pub now_epoch: i64,
     pub provider_wait: Option<ProviderWaitState>,
+    /// Optional attempt identifier; excluded from governed-state progress fingerprint
+    /// so rotating attempt IDs without state delta never resets stagnation (#2589).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attempt_id: Option<String>,
+    /// Optional scoped alternative reference proposed by a stuck agent (#2589).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub alternative_proposed_ref: Option<String>,
+    /// Verifiable non-edit investigation/readback evidence references. Advancing
+    /// these refs demonstrates progress even when elapsed time grows with no edits (#2589).
+    #[serde(default)]
+    pub meaningful_non_edit_evidence_refs: BTreeSet<String>,
+    /// Count of tool calls issued without governed state delta; excluded from
+    /// progress fingerprint so raw tool activity never resets stagnation (#2589).
+    #[serde(default)]
+    pub tool_call_count_without_state_delta: u32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -389,6 +404,17 @@ pub enum StagnationDisposition {
         previously_satisfied_lost: Vec<String>,
         next_admissible_action: String,
     },
+    /// Durable no-progress / blocked disposition emitted when no governed state
+    /// advances after a scoped alternative has been proposed, preserving prior
+    /// accepted effects (satisfied obligations) and failure witnesses (#2589).
+    BlockedNoProgressAfterAlternative {
+        alternative_ref: String,
+        repeated_rounds: usize,
+        preserved_satisfied_obligations: Vec<String>,
+        failure_witness_refs: Vec<String>,
+        unresolved_obligations: Vec<String>,
+        recovery_guidance: String,
+    },
     TerminalExhausted {
         budget: usize,
         blockers: Vec<String>,
@@ -396,7 +422,7 @@ pub enum StagnationDisposition {
     },
 }
 
-/// Compaction-resistant stagnation tracker per task_id (#1083).
+/// Compaction-resistant stagnation tracker per task_id (#1083, #2589).
 /// Serializes cleanly to JSON so it survives context compaction or agent restart.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct StagnationTracker {
@@ -406,6 +432,10 @@ pub struct StagnationTracker {
     pub last_governed_fingerprint: Option<String>,
     pub last_satisfied: BTreeSet<String>,
     pub last_evidence_count: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_alternative_proposed_ref: Option<String>,
+    #[serde(default)]
+    pub preserved_failure_witness_refs: BTreeSet<String>,
 }
 
 impl StagnationTracker {
@@ -417,12 +447,26 @@ impl StagnationTracker {
             last_governed_fingerprint: None,
             last_satisfied: BTreeSet::new(),
             last_evidence_count: 0,
+            last_alternative_proposed_ref: None,
+            preserved_failure_witness_refs: BTreeSet::new(),
         }
     }
 
     fn governed_fingerprint(obs: &StagnationObservation) -> String {
-        // Deliberately excludes `agent_proposal_prose` so paraphrased proposals
-        // or repeated equivalent queries CANNOT fabricate progress or reset budget.
+        // Deliberately excludes `agent_proposal_prose`, `now_epoch`, `attempt_id`,
+        // `alternative_proposed_ref`, and `tool_call_count_without_state_delta` so
+        // paraphrased proposals, elapsed wall time, or repeated tool calls without
+        // governed state delta CANNOT fabricate progress or reset budget.
+        // Deliberately INCLUDES non-empty `meaningful_non_edit_evidence_refs` so
+        // prolonged non-edit investigation advancing real evidence is NOT classified
+        // as stagnation.
+        let non_edit_refs: BTreeSet<&str> = obs
+            .meaningful_non_edit_evidence_refs
+            .iter()
+            .map(String::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .collect();
         let payload = serde_json::json!({
             "task_id": obs.task_id,
             "head_commit": obs.head_commit,
@@ -430,6 +474,7 @@ impl StagnationTracker {
             "satisfied": obs.satisfied_obligations,
             "unresolved": obs.unresolved_obligations,
             "evidence_digests": obs.evidence_digests,
+            "meaningful_non_edit_evidence_refs": non_edit_refs,
         });
         sha256_str(&payload.to_string())
     }
@@ -461,6 +506,24 @@ impl StagnationTracker {
             });
         }
 
+        for ev in &obs.evidence_digests {
+            if !ev.trim().is_empty() {
+                self.preserved_failure_witness_refs.insert(ev.clone());
+            }
+        }
+        for ev in &obs.meaningful_non_edit_evidence_refs {
+            if !ev.trim().is_empty() {
+                self.preserved_failure_witness_refs.insert(ev.clone());
+            }
+        }
+
+        let incoming_alt = obs
+            .alternative_proposed_ref
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_string);
+
         let fp = Self::governed_fingerprint(obs);
         let lost: Vec<String> = self
             .last_satisfied
@@ -479,7 +542,8 @@ impl StagnationTracker {
             self.stagnant_rounds += 1;
             self.last_governed_fingerprint = Some(fp);
             self.last_satisfied = obs.satisfied_obligations.clone();
-            self.last_evidence_count = obs.evidence_digests.len();
+            self.last_evidence_count =
+                obs.evidence_digests.len() + obs.meaningful_non_edit_evidence_refs.len();
             if self.stagnant_rounds >= self.max_stagnant_rounds {
                 return Ok(StagnationDisposition::TerminalExhausted {
                     budget: self.max_stagnant_rounds,
@@ -504,6 +568,38 @@ impl StagnationTracker {
         if materially_unchanged && !obs.unresolved_obligations.is_empty() {
             self.stagnant_rounds += 1;
             let unresolved_keys: Vec<String> = obs.unresolved_obligations.keys().cloned().collect();
+
+            // If a scoped alternative was already proposed prior to this unchanged
+            // observation, emit a durable no-progress/blocked disposition preserving
+            // prior accepted effects and failure witnesses.
+            if let Some(prev_alt) = self.last_alternative_proposed_ref.clone() {
+                if let Some(new_alt) = incoming_alt {
+                    self.last_alternative_proposed_ref = Some(new_alt);
+                }
+                return Ok(StagnationDisposition::BlockedNoProgressAfterAlternative {
+                    alternative_ref: prev_alt.clone(),
+                    repeated_rounds: self.stagnant_rounds,
+                    preserved_satisfied_obligations: obs
+                        .satisfied_obligations
+                        .iter()
+                        .cloned()
+                        .collect(),
+                    failure_witness_refs: self
+                        .preserved_failure_witness_refs
+                        .iter()
+                        .cloned()
+                        .collect(),
+                    unresolved_obligations: unresolved_keys,
+                    recovery_guidance: format!(
+                        "No governed progress observed after scoped alternative '{prev_alt}'; prior accepted effects and failure witnesses are preserved for bounded continuation or fresh-agent handoff. Next safe action: {next_action}"
+                    ),
+                });
+            }
+
+            if let Some(alt) = incoming_alt {
+                self.last_alternative_proposed_ref = Some(alt);
+            }
+
             if self.stagnant_rounds >= self.max_stagnant_rounds {
                 return Ok(StagnationDisposition::TerminalExhausted {
                     budget: self.max_stagnant_rounds,
@@ -524,11 +620,13 @@ impl StagnationTracker {
             });
         }
 
-        // Material governed progress resets stagnation counter.
+        // Material governed progress (including new non-edit evidence) resets stagnation counter.
         self.stagnant_rounds = 0;
         self.last_governed_fingerprint = Some(fp);
         self.last_satisfied = obs.satisfied_obligations.clone();
-        self.last_evidence_count = obs.evidence_digests.len();
+        self.last_evidence_count =
+            obs.evidence_digests.len() + obs.meaningful_non_edit_evidence_refs.len();
+        self.last_alternative_proposed_ref = incoming_alt;
         Ok(StagnationDisposition::Progressing {
             satisfied_count: obs.satisfied_obligations.len(),
             unresolved_count: obs.unresolved_obligations.len(),

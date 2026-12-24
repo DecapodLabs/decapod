@@ -1,3 +1,14 @@
+## Bounded Unattended Stop/Custody Isolation & Narrative-Free Review Security Boundaries (#2589, #2585)
+
+- **Stop-vs-completion & stale-owner publication refusal (`src/decapod/core/governed_wait.rs`, `src/decapod/core/runtime_budget.rs`, `#2589`)**:
+  - `StopWitness.is_completion`, `HostResourceLimitReceipt.is_completion`, and `BudgetEnforcementVerdict.is_completion` are unconditionally `false`; forced stops, attempt-limit stops, host resource exhaustion, custody expiry/reclaim, and late worker deliveries immediately revoke privileges and fail closed in `GovernedJobCoordinator::attempt_publish` (`FORCED_STOP_IS_NOT_COMPLETION` / `PRIVILEGES_REVOKED`).
+  - `enforce_budget_limit` / `enforce_budget_limit_with_receipt` reject any agent-supplied snapshot attempting to raise `max_wall_time_ms` or `max_attempts`, lower `attempts_observed`, clear `host_limit_receipt`, or override `exhausted` (`agent_override_rejected = true`, `publication_authorized = false`).
+- **Disjoint candidate custody & narrative-free reviewer independence (`src/decapod/core/peer_collaboration.rs`, `src/decapod/core/compositional_authority.rs`, `#2585`)**:
+  - `evaluate_authorized_candidate_attempts` fails closed when opt-in is disabled (`CANDIDATE_ATTEMPTS_NOT_ADMITTED`), rejects sibling-custody claims (`SIBLING_CUSTODY_CLAIM_FORBIDDEN`) and overlapping `custody_id`/`worktree_path`/`effect_domain` or drifted contract/base/policy (`RejectedCustodyOrEffectViolation`), strips/forbids transcript requirements (`raw_transcript_required = false`), and keeps `creates_selection_authority = false` and `can_publish = false` even for admitted candidates.
+  - `evaluate_narrative_free_advisory_review` enforces `ReviewerEvidenceClaim` independence (rejecting same author, ancestor/descendant session reuse, or candidate SHA mismatch), rejects author narrative and raw transcript markers (`AUTHOR_NARRATIVE_OR_TRANSCRIPT_FORBIDDEN`), ignores votes and diff size (`accepted_by_votes_or_size = false`), never introduces a mandatory reviewer/council (`mandatory_reviewer_required = false`), and never grants publication (`can_publish = false`).
+- **Non-authoritative 6-way unattended status & external signal integrity (`src/decapod/core/observability_projections/supervisory.rs`, `#2589`)**:
+  - `project_unattended_task_status` preserves `read_only = true`, `authoritative = false`, `mutated_state = false`, and `duplicate_work_created = false`; wrong or stale external signals keep `BlockedOnExternalPrerequisite` locked (`can_resume_lawfully = false`), and unverified agent self-reports (`AgentReportedDone`) or invalidated/stale-head proofs never qualify as `IndependentlyQualifiedCompletion`.
+
 ## Integrity-Verified Consumer CI Binary Installation & Stale-Shadow Rejection (#2675)
 
 - **SHA-256-verified exact-version CI bootstrap (`src/decapod/core/assets.rs::template_github_action`, `tests/init_ci_scaffolding.rs`)**: Consumer `.github/workflows/decapod-validate.yml` resolves the exact `<!-- decapod-release: X.Y.Z -->` pin from `AGENTS.md`, downloads the matching GitHub Release tarball and `.sha256` sidecar over HTTPS (`--proto '=https' --tlsv1.2`), enforces `sha256sum --check --status` before extraction, isolates cached binaries strictly by exact semver, and verifies `decapod system version` equals the declared pin before invoking `decapod validate` (eliminating unpinned `cargo binstall` installs and `hashFiles('AGENTS.md')` cache poisoning).
@@ -2072,8 +2083,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3dbccfd69578c576aefbd41535cc28eca9d57872c7e761ee37843339e7956138`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (386 files)
+- Repository signal fingerprint: `c3385fb61b1e5b0e155bf507bd142f03ba77b5b6f4ea9feaffd60af48d847b12`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (388 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

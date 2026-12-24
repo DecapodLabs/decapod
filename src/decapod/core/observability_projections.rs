@@ -86,8 +86,10 @@ pub use supervisory::{
     MaterialDecisionDelta, NonHumanWorkSummary, ObligationChangeKind, ObligationDeltaRecord,
     ProofApplicabilityDelta, RelationBasis, SUPERVISORY_SCHEMA_VERSION,
     SupervisoryEpistemicSummary, SupervisoryReentryProjection, SupervisoryReentryQuery,
-    SupervisoryStatement, WorkDependencyClass, is_routine_kernel_admin_or_cli_noise,
-    project_supervisory_reentry, render_supervisory_human,
+    SupervisoryStatement, UNATTENDED_STATUS_SCHEMA_VERSION, UnattendedTaskStatusInput,
+    UnattendedTaskStatusProjection, UnattendedWorkStatus, WorkDependencyClass,
+    is_routine_kernel_admin_or_cli_noise, project_supervisory_reentry,
+    project_unattended_fleet_status, project_unattended_task_status, render_supervisory_human,
 };
 pub use telemetry::{
     EvidenceOriginClass, ExecutionTelemetryProjection, TelemetryBucket, TelemetryEventSample,
