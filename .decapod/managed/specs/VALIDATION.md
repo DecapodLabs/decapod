@@ -4,6 +4,11 @@
 - **Doc alignment, index parity & egress gates (`tests/doc_alignment.rs`, `tests/contract_conformance.rs`, `tests/trust_egress_gate.rs`, `tests/specs_refresh_docs.rs`)**: Verifies `README.md`, `docs/book/src/{index,quickstart,introduction,concepts/faq,configuration,reference/nix,reference/cli,reference/propodus}.md`, `docs/docs.json`, `docs/agent/{README.md,api-index.md,llms.txt,product-field-guide.md,command-contracts.md}`, zero U+2014 em-dashes in `index.md` and `quickstart.md`, `Documentation Sync` (`docs_sync.yml` / `docs-drift` + mdBook build), and full `decapod validate` on the exact candidate commit.
 - **Governed docs auto-sync release-policy gate (`assets/tools/docs_autosync_governed.sh`, `tests/docs_sync_checkpoint_boundary.rs`)**: Passes `SESSION_PASSWORD` into `decapod session acquire --password-stdin` so subsequent governed commands do not fail with `AGENT_IDENTITY_FORGED` under `#2681` session anti-forgery enforcement, and sets `[workspace] min_free_bytes = 0` in the disposable test fixture so all six scenarios (`scheduled_docs_autosync_governed_lifecycle_covers_all_six_scenarios`) execute deterministically across hosts and runners.
 
+## External-Review Readiness Verification (#2700, #2672)
+
+- **Docs manifest parity gate (`tests/docs_manifest_parity.rs::docs_manifest_summary_and_book_files_have_exact_parity`)**: Verifies exact 1:1 parity across `docs/docs.json`, `docs/book/src/SUMMARY.md`, and `docs/book/src/**/*.md` (excluding `SUMMARY.md`), asserting non-empty titles, unique slugs and file entries, and zero missing or orphaned chapters under `cargo test --test docs_manifest_parity`.
+- **Headless onboarding unit test (`src/decapod/onboarding.rs::tests::headless_mode_disables_interactive_onboarding_even_on_tty`)**: Verifies `interactive_with_state` returns `false` when `headless == true` even if `base_init == true`, `proof == false`, and both `stdin` and `stdout` are TTYs.
+
 ## Permanent Multi-Channel Release Convergence & Consumer CI Verification (#2675)
 
 - **Multi-channel release convergence tests (`tests/release_dependency_policy.rs`, `assets/tools/verify_release_convergence.py`, `.config/build/decapod.BUILD.bzl`)**:
@@ -3315,15 +3320,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (10): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (256): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/ambient_learning_e2e_2625.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, (+240 more)
+- Integration test targets (257): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/ambient_learning_e2e_2625.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, (+241 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `05f6e151648910e9a2b4c06faccad4f3b1fc6b83bc222d477b2e7dd79ac1d50a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (380 files)
+- Repository signal fingerprint: `ffbf3dc22dfb54492a997806443fb63069dada6ac1c4682205e0cf5754979b0b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (381 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

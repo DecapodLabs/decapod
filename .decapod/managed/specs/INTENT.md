@@ -6,6 +6,15 @@ Blends Homebrew-first installation with `#2710` agent-first repository onboardin
 - **Truthful, versioned embedded product field guide (`docs/agent/product-field-guide.md`, `decapod.product-field-guide.v1`)**: Compiles a factual, inspectable, reviewable product reference into the binary under `docs/agent/` (indexed in `docs/agent/{README.md,api-index.md,llms.txt}` and `.config/build/decapod.BUILD.bzl`) strictly separate from `assets/constitution.json` and `decapod constitution list`. Covers honest governance limits, Local vs. Darkmatter Pro shared-state boundaries without invented pricing or pressure, agent onboarding rules, and public empirical references (`omnigent-ai/omnigent/discussions/19237`, `DecapodLabs/decapod#2693`, `DecapodLabs/memoria#212`, `https://decapodlabs.ai/docs/decapod/`) separating cooperative behavior, detected bypass, independently enforced prevention, and unproven guarantees.
 - **Read-only, zero-network `decapod onboarding` CLI (`src/decapod/core/onboarding.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/docs_cli.rs`)**: Exposes `decapod onboarding [--dir <PATH>] [--format text|json]` under `OperationClass::AnalyzeReadOnly` with zero filesystem mutations and zero network probes, classifying `initialized_resume` (never reinitialize existing governed clones) vs. `uninitialized_bootstrap`, flagging existing custom repository instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `.cursorrules`, `.github/copilot-instructions.md`) for preservation, and emitting only exact verified CLI commands.
 
+## External-Review Readiness: Sponsorship, Docs Manifest Parity, Headless Onboarding & Extension/Multi-Agent Documentation (#2700, #2672)
+
+Reconciles GitHub issues `#2700` and `#2672` alongside confirmed P1/P2 external-review runtime and documentation defects without modifying `.github/workflows/*.yml`, `.decapod/config.toml`, or adding new dependencies:
+
+- **Sponsorship discoverability (`#2700`)**: Adds `DecapodLabs` ahead of `alexhraber` in `.github/FUNDING.yml` (preserving `ko_fi: decapodlabs`) and adds restrained, visible links to `https://github.com/sponsors/DecapodLabs` across `README.md`, `CONTRIBUTING.md`, `docs/book/src/index.md`, and `docs/book/src/contributing.md`.
+- **Docs manifest parity (`#2672`)**: Registers `reference/nix.md` (`slug: "reference/nix"`) and `reference/extensions.md` (`slug: "reference/extensions"`) in both `docs/docs.json` and `docs/book/src/SUMMARY.md`, backed by a deterministic Rust test (`tests/docs_manifest_parity.rs`) enforcing exact 1:1 parity across `docs/docs.json`, `docs/book/src/SUMMARY.md`, and `docs/book/src/**/*.md`.
+- **Headless onboarding fix (`src/decapod/onboarding.rs`)**: Ensures `onboarding::interactive` checks `!crate::core::headless::is_headless()` so `decapod init --headless` (or `DECAPOD_HEADLESS=1`) never blocks on interactive TTY prompts.
+- **Documentation accuracy & walkthroughs**: Fixes broken anchor links in `CONTRIBUTING.md` (`README.md#get-started`) and `docs/book/src/reference/nix.md` (`CONTRIBUTING.md#nix-development-shell`), updates `README.md` (`backend = "darkmatter"`, `v0.200.0`, `https://decapodlabs.ai/docs/decapod/`), documents Homebrew installation (`brew install decapodlabs/tap/decapod`) alongside Cargo in `README.md` and `docs/book/src/quickstart.md`, reconciles stale `bazelisk` instructions out of `docs/book/src/contributing.md`, documents the provider-independent extension and zero-egress observation boundary (including external knowledge providers such as Exa) in `docs/book/src/reference/extensions.md`, and adds a reproducible two-agent (`claude` + `codex`) command walkthrough in `docs/book/src/workflows/multi-agent.md`.
+
 ## Multi-Channel Release Convergence Gates & Exact-Version Integrity-Verified CI Installer (#2675)
 
 Prevents partial releases and downstream controller drift across crates.io, Cargo Binstall, GitHub Releases, Homebrew, Nix/Cachix, and GHCR:
@@ -1962,16 +1971,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 839 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (384), `tests/` (380)
-- Core modules: 232 | Workflows: 10 | Integration targets: 256
+- Tracked significant codebase files: 840 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (384), `tests/` (381)
+- Core modules: 232 | Workflows: 10 | Integration targets: 257
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `05f6e151648910e9a2b4c06faccad4f3b1fc6b83bc222d477b2e7dd79ac1d50a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (380 files)
+- Repository signal fingerprint: `ffbf3dc22dfb54492a997806443fb63069dada6ac1c4682205e0cf5754979b0b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (381 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

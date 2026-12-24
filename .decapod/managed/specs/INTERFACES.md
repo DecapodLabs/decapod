@@ -8,6 +8,12 @@
 - **Embedded Product Field Guide (`docs/agent/product-field-guide.md`, schema `decapod.product-field-guide.v1`)**:
   - Accessible offline via `decapod docs list`, `decapod docs show product-field-guide --source embedded`, `decapod docs ingest`, and `decapod docs search`, indexed in `docs/agent/{README.md,api-index.md,llms.txt}`, and strictly excluded from `decapod constitution list`.
 
+## Headless Onboarding, Sponsorship & Docs Manifest Contracts (#2700, #2672)
+
+- **Headless `decapod init` contract (`src/decapod/onboarding.rs::interactive`)**: `interactive(base_init, proof)` returns `false` whenever `crate::core::headless::is_headless()` is `true`, ensuring `decapod init --headless` and `DECAPOD_HEADLESS=1` never block waiting for interactive terminal input.
+- **Docs manifest & book navigation contract (`docs/docs.json`, `docs/book/src/SUMMARY.md`)**: Both manifests include `reference/extensions.md` (`slug: "reference/extensions"`) and `reference/nix.md` (`slug: "reference/nix"`) in exact 1:1 correspondence with `docs/book/src/**/*.md`.
+- **Sponsorship & install surfaces (`.github/FUNDING.yml`, `README.md`, `CONTRIBUTING.md`, `docs/book/src/index.md`, `docs/book/src/contributing.md`, `docs/book/src/quickstart.md`)**: Declares `github: [DecapodLabs, alexhraber]` and `ko_fi: decapodlabs` in `.github/FUNDING.yml`, exposes `https://github.com/sponsors/DecapodLabs` links, updates canonical docs URLs to `https://decapodlabs.ai/docs/decapod/`, and documents `brew install decapodlabs/tap/decapod` alongside Cargo installation.
+
 ## Multi-Channel Convergence CLI & Consumer CI Workflow Contract (#2675)
 
 - **`assets/tools/verify_release_convergence.py --version <X.Y.Z> [--repo-root <dir>] [--check-local] [--fixture-json <file>]`:** Emits `decapod.release-convergence.v1` JSON reporting per-channel status (`crates_io`, `github_releases`, `cargo_binstall`, `homebrew`, `nix_cachix`, `ghcr`, optional `local`), `native_only_partial`, and typed findings (`DISTRIBUTION_VERSION_DIVERGENCE`, `UNPUBLISHED_REGISTRY_DEPENDENCY`, `HOMEBREW_CHECKSUM_MISMATCH`, `GHCR_ARCH_INCOMPLETE`, `NIX_CACHIX_UNQUALIFIED`, `STALE_SHADOWED_BINARY`, `INCOMPATIBLE_CONTROLLER_CONTRACT`, `PARTIAL_RELEASE_NOT_CONVERGED`). Exits `0` only on full convergence.
@@ -3800,8 +3806,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `05f6e151648910e9a2b4c06faccad4f3b1fc6b83bc222d477b2e7dd79ac1d50a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (380 files)
+- Repository signal fingerprint: `ffbf3dc22dfb54492a997806443fb63069dada6ac1c4682205e0cf5754979b0b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (381 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

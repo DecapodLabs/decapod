@@ -63,6 +63,8 @@
         { "slug": "reference/governance-artifacts", "title": "Governance Artifact Inventory", "file": "reference/governance-artifacts.md", "description": "Tracked governance artifacts and checkpoints." },
         { "slug": "reference/errors", "title": "Error Codes", "file": "reference/errors.md", "description": "Typed Decapod error codes and recovery instructions." },
         { "slug": "reference/artifacts", "title": "Artifacts", "file": "reference/artifacts.md", "description": "Proof and trajectory artifact formats." },
+        { "slug": "reference/extensions", "title": "Extension & Observation Boundary", "file": "reference/extensions.md", "description": "Provider-independent extension verification, default-deny egress, and zero-egress observation ingestion." },
+        { "slug": "reference/nix", "title": "Nix Packaging", "file": "reference/nix.md", "description": "Reproducible Nix flake builds, development shell, and Cachix binary cache." },
         { "slug": "contributing", "title": "Contributing", "file": "contributing.md", "description": "Contributing to Decapod." }
       ]
     }

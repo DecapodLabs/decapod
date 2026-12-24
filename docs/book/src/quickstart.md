@@ -13,10 +13,10 @@ Install Decapod once with Homebrew, tell your coding agent to use Decapod in you
 Install Decapod with **Homebrew** (recommended):
 
 ```sh
-brew install DecapodLabs/tap/decapod
+brew install decapodlabs/tap/decapod
 ```
 
-Homebrew installs prebuilt native binaries for Apple Silicon and Intel macOS as well as ARM64 and x86-64 Linux via [`DecapodLabs/homebrew-tap`](https://github.com/DecapodLabs/homebrew-tap), with no Rust toolchain required. Upgrade later with `brew upgrade DecapodLabs/tap/decapod`.
+Homebrew installs prebuilt native binaries for Apple Silicon and Intel macOS as well as ARM64 and x86-64 Linux via [`DecapodLabs/homebrew-tap`](https://github.com/DecapodLabs/homebrew-tap), with no Rust toolchain required. Upgrade later with `brew upgrade decapodlabs/tap/decapod`.
 
 ### Alternative installation methods
 

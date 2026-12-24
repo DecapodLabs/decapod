@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <a href="https://decapodlabs.ai/">Decapod Labs</a> · <a href="https://decapodlabs.ai/docs/decapod/">Documentation</a>
+  <a href="https://decapodlabs.ai/">Decapod Labs</a> · <a href="https://decapodlabs.ai/docs/decapod/">Documentation</a> · <a href="https://github.com/sponsors/DecapodLabs">Sponsor DecapodLabs</a>
 </p>
 
 ## Get started
@@ -122,7 +122,7 @@ Validation runs locally by default, with optional remote Buildkite preflight. Th
 
 [Governed execution architecture](docs/architecture/governed-execution.md) · [BYOA & interoperability](docs/book/src/concepts/interoperability.md) · [Multi-agent concurrency](docs/book/src/workflows/multi-agent.md) · [Configuration reference](docs/book/src/reference/config-toml.md)
 
-Both `backend = "local"` (`.decapod/data/decapod.db`) and `backend = "cloud"` (shared live task custody through Dactyl, subject to verified repository access) remain repo-native: specs, plans, claims, worktrees, and Git proof live with the repository.
+Both `backend = "local"` (`.decapod/data/decapod.db`) and `backend = "darkmatter"` (shared live task custody through Dactyl, subject to verified repository access) remain repo-native: specs, plans, claims, worktrees, and Git proof live with the repository.
 
 ## The Constitution (Reference Layer)
 
@@ -143,7 +143,7 @@ Conflicts that require a decision remain visible so they can be resolved explici
 Initialized repositories enable a version-pinned Decapod badge in `README.md` by default (`[init].readme_badge = true` in `.decapod/config.toml`; set `readme_badge = false` to opt out):
 
 ```markdown
-[![🦀 Decapod](https://img.shields.io/badge/🦀%20Decapod-v0.162.0-dc2626)](https://github.com/DecapodLabs/decapod)
+[![🦀 Decapod](https://img.shields.io/badge/🦀%20Decapod-v0.200.0-dc2626)](https://github.com/DecapodLabs/decapod)
 ```
 
 For a self-hosted static badge without external badge services, link [`assets/badge/decapod-governed.svg`](assets/badge/decapod-governed.svg):

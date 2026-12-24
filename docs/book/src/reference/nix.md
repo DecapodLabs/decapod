@@ -73,4 +73,4 @@ When maintainers bump `rust-toolchain.toml`, they must refresh and commit
 detects a stale overlay and does not rewrite the lock.
 
 Full support-matrix notes and the toolchain-bump checklist live in
-[CONTRIBUTING.md](https://github.com/DecapodLabs/decapod/blob/master/CONTRIBUTING.md#nix-packaging-maintainers--packagers).
+[CONTRIBUTING.md](https://github.com/DecapodLabs/decapod/blob/master/CONTRIBUTING.md#nix-development-shell).

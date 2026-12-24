@@ -346,11 +346,11 @@ fn test_public_onboarding_flow_and_embedded_product_field_guide_2710() {
 
     let quickstart = fs::read_to_string("docs/book/src/quickstart.md")
         .expect("read docs/book/src/quickstart.md");
-    assert!(quickstart.contains("brew install DecapodLabs/tap/decapod"));
+    assert!(quickstart.contains("brew install decapodlabs/tap/decapod"));
     assert!(quickstart.contains("use decapod in this repo"));
     assert!(
         quickstart
-            .find("brew install DecapodLabs/tap/decapod")
+            .find("brew install decapodlabs/tap/decapod")
             .unwrap()
             < quickstart.find("cargo binstall decapod").unwrap()
     );

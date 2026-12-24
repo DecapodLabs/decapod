@@ -1403,6 +1403,11 @@
       "id": "cp-20",
       "summary": "Bind canonical spec reviews to committed origin/master merge (48387cc3d / v0.201.2)",
       "input_digest": "sha256:3f90c26b56a879a741e91406b0ab29f90ac174ad24a8c34c12fa194124f20849"
+    },
+    {
+      "id": "cp-21",
+      "summary": "Merge origin/master (e82b70d02 / PR #2718), preserve #2700 sponsorship & #2672 docs parity alongside #2710 onboarding, and align quickstart brew command casing",
+      "input_digest": "sha256:dabebecb8d428f77580b883d0a2936b46bebd5f2d2b6a284bd1ed38e8209fed1"
     }
   ],
   "intents": {
@@ -1494,7 +1499,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:aaa4ba5c0c8ed341d1110d10ebfc614aff56c1b77f1a6ffdf3333da9962612e5",
+      "artifact_hash": "sha256:4a28e2d16383e673fbab1fb1e41f0e3fb669332093d5abd378aeb9fff7785ebd",
       "checks": [
         {
           "name": "cargo_fmt_check",
@@ -1518,6 +1523,18 @@
         },
         {
           "name": "cargo_test_policy_sharding",
+          "status": "passed"
+        },
+        {
+          "name": "cli_contracts_2710",
+          "status": "passed"
+        },
+        {
+          "name": "doc_alignment",
+          "status": "passed"
+        },
+        {
+          "name": "docs_manifest_parity",
           "status": "passed"
         },
         {
@@ -1615,10 +1632,17 @@
             "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
             "kind": "trajectory_step_recorded",
             "sequence": 11
+          },
+          {
+            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
+            "event_id": "event:12",
+            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
+            "kind": "trajectory_step_recorded",
+            "sequence": 12
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 11,
+        "next_sequence": 12,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V": {
@@ -1806,6 +1830,25 @@
                   "root"
                 ],
                 "sequence": 11,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:12",
+                "observations": [
+                  "README.md",
+                  "docs/book/src/quickstart.md",
+                  "tests/doc_alignment.rs"
+                ],
+                "proof_refs": [
+                  "doc_alignment",
+                  "docs_manifest_parity",
+                  "cli_contracts_2710"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 12,
                 "validation_findings": []
               }
             ]

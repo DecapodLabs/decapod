@@ -6,8 +6,24 @@ use std::io::{self, IsTerminal};
 use std::io::{Read, Write};
 use std::path::Path;
 
+fn interactive_with_state(
+    base_init: bool,
+    proof: bool,
+    headless: bool,
+    stdin_is_tty: bool,
+    stdout_is_tty: bool,
+) -> bool {
+    base_init && !proof && !headless && stdin_is_tty && stdout_is_tty
+}
+
 pub(super) fn interactive(base_init: bool, proof: bool) -> bool {
-    base_init && !proof && io::stdin().is_terminal() && io::stdout().is_terminal()
+    interactive_with_state(
+        base_init,
+        proof,
+        crate::core::headless::is_headless(),
+        io::stdin().is_terminal(),
+        io::stdout().is_terminal(),
+    )
 }
 
 pub(super) fn navigation_hint() -> &'static str {
@@ -432,5 +448,15 @@ mod tests {
     fn terminal_content_never_contains_control_sequences() {
         let lines = card_lines(&[("Name", "demo\x1b[2J\n\r\tproject".into())], 80);
         assert!(lines.iter().all(|line| !line.chars().any(char::is_control)));
+    }
+
+    #[test]
+    fn headless_mode_disables_interactive_onboarding_even_on_tty() {
+        assert!(interactive_with_state(true, false, false, true, true));
+        assert!(!interactive_with_state(true, false, true, true, true));
+        assert!(!interactive_with_state(true, true, false, true, true));
+        assert!(!interactive_with_state(false, false, false, true, true));
+        assert!(!interactive_with_state(true, false, false, false, true));
+        assert!(!interactive_with_state(true, false, false, true, false));
     }
 }
