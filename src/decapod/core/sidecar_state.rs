@@ -31,8 +31,9 @@ use crate::core::error::DecapodError;
 use crate::core::state_backend::{
     AdvisoryKnowledgeHit, AdvisoryKnowledgeInput, AdvisoryKnowledgeMetadata, AuditDatasetLog,
     AuthorityPlane, FrontierTask, FrontierTodoStore, GovernanceAuditRecord, KnowledgePlaneStore,
-    LeaseAuthority, LeaseReceipt, PolicyApprovalRecord, PolicyGrantStore, PresenceRecord,
-    ResolvedStateRepoTarget, TaskCommentRecord, TaskCompletionReceipt,
+    LeaseAuthority, LeaseReceipt, PolicyApprovalRecord, PolicyGrantStore,
+    PolicyTransitionReceiptState, PresenceRecord, ResolvedStateRepoTarget, TaskCommentRecord,
+    TaskCompletionReceipt,
 };
 use fs2::FileExt;
 use memoria_core::{
@@ -55,7 +56,7 @@ use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 
 pub const SIDECAR_SCHEMA_VERSION: &str = "decapod.sidecar-state.v1";
 pub const REF_MANIFEST: &str = "refs/decapod/meta/manifest";
@@ -69,7 +70,9 @@ pub const REF_GOVERNANCE_PREFIX: &str = "refs/decapod/governance";
 pub const REF_PRESENCE_PREFIX: &str = "refs/decapod/presence";
 
 const MAX_FRONTIER_CAS_RETRIES: usize = 12;
+const MAX_POOLED_BATCH_READERS: usize = 6;
 static STAGING_COMMIT_SEQ: AtomicU64 = AtomicU64::new(1);
+static OPEN_POOLED_BATCH_READERS: AtomicUsize = AtomicUsize::new(0);
 
 /// Manifest persisted at `refs/decapod/meta/manifest:manifest.json`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -155,12 +158,68 @@ pub struct SidecarStatusReport {
     pub disk_bytes: u64,
 }
 
+type CommitFileEntry = (String, Vec<u8>);
+type UnattachedCommitSpec<'a> = (Option<&'a str>, &'a [CommitFileEntry], &'a str);
+
+struct PreparedArchiveCommit {
+    archive_ref: String,
+    archive_base: Option<String>,
+    files: Vec<CommitFileEntry>,
+    message: String,
+    receipt: TaskCompletionReceipt,
+}
+
+struct PendingResourceCommit {
+    res_ref: String,
+    expected_oid: Option<String>,
+    files: Vec<CommitFileEntry>,
+    message: String,
+}
+
+struct PooledBatchReader {
+    inner: std::sync::Mutex<Option<GitBatchReader>>,
+    frontier_cache: std::sync::Mutex<Option<(String, ActiveFrontierState)>>,
+}
+
+impl PooledBatchReader {
+    fn new() -> Self {
+        Self {
+            inner: std::sync::Mutex::new(None),
+            frontier_cache: std::sync::Mutex::new(None),
+        }
+    }
+}
+
+impl Drop for PooledBatchReader {
+    fn drop(&mut self) {
+        if let Ok(mut guard) = self.inner.lock()
+            && guard.take().is_some()
+        {
+            OPEN_POOLED_BATCH_READERS.fetch_sub(1, Ordering::AcqRel);
+        }
+    }
+}
+
+impl std::fmt::Debug for PooledBatchReader {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PooledBatchReader").finish_non_exhaustive()
+    }
+}
+
+impl Clone for PooledBatchReader {
+    fn clone(&self) -> Self {
+        // Fresh uncontended reader slot per clone; reaped on Drop (INV-DAEMONLESS).
+        Self::new()
+    }
+}
+
 /// Pure-Git `<repo>.decapod` sidecar state repository powered by `memoria-core`.
 #[derive(Debug, Clone)]
 pub struct SidecarStateRepo {
     repo_root: PathBuf,
     remote: Option<String>,
     allow_offline_provisional: bool,
+    batch_reader: PooledBatchReader,
 }
 
 impl SidecarStateRepo {
@@ -226,6 +285,7 @@ impl SidecarStateRepo {
             repo_root: state_repo_path.to_path_buf(),
             remote: detect_origin_remote(state_repo_path),
             allow_offline_provisional: true,
+            batch_reader: PooledBatchReader::new(),
         };
 
         if resolve_ref_opt(&repo.repo_root, REF_MANIFEST)
@@ -302,6 +362,7 @@ impl SidecarStateRepo {
             repo_root: state_repo_path.to_path_buf(),
             remote: detect_origin_remote(state_repo_path),
             allow_offline_provisional: true,
+            batch_reader: PooledBatchReader::new(),
         })
     }
 
@@ -368,6 +429,7 @@ impl SidecarStateRepo {
             repo_root: dest.to_path_buf(),
             remote: Some("origin".to_string()),
             allow_offline_provisional: true,
+            batch_reader: PooledBatchReader::new(),
         })
     }
 
@@ -572,13 +634,17 @@ impl SidecarStateRepo {
         };
         let bytes =
             serde_json::to_vec(&rec).map_err(|e| DecapodError::ValidationError(e.to_string()))?;
-        let _ = commit_files_to_writer_ref(
-            &self.repo_root,
-            &pref,
-            &[("presence.json".to_string(), bytes)],
-            &format!("presence: {agent} ({status})"),
-        )
-        .map_err(DecapodError::ValidationError)?;
+        {
+            let _ref_lock =
+                acquire_local_sidecar_ref_lock(&self.repo_root, &format!("pres-{slug}"))?;
+            let _ = commit_files_to_writer_ref(
+                &self.repo_root,
+                &pref,
+                &[("presence.json".to_string(), bytes)],
+                &format!("presence: {agent} ({status})"),
+            )
+            .map_err(DecapodError::ValidationError)?;
+        }
         if self.remote.is_some() {
             let _ = self.push_ref_best_effort(&pref);
         }
@@ -787,17 +853,21 @@ impl SidecarStateRepo {
         );
         let aux_rel = format!("note-data/aux/{}/{overflow_sha}.blob", &overflow_sha[..2]);
 
-        let commit_oid = commit_files_to_writer_ref(
-            &self.repo_root,
-            &wref,
-            &[(seg_rel, seg_bytes), (aux_rel, overflow_bytes)],
-            &format!(
-                "advisory: {} ({})",
-                truncate_utf8(&input.title, 60),
-                record_id.to_hex()
-            ),
-        )
-        .map_err(DecapodError::ValidationError)?;
+        let commit_oid = {
+            let _ref_lock =
+                acquire_local_sidecar_ref_lock(&self.repo_root, &format!("writer-{writer_slug}"))?;
+            commit_files_to_writer_ref(
+                &self.repo_root,
+                &wref,
+                &[(seg_rel, seg_bytes), (aux_rel, overflow_bytes)],
+                &format!(
+                    "advisory: {} ({})",
+                    truncate_utf8(&input.title, 60),
+                    record_id.to_hex()
+                ),
+            )
+            .map_err(DecapodError::ValidationError)?
+        };
 
         if push_to_remote && self.remote.is_some() {
             let _ = self.push_writer_ref(&writer_slug)?;
@@ -1739,7 +1809,7 @@ impl SidecarStateRepo {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn build_task_archive_commit(
+    fn prepare_task_archive_spec(
         &self,
         task: &FrontierTask,
         status: &str,
@@ -1748,10 +1818,9 @@ impl SidecarStateRepo {
         final_revision: u64,
         proof_digest: &str,
         now_secs: u64,
-    ) -> Result<(String, Option<String>, String, TaskCompletionReceipt), DecapodError> {
+    ) -> Result<PreparedArchiveCommit, DecapodError> {
         let archive_ref = format!("{REF_GOVERNANCE_PREFIX}/tasks");
-        let archive_base = resolve_ref_opt(&self.repo_root, &archive_ref)
-            .map_err(DecapodError::ValidationError)?;
+        let archive_base = self.resolve_ref_fast(&archive_ref)?;
         let receipt = TaskCompletionReceipt {
             task_id: task.id.clone(),
             hash: task.hash.clone(),
@@ -1818,24 +1887,60 @@ impl SidecarStateRepo {
             redacted: false,
         };
         let seg_bytes = encode_v2_records(&[glacier_rec]);
-        let new_archive_oid = self.create_unattached_commit(
-            archive_base.as_deref(),
-            &[
-                (
-                    format!(
-                        "note-data/active/writers/governance/{}.seg",
-                        rec_id.to_hex()
-                    ),
-                    seg_bytes,
+        let files = vec![
+            (
+                format!(
+                    "note-data/active/writers/governance/{}.seg",
+                    rec_id.to_hex()
                 ),
-                (
-                    format!("note-data/aux/{}/{receipt_sha}.blob", &receipt_sha[..2]),
-                    receipt_bytes,
-                ),
-            ],
-            &format!("governance.task.{status} {}", task.id),
+                seg_bytes,
+            ),
+            (
+                format!("note-data/aux/{}/{receipt_sha}.blob", &receipt_sha[..2]),
+                receipt_bytes,
+            ),
+        ];
+        let message = format!("governance.task.{status} {}", task.id);
+        Ok(PreparedArchiveCommit {
+            archive_ref,
+            archive_base,
+            files,
+            message,
+            receipt,
+        })
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn build_task_archive_commit(
+        &self,
+        task: &FrontierTask,
+        status: &str,
+        actor: &str,
+        lease_generation: u64,
+        final_revision: u64,
+        proof_digest: &str,
+        now_secs: u64,
+    ) -> Result<(String, Option<String>, String, TaskCompletionReceipt), DecapodError> {
+        let prepared = self.prepare_task_archive_spec(
+            task,
+            status,
+            actor,
+            lease_generation,
+            final_revision,
+            proof_digest,
+            now_secs,
         )?;
-        Ok((archive_ref, archive_base, new_archive_oid, receipt))
+        let new_archive_oid = self.create_unattached_commit(
+            prepared.archive_base.as_deref(),
+            &prepared.files,
+            &prepared.message,
+        )?;
+        Ok((
+            prepared.archive_ref,
+            prepared.archive_base,
+            new_archive_oid,
+            prepared.receipt,
+        ))
     }
 
     // ------------------------------------------------------------------------
@@ -1946,19 +2051,110 @@ impl SidecarStateRepo {
     // Plane 3: Hot Frontier & Atomic Multi-Ref CAS Leases
     // ------------------------------------------------------------------------
 
-    fn load_frontier_raw(&self) -> Result<ActiveFrontierState, DecapodError> {
-        let mut reader =
-            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
-        self.load_frontier_raw_with_reader(&mut reader)
+    fn git_dir_fast(&self) -> Option<PathBuf> {
+        let dot_git = self.repo_root.join(".git");
+        let candidate = if dot_git.is_dir() {
+            dot_git
+        } else if self.repo_root.join("HEAD").is_file() && self.repo_root.join("refs").is_dir() {
+            self.repo_root.clone()
+        } else {
+            return None;
+        };
+        if candidate.join("reftable").is_dir() {
+            return None;
+        }
+        Some(candidate)
     }
 
-    fn load_frontier_raw_with_reader(
+    fn resolve_ref_fast(&self, ref_name: &str) -> Result<Option<String>, DecapodError> {
+        let Some(git_dir) = self.git_dir_fast() else {
+            return resolve_ref_opt(&self.repo_root, ref_name)
+                .map_err(DecapodError::ValidationError);
+        };
+        let loose_path = git_dir.join(ref_name);
+        if let Ok(raw) = fs::read_to_string(&loose_path) {
+            let trimmed = raw.trim();
+            if trimmed.starts_with("ref:") {
+                return resolve_ref_opt(&self.repo_root, ref_name)
+                    .map_err(DecapodError::ValidationError);
+            }
+            if is_valid_git_oid(trimmed) {
+                return Ok(Some(trimmed.to_string()));
+            }
+        }
+        let packed_path = git_dir.join("packed-refs");
+        if let Ok(packed) = fs::read_to_string(&packed_path) {
+            for line in packed.lines() {
+                if line.starts_with('#') || line.starts_with('^') {
+                    continue;
+                }
+                let mut parts = line.split_whitespace();
+                if let (Some(oid), Some(name)) = (parts.next(), parts.next())
+                    && name == ref_name
+                    && is_valid_git_oid(oid)
+                {
+                    return Ok(Some(oid.to_string()));
+                }
+            }
+        }
+        Ok(None)
+    }
+
+    fn read_blob_pooled(
         &self,
-        reader: &mut GitBatchReader,
-    ) -> Result<ActiveFrontierState, DecapodError> {
-        let Some(oid) = resolve_ref_opt(&self.repo_root, REF_FRONTIER_ACTIVE)
-            .map_err(DecapodError::ValidationError)?
-        else {
+        commit_oid: &str,
+        rel_path: &str,
+    ) -> Result<Option<Vec<u8>>, DecapodError> {
+        let mut guard = self
+            .batch_reader
+            .inner
+            .lock()
+            .unwrap_or_else(|p| p.into_inner());
+        if let Some(reader) = guard.as_mut() {
+            match reader.read_blob(commit_oid, rel_path) {
+                Ok(Some(bytes)) => return Ok(Some(bytes)),
+                Ok(None) | Err(_) => {
+                    // Reopen once to observe freshly packed objects written by concurrent processes.
+                    *guard = Some(
+                        GitBatchReader::open(&self.repo_root)
+                            .map_err(DecapodError::ValidationError)?,
+                    );
+                    return guard
+                        .as_mut()
+                        .expect("batch reader reinitialized")
+                        .read_blob(commit_oid, rel_path)
+                        .map_err(DecapodError::ValidationError);
+                }
+            }
+        }
+        // Cap persistent pooled readers process-wide to prevent FD exhaustion under high thread fan-out.
+        let prev = OPEN_POOLED_BATCH_READERS.fetch_add(1, Ordering::AcqRel);
+        if prev < MAX_POOLED_BATCH_READERS {
+            match GitBatchReader::open(&self.repo_root) {
+                Ok(mut reader) => {
+                    let res = reader
+                        .read_blob(commit_oid, rel_path)
+                        .map_err(DecapodError::ValidationError);
+                    *guard = Some(reader);
+                    return res;
+                }
+                Err(err) => {
+                    OPEN_POOLED_BATCH_READERS.fetch_sub(1, Ordering::AcqRel);
+                    return Err(DecapodError::ValidationError(err));
+                }
+            }
+        }
+        OPEN_POOLED_BATCH_READERS.fetch_sub(1, Ordering::AcqRel);
+        drop(guard);
+        let mut ephemeral =
+            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
+        ephemeral
+            .read_blob(commit_oid, rel_path)
+            .map_err(DecapodError::ValidationError)
+    }
+
+    fn load_frontier_raw(&self) -> Result<ActiveFrontierState, DecapodError> {
+        let Some(oid) = self.resolve_ref_fast(REF_FRONTIER_ACTIVE)? else {
             return Ok(ActiveFrontierState {
                 schema_version: SIDECAR_SCHEMA_VERSION.to_string(),
                 tasks: BTreeMap::new(),
@@ -1966,10 +2162,17 @@ impl SidecarStateRepo {
                 archived_task_count: 0,
             });
         };
-        let Some(bytes) = reader
-            .read_blob(&oid, "frontier/active.json")
-            .map_err(DecapodError::ValidationError)?
-        else {
+        if let Some((cached_oid, cached_state)) = self
+            .batch_reader
+            .frontier_cache
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .as_ref()
+            && cached_oid == &oid
+        {
+            return Ok(cached_state.clone());
+        }
+        let Some(bytes) = self.read_blob_pooled(&oid, "frontier/active.json")? else {
             return Ok(ActiveFrontierState {
                 schema_version: SIDECAR_SCHEMA_VERSION.to_string(),
                 tasks: BTreeMap::new(),
@@ -1977,9 +2180,15 @@ impl SidecarStateRepo {
                 archived_task_count: 0,
             });
         };
-        serde_json::from_slice(&bytes).map_err(|e| {
+        let state: ActiveFrontierState = serde_json::from_slice(&bytes).map_err(|e| {
             DecapodError::ValidationError(format!("corrupt frontier/active.json: {e}"))
-        })
+        })?;
+        *self
+            .batch_reader
+            .frontier_cache
+            .lock()
+            .unwrap_or_else(|p| p.into_inner()) = Some((oid, state.clone()));
+        Ok(state)
     }
 
     /// Insert a batch of active frontier tasks in ONE atomic frontier CAS commit
@@ -2026,6 +2235,76 @@ impl SidecarStateRepo {
         )
     }
 
+    /// Idempotently seed migrated completed task IDs into `refs/decapod/frontier/active`
+    /// so dependency DAG edges referencing pre-`v1` completed tasks stay satisfied.
+    pub fn seed_migrated_completed_ids(
+        &self,
+        completed_ids: &[String],
+    ) -> Result<usize, DecapodError> {
+        if completed_ids.is_empty() {
+            return Ok(0);
+        }
+        self.mutate_frontier_cas(
+            &format!("migrate.completed_ids ({} tasks)", completed_ids.len()),
+            |frontier| {
+                let mut added = 0usize;
+                for id in completed_ids {
+                    if !id.trim().is_empty() && frontier.completed_ids.insert(id.clone()) {
+                        frontier.archived_task_count += 1;
+                        added += 1;
+                    }
+                }
+                Ok(added)
+            },
+        )
+    }
+
+    /// Idempotently seed a live task lease ref (`refs/decapod/leases/<task_id>`) during
+    /// pre-`v1` SQLite migration, preserving holder, monotonic `lease_generation`,
+    /// `revision`, and `lease_expires_at`.
+    pub fn seed_migrated_lease_ref(
+        &self,
+        task_id: &str,
+        agent_id: &str,
+        lease_generation: u64,
+        revision: u64,
+        lease_expires_at: u64,
+        now_secs: u64,
+    ) -> Result<bool, DecapodError> {
+        let lease_ref = task_lease_ref(task_id);
+        if self.resolve_ref_fast(&lease_ref)?.is_some() {
+            return Ok(false);
+        }
+        let lease_state = LeaseRefState {
+            schema_version: SIDECAR_SCHEMA_VERSION.to_string(),
+            task_id: task_id.to_string(),
+            agent_id: agent_id.to_string(),
+            lease_generation: lease_generation.max(1),
+            revision: revision.max(1),
+            lease_expires_at: lease_expires_at.max(now_secs.saturating_add(60)),
+            acquired_at: now_secs,
+            authority: LeaseAuthority::LocalSingleHost,
+            resource_locks: Vec::new(),
+            plane: AuthorityPlane::ControlPlane,
+        };
+        let lease_bytes = serde_json::to_vec(&lease_state)
+            .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+        let new_oid = self.create_unattached_commit(
+            None,
+            &[("lease.json".to_string(), lease_bytes)],
+            &format!(
+                "migrate.lease {task_id} holder={agent_id} gen={}",
+                lease_state.lease_generation
+            ),
+        )?;
+        let _ = self.execute_multi_ref_cas(&[RefCasOp::Update {
+            ref_name: lease_ref,
+            new_oid,
+            expected_old_oid: None,
+        }])?;
+        Ok(true)
+    }
+
     fn load_all_live_leases(
         &self,
         reader: &mut GitBatchReader,
@@ -2047,9 +2326,16 @@ impl SidecarStateRepo {
         &self,
         ref_name: &str,
     ) -> Result<Option<(String, LeaseRefState)>, DecapodError> {
-        let mut reader =
-            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
-        self.read_lease_ref_with_reader(&mut reader, ref_name)
+        let Some(oid) = self.resolve_ref_fast(ref_name)? else {
+            return Ok(None);
+        };
+        let Some(bytes) = self.read_blob_pooled(&oid, "lease.json")? else {
+            return Ok(None);
+        };
+        let state: LeaseRefState = serde_json::from_slice(&bytes).map_err(|e| {
+            DecapodError::ValidationError(format!("corrupt lease ref {ref_name}: {e}"))
+        })?;
+        Ok(Some((oid, state)))
     }
 
     fn read_lease_ref_with_reader(
@@ -2057,9 +2343,7 @@ impl SidecarStateRepo {
         reader: &mut GitBatchReader,
         ref_name: &str,
     ) -> Result<Option<(String, LeaseRefState)>, DecapodError> {
-        let Some(oid) =
-            resolve_ref_opt(&self.repo_root, ref_name).map_err(DecapodError::ValidationError)?
-        else {
+        let Some(oid) = self.resolve_ref_fast(ref_name)? else {
             return Ok(None);
         };
         let Some(bytes) = reader
@@ -2078,17 +2362,10 @@ impl SidecarStateRepo {
         &self,
         ref_name: &str,
     ) -> Result<Option<(String, ResourceLockState)>, DecapodError> {
-        let Some(oid) =
-            resolve_ref_opt(&self.repo_root, ref_name).map_err(DecapodError::ValidationError)?
-        else {
+        let Some(oid) = self.resolve_ref_fast(ref_name)? else {
             return Ok(None);
         };
-        let mut reader =
-            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
-        let Some(bytes) = reader
-            .read_blob(&oid, "resource.json")
-            .map_err(DecapodError::ValidationError)?
-        else {
+        let Some(bytes) = self.read_blob_pooled(&oid, "resource.json")? else {
             return Ok(None);
         };
         let state: ResourceLockState = serde_json::from_slice(&bytes).map_err(|e| {
@@ -2105,38 +2382,63 @@ impl SidecarStateRepo {
         files: &[(String, Vec<u8>)],
         message: &str,
     ) -> Result<String, DecapodError> {
-        let seq = STAGING_COMMIT_SEQ.fetch_add(1, Ordering::Relaxed);
-        let staging_ref = format!(
-            "refs/decapod-staging/c-{}-{seq}-{}",
-            std::process::id(),
-            now_unix_nanos()
-        );
+        let mut oids = self.create_unattached_commits_batch(&[(parent_oid, files, message)])?;
+        oids.pop().ok_or_else(|| {
+            DecapodError::ValidationError("git fast-import returned no commit oid".into())
+        })
+    }
+
+    /// Build multiple standalone unattached commits in ONE single `git fast-import` process
+    /// and clean up loose temporary staging refs without extra subprocess spawns.
+    fn create_unattached_commits_batch(
+        &self,
+        specs: &[UnattachedCommitSpec<'_>],
+    ) -> Result<Vec<String>, DecapodError> {
+        if specs.is_empty() {
+            return Ok(Vec::new());
+        }
+        let pid = std::process::id();
+        let nanos = now_unix_nanos();
         let ident = format!(
             "Decapod State <state@decapod.local> {} +0000",
             now_unix_secs()
         );
-        let mut stream = Vec::with_capacity(
-            files
-                .iter()
-                .map(|(p, b)| p.len() + b.len() + 64)
-                .sum::<usize>()
-                + 256,
-        );
-        let _ = write!(
-            stream,
-            "commit {staging_ref}\nmark :1\ncommitter {ident}\ndata {}\n{message}\n",
-            message.len()
-        );
-        if let Some(p) = parent_oid {
-            let _ = writeln!(stream, "from {p}");
+        let est_cap: usize = specs
+            .iter()
+            .map(|(_, files, msg)| {
+                msg.len()
+                    + files
+                        .iter()
+                        .map(|(p, b)| p.len() + b.len() + 64)
+                        .sum::<usize>()
+                    + 256
+            })
+            .sum();
+        let mut stream = Vec::with_capacity(est_cap);
+        let mut staging_refs = Vec::with_capacity(specs.len());
+
+        for (idx, (parent_oid, files, message)) in specs.iter().enumerate() {
+            let seq = STAGING_COMMIT_SEQ.fetch_add(1, Ordering::Relaxed);
+            let staging_ref = format!("refs/decapod-staging/c-{pid}-{seq}-{nanos}-{idx}");
+            let mark = idx + 1;
+            let _ = write!(
+                stream,
+                "commit {staging_ref}\nmark :{mark}\ncommitter {ident}\ndata {}\n{message}\n",
+                message.len()
+            );
+            if let Some(p) = parent_oid {
+                let _ = writeln!(stream, "from {p}");
+            }
+            for (rel, bytes) in *files {
+                let clean = rel.trim_start_matches('/');
+                let _ = write!(stream, "M 100644 inline {clean}\ndata {}\n", bytes.len());
+                stream.extend_from_slice(bytes);
+                stream.push(b'\n');
+            }
+            let _ = writeln!(stream, "get-mark :{mark}");
+            staging_refs.push(staging_ref);
         }
-        for (rel, bytes) in files {
-            let clean = rel.trim_start_matches('/');
-            let _ = write!(stream, "M 100644 inline {clean}\ndata {}\n", bytes.len());
-            stream.extend_from_slice(bytes);
-            stream.push(b'\n');
-        }
-        stream.extend_from_slice(b"get-mark :1\ndone\n");
+        stream.extend_from_slice(b"done\n");
 
         let out = git_in_dir(
             &self.repo_root,
@@ -2152,9 +2454,32 @@ impl SidecarStateRepo {
             &stream,
         )
         .map_err(DecapodError::ValidationError)?;
-        let commit_oid = String::from_utf8_lossy(&out).trim().to_string();
-        let _ = git_in_dir(&self.repo_root, &["update-ref", "-d", &staging_ref], &[]);
-        Ok(commit_oid)
+
+        let git_dir = self.git_dir_fast();
+        for staging_ref in &staging_refs {
+            let removed_fast = git_dir.as_ref().is_some_and(|gd| {
+                let p = gd.join(staging_ref);
+                p.is_file() && fs::remove_file(p).is_ok()
+            });
+            if !removed_fast {
+                let _ = git_in_dir(&self.repo_root, &["update-ref", "-d", staging_ref], &[]);
+            }
+        }
+
+        let oids: Vec<String> = String::from_utf8_lossy(&out)
+            .lines()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_string)
+            .collect();
+        if oids.len() != specs.len() {
+            return Err(DecapodError::ValidationError(format!(
+                "git fast-import returned {} oids for {} commit specs",
+                oids.len(),
+                specs.len()
+            )));
+        }
+        Ok(oids)
     }
 
     /// Execute multi-ref CAS atomically against remote (when configured) OR locally.
@@ -2172,6 +2497,7 @@ impl SidecarStateRepo {
             let _ = atomic_update_refs_local(&self.repo_root, ops);
             Ok(LeaseAuthority::RemoteCasAuthoritative)
         } else {
+            let _local_cas_lock = acquire_local_sidecar_ref_lock(&self.repo_root, "local-cas")?;
             atomic_update_refs_local(&self.repo_root, ops)
                 .map_err(|e| DecapodError::ValidationError(format!("CAS_CONFLICT: {e}")))?;
             Ok(LeaseAuthority::LocalSingleHost)
@@ -2301,6 +2627,46 @@ impl SidecarStateRepo {
     }
 
     fn list_refs_with_oids(&self, prefix: &str) -> Result<Vec<(String, String)>, DecapodError> {
+        if let Some(git_dir) = self.git_dir_fast() {
+            let prefix_trimmed = prefix.trim_end_matches('/');
+            let prefix_slash = format!("{prefix_trimmed}/");
+            let mut refs: BTreeMap<String, String> = BTreeMap::new();
+
+            if let Ok(packed) = fs::read_to_string(git_dir.join("packed-refs")) {
+                for line in packed.lines() {
+                    if line.starts_with('#') || line.starts_with('^') {
+                        continue;
+                    }
+                    let mut parts = line.split_whitespace();
+                    if let (Some(oid), Some(name)) = (parts.next(), parts.next())
+                        && (name == prefix_trimmed || name.starts_with(&prefix_slash))
+                        && is_valid_git_oid(oid)
+                    {
+                        refs.insert(name.to_string(), oid.to_string());
+                    }
+                }
+            }
+
+            let target_path = git_dir.join(prefix_trimmed);
+            let mut saw_symref = false;
+            if target_path.is_file() {
+                if let Ok(raw) = fs::read_to_string(&target_path) {
+                    let trimmed = raw.trim();
+                    if trimmed.starts_with("ref:") {
+                        saw_symref = true;
+                    } else if is_valid_git_oid(trimmed) {
+                        refs.insert(prefix_trimmed.to_string(), trimmed.to_string());
+                    }
+                }
+            } else if target_path.is_dir() {
+                collect_loose_refs_dir(&target_path, prefix_trimmed, &mut refs, &mut saw_symref);
+            }
+
+            if !saw_symref {
+                return Ok(refs.into_iter().collect());
+            }
+        }
+
         let raw = git_in_dir(
             &self.repo_root,
             &["for-each-ref", "--format=%(refname) %(objectname)", prefix],
@@ -2330,20 +2696,23 @@ impl FrontierTodoStore for SidecarStateRepo {
         if self.remote.is_some() {
             let _ = self.fetch_control_refs();
         }
-        let mut reader =
-            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
-        let mut frontier = self.load_frontier_raw_with_reader(&mut reader)?;
-        let leases = self.load_all_live_leases(&mut reader)?;
-        for (task_id, task) in frontier.tasks.iter_mut() {
-            if let Some((_, lease)) = leases.get(task_id) {
-                task.assigned_to = Some(lease.agent_id.clone());
-                task.lease_generation = lease.lease_generation;
-                task.lease_expires_at = Some(lease.lease_expires_at);
-                task.lease_authority = Some(lease.authority);
-                task.resource_locks = lease.resource_locks.clone();
-                task.revision = task.revision.max(lease.revision);
-                if task.status == "open" {
-                    task.status = "in_progress".to_string();
+        let mut frontier = self.load_frontier_raw()?;
+        let lease_refs = self.list_refs_with_oids(REF_LEASES_PREFIX)?;
+        if !lease_refs.is_empty() {
+            for (_, oid) in lease_refs {
+                if let Some(bytes) = self.read_blob_pooled(&oid, "lease.json")?
+                    && let Ok(lease) = serde_json::from_slice::<LeaseRefState>(&bytes)
+                    && let Some(task) = frontier.tasks.get_mut(&lease.task_id)
+                {
+                    task.assigned_to = Some(lease.agent_id);
+                    task.lease_generation = lease.lease_generation;
+                    task.lease_expires_at = Some(lease.lease_expires_at);
+                    task.lease_authority = Some(lease.authority);
+                    task.resource_locks = lease.resource_locks;
+                    task.revision = task.revision.max(lease.revision);
+                    if task.status == "open" {
+                        task.status = "in_progress".to_string();
+                    }
                 }
             }
         }
@@ -2354,14 +2723,12 @@ impl FrontierTodoStore for SidecarStateRepo {
         if self.remote.is_some() {
             let _ = self.fetch_control_refs();
         }
-        let mut reader =
-            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
-        let frontier = self.load_frontier_raw_with_reader(&mut reader)?;
+        let frontier = self.load_frontier_raw()?;
         let Some(mut task) = frontier.tasks.get(task_id).cloned() else {
             return Ok(None);
         };
         let lease_ref = task_lease_ref(task_id);
-        if let Some((_, lease)) = self.read_lease_ref_with_reader(&mut reader, &lease_ref)? {
+        if let Some((_, lease)) = self.read_lease_ref(&lease_ref)? {
             task.assigned_to = Some(lease.agent_id);
             task.lease_generation = lease.lease_generation;
             task.lease_expires_at = Some(lease.lease_expires_at);
@@ -2615,18 +2982,11 @@ impl FrontierTodoStore for SidecarStateRepo {
         };
         let lease_bytes = serde_json::to_vec(&lease_state)
             .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
-        let new_lease_oid = self.create_unattached_commit(
-            expected_lease_oid.as_deref(),
-            &[("lease.json".to_string(), lease_bytes)],
-            &format!("lease.claim {task_id} by {agent_id} gen={next_generation}"),
-        )?;
+        let lease_files = vec![("lease.json".to_string(), lease_bytes)];
+        let lease_msg = format!("lease.claim {task_id} by {agent_id} gen={next_generation}");
 
-        let mut ops = Vec::with_capacity(1 + resource_expectations.len());
-        ops.push(RefCasOp::Update {
-            ref_name: lease_ref.clone(),
-            new_oid: new_lease_oid,
-            expected_old_oid: expected_lease_oid,
-        });
+        let mut res_specs: Vec<PendingResourceCommit> =
+            Vec::with_capacity(resource_expectations.len());
         for (res_key, res_ref, expected_res_oid) in resource_expectations {
             let rstate = ResourceLockState {
                 resource_key: res_key.clone(),
@@ -2638,15 +2998,41 @@ impl FrontierTodoStore for SidecarStateRepo {
             };
             let rbytes = serde_json::to_vec(&rstate)
                 .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
-            let new_res_oid = self.create_unattached_commit(
-                expected_res_oid.as_deref(),
-                &[("resource.json".to_string(), rbytes)],
-                &format!("resource.lock {res_key} for {task_id} by {agent_id}"),
-            )?;
+            res_specs.push(PendingResourceCommit {
+                res_ref,
+                expected_oid: expected_res_oid,
+                files: vec![("resource.json".to_string(), rbytes)],
+                message: format!("resource.lock {res_key} for {task_id} by {agent_id}"),
+            });
+        }
+
+        let mut batch_specs: Vec<UnattachedCommitSpec<'_>> =
+            Vec::with_capacity(1 + res_specs.len());
+        batch_specs.push((
+            expected_lease_oid.as_deref(),
+            &lease_files,
+            lease_msg.as_str(),
+        ));
+        for spec in &res_specs {
+            batch_specs.push((
+                spec.expected_oid.as_deref(),
+                spec.files.as_slice(),
+                spec.message.as_str(),
+            ));
+        }
+        let commit_oids = self.create_unattached_commits_batch(&batch_specs)?;
+
+        let mut ops = Vec::with_capacity(1 + res_specs.len());
+        ops.push(RefCasOp::Update {
+            ref_name: lease_ref.clone(),
+            new_oid: commit_oids[0].clone(),
+            expected_old_oid: expected_lease_oid,
+        });
+        for (idx, spec) in res_specs.into_iter().enumerate() {
             ops.push(RefCasOp::Update {
-                ref_name: res_ref,
-                new_oid: new_res_oid,
-                expected_old_oid: expected_res_oid,
+                ref_name: spec.res_ref,
+                new_oid: commit_oids[idx + 1].clone(),
+                expected_old_oid: spec.expected_oid,
             });
         }
 
@@ -2697,34 +3083,48 @@ impl FrontierTodoStore for SidecarStateRepo {
         cur.lease_expires_at = now_secs.saturating_add(lease_secs.max(1));
         let lease_bytes =
             serde_json::to_vec(&cur).map_err(|e| DecapodError::ValidationError(e.to_string()))?;
-        let new_lease_oid = self.create_unattached_commit(
-            Some(&cur_oid),
-            &[("lease.json".to_string(), lease_bytes)],
-            &format!("lease.heartbeat {task_id} gen={expected_generation}"),
-        )?;
+        let lease_files = vec![("lease.json".to_string(), lease_bytes)];
+        let lease_msg = format!("lease.heartbeat {task_id} gen={expected_generation}");
 
-        let mut ops = vec![RefCasOp::Update {
-            ref_name: lease_ref.clone(),
-            new_oid: new_lease_oid,
-            expected_old_oid: Some(cur_oid),
-        }];
+        let mut res_specs: Vec<PendingResourceCommit> = Vec::new();
         for res_key in &cur.resource_locks {
             let res_ref = resource_lock_ref(res_key);
             if let Some((res_oid, mut rstate)) = self.read_resource_ref(&res_ref)? {
                 rstate.lease_expires_at = cur.lease_expires_at;
                 let rbytes = serde_json::to_vec(&rstate)
                     .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
-                let new_res_oid = self.create_unattached_commit(
-                    Some(&res_oid),
-                    &[("resource.json".to_string(), rbytes)],
-                    &format!("resource.heartbeat {res_key}"),
-                )?;
-                ops.push(RefCasOp::Update {
-                    ref_name: res_ref,
-                    new_oid: new_res_oid,
-                    expected_old_oid: Some(res_oid),
+                res_specs.push(PendingResourceCommit {
+                    res_ref,
+                    expected_oid: Some(res_oid),
+                    files: vec![("resource.json".to_string(), rbytes)],
+                    message: format!("resource.heartbeat {res_key}"),
                 });
             }
+        }
+        let mut batch_specs: Vec<UnattachedCommitSpec<'_>> =
+            Vec::with_capacity(1 + res_specs.len());
+        batch_specs.push((Some(cur_oid.as_str()), &lease_files, lease_msg.as_str()));
+        for spec in &res_specs {
+            batch_specs.push((
+                spec.expected_oid.as_deref(),
+                spec.files.as_slice(),
+                spec.message.as_str(),
+            ));
+        }
+        let commit_oids = self.create_unattached_commits_batch(&batch_specs)?;
+
+        let mut ops = Vec::with_capacity(1 + res_specs.len());
+        ops.push(RefCasOp::Update {
+            ref_name: lease_ref.clone(),
+            new_oid: commit_oids[0].clone(),
+            expected_old_oid: Some(cur_oid),
+        });
+        for (idx, spec) in res_specs.into_iter().enumerate() {
+            ops.push(RefCasOp::Update {
+                ref_name: spec.res_ref,
+                new_oid: commit_oids[idx + 1].clone(),
+                expected_old_oid: spec.expected_oid,
+            });
         }
         let authority = self.execute_multi_ref_cas(&ops)?;
         Ok(LeaseReceipt {
@@ -2857,10 +3257,7 @@ impl FrontierTodoStore for SidecarStateRepo {
             "{REF_PROVISIONAL_LEASES_PREFIX}/{}",
             sanitize_ref_segment(task_id)
         );
-        if resolve_ref_opt(&self.repo_root, &prov_ref)
-            .map_err(DecapodError::ValidationError)?
-            .is_some()
-        {
+        if self.resolve_ref_fast(&prov_ref)?.is_some() {
             return Err(DecapodError::ValidationError(format!(
                 "PROVISIONAL_LEASE_UNRECONCILED: task '{task_id}' holds only an offline local_provisional claim; reconcile against remote CAS before completion"
             )));
@@ -2894,8 +3291,7 @@ impl FrontierTodoStore for SidecarStateRepo {
                 )));
             }
 
-            let frontier_oid = resolve_ref_opt(&self.repo_root, REF_FRONTIER_ACTIVE)
-                .map_err(DecapodError::ValidationError)?;
+            let frontier_oid = self.resolve_ref_fast(REF_FRONTIER_ACTIVE)?;
             let mut frontier = self.load_frontier_raw()?;
             let Some(task) = frontier.tasks.get(task_id).cloned() else {
                 return Err(DecapodError::NotFound(format!(
@@ -2922,24 +3318,34 @@ impl FrontierTodoStore for SidecarStateRepo {
             frontier.archived_task_count += 1;
             let frontier_bytes = serde_json::to_vec(&frontier)
                 .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
-            let new_frontier_oid = self.create_unattached_commit(
-                frontier_oid.as_deref(),
-                &[("frontier/active.json".to_string(), frontier_bytes)],
-                &format!("todo.done {task_id} by {agent_id} gen={expected_generation}"),
-            )?;
+            let frontier_files = vec![("frontier/active.json".to_string(), frontier_bytes)];
+            let frontier_msg =
+                format!("todo.done {task_id} by {agent_id} gen={expected_generation}");
 
-            // Build immutable Glacier v2 `ControlPlane` completion receipt.
+            // Build immutable Glacier v2 `ControlPlane` completion receipt in the SAME fast-import!
             let final_revision = current_rev + 1;
-            let (archive_ref, archive_base, new_archive_oid, receipt) = self
-                .build_task_archive_commit(
-                    &task,
-                    "done",
-                    agent_id,
-                    expected_generation,
-                    final_revision,
-                    proof_digest,
-                    now_secs,
-                )?;
+            let prepared_archive = self.prepare_task_archive_spec(
+                &task,
+                "done",
+                agent_id,
+                expected_generation,
+                final_revision,
+                proof_digest,
+                now_secs,
+            )?;
+            let commit_oids = self.create_unattached_commits_batch(&[
+                (frontier_oid.as_deref(), &frontier_files, &frontier_msg),
+                (
+                    prepared_archive.archive_base.as_deref(),
+                    &prepared_archive.files,
+                    &prepared_archive.message,
+                ),
+            ])?;
+            let new_frontier_oid = commit_oids[0].clone();
+            let new_archive_oid = commit_oids[1].clone();
+            let archive_ref = prepared_archive.archive_ref;
+            let archive_base = prepared_archive.archive_base;
+            let receipt = prepared_archive.receipt;
 
             // Atomic multi-ref CAS: frontier update + Glacier archive + delete task lease + delete all resource locks!
             let mut ops = vec![
@@ -3082,27 +3488,48 @@ impl AuditDatasetLog for SidecarStateRepo {
         };
         Self::enforce_control_plane_record(&glacier_rec)?;
         let seg_bytes = encode_v2_records(&[glacier_rec]);
+        let seg_rel = format!(
+            "note-data/active/writers/gov-{}/{}.seg",
+            stream_slug,
+            rec_id.to_hex()
+        );
+        let aux_rel = format!("note-data/aux/{}/{full_sha}.blob", &full_sha[..2]);
+        let commit_msg = format!("governance.{stream_slug}: {}", record.op);
 
-        let _ = commit_files_to_writer_ref(
-            &self.repo_root,
-            &target_ref,
-            &[
-                (
-                    format!(
-                        "note-data/active/writers/gov-{}/{}.seg",
-                        stream_slug,
-                        rec_id.to_hex()
-                    ),
-                    seg_bytes,
-                ),
-                (
-                    format!("note-data/aux/{}/{full_sha}.blob", &full_sha[..2]),
-                    full_bytes,
-                ),
-            ],
-            &format!("governance.{stream_slug}: {}", record.op),
-        )
-        .map_err(DecapodError::ValidationError)?;
+        {
+            let _ref_lock =
+                acquire_local_sidecar_ref_lock(&self.repo_root, &format!("gov-{stream_slug}"))?;
+            let mut last_err = None;
+            for attempt in 0..MAX_FRONTIER_CAS_RETRIES {
+                match commit_files_to_writer_ref(
+                    &self.repo_root,
+                    &target_ref,
+                    &[
+                        (seg_rel.clone(), seg_bytes.clone()),
+                        (aux_rel.clone(), full_bytes.clone()),
+                    ],
+                    &commit_msg,
+                ) {
+                    Ok(_) => {
+                        last_err = None;
+                        break;
+                    }
+                    Err(err) if attempt + 1 < MAX_FRONTIER_CAS_RETRIES => {
+                        last_err = Some(err);
+                        let jitter_ms =
+                            ((std::process::id() as u64) * 11 + (attempt as u64) * 17) % 25;
+                        std::thread::sleep(std::time::Duration::from_millis(5 + jitter_ms));
+                    }
+                    Err(err) => {
+                        last_err = Some(err);
+                        break;
+                    }
+                }
+            }
+            if let Some(err) = last_err {
+                return Err(DecapodError::ValidationError(err));
+            }
+        }
 
         if self.remote.is_some() {
             let _ = self.push_ref_best_effort(&target_ref);
@@ -3121,9 +3548,7 @@ impl AuditDatasetLog for SidecarStateRepo {
         }
         let stream_slug = sanitize_ref_segment(stream);
         let target_ref = format!("{REF_GOVERNANCE_PREFIX}/{stream_slug}");
-        let Some(commit_oid) =
-            resolve_ref_opt(&self.repo_root, &target_ref).map_err(DecapodError::ValidationError)?
-        else {
+        let Some(commit_oid) = self.resolve_ref_fast(&target_ref)? else {
             return Ok(Vec::new());
         };
         let mut reader =
@@ -3177,48 +3602,211 @@ impl AuditDatasetLog for SidecarStateRepo {
     }
 }
 
+impl SidecarStateRepo {
+    fn load_policy_grant_blobs(
+        &self,
+        oid: Option<&str>,
+    ) -> Result<(Vec<PolicyApprovalRecord>, Vec<PolicyTransitionReceiptState>), DecapodError> {
+        let Some(oid) = oid else {
+            return Ok((Vec::new(), Vec::new()));
+        };
+        let approvals = match self.read_blob_pooled(oid, "policy/approvals.json")? {
+            Some(bytes) => serde_json::from_slice(&bytes).map_err(|e| {
+                DecapodError::ValidationError(format!("corrupt policy/approvals.json: {e}"))
+            })?,
+            None => Vec::new(),
+        };
+        let receipts = match self.read_blob_pooled(oid, "policy/consumed_receipts.json")? {
+            Some(bytes) => serde_json::from_slice(&bytes).map_err(|e| {
+                DecapodError::ValidationError(format!("corrupt policy/consumed_receipts.json: {e}"))
+            })?,
+            None => Vec::new(),
+        };
+        Ok((approvals, receipts))
+    }
+
+    fn mutate_policy_grants_cas<F, R>(
+        &self,
+        message: &str,
+        mut mutate: F,
+    ) -> Result<R, DecapodError>
+    where
+        F: FnMut(
+            &mut Vec<PolicyApprovalRecord>,
+            &mut Vec<PolicyTransitionReceiptState>,
+        ) -> Result<R, DecapodError>,
+    {
+        for attempt in 0..MAX_FRONTIER_CAS_RETRIES {
+            if self.remote.is_some() {
+                let _ = self.fetch_control_refs();
+            }
+            let base_oid = self.resolve_ref_fast(REF_POLICY_GRANTS)?;
+            let (mut approvals, mut receipts) =
+                self.load_policy_grant_blobs(base_oid.as_deref())?;
+            let result = mutate(&mut approvals, &mut receipts)?;
+            let approvals_bytes = serde_json::to_vec_pretty(&approvals)
+                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+            let receipts_bytes = serde_json::to_vec_pretty(&receipts)
+                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+            let new_oid = self.create_unattached_commit(
+                base_oid.as_deref(),
+                &[
+                    ("policy/approvals.json".to_string(), approvals_bytes),
+                    ("policy/consumed_receipts.json".to_string(), receipts_bytes),
+                ],
+                message,
+            )?;
+            match self.execute_multi_ref_cas(&[RefCasOp::Update {
+                ref_name: REF_POLICY_GRANTS.to_string(),
+                new_oid,
+                expected_old_oid: base_oid,
+            }]) {
+                Ok(_) => return Ok(result),
+                Err(DecapodError::ValidationError(msg))
+                    if msg.starts_with("CAS_CONFLICT:")
+                        && attempt + 1 < MAX_FRONTIER_CAS_RETRIES =>
+                {
+                    let jitter_ms = ((std::process::id() as u64) * 13 + (attempt as u64) * 17) % 25;
+                    std::thread::sleep(std::time::Duration::from_millis(10 + jitter_ms));
+                    continue;
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        Err(DecapodError::ValidationError(
+            "CAS_CONFLICT: exceeded bounded retries updating refs/decapod/policy/grants"
+                .to_string(),
+        ))
+    }
+}
+
 impl PolicyGrantStore for SidecarStateRepo {
     fn record_approval(&self, approval: &PolicyApprovalRecord) -> Result<(), DecapodError> {
-        let base_oid = resolve_ref_opt(&self.repo_root, REF_POLICY_GRANTS)
-            .map_err(DecapodError::ValidationError)?;
-        let mut approvals = self.list_approvals()?;
-        approvals.retain(|a| a.approval_id != approval.approval_id);
-        approvals.push(approval.clone());
-        let bytes = serde_json::to_vec_pretty(&approvals)
-            .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
-        let new_oid = self.create_unattached_commit(
-            base_oid.as_deref(),
-            &[("policy/approvals.json".to_string(), bytes)],
+        self.mutate_policy_grants_cas(
             &format!("policy.approval {}", approval.approval_id),
+            |approvals, _| {
+                approvals.retain(|a| a.approval_id != approval.approval_id);
+                approvals.push(approval.clone());
+                Ok(())
+            },
+        )
+    }
+
+    fn revoke_approval(&self, approval_id: &str) -> Result<bool, DecapodError> {
+        let now_s = now_unix_secs();
+        let now_str = format!("{now_s}Z");
+        let removed = self.mutate_policy_grants_cas(
+            &format!("policy.revoke {approval_id}"),
+            |approvals, receipts| {
+                let before = approvals.len();
+                approvals.retain(|a| a.approval_id != approval_id);
+                let removed = approvals.len() < before;
+                for r in receipts.iter_mut() {
+                    if r.approval_id == approval_id && r.revoked_at.is_none() {
+                        r.revoked_at = Some(now_str.clone());
+                    }
+                }
+                Ok(removed)
+            },
         )?;
-        let _ = self.execute_multi_ref_cas(&[RefCasOp::Update {
-            ref_name: REF_POLICY_GRANTS.to_string(),
-            new_oid,
-            expected_old_oid: base_oid,
-        }])?;
-        Ok(())
+        if removed {
+            let _ = self.append_control_record(&GovernanceAuditRecord {
+                stream: "assurance".to_string(),
+                event_id: crate::core::ulid::new_ulid(),
+                actor: "policy".to_string(),
+                op: "policy.approval.revoked".to_string(),
+                subject_id: Some(approval_id.to_string()),
+                recorded_at_secs: now_s,
+                payload_json: serde_json::json!({
+                    "event_type": "policy.approval.revoked",
+                    "approval_id": approval_id,
+                    "revoked_at": now_str,
+                })
+                .to_string(),
+                metadata: BTreeMap::new(),
+            });
+        }
+        Ok(removed)
     }
 
     fn list_approvals(&self) -> Result<Vec<PolicyApprovalRecord>, DecapodError> {
         if self.remote.is_some() {
             let _ = self.fetch_control_refs();
         }
-        let Some(oid) = resolve_ref_opt(&self.repo_root, REF_POLICY_GRANTS)
-            .map_err(DecapodError::ValidationError)?
-        else {
-            return Ok(Vec::new());
-        };
-        let mut reader =
-            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
-        let Some(bytes) = reader
-            .read_blob(&oid, "policy/approvals.json")
-            .map_err(DecapodError::ValidationError)?
-        else {
-            return Ok(Vec::new());
-        };
-        serde_json::from_slice(&bytes).map_err(|e| {
-            DecapodError::ValidationError(format!("corrupt policy/approvals.json: {e}"))
-        })
+        let oid = self.resolve_ref_fast(REF_POLICY_GRANTS)?;
+        let (approvals, _) = self.load_policy_grant_blobs(oid.as_deref())?;
+        Ok(approvals)
+    }
+
+    fn consume_transition_receipt_cas(
+        &self,
+        receipt: &PolicyTransitionReceiptState,
+        approval: Option<&PolicyApprovalRecord>,
+    ) -> Result<(), DecapodError> {
+        let digest = receipt.receipt_digest.trim();
+        if digest.is_empty() {
+            return Err(DecapodError::ValidationError(
+                "POLICY_RECEIPT_DIGEST_EMPTY: receipt_digest is required".to_string(),
+            ));
+        }
+        let newly_recorded = self.mutate_policy_grants_cas(
+            &format!("policy.transition.consume {}", receipt.transition_id),
+            |approvals, receipts| {
+                if let Some(existing) = receipts.iter().find(|r| r.receipt_digest == digest) {
+                    let still_active = approvals.iter().any(|a| a.approval_id == existing.approval_id);
+                    if existing.revoked_at.is_some() || (!existing.single_use && !still_active) {
+                        return Err(DecapodError::ValidationError(format!(
+                            "POLICY_APPROVAL_RECEIPT_REVOKED: decision receipt '{digest}' was previously revoked and cannot be replayed"
+                        )));
+                    }
+                    if existing.single_use || receipt.single_use {
+                        return Err(DecapodError::ValidationError(format!(
+                            "POLICY_RECEIPT_ALREADY_CONSUMED: single-use transition receipt '{digest}' was already consumed"
+                        )));
+                    }
+                    return Ok(false);
+                }
+                receipts.push(receipt.clone());
+                if let Some(apr) = approval {
+                    approvals.retain(|a| a.approval_id != apr.approval_id);
+                    approvals.push(apr.clone());
+                }
+                Ok(true)
+            },
+        )?;
+        if newly_recorded {
+            let _ = self.append_control_record(&GovernanceAuditRecord {
+                stream: "assurance".to_string(),
+                event_id: crate::core::ulid::new_ulid(),
+                actor: "policy".to_string(),
+                op: "policy.transition.receipt_consumed".to_string(),
+                subject_id: Some(receipt.transition_id.to_ascii_lowercase()),
+                recorded_at_secs: now_unix_secs(),
+                payload_json: receipt.receipt_json.clone(),
+                metadata: BTreeMap::from([
+                    ("receipt_digest".to_string(), receipt.receipt_digest.clone()),
+                    ("approval_id".to_string(), receipt.approval_id.clone()),
+                    ("single_use".to_string(), receipt.single_use.to_string()),
+                ]),
+            });
+        }
+        Ok(())
+    }
+
+    fn list_consumed_transition_receipts(
+        &self,
+        transition_id: &str,
+    ) -> Result<Vec<PolicyTransitionReceiptState>, DecapodError> {
+        if self.remote.is_some() {
+            let _ = self.fetch_control_refs();
+        }
+        let oid = self.resolve_ref_fast(REF_POLICY_GRANTS)?;
+        let (_, receipts) = self.load_policy_grant_blobs(oid.as_deref())?;
+        let norm = transition_id.trim().to_ascii_lowercase();
+        Ok(receipts
+            .into_iter()
+            .filter(|r| norm.is_empty() || r.transition_id.eq_ignore_ascii_case(&norm))
+            .collect())
     }
 }
 
@@ -3374,12 +3962,65 @@ fn reaches_dependency(tasks: &BTreeMap<String, FrontierTask>, start: &str, targe
     false
 }
 
+fn read_remote_url_fast(repo_root: &Path, remote: &str) -> Option<String> {
+    let config_path = if repo_root.join(".git").join("config").is_file() {
+        repo_root.join(".git").join("config")
+    } else if repo_root.join("config").is_file() {
+        repo_root.join("config")
+    } else {
+        return git_in_dir(repo_root, &["remote", "get-url", remote], &[])
+            .ok()
+            .map(|b| String::from_utf8_lossy(&b).trim().to_string())
+            .filter(|s| !s.is_empty());
+    };
+    let text = fs::read_to_string(&config_path).ok()?;
+    let target_header = format!("[remote \"{remote}\"]");
+    let mut in_section = false;
+    for raw_line in text.lines() {
+        let line = raw_line.trim();
+        if line.starts_with('[') {
+            in_section = line == target_header;
+            continue;
+        }
+        if in_section
+            && let Some(rest) = line.strip_prefix("url")
+            && let Some((_, val)) = rest.split_once('=')
+        {
+            let trimmed = val.trim().trim_matches('"');
+            if !trimmed.is_empty() {
+                return Some(trimmed.to_string());
+            }
+        }
+    }
+    None
+}
+
 fn detect_origin_remote(repo_root: &Path) -> Option<String> {
-    if git_in_dir(repo_root, &["remote", "get-url", "origin"], &[]).is_ok() {
+    if read_remote_url_fast(repo_root, "origin").is_some() {
         Some("origin".to_string())
     } else {
         None
     }
+}
+
+/// Acquire a short daemonless kernel `flock` on a local sidecar repository ref stream so
+/// concurrent isolated worktrees sharing `<repo>.decapod` serialize cleanly without
+/// `cannot lock ref` races on shared governance/CAS refs. Released automatically on Drop.
+fn acquire_local_sidecar_ref_lock(
+    repo_root: &Path,
+    lock_key: &str,
+) -> Result<fs::File, DecapodError> {
+    let slug = sanitize_ref_segment(lock_key);
+    let lock_path = repo_root.join(format!(".decapod-ref-{slug}.lock"));
+    let file = fs::OpenOptions::new()
+        .create(true)
+        .read(true)
+        .write(true)
+        .truncate(false)
+        .open(&lock_path)
+        .map_err(DecapodError::IoError)?;
+    file.lock_exclusive().map_err(DecapodError::IoError)?;
+    Ok(file)
 }
 
 /// Acquire a kernel-managed `flock` on local filesystem bare remotes around `git push`
@@ -3393,10 +4034,9 @@ fn acquire_local_remote_lock(
     remote: &str,
     exclusive: bool,
 ) -> Result<Option<fs::File>, DecapodError> {
-    let Ok(out) = git_in_dir(repo_root, &["remote", "get-url", remote], &[]) else {
+    let Some(url) = read_remote_url_fast(repo_root, remote) else {
         return Ok(None);
     };
-    let url = String::from_utf8_lossy(&out).trim().to_string();
     if url.is_empty()
         || url.starts_with("https://")
         || url.starts_with("http://")
@@ -3493,6 +4133,41 @@ fn collect_dir_files(
         }
     }
     Ok(())
+}
+
+fn is_valid_git_oid(s: &str) -> bool {
+    (s.len() == 40 || s.len() == 64) && s.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+fn collect_loose_refs_dir(
+    dir: &Path,
+    ref_prefix: &str,
+    out: &mut BTreeMap<String, String>,
+    saw_symref: &mut bool,
+) {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let Some(name) = entry.file_name().to_str().map(str::to_string) else {
+            continue;
+        };
+        if name.ends_with(".lock") {
+            continue;
+        }
+        let full_ref = format!("{ref_prefix}/{name}");
+        if path.is_dir() {
+            collect_loose_refs_dir(&path, &full_ref, out, saw_symref);
+        } else if let Ok(raw) = fs::read_to_string(&path) {
+            let trimmed = raw.trim();
+            if trimmed.starts_with("ref:") {
+                *saw_symref = true;
+            } else if is_valid_git_oid(trimmed) {
+                out.insert(full_ref, trimmed.to_string());
+            }
+        }
+    }
 }
 
 fn dir_size_bytes(path: &Path) -> u64 {

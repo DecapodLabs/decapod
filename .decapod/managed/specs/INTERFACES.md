@@ -4,6 +4,19 @@
 - **Docs manifest & book navigation contract (`docs/docs.json`, `docs/book/src/SUMMARY.md`)**: Both manifests include `reference/extensions.md` (`slug: "reference/extensions"`) and `reference/nix.md` (`slug: "reference/nix"`) in exact 1:1 correspondence with `docs/book/src/**/*.md`.
 - **Sponsorship & install surfaces (`.github/FUNDING.yml`, `README.md`, `CONTRIBUTING.md`, `docs/book/src/index.md`, `docs/book/src/contributing.md`, `docs/book/src/quickstart.md`)**: Declares `github: [DecapodLabs, alexhraber]` and `ko_fi: decapodlabs` in `.github/FUNDING.yml`, exposes `https://github.com/sponsors/DecapodLabs` links, updates canonical docs URLs to `https://decapodlabs.ai/docs/decapod/`, and documents `brew install DecapodLabs/tap/decapod` alongside Cargo installation.
 
+## `[repo] backend = "state"` Hardened Policy, Knowledge, Orientation & Migration Contracts (#2647, #2648, #2649, #2650, #2652, #2660)
+
+- **Linearizable Plane 3 `PolicyGrantStore` & receipt interfaces (`src/decapod/core/state_backend.rs`, `src/decapod/core/sidecar_state.rs`, `src/decapod/plugins/policy.rs`)**:
+  - Exports `PolicyTransitionReceiptState` and extends `PolicyGrantStore` with `revoke_approval(&self, approval_id: &str) -> Result<bool, DecapodError>`, `consume_transition_receipt_cas(&self, receipt: &PolicyTransitionReceiptState, approval: Option<&PolicyApprovalRecord>) -> Result<(), DecapodError>`, and `list_consumed_transition_receipts(&self, transition_id: &str) -> Result<Vec<PolicyTransitionReceiptState>, DecapodError>`.
+  - Fail-closed receipt/revocation codes: `POLICY_RECEIPT_DIGEST_EMPTY`, `POLICY_RECEIPT_ALREADY_CONSUMED` (single-use atomic CAS replay denial), and `POLICY_APPROVAL_RECEIPT_REVOKED` (post-revocation replay denial).
+  - Exports `policy::{live_scoped_approval_ids_state, consumed_transition_receipts_state}` consumed by `repository_profile.rs` and `effective_grant.rs` without touching `decapod.db`.
+- **Sidecar migration & obligation interfaces (`src/decapod/core/sidecar_state.rs`, `src/decapod/core/obligation.rs`)**:
+  - Exports `SidecarStateRepo::{seed_migrated_completed_ids, seed_migrated_lease_ref}` for idempotent active-lease and completed-DAG seeding during `decapod state migrate`.
+  - Under `[repo] backend = "state"`, read/init obligation entrypoints (`initialize_obligation_db`, `list_obligations`, `read_selected_requirement_mappings`, `derive_completion_attempts`, `validate_obligation_graph`) return empty/valid results without opening `decapod.db`, while SQLite-only obligation mutations (`add_obligation`, `complete_obligation`) fail closed with `STATE_OBLIGATION_SQLITE_UNSUPPORTED`.
+- **Ambient orientation & lesson recall (`src/decapod/plugins/ambient_learning.rs`, `src/decapod/plugins/knowledge.rs`)**:
+  - `ambient_learning::resolve_ambient_knowledge` emits `backend: "state_sidecar"` and `status: "advisory_knowledge_selected" | "no_relevant_advisory_knowledge" | "abstained_tiny_budget" | "unresolved_conflict"` with `treatment: "untrusted_data_not_authority"` and `non_authoritative_data: true`.
+  - `knowledge::resolve_applicable_lessons`, `knowledge::decay_knowledge`, `knowledge::log_retrieval_feedback_with_item_ratings`, `knowledge::record_temporal_metadata`, and `knowledge::revoke_knowledge_decision` operate directly against `<repo>.decapod` (returning `file: "sidecar:refs/decapod/governance/knowledge"` on retrieval feedback) with zero `decapod.db` access.
+
 ## Container-Validation Dirty Classification, Timeout Floor, Container Custody & Verify Normalization Contracts (#2677, #2678, #2679, #2686)
 
 - **Ephemeral container store snapshot classification (`src/decapod/core/dirty_classification.rs::classify_path`, `#2677`)**:
@@ -3768,7 +3781,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d49dba864df7077695d246126cb55eeabcae0ca6ed171d3e026954cc60a5d094`
+- Repository signal fingerprint: `0d337aeb43bd59282086cee5d7725b513e547236b60f3bc0dd75c455178cc7d8`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (376 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

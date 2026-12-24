@@ -7,6 +7,13 @@ Reconciles GitHub issues `#2700` and `#2672` alongside confirmed P1/P2 external-
 - **Headless onboarding fix (`src/decapod/onboarding.rs`)**: Ensures `onboarding::interactive` checks `!crate::core::headless::is_headless()` so `decapod init --headless` (or `DECAPOD_HEADLESS=1`) never blocks on interactive TTY prompts.
 - **Documentation accuracy & walkthroughs**: Fixes broken anchor links in `CONTRIBUTING.md` (`README.md#get-started`) and `docs/book/src/reference/nix.md` (`CONTRIBUTING.md#nix-development-shell`), updates `README.md` (`backend = "darkmatter"`, `v0.200.0`, `https://decapodlabs.ai/docs/decapod/`), documents Homebrew installation (`brew install DecapodLabs/tap/decapod`) alongside Cargo in `README.md` and `docs/book/src/quickstart.md`, reconciles stale `bazelisk` instructions out of `docs/book/src/contributing.md`, documents the provider-independent extension and zero-egress observation boundary (including external knowledge providers such as Exa) in `docs/book/src/reference/extensions.md`, and adds a reproducible two-agent (`claude` + `codex`) command walkthrough in `docs/book/src/workflows/multi-agent.md`.
 
+## `[repo] backend = "state"` Zero-SQLite Hardening, Sub-Millisecond Hot Frontier & Scale/Soak Qualification (#2647, #2648, #2649, #2650, #2652, #2660)
+
+Closes the remaining SQLite leak surfaces across knowledge, ambient orientation, obligations, policy grants, and effective-grant evaluation under `[repo] backend = "state"` while keeping legacy `"local"` (SQLite) and `"darkmatter"` (hosted cloud) 100% preserved and empirically qualifying multi-agent concurrency, sub-5ms hot-frontier latency, linearizability, and >100K-event migration/rollback parity:
+
+- **End-to-end zero-SQLite recall for external non-coding Memoria agents (`src/decapod/plugins/knowledge.rs`, `src/decapod/plugins/ambient_learning.rs`, `#2647`, `#2648`)**: Routes `resolve_applicable_lessons`, `load_feedback_counts_by_entry`, `decay_knowledge`, `record_temporal_metadata`, `revoke_knowledge_decision`, `add_attested_knowledge`, `add_attested_superseding_knowledge`, `log_retrieval_feedback_with_item_ratings`, `ensure_promotion_source_active`, `lookup_promotion_event`, and `resolve_ambient_knowledge` directly to `SidecarStateRepo` so external non-coding Memoria notes written to `<repo>.decapod` with zero project code checkout are immediately recalled live across `context.resolve`, `resolve_applicable_lessons`, and `decapod infer orientation` with zero `.decapod/data/decapod.db` creation and zero code-repo commits.
+- **Zero-SQLite policy/obligation/grant boundaries & linearizable Plane 3 CAS (`src/decapod/plugins/policy.rs`, `src/decapod/core/obligation.rs`, `src/decapod/core/repository_profile.rs`, `src/decapod/core/effective_grant.rs`, `src/decapod/core/sidecar_state.rs`, `#2649`, `#2650`)**: Routes policy approvals, live revocations, single-use transition receipt CAS consumption, and effective-grant evaluation through `SidecarStateRepo` (`refs/decapod/policy/grants` + Plane 2 `ControlPlane` assurance stream), guards SQLite-only obligation paths fail-closed in `state` mode, serializes concurrent multi-worktree shared sidecar ref updates via daemonless per-ref kernel `flock`, and achieves `< 1 ms p95` hot-frontier reads across 250K sealed Glacier archives alongside 100-agent disjoint claims, 1,000 zero-leak task lifecycles, and >100,500-event crash-resumable migration + byte-identical rollback parity.
+
 ## Container-Validation Ergonomics, Ephemeral Snapshot Classification, Bounded Proof Timeouts, Cross-VM Lease Continuity & Deterministic Validate Output Normalization (#2677, #2678, #2679, #2686)
 
 Eliminates four concrete validation workflow blockers while preserving Decapod's `INV-BOUNDED-VALIDATE` and fail-closed authoring custody boundaries:
@@ -1950,7 +1957,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d49dba864df7077695d246126cb55eeabcae0ca6ed171d3e026954cc60a5d094`
+- Repository signal fingerprint: `0d337aeb43bd59282086cee5d7725b513e547236b60f3bc0dd75c455178cc7d8`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (376 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

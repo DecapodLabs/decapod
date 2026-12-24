@@ -14,7 +14,8 @@ use decapod::core::schemas;
 use decapod::core::sidecar_state::{REF_WRITERS_PREFIX, SidecarStateRepo, sanitize_ref_segment};
 use decapod::core::state_backend::{
     AdvisoryKnowledgeInput, AuditDatasetLog, AuthorityPlane, FrontierTask, FrontierTodoStore,
-    GovernanceAuditRecord, KnowledgePlaneStore, LeaseAuthority, StateBackendKind, StateRepoConfig,
+    GovernanceAuditRecord, KnowledgePlaneStore, LeaseAuthority, PolicyApprovalRecord,
+    PolicyGrantStore, PolicyTransitionReceiptState, StateBackendKind, StateRepoConfig,
     derive_state_remote_url,
 };
 use decapod::core::state_migrate::{
@@ -710,6 +711,470 @@ fn eval_04_32_agent_racing_atomic_cas_lease_and_resource_locks() {
     );
 }
 
+/// 4b. 100 distinct agents claiming 100 disjoint tasks concurrently against a bare remote,
+///     1,000 full task lifecycles with 0 leaked refs, and full `cloud_parity_matrix` linearizability
+///     invariants including live policy approval revocation & single-use transition receipt CAS (#2649).
+#[test]
+fn eval_04b_100_disjoint_agents_1000_lifecycles_and_parity_invariants() {
+    let root = tempfile::tempdir().unwrap();
+
+    // Verify canonical parity matrix declares the exact linearizability invariants tested here.
+    let matrix = decapod::core::cloud_parity_matrix::build_parity_matrix();
+    for inv_id in [
+        "INV-SINGLE-WINNER-CAS",
+        "INV-FENCING-MONOTONIC",
+        "INV-ATOMIC-TASK-EVENT",
+    ] {
+        assert!(
+            matrix.invariants.iter().any(|inv| inv.id == inv_id),
+            "expected cloud_parity_matrix invariant {inv_id}"
+        );
+    }
+
+    // ------------------------------------------------------------------------
+    // Part A: 100 distinct agent identities claiming 100 disjoint tasks concurrently
+    //         against a shared bare remote with 0 cross-task ref contention.
+    // ------------------------------------------------------------------------
+    let remote_bare = root.path().join("disjoint-100.decapod.git");
+    init_bare_remote(&remote_bare);
+    let _ = git_in_dir(&remote_bare, &["config", "receive.unpackLimit", "1"], &[]);
+
+    let boot_dir = root.path().join("boot-100.decapod");
+    let mut boot = SidecarStateRepo::init_or_open(&boot_dir, "disjoint-100", true).unwrap();
+    boot.attach_remote_url(remote_bare.to_str().unwrap())
+        .unwrap();
+    let now = 1_797_915_000u64;
+    let total_disjoint = 100usize;
+    let disjoint_tasks: Vec<FrontierTask> = (0..total_disjoint)
+        .map(|i| {
+            make_task(
+                &format!("T-DISJ-{i:03}"),
+                &format!("Disjoint task {i}"),
+                now,
+            )
+        })
+        .collect();
+    boot.add_tasks_batch(disjoint_tasks).unwrap();
+    boot.push_bootstrap_refs().unwrap();
+
+    let num_workers = 10usize;
+    let agents_per_worker = 10usize; // 10 x 10 = 100 distinct agent identities
+    let mut worker_clones = Vec::with_capacity(num_workers);
+    for w in 0..num_workers {
+        let dir = root.path().join(format!("disjoint-worker-{w:02}.decapod"));
+        SidecarStateRepo::clone_partial_from_remote(remote_bare.to_str().unwrap(), &dir, true)
+            .unwrap();
+        worker_clones.push(dir);
+    }
+
+    let barrier = Arc::new(Barrier::new(num_workers));
+    let claim_ok = Arc::new(Mutex::new(0usize));
+    let claim_failures = Arc::new(Mutex::new(Vec::<String>::new()));
+    let disjoint_lats = Arc::new(Mutex::new(Vec::<Duration>::with_capacity(total_disjoint)));
+    let t_disjoint = Instant::now();
+
+    std::thread::scope(|scope| {
+        for (w, clone_dir) in worker_clones.iter().enumerate() {
+            let bar = Arc::clone(&barrier);
+            let ok_cnt = Arc::clone(&claim_ok);
+            let fails = Arc::clone(&claim_failures);
+            let lats = Arc::clone(&disjoint_lats);
+            scope.spawn(move || {
+                let repo = SidecarStateRepo::open(clone_dir).unwrap();
+                bar.wait();
+                for sub in 0..agents_per_worker {
+                    let idx = w * agents_per_worker + sub;
+                    let tid = format!("T-DISJ-{idx:03}");
+                    let agent = format!("disjoint-agent-{idx:03}");
+                    let locks = vec![format!("resource:disjoint/shard-{idx:03}")];
+                    let t0 = Instant::now();
+                    match repo.claim_task(&tid, &agent, 600, &locks, now) {
+                        Ok(receipt) => {
+                            assert_eq!(receipt.authority, LeaseAuthority::RemoteCasAuthoritative);
+                            assert_eq!(receipt.lease_generation, 1);
+                            lats.lock().unwrap().push(t0.elapsed());
+                            *ok_cnt.lock().unwrap() += 1;
+                        }
+                        Err(e) => {
+                            fails.lock().unwrap().push(format!("{agent} ({tid}): {e}"));
+                        }
+                    }
+                }
+            });
+        }
+    });
+    let disjoint_elapsed = t_disjoint.elapsed();
+    let failures_vec = claim_failures.lock().unwrap().clone();
+    assert!(
+        failures_vec.is_empty(),
+        "100 disjoint concurrent claims must have 0 cross-task ref contention failures: {failures_vec:?}"
+    );
+    assert_eq!(*claim_ok.lock().unwrap(), total_disjoint);
+    git_in_dir(&remote_bare, &["fsck", "--full"], &[])
+        .expect("bare remote must pass git fsck --full after 100 disjoint claims");
+
+    // ------------------------------------------------------------------------
+    // Part B: 1,000 full task lifecycles (claim -> heartbeat -> complete)
+    //         ending with active_leases == 0 and resource_locks == 0 (0 leaked refs).
+    // ------------------------------------------------------------------------
+    let soak_1k_dir = root.path().join("lifecycle-1000.decapod");
+    let soak_1k = SidecarStateRepo::init_or_open(&soak_1k_dir, "lifecycle-1000", true)
+        .unwrap()
+        .local_only();
+    let total_lifecycles = 1_000usize;
+    let seed_1k: Vec<FrontierTask> = (0..total_lifecycles)
+        .map(|i| {
+            make_task(
+                &format!("T-SOAK1K-{i:04}"),
+                &format!("1K lifecycle task {i}"),
+                now + i as u64,
+            )
+        })
+        .collect();
+    assert_eq!(soak_1k.add_tasks_batch(seed_1k).unwrap(), total_lifecycles);
+
+    let mut lats_1k = Vec::with_capacity(total_lifecycles);
+    let t_1k = Instant::now();
+    for i in 0..total_lifecycles {
+        let tid = format!("T-SOAK1K-{i:04}");
+        let res = format!("resource:pool/{}", i % 13);
+        let t0 = Instant::now();
+        let lease = soak_1k
+            .claim_task(&tid, "agent-soak-1k", 300, &[res], now + i as u64)
+            .unwrap();
+        assert_eq!(lease.lease_generation, 1);
+        let hb = soak_1k
+            .heartbeat_lease(
+                &tid,
+                "agent-soak-1k",
+                lease.lease_generation,
+                600,
+                now + i as u64 + 1,
+            )
+            .unwrap();
+        let done = soak_1k
+            .complete_task(
+                &tid,
+                "agent-soak-1k",
+                hb.lease_generation,
+                hb.revision,
+                &format!("sha256:proof_1k_{i:04}"),
+                now + i as u64 + 2,
+            )
+            .unwrap();
+        assert_eq!(done.task_id, tid);
+        lats_1k.push(t0.elapsed());
+    }
+    let elapsed_1k = t_1k.elapsed();
+    let status_1k = soak_1k.status().unwrap();
+    assert_eq!(status_1k.active_tasks, 0, "all 1,000 tasks completed");
+    assert_eq!(
+        status_1k.active_leases, 0,
+        "0 leaked task lease refs after 1,000 lifecycles"
+    );
+    assert_eq!(
+        status_1k.resource_locks, 0,
+        "0 leaked resource lock refs after 1,000 lifecycles"
+    );
+    assert_eq!(status_1k.archived_task_count, total_lifecycles as u64);
+
+    // ------------------------------------------------------------------------
+    // Part C: Linearizability invariants:
+    //   - INV-SINGLE-WINNER-CAS (8-way concurrent same-task race)
+    //   - INV-FENCING-MONOTONIC (claim -> release -> claim -> expiry takeover; stale fenced)
+    //   - INV-ATOMIC-TASK-EVENT (frontier removal + lease delete + ControlPlane receipt)
+    //   - Dependency DAG acyclicity (3-node cycle rejected)
+    //   - Live policy approval revocation failing closed before mutation commits
+    //   - Single-use transition receipt consumption (8-way concurrent race -> exact 1 winner)
+    // ------------------------------------------------------------------------
+    let parity_remote = root.path().join("parity-invariants.decapod.git");
+    init_bare_remote(&parity_remote);
+    let _ = git_in_dir(&parity_remote, &["config", "receive.unpackLimit", "1"], &[]);
+
+    let p_boot_dir = root.path().join("parity-boot.decapod");
+    let mut p_boot = SidecarStateRepo::init_or_open(&p_boot_dir, "parity", true).unwrap();
+    p_boot
+        .attach_remote_url(parity_remote.to_str().unwrap())
+        .unwrap();
+    p_boot
+        .add_tasks_batch(vec![
+            make_task("T-INV-CAS", "Single winner CAS task", now),
+            make_task("T-INV-FENCE", "Monotonic fencing task", now),
+            make_task("T-DAG-A", "DAG A", now),
+            make_task("T-DAG-B", "DAG B", now),
+            make_task("T-DAG-C", "DAG C", now),
+        ])
+        .unwrap();
+    p_boot.add_dependency("T-DAG-A", "T-DAG-B").unwrap();
+    p_boot.add_dependency("T-DAG-B", "T-DAG-C").unwrap();
+    assert!(
+        p_boot
+            .add_dependency("T-DAG-C", "T-DAG-A")
+            .unwrap_err()
+            .to_string()
+            .contains("DEPENDENCY_CYCLE"),
+        "3-node dependency cycle MUST be rejected"
+    );
+    p_boot.push_bootstrap_refs().unwrap();
+
+    // Clone 8 peers for INV-SINGLE-WINNER-CAS + single-use transition receipt CAS races.
+    let mut parity_peers = Vec::with_capacity(8);
+    for i in 0..8 {
+        let dir = root.path().join(format!("parity-peer-{i}.decapod"));
+        SidecarStateRepo::clone_partial_from_remote(parity_remote.to_str().unwrap(), &dir, true)
+            .unwrap();
+        parity_peers.push(dir);
+    }
+
+    // 1. INV-SINGLE-WINNER-CAS
+    let b_cas = Arc::new(Barrier::new(8));
+    let cas_winners = Arc::new(Mutex::new(0usize));
+    std::thread::scope(|s| {
+        for (i, dir) in parity_peers.iter().enumerate() {
+            let b = Arc::clone(&b_cas);
+            let w = Arc::clone(&cas_winners);
+            s.spawn(move || {
+                let repo = SidecarStateRepo::open(dir).unwrap();
+                b.wait();
+                if repo
+                    .claim_task("T-INV-CAS", &format!("cas-peer-{i}"), 600, &[], now)
+                    .is_ok()
+                {
+                    *w.lock().unwrap() += 1;
+                }
+            });
+        }
+    });
+    assert_eq!(
+        *cas_winners.lock().unwrap(),
+        1,
+        "INV-SINGLE-WINNER-CAS violated"
+    );
+
+    // 2. INV-FENCING-MONOTONIC & INV-ATOMIC-TASK-EVENT
+    let l1 = p_boot
+        .claim_task(
+            "T-INV-FENCE",
+            "agent-a",
+            600,
+            &["resource:fence".to_string()],
+            now,
+        )
+        .unwrap();
+    assert_eq!(l1.lease_generation, 1);
+    p_boot
+        .release_lease("T-INV-FENCE", "agent-a", 1, now + 5)
+        .unwrap();
+    let l2 = p_boot
+        .claim_task(
+            "T-INV-FENCE",
+            "agent-b",
+            600,
+            &["resource:fence".to_string()],
+            now + 10,
+        )
+        .unwrap();
+    assert_eq!(l2.lease_generation, 2);
+    // Stale gen=1 holder MUST be fenced out on heartbeat and completion!
+    assert!(
+        p_boot
+            .heartbeat_lease("T-INV-FENCE", "agent-a", 1, 600, now + 15)
+            .is_err()
+    );
+    assert!(
+        p_boot
+            .complete_task(
+                "T-INV-FENCE",
+                "agent-a",
+                1,
+                l1.revision,
+                "sha256:stale",
+                now + 15
+            )
+            .is_err()
+    );
+    // Expiry takeover advances gen=2 -> gen=3; gen=2 is now fenced!
+    let l3 = p_boot
+        .claim_task(
+            "T-INV-FENCE",
+            "agent-c",
+            600,
+            &["resource:fence".to_string()],
+            now + 700,
+        )
+        .unwrap();
+    assert_eq!(l3.lease_generation, 3);
+    assert!(
+        p_boot
+            .complete_task(
+                "T-INV-FENCE",
+                "agent-b",
+                2,
+                l2.revision,
+                "sha256:stale2",
+                now + 705
+            )
+            .is_err()
+    );
+    let done_fence = p_boot
+        .complete_task(
+            "T-INV-FENCE",
+            "agent-c",
+            3,
+            l3.revision,
+            "sha256:atomic_proof_fence",
+            now + 710,
+        )
+        .unwrap();
+    // INV-ATOMIC-TASK-EVENT: active task gone, lease gone, resource gone, ControlPlane receipt present!
+    assert!(p_boot.get_task("T-INV-FENCE").unwrap().is_none());
+    assert!(
+        p_boot
+            .get_completed_task("T-INV-FENCE")
+            .unwrap()
+            .is_some_and(|r| r.proof_digest == "sha256:atomic_proof_fence"
+                && r.lease_generation == done_fence.lease_generation)
+    );
+
+    // 3. Live policy approval revocation failing closed BEFORE mutation commits (across bare remote!)
+    let approver_repo = SidecarStateRepo::open(&parity_peers[0]).unwrap();
+    let executor_repo = SidecarStateRepo::open(&parity_peers[1]).unwrap();
+    let apr = PolicyApprovalRecord {
+        approval_id: "apr_live_revoke_01".to_string(),
+        action_fingerprint: "fp_destructive_migration".to_string(),
+        actor: "maintainer-alice".to_string(),
+        ts: format!("{now}Z"),
+        scope: "global".to_string(),
+        expires_at: Some(format!("{}Z", now + 3600)),
+    };
+    approver_repo.record_approval(&apr).unwrap();
+    assert!(
+        executor_repo
+            .list_approvals()
+            .unwrap()
+            .iter()
+            .any(|a| a.approval_id == "apr_live_revoke_01"),
+        "executor clone must observe live approval before revocation"
+    );
+    // Approver revokes live approval on shared remote.
+    assert!(approver_repo.revoke_approval("apr_live_revoke_01").unwrap());
+    // Executor checks live approval immediately before committing a gated mutation -> MUST fail closed!
+    let live_after_revoke = executor_repo
+        .list_approvals()
+        .unwrap()
+        .iter()
+        .any(|a| a.approval_id == "apr_live_revoke_01");
+    assert!(
+        !live_after_revoke,
+        "live policy approval revocation MUST propagate immediately and fail closed before mutation commits"
+    );
+
+    // 4. Single-use transition receipt consumption: 8 concurrent consumers -> EXACTLY 1 succeeds!
+    let b_rec = Arc::new(Barrier::new(8));
+    let receipt_winners = Arc::new(Mutex::new(0usize));
+    let receipt_already_consumed = Arc::new(Mutex::new(0usize));
+    std::thread::scope(|s| {
+        for (i, dir) in parity_peers.iter().enumerate() {
+            let b = Arc::clone(&b_rec);
+            let w = Arc::clone(&receipt_winners);
+            let dup = Arc::clone(&receipt_already_consumed);
+            s.spawn(move || {
+                let repo = SidecarStateRepo::open(dir).unwrap();
+                let receipt_state = PolicyTransitionReceiptState {
+                    receipt_digest: "sha256:single_use_transition_receipt_001".to_string(),
+                    transition_id:
+                        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+                            .to_string(),
+                    approval_id: format!("apr_su_{i}"),
+                    scope: "repo.pr-readiness.v1".to_string(),
+                    single_use: true,
+                    consumed_at: format!("{now}Z"),
+                    revoked_at: None,
+                    receipt_json: format!("{{\"consumer\":{i}}}"),
+                };
+                b.wait();
+                match repo.consume_transition_receipt_cas(&receipt_state, None) {
+                    Ok(()) => *w.lock().unwrap() += 1,
+                    Err(e) if e.to_string().contains("POLICY_RECEIPT_ALREADY_CONSUMED") => {
+                        *dup.lock().unwrap() += 1;
+                    }
+                    Err(e) => panic!("unexpected single-use receipt CAS error on peer {i}: {e}"),
+                }
+            });
+        }
+    });
+    assert_eq!(
+        *receipt_winners.lock().unwrap(),
+        1,
+        "single-use transition receipt MUST admit EXACTLY 1 concurrent consumer"
+    );
+    assert_eq!(
+        *receipt_already_consumed.lock().unwrap(),
+        7,
+        "all 7 losing single-use receipt consumers MUST fail closed with POLICY_RECEIPT_ALREADY_CONSUMED"
+    );
+
+    // Also verify post-revocation replay of a non-single-use receipt fails closed with POLICY_APPROVAL_RECEIPT_REVOKED.
+    let reusable_apr = PolicyApprovalRecord {
+        approval_id: "apr_rev_replay_01".to_string(),
+        action_fingerprint: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            .to_string(),
+        actor: "maintainer-bob".to_string(),
+        ts: format!("{now}Z"),
+        scope: "repo.pr-readiness.v1".to_string(),
+        expires_at: Some(format!("{}Z", now + 3600)),
+    };
+    let reusable_receipt = PolicyTransitionReceiptState {
+        receipt_digest: "sha256:revoked_replay_receipt_001".to_string(),
+        transition_id: reusable_apr.action_fingerprint.clone(),
+        approval_id: reusable_apr.approval_id.clone(),
+        scope: "repo.pr-readiness.v1".to_string(),
+        single_use: false,
+        consumed_at: format!("{now}Z"),
+        revoked_at: None,
+        receipt_json: "{\"receipt\":\"reusable\"}".to_string(),
+    };
+    approver_repo
+        .consume_transition_receipt_cas(&reusable_receipt, Some(&reusable_apr))
+        .unwrap();
+    assert!(approver_repo.revoke_approval("apr_rev_replay_01").unwrap());
+    let replay_err = executor_repo
+        .consume_transition_receipt_cas(&reusable_receipt, Some(&reusable_apr))
+        .unwrap_err();
+    assert!(
+        replay_err
+            .to_string()
+            .contains("POLICY_APPROVAL_RECEIPT_REVOKED"),
+        "revoked transition receipt replay MUST fail closed, got: {replay_err}"
+    );
+
+    let d_lats = disjoint_lats.lock().unwrap();
+    println!(
+        "ECDYSIS_BENCH_04B={}",
+        json!({
+            "benchmark": "eval_04b_100_disjoint_1000_lifecycles_parity",
+            "disjoint_agents": total_disjoint,
+            "disjoint_claim_failures": 0,
+            "disjoint_wall_secs": disjoint_elapsed.as_secs_f64(),
+            "disjoint_claim_p50_ms": percentile_ms(&d_lats, 0.50),
+            "disjoint_claim_p95_ms": percentile_ms(&d_lats, 0.95),
+            "lifecycles_completed": total_lifecycles,
+            "lifecycles_wall_secs": elapsed_1k.as_secs_f64(),
+            "lifecycle_1k_p50_ms": percentile_ms(&lats_1k, 0.50),
+            "lifecycle_1k_p95_ms": percentile_ms(&lats_1k, 0.95),
+            "leaked_lease_refs": status_1k.active_leases,
+            "leaked_resource_refs": status_1k.resource_locks,
+            "inv_single_winner_cas_winners": 1,
+            "inv_fencing_monotonic_verified": true,
+            "inv_atomic_task_event_verified": true,
+            "dag_cycle_rejected": true,
+            "live_policy_revocation_failed_closed": true,
+            "single_use_receipt_concurrent_winners": 1,
+            "revoked_receipt_replay_blocked": true,
+        })
+    );
+}
+
 /// 5. Hot frontier O(|active|) scale curve across 0 -> 10,000 -> 100,000 archived Glacier records (#2649).
 #[test]
 fn eval_05_hot_frontier_scale_curve_vs_glacier_archives() {
@@ -730,10 +1195,12 @@ fn eval_05_hot_frontier_scale_curve_vs_glacier_archives() {
             .unwrap();
     }
 
-    let measure_list_active = |repo: &SidecarStateRepo| -> (f64, f64, usize) {
-        let mut samples = Vec::with_capacity(15);
+    let measure_list_active = |repo: &SidecarStateRepo| -> (f64, f64, f64, usize) {
+        // Warm once so the pooled GitBatchReader initializes before timed hot reads.
+        let _ = repo.list_active().unwrap();
+        let mut samples = Vec::with_capacity(30);
         let mut seen = 0usize;
-        for _ in 0..15 {
+        for _ in 0..30 {
             let t0 = Instant::now();
             let list = repo.list_active().unwrap();
             samples.push(t0.elapsed());
@@ -742,11 +1209,12 @@ fn eval_05_hot_frontier_scale_curve_vs_glacier_archives() {
         (
             percentile_ms(&samples, 0.50),
             percentile_ms(&samples, 0.95),
+            percentile_ms(&samples, 0.99),
             seen,
         )
     };
 
-    let (p50_0, p95_0, seen_0) = measure_list_active(&sidecar);
+    let (p50_0, p95_0, p99_0, seen_0) = measure_list_active(&sidecar);
     assert_eq!(seen_0, active_n);
     let disk_0 = sidecar.status().unwrap().disk_bytes;
 
@@ -783,7 +1251,7 @@ fn eval_05_hot_frontier_scale_curve_vs_glacier_archives() {
     let batch_10k = build_archive_batch(10_000, 0);
     let (sealed_10k, _) = sidecar.seed_sealed_glacier_archives(&batch_10k).unwrap();
     assert!(sealed_10k >= 3);
-    let (p50_10k, p95_10k, seen_10k) = measure_list_active(&sidecar);
+    let (p50_10k, p95_10k, p99_10k, seen_10k) = measure_list_active(&sidecar);
     assert_eq!(seen_10k, active_n);
     let disk_10k = sidecar.status().unwrap().disk_bytes;
 
@@ -791,15 +1259,28 @@ fn eval_05_hot_frontier_scale_curve_vs_glacier_archives() {
     let batch_90k = build_archive_batch(90_000, 10_000);
     let (sealed_90k, _) = sidecar.seed_sealed_glacier_archives(&batch_90k).unwrap();
     assert!(sealed_90k >= 22);
-    let (p50_100k, p95_100k, seen_100k) = measure_list_active(&sidecar);
+    let (p50_100k, p95_100k, p99_100k, seen_100k) = measure_list_active(&sidecar);
     assert_eq!(seen_100k, active_n);
     let status_100k = sidecar.status().unwrap();
     assert_eq!(status_100k.archived_task_count, 100_000);
 
-    // Hot frontier read at 100K archived records MUST stay flat (sub-100ms, never linear with 100K)!
+    // Scale checkpoint 3: +150,000 -> 250,000 total archived Glacier v2 records.
+    let batch_150k = build_archive_batch(150_000, 100_000);
+    let (sealed_150k, _) = sidecar.seed_sealed_glacier_archives(&batch_150k).unwrap();
+    assert!(sealed_150k >= 36);
+    let (p50_250k, p95_250k, p99_250k, seen_250k) = measure_list_active(&sidecar);
+    assert_eq!(seen_250k, active_n);
+    let status_250k = sidecar.status().unwrap();
+    assert_eq!(status_250k.archived_task_count, 250_000);
+
+    // Hot frontier read MUST stay strictly O(|active|) and < 5 ms p95 even at 250K archives!
     assert!(
-        p50_100k < 100.0,
-        "hot frontier list_active p50 ({p50_100k:.2} ms) should remain O(|active|) at 100K archives"
+        p95_100k < 5.0,
+        "hot frontier list_active p95 ({p95_100k:.2} ms) must remain < 5.0 ms at 100K archives"
+    );
+    assert!(
+        p95_250k < 5.0,
+        "hot frontier list_active p95 ({p95_250k:.2} ms) must remain < 5.0 ms at 250K archives"
     );
 
     println!(
@@ -807,10 +1288,11 @@ fn eval_05_hot_frontier_scale_curve_vs_glacier_archives() {
         json!({
             "benchmark": "eval_05_hot_frontier_scale_curve",
             "active_tasks": active_n,
-            "at_0_archived": { "p50_ms": p50_0, "p95_ms": p95_0, "disk_bytes": disk_0 },
-            "at_10k_archived": { "p50_ms": p50_10k, "p95_ms": p95_10k, "disk_bytes": disk_10k },
-            "at_100k_archived": { "p50_ms": p50_100k, "p95_ms": p95_100k, "disk_bytes": status_100k.disk_bytes },
-            "bytes_per_archived_record_at_100k": status_100k.disk_bytes as f64 / 100_000.0,
+            "at_0_archived": { "p50_ms": p50_0, "p95_ms": p95_0, "p99_ms": p99_0, "disk_bytes": disk_0 },
+            "at_10k_archived": { "p50_ms": p50_10k, "p95_ms": p95_10k, "p99_ms": p99_10k, "disk_bytes": disk_10k },
+            "at_100k_archived": { "p50_ms": p50_100k, "p95_ms": p95_100k, "p99_ms": p99_100k, "disk_bytes": status_100k.disk_bytes },
+            "at_250k_archived": { "p50_ms": p50_250k, "p95_ms": p95_250k, "p99_ms": p99_250k, "disk_bytes": status_250k.disk_bytes },
+            "bytes_per_archived_record_at_250k": status_250k.disk_bytes as f64 / 250_000.0,
         })
     );
 }
@@ -1263,6 +1745,378 @@ fn eval_07_pristine_pre_v1_sqlite_migration_crash_resume_verify_rollback() {
             "source_sqlite_bytes": receipt.source_db_bytes,
             "sidecar_repo_bytes": migrated_sidecar.status().unwrap().disk_bytes,
             "migration_resume_elapsed_ms": mig_elapsed.as_secs_f64() * 1000.0,
+            "verified_parity": verify.verified_ok,
+            "rollback_backup_sha256_exact": rollback.matches_pre_migration_backup,
+        })
+    );
+}
+
+/// 7b. >100,000-event populated `decapod.db` fixture (100,500+ broker/audit events + active leases
+///     + dependency DAG + knowledge + policy approvals + Plane 4 witnesses + legacy `.decapod/memoria/`)
+///     proving `--dry-run`, simulated crash mid-migration, idempotent resume, 100% row-count + SHA-256
+///     + live query parity, and non-destructive `--rollback` with byte-identical backup (#2650).
+#[test]
+fn eval_07b_100k_event_migration_crash_resume_parity_rollback() {
+    let parent = tempfile::tempdir().unwrap();
+    let project_root = parent.path().join("scale-migrate-app");
+    let data_dir = project_root.join(".decapod").join("data");
+    fs::create_dir_all(&data_dir).unwrap();
+    git_in_dir(&project_root, &["init", "--quiet"], &[]).unwrap();
+    git_in_dir(
+        &project_root,
+        &[
+            "remote",
+            "add",
+            "origin",
+            "https://github.com/DecapodLabs/scale-migrate-app.git",
+        ],
+        &[],
+    )
+    .unwrap();
+
+    todo::initialize_todo_db(&data_dir).unwrap();
+    let db_path = data_dir.join(schemas::LOCAL_DB_NAME);
+
+    let broker_read_bloat = 98_500usize;
+    let domain_audit_events = 2_050usize; // 98,500 + 2,050 = 100,550 events!
+    let now_secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    let future_lease_exp = format!("{}Z", now_secs + 3600);
+
+    {
+        let conn = Connection::open(&db_path).unwrap();
+        conn.execute_batch(schemas::KNOWLEDGE_DB_SCHEMA).unwrap();
+        conn.execute_batch(schemas::POLICY_DB_SCHEMA_APPROVALS)
+            .unwrap();
+        conn.execute_batch(schemas::GOVERNANCE_DB_SCHEMA_OBLIGATIONS)
+            .unwrap();
+        conn.execute_batch(schemas::HEALTH_DB_SCHEMA_CLAIMS)
+            .unwrap();
+        conn.execute_batch(schemas::MEMORY_DB_SCHEMA_NODES).unwrap();
+        conn.execute_batch(schemas::MEMORY_DB_SCHEMA_NODE_EDGES)
+            .unwrap();
+        conn.execute_batch(schemas::APTITUDE_DB_SCHEMA_PREFERENCES)
+            .unwrap();
+        conn.execute_batch(schemas::FEEDBACK_DB_SCHEMA).unwrap();
+        conn.execute_batch(schemas::ARCHIVE_DB_SCHEMA).unwrap();
+        conn.execute_batch(
+            "CREATE TABLE IF NOT EXISTS request_dedupe (
+                request_id TEXT PRIMARY KEY,
+                payload_hash TEXT NOT NULL,
+                status TEXT NOT NULL,
+                commit_marker TEXT,
+                result_envelope TEXT NOT NULL,
+                retry_after_ms_hint INTEGER,
+                created_at TEXT NOT NULL
+            );",
+        )
+        .unwrap();
+
+        conn.execute_batch("BEGIN IMMEDIATE").unwrap();
+        // 6 actively leased in_progress tasks + 14 open tasks + 40 completed tasks.
+        for i in 0..6 {
+            conn.execute(
+                "INSERT INTO tasks (id, hash, title, description, status, created_at, updated_at, dir_path, scope, priority, assigned_to, lease_generation, lease_expires_at, revision)
+                 VALUES (?1, ?2, ?3, 'leased active task', 'in_progress', '2026-12-01T00:00:00Z', '2026-12-20T00:00:00Z', '.', 'repo', 'high', ?4, 3, ?5, 5)",
+                decapod::core::db::params![
+                    format!("T-LEASED-{i:02}"),
+                    format!("hlsd{i:02}"),
+                    format!("Leased active task {i}"),
+                    format!("agent-holder-{i:02}"),
+                    future_lease_exp
+                ],
+            )
+            .unwrap();
+        }
+        for i in 0..14 {
+            conn.execute(
+                "INSERT INTO tasks (id, hash, title, description, status, created_at, updated_at, dir_path, scope, priority, revision)
+                 VALUES (?1, ?2, ?3, 'open dag task', 'open', '2026-12-02T00:00:00Z', '2026-12-20T00:00:00Z', '.', 'repo', 'medium', 2)",
+                decapod::core::db::params![
+                    format!("T-OPEN100K-{i:02}"),
+                    format!("hopn{i:02}"),
+                    format!("Open DAG task {i}")
+                ],
+            )
+            .unwrap();
+        }
+        for i in 0..40 {
+            conn.execute(
+                "INSERT INTO tasks (id, hash, title, description, status, created_at, updated_at, completed_at, dir_path, scope, priority, revision)
+                 VALUES (?1, ?2, ?3, 'completed task', 'done', '2026-11-01T00:00:00Z', '2026-11-15T00:00:00Z', '2026-11-15T00:00:00Z', '.', 'repo', 'medium', 4)",
+                decapod::core::db::params![
+                    format!("T-DONE100K-{i:02}"),
+                    format!("hdne{i:02}"),
+                    format!("Historical done task {i}")
+                ],
+            )
+            .unwrap();
+        }
+        // Multi-edge dependency DAG (open -> leased, open -> open, leased -> completed).
+        for (child, parent_dep) in [
+            ("T-OPEN100K-00", "T-LEASED-00"),
+            ("T-OPEN100K-01", "T-OPEN100K-00"),
+            ("T-OPEN100K-02", "T-OPEN100K-01"),
+            ("T-LEASED-00", "T-DONE100K-00"),
+            ("T-LEASED-01", "T-DONE100K-01"),
+        ] {
+            conn.execute(
+                "INSERT INTO task_dependencies (task_id, depends_on_task_id, created_at)
+                 VALUES (?1, ?2, '2026-12-05T00:00:00Z')",
+                decapod::core::db::params![child, parent_dep],
+            )
+            .unwrap();
+        }
+
+        // 5 policy approvals.
+        for i in 0..5 {
+            conn.execute(
+                "INSERT INTO approvals VALUES (?1, ?2, 'maintainer-ops', '2026-12-10T00:00:00Z', 'repo', ?3)",
+                decapod::core::db::params![
+                    format!("apr_100k_{i}"),
+                    format!("fp_100k_{i}"),
+                    future_lease_exp
+                ],
+            )
+            .unwrap();
+        }
+        // 25 knowledge entries.
+        for i in 0..25 {
+            conn.execute(
+                "INSERT INTO knowledge (id, title, content, provenance, tags, created_at, dir_path, scope)
+                 VALUES (?1, ?2, ?3, 'file:README.md', 'scale,migration', '2026-12-12T00:00:00Z', '.', 'repo')",
+                decapod::core::db::params![
+                    format!("K-100K-{i:02}"),
+                    format!("Scale Migration Knowledge {i}"),
+                    format!("Preserved engineering knowledge entry #{i} across >100K event migration")
+                ],
+            )
+            .unwrap();
+        }
+        // 6 Plane 4 witnesses + 3 ephemeral IPC rows.
+        for (idx, prefix) in [
+            "action_admission_decision",
+            "action_execution_witness",
+            "action_reconcile_receipt",
+            "action_admission_nonce",
+            "action_flow_taint",
+            "action_execution_claim",
+        ]
+        .iter()
+        .enumerate()
+        {
+            conn.execute(
+                "INSERT INTO request_dedupe VALUES (?1, ?2, 'recorded', ?3, '{\"plane4\":true}', NULL, '2026-12-15T00:00:00Z')",
+                decapod::core::db::params![
+                    format!("{prefix}:dig_100k_{idx}"),
+                    format!("sha256:p4_{idx}"),
+                    format!("mk_{idx}")
+                ],
+            )
+            .unwrap();
+        }
+        for i in 0..3 {
+            conn.execute(
+                "INSERT INTO request_dedupe VALUES (?1, 'h_ipc', 'COMMITTED', 'm_ipc', '{}', NULL, '2026-12-15T00:00:00Z')",
+                decapod::core::db::params![format!("ipc_ephemeral_100k_{i}")],
+            )
+            .unwrap();
+        }
+
+        // 98,500 read-only broker read-amplification bloat events + 2,050 real domain audit events = 100,550 events!
+        let mut insert_ev = conn
+            .prepare(
+                "INSERT INTO events (event_id, ts, seq, stream, event_type, payload, actor)
+                 VALUES (?1, '1797900000Z', ?2, ?3, ?4, ?5, 'decapod')",
+            )
+            .unwrap();
+        let read_payload = "{\"schema_version\":\"1.1.0\",\"ts\":\"1797900000Z\",\"actor\":\"decapod\",\"op\":\"todo.get\",\"db_id\":\"decapod.db\",\"status\":\"success\"}";
+        for i in 0..broker_read_bloat {
+            insert_ev
+                .execute(decapod::core::db::params![
+                    format!("ev_r100k_{i:06}"),
+                    (i + 1_000) as i64,
+                    "broker",
+                    "broker.op",
+                    read_payload
+                ])
+                .unwrap();
+        }
+        let mut_payload = "{\"schema_version\":\"1.1.0\",\"ts\":\"1797900500Z\",\"actor\":\"decapod\",\"op\":\"todo.add\",\"db_id\":\"decapod.db\",\"status\":\"success\"}";
+        for i in 0..domain_audit_events {
+            let (stream, ev_type) = if i % 2 == 0 {
+                ("broker", "broker.op")
+            } else {
+                ("todo", "task.update")
+            };
+            insert_ev
+                .execute(decapod::core::db::params![
+                    format!("ev_m100k_{i:06}"),
+                    (broker_read_bloat + 2_000 + i) as i64,
+                    stream,
+                    ev_type,
+                    mut_payload
+                ])
+                .unwrap();
+        }
+        drop(insert_ev);
+        conn.execute_batch("COMMIT").unwrap();
+    }
+
+    // Seed 8 legacy `.decapod/memoria/entries/*.json` files.
+    let legacy_mem_dir = project_root
+        .join(".decapod")
+        .join("memoria")
+        .join("entries");
+    fs::create_dir_all(&legacy_mem_dir).unwrap();
+    for i in 0..8 {
+        fs::write(
+            legacy_mem_dir.join(format!("rm100k_{i}.json")),
+            serde_json::to_vec_pretty(&json!({
+                "id": format!("rm100k_{i}"),
+                "title": format!("Legacy Repo Memoria 100K Entry {i}"),
+                "content": format!("Preserved legacy repo memoria note {i}"),
+                "provenance": "repo-memoria-v2"
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+    }
+
+    let state_cfg = StateRepoConfig {
+        backend: Some(StateBackendKind::Sidecar),
+        ..StateRepoConfig::default()
+    };
+    let origin = Some("https://github.com/DecapodLabs/scale-migrate-app.git");
+
+    // 1. `--dry-run`: zero mutations, exact counts & >98.5K bloat estimate.
+    let dry = dry_run_migration(
+        &project_root,
+        &state_cfg,
+        origin,
+        &MigrationOptions {
+            dry_run: true,
+            ..MigrationOptions::default()
+        },
+    )
+    .unwrap();
+    assert!(!dry.target_state_repo.exists());
+    assert_eq!(dry.active_tasks_count, 20);
+    assert_eq!(dry.completed_tasks_count, 40);
+    assert_eq!(dry.knowledge_rows_count, 25);
+    assert_eq!(dry.legacy_repo_memoria_entries, 8);
+    assert!(dry.reclaimed_broker_read_rows >= broker_read_bloat as u64);
+
+    // 2. Simulated mid-migration crash after 5 tables.
+    let crash = migrate_sqlite_to_sidecar(
+        &project_root,
+        &state_cfg,
+        origin,
+        &MigrationOptions {
+            fail_after_tables: Some(5),
+            ..MigrationOptions::default()
+        },
+    )
+    .unwrap_err();
+    assert!(crash.to_string().contains("SIMULATED_MIGRATION_CRASH"));
+    assert!(data_dir.join("migration_checkpoint.json").exists());
+
+    // 3. Idempotent resume to completion.
+    let t_resume = Instant::now();
+    let receipt = migrate_sqlite_to_sidecar(
+        &project_root,
+        &state_cfg,
+        origin,
+        &MigrationOptions::default(),
+    )
+    .unwrap();
+    let resume_elapsed = t_resume.elapsed();
+    assert!(receipt.verified_parity);
+    assert_eq!(receipt.active_tasks_migrated, 20);
+    assert_eq!(receipt.completed_tasks_archived, 40);
+    assert_eq!(receipt.approvals_migrated, 5);
+    assert_eq!(receipt.knowledge_entries_migrated, 25);
+    assert_eq!(receipt.legacy_repo_memoria_entries_migrated, 8);
+    assert_eq!(receipt.witness_migration.migrated_new, 6);
+    assert!(
+        receipt.total_source_rows >= (broker_read_bloat + domain_audit_events) as u64,
+        "fixture must migrate >100,000 events (got {} total source rows)",
+        receipt.total_source_rows
+    );
+    let events_parity = receipt
+        .table_parity
+        .iter()
+        .find(|t| t.table_name == "events")
+        .expect("events table parity");
+    assert!(
+        events_parity.source_rows >= 100_550,
+        "expected >= 100,550 events rows, got {}",
+        events_parity.source_rows
+    );
+    assert!(events_parity.reclaimed_ephemeral_rows >= broker_read_bloat as u64);
+    assert!(events_parity.exported_rows >= domain_audit_events as u64);
+
+    // 4. Independent read-back verification + live active leases & dependency DAG parity!
+    let verify = verify_migration(&project_root, &receipt).unwrap();
+    assert!(verify.verified_ok);
+    assert!(verify.backup_sha256_intact);
+    assert!(verify.row_count_mismatches.is_empty());
+    assert!(verify.sha256_mismatches.is_empty());
+    assert_eq!(verify.witness_store_count, 6);
+
+    let sidecar = SidecarStateRepo::open(&receipt.target_state_repo)
+        .unwrap()
+        .local_only();
+    let active_leases = sidecar.list_active_leases().unwrap();
+    assert_eq!(
+        active_leases.len(),
+        6,
+        "all 6 active SQLite task leases must be live in refs/decapod/leases/* after migration"
+    );
+    assert!(
+        active_leases.iter().any(|l| l.task_id == "T-LEASED-00"
+            && l.agent_id == "agent-holder-00"
+            && l.lease_generation == 3),
+        "migrated active lease must preserve holder and lease_generation=3"
+    );
+    // Verify migrated DAG edges + completed_ids satisfaction!
+    let dag_child = sidecar.get_task("T-OPEN100K-01").unwrap().unwrap();
+    assert_eq!(dag_child.depends_on, vec!["T-OPEN100K-00".to_string()]);
+    // T-LEASED-00 depends on T-DONE100K-00 (already done in pre-v1 DB) -> can complete cleanly!
+    let done_migrated = sidecar
+        .complete_task(
+            "T-LEASED-00",
+            "agent-holder-00",
+            3,
+            5,
+            "sha256:post_migrate_proof",
+            now_secs + 10,
+        )
+        .unwrap();
+    assert_eq!(done_migrated.task_id, "T-LEASED-00");
+
+    // 5. Non-destructive `--rollback` with byte-identical backup verification & zero data loss!
+    let rollback = rollback_migration(&project_root).unwrap();
+    assert_eq!(rollback.rolled_back_to_backend, StateBackendKind::Sqlite);
+    assert!(rollback.matches_pre_migration_backup);
+    assert_eq!(rollback.restored_db_sha256, receipt.source_db_sha256);
+    assert!(rollback.preserved_sidecar_repo.exists());
+
+    println!(
+        "ECDYSIS_BENCH_07B={}",
+        json!({
+            "benchmark": "eval_07b_100k_event_migration_crash_resume_rollback",
+            "events_source_rows": events_parity.source_rows,
+            "events_exported_rows": events_parity.exported_rows,
+            "reclaimed_broker_read_rows": receipt.reclaimed_broker_read_rows,
+            "active_leases_migrated": active_leases.len(),
+            "dag_edges_verified": true,
+            "plane4_witnesses_isolated": verify.witness_store_count,
+            "source_sqlite_bytes": receipt.source_db_bytes,
+            "sidecar_repo_bytes": sidecar.status().unwrap().disk_bytes,
+            "migration_resume_elapsed_ms": resume_elapsed.as_secs_f64() * 1000.0,
             "verified_parity": verify.verified_ok,
             "rollback_backup_sha256_exact": rollback.matches_pre_migration_backup,
         })

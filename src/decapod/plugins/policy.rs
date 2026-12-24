@@ -661,6 +661,9 @@ pub fn policy_db_path(root: &Path) -> PathBuf {
 
 pub fn initialize_policy_db(root: &Path) -> Result<(), error::DecapodError> {
     let broker = DbBroker::new(root);
+    if broker.is_state() {
+        return Ok(());
+    }
     let db_path = policy_db_path(root);
 
     broker.with_conn(&db_path, "decapod", None, "policy.init", |conn| {
@@ -1321,11 +1324,14 @@ fn zone_policy_from_todo(
     root: &Path,
     zone_name: &str,
 ) -> Result<Option<(String, bool)>, error::DecapodError> {
+    let broker = DbBroker::new(root);
+    if broker.is_state() {
+        return Ok(None);
+    }
     let todo_db = root.join(schemas::LOCAL_DB_NAME);
     if !todo_db.exists() {
         return Ok(None);
     }
-    let broker = DbBroker::new(root);
     broker.with_conn(&todo_db, "policy", None, "policy.zone.get", |conn| {
         let has_risk_zones: bool = conn
             .query_row(
@@ -1376,11 +1382,15 @@ fn actor_trust_level_raw(root: &Path, actor: &str) -> Result<String, error::Deca
     if matches!(actor, "decapod" | "cli" | "operator") {
         return Ok("core".to_string());
     }
+    let broker = DbBroker::new(root);
+    if broker.is_state() {
+        return Ok("basic".to_string());
+    }
     let todo_db = root.join(schemas::LOCAL_DB_NAME);
     if !todo_db.exists() {
         return Ok("basic".to_string());
     }
-    DbBroker::new(root).with_conn(&todo_db, "policy", None, "policy.trust.get", |conn| {
+    broker.with_conn(&todo_db, "policy", None, "policy.trust.get", |conn| {
         actor_trust_level_on_conn(conn, actor)
     })
 }
@@ -1591,6 +1601,22 @@ pub fn approve_action_as_with_expiry(
         }
     }
 
+    if broker.is_state() {
+        use crate::core::state_backend::{PolicyApprovalRecord, PolicyGrantStore};
+        enforce_broker_mutation_policy(&store.root, executing_principal, "policy.approve")?;
+        let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
+        let rec = PolicyApprovalRecord {
+            approval_id: approval_id.clone(),
+            action_fingerprint: fingerprint,
+            actor: approved_by.to_string(),
+            ts: now,
+            scope: scope.to_string(),
+            expires_at: expires_at.map(str::to_string),
+        };
+        sidecar.record_approval(&rec)?;
+        return Ok(approval_id);
+    }
+
     broker.with_conn(
         &db_path,
         executing_principal,
@@ -1655,6 +1681,12 @@ pub fn revoke_approval_as(
     executing_principal: &str,
 ) -> Result<bool, error::DecapodError> {
     let broker = DbBroker::new(&store.root);
+    if broker.is_state() {
+        use crate::core::state_backend::PolicyGrantStore;
+        enforce_broker_mutation_policy(&store.root, executing_principal, "policy.revoke")?;
+        let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
+        return sidecar.revoke_approval(approval_id);
+    }
     let db_path = policy_db_path(&store.root);
     broker.with_conn(
         &db_path,
@@ -1678,8 +1710,36 @@ pub fn check_approval(
     scope: &str,
 ) -> Result<bool, error::DecapodError> {
     let broker = DbBroker::new(&store.root);
-    let db_path = policy_db_path(&store.root);
     let fingerprint = approval_fingerprint(command, target_path, scope);
+    if broker.is_state() {
+        use crate::core::state_backend::PolicyGrantStore;
+        let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
+        let approvals = sidecar.list_approvals()?;
+        let general_fingerprint = derive_fingerprint(command, None, scope);
+        let now_secs = now_iso()
+            .trim_end_matches('Z')
+            .parse::<i64>()
+            .unwrap_or_default();
+        for rec in approvals {
+            if rec.scope != scope {
+                continue;
+            }
+            let fp_matches = rec.action_fingerprint == fingerprint
+                || (target_path.is_some() && rec.action_fingerprint == general_fingerprint);
+            if !fp_matches {
+                continue;
+            }
+            match rec.expires_at.as_deref() {
+                None => return Ok(true),
+                Some(expiry) if parse_expiry(expiry).is_some_and(|exp| exp > now_secs) => {
+                    return Ok(true);
+                }
+                Some(_) => {}
+            }
+        }
+        return Ok(false);
+    }
+    let db_path = policy_db_path(&store.root);
 
     broker.with_conn(&db_path, "decapod", None, "policy.check", |conn| {
         approval_matches(conn, &fingerprint, command, target_path, scope)
@@ -1958,18 +2018,36 @@ pub fn consume_transition_receipt_in_workspace(
         return build_cloud_consumed_receipt(caller, caller, &verified);
     }
     if DbBroker::new(&store.root).is_state() {
-        use crate::core::state_backend::{PolicyApprovalRecord, PolicyGrantStore};
+        use crate::core::state_backend::{
+            PolicyApprovalRecord, PolicyGrantStore, PolicyTransitionReceiptState,
+        };
         let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
-        let receipt = build_cloud_consumed_receipt(caller, caller, &verified)?;
+        let mut receipt = build_cloud_consumed_receipt(caller, caller, &verified)?;
+        receipt.signed_envelope_json = verified.signed_envelope_json.clone();
+        receipt.github_pr_number = verified.github_pr_number;
+        receipt.github_review_id = verified.github_review_id;
+        let normalized_tid = verified.transition_id.trim().to_ascii_lowercase();
         let rec = PolicyApprovalRecord {
             approval_id: receipt.approval_id.clone(),
-            action_fingerprint: verified.transition_id.trim().to_ascii_lowercase(),
+            action_fingerprint: normalized_tid.clone(),
             actor: verified.human_decision_maker.clone(),
             ts: now_iso(),
             scope: scope.to_string(),
             expires_at: Some(format!("{}Z", verified.expires_at_epoch)),
         };
-        sidecar.record_approval(&rec)?;
+        let receipt_json = serde_json::to_string(&receipt)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        let receipt_state = PolicyTransitionReceiptState {
+            receipt_digest: receipt.receipt_digest.clone(),
+            transition_id: normalized_tid,
+            approval_id: receipt.approval_id.clone(),
+            scope: scope.to_string(),
+            single_use: false,
+            consumed_at: now_iso(),
+            revoked_at: None,
+            receipt_json,
+        };
+        sidecar.consume_transition_receipt_cas(&receipt_state, Some(&rec))?;
         return Ok(receipt);
     }
 
@@ -2244,6 +2322,58 @@ pub fn has_live_scoped_approval_on_conn(
     scope: &str,
 ) -> Result<bool, error::DecapodError> {
     Ok(!live_scoped_approval_ids_on_conn(conn, fingerprint, scope)?.is_empty())
+}
+
+/// Return active, non-expired, non-revoked approval IDs matching exact
+/// 64-hex-character `fingerprint` and `scope` from `<repo>.decapod` Plane 3
+/// policy grants (zero SQLite access).
+pub fn live_scoped_approval_ids_state(
+    store_root: &Path,
+    fingerprint: &str,
+    scope: &str,
+) -> Result<Vec<String>, error::DecapodError> {
+    use crate::core::state_backend::PolicyGrantStore;
+    let normalized = fingerprint.trim().to_ascii_lowercase();
+    if normalized.len() != 64 || !normalized.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return Ok(Vec::new());
+    }
+    let sidecar = crate::core::state_runtime::open_sidecar_for_store(store_root)?;
+    let approvals = sidecar.list_approvals()?;
+    Ok(approvals
+        .into_iter()
+        .filter(|rec| {
+            let actor = rec.actor.trim();
+            rec.scope == scope
+                && rec.action_fingerprint.eq_ignore_ascii_case(&normalized)
+                && !actor.is_empty()
+                && !actor.eq_ignore_ascii_case("unknown")
+                && rec
+                    .expires_at
+                    .as_deref()
+                    .is_some_and(|exp| approval_expiry_is_live(Some(exp)))
+        })
+        .map(|rec| rec.approval_id)
+        .collect())
+}
+
+/// Read consumed 5-way separated transition receipts for `transition_id` from
+/// `<repo>.decapod` Plane 3 policy grants (zero SQLite access).
+pub fn consumed_transition_receipts_state(
+    store_root: &Path,
+    transition_id: &str,
+) -> Result<Vec<ConsumedTransitionReceipt>, error::DecapodError> {
+    use crate::core::state_backend::PolicyGrantStore;
+    let normalized = transition_id.trim().to_ascii_lowercase();
+    if normalized.is_empty() {
+        return Ok(Vec::new());
+    }
+    let sidecar = crate::core::state_runtime::open_sidecar_for_store(store_root)?;
+    let states = sidecar.list_consumed_transition_receipts(&normalized)?;
+    Ok(states
+        .into_iter()
+        .filter(|s| s.revoked_at.is_none())
+        .filter_map(|s| serde_json::from_str::<ConsumedTransitionReceipt>(&s.receipt_json).ok())
+        .collect())
 }
 
 pub fn list_approvals(store: &Store) -> Result<Vec<Approval>, error::DecapodError> {

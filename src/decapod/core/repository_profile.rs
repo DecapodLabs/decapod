@@ -1417,6 +1417,17 @@ pub(crate) fn has_active_policy_transition_approval(
         return Ok(false);
     };
     let data_root = main_root.join(".decapod").join("data");
+    if crate::core::state_runtime::is_state_project(checkout_root)
+        || crate::core::state_runtime::is_state_project(&main_root)
+    {
+        return crate::plugins::policy::live_scoped_approval_ids_state(
+            &data_root,
+            transition_id,
+            POLICY_TRANSITION_SCOPE,
+        )
+        .map(|ids| !ids.is_empty())
+        .map_err(|e| invalid(format!("POLICY_APPROVAL_CHECK_FAILED: {e}")));
+    }
     let db_path = crate::plugins::policy::policy_db_path(&data_root);
     match std::fs::symlink_metadata(&db_path) {
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(false),
@@ -1566,42 +1577,65 @@ fn independent_transition_approval(
     let Ok(main_root) = super::workspace::get_main_repo_root(checkout_root) else {
         return false;
     };
-    let db_path = crate::plugins::policy::policy_db_path(&main_root.join(".decapod").join("data"));
-    match std::fs::symlink_metadata(&db_path) {
-        Ok(meta) if meta.is_file() && !meta.file_type().is_symlink() => {}
-        _ => return false,
-    }
-    if [checkout_root, main_root.as_path()]
-        .into_iter()
-        .any(|root| {
-            transition_approval::git_object(root, &["ls-files", "-z", "--", ".decapod/data"])
-                .map_or(true, |tracked| !tracked.is_empty())
-        })
+    let (active_ids, receipts) = if crate::core::state_runtime::is_state_project(checkout_root)
+        || crate::core::state_runtime::is_state_project(&main_root)
     {
-        return false;
-    }
-    let Some(db_str) = db_path.to_str() else {
-        return false;
+        let data_root = main_root.join(".decapod").join("data");
+        let Ok(active_ids) = crate::plugins::policy::live_scoped_approval_ids_state(
+            &data_root,
+            transition_id,
+            POLICY_TRANSITION_SCOPE,
+        ) else {
+            return false;
+        };
+        if active_ids.is_empty() {
+            return false;
+        }
+        let Ok(receipts) =
+            crate::plugins::policy::consumed_transition_receipts_state(&data_root, transition_id)
+        else {
+            return false;
+        };
+        (active_ids, receipts)
+    } else {
+        let db_path =
+            crate::plugins::policy::policy_db_path(&main_root.join(".decapod").join("data"));
+        match std::fs::symlink_metadata(&db_path) {
+            Ok(meta) if meta.is_file() && !meta.file_type().is_symlink() => {}
+            _ => return false,
+        }
+        if [checkout_root, main_root.as_path()]
+            .into_iter()
+            .any(|root| {
+                transition_approval::git_object(root, &["ls-files", "-z", "--", ".decapod/data"])
+                    .map_or(true, |tracked| !tracked.is_empty())
+            })
+        {
+            return false;
+        }
+        let Some(db_str) = db_path.to_str() else {
+            return false;
+        };
+        let Ok(conn) = super::db::db_connect_for_validate(db_str) else {
+            return false;
+        };
+        let Ok(active_ids) = crate::plugins::policy::live_scoped_approval_ids_on_conn(
+            &conn,
+            transition_id,
+            POLICY_TRANSITION_SCOPE,
+        ) else {
+            return false;
+        };
+        if active_ids.is_empty() {
+            return false;
+        }
+        let Ok(receipts) =
+            crate::plugins::policy::consumed_transition_receipts_on_conn(&conn, transition_id)
+        else {
+            return false;
+        };
+        (active_ids, receipts)
     };
-    let Ok(conn) = super::db::db_connect_for_validate(db_str) else {
-        return false;
-    };
-    let Ok(active_ids) = crate::plugins::policy::live_scoped_approval_ids_on_conn(
-        &conn,
-        transition_id,
-        POLICY_TRANSITION_SCOPE,
-    ) else {
-        return false;
-    };
-    if active_ids.is_empty() {
-        return false;
-    }
-    let Ok(receipts) =
-        crate::plugins::policy::consumed_transition_receipts_on_conn(&conn, transition_id)
-    else {
-        return false;
-    };
-    drop(conn);
     let Ok(head_tree_oid) = transition_approval::git_rev_text(
         checkout_root,
         &[
