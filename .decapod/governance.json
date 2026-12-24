@@ -1378,6 +1378,14 @@
         "tests/gatling.rs",
         "tests/unit/cli_tests.rs"
       ]
+    },
+    {
+      "id": "cp-14-docs-autosync-password-stdin",
+      "summary": "Pass SESSION_PASSWORD via --password-stdin in docs_autosync_governed.sh so docs_sync_checkpoint_boundary passes (#2702)",
+      "input_digest": "sha256:c4c5a3540813a01e638410c3d039eaa1d8a3bd006d0c8566e8b6ca5bf1e75b36",
+      "proof_refs": [
+        "tests/docs_sync_checkpoint_boundary.rs"
+      ]
     }
   ],
   "intents": {
@@ -1472,7 +1480,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:715f75c2df2e63331599237e34a6ec178b5c29421ec31fca6c65f195f3ef0b86",
+      "artifact_hash": "sha256:058887274815dff7ac9a29a2cf9290839ac0fa13c9d17937ade202b9530939b8",
       "checks": [
         {
           "name": "cargo-fmt",
@@ -1480,6 +1488,10 @@
         },
         {
           "name": "doc-alignment-command-contracts",
+          "status": "passed"
+        },
+        {
+          "name": "docs-sync-checkpoint-boundary",
           "status": "passed"
         },
         {
@@ -1523,10 +1535,17 @@
             "intent_id": "intent:change_01MAJWGD89H8C7TAAGHH2VT05A",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MAJWGDCMJ7DR49XWZEJMZP3W",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MAJWGD89H8C7TAAGHH2VT05A",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAJWGDCMJ7DR49XWZEJMZP3W": {
@@ -1592,6 +1611,30 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "cargo test --test docs_sync_checkpoint_boundary scheduled_docs_autosync_governed_lifecycle_covers_all_six_scenarios",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "assets/tools/docs_autosync_governed.sh",
+                  "tests/docs_sync_checkpoint_boundary.rs",
+                  "assets/tools/docs_autosync_governed.sh",
+                  "Fixed assets/tools/docs_autosync_governed.sh to pass SESSION_PASSWORD via session acquire --password-stdin; scheduled_docs_autosync_governed_lifecycle_covers_all_six_scenarios passed all 6 scenarios locally"
+                ],
+                "proof_refs": [
+                  "docs-sync-checkpoint-boundary"
+                ],
+                "scope": [
+                  ".decapod/managed/specs/",
+                  "docs/agent/command-contracts.md",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/lib.rs",
+                  "tests/"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1603,10 +1646,12 @@
         "cargo test --lib cli::tests",
         "cargo test --test cli_version_2702",
         "cargo test --test doc_alignment test_agent_docs_command_contracts_alignment",
+        "cargo test --test docs_sync_checkpoint_boundary scheduled_docs_autosync_governed_lifecycle_covers_all_six_scenarios",
         "cargo test --test gatling -- t001_version t004_version_command_works"
       ],
       "destination": "pull request",
       "evidence": [
+        "Fixed assets/tools/docs_autosync_governed.sh to pass SESSION_PASSWORD via session acquire --password-stdin; scheduled_docs_autosync_governed_lifecycle_covers_all_six_scenarios passed all 6 scenarios locally",
         "cargo test --lib cli::tests: 24 passed, 0 failed (including cli_supports_top_level_version_flags_and_subcommand_without_conflicts)",
         "cargo test --test cli_version_2702: 2 passed, 0 failed (verified --version, -V, version exit 0 with zero CWD/HOME/XDG/.decapod side effects outside and inside repos)",
         "cargo test --test doc_alignment test_agent_docs_command_contracts_alignment: 1 passed, 0 failed after docs build",
@@ -1614,16 +1659,19 @@
       ],
       "inspected_files": [
         ".decapod/managed/specs/INTERFACES.md",
+        "assets/tools/docs_autosync_governed.sh",
         "docs/agent/command-contracts.md",
         "src/decapod/cli.rs",
         "src/decapod/core/docs_cli.rs",
         "src/decapod/lib.rs",
+        "tests/docs_sync_checkpoint_boundary.rs",
         "tests/gatling.rs",
         "tests/unit/cli_tests.rs"
       ],
       "intent_id": "intent:change_01MAJWGD89H8C7TAAGHH2VT05A",
       "modified_files": [
         ".decapod/managed/specs/INTERFACES.md",
+        "assets/tools/docs_autosync_governed.sh",
         "docs/agent/command-contracts.md",
         "src/decapod/cli.rs",
         "src/decapod/core/docs_cli.rs",
@@ -1639,6 +1687,7 @@
       ],
       "repo_scope": [
         ".decapod/managed/specs/",
+        "assets/tools/docs_autosync_governed.sh",
         "docs/agent/command-contracts.md",
         "src/decapod/cli.rs",
         "src/decapod/core/docs_cli.rs",
