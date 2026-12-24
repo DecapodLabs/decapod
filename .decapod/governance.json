@@ -1342,6 +1342,11 @@
       "id": "chk-2675-merge-31895f41c",
       "summary": "Sync origin/master (31895f41c / PR #2684) preserving both authored spec updates and regenerated 0.201.0 manifest",
       "input_digest": "sha256:a5233526e144ff58827247bb92c3827556ec865fd6b5a542c6f762779af70206"
+    },
+    {
+      "id": "chk-2675-bind-reviews-31895f41c",
+      "summary": "Bind canonical spec reviews to committed origin/master merge (31895f41c)",
+      "input_digest": "sha256:cecadcd8a7bc555b336257202d1e7612b4d3328ebc34eb07ba438d79037ddef9"
     }
   ],
   "intents": {
@@ -1386,33 +1391,33 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented Cargo.toml binstall metadata, verify_release_convergence.py, and template_github_action architecture",
-          "reviewed_code_fingerprint": "5bd14bb40b7e0f8f93753767dffad00c14f8692b8f6f2c92498e38fecb91ace3",
-          "reviewed_diff_fingerprint": "319afdac8bb5c75ca34d29b91197cdf2d4d19d943bd447fe6a22795f7843d5e2",
-          "spec_material_hash": "b3261059260579c029f6cb726c1adbf4debe0dc6c318960c6afd4c0a7f6c5c08"
+          "reviewed_code_fingerprint": "ca2ad952c1ede810735bed91479da8b3849e122ba22aacacd524413c5ff0482e",
+          "reviewed_diff_fingerprint": "d6514def461062a7a35cc6ab46b5d28cef694c8101328574851b91bbabf6576f",
+          "spec_material_hash": "8c858217583c598e1dc8903317192e7abd74e68050e46114a109fa9491961adb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented verify_release_convergence.py CLI/JSON contract and consumer CI workflow contract",
-          "reviewed_code_fingerprint": "5bd14bb40b7e0f8f93753767dffad00c14f8692b8f6f2c92498e38fecb91ace3",
-          "reviewed_diff_fingerprint": "319afdac8bb5c75ca34d29b91197cdf2d4d19d943bd447fe6a22795f7843d5e2",
-          "spec_material_hash": "807deca04334c607a76e21695c732e33b6b282de0246a03d58152c63ac548ec2"
+          "reviewed_code_fingerprint": "ca2ad952c1ede810735bed91479da8b3849e122ba22aacacd524413c5ff0482e",
+          "reviewed_diff_fingerprint": "d6514def461062a7a35cc6ab46b5d28cef694c8101328574851b91bbabf6576f",
+          "spec_material_hash": "189a6ce50ccb2653e1708b3d9a8c758250fdec24dbf831f65e2c32498934ea59"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Documented post-release 6-channel convergence verification, Homebrew-first human installs, and stale PATH binary remediation",
-          "reviewed_code_fingerprint": "5bd14bb40b7e0f8f93753767dffad00c14f8692b8f6f2c92498e38fecb91ace3",
-          "reviewed_diff_fingerprint": "319afdac8bb5c75ca34d29b91197cdf2d4d19d943bd447fe6a22795f7843d5e2",
-          "spec_material_hash": "e1853c4f52baf14e2737e26b300b22d1c4c0dcaedea95beee34f34b145cdb49e"
+          "reviewed_code_fingerprint": "ca2ad952c1ede810735bed91479da8b3849e122ba22aacacd524413c5ff0482e",
+          "reviewed_diff_fingerprint": "d6514def461062a7a35cc6ab46b5d28cef694c8101328574851b91bbabf6576f",
+          "spec_material_hash": "e310194c706531d18299ff8dc09f43552d1d9bf2fd5e535ac6eb2de03e57f1e7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented SHA-256-verified exact-version CI installer and stale-shadowed controller refusal",
-          "reviewed_code_fingerprint": "5bd14bb40b7e0f8f93753767dffad00c14f8692b8f6f2c92498e38fecb91ace3",
-          "reviewed_diff_fingerprint": "319afdac8bb5c75ca34d29b91197cdf2d4d19d943bd447fe6a22795f7843d5e2",
-          "spec_material_hash": "113bf2db0cf8041e44f09063127e0187f0a3b9bc323be4b435dcfc58613be873"
+          "reviewed_code_fingerprint": "ca2ad952c1ede810735bed91479da8b3849e122ba22aacacd524413c5ff0482e",
+          "reviewed_diff_fingerprint": "d6514def461062a7a35cc6ab46b5d28cef694c8101328574851b91bbabf6576f",
+          "spec_material_hash": "58f1d2745d7ee5ab93173c7b71345736eb57abac9f51e0398e96153050d5da2f"
         }
       ],
       "state": "APPROVED",
@@ -1423,7 +1428,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798088746Z"
+      "updated_at": "1798092759Z"
     },
     "trajectory": {
       "active_boundaries": [
