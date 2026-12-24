@@ -8427,7 +8427,13 @@ fn run_session_command(session_cli: SessionCli) -> Result<(), error::DecapodErro
                 let issued = now_epoch_secs();
                 let expires = issued.saturating_add(session_ttl_secs());
                 let token = new_session_token(session_backend);
-                let temp_p = crate::generate_ephemeral_password()?;
+                let temp_p = match std::env::var("DECAPOD_SESSION_PASSWORD")
+                    .ok()
+                    .filter(|raw| !raw.trim().is_empty())
+                {
+                    Some(raw) => validate_supplied_session_password(&raw)?,
+                    None => crate::generate_ephemeral_password()?,
+                };
                 let rec = AgentSessionRecord {
                     agent_id: agent_id.clone(),
                     token: token.clone(),
