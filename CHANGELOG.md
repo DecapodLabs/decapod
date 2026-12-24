@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Keep state-backed knowledge and policy operations on the Git sidecar and strengthen migration checks (#2698).
+
 - Recognize temporary container store snapshots during validation and bound the outer timeout using the proof budget (#2699).
 
 - Report incompatible container snapshot requirements during initialization and return a failing exit status when preparation is blocked. Keep the task and worktree available for recovery (#2683, #2685).
