@@ -1269,9 +1269,10 @@
     "claim:cli-version-flags-and-subcommand-2702": {
       "statement": "Top-level decapod --version, decapod -V, and decapod version print the installed binary version and exit 0 with zero filesystem, session, or store side effects inside or outside any Git/Decapod repository, and decapod version never triggers clap suggestion to v/validate.",
       "falsifier": "Any invocation of decapod --version, decapod -V, or decapod version exits non-zero, omits CARGO_PKG_VERSION, suggests v/validate, requires session/docs-ingest, or creates/modifies files in CWD or XDG_CONFIG_HOME.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
         "tests/cli_version_2702.rs",
+        "tests/doc_alignment.rs",
         "tests/gatling.rs",
         "tests/unit/cli_tests.rs"
       ]
@@ -1345,6 +1346,17 @@
       "id": "cp-10-specs-refresh",
       "summary": "Refresh generated codebase attestations and .manifest.json via specs.refresh (#2702)",
       "input_digest": "sha256:0443c8e477bda319ff0e0d144ff521d552e5646aa39d6206690396b78a1f599f"
+    },
+    {
+      "id": "cp-11-governance-reviews-and-evidence",
+      "summary": "Bind canonical spec reviews (INTERFACES/ARCHITECTURE/OPERATIONS/SECURITY), supported claim, and test evidence for #2702",
+      "input_digest": "sha256:688a8d2b2f0e9f2124837d8a7bebf3a42fba129aa66a20741d0a95e55a95366e",
+      "proof_refs": [
+        "tests/cli_version_2702.rs",
+        "tests/doc_alignment.rs",
+        "tests/gatling.rs",
+        "tests/unit/cli_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1391,6 +1403,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "No architectural boundary or storage/control-plane architecture changed; version flags and version subcommand route through existing show_version_info() read-only early dispatch (#2702).",
+          "reviewed_code_fingerprint": "3966211922a702e1d1f4121b5a3f48561af726723c1ab984c22fdecbf396827d",
+          "reviewed_diff_fingerprint": "507125ee2deff5f68a06c26c109f544b5cae822f984c43d194423f80733c0e02",
+          "spec_material_hash": "7e48e3fee54bc814e0f6936b8b1a581b36fe6ea5574adb2f3bf46c37eec044cf"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated Version reporting and migration inspection in INTERFACES.md for top-level --version, -V, and version read-only CLI surfaces (#2702).",
+          "reviewed_code_fingerprint": "3966211922a702e1d1f4121b5a3f48561af726723c1ab984c22fdecbf396827d",
+          "reviewed_diff_fingerprint": "507125ee2deff5f68a06c26c109f544b5cae822f984c43d194423f80733c0e02",
+          "spec_material_hash": "bdce23d9301edc8a1758344e0476ba800a1039224cbbb7521c6e470b61b7e90c"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No operational runbook, migration, container, or deployment workflow changed; read-only version inspection adds zero operational side effects (#2702).",
+          "reviewed_code_fingerprint": "3966211922a702e1d1f4121b5a3f48561af726723c1ab984c22fdecbf396827d",
+          "reviewed_diff_fingerprint": "507125ee2deff5f68a06c26c109f544b5cae822f984c43d194423f80733c0e02",
+          "spec_material_hash": "065940d67fb0186ba7cc6051bf11f4b0a279730e9c2650cd66800f6654e2389f"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Security and session/store isolation boundaries are preserved; --version, -V, and version execute strictly read-only without session, store, or filesystem access (#2702).",
+          "reviewed_code_fingerprint": "3966211922a702e1d1f4121b5a3f48561af726723c1ab984c22fdecbf396827d",
+          "reviewed_diff_fingerprint": "507125ee2deff5f68a06c26c109f544b5cae822f984c43d194423f80733c0e02",
+          "spec_material_hash": "870174c9ab68bdbcc26477fa416ef30da581e411836e862dc9eecd29612c78de"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Support top-level --version, -V, and version CLI subcommand (#2702)",
@@ -1399,15 +1445,36 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798077817Z"
+      "updated_at": "1798079298Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:2ea94c23e44b2b99acd91d2e85f0d5d311770ab89e7592f6d8edb2a8cf82a626",
-      "checks": [],
-      "current_phase": "plan",
+      "artifact_hash": "sha256:715f75c2df2e63331599237e34a6ec178b5c29421ec31fca6c65f195f3ef0b86",
+      "checks": [
+        {
+          "name": "cargo-fmt",
+          "status": "passed"
+        },
+        {
+          "name": "doc-alignment-command-contracts",
+          "status": "passed"
+        },
+        {
+          "name": "gatling-version-tests",
+          "status": "passed"
+        },
+        {
+          "name": "integration-cli-version-2702",
+          "status": "passed"
+        },
+        {
+          "name": "unit-cli-tests",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1428,10 +1495,17 @@
             "intent_id": "intent:change_01MAJWGD89H8C7TAAGHH2VT05A",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAJWGDCMJ7DR49XWZEJMZP3W",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAJWGD89H8C7TAAGHH2VT05A",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAJWGDCMJ7DR49XWZEJMZP3W": {
@@ -1461,14 +1535,62 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "command": "cargo fmt --check",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "tests/unit/cli_tests.rs",
+                  "tests/gatling.rs",
+                  "tests/cli_version_2702.rs",
+                  "docs/agent/command-contracts.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "cargo test --lib cli::tests: 24 passed, 0 failed (including cli_supports_top_level_version_flags_and_subcommand_without_conflicts)",
+                  "cargo test --test cli_version_2702: 2 passed, 0 failed (verified --version, -V, version exit 0 with zero CWD/HOME/XDG/.decapod side effects outside and inside repos)",
+                  "cargo test --test gatling -- t001_version t004_version_command_works: 2 passed, 0 failed",
+                  "cargo test --test doc_alignment test_agent_docs_command_contracts_alignment: 1 passed, 0 failed after docs build"
+                ],
+                "proof_refs": [
+                  "cargo-fmt",
+                  "unit-cli-tests",
+                  "integration-cli-version-2702",
+                  "gatling-version-tests",
+                  "doc-alignment-command-contracts"
+                ],
+                "scope": [
+                  ".decapod/managed/specs/",
+                  "docs/agent/command-contracts.md",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/lib.rs",
+                  "tests/"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "./target/debug/decapod docs build --touched ./src/decapod/cli.rs ./src/decapod/core/docs_cli.rs",
+        "cargo fmt --check",
+        "cargo test --lib cli::tests",
+        "cargo test --test cli_version_2702",
+        "cargo test --test doc_alignment test_agent_docs_command_contracts_alignment",
+        "cargo test --test gatling -- t001_version t004_version_command_works"
+      ],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "cargo test --lib cli::tests: 24 passed, 0 failed (including cli_supports_top_level_version_flags_and_subcommand_without_conflicts)",
+        "cargo test --test cli_version_2702: 2 passed, 0 failed (verified --version, -V, version exit 0 with zero CWD/HOME/XDG/.decapod side effects outside and inside repos)",
+        "cargo test --test doc_alignment test_agent_docs_command_contracts_alignment: 1 passed, 0 failed after docs build",
+        "cargo test --test gatling -- t001_version t004_version_command_works: 2 passed, 0 failed"
+      ],
       "inspected_files": [
         ".decapod/managed/specs/INTERFACES.md",
         "docs/agent/command-contracts.md",
@@ -1479,8 +1601,18 @@
         "tests/unit/cli_tests.rs"
       ],
       "intent_id": "intent:change_01MAJWGD89H8C7TAAGHH2VT05A",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/INTERFACES.md",
+        "docs/agent/command-contracts.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/lib.rs",
+        "tests/cli_version_2702.rs",
+        "tests/gatling.rs",
+        "tests/unit/cli_tests.rs"
+      ],
       "next_transitions": [
+        "Commit canonical spec reviews and trajectory evidence, verify checkpoints, and run full decapod validate",
         "Implement top-level --version/-V and version subcommand with unit and integration tests",
         "Refine plan and declare falsifiable checks"
       ],
