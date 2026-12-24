@@ -1326,6 +1326,11 @@
       "id": "ckpt-env-session-non-echo-and-216ec140b-reviews",
       "summary": "Handle caller-supplied DECAPOD_SESSION_PASSWORD in non-echoing branch on fresh session acquire and bind canonical spec reviews after origin/master 216ec140b merge",
       "input_digest": "sha256:8da4a4ff1aa2b721f06cbb76879aeb0838fd7c86606e04af3cc784c76bca6d9b"
+    },
+    {
+      "id": "ckpt-merge-origin-master-48387cc3d",
+      "summary": "Merge origin/master (48387cc3d / v0.201.2 release-plz)",
+      "input_digest": "sha256:e7cd17cc355ab520727778d479c4acdbedd2a24b4c47e09363209cff751db62c"
     }
   ],
   "intents": {
