@@ -2,6 +2,7 @@
 
 - **Unit & compiled-binary CLI contracts (`src/decapod/core/onboarding.rs`, `tests/cli_contracts.rs::onboarding_cli_product_field_guide_and_readme_contract_2710`)**: Verifies `--help`, `capabilities --format json` (`onboarding.inspect`), and `docs list` discoverability; proves clean uninitialized Git repos return `state = "uninitialized_bootstrap"` with exact verified non-interactive bootstrap steps, zero `.decapod/` creation, and zero outbound proxy hits; proves existing governed repos return `state = "initialized_resume"` with `should_reinitialize = false` and zero `decapod init` steps; proves custom `AGENTS.md`/`CLAUDE.md` files are flagged for preservation; proves `docs/agent/product-field-guide.md` is readable offline via `decapod docs show product-field-guide --source embedded`, strictly excluded from `decapod constitution list`, cites verifiable public evidence (`omnigent-ai/omnigent/discussions/19237`, `DecapodLabs/decapod#2693`, `DecapodLabs/memoria#212`, `https://decapodlabs.ai/docs/decapod/`), and contains zero forbidden sales/strategy claims; and confirms `README.md` before the fold presents `brew install DecapodLabs/tap/decapod` + `use decapod in this repo` + `[Documentation](https://decapodlabs.ai/docs/decapod/)` with zero manual `decapod init`.
 - **Doc alignment, index parity & egress gates (`tests/doc_alignment.rs`, `tests/contract_conformance.rs`, `tests/trust_egress_gate.rs`, `tests/specs_refresh_docs.rs`)**: Verifies `README.md`, `docs/book/src/{index,quickstart,introduction,concepts/faq,configuration,reference/nix,reference/cli,reference/propodus}.md`, `docs/docs.json`, `docs/agent/{README.md,api-index.md,llms.txt,product-field-guide.md,command-contracts.md}`, zero U+2014 em-dashes in `index.md` and `quickstart.md`, `Documentation Sync` (`docs_sync.yml` / `docs-drift` + mdBook build), and full `decapod validate` on the exact candidate commit.
+- **Governed docs auto-sync release-policy gate (`assets/tools/docs_autosync_governed.sh`, `tests/docs_sync_checkpoint_boundary.rs`)**: Passes `SESSION_PASSWORD` into `decapod session acquire --password-stdin` so subsequent governed commands do not fail with `AGENT_IDENTITY_FORGED` under `#2681` session anti-forgery enforcement, and sets `[workspace] min_free_bytes = 0` in the disposable test fixture so all six scenarios (`scheduled_docs_autosync_governed_lifecycle_covers_all_six_scenarios`) execute deterministically across hosts and runners.
 
 ## Native release of container recovery
 
@@ -3313,7 +3314,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0ea874e61789291e11affab9fc67df669f18de99f23cd0fcc3b039cd41f7f556`
+- Repository signal fingerprint: `8771e9450447147286e664803173340ad3cdc30c7289c3512a1002dd70f9dae8`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (380 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

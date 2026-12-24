@@ -1378,6 +1378,11 @@
       "id": "cp-15-refresh-v02011-projections",
       "summary": "Refresh v0.201.1 .decapod/managed/.manifest.json and .decapod/managed/Dockerfile.decapod projections with official decapod 0.201.1 and bind canonical spec reviews",
       "input_digest": "sha256:4cab370166b871daae9ccdf4baa14072932f385bcf5347eb44bac8e86c8365db"
+    },
+    {
+      "id": "cp-16",
+      "summary": "Bind docs_autosync_governed.sh session acquire to --password-stdin (#2681 compatibility) and configure disposable fixture disk reserve in docs_sync_checkpoint_boundary",
+      "input_digest": "sha256:52493ddd2b10bf4ba28144aa967531bbb97878aede7455b8308c029635dc7a5b"
     }
   ],
   "intents": {
@@ -1425,33 +1430,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed v0.201.1 manifest and managed Dockerfile projections; documented read-only zero-network decapod onboarding dispatch and embedded product field guide separation.",
-          "reviewed_code_fingerprint": "0ea874e61789291e11affab9fc67df669f18de99f23cd0fcc3b039cd41f7f556",
-          "reviewed_diff_fingerprint": "658d13cac449f8ae7ff5fc23afe34ccb90593c2561a20c1cfd4c386114cb6bba",
+          "reason": "Documented read-only onboarding module, embedded product field guide, and v0.201.1 release alignment",
+          "reviewed_code_fingerprint": "8771e9450447147286e664803173340ad3cdc30c7289c3512a1002dd70f9dae8",
+          "reviewed_diff_fingerprint": "06af60c4d4df7362576d330e349b35cfe0d6ea661414aa167e28cfbcc7d0e952",
           "spec_material_hash": "e36a2fc36634421c63f158317c2b1df2cc7f88e2df9f03b1d27eba1abacbf63e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refreshed v0.201.1 manifest and managed Dockerfile projections; documented #2710 one-command Homebrew + agent-first onboarding surface, decapod onboarding CLI schema decapod.onboarding.v1, capability onboarding.inspect, and embedded docs/agent/product-field-guide.md.",
-          "reviewed_code_fingerprint": "0ea874e61789291e11affab9fc67df669f18de99f23cd0fcc3b039cd41f7f556",
-          "reviewed_diff_fingerprint": "658d13cac449f8ae7ff5fc23afe34ccb90593c2561a20c1cfd4c386114cb6bba",
+          "reason": "Documented decapod onboarding CLI contract, onboarding.inspect capability, and docs/agent/product-field-guide.md",
+          "reviewed_code_fingerprint": "8771e9450447147286e664803173340ad3cdc30c7289c3512a1002dd70f9dae8",
+          "reviewed_diff_fingerprint": "06af60c4d4df7362576d330e349b35cfe0d6ea661414aa167e28cfbcc7d0e952",
           "spec_material_hash": "4d19533463f7df88d39b41ea0abc2c76483875a15654a36d1e4d28a820c2b5a1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Refreshed v0.201.1 manifest and managed Dockerfile projections; documented #2710 one-command Homebrew install and agent-first onboarding workflow using decapod onboarding --format json.",
-          "reviewed_code_fingerprint": "0ea874e61789291e11affab9fc67df669f18de99f23cd0fcc3b039cd41f7f556",
-          "reviewed_diff_fingerprint": "658d13cac449f8ae7ff5fc23afe34ccb90593c2561a20c1cfd4c386114cb6bba",
+          "reason": "Documented one-command Homebrew install and agent-first onboarding path (#2710)",
+          "reviewed_code_fingerprint": "8771e9450447147286e664803173340ad3cdc30c7289c3512a1002dd70f9dae8",
+          "reviewed_diff_fingerprint": "06af60c4d4df7362576d330e349b35cfe0d6ea661414aa167e28cfbcc7d0e952",
           "spec_material_hash": "c7e9db98748a94baa4386e0ce00f29253c5ea386e04f94bee22fc78e492b8ff7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Refreshed v0.201.1 release-bound projections (.manifest.json, Dockerfile.decapod) only; no auth, custody, egress, or security enforcement boundaries changed.",
-          "reviewed_code_fingerprint": "0ea874e61789291e11affab9fc67df669f18de99f23cd0fcc3b039cd41f7f556",
-          "reviewed_diff_fingerprint": "658d13cac449f8ae7ff5fc23afe34ccb90593c2561a20c1cfd4c386114cb6bba",
+          "reason": "Read-only zero-network onboarding inspection and docs_autosync_governed.sh --password-stdin binding preserve existing session anti-forgery and security posture",
+          "reviewed_code_fingerprint": "8771e9450447147286e664803173340ad3cdc30c7289c3512a1002dd70f9dae8",
+          "reviewed_diff_fingerprint": "06af60c4d4df7362576d330e349b35cfe0d6ea661414aa167e28cfbcc7d0e952",
           "spec_material_hash": "f4e106f40f3c82aed4b924a002e49b5aaffc3b330269e7067f016ca7b9b4cda3"
         }
       ],
@@ -1463,13 +1468,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798107297Z"
+      "updated_at": "1798114011Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:56381b57e1a8d2379ed4022edd68353c00d25cd4fedac202d44d2a301297a1e4",
+      "artifact_hash": "sha256:1aef14d6a9ec55dbcd63161c083578caea0cef02faf1af1d33052885284de878",
       "checks": [
         {
           "name": "cargo_fmt_check",
@@ -1493,6 +1498,10 @@
         },
         {
           "name": "cargo_test_policy_sharding",
+          "status": "passed"
+        },
+        {
+          "name": "docs_sync_checkpoint_boundary_autosync",
           "status": "passed"
         },
         {
@@ -1535,10 +1544,17 @@
             "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V": {
@@ -1651,6 +1667,23 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "assets/tools/docs_autosync_governed.sh",
+                  "tests/docs_sync_checkpoint_boundary.rs",
+                  ".decapod/managed/specs/VALIDATION.md"
+                ],
+                "proof_refs": [
+                  "docs_sync_checkpoint_boundary_autosync"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1693,6 +1726,7 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/VALIDATION.md",
         "README.md",
+        "assets/tools/docs_autosync_governed.sh",
         "docs/agent/README.md",
         "docs/agent/api-index.md",
         "docs/agent/command-contracts.md",
@@ -1714,7 +1748,8 @@
         "src/decapod/core/rpc.rs",
         "src/decapod/lib.rs",
         "tests/cli_contracts.rs",
-        "tests/doc_alignment.rs"
+        "tests/doc_alignment.rs",
+        "tests/docs_sync_checkpoint_boundary.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks",
