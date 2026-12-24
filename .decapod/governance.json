@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "4e3459f3cd0e12c5f2a0504acc70115c66411286",
+    "accepted_commit": "d4d77368f7919d5fe2c06da94ce7881885048e81",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1266,119 +1266,210 @@
     }
   },
   "change": {
-    "id": "change_01MAJR40ZQNFF3YYRQDH4Y5YGG",
-    "base_commit": "4e3459f3cd0e12c5f2a0504acc70115c66411286",
+    "id": "change_01MAJR0B4W7ATBG1M0YC66MCJH",
+    "base_commit": "d4d77368f7919d5fe2c06da94ce7881885048e81",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:docs-manifest-parity-2672": {
-      "statement": "docs/docs.json, docs/book/src/SUMMARY.md, and docs/book/src/**/*.md maintain exact 1:1 chapter parity including reference/nix.md and reference/extensions.md",
-      "falsifier": "Any missing, duplicate, or orphaned chapter across docs/docs.json, SUMMARY.md, or docs/book/src/**/*.md fails cargo test --test docs_manifest_parity",
+    "claim:broker-parallel-ops-deterministic-and-write-probe-unique": {
+      "statement": "tests/core/core.rs::broker_allows_parallel_ops_on_different_databases proves simultaneous DbBroker::with_conn overlap across distinct SQLite files deterministically (max_concurrent == 2, in_flight == 0, non-hanging AbortableGate + AbortOnDrop, <10s sanity ceiling) and src/decapod/core/db.rs::write_probe appends a monotonic AtomicU64 sequence suffix so same-PID concurrent threads opening distinct DBs in the same directory never collide with EEXIST.",
+      "falsifier": "Any wall-clock timing race (<450ms sleep flake), EEXIST STORAGE_PREFLIGHT_FAILED collision across 200 consecutive runs, barrier deadlock on worker error, or core_tests regression.",
       "status": "supported",
       "proof_refs": [
-        "tests/docs_manifest_parity.rs"
-      ]
-    },
-    "claim:headless-onboarding-nonblocking": {
-      "statement": "decapod init --headless and DECAPOD_HEADLESS=1 never enter interactive TTY onboarding prompts",
-      "falsifier": "onboarding::interactive_with_state returns true when headless is true even with TTY stdin and stdout",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/onboarding.rs"
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/db.rs::write_probe",
+        "tests/core/core.rs::broker_allows_parallel_ops_on_different_databases"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-ext-review-readiness",
-      "summary": "External-review readiness: #2700 sponsorship, #2672 docs manifest parity + test, headless onboarding fix, extension/observation boundary doc, and multi-agent walkthrough",
-      "input_digest": "sha256:36cb77af807fb60bf452c2e0bc0c2a53cc7efa1926ee83c88225471bc1f71e8c"
+      "id": "ckpt-01-broker-parallel-and-write-probe",
+      "summary": "Replace brittle wall-clock assertion in tests/core/core.rs::broker_allows_parallel_ops_on_different_databases with deterministic abortable enter/exit gates and atomic overlap tracking, and add monotonic AtomicU64 sequence suffix to src/decapod/core/db.rs::write_probe to prevent same-directory EEXIST collisions.",
+      "input_digest": "sha256:3328ae09c849c41a54887ae6a28f37700f362e9e0a282a88e4ee7f0115b14699",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/db.rs::write_probe",
+        "tests/core/core.rs::broker_allows_parallel_ops_on_different_databases"
+      ]
     },
     {
-      "id": "cp-ext-review-merge-master",
-      "summary": "Merge origin/master d4d77368f and re-bind canonical spec reviews for external-review readiness",
-      "input_digest": "sha256:3831a5a4c01f23744d15ff63ba43724bc2a9d64f0b8477a2f0785e3f1aaf4974"
+      "id": "ckpt-02-merge-origin-master-3c1ec2637",
+      "summary": "Merge origin/master (3c1ec2637 / PR #2689 v0.201.0), reconcile governance journal, and refresh living specs while preserving deterministic broker concurrency test and write_probe uniqueness fix.",
+      "input_digest": "sha256:fcc6799c2d60e8a012c5ad022cbca554e3601e52ab874b1e7bd01db699b328ab",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/db.rs::write_probe",
+        "tests/core/core.rs::broker_allows_parallel_ops_on_different_databases"
+      ]
     },
     {
-      "id": "cp-ext-review-no-bzl-drift",
-      "summary": "Keep .config/build/decapod.BUILD.bzl untouched and use CARGO_MANIFEST_DIR in docs_manifest_parity",
-      "input_digest": "sha256:549581260232d46670e8db383fe45b583df2af24b60ca59e5b697228a1d8accc"
+      "id": "ckpt-03-bind-spec-reviews-3c1ec2637",
+      "summary": "Bind canonical publication spec reviews to committed origin/master (3c1ec2637) merge.",
+      "input_digest": "sha256:17cd16ff38c37f813b11cccb71c2ba85975c97d73c46807fd1c17d64cfd11ced",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     },
     {
-      "id": "cp-ext-review-claims",
-      "summary": "Record falsifiable claims for #2672 docs manifest parity and headless onboarding fix",
-      "input_digest": "sha256:bd992e750d4732b6068fb2516aef22296637e1fcba8171bcff3b849e244d67a0"
+      "id": "ckpt-04-refresh-manifest-0-201-0",
+      "summary": "Refresh .decapod/managed/.manifest.json with released Decapod v0.201.0 and re-bind canonical publication spec reviews against origin/master 3c1ec2637.",
+      "input_digest": "sha256:9c20404616aaa0e0f579654b4a709a5e4930184c7e10b9ecc5b253e89ad160ce",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     },
     {
-      "id": "cp-ext-review-merge-v0201",
-      "summary": "Merge origin/master 3c1ec2637 (v0.201.0) and re-bind canonical spec reviews",
-      "input_digest": "sha256:e5f4de51713081614010e18033ff628d5040f4cc679fa014318eb2a202cffbbc"
+      "id": "ckpt-05-merge-origin-master-31895f41c",
+      "summary": "Merge origin/master (31895f41c / PR #2684), reconcile governance journal, and refresh living specs with Decapod v0.201.0 while preserving deterministic broker concurrency test and write_probe uniqueness fix.",
+      "input_digest": "sha256:4333e08f5b42fa2556b1f7cef90538bf55b9fc478f1cb0910904d15b4c6e2d6e",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/db.rs::write_probe",
+        "tests/core/core.rs::broker_allows_parallel_ops_on_different_databases"
+      ]
     },
     {
-      "id": "cp-ext-review-v0201-projections",
-      "summary": "Regenerate v0.201.0 managed projections and re-bind canonical spec reviews",
-      "input_digest": "sha256:3c646158b9e7ab2f944a23c69cc57f76712c233756e17627fd950460cb017d97"
+      "id": "ckpt-06-bind-spec-reviews-31895f41c",
+      "summary": "Bind canonical publication spec reviews to committed origin/master (31895f41c) merge under Decapod v0.201.0.",
+      "input_digest": "sha256:2bbadefb8555e4442050f18dfa60deb036424a42d37db812ea33044c9636659c",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     },
     {
-      "id": "cp-ext-review-merge-31895f41c",
-      "summary": "Merge origin/master 31895f41c (#2684) and re-bind canonical spec reviews",
-      "input_digest": "sha256:6e7b558a7c784d8fa13341425b28d722217960305bb343330b4feb0692044670"
+      "id": "ckpt-07-merge-origin-master-e58e5f386",
+      "summary": "Merge origin/master (e58e5f386 / PR #2701), reconcile governance journal, and refresh living specs with Decapod v0.201.0 while preserving deterministic broker concurrency test and write_probe uniqueness fix.",
+      "input_digest": "sha256:bf303318bc61bd910c8d8db4d3a9b2ff3b65500ca6deecff0127ae17a94a8591",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/db.rs::write_probe",
+        "tests/core/core.rs::broker_allows_parallel_ops_on_different_databases"
+      ]
     },
     {
-      "id": "cp-ext-review-brew-lowercase",
-      "summary": "Use lowercase brew install decapodlabs/tap/decapod to match docs_portal_test.ts",
-      "input_digest": "sha256:cf606de13d35bd54e3f666290cfa5f954f146e55b4324bb8a47a9f33de8497f7"
+      "id": "ckpt-08-bind-spec-reviews-e58e5f386",
+      "summary": "Bind canonical publication spec reviews to committed origin/master (e58e5f386) merge under Decapod v0.201.0.",
+      "input_digest": "sha256:a9f8ae56743496e2008ae8e3773d3042890847fafef6ac3c885a7af00f96b44d",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     },
     {
-      "id": "cp-ext-review-merge-e58e5f386",
-      "summary": "Merge origin/master e58e5f386 (#2701) and re-bind canonical spec reviews",
-      "input_digest": "sha256:ce6f0c2899f16ef04fd19642164ae3b70f664720c6a3587b027a04631edb1a00"
+      "id": "ckpt-09-merge-origin-master-f2ca05362",
+      "summary": "Merge origin/master (f2ca05362 / PR #2709 v0.201.1 release-plz) cleanly while preserving deterministic broker concurrency test and write_probe uniqueness fix.",
+      "input_digest": "sha256:1cfd42188a431171538a0e368eb7aac32ed13beb5a3f3206315c055c20dea379",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/db.rs::write_probe",
+        "tests/core/core.rs::broker_allows_parallel_ops_on_different_databases"
+      ]
     },
     {
-      "id": "cp-ext-review-merge-v0201-1",
-      "summary": "Merge origin/master f2ca05362 (v0.201.1) and re-bind canonical spec reviews",
-      "input_digest": "sha256:534110478d08c97967b12b91a61b1ea16eee55bc42c52c96789ef36b96d9dbef"
+      "id": "ckpt-10-bind-spec-reviews-f2ca05362",
+      "summary": "Bind canonical publication spec reviews to committed origin/master (f2ca05362) merge.",
+      "input_digest": "sha256:ab6a73bd6d1194553f4002fdfe601c7c58d9c1555ea8d447d9e2bb5159d64178",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     },
     {
-      "id": "cp-ext-review-v0201-1-dockerfile",
-      "summary": "Refresh .decapod/managed/Dockerfile.decapod to v0.201.1 and re-bind canonical spec reviews",
-      "input_digest": "sha256:da9def861d978f54c4e2205abda745437865b3ff9e30409b01402620d116d852"
+      "id": "ckpt-11-refresh-projections-0-201-1",
+      "summary": "Refresh .decapod/managed/.manifest.json and .decapod/managed/Dockerfile.decapod with official Decapod v0.201.1 and re-bind canonical spec reviews against origin/master f2ca05362.",
+      "input_digest": "sha256:b1c1bb3d2df3d59ec81bc21207b1542e9a0c4639e58e4a98fe5d0fe4b889dd8d",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     },
     {
-      "id": "cp-ext-review-merge-216ec140b",
-      "summary": "Merge origin/master 216ec140b (#2714) and re-bind canonical spec reviews",
-      "input_digest": "sha256:b713de559b4d4c066d2392a36886f7171e8d150fdf322d3bc98d2f9840257b3c"
+      "id": "ckpt-12-merge-origin-master-216ec140b",
+      "summary": "Merge origin/master (216ec140b / PR #2714), reconcile governance journal, and refresh living specs with Decapod v0.201.1 while preserving deterministic broker concurrency test and write_probe uniqueness fix.",
+      "input_digest": "sha256:eef2d25c97b8e0ba2f1aaf5126f448384a52952aa79e45d89950c40a52505fb6",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/db.rs::write_probe",
+        "tests/core/core.rs::broker_allows_parallel_ops_on_different_databases"
+      ]
     },
     {
-      "id": "cp-ext-review-merge-v0201-2",
-      "summary": "Merge origin/master 48387cc3d (v0.201.2), refresh v0.201.2 projections and Dockerfile pin, and re-bind canonical spec reviews",
-      "input_digest": "sha256:33f00d72f057269bd40ca5fb1c478c732d1fcd41b45af8bf19901cf2518f198c"
+      "id": "ckpt-13-bind-spec-reviews-216ec140b",
+      "summary": "Bind canonical publication spec reviews to committed origin/master (216ec140b) merge under Decapod v0.201.1.",
+      "input_digest": "sha256:add56455c03c53b424815aabc34af2c671c68c038abd4dd1b7216ac700c0d5e6",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     },
     {
-      "id": "cp-ext-review-bind-v0201-2",
-      "summary": "Bind canonical spec reviews to committed origin/master 48387cc3d (v0.201.2) merge",
-      "input_digest": "sha256:27e34b44762fd628aa699320d652f4406794199ef52a7878addc6706fdf90305"
+      "id": "ckpt-14-merge-origin-master-48387cc3d",
+      "summary": "Merge origin/master (48387cc3d / PR #2715 v0.201.2 release-plz) cleanly while preserving deterministic broker concurrency test and write_probe uniqueness fix.",
+      "input_digest": "sha256:d17759718743206c1f923daedd0c58613ea16ee20490c614767e9a2365a732ca",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/db.rs::write_probe",
+        "tests/core/core.rs::broker_allows_parallel_ops_on_different_databases"
+      ]
+    },
+    {
+      "id": "ckpt-15-bind-spec-reviews-48387cc3d",
+      "summary": "Bind canonical publication spec reviews to committed origin/master (48387cc3d) merge.",
+      "input_digest": "sha256:658ef0ea74357c7255810435873e8a5dbdfeffd6b1db728f1df0b474aa7ae86b",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
+    },
+    {
+      "id": "ckpt-16-refresh-projections-0-201-2",
+      "summary": "Refresh .decapod/managed/.manifest.json and .decapod/managed/Dockerfile.decapod with official Decapod v0.201.2 and re-bind canonical spec reviews against origin/master 48387cc3d.",
+      "input_digest": "sha256:3611a637d635da769e280ea046dd78f21693ab0eeb6b321f2a94982d1e51ba8e",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
+    },
+    {
+      "id": "ckpt-17-merge-origin-master-e82b70d02",
+      "summary": "Merge origin/master (e82b70d02 / PR #2718), reconcile governance journal, and refresh living specs with Decapod v0.201.2 while preserving deterministic broker concurrency test and write_probe uniqueness fix.",
+      "input_digest": "sha256:9b23662f12deae7ba4001bf99edd4f11c718701c55a7304706b9c00322dc4840",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/db.rs::write_probe",
+        "tests/core/core.rs::broker_allows_parallel_ops_on_different_databases"
+      ]
+    },
+    {
+      "id": "ckpt-18-bind-spec-reviews-e82b70d02",
+      "summary": "Bind canonical publication spec reviews to committed origin/master (e82b70d02) merge under Decapod v0.201.2.",
+      "input_digest": "sha256:99c9f1615b8905583aeef901c57a5434c374a63c6fb9082054e039533947b9d1",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MAJR40ZQNFF3YYRQDH4Y5YGG": {
+    "intent:run_bugs_01majqnqwf7b7gp6": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated worktree branched from origin/master d4d77368f; only src/decapod/core/db.rs, tests/core/core.rs, living specs, and governance artifacts modified."
       ],
       "constraints": [
-        "root"
+        "src/decapod/core/db.rs",
+        "tests/core/core.rs",
+        ".decapod/managed/specs/VALIDATION.md"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAJR40ZQNFF3YYRQDH4Y5YGG",
+      "id": "intent:run_bugs_01majqnqwf7b7gp6",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "External-review readiness: reconcile #2700 sponsorship, #2672 docs manifest parity, onboarding headless fix, and docs/extension/multi-agent updates",
-      "refined_intent": "External-review readiness: reconcile #2700 sponsorship, #2672 docs manifest parity, onboarding headless fix, and docs/extension/multi-agent updates",
+      "raw_intent": "Fix brittle wall-clock CI test flake in tests/core/core.rs::broker_allows_parallel_ops_on_different_databases and eliminate concurrent same-directory EEXIST collisions in src/decapod/core/db.rs::write_probe.",
+      "refined_intent": "Replace 150ms sleeps and <450ms wall-clock assertion with abortable enter/exit gates + AtomicUsize overlap counters + <10s sanity ceiling in tests/core/core.rs, add monotonic WRITE_PROBE_SEQ suffix in src/decapod/core/db.rs::write_probe, update VALIDATION.md, and validate against origin/master d4d77368f.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1391,99 +1482,172 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "External-review readiness: reconcile #2700 sponsorship, #2672 docs manifest parity, onboarding headless fix, and docs/extension/multi-agent updates",
+      "intent": "Make tests/core/core.rs::broker_allows_parallel_ops_on_different_databases prove per-DB concurrency deterministically via abortable enter/exit gates and atomic overlap tracking without brittle wall-clock timing, and eliminate same-directory EEXIST collisions in src/decapod/core/db.rs::write_probe via a monotonic AtomicU64 probe sequence suffix.",
       "phases": [],
       "proof_hooks": [
+        "cargo test --test core_tests broker_allows_parallel_ops_on_different_databases",
+        "cargo test --test core_tests",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented headless onboarding guard, docs parity test, and extension/observation boundary doc (bound to committed v0.201.2 merge)",
-          "reviewed_code_fingerprint": "c36fb563831a89913dcf5c341102e4b5f7480bb98fb558192c5240e409689fa2",
-          "reviewed_diff_fingerprint": "0d72b19f3393d72902db1ab5bfc393db25bc991f6f26f8cf61c5f17fb7447010",
+          "reason": "Post-merge (e82b70d02) v0.201.2 verification: adding monotonic AtomicU64 suffix to private write_probe filenames in src/decapod/core/db.rs and replacing wall-clock sleeps with deterministic overlap gates in tests/core/core.rs does not alter system architecture or DbBroker lock hierarchy.",
+          "reviewed_code_fingerprint": "1de652b049950046873bd3876985a0f65307c74d76c960b3c0c522a50ea2c5ea",
+          "reviewed_diff_fingerprint": "88fac5a4d21007d6a49069a179cff91fe0ec45e56483df853a3a9b801a5e5991",
           "spec_material_hash": "1de363d36f1d395f2a0d5c8168dcffd3f7bd068a9b4041f0c3f1301a49d762d0"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented headless init contract, docs manifest parity, sponsorship links, and lowercase brew install decapodlabs/tap/decapod (bound to committed v0.201.2 merge)",
-          "reviewed_code_fingerprint": "c36fb563831a89913dcf5c341102e4b5f7480bb98fb558192c5240e409689fa2",
-          "reviewed_diff_fingerprint": "0d72b19f3393d72902db1ab5bfc393db25bc991f6f26f8cf61c5f17fb7447010",
+          "reason": "Post-merge (e82b70d02) v0.201.2 verification: preserved origin/master INTERFACES.md prose verbatim; no CLI, RPC, schema, or public Rust API contract changed.",
+          "reviewed_code_fingerprint": "1de652b049950046873bd3876985a0f65307c74d76c960b3c0c522a50ea2c5ea",
+          "reviewed_diff_fingerprint": "88fac5a4d21007d6a49069a179cff91fe0ec45e56483df853a3a9b801a5e5991",
           "spec_material_hash": "a466e4b474dfc697ed06ca119ecf0d7140c24d48c022caddaf5dcdb4b2661d85"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational lifecycle or workflow contract changes (bound to committed v0.201.2 merge)",
-          "reviewed_code_fingerprint": "c36fb563831a89913dcf5c341102e4b5f7480bb98fb558192c5240e409689fa2",
-          "reviewed_diff_fingerprint": "0d72b19f3393d72902db1ab5bfc393db25bc991f6f26f8cf61c5f17fb7447010",
+          "reason": "Post-merge (e82b70d02) v0.201.2 verification: preserved origin/master OPERATIONS.md prose verbatim; no CI workflow, deployment, release packaging, or operational runbook changed.",
+          "reviewed_code_fingerprint": "1de652b049950046873bd3876985a0f65307c74d76c960b3c0c522a50ea2c5ea",
+          "reviewed_diff_fingerprint": "88fac5a4d21007d6a49069a179cff91fe0ec45e56483df853a3a9b801a5e5991",
           "spec_material_hash": "e310194c706531d18299ff8dc09f43552d1d9bf2fd5e535ac6eb2de03e57f1e7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security boundary or policy changes; docs/book/src/reference/extensions.md documents existing grants_readiness=false and default-deny egress invariants (bound to committed v0.201.2 merge)",
-          "reviewed_code_fingerprint": "c36fb563831a89913dcf5c341102e4b5f7480bb98fb558192c5240e409689fa2",
-          "reviewed_diff_fingerprint": "0d72b19f3393d72902db1ab5bfc393db25bc991f6f26f8cf61c5f17fb7447010",
+          "reason": "Post-merge (e82b70d02) v0.201.2 verification: write_probe retains open_storage_file create_new(true), symlink/permission checks, and immediate probe cleanup; no custody, authentication, or authorization boundary changed.",
+          "reviewed_code_fingerprint": "1de652b049950046873bd3876985a0f65307c74d76c960b3c0c522a50ea2c5ea",
+          "reviewed_diff_fingerprint": "88fac5a4d21007d6a49069a179cff91fe0ec45e56483df853a3a9b801a5e5991",
           "spec_material_hash": "58f1d2745d7ee5ab93173c7b71345736eb57abac9f51e0398e96153050d5da2f"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "External-review readiness: reconcile #2700 sponsorship, #2672 docs manifest parity, onboarding headless fix, and docs/extension/multi-agent updates",
+      "title": "Fix brittle wall-clock flake and same-dir write-probe collision in broker_allows_parallel_ops_on_different_databases",
       "todo_ids": [
-        "bugs_01majqna5wz15ykd"
+        "bugs_01majqnqwf7b7gp6"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798132034Z"
+      "updated_at": "1798136845Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated worktree branched from origin/master d4d77368f; only src/decapod/core/db.rs, tests/core/core.rs, living specs, and governance artifacts modified."
       ],
-      "artifact_hash": "sha256:390761f093bb58e499eadb8367ace23caa01dd8c3f35c8936fc608884b242145",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:faee1032e5a1b0f51db4626bea5c35a910d31dcfa0fe7bc0f3af683824c3b2b6",
+      "checks": [
+        {
+          "name": "broker_parallel_ops_200x_stress",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_core_tests",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAJR40ZQNFF3YYRQDH4Y5YGG",
+            "intent_id": "intent:run_bugs_01majqnqwf7b7gp6",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAJR40ZQNFF3YYRQDH4Y5YGG",
+            "intent_id": "intent:run_bugs_01majqnqwf7b7gp6",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:run_bugs_01majqnqwf7b7gp6",
+            "event_id": "event:4",
+            "intent_id": "intent:run_bugs_01majqnqwf7b7gp6",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "run_bugs_01majqnqwf7b7gp6": {
+            "evidence_only": true,
+            "id": "run_bugs_01majqnqwf7b7gp6",
+            "intent_id": "intent:run_bugs_01majqnqwf7b7gp6",
+            "steps": [
+              {
+                "action": "verification",
+                "command": "cargo fmt --all -- --check",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/broker.rs",
+                  "src/decapod/core/pool.rs",
+                  "src/decapod/core/db.rs",
+                  "tests/core/core.rs",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "src/decapod/core/db.rs",
+                  "tests/core/core.rs",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "cargo fmt --all -- --check exited 0; 200/200 consecutive runs of broker_allows_parallel_ops_on_different_databases passed with 0 hangs and 0 failures; cargo test --test core_tests passed (96 passed, 0 failed, 4 ignored)"
+                ],
+                "proof_refs": [
+                  "cargo_fmt_check",
+                  "broker_parallel_ops_200x_stress",
+                  "cargo_test_core_tests"
+                ],
+                "scope": [
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "src/decapod/core/db.rs",
+                  "tests/core/core.rs"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "200x repeated broker_allows_parallel_ops_on_different_databases stress run",
+        "cargo fmt --all -- --check",
+        "cargo test --test core_tests"
+      ],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MAJR40ZQNFF3YYRQDH4Y5YGG",
-      "modified_files": [],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+      "evidence": [
+        "cargo fmt --all -- --check exited 0; 200/200 consecutive runs of broker_allows_parallel_ops_on_different_databases passed with 0 hangs and 0 failures; cargo test --test core_tests passed (96 passed, 0 failed, 4 ignored)"
+      ],
+      "inspected_files": [
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/broker.rs",
+        "src/decapod/core/db.rs",
+        "src/decapod/core/pool.rs",
+        "tests/core/core.rs"
+      ],
+      "intent_id": "intent:run_bugs_01majqnqwf7b7gp6",
+      "modified_files": [
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/db.rs",
+        "tests/core/core.rs"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/db.rs",
+        "tests/core/core.rs"
       ],
-      "run_id": "branch_01MAJR416F63AM323JKJ8GFGRW",
+      "run_id": "run_bugs_01majqnqwf7b7gp6",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01majqna5wz15ykd",
+      "task_id": "bugs_01majqnqwf7b7gp6",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

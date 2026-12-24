@@ -34,7 +34,8 @@ use decapod::core::validate;
 use decapod::core::workspace;
 use std::fs;
 use std::process::Command;
-use std::sync::{Arc, Barrier};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 use tempfile::tempdir;
 
@@ -187,6 +188,71 @@ fn db_and_broker_round_trip_and_audit() {
 
 #[test]
 fn broker_allows_parallel_ops_on_different_databases() {
+    struct AbortableGate {
+        target: usize,
+        state: Mutex<(usize, bool)>,
+        cv: Condvar,
+    }
+
+    impl AbortableGate {
+        fn new(target: usize) -> Self {
+            Self {
+                target,
+                state: Mutex::new((0, false)),
+                cv: Condvar::new(),
+            }
+        }
+
+        fn wait_timeout(&self, timeout: Duration) -> bool {
+            let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
+            if guard.1 {
+                return false;
+            }
+            guard.0 += 1;
+            if guard.0 >= self.target {
+                self.cv.notify_all();
+                return true;
+            }
+            let deadline = Instant::now() + timeout;
+            while guard.0 < self.target && !guard.1 {
+                let remaining = deadline.saturating_duration_since(Instant::now());
+                if remaining.is_zero() {
+                    return false;
+                }
+                let (next, res) = self
+                    .cv
+                    .wait_timeout(guard, remaining)
+                    .unwrap_or_else(|e| e.into_inner());
+                guard = next;
+                if res.timed_out() {
+                    break;
+                }
+            }
+            guard.0 >= self.target && !guard.1
+        }
+
+        fn abort(&self) {
+            let mut guard = self.state.lock().unwrap_or_else(|e| e.into_inner());
+            guard.1 = true;
+            self.cv.notify_all();
+        }
+    }
+
+    struct AbortOnDrop {
+        enter: Arc<AbortableGate>,
+        exit: Arc<AbortableGate>,
+        armed: bool,
+    }
+
+    impl Drop for AbortOnDrop {
+        fn drop(&mut self) {
+            if self.armed {
+                self.enter.abort();
+                self.exit.abort();
+            }
+        }
+    }
+
     let tmp = tempdir().expect("tempdir");
     let root = tmp.path();
     let broker = Arc::new(DbBroker::new(root));
@@ -194,41 +260,109 @@ fn broker_allows_parallel_ops_on_different_databases() {
     let db_a = root.join("a.db");
     let db_b = root.join("b.db");
 
-    let barrier = Arc::new(Barrier::new(3));
+    let gate_timeout = Duration::from_secs(10);
+    let enter_gate = Arc::new(AbortableGate::new(3));
+    let exit_gate = Arc::new(AbortableGate::new(2));
+    let in_flight = Arc::new(AtomicUsize::new(0));
+    let max_concurrent = Arc::new(AtomicUsize::new(0));
 
     let b1 = Arc::clone(&broker);
-    let gate1 = Arc::clone(&barrier);
+    let enter1 = Arc::clone(&enter_gate);
+    let exit1 = Arc::clone(&exit_gate);
+    let in_flight1 = Arc::clone(&in_flight);
+    let max_concurrent1 = Arc::clone(&max_concurrent);
     let h1 = std::thread::spawn(move || {
-        b1.with_conn(&db_a, "tester", None, "parallel.a", |conn| {
-            conn.execute("CREATE TABLE IF NOT EXISTS t (id INTEGER)", [])
-                .map_err(DecapodError::StorageError)?;
-            gate1.wait();
-            std::thread::sleep(Duration::from_millis(150));
+        let mut abort_guard = AbortOnDrop {
+            enter: Arc::clone(&enter1),
+            exit: Arc::clone(&exit1),
+            armed: true,
+        };
+        let res = b1.with_conn(&db_a, "tester", None, "parallel.a", |conn| {
+            let active = in_flight1.fetch_add(1, Ordering::SeqCst) + 1;
+            max_concurrent1.fetch_max(active, Ordering::SeqCst);
+            let ddl = conn
+                .execute("CREATE TABLE IF NOT EXISTS t (id INTEGER)", [])
+                .map_err(DecapodError::StorageError);
+            let entered = ddl.is_ok() && enter1.wait_timeout(gate_timeout);
+            let exited = entered && exit1.wait_timeout(gate_timeout);
+            in_flight1.fetch_sub(1, Ordering::SeqCst);
+            ddl?;
+            if !entered || !exited {
+                return Err(DecapodError::ValidationError(
+                    "per-db concurrency gate aborted or timed out".to_string(),
+                ));
+            }
             Ok(())
-        })
+        });
+        if res.is_ok() {
+            abort_guard.armed = false;
+        }
+        res
     });
 
     let b2 = Arc::clone(&broker);
-    let gate2 = Arc::clone(&barrier);
+    let enter2 = Arc::clone(&enter_gate);
+    let exit2 = Arc::clone(&exit_gate);
+    let in_flight2 = Arc::clone(&in_flight);
+    let max_concurrent2 = Arc::clone(&max_concurrent);
     let h2 = std::thread::spawn(move || {
-        b2.with_conn(&db_b, "tester", None, "parallel.b", |conn| {
-            conn.execute("CREATE TABLE IF NOT EXISTS t (id INTEGER)", [])
-                .map_err(DecapodError::StorageError)?;
-            gate2.wait();
-            std::thread::sleep(Duration::from_millis(150));
+        let mut abort_guard = AbortOnDrop {
+            enter: Arc::clone(&enter2),
+            exit: Arc::clone(&exit2),
+            armed: true,
+        };
+        let res = b2.with_conn(&db_b, "tester", None, "parallel.b", |conn| {
+            let active = in_flight2.fetch_add(1, Ordering::SeqCst) + 1;
+            max_concurrent2.fetch_max(active, Ordering::SeqCst);
+            let ddl = conn
+                .execute("CREATE TABLE IF NOT EXISTS t (id INTEGER)", [])
+                .map_err(DecapodError::StorageError);
+            let entered = ddl.is_ok() && enter2.wait_timeout(gate_timeout);
+            let exited = entered && exit2.wait_timeout(gate_timeout);
+            in_flight2.fetch_sub(1, Ordering::SeqCst);
+            ddl?;
+            if !entered || !exited {
+                return Err(DecapodError::ValidationError(
+                    "per-db concurrency gate aborted or timed out".to_string(),
+                ));
+            }
             Ok(())
-        })
+        });
+        if res.is_ok() {
+            abort_guard.armed = false;
+        }
+        res
     });
 
-    barrier.wait();
     let started = Instant::now();
-    h1.join().expect("thread a joined").expect("thread a ok");
-    h2.join().expect("thread b joined").expect("thread b ok");
+    let entered = enter_gate.wait_timeout(gate_timeout);
+    if !entered {
+        enter_gate.abort();
+        exit_gate.abort();
+    }
+    let res1 = h1.join().expect("thread a joined");
+    let res2 = h2.join().expect("thread b joined");
     let elapsed = started.elapsed();
 
+    res1.expect("thread a ok");
+    res2.expect("thread b ok");
     assert!(
-        elapsed < Duration::from_millis(450),
-        "expected per-db concurrency (<450ms), got {elapsed:?}"
+        entered,
+        "expected both per-db broker operations to synchronize inside with_conn"
+    );
+    assert_eq!(
+        max_concurrent.load(Ordering::SeqCst),
+        2,
+        "expected both per-db broker operations to overlap inside with_conn"
+    );
+    assert_eq!(
+        in_flight.load(Ordering::SeqCst),
+        0,
+        "expected all in-flight broker operations to complete cleanly"
+    );
+    assert!(
+        elapsed < Duration::from_secs(10),
+        "expected per-db concurrency without deadlock/serialization (<10s), got {elapsed:?}"
     );
 }
 
