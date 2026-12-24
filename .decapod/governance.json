@@ -1513,6 +1513,18 @@
       "id": "cp-32-merge-origin-master-216ec140b",
       "summary": "Merge origin/master 216ec140b (PR #2714), reconcile reviewed_sources_digest, preserve all spec prose, and refresh specs manifest (#2702)",
       "input_digest": "sha256:911a0f14a5444da9ba2fc7b4c63fff83245c4da7c1b55b514a6e0a2dcc815209"
+    },
+    {
+      "id": "cp-33-bind-reviews-216ec140b",
+      "summary": "Bind canonical spec reviews to merged origin/master 216ec140b (PR #2714) (#2702)",
+      "input_digest": "sha256:de6fa49b9f6fce7ef0a7bd6a0eb1fdccbbed28994a1f713a7a3c39355e11478d",
+      "proof_refs": [
+        "tests/cli_version_2702.rs",
+        "tests/doc_alignment.rs",
+        "tests/docs_sync_checkpoint_boundary.rs",
+        "tests/gatling.rs",
+        "tests/unit/cli_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1563,34 +1575,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architectural boundary or storage/control-plane architecture changed (#2702); [proof] config change only reconciles reviewed_sources_digest without altering architecture or required profile.",
-          "reviewed_code_fingerprint": "16fa954b4432e11c5a22c97718b8e4ba28e599eec1724116a09c8d9720ab20ab",
-          "reviewed_diff_fingerprint": "d038705373991ae2307a217796a18c2511849b6d81adcced9f0a149a64f0a8ac",
-          "spec_material_hash": "b2df02e9dfa6929f7b83ff83d960e81a4be8e837f4f53c7071a5e16553faf7a8"
+          "reason": "Re-bound post-merge with origin/master 216ec140b (PR #2714): preserved #2675 architecture prose; no architectural boundary changed by #2702.",
+          "reviewed_code_fingerprint": "0d20d47c925899805a7ea2f42ed9ca1a9d622542b1c636d539c6cdee6fcaab62",
+          "reviewed_diff_fingerprint": "c976afe4efbf2fca1714a115431126bea9e082acb4747caf0e4d397062989fc5",
+          "spec_material_hash": "8c858217583c598e1dc8903317192e7abd74e68050e46114a109fa9491961adb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated Version reporting and migration inspection in INTERFACES.md for top-level --version, -V, and version (#2702), bound to origin/master f2ca05362 (v0.201.1).",
-          "reviewed_code_fingerprint": "16fa954b4432e11c5a22c97718b8e4ba28e599eec1724116a09c8d9720ab20ab",
-          "reviewed_diff_fingerprint": "d038705373991ae2307a217796a18c2511849b6d81adcced9f0a149a64f0a8ac",
-          "spec_material_hash": "5e6419489df4fe9f5954750a01b67781671fa785fd0af9bdceae7af02d001b63"
+          "reason": "Re-bound post-merge with origin/master 216ec140b (PR #2714): preserved #2675 release-convergence interfaces and updated Version reporting and migration inspection for top-level --version, -V, and version (#2702).",
+          "reviewed_code_fingerprint": "0d20d47c925899805a7ea2f42ed9ca1a9d622542b1c636d539c6cdee6fcaab62",
+          "reviewed_diff_fingerprint": "c976afe4efbf2fca1714a115431126bea9e082acb4747caf0e4d397062989fc5",
+          "spec_material_hash": "d87b5dfba62eb29d6a6b61f49c5ebd67ad29db9fcabaa5046ed66e72b60ca84e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md for [proof.required_profile] reviewed_sources_digest reconciliation, v0.201.1 Dockerfile pin, docs_autosync --password-stdin session auth, and read-only version probes (#2702).",
-          "reviewed_code_fingerprint": "16fa954b4432e11c5a22c97718b8e4ba28e599eec1724116a09c8d9720ab20ab",
-          "reviewed_diff_fingerprint": "d038705373991ae2307a217796a18c2511849b6d81adcced9f0a149a64f0a8ac",
-          "spec_material_hash": "b4a75b39adb919d70bedfbafa04f71f4f589f358318aca849034e55a50d487ca"
+          "reason": "Re-bound post-merge with origin/master 216ec140b (PR #2714): preserved #2675 release-convergence operations and documented #2702 version probes, docs_autosync --password-stdin, and reconciled reviewed_sources_digest.",
+          "reviewed_code_fingerprint": "0d20d47c925899805a7ea2f42ed9ca1a9d622542b1c636d539c6cdee6fcaab62",
+          "reviewed_diff_fingerprint": "c976afe4efbf2fca1714a115431126bea9e082acb4747caf0e4d397062989fc5",
+          "spec_material_hash": "8e35ebb8f88b62024f804f383f7c0ab40079a85b9f1b249d07492e959f8d61c4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security posture is preserved without weakening: --version/-V/version are strictly read-only, docs_autosync_governed.sh uses --password-stdin, and decapod.pr-readiness.v1 profile is unchanged.",
-          "reviewed_code_fingerprint": "16fa954b4432e11c5a22c97718b8e4ba28e599eec1724116a09c8d9720ab20ab",
-          "reviewed_diff_fingerprint": "d038705373991ae2307a217796a18c2511849b6d81adcced9f0a149a64f0a8ac",
-          "spec_material_hash": "f4e106f40f3c82aed4b924a002e49b5aaffc3b330269e7067f016ca7b9b4cda3"
+          "reason": "Re-bound post-merge with origin/master 216ec140b (PR #2714): preserved #2675 security posture; --version/-V/version are strictly read-only, docs_autosync uses --password-stdin, and decapod.pr-readiness.v1 is unchanged.",
+          "reviewed_code_fingerprint": "0d20d47c925899805a7ea2f42ed9ca1a9d622542b1c636d539c6cdee6fcaab62",
+          "reviewed_diff_fingerprint": "c976afe4efbf2fca1714a115431126bea9e082acb4747caf0e4d397062989fc5",
+          "spec_material_hash": "58f1d2745d7ee5ab93173c7b71345736eb57abac9f51e0398e96153050d5da2f"
         }
       ],
       "state": "APPROVED",
@@ -1601,7 +1613,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798110004Z"
+      "updated_at": "1798122328Z"
     },
     "trajectory": {
       "active_boundaries": [
