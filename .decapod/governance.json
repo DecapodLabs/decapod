@@ -1306,6 +1306,11 @@
       "id": "ckpt-refresh-specs-after-test-fix",
       "summary": "Refresh managed living specs attestation fingerprints and manifest after test literal fix",
       "input_digest": "sha256:2622eaff624c75ddff5763406971f878254951185475ab1f38338c824b64d686"
+    },
+    {
+      "id": "ckpt-spec-reviews-and-docs-autosync-session",
+      "summary": "Bind canonical living-spec reviews and fix explicit --password-stdin session acquisition in docs_autosync_governed.sh",
+      "input_digest": "sha256:ef9e1d91e2a30c9b2ad6de81daa7c9d19d51405878a8b4114c82c5374c5885eb"
     }
   ],
   "intents": {
@@ -1345,6 +1350,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented admission_receipt module architecture, crypto_agility hybrid ECDSA+ML-DSA-65 extension, detached 0600 storage outside checkout, and darkmatter validation_runtime integration with offline local/state invariance.",
+          "reviewed_code_fingerprint": "e9763799c1dd8abca0a18cb820e595bbd25531a998051968016a8eeea02cd16c",
+          "reviewed_diff_fingerprint": "37fdedb6ca3663b482f359b199e49906390c328911c6a1b420b43f7ec3a484bf",
+          "spec_material_hash": "ea4480e9f75a144233f6042e8d30c17ad49141929b3d68336db853bd380b0dee"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented detached cryptographic admission receipt schema, offline verify-admission CLI, runtime EffectiveAssuranceConfig, optional ProjectSpecsManifest assurance identity fields, cloud_proof admission RPC ops, and forge-agnostic RepositoryIdentity digest.",
+          "reviewed_code_fingerprint": "e9763799c1dd8abca0a18cb820e595bbd25531a998051968016a8eeea02cd16c",
+          "reviewed_diff_fingerprint": "37fdedb6ca3663b482f359b199e49906390c328911c6a1b420b43f7ec3a484bf",
+          "spec_material_hash": "456efe93366438df9586890c78ec536d42f60aaf389c945f1b2cdb5c894a4dfa"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Offline verify-admission CLI and darkmatter admission receipt checks require no new customer operational setup commands or runtime daemons; existing local/state operational workflows are unchanged.",
+          "reviewed_code_fingerprint": "e9763799c1dd8abca0a18cb820e595bbd25531a998051968016a8eeea02cd16c",
+          "reviewed_diff_fingerprint": "37fdedb6ca3663b482f359b199e49906390c328911c6a1b420b43f7ec3a484bf",
+          "spec_material_hash": "5b329ac871a4f110a0259ab34cb8db0787c2df8ad25cb61878d46d9f474e20a8"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented fail-closed offline admission receipt verification invariants, key-fingerprint pinning, epoch monotonicity, detached 0600 storage, revoked/suspended darkmatter blockers, and explicit password-stdin session binding in docs_autosync_governed.sh.",
+          "reviewed_code_fingerprint": "e9763799c1dd8abca0a18cb820e595bbd25531a998051968016a8eeea02cd16c",
+          "reviewed_diff_fingerprint": "37fdedb6ca3663b482f359b199e49906390c328911c6a1b420b43f7ec3a484bf",
+          "spec_material_hash": "ea7d49c948adc04bfa364992b3bcd0ccef7d1c7aec2d498976987c6a748bd56b"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Implement public cryptographic admission receipt verification contract",
@@ -1353,13 +1392,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798100867Z"
+      "updated_at": "1798118343Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4b2caa9090a4631dfd9133ff209e55361b1e8fabdf303980f5147ed46111c185",
+      "artifact_hash": "sha256:7fc41af7bcec9f2399c65dcef2ef343ffc94a01b8a7f3065778d9beef8e26d16",
       "checks": [
         {
           "name": "admission_receipt_verification_tests",
@@ -1379,6 +1418,10 @@
         },
         {
           "name": "crypto_agility_tests",
+          "status": "passed"
+        },
+        {
+          "name": "docs_autosync_governed_scenarios",
           "status": "passed"
         },
         {
@@ -1430,10 +1473,17 @@
             "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MAKJGXBRNZ06M1CSGC7MF70Q",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAKJGXBRNZ06M1CSGC7MF70Q": {
@@ -1511,6 +1561,23 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "assets/tools/docs_autosync_governed.sh",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Updated assets/tools/docs_autosync_governed.sh to pass --password-stdin on session acquire so scheduled docs autosync matches active session hash under fail-closed AGENT_IDENTITY_FORGED enforcement; all end-to-end governed docs_autosync scenarios passed. Added detached admission verification security invariants to SECURITY.md and recorded current-content-bound spec reviews."
+                ],
+                "proof_refs": [
+                  "docs_autosync_governed_scenarios"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1528,6 +1595,7 @@
       "destination": "pull request",
       "evidence": [
         "Fixed missing assurance: None field in RemoteEffectivePolicySnapshot literal in tests/enterprise_auth_effective_config_2483.rs; cargo clippy --all-targets --all-features exited 0 and enterprise_auth_effective_config_2483 passed 10/10.",
+        "Updated assets/tools/docs_autosync_governed.sh to pass --password-stdin on session acquire so scheduled docs autosync matches active session hash under fail-closed AGENT_IDENTITY_FORGED enforcement; all end-to-end governed docs_autosync scenarios passed. Added detached admission verification security invariants to SECURITY.md and recorded current-content-bound spec reviews.",
         "core::project_specs::tests: 26/26 passed",
         "tests/admission_receipt_verification.rs: 11/11 passed (Ed25519 raw/SPKI, ECDSA P-256 ASN.1/fixed raw/SPKI, hybrid PQ, key rotation, detached 0600 storage, local invariance, darkmatter enforcement, offline verify-admission CLI)",
         "tests/unit/core/repo_identity_tests.rs: 5/5 passed (GitHub preserved + GitLab/Forgejo/Gitea/self-hosted additive remote identity and digest)"
@@ -1550,6 +1618,8 @@
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "assets/tools/docs_autosync_governed.sh",
         "docs/agent/command-contracts.md",
         "src/decapod/cli.rs",
         "src/decapod/core/admission_receipt.rs",

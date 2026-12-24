@@ -91,7 +91,7 @@ fi
 
 # Ensure session is active and claim a Decapod todo so all mutations execute
 # strictly inside a canonical isolated worktree under .decapod/workspaces/.
-"$DECAPOD_BIN" session acquire >/dev/null 2>&1 || true
+printf '%s\n' "$SESSION_PASSWORD" | "$DECAPOD_BIN" session acquire --password-stdin >/dev/null 2>&1 || true
 TASK_JSON="$("$DECAPOD_BIN" todo add "Governed docs auto-sync from ${BASE_SHA:0:12}" --format json)" || {
   write_report "failed_closed" "Failed to create Decapod todo for docs auto-sync." "$BASE_SHA" "$START_POINT"
   echo "::error::docs-autosync: failed to create Decapod todo; failing closed." >&2
