@@ -1429,6 +1429,16 @@
         ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "ckpt-17-merge-origin-master-e82b70d02",
+      "summary": "Merge origin/master (e82b70d02 / PR #2718), reconcile governance journal, and refresh living specs with Decapod v0.201.2 while preserving deterministic broker concurrency test and write_probe uniqueness fix.",
+      "input_digest": "sha256:9b23662f12deae7ba4001bf99edd4f11c718701c55a7304706b9c00322dc4840",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/db.rs::write_probe",
+        "tests/core/core.rs::broker_allows_parallel_ops_on_different_databases"
+      ]
     }
   ],
   "intents": {

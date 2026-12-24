@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <a href="https://decapodlabs.github.io/">Decapod Labs</a> · <a href="https://decapodlabs.github.io/decapod/">Documentation</a>
+  <a href="https://decapodlabs.github.io/">Decapod Labs</a> · <a href="https://decapodlabs.ai/docs/decapod/">Documentation</a> · <a href="https://github.com/sponsors/DecapodLabs">Sponsor DecapodLabs</a>
 </p>
 
 Decapod gives coding agents a persistent way to check their work against the project's intent. Requirements, decisions, task ownership, and validation evidence stay with the repository across agents and sessions.
@@ -42,7 +42,11 @@ That is the metacognitive loop: establish intent, do the work, check the result,
 Run this inside your project:
 
 ```bash
+# Cargo (precompiled via cargo-binstall, or `cargo install decapod --locked`)
 cargo binstall decapod && decapod init
+
+# Homebrew (macOS / Linux)
+brew install decapodlabs/tap/decapod && decapod init
 ```
 
 Open your preferred coding agent and describe the change you want. Decapod supplies the project guidance and workflow the agent uses to plan, implement, and validate it.
@@ -118,7 +122,7 @@ Validation runs locally by default, with optional remote Buildkite preflight. Th
 
 [Governed execution architecture](docs/architecture/governed-execution.md) · [BYOA & interoperability](docs/book/src/concepts/interoperability.md) · [Multi-agent concurrency](docs/book/src/workflows/multi-agent.md) · [Configuration reference](docs/book/src/reference/config-toml.md)
 
-Both `backend = "local"` (`.decapod/data/decapod.db`) and `backend = "cloud"` (shared live task custody through Dactyl, subject to verified repository access) remain repo-native: specs, plans, claims, worktrees, and Git proof live with the repository.
+Both `backend = "local"` (`.decapod/data/decapod.db`) and `backend = "darkmatter"` (shared live task custody through Dactyl, subject to verified repository access) remain repo-native: specs, plans, claims, worktrees, and Git proof live with the repository.
 
 ## The Constitution (Reference Layer)
 
@@ -130,7 +134,7 @@ Conflicts that require a decision remain visible so they can be resolved explici
 
 ## Documentation and research
 
-[Documentation](https://decapodlabs.github.io/decapod/) · [Agent API](docs/agent/api-index.md) · [Agent contract](AGENTS.md)
+[Documentation](https://decapodlabs.ai/docs/decapod/) · [Agent API](docs/agent/api-index.md) · [Agent contract](AGENTS.md)
 
 [Research paper](https://github.com/DecapodLabs/accountable-agentic-execution/blob/main/paper/Accountable_Agentic_Execution.pdf) · [Research site](https://decapodlabs.github.io/accountable-agentic-execution/)
 
@@ -139,7 +143,7 @@ Conflicts that require a decision remain visible so they can be resolved explici
 `decapod init` enables a version-pinned Decapod badge in `README.md` by default (`[init].readme_badge = true` in `.decapod/config.toml`; set `readme_badge = false` to opt out):
 
 ```markdown
-[![🦀 Decapod](https://img.shields.io/badge/🦀%20Decapod-v0.162.0-dc2626)](https://github.com/DecapodLabs/decapod)
+[![🦀 Decapod](https://img.shields.io/badge/🦀%20Decapod-v0.200.0-dc2626)](https://github.com/DecapodLabs/decapod)
 ```
 
 For a self-hosted static badge without external badge services, link [`assets/badge/decapod-governed.svg`](assets/badge/decapod-governed.svg):
