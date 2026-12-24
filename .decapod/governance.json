@@ -1340,6 +1340,11 @@
       "id": "cp-11-sync-origin-master-e58e5f386",
       "summary": "Merge origin/master (e58e5f386 / PR #2701) cleanly with Homebrew-first README and docs updates",
       "input_digest": "sha256:2bd6d1cda53eff91b644754c39656f60ea7895610a863b542b52dd8cb4e3b748"
+    },
+    {
+      "id": "cp-12-bind-spec-reviews-e58e5f386",
+      "summary": "Bind canonical spec reviews to committed origin/master merge (e58e5f386)",
+      "input_digest": "sha256:c706c697b942e6e67af645684a5945ea0df0dd0806816fb712add3da960f15e6"
     }
   ],
   "intents": {
@@ -1384,33 +1389,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound post-merge with origin/master (31895f41c): documentation-only PR across README.md and docs/book/src/**; no Rust runtime, storage, or architectural boundaries changed.",
+          "reason": "Re-bound post-merge with origin/master (e58e5f386): documentation-only PR across README.md and docs/book/src/**; no Rust runtime, storage, or architectural boundaries changed.",
           "reviewed_code_fingerprint": "20e8dada725ad266a3b173ac86c6f2fe9c555b8879392d6d1e15035f0c755b9c",
-          "reviewed_diff_fingerprint": "c7eee0f75ce8f6f213fac3b7c09f4279841033272db006a38d48fc3a4d58de3f",
+          "reviewed_diff_fingerprint": "f7dcc90e0252ada3d616ceddfda6ca0b406efac8e80358b0fdba5cef94ad801a",
           "spec_material_hash": "b2df02e9dfa6929f7b83ff83d960e81a4be8e837f4f53c7071a5e16553faf7a8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound post-merge with origin/master (31895f41c) using official decapod v0.201.0: Homebrew-first public installation surface across README.md and docs/book/src/** with Cargo and Nix secondary.",
+          "reason": "Re-bound post-merge with origin/master (e58e5f386) using official decapod v0.201.0: Homebrew-first public installation surface across README.md and docs/book/src/** with Cargo and Nix secondary.",
           "reviewed_code_fingerprint": "20e8dada725ad266a3b173ac86c6f2fe9c555b8879392d6d1e15035f0c755b9c",
-          "reviewed_diff_fingerprint": "c7eee0f75ce8f6f213fac3b7c09f4279841033272db006a38d48fc3a4d58de3f",
-          "spec_material_hash": "07d045235ca0fa99c23dabf99490c2726aec7218505a41c92a0d3300f784a1d7"
+          "reviewed_diff_fingerprint": "f7dcc90e0252ada3d616ceddfda6ca0b406efac8e80358b0fdba5cef94ad801a",
+          "spec_material_hash": "a9a8234ed4f63cbd6818c12c6f6384eb6154180c9cbc9278eaef9c946cf0889e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound post-merge with origin/master (31895f41c) using official decapod v0.201.0: Human setup and agent responsibility updated to brew install decapodlabs/tap/decapod && decapod init with Cargo and Nix secondary.",
+          "reason": "Re-bound post-merge with origin/master (e58e5f386) using official decapod v0.201.0: Human setup and agent responsibility updated to brew install decapodlabs/tap/decapod && decapod init with Cargo and Nix secondary.",
           "reviewed_code_fingerprint": "20e8dada725ad266a3b173ac86c6f2fe9c555b8879392d6d1e15035f0c755b9c",
-          "reviewed_diff_fingerprint": "c7eee0f75ce8f6f213fac3b7c09f4279841033272db006a38d48fc3a4d58de3f",
+          "reviewed_diff_fingerprint": "f7dcc90e0252ada3d616ceddfda6ca0b406efac8e80358b0fdba5cef94ad801a",
           "spec_material_hash": "f94e38ea431ca55929a0567f033cc5c2cbeb01a404bf73cb868203ad21f15485"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bound post-merge with origin/master (31895f41c): documentation-only PR; no security, auth, custody, or egress boundaries changed.",
+          "reason": "Re-bound post-merge with origin/master (e58e5f386): documentation-only PR; no security, auth, custody, or egress boundaries changed.",
           "reviewed_code_fingerprint": "20e8dada725ad266a3b173ac86c6f2fe9c555b8879392d6d1e15035f0c755b9c",
-          "reviewed_diff_fingerprint": "c7eee0f75ce8f6f213fac3b7c09f4279841033272db006a38d48fc3a4d58de3f",
+          "reviewed_diff_fingerprint": "f7dcc90e0252ada3d616ceddfda6ca0b406efac8e80358b0fdba5cef94ad801a",
           "spec_material_hash": "f4e106f40f3c82aed4b924a002e49b5aaffc3b330269e7067f016ca7b9b4cda3"
         }
       ],
@@ -1422,7 +1427,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798093583Z"
+      "updated_at": "1798099404Z"
     },
     "trajectory": {
       "active_boundaries": [
