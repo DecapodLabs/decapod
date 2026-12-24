@@ -1557,6 +1557,18 @@
         "tests/gatling.rs",
         "tests/unit/cli_tests.rs"
       ]
+    },
+    {
+      "id": "cp-bind-full-scope-task-01mamh",
+      "summary": "Bind governance plan and trajectory to full-scope claimed task bugs_01mamhqtx7zb72qd and re-approve plan (#2702)",
+      "input_digest": "sha256:2686cd1b25e77be2c721d03519c98916052a35d8db97e777be126bd78fb493a2",
+      "proof_refs": [
+        "tests/cli_version_2702.rs",
+        "tests/doc_alignment.rs",
+        "tests/docs_sync_checkpoint_boundary.rs",
+        "tests/gatling.rs",
+        "tests/unit/cli_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1641,17 +1653,17 @@
       "stop_conditions": [],
       "title": "Support top-level --version, -V, and version CLI subcommand (#2702)",
       "todo_ids": [
-        "bugs_01majvv0c7hf0xfq"
+        "bugs_01mamhqtx7zb72qd"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798127052Z"
+      "updated_at": "1798133785Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a70c7334413ff8c1881866ee0feedfe8a49e194b17d3970282f2a2a286f134d5",
+      "artifact_hash": "sha256:04aea7a229ccaabdad9cc45293daae200824339a3de7d747a93822fe1f54c4cd",
       "checks": [
         {
           "name": "cargo-fmt",
@@ -1734,10 +1746,17 @@
             "intent_id": "intent:change_01MAJWGD89H8C7TAAGHH2VT05A",
             "kind": "trajectory_step_recorded",
             "sequence": 9
+          },
+          {
+            "detail": "trajectory:branch_01MAJWGDCMJ7DR49XWZEJMZP3W",
+            "event_id": "event:10",
+            "intent_id": "intent:change_01MAJWGD89H8C7TAAGHH2VT05A",
+            "kind": "trajectory_step_recorded",
+            "sequence": 10
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 9,
+        "next_sequence": 10,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAJWGDCMJ7DR49XWZEJMZP3W": {
@@ -1890,6 +1909,27 @@
                 ],
                 "sequence": 9,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:10",
+                "observations": [
+                  "Rebound trajectory to full-scope claimed task bugs_01mamhqtx7zb72qd covering src/decapod/cli.rs, src/decapod/lib.rs, src/decapod/core/docs_cli.rs, docs/agent/command-contracts.md, assets/tools/docs_autosync_governed.sh, .decapod/config.toml, tests/*, and .decapod/managed/* (#2702)"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/config.toml",
+                  ".decapod/managed/Dockerfile.decapod",
+                  ".decapod/managed/specs/",
+                  "assets/tools/docs_autosync_governed.sh",
+                  "docs/agent/command-contracts.md",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/lib.rs",
+                  "tests/"
+                ],
+                "sequence": 10,
+                "validation_findings": []
               }
             ]
           }
@@ -1908,6 +1948,7 @@
       "evidence": [
         "Aligned .decapod/managed/Dockerfile.decapod and .decapod/managed/.manifest.json release pins to merged origin/master v0.201.1 (f2ca05362)",
         "Fixed assets/tools/docs_autosync_governed.sh to pass SESSION_PASSWORD via session acquire --password-stdin; scheduled_docs_autosync_governed_lifecycle_covers_all_six_scenarios passed all 6 scenarios locally",
+        "Rebound trajectory to full-scope claimed task bugs_01mamhqtx7zb72qd covering src/decapod/cli.rs, src/decapod/lib.rs, src/decapod/core/docs_cli.rs, docs/agent/command-contracts.md, assets/tools/docs_autosync_governed.sh, .decapod/config.toml, tests/*, and .decapod/managed/* (#2702)",
         "Reconciled [proof.required_profile] reviewed_sources_digest to sha256:86f05a0c63307256a7632ea5009b68ae2c1a189780ccaeb1fd834019165dbf14 after assets/tools/docs_autosync_governed.sh --password-stdin fix",
         "Updated OPERATIONS.md to cover [proof.required_profile] reviewed_sources_digest reconciliation, v0.201.1 Dockerfile pin, docs_autosync --password-stdin fix, and zero-side-effect CLI version probes",
         "cargo test --lib cli::tests: 24 passed, 0 failed (including cli_supports_top_level_version_flags_and_subcommand_without_conflicts)",
@@ -1960,7 +2001,7 @@
       "run_id": "branch_01MAJWGDCMJ7DR49XWZEJMZP3W",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01majvv0c7hf0xfq",
+      "task_id": "bugs_01mamhqtx7zb72qd",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
