@@ -1316,6 +1316,11 @@
       "id": "chk-2703-2704-brand-doctrine",
       "summary": "Add crypto reference-vector conformance, frozen-fixture mutation campaign + holdout replay + 5-workflow-class harnesses, empirical assurance report (#2703, #2704), and editorial/brand doctrine + README/mdBook/showcase uplift",
       "input_digest": "sha256:82a382375260ff9a7b2fb4f649f796dbb7211dee5b54eeb0100d2198acdf88b3"
+    },
+    {
+      "id": "chk-merge-origin-master-f2ca05362",
+      "summary": "Merge origin/master (f2ca05362, v0.201.1) and reconcile governance journal and managed specs",
+      "input_digest": "sha256:f08709efd2979f2de80433aa07ac42f1c0ff08d784297d8de72b2cc8340fa148"
     }
   ],
   "intents": {

@@ -3792,7 +3792,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `482102670004ba6f8e635253911b7252c59e02ee96ee547c3c36d871d641391b`
+- Repository signal fingerprint: `175be12e9a1d99c420ace0e9d50a3036bb6be14c964ad9f11a99c64d393efe20`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (385 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -4270,3 +4270,7 @@ All four Wave 6 CLI and RPC entrypoints dispatch through read-only zero-write pa
   - `decapod data federation add [--actor <id>]` rejects any explicit `--actor` conflicting with an authenticated non-unknown `DECAPOD_AGENT_ID` with `AGENT_IDENTITY_FORGED` while preserving the `"decapod"` system default when `--actor` is omitted.
   - `decapod todo comment` and `decapod obligation add` record the authenticated session actor in canonical event/metadata provenance.
 - **Qualification suite**: `tests/peer_collaboration_2681.rs`.
+
+## External Meta-Harness Qualification (`#2693`, `#2694`, `v0.199.0` / `v0.200.0`)
+
+- **Sanitized conformance receipt:** `docs/conformance/observed-omnigent-host-qualification-v0.199.md` records empirical, zero-integration-code qualification of `omnigent 0.27.0` as an independent execution host over `decapod 0.199.0`/`0.200.0` across two heterogeneous native Omnigent harnesses (`codex-native-ui` and `opencode-native-ui` `v2.0.32`), external cold handoff (`native agy 1.6.3`), rootless Podman `oci_confined` isolation (`observed_oci_isolation`), local server-side `pre-receive` protected-branch enforcement, a 4-class qualification matrix, and governance recovery friction reconciliation (`#2574`, `#2686`, `#2390`, `#2682`, `#2675`, `#2676`), while preserving upstream Omnigent incompatibilities and the `blocked` hosted-GitHub `#2694` verdict honestly.
