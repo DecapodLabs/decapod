@@ -1313,6 +1313,11 @@
       "id": "cp-ext-review-merge-v0201",
       "summary": "Merge origin/master 3c1ec2637 (v0.201.0) and re-bind canonical spec reviews",
       "input_digest": "sha256:e5f4de51713081614010e18033ff628d5040f4cc679fa014318eb2a202cffbbc"
+    },
+    {
+      "id": "cp-ext-review-v0201-projections",
+      "summary": "Regenerate v0.201.0 managed projections and re-bind canonical spec reviews",
+      "input_digest": "sha256:3c646158b9e7ab2f944a23c69cc57f76712c233756e17627fd950460cb017d97"
     }
   ],
   "intents": {
@@ -1356,33 +1361,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented headless onboarding guard, docs parity test, and extension/observation boundary doc (rebound after origin/master 3c1ec2637 v0.201.0)",
+          "reason": "Documented headless onboarding guard, docs parity test, and extension/observation boundary doc (rebound on v0.201.0 projections)",
           "reviewed_code_fingerprint": "a47bb3fd1a1f1d112ab43d43dab64fcb464ada1adfc618ec76832844f4db8b8c",
-          "reviewed_diff_fingerprint": "a24b370afc907a13edc4e20d4daa4f5526502f8e2481e0c079f55a6c7b6a719c",
+          "reviewed_diff_fingerprint": "769b07a54acbb0e1c7037120a4cbe2a866b63102863657682cfedcaf9e26bf21",
           "spec_material_hash": "2d6d33676ae1ae07371e4de9f179fea1b585663531905bf526ddd23501c42e69"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented headless init contract, docs manifest parity, sponsorship links, and Homebrew install option (rebound after origin/master 3c1ec2637 v0.201.0)",
+          "reason": "Documented headless init contract, docs manifest parity, sponsorship links, and Homebrew install option (rebound on v0.201.0 projections)",
           "reviewed_code_fingerprint": "a47bb3fd1a1f1d112ab43d43dab64fcb464ada1adfc618ec76832844f4db8b8c",
-          "reviewed_diff_fingerprint": "a24b370afc907a13edc4e20d4daa4f5526502f8e2481e0c079f55a6c7b6a719c",
+          "reviewed_diff_fingerprint": "769b07a54acbb0e1c7037120a4cbe2a866b63102863657682cfedcaf9e26bf21",
           "spec_material_hash": "1a69b2d08108bf273e36e550b47ea0c0c037a56a49e8bb71d3dcec8ca4248514"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational lifecycle or workflow contract changes (rebound after origin/master 3c1ec2637 v0.201.0)",
+          "reason": "No operational lifecycle or workflow contract changes (rebound on v0.201.0 projections)",
           "reviewed_code_fingerprint": "a47bb3fd1a1f1d112ab43d43dab64fcb464ada1adfc618ec76832844f4db8b8c",
-          "reviewed_diff_fingerprint": "a24b370afc907a13edc4e20d4daa4f5526502f8e2481e0c079f55a6c7b6a719c",
+          "reviewed_diff_fingerprint": "769b07a54acbb0e1c7037120a4cbe2a866b63102863657682cfedcaf9e26bf21",
           "spec_material_hash": "baf32f8b24654ace22a49821359d8e2128c1c901ce0c8ef81b6d00c89e8b95b1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security boundary or policy changes; docs/book/src/reference/extensions.md documents existing grants_readiness=false and default-deny egress invariants (rebound after origin/master 3c1ec2637 v0.201.0)",
+          "reason": "No security boundary or policy changes; docs/book/src/reference/extensions.md documents existing grants_readiness=false and default-deny egress invariants (rebound on v0.201.0 projections)",
           "reviewed_code_fingerprint": "a47bb3fd1a1f1d112ab43d43dab64fcb464ada1adfc618ec76832844f4db8b8c",
-          "reviewed_diff_fingerprint": "a24b370afc907a13edc4e20d4daa4f5526502f8e2481e0c079f55a6c7b6a719c",
+          "reviewed_diff_fingerprint": "769b07a54acbb0e1c7037120a4cbe2a866b63102863657682cfedcaf9e26bf21",
           "spec_material_hash": "870174c9ab68bdbcc26477fa416ef30da581e411836e862dc9eecd29612c78de"
         }
       ],
@@ -1394,7 +1399,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798083189Z"
+      "updated_at": "1798083958Z"
     },
     "trajectory": {
       "active_boundaries": [
