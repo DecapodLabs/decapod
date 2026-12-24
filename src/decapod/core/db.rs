@@ -15,6 +15,7 @@ use crate::core::storage_lock::{StorageLock, StorageLockMode};
 pub use crate::params;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -669,14 +670,17 @@ fn storage_preflight_for_db(
 }
 
 fn write_probe(dir: &Path) -> Result<(), error::DecapodError> {
+    static WRITE_PROBE_SEQ: AtomicU64 = AtomicU64::new(0);
     let nanos = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
         .as_nanos();
+    let seq = WRITE_PROBE_SEQ.fetch_add(1, Ordering::Relaxed);
     let probe = dir.join(format!(
-        ".decapod-write-probe-{}-{}.tmp",
+        ".decapod-write-probe-{}-{}-{}.tmp",
         std::process::id(),
-        nanos
+        nanos,
+        seq
     ));
     crate::core::fs_permissions::open_storage_file(&probe, fs::OpenOptions::new().create_new(true).write(true)).map_err(|e| {
         error::DecapodError::ValidationError(format!(

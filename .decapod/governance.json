@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "ab3829e927aa6b8309868905552dd7408419f037",
+    "accepted_commit": "d4d77368f7919d5fe2c06da94ce7881885048e81",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1261,99 +1261,55 @@
     }
   },
   "change": {
-    "id": "pr_state_hardening_v2",
-    "base_commit": "ab3829e927aa6b8309868905552dd7408419f037",
-    "target_base": "master"
+    "id": "change_01MAJR0B4W7ATBG1M0YC66MCJH",
+    "base_commit": "d4d77368f7919d5fe2c06da94ce7881885048e81",
+    "target_base": "origin/master"
   },
   "claims": {
-    "claim:state-100k-event-migration-and-rollback-parity": {
-      "statement": "Streaming pre-v1 migration handles >100,500 decapod.db events plus active leases, dependency DAG, knowledge, approvals, Plane 4 witnesses, and legacy .decapod/memoria entries through dry-run, simulated mid-migration crash, idempotent resume, 100% row-count/SHA-256/query parity, and byte-identical non-destructive rollback.",
-      "falsifier": "Crash-resume duplicates or drops rows, active leases or DAG edges fail post-migration, SHA-256 verification fails, or rollback alters the pre-migration backup digest or deletes sidecar state.",
+    "claim:broker-parallel-ops-deterministic-and-write-probe-unique": {
+      "statement": "tests/core/core.rs::broker_allows_parallel_ops_on_different_databases proves simultaneous DbBroker::with_conn overlap across distinct SQLite files deterministically (max_concurrent == 2, in_flight == 0, non-hanging AbortableGate + AbortOnDrop, <10s sanity ceiling) and src/decapod/core/db.rs::write_probe appends a monotonic AtomicU64 sequence suffix so same-PID concurrent threads opening distinct DBs in the same directory never collide with EEXIST.",
+      "falsifier": "Any wall-clock timing race (<450ms sleep flake), EEXIST STORAGE_PREFLIGHT_FAILED collision across 200 consecutive runs, barrier deadlock on worker error, or core_tests regression.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/state_migrate.rs",
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs"
-      ]
-    },
-    "claim:state-linearizable-policy-cas-and-scale-soak": {
-      "statement": "SidecarStateRepo achieves <5 ms p95 hot-frontier list_active latency across 250K Glacier archives (measured 0.085 ms p95), zero cross-task ref contention across 100 concurrent disjoint agents, zero leaked lease/resource refs after 1,000 full task lifecycles, zero multi-worktree ref-lock failures, fail-closed cross-clone live policy revocation, and single-winner atomic CAS single-use transition receipt consumption.",
-      "falsifier": "Hot-frontier p95 exceeds 5 ms at 100K-250K archives, concurrent disjoint agents or multi-worktree custody encounter ref-lock/WAL failures, lifecycles leak refs, revoked approvals pass, or >1 concurrent consumer redeems a single-use receipt.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/sidecar_state.rs",
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
-        "tests/state_backend_e2e.rs"
-      ]
-    },
-    "claim:state-zero-sqlite-knowledge-orientation": {
-      "statement": "Under [repo] backend = state, knowledge.rs (including resolve_applicable_lessons, load_feedback_counts_by_entry, decay, temporal metadata, revocation, attestations, feedback, promotion lookup), ambient_learning.rs (infer orientation), obligation.rs, policy.rs, repository_profile.rs, and effective_grant.rs operate against SidecarStateRepo without creating or writing decapod.db, and live-recall external non-coding Memoria AdvisoryMemory notes with zero code-repo commits.",
-      "falsifier": "Any state-mode context.resolve, infer orientation, resolve_applicable_lessons, knowledge decay/feedback, policy approve/check/revoke, or obligation check creates decapod.db, commits to the code repo, or fails to recall an external AdvisoryMemory note.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/plugins/ambient_learning.rs",
-        "src/decapod/plugins/knowledge.rs",
-        "tests/state_backend_e2e.rs"
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/db.rs::write_probe",
+        "tests/core/core.rs::broker_allows_parallel_ops_on_different_databases"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_state_hardening_v2_01",
-      "summary": "Eliminate remaining backend=state SQLite leaks across knowledge, ambient_learning, obligation, policy, repository_profile, and effective_grant; harden sub-ms hot frontier, linearizable policy CAS, per-ref flock concurrency, and scale/soak/100K-event migration verification",
-      "input_digest": "sha256:0b5c1193a181cfaeaae9e4d49d31b2749eb3d1006222b3b76eba1d862312134c",
+      "id": "ckpt-01-broker-parallel-and-write-probe",
+      "summary": "Replace brittle wall-clock assertion in tests/core/core.rs::broker_allows_parallel_ops_on_different_databases with deterministic abortable enter/exit gates and atomic overlap tracking, and add monotonic AtomicU64 sequence suffix to src/decapod/core/db.rs::write_probe to prevent same-directory EEXIST collisions.",
+      "input_digest": "sha256:3328ae09c849c41a54887ae6a28f37700f362e9e0a282a88e4ee7f0115b14699",
       "proof_refs": [
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
-        "tests/state_backend_e2e.rs"
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/db.rs::write_probe",
+        "tests/core/core.rs::broker_allows_parallel_ops_on_different_databases"
       ]
-    },
-    {
-      "id": "chk_merge_master_4a84b75ad",
-      "summary": "Merge origin/master 4a84b75ad (#2690) and refresh specs",
-      "input_digest": "sha256:06a7d2ff0f93cfe8cf47e6c3655df3a474447036ddbeb5cf0a87fc0ea0421a24",
-      "proof_refs": [
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
-        "tests/state_backend_e2e.rs"
-      ]
-    },
-    {
-      "id": "chk_reviews_4a84b75ad",
-      "summary": "Bind canonical spec reviews to origin/master 4a84b75ad (#2647 #2648 #2649 #2650 #2652 #2660)",
-      "input_digest": "sha256:139c430336f2d310de8d81134fc64d8578da19fc7bd193cff5161c4de429c0c2"
-    },
-    {
-      "id": "chk_merge_master_4e3459f3c",
-      "summary": "Merge origin/master 4e3459f3c (#2699) and refresh specs",
-      "input_digest": "sha256:cac5c3f6c26f3beeecb7e0b6343c40d98b6f2dc65d6a8c0cc3af4d37b282abb5",
-      "proof_refs": [
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
-        "tests/state_backend_e2e.rs"
-      ]
-    },
-    {
-      "id": "chk_reviews_4e3459f3c",
-      "summary": "Bind canonical spec reviews to origin/master 4e3459f3c (#2647 #2648 #2649 #2650 #2652 #2660)",
-      "input_digest": "sha256:3de630e7975232b0a8c628ad9af88b57e026a7fc5bc6038f45bbce79f63f5584"
     }
   ],
   "intents": {
-    "intent:branch_state_hardening_v2": {
+    "intent:run_bugs_01majqnqwf7b7gp6": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated worktree branched from origin/master d4d77368f; only src/decapod/core/db.rs, tests/core/core.rs, living specs, and governance artifacts modified."
       ],
       "constraints": [
-        "root"
+        "src/decapod/core/db.rs",
+        "tests/core/core.rs",
+        ".decapod/managed/specs/VALIDATION.md"
       ],
       "created_sequence": 1,
-      "id": "intent:branch_state_hardening_v2",
+      "id": "intent:run_bugs_01majqnqwf7b7gp6",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Harden backend=state SQLite isolation and scale/soak empirical verification (#2647 #2648 #2649 #2650 #2652 #2660)",
-      "refined_intent": "Eliminate remaining backend=state SQLite leaks, harden sub-ms hot frontier and linearizable policy CAS, and verify scale/soak/100K-event migration empirically",
+      "raw_intent": "Fix brittle wall-clock CI test flake in tests/core/core.rs::broker_allows_parallel_ops_on_different_databases and eliminate concurrent same-directory EEXIST collisions in src/decapod/core/db.rs::write_probe.",
+      "refined_intent": "Replace 150ms sleeps and <450ms wall-clock assertion with abortable enter/exit gates + AtomicUsize overlap counters + <10s sanity ceiling in tests/core/core.rs, add monotonic WRITE_PROBE_SEQ suffix in src/decapod/core/db.rs::write_probe, update VALIDATION.md, and validate against origin/master d4d77368f.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1366,110 +1322,96 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Harden backend=state SQLite isolation and scale/soak empirical verification (#2647 #2648 #2649 #2650 #2652 #2660)",
+      "intent": "Make tests/core/core.rs::broker_allows_parallel_ops_on_different_databases prove per-DB concurrency deterministically via abortable enter/exit gates and atomic overlap tracking without brittle wall-clock timing, and eliminate same-directory EEXIST collisions in src/decapod/core/db.rs::write_probe via a monotonic AtomicU64 probe sequence suffix.",
       "phases": [],
       "proof_hooks": [
+        "cargo test --test core_tests broker_allows_parallel_ops_on_different_databases",
+        "cargo test --test core_tests",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Merged origin/master 4e3459f3c (#2699) with backend=state SQLite-leak elimination, sub-ms hot frontier, batched fast-import, per-ref flock, and migrated active lease seeding.",
-          "reviewed_code_fingerprint": "2d45ab69fd0872e19fcc10ca52da22db9ddb4a840d2a636c6a8c6a17b17f2600",
-          "reviewed_diff_fingerprint": "3c34a73b3c46e927953b61d13dc90ae65916e3abd04dee5f46ff9abbc640ac63",
+          "reason": "Adding a monotonic AtomicU64 suffix to private write_probe filenames in src/decapod/core/db.rs and replacing wall-clock sleeps with deterministic overlap synchronization in tests/core/core.rs does not alter system architecture or DbBroker lock hierarchy.",
+          "reviewed_code_fingerprint": "932a388768a3e355d7364e638c350c0a50a4bc90c04fa36ad6835f739a7aec69",
+          "reviewed_diff_fingerprint": "6b480edd97dafdafe6f4d5de08184e9c62d0a3d6175ffc29273b79c4fa606400",
           "spec_material_hash": "7e48e3fee54bc814e0f6936b8b1a581b36fe6ea5574adb2f3bf46c37eec044cf"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Merged origin/master 4e3459f3c (#2699) with PolicyTransitionReceiptState, PolicyGrantStore CAS methods, policy state helpers, obligation state contract, and state_sidecar ambient packet.",
-          "reviewed_code_fingerprint": "2d45ab69fd0872e19fcc10ca52da22db9ddb4a840d2a636c6a8c6a17b17f2600",
-          "reviewed_diff_fingerprint": "3c34a73b3c46e927953b61d13dc90ae65916e3abd04dee5f46ff9abbc640ac63",
+          "reason": "No CLI, RPC, schema, or public Rust API contract changed; write_probe is module-private in src/decapod/core/db.rs and broker_allows_parallel_ops_on_different_databases is an internal integration test.",
+          "reviewed_code_fingerprint": "932a388768a3e355d7364e638c350c0a50a4bc90c04fa36ad6835f739a7aec69",
+          "reviewed_diff_fingerprint": "6b480edd97dafdafe6f4d5de08184e9c62d0a3d6175ffc29273b79c4fa606400",
           "spec_material_hash": "535bb8164f0d5a0628d18f93a9add8858398d603b291c503f697ce319de7be11"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserved origin/master 4e3459f3c (#2699) operational runbooks; backend=state migration/rollback/soak evidence recorded in VALIDATION.md and ARCHITECTURE.md.",
-          "reviewed_code_fingerprint": "2d45ab69fd0872e19fcc10ca52da22db9ddb4a840d2a636c6a8c6a17b17f2600",
-          "reviewed_diff_fingerprint": "3c34a73b3c46e927953b61d13dc90ae65916e3abd04dee5f46ff9abbc640ac63",
+          "reason": "No CI workflow, deployment, release packaging, or operational runbook changed; ephemeral write probes continue to be created and removed within storage_health_preflight.",
+          "reviewed_code_fingerprint": "932a388768a3e355d7364e638c350c0a50a4bc90c04fa36ad6835f739a7aec69",
+          "reviewed_diff_fingerprint": "6b480edd97dafdafe6f4d5de08184e9c62d0a3d6175ffc29273b79c4fa606400",
           "spec_material_hash": "065940d67fb0186ba7cc6051bf11f4b0a279730e9c2650cd66800f6654e2389f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserved delegation ceiling security section; zero-SQLite state isolation boundaries unchanged and extended with resolve_live_delegation_ceiling_for_task state guard.",
-          "reviewed_code_fingerprint": "2d45ab69fd0872e19fcc10ca52da22db9ddb4a840d2a636c6a8c6a17b17f2600",
-          "reviewed_diff_fingerprint": "3c34a73b3c46e927953b61d13dc90ae65916e3abd04dee5f46ff9abbc640ac63",
+          "reason": "write_probe retains open_storage_file create_new(true), symlink/permission checks, and immediate probe cleanup; no custody, authentication, or authorization boundary changed.",
+          "reviewed_code_fingerprint": "932a388768a3e355d7364e638c350c0a50a4bc90c04fa36ad6835f739a7aec69",
+          "reviewed_diff_fingerprint": "6b480edd97dafdafe6f4d5de08184e9c62d0a3d6175ffc29273b79c4fa606400",
           "spec_material_hash": "870174c9ab68bdbcc26477fa416ef30da581e411836e862dc9eecd29612c78de"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Harden backend=state SQLite isolation and scale/soak empirical verification (#2647 #2648 #2649 #2650 #2652 #2660)",
+      "title": "Fix brittle wall-clock flake and same-dir write-probe collision in broker_allows_parallel_ops_on_different_databases",
       "todo_ids": [
-        "bend_01mahthpvf8js6fx"
+        "bugs_01majqnqwf7b7gp6"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798064820Z"
+      "updated_at": "1798075129Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated worktree branched from origin/master d4d77368f; only src/decapod/core/db.rs, tests/core/core.rs, living specs, and governance artifacts modified."
       ],
-      "artifact_hash": "sha256:216932a47053539f4fb34c4180788484df6208de7026f2b8869f01d3efed3b9b",
+      "artifact_hash": "sha256:faee1032e5a1b0f51db4626bea5c35a910d31dcfa0fe7bc0f3af683824c3b2b6",
       "checks": [
+        {
+          "name": "broker_parallel_ops_200x_stress",
+          "status": "passed"
+        },
         {
           "name": "cargo_fmt_check",
           "status": "passed"
         },
         {
-          "name": "clippy_modified_files",
-          "status": "passed"
-        },
-        {
-          "name": "ecdysis_v1_sidecar_empirical_eval",
-          "status": "passed"
-        },
-        {
-          "name": "effective_grant_unit_tests",
-          "status": "passed"
-        },
-        {
-          "name": "knowledge_policy_todo_infer_obligation_regression",
-          "status": "passed"
-        },
-        {
-          "name": "release_dependency_policy",
-          "status": "passed"
-        },
-        {
-          "name": "state_backend_e2e",
+          "name": "cargo_test_core_tests",
           "status": "passed"
         }
       ],
-      "current_phase": "validation",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:branch_state_hardening_v2",
+            "intent_id": "intent:run_bugs_01majqnqwf7b7gp6",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:branch_state_hardening_v2",
+            "intent_id": "intent:run_bugs_01majqnqwf7b7gp6",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_state_hardening_v2",
+            "detail": "trajectory:run_bugs_01majqnqwf7b7gp6",
             "event_id": "event:4",
-            "intent_id": "intent:branch_state_hardening_v2",
+            "intent_id": "intent:run_bugs_01majqnqwf7b7gp6",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1478,51 +1420,35 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_state_hardening_v2": {
+          "run_bugs_01majqnqwf7b7gp6": {
             "evidence_only": true,
-            "id": "branch_state_hardening_v2",
-            "intent_id": "intent:branch_state_hardening_v2",
+            "id": "run_bugs_01majqnqwf7b7gp6",
+            "intent_id": "intent:run_bugs_01majqnqwf7b7gp6",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification",
+                "command": "cargo fmt --all -- --check",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/plugins/knowledge.rs",
-                  "src/decapod/plugins/ambient_learning.rs",
-                  "src/decapod/core/obligation.rs",
-                  "src/decapod/plugins/policy.rs",
-                  "src/decapod/core/repository_profile.rs",
-                  "src/decapod/core/effective_grant.rs",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_backend.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/core/state_backend.rs",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/plugins/knowledge.rs",
-                  "src/decapod/plugins/ambient_learning.rs",
-                  "src/decapod/core/obligation.rs",
-                  "src/decapod/plugins/policy.rs",
-                  "src/decapod/core/repository_profile.rs",
-                  "src/decapod/core/effective_grant.rs",
-                  "tests/state_backend_e2e.rs",
-                  "tests/ecdysis_v1_sidecar_empirical_eval.rs",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/VALIDATION.md"
+                  "src/decapod/core/broker.rs",
+                  "src/decapod/core/pool.rs",
+                  "src/decapod/core/db.rs",
+                  "tests/core/core.rs",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "src/decapod/core/db.rs",
+                  "tests/core/core.rs",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "cargo fmt --all -- --check exited 0; 200/200 consecutive runs of broker_allows_parallel_ops_on_different_databases passed with 0 hangs and 0 failures; cargo test --test core_tests passed (96 passed, 0 failed, 4 ignored)"
                 ],
                 "proof_refs": [
                   "cargo_fmt_check",
-                  "clippy_modified_files",
-                  "state_backend_e2e",
-                  "ecdysis_v1_sidecar_empirical_eval",
-                  "knowledge_policy_todo_infer_obligation_regression",
-                  "release_dependency_policy",
-                  "effective_grant_unit_tests"
+                  "broker_parallel_ops_200x_stress",
+                  "cargo_test_core_tests"
                 ],
                 "scope": [
-                  "root"
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "src/decapod/core/db.rs",
+                  "tests/core/core.rs"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1531,45 +1457,37 @@
           }
         }
       },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/effective_grant.rs",
-        "src/decapod/core/obligation.rs",
-        "src/decapod/core/repository_profile.rs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/state_backend.rs",
-        "src/decapod/core/state_migrate.rs",
-        "src/decapod/plugins/ambient_learning.rs",
-        "src/decapod/plugins/knowledge.rs",
-        "src/decapod/plugins/policy.rs"
+      "declared_commands": [
+        "200x repeated broker_allows_parallel_ops_on_different_databases stress run",
+        "cargo fmt --all -- --check",
+        "cargo test --test core_tests"
       ],
-      "intent_id": "intent:branch_state_hardening_v2",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
+      "destination": "pull request",
+      "evidence": [
+        "cargo fmt --all -- --check exited 0; 200/200 consecutive runs of broker_allows_parallel_ops_on_different_databases passed with 0 hangs and 0 failures; cargo test --test core_tests passed (96 passed, 0 failed, 4 ignored)"
+      ],
+      "inspected_files": [
         ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/effective_grant.rs",
-        "src/decapod/core/obligation.rs",
-        "src/decapod/core/repository_profile.rs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/state_backend.rs",
-        "src/decapod/core/state_migrate.rs",
-        "src/decapod/plugins/ambient_learning.rs",
-        "src/decapod/plugins/knowledge.rs",
-        "src/decapod/plugins/policy.rs",
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
-        "tests/state_backend_e2e.rs"
+        "src/decapod/core/broker.rs",
+        "src/decapod/core/db.rs",
+        "src/decapod/core/pool.rs",
+        "tests/core/core.rs"
+      ],
+      "intent_id": "intent:run_bugs_01majqnqwf7b7gp6",
+      "modified_files": [
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/db.rs",
+        "tests/core/core.rs"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/db.rs",
+        "tests/core/core.rs"
       ],
-      "run_id": "branch_state_hardening_v2",
+      "run_id": "run_bugs_01majqnqwf7b7gp6",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bend_01mahthpvf8js6fx",
+      "task_id": "bugs_01majqnqwf7b7gp6",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

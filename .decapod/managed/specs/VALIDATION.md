@@ -1,3 +1,12 @@
+## Deterministic Per-Database Broker Concurrency & Write-Probe Collision Fix (`src/decapod/core/db.rs`, `tests/core/core.rs`)
+
+- **Same-directory concurrent write-probe collision elimination (`src/decapod/core/db.rs::write_probe`)**:
+  - Adds a process-local monotonic `static WRITE_PROBE_SEQ: AtomicU64` suffix to `.decapod-write-probe-{pid}-{nanos}-{seq}.tmp` so concurrent threads within one OS process opening distinct SQLite databases in the same parent directory (e.g., `a.db` and `b.db`, or multiple local stores under `.decapod/data/`) never collide on `OpenOptions::create_new(true)` with `EEXIST` (`STORAGE_PREFLIGHT_FAILED`) when `SystemTime::now()` returns the same tick (such as 1µs clock granularity on macOS or concurrent core reads on Linux).
+- **Deterministic per-database concurrency regression (`tests/core/core.rs::broker_allows_parallel_ops_on_different_databases`)**:
+  - Replaces the prior `150ms` sleeps and brittle `<450ms` wall-clock assertion (which flaked at `528.9ms` on loaded CI runners during post-closure SQLite broker-event commit/cleanup after concurrent overlap had already occurred) with deterministic overlap verification inside both `DbBroker::with_conn` closures (`src/decapod/core/broker.rs`).
+  - Tracks live concurrent execution via `in_flight: Arc<AtomicUsize>` and `max_concurrent: Arc<AtomicUsize>`, synchronizes both workers and the main thread at an abortable bounded 3-way `enter_gate` and 2-way `exit_gate` before decrementing `in_flight`, and uses an `AbortOnDrop` guard so any worker error or panic wakes peer waiters immediately instead of hanging indefinitely on a barrier.
+  - Asserts `max_concurrent.load(Ordering::SeqCst) == 2`, `in_flight.load(Ordering::SeqCst) == 0`, and a generous `<10s` sanity ceiling so accidental cross-database serialization or deadlock fails promptly without wall-clock flakiness.
+
 ## `[repo] backend = "state"` Zero-SQLite Hardening & Scale/Soak Empirical Verification (#2647, #2648, #2649, #2650, #2652, #2660)
 
 - **Expanded compiled-binary E2E coverage (`tests/state_backend_e2e.rs`, `6/6` passed)**:
@@ -3278,7 +3287,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2d45ab69fd0872e19fcc10ca52da22db9ddb4a840d2a636c6a8c6a17b17f2600`
+- Repository signal fingerprint: `932a388768a3e355d7364e638c350c0a50a4bc90c04fa36ad6835f739a7aec69`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
