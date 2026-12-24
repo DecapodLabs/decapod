@@ -10,11 +10,14 @@ Initialize Decapod's metacognitive governance kernel in your repo once, then let
 
 ## 1. Install the binary (Human)
 
-Choose either prebuilt binary installation or building from source:
+Choose a prebuilt binary (Cargo `binstall` or Homebrew) or build from source:
 
 ```bash
 # Fastest when cargo-binstall is installed (requires Rust/Cargo + cargo-binstall):
 cargo binstall decapod
+
+# Or install via Homebrew (macOS / Linux):
+brew install DecapodLabs/tap/decapod
 
 # Or compile directly from crates.io with locked dependencies:
 cargo install decapod --locked
