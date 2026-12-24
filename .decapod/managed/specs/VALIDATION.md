@@ -2,6 +2,10 @@
 
 - **Doc alignment & static invariants**: Verified `README.md`, `docs/book/src/index.md` (including zero em-dash invariant and preserved Darkmatter/Local offering cards), `docs/book/src/quickstart.md` (preserving `#1-installation-human`..`#8-checkpoints-validation-and-proof-agent-invoked` anchors and Local SQLite prerequisite), `docs/book/src/configuration.md`, `docs/book/src/reference/nix.md`, and `docs/book/src/concepts/faq.md` against `tests/doc_alignment.rs`, `tests/unit/core/docs_tests.rs`, `Documentation Sync` (`docs_sync.yml` / mdBook build), and `decapod validate` on the exact candidate commit without modifying `src/` or `Cargo.toml`.
 
+## Native release of container recovery
+
+Qualify v0.201.0 against the accepted master that includes #2685. Verify both Cargo version fields, unchanged dependencies and the four native archives. Check a denied backup with a claimed candidate and retain the failed snapshot result as distinct evidence from local validation.
+
 ## `[repo] backend = "state"` Zero-SQLite Hardening & Scale/Soak Empirical Verification (#2647, #2648, #2649, #2650, #2652, #2660)
 
 - **Expanded compiled-binary E2E coverage (`tests/state_backend_e2e.rs`, `6/6` passed)**:
@@ -3282,7 +3286,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f3725c4706a353ada98dc4427bfdc6e650f09680ca7976ed515ec2aca1924a31`
+- Repository signal fingerprint: `71f86f355fc62270446f7e1c3e3ae0ebdfa59196449ac794f368e992548b234a`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
