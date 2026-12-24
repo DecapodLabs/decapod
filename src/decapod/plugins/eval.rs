@@ -2329,7 +2329,7 @@ pub fn schema() -> serde_json::Value {
             {"name": "bucket-failures", "parameters": ["plan_id", "variant", "mode"]},
             {"name": "propose-fixture", "parameters": ["input_file"]}
         ],
-        "artifacts": ["EVAL_PLAN", "EVAL_RUN", "EVAL_VERDICT", "EVAL_AGGREGATE", "TRACE_BUNDLE", "FAILURE_BUCKETS", "REGRESSION_SCENARIO_FIXTURE_PROPOSAL", "REGRESSION_PROOF_VERDICT"],
+        "artifacts": ["EVAL_PLAN", "EVAL_RUN", "EVAL_VERDICT", "EVAL_AGGREGATE", "TRACE_BUNDLE", "FAILURE_BUCKETS", "REGRESSION_SCENARIO_FIXTURE_PROPOSAL", "REGRESSION_PROOF_VERDICT", "FAILURE_FAMILY_INDEX"],
         "storage": ["eval/plans", "eval/runs", "eval/verdicts", "eval/aggregates", "eval/traces", "eval/failure_buckets"]
     })
 }
@@ -5538,4 +5538,1471 @@ pub fn verify_regression_fixture_proof(
     };
     verdict.typed_evidence_digest = hash_json(&serde_json::to_value(&verdict).unwrap())?;
     Ok(verdict)
+}
+
+// ---------------------------------------------------------------------------
+// #2696 Failure Families and Exact Occurrence Preservation
+// (Coordinating #2476, #2589, and Memoria authorized recall)
+// ---------------------------------------------------------------------------
+
+pub const FAILURE_FAMILY_INDEX_SCHEMA: &str = "decapod.eval-failure-family-index.v1";
+pub const FAILURE_SIGNATURE_NORMALIZER_V1: &str = "sig-norm.v1";
+pub const FAILURE_SIGNATURE_NORMALIZER_V2: &str = "sig-norm.v2";
+pub const MAX_FAILURE_OBSERVATIONS: usize = 256;
+pub const MAX_FAMILY_SOURCE_REFS: usize = 64;
+
+/// Origin class of a bounded redacted failure observation (#2696).
+/// `MemoriaRecall` is strictly advisory-only and can never confer authority or close obligations.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FailureObservationSourceKind {
+    EvalRun,
+    VerificationCheck,
+    IncidentBundle,
+    PortableObservation,
+    MemoriaRecall,
+}
+
+/// Coverage completeness of a redacted failure observation (#2696, #2476).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FailureCoverageStatus {
+    Complete,
+    Partial,
+    Truncated,
+    Unknown,
+}
+
+/// Identity provenance status of a preserved failure occurrence (#2696, #2476).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum OccurrenceIdentityStatus {
+    StableIdentity,
+    MissingStableIdentity,
+    ConflictingIdentity,
+}
+
+/// Disposition of an individual preserved failure occurrence (#2696).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FailureOccurrenceDisposition {
+    Unresolved,
+    Investigating,
+    QualifiedRepairRecorded,
+    RecurredAfterQualifiedRepair,
+    ConflictUnresolved,
+}
+
+impl FailureOccurrenceDisposition {
+    pub const fn is_unresolved(self) -> bool {
+        !matches!(self, Self::QualifiedRepairRecorded)
+    }
+}
+
+/// Aggregate obligation disposition of a failure family (#2696).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FamilyObligationStatus {
+    Unresolved,
+    QualifiedRepairRecorded,
+    ReopenedByRecurrence,
+    ConflictedUnresolved,
+}
+
+/// Applicable subject coordinates attached to a failure observation (#2696).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(deny_unknown_fields)]
+pub struct FailureApplicableSubject {
+    pub repo: String,
+    pub obligation_id: String,
+    pub scope: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub revision: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subject_digest: Option<String>,
+}
+
+/// Canonical grouping key for an applicable subject (stable across baseline/repair/post-repair revisions).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+pub struct FailureApplicableSubjectKey {
+    pub repo: String,
+    pub obligation_id: String,
+    pub scope: String,
+}
+
+impl FailureApplicableSubject {
+    pub fn grouping_key(&self) -> FailureApplicableSubjectKey {
+        FailureApplicableSubjectKey {
+            repo: self.repo.clone(),
+            obligation_id: self.obligation_id.clone(),
+            scope: self.scope.clone(),
+        }
+    }
+}
+
+/// Comparable, bounded, redacted failure observation referencing an existing failure, incident,
+/// verification, or authorized Memoria recall source rather than raw transcripts (#2696).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct RedactedFailureObservation {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub delivery_identity: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attempt_id: Option<String>,
+    pub source_ref: String,
+    pub source_kind: FailureObservationSourceKind,
+    pub coverage_status: FailureCoverageStatus,
+    pub verified_predicate: String,
+    pub applicable_subject: FailureApplicableSubject,
+    pub tool_name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub input_digest: Option<String>,
+    pub output_digest: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error_code: Option<String>,
+    pub redacted_message_summary: String,
+    pub observed_at: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub suspected_cause_tag: Option<String>,
+    #[serde(default = "default_occurrence_disposition")]
+    pub disposition: FailureOccurrenceDisposition,
+}
+
+const fn default_occurrence_disposition() -> FailureOccurrenceDisposition {
+    FailureOccurrenceDisposition::Unresolved
+}
+
+/// Typed classification correction that reclassifies an observed failure without erasing its
+/// original classification history or discharging an earlier obligation (#2696).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct FailureClassificationCorrection {
+    pub correction_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_delivery_identity: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_source_ref: Option<String>,
+    pub corrected_by: String,
+    pub corrected_at: String,
+    pub reason: String,
+    pub new_verified_predicate: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub new_error_code: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub new_signature_version: Option<String>,
+}
+
+/// Independently verified repair record bound to exact predicate and subject (#2696).
+/// Unverified records (`verified_independently = false`) are ignored and cannot mark repair.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(deny_unknown_fields)]
+pub struct QualifiedRepairRecord {
+    pub repair_id: String,
+    pub verified_predicate: String,
+    pub applicable_subject: FailureApplicableSubjectKey,
+    pub repair_revision: String,
+    pub repair_subject_digest: String,
+    pub repair_proof_digest: String,
+    pub verified_at: String,
+    pub verified_independently: bool,
+}
+
+/// Subsequent tool/check call observation evaluated to verify that a later successful unrelated call
+/// (even with the same `tool_name` or output text) cannot close an earlier failure obligation (#2696).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct RelatedCallObservation {
+    pub call_id: String,
+    pub tool_name: String,
+    pub repo: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub obligation_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub verified_predicate: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub input_digest: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub output_digest: Option<String>,
+    pub succeeded: bool,
+    pub observed_at: String,
+}
+
+/// Pure input bundle for deterministic failure-family grouping (#2696).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct FailureFamilyGroupingInput {
+    #[serde(default = "default_failure_signature_version")]
+    pub signature_version: String,
+    #[serde(default)]
+    pub observations: Vec<RedactedFailureObservation>,
+    #[serde(default)]
+    pub classification_corrections: Vec<FailureClassificationCorrection>,
+    #[serde(default)]
+    pub qualified_repairs: Vec<QualifiedRepairRecord>,
+    #[serde(default)]
+    pub related_calls: Vec<RelatedCallObservation>,
+    #[serde(default)]
+    pub truncated_input: bool,
+}
+
+fn default_failure_signature_version() -> String {
+    FAILURE_SIGNATURE_NORMALIZER_V1.to_string()
+}
+
+/// Versioned normalized failure signature used strictly as an investigation index, never as an
+/// assertion of common root cause (#2696).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct NormalizedFailureSignature {
+    pub signature_version: String,
+    pub verified_predicate: String,
+    pub normalized_failure_class: String,
+    pub normalized_message_template: String,
+    pub signature: String,
+    pub signature_role: String,
+    pub common_root_cause_asserted: bool,
+}
+
+/// Immutable audit record of a classification correction applied to a failure observation (#2696).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+pub struct ClassificationRevisionEntry {
+    pub correction_id: String,
+    pub corrected_by: String,
+    pub corrected_at: String,
+    pub reason: String,
+    pub original_verified_predicate: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub original_error_code: Option<String>,
+    pub original_signature_version: String,
+    pub original_signature: String,
+    pub new_verified_predicate: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub new_error_code: Option<String>,
+    pub new_signature_version: String,
+    pub new_signature: String,
+}
+
+/// Surfaced identity conflict when two deliveries share one `delivery_identity` with diverging
+/// payloads (never silently collapsed via last-write-wins, #2476/#2696).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+pub struct FailureIdentityConflict {
+    pub delivery_identity: String,
+    pub family_ids: Vec<String>,
+    pub conflicting_payload_digests: Vec<String>,
+    pub source_refs: Vec<String>,
+    pub detail: String,
+}
+
+/// Exact preserved distinct failure occurrence inside a [`FailureFamily`] (#2696).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PreservedFailureOccurrence {
+    pub occurrence_key: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub delivery_identity: Option<String>,
+    pub identity_status: OccurrenceIdentityStatus,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attempt_id: Option<String>,
+    pub source_ref: String,
+    pub source_kind: FailureObservationSourceKind,
+    pub advisory_only: bool,
+    pub coverage_status: FailureCoverageStatus,
+    pub verified_predicate: String,
+    pub applicable_subject: FailureApplicableSubject,
+    pub tool_name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub input_digest: Option<String>,
+    pub output_digest: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error_code: Option<String>,
+    pub redacted_message_summary: String,
+    pub normalized_message_template: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub suspected_cause_tag: Option<String>,
+    pub first_observed_at: String,
+    pub last_observed_at: String,
+    pub delivery_count: u32,
+    pub disposition: FailureOccurrenceDisposition,
+    pub classification_corrected: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub classification_history: Vec<ClassificationRevisionEntry>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prior_repair_id: Option<String>,
+    pub event_payload_digest: String,
+}
+
+/// Deterministic failure-family investigation index grouping comparable redacted observations by
+/// `(verified_predicate, applicable_subject, signature_version, normalized_failure_signature)`
+/// while preserving every distinct occurrence, attempt, input, source/coverage, and unresolved
+/// disposition (#2696).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct FailureFamily {
+    pub family_id: String,
+    pub verified_predicate: String,
+    pub applicable_subject: FailureApplicableSubjectKey,
+    pub signature_version: String,
+    pub normalized_failure_signature: String,
+    pub normalized_failure_class: String,
+    pub signature_role: String,
+    pub common_root_cause_asserted: bool,
+    pub grants_readiness: bool,
+    pub grants_authority: bool,
+    pub distinct_occurrence_count: u32,
+    pub total_delivered_events: u32,
+    pub duplicate_deliveries_collapsed: u32,
+    pub missing_identity_count: u32,
+    pub identity_conflict_count: u32,
+    pub distinct_attempt_count_exact: bool,
+    pub distinct_attempt_ids: Vec<String>,
+    pub distinct_input_digests: Vec<String>,
+    pub unknown_input_count: u32,
+    pub changed_inputs_detected: bool,
+    pub distinct_output_digests: Vec<String>,
+    pub distinct_revisions: Vec<String>,
+    pub distinct_suspected_causes: Vec<String>,
+    pub first_observed_at: String,
+    pub last_observed_at: String,
+    pub source_refs: Vec<String>,
+    pub source_kinds: Vec<FailureObservationSourceKind>,
+    pub coverage_statuses: Vec<FailureCoverageStatus>,
+    pub coverage_complete: bool,
+    pub unresolved_disposition_count: u32,
+    pub obligation_status: FamilyObligationStatus,
+    pub recurred_after_qualified_repair: bool,
+    pub recurrence_count: u32,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub prior_qualified_repairs: Vec<QualifiedRepairRecord>,
+    pub unrelated_success_ignored_count: u32,
+    pub occurrences: Vec<PreservedFailureOccurrence>,
+}
+
+/// Complete deterministic failure-family investigation index over bounded redacted observations
+/// (#2696). Never asserts common root cause, never grants readiness/authority, never closes
+/// obligations, and never collects raw transcripts.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct FailureFamilyIndex {
+    pub schema_version: String,
+    pub signature_version: String,
+    pub signature_role: String,
+    pub common_root_cause_asserted: bool,
+    pub grants_readiness: bool,
+    pub grants_authority: bool,
+    pub closes_earlier_obligations: bool,
+    pub raw_transcripts_collected: bool,
+    pub total_input_observations: u32,
+    pub total_distinct_occurrences: u32,
+    pub duplicate_deliveries_collapsed: u32,
+    pub missing_identity_observations: u32,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub identity_conflicts: Vec<FailureIdentityConflict>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub classification_corrections_applied: Vec<ClassificationRevisionEntry>,
+    pub unrelated_successful_calls_ignored: u32,
+    pub truncated_input: bool,
+    pub families: Vec<FailureFamily>,
+    pub index_digest: String,
+}
+
+fn normalize_volatile_failure_message(raw: &str) -> String {
+    let mut normalized_tokens = Vec::new();
+    for token in raw.split_whitespace() {
+        let trimmed = token.trim_matches(|c: char| matches!(c, ',' | ';' | '(' | ')' | '[' | ']'));
+        let lower = trimmed.to_ascii_lowercase();
+        let replacement = if lower.starts_with("sha256:")
+            || (trimmed.len() >= 16 && trimmed.chars().all(|c| c.is_ascii_hexdigit()))
+        {
+            "<hex>"
+        } else if trimmed.len() >= 19
+            && trimmed.as_bytes().get(4) == Some(&b'-')
+            && trimmed.as_bytes().get(7) == Some(&b'-')
+            && (trimmed.contains('T') || trimmed.contains('t'))
+        {
+            "<ts>"
+        } else if trimmed.starts_with('/') && trimmed.len() > 1 {
+            "<path>"
+        } else if let Some((k, v)) = trimmed.split_once('=') {
+            if v.chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | ':'))
+                && v.chars().any(|c| c.is_ascii_digit())
+            {
+                let key_lc = k.to_ascii_lowercase();
+                normalized_tokens.push(format!("{key_lc}=<val>"));
+                continue;
+            }
+            trimmed
+        } else if trimmed
+            .trim_end_matches("ms")
+            .trim_end_matches('s')
+            .chars()
+            .all(|c| c.is_ascii_digit() || c == '.')
+            && trimmed.chars().any(|c| c.is_ascii_digit())
+        {
+            "<num>"
+        } else {
+            trimmed
+        };
+        if !replacement.is_empty() {
+            normalized_tokens.push(replacement.to_ascii_lowercase());
+        }
+    }
+    normalized_tokens.join(" ")
+}
+
+/// Compute a deterministic, versioned normalized failure signature strictly for investigation
+/// indexing (never an assertion of common root cause, #2696).
+pub fn normalize_failure_signature(
+    signature_version: &str,
+    verified_predicate: &str,
+    error_code: Option<&str>,
+    redacted_message_summary: &str,
+) -> Result<NormalizedFailureSignature, error::DecapodError> {
+    let version = signature_version.trim();
+    if !matches!(
+        version,
+        FAILURE_SIGNATURE_NORMALIZER_V1 | FAILURE_SIGNATURE_NORMALIZER_V2
+    ) {
+        return Err(error::DecapodError::ValidationError(format!(
+            "EVAL_FAILURE_SIGNATURE_VERSION_UNSUPPORTED: unsupported signature normalizer version '{version}'"
+        )));
+    }
+    let pred = verified_predicate.trim();
+    if pred.is_empty() {
+        return Err(error::DecapodError::ValidationError(
+            "EVAL_FAILURE_OBSERVATION_INVALID: verified_predicate must be non-empty".to_string(),
+        ));
+    }
+    check_redacted_scenario_text("verified_predicate", pred)?;
+    check_redacted_scenario_text("redacted_message_summary", redacted_message_summary)?;
+    if let Some(code) = error_code {
+        check_redacted_scenario_text("error_code", code)?;
+    }
+
+    let normalized_message_template = normalize_volatile_failure_message(redacted_message_summary);
+    let normalized_failure_class = error_code
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|s| s.to_ascii_uppercase())
+        .unwrap_or_else(|| classify_failure(redacted_message_summary));
+
+    let payload = match version {
+        FAILURE_SIGNATURE_NORMALIZER_V1 => serde_json::json!({
+            "signature_version": version,
+            "verified_predicate": pred,
+            "normalized_failure_class": normalized_failure_class,
+        }),
+        FAILURE_SIGNATURE_NORMALIZER_V2 => serde_json::json!({
+            "signature_version": version,
+            "verified_predicate": pred,
+            "normalized_failure_class": normalized_failure_class,
+            "normalized_message_template": normalized_message_template,
+        }),
+        _ => unreachable!(),
+    };
+    let digest = hash_json(&payload)?;
+
+    Ok(NormalizedFailureSignature {
+        signature_version: version.to_string(),
+        verified_predicate: pred.to_string(),
+        normalized_failure_class,
+        normalized_message_template,
+        signature: format!("sha256:{digest}"),
+        signature_role: "investigation_index_only".to_string(),
+        common_root_cause_asserted: false,
+    })
+}
+
+fn validate_redacted_failure_observation(
+    idx: usize,
+    obs: &RedactedFailureObservation,
+) -> Result<(), error::DecapodError> {
+    for (field, val) in [
+        ("source_ref", obs.source_ref.as_str()),
+        ("verified_predicate", obs.verified_predicate.as_str()),
+        (
+            "applicable_subject.repo",
+            obs.applicable_subject.repo.as_str(),
+        ),
+        (
+            "applicable_subject.obligation_id",
+            obs.applicable_subject.obligation_id.as_str(),
+        ),
+        (
+            "applicable_subject.scope",
+            obs.applicable_subject.scope.as_str(),
+        ),
+        ("tool_name", obs.tool_name.as_str()),
+        ("output_digest", obs.output_digest.as_str()),
+        (
+            "redacted_message_summary",
+            obs.redacted_message_summary.as_str(),
+        ),
+        ("observed_at", obs.observed_at.as_str()),
+    ] {
+        if val.trim().is_empty() {
+            return Err(error::DecapodError::ValidationError(format!(
+                "EVAL_FAILURE_OBSERVATION_INVALID: observations[{idx}].{field} must be non-empty"
+            )));
+        }
+        check_redacted_scenario_text(&format!("observations[{idx}].{field}"), val)?;
+    }
+    for (field, opt) in [
+        ("delivery_identity", obs.delivery_identity.as_deref()),
+        ("attempt_id", obs.attempt_id.as_deref()),
+        ("input_digest", obs.input_digest.as_deref()),
+        ("error_code", obs.error_code.as_deref()),
+        ("suspected_cause_tag", obs.suspected_cause_tag.as_deref()),
+        (
+            "applicable_subject.revision",
+            obs.applicable_subject.revision.as_deref(),
+        ),
+        (
+            "applicable_subject.subject_digest",
+            obs.applicable_subject.subject_digest.as_deref(),
+        ),
+    ] {
+        if let Some(val) = opt {
+            check_redacted_scenario_text(&format!("observations[{idx}].{field}"), val)?;
+        }
+    }
+    Ok(())
+}
+
+fn compute_failure_family_index_digest(
+    idx: &FailureFamilyIndex,
+) -> Result<String, error::DecapodError> {
+    hash_json(&serde_json::json!({
+        "schema_version": idx.schema_version,
+        "signature_version": idx.signature_version,
+        "signature_role": idx.signature_role,
+        "common_root_cause_asserted": idx.common_root_cause_asserted,
+        "grants_readiness": idx.grants_readiness,
+        "grants_authority": idx.grants_authority,
+        "closes_earlier_obligations": idx.closes_earlier_obligations,
+        "raw_transcripts_collected": idx.raw_transcripts_collected,
+        "total_input_observations": idx.total_input_observations,
+        "total_distinct_occurrences": idx.total_distinct_occurrences,
+        "duplicate_deliveries_collapsed": idx.duplicate_deliveries_collapsed,
+        "missing_identity_observations": idx.missing_identity_observations,
+        "identity_conflicts": idx.identity_conflicts,
+        "classification_corrections_applied": idx.classification_corrections_applied,
+        "unrelated_successful_calls_ignored": idx.unrelated_successful_calls_ignored,
+        "truncated_input": idx.truncated_input,
+        "families": idx.families,
+    }))
+}
+
+/// Deterministically group comparable redacted failure observations into failure families by
+/// `(verified_predicate, applicable_subject, signature_version, normalized_failure_signature)`
+/// while preserving exact distinct occurrences, attempts, inputs, first/last observation times,
+/// source/coverage metadata, classification corrections, recurrence after qualified repair,
+/// identity conflicts, and missing-identity uncertainty (#2696, #2476, #2589).
+pub fn group_failure_families(
+    input: FailureFamilyGroupingInput,
+) -> Result<FailureFamilyIndex, error::DecapodError> {
+    let base_sig_version = if input.signature_version.trim().is_empty() {
+        FAILURE_SIGNATURE_NORMALIZER_V1.to_string()
+    } else {
+        input.signature_version.trim().to_string()
+    };
+    if !matches!(
+        base_sig_version.as_str(),
+        FAILURE_SIGNATURE_NORMALIZER_V1 | FAILURE_SIGNATURE_NORMALIZER_V2
+    ) {
+        return Err(error::DecapodError::ValidationError(format!(
+            "EVAL_FAILURE_SIGNATURE_VERSION_UNSUPPORTED: unsupported signature normalizer version '{base_sig_version}'"
+        )));
+    }
+    if input.observations.len() > MAX_FAILURE_OBSERVATIONS {
+        return Err(error::DecapodError::ValidationError(format!(
+            "EVAL_FAILURE_OBSERVATIONS_EXCEEDED: {} observations exceed bounded cap ({MAX_FAILURE_OBSERVATIONS})",
+            input.observations.len()
+        )));
+    }
+    for (idx, obs) in input.observations.iter().enumerate() {
+        validate_redacted_failure_observation(idx, obs)?;
+    }
+    for (idx, corr) in input.classification_corrections.iter().enumerate() {
+        for (field, val) in [
+            ("correction_id", corr.correction_id.as_str()),
+            ("corrected_by", corr.corrected_by.as_str()),
+            ("corrected_at", corr.corrected_at.as_str()),
+            ("reason", corr.reason.as_str()),
+            (
+                "new_verified_predicate",
+                corr.new_verified_predicate.as_str(),
+            ),
+        ] {
+            if val.trim().is_empty() {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "EVAL_FAILURE_CORRECTION_INVALID: classification_corrections[{idx}].{field} must be non-empty"
+                )));
+            }
+            check_redacted_scenario_text(&format!("corrections[{idx}].{field}"), val)?;
+        }
+        if corr
+            .target_delivery_identity
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .is_none()
+            && corr
+                .target_source_ref
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .is_none()
+        {
+            return Err(error::DecapodError::ValidationError(format!(
+                "EVAL_FAILURE_CORRECTION_INVALID: classification_corrections[{idx}] must target target_delivery_identity or target_source_ref"
+            )));
+        }
+    }
+
+    // Canonicalize valid independently verified repair records only.
+    let mut verified_repairs: Vec<QualifiedRepairRecord> = input
+        .qualified_repairs
+        .into_iter()
+        .filter(|r| {
+            r.verified_independently
+                && !r.repair_id.trim().is_empty()
+                && !r.repair_revision.trim().is_empty()
+                && !r.repair_proof_digest.trim().is_empty()
+                && !r.verified_at.trim().is_empty()
+        })
+        .collect();
+    verified_repairs.sort();
+    verified_repairs.dedup();
+
+    let mut corrections = input.classification_corrections;
+    corrections.sort_by(|a, b| {
+        a.corrected_at
+            .cmp(&b.corrected_at)
+            .then_with(|| a.correction_id.cmp(&b.correction_id))
+    });
+
+    #[derive(Clone)]
+    struct PreparedObservation {
+        delivery_identity: Option<String>,
+        attempt_id: Option<String>,
+        source_ref: String,
+        source_kind: FailureObservationSourceKind,
+        coverage_status: FailureCoverageStatus,
+        verified_predicate: String,
+        applicable_subject: FailureApplicableSubject,
+        tool_name: String,
+        input_digest: Option<String>,
+        output_digest: String,
+        error_code: Option<String>,
+        redacted_message_summary: String,
+        observed_at: String,
+        suspected_cause_tag: Option<String>,
+        initial_disposition: FailureOccurrenceDisposition,
+        signature: NormalizedFailureSignature,
+        classification_history: Vec<ClassificationRevisionEntry>,
+        event_payload_digest: String,
+        family_tuple: (String, FailureApplicableSubjectKey, String, String),
+        family_id: String,
+    }
+
+    let total_input_observations = input.observations.len() as u32;
+    let mut prepared = Vec::with_capacity(input.observations.len());
+    let mut all_applied_corrections: BTreeSet<ClassificationRevisionEntry> = BTreeSet::new();
+
+    for raw in input.observations {
+        let delivery_identity = trim_non_empty(raw.delivery_identity);
+        let attempt_id = trim_non_empty(raw.attempt_id);
+        let source_ref = raw.source_ref.trim().to_string();
+        let tool_name = raw.tool_name.trim().to_string();
+        let input_digest = trim_non_empty(raw.input_digest);
+        let output_digest = raw.output_digest.trim().to_string();
+        let observed_at = raw.observed_at.trim().to_string();
+        let suspected_cause_tag = trim_non_empty(raw.suspected_cause_tag);
+        let redacted_message_summary = raw.redacted_message_summary.trim().to_string();
+        let applicable_subject = FailureApplicableSubject {
+            repo: raw.applicable_subject.repo.trim().to_string(),
+            obligation_id: raw.applicable_subject.obligation_id.trim().to_string(),
+            scope: raw.applicable_subject.scope.trim().to_string(),
+            revision: trim_non_empty(raw.applicable_subject.revision),
+            subject_digest: trim_non_empty(raw.applicable_subject.subject_digest),
+        };
+
+        let mut eff_predicate = raw.verified_predicate.trim().to_string();
+        let mut eff_error_code = trim_non_empty(raw.error_code);
+        let mut eff_sig_version = base_sig_version.clone();
+        let mut eff_sig = normalize_failure_signature(
+            &eff_sig_version,
+            &eff_predicate,
+            eff_error_code.as_deref(),
+            &redacted_message_summary,
+        )?;
+        let mut classification_history = Vec::new();
+
+        for corr in &corrections {
+            let matches_delivery = corr
+                .target_delivery_identity
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .is_some_and(|target| delivery_identity.as_deref() == Some(target));
+            let matches_source = corr
+                .target_source_ref
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .is_some_and(|target| source_ref == target);
+            if !matches_delivery && !matches_source {
+                continue;
+            }
+            let next_pred = corr.new_verified_predicate.trim().to_string();
+            let next_code = corr
+                .new_error_code
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+                .or_else(|| eff_error_code.clone());
+            let next_ver = corr
+                .new_signature_version
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+                .unwrap_or_else(|| eff_sig_version.clone());
+            let next_sig = normalize_failure_signature(
+                &next_ver,
+                &next_pred,
+                next_code.as_deref(),
+                &redacted_message_summary,
+            )?;
+            let rev_entry = ClassificationRevisionEntry {
+                correction_id: corr.correction_id.trim().to_string(),
+                corrected_by: corr.corrected_by.trim().to_string(),
+                corrected_at: corr.corrected_at.trim().to_string(),
+                reason: corr.reason.trim().to_string(),
+                original_verified_predicate: eff_predicate.clone(),
+                original_error_code: eff_error_code.clone(),
+                original_signature_version: eff_sig_version.clone(),
+                original_signature: eff_sig.signature.clone(),
+                new_verified_predicate: next_pred.clone(),
+                new_error_code: next_code.clone(),
+                new_signature_version: next_ver.clone(),
+                new_signature: next_sig.signature.clone(),
+            };
+            all_applied_corrections.insert(rev_entry.clone());
+            classification_history.push(rev_entry);
+            eff_predicate = next_pred;
+            eff_error_code = next_code;
+            eff_sig_version = next_ver;
+            eff_sig = next_sig;
+        }
+
+        let subject_key = applicable_subject.grouping_key();
+        let family_tuple = (
+            eff_predicate.clone(),
+            subject_key.clone(),
+            eff_sig.signature_version.clone(),
+            eff_sig.signature.clone(),
+        );
+        let family_hash = hash_json(&serde_json::json!({
+            "verified_predicate": &family_tuple.0,
+            "applicable_subject": &family_tuple.1,
+            "signature_version": &family_tuple.2,
+            "normalized_failure_signature": &family_tuple.3,
+        }))?;
+        let family_id = format!("FAM_{}", family_hash[..16].to_uppercase());
+
+        // Event payload digest binds every comparable semantic coordinate except delivery timestamp
+        // so identical redeliveries with stable identity dedup cleanly while conflicting payloads
+        // for the same delivery_identity are surfaced as explicit conflicts.
+        let event_payload_digest = format!(
+            "sha256:{}",
+            hash_json(&serde_json::json!({
+                "attempt_id": &attempt_id,
+                "source_ref": &source_ref,
+                "source_kind": raw.source_kind,
+                "coverage_status": raw.coverage_status,
+                "verified_predicate": &eff_predicate,
+                "applicable_subject": &applicable_subject,
+                "tool_name": &tool_name,
+                "input_digest": &input_digest,
+                "output_digest": &output_digest,
+                "error_code": &eff_error_code,
+                "redacted_message_summary": &redacted_message_summary,
+                "suspected_cause_tag": &suspected_cause_tag,
+                "classification_history": &classification_history,
+            }))?
+        );
+
+        prepared.push(PreparedObservation {
+            delivery_identity,
+            attempt_id,
+            source_ref,
+            source_kind: raw.source_kind,
+            coverage_status: raw.coverage_status,
+            verified_predicate: eff_predicate,
+            applicable_subject,
+            tool_name,
+            input_digest,
+            output_digest,
+            error_code: eff_error_code,
+            redacted_message_summary,
+            observed_at,
+            suspected_cause_tag,
+            initial_disposition: raw.disposition,
+            signature: eff_sig,
+            classification_history,
+            event_payload_digest,
+            family_tuple,
+            family_id,
+        });
+    }
+
+    // Sort deterministically before grouping so output is 100% invariant to input delivery order.
+    prepared.sort_by(|a, b| {
+        a.family_tuple
+            .cmp(&b.family_tuple)
+            .then_with(|| a.delivery_identity.cmp(&b.delivery_identity))
+            .then_with(|| a.event_payload_digest.cmp(&b.event_payload_digest))
+            .then_with(|| a.observed_at.cmp(&b.observed_at))
+            .then_with(|| a.source_ref.cmp(&b.source_ref))
+    });
+
+    // Detect conflicting payloads sharing the same stable `delivery_identity` (no silent last-write-wins).
+    let mut payloads_by_delivery_id: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut families_by_delivery_id: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut sources_by_delivery_id: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for obs in &prepared {
+        if let Some(ref did) = obs.delivery_identity {
+            payloads_by_delivery_id
+                .entry(did.clone())
+                .or_default()
+                .insert(obs.event_payload_digest.clone());
+            families_by_delivery_id
+                .entry(did.clone())
+                .or_default()
+                .insert(obs.family_id.clone());
+            sources_by_delivery_id
+                .entry(did.clone())
+                .or_default()
+                .insert(obs.source_ref.clone());
+        }
+    }
+
+    let mut conflicting_delivery_ids: BTreeSet<String> = BTreeSet::new();
+    let mut identity_conflicts: Vec<FailureIdentityConflict> = Vec::new();
+    for (did, payload_set) in &payloads_by_delivery_id {
+        if payload_set.len() > 1 {
+            conflicting_delivery_ids.insert(did.clone());
+            identity_conflicts.push(FailureIdentityConflict {
+                delivery_identity: did.clone(),
+                family_ids: families_by_delivery_id
+                    .get(did)
+                    .cloned()
+                    .unwrap_or_default()
+                    .into_iter()
+                    .collect(),
+                conflicting_payload_digests: payload_set.iter().cloned().collect(),
+                source_refs: sources_by_delivery_id
+                    .get(did)
+                    .cloned()
+                    .unwrap_or_default()
+                    .into_iter()
+                    .collect(),
+                detail: format!(
+                    "delivery_identity '{}' observed with {} conflicting payloads; preserved all conflicting occurrences unresolved without last-write-wins",
+                    did,
+                    payload_set.len()
+                ),
+            });
+        }
+    }
+
+    // Group into families while deduplicating ONLY on non-conflicting stable `delivery_identity`
+    // + identical `event_payload_digest`. Missing identity NEVER deduplicates.
+    let mut grouped_by_family: BTreeMap<
+        (String, FailureApplicableSubjectKey, String, String),
+        Vec<PreparedObservation>,
+    > = BTreeMap::new();
+    for obs in prepared {
+        grouped_by_family
+            .entry(obs.family_tuple.clone())
+            .or_default()
+            .push(obs);
+    }
+
+    let mut families = Vec::with_capacity(grouped_by_family.len());
+    let mut total_distinct_occurrences = 0u32;
+    let mut total_duplicates_collapsed = 0u32;
+    let mut total_missing_identity = 0u32;
+
+    // Count global unrelated successful calls (never allowed to close any earlier obligation).
+    let unrelated_successful_calls_ignored =
+        input.related_calls.iter().filter(|c| c.succeeded).count() as u32;
+
+    for ((verified_predicate, subject_key, sig_version, norm_sig), items) in grouped_by_family {
+        let family_id = items[0].family_id.clone();
+        let normalized_failure_class = items[0].signature.normalized_failure_class.clone();
+
+        // Repairs applicable to this family's exact `(verified_predicate, applicable_subject)`.
+        let applicable_repairs: Vec<QualifiedRepairRecord> = verified_repairs
+            .iter()
+            .filter(|r| {
+                r.verified_predicate == verified_predicate && r.applicable_subject == subject_key
+            })
+            .cloned()
+            .collect();
+
+        // Count later successful unrelated calls touching this repo/tool/obligation that were
+        // explicitly refused from closing this family's earlier obligation.
+        let family_tools: BTreeSet<&str> = items.iter().map(|i| i.tool_name.as_str()).collect();
+        let family_first_obs = items
+            .iter()
+            .map(|i| i.observed_at.as_str())
+            .min()
+            .unwrap_or_default();
+        let family_unrelated_successes = input
+            .related_calls
+            .iter()
+            .filter(|c| {
+                c.succeeded
+                    && c.repo.trim() == subject_key.repo
+                    && c.observed_at.as_str() >= family_first_obs
+                    && (family_tools.contains(c.tool_name.trim())
+                        || c.obligation_id.as_deref().map(str::trim)
+                            == Some(subject_key.obligation_id.as_str())
+                        || c.verified_predicate.as_deref().map(str::trim)
+                            == Some(verified_predicate.as_str()))
+            })
+            .count() as u32;
+
+        // Deduplicate ONLY when `delivery_identity` is `Some(did)` AND not conflicting AND
+        // `event_payload_digest` matches.
+        let mut stable_index: BTreeMap<(String, String), usize> = BTreeMap::new();
+        let mut occurrences: Vec<PreservedFailureOccurrence> = Vec::new();
+        let mut family_duplicates_collapsed = 0u32;
+        let mut missing_ordinal = 0u32;
+
+        for obs in &items {
+            if let Some(ref did) = obs.delivery_identity {
+                let is_conflict = conflicting_delivery_ids.contains(did);
+                if !is_conflict
+                    && let Some(&existing_idx) =
+                        stable_index.get(&(did.clone(), obs.event_payload_digest.clone()))
+                {
+                    let existing = &mut occurrences[existing_idx];
+                    existing.delivery_count = existing.delivery_count.saturating_add(1);
+                    if obs.observed_at < existing.first_observed_at {
+                        existing.first_observed_at = obs.observed_at.clone();
+                    }
+                    if obs.observed_at > existing.last_observed_at {
+                        existing.last_observed_at = obs.observed_at.clone();
+                    }
+                    family_duplicates_collapsed = family_duplicates_collapsed.saturating_add(1);
+                    continue;
+                }
+
+                let identity_status = if is_conflict {
+                    OccurrenceIdentityStatus::ConflictingIdentity
+                } else {
+                    OccurrenceIdentityStatus::StableIdentity
+                };
+                let occ_key = if is_conflict {
+                    format!(
+                        "conflict:{}:{}",
+                        did,
+                        &obs.event_payload_digest[7..19.min(obs.event_payload_digest.len())]
+                    )
+                } else {
+                    format!("id:{did}")
+                };
+                let (disposition, prior_repair_id) = resolve_occurrence_disposition(
+                    obs.initial_disposition,
+                    is_conflict,
+                    &obs.observed_at,
+                    obs.applicable_subject.revision.as_deref(),
+                    &applicable_repairs,
+                );
+                let occ = PreservedFailureOccurrence {
+                    occurrence_key: occ_key,
+                    delivery_identity: Some(did.clone()),
+                    identity_status,
+                    attempt_id: obs.attempt_id.clone(),
+                    source_ref: obs.source_ref.clone(),
+                    source_kind: obs.source_kind,
+                    advisory_only: obs.source_kind == FailureObservationSourceKind::MemoriaRecall,
+                    coverage_status: obs.coverage_status,
+                    verified_predicate: obs.verified_predicate.clone(),
+                    applicable_subject: obs.applicable_subject.clone(),
+                    tool_name: obs.tool_name.clone(),
+                    input_digest: obs.input_digest.clone(),
+                    output_digest: obs.output_digest.clone(),
+                    error_code: obs.error_code.clone(),
+                    redacted_message_summary: obs.redacted_message_summary.clone(),
+                    normalized_message_template: obs.signature.normalized_message_template.clone(),
+                    suspected_cause_tag: obs.suspected_cause_tag.clone(),
+                    first_observed_at: obs.observed_at.clone(),
+                    last_observed_at: obs.observed_at.clone(),
+                    delivery_count: 1,
+                    disposition,
+                    classification_corrected: !obs.classification_history.is_empty(),
+                    classification_history: obs.classification_history.clone(),
+                    prior_repair_id,
+                    event_payload_digest: obs.event_payload_digest.clone(),
+                };
+                let idx = occurrences.len();
+                occurrences.push(occ);
+                if !is_conflict {
+                    stable_index.insert((did.clone(), obs.event_payload_digest.clone()), idx);
+                }
+            } else {
+                // Missing stable identity: NEVER deduplicate!
+                missing_ordinal += 1;
+                let (disposition, prior_repair_id) = resolve_occurrence_disposition(
+                    obs.initial_disposition,
+                    false,
+                    &obs.observed_at,
+                    obs.applicable_subject.revision.as_deref(),
+                    &applicable_repairs,
+                );
+                // Missing-identity occurrences cannot be closed by a prior repair alone unless
+                // explicitly unresolved/recurred — keep missing identity unresolved when unconfirmed.
+                let final_disp = match disposition {
+                    FailureOccurrenceDisposition::QualifiedRepairRecorded => {
+                        FailureOccurrenceDisposition::Unresolved
+                    }
+                    other => other,
+                };
+                occurrences.push(PreservedFailureOccurrence {
+                    occurrence_key: format!(
+                        "missing_identity:{}:{missing_ordinal}",
+                        &obs.event_payload_digest[7..19.min(obs.event_payload_digest.len())]
+                    ),
+                    delivery_identity: None,
+                    identity_status: OccurrenceIdentityStatus::MissingStableIdentity,
+                    attempt_id: obs.attempt_id.clone(),
+                    source_ref: obs.source_ref.clone(),
+                    source_kind: obs.source_kind,
+                    advisory_only: obs.source_kind == FailureObservationSourceKind::MemoriaRecall,
+                    coverage_status: obs.coverage_status,
+                    verified_predicate: obs.verified_predicate.clone(),
+                    applicable_subject: obs.applicable_subject.clone(),
+                    tool_name: obs.tool_name.clone(),
+                    input_digest: obs.input_digest.clone(),
+                    output_digest: obs.output_digest.clone(),
+                    error_code: obs.error_code.clone(),
+                    redacted_message_summary: obs.redacted_message_summary.clone(),
+                    normalized_message_template: obs.signature.normalized_message_template.clone(),
+                    suspected_cause_tag: obs.suspected_cause_tag.clone(),
+                    first_observed_at: obs.observed_at.clone(),
+                    last_observed_at: obs.observed_at.clone(),
+                    delivery_count: 1,
+                    disposition: final_disp,
+                    classification_corrected: !obs.classification_history.is_empty(),
+                    classification_history: obs.classification_history.clone(),
+                    prior_repair_id,
+                    event_payload_digest: obs.event_payload_digest.clone(),
+                });
+            }
+        }
+
+        occurrences.sort_by(|a, b| {
+            a.first_observed_at
+                .cmp(&b.first_observed_at)
+                .then_with(|| a.occurrence_key.cmp(&b.occurrence_key))
+                .then_with(|| a.event_payload_digest.cmp(&b.event_payload_digest))
+        });
+
+        let distinct_occurrence_count = occurrences.len() as u32;
+        let total_delivered_events = items.len() as u32;
+        let missing_identity_count = occurrences
+            .iter()
+            .filter(|o| o.identity_status == OccurrenceIdentityStatus::MissingStableIdentity)
+            .count() as u32;
+        let identity_conflict_count = occurrences
+            .iter()
+            .filter(|o| o.identity_status == OccurrenceIdentityStatus::ConflictingIdentity)
+            .count() as u32;
+
+        let mut distinct_attempt_ids = BTreeSet::new();
+        let mut distinct_input_digests = BTreeSet::new();
+        let mut unknown_input_count = 0u32;
+        let mut distinct_output_digests = BTreeSet::new();
+        let mut distinct_revisions = BTreeSet::new();
+        let mut distinct_suspected_causes = BTreeSet::new();
+        let mut source_refs = BTreeSet::new();
+        let mut source_kinds = BTreeSet::new();
+        let mut coverage_statuses = BTreeSet::new();
+        let mut first_observed_at = occurrences[0].first_observed_at.clone();
+        let mut last_observed_at = occurrences[0].last_observed_at.clone();
+        let mut unresolved_disposition_count = 0u32;
+        let mut recurrence_count = 0u32;
+        let mut all_have_attempt_id = true;
+
+        for occ in &occurrences {
+            if let Some(ref aid) = occ.attempt_id {
+                distinct_attempt_ids.insert(aid.clone());
+            } else {
+                all_have_attempt_id = false;
+            }
+            if let Some(ref ind) = occ.input_digest {
+                distinct_input_digests.insert(ind.clone());
+            } else {
+                unknown_input_count += 1;
+            }
+            distinct_output_digests.insert(occ.output_digest.clone());
+            if let Some(ref rev) = occ.applicable_subject.revision {
+                distinct_revisions.insert(rev.clone());
+            }
+            if let Some(ref cause) = occ.suspected_cause_tag {
+                distinct_suspected_causes.insert(cause.clone());
+            }
+            source_refs.insert(occ.source_ref.clone());
+            source_kinds.insert(occ.source_kind);
+            coverage_statuses.insert(occ.coverage_status);
+            if occ.first_observed_at < first_observed_at {
+                first_observed_at = occ.first_observed_at.clone();
+            }
+            if occ.last_observed_at > last_observed_at {
+                last_observed_at = occ.last_observed_at.clone();
+            }
+            if occ.disposition.is_unresolved() {
+                unresolved_disposition_count += 1;
+            }
+            if occ.disposition == FailureOccurrenceDisposition::RecurredAfterQualifiedRepair {
+                recurrence_count += 1;
+            }
+        }
+
+        let distinct_attempt_count_exact =
+            missing_identity_count == 0 && identity_conflict_count == 0 && all_have_attempt_id;
+        let changed_inputs_detected = distinct_input_digests.len() > 1;
+        let coverage_complete = !input.truncated_input
+            && coverage_statuses.len() == 1
+            && coverage_statuses.contains(&FailureCoverageStatus::Complete);
+        let recurred_after_qualified_repair = recurrence_count > 0;
+        let obligation_status = if identity_conflict_count > 0 {
+            FamilyObligationStatus::ConflictedUnresolved
+        } else if recurred_after_qualified_repair {
+            FamilyObligationStatus::ReopenedByRecurrence
+        } else if unresolved_disposition_count == 0 && !applicable_repairs.is_empty() {
+            FamilyObligationStatus::QualifiedRepairRecorded
+        } else {
+            FamilyObligationStatus::Unresolved
+        };
+
+        total_distinct_occurrences += distinct_occurrence_count;
+        total_duplicates_collapsed += family_duplicates_collapsed;
+        total_missing_identity += missing_identity_count;
+
+        families.push(FailureFamily {
+            family_id,
+            verified_predicate,
+            applicable_subject: subject_key,
+            signature_version: sig_version,
+            normalized_failure_signature: norm_sig,
+            normalized_failure_class,
+            signature_role: "investigation_index_only".to_string(),
+            common_root_cause_asserted: false,
+            grants_readiness: false,
+            grants_authority: false,
+            distinct_occurrence_count,
+            total_delivered_events,
+            duplicate_deliveries_collapsed: family_duplicates_collapsed,
+            missing_identity_count,
+            identity_conflict_count,
+            distinct_attempt_count_exact,
+            distinct_attempt_ids: distinct_attempt_ids.into_iter().collect(),
+            distinct_input_digests: distinct_input_digests.into_iter().collect(),
+            unknown_input_count,
+            changed_inputs_detected,
+            distinct_output_digests: distinct_output_digests.into_iter().collect(),
+            distinct_revisions: distinct_revisions.into_iter().collect(),
+            distinct_suspected_causes: distinct_suspected_causes.into_iter().collect(),
+            first_observed_at,
+            last_observed_at,
+            source_refs: source_refs
+                .into_iter()
+                .take(MAX_FAMILY_SOURCE_REFS)
+                .collect(),
+            source_kinds: source_kinds.into_iter().collect(),
+            coverage_statuses: coverage_statuses.into_iter().collect(),
+            coverage_complete,
+            unresolved_disposition_count,
+            obligation_status,
+            recurred_after_qualified_repair,
+            recurrence_count,
+            prior_qualified_repairs: applicable_repairs,
+            unrelated_success_ignored_count: family_unrelated_successes,
+            occurrences,
+        });
+    }
+
+    let mut index = FailureFamilyIndex {
+        schema_version: FAILURE_FAMILY_INDEX_SCHEMA.to_string(),
+        signature_version: base_sig_version,
+        signature_role: "investigation_index_only".to_string(),
+        common_root_cause_asserted: false,
+        grants_readiness: false,
+        grants_authority: false,
+        closes_earlier_obligations: false,
+        raw_transcripts_collected: false,
+        total_input_observations,
+        total_distinct_occurrences,
+        duplicate_deliveries_collapsed: total_duplicates_collapsed,
+        missing_identity_observations: total_missing_identity,
+        identity_conflicts,
+        classification_corrections_applied: all_applied_corrections.into_iter().collect(),
+        unrelated_successful_calls_ignored,
+        truncated_input: input.truncated_input,
+        families,
+        index_digest: String::new(),
+    };
+    index.index_digest = compute_failure_family_index_digest(&index)?;
+    Ok(index)
+}
+
+fn resolve_occurrence_disposition(
+    initial: FailureOccurrenceDisposition,
+    is_conflict: bool,
+    observed_at: &str,
+    revision: Option<&str>,
+    applicable_repairs: &[QualifiedRepairRecord],
+) -> (FailureOccurrenceDisposition, Option<String>) {
+    if is_conflict {
+        return (FailureOccurrenceDisposition::ConflictUnresolved, None);
+    }
+    if applicable_repairs.is_empty() {
+        return (
+            match initial {
+                FailureOccurrenceDisposition::QualifiedRepairRecorded => {
+                    // Self-declared repair without an independently verified QualifiedRepairRecord
+                    // cannot close an obligation.
+                    FailureOccurrenceDisposition::Unresolved
+                }
+                other => other,
+            },
+            None,
+        );
+    }
+    // Check if this failure occurred AFTER any independently verified qualified repair.
+    let mut latest_prior_repair: Option<&QualifiedRepairRecord> = None;
+    for repair in applicable_repairs {
+        let occurred_after = observed_at > repair.verified_at.as_str()
+            || (observed_at >= repair.verified_at.as_str()
+                && revision.is_some_and(|rev| rev != repair.repair_revision.as_str()));
+        if occurred_after {
+            latest_prior_repair = Some(repair);
+        }
+    }
+    if let Some(prior) = latest_prior_repair {
+        return (
+            FailureOccurrenceDisposition::RecurredAfterQualifiedRepair,
+            Some(prior.repair_id.clone()),
+        );
+    }
+    // Otherwise, this observation predates or coincides with an independently verified repair.
+    let matching_repair = applicable_repairs
+        .iter()
+        .find(|r| observed_at <= r.verified_at.as_str())
+        .or_else(|| applicable_repairs.last());
+    match matching_repair {
+        Some(r) => (
+            FailureOccurrenceDisposition::QualifiedRepairRecorded,
+            Some(r.repair_id.clone()),
+        ),
+        None => (initial, None),
+    }
+}
+
+/// Fail-closed integrity & non-authority verification for a [`FailureFamilyIndex`] (#2696).
+pub fn verify_failure_family_index(index: &FailureFamilyIndex) -> Result<(), error::DecapodError> {
+    if index.schema_version != FAILURE_FAMILY_INDEX_SCHEMA {
+        return Err(error::DecapodError::ValidationError(format!(
+            "EVAL_FAILURE_FAMILY_SCHEMA_MISMATCH: expected '{FAILURE_FAMILY_INDEX_SCHEMA}', got '{}'",
+            index.schema_version
+        )));
+    }
+    if index.signature_role != "investigation_index_only"
+        || index.common_root_cause_asserted
+        || index.grants_readiness
+        || index.grants_authority
+        || index.closes_earlier_obligations
+        || index.raw_transcripts_collected
+    {
+        return Err(error::DecapodError::ValidationError(
+            "EVAL_FAILURE_FAMILY_AUTHORITY_VIOLATION: failure family index must remain investigation_index_only with common_root_cause_asserted=false, grants_readiness=false, grants_authority=false, closes_earlier_obligations=false, raw_transcripts_collected=false".to_string(),
+        ));
+    }
+    for fam in &index.families {
+        if fam.signature_role != "investigation_index_only"
+            || fam.common_root_cause_asserted
+            || fam.grants_readiness
+            || fam.grants_authority
+        {
+            return Err(error::DecapodError::ValidationError(format!(
+                "EVAL_FAILURE_FAMILY_AUTHORITY_VIOLATION: family '{}' violated non-authority / investigation-index invariants",
+                fam.family_id
+            )));
+        }
+    }
+    let expected = compute_failure_family_index_digest(index)?;
+    if expected != index.index_digest {
+        return Err(error::DecapodError::ValidationError(format!(
+            "EVAL_FAILURE_FAMILY_TAMPERED: index_digest '{}' != computed '{expected}'",
+            index.index_digest
+        )));
+    }
+    Ok(())
+}
+
+/// Metadata binding an existing Decapod artifact into a bounded [`RedactedFailureObservation`]
+/// without collecting raw transcripts (#2696).
+#[derive(Debug, Clone)]
+pub struct FailureObservationContext {
+    pub verified_predicate: String,
+    pub obligation_id: String,
+    pub scope: String,
+    pub tool_name: String,
+    pub coverage_status: FailureCoverageStatus,
+    pub error_code: Option<String>,
+    pub suspected_cause_tag: Option<String>,
+}
+
+/// Project an existing failed [`EvalRun`] + [`EvalPlan`] into a bounded [`RedactedFailureObservation`]
+/// retaining its exact `eval_run:<plan_id>:<run_id>` source reference (#2696).
+pub fn failure_observation_from_eval_run(
+    plan: &EvalPlan,
+    run: &EvalRun,
+    ctx: &FailureObservationContext,
+    redacted_message_summary: &str,
+) -> Result<RedactedFailureObservation, error::DecapodError> {
+    let obs_digest = effective_observation_digest(run)?;
+    let repo = run
+        .subject_repo
+        .clone()
+        .or_else(|| plan.subject_repo.clone())
+        .unwrap_or_else(|| "unknown-repo".to_string());
+    let revision = run.subject_revision.clone().or_else(|| {
+        if run.variant == "baseline" {
+            plan.baseline_revision.clone()
+        } else {
+            plan.candidate_revision.clone()
+        }
+    });
+    let subject_digest = run.subject_digest.clone().or_else(|| {
+        if run.variant == "baseline" {
+            plan.baseline_subject_digest.clone()
+        } else {
+            plan.candidate_subject_digest.clone()
+        }
+    });
+    let obs = RedactedFailureObservation {
+        delivery_identity: Some(format!("eval_run:{}:{}", plan.plan_id, run.run_id)),
+        attempt_id: Some(format!("{}:attempt:{}", run.run_id, run.attempt_index)),
+        source_ref: format!("eval_run:{}:{}", plan.plan_id, run.run_id),
+        source_kind: FailureObservationSourceKind::EvalRun,
+        coverage_status: ctx.coverage_status,
+        verified_predicate: ctx.verified_predicate.clone(),
+        applicable_subject: FailureApplicableSubject {
+            repo,
+            obligation_id: ctx.obligation_id.clone(),
+            scope: ctx.scope.clone(),
+            revision,
+            subject_digest,
+        },
+        tool_name: ctx.tool_name.clone(),
+        input_digest: run.input_digest.clone(),
+        output_digest: format!("sha256:{obs_digest}"),
+        error_code: ctx.error_code.clone(),
+        redacted_message_summary: redacted_message_summary.to_string(),
+        observed_at: run.ingested_at.clone(),
+        suspected_cause_tag: ctx.suspected_cause_tag.clone(),
+        disposition: FailureOccurrenceDisposition::Unresolved,
+    };
+    validate_redacted_failure_observation(0, &obs)?;
+    Ok(obs)
+}
+
+/// Project an existing [`crate::core::interop::portable_observation::ImportedPortableObservation`]
+/// into a bounded [`RedactedFailureObservation`] retaining its `observation_ref` (#2696).
+pub fn failure_observation_from_portable_observation(
+    imported: &crate::core::interop::portable_observation::ImportedPortableObservation,
+    ctx: &FailureObservationContext,
+    input_digest: Option<String>,
+    output_digest: &str,
+) -> Result<RedactedFailureObservation, error::DecapodError> {
+    let sa = &imported.signer_asserted;
+    let delivery_identity = if sa.event_id.trim().is_empty() {
+        None
+    } else {
+        Some(format!("portable_evt:{}", sa.event_id.trim()))
+    };
+    let obs = RedactedFailureObservation {
+        delivery_identity,
+        attempt_id: sa.run_id.clone(),
+        source_ref: imported.observation_ref.clone(),
+        source_kind: FailureObservationSourceKind::PortableObservation,
+        coverage_status: ctx.coverage_status,
+        verified_predicate: ctx.verified_predicate.clone(),
+        applicable_subject: FailureApplicableSubject {
+            repo: sa
+                .subject_repo
+                .clone()
+                .unwrap_or_else(|| "unknown-repo".to_string()),
+            obligation_id: ctx.obligation_id.clone(),
+            scope: sa.scope.clone().unwrap_or_else(|| ctx.scope.clone()),
+            revision: sa.revision.clone(),
+            subject_digest: sa.tree.clone(),
+        },
+        tool_name: sa.action.clone().unwrap_or_else(|| ctx.tool_name.clone()),
+        input_digest,
+        output_digest: output_digest.to_string(),
+        error_code: ctx.error_code.clone(),
+        redacted_message_summary: sa
+            .summary
+            .clone()
+            .unwrap_or_else(|| "portable failure observation".to_string()),
+        observed_at: sa
+            .recorded_at
+            .clone()
+            .unwrap_or_else(|| "1970-01-01T00:00:00Z".to_string()),
+        suspected_cause_tag: ctx.suspected_cause_tag.clone(),
+        disposition: FailureOccurrenceDisposition::Unresolved,
+    };
+    validate_redacted_failure_observation(0, &obs)?;
+    Ok(obs)
+}
+
+/// Project an existing [`crate::core::fleet_workforce::IncidentRootCauseBundle`] into a bounded
+/// [`RedactedFailureObservation`] retaining its `incident:<incident_id>` source reference (#2696).
+pub fn failure_observation_from_incident_bundle(
+    bundle: &crate::core::fleet_workforce::IncidentRootCauseBundle,
+    ctx: &FailureObservationContext,
+    input_digest: Option<String>,
+    output_digest: &str,
+    observed_at: &str,
+) -> Result<RedactedFailureObservation, error::DecapodError> {
+    let obs = RedactedFailureObservation {
+        delivery_identity: Some(format!("incident:{}", bundle.incident_id)),
+        attempt_id: bundle.counterexample_ids.first().cloned(),
+        source_ref: format!("incident:{}", bundle.incident_id),
+        source_kind: FailureObservationSourceKind::IncidentBundle,
+        coverage_status: ctx.coverage_status,
+        verified_predicate: ctx.verified_predicate.clone(),
+        applicable_subject: FailureApplicableSubject {
+            repo: bundle.repo_id.clone(),
+            obligation_id: ctx.obligation_id.clone(),
+            scope: ctx.scope.clone(),
+            revision: Some(bundle.culprit_commit_sha.clone()),
+            subject_digest: None,
+        },
+        tool_name: ctx.tool_name.clone(),
+        input_digest,
+        output_digest: output_digest.to_string(),
+        error_code: ctx.error_code.clone(),
+        redacted_message_summary: bundle.root_cause_summary.clone(),
+        observed_at: observed_at.to_string(),
+        suspected_cause_tag: ctx.suspected_cause_tag.clone(),
+        disposition: FailureOccurrenceDisposition::Unresolved,
+    };
+    validate_redacted_failure_observation(0, &obs)?;
+    Ok(obs)
 }

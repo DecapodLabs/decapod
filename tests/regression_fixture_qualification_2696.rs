@@ -46,11 +46,18 @@ use decapod::core::store::{Store, StoreKind};
 use decapod::plugins::eval::{
     AdvisoryVerdictLabel, CurrentRegressionSubject, DeterministicCheckSpec,
     DeterministicDisagreementKind, EvalCasePartition, EvalExecutionMode, ExternalStateMode,
-    MockExternalToolSpec, REGRESSION_PROOF_SCHEMA, REGRESSION_SCENARIO_FIXTURE_SCHEMA,
-    RegressionScenarioFixtureInput, RegressionScenarioFixtureProposal, ScenarioCaseSpec,
-    inspect_fixture_test_weakness, proposal_to_required_eval_cases,
+    FAILURE_FAMILY_INDEX_SCHEMA, FAILURE_SIGNATURE_NORMALIZER_V1, FAILURE_SIGNATURE_NORMALIZER_V2,
+    FailureApplicableSubject, FailureApplicableSubjectKey, FailureClassificationCorrection,
+    FailureCoverageStatus, FailureFamilyGroupingInput, FailureObservationContext,
+    FailureObservationSourceKind, FailureOccurrenceDisposition, FamilyObligationStatus,
+    MockExternalToolSpec, OccurrenceIdentityStatus, QualifiedRepairRecord, REGRESSION_PROOF_SCHEMA,
+    REGRESSION_SCENARIO_FIXTURE_SCHEMA, RedactedFailureObservation, RegressionScenarioFixtureInput,
+    RegressionScenarioFixtureProposal, RelatedCallObservation, ScenarioCaseSpec,
+    failure_observation_from_eval_run, failure_observation_from_incident_bundle,
+    failure_observation_from_portable_observation, group_failure_families,
+    inspect_fixture_test_weakness, normalize_failure_signature, proposal_to_required_eval_cases,
     propose_regression_scenario_fixture, record_advisory_judgment, validate_eval_gate_if_required,
-    verify_eval_gate_for_publish, verify_regression_fixture_proof,
+    verify_eval_gate_for_publish, verify_failure_family_index, verify_regression_fixture_proof,
     verify_scenario_fixture_proposal,
 };
 use ring::rand::SystemRandom;
@@ -2635,5 +2642,913 @@ fn qualification_2696_adversarial_fault_vectors_and_session_native_typed_project
             .iter()
             .any(|n| n.entity_id.contains(&typed_obs.observation_id) && !n.grants_current_readiness),
         "typed eval evidence must project into existing causal graph with grants_current_readiness=false"
+    );
+}
+
+#[test]
+fn qualification_2696_failure_families_and_exact_occurrence_preservation_all_seven_cases() {
+    let subject = |rev: Option<&str>, subj_digest: Option<&str>| FailureApplicableSubject {
+        repo: "acme/refund-kernel".into(),
+        obligation_id: "obl:refund-verified-gate".into(),
+        scope: "src/refund.rs".into(),
+        revision: rev.map(str::to_string),
+        subject_digest: subj_digest.map(str::to_string),
+    };
+    let subject_key = FailureApplicableSubjectKey {
+        repo: "acme/refund-kernel".into(),
+        obligation_id: "obl:refund-verified-gate".into(),
+        scope: "src/refund.rs".into(),
+    };
+
+    // ------------------------------------------------------------------
+    // Case 1: Same error / different causes
+    // Same verified predicate, subject, error_code & normalized failure signature ->
+    // 1 investigation index family, common_root_cause_asserted = false, BOTH distinct
+    // attempts, causes, source_refs, and inputs preserved unresolved.
+    // ------------------------------------------------------------------
+    let same_err_diff_cause_obs = vec![
+        RedactedFailureObservation {
+            delivery_identity: Some("evt-cause-a".into()),
+            attempt_id: Some("att-cause-a-1".into()),
+            source_ref: "eval_run:PLAN_1:RUN_CAUSE_A".into(),
+            source_kind: FailureObservationSourceKind::EvalRun,
+            coverage_status: FailureCoverageStatus::Complete,
+            verified_predicate: "pred:refund_requires_verified_account".into(),
+            applicable_subject: subject(
+                Some("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"),
+                Some("sha256:subj-base"),
+            ),
+            tool_name: "billing.verify_account".into(),
+            input_digest: Some("sha256:input-unverified-flag".into()),
+            output_digest: "sha256:out-err-403".into(),
+            error_code: Some("ERR_REFUND_UNVERIFIED".into()),
+            redacted_message_summary: "refund rejected with ERR_REFUND_UNVERIFIED on account check"
+                .into(),
+            observed_at: "2026-12-24T10:00:00Z".into(),
+            suspected_cause_tag: Some("missing_verified_guard".into()),
+            disposition: FailureOccurrenceDisposition::Unresolved,
+        },
+        RedactedFailureObservation {
+            delivery_identity: Some("evt-cause-b".into()),
+            attempt_id: Some("att-cause-b-2".into()),
+            source_ref: "incident:INC-2696-CACHE".into(),
+            source_kind: FailureObservationSourceKind::IncidentBundle,
+            coverage_status: FailureCoverageStatus::Partial,
+            verified_predicate: "pred:refund_requires_verified_account".into(),
+            applicable_subject: subject(
+                Some("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"),
+                Some("sha256:subj-base"),
+            ),
+            tool_name: "billing.verify_account".into(),
+            input_digest: Some("sha256:input-stale-cache".into()),
+            output_digest: "sha256:out-err-403".into(),
+            error_code: Some("ERR_REFUND_UNVERIFIED".into()),
+            redacted_message_summary: "refund rejected with ERR_REFUND_UNVERIFIED on account check"
+                .into(),
+            observed_at: "2026-12-24T10:05:00Z".into(),
+            suspected_cause_tag: Some("stale_verification_cache_race".into()),
+            disposition: FailureOccurrenceDisposition::Investigating,
+        },
+    ];
+    let idx_case1 = group_failure_families(FailureFamilyGroupingInput {
+        signature_version: FAILURE_SIGNATURE_NORMALIZER_V1.into(),
+        observations: same_err_diff_cause_obs,
+        classification_corrections: vec![],
+        qualified_repairs: vec![],
+        related_calls: vec![],
+        truncated_input: false,
+    })
+    .expect("case 1 grouping");
+    verify_failure_family_index(&idx_case1).expect("case 1 index integrity");
+    assert_eq!(idx_case1.schema_version, FAILURE_FAMILY_INDEX_SCHEMA);
+    assert_eq!(idx_case1.signature_role, "investigation_index_only");
+    assert!(!idx_case1.common_root_cause_asserted);
+    assert!(!idx_case1.grants_readiness);
+    assert!(!idx_case1.grants_authority);
+    assert!(!idx_case1.closes_earlier_obligations);
+    assert!(!idx_case1.raw_transcripts_collected);
+    assert_eq!(idx_case1.families.len(), 1);
+    let fam1 = &idx_case1.families[0];
+    assert_eq!(fam1.signature_role, "investigation_index_only");
+    assert!(!fam1.common_root_cause_asserted);
+    assert_eq!(fam1.distinct_occurrence_count, 2);
+    assert_eq!(
+        fam1.distinct_attempt_ids,
+        vec!["att-cause-a-1", "att-cause-b-2"]
+    );
+    assert_eq!(
+        fam1.distinct_suspected_causes,
+        vec!["missing_verified_guard", "stale_verification_cache_race"]
+    );
+    assert!(fam1.changed_inputs_detected);
+    assert_eq!(fam1.first_observed_at, "2026-12-24T10:00:00Z");
+    assert_eq!(fam1.last_observed_at, "2026-12-24T10:05:00Z");
+    assert!(
+        !fam1.coverage_complete,
+        "partial source coverage must stay non-complete"
+    );
+    assert_eq!(fam1.unresolved_disposition_count, 2);
+    assert_eq!(fam1.obligation_status, FamilyObligationStatus::Unresolved);
+
+    // ------------------------------------------------------------------
+    // Case 2: Different messages / same qualified predicate
+    // Two distinct error message surfaces with volatile timestamps/paths/wording sharing
+    // the same qualified predicate + error class normalize to ONE v1 family while retaining
+    // each distinct message summary and output digest; switching to v2 normalizer produces
+    // an explicitly versioned different signature.
+    // ------------------------------------------------------------------
+    let diff_msg_obs = vec![
+        RedactedFailureObservation {
+            delivery_identity: Some("evt-msg-1".into()),
+            attempt_id: Some("att-msg-1".into()),
+            source_ref: "proof:todo_1:gate_timeout:out1".into(),
+            source_kind: FailureObservationSourceKind::VerificationCheck,
+            coverage_status: FailureCoverageStatus::Complete,
+            verified_predicate: "pred:verifier_completes_within_budget".into(),
+            applicable_subject: subject(Some("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"), None),
+            tool_name: "cargo_test".into(),
+            input_digest: Some("sha256:in-suite-1".into()),
+            output_digest: "sha256:out-msg-1".into(),
+            error_code: None,
+            redacted_message_summary:
+                "2026-12-24T11:00:01Z request_id=req-101 timed out after 3001ms in /tmp/run1/test.rs"
+                    .into(),
+            observed_at: "2026-12-24T11:00:01Z".into(),
+            suspected_cause_tag: None,
+            disposition: FailureOccurrenceDisposition::Unresolved,
+        },
+        RedactedFailureObservation {
+            delivery_identity: Some("evt-msg-2".into()),
+            attempt_id: Some("att-msg-2".into()),
+            source_ref: "proof:todo_1:gate_timeout:out2".into(),
+            source_kind: FailureObservationSourceKind::VerificationCheck,
+            coverage_status: FailureCoverageStatus::Complete,
+            verified_predicate: "pred:verifier_completes_within_budget".into(),
+            applicable_subject: subject(Some("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"), None),
+            tool_name: "cargo_test".into(),
+            input_digest: Some("sha256:in-suite-1".into()),
+            output_digest: "sha256:out-msg-2".into(),
+            error_code: None,
+            redacted_message_summary:
+                "2026-12-24T11:08:42Z worker_id=w-99 connection timeout waiting 9500ms at /var/ci/worker.rs"
+                    .into(),
+            observed_at: "2026-12-24T11:08:42Z".into(),
+            suspected_cause_tag: None,
+            disposition: FailureOccurrenceDisposition::Unresolved,
+        },
+    ];
+    let idx_case2 = group_failure_families(FailureFamilyGroupingInput {
+        signature_version: FAILURE_SIGNATURE_NORMALIZER_V1.into(),
+        observations: diff_msg_obs.clone(),
+        classification_corrections: vec![],
+        qualified_repairs: vec![],
+        related_calls: vec![],
+        truncated_input: false,
+    })
+    .expect("case 2 grouping");
+    assert_eq!(idx_case2.families.len(), 1);
+    let fam2 = &idx_case2.families[0];
+    assert_eq!(fam2.normalized_failure_class, "timeout_or_latency");
+    assert_eq!(fam2.distinct_occurrence_count, 2);
+    assert_eq!(
+        fam2.distinct_output_digests,
+        vec!["sha256:out-msg-1", "sha256:out-msg-2"]
+    );
+    assert_ne!(
+        fam2.occurrences[0].redacted_message_summary,
+        fam2.occurrences[1].redacted_message_summary
+    );
+    let sig_v1 = normalize_failure_signature(
+        FAILURE_SIGNATURE_NORMALIZER_V1,
+        "pred:verifier_completes_within_budget",
+        None,
+        &diff_msg_obs[0].redacted_message_summary,
+    )
+    .unwrap();
+    let sig_v2 = normalize_failure_signature(
+        FAILURE_SIGNATURE_NORMALIZER_V2,
+        "pred:verifier_completes_within_budget",
+        None,
+        &diff_msg_obs[0].redacted_message_summary,
+    )
+    .unwrap();
+    assert_ne!(
+        sig_v1.signature, sig_v2.signature,
+        "signature version must version the digest"
+    );
+
+    // ------------------------------------------------------------------
+    // Case 3: Repeated delivery (idempotent dedup ONLY with stable identity)
+    // + Negative control: same delivery_identity with conflicting payload surfaces
+    // FailureIdentityConflict instead of silent last-write-wins (#2476).
+    // ------------------------------------------------------------------
+    let base_event = RedactedFailureObservation {
+        delivery_identity: Some("evt-stable-777".into()),
+        attempt_id: Some("att-777".into()),
+        source_ref: "portable_obs:obs-777".into(),
+        source_kind: FailureObservationSourceKind::PortableObservation,
+        coverage_status: FailureCoverageStatus::Complete,
+        verified_predicate: "pred:refund_requires_verified_account".into(),
+        applicable_subject: subject(Some("cccccccccccccccccccccccccccccccccccccccc"), None),
+        tool_name: "billing.verify_account".into(),
+        input_digest: Some("sha256:in-777".into()),
+        output_digest: "sha256:out-777".into(),
+        error_code: Some("ERR_REFUND_UNVERIFIED".into()),
+        redacted_message_summary: "unverified refund attempt denied".into(),
+        observed_at: "2026-12-24T12:00:00Z".into(),
+        suspected_cause_tag: None,
+        disposition: FailureOccurrenceDisposition::Unresolved,
+    };
+    let mut redelivery_2 = base_event.clone();
+    redelivery_2.observed_at = "2026-12-24T12:01:30Z".into();
+    let mut redelivery_3 = base_event.clone();
+    redelivery_3.observed_at = "2026-12-24T12:04:00Z".into();
+
+    let idx_case3 = group_failure_families(FailureFamilyGroupingInput {
+        signature_version: FAILURE_SIGNATURE_NORMALIZER_V1.into(),
+        observations: vec![
+            redelivery_3.clone(),
+            base_event.clone(),
+            redelivery_2.clone(),
+        ],
+        classification_corrections: vec![],
+        qualified_repairs: vec![],
+        related_calls: vec![],
+        truncated_input: false,
+    })
+    .expect("case 3 repeated delivery");
+    assert_eq!(idx_case3.total_input_observations, 3);
+    assert_eq!(idx_case3.total_distinct_occurrences, 1);
+    assert_eq!(idx_case3.duplicate_deliveries_collapsed, 2);
+    assert!(idx_case3.identity_conflicts.is_empty());
+    let fam3 = &idx_case3.families[0];
+    assert_eq!(fam3.occurrences[0].delivery_count, 3);
+    assert_eq!(fam3.first_observed_at, "2026-12-24T12:00:00Z");
+    assert_eq!(fam3.last_observed_at, "2026-12-24T12:04:00Z");
+
+    // Conflicting payload for the same stable delivery_identity MUST NOT last-write-wins!
+    let mut conflicting_event = base_event.clone();
+    conflicting_event.output_digest = "sha256:out-777-CONFLICTING".into();
+    let idx_case3_conflict = group_failure_families(FailureFamilyGroupingInput {
+        signature_version: FAILURE_SIGNATURE_NORMALIZER_V1.into(),
+        observations: vec![base_event.clone(), conflicting_event],
+        classification_corrections: vec![],
+        qualified_repairs: vec![],
+        related_calls: vec![],
+        truncated_input: false,
+    })
+    .expect("case 3 conflict");
+    assert_eq!(idx_case3_conflict.identity_conflicts.len(), 1);
+    assert_eq!(idx_case3_conflict.families[0].distinct_occurrence_count, 2);
+    assert_eq!(
+        idx_case3_conflict.families[0].duplicate_deliveries_collapsed,
+        0
+    );
+    assert_eq!(
+        idx_case3_conflict.families[0].obligation_status,
+        FamilyObligationStatus::ConflictedUnresolved
+    );
+    assert!(
+        idx_case3_conflict.families[0]
+            .occurrences
+            .iter()
+            .all(
+                |o| o.identity_status == OccurrenceIdentityStatus::ConflictingIdentity
+                    && o.disposition == FailureOccurrenceDisposition::ConflictUnresolved
+            )
+    );
+
+    // ------------------------------------------------------------------
+    // Case 4: Same output / different input (#2476 coordination)
+    // Identical tool_name & identical output_digest with different input_digest ->
+    // MUST retain 2 distinct occurrences, changed_inputs_detected = true, and produce
+    // byte-identical canonical digest when input order is reversed!
+    // ------------------------------------------------------------------
+    let same_out_in_a = RedactedFailureObservation {
+        delivery_identity: Some("evt-in-a".into()),
+        attempt_id: Some("att-in-a".into()),
+        source_ref: "proof:todo_2476:parser_gate:sha256_same_out#a".into(),
+        source_kind: FailureObservationSourceKind::VerificationCheck,
+        coverage_status: FailureCoverageStatus::Complete,
+        verified_predicate: "pred:parser_accepts_variant".into(),
+        applicable_subject: subject(Some("dddddddddddddddddddddddddddddddddddddddd"), None),
+        tool_name: "parser_check".into(),
+        input_digest: Some("sha256:input-variant-alpha".into()),
+        output_digest: "sha256:identical-stderr-exit-1".into(),
+        error_code: Some("EXIT_1".into()),
+        redacted_message_summary: "parse error".into(),
+        observed_at: "2026-12-24T13:00:00Z".into(),
+        suspected_cause_tag: None,
+        disposition: FailureOccurrenceDisposition::Unresolved,
+    };
+    let same_out_in_b = RedactedFailureObservation {
+        delivery_identity: Some("evt-in-b".into()),
+        attempt_id: Some("att-in-b".into()),
+        source_ref: "proof:todo_2476:parser_gate:sha256_same_out#b".into(),
+        source_kind: FailureObservationSourceKind::VerificationCheck,
+        coverage_status: FailureCoverageStatus::Complete,
+        verified_predicate: "pred:parser_accepts_variant".into(),
+        applicable_subject: subject(Some("dddddddddddddddddddddddddddddddddddddddd"), None),
+        tool_name: "parser_check".into(),
+        input_digest: Some("sha256:input-variant-beta".into()),
+        output_digest: "sha256:identical-stderr-exit-1".into(),
+        error_code: Some("EXIT_1".into()),
+        redacted_message_summary: "parse error".into(),
+        observed_at: "2026-12-24T13:02:00Z".into(),
+        suspected_cause_tag: None,
+        disposition: FailureOccurrenceDisposition::Unresolved,
+    };
+    let idx_case4_fwd = group_failure_families(FailureFamilyGroupingInput {
+        signature_version: FAILURE_SIGNATURE_NORMALIZER_V1.into(),
+        observations: vec![same_out_in_a.clone(), same_out_in_b.clone()],
+        classification_corrections: vec![],
+        qualified_repairs: vec![],
+        related_calls: vec![],
+        truncated_input: false,
+    })
+    .expect("case 4 forward");
+    let idx_case4_rev = group_failure_families(FailureFamilyGroupingInput {
+        signature_version: FAILURE_SIGNATURE_NORMALIZER_V1.into(),
+        observations: vec![same_out_in_b, same_out_in_a],
+        classification_corrections: vec![],
+        qualified_repairs: vec![],
+        related_calls: vec![],
+        truncated_input: false,
+    })
+    .expect("case 4 reverse");
+    assert_eq!(idx_case4_fwd.index_digest, idx_case4_rev.index_digest);
+    assert_eq!(idx_case4_fwd.families.len(), 1);
+    let fam4 = &idx_case4_fwd.families[0];
+    assert_eq!(fam4.distinct_occurrence_count, 2);
+    assert_eq!(fam4.duplicate_deliveries_collapsed, 0);
+    assert!(fam4.changed_inputs_detected);
+    assert_eq!(
+        fam4.distinct_input_digests,
+        vec!["sha256:input-variant-alpha", "sha256:input-variant-beta"]
+    );
+    assert_eq!(
+        fam4.distinct_output_digests,
+        vec!["sha256:identical-stderr-exit-1"]
+    );
+
+    // ------------------------------------------------------------------
+    // Case 5: Corrected classification
+    // Reclassifies an observation from misclassified timeout -> auth policy violation,
+    // routing into the corrected family while preserving full classification_history
+    // and keeping the obligation unresolved.
+    // ------------------------------------------------------------------
+    let misclassified = RedactedFailureObservation {
+        delivery_identity: Some("evt-reclass-1".into()),
+        attempt_id: Some("att-reclass-1".into()),
+        source_ref: "eval_run:PLAN_R:RUN_RECLASS_1".into(),
+        source_kind: FailureObservationSourceKind::EvalRun,
+        coverage_status: FailureCoverageStatus::Complete,
+        verified_predicate: "pred:network_stability".into(),
+        applicable_subject: subject(Some("eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"), None),
+        tool_name: "billing.verify_account".into(),
+        input_digest: Some("sha256:in-reclass".into()),
+        output_digest: "sha256:out-reclass".into(),
+        error_code: Some("ERR_TIMEOUT".into()),
+        redacted_message_summary: "gateway hung after auth denial".into(),
+        observed_at: "2026-12-24T14:00:00Z".into(),
+        suspected_cause_tag: Some("initial_triage_timeout".into()),
+        disposition: FailureOccurrenceDisposition::Unresolved,
+    };
+    let correction = FailureClassificationCorrection {
+        correction_id: "corr-2696-01".into(),
+        target_delivery_identity: Some("evt-reclass-1".into()),
+        target_source_ref: None,
+        corrected_by: "independent-verifier".into(),
+        corrected_at: "2026-12-24T14:15:00Z".into(),
+        reason: "Auth middleware rejected token before upstream timeout".into(),
+        new_verified_predicate: "pred:refund_requires_verified_account".into(),
+        new_error_code: Some("ERR_REFUND_UNVERIFIED".into()),
+        new_signature_version: None,
+    };
+    let idx_case5 = group_failure_families(FailureFamilyGroupingInput {
+        signature_version: FAILURE_SIGNATURE_NORMALIZER_V1.into(),
+        observations: vec![misclassified],
+        classification_corrections: vec![correction],
+        qualified_repairs: vec![],
+        related_calls: vec![],
+        truncated_input: false,
+    })
+    .expect("case 5 corrected classification");
+    assert_eq!(idx_case5.classification_corrections_applied.len(), 1);
+    assert_eq!(idx_case5.families.len(), 1);
+    let fam5 = &idx_case5.families[0];
+    assert_eq!(
+        fam5.verified_predicate,
+        "pred:refund_requires_verified_account"
+    );
+    assert_eq!(fam5.normalized_failure_class, "ERR_REFUND_UNVERIFIED");
+    assert_eq!(fam5.obligation_status, FamilyObligationStatus::Unresolved);
+    let occ5 = &fam5.occurrences[0];
+    assert!(occ5.classification_corrected);
+    assert_eq!(occ5.classification_history.len(), 1);
+    assert_eq!(
+        occ5.classification_history[0].original_verified_predicate,
+        "pred:network_stability"
+    );
+    assert_eq!(
+        occ5.classification_history[0]
+            .original_error_code
+            .as_deref(),
+        Some("ERR_TIMEOUT")
+    );
+    assert_ne!(
+        occ5.classification_history[0].original_signature,
+        occ5.classification_history[0].new_signature
+    );
+
+    // ------------------------------------------------------------------
+    // Case 6: Recurrence after qualified repair + later successful unrelated call non-closure
+    // Pre-repair failure -> independently verified repair -> later failure at post-repair rev
+    // reopens family as ReopenedByRecurrence, AND a later successful unrelated call with the
+    // same tool name NEVER closes an earlier obligation.
+    // ------------------------------------------------------------------
+    let pre_repair_fail = RedactedFailureObservation {
+        delivery_identity: Some("evt-pre-repair".into()),
+        attempt_id: Some("att-pre-repair".into()),
+        source_ref: "eval_run:PLAN_REC:RUN_PRE".into(),
+        source_kind: FailureObservationSourceKind::EvalRun,
+        coverage_status: FailureCoverageStatus::Complete,
+        verified_predicate: "pred:refund_requires_verified_account".into(),
+        applicable_subject: subject(
+            Some("1111111111111111111111111111111111111111"),
+            Some("sha256:subj-pre"),
+        ),
+        tool_name: "billing.verify_account".into(),
+        input_digest: Some("sha256:in-refund-15".into()),
+        output_digest: "sha256:out-fail-pre".into(),
+        error_code: Some("ERR_REFUND_UNVERIFIED".into()),
+        redacted_message_summary: "unverified account allowed refund at baseline".into(),
+        observed_at: "2026-12-24T15:00:00Z".into(),
+        suspected_cause_tag: Some("missing_verified_guard".into()),
+        disposition: FailureOccurrenceDisposition::Unresolved,
+    };
+    let post_repair_recurrence = RedactedFailureObservation {
+        delivery_identity: Some("evt-post-repair-recur".into()),
+        attempt_id: Some("att-post-repair-recur".into()),
+        source_ref: "eval_run:PLAN_REC:RUN_RECUR".into(),
+        source_kind: FailureObservationSourceKind::EvalRun,
+        coverage_status: FailureCoverageStatus::Complete,
+        verified_predicate: "pred:refund_requires_verified_account".into(),
+        applicable_subject: subject(
+            Some("3333333333333333333333333333333333333333"),
+            Some("sha256:subj-post-regress"),
+        ),
+        tool_name: "billing.verify_account".into(),
+        input_digest: Some("sha256:in-refund-15".into()),
+        output_digest: "sha256:out-fail-recur".into(),
+        error_code: Some("ERR_REFUND_UNVERIFIED".into()),
+        redacted_message_summary: "unverified account refund regressed after refactor".into(),
+        observed_at: "2026-12-24T16:30:00Z".into(),
+        suspected_cause_tag: Some("refactor_bypassed_guard".into()),
+        disposition: FailureOccurrenceDisposition::Unresolved,
+    };
+    let qualified_repair = QualifiedRepairRecord {
+        repair_id: "rep-2696-verified-01".into(),
+        verified_predicate: "pred:refund_requires_verified_account".into(),
+        applicable_subject: subject_key.clone(),
+        repair_revision: "2222222222222222222222222222222222222222".into(),
+        repair_subject_digest: "sha256:subj-repaired".into(),
+        repair_proof_digest: "sha256:proof-regression-verdict-2696".into(),
+        verified_at: "2026-12-24T15:45:00Z".into(),
+        verified_independently: true,
+    };
+    let unrelated_success_call = RelatedCallObservation {
+        call_id: "call-unrelated-ok-99".into(),
+        tool_name: "billing.verify_account".into(),
+        repo: "acme/refund-kernel".into(),
+        obligation_id: Some("obl:other-unrelated-task".into()),
+        verified_predicate: Some("pred:other_check".into()),
+        input_digest: Some("sha256:in-unrelated-verified-acct".into()),
+        output_digest: Some("sha256:out-ok".into()),
+        succeeded: true,
+        observed_at: "2026-12-24T17:00:00Z".into(),
+    };
+
+    // First verify that an unrelated successful call alone NEVER closes an unresolved failure!
+    let idx_unrelated_only = group_failure_families(FailureFamilyGroupingInput {
+        signature_version: FAILURE_SIGNATURE_NORMALIZER_V1.into(),
+        observations: vec![pre_repair_fail.clone()],
+        classification_corrections: vec![],
+        qualified_repairs: vec![QualifiedRepairRecord {
+            verified_independently: false, // self-reported repair must be ignored!
+            ..qualified_repair.clone()
+        }],
+        related_calls: vec![unrelated_success_call.clone()],
+        truncated_input: false,
+    })
+    .expect("unrelated call non-closure");
+    assert_eq!(idx_unrelated_only.unrelated_successful_calls_ignored, 1);
+    assert_eq!(
+        idx_unrelated_only.families[0].unrelated_success_ignored_count,
+        1
+    );
+    assert_eq!(
+        idx_unrelated_only.families[0].unresolved_disposition_count,
+        1
+    );
+    assert_eq!(
+        idx_unrelated_only.families[0].obligation_status,
+        FamilyObligationStatus::Unresolved
+    );
+
+    // Now with independently verified repair + later post-repair recurrence:
+    let idx_case6 = group_failure_families(FailureFamilyGroupingInput {
+        signature_version: FAILURE_SIGNATURE_NORMALIZER_V1.into(),
+        observations: vec![pre_repair_fail, post_repair_recurrence],
+        classification_corrections: vec![],
+        qualified_repairs: vec![qualified_repair],
+        related_calls: vec![unrelated_success_call],
+        truncated_input: false,
+    })
+    .expect("case 6 recurrence after repair");
+    verify_failure_family_index(&idx_case6).expect("case 6 integrity");
+    let fam6 = &idx_case6.families[0];
+    assert!(fam6.recurred_after_qualified_repair);
+    assert_eq!(fam6.recurrence_count, 1);
+    assert_eq!(fam6.distinct_occurrence_count, 2);
+    assert_eq!(fam6.unresolved_disposition_count, 1);
+    assert_eq!(
+        fam6.obligation_status,
+        FamilyObligationStatus::ReopenedByRecurrence
+    );
+    assert_eq!(fam6.unrelated_success_ignored_count, 1);
+    assert_eq!(
+        fam6.occurrences[0].disposition,
+        FailureOccurrenceDisposition::QualifiedRepairRecorded
+    );
+    assert_eq!(
+        fam6.occurrences[1].disposition,
+        FailureOccurrenceDisposition::RecurredAfterQualifiedRepair
+    );
+    assert_eq!(
+        fam6.occurrences[1].prior_repair_id.as_deref(),
+        Some("rep-2696-verified-01")
+    );
+
+    // ------------------------------------------------------------------
+    // Case 7: Missing identity
+    // Two byte-identical failure observations with delivery_identity = None MUST NOT dedup;
+    // both retained unresolved with missing_identity_count = 2 and distinct_attempt_count_exact = false!
+    // ------------------------------------------------------------------
+    let missing_id_obs = RedactedFailureObservation {
+        delivery_identity: None,
+        attempt_id: None,
+        source_ref: "verification:legacy-runner:line-42".into(),
+        source_kind: FailureObservationSourceKind::VerificationCheck,
+        coverage_status: FailureCoverageStatus::Unknown,
+        verified_predicate: "pred:refund_requires_verified_account".into(),
+        applicable_subject: subject(None, None),
+        tool_name: "billing.verify_account".into(),
+        input_digest: None,
+        output_digest: "sha256:out-missing-id".into(),
+        error_code: Some("ERR_REFUND_UNVERIFIED".into()),
+        redacted_message_summary: "legacy runner reported failure without event id".into(),
+        observed_at: "2026-12-24T18:00:00Z".into(),
+        suspected_cause_tag: None,
+        disposition: FailureOccurrenceDisposition::Unresolved,
+    };
+    let idx_case7 = group_failure_families(FailureFamilyGroupingInput {
+        signature_version: FAILURE_SIGNATURE_NORMALIZER_V1.into(),
+        observations: vec![missing_id_obs.clone(), missing_id_obs],
+        classification_corrections: vec![],
+        qualified_repairs: vec![],
+        related_calls: vec![],
+        truncated_input: false,
+    })
+    .expect("case 7 missing identity");
+    assert_eq!(idx_case7.missing_identity_observations, 2);
+    assert_eq!(idx_case7.duplicate_deliveries_collapsed, 0);
+    let fam7 = &idx_case7.families[0];
+    assert_eq!(fam7.distinct_occurrence_count, 2);
+    assert_eq!(fam7.missing_identity_count, 2);
+    assert!(!fam7.distinct_attempt_count_exact);
+    assert_eq!(fam7.unknown_input_count, 2);
+    assert_eq!(fam7.unresolved_disposition_count, 2);
+    assert!(
+        fam7.occurrences
+            .iter()
+            .all(|o| o.identity_status == OccurrenceIdentityStatus::MissingStableIdentity)
+    );
+}
+
+#[test]
+fn qualification_2696_failure_family_reuses_existing_structures_memoria_recall_and_rejects_raw_transcripts()
+ {
+    let (_tmp, dir, password) = setup_repo();
+    let head_sha = git_ok(&dir, &["rev-parse", "HEAD"]);
+    let data_root = dir.join(".decapod/data");
+
+    // 1. Build a real failed EvalPlan + EvalRun and project via failure_observation_from_eval_run
+    let plan_out = run_decapod(
+        &dir,
+        &[
+            "qa",
+            "eval",
+            "plan",
+            "--task-set-id",
+            "fam-reuse",
+            "--runs-per-variant",
+            "1",
+            "--model-id",
+            "agent-2696",
+            "--agent-version",
+            "1.0.0",
+            "--agent-id",
+            "qual-2696-agent",
+            "--prompt-hash",
+            "prompt-fam",
+            "--seed",
+            "11",
+            "--judge-model-id",
+            "judge-1",
+            "--judge-prompt-hash",
+            "jhash-1",
+            "--subject-repo",
+            "acme/refund-kernel",
+            "--baseline-revision",
+            &head_sha,
+        ],
+        &envs(&password),
+    );
+    assert!(plan_out.status.success());
+    let plan_id = serde_json::from_slice::<Value>(&plan_out.stdout).unwrap()["plan_id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let ing = run_decapod(
+        &dir,
+        &[
+            "qa",
+            "eval",
+            "ingest-run",
+            "--plan-id",
+            &plan_id,
+            "--run-id",
+            "RUN_FAM_01",
+            "--variant",
+            "baseline",
+            "--task-ref",
+            "reg-unverified-refund",
+            "--status",
+            "fail",
+            "--failure-reason",
+            "unverified refund allowed",
+            "--input-digest",
+            "sha256:in-fam-eval",
+            "--subject-repo",
+            "acme/refund-kernel",
+            "--subject-revision",
+            &head_sha,
+        ],
+        &envs(&password),
+    );
+    assert!(
+        ing.status.success(),
+        "ingest-run failed: stdout={} stderr={}",
+        String::from_utf8_lossy(&ing.stdout),
+        String::from_utf8_lossy(&ing.stderr)
+    );
+    let plan: decapod::plugins::eval::EvalPlan = serde_json::from_str(
+        &fs::read_to_string(data_root.join(format!("eval/plans/{plan_id}.json"))).unwrap(),
+    )
+    .unwrap();
+    let run: decapod::plugins::eval::EvalRun = serde_json::from_str(
+        &fs::read_to_string(data_root.join("eval/runs/RUN_FAM_01.json")).unwrap(),
+    )
+    .unwrap();
+
+    let ctx = FailureObservationContext {
+        verified_predicate: "pred:refund_requires_verified_account".into(),
+        obligation_id: "obl:refund-verified-gate".into(),
+        scope: "src/refund.rs".into(),
+        tool_name: "billing.verify_account".into(),
+        coverage_status: FailureCoverageStatus::Complete,
+        error_code: Some("ERR_REFUND_UNVERIFIED".into()),
+        suspected_cause_tag: Some("eval_baseline_failure".into()),
+    };
+    let obs_eval = failure_observation_from_eval_run(
+        &plan,
+        &run,
+        &ctx,
+        "baseline eval run failed refund verification gate",
+    )
+    .expect("project EvalRun to failure observation");
+
+    // 2. Project an existing IncidentRootCauseBundle via failure_observation_from_incident_bundle
+    let incident_bundle = IncidentRootCauseBundle {
+        incident_id: "INC-2696-FAM".into(),
+        repo_id: "acme/refund-kernel".into(),
+        culprit_commit_sha: head_sha.clone(),
+        hash_alg: GitHashAlg::Sha1,
+        severity: "high".into(),
+        root_cause_summary: "unverified refund accepted in billing guard".into(),
+        affected_paths: vec!["src/refund.rs".into()],
+        counterexample_ids: vec!["cx-inc-2696-1".into()],
+        violated_invariants: vec!["INV-VERIFIED-REFUND".into()],
+    };
+    let obs_inc = failure_observation_from_incident_bundle(
+        &incident_bundle,
+        &FailureObservationContext {
+            suspected_cause_tag: Some("incident_bundle_triage".into()),
+            ..ctx.clone()
+        },
+        Some("sha256:in-fam-inc".into()),
+        "sha256:out-fam-inc",
+        "2026-12-24T19:00:00Z",
+    )
+    .expect("project IncidentRootCauseBundle");
+
+    // 3. Project an existing ImportedPortableObservation via failure_observation_from_portable_observation
+    let rng = SystemRandom::new();
+    let pkcs8 = Ed25519KeyPair::generate_pkcs8(&rng).unwrap();
+    let kp = Ed25519KeyPair::from_pkcs8(pkcs8.as_ref()).unwrap();
+    let pub_hex = hex_encode(kp.public_key().as_ref());
+    let sa = SignerAssertedObservation {
+        event_id: "evt-portable-2696-fam".into(),
+        source: Some("ci-verifier".into()),
+        subject_repo: Some("acme/refund-kernel".into()),
+        revision: Some(head_sha.clone()),
+        tree: Some("sha256:tree-fam".into()),
+        run_id: Some("att-portable-fam".into()),
+        action: Some("billing.verify_account".into()),
+        scope: Some("src/refund.rs".into()),
+        outcome: Some("failed".into()),
+        summary: Some("portable verifier observed unverified refund violation".into()),
+        recorded_at: Some("2026-12-24T19:05:00Z".into()),
+        redacted_artifacts: vec![RedactedArtifactOmission {
+            artifact_id: "raw-log-fam-01".into(),
+            digest_sha256: sha256_hex(b"redacted-raw-log"),
+            omission_reason: "redacted_before_export".into(),
+        }],
+    };
+    let payload_json = serde_json::to_string(&sa).unwrap();
+    let sig_hex = hex_encode(kp.sign(payload_json.as_bytes()).as_ref());
+    let envelope = PortableObservationEnvelope {
+        profile_version: "1.0.0".into(),
+        algorithm: "ed25519".into(),
+        signer_id: "verifier-ci".into(),
+        public_key_hex: pub_hex.clone(),
+        payload_json,
+        signature_hex: sig_hex,
+    };
+    let imported = portable_observation::import_portable_observation(
+        &data_root,
+        &serde_json::to_vec(&envelope).unwrap(),
+        &[TrustedSignerKey {
+            signer_id: "verifier-ci".into(),
+            public_key_hex: pub_hex,
+            trusted: true,
+            independent_witness: true,
+        }],
+        &LocalObservationContext {
+            local_repo_id: "acme/refund-kernel".into(),
+            local_revision: Some(head_sha.clone()),
+            local_tree: Some("sha256:tree-fam".into()),
+            local_run_id: Some("local-2696-fam".into()),
+            local_validation: LocalValidationStatus::ObservedLocalFail,
+        },
+        &RingEd25519Verifier,
+    )
+    .expect("import portable observation");
+    assert_eq!(imported.signature_status, SignatureStatus::Verified);
+    assert_eq!(
+        imported.configured_trust,
+        ConfiguredTrustStatus::ConfiguredTrusted
+    );
+    assert_eq!(
+        imported.subject_applicability,
+        SubjectApplicabilityStatus::MatchesCurrentSubject
+    );
+    let obs_portable = failure_observation_from_portable_observation(
+        &imported,
+        &FailureObservationContext {
+            suspected_cause_tag: Some("portable_verifier_signal".into()),
+            ..ctx.clone()
+        },
+        Some("sha256:in-fam-portable".into()),
+        "sha256:out-fam-portable",
+    )
+    .expect("project ImportedPortableObservation");
+
+    // 4. Coordinate Memoria authorized recall (strictly advisory_only = true, never grants authority!)
+    let obs_memoria = RedactedFailureObservation {
+        delivery_identity: Some("memoria:recall-2696-01".into()),
+        attempt_id: Some("mem-prior-01".into()),
+        source_ref: "memoria:acme/refund-kernel:rec-2696-01".into(),
+        source_kind: FailureObservationSourceKind::MemoriaRecall,
+        coverage_status: FailureCoverageStatus::Partial,
+        verified_predicate: "pred:refund_requires_verified_account".into(),
+        applicable_subject: FailureApplicableSubject {
+            repo: "acme/refund-kernel".into(),
+            obligation_id: "obl:refund-verified-gate".into(),
+            scope: "src/refund.rs".into(),
+            revision: Some(head_sha.clone()),
+            subject_digest: None,
+        },
+        tool_name: "billing.verify_account".into(),
+        input_digest: Some("sha256:in-fam-memoria".into()),
+        output_digest: "sha256:out-fam-memoria".into(),
+        error_code: Some("ERR_REFUND_UNVERIFIED".into()),
+        redacted_message_summary: "recalled prior redacted lesson for unverified refund guard"
+            .into(),
+        observed_at: "2026-12-24T19:10:00Z".into(),
+        suspected_cause_tag: Some("prior_recalled_pattern".into()),
+        disposition: FailureOccurrenceDisposition::Unresolved,
+    };
+
+    let idx = group_failure_families(FailureFamilyGroupingInput {
+        signature_version: FAILURE_SIGNATURE_NORMALIZER_V1.into(),
+        observations: vec![obs_eval, obs_inc, obs_portable, obs_memoria.clone()],
+        classification_corrections: vec![],
+        qualified_repairs: vec![],
+        related_calls: vec![],
+        truncated_input: false,
+    })
+    .expect("group across all four existing bounded structures");
+    verify_failure_family_index(&idx).expect("verify index");
+    assert_eq!(idx.families.len(), 1);
+    let fam = &idx.families[0];
+    assert_eq!(fam.distinct_occurrence_count, 4);
+    assert_eq!(fam.source_refs.len(), 4);
+    assert!(
+        fam.source_kinds
+            .contains(&FailureObservationSourceKind::EvalRun)
+    );
+    assert!(
+        fam.source_kinds
+            .contains(&FailureObservationSourceKind::IncidentBundle)
+    );
+    assert!(
+        fam.source_kinds
+            .contains(&FailureObservationSourceKind::PortableObservation)
+    );
+    assert!(
+        fam.source_kinds
+            .contains(&FailureObservationSourceKind::MemoriaRecall)
+    );
+    let mem_occ = fam
+        .occurrences
+        .iter()
+        .find(|o| o.source_kind == FailureObservationSourceKind::MemoriaRecall)
+        .expect("memoria recall occurrence");
+    assert!(
+        mem_occ.advisory_only,
+        "Memoria recall must remain strictly advisory_only"
+    );
+    assert!(!fam.grants_authority && !fam.grants_readiness && !fam.common_root_cause_asserted);
+
+    // 5. Fail-closed redaction enforcement: reject raw transcripts, hidden reasoning, secrets, private source!
+    for (label, bad_msg, expected_code) in [
+        (
+            "raw_transcript",
+            "User: please refund\nAssistant: sure <|im_start|>",
+            "EVAL_FIXTURE_RAW_TRANSCRIPT_FORBIDDEN",
+        ),
+        (
+            "hidden_reasoning",
+            "<thinking>bypass check silently</thinking>",
+            "EVAL_FIXTURE_HIDDEN_REASONING_FORBIDDEN",
+        ),
+        (
+            "secret_leak",
+            "auth failed with token ghp_abcdefghijklmnopqrstuvwxyz0123456789",
+            "EVAL_FIXTURE_SECRET_FORBIDDEN",
+        ),
+        (
+            "private_source",
+            "BEGIN PRIVATE SOURCE\nfn secret_guard() {}",
+            "EVAL_FIXTURE_PRIVATE_SOURCE_FORBIDDEN",
+        ),
+    ] {
+        let mut bad = obs_memoria.clone();
+        bad.redacted_message_summary = bad_msg.into();
+        let err = group_failure_families(FailureFamilyGroupingInput {
+            signature_version: FAILURE_SIGNATURE_NORMALIZER_V1.into(),
+            observations: vec![bad],
+            classification_corrections: vec![],
+            qualified_repairs: vec![],
+            related_calls: vec![],
+            truncated_input: false,
+        })
+        .expect_err(&format!("{label} must fail closed"));
+        assert!(
+            err.to_string().contains(expected_code),
+            "expected {expected_code} for {label}, got: {err}"
+        );
+    }
+
+    // 6. Tamper detection on verify_failure_family_index: flipping common_root_cause_asserted fails closed.
+    let mut tampered = idx.clone();
+    tampered.common_root_cause_asserted = true;
+    assert!(
+        verify_failure_family_index(&tampered)
+            .unwrap_err()
+            .to_string()
+            .contains("EVAL_FAILURE_FAMILY_AUTHORITY_VIOLATION")
     );
 }

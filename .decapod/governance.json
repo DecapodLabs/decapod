@@ -1271,6 +1271,15 @@
     "target_base": "origin/master"
   },
   "claims": {
+    "claim:failure-family-occurrence-preservation-2696": {
+      "statement": "Failure-family grouping in src/decapod/plugins/eval.rs deterministically groups comparable redacted observations by verified predicate, applicable subject, and versioned normalized signature strictly as a non-authoritative investigation index while preserving distinct attempts, inputs, first/last observations, source/coverage, classification corrections, identity conflicts, missing-identity uncertainty, and recurrence after qualified repair, without collecting raw transcripts or allowing unrelated successes to close obligations.",
+      "falsifier": "Any raw transcript/secret/private source passes grouping, a signature asserts common root cause or grants authority, missing identity deduplicates, conflicting delivery_identity uses last-write-wins, same output with different input collapses or depends on input order, a classification correction erases original provenance, a later successful unrelated call closes an earlier obligation, or recurrence after qualified repair fails to reopen the family.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/regression_fixture_qualification_2696.rs::qualification_2696_failure_families_and_exact_occurrence_preservation_all_seven_cases",
+        "tests/regression_fixture_qualification_2696.rs::qualification_2696_failure_family_reuses_existing_structures_memoria_recall_and_rejects_raw_transcripts"
+      ]
+    },
     "claim:regression-fixture-qualification-2696": {
       "statement": "Authorized redacted observations/traces compile strictly into proposal-only bounded regression scenario fixtures (proposal_only=true, auto_applied=false, zero raw transcripts/hidden reasoning/secrets/private source, exact policy/compiler/test hashes); evaluation distinguishes deterministic offline replay from nondeterministic live reruns and unknown external state; case partitioning (regression, adversarial, frozen holdout) ensures required-case failures dominate unchanged mean scores; versioned advisory model graders record disagreement, unknown, and judge/model/prompt sensitivity without minting independent proof or overriding deterministic failures; and regression proof requires failing baseline plus passing candidate bound to exact (repo, revision, subject_digest) with fail-closed invalidation on changed input/test/policy/compiler.",
       "falsifier": "Any raw transcript, hidden reasoning, secret, or private source material is admitted into a scenario proposal; a proposal auto-applies or grants readiness; a live rerun or unknown external state claims deterministic offline replay; a frozen holdout weakens or fails silently while mean score stays unchanged; an advisory model grader overrides a failed deterministic check or mints independent proof; a baseline that passes the regression check is accepted as proof; or a changed input, test, policy, compiler, repo, revision, or subject digest preserves an old passing verdict.",
@@ -1409,6 +1418,15 @@
         "tests/eval_kernel.rs",
         "tests/regression_fixture_qualification_2696.rs"
       ]
+    },
+    {
+      "id": "cp-2696-failure-families",
+      "summary": "Implement deterministic failure families and exact occurrence preservation (#2696) with all 7 named qualification cases and material living spec updates",
+      "input_digest": "sha256:6e8648765451e4e9a6a7b15750dcf9b4cce941a0fe7343a4e6c3de64844e4207",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     }
   ],
   "intents": {
@@ -1498,7 +1516,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:33644b56d823dd51b83417e905301aca0c85724aaa10472d7a6c84721ab0e5f1",
+      "artifact_hash": "sha256:5d2a57b0bf8407afb61d53aba1b50768f601052919a6c658a36c6e6fcb89c0ab",
       "checks": [
         {
           "name": "clippy_modified_files",
@@ -1506,6 +1524,14 @@
         },
         {
           "name": "eval_kernel",
+          "status": "passed"
+        },
+        {
+          "name": "eval_kernel_non_regression",
+          "status": "passed"
+        },
+        {
+          "name": "failure_family_7_cases_2696",
           "status": "passed"
         },
         {
@@ -1538,6 +1564,10 @@
         },
         {
           "name": "rustfmt",
+          "status": "passed"
+        },
+        {
+          "name": "rustfmt_2696",
           "status": "passed"
         },
         {
@@ -1627,10 +1657,17 @@
             "intent_id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
             "kind": "trajectory_step_recorded",
             "sequence": 11
+          },
+          {
+            "detail": "trajectory:branch_01MAJE5WZ645V70QZY8DKGQ70Q",
+            "event_id": "event:12",
+            "intent_id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
+            "kind": "trajectory_step_recorded",
+            "sequence": 12
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 11,
+        "next_sequence": 12,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAJE5WZ645V70QZY8DKGQ70Q": {
@@ -1799,6 +1836,33 @@
                 ],
                 "sequence": 11,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:12",
+                "observations": [
+                  "src/decapod/plugins/eval.rs",
+                  "tests/regression_fixture_qualification_2696.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/.manifest.json",
+                  "Merged origin/master 024c69f84 (v0.201.2 + PR #2713); implemented deterministic failure-family grouping and exact occurrence preservation (decapod.eval-failure-family-index.v1) in src/decapod/plugins/eval.rs with 2 new offline qualification tests covering all 7 named #2696 cases, Memoria recall, and existing structure reuse (regression_fixture_qualification_2696 8/8 passed, eval_kernel 11/11 passed, rustfmt clean)."
+                ],
+                "proof_refs": [
+                  "failure_family_7_cases_2696",
+                  "eval_kernel_non_regression",
+                  "rustfmt_2696"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 12,
+                "validation_findings": []
               }
             ]
           }
@@ -1815,6 +1879,7 @@
       "destination": "pull request",
       "evidence": [
         "Local offline qualification passed: eval_kernel 11/11 passed, regression_fixture_qualification_2696 6/6 passed on exact formatted bytes, rustfmt clean, zero clippy warnings in src/decapod/plugins/eval.rs and tests/regression_fixture_qualification_2696.rs, specs refreshed (repo_signal_fingerprint a8d9d0f2f0e61f9f4f96e666e07b6ce08b857a33dcb4395a29f8d31621aca030). Full exact-candidate decapod validate remains authoritative for publication readiness.",
+        "Merged origin/master 024c69f84 (v0.201.2 + PR #2713); implemented deterministic failure-family grouping and exact occurrence preservation (decapod.eval-failure-family-index.v1) in src/decapod/plugins/eval.rs with 2 new offline qualification tests covering all 7 named #2696 cases, Memoria recall, and existing structure reuse (regression_fixture_qualification_2696 8/8 passed, eval_kernel 11/11 passed, rustfmt clean).",
         "Merged origin/master 4e3459f3c (PR #2699) cleanly with zero source conflicts; preserved all authored living spec sections from both branches and refreshed .decapod/managed/.manifest.json (repo_signal_fingerprint 806e0a0ca5de6bf00a5def9646d2b8e057a361700117781f54d0ba48f0518222).",
         "Oriented against DecapodLabs/decapod#2696 and related issues (#2586, #2478, #2587, #2494, #2495, #2446, #2460); identified 5 concrete contract gaps in src/decapod/plugins/eval.rs while confirming zero new eval service, daemon, CMS, collector, scheduler, or slash-command path is needed."
       ],

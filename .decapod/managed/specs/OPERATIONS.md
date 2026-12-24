@@ -5,6 +5,7 @@
   2. Freeze admitted `regression`, `adversarial`, and `holdout` (with immutable `holdout_frozen_digest`) cases alongside `--execution-mode`, `--subject-repo`, `--baseline-revision`, `--candidate-revision`, `--baseline-subject-digest`, `--candidate-subject-digest`, `--policy-hash`, `--compiler-hash`, `--test-suite-hash`, and `--replay-fidelity-limit` in `decapod qa eval plan`.
   3. Ingest exact baseline (reproducing the independent deterministic failure) and candidate (passing independent deterministic checks) runs via `decapod qa eval ingest-run`, record optional versioned advisory model grader evaluations via `decapod qa eval judge --advisory-only --judge-model-id ... --judge-prompt-hash ...` to track disagreement/unknown/sensitivity without granting proof, run `decapod qa eval aggregate` and `decapod qa eval gate --mark-required`, and verify exact-subject non-invalidation with `eval::verify_regression_fixture_proof`.
   4. Feed only the compact typed evidence (`RegressionProofVerdict` / `typed_evidence_digest`, `grants_readiness = false`) into existing causal-graph or governance trajectory projections; whenever input, test, policy, compiler, repo, revision, or subject digest changes, re-run verification against the exact new candidate rather than reusing invalidated proof.
+  5. Group comparable redacted failure observations across `EvalRun`, `ImportedPortableObservation`, `IncidentRootCauseBundle`, verification checks, and authorized `MemoriaRecall` sources via `eval::group_failure_families` (validated with `eval::verify_failure_family_index`) to investigate recurring families, changed inputs, classification corrections, identity conflicts, missing-identity gaps, and post-repair recurrences without introducing a clustering daemon or closing obligations on unrelated successes.
 
 ## Multi-Channel Release Convergence Verification & Local Shadowing Remediation (#2675)
 
@@ -800,7 +801,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ace3727e43c1ab8a4b9bec5df30060a2432372f7c072b77911d3d041b909ec38`
+- Repository signal fingerprint: `015375f957a8454549e7a3007e2170e0eeb15507b226b7ff126ba914c15bc323`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (387 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

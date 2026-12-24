@@ -9,6 +9,9 @@
   - `qa eval judge` adds optional `--advisory-only`, `--judge-model-id`, `--judge-prompt-hash`, and `--judge-rubric-version`, supporting explicit `pass|fail|unknown` verdicts via `record_advisory_judgment` and `summarize_advisory_sensitivity` while rejecting non-advisory `unknown` submissions (`EVAL_JUDGE_UNKNOWN_NOT_PROOF`).
 - **Exact-subject regression proof verification (`decapod.eval-regression-proof.v1`)**:
   - Exports `CurrentRegressionSubject`, `RegressionProofVerdict`, and `verify_regression_fixture_proof`, surfacing fail-closed invalidation codes (`EVAL_PROOF_INVALIDATED_INPUT_CHANGED`, `EVAL_PROOF_INVALIDATED_TEST_CHANGED`, `EVAL_PROOF_INVALIDATED_POLICY_CHANGED`, `EVAL_PROOF_INVALIDATED_COMPILER_CHANGED`, `EVAL_PROOF_INVALIDATED_REPO_CHANGED`, `EVAL_PROOF_INVALIDATED_REVISION_CHANGED`, `EVAL_PROOF_INVALIDATED_SUBJECT_CHANGED`, `EVAL_PROOF_INVALIDATED_IDENTICAL_SUBJECT`, `EVAL_HOLDOUT_ISOLATION_VIOLATION`, `EVAL_REGRESSION_BASELINE_DID_NOT_FAIL`, `EVAL_OFFLINE_REPLAY_REQUIRED`) and a compact `typed_evidence_digest`.
+- **Failure-family investigation index contract (`decapod.eval-failure-family-index.v1`, `FAILURE_FAMILY_INDEX` artifact)**:
+  - Exports `FAILURE_FAMILY_INDEX_SCHEMA`, `FAILURE_SIGNATURE_NORMALIZER_V1`, `FAILURE_SIGNATURE_NORMALIZER_V2`, `RedactedFailureObservation`, `FailureApplicableSubject`, `FailureApplicableSubjectKey`, `FailureObservationSourceKind` (`eval_run | verification_check | incident_bundle | portable_observation | memoria_recall`), `FailureCoverageStatus`, `OccurrenceIdentityStatus`, `FailureOccurrenceDisposition`, `FamilyObligationStatus`, `FailureClassificationCorrection`, `QualifiedRepairRecord`, `RelatedCallObservation`, `FailureFamilyGroupingInput`, `NormalizedFailureSignature`, `ClassificationRevisionEntry`, `FailureIdentityConflict`, `PreservedFailureOccurrence`, `FailureFamily`, `FailureFamilyIndex`, `FailureObservationContext`, `normalize_failure_signature`, `group_failure_families`, `verify_failure_family_index`, `failure_observation_from_eval_run`, `failure_observation_from_portable_observation`, and `failure_observation_from_incident_bundle`.
+  - Fail-closed error codes: `EVAL_FAILURE_SIGNATURE_VERSION_UNSUPPORTED`, `EVAL_FAILURE_OBSERVATIONS_EXCEEDED`, `EVAL_FAILURE_OBSERVATION_INVALID`, `EVAL_FAILURE_CORRECTION_INVALID`, `EVAL_FAILURE_FAMILY_SCHEMA_MISMATCH`, `EVAL_FAILURE_FAMILY_AUTHORITY_VIOLATION`, `EVAL_FAILURE_FAMILY_TAMPERED`, plus all fixture redaction codes (`EVAL_FIXTURE_{RAW_TRANSCRIPT,HIDDEN_REASONING,SECRET,PRIVATE_SOURCE}_FORBIDDEN`).
 
 ## Verification Qualification Schemas, Conformance Receipts & Editorial/Brand Contracts (#2703, #2704)
 
@@ -3815,7 +3818,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ace3727e43c1ab8a4b9bec5df30060a2432372f7c072b77911d3d041b909ec38`
+- Repository signal fingerprint: `015375f957a8454549e7a3007e2170e0eeb15507b226b7ff126ba914c15bc323`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (387 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
