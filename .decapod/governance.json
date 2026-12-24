@@ -1336,6 +1336,11 @@
       "id": "ckpt-refresh-projections-02012",
       "summary": "Refresh managed specs manifest, Dockerfile projection, and canonical spec reviews for Decapod 0.201.2",
       "input_digest": "sha256:3f2f3b31c3ae8e2c4f3b49352931e19f1d21386771aca1a7541d81582288ea2e"
+    },
+    {
+      "id": "ckpt-merge-origin-master-e82b70d02",
+      "summary": "Merge origin/master (e82b70d02 / PR #2718) and refresh v0.201.2 managed specs",
+      "input_digest": "sha256:2b6f9b843932c95f02b06bddb35814c1ccb0d2414ec16eb2c1152af5d620c9d4"
     }
   ],
   "intents": {

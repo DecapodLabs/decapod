@@ -13,6 +13,12 @@
   - CLI: `decapod verify-admission --receipt <PATH> --trust-root <PATH> --candidate-commit <SHA> --candidate-tree <SHA> --accepted-base-commit <SHA> --accepted-base-tree <SHA> --target-ref <REF> --policy-digest <SHA256> --manifest-digest <SHA256> --release-fingerprints-digest <SHA256> --checkpoints-digest <SHA256> [--project-id <ID>] [--tenant-id <ID>] [--now-epoch <SECS>] [--max-clock-skew-secs <SECS>] [--format json|text]`.
   - Remote identity: `parse_forge_agnostic_remote` and `RepositoryIdentity::remote_identity_digest` / `compute_remote_identity_digest` provide deterministic protocol-independent SHA-256 identity digests across GitHub, GitLab, Forgejo, Gitea, and self-hosted Git origins.
 
+## Headless Onboarding, Sponsorship & Docs Manifest Contracts (#2700, #2672)
+
+- **Headless `decapod init` contract (`src/decapod/onboarding.rs::interactive`)**: `interactive(base_init, proof)` returns `false` whenever `crate::core::headless::is_headless()` is `true`, ensuring `decapod init --headless` and `DECAPOD_HEADLESS=1` never block waiting for interactive terminal input.
+- **Docs manifest & book navigation contract (`docs/docs.json`, `docs/book/src/SUMMARY.md`)**: Both manifests include `reference/extensions.md` (`slug: "reference/extensions"`) and `reference/nix.md` (`slug: "reference/nix"`) in exact 1:1 correspondence with `docs/book/src/**/*.md`.
+- **Sponsorship & install surfaces (`.github/FUNDING.yml`, `README.md`, `CONTRIBUTING.md`, `docs/book/src/index.md`, `docs/book/src/contributing.md`, `docs/book/src/quickstart.md`)**: Declares `github: [DecapodLabs, alexhraber]` and `ko_fi: decapodlabs` in `.github/FUNDING.yml`, exposes `https://github.com/sponsors/DecapodLabs` links, updates canonical docs URLs to `https://decapodlabs.ai/docs/decapod/`, and documents `brew install decapodlabs/tap/decapod` alongside Cargo installation.
+
 ## Multi-Channel Convergence CLI & Consumer CI Workflow Contract (#2675)
 
 - **`assets/tools/verify_release_convergence.py --version <X.Y.Z> [--repo-root <dir>] [--check-local] [--fixture-json <file>]`:** Emits `decapod.release-convergence.v1` JSON reporting per-channel status (`crates_io`, `github_releases`, `cargo_binstall`, `homebrew`, `nix_cachix`, `ghcr`, optional `local`), `native_only_partial`, and typed findings (`DISTRIBUTION_VERSION_DIVERGENCE`, `UNPUBLISHED_REGISTRY_DEPENDENCY`, `HOMEBREW_CHECKSUM_MISMATCH`, `GHCR_ARCH_INCOMPLETE`, `NIX_CACHIX_UNQUALIFIED`, `STALE_SHADOWED_BINARY`, `INCOMPATIBLE_CONTROLLER_CONTRACT`, `PARTIAL_RELEASE_NOT_CONVERGED`). Exits `0` only on full convergence.
@@ -3802,8 +3808,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5c1eeda15edc4876ad5ad3ce0bd8802707aa8f01089f42a81288644e9d222ec2`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (381 files)
+- Repository signal fingerprint: `7a31b1edb32e7d8e4b577e823a573ff5eb518f32ddb3ef1456390e632715686a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (382 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

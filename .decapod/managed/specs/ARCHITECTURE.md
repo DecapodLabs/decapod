@@ -12,6 +12,12 @@
   - Wires `decapod verify-admission` as a sessionless, worktree-free, zero-network CLI command returning exit code `0` + JSON verdict on valid admission or exit code `1` + typed `ADMISSION_*` error code on any failure.
   - Extends `repo_identity::resolve_repository_identity_from_remote` additively via `parse_forge_agnostic_remote` and `RepositoryIdentity::remote_identity_digest` to normalize GitLab, Forgejo, Gitea, and self-hosted HTTPS/SSH origins while preserving `parse_github_repository` behavior verbatim.
 
+## Headless Onboarding Gate & Docs Manifest Parity Architecture (#2700, #2672)
+
+- **Headless onboarding guard (`src/decapod/onboarding.rs::interactive`, `interactive_with_state`)**: Routes terminal interactivity checks through `interactive_with_state(base_init, proof, crate::core::headless::is_headless(), io::stdin().is_terminal(), io::stdout().is_terminal())` so both `--headless` and truthy `DECAPOD_HEADLESS` short-circuit interactive onboarding even when attached to a real PTY/TTY.
+- **Deterministic docs parity enforcement (`tests/docs_manifest_parity.rs`)**: Parses `docs/docs.json` and `docs/book/src/SUMMARY.md` and traverses `docs/book/src/**/*.md` (excluding `SUMMARY.md`) to enforce exact 1:1 chapter parity, unique slugs/files, and zero missing or orphaned book pages.
+- **Provider-independent extension & observation boundary documentation (`docs/book/src/reference/extensions.md`)**: Documents the shipped `decapod ext verify` (`decapod.extension-manifest.v1`, `wasm32-wasip2` / scrubbed stdio JSON-RPC `decapod.plugin.rpc.v1`, `grants_readiness: false`, default-deny HTTPS egress) and `decapod observe ingest` (zero-egress local ingestion, SQLite `CHECK(grants_readiness = 0)`) boundary for external knowledge providers such as Exa with zero new core dependencies.
+
 ## Permanent Multi-Channel Release Convergence & Consumer CI Integrity Architecture (#2675)
 
 - **Cargo Binstall archive metadata (`Cargo.toml [package.metadata.binstall]`):** Pins `pkg-url = "{ repo }/releases/download/v{ version }/{ name }-{ target }.tar.xz"`, `bin-dir = "{ name }-{ target }/{ bin }{ binary-ext }"`, and `pkg-fmt = "txz"`, aligning Cargo Binstall directly with the four `cargo-dist` native targets in `dist-workspace.toml` without modifying `Cargo.lock` or `MODULE.bazel.lock`.
@@ -3045,8 +3051,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5c1eeda15edc4876ad5ad3ce0bd8802707aa8f01089f42a81288644e9d222ec2`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (381 files)
+- Repository signal fingerprint: `7a31b1edb32e7d8e4b577e823a573ff5eb518f32ddb3ef1456390e632715686a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (382 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
