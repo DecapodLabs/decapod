@@ -2,6 +2,9 @@
 
 This document defines the normative operational contracts for the Decapod CLI.
 
+## `decapod version`
+- **Intent:** Show the installed Decapod binary version without touching repository state
+
 ## `decapod eval`
 - **Intent:** Evaluate an untrusted agent prompt before any repository or tool action
 

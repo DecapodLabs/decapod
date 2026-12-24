@@ -1,3 +1,9 @@
+## CLI Version Entrypoint, Local Container Candidate Custody & Shell Exit Propagation (#2702, #2706)
+
+- **Early-return CLI version dispatch (`src/decapod/cli.rs::Cli`, `Command::Version`, `src/decapod/lib.rs::run`)**: Removes `disable_version_flag = true` on `Cli` so clap handles `--version` and `-V` at parse time with zero filesystem or session side effects, and adds top-level `Command::Version` handled in `run()`'s pre-session match before repository discovery, migrations, or store initialization (`tests/cli_version_2702.rs`).
+- **Retained-worktree canonical root resolution & host-attested container candidate custody (`src/decapod/plugins/container.rs::resolve_repo_path_from`, `run_container`; `src/decapod/core/authoring.rs::ContainerCandidateCustody`, `verify_host_live_claim_for_candidate`, `load_and_verify_container_candidate_custody`, `check_authoring`, `state_check_authoring`)**: Resolves `workspace::get_main_repo_root` when `--repo` is omitted so `policy_view::prepare` mounts at the canonical host `.git` without `CANONICAL_POLICY_MISSING`. For `--candidate`, verifies the live exclusive task claim and matching binding on the host before container launch and writes `decapod-container-candidate.json` inside the read-only `policy_view/.git` mount; inside the container (`is_in_container_runtime()`), `check_authoring` and `state_check_authoring` verify exact workspace path, canonical repository ID, actor, branch, `HEAD` SHA, base commit, and live lease/binding state while keeping unattested or host-side standalone clones fail-closed (`tests/local_container_candidate_recovery_2706.rs`).
+- **Pre-checkpoint command status propagation (`src/decapod/plugins/container.rs::build_container_script`)**: Captures `__decapod_cmd_status=$?` immediately after `user_cmd` and exits with `$__decapod_cmd_status` whenever nonzero, preventing POSIX `set -e` AND-list (`cmd1 && cmd2`) fallthrough into checkpoint, commit, or host-control-plane post-processing (`tests/unit/plugins/container_tests.rs`).
+
 ## Verification Mutation Campaign, Holdout Replay, Cryptographic Conformance & Editorial/Brand Architecture (#2703, #2704)
 
 - **Authoritative Rust conformance suites (`tests/crypto_reference_vectors_2703.rs`, `tests/verification_contracts_2703.rs`)**:
@@ -3047,8 +3053,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3dbccfd69578c576aefbd41535cc28eca9d57872c7e761ee37843339e7956138`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (386 files)
+- Repository signal fingerprint: `da2740652f06610787609fd7256945b09fd82bfef8336ef4fcd06d8e4815b744`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (388 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

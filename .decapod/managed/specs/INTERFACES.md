@@ -1,3 +1,9 @@
+## CLI Version Surface & Local Container Candidate Recovery Contracts (#2702, #2706)
+
+- **Top-level version invocations (`decapod --version`, `decapod -V`, `decapod version`)**: Read-only, zero-side-effect invocations that print `env!("CARGO_PKG_VERSION")` and exit `0` outside any Git/Decapod checkout without touching `.decapod/` or requiring `decapod docs ingest` / `decapod session acquire`.
+- **Local container candidate custody contract (`src/decapod/core/todo.rs` re-exporting `CONTAINER_CANDIDATE_CUSTODY_FILENAME`, `ContainerCandidateCustody`, `verify_host_live_claim_for_candidate`)**: `decapod auto container run --headless --local-only --agent <actor> --task-id <task> --branch <branch> --candidate <full-oid> --cmd '...'` may be invoked directly from the retained claimed worktree without `--repo` (documented in `docs/agent/payload-examples.md` and `src/decapod/core/workspace.rs::container_custody_snapshot_blocker`). Nonzero exit codes from `user_cmd`—including failed non-final AND-list elements—always abort before checkpointing and never report `status: "ok"`.
+- **Quickstart install ordering (`docs/book/src/quickstart.md`)**: Lists `brew install decapodlabs/tap/decapod` cleanly ahead of `cargo binstall decapod` and `cargo install decapod --locked`.
+
 ## Verification Qualification Schemas, Conformance Receipts & Editorial/Brand Contracts (#2703, #2704)
 
 - **Frozen contract inventory (`tests/verification_qualification_2703/contracts.v1.json`, schema `decapod.verification-qualification-contracts.v1`)**:
@@ -3803,8 +3809,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3dbccfd69578c576aefbd41535cc28eca9d57872c7e761ee37843339e7956138`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (386 files)
+- Repository signal fingerprint: `da2740652f06610787609fd7256945b09fd82bfef8336ef4fcd06d8e4815b744`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (388 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

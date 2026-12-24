@@ -19,9 +19,6 @@ brew install decapodlabs/tap/decapod
 # Or prebuilt binary via cargo-binstall (requires Rust/Cargo + cargo-binstall):
 cargo binstall decapod
 
-# Or install via Homebrew (macOS / Linux):
-brew install decapodlabs/tap/decapod
-
 # Or compile directly from crates.io with locked dependencies:
 cargo install decapod --locked
 ```
