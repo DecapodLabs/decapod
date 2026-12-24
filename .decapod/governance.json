@@ -1649,6 +1649,14 @@
       "proof_refs": [
         "tests/batch_admission/current_master.py"
       ]
+    },
+    {
+      "id": "batch-review-2698",
+      "summary": "Bind canonical reviews to committed diff after #2698",
+      "input_digest": "sha256:c1b84ffef02aebffbf856fcae221f55c21871d55ecf8c63751570c73523afde3",
+      "proof_refs": [
+        "tests/batch_admission/current_master.py"
+      ]
     }
   ],
   "intents": {
@@ -1696,7 +1704,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The signed Git assembler and guarded disposable target are isolated from the existing production publisher.",
           "reviewed_code_fingerprint": "a94ffe4180f9682314652988eae555b0d6e0905c1cd832b3713cd7d49aeec92b",
-          "reviewed_diff_fingerprint": "d72d2dbb7de64ffd64a2d361c86ec214aa35b17a8f5ec3f6262ab6bf5e0df618",
+          "reviewed_diff_fingerprint": "2b60943aca4fe473bd2901fd0c9b3880bc9eaa56678e67057a1622eb06abd36f",
           "spec_material_hash": "b2df02e9dfa6929f7b83ff83d960e81a4be8e837f4f53c7071a5e16553faf7a8"
         },
         {
@@ -1704,7 +1712,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "ShadowBatch binds trusted constituent observations and the current Actions request. The return value supports auditing only.",
           "reviewed_code_fingerprint": "a94ffe4180f9682314652988eae555b0d6e0905c1cd832b3713cd7d49aeec92b",
-          "reviewed_diff_fingerprint": "d72d2dbb7de64ffd64a2d361c86ec214aa35b17a8f5ec3f6262ab6bf5e0df618",
+          "reviewed_diff_fingerprint": "2b60943aca4fe473bd2901fd0c9b3880bc9eaa56678e67057a1622eb06abd36f",
           "spec_material_hash": "031d65a54a9a6297d8faa7b230c4a85c1420de82e963d698b009b524605a3355"
         },
         {
@@ -1712,7 +1720,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The latest master advance invalidated the prior observation. Rebuild the aggregate and retain the original contributor commits.",
           "reviewed_code_fingerprint": "a94ffe4180f9682314652988eae555b0d6e0905c1cd832b3713cd7d49aeec92b",
-          "reviewed_diff_fingerprint": "d72d2dbb7de64ffd64a2d361c86ec214aa35b17a8f5ec3f6262ab6bf5e0df618",
+          "reviewed_diff_fingerprint": "2b60943aca4fe473bd2901fd0c9b3880bc9eaa56678e67057a1622eb06abd36f",
           "spec_material_hash": "e70d0698fafa3df5e9e4e308ef6aacbd8b6594611710edaa45cbc19dcb24157a"
         },
         {
@@ -1720,7 +1728,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The observed rules require signatures and review but cannot enforce all aggregate evidence. Production stays serial under issue 2638.",
           "reviewed_code_fingerprint": "a94ffe4180f9682314652988eae555b0d6e0905c1cd832b3713cd7d49aeec92b",
-          "reviewed_diff_fingerprint": "d72d2dbb7de64ffd64a2d361c86ec214aa35b17a8f5ec3f6262ab6bf5e0df618",
+          "reviewed_diff_fingerprint": "2b60943aca4fe473bd2901fd0c9b3880bc9eaa56678e67057a1622eb06abd36f",
           "spec_material_hash": "f4e106f40f3c82aed4b924a002e49b5aaffc3b330269e7067f016ca7b9b4cda3"
         }
       ],
@@ -1732,7 +1740,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798074200Z"
+      "updated_at": "1798074216Z"
     },
     "trajectory": {
       "active_boundaries": [
