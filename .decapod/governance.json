@@ -1383,6 +1383,11 @@
       "id": "cp-16",
       "summary": "Bind docs_autosync_governed.sh session acquire to --password-stdin (#2681 compatibility) and configure disposable fixture disk reserve in docs_sync_checkpoint_boundary",
       "input_digest": "sha256:52493ddd2b10bf4ba28144aa967531bbb97878aede7455b8308c029635dc7a5b"
+    },
+    {
+      "id": "cp-17",
+      "summary": "Reconcile proof.required_profile.reviewed_sources_digest for assets/tools/docs_autosync_governed.sh fix",
+      "input_digest": "sha256:ef54ce9b63ff3379496a8ec02cae43e1d84f247cda6a89815291c6cdb9c0cf33"
     }
   ],
   "intents": {
@@ -1432,7 +1437,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented read-only onboarding module, embedded product field guide, and v0.201.1 release alignment",
           "reviewed_code_fingerprint": "8771e9450447147286e664803173340ad3cdc30c7289c3512a1002dd70f9dae8",
-          "reviewed_diff_fingerprint": "06af60c4d4df7362576d330e349b35cfe0d6ea661414aa167e28cfbcc7d0e952",
+          "reviewed_diff_fingerprint": "6002d8c9123ffbf66180fbb721fb64c4834ffe34c28794e14addfd525735d136",
           "spec_material_hash": "e36a2fc36634421c63f158317c2b1df2cc7f88e2df9f03b1d27eba1abacbf63e"
         },
         {
@@ -1440,7 +1445,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented decapod onboarding CLI contract, onboarding.inspect capability, and docs/agent/product-field-guide.md",
           "reviewed_code_fingerprint": "8771e9450447147286e664803173340ad3cdc30c7289c3512a1002dd70f9dae8",
-          "reviewed_diff_fingerprint": "06af60c4d4df7362576d330e349b35cfe0d6ea661414aa167e28cfbcc7d0e952",
+          "reviewed_diff_fingerprint": "6002d8c9123ffbf66180fbb721fb64c4834ffe34c28794e14addfd525735d136",
           "spec_material_hash": "4d19533463f7df88d39b41ea0abc2c76483875a15654a36d1e4d28a820c2b5a1"
         },
         {
@@ -1448,15 +1453,15 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Documented one-command Homebrew install and agent-first onboarding path (#2710)",
           "reviewed_code_fingerprint": "8771e9450447147286e664803173340ad3cdc30c7289c3512a1002dd70f9dae8",
-          "reviewed_diff_fingerprint": "06af60c4d4df7362576d330e349b35cfe0d6ea661414aa167e28cfbcc7d0e952",
+          "reviewed_diff_fingerprint": "6002d8c9123ffbf66180fbb721fb64c4834ffe34c28794e14addfd525735d136",
           "spec_material_hash": "c7e9db98748a94baa4386e0ce00f29253c5ea386e04f94bee22fc78e492b8ff7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Read-only zero-network onboarding inspection and docs_autosync_governed.sh --password-stdin binding preserve existing session anti-forgery and security posture",
+          "reason": "Read-only zero-network onboarding inspection, docs_autosync_governed.sh --password-stdin binding, and reviewed source inventory digest preserve security posture",
           "reviewed_code_fingerprint": "8771e9450447147286e664803173340ad3cdc30c7289c3512a1002dd70f9dae8",
-          "reviewed_diff_fingerprint": "06af60c4d4df7362576d330e349b35cfe0d6ea661414aa167e28cfbcc7d0e952",
+          "reviewed_diff_fingerprint": "6002d8c9123ffbf66180fbb721fb64c4834ffe34c28794e14addfd525735d136",
           "spec_material_hash": "f4e106f40f3c82aed4b924a002e49b5aaffc3b330269e7067f016ca7b9b4cda3"
         }
       ],
@@ -1468,13 +1473,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798114011Z"
+      "updated_at": "1798114693Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:1aef14d6a9ec55dbcd63161c083578caea0cef02faf1af1d33052885284de878",
+      "artifact_hash": "sha256:8d9c3a603b56fad5f068262d974cdf07a8d9e25aa34b3a77343a8bf5f5657879",
       "checks": [
         {
           "name": "cargo_fmt_check",
@@ -1502,6 +1507,10 @@
         },
         {
           "name": "docs_sync_checkpoint_boundary_autosync",
+          "status": "passed"
+        },
+        {
+          "name": "source_inventory_reconciled",
           "status": "passed"
         },
         {
@@ -1551,10 +1560,17 @@
             "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V": {
@@ -1684,6 +1700,21 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:8",
+                "observations": [
+                  ".decapod/config.toml"
+                ],
+                "proof_refs": [
+                  "source_inventory_reconciled"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1719,6 +1750,7 @@
       "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
       "modified_files": [
         ".config/build/decapod.BUILD.bzl",
+        ".decapod/config.toml",
         ".decapod/managed/.manifest.json",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
