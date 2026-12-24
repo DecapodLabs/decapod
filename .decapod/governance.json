@@ -1367,6 +1367,11 @@
       "id": "chk-2675-bind-reviews-e58e5f386-real",
       "summary": "Bind canonical spec reviews to incorporated origin/master merge (e58e5f386)",
       "input_digest": "sha256:970266f09772b59d7fc1d36bd2b758dd38ffd15347747de5ecf9c555dc13670c"
+    },
+    {
+      "id": "chk-2675-merge-f2ca05362",
+      "summary": "Incorporate origin/master (f2ca05362 / PR #2709 v0.201.1) and reconcile reviewed_sources_digest",
+      "input_digest": "sha256:1c59c05287ba5a4c7072853e1c2d2ff98050bd531aa0c1f772781e37e9964808"
     }
   ],
   "intents": {
