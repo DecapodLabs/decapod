@@ -1270,6 +1270,24 @@
     "base_commit": "4e3459f3cd0e12c5f2a0504acc70115c66411286",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:docs-manifest-parity-2672": {
+      "statement": "docs/docs.json, docs/book/src/SUMMARY.md, and docs/book/src/**/*.md maintain exact 1:1 chapter parity including reference/nix.md and reference/extensions.md",
+      "falsifier": "Any missing, duplicate, or orphaned chapter across docs/docs.json, SUMMARY.md, or docs/book/src/**/*.md fails cargo test --test docs_manifest_parity",
+      "status": "supported",
+      "proof_refs": [
+        "tests/docs_manifest_parity.rs"
+      ]
+    },
+    "claim:headless-onboarding-nonblocking": {
+      "statement": "decapod init --headless and DECAPOD_HEADLESS=1 never enter interactive TTY onboarding prompts",
+      "falsifier": "onboarding::interactive_with_state returns true when headless is true even with TTY stdin and stdout",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/onboarding.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-ext-review-readiness",
@@ -1285,6 +1303,11 @@
       "id": "cp-ext-review-no-bzl-drift",
       "summary": "Keep .config/build/decapod.BUILD.bzl untouched and use CARGO_MANIFEST_DIR in docs_manifest_parity",
       "input_digest": "sha256:549581260232d46670e8db383fe45b583df2af24b60ca59e5b697228a1d8accc"
+    },
+    {
+      "id": "cp-ext-review-claims",
+      "summary": "Record falsifiable claims for #2672 docs manifest parity and headless onboarding fix",
+      "input_digest": "sha256:bd992e750d4732b6068fb2516aef22296637e1fcba8171bcff3b849e244d67a0"
     }
   ],
   "intents": {
