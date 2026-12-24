@@ -1464,6 +1464,11 @@
       "id": "cp-25-reconcile-sources-v02011",
       "summary": "Reconcile reviewed_sources_digest for merged v0.201.1 (f2ca05362) (#2702)",
       "input_digest": "sha256:d463da90b042edb7cfa7bd98e4f2a79a244132e8ef05ddb0b3bb0ff2f5b7b87b"
+    },
+    {
+      "id": "cp-26-dockerfile-pin-v02011",
+      "summary": "Align .decapod/managed/Dockerfile.decapod pin to merged v0.201.1 (f2ca05362) (#2702)",
+      "input_digest": "sha256:84e3a29b6488290ea15a37eecf1188fa7751ad37834fc0dc9267aa893d031689"
     }
   ],
   "intents": {
@@ -1558,7 +1563,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:55c7ff4ebaf9863d567dc73fabf636eb2cad04aba5924b9014753f57a5e85327",
+      "artifact_hash": "sha256:855548426a5794fd578de111fd6c2e7473729d5dbd9bd24f42372efd45da9e1b",
       "checks": [
         {
           "name": "cargo-fmt",
@@ -1627,10 +1632,17 @@
             "intent_id": "intent:change_01MAJWGD89H8C7TAAGHH2VT05A",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01MAJWGDCMJ7DR49XWZEJMZP3W",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01MAJWGD89H8C7TAAGHH2VT05A",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAJWGDCMJ7DR49XWZEJMZP3W": {
@@ -1740,6 +1752,27 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:8",
+                "observations": [
+                  ".decapod/managed/Dockerfile.decapod",
+                  "Aligned .decapod/managed/Dockerfile.decapod and .decapod/managed/.manifest.json release pins to merged origin/master v0.201.1 (f2ca05362)"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/",
+                  "assets/tools/docs_autosync_governed.sh",
+                  "docs/agent/command-contracts.md",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/lib.rs",
+                  "tests/"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1756,6 +1789,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "Aligned .decapod/managed/Dockerfile.decapod and .decapod/managed/.manifest.json release pins to merged origin/master v0.201.1 (f2ca05362)",
         "Fixed assets/tools/docs_autosync_governed.sh to pass SESSION_PASSWORD via session acquire --password-stdin; scheduled_docs_autosync_governed_lifecycle_covers_all_six_scenarios passed all 6 scenarios locally",
         "Reconciled [proof.required_profile] reviewed_sources_digest to sha256:86f05a0c63307256a7632ea5009b68ae2c1a189780ccaeb1fd834019165dbf14 after assets/tools/docs_autosync_governed.sh --password-stdin fix",
         "cargo test --lib cli::tests: 24 passed, 0 failed (including cli_supports_top_level_version_flags_and_subcommand_without_conflicts)",
@@ -1777,6 +1811,7 @@
       "intent_id": "intent:change_01MAJWGD89H8C7TAAGHH2VT05A",
       "modified_files": [
         ".decapod/config.toml",
+        ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/INTERFACES.md",
         "assets/tools/docs_autosync_governed.sh",
         "docs/agent/command-contracts.md",
@@ -1794,6 +1829,7 @@
       ],
       "repo_scope": [
         ".decapod/config.toml",
+        ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/",
         "assets/tools/docs_autosync_governed.sh",
         "docs/agent/command-contracts.md",
