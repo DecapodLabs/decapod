@@ -1391,6 +1391,15 @@
         "tests/eval_kernel.rs",
         "tests/regression_fixture_qualification_2696.rs"
       ]
+    },
+    {
+      "id": "cp-2696-bind-reviews-f2ca05362",
+      "summary": "Bind canonical spec reviews to committed diff against origin/master f2ca05362 (#2696)",
+      "input_digest": "sha256:a321fcb18207ee236c7974499b42b78ca6719d6b38268831be7e8f1636deb8a0",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     }
   ],
   "intents": {
@@ -1436,33 +1445,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled #2696 eval regression fixture architecture with merged origin/master f2ca05362 (v0.201.1 / PR #2709) and refreshed release projections.",
+          "reason": "Bound canonical ARCHITECTURE.md review to committed merge against origin/master f2ca05362 (#2696).",
           "reviewed_code_fingerprint": "9d4e19d3f0ffcbbfbfb256594d6466021fa57658ec7435cb467aaf7ebafed6b1",
-          "reviewed_diff_fingerprint": "e139c89321cf845ae4412ac9a15b827f982287cc3f5fa1e278d4c85c30b3863e",
+          "reviewed_diff_fingerprint": "2775713638c8fbcbe6d615e944a71a342533ba64a44c618547dbe78754b3f1df",
           "spec_material_hash": "38b0bfda4b87354e401d6a1b5d25674eee18395757d11e7ab64c748c98b31c57"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled #2696 eval regression fixture interfaces with merged origin/master f2ca05362 (v0.201.1 / PR #2709) and refreshed release projections.",
+          "reason": "Bound canonical INTERFACES.md review to committed merge against origin/master f2ca05362 (#2696).",
           "reviewed_code_fingerprint": "9d4e19d3f0ffcbbfbfb256594d6466021fa57658ec7435cb467aaf7ebafed6b1",
-          "reviewed_diff_fingerprint": "e139c89321cf845ae4412ac9a15b827f982287cc3f5fa1e278d4c85c30b3863e",
+          "reviewed_diff_fingerprint": "2775713638c8fbcbe6d615e944a71a342533ba64a44c618547dbe78754b3f1df",
           "spec_material_hash": "15a8c1a2951187cec502206871ba8f0f8cdf5946be0cb590bcc78d55c6514802"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled #2696 session-native regression fixture workflow with merged origin/master f2ca05362 (v0.201.1 / PR #2709) and refreshed v0.201.1 Dockerfile/entrypoint/source-inventory projections.",
+          "reason": "Bound canonical OPERATIONS.md review to committed merge against origin/master f2ca05362 (#2696).",
           "reviewed_code_fingerprint": "9d4e19d3f0ffcbbfbfb256594d6466021fa57658ec7435cb467aaf7ebafed6b1",
-          "reviewed_diff_fingerprint": "e139c89321cf845ae4412ac9a15b827f982287cc3f5fa1e278d4c85c30b3863e",
+          "reviewed_diff_fingerprint": "2775713638c8fbcbe6d615e944a71a342533ba64a44c618547dbe78754b3f1df",
           "spec_material_hash": "04381c2cf71bae0023b68a1556ad1fba3c4ba681d60633d46991856e1271a94f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reconciled #2696 redaction, holdout isolation, and non-authorizing advisory grader boundaries with merged origin/master f2ca05362 (v0.201.1 / PR #2709).",
+          "reason": "Bound canonical SECURITY.md review to committed merge against origin/master f2ca05362 (#2696).",
           "reviewed_code_fingerprint": "9d4e19d3f0ffcbbfbfb256594d6466021fa57658ec7435cb467aaf7ebafed6b1",
-          "reviewed_diff_fingerprint": "e139c89321cf845ae4412ac9a15b827f982287cc3f5fa1e278d4c85c30b3863e",
+          "reviewed_diff_fingerprint": "2775713638c8fbcbe6d615e944a71a342533ba64a44c618547dbe78754b3f1df",
           "spec_material_hash": "233f870adaddb822a33e78cf3f9e6b0bd34b25c41b5ce588a31b428988936dd0"
         }
       ],
@@ -1474,7 +1483,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798105443Z"
+      "updated_at": "1798105482Z"
     },
     "trajectory": {
       "active_boundaries": [
