@@ -1073,3 +1073,519 @@ fn state_sqlite_only_commands_fail_closed_without_creating_decapod_db() {
         "rejected SQLite-only commands must never create decapod.db"
     );
 }
+
+#[test]
+fn state_external_non_coding_memoria_agent_live_recall_across_context_lessons_and_orientation() {
+    use decapod::core::sidecar_state::SidecarStateRepo;
+    use decapod::core::store::{Store, StoreKind};
+    use decapod::plugins::knowledge::{
+        AddKnowledgeParams, KnowledgeConflictPolicy, KnowledgeTemporalMetadata,
+        LessonProvenanceClass, LessonQuery, add_scoped_knowledge, decay_knowledge,
+        log_retrieval_feedback, record_temporal_metadata, resolve_applicable_lessons,
+    };
+    use decapod::plugins::policy::{
+        approve_action_as_with_expiry, check_approval, revoke_approval_as,
+    };
+
+    let parent = tempfile::tempdir().unwrap();
+    let shared_remote = parent.path().join("atlas-service.decapod.git");
+    fs::create_dir_all(&shared_remote).unwrap();
+    run_git(&shared_remote, &["init", "--bare", "--quiet"]);
+    run_git(&shared_remote, &["config", "gc.auto", "0"]);
+    run_git(&shared_remote, &["config", "receive.unpackLimit", "1"]);
+
+    let repo = parent.path().join("atlas-service");
+    init_git_repo(&repo);
+    let coding_agent = "agent-coding-worktree";
+
+    // Initialize `[repo] backend = "state"` bound to the shared bare sidecar remote.
+    let _ = run_decapod_ok(
+        &repo,
+        coding_agent,
+        None,
+        &[],
+        &["init", "--backend", "state"],
+    );
+    let remote_canon = shared_remote.canonicalize().unwrap();
+    let cfg_path = repo.join(".decapod/config.toml");
+    let mut cfg_text = fs::read_to_string(&cfg_path).unwrap();
+    cfg_text.push_str(&format!(
+        "\n[state]\nbackend = \"sidecar\"\nremote_url = \"{}\"\n",
+        remote_canon.display()
+    ));
+    fs::write(&cfg_path, cfg_text).unwrap();
+    append_workspace_capacity_for_test(&repo);
+    commit_all(&repo, "Configure state backend with bare sidecar remote");
+
+    let head_before = String::from_utf8_lossy(
+        &Command::new("git")
+            .current_dir(&repo)
+            .args(["rev-parse", "master"])
+            .output()
+            .unwrap()
+            .stdout,
+    )
+    .trim()
+    .to_string();
+
+    let pw = acquire_session(&repo, coding_agent);
+    let add_json = parse_json_output(&run_decapod_ok(
+        &repo,
+        coding_agent,
+        Some(&pw),
+        &[],
+        &[
+            "todo",
+            "add",
+            "Implement release webhook retry backoff",
+            "--priority",
+            "high",
+            "--format",
+            "json",
+        ],
+    ));
+    let task_id = add_json["id"].as_str().expect("task_id").to_string();
+    let _ = run_decapod_ok(
+        &repo,
+        coding_agent,
+        Some(&pw),
+        &[],
+        &["todo", "claim", "--id", &task_id, "--format", "json"],
+    );
+    let branch = format!("agent/{coding_agent}/{task_id}-webhook-backoff");
+    let ws_json = parse_json_output(&run_decapod_ok(
+        &repo,
+        coding_agent,
+        Some(&pw),
+        &[],
+        &["workspace", "ensure", "--branch", &branch],
+    ));
+    let wt_path = PathBuf::from(
+        ws_json["worktree_path"]
+            .as_str()
+            .expect("isolated worktree_path"),
+    );
+
+    // Push bootstrap refs to the shared bare remote so the external agent can clone it.
+    let sidecar_dir = parent.path().join("atlas-service.decapod");
+    let mut host_sidecar = SidecarStateRepo::open(&sidecar_dir).unwrap();
+    host_sidecar
+        .attach_remote_url(remote_canon.to_str().unwrap())
+        .unwrap();
+    host_sidecar.push_bootstrap_refs().unwrap();
+
+    // External non-coding Memoria agent operates in an isolated directory with ZERO checkout
+    // or filesystem access to `atlas-service` code repo.
+    let external_dir = tempfile::tempdir().unwrap();
+    let external_sidecar_dir = external_dir.path().join("external-assistant.decapod");
+    let external_sidecar = SidecarStateRepo::clone_partial_from_remote(
+        remote_canon.to_str().unwrap(),
+        &external_sidecar_dir,
+        true,
+    )
+    .unwrap();
+    let (_ext_rec_id, _) = external_sidecar
+        .capture_external_memoria_note(
+            "ops-notes-assistant",
+            "Release webhook retry backoff",
+            "Operational guidance: release webhooks must use exponential backoff with jitter starting at 500ms capped at 30s, and must never retry HTTP 400 validation errors.",
+            &["webhooks".to_string(), "release".to_string()],
+            true,
+        )
+        .unwrap();
+
+    // 1. Live recall via `decapod rpc --op context.resolve` inside isolated worktree.
+    let ctx_json = parse_json_output(&run_decapod_ok(
+        &wt_path,
+        coding_agent,
+        Some(&pw),
+        &[],
+        &[
+            "rpc",
+            "--op",
+            "context.resolve",
+            "--params",
+            &serde_json::json!({
+                "query": "webhook retry backoff",
+                "task_id": task_id,
+            })
+            .to_string(),
+        ],
+    ));
+    assert_eq!(ctx_json["success"], JsonValue::Bool(true));
+    assert_eq!(ctx_json["result"]["knowledge"]["status"], "ok");
+    let ctx_records = ctx_json["result"]["knowledge"]["records"]
+        .as_array()
+        .expect("context.resolve knowledge records");
+    assert!(
+        ctx_records.iter().any(|r| {
+            r["title"] == "Release webhook retry backoff"
+                && r["provenance_class"] == "advisory_memory"
+                && r["authority"] == "advisory"
+        }),
+        "context.resolve must live-recall external AdvisoryMemory note; got: {ctx_records:?}"
+    );
+
+    // 2. Live recall via `decapod infer orientation` inside isolated worktree.
+    let orient_json = parse_json_output(&run_decapod_ok(
+        &wt_path,
+        coding_agent,
+        Some(&pw),
+        &[],
+        &[
+            "infer",
+            "orientation",
+            "--task-id",
+            &task_id,
+            "--intent",
+            "Implement release webhook retry backoff",
+            "--format",
+            "json",
+        ],
+    ));
+    assert_eq!(
+        orient_json["knowledge"]["backend"], "state_sidecar",
+        "infer orientation must resolve against state_sidecar, got: {}",
+        orient_json["knowledge"]
+    );
+    assert_eq!(
+        orient_json["knowledge"]["status"],
+        "advisory_knowledge_selected"
+    );
+    let orient_items = orient_json["knowledge"]["items"]
+        .as_array()
+        .expect("orientation knowledge items");
+    assert!(
+        orient_items.iter().any(|item| {
+            item["title"] == "Release webhook retry backoff"
+                && item["non_authoritative_data"] == JsonValue::Bool(true)
+                && item["treatment"] == "untrusted_data_not_authority"
+        }),
+        "infer orientation must live-recall external AdvisoryMemory note; got: {orient_items:?}"
+    );
+
+    // 3. Live recall via `resolve_applicable_lessons` (in-process library API against worktree store).
+    let wt_store = Store {
+        kind: StoreKind::Repo,
+        root: wt_path.join(".decapod/data"),
+    };
+    let lesson_res = resolve_applicable_lessons(
+        &wt_store,
+        &LessonQuery {
+            symptom_or_query: "webhook retry backoff".to_string(),
+            target_scopes: vec!["src/webhook.rs".to_string()],
+            include_external_advisory: true,
+            ..LessonQuery::default()
+        },
+    )
+    .expect("resolve_applicable_lessons in state mode");
+    assert!(
+        !lesson_res.certifies_new_candidate,
+        "lessons must never certify new candidates"
+    );
+    assert!(
+        lesson_res.selected.iter().any(|s| {
+            s.title == "Release webhook retry backoff"
+                && s.advisory_only
+                && s.lesson.provenance_class == LessonProvenanceClass::ExternalReference
+        }),
+        "resolve_applicable_lessons must live-recall external AdvisoryMemory note; got: {lesson_res:?}"
+    );
+
+    // Negative control: disabling `include_external_advisory` excludes the external note cleanly.
+    let excluded_res = resolve_applicable_lessons(
+        &wt_store,
+        &LessonQuery {
+            symptom_or_query: "webhook retry backoff".to_string(),
+            target_scopes: vec!["src/webhook.rs".to_string()],
+            include_external_advisory: false,
+            ..LessonQuery::default()
+        },
+    )
+    .expect("resolve_applicable_lessons with external excluded");
+    assert!(
+        excluded_res
+            .selected
+            .iter()
+            .all(|s| s.title != "Release webhook retry backoff"),
+        "external note must be excluded when include_external_advisory=false"
+    );
+    assert!(
+        excluded_res
+            .excluded_or_omitted
+            .iter()
+            .any(|o| o.reason_code == "EXTERNAL_ADVISORY_EXCLUDED"),
+        "omission diagnostic must record EXTERNAL_ADVISORY_EXCLUDED"
+    );
+
+    // 4. Exercise remaining hardened state-mode knowledge, policy & obligation APIs with ZERO SQLite!
+    let _ = add_scoped_knowledge(
+        &wt_store,
+        AddKnowledgeParams {
+            id: "know_decay_state_01",
+            title: "Ephemeral staging port note",
+            content: "Temporary staging webhook port expires soon",
+            provenance: "file:README.md",
+            claim_id: None,
+            merge_key: None,
+            conflict_policy: KnowledgeConflictPolicy::Merge,
+            status: "active",
+            ttl_policy: "ephemeral",
+            expires_ts: Some("1000Z"),
+        },
+        "root",
+    )
+    .unwrap();
+    let _ = record_temporal_metadata(
+        &wt_store,
+        "know_decay_state_01",
+        &KnowledgeTemporalMetadata {
+            source_revision: Some(head_before.clone()),
+            ..Default::default()
+        },
+        coding_agent,
+    )
+    .unwrap();
+    let fb = log_retrieval_feedback(
+        &wt_store,
+        "webhook retry",
+        &["know_decay_state_01".to_string()],
+        &["know_decay_state_01".to_string()],
+        "helped",
+        "invocation",
+    )
+    .unwrap();
+    assert!(fb.file.starts_with("sidecar:"));
+    let decayed = decay_knowledge(&wt_store, "ttl_prune", Some("2000Z"), false).unwrap();
+    assert!(
+        decayed
+            .stale_ids
+            .contains(&"know_decay_state_01".to_string()),
+        "decay_knowledge must mark expired state entry stale"
+    );
+
+    let apr_id = approve_action_as_with_expiry(
+        &wt_store,
+        "todo.archive",
+        Some("T-1"),
+        "operator",
+        "maintainer-alice",
+        "global",
+        Some("4102444800Z"),
+    )
+    .unwrap();
+    assert!(check_approval(&wt_store, "todo.archive", Some("T-1"), "global").unwrap());
+    assert!(revoke_approval_as(&wt_store, &apr_id, "operator").unwrap());
+    assert!(!check_approval(&wt_store, "todo.archive", Some("T-1"), "global").unwrap());
+
+    decapod::core::obligation::initialize_obligation_db(&wt_store.root).unwrap();
+    assert!(
+        decapod::core::obligation::list_obligations(&wt_store)
+            .unwrap()
+            .is_empty()
+    );
+
+    // 5. Final hard guarantees: ZERO `decapod.db` created AND ZERO code-repo commits!
+    assert!(
+        !repo.join(".decapod/data/decapod.db").exists(),
+        "main repo must have ZERO decapod.db created"
+    );
+    assert!(
+        !wt_path.join(".decapod/data/decapod.db").exists(),
+        "isolated worktree must have ZERO decapod.db created"
+    );
+    let head_after = String::from_utf8_lossy(
+        &Command::new("git")
+            .current_dir(&repo)
+            .args(["rev-parse", "master"])
+            .output()
+            .unwrap()
+            .stdout,
+    )
+    .trim()
+    .to_string();
+    assert_eq!(
+        head_before, head_after,
+        "external Memoria note capture and live recall must add ZERO commits to project code repo"
+    );
+}
+
+#[test]
+fn state_parallel_multi_worktree_and_container_custody_zero_sqlite_and_zero_wal_errors() {
+    let parent = tempfile::tempdir().unwrap();
+    let repo = parent.path().join("multi-wt-state-app");
+    let sidecar_dir = parent.path().join("multi-wt-state-app.decapod");
+    init_git_repo(&repo);
+
+    let setup_agent = "agent-wt-setup";
+    let _ = run_decapod_ok(
+        &repo,
+        setup_agent,
+        None,
+        &[],
+        &["init", "--backend", "state"],
+    );
+    append_workspace_capacity_for_test(&repo);
+    commit_all(
+        &repo,
+        "Commit state backend init for multi-worktree custody",
+    );
+
+    // Prepare 4 isolated worktrees owned by 4 distinct agents sharing `<repo>.decapod`.
+    let worker_count = 4usize;
+    let mut workers: Vec<(String, String, String, PathBuf)> = Vec::with_capacity(worker_count);
+    for i in 0..worker_count {
+        let agent = format!("agent-wt-parallel-{i}");
+        let pw = acquire_session(&repo, &agent);
+        let add_json = parse_json_output(&run_decapod_ok(
+            &repo,
+            &agent,
+            Some(&pw),
+            &[],
+            &[
+                "todo",
+                "add",
+                &format!("Parallel worktree custody task {i}"),
+                "--priority",
+                "high",
+                "--format",
+                "json",
+            ],
+        ));
+        let task_id = add_json["id"].as_str().unwrap().to_string();
+        let claim_json = parse_json_output(&run_decapod_ok(
+            &repo,
+            &agent,
+            Some(&pw),
+            &[],
+            &["todo", "claim", "--id", &task_id, "--format", "json"],
+        ));
+        assert_eq!(claim_json["status"], "ok");
+
+        let branch = format!("agent/{agent}/{task_id}-parallel-{i}");
+        let ws_json = parse_json_output(&run_decapod_ok(
+            &repo,
+            &agent,
+            Some(&pw),
+            &[],
+            &["workspace", "ensure", "--branch", &branch],
+        ));
+        let wt_path = PathBuf::from(ws_json["worktree_path"].as_str().unwrap());
+        assert!(wt_path.is_dir());
+        workers.push((agent, pw, task_id, wt_path));
+    }
+
+    let repo_canon = repo.canonicalize().unwrap();
+    let sidecar_canon = sidecar_dir.canonicalize().unwrap();
+    let expected_mount = format!("{}:{}", sidecar_canon.display(), sidecar_canon.display());
+
+    // Execute concurrent todo + workspace + container mount-plan + context + orientation operations
+    // across all 4 isolated worktrees simultaneously behind a barrier!
+    let barrier = Arc::new(Barrier::new(worker_count));
+    std::thread::scope(|scope| {
+        for (idx, (agent, pw, task_id, wt_path)) in workers.iter().enumerate() {
+            let b = Arc::clone(&barrier);
+            let repo_c = repo_canon.clone();
+            let mount = expected_mount.clone();
+            scope.spawn(move || {
+                let wt_canon = wt_path.canonicalize().unwrap();
+                b.wait();
+
+                let cmds: Vec<Vec<&str>> = vec![
+                    vec!["todo", "list", "--status", "open", "--format", "json"],
+                    vec!["todo", "heartbeat", "--format", "json"],
+                    vec![
+                        "todo",
+                        "comment",
+                        "--id",
+                        task_id.as_str(),
+                        "--comment",
+                        "Concurrent worktree custody comment",
+                        "--format",
+                        "json",
+                    ],
+                    vec!["workspace", "status"],
+                    vec!["rpc", "--op", "context.resolve"],
+                    vec![
+                        "infer",
+                        "orientation",
+                        "--task-id",
+                        task_id.as_str(),
+                        "--format",
+                        "json",
+                    ],
+                ];
+
+                for args in cmds {
+                    let out = run_decapod(wt_path, agent, Some(pw), &[], &args);
+                    let stdout = String::from_utf8_lossy(&out.stdout);
+                    let stderr = String::from_utf8_lossy(&out.stderr);
+                    let combined = format!("{stdout}\n{stderr}");
+                    assert!(
+                        out.status.success(),
+                        "worker {idx} ({agent}) failed on {args:?}:\n{combined}"
+                    );
+                    for forbidden in [
+                        "SQLITE_BUSY",
+                        "database is locked",
+                        "BROKER_UNKNOWN",
+                        "decapod.db-wal",
+                        "decapod.db-shm",
+                    ] {
+                        assert!(
+                            !combined.contains(forbidden),
+                            "worker {idx} emitted forbidden SQLite/broker error '{forbidden}':\n{combined}"
+                        );
+                    }
+                }
+
+                // Verify container launch plan mounts `<repo>.decapod` directly with ZERO `decapod.db`!
+                let launch = decapod::core::workspace::container_workspace_launch_command(
+                    &repo_c,
+                    &wt_canon,
+                    "podman",
+                    "decapod:parallel-test",
+                    &format!("inv-parallel-{idx}"),
+                )
+                .expect("container launch plan");
+                assert!(
+                    launch.contains(&mount),
+                    "worker {idx} container plan missing sidecar mount {mount}:\n{launch}"
+                );
+                assert!(
+                    !launch.contains("decapod.db") && !launch.contains("database backup"),
+                    "worker {idx} container plan must never reference decapod.db:\n{launch}"
+                );
+            });
+        }
+    });
+
+    // Complete all 4 tasks and verify zero decapod.db files exist anywhere (root or worktrees).
+    for (agent, pw, task_id, wt_path) in &workers {
+        let done = parse_json_output(&run_decapod_ok(
+            wt_path,
+            agent,
+            Some(pw),
+            &[],
+            &["todo", "done", "--id", task_id, "--format", "json"],
+        ));
+        assert_eq!(done["status"], "ok");
+        assert!(
+            !wt_path.join(".decapod/data/decapod.db").exists(),
+            "worktree {} must never create decapod.db",
+            wt_path.display()
+        );
+    }
+
+    assert!(
+        !repo.join(".decapod/data/decapod.db").exists(),
+        "root repo must have ZERO decapod.db after parallel multi-worktree execution"
+    );
+    let sidecar = decapod::core::sidecar_state::SidecarStateRepo::open(&sidecar_dir).unwrap();
+    let status = sidecar.status().unwrap();
+    assert_eq!(
+        status.active_leases, 0,
+        "0 leaked leases across all 4 worktrees"
+    );
+    assert_eq!(status.resource_locks, 0, "0 leaked resource locks");
+}

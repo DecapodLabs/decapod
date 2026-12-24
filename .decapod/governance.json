@@ -1307,6 +1307,11 @@
       "id": "chk-2675-bazel-lockfile",
       "summary": "Update MODULE.bazel.lock for Cargo.toml [package.metadata.binstall] and reconcile reviewed_sources_digest",
       "input_digest": "sha256:5a8831678c9527246f369ad6a090fb25bfd730414254c0cdc80bb1dc3b76a94e"
+    },
+    {
+      "id": "chk-2675-merge-d4d77368f",
+      "summary": "Sync origin/master (d4d77368f / PR #2698) preserving both authored spec updates and regenerated manifest",
+      "input_digest": "sha256:285c0feaaa4ed5b84afe2801cb9baacf80f21f4452004c17df8887c8e907d37e"
     }
   ],
   "intents": {
