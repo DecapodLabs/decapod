@@ -1316,6 +1316,11 @@
       "id": "ckpt-session-acquire-env-and-spec-reviews",
       "summary": "Honor explicit DECAPOD_SESSION_PASSWORD on fresh session acquire, restore docs_autosync_governed.sh to origin/master, and re-bind canonical spec reviews",
       "input_digest": "sha256:8d1664e3065c79de72a1630c3dd0be35e65cc29cfaf8d81dc9005605b1577ccf"
+    },
+    {
+      "id": "ckpt-merge-origin-master-216ec140b",
+      "summary": "Merge origin/master (216ec140b / PR #2714) preserving both living-spec additions",
+      "input_digest": "sha256:895500293111a253b38583c5a68a6c2258336ea8523698a5bae288ef88c265f8"
     }
   ],
   "intents": {

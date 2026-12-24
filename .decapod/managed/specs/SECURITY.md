@@ -1,3 +1,8 @@
+## Integrity-Verified Consumer CI Binary Installation & Stale-Shadow Rejection (#2675)
+
+- **SHA-256-verified exact-version CI bootstrap (`src/decapod/core/assets.rs::template_github_action`, `tests/init_ci_scaffolding.rs`)**: Consumer `.github/workflows/decapod-validate.yml` resolves the exact `<!-- decapod-release: X.Y.Z -->` pin from `AGENTS.md`, downloads the matching GitHub Release tarball and `.sha256` sidecar over HTTPS (`--proto '=https' --tlsv1.2`), enforces `sha256sum --check --status` before extraction, isolates cached binaries strictly by exact semver, and verifies `decapod system version` equals the declared pin before invoking `decapod validate` (eliminating unpinned `cargo binstall` installs and `hashFiles('AGENTS.md')` cache poisoning).
+- **Shadowed-controller and partial-release refusal (`assets/tools/verify_release_convergence.py`, `tests/release_dependency_policy.rs`)**: Rejects stale shadowed `decapod` executables on `PATH` (`STALE_SHADOWED_BINARY`), mismatched `AGENTS.md` controller versions (`INCOMPATIBLE_CONTROLLER_CONTRACT`), Homebrew/GitHub checksum divergence (`HOMEBREW_CHECKSUM_MISMATCH`), and native-only partial releases (`PARTIAL_RELEASE_NOT_CONVERGED`).
+
 ## Live Delegated Task Ceilings & Zero-Authority Disclosure Metadata Boundaries (#2578, #2145)
 
 - **Fail-closed live delegation ceiling enforcement (`src/decapod/core/action_admission.rs::derive_kernel_boundary_policy`, `admit_action`, `src/decapod/core/effective_grant.rs::resolve_live_delegation_ceiling_for_task`, `#2578`)**:
