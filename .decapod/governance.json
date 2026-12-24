@@ -1368,6 +1368,11 @@
         "cargo_test_onboarding",
         "cargo_test_policy_sharding"
       ]
+    },
+    {
+      "id": "cp-14-reconcile-source-inventory",
+      "summary": "Reconcile proof.required_profile.reviewed_sources_digest (sha256:7ffca14b...) after v0.201.1 origin/master merge and decapod.BUILD.bzl product-field-guide.md input, and bind canonical spec reviews",
+      "input_digest": "sha256:885527e38f5a2660164bab8a24f5b8d6dff4f7c1943da7fe8c655d8774e9cbdd"
     }
   ],
   "intents": {
@@ -1415,33 +1420,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented read-only zero-network decapod onboarding dispatch (src/decapod/core/onboarding.rs) and strict separation of embedded docs/agent/product-field-guide.md from assets/constitution.json.",
+          "reason": "Reconciled source inventory digest (sha256:7ffca14b...) for v0.201.1 merge and decapod.BUILD.bzl product-field-guide.md data entry; documented read-only zero-network decapod onboarding dispatch and embedded product field guide separation.",
           "reviewed_code_fingerprint": "0ea874e61789291e11affab9fc67df669f18de99f23cd0fcc3b039cd41f7f556",
-          "reviewed_diff_fingerprint": "847128798d52dbd3cf593dccdcb2fcd287fd878beaae04f990474ef4ac709023",
+          "reviewed_diff_fingerprint": "2172b31f9953157c95ac5ecc89b85306de4c61e9f6d6c17d1e97256473a411c6",
           "spec_material_hash": "e36a2fc36634421c63f158317c2b1df2cc7f88e2df9f03b1d27eba1abacbf63e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2710 one-command Homebrew + agent-first onboarding surface, decapod onboarding CLI schema decapod.onboarding.v1, capability onboarding.inspect, and embedded docs/agent/product-field-guide.md.",
+          "reason": "Reconciled source inventory digest (sha256:7ffca14b...) and documented #2710 one-command Homebrew + agent-first onboarding surface, decapod onboarding CLI schema decapod.onboarding.v1, capability onboarding.inspect, and embedded docs/agent/product-field-guide.md.",
           "reviewed_code_fingerprint": "0ea874e61789291e11affab9fc67df669f18de99f23cd0fcc3b039cd41f7f556",
-          "reviewed_diff_fingerprint": "847128798d52dbd3cf593dccdcb2fcd287fd878beaae04f990474ef4ac709023",
+          "reviewed_diff_fingerprint": "2172b31f9953157c95ac5ecc89b85306de4c61e9f6d6c17d1e97256473a411c6",
           "spec_material_hash": "4d19533463f7df88d39b41ea0abc2c76483875a15654a36d1e4d28a820c2b5a1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented #2710 one-command Homebrew install and agent-first onboarding workflow using decapod onboarding --format json.",
+          "reason": "Reconciled source inventory digest (sha256:7ffca14b...) and documented #2710 one-command Homebrew install and agent-first onboarding workflow using decapod onboarding --format json.",
           "reviewed_code_fingerprint": "0ea874e61789291e11affab9fc67df669f18de99f23cd0fcc3b039cd41f7f556",
-          "reviewed_diff_fingerprint": "847128798d52dbd3cf593dccdcb2fcd287fd878beaae04f990474ef4ac709023",
+          "reviewed_diff_fingerprint": "2172b31f9953157c95ac5ecc89b85306de4c61e9f6d6c17d1e97256473a411c6",
           "spec_material_hash": "c7e9db98748a94baa4386e0ce00f29253c5ea386e04f94bee22fc78e492b8ff7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Read-only zero-network decapod onboarding and advisory docs/agent/product-field-guide.md do not alter auth, custody, egress, or enforcement boundaries.",
+          "reason": "Reconciled reviewed_sources_digest for v0.201.1 merge and decapod.BUILD.bzl build_script data entry only; no auth, custody, egress, or security enforcement boundaries changed.",
           "reviewed_code_fingerprint": "0ea874e61789291e11affab9fc67df669f18de99f23cd0fcc3b039cd41f7f556",
-          "reviewed_diff_fingerprint": "847128798d52dbd3cf593dccdcb2fcd287fd878beaae04f990474ef4ac709023",
+          "reviewed_diff_fingerprint": "2172b31f9953157c95ac5ecc89b85306de4c61e9f6d6c17d1e97256473a411c6",
           "spec_material_hash": "f4e106f40f3c82aed4b924a002e49b5aaffc3b330269e7067f016ca7b9b4cda3"
         }
       ],
@@ -1453,7 +1458,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798106377Z"
+      "updated_at": "1798106505Z"
     },
     "trajectory": {
       "active_boundaries": [
