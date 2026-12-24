@@ -6,6 +6,14 @@
 - **Execution mode & external state honesty**: `deterministic_offline_replay` is valid ONLY with `mocked_deterministic` external state. `nondeterministic_live_rerun`, `repeated_run`, and `unknown_external_state` runs preserve explicit mode counts and set `claims_offline_determinism = false`; live or unknown external state cannot silently claim offline determinism (`EVAL_DETERMINISM_CLAIM_INVALID` / `EVAL_EXECUTION_MODE_MISMATCH`).
 - **Case partitions & advisory model graders**: `regression`, `adversarial`, and frozen `holdout` partitions are evaluated per case so any required-case or holdout failure dominates an unchanged aggregate mean/CI. Versioned advisory model judgments (`pass | fail | unknown`) are observations bound to exact `observation_digest` that record deterministic disagreement and model/prompt sensitivity while remaining strictly non-authoritative (`grants_independent_proof = false`, `authorizes_promotion = false`).
 
+## Individual and aggregate evidence (#2636–#2638)
+
+An approved contribution identifies a specific reviewed revision with live
+custody. A compatible batch preserves each such revision in dependency order.
+A passing batch establishes evidence only for that exact composition on that
+base. It does not transfer a verdict to a subset, a different order or a
+replacement head. Closure requires evidence of acceptance.
+
 ## How agents use the project record
 
 The public mental model distinguishes the requested outcome, the agent’s interpretation, the authority for an action, and the evidence for a particular revision. A recorded business rule can explain why code changed. An earlier exception remains limited to its original scope. A later agent checks the current requirement and verifies the new candidate before claiming that the change satisfies it. Darkmatter exposes recorded work for inspection. Observing a decision grants no authority to repeat it.
@@ -466,7 +474,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `43c5768ae872cbb19c621630597046ca08a95a73199df438122ed256a9919182`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (376 files)
+- Repository signal fingerprint: `b54559e50778451b21cad8d4ebc1c0453f881280c1ad064dc354e2e5db33f3c0`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (381 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
