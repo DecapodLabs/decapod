@@ -1459,6 +1459,11 @@
       "id": "cp-24-merge-origin-master-f2ca05362",
       "summary": "Merge origin/master f2ca05362 (release v0.201.1: Cargo.toml, Cargo.lock, CHANGELOG.md) (#2702)",
       "input_digest": "sha256:048bccc8ddf37ba23ec16fbceca9609dfc49612ae8fcaf5682c1d01385fef4a0"
+    },
+    {
+      "id": "cp-25-reconcile-sources-v02011",
+      "summary": "Reconcile reviewed_sources_digest for merged v0.201.1 (f2ca05362) (#2702)",
+      "input_digest": "sha256:d463da90b042edb7cfa7bd98e4f2a79a244132e8ef05ddb0b3bb0ff2f5b7b87b"
     }
   ],
   "intents": {
