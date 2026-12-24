@@ -1530,6 +1530,11 @@
       "id": "cp-34-merge-origin-master-48387cc3d",
       "summary": "Merge origin/master 48387cc3d (release v0.201.2: Cargo.toml, Cargo.lock, CHANGELOG.md) (#2702)",
       "input_digest": "sha256:f22a5bb1cc0839761e1f0f1cb76c10f87b664f20bc2727789b80fbb8b7409caa"
+    },
+    {
+      "id": "cp-35-reconcile-sources-v02012",
+      "summary": "Reconcile reviewed_sources_digest for merged v0.201.2 (48387cc3d) (#2702)",
+      "input_digest": "sha256:20eca5d308b3534ee737dac499861728f788a425a31637221b2c4c77cfb801c9"
     }
   ],
   "intents": {
