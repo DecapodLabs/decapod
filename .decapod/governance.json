@@ -1325,6 +1325,11 @@
       "id": "cp-08-refresh-v02010-manifest",
       "summary": "Regenerate .decapod/managed/.manifest.json with official decapod v0.201.0 and re-bind canonical spec reviews against origin/master (3c1ec2637)",
       "input_digest": "sha256:b13515f8b316ed2a0accea56d9fa27a8900c008226179afbbd333e3998d5497b"
+    },
+    {
+      "id": "cp-09-sync-origin-master-31895f41c",
+      "summary": "Merge origin/master (31895f41c / PR #2684) cleanly with Homebrew-first README and docs updates",
+      "input_digest": "sha256:2b92206bab357470a55e2256e098609dcb88ddc3a7d0caa3fd2d974f948047a2"
     }
   ],
   "intents": {

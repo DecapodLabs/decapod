@@ -81,6 +81,32 @@ Exercise mixed_path_excludes_siblings_and_rechecks_names_without_skipping_shadow
   - `full_github_actions_verdict_admits_source_merge_and_rejects_unrelated_provider`: verifies complete App `15368` PR workflow completion with exact `(head_sha, base_sha, attempt, completed_at)` admits source merge cleanly (`merge_admitted = true`, 0 blockers) while substituting an unrelated provider app (`99999`) fails closed (`UnrelatedCheckProviderRejected`).
   - `metadata_only_classification_admits_skipped_source_only_jobs_without_weakening_source_prs`: confirms `MetadataOnly` publication succeeds when source-only jobs are `Skipped` while the identical skipped jobs fail closed (`SkippedRequiredSourceJob`) when classified as `SourceChange`.
 
+### Shadow admission across independently reviewed heads (#2636–#2638)
+
+The unit of review remains each exact head. The unit of integration proof is the
+ordered set of heads on a single accepted commit, including the signed candidate
+and its exact tree. A change to custody, approval, dependency order, policy,
+generator, release base or required verdict invalidates the corresponding
+observation. A split can diagnose an interaction, but every recombination needs
+its own validation. Generated pin agreement cannot resolve competing authored
+spec text or establish review of a new head.
+
+`tests/batch_admission/replay.py` exercises those boundaries on a restricted
+fixture. `target.py` tests a disposable Git transaction with an immutable
+acceptance record. Recovery attributes each contribution only after checking
+the accepted candidate, signed ancestry, review, complete obligation list and
+tree. Publication and recovery compare each task generation in the same Git
+transaction as the corresponding update. A reassignment with an unchanged
+head must leave all closure records untouched. Run
+`python3 -B tests/batch_admission/current_master.py` after fetching origin/master
+to race two workers against a disposable target rooted at the verified
+GitHub master commit. The trial borrows Git objects and checks the protected
+base and tree before and after. Its eight synthetic members and fixture
+checks cannot establish live PR readiness. This model has no
+forge authority. Real admission still requires the complete source verdict
+above, canonical task and publication readiness, and provider enforcement of
+all these predicates at the same transition. Serial admission remains active.
+
 ## Explicit Backend Selection Continuity & Local-to-Cloud Cutover Replay Verification (#2176)
 
 - **Integration & adversarial suite (`tests/cloud_cutover_state_convergence_2176.rs`, `cargo test --test cloud_cutover_state_convergence_2176`, `3/3` passed in `0.93s`; `CLIPPY_CONF_DIR=.config cargo clippy --test cloud_cutover_state_convergence_2176 -- -D warnings`, `0` warnings)**:
@@ -3286,8 +3312,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `71f86f355fc62270446f7e1c3e3ae0ebdfa59196449ac794f368e992548b234a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
+- Repository signal fingerprint: `20e8dada725ad266a3b173ac86c6f2fe9c555b8879392d6d1e15035f0c755b9c`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (380 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -178,8 +178,7 @@ fn pr_2243_scenario_blocks_source_merge_when_integration_job_unassigned_and_bran
     }
 }
 
-#[test]
-fn full_github_actions_verdict_admits_source_merge_and_rejects_unrelated_provider() {
+fn green_request() -> SourceMergeVerdictRequest {
     let mut runs = five_passing_push_workflows(HEAD_2243, BASE_2243);
     runs.push(WorkflowRunObservation {
         workflow_path: ".github/workflows/ci.yml".to_owned(),
@@ -203,7 +202,7 @@ fn full_github_actions_verdict_admits_source_merge_and_rejects_unrelated_provide
             .collect(),
     });
 
-    let base_req = SourceMergeVerdictRequest {
+    SourceMergeVerdictRequest {
         repository: "DecapodLabs/decapod".to_owned(),
         target_branch: "master".to_owned(),
         exact_head_sha: HEAD_2243.to_owned(),
@@ -218,9 +217,13 @@ fn full_github_actions_verdict_admits_source_merge_and_rejects_unrelated_provide
         applicable_source_checks: full_source_checks(),
         applicable_metadata_checks: metadata_checks(),
         source_only_checks: full_source_checks(),
-        workflow_runs: runs.clone(),
-    };
+        workflow_runs: runs,
+    }
+}
 
+#[test]
+fn full_github_actions_verdict_admits_source_merge_and_rejects_unrelated_provider() {
+    let base_req = green_request();
     let green = evaluate_source_merge_verdict(&base_req);
     assert!(green.merge_admitted);
     assert!(green.branch_rules_cover_full_actions_gate);
@@ -326,4 +329,65 @@ fn metadata_only_classification_admits_skipped_source_only_jobs_without_weakenin
             .blockers
             .contains(&SourceMergeBlockerCode::SkippedRequiredSourceJob)
     );
+}
+
+#[test]
+fn batch_shadow_binds_all_members_and_complete_aggregate_verdict() {
+    use decapod::core::source_merge_verdict::{
+        ShadowBatch, ShadowContribution, shadow_batch_evidence,
+    };
+    let request = green_request();
+    let batch = ShadowBatch {
+        repository: request.repository.clone(),
+        base: request.exact_base_sha.clone(),
+        candidate: request.exact_head_sha.clone(),
+        tree: "a".repeat(40),
+        rules: request.branch_rules.clone(),
+        required: full_source_checks(),
+        generator_digest: "b".repeat(64),
+        policy_digest: "c".repeat(64),
+        members: (1..=8)
+            .map(|number| ShadowContribution {
+                number,
+                head: format!("{number:040x}"),
+                dependencies: (1..number).collect(),
+                custody_digest: format!("{number:064x}"),
+                approval_digest: "e".repeat(64),
+                obligations_digest: "f".repeat(64),
+            })
+            .collect(),
+    };
+    let check = |live: &ShadowBatch, runs: &SourceMergeVerdictRequest| {
+        shadow_batch_evidence(&batch, live, runs)
+    };
+    assert!(check(&batch, &request).is_some());
+    let mut changed = batch.clone();
+    changed.tree = "d".repeat(40);
+    assert!(check(&changed, &request).is_none());
+    for i in 0..8 {
+        let mut missing = batch.clone();
+        missing.members[i].obligations_digest.clear();
+        assert!(check(&missing, &request).is_none());
+        assert!(shadow_batch_evidence(&missing, &missing, &request).is_none());
+    }
+    let mut reordered = batch.clone();
+    reordered.members.reverse();
+    assert!(shadow_batch_evidence(&reordered, &reordered, &request).is_none());
+    let mut pending = request.clone();
+    let integration = pending.workflow_runs[5]
+        .jobs
+        .iter_mut()
+        .find(|j| j.name == "Tests (integration)")
+        .unwrap();
+    integration.status = ActionsJobStatus::Queued;
+    integration.conclusion = None;
+    integration.runner_assigned = false;
+    assert!(check(&batch, &pending).is_none());
+    pending.workflow_runs.push(request.workflow_runs[5].clone());
+    assert!(check(&batch, &pending).is_none());
+    let mut narrowed = request.clone();
+    narrowed
+        .applicable_source_checks
+        .remove("Tests (integration)");
+    assert!(check(&batch, &narrowed).is_none());
 }
