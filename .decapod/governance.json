@@ -1351,6 +1351,11 @@
       "id": "chk-merge-origin-master-e82b70d02",
       "summary": "Merge origin/master (e82b70d02 / PR #2718) and reconcile README, quickstart, living specs, and governance",
       "input_digest": "sha256:7e9774a0cb762032e2c708cd132185a5c788727569763510bba2cca9b9bcb58e"
+    },
+    {
+      "id": "chk-bind-spec-reviews-e82b70d02",
+      "summary": "Bind canonical living-spec reviews to merged origin/master (e82b70d02 / PR #2718)",
+      "input_digest": "sha256:0d7d2036d87bdc370e81ad22ba97039d7b4c032e893f6ca947c33e2dae954a98"
     }
   ],
   "intents": {
@@ -1396,33 +1401,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for #2703 and #2704 and reconciled with origin/master #2675 (v0.201.2): documented isolated disposable-copy mutation campaign (run_campaign.py), independent holdout replay (replay_holdout.py), 5-workflow-class comparative runner (run_workflow_classes.py), public-API verification contract suites, and embedded constitution editorial/brand doctrine plus mdBook dark-surface logo-b.png alignment.",
-          "reviewed_code_fingerprint": "a959daf36f4eb5ed98e1097b7953ac242b04f167b118dba3d635515545f54063",
-          "reviewed_diff_fingerprint": "18a9e94f8f1cc790ba0640495beaf8cc9ce8f254ea657bbe1f681d0eeffa855b",
-          "spec_material_hash": "789368045231c0859d39d6dd192e4ba7b3c86298323ffb96d8127043935e91cb"
+          "reason": "Updated ARCHITECTURE.md for #2703 and #2704 and reconciled with origin/master e82b70d02 (PR #2714, #2715 v0.201.2, #2718): documented isolated disposable-copy mutation campaign, independent holdout replay, 5-workflow-class comparative runner, public-API verification contract suites, and embedded constitution editorial/brand doctrine plus mdBook dark-surface logo-b.png alignment alongside #2675 and #2700/#2672 architecture.",
+          "reviewed_code_fingerprint": "3dbccfd69578c576aefbd41535cc28eca9d57872c7e761ee37843339e7956138",
+          "reviewed_diff_fingerprint": "abe7da280769c6a0c859ba6df1c4739bcefa2a234869e3b28fbfb63379b25994",
+          "spec_material_hash": "6bb1c9a0c7d6590f2fa398bc4bb4461cdaaeef50e40a2e54d2d8cf24d6d483d7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for #2703 and #2704 and reconciled with origin/master #2675 (v0.201.2): documented frozen qualification contract schema (tests/verification_qualification_2703/contracts.v1.json), empirical assurance and holdout replay JSON receipts (docs/conformance/empirical-assurance-2704*.json), cryptographic reference-vector suites (tests/crypto_reference_vectors_2703.rs and tests/verification_contracts_2703.rs), embedded constitution doctrine retrieval, and doc_alignment brand invariants.",
-          "reviewed_code_fingerprint": "a959daf36f4eb5ed98e1097b7953ac242b04f167b118dba3d635515545f54063",
-          "reviewed_diff_fingerprint": "18a9e94f8f1cc790ba0640495beaf8cc9ce8f254ea657bbe1f681d0eeffa855b",
-          "spec_material_hash": "41012154f815a56099268f4aecd64bc7968a8a9921b672eb2ab34c5904047c6f"
+          "reason": "Updated INTERFACES.md for #2703 and #2704 and reconciled with origin/master e82b70d02 (PR #2714, #2715 v0.201.2, #2718): documented frozen qualification contract schema, empirical assurance and holdout replay JSON receipts, cryptographic reference-vector suites, embedded constitution doctrine retrieval, and doc_alignment brand invariants alongside #2675 and #2700/#2672 contracts.",
+          "reviewed_code_fingerprint": "3dbccfd69578c576aefbd41535cc28eca9d57872c7e761ee37843339e7956138",
+          "reviewed_diff_fingerprint": "abe7da280769c6a0c859ba6df1c4739bcefa2a234869e3b28fbfb63379b25994",
+          "spec_material_hash": "6cb1f37fd918525e848476a4a1e2b95afabc0d76188444dd0918c8fe60b61b52"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md against all modified paths after merging origin/master v0.201.2: candidate changes introduce offline test suites, disposable-copy qualification scripts, public conformance documentation, embedded constitution guidance, public docs/showcase updates, and the generated v0.201.2 managed Dockerfile pin refresh without altering CI workflow definitions, deployment topology, runtime services, or operational runbooks described in OPERATIONS.md.",
-          "reviewed_code_fingerprint": "a959daf36f4eb5ed98e1097b7953ac242b04f167b118dba3d635515545f54063",
-          "reviewed_diff_fingerprint": "18a9e94f8f1cc790ba0640495beaf8cc9ce8f254ea657bbe1f681d0eeffa855b",
+          "reason": "Reviewed OPERATIONS.md against all modified paths after merging origin/master e82b70d02 (v0.201.2): candidate changes introduce offline test suites, disposable-copy qualification scripts, public conformance documentation, embedded constitution guidance, public docs/showcase updates, and the generated v0.201.2 managed Dockerfile pin refresh without altering CI workflow definitions, deployment topology, runtime services, or operational runbooks described in OPERATIONS.md.",
+          "reviewed_code_fingerprint": "3dbccfd69578c576aefbd41535cc28eca9d57872c7e761ee37843339e7956138",
+          "reviewed_diff_fingerprint": "abe7da280769c6a0c859ba6df1c4739bcefa2a234869e3b28fbfb63379b25994",
           "spec_material_hash": "e310194c706531d18299ff8dc09f43552d1d9bf2fd5e535ac6eb2de03e57f1e7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md against all modified paths after merging origin/master v0.201.2: candidate changes add read-only cryptographic reference-vector tests (NIST FIPS 202 SHA3-256, RFC 8032 Ed25519, RFC 7638 JWK thumbprint, RFC 9449 DPoP, constant-time bearer comparison), offline disposable-copy mutation tests that never mutate the working tree or publish mutated binaries, sanitized public empirical assurance reports, embedded editorial/brand doctrine, README/mdBook/showcase updates, and the v0.201.2 Dockerfile pin refresh. No runtime authentication boundary, custody gate, cryptography implementation, or security invariant in SECURITY.md was weakened or changed.",
-          "reviewed_code_fingerprint": "a959daf36f4eb5ed98e1097b7953ac242b04f167b118dba3d635515545f54063",
-          "reviewed_diff_fingerprint": "18a9e94f8f1cc790ba0640495beaf8cc9ce8f254ea657bbe1f681d0eeffa855b",
+          "reason": "Reviewed SECURITY.md against all modified paths after merging origin/master e82b70d02 (v0.201.2): candidate changes add read-only cryptographic reference-vector tests (NIST FIPS 202 SHA3-256, RFC 8032 Ed25519, RFC 7638 JWK thumbprint, RFC 9449 DPoP, constant-time bearer comparison), offline disposable-copy mutation tests that never mutate the working tree or publish mutated binaries, sanitized public empirical assurance reports, embedded editorial/brand doctrine, README/mdBook/showcase updates, and the v0.201.2 Dockerfile pin refresh. No runtime authentication boundary, custody gate, cryptography implementation, or security invariant in SECURITY.md was weakened or changed.",
+          "reviewed_code_fingerprint": "3dbccfd69578c576aefbd41535cc28eca9d57872c7e761ee37843339e7956138",
+          "reviewed_diff_fingerprint": "abe7da280769c6a0c859ba6df1c4739bcefa2a234869e3b28fbfb63379b25994",
           "spec_material_hash": "58f1d2745d7ee5ab93173c7b71345736eb57abac9f51e0398e96153050d5da2f"
         }
       ],
@@ -1434,7 +1439,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798135002Z"
+      "updated_at": "1798136892Z"
     },
     "trajectory": {
       "active_boundaries": [
