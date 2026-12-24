@@ -1312,6 +1312,11 @@
       "id": "chk-2675-merge-d4d77368f",
       "summary": "Sync origin/master (d4d77368f / PR #2698) preserving both authored spec updates and regenerated manifest",
       "input_digest": "sha256:285c0feaaa4ed5b84afe2801cb9baacf80f21f4452004c17df8887c8e907d37e"
+    },
+    {
+      "id": "chk-2675-bind-reviews-d4d77368f",
+      "summary": "Bind canonical spec reviews to committed origin/master merge (d4d77368f)",
+      "input_digest": "sha256:9b3c69fc511add8604dd5da1da95d80410a9f0f9e3af76977ae50a50b80f8913"
     }
   ],
   "intents": {
@@ -1356,32 +1361,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented Cargo.toml binstall metadata, verify_release_convergence.py, and template_github_action architecture",
-          "reviewed_code_fingerprint": "d26b7d5e1a9627ed42a2fa91ccf876e6f0c4906779463a126b22358739b9447b",
-          "reviewed_diff_fingerprint": "01ae303f17d8543e34db97a49db08326187f57d662c0a4dc209e68ed6c8ef2cc",
-          "spec_material_hash": "44bd0f8cbccb8b1ce743db2f4e17253103a646106026de510e9059eaeeebf644"
+          "reviewed_code_fingerprint": "58133e39dadf580b91c79cc0454941d5611158d73b12db59d874d5457edc5280",
+          "reviewed_diff_fingerprint": "234a4c8db0ffe25130746167768d71901f579bdafded7bef0374a3a546ffbb48",
+          "spec_material_hash": "b3261059260579c029f6cb726c1adbf4debe0dc6c318960c6afd4c0a7f6c5c08"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented verify_release_convergence.py CLI/JSON contract and consumer CI workflow contract",
-          "reviewed_code_fingerprint": "d26b7d5e1a9627ed42a2fa91ccf876e6f0c4906779463a126b22358739b9447b",
-          "reviewed_diff_fingerprint": "01ae303f17d8543e34db97a49db08326187f57d662c0a4dc209e68ed6c8ef2cc",
-          "spec_material_hash": "6a41fc1ed41799cc8bd343412e17c6544f59ab99889ced3f31f2b3324aa2c219"
+          "reviewed_code_fingerprint": "58133e39dadf580b91c79cc0454941d5611158d73b12db59d874d5457edc5280",
+          "reviewed_diff_fingerprint": "234a4c8db0ffe25130746167768d71901f579bdafded7bef0374a3a546ffbb48",
+          "spec_material_hash": "807deca04334c607a76e21695c732e33b6b282de0246a03d58152c63ac548ec2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Documented post-release 6-channel convergence verification, Homebrew-first human installs, and stale PATH binary remediation",
-          "reviewed_code_fingerprint": "d26b7d5e1a9627ed42a2fa91ccf876e6f0c4906779463a126b22358739b9447b",
-          "reviewed_diff_fingerprint": "01ae303f17d8543e34db97a49db08326187f57d662c0a4dc209e68ed6c8ef2cc",
+          "reviewed_code_fingerprint": "58133e39dadf580b91c79cc0454941d5611158d73b12db59d874d5457edc5280",
+          "reviewed_diff_fingerprint": "234a4c8db0ffe25130746167768d71901f579bdafded7bef0374a3a546ffbb48",
           "spec_material_hash": "cf268aec8de8cef7f875b9ee16669ed240f79ca8223f22937fcced30bd95ada2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented SHA-256-verified exact-version CI installer and stale-shadowed controller refusal",
-          "reviewed_code_fingerprint": "d26b7d5e1a9627ed42a2fa91ccf876e6f0c4906779463a126b22358739b9447b",
-          "reviewed_diff_fingerprint": "01ae303f17d8543e34db97a49db08326187f57d662c0a4dc209e68ed6c8ef2cc",
+          "reviewed_code_fingerprint": "58133e39dadf580b91c79cc0454941d5611158d73b12db59d874d5457edc5280",
+          "reviewed_diff_fingerprint": "234a4c8db0ffe25130746167768d71901f579bdafded7bef0374a3a546ffbb48",
           "spec_material_hash": "113bf2db0cf8041e44f09063127e0187f0a3b9bc323be4b435dcfc58613be873"
         }
       ],
@@ -1393,7 +1398,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798071961Z"
+      "updated_at": "1798073896Z"
     },
     "trajectory": {
       "active_boundaries": [
