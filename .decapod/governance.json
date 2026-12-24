@@ -1295,6 +1295,11 @@
       "id": "cp-omnigent-2693-refresh-v201",
       "summary": "Refresh managed projections (.manifest.json, Dockerfile.decapod) with Decapod 0.201.0 (#2693, #2694)",
       "input_digest": "sha256:7f59bce51b20e6b81f6614e144019413e6f29a459d6d398c51eaf38104a5767e"
+    },
+    {
+      "id": "cp-omnigent-2693-merge-2684",
+      "summary": "Merge origin/master 31895f41cd11ef535c79ed912efe30031001f656 (#2684) and bind canonical spec reviews (#2693, #2694)",
+      "input_digest": "sha256:a702500f9c0bde5fba82ecaccd7ca880b3c484aeaf6bdde44c02e902b24228d0"
     }
   ],
   "intents": {
@@ -1338,34 +1343,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documentation-only conformance receipt reconciled with origin/master 3c1ec263747c470d626a4af990cff73716b562f1 (#2693, #2694)",
-          "reviewed_code_fingerprint": "81ba6fac951487874b51723eb2af81fa9fcb82c496d56405bad8efa5c4e7013f",
-          "reviewed_diff_fingerprint": "803ebb1c4f0fcdb1c3dd1a399c7bec50aaf8209c4cbe30648595a3bd39128495",
-          "spec_material_hash": "7e48e3fee54bc814e0f6936b8b1a581b36fe6ea5574adb2f3bf46c37eec044cf"
+          "reason": "Documentation-only conformance receipt reconciled with origin/master 31895f41cd11ef535c79ed912efe30031001f656 (#2684) (#2693, #2694)",
+          "reviewed_code_fingerprint": "0d5b8a653da929db22c8a8517ca1362aeea6bca3cdad33f4bca6ec1f2f7e7f21",
+          "reviewed_diff_fingerprint": "7713b4b7fff9c9f69be6f55e492abb56f21b6abdea5fb60ff11be21398824b02",
+          "spec_material_hash": "b2df02e9dfa6929f7b83ff83d960e81a4be8e837f4f53c7071a5e16553faf7a8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled Omnigent 0.27.0 conformance receipt with origin/master 3c1ec263747c470d626a4af990cff73716b562f1 (v0.201.0) (#2693, #2694)",
-          "reviewed_code_fingerprint": "81ba6fac951487874b51723eb2af81fa9fcb82c496d56405bad8efa5c4e7013f",
-          "reviewed_diff_fingerprint": "803ebb1c4f0fcdb1c3dd1a399c7bec50aaf8209c4cbe30648595a3bd39128495",
-          "spec_material_hash": "3e4431b2fbef4599b5cf7ebd22889d89d15b94fc250b83e1a21fc767f083516a"
+          "reason": "Reconciled Omnigent 0.27.0 conformance receipt with origin/master 31895f41cd11ef535c79ed912efe30031001f656 (#2684) (#2693, #2694)",
+          "reviewed_code_fingerprint": "0d5b8a653da929db22c8a8517ca1362aeea6bca3cdad33f4bca6ec1f2f7e7f21",
+          "reviewed_diff_fingerprint": "7713b4b7fff9c9f69be6f55e492abb56f21b6abdea5fb60ff11be21398824b02",
+          "spec_material_hash": "c2cc49891dc833665426a802952ccb2c279c137a22488d075c8614f7554c792b"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documentation-only conformance receipt reconciled with origin/master 3c1ec263747c470d626a4af990cff73716b562f1 (#2693, #2694)",
-          "reviewed_code_fingerprint": "81ba6fac951487874b51723eb2af81fa9fcb82c496d56405bad8efa5c4e7013f",
-          "reviewed_diff_fingerprint": "803ebb1c4f0fcdb1c3dd1a399c7bec50aaf8209c4cbe30648595a3bd39128495",
-          "spec_material_hash": "baf32f8b24654ace22a49821359d8e2128c1c901ce0c8ef81b6d00c89e8b95b1"
+          "reason": "Documentation-only conformance receipt reconciled with origin/master 31895f41cd11ef535c79ed912efe30031001f656 (#2684) (#2693, #2694)",
+          "reviewed_code_fingerprint": "0d5b8a653da929db22c8a8517ca1362aeea6bca3cdad33f4bca6ec1f2f7e7f21",
+          "reviewed_diff_fingerprint": "7713b4b7fff9c9f69be6f55e492abb56f21b6abdea5fb60ff11be21398824b02",
+          "spec_material_hash": "5b329ac871a4f110a0259ab34cb8db0787c2df8ad25cb61878d46d9f474e20a8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documentation-only conformance receipt reconciled with origin/master 3c1ec263747c470d626a4af990cff73716b562f1 (#2693, #2694)",
-          "reviewed_code_fingerprint": "81ba6fac951487874b51723eb2af81fa9fcb82c496d56405bad8efa5c4e7013f",
-          "reviewed_diff_fingerprint": "803ebb1c4f0fcdb1c3dd1a399c7bec50aaf8209c4cbe30648595a3bd39128495",
-          "spec_material_hash": "870174c9ab68bdbcc26477fa416ef30da581e411836e862dc9eecd29612c78de"
+          "reason": "Documentation-only conformance receipt reconciled with origin/master 31895f41cd11ef535c79ed912efe30031001f656 (#2684) (#2693, #2694)",
+          "reviewed_code_fingerprint": "0d5b8a653da929db22c8a8517ca1362aeea6bca3cdad33f4bca6ec1f2f7e7f21",
+          "reviewed_diff_fingerprint": "7713b4b7fff9c9f69be6f55e492abb56f21b6abdea5fb60ff11be21398824b02",
+          "spec_material_hash": "f4e106f40f3c82aed4b924a002e49b5aaffc3b330269e7067f016ca7b9b4cda3"
         }
       ],
       "state": "APPROVED",
@@ -1376,7 +1381,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798083446Z"
+      "updated_at": "1798092742Z"
     },
     "trajectory": {
       "active_boundaries": [

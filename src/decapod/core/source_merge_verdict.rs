@@ -373,3 +373,114 @@ pub fn evaluate_source_merge_verdict(request: &SourceMergeVerdictRequest) -> Sou
         verdict_digest,
     }
 }
+
+/// Evidence supplied by the trusted per-PR verifier after checking signed
+/// ancestry, current task lease, material spec review and individual duties.
+/// A missing or withdrawn receipt must be omitted from the live observation.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct ShadowContribution {
+    pub number: u64,
+    pub head: String,
+    pub dependencies: BTreeSet<u64>,
+    pub custody_digest: String,
+    pub approval_digest: String,
+    pub obligations_digest: String,
+}
+
+/// Frozen at validation and independently reconstructed at the publication
+/// boundary. The tree comes from resolving the candidate in the trusted store.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct ShadowBatch {
+    pub repository: String,
+    pub base: String,
+    pub candidate: String,
+    pub tree: String,
+    pub policy_digest: String,
+    pub generator_digest: String,
+    pub rules: BranchRuleCheckSnapshot,
+    pub required: BTreeSet<String>,
+    pub members: Vec<ShadowContribution>,
+}
+
+/// Return an audit digest only. This cannot authorize a merge. The caller owns
+/// receipt authentication and the provider would have to enforce these same
+/// observations atomically. No production route consumes this function.
+pub fn shadow_batch_evidence(
+    tested: &ShadowBatch,
+    live: &ShadowBatch,
+    actions: &SourceMergeVerdictRequest,
+) -> Option<String> {
+    fn hex(value: &str, width: usize) -> bool {
+        value.len() == width
+            && value.bytes().all(|b| b.is_ascii_hexdigit())
+            && value.bytes().any(|b| b != b'0')
+    }
+    if tested != live
+        || !(1..=8).contains(&tested.members.len())
+        || tested.repository.trim().is_empty()
+        || tested.repository != actions.repository
+        || tested.rules != actions.branch_rules
+        || tested.rules.target_branch != actions.target_branch
+        || actions.target_branch.trim().is_empty()
+        || tested.required.is_empty()
+        || tested.required != actions.applicable_source_checks
+        || !tested
+            .rules
+            .required_status_checks
+            .is_subset(&tested.required)
+        || tested.base != actions.exact_base_sha
+        || tested.candidate != actions.exact_head_sha
+        || actions.classification != CandidateWorkflowClassification::SourceChange
+        || actions.merge_route != MergeRoute::OrdinarySourceMerge
+        || !hex(&tested.base, 40)
+        || !hex(&tested.candidate, 40)
+        || !hex(&tested.tree, 40)
+        || !hex(&tested.policy_digest, 64)
+        || !hex(&tested.generator_digest, 64)
+        || tested.base == tested.candidate
+    {
+        return None;
+    }
+    let mut seen = BTreeSet::new();
+    let mut heads = BTreeSet::from([&tested.base, &tested.candidate]);
+    for member in &tested.members {
+        if member.number == 0
+            || !member.dependencies.is_subset(&seen)
+            || !seen.insert(member.number)
+            || !hex(&member.head, 40)
+            || !heads.insert(&member.head)
+            || !hex(&member.custody_digest, 64)
+            || !hex(&member.approval_digest, 64)
+            || !hex(&member.obligations_digest, 64)
+        {
+            return None;
+        }
+    }
+    // A name-only lookup cannot resolve competing observations. Require one
+    // current PR job for each trusted requirement, even across reruns.
+    let mut observed = BTreeSet::new();
+    for run in &actions.workflow_runs {
+        if run.event == WorkflowTriggerEvent::PullRequest {
+            if run.attempt == 0 || run.run_id == 0 || run.workflow_path.trim().is_empty() {
+                return None;
+            }
+            for job in &run.jobs {
+                if tested.required.contains(&job.name) && !observed.insert(&job.name) {
+                    return None;
+                }
+            }
+        }
+    }
+    let verdict = evaluate_source_merge_verdict(actions);
+    if !verdict.merge_admitted || !verdict.branch_rules_cover_full_actions_gate {
+        return None;
+    }
+    let bytes = serde_json::to_vec(&(
+        "decapod.shadow-batch.v1",
+        tested,
+        actions,
+        verdict.verdict_digest,
+    ))
+    .ok()?;
+    Some(format!("{:x}", Sha256::digest(bytes)))
+}
