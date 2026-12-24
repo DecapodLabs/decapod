@@ -1,7 +1,7 @@
 ## Headless Onboarding Gate & Docs Manifest Parity Architecture (#2700, #2672)
 
 - **Headless onboarding guard (`src/decapod/onboarding.rs::interactive`, `interactive_with_state`)**: Routes terminal interactivity checks through `interactive_with_state(base_init, proof, crate::core::headless::is_headless(), io::stdin().is_terminal(), io::stdout().is_terminal())` so both `--headless` and truthy `DECAPOD_HEADLESS` short-circuit interactive onboarding even when attached to a real PTY/TTY.
-- **Deterministic docs parity enforcement (`tests/docs_manifest_parity.rs`, `.config/build/decapod.BUILD.bzl`)**: Parses `docs/docs.json` and `docs/book/src/SUMMARY.md` and traverses `docs/book/src/**/*.md` (excluding `SUMMARY.md`) to enforce exact 1:1 chapter parity, unique slugs/files, and zero missing or orphaned book pages in both Cargo and Bazel test executions.
+- **Deterministic docs parity enforcement (`tests/docs_manifest_parity.rs`)**: Parses `docs/docs.json` and `docs/book/src/SUMMARY.md` and traverses `docs/book/src/**/*.md` (excluding `SUMMARY.md`) to enforce exact 1:1 chapter parity, unique slugs/files, and zero missing or orphaned book pages.
 - **Provider-independent extension & observation boundary documentation (`docs/book/src/reference/extensions.md`)**: Documents the shipped `decapod ext verify` (`decapod.extension-manifest.v1`, `wasm32-wasip2` / scrubbed stdio JSON-RPC `decapod.plugin.rpc.v1`, `grants_readiness: false`, default-deny HTTPS egress) and `decapod observe ingest` (zero-egress local ingestion, SQLite `CHECK(grants_readiness = 0)`) boundary for external knowledge providers such as Exa with zero new core dependencies.
 
 ## `[repo] backend = "state"` SQLite-Leak Elimination, Sub-Millisecond Hot Frontier & Multi-Worktree Concurrency Hardening (#2647, #2648, #2649, #2650, #2652, #2660)
@@ -3022,7 +3022,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0d337aeb43bd59282086cee5d7725b513e547236b60f3bc0dd75c455178cc7d8`
+- Repository signal fingerprint: `312aec6044bc56c365d3cc7c929b3b197a3e4b811c53a31100011772adcc4c13`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (376 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

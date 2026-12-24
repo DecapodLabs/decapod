@@ -23,11 +23,9 @@ struct DocsPage {
 }
 
 fn repo_root() -> PathBuf {
-    if let Ok(dir) = std::env::var("CARGO_MANIFEST_DIR") {
-        let candidate = PathBuf::from(dir);
-        if candidate.join("docs/docs.json").is_file() {
-            return candidate;
-        }
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    if manifest_dir.join("docs/docs.json").is_file() {
+        return manifest_dir;
     }
     PathBuf::from(".")
 }

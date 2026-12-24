@@ -441,9 +441,7 @@ def decapod_targets():
                 "assets/Dockerfile.workspace",
             ] if path == "tests/release_workflow_policy.rs" else native.glob([
                 ".github/workflows/*.yml",
-            ], exclude = [".github/workflows/ci.yml"]) if path == "tests/source_ci_profile_policy.rs" else ["docs/docs.json"] + native.glob([
-                "docs/book/src/**/*.md",
-            ]) if path == "tests/docs_manifest_parity.rs" else []) + native.glob([
+            ], exclude = [".github/workflows/ci.yml"]) if path == "tests/source_ci_profile_policy.rs" else []) + native.glob([
                 # Runtime state is intentionally absent from a clean checkout;
                 # tests create the managed surfaces they need at runtime.
                 ".decapod/managed/**/*",
