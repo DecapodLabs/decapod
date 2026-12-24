@@ -3,6 +3,10 @@
 - **Docs manifest parity gate (`tests/docs_manifest_parity.rs::docs_manifest_summary_and_book_files_have_exact_parity`)**: Verifies exact 1:1 parity across `docs/docs.json`, `docs/book/src/SUMMARY.md`, and `docs/book/src/**/*.md` (excluding `SUMMARY.md`), asserting non-empty titles, unique slugs and file entries, and zero missing or orphaned chapters under `cargo test --test docs_manifest_parity`.
 - **Headless onboarding unit test (`src/decapod/onboarding.rs::tests::headless_mode_disables_interactive_onboarding_even_on_tty`)**: Verifies `interactive_with_state` returns `false` when `headless == true` even if `base_init == true`, `proof == false`, and both `stdin` and `stdout` are TTYs.
 
+## Native release of container recovery
+
+Qualify v0.201.0 against the accepted master that includes #2685. Verify both Cargo version fields, unchanged dependencies and the four native archives. Check a denied backup with a claimed candidate and retain the failed snapshot result as distinct evidence from local validation.
+
 ## `[repo] backend = "state"` Zero-SQLite Hardening & Scale/Soak Empirical Verification (#2647, #2648, #2649, #2650, #2652, #2660)
 
 - **Expanded compiled-binary E2E coverage (`tests/state_backend_e2e.rs`, `6/6` passed)**:
@@ -3283,7 +3287,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `312aec6044bc56c365d3cc7c929b3b197a3e4b811c53a31100011772adcc4c13`
+- Repository signal fingerprint: `a47bb3fd1a1f1d112ab43d43dab64fcb464ada1adfc618ec76832844f4db8b8c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (376 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
