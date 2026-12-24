@@ -1330,6 +1330,11 @@
       "id": "cp-09-sync-origin-master-31895f41c",
       "summary": "Merge origin/master (31895f41c / PR #2684) cleanly with Homebrew-first README and docs updates",
       "input_digest": "sha256:2b92206bab357470a55e2256e098609dcb88ddc3a7d0caa3fd2d974f948047a2"
+    },
+    {
+      "id": "cp-10-bind-spec-reviews-31895f41c",
+      "summary": "Bind canonical spec reviews to committed origin/master merge (31895f41c)",
+      "input_digest": "sha256:30fa88434543dfc6c5958b6781aa8ad06e83e8045e5bcb3e838d838d72beb735"
     }
   ],
   "intents": {
@@ -1374,34 +1379,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed with official decapod v0.201.0 against origin/master (3c1ec2637): documentation-only PR across README.md and docs/book/src/**; no Rust runtime, storage, or architectural boundaries changed.",
-          "reviewed_code_fingerprint": "71f86f355fc62270446f7e1c3e3ae0ebdfa59196449ac794f368e992548b234a",
-          "reviewed_diff_fingerprint": "ff6ede66eff441169fd2a88ee67610f379d524a542d68d1f58894f39808a7e00",
-          "spec_material_hash": "7e48e3fee54bc814e0f6936b8b1a581b36fe6ea5574adb2f3bf46c37eec044cf"
+          "reason": "Re-bound post-merge with origin/master (31895f41c): documentation-only PR across README.md and docs/book/src/**; no Rust runtime, storage, or architectural boundaries changed.",
+          "reviewed_code_fingerprint": "20e8dada725ad266a3b173ac86c6f2fe9c555b8879392d6d1e15035f0c755b9c",
+          "reviewed_diff_fingerprint": "c7eee0f75ce8f6f213fac3b7c09f4279841033272db006a38d48fc3a4d58de3f",
+          "spec_material_hash": "b2df02e9dfa6929f7b83ff83d960e81a4be8e837f4f53c7071a5e16553faf7a8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refreshed with official decapod v0.201.0 against origin/master (3c1ec2637): Homebrew-first public installation surface across README.md and docs/book/src/** with Cargo and Nix secondary.",
-          "reviewed_code_fingerprint": "71f86f355fc62270446f7e1c3e3ae0ebdfa59196449ac794f368e992548b234a",
-          "reviewed_diff_fingerprint": "ff6ede66eff441169fd2a88ee67610f379d524a542d68d1f58894f39808a7e00",
-          "spec_material_hash": "d1718940bba5e1fef6de743b48a13e5169a4cd73e8f819b9940fcf3f6683bfa9"
+          "reason": "Re-bound post-merge with origin/master (31895f41c) using official decapod v0.201.0: Homebrew-first public installation surface across README.md and docs/book/src/** with Cargo and Nix secondary.",
+          "reviewed_code_fingerprint": "20e8dada725ad266a3b173ac86c6f2fe9c555b8879392d6d1e15035f0c755b9c",
+          "reviewed_diff_fingerprint": "c7eee0f75ce8f6f213fac3b7c09f4279841033272db006a38d48fc3a4d58de3f",
+          "spec_material_hash": "07d045235ca0fa99c23dabf99490c2726aec7218505a41c92a0d3300f784a1d7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Refreshed with official decapod v0.201.0 against origin/master (3c1ec2637): Human setup and agent responsibility updated to brew install decapodlabs/tap/decapod && decapod init with Cargo and Nix secondary.",
-          "reviewed_code_fingerprint": "71f86f355fc62270446f7e1c3e3ae0ebdfa59196449ac794f368e992548b234a",
-          "reviewed_diff_fingerprint": "ff6ede66eff441169fd2a88ee67610f379d524a542d68d1f58894f39808a7e00",
-          "spec_material_hash": "c2a23a47fa7672eae2826b0a0e7596202b237cf536c96b3a843b3237a24d7416"
+          "reason": "Re-bound post-merge with origin/master (31895f41c) using official decapod v0.201.0: Human setup and agent responsibility updated to brew install decapodlabs/tap/decapod && decapod init with Cargo and Nix secondary.",
+          "reviewed_code_fingerprint": "20e8dada725ad266a3b173ac86c6f2fe9c555b8879392d6d1e15035f0c755b9c",
+          "reviewed_diff_fingerprint": "c7eee0f75ce8f6f213fac3b7c09f4279841033272db006a38d48fc3a4d58de3f",
+          "spec_material_hash": "f94e38ea431ca55929a0567f033cc5c2cbeb01a404bf73cb868203ad21f15485"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Refreshed with official decapod v0.201.0 against origin/master (3c1ec2637): documentation-only PR; no security, auth, custody, or egress boundaries changed.",
-          "reviewed_code_fingerprint": "71f86f355fc62270446f7e1c3e3ae0ebdfa59196449ac794f368e992548b234a",
-          "reviewed_diff_fingerprint": "ff6ede66eff441169fd2a88ee67610f379d524a542d68d1f58894f39808a7e00",
-          "spec_material_hash": "870174c9ab68bdbcc26477fa416ef30da581e411836e862dc9eecd29612c78de"
+          "reason": "Re-bound post-merge with origin/master (31895f41c): documentation-only PR; no security, auth, custody, or egress boundaries changed.",
+          "reviewed_code_fingerprint": "20e8dada725ad266a3b173ac86c6f2fe9c555b8879392d6d1e15035f0c755b9c",
+          "reviewed_diff_fingerprint": "c7eee0f75ce8f6f213fac3b7c09f4279841033272db006a38d48fc3a4d58de3f",
+          "spec_material_hash": "f4e106f40f3c82aed4b924a002e49b5aaffc3b330269e7067f016ca7b9b4cda3"
         }
       ],
       "state": "APPROVED",
@@ -1412,7 +1417,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798084697Z"
+      "updated_at": "1798093583Z"
     },
     "trajectory": {
       "active_boundaries": [
