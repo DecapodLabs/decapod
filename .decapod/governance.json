@@ -1491,6 +1491,11 @@
       "id": "cp-29-specs-operations-proof-reconciliation",
       "summary": "Materially update OPERATIONS.md for [proof] reviewed_sources_digest reconciliation, v0.201.1 pin, docs_autosync --password-stdin, and CLI version probes (#2702)",
       "input_digest": "sha256:8807a29a8f510241f112fa9cdd990251a25e87626f532d8e2fa158d9c2c223a4"
+    },
+    {
+      "id": "cp-30-specs-refresh-after-operations",
+      "summary": "Refresh .decapod/managed/.manifest.json after OPERATIONS.md update (#2702)",
+      "input_digest": "sha256:0b60c32fd1bb93fbd552fe21b0bf54f82d7de256d77f0d4418c09fddea778d77"
     }
   ],
   "intents": {
