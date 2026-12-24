@@ -1496,6 +1496,18 @@
       "id": "cp-30-specs-refresh-after-operations",
       "summary": "Refresh .decapod/managed/.manifest.json after OPERATIONS.md update (#2702)",
       "input_digest": "sha256:0b60c32fd1bb93fbd552fe21b0bf54f82d7de256d77f0d4418c09fddea778d77"
+    },
+    {
+      "id": "cp-31-bind-reviews-publication-material",
+      "summary": "Bind canonical spec reviews including updated OPERATIONS.md and INTERFACES.md for publication-material verification (#2702)",
+      "input_digest": "sha256:4879e36d648f449bb72f01fa57ea5b37fc58ada30be0c005ab5dc3f39bb5d65c",
+      "proof_refs": [
+        "tests/cli_version_2702.rs",
+        "tests/doc_alignment.rs",
+        "tests/docs_sync_checkpoint_boundary.rs",
+        "tests/gatling.rs",
+        "tests/unit/cli_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1546,7 +1558,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound post-merge with origin/master f2ca05362 (v0.201.1): no architectural boundary changed by #2702.",
+          "reason": "No architectural boundary or storage/control-plane architecture changed (#2702); [proof] config change only reconciles reviewed_sources_digest without altering architecture or required profile.",
           "reviewed_code_fingerprint": "16fa954b4432e11c5a22c97718b8e4ba28e599eec1724116a09c8d9720ab20ab",
           "reviewed_diff_fingerprint": "d038705373991ae2307a217796a18c2511849b6d81adcced9f0a149a64f0a8ac",
           "spec_material_hash": "b2df02e9dfa6929f7b83ff83d960e81a4be8e837f4f53c7071a5e16553faf7a8"
@@ -1554,23 +1566,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound post-merge with origin/master f2ca05362 (v0.201.1): updated Version reporting and migration inspection for top-level --version, -V, and version (#2702).",
+          "reason": "Updated Version reporting and migration inspection in INTERFACES.md for top-level --version, -V, and version (#2702), bound to origin/master f2ca05362 (v0.201.1).",
           "reviewed_code_fingerprint": "16fa954b4432e11c5a22c97718b8e4ba28e599eec1724116a09c8d9720ab20ab",
           "reviewed_diff_fingerprint": "d038705373991ae2307a217796a18c2511849b6d81adcced9f0a149a64f0a8ac",
           "spec_material_hash": "5e6419489df4fe9f5954750a01b67781671fa785fd0af9bdceae7af02d001b63"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound post-merge with origin/master f2ca05362 (v0.201.1): operational runbooks preserved; Dockerfile pin aligned to merged v0.201.1.",
+          "reason": "Updated OPERATIONS.md for [proof.required_profile] reviewed_sources_digest reconciliation, v0.201.1 Dockerfile pin, docs_autosync --password-stdin session auth, and read-only version probes (#2702).",
           "reviewed_code_fingerprint": "16fa954b4432e11c5a22c97718b8e4ba28e599eec1724116a09c8d9720ab20ab",
           "reviewed_diff_fingerprint": "d038705373991ae2307a217796a18c2511849b6d81adcced9f0a149a64f0a8ac",
-          "spec_material_hash": "5b329ac871a4f110a0259ab34cb8db0787c2df8ad25cb61878d46d9f474e20a8"
+          "spec_material_hash": "b4a75b39adb919d70bedfbafa04f71f4f589f358318aca849034e55a50d487ca"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bound post-merge with origin/master f2ca05362 (v0.201.1): security posture preserved; --version/-V/version are strictly read-only and docs_autosync_governed.sh uses --password-stdin.",
+          "reason": "Security posture is preserved without weakening: --version/-V/version are strictly read-only, docs_autosync_governed.sh uses --password-stdin, and decapod.pr-readiness.v1 profile is unchanged.",
           "reviewed_code_fingerprint": "16fa954b4432e11c5a22c97718b8e4ba28e599eec1724116a09c8d9720ab20ab",
           "reviewed_diff_fingerprint": "d038705373991ae2307a217796a18c2511849b6d81adcced9f0a149a64f0a8ac",
           "spec_material_hash": "f4e106f40f3c82aed4b924a002e49b5aaffc3b330269e7067f016ca7b9b4cda3"
@@ -1584,7 +1596,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798105309Z"
+      "updated_at": "1798110004Z"
     },
     "trajectory": {
       "active_boundaries": [
