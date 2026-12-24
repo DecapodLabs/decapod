@@ -1301,6 +1301,11 @@
       "id": "ckpt-fix-snapshot-test-literal",
       "summary": "Initialize assurance: None in RemoteEffectivePolicySnapshot literal in tests/enterprise_auth_effective_config_2483.rs",
       "input_digest": "sha256:de0bdfb4f4f0672ce1bfc2823adceeca2e87b083fd46402b37fe721d7c6b96a6"
+    },
+    {
+      "id": "ckpt-refresh-specs-after-test-fix",
+      "summary": "Refresh managed living specs attestation fingerprints and manifest after test literal fix",
+      "input_digest": "sha256:2622eaff624c75ddff5763406971f878254951185475ab1f38338c824b64d686"
     }
   ],
   "intents": {
