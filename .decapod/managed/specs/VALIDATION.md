@@ -7,6 +7,10 @@
   - Tracks live concurrent execution via `in_flight: Arc<AtomicUsize>` and `max_concurrent: Arc<AtomicUsize>`, synchronizes both workers and the main thread at an abortable bounded 3-way `enter_gate` and 2-way `exit_gate` before decrementing `in_flight`, and uses an `AbortOnDrop` guard so any worker error or panic wakes peer waiters immediately instead of hanging indefinitely on a barrier.
   - Asserts `max_concurrent.load(Ordering::SeqCst) == 2`, `in_flight.load(Ordering::SeqCst) == 0`, and a generous `<10s` sanity ceiling so accidental cross-database serialization or deadlock fails promptly without wall-clock flakiness.
 
+## Native release of container recovery
+
+Qualify v0.201.0 against the accepted master that includes #2685. Verify both Cargo version fields, unchanged dependencies and the four native archives. Check a denied backup with a claimed candidate and retain the failed snapshot result as distinct evidence from local validation.
+
 ## `[repo] backend = "state"` Zero-SQLite Hardening & Scale/Soak Empirical Verification (#2647, #2648, #2649, #2650, #2652, #2660)
 
 - **Expanded compiled-binary E2E coverage (`tests/state_backend_e2e.rs`, `6/6` passed)**:
@@ -3287,7 +3291,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `932a388768a3e355d7364e638c350c0a50a4bc90c04fa36ad6835f739a7aec69`
+- Repository signal fingerprint: `bb7ed920d383bfec6356df579d25569061c8cd12282fbd2f86709d97d1aef129`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -393,6 +393,11 @@
         "statement": "Independent task source overlap does not reserve a repository; task and observed checkout custody remain exclusive with fenced handoff and typed evaluation recovery.",
         "status": "open"
       },
+      "claim:local-container-policy": {
+        "falsifier": "The clone runs a different or divergent commit, the proposal grants itself backup, or recovery requires a maintainer grant.",
+        "statement": "Local container validation can select the exact committed task tip using accepted host policy without granting database backup.",
+        "status": "open"
+      },
       "claim:managed-project-native-routing": {
         "falsifier": "A selected project is ignored, a forged or foreign account reference authorizes data, a lost creation creates another project, refresh leaves the next native request using an old bearer, or cloud denial creates local storage.",
         "proof_refs": [
@@ -1282,6 +1287,16 @@
       "id": "ckpt-01-broker-parallel-and-write-probe",
       "summary": "Replace brittle wall-clock assertion in tests/core/core.rs::broker_allows_parallel_ops_on_different_databases with deterministic abortable enter/exit gates and atomic overlap tracking, and add monotonic AtomicU64 sequence suffix to src/decapod/core/db.rs::write_probe to prevent same-directory EEXIST collisions.",
       "input_digest": "sha256:3328ae09c849c41a54887ae6a28f37700f362e9e0a282a88e4ee7f0115b14699",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/db.rs::write_probe",
+        "tests/core/core.rs::broker_allows_parallel_ops_on_different_databases"
+      ]
+    },
+    {
+      "id": "ckpt-02-merge-origin-master-3c1ec2637",
+      "summary": "Merge origin/master (3c1ec2637 / PR #2689 v0.201.0), reconcile governance journal, and refresh living specs while preserving deterministic broker concurrency test and write_probe uniqueness fix.",
+      "input_digest": "sha256:fcc6799c2d60e8a012c5ad022cbca554e3601e52ab874b1e7bd01db699b328ab",
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md",
         "src/decapod/core/db.rs::write_probe",
