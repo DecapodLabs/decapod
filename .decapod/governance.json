@@ -1353,6 +1353,11 @@
       "id": "cp-ext-review-merge-v0201-2",
       "summary": "Merge origin/master 48387cc3d (v0.201.2), refresh v0.201.2 projections and Dockerfile pin, and re-bind canonical spec reviews",
       "input_digest": "sha256:33f00d72f057269bd40ca5fb1c478c732d1fcd41b45af8bf19901cf2518f198c"
+    },
+    {
+      "id": "cp-ext-review-bind-v0201-2",
+      "summary": "Bind canonical spec reviews to committed origin/master 48387cc3d (v0.201.2) merge",
+      "input_digest": "sha256:27e34b44762fd628aa699320d652f4406794199ef52a7878addc6706fdf90305"
     }
   ],
   "intents": {
@@ -1396,33 +1401,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented headless onboarding guard, docs parity test, and extension/observation boundary doc (rebound after origin/master 48387cc3d v0.201.2)",
+          "reason": "Documented headless onboarding guard, docs parity test, and extension/observation boundary doc (bound to committed v0.201.2 merge)",
           "reviewed_code_fingerprint": "c36fb563831a89913dcf5c341102e4b5f7480bb98fb558192c5240e409689fa2",
-          "reviewed_diff_fingerprint": "8e8899b5935b90c275de50d6b1ea2accbba6391663648f87fb89b9e23c0199af",
+          "reviewed_diff_fingerprint": "0d72b19f3393d72902db1ab5bfc393db25bc991f6f26f8cf61c5f17fb7447010",
           "spec_material_hash": "1de363d36f1d395f2a0d5c8168dcffd3f7bd068a9b4041f0c3f1301a49d762d0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented headless init contract, docs manifest parity, sponsorship links, and lowercase brew install decapodlabs/tap/decapod (rebound after origin/master 48387cc3d v0.201.2)",
+          "reason": "Documented headless init contract, docs manifest parity, sponsorship links, and lowercase brew install decapodlabs/tap/decapod (bound to committed v0.201.2 merge)",
           "reviewed_code_fingerprint": "c36fb563831a89913dcf5c341102e4b5f7480bb98fb558192c5240e409689fa2",
-          "reviewed_diff_fingerprint": "8e8899b5935b90c275de50d6b1ea2accbba6391663648f87fb89b9e23c0199af",
+          "reviewed_diff_fingerprint": "0d72b19f3393d72902db1ab5bfc393db25bc991f6f26f8cf61c5f17fb7447010",
           "spec_material_hash": "a466e4b474dfc697ed06ca119ecf0d7140c24d48c022caddaf5dcdb4b2661d85"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational lifecycle or workflow contract changes (rebound after origin/master 48387cc3d v0.201.2)",
+          "reason": "No operational lifecycle or workflow contract changes (bound to committed v0.201.2 merge)",
           "reviewed_code_fingerprint": "c36fb563831a89913dcf5c341102e4b5f7480bb98fb558192c5240e409689fa2",
-          "reviewed_diff_fingerprint": "8e8899b5935b90c275de50d6b1ea2accbba6391663648f87fb89b9e23c0199af",
+          "reviewed_diff_fingerprint": "0d72b19f3393d72902db1ab5bfc393db25bc991f6f26f8cf61c5f17fb7447010",
           "spec_material_hash": "e310194c706531d18299ff8dc09f43552d1d9bf2fd5e535ac6eb2de03e57f1e7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security boundary or policy changes; docs/book/src/reference/extensions.md documents existing grants_readiness=false and default-deny egress invariants (rebound after origin/master 48387cc3d v0.201.2)",
+          "reason": "No security boundary or policy changes; docs/book/src/reference/extensions.md documents existing grants_readiness=false and default-deny egress invariants (bound to committed v0.201.2 merge)",
           "reviewed_code_fingerprint": "c36fb563831a89913dcf5c341102e4b5f7480bb98fb558192c5240e409689fa2",
-          "reviewed_diff_fingerprint": "8e8899b5935b90c275de50d6b1ea2accbba6391663648f87fb89b9e23c0199af",
+          "reviewed_diff_fingerprint": "0d72b19f3393d72902db1ab5bfc393db25bc991f6f26f8cf61c5f17fb7447010",
           "spec_material_hash": "58f1d2745d7ee5ab93173c7b71345736eb57abac9f51e0398e96153050d5da2f"
         }
       ],
@@ -1434,7 +1439,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798127073Z"
+      "updated_at": "1798132034Z"
     },
     "trajectory": {
       "active_boundaries": [
