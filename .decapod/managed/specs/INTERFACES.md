@@ -8,6 +8,11 @@
   - `decapod constitution get` on `methodology/PRODUCT`, `docs/README`, and `core/DOCS` plus `decapod constitution search --query "editorial doctrine brand invariant wordmark"` surface the capability-first editorial doctrine and canonical Decapod Labs brand asset contract without altering `binding`, `authority`, `authority_review`, or node count (`241`).
   - `tests/doc_alignment.rs` enforces canonical light/dark wordmarks (`logo-a.png` / `logo-b.png`, forbidding `logo-c.png`), Homebrew-first `README.md` install (`brew install decapodlabs/tap/decapod`), `https://decapodlabs.ai/`, `docs/conformance/empirical-assurance-report-2704.md`, and removal of stale `v0.162.0` badge references.
 
+## Multi-Channel Convergence CLI & Consumer CI Workflow Contract (#2675)
+
+- **`assets/tools/verify_release_convergence.py --version <X.Y.Z> [--repo-root <dir>] [--check-local] [--fixture-json <file>]`:** Emits `decapod.release-convergence.v1` JSON reporting per-channel status (`crates_io`, `github_releases`, `cargo_binstall`, `homebrew`, `nix_cachix`, `ghcr`, optional `local`), `native_only_partial`, and typed findings (`DISTRIBUTION_VERSION_DIVERGENCE`, `UNPUBLISHED_REGISTRY_DEPENDENCY`, `HOMEBREW_CHECKSUM_MISMATCH`, `GHCR_ARCH_INCOMPLETE`, `NIX_CACHIX_UNQUALIFIED`, `STALE_SHADOWED_BINARY`, `INCOMPATIBLE_CONTROLLER_CONTRACT`, `PARTIAL_RELEASE_NOT_CONVERGED`). Exits `0` only on full convergence.
+- **Consumer `.github/workflows/decapod-validate.yml` (`src/decapod/core/assets.rs::template_github_action`):** Resolves exact `decapod-release` semver from `AGENTS.md`, installs from exact GitHub Release `v${DECAPOD_VERSION}` with mandatory `sha256sum --check --status`, caches strictly under `${{ runner.os }}-decapod-release-v2-${version}`, and verifies `decapod system version` equals `${DECAPOD_VERSION}` before executing `decapod validate`.
+
 ## `[repo] backend = "state"` Hardened Policy, Knowledge, Orientation & Migration Contracts (#2647, #2648, #2649, #2650, #2652, #2660)
 
 - **Linearizable Plane 3 `PolicyGrantStore` & receipt interfaces (`src/decapod/core/state_backend.rs`, `src/decapod/core/sidecar_state.rs`, `src/decapod/plugins/policy.rs`)**:
@@ -3792,8 +3797,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `175be12e9a1d99c420ace0e9d50a3036bb6be14c964ad9f11a99c64d393efe20`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (385 files)
+- Repository signal fingerprint: `a959daf36f4eb5ed98e1097b7953ac242b04f167b118dba3d635515545f54063`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (385 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1336,6 +1336,11 @@
       "id": "chk-spec-reviews-2703-2704",
       "summary": "Record canonical living-spec reviews for INTERFACES, ARCHITECTURE, SECURITY, and OPERATIONS on #2703/#2704",
       "input_digest": "sha256:1294eed9e30fe319d96f4b57f4ae362726d4a6b2130c869bcc2d3628048228df"
+    },
+    {
+      "id": "chk-merge-origin-master-48387cc3d",
+      "summary": "Merge origin/master (48387cc3d, PR #2714 + #2715 v0.201.2) and reconcile living specs and governance",
+      "input_digest": "sha256:5eb6e2071850862299e928d0fffafe91df112c6efdf9db1bde4cdaee3b210a94"
     }
   ],
   "intents": {

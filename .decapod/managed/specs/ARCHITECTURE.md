@@ -8,6 +8,12 @@
 - **Embedded constitution & public surface brand alignment (`assets/constitution.json`, `docs/book/theme/index.hbs`, `docs/book/src/custom.css`, `README.md`, `docs/book/src/{index,introduction,quickstart}.md`, `assets/showcase/generated/*`)**:
   - Reconciles editorial doctrine and the mandatory brand invariant into existing nodes (`methodology/PRODUCT`, `docs/README`, `core/DOCS`) and bounded `lookup` terms (`<= 12` entries each) while preserving the exact 241-node graph, `assets/build/constitution_admission.rs` binding boundaries, and `assets/schemas/constitution.schema.json` constraints; aligns mdBook header light/dark wordmarks (`logo-a.png` / `logo-b.png` with `.logo-b` CSS selectors) and synced README showcase media.
 
+## Permanent Multi-Channel Release Convergence & Consumer CI Integrity Architecture (#2675)
+
+- **Cargo Binstall archive metadata (`Cargo.toml [package.metadata.binstall]`):** Pins `pkg-url = "{ repo }/releases/download/v{ version }/{ name }-{ target }.tar.xz"`, `bin-dir = "{ name }-{ target }/{ bin }{ binary-ext }"`, and `pkg-fmt = "txz"`, aligning Cargo Binstall directly with the four `cargo-dist` native targets in `dist-workspace.toml` without modifying `Cargo.lock` or `MODULE.bazel.lock`.
+- **Standalone convergence gate (`assets/tools/verify_release_convergence.py`, `.config/build/decapod.BUILD.bzl`, `tests/release_dependency_policy.rs`):** Dependency-free stdlib Python verifier supporting both offline `--fixture-json` regression tests (wired into Bazel `compile_data` and Cargo required `release_dependency_policy`) and live public-channel checks across crates.io sparse index, GitHub Releases, Cargo Binstall, Homebrew Tap, Nix/Cachix, GHCR multi-arch OCI indices, and local/CI PATH shadowing + `AGENTS.md` controller compatibility.
+- **Exact-version integrity-verified CI template (`src/decapod/core/assets.rs::template_github_action`, `tests/init_ci_scaffolding.rs`):** Extracts exact `<!-- decapod-release: X.Y.Z -->` from `AGENTS.md`, isolates the Actions cache by `${{ runner.os }}-decapod-release-v2-${version}`, downloads the exact Linux archive plus `.sha256` from GitHub Releases, validates `sha256sum --check --status` before unpacking, and fails closed with `INCOMPATIBLE_CONTROLLER_CONTRACT` if `decapod system version` diverges.
+
 ## `[repo] backend = "state"` SQLite-Leak Elimination, Sub-Millisecond Hot Frontier & Multi-Worktree Concurrency Hardening (#2647, #2648, #2649, #2650, #2652, #2660)
 
 - **Zero-SQLite knowledge, lesson retrieval & ambient orientation (`src/decapod/plugins/knowledge.rs`, `src/decapod/plugins/ambient_learning.rs`, `#2647`, `#2648`)**:
@@ -3035,8 +3041,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `175be12e9a1d99c420ace0e9d50a3036bb6be14c964ad9f11a99c64d393efe20`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (385 files)
+- Repository signal fingerprint: `a959daf36f4eb5ed98e1097b7953ac242b04f167b118dba3d635515545f54063`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (385 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

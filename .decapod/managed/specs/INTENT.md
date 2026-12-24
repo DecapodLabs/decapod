@@ -6,6 +6,12 @@ Establishes revision-bound, independently replayable empirical assurance over De
 - **Frozen-fixture mutation campaign, independent holdout replay & empirical assurance report (`tests/verification_contracts_2703.rs`, `tests/verification_qualification_2703/`, `docs/conformance/empirical-assurance-report-2704.md`, `#2703`, `#2704`)**: Reconciles existing fault-detection and conformance suites (`#1795`, `#1964`, `#2217`, `#2380`–`#2382`) without adding a competing verifier or mandatory lifecycle gate; executes a 15-case risk-ranked isolated mutation campaign (`12/12` bad-implementation contracts killed across `2/2` repeats, `1/1` weak verifier surfaced as `survived`, `2/2` known-good controls with `0` false kills, `8/8` independent frozen-holdout replay agreement) plus a 5-workflow-class comparative harness (`5/5` governed convergence vs `0/5` unguarded controls) and publishes machine-readable JSON receipts and a factual report pinning exact commit, binary, and toolchain provenance.
 - **Editorial doctrine & mandatory brand invariant (`assets/constitution.json`, `README.md`, `docs/book/`, `assets/showcase/generated/`, `tests/constitution_doctrine_2400.rs`, `tests/doc_alignment.rs`)**: Institutionalizes capability-first public communication (`"Lead with the capability. Earn the technical conversation."`) and canonical Decapod Labs brand provenance (`logo-a.png` light, `logo-b.png` dark, official icons/mascot from `DecapodLabs/decapodlabs.github.io`, forbidding improvised or re-lettered marks) into existing constitution nodes (`methodology/PRODUCT`, `docs/README`, `core/DOCS`) while preserving the 241-node admission and schema invariants; fixes `docs/book/theme/index.hbs` dark-theme wordmark (`logo-c.png` -> `logo-b.png`), uplifts `README.md` and `docs/book/src/{index,introduction,quickstart}.md` to capability-first plain English with Homebrew-first installation (`brew install decapodlabs/tap/decapod`), `https://decapodlabs.ai/`, and current `v0.201.0` badge, and syncs visually verified brand-compliant showcase media.
 
+## Multi-Channel Release Convergence Gates & Exact-Version Integrity-Verified CI Installer (#2675)
+
+Prevents partial releases and downstream controller drift across crates.io, Cargo Binstall, GitHub Releases, Homebrew, Nix/Cachix, and GHCR:
+- **Exact-version, SHA-256-verified consumer CI installer (`src/decapod/core/assets.rs::template_github_action`, `tests/init_ci_scaffolding.rs`):** Replaces floating unpinned `cargo binstall --no-confirm decapod` (and stale-cache-poisonable `hashFiles('AGENTS.md')` keys) with an installer that parses the exact `<!-- decapod-release: X.Y.Z -->` pin from `AGENTS.md`, caches strictly by exact semver, downloads and verifies the GitHub Release archive with `sha256sum --check --status` before extraction, and verifies `decapod system version` equals the declared pin before running validation.
+- **Permanent 6-channel convergence & stale-binary gate (`assets/tools/verify_release_convergence.py`, `Cargo.toml [package.metadata.binstall]`, `tests/release_dependency_policy.rs`):** Adds `[package.metadata.binstall]` aligned with `dist-workspace.toml` targets and a standalone convergence verifier that fails closed on unpublished registry dependencies, native-vs-registry version divergence (`PARTIAL_RELEASE_NOT_CONVERGED`), Homebrew checksum mismatch, incomplete Nix/Cachix or GHCR multi-arch indices, stale shadowed local binaries, or `AGENTS.md` controller mismatches.
+
 ## `[repo] backend = "state"` Zero-SQLite Hardening, Sub-Millisecond Hot Frontier & Scale/Soak Qualification (#2647, #2648, #2649, #2650, #2652, #2660)
 
 Closes the remaining SQLite leak surfaces across knowledge, ambient orientation, obligations, policy grants, and effective-grant evaluation under `[repo] backend = "state"` while keeping legacy `"local"` (SQLite) and `"darkmatter"` (hosted cloud) 100% preserved and empirically qualifying multi-agent concurrency, sub-5ms hot-frontier latency, linearizability, and >100K-event migration/rollback parity:
@@ -1956,7 +1962,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 842 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (383), `tests/` (385)
+- Tracked significant codebase files: 843 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (383), `tests/` (385)
 - Core modules: 231 | Workflows: 10 | Integration targets: 258
 <!-- decapod:codebase-contract:end -->
 
@@ -1964,8 +1970,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `175be12e9a1d99c420ace0e9d50a3036bb6be14c964ad9f11a99c64d393efe20`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (385 files)
+- Repository signal fingerprint: `a959daf36f4eb5ed98e1097b7953ac242b04f167b118dba3d635515545f54063`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (385 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
