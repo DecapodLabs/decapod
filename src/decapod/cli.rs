@@ -3654,6 +3654,10 @@ pub(crate) enum Command {
     #[clap(name = "discover")]
     Discover(DiscoverCli),
 
+    /// Inspect repository onboarding state read-only and emit exact supported bootstrap or resume steps (#2710).
+    #[clap(name = "onboarding")]
+    Onboarding(OnboardingCli),
+
     /// Activate local control plane state and run startup migrations
     #[clap(name = "activate")]
     Activate,
@@ -5625,6 +5629,16 @@ pub(crate) struct DiscoverCli {
     /// Maximum cumulative committed blob bytes inspected (1..=67108864).
     #[clap(long, default_value_t = 8 * 1024 * 1024)]
     pub max_bytes: u64,
+}
+
+#[derive(clap::Args, Debug, Clone)]
+pub(crate) struct OnboardingCli {
+    /// Target directory to inspect (defaults to current working directory).
+    #[clap(short, long)]
+    pub dir: Option<PathBuf>,
+    /// Output format: text or json.
+    #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+    pub format: String,
 }
 
 #[derive(clap::Args, Debug)]

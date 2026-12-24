@@ -1,7 +1,12 @@
-## Homebrew-First Public Installation Surface (`README.md`, `docs/book/src/**`)
+## Public Onboarding Surface (`#2710`), Embedded Product Field Guide & `decapod onboarding` CLI
 
-- **Primary setup commands (`README.md`, `docs/book/src/index.md`, `docs/book/src/quickstart.md`)**: Present `brew install decapodlabs/tap/decapod && decapod init` (and `brew install decapodlabs/tap/decapod` / `brew upgrade decapodlabs/tap/decapod` in Quickstart) first, documenting prebuilt native binaries for Apple Silicon and Intel macOS as well as ARM64 and x86-64 Linux via `DecapodLabs/homebrew-tap` with no Rust toolchain required, while keeping Cargo (`cargo binstall decapod`, `cargo install decapod --locked`) and Nix (`nix profile install github:DecapodLabs/decapod`) documented immediately below as secondary alternatives.
-- **Upgrade, FAQ, and Nix reference alignment (`docs/book/src/configuration.md`, `docs/book/src/concepts/faq.md`, `docs/book/src/reference/nix.md`)**: Reference `brew upgrade decapodlabs/tap/decapod` first under Legacy Upgrades, document Homebrew-first install/upgrade in `concepts/faq.md`, and align `reference/nix.md` to declare Homebrew as primary with Cargo and Nix flakes as alternatives.
+- **One-command human onboarding surface (`README.md`, `docs/book/src/{index,quickstart,introduction,concepts/faq,configuration,reference/nix}.md`, `docs/docs.json`)**: Presents `brew install DecapodLabs/tap/decapod` followed by pasting `use decapod in this repo` into the user's coding agent and linking `https://decapodlabs.ai/docs/decapod/`, removing manual human `decapod init`, setup wizard, and cloud login steps from human onboarding while retaining Cargo (`cargo binstall decapod`, `cargo install decapod --locked`) and Nix (`nix profile install github:DecapodLabs/decapod`) secondary options and full technical CLI reference pages (`docs/book/src/reference/{cli,propodus,cloud-projects}.md`).
+- **Read-only CLI contract (`decapod onboarding [--dir <PATH>] [--format text|json]`, schema `decapod.onboarding.v1`)**:
+  - Exported from `src/decapod/core/onboarding.rs` (`ONBOARDING_SCHEMA_VERSION`, `PRODUCT_FIELD_GUIDE_DOC_ID`, `OnboardingState`, `ExistingInstructionFile`, `ProductFieldGuideRef`, `OnboardingStep`, `OnboardingReport`, `inspect_onboarding`, `format_onboarding_text`).
+  - Discoverable from `decapod --help`, `decapod capabilities --format json` (`onboarding.inspect` in `src/decapod/core/rpc.rs::static_capabilities`), and generated `docs/agent/command-contracts.md` (`src/decapod/core/docs_cli.rs::build_docs`).
+  - Emits only verified real commands (`decapod docs show product-field-guide --source embedded`, `decapod init with --dry-run --backend local`, `decapod init with --backend local`, `decapod docs ingest`, `decapod session acquire`, `decapod rpc --op agent.init`, `decapod workspace status`) and omits `decapod init` whenever `state == "initialized_resume"`.
+- **Embedded Product Field Guide (`docs/agent/product-field-guide.md`, schema `decapod.product-field-guide.v1`)**:
+  - Accessible offline via `decapod docs list`, `decapod docs show product-field-guide --source embedded`, `decapod docs ingest`, and `decapod docs search`, indexed in `docs/agent/{README.md,api-index.md,llms.txt}`, and strictly excluded from `decapod constitution list`.
 
 ## `[repo] backend = "state"` Hardened Policy, Knowledge, Orientation & Migration Contracts (#2647, #2648, #2649, #2650, #2652, #2660)
 
@@ -3790,8 +3795,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `20e8dada725ad266a3b173ac86c6f2fe9c555b8879392d6d1e15035f0c755b9c`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (380 files)
+- Repository signal fingerprint: `0ea874e61789291e11affab9fc67df669f18de99f23cd0fcc3b039cd41f7f556`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (380 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

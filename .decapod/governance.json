@@ -1271,14 +1271,24 @@
     "target_base": "origin/master"
   },
   "claims": {
+    "claim-embedded-product-field-guide": {
+      "statement": "docs/agent/product-field-guide.md is embedded in the compiled binary under docs/agent/, listed in all canonical agent doc indexes, discoverable via decapod docs and decapod onboarding, strictly excluded from decapod constitution list, and contains only truthful, reviewable engineering and product guidance with zero confidential strategy or imperative sales prompts.",
+      "falsifier": "product-field-guide.md fails embedding, fails contract_conformance index parity, appears in decapod constitution list, or contains invented pricing/endorsements or coercive/hidden sales prompts.",
+      "status": "open"
+    },
     "claim-homebrew-first-docs": {
-      "statement": "README.md and docs/book/src/{index,quickstart,configuration,reference/nix,concepts/faq}.md present Homebrew (brew install decapodlabs/tap/decapod) as the primary first-shown install path with Cargo and Nix clearly documented as secondary alternatives, without touching Rust runtime code or Cargo.toml version.",
-      "falsifier": "Any install section in README.md or docs/book/src/** lists Cargo or Nix before Homebrew, drops Cargo/Nix secondary options, breaks doc_alignment assertions (such as em-dash ban in index.md), or modifies src/ or Cargo.toml.",
+      "statement": "README.md and human-facing docs/book/src/** present one-command Homebrew install (brew install DecapodLabs/tap/decapod) followed by agent-first onboarding ('use decapod in this repo') and https://decapodlabs.ai/docs/decapod/, removing manual decapod init, setup wizard, and cloud login choreography from human onboarding while preserving Cargo/Nix alternatives, technical CLI references, and doc_alignment invariants.",
+      "falsifier": "README before the fold omits brew install DecapodLabs/tap/decapod or 'use decapod in this repo' or instructs manual human decapod init/cloud login; any doc_alignment or contract_conformance test fails; or Cargo/Nix alternatives or technical CLI references are broken.",
       "status": "open"
     },
     "claim-living-specs-aligned": {
-      "statement": "Authored living specs (INTENT.md, INTERFACES.md, OPERATIONS.md, VALIDATION.md) reflect Homebrew-first setup and pass specs.refresh and decapod validate on the exact candidate commit.",
-      "falsifier": "decapod validate fails spec review, FINGERPRINT_ONLY_SPECS, or CI/docs checks on the candidate commit.",
+      "statement": "Authored living specs (INTENT.md, ARCHITECTURE.md, INTERFACES.md, OPERATIONS.md, VALIDATION.md) materially reflect #2710 one-command Homebrew + agent-first onboarding, the embedded product field guide, and decapod onboarding CLI, and pass specs.refresh, canonical review-spec, and decapod validate on the exact candidate commit.",
+      "falsifier": "decapod validate fails spec review, FINGERPRINT_ONLY_SPECS, docs-drift, or CI checks on the candidate commit.",
+      "status": "open"
+    },
+    "claim-onboarding-cli": {
+      "statement": "decapod onboarding [--dir <PATH>] [--format text|json] executes strictly read-only with zero mutations and zero network calls, accurately classifying uninitialized_bootstrap vs initialized_resume, detecting existing instruction files to preserve, reporting active backend and installed version, and emitting only real verified CLI commands discoverable from --help, capabilities, and docs.",
+      "falsifier": "decapod onboarding mutates any file, opens network connections, advises reinitializing an already-governed repo, misses custom AGENTS.md/CLAUDE.md preservation notices, emits fictional flags, or is missing from --help, capabilities, or generated command-contracts.md.",
       "status": "open"
     }
   },
@@ -1345,6 +1355,19 @@
       "id": "cp-12-bind-spec-reviews-e58e5f386",
       "summary": "Bind canonical spec reviews to committed origin/master merge (e58e5f386)",
       "input_digest": "sha256:c706c697b942e6e67af645684a5945ea0df0dd0806816fb712add3da960f15e6"
+    },
+    {
+      "id": "cp-13-onboarding-2710-and-field-guide",
+      "summary": "Merge origin/master (f2ca05362 v0.201.1) and blend #2710 one-command Homebrew + agent-first onboarding, embedded product field guide, and read-only decapod onboarding CLI with living specs and tests",
+      "input_digest": "sha256:49b0753d9d9435d854019705e57c9210f3e0c5a84a4ef1c007f6fd3632bfaa19",
+      "proof_refs": [
+        "cargo_fmt_check",
+        "cargo_test_cli_contracts_2710",
+        "cargo_test_contract_conformance",
+        "cargo_test_doc_alignment",
+        "cargo_test_onboarding",
+        "cargo_test_policy_sharding"
+      ]
     }
   ],
   "intents": {
@@ -1378,63 +1401,90 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Promote Homebrew (brew install decapodlabs/tap/decapod) as the primary, first-shown installation and upgrade medium across README.md and docs/book/src/** while keeping Cargo (cargo binstall / cargo install --locked) and Nix (nix profile install) documented as secondary options, and align living specs without altering Rust runtime code or Cargo.toml version.",
+      "intent": "Blend #2710 one-command Homebrew install (brew install DecapodLabs/tap/decapod) and agent-first onboarding ('use decapod in this repo') across README.md and human-facing docs/book/src/**, add a truthful versioned embedded product field guide (docs/agent/product-field-guide.md) strictly distinct from the Constitution, and ship a read-only zero-network decapod onboarding CLI entrypoint with full unit/CLI/doc regression tests and aligned living specs.",
       "phases": [],
       "proof_hooks": [
         "decapod validate",
-        "cargo test --test doc_alignment"
+        "cargo test --test doc_alignment",
+        "cargo test --test contract_conformance",
+        "cargo test --test trust_egress_gate",
+        "cargo test --lib onboarding"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound post-merge with origin/master (e58e5f386): documentation-only PR across README.md and docs/book/src/**; no Rust runtime, storage, or architectural boundaries changed.",
-          "reviewed_code_fingerprint": "20e8dada725ad266a3b173ac86c6f2fe9c555b8879392d6d1e15035f0c755b9c",
-          "reviewed_diff_fingerprint": "f7dcc90e0252ada3d616ceddfda6ca0b406efac8e80358b0fdba5cef94ad801a",
-          "spec_material_hash": "b2df02e9dfa6929f7b83ff83d960e81a4be8e837f4f53c7071a5e16553faf7a8"
+          "reason": "Documented read-only zero-network decapod onboarding dispatch (src/decapod/core/onboarding.rs) and strict separation of embedded docs/agent/product-field-guide.md from assets/constitution.json.",
+          "reviewed_code_fingerprint": "0ea874e61789291e11affab9fc67df669f18de99f23cd0fcc3b039cd41f7f556",
+          "reviewed_diff_fingerprint": "847128798d52dbd3cf593dccdcb2fcd287fd878beaae04f990474ef4ac709023",
+          "spec_material_hash": "e36a2fc36634421c63f158317c2b1df2cc7f88e2df9f03b1d27eba1abacbf63e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound post-merge with origin/master (e58e5f386) using official decapod v0.201.0: Homebrew-first public installation surface across README.md and docs/book/src/** with Cargo and Nix secondary.",
-          "reviewed_code_fingerprint": "20e8dada725ad266a3b173ac86c6f2fe9c555b8879392d6d1e15035f0c755b9c",
-          "reviewed_diff_fingerprint": "f7dcc90e0252ada3d616ceddfda6ca0b406efac8e80358b0fdba5cef94ad801a",
-          "spec_material_hash": "a9a8234ed4f63cbd6818c12c6f6384eb6154180c9cbc9278eaef9c946cf0889e"
+          "reason": "Documented #2710 one-command Homebrew + agent-first onboarding surface, decapod onboarding CLI schema decapod.onboarding.v1, capability onboarding.inspect, and embedded docs/agent/product-field-guide.md.",
+          "reviewed_code_fingerprint": "0ea874e61789291e11affab9fc67df669f18de99f23cd0fcc3b039cd41f7f556",
+          "reviewed_diff_fingerprint": "847128798d52dbd3cf593dccdcb2fcd287fd878beaae04f990474ef4ac709023",
+          "spec_material_hash": "4d19533463f7df88d39b41ea0abc2c76483875a15654a36d1e4d28a820c2b5a1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound post-merge with origin/master (e58e5f386) using official decapod v0.201.0: Human setup and agent responsibility updated to brew install decapodlabs/tap/decapod && decapod init with Cargo and Nix secondary.",
-          "reviewed_code_fingerprint": "20e8dada725ad266a3b173ac86c6f2fe9c555b8879392d6d1e15035f0c755b9c",
-          "reviewed_diff_fingerprint": "f7dcc90e0252ada3d616ceddfda6ca0b406efac8e80358b0fdba5cef94ad801a",
-          "spec_material_hash": "f94e38ea431ca55929a0567f033cc5c2cbeb01a404bf73cb868203ad21f15485"
+          "reason": "Documented #2710 one-command Homebrew install and agent-first onboarding workflow using decapod onboarding --format json.",
+          "reviewed_code_fingerprint": "0ea874e61789291e11affab9fc67df669f18de99f23cd0fcc3b039cd41f7f556",
+          "reviewed_diff_fingerprint": "847128798d52dbd3cf593dccdcb2fcd287fd878beaae04f990474ef4ac709023",
+          "spec_material_hash": "c7e9db98748a94baa4386e0ce00f29253c5ea386e04f94bee22fc78e492b8ff7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bound post-merge with origin/master (e58e5f386): documentation-only PR; no security, auth, custody, or egress boundaries changed.",
-          "reviewed_code_fingerprint": "20e8dada725ad266a3b173ac86c6f2fe9c555b8879392d6d1e15035f0c755b9c",
-          "reviewed_diff_fingerprint": "f7dcc90e0252ada3d616ceddfda6ca0b406efac8e80358b0fdba5cef94ad801a",
+          "reason": "Read-only zero-network decapod onboarding and advisory docs/agent/product-field-guide.md do not alter auth, custody, egress, or enforcement boundaries.",
+          "reviewed_code_fingerprint": "0ea874e61789291e11affab9fc67df669f18de99f23cd0fcc3b039cd41f7f556",
+          "reviewed_diff_fingerprint": "847128798d52dbd3cf593dccdcb2fcd287fd878beaae04f990474ef4ac709023",
           "spec_material_hash": "f4e106f40f3c82aed4b924a002e49b5aaffc3b330269e7067f016ca7b9b4cda3"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Make Homebrew the primary installation method across README and docs",
+      "title": "One-command Homebrew install, agent-first onboarding (#2710), embedded product field guide, and decapod onboarding CLI",
       "todo_ids": [
         "docs_01majagdz8ftcwdh"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798099404Z"
+      "updated_at": "1798106377Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:365649c0b5581ca6a3187da3641fee527e9b76d1de7a119e2a9b64ad21984916",
+      "artifact_hash": "sha256:56381b57e1a8d2379ed4022edd68353c00d25cd4fedac202d44d2a301297a1e4",
       "checks": [
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_cli_contracts_2710",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_contract_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_doc_alignment",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_onboarding",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_policy_sharding",
+          "status": "passed"
+        },
         {
           "name": "static_doc_invariants",
           "status": "passed"
@@ -1468,10 +1518,17 @@
             "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V": {
@@ -1527,43 +1584,127 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod docs build && cargo test --lib onboarding && cargo test --test doc_alignment && cargo test --test contract_conformance && cargo test --test cli_contracts onboarding_cli_product_field_guide_and_readme_contract_2710 && cargo test --test integration_sharding_policy && cargo test --test source_ci_profile_policy",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/core/rpc.rs",
+                  "assets/build/compress_constitution.rs",
+                  ".config/build/decapod.BUILD.bzl",
+                  "src/decapod/core/onboarding.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  ".config/build/decapod.BUILD.bzl",
+                  "docs/agent/product-field-guide.md",
+                  "docs/agent/README.md",
+                  "docs/agent/api-index.md",
+                  "docs/agent/llms.txt",
+                  "docs/agent/command-contracts.md",
+                  "README.md",
+                  "docs/docs.json",
+                  "docs/book/src/index.md",
+                  "docs/book/src/quickstart.md",
+                  "docs/book/src/introduction.md",
+                  "docs/book/src/concepts/faq.md",
+                  "docs/book/src/configuration.md",
+                  "docs/book/src/reference/nix.md",
+                  "docs/book/src/reference/cli.md",
+                  "docs/book/src/reference/propodus.md",
+                  "tests/cli_contracts.rs",
+                  "tests/doc_alignment.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  ".decapod/managed/.manifest.json",
+                  "All unit, CLI, doc_alignment, contract_conformance, sharding/profile policy, fmt, and zero-drift docs-build checks passed; 0 U+2014 em-dashes and 0 forbidden strategy/sales strings in diff."
+                ],
+                "proof_refs": [
+                  "cargo_test_onboarding",
+                  "cargo_test_doc_alignment",
+                  "cargo_test_contract_conformance",
+                  "cargo_test_cli_contracts_2710",
+                  "cargo_test_policy_sharding",
+                  "cargo_fmt_check"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
+        "decapod docs build && cargo test --lib onboarding && cargo test --test doc_alignment && cargo test --test contract_conformance && cargo test --test cli_contracts onboarding_cli_product_field_guide_and_readme_contract_2710 && cargo test --test integration_sharding_policy && cargo test --test source_ci_profile_policy",
         "decapod rpc --op specs.refresh"
       ],
       "destination": "pull request",
       "evidence": [
+        "All unit, CLI, doc_alignment, contract_conformance, sharding/profile policy, fmt, and zero-drift docs-build checks passed; 0 U+2014 em-dashes and 0 forbidden strategy/sales strings in diff.",
         "Verified Homebrew-first ordering, preserved Quickstart anchors (#1-installation-human..#8), zero em-dashes in docs/book/src/index.md, preserved Darkmatter links, and DecapodLabs/homebrew-tap Formula/decapod.rb targets (aarch64/x86_64 macOS and Linux)."
       ],
       "inspected_files": [
+        ".config/build/decapod.BUILD.bzl",
         ".github/workflows/docs_sync.yml",
         "README.md",
+        "assets/build/compress_constitution.rs",
         "dist-workspace.toml",
         "docs/book/src/concepts/faq.md",
         "docs/book/src/configuration.md",
         "docs/book/src/index.md",
         "docs/book/src/quickstart.md",
         "docs/book/src/reference/nix.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
         "tests/doc_alignment.rs",
         "tests/unit/core/docs_tests.rs"
       ],
       "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
       "modified_files": [
+        ".config/build/decapod.BUILD.bzl",
         ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/VALIDATION.md",
         "README.md",
+        "docs/agent/README.md",
+        "docs/agent/api-index.md",
+        "docs/agent/command-contracts.md",
+        "docs/agent/llms.txt",
+        "docs/agent/product-field-guide.md",
         "docs/book/src/concepts/faq.md",
         "docs/book/src/configuration.md",
         "docs/book/src/index.md",
+        "docs/book/src/introduction.md",
         "docs/book/src/quickstart.md",
-        "docs/book/src/reference/nix.md"
+        "docs/book/src/reference/cli.md",
+        "docs/book/src/reference/nix.md",
+        "docs/book/src/reference/propodus.md",
+        "docs/docs.json",
+        "src/decapod/cli.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/onboarding.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/cli_contracts.rs",
+        "tests/doc_alignment.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks",

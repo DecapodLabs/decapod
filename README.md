@@ -24,11 +24,25 @@
 </p>
 
 <p align="center">
-  <a href="assets/showcase/generated/decapod-showcase.mp4"><img src="assets/showcase/generated/decapod-showcase.gif" alt="Decapod governance kernel: persistent state, enforced boundaries, and commit-bound proof." width="760"></a>
+  <a href="https://decapodlabs.ai/">Decapod Labs</a> · <a href="https://decapodlabs.ai/docs/decapod/">Documentation</a>
 </p>
 
+## Get started
+
+```sh
+brew install DecapodLabs/tap/decapod
+```
+
+Open your preferred coding agent in the project repository and paste:
+
+```text
+use decapod in this repo
+```
+
+[Documentation](https://decapodlabs.ai/docs/decapod/)
+
 <p align="center">
-  <a href="https://decapodlabs.github.io/">Decapod Labs</a> · <a href="https://decapodlabs.github.io/decapod/">Documentation</a>
+  <a href="assets/showcase/generated/decapod-showcase.mp4"><img src="assets/showcase/generated/decapod-showcase.gif" alt="Decapod governance kernel: persistent state, enforced boundaries, and commit-bound proof." width="760"></a>
 </p>
 
 Decapod gives coding agents a persistent way to check their work against the project's intent. Requirements, decisions, task ownership, and validation evidence stay with the repository across agents and sessions.
@@ -37,33 +51,16 @@ An agent plans and implements a change. Decapod keeps track of what that change 
 
 That is the metacognitive loop: establish intent, do the work, check the result, and resolve what remains. The project retains the basis for judging its progress as the work changes hands.
 
-## Get started
+### How onboarding works
 
-Install with Homebrew and initialize your project:
+Your coding agent handles repository setup and ordinary Decapod operations: it inspects the repository read-only (`decapod onboarding --format json`), preserves existing project instructions and authority (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, and local rules), initializes `.decapod/` when needed without reinitializing existing governed clones, and operates Decapod at decision, workspace, and validation boundaries.
 
-```bash
-brew install decapodlabs/tap/decapod && decapod init
-```
+Homebrew installs prebuilt native binaries for Apple Silicon and Intel macOS as well as ARM64 and x86-64 Linux via [`DecapodLabs/homebrew-tap`](https://github.com/DecapodLabs/homebrew-tap) with no Rust toolchain required. Local mode (`backend = "local"`) is free, unlimited, offline, and requires no account.
 
-Homebrew installs prebuilt native binaries for Apple Silicon and Intel macOS as well as ARM64 and x86-64 Linux via [`DecapodLabs/homebrew-tap`](https://github.com/DecapodLabs/homebrew-tap) with no Rust toolchain required.
-
-Alternative installation methods:
+Alternative package managers:
 
 - **Cargo:** `cargo binstall decapod` (prebuilt binary) or `cargo install decapod --locked` (from source)
 - **Nix:** `nix profile install github:DecapodLabs/decapod` (see the [Nix reference](docs/book/src/reference/nix.md))
-
-Open your preferred coding agent and describe the change you want. Decapod supplies the project guidance and workflow the agent uses to plan, implement, and validate it.
-
-You run `decapod init` once per repository. Your agent handles Decapod after
-that. For cloud projects, it shares the browser sign-in link when needed,
-resumes the connection, and renews the privately stored session across later
-invocations. You keep chatting with your agent as usual.
-
-Your agent carries the request through Decapod: it records intent and scope,
-claims the task, works in the governed workspace, runs Decapod validation,
-repairs failed checks, and returns an inspectable proof artifact. The artifact
-identifies the source and required checks that actually ran. You describe the
-engineering outcome; the agent operates these steps through Decapod.
 
 ## What Decapod governs
 
@@ -137,13 +134,13 @@ Conflicts that require a decision remain visible so they can be resolved explici
 
 ## Documentation and research
 
-[Documentation](https://decapodlabs.github.io/decapod/) · [Agent API](docs/agent/api-index.md) · [Agent contract](AGENTS.md)
+[Documentation](https://decapodlabs.ai/docs/decapod/) · [Agent API](docs/agent/api-index.md) · [Product Field Guide](docs/agent/product-field-guide.md) · [Agent contract](AGENTS.md)
 
 [Research paper](https://github.com/DecapodLabs/accountable-agentic-execution/blob/main/paper/Accountable_Agentic_Execution.pdf) · [Research site](https://decapodlabs.github.io/accountable-agentic-execution/)
 
 ## Badge
 
-`decapod init` enables a version-pinned Decapod badge in `README.md` by default (`[init].readme_badge = true` in `.decapod/config.toml`; set `readme_badge = false` to opt out):
+Initialized repositories enable a version-pinned Decapod badge in `README.md` by default (`[init].readme_badge = true` in `.decapod/config.toml`; set `readme_badge = false` to opt out):
 
 ```markdown
 [![🦀 Decapod](https://img.shields.io/badge/🦀%20Decapod-v0.162.0-dc2626)](https://github.com/DecapodLabs/decapod)

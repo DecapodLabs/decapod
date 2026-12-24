@@ -4366,6 +4366,9 @@ pub fn run() -> Result<(), error::DecapodError> {
         Command::Eval(eval_cli) => return core::agent_eval::run_agent_eval_cli(eval_cli),
         Command::Analyze(analyze_cli) => return core::analyze::run_analyze_cli(analyze_cli),
         Command::Discover(discover_cli) => return core::discover::run_discover_cli(discover_cli),
+        Command::Onboarding(onboarding_cli) => {
+            return core::onboarding::run_onboarding_cli(onboarding_cli);
+        }
         Command::Group(group_cli) => {
             let cwd = std::env::current_dir()?;
             return core::federation_group::run_group_cli(group_cli, &cwd);
@@ -5820,6 +5823,7 @@ fn should_auto_clock_in(command: &Command) -> bool {
         | Command::Eval(_)
         | Command::Analyze(_)
         | Command::Discover(_)
+        | Command::Onboarding(_)
         | Command::Group(_)
         | Command::SupplyChain(_)
         | Command::Fleet(_)
@@ -5894,6 +5898,7 @@ fn is_cloud_file_only_command(
         | Command::Eval(_)
         | Command::Analyze(_)
         | Command::Discover(_)
+        | Command::Onboarding(_)
         | Command::Observe(_)
         | Command::Inquisition(_)
         | Command::Action(_)
@@ -6158,6 +6163,7 @@ fn command_requires_worktree(command: &Command) -> bool {
         | Command::Eval(_)
         | Command::Analyze(_)
         | Command::Discover(_)
+        | Command::Onboarding(_)
         | Command::Setup(_)
         | Command::Session(_)
         | Command::Validate(_)
@@ -6220,6 +6226,7 @@ fn command_requires_todo_scoped_worktree(command: &Command) -> bool {
             | Command::Eval(_)
             | Command::Analyze(_)
             | Command::Discover(_)
+            | Command::Onboarding(_)
             | Command::Activate
             | Command::Constitution(_)
             | Command::Docs(_)
@@ -6261,6 +6268,7 @@ fn command_requires_canonical_worktree_path(command: &Command) -> bool {
             | Command::Eval(_)
             | Command::Analyze(_)
             | Command::Discover(_)
+            | Command::Onboarding(_)
             | Command::Activate
             | Command::Constitution(_)
             | Command::Docs(_)
@@ -6717,6 +6725,7 @@ fn requires_session_token(command: &Command) -> bool {
         | Command::Eval(_)
         | Command::Analyze(_)
         | Command::Discover(_)
+        | Command::Onboarding(_)
         | Command::Session(_)
         | Command::Activate
         | Command::Constitution(_)

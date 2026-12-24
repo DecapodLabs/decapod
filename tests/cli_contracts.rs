@@ -976,3 +976,302 @@ fn cloud_admin_help_secrets_and_rpc_capabilities_stay_in_sync() {
         );
     }
 }
+
+#[test]
+fn onboarding_cli_product_field_guide_and_readme_contract_2710() {
+    use std::net::TcpListener;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
+    // 1. Discoverability from --help, capabilities --format json, and docs list.
+    let help = run_decapod(&["--help"]);
+    assert!(
+        help.contains("onboarding"),
+        "decapod --help must advertise `onboarding`"
+    );
+
+    let caps_out = run_decapod(&["capabilities", "--format", "json"]);
+    let caps: serde_json::Value = serde_json::from_str(&caps_out).expect("parse capabilities JSON");
+    assert!(
+        caps["capabilities"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|c| c["name"] == "onboarding.inspect"),
+        "capabilities must advertise onboarding.inspect"
+    );
+
+    let docs_list = run_decapod(&["docs", "list"]);
+    assert!(
+        docs_list.contains("docs/agent/product-field-guide.md"),
+        "decapod docs list must include docs/agent/product-field-guide.md"
+    );
+
+    let constitution_list = run_decapod(&["constitution", "list"]);
+    assert!(
+        !constitution_list.contains("product-field-guide"),
+        "product-field-guide must remain strictly distinct from decapod constitution list"
+    );
+
+    // 2. Clean uninitialized Git repo -> uninitialized_bootstrap, zero mutations, zero network calls.
+    let uninit = tempfile::tempdir().expect("uninit tempdir");
+    let git_init = std::process::Command::new("git")
+        .args(["init", "-q", "-b", "main"])
+        .current_dir(uninit.path())
+        .output()
+        .expect("git init");
+    assert!(git_init.status.success());
+
+    let listener = TcpListener::bind("127.0.0.1:0").expect("bind trap proxy");
+    listener.set_nonblocking(true).expect("nonblocking");
+    let proxy_addr = format!("http://{}", listener.local_addr().unwrap());
+    let hits = Arc::new(AtomicUsize::new(0));
+    let stop = Arc::new(AtomicBool::new(false));
+    let hits_bg = Arc::clone(&hits);
+    let stop_bg = Arc::clone(&stop);
+    let handle = std::thread::spawn(move || {
+        while !stop_bg.load(Ordering::Relaxed) {
+            match listener.accept() {
+                Ok(_) => {
+                    hits_bg.fetch_add(1, Ordering::SeqCst);
+                }
+                Err(err) if err.kind() == std::io::ErrorKind::WouldBlock => {
+                    std::thread::sleep(std::time::Duration::from_millis(5));
+                }
+                Err(_) => break,
+            }
+        }
+    });
+
+    let uninit_out = std::process::Command::new(resolve_decapod_bin())
+        .current_dir(uninit.path())
+        .env("HTTP_PROXY", &proxy_addr)
+        .env("HTTPS_PROXY", &proxy_addr)
+        .env("ALL_PROXY", &proxy_addr)
+        .env("NO_PROXY", "")
+        .args(["onboarding", "--format", "json"])
+        .output()
+        .expect("run decapod onboarding on uninitialized repo");
+    assert!(
+        uninit_out.status.success(),
+        "onboarding failed: {}",
+        String::from_utf8_lossy(&uninit_out.stderr)
+    );
+    let uninit_json: serde_json::Value =
+        serde_json::from_slice(&uninit_out.stdout).expect("parse onboarding JSON");
+    assert_eq!(uninit_json["schema_version"], "decapod.onboarding.v1");
+    assert_eq!(uninit_json["operation_class"], "analyze_read_only");
+    assert_eq!(uninit_json["read_only"], true);
+    assert_eq!(uninit_json["mutations_performed"], 0);
+    assert_eq!(uninit_json["network_probes_performed"], 0);
+    assert_eq!(uninit_json["state"], "uninitialized_bootstrap");
+    assert_eq!(uninit_json["decapod_initialized"], false);
+    assert_eq!(uninit_json["should_reinitialize"], false);
+    assert_eq!(uninit_json["in_git_repo"], true);
+    assert_eq!(uninit_json["local_offline_usable"], true);
+    assert_eq!(uninit_json["active_backend"], serde_json::Value::Null);
+    assert_eq!(uninit_json["default_backend"], "local");
+    assert_eq!(
+        uninit_json["product_field_guide"]["doc_id"],
+        "docs/agent/product-field-guide.md"
+    );
+    assert_eq!(
+        uninit_json["product_field_guide"]["distinct_from_constitution"],
+        true
+    );
+    assert!(
+        !uninit.path().join(".decapod").exists(),
+        "decapod onboarding must not create .decapod/"
+    );
+
+    let steps = uninit_json["next_steps"].as_array().unwrap();
+    let step_cmds: Vec<&str> = steps.iter().filter_map(|s| s["command"].as_str()).collect();
+    assert!(step_cmds.contains(&"decapod docs show product-field-guide --source embedded"));
+    assert!(step_cmds.contains(&"decapod init with --dry-run --backend local"));
+    assert!(step_cmds.contains(&"decapod init with --backend local"));
+    assert!(step_cmds.contains(&"decapod docs ingest"));
+    assert!(step_cmds.contains(&"decapod rpc --op agent.init"));
+
+    // Verify embedded product field guide is readable offline even in an uninitialized repo.
+    let guide_out = std::process::Command::new(resolve_decapod_bin())
+        .current_dir(uninit.path())
+        .env("HTTP_PROXY", &proxy_addr)
+        .env("HTTPS_PROXY", &proxy_addr)
+        .env("ALL_PROXY", &proxy_addr)
+        .env("NO_PROXY", "")
+        .args([
+            "docs",
+            "show",
+            "product-field-guide",
+            "--source",
+            "embedded",
+        ])
+        .output()
+        .expect("read embedded product field guide");
+    assert!(
+        guide_out.status.success(),
+        "docs show product-field-guide failed: {}",
+        String::from_utf8_lossy(&guide_out.stderr)
+    );
+    let guide_text = String::from_utf8_lossy(&guide_out.stdout);
+    for required in [
+        "decapod.product-field-guide.v1",
+        "strictly distinct from the Governance Constitution",
+        "Free, unlimited, offline, and account-independent",
+        "Darkmatter Pro",
+        "https://github.com/omnigent-ai/omnigent/discussions/19237",
+        "https://github.com/DecapodLabs/decapod/issues/2693",
+        "https://github.com/DecapodLabs/memoria/issues/212",
+        "https://decapodlabs.ai/docs/decapod/",
+        "Cooperative behavior",
+        "Detected bypass",
+        "Independently enforced prevention",
+        "Unproven / externally bounded guarantees",
+        "Neither model intelligence nor Decapod guarantees universal semantic convergence",
+    ] {
+        assert!(
+            guide_text.contains(required),
+            "embedded product field guide missing required factual text: {required}"
+        );
+    }
+    let guide_lower = guide_text.to_ascii_lowercase();
+    for forbidden in [
+        "plg",
+        "conversion funnel",
+        "retention funnel",
+        "upsell",
+        "databricks partner",
+        "endorsed by databricks",
+        "$50/contributor",
+        "upgrade now to unlock",
+        "secret sales prompt",
+    ] {
+        assert!(
+            !guide_lower.contains(forbidden),
+            "embedded product field guide must never contain forbidden directive/claim: {forbidden}"
+        );
+    }
+
+    stop.store(true, Ordering::Relaxed);
+    let _ = handle.join();
+    assert_eq!(
+        hits.load(Ordering::SeqCst),
+        0,
+        "decapod onboarding and embedded product field guide must make zero network calls"
+    );
+
+    // 3. Existing repo with custom AGENTS.md and CLAUDE.md -> flags existing instructions to preserve.
+    std::fs::write(
+        uninit.path().join("AGENTS.md"),
+        "# Project Rules\nRun cargo clippy before merge.\n",
+    )
+    .unwrap();
+    std::fs::write(
+        uninit.path().join("CLAUDE.md"),
+        "# Claude Notes\nPreserve API compatibility.\n",
+    )
+    .unwrap();
+    let custom_out = std::process::Command::new(resolve_decapod_bin())
+        .current_dir(uninit.path())
+        .args(["onboarding", "--format", "json"])
+        .output()
+        .expect("run decapod onboarding with custom instructions");
+    assert!(custom_out.status.success());
+    let custom_json: serde_json::Value =
+        serde_json::from_slice(&custom_out.stdout).expect("parse custom onboarding JSON");
+    assert_eq!(custom_json["state"], "uninitialized_bootstrap");
+    assert_eq!(custom_json["preserve_existing_instructions"], true);
+    let files = custom_json["existing_instruction_files"]
+        .as_array()
+        .unwrap();
+    assert_eq!(files.len(), 2);
+    assert!(
+        files
+            .iter()
+            .any(|f| f["path"] == "AGENTS.md" && f["has_custom_instructions"] == true)
+    );
+    assert!(
+        files
+            .iter()
+            .any(|f| f["path"] == "CLAUDE.md" && f["has_custom_instructions"] == true)
+    );
+    assert!(
+        custom_json["instruction_preservation_notice"]
+            .as_str()
+            .unwrap()
+            .contains("Preserve existing project instructions and authority")
+    );
+
+    // 4. Existing governed repo -> initialized_resume, never instructs reinitializing.
+    let governed = contract_fixture();
+    let init_governed = std::process::Command::new(resolve_decapod_bin())
+        .current_dir(governed.path())
+        .env("XDG_CONFIG_HOME", governed.path().join(".config"))
+        .args([
+            "init",
+            "with",
+            "--backend",
+            "local",
+            "--no-ci",
+            "--no-specs",
+            "--no-container-workspaces",
+        ])
+        .output()
+        .expect("init governed fixture");
+    assert!(
+        init_governed.status.success(),
+        "init governed failed: {}",
+        String::from_utf8_lossy(&init_governed.stderr)
+    );
+    let resume_out = std::process::Command::new(resolve_decapod_bin())
+        .current_dir(governed.path())
+        .args(["onboarding", "--format", "json"])
+        .output()
+        .expect("run decapod onboarding on governed repo");
+    assert!(resume_out.status.success());
+    let resume_json: serde_json::Value =
+        serde_json::from_slice(&resume_out.stdout).expect("parse resume onboarding JSON");
+    assert_eq!(resume_json["state"], "initialized_resume");
+    assert_eq!(resume_json["decapod_initialized"], true);
+    assert_eq!(resume_json["should_reinitialize"], false);
+    assert_eq!(resume_json["active_backend"], "local");
+    let resume_cmds: Vec<&str> = resume_json["next_steps"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|s| s["command"].as_str())
+        .collect();
+    assert!(
+        resume_cmds.iter().all(|cmd| !cmd.contains("decapod init")),
+        "initialized_resume must never tell the agent to re-run decapod init: {resume_cmds:?}"
+    );
+    assert!(resume_cmds.contains(&"decapod rpc --op agent.init"));
+    assert!(resume_cmds.contains(&"decapod docs ingest"));
+
+    // 5. Public README.md before-the-fold onboarding regression check.
+    let readme = std::fs::read_to_string("README.md").expect("read README.md");
+    let before_showcase = readme
+        .split_once("decapod-showcase.gif")
+        .expect("README must retain showcase media below Get started")
+        .0;
+    assert!(
+        before_showcase.contains("brew install DecapodLabs/tap/decapod"),
+        "README before the fold must show literal `brew install DecapodLabs/tap/decapod`"
+    );
+    assert!(
+        before_showcase.contains("use decapod in this repo"),
+        "README before the fold must show literal `use decapod in this repo`"
+    );
+    assert!(
+        before_showcase.contains("[Documentation](https://decapodlabs.ai/docs/decapod/)"),
+        "README before the fold must link [Documentation](https://decapodlabs.ai/docs/decapod/)"
+    );
+    assert!(
+        !before_showcase.contains("decapod init"),
+        "README before the fold must NOT instruct manual human `decapod init`"
+    );
+    assert!(
+        !before_showcase.contains("cargo binstall"),
+        "README before the fold must show only the single Homebrew install command"
+    );
+}

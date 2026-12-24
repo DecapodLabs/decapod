@@ -1,3 +1,11 @@
+## Read-Only Onboarding Inspection & Embedded Product Field Guide Separation (`#2710`)
+
+- **Pre-migration, zero-write, zero-egress onboarding dispatch (`src/decapod/core/onboarding.rs`, `src/decapod/lib.rs`, `src/decapod/cli.rs`)**:
+  - Routes `Command::Onboarding(OnboardingCli)` in `lib.rs::run` alongside `Command::Eval`, `Command::Analyze`, and `Command::Discover` before startup migrations, `.decapod/` resolution, storage locks, session acquisition, or worktree enforcement, executing under `OperationClass::AnalyzeReadOnly` with `read_only = true`, `mutations_performed = 0`, and `network_probes_performed = 0`.
+  - Resolves exact Git root via read-only `git --no-optional-locks -c core.hooksPath=/dev/null -c core.fsmonitor=false rev-parse --show-toplevel` (`GIT_OPTIONAL_LOCKS=0`, `GIT_TERMINAL_PROMPT=0`, `GIT_NO_LAZY_FETCH=1`), inspects `.decapod/` presence to distinguish `OnboardingState::InitializedResume` from `OnboardingState::UninitializedBootstrap` (`should_reinitialize = false`), parses active backend read-only via `DecapodProjectConfig::load` without creating files, and scans standard instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `.cursorrules`, `.github/copilot-instructions.md`) with a bounded 64 KiB read cap to distinguish Decapod-managed entrypoints from custom project instructions requiring preservation.
+- **Strict separation between embedded Product Field Guide and Governance Constitution (`docs/agent/product-field-guide.md`, `assets/build/compress_constitution.rs`, `.config/build/decapod.BUILD.bzl`)**:
+  - `assets/build/compress_constitution.rs` embeds `docs/agent/product-field-guide.md` under the `docs/agent/` namespace alongside the rest of the agent orientation corpus (explicitly declared in `.config/build/decapod.BUILD.bzl`'s `build_script` `data` inputs), leaving `assets/constitution.json` untouched and keeping `decapod constitution list` strictly free of product field guide content.
+
 ## `[repo] backend = "state"` SQLite-Leak Elimination, Sub-Millisecond Hot Frontier & Multi-Worktree Concurrency Hardening (#2647, #2648, #2649, #2650, #2652, #2660)
 
 - **Zero-SQLite knowledge, lesson retrieval & ambient orientation (`src/decapod/plugins/knowledge.rs`, `src/decapod/plugins/ambient_learning.rs`, `#2647`, `#2648`)**:
@@ -3016,7 +3024,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (231): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+215 more)
+- Core modules (232): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+216 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -3025,8 +3033,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `20e8dada725ad266a3b173ac86c6f2fe9c555b8879392d6d1e15035f0c755b9c`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (380 files)
+- Repository signal fingerprint: `0ea874e61789291e11affab9fc67df669f18de99f23cd0fcc3b039cd41f7f556`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (380 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

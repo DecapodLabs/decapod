@@ -8,7 +8,7 @@ In Decapod, metacognition means operationalized, decision-time self-monitoring s
 
 ## How should I install and upgrade Decapod?
 
-Install Decapod with Homebrew via `brew install decapodlabs/tap/decapod` (and upgrade with `brew upgrade decapodlabs/tap/decapod`). Homebrew distributes prebuilt native binaries for Apple Silicon and Intel macOS as well as ARM64 and x86-64 Linux via [`DecapodLabs/homebrew-tap`](https://github.com/DecapodLabs/homebrew-tap), with no Rust toolchain required. Cargo (`cargo binstall decapod` or `cargo install decapod --locked`) and Nix (`nix profile install github:DecapodLabs/decapod`) remain supported secondary alternatives. See [Quickstart](../quickstart.md#1-installation-human).
+Install Decapod with Homebrew via `brew install DecapodLabs/tap/decapod` (and upgrade with `brew upgrade DecapodLabs/tap/decapod`), then open your preferred coding agent in your repository and paste `use decapod in this repo`. Your coding agent inspects the repository (`decapod onboarding --format json`), preserves existing project instructions and authority, and handles setup automatically. Homebrew distributes prebuilt native binaries for Apple Silicon and Intel macOS as well as ARM64 and x86-64 Linux via [`DecapodLabs/homebrew-tap`](https://github.com/DecapodLabs/homebrew-tap), with no Rust toolchain required. Cargo (`cargo binstall decapod` or `cargo install decapod --locked`) and Nix (`nix profile install github:DecapodLabs/decapod`) remain supported secondary alternatives. See [Quickstart](../quickstart.md#1-installation-human).
 
 ## Why does Decapod not write my specifications?
 

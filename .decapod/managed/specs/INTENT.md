@@ -1,10 +1,10 @@
-## Homebrew-First Distribution Documentation Across README and Docs Book
+## One-Command Homebrew Install, Agent-First Onboarding (`#2710`), Embedded Product Field Guide & `decapod onboarding` CLI
 
-Establishes **Homebrew** (`brew install decapodlabs/tap/decapod`) as the primary, first-shown installation and upgrade distribution medium across `README.md` and `docs/book/src/**` while preserving Cargo (`cargo binstall decapod`, `cargo install decapod --locked`) and Nix (`nix profile install github:DecapodLabs/decapod`) as clearly documented secondary options:
+Blends Homebrew-first installation with `#2710` agent-first repository onboarding, a truthful versioned embedded product field guide, and a read-only `decapod onboarding` CLI entrypoint while preserving `decapod init`, `agent.init`, free offline local operation, and technical CLI reference compatibility:
 
-- **Primary setup path (`README.md`, `docs/book/src/index.md`, `docs/book/src/quickstart.md`)**: Leads with `brew install decapodlabs/tap/decapod && decapod init` (and `brew install decapodlabs/tap/decapod` + `brew upgrade decapodlabs/tap/decapod` in Quickstart), noting prebuilt native binaries for Apple Silicon and Intel macOS as well as ARM64 and x86-64 Linux via `DecapodLabs/homebrew-tap` without requiring a Rust toolchain, followed immediately by Cargo and Nix secondary options.
-- **Upgrade, FAQ, and Nix packaging alignment (`docs/book/src/configuration.md`, `docs/book/src/concepts/faq.md`, `docs/book/src/reference/nix.md`)**: Aligns legacy upgrade instructions, adds an install/upgrade FAQ entry pointing to Homebrew first, and updates `reference/nix.md` so it identifies Homebrew (rather than Cargo) as Decapod's primary install path while keeping Cargo and Nix flake workflows accurately documented.
-- **Strict scope preservation**: Leaves Rust runtime code (`src/`), `Cargo.toml` version, and agent contract docs (`docs/agent/`) untouched.
+- **One-command human onboarding (`README.md`, `docs/book/src/{index,quickstart,introduction,concepts/faq,configuration,reference/nix}.md`, `docs/docs.json`)**: Leads before the fold in `README.md` and across human-facing onboarding pages with the single install command `brew install DecapodLabs/tap/decapod`, followed immediately by pasting `use decapod in this repo` into the user's preferred coding agent and linking `https://decapodlabs.ai/docs/decapod/`. Removes manual human `decapod init`, interactive terminal setup wizard, and manual cloud login choreography from human onboarding paths while preserving Cargo (`cargo binstall decapod`, `cargo install decapod --locked`) and Nix (`nix profile install github:DecapodLabs/decapod`) alternatives and all technical CLI/agent reference pages (`docs/book/src/reference/{cli,propodus,cloud-projects}.md`).
+- **Truthful, versioned embedded product field guide (`docs/agent/product-field-guide.md`, `decapod.product-field-guide.v1`)**: Compiles a factual, inspectable, reviewable product reference into the binary under `docs/agent/` (indexed in `docs/agent/{README.md,api-index.md,llms.txt}` and `.config/build/decapod.BUILD.bzl`) strictly separate from `assets/constitution.json` and `decapod constitution list`. Covers honest governance limits, Local vs. Darkmatter Pro shared-state boundaries without invented pricing or pressure, agent onboarding rules, and public empirical references (`omnigent-ai/omnigent/discussions/19237`, `DecapodLabs/decapod#2693`, `DecapodLabs/memoria#212`, `https://decapodlabs.ai/docs/decapod/`) separating cooperative behavior, detected bypass, independently enforced prevention, and unproven guarantees.
+- **Read-only, zero-network `decapod onboarding` CLI (`src/decapod/core/onboarding.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/docs_cli.rs`)**: Exposes `decapod onboarding [--dir <PATH>] [--format text|json]` under `OperationClass::AnalyzeReadOnly` with zero filesystem mutations and zero network probes, classifying `initialized_resume` (never reinitialize existing governed clones) vs. `uninitialized_bootstrap`, flagging existing custom repository instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `.cursorrules`, `.github/copilot-instructions.md`) for preservation, and emitting only exact verified CLI commands.
 
 ## `[repo] backend = "state"` Zero-SQLite Hardening, Sub-Millisecond Hot Frontier & Scale/Soak Qualification (#2647, #2648, #2649, #2650, #2652, #2660)
 
@@ -1956,16 +1956,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 837 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (383), `tests/` (380)
-- Core modules: 231 | Workflows: 10 | Integration targets: 256
+- Tracked significant codebase files: 838 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (384), `tests/` (380)
+- Core modules: 232 | Workflows: 10 | Integration targets: 256
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `20e8dada725ad266a3b173ac86c6f2fe9c555b8879392d6d1e15035f0c755b9c`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (380 files)
+- Repository signal fingerprint: `0ea874e61789291e11affab9fc67df669f18de99f23cd0fcc3b039cd41f7f556`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (380 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

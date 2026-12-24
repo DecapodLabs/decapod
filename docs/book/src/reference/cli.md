@@ -23,6 +23,22 @@ Perform methodology compliance checks.
 - `--format <text|json>`: Output formatting.
 - `--verbose`: Enable detailed per-gate timing.
 
+### `onboarding`
+Inspect repository onboarding state strictly read-only with zero mutations and
+zero network probes:
+
+```text
+decapod onboarding [--dir <path>] [--format text|json]
+```
+
+- Reports `decapod.onboarding.v1` with exact Git root, installed Decapod version,
+  `state` (`initialized_resume` vs `uninitialized_bootstrap`, never advising
+  reinitialization of an existing governed clone), active backend (`local`,
+  `state`, or `darkmatter`), existing instruction files to preserve (`AGENTS.md`,
+  `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `.cursorrules`,
+  `.github/copilot-instructions.md`), the embedded product field guide reference
+  (`docs/agent/product-field-guide.md`), and exact supported next-step commands.
+
 ### `init` (alias: `i`)
 Bootstrap or manage the Decapod lifecycle.
 - `--backend local|cloud`: Select the logical backend: `local` (**Decapod Local**, default, free and offline) or `cloud` (**Darkmatter**, account required). Cloud starts or resumes
@@ -87,7 +103,7 @@ Optional **Darkmatter** credential and project operations. These commands do
 not enable cloud storage or change the **Decapod Local** (`local`) SQLite default.
 
 - `cloud login`: the agent starts or resumes the repository's saved sign-in
-  flow and checks current repository access. The human runs init once.
+  flow and checks current repository access.
 - `cloud login --restart`: the agent explicitly starts a fresh sign-in after
   an expired, revoked, or uncertain exchange, preserving the interrupted task
   and its operation ID. An uncertain exchange is never replayed.
