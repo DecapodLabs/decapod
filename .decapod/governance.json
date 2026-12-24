@@ -1540,6 +1540,11 @@
       "id": "cp-36-dockerfile-pin-v02012",
       "summary": "Align .decapod/managed/Dockerfile.decapod pin to merged v0.201.2 (48387cc3d) (#2702)",
       "input_digest": "sha256:a238c981573841a7221d163b30c248cf3943c3f6a93faf70b7c1e9c2ad3aa637"
+    },
+    {
+      "id": "cp-37-specs-refresh-v02012",
+      "summary": "Refresh .decapod/managed/.manifest.json and spec attestations to v0.201.2 via specs.refresh (#2702)",
+      "input_digest": "sha256:04a3f03ce8979115bb5f112a90bb6a81882079b4cd93779405141666b2b17657"
     }
   ],
   "intents": {
