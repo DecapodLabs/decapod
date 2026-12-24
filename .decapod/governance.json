@@ -393,6 +393,11 @@
         "statement": "Independent task source overlap does not reserve a repository; task and observed checkout custody remain exclusive with fenced handoff and typed evaluation recovery.",
         "status": "open"
       },
+      "claim:local-container-policy": {
+        "falsifier": "The clone runs a different or divergent commit, the proposal grants itself backup, or recovery requires a maintainer grant.",
+        "statement": "Local container validation can select the exact committed task tip using accepted host policy without granting database backup.",
+        "status": "open"
+      },
       "claim:managed-project-native-routing": {
         "falsifier": "A selected project is ignored, a forged or foreign account reference authorizes data, a lost creation creates another project, refresh leaves the next native request using an old bearer, or cloud denial creates local storage.",
         "proof_refs": [
@@ -1357,6 +1362,11 @@
         "tests/gatling.rs",
         "tests/unit/cli_tests.rs"
       ]
+    },
+    {
+      "id": "cp-12-merge-origin-master-v0201",
+      "summary": "Merge origin/master 3c1ec2637 (v0.201.0), reconcile governance journal, and refresh v0.201.0 specs manifest (#2702)",
+      "input_digest": "sha256:759823adb2b8df11ec58eeb847409b7f79ab068df242549c53631a0866f2b859"
     }
   ],
   "intents": {
