@@ -39,7 +39,7 @@ promotion changes.
 
 ## Local Dev
 
-Start with the [README quick start](README.md#quick-start), then describe the
+Start with the [README quick start](README.md#get-started), then describe the
 contribution to your coding agent. The [agent contract](AGENTS.md) covers task
 ownership, isolated workspaces, project specifications, and validation. The
 agent follows that workflow and brings unresolved decisions back to you.
@@ -100,3 +100,9 @@ permissions as a routine setup step.
 Keep core behavior deterministic and small. Prefer an existing extension point
 over adding another core responsibility. Use Decapod's supported commands to
 update governed state, and keep new project tooling Rust-native.
+
+## Supporting Decapod
+
+If Decapod helps your team ship more reliably, you can optionally support
+ongoing maintenance via
+[GitHub Sponsors (DecapodLabs)](https://github.com/sponsors/DecapodLabs).

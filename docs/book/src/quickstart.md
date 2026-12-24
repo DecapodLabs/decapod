@@ -10,7 +10,7 @@ Set up Decapod in your repository once so Codex, Claude Code, Cursor, Antigravit
 
 ## 1. Install the binary (Human)
 
-Install with Homebrew (recommended on macOS and Linux), or install via Cargo:
+Install with Homebrew (recommended on macOS and Linux), or install via Cargo (`cargo binstall` or building from source):
 
 ```bash
 # Recommended: prebuilt binary via Homebrew
@@ -18,6 +18,9 @@ brew install decapodlabs/tap/decapod
 
 # Or prebuilt binary via cargo-binstall (requires Rust/Cargo + cargo-binstall):
 cargo binstall decapod
+
+# Or install via Homebrew (macOS / Linux):
+brew install decapodlabs/tap/decapod
 
 # Or compile directly from crates.io with locked dependencies:
 cargo install decapod --locked

@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <a href="https://decapodlabs.ai/">Decapod Labs</a> · <a href="https://decapodlabs.ai/docs/">Documentation</a> · <a href="docs/conformance/empirical-assurance-report-2704.md">Empirical Assurance Report</a>
+  <a href="https://decapodlabs.ai/">Decapod Labs</a> · <a href="https://decapodlabs.ai/docs/decapod/">Documentation</a> · <a href="docs/conformance/empirical-assurance-report-2704.md">Empirical Assurance Report</a> · <a href="https://github.com/sponsors/DecapodLabs">Sponsor DecapodLabs</a>
 </p>
 
 Coding agents write code quickly, but requirements, design constraints, task ownership, and failed test state disappear whenever a session resets or another agent takes over. Decapod keeps all of that inside your repository: your agent checks project intent before editing files, works in an isolated Git worktree, runs your real validation checks against the exact candidate commit, and leaves inspectable proof before opening a pull request.
@@ -118,7 +118,7 @@ Validation runs locally by default, with optional remote Buildkite preflight. Th
 
 [Governed execution architecture](docs/architecture/governed-execution.md) · [BYOA & interoperability](docs/book/src/concepts/interoperability.md) · [Multi-agent concurrency](docs/book/src/workflows/multi-agent.md) · [Configuration reference](docs/book/src/reference/config-toml.md)
 
-Both `backend = "local"` (`.decapod/data/decapod.db`) and `backend = "cloud"` (shared live task custody through Dactyl, subject to verified repository access) remain repo-native: specs, plans, claims, worktrees, and Git proof live with the repository.
+Both `backend = "local"` (`.decapod/data/decapod.db`) and `backend = "darkmatter"` (shared live task custody through Dactyl, subject to verified repository access) remain repo-native: specs, plans, claims, worktrees, and Git proof live with the repository.
 
 ## The Constitution (Reference Layer)
 
@@ -130,7 +130,7 @@ Conflicts that require a decision remain visible so they can be resolved explici
 
 ## Documentation and research
 
-[Documentation](https://decapodlabs.ai/docs/) · [Empirical assurance report](docs/conformance/empirical-assurance-report-2704.md) · [Agent API](docs/agent/api-index.md) · [Agent contract](AGENTS.md)
+[Documentation](https://decapodlabs.ai/docs/decapod/) · [Empirical assurance report](docs/conformance/empirical-assurance-report-2704.md) · [Agent API](docs/agent/api-index.md) · [Agent contract](AGENTS.md)
 
 [Research paper](https://github.com/DecapodLabs/accountable-agentic-execution/blob/main/paper/Accountable_Agentic_Execution.pdf) · [Research site](https://decapodlabs.github.io/accountable-agentic-execution/)
 
@@ -139,7 +139,7 @@ Conflicts that require a decision remain visible so they can be resolved explici
 `decapod init` enables a version-pinned Decapod badge in `README.md` by default (`[init].readme_badge = true` in `.decapod/config.toml`; set `readme_badge = false` to opt out):
 
 ```markdown
-[![🦀 Decapod](https://img.shields.io/badge/🦀%20Decapod-v0.201.0-dc2626)](https://github.com/DecapodLabs/decapod)
+[![🦀 Decapod](https://img.shields.io/badge/🦀%20Decapod-v0.201.2-dc2626)](https://github.com/DecapodLabs/decapod)
 ```
 
 For a self-hosted static badge without external badge services, link [`assets/badge/decapod-governed.svg`](assets/badge/decapod-governed.svg):

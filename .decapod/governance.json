@@ -1346,6 +1346,11 @@
       "id": "chk-v0-201-2-projection-and-spec-reviews",
       "summary": "Refresh managed Dockerfile pin to Decapod 0.201.2 and bind canonical living-spec reviews to merged origin/master (48387cc3d)",
       "input_digest": "sha256:aa3255c94a20d3602a24d1a0897af35ac8a184db3f7beaecc4fdf20c83560252"
+    },
+    {
+      "id": "chk-merge-origin-master-e82b70d02",
+      "summary": "Merge origin/master (e82b70d02 / PR #2718) and reconcile README, quickstart, living specs, and governance",
+      "input_digest": "sha256:7e9774a0cb762032e2c708cd132185a5c788727569763510bba2cca9b9bcb58e"
     }
   ],
   "intents": {
