@@ -1352,6 +1352,11 @@
       "id": "chk-2675-merge-e58e5f386",
       "summary": "Sync origin/master (e58e5f386 / PR #2701) preserving both authored spec updates and 0.201.0 manifest",
       "input_digest": "sha256:cecadcd8a7bc555b336257202d1e7612b4d3328ebc34eb07ba438d79037ddef9"
+    },
+    {
+      "id": "chk-2675-bind-reviews-e58e5f386",
+      "summary": "Bind canonical spec reviews to committed origin/master merge (e58e5f386)",
+      "input_digest": "sha256:a3a0c1e16adf98affacf007ca9f125e1d6dd36c126634dbdb6db543ee89a4245"
     }
   ],
   "intents": {
@@ -1397,7 +1402,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented Cargo.toml binstall metadata, verify_release_convergence.py, and template_github_action architecture",
           "reviewed_code_fingerprint": "ca2ad952c1ede810735bed91479da8b3849e122ba22aacacd524413c5ff0482e",
-          "reviewed_diff_fingerprint": "d6514def461062a7a35cc6ab46b5d28cef694c8101328574851b91bbabf6576f",
+          "reviewed_diff_fingerprint": "68cab9a1eb96e3eb9a52b36bca0ddeb51caa94ed65f5270757637028826858f7",
           "spec_material_hash": "8c858217583c598e1dc8903317192e7abd74e68050e46114a109fa9491961adb"
         },
         {
@@ -1405,7 +1410,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented verify_release_convergence.py CLI/JSON contract and consumer CI workflow contract",
           "reviewed_code_fingerprint": "ca2ad952c1ede810735bed91479da8b3849e122ba22aacacd524413c5ff0482e",
-          "reviewed_diff_fingerprint": "d6514def461062a7a35cc6ab46b5d28cef694c8101328574851b91bbabf6576f",
+          "reviewed_diff_fingerprint": "68cab9a1eb96e3eb9a52b36bca0ddeb51caa94ed65f5270757637028826858f7",
           "spec_material_hash": "189a6ce50ccb2653e1708b3d9a8c758250fdec24dbf831f65e2c32498934ea59"
         },
         {
@@ -1413,7 +1418,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Documented post-release 6-channel convergence verification, Homebrew-first human installs, and stale PATH binary remediation",
           "reviewed_code_fingerprint": "ca2ad952c1ede810735bed91479da8b3849e122ba22aacacd524413c5ff0482e",
-          "reviewed_diff_fingerprint": "d6514def461062a7a35cc6ab46b5d28cef694c8101328574851b91bbabf6576f",
+          "reviewed_diff_fingerprint": "68cab9a1eb96e3eb9a52b36bca0ddeb51caa94ed65f5270757637028826858f7",
           "spec_material_hash": "e310194c706531d18299ff8dc09f43552d1d9bf2fd5e535ac6eb2de03e57f1e7"
         },
         {
@@ -1421,7 +1426,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented SHA-256-verified exact-version CI installer and stale-shadowed controller refusal",
           "reviewed_code_fingerprint": "ca2ad952c1ede810735bed91479da8b3849e122ba22aacacd524413c5ff0482e",
-          "reviewed_diff_fingerprint": "d6514def461062a7a35cc6ab46b5d28cef694c8101328574851b91bbabf6576f",
+          "reviewed_diff_fingerprint": "68cab9a1eb96e3eb9a52b36bca0ddeb51caa94ed65f5270757637028826858f7",
           "spec_material_hash": "58f1d2745d7ee5ab93173c7b71345736eb57abac9f51e0398e96153050d5da2f"
         }
       ],
@@ -1433,7 +1438,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798092759Z"
+      "updated_at": "1798099445Z"
     },
     "trajectory": {
       "active_boundaries": [
