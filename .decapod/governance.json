@@ -1302,6 +1302,11 @@
       "id": "chk-2675-digest-reconcile",
       "summary": "Reconcile exact reviewed_sources_digest (sha256:333cb2a0) including symlink-alias rust-toolchain.toml",
       "input_digest": "sha256:d7494cb559b275bccad63910517ae6f095a18f54a3512c466296d94906ea578e"
+    },
+    {
+      "id": "chk-2675-bazel-lockfile",
+      "summary": "Update MODULE.bazel.lock for Cargo.toml [package.metadata.binstall] and reconcile reviewed_sources_digest",
+      "input_digest": "sha256:5a8831678c9527246f369ad6a090fb25bfd730414254c0cdc80bb1dc3b76a94e"
     }
   ],
   "intents": {
@@ -1347,7 +1352,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented Cargo.toml binstall metadata, verify_release_convergence.py, and template_github_action architecture",
           "reviewed_code_fingerprint": "d26b7d5e1a9627ed42a2fa91ccf876e6f0c4906779463a126b22358739b9447b",
-          "reviewed_diff_fingerprint": "bc2350460590753ee7639256f83b4637224aadf41ac6b5b0474827e1b4406407",
+          "reviewed_diff_fingerprint": "01ae303f17d8543e34db97a49db08326187f57d662c0a4dc209e68ed6c8ef2cc",
           "spec_material_hash": "44bd0f8cbccb8b1ce743db2f4e17253103a646106026de510e9059eaeeebf644"
         },
         {
@@ -1355,7 +1360,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented verify_release_convergence.py CLI/JSON contract and consumer CI workflow contract",
           "reviewed_code_fingerprint": "d26b7d5e1a9627ed42a2fa91ccf876e6f0c4906779463a126b22358739b9447b",
-          "reviewed_diff_fingerprint": "bc2350460590753ee7639256f83b4637224aadf41ac6b5b0474827e1b4406407",
+          "reviewed_diff_fingerprint": "01ae303f17d8543e34db97a49db08326187f57d662c0a4dc209e68ed6c8ef2cc",
           "spec_material_hash": "6a41fc1ed41799cc8bd343412e17c6544f59ab99889ced3f31f2b3324aa2c219"
         },
         {
@@ -1363,7 +1368,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Documented post-release 6-channel convergence verification, Homebrew-first human installs, and stale PATH binary remediation",
           "reviewed_code_fingerprint": "d26b7d5e1a9627ed42a2fa91ccf876e6f0c4906779463a126b22358739b9447b",
-          "reviewed_diff_fingerprint": "bc2350460590753ee7639256f83b4637224aadf41ac6b5b0474827e1b4406407",
+          "reviewed_diff_fingerprint": "01ae303f17d8543e34db97a49db08326187f57d662c0a4dc209e68ed6c8ef2cc",
           "spec_material_hash": "cf268aec8de8cef7f875b9ee16669ed240f79ca8223f22937fcced30bd95ada2"
         },
         {
@@ -1371,7 +1376,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented SHA-256-verified exact-version CI installer and stale-shadowed controller refusal",
           "reviewed_code_fingerprint": "d26b7d5e1a9627ed42a2fa91ccf876e6f0c4906779463a126b22358739b9447b",
-          "reviewed_diff_fingerprint": "bc2350460590753ee7639256f83b4637224aadf41ac6b5b0474827e1b4406407",
+          "reviewed_diff_fingerprint": "01ae303f17d8543e34db97a49db08326187f57d662c0a4dc209e68ed6c8ef2cc",
           "spec_material_hash": "113bf2db0cf8041e44f09063127e0187f0a3b9bc323be4b435dcfc58613be873"
         }
       ],
@@ -1383,16 +1388,24 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798065666Z"
+      "updated_at": "1798071961Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:6b28eb1e4f483fcce5b17c57bce05b0b9cba4351bd59898fb434d4e1fcfed6d4",
+      "artifact_hash": "sha256:9043c68f965cca63538ded0f7f64ff5dd2dc9ef57530e330afabd49e25506f52",
       "checks": [
         {
           "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "github_actions_eba442eb2_bazel_lockfile",
+          "status": "failed"
+        },
+        {
+          "name": "github_actions_eba442eb2_supabase_consumer_and_clippy",
           "status": "passed"
         },
         {
@@ -1425,10 +1438,17 @@
             "intent_id": "intent:change_01MAJEWR78E73VGD0XZSB7S3JC",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAJEWRJKQJGSSS8K57W918YS",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAJEWR78E73VGD0XZSB7S3JC",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAJEWRJKQJGSSS8K57W918YS": {
@@ -1475,6 +1495,24 @@
                 "validation_findings": [
                   "Remote exact-candidate decapod validate owns full Rust and Bazel test/clippy proof; local diagnostics do not substitute for full validation."
                 ]
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "MODULE.bazel.lock",
+                  ".decapod/config.toml",
+                  "CI run 51455813157 failed Bazel jobs with MODULE.bazel.lock stale Cargo.toml digest after adding [package.metadata.binstall]; Supabase consumer (offline fixtures), Lint (clippy/fmt/dependencies), Musl x86_64/aarch64, Golden Vectors (ubuntu), Decapod Validate, Documentation Sync, and Constitution Sync all passed. Refreshed MODULE.bazel.lock via bazelisk mod deps --lockfile_mode=update (1-line Cargo.toml hash update) and reconciled reviewed_sources_digest to sha256:1e3b4ac8."
+                ],
+                "proof_refs": [
+                  "github_actions_eba442eb2_bazel_lockfile",
+                  "github_actions_eba442eb2_supabase_consumer_and_clippy"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1483,6 +1521,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "CI run 51455813157 failed Bazel jobs with MODULE.bazel.lock stale Cargo.toml digest after adding [package.metadata.binstall]; Supabase consumer (offline fixtures), Lint (clippy/fmt/dependencies), Musl x86_64/aarch64, Golden Vectors (ubuntu), Decapod Validate, Documentation Sync, and Constitution Sync all passed. Refreshed MODULE.bazel.lock via bazelisk mod deps --lockfile_mode=update (1-line Cargo.toml hash update) and reconciled reviewed_sources_digest to sha256:1e3b4ac8.",
         "assets/tools/verify_release_convergence.py --version 0.200.0 --check-local exited 1 with native_only_partial=true, DISTRIBUTION_VERSION_DIVERGENCE, BINSTALL_REGISTRY_DIVERGENCE, NIX_CACHIX_UNQUALIFIED, GHCR_ARCH_INCOMPLETE, STALE_SHADOWED_BINARY, INCOMPATIBLE_CONTROLLER_CONTRACT, and PARTIAL_RELEASE_NOT_CONVERGED"
       ],
       "inspected_files": [
@@ -1499,6 +1538,7 @@
       "intent_id": "intent:change_01MAJEWR78E73VGD0XZSB7S3JC",
       "modified_files": [
         ".config/build/decapod.BUILD.bzl",
+        ".decapod/config.toml",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
@@ -1506,6 +1546,7 @@
         ".decapod/managed/specs/SECURITY.md",
         ".decapod/managed/specs/VALIDATION.md",
         "Cargo.toml",
+        "MODULE.bazel.lock",
         "assets/tools/verify_release_convergence.py",
         "src/decapod/core/assets.rs",
         "tests/init_ci_scaffolding.rs",
