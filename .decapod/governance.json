@@ -1287,6 +1287,11 @@
       "id": "cp-02-lib-version-dispatch",
       "summary": "Dispatch top-level Command::Version through zero-mutation show_version_info() before session/store initialization (#2702)",
       "input_digest": "sha256:d107a68a53668cdaa505a7b00c63a9b38a5a6215c2b3ec6a0137670dae2cb32c"
+    },
+    {
+      "id": "cp-03-docs-cli-version-contract",
+      "summary": "Document top-level --version, -V, and version read-only command contract in docs_cli generator (#2702)",
+      "input_digest": "sha256:a3add7df61d1c0e6c2278bdb466743332c772020cca2efc584deba10a57b735f"
     }
   ],
   "intents": {

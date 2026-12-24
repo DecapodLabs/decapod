@@ -782,6 +782,13 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
                 "auto" => {
                     writeln!(file, "\n{}", auto_container_command_contract())?;
                 }
+                "version" => {
+                    writeln!(
+                        file,
+                        "- **Flags:** Top-level `decapod --version` and `decapod -V` print the exact installed binary version and exit `0`.\n\
+                         - **Boundary:** Strictly read-only alias for `decapod system version`; runs inside or outside any Git/Decapod repository with zero filesystem, session, or `.decapod/` side effects and without requiring `decapod docs ingest` or `decapod session acquire`."
+                    )?;
+                }
                 "system" => {
                     writeln!(file, "\n{}", system_command_contract())?;
                 }
@@ -1001,7 +1008,7 @@ fn integration_removal_contract() -> &'static str {
 fn system_command_contract() -> &'static str {
     r#"### Read-Only System & Migration Inspection (`decapod system ...`)
 
-- **Non-initializing diagnostics (`decapod system migrations`, `decapod system doctor check`, `decapod system version`, `decapod system capabilities`):** Run without requiring `DECAPOD_SESSION_PASSWORD`, without creating `.decapod/data/`, without modifying `version_counter.json`, `applied.json`, or `catalog.json`, and without consuming a pending migration notice.
+- **Non-initializing diagnostics (`decapod --version`, `decapod -V`, `decapod version`, `decapod system migrations`, `decapod system doctor check`, `decapod system version`, `decapod system capabilities`):** Run without requiring `DECAPOD_SESSION_PASSWORD`, without creating `.decapod/data/`, without modifying `version_counter.json`, `applied.json`, or `catalog.json`, and without consuming a pending migration notice.
 - **Migration inspection (`decapod system migrations --format {json,text}`):** Resolves `workspace_root`, `governance_root`, and `decapod_root` (following the main repository `.decapod` from governed worktrees) and exposes `version_counter`, `applied`, compiled/on-disk `catalog`, `pending_migrations`, `action_required`, `reason_codes`, and actionable `instructions`."#
 }
 
