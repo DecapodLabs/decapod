@@ -1403,6 +1403,11 @@
       "id": "cp-17-reconcile-reviewed-sources",
       "summary": "Reconcile proof.required_profile.reviewed_sources_digest after docs_autosync_governed.sh --password-stdin fix (#2702)",
       "input_digest": "sha256:5cb764c644c48cca1a071babeb645aad3e6afb1f50ac084b966974b6665ab6dd"
+    },
+    {
+      "id": "cp-18-specs-refresh-after-config",
+      "summary": "Refresh .decapod/managed/.manifest.json config_input_hash after reviewed_sources_digest reconciliation (#2702)",
+      "input_digest": "sha256:1ac130d6db5a1cb43642ad5026e71a4f67be9f74a7c2e05276bd9b838a69744a"
     }
   ],
   "intents": {
