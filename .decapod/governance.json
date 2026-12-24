@@ -1294,6 +1294,11 @@
       "id": "cp-2720-initial",
       "summary": "Fix local-operator data db recover bootstrap deadlock and governed run_maintain_recover .decapod/data/ archive parent validation (#2720)",
       "input_digest": "sha256:349bc9a0eb289758561c01453bae37a1ef9b188126d5826590ecdcf1030a7d16"
+    },
+    {
+      "id": "cp-2720-plan-bound",
+      "summary": "Bind plan to claimed task bugs_01mamzb29c936eey for #2720",
+      "input_digest": "sha256:daf90abd565ebe23dd65556c5345788aab3d0f2c94e48394ce84a181f6f1a2ed"
     }
   ],
   "intents": {
@@ -1334,10 +1339,12 @@
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Fix local operator data db recover bootstrap deadlock and governed run_maintain_recover archive parent mismatch (#2720)",
-      "todo_ids": [],
+      "todo_ids": [
+        "bugs_01mamzb29c936eey"
+      ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798148416Z"
+      "updated_at": "1798149274Z"
     },
     "trajectory": {
       "active_boundaries": [
