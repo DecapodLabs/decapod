@@ -1,3 +1,7 @@
+## Native release of container recovery
+
+For v0.201.0, verify the merged Cargo version and tag target before native publication. Keep the signed v0.200.0 tag intact. Record native archive digests separately from registry, Nix cache and container availability while #2675 remains open.
+
 ## Running `decapod validate` & `qa verify recover` Inside Launched Container Workspaces (#2677, #2678, #2679, #2686)
 
 - Executing the launch command printed by `decapod workspace ensure --container` creates `.decapod/backups/container-store.XXXXXX/decapod.db` (automatically classified as `runtime_ephemeral` so commit-often never blocks), seeds `{store_root}/workspace-leases` inside the tmpfs mount, preserves worktree authoring custody across host-to-VM device/inode changes without manual `decapod workspace attach`, automatically scales the default outer `decapod validate` timeout floor from configured `[proof.repository_contract.executions.*] timeout_seconds` (bounded at `3600s`, overridable via `DECAPOD_VALIDATE_TIMEOUT_SECS`), and normalizes ephemeral validation epoch IDs, readiness temp dirs, lease countdowns, durations, and timestamps during `decapod qa verify recover` so identical passing runs do not falsely fail with `"validate output hash changed"`.
@@ -777,7 +781,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2d45ab69fd0872e19fcc10ca52da22db9ddb4a840d2a636c6a8c6a17b17f2600`
+- Repository signal fingerprint: `81ba6fac951487874b51723eb2af81fa9fcb82c496d56405bad8efa5c4e7013f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

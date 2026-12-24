@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.201.0](https://github.com/DecapodLabs/decapod/compare/v0.200.0...v0.201.0) - 2026-12-23
+
+### Added
+
+- Validate a committed local container candidate with `auto container run --local-only --candidate` when the accepted policy denies database backup. The runner checks the claimed branch and evaluates policy against the accepted base (#2685).
+- Support collaboration between independent principals without a central manager (#2687).
+
+### Changed
+
+- Run state-backed tasks against the Git sidecar and use the published memoria-core 0.2.0 package (#2692).
+- Enforce delegated task limits during action admission. Descriptive metadata cannot grant authority (#2695).
+
+### Fixed
+
+- Keep state-backed knowledge and policy operations on the Git sidecar and strengthen migration checks (#2698).
+
+- Recognize temporary container store snapshots during validation and bound the outer timeout using the proof budget (#2699).
+
+- Report incompatible container snapshot requirements during initialization and return a failing exit status when preparation is blocked. Keep the task and worktree available for recovery (#2683, #2685).
+
 ## [0.200.0](https://github.com/DecapodLabs/decapod/compare/v0.199.0...v0.200.0) - 2026-12-22
 
 ### Added

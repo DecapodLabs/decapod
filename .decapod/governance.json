@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "ab3829e927aa6b8309868905552dd7408419f037",
+    "accepted_commit": "a9b301979384df73caed6017337329459789a3a9",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -391,6 +391,11 @@
           "tests/plugins/todo.rs"
         ],
         "statement": "Independent task source overlap does not reserve a repository; task and observed checkout custody remain exclusive with fenced handoff and typed evaluation recovery.",
+        "status": "open"
+      },
+      "claim:local-container-policy": {
+        "falsifier": "The clone runs a different or divergent commit, the proposal grants itself backup, or recovery requires a maintainer grant.",
+        "statement": "Local container validation can select the exact committed task tip using accepted host policy without granting database backup.",
         "status": "open"
       },
       "claim:managed-project-native-routing": {
@@ -1261,82 +1266,91 @@
     }
   },
   "change": {
-    "id": "pr_state_hardening_v2",
-    "base_commit": "ab3829e927aa6b8309868905552dd7408419f037",
-    "target_base": "master"
+    "id": "change_01MAGRQ0GX3Q8PNVY987BCCCFM",
+    "base_commit": "a9b301979384df73caed6017337329459789a3a9",
+    "target_base": "origin/master"
   },
   "claims": {
-    "claim:state-100k-event-migration-and-rollback-parity": {
-      "statement": "Streaming pre-v1 migration handles >100,500 decapod.db events plus active leases, dependency DAG, knowledge, approvals, Plane 4 witnesses, and legacy .decapod/memoria entries through dry-run, simulated mid-migration crash, idempotent resume, 100% row-count/SHA-256/query parity, and byte-identical non-destructive rollback.",
-      "falsifier": "Crash-resume duplicates or drops rows, active leases or DAG edges fail post-migration, SHA-256 verification fails, or rollback alters the pre-migration backup digest or deletes sidecar state.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/state_migrate.rs",
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs"
-      ]
-    },
-    "claim:state-linearizable-policy-cas-and-scale-soak": {
-      "statement": "SidecarStateRepo achieves <5 ms p95 hot-frontier list_active latency across 250K Glacier archives (measured 0.085 ms p95), zero cross-task ref contention across 100 concurrent disjoint agents, zero leaked lease/resource refs after 1,000 full task lifecycles, zero multi-worktree ref-lock failures, fail-closed cross-clone live policy revocation, and single-winner atomic CAS single-use transition receipt consumption.",
-      "falsifier": "Hot-frontier p95 exceeds 5 ms at 100K-250K archives, concurrent disjoint agents or multi-worktree custody encounter ref-lock/WAL failures, lifecycles leak refs, revoked approvals pass, or >1 concurrent consumer redeems a single-use receipt.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/sidecar_state.rs",
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
-        "tests/state_backend_e2e.rs"
-      ]
-    },
-    "claim:state-zero-sqlite-knowledge-orientation": {
-      "statement": "Under [repo] backend = state, knowledge.rs (including resolve_applicable_lessons, load_feedback_counts_by_entry, decay, temporal metadata, revocation, attestations, feedback, promotion lookup), ambient_learning.rs (infer orientation), obligation.rs, policy.rs, repository_profile.rs, and effective_grant.rs operate against SidecarStateRepo without creating or writing decapod.db, and live-recall external non-coding Memoria AdvisoryMemory notes with zero code-repo commits.",
-      "falsifier": "Any state-mode context.resolve, infer orientation, resolve_applicable_lessons, knowledge decay/feedback, policy approve/check/revoke, or obligation check creates decapod.db, commits to the code repo, or fails to recall an external AdvisoryMemory note.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/plugins/ambient_learning.rs",
-        "src/decapod/plugins/knowledge.rs",
-        "tests/state_backend_e2e.rs"
-      ]
+    "native-release-201": {
+      "statement": "The release includes local recovery, peer collaboration, live state and delegation enforcement with the dependency resolution accepted in ab3829e92.",
+      "falsifier": "The release binary lacks the candidate option, the version differs, or a dependency entry changes relative to ab3829e92.",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "chk_state_hardening_v2_01",
-      "summary": "Eliminate remaining backend=state SQLite leaks across knowledge, ambient_learning, obligation, policy, repository_profile, and effective_grant; harden sub-ms hot frontier, linearizable policy CAS, per-ref flock concurrency, and scale/soak/100K-event migration verification",
-      "input_digest": "sha256:0b5c1193a181cfaeaae9e4d49d31b2749eb3d1006222b3b76eba1d862312134c",
-      "proof_refs": [
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
-        "tests/state_backend_e2e.rs"
-      ]
+      "id": "release-201",
+      "summary": "Prepare native v0.201.0 metadata and release notes covering #2685",
+      "input_digest": "sha256:dea1fe254dfe4daf5c4d78e0217c72568d01a537d6474112911131298cfba029"
     },
     {
-      "id": "chk_merge_master_4a84b75ad",
-      "summary": "Merge origin/master 4a84b75ad (#2690) and refresh specs",
-      "input_digest": "sha256:06a7d2ff0f93cfe8cf47e6c3655df3a474447036ddbeb5cf0a87fc0ea0421a24",
-      "proof_refs": [
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
-        "tests/state_backend_e2e.rs"
-      ]
+      "id": "release-reviews",
+      "summary": "Record unchanged interface, architecture and security reviews for #2685 release",
+      "input_digest": "sha256:d6c7617e0897d4b371613dbc388a0944c94cb57071288fa83e5f4bb87e7c7d53"
     },
     {
-      "id": "chk_reviews_4a84b75ad",
-      "summary": "Bind canonical spec reviews to origin/master 4a84b75ad (#2647 #2648 #2649 #2650 #2652 #2660)",
-      "input_digest": "sha256:139c430336f2d310de8d81134fc64d8578da19fc7bd193cff5161c4de429c0c2"
+      "id": "release-inventory",
+      "summary": "Bind the reviewed inventory to the two root version fields",
+      "input_digest": "sha256:c230d96f09f07bb76369be5fbd1d4a1c6c225f87bed563906ce6687a77280284"
     },
     {
-      "id": "chk_merge_master_4e3459f3c",
-      "summary": "Merge origin/master 4e3459f3c (#2699) and refresh specs",
-      "input_digest": "sha256:cac5c3f6c26f3beeecb7e0b6343c40d98b6f2dc65d6a8c0cc3af4d37b282abb5",
-      "proof_refs": [
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
-        "tests/state_backend_e2e.rs"
-      ]
+      "id": "native-release-contract",
+      "summary": "Bind the release to the accepted local runner and unchanged dependency resolution",
+      "input_digest": "sha256:d4afc21d6c1f6cf160d8406b5e90e95dac967e77acdab0736f46e8121d647340"
     },
     {
-      "id": "chk_reviews_4e3459f3c",
-      "summary": "Bind canonical spec reviews to origin/master 4e3459f3c (#2647 #2648 #2649 #2650 #2652 #2660)",
-      "input_digest": "sha256:3de630e7975232b0a8c628ad9af88b57e026a7fc5bc6038f45bbce79f63f5584"
+      "id": "native-generated",
+      "summary": "Use the matching source CI binary to refresh generated release files",
+      "input_digest": "sha256:0e7bb8c11dde63c5f436b4725fe208a7049316068f7ee919b6a858782c5f6306"
+    },
+    {
+      "id": "release-final",
+      "summary": "Bind the reviewed release surfaces to the generated container pin",
+      "input_digest": "sha256:fd79ac86b5c5b72bcd02b52e8b7da732e7982dc8b2f50382729a998facc5f619"
+    },
+    {
+      "id": "merge-registry17",
+      "summary": "Merge master into v0.201.0 and retain registry state and delegated limits",
+      "input_digest": "sha256:e42632ef3f549c827a27f19d2abb0bd647ede5f48148b52f0595331155fad6ba"
+    },
+    {
+      "id": "bind-registry17",
+      "summary": "Bind the 0.201.0 release manifest and reviews to ab3829e92",
+      "input_digest": "sha256:eada676a38cff77b0e3c39399a6b1f0dab654512be02c33a6ca6ed3b437d4827"
+    },
+    {
+      "id": "merge-docs19",
+      "summary": "Integrate the accepted docs dispatch contract from #2690 into v0.201.0",
+      "input_digest": "sha256:8f28047a4c11cb05a923e4afeca6f56f70de7dcf9c26baa879fc63efdb727922"
+    },
+    {
+      "id": "bind-docs19",
+      "summary": "Bind release evidence to master after the docs dispatch review",
+      "input_digest": "sha256:effc0c27bcde349a9515dff410e0b0749e7c23b39737590bc46e20fa187597cc"
+    },
+    {
+      "id": "merge-container21",
+      "summary": "Integrate #2699 container and verification fixes into v0.201.0",
+      "input_digest": "sha256:981250cc48590ba7620ce3494210b823c6de3cbe38ec9bc9a08e5f7545c6fe84"
+    },
+    {
+      "id": "bind-container21",
+      "summary": "Bind release evidence to master after the container validation fixes",
+      "input_digest": "sha256:2dd4bf2d6b03f5f54610086a013a251b1cb9ed33aa811b83e22cc30d4fda0e54"
+    },
+    {
+      "id": "merge-state22",
+      "summary": "Integrate #2698 state hardening into v0.201.0",
+      "input_digest": "sha256:90b446551b4cedeeebca2463203dbeb6a505c5a1d3faf60699fe590edbf3741e"
+    },
+    {
+      "id": "bind-state22",
+      "summary": "Bind release evidence to master after state hardening",
+      "input_digest": "sha256:dec8ab9f7060b45f85f93a2c90f4f287aa886aefc3da239a99c68a31754365ae"
     }
   ],
   "intents": {
-    "intent:branch_state_hardening_v2": {
+    "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1346,14 +1360,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:branch_state_hardening_v2",
+      "id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Harden backend=state SQLite isolation and scale/soak empirical verification (#2647 #2648 #2649 #2650 #2652 #2660)",
-      "refined_intent": "Eliminate remaining backend=state SQLite leaks, harden sub-ms hot frontier and linearizable policy CAS, and verify scale/soak/100K-event migration empirically",
+      "raw_intent": "Prepare the native v0.201.0 release for merged container recovery\n\nRelease #2685 from accepted master after release-plz refused to advance past #2675. Preserve v0.200.0 and do not claim Cargo, Nix or container publication.",
+      "refined_intent": "Prepare the native v0.201.0 release for merged container recovery\n\nRelease #2685 from accepted master after release-plz refused to advance past #2675. Preserve v0.200.0 and do not claim Cargo, Nix or container publication.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1366,7 +1380,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Harden backend=state SQLite isolation and scale/soak empirical verification (#2647 #2648 #2649 #2650 #2652 #2660)",
+      "intent": "Release v0.201.0 with merged recovery, peer collaboration, state-backed workflows and delegated action ceilings. Preserve the signed v0.200.0 release and the registry dependency in ab3829e92. Verify distribution channels independently under #2675.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1374,80 +1388,62 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Merged origin/master 4e3459f3c (#2699) with backend=state SQLite-leak elimination, sub-ms hot frontier, batched fast-import, per-ref flock, and migrated active lease seeding.",
-          "reviewed_code_fingerprint": "2d45ab69fd0872e19fcc10ca52da22db9ddb4a840d2a636c6a8c6a17b17f2600",
-          "reviewed_diff_fingerprint": "3c34a73b3c46e927953b61d13dc90ae65916e3abd04dee5f46ff9abbc640ac63",
+          "reason": "Release metadata preserves the accepted sidecar runtime and delegation design from #2692 and #2695.",
+          "reviewed_code_fingerprint": "81ba6fac951487874b51723eb2af81fa9fcb82c496d56405bad8efa5c4e7013f",
+          "reviewed_diff_fingerprint": "9909266f41fd5ad5e3dbf31054bb6b720894b24c2fe794344240e74aabb69295",
           "spec_material_hash": "7e48e3fee54bc814e0f6936b8b1a581b36fe6ea5574adb2f3bf46c37eec044cf"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Merged origin/master 4e3459f3c (#2699) with PolicyTransitionReceiptState, PolicyGrantStore CAS methods, policy state helpers, obligation state contract, and state_sidecar ambient packet.",
-          "reviewed_code_fingerprint": "2d45ab69fd0872e19fcc10ca52da22db9ddb4a840d2a636c6a8c6a17b17f2600",
-          "reviewed_diff_fingerprint": "3c34a73b3c46e927953b61d13dc90ae65916e3abd04dee5f46ff9abbc640ac63",
+          "reason": "The version bump preserves the CLI and RPC contracts accepted in d4d77368f.",
+          "reviewed_code_fingerprint": "81ba6fac951487874b51723eb2af81fa9fcb82c496d56405bad8efa5c4e7013f",
+          "reviewed_diff_fingerprint": "9909266f41fd5ad5e3dbf31054bb6b720894b24c2fe794344240e74aabb69295",
           "spec_material_hash": "535bb8164f0d5a0628d18f93a9add8858398d603b291c503f697ce319de7be11"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserved origin/master 4e3459f3c (#2699) operational runbooks; backend=state migration/rollback/soak evidence recorded in VALIDATION.md and ARCHITECTURE.md.",
-          "reviewed_code_fingerprint": "2d45ab69fd0872e19fcc10ca52da22db9ddb4a840d2a636c6a8c6a17b17f2600",
-          "reviewed_diff_fingerprint": "3c34a73b3c46e927953b61d13dc90ae65916e3abd04dee5f46ff9abbc640ac63",
-          "spec_material_hash": "065940d67fb0186ba7cc6051bf11f4b0a279730e9c2650cd66800f6654e2389f"
+          "reason": "For v0.201.0, verify the merged Cargo version and tag target before native publication. Keep the signed v0.200.0 tag intact. Record native archive digests separately from registry, Nix cache and container availability while #2675 remains open.",
+          "reviewed_code_fingerprint": "81ba6fac951487874b51723eb2af81fa9fcb82c496d56405bad8efa5c4e7013f",
+          "reviewed_diff_fingerprint": "9909266f41fd5ad5e3dbf31054bb6b720894b24c2fe794344240e74aabb69295",
+          "spec_material_hash": "baf32f8b24654ace22a49821359d8e2128c1c901ce0c8ef81b6d00c89e8b95b1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserved delegation ceiling security section; zero-SQLite state isolation boundaries unchanged and extended with resolve_live_delegation_ceiling_for_task state guard.",
-          "reviewed_code_fingerprint": "2d45ab69fd0872e19fcc10ca52da22db9ddb4a840d2a636c6a8c6a17b17f2600",
-          "reviewed_diff_fingerprint": "3c34a73b3c46e927953b61d13dc90ae65916e3abd04dee5f46ff9abbc640ac63",
+          "reason": "Inherited the new delegated action ceilings and registry checksum intact. The release grants no new authority.",
+          "reviewed_code_fingerprint": "81ba6fac951487874b51723eb2af81fa9fcb82c496d56405bad8efa5c4e7013f",
+          "reviewed_diff_fingerprint": "9909266f41fd5ad5e3dbf31054bb6b720894b24c2fe794344240e74aabb69295",
           "spec_material_hash": "870174c9ab68bdbcc26477fa416ef30da581e411836e862dc9eecd29612c78de"
         }
       ],
       "state": "APPROVED",
-      "stop_conditions": [],
-      "title": "Harden backend=state SQLite isolation and scale/soak empirical verification (#2647 #2648 #2649 #2650 #2652 #2660)",
+      "stop_conditions": [
+        "Do not tag until the release version is merged and the accepted tree is verified."
+      ],
+      "title": "Prepare the native v0.201.0 release for merged container recovery",
       "todo_ids": [
-        "bend_01mahthpvf8js6fx"
+        "code_01magqxx7tj4q22j"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798064820Z"
+      "updated_at": "1798074509Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:216932a47053539f4fb34c4180788484df6208de7026f2b8869f01d3efed3b9b",
+      "artifact_hash": "sha256:e0b9745c11b0ede5a671235053bfe6cfd1fa3cbff9c3f0c955e2ccc771837800",
       "checks": [
         {
-          "name": "cargo_fmt_check",
-          "status": "passed"
+          "name": "disposable_projection_check",
+          "status": "failed"
         },
         {
-          "name": "clippy_modified_files",
-          "status": "passed"
-        },
-        {
-          "name": "ecdysis_v1_sidecar_empirical_eval",
-          "status": "passed"
-        },
-        {
-          "name": "effective_grant_unit_tests",
-          "status": "passed"
-        },
-        {
-          "name": "knowledge_policy_todo_infer_obligation_regression",
-          "status": "passed"
-        },
-        {
-          "name": "release_dependency_policy",
-          "status": "passed"
-        },
-        {
-          "name": "state_backend_e2e",
+          "name": "patch_whitespace",
           "status": "passed"
         }
       ],
@@ -1456,120 +1452,440 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:branch_state_hardening_v2",
+            "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:branch_state_hardening_v2",
+            "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_state_hardening_v2",
+            "detail": "trajectory:branch_01MAGRQ0N16CSD0YQS80PFKDHJ",
             "event_id": "event:4",
-            "intent_id": "intent:branch_state_hardening_v2",
+            "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAGRQ0N16CSD0YQS80PFKDHJ",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MAGRQ0N16CSD0YQS80PFKDHJ",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MAGRQ0N16CSD0YQS80PFKDHJ",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01MAGRQ0N16CSD0YQS80PFKDHJ",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01MAGRQ0N16CSD0YQS80PFKDHJ",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
+          },
+          {
+            "detail": "trajectory:branch_01MAGRQ0N16CSD0YQS80PFKDHJ",
+            "event_id": "event:10",
+            "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 10
+          },
+          {
+            "detail": "trajectory:branch_01MAGRQ0N16CSD0YQS80PFKDHJ",
+            "event_id": "event:11",
+            "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 11
+          },
+          {
+            "detail": "trajectory:branch_01MAGRQ0N16CSD0YQS80PFKDHJ",
+            "event_id": "event:12",
+            "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 12
+          },
+          {
+            "detail": "trajectory:branch_01MAGRQ0N16CSD0YQS80PFKDHJ",
+            "event_id": "event:13",
+            "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 13
+          },
+          {
+            "detail": "trajectory:branch_01MAGRQ0N16CSD0YQS80PFKDHJ",
+            "event_id": "event:14",
+            "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 14
+          },
+          {
+            "detail": "trajectory:branch_01MAGRQ0N16CSD0YQS80PFKDHJ",
+            "event_id": "event:15",
+            "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 15
+          },
+          {
+            "detail": "trajectory:branch_01MAGRQ0N16CSD0YQS80PFKDHJ",
+            "event_id": "event:16",
+            "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 16
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 16,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_state_hardening_v2": {
+          "branch_01MAGRQ0N16CSD0YQS80PFKDHJ": {
             "evidence_only": true,
-            "id": "branch_state_hardening_v2",
-            "intent_id": "intent:branch_state_hardening_v2",
+            "id": "branch_01MAGRQ0N16CSD0YQS80PFKDHJ",
+            "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "validation",
+                "command": "git diff --cached --check",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/plugins/knowledge.rs",
-                  "src/decapod/plugins/ambient_learning.rs",
-                  "src/decapod/core/obligation.rs",
-                  "src/decapod/plugins/policy.rs",
-                  "src/decapod/core/repository_profile.rs",
-                  "src/decapod/core/effective_grant.rs",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_backend.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/core/state_backend.rs",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/plugins/knowledge.rs",
-                  "src/decapod/plugins/ambient_learning.rs",
-                  "src/decapod/core/obligation.rs",
-                  "src/decapod/plugins/policy.rs",
-                  "src/decapod/core/repository_profile.rs",
-                  "src/decapod/core/effective_grant.rs",
-                  "tests/state_backend_e2e.rs",
-                  "tests/ecdysis_v1_sidecar_empirical_eval.rs",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/VALIDATION.md"
+                  ".github/workflows/release.yml",
+                  ".github/release.toml",
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  "CHANGELOG.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "Master a9b301979 contains #2685. Release workflow 51261188028 could not calculate a version because the signed v0.200.0 tag is ahead of crates.io. The manifest and locked root package now agree at 0.201.0 with dependencies unchanged."
                 ],
                 "proof_refs": [
-                  "cargo_fmt_check",
-                  "clippy_modified_files",
-                  "state_backend_e2e",
-                  "ecdysis_v1_sidecar_empirical_eval",
-                  "knowledge_policy_todo_infer_obligation_regression",
-                  "release_dependency_policy",
-                  "effective_grant_unit_tests"
+                  "patch_whitespace"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "git diff --cached --check",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".github/workflows/release.yml",
+                  ".github/release.toml",
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  "CHANGELOG.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "Master a9b301979 contains #2685. Release workflow 51261188028 could not calculate a version because the signed v0.200.0 tag is ahead of crates.io. The manifest and locked root package now agree at 0.201.0 with dependencies unchanged."
+                ],
+                "proof_refs": [
+                  "patch_whitespace"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "git diff --cached --check",
+                "custody_event_id": "event:6",
+                "observations": [
+                  ".github/workflows/release.yml",
+                  ".github/release.toml",
+                  ".decapod/config.toml",
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  "CHANGELOG.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "Compared the accepted and proposed agent.init source inventories. Only Cargo.lock and Cargo.toml differ, both by the same version field. Release workflow 51261188028 could not calculate a version because the signed v0.200.0 tag is ahead of crates.io. The manifest and locked root package now agree at 0.201.0 with dependencies unchanged."
+                ],
+                "proof_refs": [
+                  "patch_whitespace"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "decapod govern project-check --refresh-specs",
+                "custody_event_id": "event:7",
+                "observations": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
+                  "CI artifact 17638000488 from e3ae1fea91d520c2fe41b408dabd309a8e08729a matched its SHA256 e949d72a747dd1b16fbb618ac129b01620c38c76ec6abcf48b6f7602455b4999. In an offline disposable checkout it regenerated both projections. The scratch project check did not prove custody. Full release readiness requires separate validation."
+                ],
+                "proof_refs": [
+                  "disposable_projection_check"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "git diff --cached --check",
+                "custody_event_id": "event:8",
+                "observations": [
+                  ".github/workflows/release.yml",
+                  ".github/release.toml",
+                  ".decapod/config.toml",
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  "CHANGELOG.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "Compared the accepted and proposed agent.init source inventories. Only Cargo.lock and Cargo.toml differ, both by the same version field. Release workflow 51261188028 could not calculate a version because the signed v0.200.0 tag is ahead of crates.io. The manifest and locked root package now agree at 0.201.0 with dependencies unchanged."
+                ],
+                "proof_refs": [
+                  "patch_whitespace"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "git diff --cached origin/master --check",
+                "custody_event_id": "event:9",
+                "observations": [
+                  "MODULE.bazel.lock",
+                  ".config/build/bazelrc",
+                  ".decapod/config.toml",
+                  "CHANGELOG.md",
+                  "Reviewed the accepted registry lock and Bazel inputs from #2692 and delegated authority from #2695. Compared to ab3829e92, only root versions changed in Cargo.toml and Cargo.lock. Current inventory bb05bca4 retains all checks."
+                ],
+                "proof_refs": [
+                  "patch_whitespace"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 9,
+                "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "git diff --cached origin/master --check",
+                "custody_event_id": "event:10",
+                "observations": [
+                  "MODULE.bazel.lock",
+                  ".config/build/bazelrc",
+                  ".decapod/config.toml",
+                  ".decapod/managed/.manifest.json",
+                  "Reviewed the accepted registry lock and Bazel inputs from #2692 and delegated authority from #2695. Compared to ab3829e92, only root versions changed in Cargo.toml and Cargo.lock. Current inventory bb05bca4 retains all checks. Generated the manifest with the verified v0.201.0 candidate in an offline checkout. Disposable custody was unavailable. Only full branch validation establishes readiness."
+                ],
+                "proof_refs": [
+                  "patch_whitespace"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 10,
+                "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "git diff --cached origin/master --check",
+                "custody_event_id": "event:11",
+                "observations": [
+                  "MODULE.bazel.lock",
+                  ".config/build/bazelrc",
+                  "src/decapod/core/readiness_profile.rs",
+                  ".decapod/config.toml",
+                  "Kept the new #2690 docs workflow digest and the accepted registry lock and Bazel inputs from #2692 and delegated authority from #2695. Compared to 4a84b75ad, only root versions changed in Cargo.toml and Cargo.lock. Current inventory bb05bca4 retains all checks."
+                ],
+                "proof_refs": [
+                  "patch_whitespace"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 11,
+                "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "git diff --cached origin/master --check",
+                "custody_event_id": "event:12",
+                "observations": [
+                  "MODULE.bazel.lock",
+                  ".config/build/bazelrc",
+                  ".decapod/config.toml",
+                  ".decapod/managed/.manifest.json",
+                  "Reviewed the accepted registry lock and Bazel inputs from #2692 and delegated authority from #2695. Compared to 4a84b75ad, only root versions changed in Cargo.toml and Cargo.lock. Current inventory bb05bca4 retains all checks. The offline 0.201.0 generator refreshed the manifest before the scratch check timed out. The independent branch validation is authoritative."
+                ],
+                "proof_refs": [
+                  "patch_whitespace"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 12,
+                "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "git diff --cached origin/master --check",
+                "custody_event_id": "event:13",
+                "observations": [
+                  "MODULE.bazel.lock",
+                  ".config/build/bazelrc",
+                  "src/decapod/core/readiness_profile.rs",
+                  ".decapod/config.toml",
+                  "Kept the new #2690 docs workflow digest and the accepted registry lock and Bazel inputs from #2692 and delegated authority from #2695. Compared to 4e3459f3c, only root versions changed in Cargo.toml and Cargo.lock. Current inventory bb05bca4 retains all checks."
+                ],
+                "proof_refs": [
+                  "patch_whitespace"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 13,
+                "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "git diff --cached origin/master --check",
+                "custody_event_id": "event:14",
+                "observations": [
+                  "MODULE.bazel.lock",
+                  ".config/build/bazelrc",
+                  ".decapod/config.toml",
+                  ".decapod/managed/.manifest.json",
+                  "Reviewed the accepted registry lock and Bazel inputs from #2692 and delegated authority from #2695. Compared to 4e3459f3c, only root versions changed in Cargo.toml and Cargo.lock. Current inventory bb05bca4 retains all checks. The offline 0.201.0 generator refreshed the manifest in a disposable checkout. The independent branch validation is authoritative."
+                ],
+                "proof_refs": [
+                  "patch_whitespace"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 14,
+                "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "git diff --cached origin/master --check",
+                "custody_event_id": "event:15",
+                "observations": [
+                  "MODULE.bazel.lock",
+                  ".config/build/bazelrc",
+                  "src/decapod/core/readiness_profile.rs",
+                  ".decapod/config.toml",
+                  "Kept the new #2690 docs workflow digest and the accepted registry lock and Bazel inputs from #2692 and delegated authority from #2695. Compared to d4d77368f, only root versions changed in Cargo.toml and Cargo.lock. Current inventory bb05bca4 retains all checks."
+                ],
+                "proof_refs": [
+                  "patch_whitespace"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 15,
+                "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "git diff --cached origin/master --check",
+                "custody_event_id": "event:16",
+                "observations": [
+                  "MODULE.bazel.lock",
+                  ".config/build/bazelrc",
+                  ".decapod/config.toml",
+                  ".decapod/managed/.manifest.json",
+                  "Reviewed the accepted registry lock and Bazel inputs from #2692 and delegated authority from #2695. Compared to d4d77368f, only root versions changed in Cargo.toml and Cargo.lock. Current inventory bb05bca4 retains all checks. The offline 0.201.0 generator refreshed the manifest in a disposable checkout. The independent branch validation is authoritative."
+                ],
+                "proof_refs": [
+                  "patch_whitespace"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 16,
+                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/effective_grant.rs",
-        "src/decapod/core/obligation.rs",
-        "src/decapod/core/repository_profile.rs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/state_backend.rs",
-        "src/decapod/core/state_migrate.rs",
-        "src/decapod/plugins/ambient_learning.rs",
-        "src/decapod/plugins/knowledge.rs",
-        "src/decapod/plugins/policy.rs"
+      "declared_commands": [
+        "decapod govern project-check --refresh-specs",
+        "git diff --cached --check",
+        "git diff --cached origin/master --check"
       ],
-      "intent_id": "intent:branch_state_hardening_v2",
+      "destination": "pull request",
+      "evidence": [
+        "CI artifact 17638000488 from e3ae1fea91d520c2fe41b408dabd309a8e08729a matched its SHA256 e949d72a747dd1b16fbb618ac129b01620c38c76ec6abcf48b6f7602455b4999. In an offline disposable checkout it regenerated both projections. The scratch project check did not prove custody. Full release readiness requires separate validation.",
+        "Compared the accepted and proposed agent.init source inventories. Only Cargo.lock and Cargo.toml differ, both by the same version field. Release workflow 51261188028 could not calculate a version because the signed v0.200.0 tag is ahead of crates.io. The manifest and locked root package now agree at 0.201.0 with dependencies unchanged.",
+        "Kept the new #2690 docs workflow digest and the accepted registry lock and Bazel inputs from #2692 and delegated authority from #2695. Compared to 4a84b75ad, only root versions changed in Cargo.toml and Cargo.lock. Current inventory bb05bca4 retains all checks.",
+        "Kept the new #2690 docs workflow digest and the accepted registry lock and Bazel inputs from #2692 and delegated authority from #2695. Compared to 4e3459f3c, only root versions changed in Cargo.toml and Cargo.lock. Current inventory bb05bca4 retains all checks.",
+        "Kept the new #2690 docs workflow digest and the accepted registry lock and Bazel inputs from #2692 and delegated authority from #2695. Compared to d4d77368f, only root versions changed in Cargo.toml and Cargo.lock. Current inventory bb05bca4 retains all checks.",
+        "Master a9b301979 contains #2685. Release workflow 51261188028 could not calculate a version because the signed v0.200.0 tag is ahead of crates.io. The manifest and locked root package now agree at 0.201.0 with dependencies unchanged.",
+        "Reviewed the accepted registry lock and Bazel inputs from #2692 and delegated authority from #2695. Compared to 4a84b75ad, only root versions changed in Cargo.toml and Cargo.lock. Current inventory bb05bca4 retains all checks. The offline 0.201.0 generator refreshed the manifest before the scratch check timed out. The independent branch validation is authoritative.",
+        "Reviewed the accepted registry lock and Bazel inputs from #2692 and delegated authority from #2695. Compared to 4e3459f3c, only root versions changed in Cargo.toml and Cargo.lock. Current inventory bb05bca4 retains all checks. The offline 0.201.0 generator refreshed the manifest in a disposable checkout. The independent branch validation is authoritative.",
+        "Reviewed the accepted registry lock and Bazel inputs from #2692 and delegated authority from #2695. Compared to ab3829e92, only root versions changed in Cargo.toml and Cargo.lock. Current inventory bb05bca4 retains all checks.",
+        "Reviewed the accepted registry lock and Bazel inputs from #2692 and delegated authority from #2695. Compared to ab3829e92, only root versions changed in Cargo.toml and Cargo.lock. Current inventory bb05bca4 retains all checks. Generated the manifest with the verified v0.201.0 candidate in an offline checkout. Disposable custody was unavailable. Only full branch validation establishes readiness.",
+        "Reviewed the accepted registry lock and Bazel inputs from #2692 and delegated authority from #2695. Compared to d4d77368f, only root versions changed in Cargo.toml and Cargo.lock. Current inventory bb05bca4 retains all checks. The offline 0.201.0 generator refreshed the manifest in a disposable checkout. The independent branch validation is authoritative."
+      ],
+      "inspected_files": [
+        ".config/build/bazelrc",
+        ".github/release.toml",
+        ".github/workflows/release.yml",
+        "MODULE.bazel.lock",
+        "src/decapod/core/readiness_profile.rs"
+      ],
+      "intent_id": "intent:change_01MAGRQ0GX3Q8PNVY987BCCCFM",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/config.toml",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
+        ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/effective_grant.rs",
-        "src/decapod/core/obligation.rs",
-        "src/decapod/core/repository_profile.rs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/state_backend.rs",
-        "src/decapod/core/state_migrate.rs",
-        "src/decapod/plugins/ambient_learning.rs",
-        "src/decapod/plugins/knowledge.rs",
-        "src/decapod/plugins/policy.rs",
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
-        "tests/state_backend_e2e.rs"
+        "CHANGELOG.md",
+        "Cargo.lock",
+        "Cargo.toml"
+      ],
+      "next_transitions": [
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_state_hardening_v2",
+      "run_id": "branch_01MAGRQ0N16CSD0YQS80PFKDHJ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bend_01mahthpvf8js6fx",
+      "task_id": "code_01magqxx7tj4q22j",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
