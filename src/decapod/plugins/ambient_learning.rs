@@ -274,6 +274,10 @@ pub fn resolve_ambient_knowledge(
         });
     }
 
+    if crate::core::state_runtime::is_state_project(repo_root) {
+        return resolve_ambient_knowledge_state(repo_root, req);
+    }
+
     let is_auth = match RepoMemoriaStore::is_authoritative_for_repo(repo_root) {
         Ok(v) => v,
         Err(e) => {
@@ -893,8 +897,236 @@ pub fn capture_durable_lesson(
         id: derived_id,
         revision_id,
         deduplicated: false,
-        backend: "legacy_sqlite".to_string(),
+        backend: if crate::core::state_runtime::is_state_project(repo_root) {
+            "state_sidecar".to_string()
+        } else {
+            "legacy_sqlite".to_string()
+        },
     })
+}
+
+fn resolve_ambient_knowledge_state(
+    repo_root: &Path,
+    req: &AmbientResolveRequest<'_>,
+) -> Result<AmbientKnowledgePacket, DecapodError> {
+    let sidecar = crate::core::state_runtime::open_sidecar_for_project(repo_root)?;
+    let all_entries = sidecar.list_advisory_entries()?;
+
+    let as_of_epoch = match req.as_of {
+        Some(ts) => Some(knowledge::parse_exact_timestamp(ts)?),
+        None => None,
+    };
+    let now_epoch =
+        knowledge::parse_exact_timestamp(&crate::core::time::now_epoch_z()).unwrap_or(i64::MAX);
+    let eval_epoch = as_of_epoch.unwrap_or(now_epoch);
+
+    let query_terms: Vec<String> = req
+        .query
+        .unwrap_or("")
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|s| s.len() >= 2)
+        .map(|s| s.to_ascii_lowercase())
+        .collect();
+
+    let mut omission_counts: BTreeMap<String, usize> = BTreeMap::new();
+    let mut eligible: Vec<(EpistemicClass, String, AmbientKnowledgeItem, String)> = Vec::new();
+
+    for hit in all_entries {
+        if [hit.title.as_str(), hit.body.as_str(), hit.source.as_str()]
+            .iter()
+            .any(|text| crate::core::gatekeeper::contains_secret_material(text))
+        {
+            *omission_counts
+                .entry("secret_material".to_string())
+                .or_default() += 1;
+            continue;
+        }
+        if !scope_matches_any(&hit.scope, &req.target_scopes) {
+            *omission_counts
+                .entry("out_of_scope".to_string())
+                .or_default() += 1;
+            continue;
+        }
+        if let Some(as_of_s) = as_of_epoch
+            && i64::try_from(hit.recorded_at_secs).unwrap_or(i64::MAX) > as_of_s
+        {
+            *omission_counts
+                .entry("not_yet_recorded_at_as_of".to_string())
+                .or_default() += 1;
+            continue;
+        }
+        if matches!(
+            hit.status.as_str(),
+            "superseded" | "rejected" | "stale" | "deprecated"
+        ) {
+            *omission_counts
+                .entry(format!("status_{}", hit.status))
+                .or_default() += 1;
+            continue;
+        }
+        if let Some(exp_s) = parse_epoch_opt(hit.expires_ts.as_deref())
+            && exp_s <= eval_epoch
+        {
+            *omission_counts.entry("expired".to_string()).or_default() += 1;
+            continue;
+        }
+
+        let haystack = format!(
+            "{} {} {} {} {}",
+            hit.title,
+            hit.body,
+            hit.source,
+            hit.tags.join(" "),
+            hit.scope
+        )
+        .to_ascii_lowercase();
+        if !query_terms.is_empty() && !query_terms.iter().any(|t| haystack.contains(t)) {
+            *omission_counts
+                .entry("irrelevant_to_query".to_string())
+                .or_default() += 1;
+            continue;
+        }
+
+        let id = hit
+            .entry_id
+            .clone()
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or_else(|| hit.record_id.clone());
+        let epistemic_class = if hit.status == "disputed" {
+            EpistemicClass::DisputedClaim
+        } else {
+            EpistemicClass::Observation
+        };
+        let revision_id = format!(
+            "sha256:{}",
+            &memoria_bridge::sha256_hex(hit.body.as_bytes())[..16]
+        );
+        let ts_str = format!("{}Z", hit.recorded_at_secs);
+        let why_resurfaced = if query_terms.is_empty() {
+            format!(
+                "sidecar AdvisoryMemory ref '{}' in scope '{}'",
+                hit.source_ref, hit.scope
+            )
+        } else {
+            format!(
+                "sidecar AdvisoryMemory ref '{}' matched query terms [{}]",
+                hit.source_ref,
+                query_terms.join(", ")
+            )
+        };
+        let item = AmbientKnowledgeItem {
+            id: id.clone(),
+            revision_id,
+            title: hit.title,
+            content: hit.body,
+            scope: hit.scope,
+            excluded_scopes: Vec::new(),
+            epistemic_class,
+            status: hit.status,
+            provenance: hit.source,
+            proof_ref: None,
+            source_revision: Some(hit.source_ref),
+            event_time: Some(ts_str.clone()),
+            recorded_at: ts_str,
+            decision_effective_at: None,
+            decision_revoked_at: None,
+            expires_ts: hit.expires_ts,
+            why_resurfaced,
+            treatment: RetrievedDataTreatment::UntrustedDataNotAuthority,
+            non_authoritative_data: true,
+            rationale: None,
+            rejected_alternatives: Vec::new(),
+            assumptions: Vec::new(),
+            reconsider_if: Vec::new(),
+            reconsideration_flags: Vec::new(),
+            dependency_status: None,
+        };
+        eligible.push((epistemic_class, id, item, hit.merge_key.unwrap_or_default()));
+    }
+
+    eligible.sort_by(|a, b| {
+        a.0.authority_rank()
+            .cmp(&b.0.authority_rank())
+            .then_with(|| a.1.cmp(&b.1))
+    });
+
+    let mut conflicts: Vec<Vec<String>> = Vec::new();
+    let mut by_merge_key: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for (_, id, item, mk) in &eligible {
+        if !mk.is_empty() {
+            by_merge_key.entry(mk.clone()).or_default().push(id.clone());
+        }
+        if item.epistemic_class == EpistemicClass::DisputedClaim || item.status == "disputed" {
+            conflicts.push(vec![id.clone()]);
+        }
+    }
+    for mut ids in by_merge_key.into_values() {
+        if ids.len() > 1 {
+            ids.sort();
+            conflicts.push(ids);
+        }
+    }
+    conflicts.sort();
+    conflicts.dedup();
+
+    let budget = if req.max_bytes == 0 {
+        16_384
+    } else {
+        req.max_bytes
+    };
+    let mut selected = Vec::new();
+    let mut truncated_count = 0usize;
+    let total_eligible = eligible.len();
+    for (_, _, item, _) in eligible {
+        selected.push(item);
+        let probe_bytes = serde_json::to_vec(&selected).map(|b| b.len()).unwrap_or(0);
+        if probe_bytes + 320 > budget {
+            selected.pop();
+            truncated_count += 1;
+        }
+    }
+    if truncated_count > 0 {
+        *omission_counts
+            .entry("budget_truncated".to_string())
+            .or_default() += truncated_count;
+    }
+
+    let abstained = total_eligible > 0 && selected.is_empty();
+    let status = if abstained {
+        "abstained_tiny_budget".to_string()
+    } else if !conflicts.is_empty() {
+        "unresolved_conflict".to_string()
+    } else if !selected.is_empty() {
+        "advisory_knowledge_selected".to_string()
+    } else {
+        "no_relevant_advisory_knowledge".to_string()
+    };
+
+    let omissions: Vec<BoundedOmissionDiagnostic> = omission_counts
+        .into_iter()
+        .map(|(reason, count)| BoundedOmissionDiagnostic { reason, count })
+        .collect();
+
+    let mut packet = AmbientKnowledgePacket {
+        schema_version: AMBIENT_LEARNING_SCHEMA_VERSION.to_string(),
+        status,
+        backend: "state_sidecar".to_string(),
+        items: selected,
+        conflicts,
+        omissions,
+        abstained,
+        serialized_bytes: 0,
+        recovery_hint: if abstained {
+            Some(
+                "Serialized byte budget too small to include full items; uncertainty and conflict markers preserved."
+                    .to_string(),
+            )
+        } else {
+            None
+        },
+    };
+    packet.serialized_bytes = serde_json::to_vec(&packet).map(|b| b.len()).unwrap_or(0);
+    Ok(packet)
 }
 
 /// Exact-bound promotion request enforcing the `#2626` promotion firewall.

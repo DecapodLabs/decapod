@@ -1139,6 +1139,8 @@ fn seed_live_frontier_from_sqlite(
     let mut active_count = 0usize;
     let mut completed_count = 0usize;
     let mut pending_batch: Vec<FrontierTask> = Vec::new();
+    let mut pending_completed_ids: Vec<String> = Vec::new();
+    let mut pending_leases: Vec<(String, String, u64, u64, u64)> = Vec::new();
     let now = now_unix_secs();
     let mut last_task_id = String::new();
 
@@ -1171,12 +1173,18 @@ fn seed_live_frontier_from_sqlite(
         } else {
             "0"
         };
+        let lease_exp_expr = if has_col("lease_expires_at") {
+            "lease_expires_at"
+        } else {
+            "NULL"
+        };
         let sql = format!(
             "SELECT id, title, COALESCE(description, ''), status, COALESCE(priority, 'medium'),
                     COALESCE(category, ''), COALESCE(component, ''), COALESCE(scope, 'repo'),
                     COALESCE(dir_path, '.'), COALESCE(tags, ''), COALESCE(assigned_to, ''),
                     COALESCE(lease_generation, 0), COALESCE(revision, 1), COALESCE(intent_anchor, ''),
-                    {hash_expr}, {owner_expr}, {ref_expr}, {parent_expr}, {due_expr}, {one_shot_expr}
+                    {hash_expr}, {owner_expr}, {ref_expr}, {parent_expr}, {due_expr}, {one_shot_expr},
+                    {lease_exp_expr}
              FROM tasks
              WHERE id > ?1
              ORDER BY id ASC
@@ -1211,12 +1219,38 @@ fn seed_live_frontier_from_sqlite(
             let parent_task_id: Option<String> = row.get(17).map_err(DecapodError::StorageError)?;
             let due: Option<String> = row.get(18).map_err(DecapodError::StorageError)?;
             let one_shot: i32 = row.get(19).map_err(DecapodError::StorageError)?;
+            let lease_expires_raw: Option<String> =
+                row.get(20).map_err(DecapodError::StorageError)?;
 
             if matches!(status.as_str(), "done" | "closed" | "archived") {
                 completed_count += 1;
+                pending_completed_ids.push(id);
                 continue;
             }
             active_count += 1;
+            let parsed_lease_exp = lease_expires_raw.as_deref().and_then(|s| {
+                s.trim()
+                    .trim_end_matches('Z')
+                    .parse::<u64>()
+                    .ok()
+                    .or_else(|| {
+                        crate::core::time::parse_rfc3339(s.trim())
+                            .ok()
+                            .and_then(|dt| u64::try_from(dt.unix_timestamp()).ok())
+                    })
+            });
+            if !assigned_to.trim().is_empty()
+                && (parsed_lease_exp.is_some_and(|exp| exp > now) || status == "in_progress")
+            {
+                let effective_exp = parsed_lease_exp.unwrap_or_else(|| now.saturating_add(1800));
+                pending_leases.push((
+                    id.clone(),
+                    assigned_to.clone(),
+                    lease_gen.max(1) as u64,
+                    revision.max(1) as u64,
+                    effective_exp,
+                ));
+            }
             if existing_active.contains(&id) {
                 continue;
             }
@@ -1251,7 +1285,7 @@ fn seed_live_frontier_from_sqlite(
                     Some(assigned_to)
                 },
                 lease_generation: lease_gen.max(0) as u64,
-                lease_expires_at: None,
+                lease_expires_at: parsed_lease_exp,
                 lease_authority: None,
                 resource_locks: Vec::new(),
                 revision: revision.max(1) as u64,
@@ -1267,8 +1301,14 @@ fn seed_live_frontier_from_sqlite(
         }
     }
 
+    if !pending_completed_ids.is_empty() {
+        let _ = sidecar.seed_migrated_completed_ids(&pending_completed_ids)?;
+    }
     if !pending_batch.is_empty() {
         let _ = sidecar.add_tasks_batch(pending_batch)?;
+    }
+    for (tid, agent, lease_gen, rev, exp) in pending_leases {
+        let _ = sidecar.seed_migrated_lease_ref(&tid, &agent, lease_gen, rev, exp, now)?;
     }
 
     Ok((active_count, completed_count))

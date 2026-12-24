@@ -1,3 +1,18 @@
+## Native release of container recovery
+
+Qualify v0.201.0 against the accepted master that includes #2685. Verify both Cargo version fields, unchanged dependencies and the four native archives. Check a denied backup with a claimed candidate and retain the failed snapshot result as distinct evidence from local validation.
+
+## `[repo] backend = "state"` Zero-SQLite Hardening & Scale/Soak Empirical Verification (#2647, #2648, #2649, #2650, #2652, #2660)
+
+- **Expanded compiled-binary E2E coverage (`tests/state_backend_e2e.rs`, `6/6` passed)**:
+  - `state_external_non_coding_memoria_agent_live_recall_across_context_lessons_and_orientation`: proves an external non-coding Memoria agent with zero checkout of the project code repository writes an `AdvisoryMemory` note directly to the bare `<repo>.decapod` remote, and a coding agent in an isolated worktree running `[repo] backend = "state"` immediately recalls it live via `decapod rpc --op context.resolve`, `knowledge::resolve_applicable_lessons` (plus `include_external_advisory = false` negative control), and `decapod infer orientation` (`backend = "state_sidecar"`), while exercising `decay_knowledge`, `record_temporal_metadata`, `log_retrieval_feedback`, `policy::{approve, check, revoke}`, and `obligation::{init, list}` with zero `.decapod/data/decapod.db` creation and zero code-repo commits (`#2647`).
+  - `state_parallel_multi_worktree_and_container_custody_zero_sqlite_and_zero_wal_errors`: runs 4 distinct agents across 4 isolated worktrees sharing `<repo>.decapod` behind a barrier executing concurrent `todo list/heartbeat/comment`, `workspace status`, `rpc context.resolve`, `infer orientation`, and `container_workspace_launch_command` mount checks with zero `decapod.db` files, zero SQLite WAL/`BROKER_UNKNOWN`/`cannot lock ref` errors, and zero leaked lease/resource refs (`#2650`).
+- **Expanded empirical scale, soak, linearizability & >100K-event migration suite (`tests/ecdysis_v1_sidecar_empirical_eval.rs`, `10/10` passed under `ulimit -n 256`)**:
+  - `eval_04b_100_disjoint_agents_1000_lifecycles_and_parity_invariants` (`ECDYSIS_BENCH_04B`): verifies 100 distinct agent identities claiming 100 disjoint tasks concurrently against a shared bare remote with 0 contention failures and `git fsck --full` pass, 1,000 full task lifecycles ending with `active_leases == 0` and `resource_locks == 0`, `cloud_parity_matrix` linearizability invariants (`INV-SINGLE-WINNER-CAS`, `INV-FENCING-MONOTONIC`, `INV-ATOMIC-TASK-EVENT`, 3-node DAG cycle rejection), cross-clone live policy approval revocation failing closed before mutation commits, 8-way concurrent single-use transition receipt CAS admitting exactly 1 winner (`POLICY_RECEIPT_ALREADY_CONSUMED` on all 7 losers), and post-revocation receipt replay denial (`POLICY_APPROVAL_RECEIPT_REVOKED`) (`#2649`).
+  - `eval_05_hot_frontier_scale_curve_vs_glacier_archives` (`ECDYSIS_BENCH_05`): proves `SidecarStateRepo::list_active` stays strictly `< 5.0 ms p95` across `0 -> 10K -> 100K -> 250K` sealed `MMBA0002` Glacier archives (measured `0.085 ms p50` / `0.126 ms p95` / `0.140 ms p99` at 250K records, `23.89 B/record`).
+  - `eval_07b_100k_event_migration_crash_resume_parity_rollback` (`ECDYSIS_BENCH_07B`): seeds a 100,550-event `decapod.db` fixture (98,500 broker read-bloat rows + 2,050 domain audit events + 6 active leased tasks + multi-edge dependency DAG + 25 knowledge rows + 5 policy approvals + 6 Plane 4 witnesses + 8 legacy `.decapod/memoria/` entries), verifying `--dry-run`, simulated mid-migration crash, idempotent resume (`24.83 MiB -> 132 KiB` in `8.70 s`), 100% row-count + SHA-256 + active-lease + DAG parity, and non-destructive `--rollback` with byte-identical backup SHA-256 (`#2650`).
+- **Regression non-breakage**: Preserves 100% pass rate across legacy `local` and `darkmatter` test suites (`plugins::knowledge::tests` 29/29, `plugins::policy::tests` 8/8, `core::todo::tests` 17/17, `infer_precision` 11/11, `plugins_obligation_tests` 24/24, `plugins_policy_tests` 25/25, `plugins_todo_tests` 41/41, `knowledge_memoria_migration_2608` 3/3, `epistemic_history_conflict_2626` 5/5, `release_dependency_policy` 7/7).
+
 ## Live `[repo] backend = "state"` End-to-End CLI, Cutover, Multi-Agent CAS & `#2675` Release-Dependency Verification (#2647, #2649, #2650, #2652, #2660, #2675)
 
 - **Compiled-binary E2E suite (`tests/state_backend_e2e.rs`)**:
@@ -3267,7 +3282,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6192e2aaa93cfc00cf0bbbbae37114b8fd36dba19a71ca5792cc78fb27652512`
+- Repository signal fingerprint: `81ba6fac951487874b51723eb2af81fa9fcb82c496d56405bad8efa5c4e7013f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
