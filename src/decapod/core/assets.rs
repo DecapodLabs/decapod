@@ -1079,22 +1079,63 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-      - name: Cache cargo-binstall and Decapod
+      - name: Resolve declared Decapod release
+        id: decapod_version
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f AGENTS.md ]; then
+            echo "::error::INCOMPATIBLE_CONTROLLER_CONTRACT: AGENTS.md is missing its decapod-release pin."
+            exit 1
+          fi
+          version="$(sed -n 's/^<!-- decapod-release: \([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\) -->$/\1/p' AGENTS.md | head -n 1)"
+          if [ -z "${version}" ]; then
+            echo "::error::INCOMPATIBLE_CONTROLLER_CONTRACT: unable to parse exact decapod-release semver from AGENTS.md."
+            exit 1
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "Resolved exact Decapod controller version: ${version}"
+      - name: Cache exact Decapod release binary
         id: cache_decapod_tools
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.cargo/bin/cargo-binstall
-            ~/.cargo/bin/decapod
-          key: ${{ runner.os }}-decapod-tools-v1-${{ hashFiles('AGENTS.md') }}
-      - name: Install cargo-binstall
+          path: ~/.local/share/decapod-ci/${{ steps.decapod_version.outputs.version }}/decapod
+          key: ${{ runner.os }}-decapod-release-v2-${{ steps.decapod_version.outputs.version }}
+      - name: Install exact integrity-verified Decapod release
         if: steps.cache_decapod_tools.outputs.cache-hit != 'true'
-        uses: cargo-bins/cargo-binstall@main
-      - name: Install Decapod
-        if: steps.cache_decapod_tools.outputs.cache-hit != 'true'
-        run: cargo binstall --no-confirm decapod
+        env:
+          DECAPOD_VERSION: ${{ steps.decapod_version.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="x86_64-unknown-linux-gnu"
+          archive="decapod-${target}.tar.xz"
+          base_url="https://github.com/DecapodLabs/decapod/releases/download/v${DECAPOD_VERSION}"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 3 --retry-all-errors \
+            "${base_url}/${archive}" -o "${tmp}/${archive}"
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 3 --retry-all-errors \
+            "${base_url}/${archive}.sha256" -o "${tmp}/${archive}.sha256"
+          (cd "${tmp}" && sha256sum --check --status "${archive}.sha256")
+          tar -xJf "${tmp}/${archive}" -C "${tmp}"
+          install -d "${HOME}/.local/share/decapod-ci/${DECAPOD_VERSION}"
+          install -m 0755 "${tmp}/decapod-${target}/decapod" \
+            "${HOME}/.local/share/decapod-ci/${DECAPOD_VERSION}/decapod"
+      - name: Verify installed Decapod controller version
+        env:
+          DECAPOD_VERSION: ${{ steps.decapod_version.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          bin_dir="${HOME}/.local/share/decapod-ci/${DECAPOD_VERSION}"
+          echo "${bin_dir}" >> "$GITHUB_PATH"
+          observed="$("${bin_dir}/decapod" system version | sed -n 's/^Decapod version: \([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p' | head -n 1)"
+          if [ "${observed}" != "${DECAPOD_VERSION}" ]; then
+            echo "::error::INCOMPATIBLE_CONTROLLER_CONTRACT: expected Decapod ${DECAPOD_VERSION}, observed ${observed:-unknown} (stale cache or mismatched binary)."
+            exit 1
+          fi
+          echo "Verified Decapod controller ${observed}"
       - name: Decapod Validate
         env:
           # Bind validation to the immutable provider range. Never substitute

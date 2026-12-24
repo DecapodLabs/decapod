@@ -1,7 +1,7 @@
 [package]
 name = "decapod"
 default-run = "decapod"
-version = "0.201.1"
+version = "0.201.2"
 edition = "2024"
 rust-version = "1.96.1"
 build = "assets/build/compress_constitution.rs"
@@ -115,6 +115,11 @@ walkdir = "2.5.0"
 
 [package.metadata.cargo-machete]
 ignored = ["flate2"]
+
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/{ name }-{ target }.tar.xz"
+bin-dir = "{ name }-{ target }/{ bin }{ binary-ext }"
+pkg-fmt = "txz"
 
 [features]
 default = ["supabase-cloud"]

@@ -9,6 +9,19 @@
   - `qualification_2696_adversarial_fault_vectors_and_session_native_typed_projection`: verifies retrieval injection blocking (`core::agent_eval::evaluate_prompt`), context/rule drift (`evaluate_context_capsule_drift`), interrupted/replaced harness fencing & recovery (`compile_handoff_envelope_v2`, `governed_transition::recover`), single-turn tool denial vs multi-turn trace replay with forged tool success rejection, and typed-only projection into `causal_graph::ingest_external_observation` + `project_causal_graph_readonly` (`grants_readiness = false`).
 - **Documented replay and source/fidelity limits**: Offline mocked tool replay verifies deterministic local policy/code contracts and cannot by itself measure live network latency, third-party rate limits, external service state drift, or multi-region production concurrency; those boundaries remain explicitly carried in `EvalPlan.replay_fidelity_limits`, `ExecutionModeSummary.replay_fidelity_limits`, and `RegressionProofVerdict.replay_fidelity_limits`.
 
+## External-Review Readiness Verification (#2700, #2672)
+
+- **Docs manifest parity gate (`tests/docs_manifest_parity.rs::docs_manifest_summary_and_book_files_have_exact_parity`)**: Verifies exact 1:1 parity across `docs/docs.json`, `docs/book/src/SUMMARY.md`, and `docs/book/src/**/*.md` (excluding `SUMMARY.md`), asserting non-empty titles, unique slugs and file entries, and zero missing or orphaned chapters under `cargo test --test docs_manifest_parity`.
+- **Headless onboarding unit test (`src/decapod/onboarding.rs::tests::headless_mode_disables_interactive_onboarding_even_on_tty`)**: Verifies `interactive_with_state` returns `false` when `headless == true` even if `base_init == true`, `proof == false`, and both `stdin` and `stdout` are TTYs.
+
+## Permanent Multi-Channel Release Convergence & Consumer CI Verification (#2675)
+
+- **Multi-channel release convergence tests (`tests/release_dependency_policy.rs`, `assets/tools/verify_release_convergence.py`, `.config/build/decapod.BUILD.bzl`)**:
+  - `binstall_metadata_matches_cargo_dist_archives_for_all_four_targets`: verifies `[package.metadata.binstall]` in `Cargo.toml` matches the four `cargo-dist` archive targets declared in `dist-workspace.toml`.
+  - Five offline `--fixture-json` regression cases prove `verify_release_convergence.py` exits `0` only when all six channels (`crates_io`, `github_releases`, `cargo_binstall`, `homebrew`, `nix_cachix`, `ghcr`) and local controller state converge, and fails closed on native-only partial releases (`PARTIAL_RELEASE_NOT_CONVERGED`), distribution version divergence, unpublished registry dependencies, Homebrew SHA-256 mismatch, incomplete GHCR multi-arch indices, stale shadowed local binaries (`STALE_SHADOWED_BINARY`), and `AGENTS.md` controller drift (`INCOMPATIBLE_CONTROLLER_CONTRACT`).
+- **Consumer CI scaffolding tests (`tests/init_ci_scaffolding.rs`, `src/decapod/core/assets.rs::template_github_action`)**:
+  - Asserts `decapod init --proof` emits exact-version `AGENTS.md` semver extraction, `${{ runner.os }}-decapod-release-v2-${version}` cache isolation, `sha256sum --check --status` archive verification, `decapod system version` controller-parity enforcement, and forbids floating `cargo binstall --no-confirm decapod`.
+
 ## Native release of container recovery
 
 Qualify v0.201.0 against the accepted master that includes #2685. Verify both Cargo version fields, unchanged dependencies and the four native archives. Check a denied backup with a claimed candidate and retain the failed snapshot result as distinct evidence from local validation.
@@ -3312,15 +3325,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (10): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (257): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/ambient_learning_e2e_2625.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, (+241 more)
+- Integration test targets (260): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/ambient_learning_e2e_2625.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, (+244 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9d4e19d3f0ffcbbfbfb256594d6466021fa57658ec7435cb467aaf7ebafed6b1`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (381 files)
+- Repository signal fingerprint: `ace3727e43c1ab8a4b9bec5df30060a2432372f7c072b77911d3d041b909ec38`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (387 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

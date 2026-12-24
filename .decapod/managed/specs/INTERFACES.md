@@ -10,6 +10,27 @@
 - **Exact-subject regression proof verification (`decapod.eval-regression-proof.v1`)**:
   - Exports `CurrentRegressionSubject`, `RegressionProofVerdict`, and `verify_regression_fixture_proof`, surfacing fail-closed invalidation codes (`EVAL_PROOF_INVALIDATED_INPUT_CHANGED`, `EVAL_PROOF_INVALIDATED_TEST_CHANGED`, `EVAL_PROOF_INVALIDATED_POLICY_CHANGED`, `EVAL_PROOF_INVALIDATED_COMPILER_CHANGED`, `EVAL_PROOF_INVALIDATED_REPO_CHANGED`, `EVAL_PROOF_INVALIDATED_REVISION_CHANGED`, `EVAL_PROOF_INVALIDATED_SUBJECT_CHANGED`, `EVAL_PROOF_INVALIDATED_IDENTICAL_SUBJECT`, `EVAL_HOLDOUT_ISOLATION_VIOLATION`, `EVAL_REGRESSION_BASELINE_DID_NOT_FAIL`, `EVAL_OFFLINE_REPLAY_REQUIRED`) and a compact `typed_evidence_digest`.
 
+## Verification Qualification Schemas, Conformance Receipts & Editorial/Brand Contracts (#2703, #2704)
+
+- **Frozen contract inventory (`tests/verification_qualification_2703/contracts.v1.json`, schema `decapod.verification-qualification-contracts.v1`)**:
+  - Declares risk-ranked verification contracts split across `train_calibration` (7 cases) and `frozen_holdout` (8 cases) with fixed seed `27032026`, 7-state taxonomy (`killed | survived | invalid | equivalent | timeout | not_run | indeterminate`), exact source files, symbols, mutation snippets, independent expected verdicts, and authoritative `cargo test --locked --offline` commands.
+- **Machine-readable empirical assurance & replay receipts (`docs/conformance/empirical-assurance-2704.v1.json`, `docs/conformance/empirical-assurance-2704-replay.json`, `docs/conformance/empirical-assurance-report-2704.md`)**:
+  - Schemas `decapod.empirical-assurance-report.v1` and `decapod.empirical-assurance-holdout-replay.v1` bind `commit_sha`, `candidate_binary_sha256`, `contracts_sha256`, Rust/Cargo versions, host OS/arch, pre/post clean baseline results, per-case repeat consistency and evidence SHA-256 digests, explicit denominator `detected / executed_valid_determinate_non_equivalent`, independent holdout agreement (`8/8`), and 5-workflow-class comparative metrics (`5/5` governed vs `0/5` unguarded).
+- **Constitution retrieval & public documentation alignment (`assets/constitution.json`, `tests/constitution_doctrine_2400.rs`, `tests/doc_alignment.rs`)**:
+  - `decapod constitution get` on `methodology/PRODUCT`, `docs/README`, and `core/DOCS` plus `decapod constitution search --query "editorial doctrine brand invariant wordmark"` surface the capability-first editorial doctrine and canonical Decapod Labs brand asset contract without altering `binding`, `authority`, `authority_review`, or node count (`241`).
+  - `tests/doc_alignment.rs` enforces canonical light/dark wordmarks (`logo-a.png` / `logo-b.png`, forbidding `logo-c.png`), Homebrew-first `README.md` install (`brew install decapodlabs/tap/decapod`), `https://decapodlabs.ai/`, `docs/conformance/empirical-assurance-report-2704.md`, and removal of stale `v0.162.0` badge references.
+
+## Headless Onboarding, Sponsorship & Docs Manifest Contracts (#2700, #2672)
+
+- **Headless `decapod init` contract (`src/decapod/onboarding.rs::interactive`)**: `interactive(base_init, proof)` returns `false` whenever `crate::core::headless::is_headless()` is `true`, ensuring `decapod init --headless` and `DECAPOD_HEADLESS=1` never block waiting for interactive terminal input.
+- **Docs manifest & book navigation contract (`docs/docs.json`, `docs/book/src/SUMMARY.md`)**: Both manifests include `reference/extensions.md` (`slug: "reference/extensions"`) and `reference/nix.md` (`slug: "reference/nix"`) in exact 1:1 correspondence with `docs/book/src/**/*.md`.
+- **Sponsorship & install surfaces (`.github/FUNDING.yml`, `README.md`, `CONTRIBUTING.md`, `docs/book/src/index.md`, `docs/book/src/contributing.md`, `docs/book/src/quickstart.md`)**: Declares `github: [DecapodLabs, alexhraber]` and `ko_fi: decapodlabs` in `.github/FUNDING.yml`, exposes `https://github.com/sponsors/DecapodLabs` links, updates canonical docs URLs to `https://decapodlabs.ai/docs/decapod/`, and documents `brew install decapodlabs/tap/decapod` alongside Cargo installation.
+
+## Multi-Channel Convergence CLI & Consumer CI Workflow Contract (#2675)
+
+- **`assets/tools/verify_release_convergence.py --version <X.Y.Z> [--repo-root <dir>] [--check-local] [--fixture-json <file>]`:** Emits `decapod.release-convergence.v1` JSON reporting per-channel status (`crates_io`, `github_releases`, `cargo_binstall`, `homebrew`, `nix_cachix`, `ghcr`, optional `local`), `native_only_partial`, and typed findings (`DISTRIBUTION_VERSION_DIVERGENCE`, `UNPUBLISHED_REGISTRY_DEPENDENCY`, `HOMEBREW_CHECKSUM_MISMATCH`, `GHCR_ARCH_INCOMPLETE`, `NIX_CACHIX_UNQUALIFIED`, `STALE_SHADOWED_BINARY`, `INCOMPATIBLE_CONTROLLER_CONTRACT`, `PARTIAL_RELEASE_NOT_CONVERGED`). Exits `0` only on full convergence.
+- **Consumer `.github/workflows/decapod-validate.yml` (`src/decapod/core/assets.rs::template_github_action`):** Resolves exact `decapod-release` semver from `AGENTS.md`, installs from exact GitHub Release `v${DECAPOD_VERSION}` with mandatory `sha256sum --check --status`, caches strictly under `${{ runner.os }}-decapod-release-v2-${version}`, and verifies `decapod system version` equals `${DECAPOD_VERSION}` before executing `decapod validate`.
+
 ## `[repo] backend = "state"` Hardened Policy, Knowledge, Orientation & Migration Contracts (#2647, #2648, #2649, #2650, #2652, #2660)
 
 - **Linearizable Plane 3 `PolicyGrantStore` & receipt interfaces (`src/decapod/core/state_backend.rs`, `src/decapod/core/sidecar_state.rs`, `src/decapod/plugins/policy.rs`)**:
@@ -3794,8 +3815,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9d4e19d3f0ffcbbfbfb256594d6466021fa57658ec7435cb467aaf7ebafed6b1`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (381 files)
+- Repository signal fingerprint: `ace3727e43c1ab8a4b9bec5df30060a2432372f7c072b77911d3d041b909ec38`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (387 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -260,7 +260,7 @@ a {
   object-fit: contain;
 }
 
-.decapod-header-brand .logo-c {
+.decapod-header-brand .logo-b {
   display: none !important;
 }
 
@@ -270,9 +270,9 @@ a {
   display: none !important;
 }
 
-.navy .decapod-header-brand .logo-c,
-.coal .decapod-header-brand .logo-c,
-.ayu .decapod-header-brand .logo-c {
+.navy .decapod-header-brand .logo-b,
+.coal .decapod-header-brand .logo-b,
+.ayu .decapod-header-brand .logo-b {
   display: block !important;
 }
 

@@ -4,6 +4,11 @@
 - **Frozen holdout isolation & anti-self-serving check enforcement (`inspect_fixture_test_weakness`, `proposal_to_required_eval_cases`, `verify_regression_fixture_proof`)**: Holdout cases require an immutable `holdout_frozen_digest` independent of repair and `independent_criterion = true`; mutating or dropping a frozen holdout fails closed with `EVAL_HOLDOUT_ISOLATION_VIOLATION`. Checks depending on agent self-report/notes or lacking independently observable effects are blocked from admission (`EVAL_FIXTURE_WEAKNESS_BLOCKED`).
 - **Model grader non-authority & exact-subject invalidation**: Advisory model judgments (`AdvisoryModelJudgment`, `AdvisoryGraderSensitivitySummary`) unconditionally carry `advisory_only = true`, `grants_independent_proof = false`, and `authorizes_promotion = false`, can never override a failed deterministic criterion or mint missing deterministic proof, and cannot substitute for exact `(repo, revision, subject_digest, input, test, policy, compiler)` binding. Typed evidence fed into `causal_graph::ingest_external_observation` remains bound by `CHECK(grants_readiness = 0)`.
 
+## Integrity-Verified Consumer CI Binary Installation & Stale-Shadow Rejection (#2675)
+
+- **SHA-256-verified exact-version CI bootstrap (`src/decapod/core/assets.rs::template_github_action`, `tests/init_ci_scaffolding.rs`)**: Consumer `.github/workflows/decapod-validate.yml` resolves the exact `<!-- decapod-release: X.Y.Z -->` pin from `AGENTS.md`, downloads the matching GitHub Release tarball and `.sha256` sidecar over HTTPS (`--proto '=https' --tlsv1.2`), enforces `sha256sum --check --status` before extraction, isolates cached binaries strictly by exact semver, and verifies `decapod system version` equals the declared pin before invoking `decapod validate` (eliminating unpinned `cargo binstall` installs and `hashFiles('AGENTS.md')` cache poisoning).
+- **Shadowed-controller and partial-release refusal (`assets/tools/verify_release_convergence.py`, `tests/release_dependency_policy.rs`)**: Rejects stale shadowed `decapod` executables on `PATH` (`STALE_SHADOWED_BINARY`), mismatched `AGENTS.md` controller versions (`INCOMPATIBLE_CONTROLLER_CONTRACT`), Homebrew/GitHub checksum divergence (`HOMEBREW_CHECKSUM_MISMATCH`), and native-only partial releases (`PARTIAL_RELEASE_NOT_CONVERGED`).
+
 ## Live Delegated Task Ceilings & Zero-Authority Disclosure Metadata Boundaries (#2578, #2145)
 
 - **Fail-closed live delegation ceiling enforcement (`src/decapod/core/action_admission.rs::derive_kernel_boundary_policy`, `admit_action`, `src/decapod/core/effective_grant.rs::resolve_live_delegation_ceiling_for_task`, `#2578`)**:
@@ -2073,8 +2078,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9d4e19d3f0ffcbbfbfb256594d6466021fa57658ec7435cb467aaf7ebafed6b1`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (381 files)
+- Repository signal fingerprint: `ace3727e43c1ab8a4b9bec5df30060a2432372f7c072b77911d3d041b909ec38`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (387 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

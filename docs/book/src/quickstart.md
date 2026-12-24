@@ -1,6 +1,6 @@
 # Quickstart
 
-Initialize Decapod's metacognitive governance kernel in your repo once, then let Codex, Claude Code, Cursor, or Antigravity ship proof-gated commits.
+Set up Decapod in your repository once so Codex, Claude Code, Cursor, Antigravity, or custom coding agents keep task ownership, isolated Git worktrees, living specs, and exact-commit proof gates in Git. Under the hood, those workflows run on Decapod's local-first metacognitive governance kernel.
 
 > **Who runs what:** A **human operator** installs `decapod` and runs `decapod init` once per repository. After initialization, **your coding agent** (Codex, Claude Code, Cursor, Antigravity, or a custom agent client) invokes the remaining commands automatically via the generated repository entrypoints (`AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `GEMINI.md`).
 
@@ -10,11 +10,17 @@ Initialize Decapod's metacognitive governance kernel in your repo once, then let
 
 ## 1. Install the binary (Human)
 
-Choose either prebuilt binary installation or building from source:
+Install with Homebrew (recommended on macOS and Linux), or install via Cargo (`cargo binstall` or building from source):
 
 ```bash
-# Fastest when cargo-binstall is installed (requires Rust/Cargo + cargo-binstall):
+# Recommended: prebuilt binary via Homebrew
+brew install decapodlabs/tap/decapod
+
+# Or prebuilt binary via cargo-binstall (requires Rust/Cargo + cargo-binstall):
 cargo binstall decapod
+
+# Or install via Homebrew (macOS / Linux):
+brew install decapodlabs/tap/decapod
 
 # Or compile directly from crates.io with locked dependencies:
 cargo install decapod --locked
