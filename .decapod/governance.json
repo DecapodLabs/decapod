@@ -1333,6 +1333,11 @@
       "id": "cp-ext-review-merge-e58e5f386",
       "summary": "Merge origin/master e58e5f386 (#2701) and re-bind canonical spec reviews",
       "input_digest": "sha256:ce6f0c2899f16ef04fd19642164ae3b70f664720c6a3587b027a04631edb1a00"
+    },
+    {
+      "id": "cp-ext-review-merge-v0201-1",
+      "summary": "Merge origin/master f2ca05362 (v0.201.1) and re-bind canonical spec reviews",
+      "input_digest": "sha256:534110478d08c97967b12b91a61b1ea16eee55bc42c52c96789ef36b96d9dbef"
     }
   ],
   "intents": {
@@ -1376,33 +1381,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented headless onboarding guard, docs parity test, and extension/observation boundary doc (rebound after origin/master e58e5f386)",
-          "reviewed_code_fingerprint": "a1995fc59959b9e09bd7f9f4f25d213de5e528c9887885018f0a36ea28f09b73",
-          "reviewed_diff_fingerprint": "5bcdec45c5ad0bf2995a5aa5c357271498540381ec0f0e27ab27b20e6bef76dc",
+          "reason": "Documented headless onboarding guard, docs parity test, and extension/observation boundary doc (rebound after origin/master f2ca05362 v0.201.1)",
+          "reviewed_code_fingerprint": "4f7c5cd679defa3b0271d3c650119b0cf201e9d67eb445f4f8f506446c5b76ea",
+          "reviewed_diff_fingerprint": "b2781f69ef6983cc774fdd36139c7e644b36cac20065d464f2f45d416874ba35",
           "spec_material_hash": "5f6427f54ff71bde70e3dcda5247a4206434340d6f4b5825a641e8dd3e7e1bf9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented headless init contract, docs manifest parity, sponsorship links, and lowercase brew install decapodlabs/tap/decapod (rebound after origin/master e58e5f386)",
-          "reviewed_code_fingerprint": "a1995fc59959b9e09bd7f9f4f25d213de5e528c9887885018f0a36ea28f09b73",
-          "reviewed_diff_fingerprint": "5bcdec45c5ad0bf2995a5aa5c357271498540381ec0f0e27ab27b20e6bef76dc",
+          "reason": "Documented headless init contract, docs manifest parity, sponsorship links, and lowercase brew install decapodlabs/tap/decapod (rebound after origin/master f2ca05362 v0.201.1)",
+          "reviewed_code_fingerprint": "4f7c5cd679defa3b0271d3c650119b0cf201e9d67eb445f4f8f506446c5b76ea",
+          "reviewed_diff_fingerprint": "b2781f69ef6983cc774fdd36139c7e644b36cac20065d464f2f45d416874ba35",
           "spec_material_hash": "3762c19e81048880faf98d07d35f796fad505a1d72818a11e16f2d87a18ebcd8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational lifecycle or workflow contract changes (rebound after origin/master e58e5f386)",
-          "reviewed_code_fingerprint": "a1995fc59959b9e09bd7f9f4f25d213de5e528c9887885018f0a36ea28f09b73",
-          "reviewed_diff_fingerprint": "5bcdec45c5ad0bf2995a5aa5c357271498540381ec0f0e27ab27b20e6bef76dc",
+          "reason": "No operational lifecycle or workflow contract changes (rebound after origin/master f2ca05362 v0.201.1)",
+          "reviewed_code_fingerprint": "4f7c5cd679defa3b0271d3c650119b0cf201e9d67eb445f4f8f506446c5b76ea",
+          "reviewed_diff_fingerprint": "b2781f69ef6983cc774fdd36139c7e644b36cac20065d464f2f45d416874ba35",
           "spec_material_hash": "5b329ac871a4f110a0259ab34cb8db0787c2df8ad25cb61878d46d9f474e20a8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security boundary or policy changes; docs/book/src/reference/extensions.md documents existing grants_readiness=false and default-deny egress invariants (rebound after origin/master e58e5f386)",
-          "reviewed_code_fingerprint": "a1995fc59959b9e09bd7f9f4f25d213de5e528c9887885018f0a36ea28f09b73",
-          "reviewed_diff_fingerprint": "5bcdec45c5ad0bf2995a5aa5c357271498540381ec0f0e27ab27b20e6bef76dc",
+          "reason": "No security boundary or policy changes; docs/book/src/reference/extensions.md documents existing grants_readiness=false and default-deny egress invariants (rebound after origin/master f2ca05362 v0.201.1)",
+          "reviewed_code_fingerprint": "4f7c5cd679defa3b0271d3c650119b0cf201e9d67eb445f4f8f506446c5b76ea",
+          "reviewed_diff_fingerprint": "b2781f69ef6983cc774fdd36139c7e644b36cac20065d464f2f45d416874ba35",
           "spec_material_hash": "f4e106f40f3c82aed4b924a002e49b5aaffc3b330269e7067f016ca7b9b4cda3"
         }
       ],
@@ -1414,7 +1419,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798099395Z"
+      "updated_at": "1798105179Z"
     },
     "trajectory": {
       "active_boundaries": [
