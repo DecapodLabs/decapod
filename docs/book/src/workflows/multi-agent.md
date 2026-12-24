@@ -36,6 +36,45 @@ Suppose Engineer A (using **Claude Code**) works on authentication (`src/auth/`)
 3. If Engineer B's task later needs a file Engineer A already claimed, `decapod todo fleet` surfaces the path/scope overlap. Rather than silently overwriting work, the engineers coordinate via `decapod todo handoff`, sequential ordering, or separate commits.
 4. When Engineer A merges to `master` first, Engineer B's earlier validation becomes stale relative to the moved target. Engineer B reconciles `master` into their worktree, resolves any Git conflicts, checkpoints the merge, and runs `decapod validate` on the exact merged commit before PR readiness.
 
+### Reproducible two-agent walkthrough (`claude` + `codex`)
+
+Run the following sequence against one shared repository checkout to observe shared state, exclusive custody conflict enforcement, isolated worktrees, recursive correction after an upstream merge, and commit-bound validation:
+
+```bash
+# 1. Shared repo state: create two tasks in the same repository
+decapod todo add "Harden auth token validation" --scope src/auth/
+decapod todo add "Format CLI table output" --scope src/cli/
+# Suppose these return TASK_A and TASK_B.
+
+# 2. Agent A (claude) acquires custody and enters its isolated worktree
+export DECAPOD_AGENT_ID=claude
+decapod session acquire
+decapod todo claim --id "$TASK_A" --lease-seconds 3600
+decapod workspace ensure --branch "agent/claude/${TASK_A}-auth"
+
+# 3. Agent B (codex) collides on TASK_A (fail-closed custody), then claims disjoint TASK_B
+export DECAPOD_AGENT_ID=codex
+decapod session acquire
+decapod todo fleet --format json
+decapod todo claim --id "$TASK_A" --lease-seconds 3600   # Rejected: active exclusive lease held by claude
+decapod todo claim --id "$TASK_B" --lease-seconds 3600   # Succeeds on disjoint scope
+decapod workspace ensure --branch "agent/codex/${TASK_B}-cli"
+
+# 4. Independent work, checkpoint, and validation in each worktree
+# Inside claude's worktree:
+decapod govern artifacts checkpoint --id cp-auth --summary "Harden auth token validation"
+git add .decapod/governance.json && git commit -m "Harden auth token validation"
+decapod validate
+
+# 5. Recursive correction after Agent A merges to master:
+# Once Agent A's commit lands on master, Agent B's prior receipt is stale.
+# Inside codex's worktree:
+git fetch origin master && git merge origin/master
+decapod govern artifacts checkpoint --id cp-cli-reconcile --summary "Reconcile master into CLI formatting branch"
+git add .decapod/governance.json && git commit -m "Reconcile master and revalidate CLI formatting"
+decapod validate
+```
+
 ## What shared governance does NOT guarantee (Negative Cases)
 
 - **No conflict-free edits to identical files:** If two parallel branches edit the same lines of the same file, Decapod does not magically auto-merge them. Standard Git conflict resolution, human code review, CI, and fresh validation still apply.

@@ -97,3 +97,4 @@ Then open Codex, Claude Code, Cursor, or Antigravity and describe your task. Gen
 - **[Single-Agent & Handoff Workflow](workflows/single-agent.md):** Switch coding agents mid-task without stranding context.
 - **[Concurrent Multi-Agent Workflow](workflows/multi-agent.md):** Coordinate parallel work with leases, `todo fleet`, and isolated worktrees.
 - **[CLI Reference](reference/cli.md)** & **[Configuration](configuration.md):** Command contracts, `.decapod/config.toml`, and legacy upgrade behavior.
+- **[Contributing](contributing.md)** & **[Sponsor DecapodLabs](https://github.com/sponsors/DecapodLabs):** Contribute code or documentation, or optionally sponsor ongoing maintenance.

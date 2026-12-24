@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "4a84b75ad871ab48c54b3630aefd3316ee95be9a",
+    "accepted_commit": "4e3459f3cd0e12c5f2a0504acc70115c66411286",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1266,141 +1266,102 @@
     }
   },
   "change": {
-    "id": "change_01MAJEWR78E73VGD0XZSB7S3JC",
-    "base_commit": "4a84b75ad871ab48c54b3630aefd3316ee95be9a",
+    "id": "change_01MAJR40ZQNFF3YYRQDH4Y5YGG",
+    "base_commit": "4e3459f3cd0e12c5f2a0504acc70115c66411286",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2675-release-convergence-gates": {
-      "statement": "Permanent release gates verify Cargo.toml binstall target alignment, fail closed on unpublished registry dependencies, native-only partial releases, distribution version/checksum divergence, incomplete GHCR/Nix/Cachix channels, and stale shadowed local binaries, while scaffolded consumer CI installs exact AGENTS.md-pinned GitHub Release archives verified by sha256sum and decapod system version.",
-      "falsifier": "Any native-only partial release exits 0 from verify_release_convergence.py, Cargo.toml binstall metadata drifts from dist-workspace.toml, scaffolded decapod-validate.yml uses floating cargo binstall or skips sha256sum/version verification, or required policy tests fail in decapod validate.",
-      "status": "open",
+    "claim:docs-manifest-parity-2672": {
+      "statement": "docs/docs.json, docs/book/src/SUMMARY.md, and docs/book/src/**/*.md maintain exact 1:1 chapter parity including reference/nix.md and reference/extensions.md",
+      "falsifier": "Any missing, duplicate, or orphaned chapter across docs/docs.json, SUMMARY.md, or docs/book/src/**/*.md fails cargo test --test docs_manifest_parity",
+      "status": "supported",
       "proof_refs": [
-        "assets/tools/verify_release_convergence.py",
-        "tests/init_ci_scaffolding.rs",
-        "tests/release_dependency_policy.rs"
+        "tests/docs_manifest_parity.rs"
+      ]
+    },
+    "claim:headless-onboarding-nonblocking": {
+      "statement": "decapod init --headless and DECAPOD_HEADLESS=1 never enter interactive TTY onboarding prompts",
+      "falsifier": "onboarding::interactive_with_state returns true when headless is true even with TTY stdin and stdout",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/onboarding.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-2675-release-gates-1",
-      "summary": "Add permanent 6-channel release convergence verifier, Cargo.toml binstall metadata, exact-version SHA-256 consumer CI installer, policy tests, reconciled reviewed_sources_digest, and living specs (#2675)",
-      "input_digest": "sha256:ffc7343b724bcb411f37098755f5af7756f259542a948d76550295e56456830c"
+      "id": "cp-ext-review-readiness",
+      "summary": "External-review readiness: #2700 sponsorship, #2672 docs manifest parity + test, headless onboarding fix, extension/observation boundary doc, and multi-agent walkthrough",
+      "input_digest": "sha256:36cb77af807fb60bf452c2e0bc0c2a53cc7efa1926ee83c88225471bc1f71e8c"
     },
     {
-      "id": "chk-2675-merge-4e3459f3c",
-      "summary": "Sync origin/master (4e3459f3c / PR #2699) preserving both authored spec updates and regenerated manifest",
-      "input_digest": "sha256:dd9b4571bcdf0b06194a0aaa5126af80d99529ee8c8e45fa7cf3bc025208af9a"
+      "id": "cp-ext-review-merge-master",
+      "summary": "Merge origin/master d4d77368f and re-bind canonical spec reviews for external-review readiness",
+      "input_digest": "sha256:3831a5a4c01f23744d15ff63ba43724bc2a9d64f0b8477a2f0785e3f1aaf4974"
     },
     {
-      "id": "chk-2675-bind-reviews-4e3459f3c",
-      "summary": "Bind canonical spec reviews to committed origin/master merge (4e3459f3c)",
-      "input_digest": "sha256:bcc42e2ee7c063c7a43a1a25986de7240f90f08513d20d777f51c13f00d378fd"
+      "id": "cp-ext-review-no-bzl-drift",
+      "summary": "Keep .config/build/decapod.BUILD.bzl untouched and use CARGO_MANIFEST_DIR in docs_manifest_parity",
+      "input_digest": "sha256:549581260232d46670e8db383fe45b583df2af24b60ca59e5b697228a1d8accc"
     },
     {
-      "id": "chk-2675-digest-reconcile",
-      "summary": "Reconcile exact reviewed_sources_digest (sha256:333cb2a0) including symlink-alias rust-toolchain.toml",
-      "input_digest": "sha256:d7494cb559b275bccad63910517ae6f095a18f54a3512c466296d94906ea578e"
+      "id": "cp-ext-review-claims",
+      "summary": "Record falsifiable claims for #2672 docs manifest parity and headless onboarding fix",
+      "input_digest": "sha256:bd992e750d4732b6068fb2516aef22296637e1fcba8171bcff3b849e244d67a0"
     },
     {
-      "id": "chk-2675-bazel-lockfile",
-      "summary": "Update MODULE.bazel.lock for Cargo.toml [package.metadata.binstall] and reconcile reviewed_sources_digest",
-      "input_digest": "sha256:5a8831678c9527246f369ad6a090fb25bfd730414254c0cdc80bb1dc3b76a94e"
+      "id": "cp-ext-review-merge-v0201",
+      "summary": "Merge origin/master 3c1ec2637 (v0.201.0) and re-bind canonical spec reviews",
+      "input_digest": "sha256:e5f4de51713081614010e18033ff628d5040f4cc679fa014318eb2a202cffbbc"
     },
     {
-      "id": "chk-2675-merge-d4d77368f",
-      "summary": "Sync origin/master (d4d77368f / PR #2698) preserving both authored spec updates and regenerated manifest",
-      "input_digest": "sha256:285c0feaaa4ed5b84afe2801cb9baacf80f21f4452004c17df8887c8e907d37e"
+      "id": "cp-ext-review-v0201-projections",
+      "summary": "Regenerate v0.201.0 managed projections and re-bind canonical spec reviews",
+      "input_digest": "sha256:3c646158b9e7ab2f944a23c69cc57f76712c233756e17627fd950460cb017d97"
     },
     {
-      "id": "chk-2675-bind-reviews-d4d77368f",
-      "summary": "Bind canonical spec reviews to committed origin/master merge (d4d77368f)",
-      "input_digest": "sha256:9b3c69fc511add8604dd5da1da95d80410a9f0f9e3af76977ae50a50b80f8913"
+      "id": "cp-ext-review-merge-31895f41c",
+      "summary": "Merge origin/master 31895f41c (#2684) and re-bind canonical spec reviews",
+      "input_digest": "sha256:6e7b558a7c784d8fa13341425b28d722217960305bb343330b4feb0692044670"
     },
     {
-      "id": "chk-2675-merge-3c1ec2637",
-      "summary": "Sync origin/master (3c1ec2637 / PR #2689 v0.201.0) keeping [package.metadata.binstall] and reconciling reviewed_sources_digest",
-      "input_digest": "sha256:ac0064fcb8a705eb834aa6e88b3fb7063fef951773abfedde1bb9a3d3c73107f"
+      "id": "cp-ext-review-brew-lowercase",
+      "summary": "Use lowercase brew install decapodlabs/tap/decapod to match docs_portal_test.ts",
+      "input_digest": "sha256:cf606de13d35bd54e3f666290cfa5f954f146e55b4324bb8a47a9f33de8497f7"
     },
     {
-      "id": "chk-2675-bind-reviews-3c1ec2637",
-      "summary": "Bind canonical spec reviews to committed origin/master merge (3c1ec2637)",
-      "input_digest": "sha256:1cee5f6217d93ede0763e7ba658faf0ab89f843af0d8630798dfd2cbddc08710"
+      "id": "cp-ext-review-merge-e58e5f386",
+      "summary": "Merge origin/master e58e5f386 (#2701) and re-bind canonical spec reviews",
+      "input_digest": "sha256:ce6f0c2899f16ef04fd19642164ae3b70f664720c6a3587b027a04631edb1a00"
     },
     {
-      "id": "chk-2675-projections-02010",
-      "summary": "Refresh .decapod/managed projections with official SHA-256-verified Decapod 0.201.0",
-      "input_digest": "sha256:a79990d2c044e85f84a5cf3f26212792911b8e4c45f64a9fde2934bb40b402f2"
+      "id": "cp-ext-review-merge-v0201-1",
+      "summary": "Merge origin/master f2ca05362 (v0.201.1) and re-bind canonical spec reviews",
+      "input_digest": "sha256:534110478d08c97967b12b91a61b1ea16eee55bc42c52c96789ef36b96d9dbef"
     },
     {
-      "id": "chk-2675-dockerfile-02010",
-      "summary": "Refresh .decapod/managed/Dockerfile.decapod to Decapod 0.201.0",
-      "input_digest": "sha256:172605fd98f070f1212466e97dc42c49ebc3a4b17e524c5b0769dd70b49a09bd"
+      "id": "cp-ext-review-v0201-1-dockerfile",
+      "summary": "Refresh .decapod/managed/Dockerfile.decapod to v0.201.1 and re-bind canonical spec reviews",
+      "input_digest": "sha256:da9def861d978f54c4e2205abda745437865b3ff9e30409b01402620d116d852"
     },
     {
-      "id": "chk-2675-merge-31895f41c",
-      "summary": "Sync origin/master (31895f41c / PR #2684) preserving both authored spec updates and regenerated 0.201.0 manifest",
-      "input_digest": "sha256:a5233526e144ff58827247bb92c3827556ec865fd6b5a542c6f762779af70206"
+      "id": "cp-ext-review-merge-216ec140b",
+      "summary": "Merge origin/master 216ec140b (#2714) and re-bind canonical spec reviews",
+      "input_digest": "sha256:b713de559b4d4c066d2392a36886f7171e8d150fdf322d3bc98d2f9840257b3c"
     },
     {
-      "id": "chk-2675-bind-reviews-31895f41c",
-      "summary": "Bind canonical spec reviews to committed origin/master merge (31895f41c)",
-      "input_digest": "sha256:cecadcd8a7bc555b336257202d1e7612b4d3328ebc34eb07ba438d79037ddef9"
+      "id": "cp-ext-review-merge-v0201-2",
+      "summary": "Merge origin/master 48387cc3d (v0.201.2), refresh v0.201.2 projections and Dockerfile pin, and re-bind canonical spec reviews",
+      "input_digest": "sha256:33f00d72f057269bd40ca5fb1c478c732d1fcd41b45af8bf19901cf2518f198c"
     },
     {
-      "id": "chk-2675-merge-e58e5f386",
-      "summary": "Sync origin/master (e58e5f386 / PR #2701) preserving both authored spec updates and 0.201.0 manifest",
-      "input_digest": "sha256:cecadcd8a7bc555b336257202d1e7612b4d3328ebc34eb07ba438d79037ddef9"
-    },
-    {
-      "id": "chk-2675-bind-reviews-e58e5f386",
-      "summary": "Bind canonical spec reviews to committed origin/master merge (e58e5f386)",
-      "input_digest": "sha256:a3a0c1e16adf98affacf007ca9f125e1d6dd36c126634dbdb6db543ee89a4245"
-    },
-    {
-      "id": "chk-2675-merge-e58e5f386-real",
-      "summary": "Incorporate origin/master (e58e5f386 / PR #2701) preserving both authored spec updates and 0.201.0 manifest",
-      "input_digest": "sha256:c8c324e3fc4d960872bede335093ea2dab8d3054ef256c5150e84c21b9edb256"
-    },
-    {
-      "id": "chk-2675-bind-reviews-e58e5f386-real",
-      "summary": "Bind canonical spec reviews to incorporated origin/master merge (e58e5f386)",
-      "input_digest": "sha256:970266f09772b59d7fc1d36bd2b758dd38ffd15347747de5ecf9c555dc13670c"
-    },
-    {
-      "id": "chk-2675-merge-f2ca05362",
-      "summary": "Incorporate origin/master (f2ca05362 / PR #2709 v0.201.1) and reconcile reviewed_sources_digest",
-      "input_digest": "sha256:1c59c05287ba5a4c7072853e1c2d2ff98050bd531aa0c1f772781e37e9964808"
-    },
-    {
-      "id": "chk-2675-bind-reviews-f2ca05362",
-      "summary": "Bind canonical spec reviews to incorporated origin/master merge (f2ca05362)",
-      "input_digest": "sha256:74ea8f56cc2c1755074108520cd7b13883b67855d072a7a42cfad33ecb65b467"
-    },
-    {
-      "id": "chk-2675-refresh-0.201.1-projections",
-      "summary": "Refresh release-bound projections (.manifest.json and Dockerfile.decapod) to Decapod 0.201.1",
-      "input_digest": "sha256:74b927ea875b79492ae0a5e8d4df293dedeb0cbaabea24f4893966a26334c35d"
-    },
-    {
-      "id": "chk-2675-bind-reviews-0.201.1",
-      "summary": "Bind canonical spec reviews to 0.201.1 projection refresh commit",
-      "input_digest": "sha256:73443bf339a8d5f29888e9a3855fcddab03c19ce40e61de31a883aae51383701"
-    },
-    {
-      "id": "chk-2675-tls13-fallback",
-      "summary": "Add curl TLS 1.3 fallback in verify_release_convergence.py for macOS stock Python LibreSSL compatibility and reconcile reviewed_sources_digest",
-      "input_digest": "sha256:675dbd9c6a8754401b4ea9ae9f25dfaffadbfac5b74224d42e226c83b2597fdd"
-    },
-    {
-      "id": "chk-2675-bind-reviews-tls13",
-      "summary": "Bind canonical spec reviews to TLS 1.3 fallback commit",
-      "input_digest": "sha256:2085686ec737a1a65d5326b56a70488f4e045fcbf2fdb27dab1f094862351ef0"
+      "id": "cp-ext-review-bind-v0201-2",
+      "summary": "Bind canonical spec reviews to committed origin/master 48387cc3d (v0.201.2) merge",
+      "input_digest": "sha256:27e34b44762fd628aa699320d652f4406794199ef52a7878addc6706fdf90305"
     }
   ],
   "intents": {
-    "intent:change_01MAJEWR78E73VGD0XZSB7S3JC": {
+    "intent:change_01MAJR40ZQNFF3YYRQDH4Y5YGG": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1410,14 +1371,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAJEWR78E73VGD0XZSB7S3JC",
+      "id": "intent:change_01MAJR40ZQNFF3YYRQDH4Y5YGG",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Resolve #2675: permanent multi-channel release gates, exact-version CI installer, and v0.200.1 convergence",
-      "refined_intent": "Resolve #2675: permanent multi-channel release gates, exact-version CI installer, and v0.200.1 convergence",
+      "raw_intent": "External-review readiness: reconcile #2700 sponsorship, #2672 docs manifest parity, onboarding headless fix, and docs/extension/multi-agent updates",
+      "refined_intent": "External-review readiness: reconcile #2700 sponsorship, #2672 docs manifest parity, onboarding headless fix, and docs/extension/multi-agent updates",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1430,7 +1391,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Resolve #2675: permanent multi-channel release gates, exact-version CI installer, and v0.200.1 convergence",
+      "intent": "External-review readiness: reconcile #2700 sponsorship, #2672 docs manifest parity, onboarding headless fix, and docs/extension/multi-agent updates",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1440,222 +1401,91 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented Cargo.toml binstall metadata, verify_release_convergence.py, and template_github_action architecture",
-          "reviewed_code_fingerprint": "2a3516c212df55030d086cebdf63ff2a0cd6b9b5ed86dfa72ed61395d6c3d6f6",
-          "reviewed_diff_fingerprint": "2fad86402d298fd53cad0c31bfbf8ebbce0147900d8d73bea9a685f2f4a14013",
-          "spec_material_hash": "8c858217583c598e1dc8903317192e7abd74e68050e46114a109fa9491961adb"
+          "reason": "Documented headless onboarding guard, docs parity test, and extension/observation boundary doc (bound to committed v0.201.2 merge)",
+          "reviewed_code_fingerprint": "c36fb563831a89913dcf5c341102e4b5f7480bb98fb558192c5240e409689fa2",
+          "reviewed_diff_fingerprint": "0d72b19f3393d72902db1ab5bfc393db25bc991f6f26f8cf61c5f17fb7447010",
+          "spec_material_hash": "1de363d36f1d395f2a0d5c8168dcffd3f7bd068a9b4041f0c3f1301a49d762d0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented verify_release_convergence.py CLI/JSON contract and consumer CI workflow contract",
-          "reviewed_code_fingerprint": "2a3516c212df55030d086cebdf63ff2a0cd6b9b5ed86dfa72ed61395d6c3d6f6",
-          "reviewed_diff_fingerprint": "2fad86402d298fd53cad0c31bfbf8ebbce0147900d8d73bea9a685f2f4a14013",
-          "spec_material_hash": "f0c4b7d809e5218b07be7f5fa2462bc2f1c76b56f67fe48a36ce5eb6fd39a97e"
+          "reason": "Documented headless init contract, docs manifest parity, sponsorship links, and lowercase brew install decapodlabs/tap/decapod (bound to committed v0.201.2 merge)",
+          "reviewed_code_fingerprint": "c36fb563831a89913dcf5c341102e4b5f7480bb98fb558192c5240e409689fa2",
+          "reviewed_diff_fingerprint": "0d72b19f3393d72902db1ab5bfc393db25bc991f6f26f8cf61c5f17fb7447010",
+          "spec_material_hash": "a466e4b474dfc697ed06ca119ecf0d7140c24d48c022caddaf5dcdb4b2661d85"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented post-release 6-channel convergence verification, Homebrew-first human installs, and stale PATH binary remediation",
-          "reviewed_code_fingerprint": "2a3516c212df55030d086cebdf63ff2a0cd6b9b5ed86dfa72ed61395d6c3d6f6",
-          "reviewed_diff_fingerprint": "2fad86402d298fd53cad0c31bfbf8ebbce0147900d8d73bea9a685f2f4a14013",
+          "reason": "No operational lifecycle or workflow contract changes (bound to committed v0.201.2 merge)",
+          "reviewed_code_fingerprint": "c36fb563831a89913dcf5c341102e4b5f7480bb98fb558192c5240e409689fa2",
+          "reviewed_diff_fingerprint": "0d72b19f3393d72902db1ab5bfc393db25bc991f6f26f8cf61c5f17fb7447010",
           "spec_material_hash": "e310194c706531d18299ff8dc09f43552d1d9bf2fd5e535ac6eb2de03e57f1e7"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented SHA-256-verified exact-version CI installer and stale-shadowed controller refusal",
-          "reviewed_code_fingerprint": "2a3516c212df55030d086cebdf63ff2a0cd6b9b5ed86dfa72ed61395d6c3d6f6",
-          "reviewed_diff_fingerprint": "2fad86402d298fd53cad0c31bfbf8ebbce0147900d8d73bea9a685f2f4a14013",
+          "reason": "No security boundary or policy changes; docs/book/src/reference/extensions.md documents existing grants_readiness=false and default-deny egress invariants (bound to committed v0.201.2 merge)",
+          "reviewed_code_fingerprint": "c36fb563831a89913dcf5c341102e4b5f7480bb98fb558192c5240e409689fa2",
+          "reviewed_diff_fingerprint": "0d72b19f3393d72902db1ab5bfc393db25bc991f6f26f8cf61c5f17fb7447010",
           "spec_material_hash": "58f1d2745d7ee5ab93173c7b71345736eb57abac9f51e0398e96153050d5da2f"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Resolve #2675: permanent multi-channel release gates, exact-version CI installer, and v0.200.1 convergence",
+      "title": "External-review readiness: reconcile #2700 sponsorship, #2672 docs manifest parity, onboarding headless fix, and docs/extension/multi-agent updates",
       "todo_ids": [
-        "cicd_01maje9cbdm7ycds"
+        "bugs_01majqna5wz15ykd"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798117132Z"
+      "updated_at": "1798132034Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:9043c68f965cca63538ded0f7f64ff5dd2dc9ef57530e330afabd49e25506f52",
-      "checks": [
-        {
-          "name": "cargo_fmt",
-          "status": "passed"
-        },
-        {
-          "name": "github_actions_eba442eb2_bazel_lockfile",
-          "status": "failed"
-        },
-        {
-          "name": "github_actions_eba442eb2_supabase_consumer_and_clippy",
-          "status": "passed"
-        },
-        {
-          "name": "python_py_compile",
-          "status": "passed"
-        },
-        {
-          "name": "verify_release_convergence_live_0_200_0_detects_partial",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:390761f093bb58e499eadb8367ace23caa01dd8c3f35c8936fc608884b242145",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAJEWR78E73VGD0XZSB7S3JC",
+            "intent_id": "intent:change_01MAJR40ZQNFF3YYRQDH4Y5YGG",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAJEWR78E73VGD0XZSB7S3JC",
+            "intent_id": "intent:change_01MAJR40ZQNFF3YYRQDH4Y5YGG",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MAJEWRJKQJGSSS8K57W918YS",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MAJEWR78E73VGD0XZSB7S3JC",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAJEWRJKQJGSSS8K57W918YS",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAJEWR78E73VGD0XZSB7S3JC",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MAJEWRJKQJGSSS8K57W918YS": {
-            "evidence_only": true,
-            "id": "branch_01MAJEWRJKQJGSSS8K57W918YS",
-            "intent_id": "intent:change_01MAJEWR78E73VGD0XZSB7S3JC",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "Cargo.toml",
-                  "dist-workspace.toml",
-                  ".config/build/decapod.BUILD.bzl",
-                  "src/decapod/core/assets.rs",
-                  "tests/init_ci_scaffolding.rs",
-                  "tests/release_dependency_policy.rs",
-                  ".github/workflows/release.yml",
-                  ".github/workflows/release-images.yml",
-                  ".github/workflows/nix-flake.yml",
-                  "Cargo.toml",
-                  ".config/build/decapod.BUILD.bzl",
-                  "assets/tools/verify_release_convergence.py",
-                  "src/decapod/core/assets.rs",
-                  "tests/init_ci_scaffolding.rs",
-                  "tests/release_dependency_policy.rs",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "assets/tools/verify_release_convergence.py --version 0.200.0 --check-local exited 1 with native_only_partial=true, DISTRIBUTION_VERSION_DIVERGENCE, BINSTALL_REGISTRY_DIVERGENCE, NIX_CACHIX_UNQUALIFIED, GHCR_ARCH_INCOMPLETE, STALE_SHADOWED_BINARY, INCOMPATIBLE_CONTROLLER_CONTRACT, and PARTIAL_RELEASE_NOT_CONVERGED"
-                ],
-                "proof_refs": [
-                  "cargo_fmt",
-                  "python_py_compile",
-                  "verify_release_convergence_live_0_200_0_detects_partial"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": [
-                  "Remote exact-candidate decapod validate owns full Rust and Bazel test/clippy proof; local diagnostics do not substitute for full validation."
-                ]
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "MODULE.bazel.lock",
-                  ".decapod/config.toml",
-                  "CI run 51455813157 failed Bazel jobs with MODULE.bazel.lock stale Cargo.toml digest after adding [package.metadata.binstall]; Supabase consumer (offline fixtures), Lint (clippy/fmt/dependencies), Musl x86_64/aarch64, Golden Vectors (ubuntu), Decapod Validate, Documentation Sync, and Constitution Sync all passed. Refreshed MODULE.bazel.lock via bazelisk mod deps --lockfile_mode=update (1-line Cargo.toml hash update) and reconciled reviewed_sources_digest to sha256:1e3b4ac8."
-                ],
-                "proof_refs": [
-                  "github_actions_eba442eb2_bazel_lockfile",
-                  "github_actions_eba442eb2_supabase_consumer_and_clippy"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "CI run 51455813157 failed Bazel jobs with MODULE.bazel.lock stale Cargo.toml digest after adding [package.metadata.binstall]; Supabase consumer (offline fixtures), Lint (clippy/fmt/dependencies), Musl x86_64/aarch64, Golden Vectors (ubuntu), Decapod Validate, Documentation Sync, and Constitution Sync all passed. Refreshed MODULE.bazel.lock via bazelisk mod deps --lockfile_mode=update (1-line Cargo.toml hash update) and reconciled reviewed_sources_digest to sha256:1e3b4ac8.",
-        "assets/tools/verify_release_convergence.py --version 0.200.0 --check-local exited 1 with native_only_partial=true, DISTRIBUTION_VERSION_DIVERGENCE, BINSTALL_REGISTRY_DIVERGENCE, NIX_CACHIX_UNQUALIFIED, GHCR_ARCH_INCOMPLETE, STALE_SHADOWED_BINARY, INCOMPATIBLE_CONTROLLER_CONTRACT, and PARTIAL_RELEASE_NOT_CONVERGED"
-      ],
-      "inspected_files": [
-        ".config/build/decapod.BUILD.bzl",
-        ".github/workflows/nix-flake.yml",
-        ".github/workflows/release-images.yml",
-        ".github/workflows/release.yml",
-        "Cargo.toml",
-        "dist-workspace.toml",
-        "src/decapod/core/assets.rs",
-        "tests/init_ci_scaffolding.rs",
-        "tests/release_dependency_policy.rs"
-      ],
-      "intent_id": "intent:change_01MAJEWR78E73VGD0XZSB7S3JC",
-      "modified_files": [
-        ".config/build/decapod.BUILD.bzl",
-        ".decapod/config.toml",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "assets/tools/verify_release_convergence.py",
-        "src/decapod/core/assets.rs",
-        "tests/init_ci_scaffolding.rs",
-        "tests/release_dependency_policy.rs"
-      ],
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MAJR40ZQNFF3YYRQDH4Y5YGG",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAJEWRJKQJGSSS8K57W918YS",
+      "run_id": "branch_01MAJR416F63AM323JKJ8GFGRW",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01maje9cbdm7ycds",
+      "task_id": "bugs_01majqna5wz15ykd",
       "tool_calls": [],
-      "unresolved_assumptions": [
-        "Remote exact-candidate decapod validate owns full Rust and Bazel test/clippy proof; local diagnostics do not substitute for full validation."
-      ]
+      "unresolved_assumptions": []
     }
   },
   "legacy_digests": {
