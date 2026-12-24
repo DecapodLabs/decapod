@@ -1340,6 +1340,11 @@
       "proof_refs": [
         "tests/cli_version_2702.rs"
       ]
+    },
+    {
+      "id": "cp-10-specs-refresh",
+      "summary": "Refresh generated codebase attestations and .manifest.json via specs.refresh (#2702)",
+      "input_digest": "sha256:0443c8e477bda319ff0e0d144ff521d552e5646aa39d6206690396b78a1f599f"
     }
   ],
   "intents": {
