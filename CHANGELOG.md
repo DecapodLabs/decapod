@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.201.1](https://github.com/DecapodLabs/decapod/compare/v0.201.0...v0.201.1) - 2026-12-24
+
+### Added
+
+- *(admission)* qualify signed PR batches and guard exact aggregate evidence (#2636, #2637, #2638)
+
+### Other
+
+- Merge #2689 and reconcile batch evidence
+- Merge #2698 and reconcile batch evidence
+- Merge #2699 and reconcile batch evidence
+- Merge #2690 and reconcile batch evidence
+- Merge #2695 and reconcile batch evidence
+- Merge #2692 and reconcile batch evidence
+- Merge #2685 and reconcile batch evidence
+- Merge #2687 and reconcile batch evidence
+- Merge #2683 and reconcile batch evidence
+- Merge #2670 and reconcile batch evidence
+- Merge #2665 and reconcile batch evidence
+- Merge #2669 and reconcile batch evidence
+- Merge #2667 and reconcile batch evidence
+- Merge #2659 and reconcile batch evidence
+- Merge #2666 and reconcile batch evidence
+- Merge release #2664 and record the guarded publication trial
+- Merge #2663 and reconcile signed admission evidence on current master
+- *(admission)* race workers on current master and fence custody on recovery
+- Merge release #2640 and refresh batch admission evidence
+- Merge accepted #2644 and reconcile batch evidence against current master
+
 ## [0.201.0](https://github.com/DecapodLabs/decapod/compare/v0.200.0...v0.201.0) - 2026-12-23
 
 ### Added

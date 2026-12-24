@@ -1286,6 +1286,11 @@
       "id": "ckpt-admission-receipt-v1",
       "summary": "Implement detached cryptographic admission receipt verification, offline verify-admission CLI, additive runtime/manifest public identity, darkmatter validation admission checks, forge-agnostic remote identity, living specs, and positive/negative tests",
       "input_digest": "sha256:c7462a3634b393f4be27e26c0535bd7719420a6acf031ef3e1fdbfa2bd229342"
+    },
+    {
+      "id": "ckpt-merge-origin-master-f2ca05362",
+      "summary": "Merge origin/master f2ca05362 (v0.201.1 release metadata) and refresh living specs projections",
+      "input_digest": "sha256:7d5dac7ec21748e8d44a2388eaf60ab9dc14864a4e1fa2df098d85638236f0a7"
     }
   ],
   "intents": {
