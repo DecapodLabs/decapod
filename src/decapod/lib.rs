@@ -4520,7 +4520,8 @@ pub fn run() -> Result<(), error::DecapodError> {
             }
             return Ok(());
         }
-        Command::System(SystemCli {
+        Command::Version
+        | Command::System(SystemCli {
             command: SystemCommand::Version,
         }) => return show_version_info(),
         Command::System(SystemCli {
@@ -5706,6 +5707,9 @@ pub fn run() -> Result<(), error::DecapodError> {
                 Command::Trace(trace_cli) => {
                     run_trace_command(trace_cli, &project_store, &workspace_root)?;
                 }
+                Command::Version => {
+                    show_version_info()?;
+                }
                 Command::System(system_cli) => {
                     run_system_command(system_cli, &project_store, &workspace_root)?;
                 }
@@ -5828,6 +5832,7 @@ fn should_auto_clock_in(command: &Command) -> bool {
         | Command::Setup(_)
         | Command::Session(_)
         | Command::Release(_)
+        | Command::Version
         | Command::System(_)
         | Command::Validate(_) => false,
         _ => true,
@@ -5891,6 +5896,7 @@ fn is_cloud_file_only_command(
         | Command::Capabilities(_)
         | Command::Constitution(_)
         | Command::Docs(_)
+        | Command::Version
         | Command::Eval(_)
         | Command::Analyze(_)
         | Command::Discover(_)
@@ -6168,6 +6174,7 @@ fn command_requires_worktree(command: &Command) -> bool {
         | Command::Docs(_)
         | Command::Release(_)
         | Command::Todo(_)
+        | Command::Version
         | Command::System(_)
         | Command::Integration(_)
         | Command::Houseboat(_)
@@ -6226,6 +6233,7 @@ fn command_requires_todo_scoped_worktree(command: &Command) -> bool {
             | Command::Release(_)
             | Command::Trace(_)
             | Command::Capabilities(_)
+            | Command::Version
             | Command::System(_)
             | Command::Observe(_)
             | Command::Inquisition(_)
@@ -6267,6 +6275,7 @@ fn command_requires_canonical_worktree_path(command: &Command) -> bool {
             | Command::Release(_)
             | Command::Trace(_)
             | Command::Capabilities(_)
+            | Command::Version
             | Command::System(_)
             | Command::Observe(_)
             | Command::Inquisition(_)
@@ -6724,6 +6733,7 @@ fn requires_session_token(command: &Command) -> bool {
         | Command::Capabilities(_)
         | Command::Release(_)
         | Command::Trace(_)
+        | Command::Version
         | Command::System(_)
         | Command::Integration(_)
         | Command::Houseboat(_)

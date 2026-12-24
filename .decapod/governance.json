@@ -1282,6 +1282,11 @@
       "id": "cp-01-cli-version",
       "summary": "Enable top-level --version/-V flags and add version subcommand in CLI schema (#2702)",
       "input_digest": "sha256:df0694dd3bbcc08a953059dcc5974c9a39f7bb97470be9e1c066b91425797b1b"
+    },
+    {
+      "id": "cp-02-lib-version-dispatch",
+      "summary": "Dispatch top-level Command::Version through zero-mutation show_version_info() before session/store initialization (#2702)",
+      "input_digest": "sha256:d107a68a53668cdaa505a7b00c63a9b38a5a6215c2b3ec6a0137670dae2cb32c"
     }
   ],
   "intents": {
