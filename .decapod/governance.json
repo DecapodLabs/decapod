@@ -1308,6 +1308,14 @@
       "proof_refs": [
         "tests/gatling.rs"
       ]
+    },
+    {
+      "id": "cp-06-integration-cli-version-2702",
+      "summary": "Add end-to-end integration tests for --version, -V, and version exit 0 and zero side effects outside and inside repos (#2702)",
+      "input_digest": "sha256:7cdbe545019ed3ae35d0d16a03a85e2405f0b354398cff736dcea390ae2151de",
+      "proof_refs": [
+        "tests/cli_version_2702.rs"
+      ]
     }
   ],
   "intents": {
