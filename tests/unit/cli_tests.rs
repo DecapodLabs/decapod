@@ -700,8 +700,9 @@ fn cli_supports_top_level_version_flags_and_subcommand_without_conflicts() {
 
     let expected_version = format!("decapod {}\n", env!("CARGO_PKG_VERSION"));
     for flag in ["--version", "-V"] {
-        let err = Cli::try_parse_from(["decapod", flag])
-            .expect_err(&format!("`decapod {flag}` should display version and exit 0"));
+        let err = Cli::try_parse_from(["decapod", flag]).expect_err(&format!(
+            "`decapod {flag}` should display version and exit 0"
+        ));
         assert_eq!(
             err.kind(),
             ErrorKind::DisplayVersion,

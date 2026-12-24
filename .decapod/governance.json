@@ -1316,6 +1316,14 @@
       "proof_refs": [
         "tests/cli_version_2702.rs"
       ]
+    },
+    {
+      "id": "cp-07-fmt-cli-tests",
+      "summary": "Apply rustfmt line wrap in tests/unit/cli_tests.rs (#2702)",
+      "input_digest": "sha256:6b048ae33ae2e982ad1a8afbc03544509360ad1c8070a859d8f511eee181abd6",
+      "proof_refs": [
+        "tests/unit/cli_tests.rs"
+      ]
     }
   ],
   "intents": {
