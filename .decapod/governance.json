@@ -1321,6 +1321,11 @@
       "id": "ckpt-merge-origin-master-216ec140b",
       "summary": "Merge origin/master (216ec140b / PR #2714) preserving both living-spec additions",
       "input_digest": "sha256:895500293111a253b38583c5a68a6c2258336ea8523698a5bae288ef88c265f8"
+    },
+    {
+      "id": "ckpt-env-session-non-echo-and-216ec140b-reviews",
+      "summary": "Handle caller-supplied DECAPOD_SESSION_PASSWORD in non-echoing branch on fresh session acquire and bind canonical spec reviews after origin/master 216ec140b merge",
+      "input_digest": "sha256:8da4a4ff1aa2b721f06cbb76879aeb0838fd7c86606e04af3cc784c76bca6d9b"
     }
   ],
   "intents": {
@@ -1364,34 +1369,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented admission_receipt module architecture, crypto_agility hybrid ECDSA+ML-DSA-65 extension, detached 0600 storage outside checkout, and darkmatter validation_runtime integration with offline local/state invariance.",
-          "reviewed_code_fingerprint": "e92c6b150f8eff6706132fc9cd1d0e79608732f9ffe725f59237c18bdf6fa923",
-          "reviewed_diff_fingerprint": "706a6d4e4b4008d6812a49ea9cd11737d07df53d571f0047ffb304184dd00da0",
-          "spec_material_hash": "ea4480e9f75a144233f6042e8d30c17ad49141929b3d68336db853bd380b0dee"
+          "reason": "Documented admission_receipt module architecture, crypto_agility hybrid ECDSA+ML-DSA-65 extension, detached 0600 storage outside checkout, and darkmatter validation_runtime integration with offline local/state invariance; preserved merged #2675 architecture.",
+          "reviewed_code_fingerprint": "e12343031210a47ac94073a630699807859e6edf0e820a237fba9bf6deffcd17",
+          "reviewed_diff_fingerprint": "25c5b753f785adef8ef8c3573fb360f0cd7786be4378e10e1fe35531759f65e0",
+          "spec_material_hash": "324c76cd46f8947625e0719064c21fdbd951c66106d69d774aceda39071a861d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented detached cryptographic admission receipt schema, offline verify-admission CLI, runtime EffectiveAssuranceConfig, optional ProjectSpecsManifest assurance identity fields, cloud_proof admission RPC ops, and forge-agnostic RepositoryIdentity digest.",
-          "reviewed_code_fingerprint": "e92c6b150f8eff6706132fc9cd1d0e79608732f9ffe725f59237c18bdf6fa923",
-          "reviewed_diff_fingerprint": "706a6d4e4b4008d6812a49ea9cd11737d07df53d571f0047ffb304184dd00da0",
-          "spec_material_hash": "456efe93366438df9586890c78ec536d42f60aaf389c945f1b2cdb5c894a4dfa"
+          "reason": "Documented detached cryptographic admission receipt schema, offline verify-admission CLI, runtime EffectiveAssuranceConfig, optional ProjectSpecsManifest assurance identity fields, cloud_proof admission RPC ops, and forge-agnostic RepositoryIdentity digest; preserved merged #2675 release-convergence interfaces.",
+          "reviewed_code_fingerprint": "e12343031210a47ac94073a630699807859e6edf0e820a237fba9bf6deffcd17",
+          "reviewed_diff_fingerprint": "25c5b753f785adef8ef8c3573fb360f0cd7786be4378e10e1fe35531759f65e0",
+          "spec_material_hash": "45512768eb4f6f93b224d1cbf3f48702420582ea28c054f41a373b53275ebf60"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Offline verify-admission CLI and darkmatter admission receipt checks require no new customer operational setup commands or runtime daemons; existing local/state operational workflows are unchanged.",
-          "reviewed_code_fingerprint": "e92c6b150f8eff6706132fc9cd1d0e79608732f9ffe725f59237c18bdf6fa923",
-          "reviewed_diff_fingerprint": "706a6d4e4b4008d6812a49ea9cd11737d07df53d571f0047ffb304184dd00da0",
-          "spec_material_hash": "5b329ac871a4f110a0259ab34cb8db0787c2df8ad25cb61878d46d9f474e20a8"
+          "reason": "Offline verify-admission CLI and darkmatter admission receipt checks require no new customer operational setup commands or runtime daemons; existing local/state operational workflows and merged #2675 release operations are unchanged.",
+          "reviewed_code_fingerprint": "e12343031210a47ac94073a630699807859e6edf0e820a237fba9bf6deffcd17",
+          "reviewed_diff_fingerprint": "25c5b753f785adef8ef8c3573fb360f0cd7786be4378e10e1fe35531759f65e0",
+          "spec_material_hash": "e310194c706531d18299ff8dc09f43552d1d9bf2fd5e535ac6eb2de03e57f1e7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed offline admission receipt verification invariants, key-fingerprint pinning, epoch monotonicity, detached 0600 storage, revoked/suspended darkmatter blockers, and fresh session acquire binding of explicit DECAPOD_SESSION_PASSWORD without relaxing AGENT_IDENTITY_FORGED.",
-          "reviewed_code_fingerprint": "e92c6b150f8eff6706132fc9cd1d0e79608732f9ffe725f59237c18bdf6fa923",
-          "reviewed_diff_fingerprint": "706a6d4e4b4008d6812a49ea9cd11737d07df53d571f0047ffb304184dd00da0",
-          "spec_material_hash": "07ce7c83270879e9149c1c01802269105ec9736d7ad987c06d4c489f79bf0772"
+          "reason": "Documented fail-closed offline admission receipt verification invariants, key-fingerprint pinning, epoch monotonicity, detached 0600 storage, revoked/suspended darkmatter blockers, and non-echoing caller-supplied DECAPOD_SESSION_PASSWORD handling on fresh session acquire preserving runtime_credentials generator proof and AGENT_IDENTITY_FORGED.",
+          "reviewed_code_fingerprint": "e12343031210a47ac94073a630699807859e6edf0e820a237fba9bf6deffcd17",
+          "reviewed_diff_fingerprint": "25c5b753f785adef8ef8c3573fb360f0cd7786be4378e10e1fe35531759f65e0",
+          "spec_material_hash": "8b4772721ce79edabc241d859ff3c969dbac5340d0e678bf7f7a8926ca7097c2"
         }
       ],
       "state": "APPROVED",
@@ -1402,13 +1407,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798119354Z"
+      "updated_at": "1798123064Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:81bed52326372479f5682e9c114236ab22600e59daef476c18d56e13b85c3871",
+      "artifact_hash": "sha256:a681990b72426475eded09e901528424a61a16a4ef11b6f639eda03f2f42a3b0",
       "checks": [
         {
           "name": "admission_receipt_verification_tests",
@@ -1455,11 +1460,19 @@
           "status": "passed"
         },
         {
+          "name": "runtime_credentials_generator_proof",
+          "status": "passed"
+        },
+        {
           "name": "rustfmt_check",
           "status": "passed"
         },
         {
           "name": "session_acquire_env_binding",
+          "status": "passed"
+        },
+        {
+          "name": "session_acquire_env_non_echo",
           "status": "passed"
         },
         {
@@ -1509,10 +1522,17 @@
             "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01MAKJGXBRNZ06M1CSGC7MF70Q",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAKJGXBRNZ06M1CSGC7MF70Q": {
@@ -1626,6 +1646,24 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "src/decapod/lib.rs",
+                  "Merged origin/master 216ec140b (PR #2714) cleanly with exact-material checkpoint. Moved caller-supplied DECAPOD_SESSION_PASSWORD handling on fresh session acquire into a non-echoing early-return branch so core::gatekeeper::runtime_credentials::tests::actual_session_acquisition_keeps_generator_to_match_proof (4/4), explicit_wrong_session_password_fails_closed_without_auto_acquire, admission_receipt_verification (11/11), and unmodified docs_autosync_governed.sh all pass."
+                ],
+                "proof_refs": [
+                  "runtime_credentials_generator_proof",
+                  "session_acquire_env_non_echo",
+                  "unmodified_docs_autosync_governed"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1643,6 +1681,7 @@
       "destination": "pull request",
       "evidence": [
         "Fixed missing assurance: None field in RemoteEffectivePolicySnapshot literal in tests/enterprise_auth_effective_config_2483.rs; cargo clippy --all-targets --all-features exited 0 and enterprise_auth_effective_config_2483 passed 10/10.",
+        "Merged origin/master 216ec140b (PR #2714) cleanly with exact-material checkpoint. Moved caller-supplied DECAPOD_SESSION_PASSWORD handling on fresh session acquire into a non-echoing early-return branch so core::gatekeeper::runtime_credentials::tests::actual_session_acquisition_keeps_generator_to_match_proof (4/4), explicit_wrong_session_password_fails_closed_without_auto_acquire, admission_receipt_verification (11/11), and unmodified docs_autosync_governed.sh all pass.",
         "Restored assets/tools/docs_autosync_governed.sh to origin/master to preserve reviewed_sources_digest; updated fresh SessionCommand::Acquire in src/decapod/lib.rs to bind an explicit validated DECAPOD_SESSION_PASSWORD when no active session exists yet while keeping AGENT_IDENTITY_FORGED fail-closed. Verified unmodified docs_autosync_governed.sh and explicit_wrong_session_password_fails_closed_without_auto_acquire pass.",
         "Updated assets/tools/docs_autosync_governed.sh to pass --password-stdin on session acquire so scheduled docs autosync matches active session hash under fail-closed AGENT_IDENTITY_FORGED enforcement; all end-to-end governed docs_autosync scenarios passed. Added detached admission verification security invariants to SECURITY.md and recorded current-content-bound spec reviews.",
         "core::project_specs::tests: 26/26 passed",

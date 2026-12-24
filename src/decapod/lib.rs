@@ -8416,6 +8416,98 @@ fn run_session_command(session_cli: SessionCli) -> Result<(), error::DecapodErro
                 return Ok(());
             }
 
+            if let Some(raw_env_password) = std::env::var("DECAPOD_SESSION_PASSWORD")
+                .ok()
+                .filter(|raw| !raw.trim().is_empty())
+            {
+                let env_password = validate_supplied_session_password(&raw_env_password)?;
+                let existing_active =
+                    read_agent_session(&project_root, &agent_id)?.filter(|existing| {
+                        session_token_matches_backend(&existing.token, session_backend)
+                            && existing.expires_at_epoch_secs > now_epoch_secs()
+                    });
+                let acquire_outcome = if let Some(existing) = existing_active {
+                    Err(existing)
+                } else {
+                    let issued = now_epoch_secs();
+                    let expires = issued.saturating_add(session_ttl_secs());
+                    let token = new_session_token(session_backend);
+                    let rec = AgentSessionRecord {
+                        agent_id: agent_id.clone(),
+                        token: token.clone(),
+                        password_hash: hash_password(&env_password, &token),
+                        issued_at_epoch_secs: issued,
+                        expires_at_epoch_secs: expires,
+                    };
+                    write_agent_session(&project_root, &rec)?;
+                    clear_agent_awareness(&project_root, &agent_id)?;
+                    Ok(rec)
+                };
+
+                if cloud_backend {
+                    match ensure_project_cloud_session(&project_root) {
+                        Ok(_) => {}
+                        Err(error @ error::DecapodError::CloudAuth(_)) => {
+                            if let error::DecapodError::CloudAuth(diagnostic) = &error {
+                                print_cloud_auth_json_if_needed(diagnostic, None);
+                            }
+                            return Err(error);
+                        }
+                        Err(error) => return Err(error),
+                    }
+                }
+
+                match acquire_outcome {
+                    Ok(rec) => {
+                        if format == "json" {
+                            println!(
+                                "{}",
+                                serde_json::to_string_pretty(&serde_json::json!({
+                                    "status": "acquired",
+                                    "agent_id": rec.agent_id,
+                                    "token": rec.token,
+                                    "issued_at": rec.issued_at_epoch_secs,
+                                    "expires_at": rec.expires_at_epoch_secs,
+                                    "password_delivery": "env",
+                                }))
+                                .map_err(|e| error::DecapodError::SessionError(e.to_string()))?
+                            );
+                        } else {
+                            ::std::println!("Session acquired successfully.");
+                            ::std::println!("Agent: {}", rec.agent_id);
+                            ::std::println!("Token: {}", rec.token);
+                            ::std::println!("ExpiresAtEpoch: {}", rec.expires_at_epoch_secs);
+                            ::std::println!(
+                                "Export DECAPOD_AGENT_ID='{}' before running other commands; use the caller-supplied DECAPOD_SESSION_PASSWORD.",
+                                rec.agent_id
+                            );
+                            ::std::println!("\nYou may now use other decapod commands.");
+                        }
+                    }
+                    Err(existing) => {
+                        if format == "json" {
+                            println!(
+                                "{}",
+                                serde_json::to_string_pretty(&serde_json::json!({
+                                    "status": "already_active",
+                                    "agent_id": existing.agent_id,
+                                    "token": existing.token,
+                                    "issued_at": existing.issued_at_epoch_secs,
+                                    "expires_at": existing.expires_at_epoch_secs,
+                                    "password_delivery": "env",
+                                }))
+                                .map_err(|e| error::DecapodError::SessionError(e.to_string()))?
+                            );
+                        } else {
+                            ::std::println!(
+                                "Session already active for agent '{agent_id}'. Use 'decapod session status' for details."
+                            );
+                        }
+                    }
+                }
+                return Ok(());
+            }
+
             let existing_active =
                 read_agent_session(&project_root, &agent_id)?.filter(|existing| {
                     session_token_matches_backend(&existing.token, session_backend)
@@ -8427,13 +8519,7 @@ fn run_session_command(session_cli: SessionCli) -> Result<(), error::DecapodErro
                 let issued = now_epoch_secs();
                 let expires = issued.saturating_add(session_ttl_secs());
                 let token = new_session_token(session_backend);
-                let temp_p = match std::env::var("DECAPOD_SESSION_PASSWORD")
-                    .ok()
-                    .filter(|raw| !raw.trim().is_empty())
-                {
-                    Some(raw) => validate_supplied_session_password(&raw)?,
-                    None => crate::generate_ephemeral_password()?,
-                };
+                let temp_p = crate::generate_ephemeral_password()?;
                 let rec = AgentSessionRecord {
                     agent_id: agent_id.clone(),
                     token: token.clone(),
