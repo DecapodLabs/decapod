@@ -478,11 +478,7 @@ fn bootstrap_cloud_session_interactive(
         } else {
             rows.push((
                 "Signup URL",
-                format!(
-                    "{}?repo={}",
-                    core::cloud_client::CLOUD_SIGNUP_URL,
-                    identity.canonical_name.replace('/', "%2F")
-                ),
+                core::cloud_client::signup_enrollment_url(Some(&identity.canonical_name)),
             ));
         }
         onboarding::card("Darkmatter setup", &rows);
@@ -597,11 +593,7 @@ fn bootstrap_cloud_session_interactive(
                     .as_deref()
                     .map(str::to_string)
                     .unwrap_or_else(|| {
-                        format!(
-                            "{}?repo={}",
-                            core::cloud_client::CLOUD_SIGNUP_URL,
-                            identity.canonical_name.replace('/', "%2F")
-                        )
+                        core::cloud_client::signup_enrollment_url(Some(&identity.canonical_name))
                     });
                 rows.push(("Enroll URL", signup_url));
                 onboarding::card("Darkmatter setup", &rows);

@@ -1231,7 +1231,7 @@ fn managed_project_directory_registers_the_current_account_and_reports_stepup() 
     assert!(!stepup.status.success());
     let text = output(&stepup);
     assert!(text.contains("provider_link_stepup_required"));
-    assert!(text.contains("Darkmatter Admin"));
+    assert!(text.contains("Darkmatter Settings"));
     assert_eq!(f.count(ACCOUNT_REGISTER), 1);
     f.assert_no_fallback();
 }
@@ -1568,7 +1568,9 @@ fn p0_pay_and_use_payment_required_surfacing_preserves_session_and_resumes() {
     let blocked = f.run(&["todo", "list", "--format", "json"]);
     failed(&blocked, "payment_required");
     assert!(
-        output(&blocked).contains("https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2Fdecapod"),
+        output(&blocked).contains(
+            "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli&repo=DecapodLabs%2Fdecapod"
+        ),
         "{}",
         output(&blocked)
     );
@@ -1587,7 +1589,7 @@ fn p0_pay_and_use_payment_required_surfacing_preserves_session_and_resumes() {
     assert_eq!(add_diag["retryable"], false);
     assert_eq!(
         add_diag["enrollment_url"],
-        "https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2Fdecapod"
+        "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli&repo=DecapodLabs%2Fdecapod"
     );
     assert!(
         add_diag["next_action"]
@@ -1882,8 +1884,9 @@ fn ambiguous_directory_and_unenrolled_repo_fail_closed_with_exact_guidance() {
     let signup = new_cust.run(&["todo", "list", "--format", "json"]);
     failed(&signup, "payment_required");
     assert!(
-        output(&signup)
-            .contains("https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2FFreshSignup"),
+        output(&signup).contains(
+            "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli&repo=DecapodLabs%2FFreshSignup"
+        ),
         "{}",
         output(&signup)
     );
@@ -1891,7 +1894,7 @@ fn ambiguous_directory_and_unenrolled_repo_fail_closed_with_exact_guidance() {
     new_cust.assert_no_fallback();
 
     // 3. Existing org admin initializing an un-enrolled repo gets repository_not_approved +
-    // Darkmatter Admin / enroll / pricing guidance without needing manual `cloud project use`.
+    // Darkmatter Settings / enroll / pricing guidance without needing manual `cloud project use`.
     let existing_admin = Fixture::new("DecapodLabs/NewOrgRepo");
     existing_admin.proof();
     existing_admin.seed(false);
@@ -1905,11 +1908,13 @@ fn ambiguous_directory_and_unenrolled_repo_fail_closed_with_exact_guidance() {
     failed(&admin_enroll, "action_required");
     let admin_text = output(&admin_enroll);
     assert!(
-        admin_text.contains("Darkmatter Admin -> Repositories"),
+        admin_text.contains("Darkmatter Settings -> Repositories"),
         "{admin_text}"
     );
     assert!(
-        admin_text.contains("https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2FNewOrgRepo"),
+        admin_text.contains(
+            "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli&repo=DecapodLabs%2FNewOrgRepo"
+        ),
         "{admin_text}"
     );
     assert_eq!(existing_admin.count(QUERY), 0);
