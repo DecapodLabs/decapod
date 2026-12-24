@@ -1581,6 +1581,18 @@
         "tests/gatling.rs",
         "tests/unit/cli_tests.rs"
       ]
+    },
+    {
+      "id": "cp-review-specs-e82b70d02",
+      "summary": "Bind canonical spec reviews to committed merge edd035935 against origin/master e82b70d02 (#2702)",
+      "input_digest": "sha256:f4a720c20bededb0d6fe3be0f2c80d1a00853457ed735c17067f8a6b8dc23ea4",
+      "proof_refs": [
+        "tests/cli_version_2702.rs",
+        "tests/doc_alignment.rs",
+        "tests/docs_sync_checkpoint_boundary.rs",
+        "tests/gatling.rs",
+        "tests/unit/cli_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1633,7 +1645,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Re-bound post-merge with origin/master e82b70d02 (#2718): no architectural boundary changed by #2702.",
           "reviewed_code_fingerprint": "175e5de1cb772e24d0eac334a2f9e8ee59a129555decc987c30c7cfa904821a5",
-          "reviewed_diff_fingerprint": "495839e13834fc32121e255718e43cd9c4537d020be6c3e993e622f7dc520b95",
+          "reviewed_diff_fingerprint": "6b9b07fe818e13b69bd322bfa7a7a8800802a492bc6fccbb1818923711721ae9",
           "spec_material_hash": "1de363d36f1d395f2a0d5c8168dcffd3f7bd068a9b4041f0c3f1301a49d762d0"
         },
         {
@@ -1641,7 +1653,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Re-bound post-merge with origin/master e82b70d02 (#2718): updated Version reporting and migration inspection for top-level --version, -V, and version (#2702).",
           "reviewed_code_fingerprint": "175e5de1cb772e24d0eac334a2f9e8ee59a129555decc987c30c7cfa904821a5",
-          "reviewed_diff_fingerprint": "495839e13834fc32121e255718e43cd9c4537d020be6c3e993e622f7dc520b95",
+          "reviewed_diff_fingerprint": "6b9b07fe818e13b69bd322bfa7a7a8800802a492bc6fccbb1818923711721ae9",
           "spec_material_hash": "f51f27baa7fe65624d9a01ee4cfc55b3fd0ed1698cc2cb159a970bdd103146c6"
         },
         {
@@ -1649,7 +1661,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Re-bound post-merge with origin/master e82b70d02 (#2718): documented #2702 version probes, docs_autosync --password-stdin, v0.201.2 container pin, and reconciled reviewed_sources_digest.",
           "reviewed_code_fingerprint": "175e5de1cb772e24d0eac334a2f9e8ee59a129555decc987c30c7cfa904821a5",
-          "reviewed_diff_fingerprint": "495839e13834fc32121e255718e43cd9c4537d020be6c3e993e622f7dc520b95",
+          "reviewed_diff_fingerprint": "6b9b07fe818e13b69bd322bfa7a7a8800802a492bc6fccbb1818923711721ae9",
           "spec_material_hash": "8e35ebb8f88b62024f804f383f7c0ab40079a85b9f1b249d07492e959f8d61c4"
         },
         {
@@ -1657,7 +1669,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Re-bound post-merge with origin/master e82b70d02 (#2718): security posture preserved; --version/-V/version are strictly read-only, docs_autosync uses --password-stdin, and decapod.pr-readiness.v1 is unchanged.",
           "reviewed_code_fingerprint": "175e5de1cb772e24d0eac334a2f9e8ee59a129555decc987c30c7cfa904821a5",
-          "reviewed_diff_fingerprint": "495839e13834fc32121e255718e43cd9c4537d020be6c3e993e622f7dc520b95",
+          "reviewed_diff_fingerprint": "6b9b07fe818e13b69bd322bfa7a7a8800802a492bc6fccbb1818923711721ae9",
           "spec_material_hash": "58f1d2745d7ee5ab93173c7b71345736eb57abac9f51e0398e96153050d5da2f"
         }
       ],
@@ -1669,7 +1681,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798136909Z"
+      "updated_at": "1798136943Z"
     },
     "trajectory": {
       "active_boundaries": [
