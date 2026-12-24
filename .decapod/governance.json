@@ -1320,6 +1320,11 @@
       "id": "cp-07-bind-spec-reviews-3c1ec2637",
       "summary": "Bind canonical spec reviews to committed origin/master merge (3c1ec2637)",
       "input_digest": "sha256:9d3f1f83dcf445e2516bd420921cde4ccdeed32edc91d40288b9bd5e20909de0"
+    },
+    {
+      "id": "cp-08-refresh-v02010-manifest",
+      "summary": "Regenerate .decapod/managed/.manifest.json with official decapod v0.201.0 and re-bind canonical spec reviews against origin/master (3c1ec2637)",
+      "input_digest": "sha256:b13515f8b316ed2a0accea56d9fa27a8900c008226179afbbd333e3998d5497b"
     }
   ],
   "intents": {
@@ -1364,7 +1369,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound post-merge with origin/master (3c1ec2637): documentation-only PR across README.md and docs/book/src/**; no Rust runtime, storage, or architectural boundaries changed.",
+          "reason": "Refreshed with official decapod v0.201.0 against origin/master (3c1ec2637): documentation-only PR across README.md and docs/book/src/**; no Rust runtime, storage, or architectural boundaries changed.",
           "reviewed_code_fingerprint": "71f86f355fc62270446f7e1c3e3ae0ebdfa59196449ac794f368e992548b234a",
           "reviewed_diff_fingerprint": "ff6ede66eff441169fd2a88ee67610f379d524a542d68d1f58894f39808a7e00",
           "spec_material_hash": "7e48e3fee54bc814e0f6936b8b1a581b36fe6ea5574adb2f3bf46c37eec044cf"
@@ -1372,7 +1377,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound post-merge with origin/master (3c1ec2637): Homebrew-first public installation surface across README.md and docs/book/src/** with Cargo and Nix secondary.",
+          "reason": "Refreshed with official decapod v0.201.0 against origin/master (3c1ec2637): Homebrew-first public installation surface across README.md and docs/book/src/** with Cargo and Nix secondary.",
           "reviewed_code_fingerprint": "71f86f355fc62270446f7e1c3e3ae0ebdfa59196449ac794f368e992548b234a",
           "reviewed_diff_fingerprint": "ff6ede66eff441169fd2a88ee67610f379d524a542d68d1f58894f39808a7e00",
           "spec_material_hash": "d1718940bba5e1fef6de743b48a13e5169a4cd73e8f819b9940fcf3f6683bfa9"
@@ -1380,7 +1385,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound post-merge with origin/master (3c1ec2637): Human setup and agent responsibility updated to brew install decapodlabs/tap/decapod && decapod init with Cargo and Nix secondary.",
+          "reason": "Refreshed with official decapod v0.201.0 against origin/master (3c1ec2637): Human setup and agent responsibility updated to brew install decapodlabs/tap/decapod && decapod init with Cargo and Nix secondary.",
           "reviewed_code_fingerprint": "71f86f355fc62270446f7e1c3e3ae0ebdfa59196449ac794f368e992548b234a",
           "reviewed_diff_fingerprint": "ff6ede66eff441169fd2a88ee67610f379d524a542d68d1f58894f39808a7e00",
           "spec_material_hash": "c2a23a47fa7672eae2826b0a0e7596202b237cf536c96b3a843b3237a24d7416"
@@ -1388,7 +1393,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bound post-merge with origin/master (3c1ec2637): documentation-only PR; no security, auth, custody, or egress boundaries changed.",
+          "reason": "Refreshed with official decapod v0.201.0 against origin/master (3c1ec2637): documentation-only PR; no security, auth, custody, or egress boundaries changed.",
           "reviewed_code_fingerprint": "71f86f355fc62270446f7e1c3e3ae0ebdfa59196449ac794f368e992548b234a",
           "reviewed_diff_fingerprint": "ff6ede66eff441169fd2a88ee67610f379d524a542d68d1f58894f39808a7e00",
           "spec_material_hash": "870174c9ab68bdbcc26477fa416ef30da581e411836e862dc9eecd29612c78de"
@@ -1402,7 +1407,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798083248Z"
+      "updated_at": "1798084697Z"
     },
     "trajectory": {
       "active_boundaries": [
