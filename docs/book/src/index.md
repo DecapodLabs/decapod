@@ -1,8 +1,8 @@
 <div class="decapod-docs-hero">
   <div class="decapod-docs-hero-copy">
     <div class="decapod-docs-kicker">DECAPOD DOCUMENTATION</div>
-    <h1>METACOGNITION FOR <em class="decapod-docs-metacognition">CODING AGENTS.</em></h1>
-    <p>Talk to your agents. Observe their work in Darkmatter. Your agents call Decapod, a <strong>local-first metacognitive governance kernel</strong>, to check the project’s rules and verify each candidate commit.</p>
+    <h1>PROOF-GATED WORK FOR <em class="decapod-docs-metacognition">CODING AGENTS.</em></h1>
+    <p>Tell your coding agent what to build. Decapod keeps project rules, task ownership, isolated Git worktrees, and exact-commit verification inside your repository, powered by a <strong>local-first metacognitive governance kernel</strong> that you can inspect locally or across teams in Darkmatter.</p>
     <div class="decapod-docs-actions">
       <a class="decapod-docs-btn primary" href="quickstart.html">Start in your repo <span aria-hidden="true">→</span></a>
       <a class="decapod-docs-btn secondary" href="introduction.html">Architecture overview <span aria-hidden="true">→</span></a>
@@ -32,7 +32,7 @@
 </div>
 
 <section class="decapod-metacog-callout" aria-labelledby="decapod-why-metacognition">
-  <div class="decapod-metacog-kicker">OPERATIONALIZED METACOGNITION</div>
+  <div class="decapod-metacog-kicker">METACOGNITION FOR CODING AGENTS</div>
   <h2 id="decapod-why-metacognition">Why Metacognition?</h2>
   <p>Code generation is fast, while keeping autonomous work aligned across sessions and agent tools is hard. Decapod puts agentic metacognition into explicit, repo-native calls: <code>decapod infer orientation</code>, <code>decapod govern plan reflect</code>, the embedded Constitution, agent-authored living specifications, trajectory custody, and exact-commit <code>decapod validate</code> gates. Codex, Claude Code, Cursor, Antigravity, and custom agent clients check assumptions before changing files and verify evidence before shipping.</p>
   <div class="decapod-metacog-links">
@@ -81,10 +81,10 @@
 
 ## Quick install
 
-Install once with `cargo-binstall` (or build from source via `cargo install decapod --locked`) and initialize your repository:
+Install once with Homebrew (or via Cargo with `cargo binstall decapod` / `cargo install decapod --locked`) and initialize your repository:
 
 ```sh
-cargo binstall decapod && decapod init
+brew install decapodlabs/tap/decapod && decapod init
 ```
 
 Then open Codex, Claude Code, Cursor, or Antigravity and describe your task. Generated entrypoints (`AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `GEMINI.md`) direct your agent to invoke Decapod at decision, workspace, and validation boundaries. See [Quickstart](quickstart.md) for prerequisites, agent boundary details, and your first governed result walkthrough.

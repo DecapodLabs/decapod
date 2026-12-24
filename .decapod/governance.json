@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "daa9f281608b9e6e28a3657b0cb3b9e2aa2d32ba",
+    "accepted_commit": "31895f41cd11ef535c79ed912efe30031001f656",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1266,417 +1266,60 @@
     }
   },
   "change": {
-    "id": "change_01MAD08D91CG6RZ32FM1JJAF95",
-    "base_commit": "daa9f281608b9e6e28a3657b0cb3b9e2aa2d32ba",
+    "id": "change_01MAKCS7Y8781J2BGEMVRTVE48",
+    "base_commit": "31895f41cd11ef535c79ed912efe30031001f656",
     "target_base": "origin/master"
   },
   "claims": {
-    "qualification": {
-      "statement": "The disposable protected ref accepts one exact signed aggregate, rejects changed obligations and can recover individual dispositions after acknowledgement loss.",
-      "falsifier": "More than one winner, an unauthorized transition or missing signed member at recovery",
+    "claim-crypto-vectors-2703": {
+      "statement": "Pure-Rust FIPS 202 SHA3-256, RFC 8032 Ed25519, RFC 7638 JWK thumbprint, RFC 9449 DPoP, constant-time bearer verification, and entrypoint integrity pass official reference vectors and negative controls",
+      "falsifier": "Any official NIST FIPS 202 / RFC 8032 / RFC 7638 / RFC 9449 vector mismatch, missing negative-control rejection, or unhealed tamper acceptance in tests/crypto_reference_vectors_2703.rs",
       "status": "supported",
       "proof_refs": [
-        "docs/studies/batch-admission.md",
-        "tests/batch_admission/test_target.py"
+        "docs/conformance/empirical-assurance-report-2704.md",
+        "tests/crypto_reference_vectors_2703.rs"
+      ]
+    },
+    "claim-editorial-brand-doctrine": {
+      "statement": "Embedded constitution institutionalizes capability-first editorial doctrine and canonical Decapod Labs brand invariant while preserving all admission/schema/node-count invariants; README and mdBook fix dark-theme wordmark (logo-b.png), Homebrew-first install, capability-first lead, and current release badges",
+      "falsifier": "Failure of constitution_admission::validate, constitution.schema.json validation, constitution_doctrine_2400 tests, or remaining logo-c.png/stale v0.162.0/decapodlabs.github.io defects",
+      "status": "supported",
+      "proof_refs": [
+        "assets/constitution.json",
+        "tests/constitution_doctrine_2400.rs",
+        "tests/doc_alignment.rs"
+      ]
+    },
+    "claim-empirical-report-2704": {
+      "statement": "Revision-bound empirical assurance report publishes exact SHA/binary/toolchain provenance, explicit mutation denominator, 5 recurring workflow-class comparative results, independent holdout replay receipt, and factual public summary",
+      "falsifier": "Missing provenance digests, unverified narrative claims, missing workflow-class measurements, or mismatch between JSON receipts and Markdown report",
+      "status": "supported",
+      "proof_refs": [
+        "docs/conformance/empirical-assurance-2704-replay.json",
+        "docs/conformance/empirical-assurance-2704.v1.json",
+        "docs/conformance/empirical-assurance-report-2704.md"
+      ]
+    },
+    "claim-mutation-replay-2703": {
+      "statement": "Frozen-fixture risk-ranked mutation campaign (>=10 real kernel contracts split train_calibration vs frozen_holdout) classifies strictly with 7-state taxonomy, catches synthetic bad implementations and weak verifiers, passes clean controls, and independently replays frozen holdout with matching verdicts",
+      "falsifier": "Any unhandled survivor on an active kernel contract, false kill on known-good controls, unknown counted as success, or holdout replay verdict mismatch",
+      "status": "supported",
+      "proof_refs": [
+        "docs/conformance/empirical-assurance-2704-replay.json",
+        "docs/conformance/empirical-assurance-2704.v1.json",
+        "tests/verification_qualification_2703/contracts.v1.json"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "qualification2",
-      "summary": "feat(admission): qualify signed PR batches and guard exact aggregate evidence (#2636, #2637, #2638)",
-      "input_digest": "sha256:809d9f0a3493d4364a4729a2b99cdfe98b3696113987701c3712b2f8a263d7e3",
-      "proof_refs": [
-        "docs/studies/batch-admission.md"
-      ]
-    },
-    {
-      "id": "combine2644",
-      "summary": "Merge accepted #2644 and reconcile batch evidence against current master",
-      "input_digest": "sha256:f251bcfdf660a0252e786e6080fac55cf0c99d04a6d61fed314a4e28949654ec",
-      "proof_refs": [
-        "docs/studies/batch-admission.md"
-      ]
-    },
-    {
-      "id": "review2644",
-      "summary": "chore(governance): bind aggregate reviews to the current master diff",
-      "input_digest": "sha256:dc2bc3874318423cf3fd7e1c9c3cd4e367dfc946023066233a737f286fd9549d",
-      "proof_refs": [
-        "docs/studies/batch-admission.md"
-      ]
-    },
-    {
-      "id": "batch-release-2640",
-      "summary": "Preserve release 2640, refresh projections and record measured publication limits",
-      "input_digest": "sha256:6b9e36eaa3af765ac712fe8ebb8f42d28d60dbb57e18b8e40b5bb3849d43e914",
-      "proof_refs": [
-        "docs/studies/batch-admission.md"
-      ]
-    },
-    {
-      "id": "batch-review-2640",
-      "summary": "Bind aggregate reviews to the post-release branch diff",
-      "input_digest": "sha256:50bb2d2ece452861ee5e6e3b94fee71e34dcabeefbcbedc8c606e4e0aabd5c5a",
-      "proof_refs": [
-        "docs/studies/batch-admission.md"
-      ]
-    },
-    {
-      "id": "batch-pins-1982",
-      "summary": "Refresh the release-owned manifest and Dockerfile through Decapod 0.198.2",
-      "input_digest": "sha256:88f03542bb9edca6210f589ebde87f6f1eabb8506d70d3e950a39ef6f044d5c2",
-      "proof_refs": [
-        "docs/studies/batch-admission.md"
-      ]
-    },
-    {
-      "id": "batch-review-1982",
-      "summary": "Complete aggregate reviews against the release-bound projection diff",
-      "input_digest": "sha256:8e43cf47c1707e2d8ea6b5d4872ec5fda68ff520a30cdcbc3ac78a24d171b902",
-      "proof_refs": [
-        "docs/studies/batch-admission.md"
-      ]
-    },
-    {
-      "id": "batch-full-workflow-retry",
-      "summary": "Collect all active workflows after the missed docs trigger without reusing partial validation",
-      "input_digest": "sha256:0dbbd081c833ce9973678ec7cce075c695e6f2139abf9825d690d92ed944d331",
-      "proof_refs": [
-        "docs/studies/batch-admission.md"
-      ]
-    },
-    {
-      "id": "guarded-master-trial",
-      "summary": "Race two workers on the verified master object and guard every custody generation during publication and closure",
-      "input_digest": "sha256:ccab5a190d66439cc36c46df536e6d284b4fbfb60f01fcf1c57f5d7306c01237",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-merge-2663",
-      "summary": "Incorporate the accepted docs build contract and repeat the protected-base trial",
-      "input_digest": "sha256:9e152e4fe2b06c786109a1e6ff89464d85f41bd13a5970590a6aeb35ec22e59b",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-review-2663",
-      "summary": "Bind all four canonical spec reviews to the committed diff against #2663",
-      "input_digest": "sha256:1f53fd72744251224ec0622f366497b8a8167d718b87f34d45684e86135b7146",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-merge-2664",
-      "summary": "Incorporate the approved 0.198.3 source release and repeat the publication race",
-      "input_digest": "sha256:d7fdb29bc2248e6de27e99731930b34a39cffb84f7480bdf84cc86a4d8e6b2ce",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-review-2664",
-      "summary": "Bind canonical spec reviews to the committed 0.198.3 release diff",
-      "input_digest": "sha256:1bd3a0fb777307fefa1b6b7dac346fefe16e78f540bb7876c90622d3eb9c7142",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-align-1983",
-      "summary": "Align the generated manifest and managed Dockerfile with the verified 0.198.3 release",
-      "input_digest": "sha256:21211f8a1f08639bcd84985419d0a106d9460f533b78a516277b2c4824f3b484",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-reviewed-1983",
-      "summary": "Review the final batch diff with release 0.198.3 projections",
-      "input_digest": "sha256:80137b8b6504ea34a4ff6ede56a585065866cbc0c866d2b7cd6d63e86d176488",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "inventory-docs-sync-1983",
-      "summary": "Reconcile the reviewed inventory with the accepted docs build owner and 0.198.3 metadata",
-      "input_digest": "sha256:388459489649c7a65d8305bc8922ac89a562259913e6d1a2ab2823c756283e9d",
-      "proof_refs": [
-        ".decapod/config.toml"
-      ]
-    },
-    {
-      "id": "inventory-reviewed-1983",
-      "summary": "Review admission against the reconciled proof inventory",
-      "input_digest": "sha256:209fce31a33dbf5b332456823f906261f307161dbbb94a759dd5928c4c610fcb",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-merge-2666",
-      "summary": "Incorporate accepted #2666 and refresh governed projections",
-      "input_digest": "sha256:634b2738199e33eafa4a539ed0a4b8cae1394f5c74675e6a61ed46c2d7940094",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-review-2666",
-      "summary": "Bind canonical reviews to committed diff after #2666",
-      "input_digest": "sha256:3947d17059759aa5f8530ef63220633905583be448853d4b8883939f03eca0ad",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-merge-2659",
-      "summary": "Incorporate accepted #2659 and refresh governed projections",
-      "input_digest": "sha256:4d575401123fab0d8200ec096a84ebef7ff02675b34363427dc4b467ae1cb050",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-review-2659",
-      "summary": "Bind canonical reviews to committed diff after #2659",
-      "input_digest": "sha256:f994a6199c5cd80aaa5f8708694e35c2a63e381c02dbf68cd190ef20f10f4040",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-merge-2667",
-      "summary": "Incorporate accepted #2667 and refresh governed projections",
-      "input_digest": "sha256:d9337708e8a55562880a2ddf269b627e90dab7158640fa2d91504e6b2f1b53cd",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-review-2667",
-      "summary": "Bind canonical reviews to committed diff after #2667",
-      "input_digest": "sha256:705861052b0c2ca4ce642b4ca5a18e4998fbca3fa997b1b88ecb3d41f737c89f",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-merge-2669",
-      "summary": "Incorporate accepted #2669 and refresh governed projections",
-      "input_digest": "sha256:560d5fff406433671ffa846150165b56152e5c3bf26aefbbe780eb13cbfd331f",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-review-2669",
-      "summary": "Bind canonical reviews to committed diff after #2669",
-      "input_digest": "sha256:77cffe6fe40622c65dbdc5ecb6036260fede25a471502fc0716dbd023607ec82",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-merge-2665",
-      "summary": "Incorporate accepted #2665 and refresh governed projections",
-      "input_digest": "sha256:e1f201f7acd9202501f77f9d9a87e7a3e9583ded6c073e9ced711ea14bb5201b",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-review-2665",
-      "summary": "Bind canonical reviews to committed diff after #2665",
-      "input_digest": "sha256:fed37cc487e3e0e612bc87749fc7f354946748ad800362a4be0678ebb040fbd7",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-refresh-2665",
-      "summary": "Synchronize the generated manifest with the accepted #2665 entrypoint templates",
-      "input_digest": "sha256:c8ecd37f34638d246ff0f4db400fff5e6ff1c046edd102535da210fca71448f3",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-reviews-final-2665",
-      "summary": "Bind canonical reviews to the synchronized manifest",
-      "input_digest": "sha256:f94a3c47becfa03869249b9ddfbe7e3e4abc4570b694edd251562a120da51f61",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-merge-2670",
-      "summary": "Incorporate accepted #2670 and refresh release projections",
-      "input_digest": "sha256:52b865c9f873ae5b5a12cf1ecacaea76c03dbb32eb1bedf829460ed382c33653",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-review-2670",
-      "summary": "Bind canonical reviews to committed diff after #2670",
-      "input_digest": "sha256:fbacd343a311407e72a91113e6c9a539b09c76f86908be20ff893cd23055e4b8",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-merge-2683",
-      "summary": "Incorporate accepted #2683 and reconcile governed projections",
-      "input_digest": "sha256:fa95a4811f815daae16fc656bea360da02398f9e276000e38304b0770c5d9424",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-review-2683",
-      "summary": "Bind canonical reviews to committed diff after #2683",
-      "input_digest": "sha256:b40e10cc96cf27cbe91268d49ca33a3865c9b690cf77613705d0295b62a293d7",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-merge-2687",
-      "summary": "Reconcile peer collaboration merge and batch evidence for PR 2684",
-      "input_digest": "sha256:1b02dd4d3d45ff70ce955baabd9238dc8e30b1def802cfda0215fcf5f1aa53ee",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-review-2687",
-      "summary": "Bind canonical reviews to committed diff after #2687",
-      "input_digest": "sha256:eefa7fb602826f09e5170576c627bb5e6079d93c4b2ba44a539e9ea4da247e42",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-merge-2685",
-      "summary": "Reconcile container custody merge and batch evidence for PR 2684",
-      "input_digest": "sha256:2340816bc273fb7802ff600cf3eb2d76018dfc8e4f3a027b696ac7f550a36db8",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-review-2685",
-      "summary": "Bind canonical reviews to committed diff after #2685",
-      "input_digest": "sha256:f4a0e72c1b5f8f92280211354a5da51012dc42c0662c90bd1533ec4bacdca0c0",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-merge-2692",
-      "summary": "Reconcile accepted state runtime changes with batch evidence for PR 2684",
-      "input_digest": "sha256:534a168c23009ac934d98f4aff9dc510af8b101f88b0dd62c30bf84a5edb32cb",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-review-2692",
-      "summary": "Bind canonical reviews to committed diff after #2692",
-      "input_digest": "sha256:9cb08c5a60999ba95fe0c6c1cf55cfb8f88fa83a717f026f6e30e572ccb09f31",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-merge-2695",
-      "summary": "Reconcile accepted delegation ceiling changes with batch evidence for PR 2684",
-      "input_digest": "sha256:ffa3219988f5382fd5b793ae3aa2c45f0a23ab9ffc0de31796282e180837bc2a",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-review-2695",
-      "summary": "Bind canonical reviews to committed diff after #2695",
-      "input_digest": "sha256:d0ba42eef428d85f4f44faec6f191bd7d57435a5ab6a5bcbaaab5a795ac428ee",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-merge-2690",
-      "summary": "Reconcile accepted documentation readiness changes with batch evidence for PR 2684",
-      "input_digest": "sha256:6f34286ab7c28dd8c51387375fc8abf70401dda44390cafd6ab5e544a68d50b6",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-review-2690",
-      "summary": "Bind canonical reviews to committed diff after #2690",
-      "input_digest": "sha256:ceecae568164fe88f18cdeae31cab03b175944139148d804ba4f1ac61e8c4eed",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-merge-2699",
-      "summary": "Reconcile accepted container workspace changes with batch evidence for PR 2684",
-      "input_digest": "sha256:35f26364120152dabd5c30a24d4294b93733704e1be17037d969ee9aa84d35d9",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-review-2699",
-      "summary": "Bind canonical reviews to committed diff after #2699",
-      "input_digest": "sha256:a29d25fc780f7a783dc3fdd9af6cac1f6c676af8bc8c5cf4eab57bafeacae39a",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-merge-2698",
-      "summary": "Reconcile accepted state backend changes with batch evidence for PR 2684",
-      "input_digest": "sha256:840e6d18a6a961f816cb18a5399e9278184bc39186e9f3b1836c42a9daf48803",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-review-2698",
-      "summary": "Bind canonical reviews to committed diff after #2698",
-      "input_digest": "sha256:c1b84ffef02aebffbf856fcae221f55c21871d55ecf8c63751570c73523afde3",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-merge-2689",
-      "summary": "Reconcile accepted release 0.201.0 changes with batch evidence for PR 2684",
-      "input_digest": "sha256:c7d199d6ecacf3f80c9181d652913e7b9ea2b2c8399c06aea9c7bb398b001dc4",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
-    },
-    {
-      "id": "batch-review-2689",
-      "summary": "Bind canonical reviews to committed diff after #2689",
-      "input_digest": "sha256:e4b90372f35664673bddfbc651932967867ea515b197be7ff5a2dc9111d9220e",
-      "proof_refs": [
-        "tests/batch_admission/current_master.py"
-      ]
+      "id": "chk-2703-2704-brand-doctrine",
+      "summary": "Add crypto reference-vector conformance, frozen-fixture mutation campaign + holdout replay + 5-workflow-class harnesses, empirical assurance report (#2703, #2704), and editorial/brand doctrine + README/mdBook/showcase uplift",
+      "input_digest": "sha256:82a382375260ff9a7b2fb4f649f796dbb7211dee5b54eeb0100d2198acdf88b3"
     }
   ],
   "intents": {
-    "intent:change_01MAD08D91CG6RZ32FM1JJAF95": {
+    "intent:change_01MAKCS7Y8781J2BGEMVRTVE48": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1686,14 +1329,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
+      "id": "intent:change_01MAKCS7Y8781J2BGEMVRTVE48",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Production qualification and guarded integration #2636 #2637 #2638 after release 0.198.1, preserving terminal workstream",
-      "refined_intent": "Production qualification and guarded integration #2636 #2637 #2638 after release 0.198.1, preserving terminal workstream",
+      "raw_intent": "Verification mutation campaign (#2703), empirical assurance report (#2704), crypto vector conformance, and editorial/brand doctrine",
+      "refined_intent": "Verification mutation campaign (#2703), empirical assurance report (#2704), crypto vector conformance, and editorial/brand doctrine",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1706,1058 +1349,217 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Preserve independently signed commits, individual approvals, task custody, release and branch rules. Validate hosted execution, publish for review and activate only if provider atomically enforces exact candidate and all constituent obligations. Retain serial delivery when unproven.",
+      "intent": "Deliver independently replayable verification mutation campaign & NIST/RFC cryptographic reference-vector conformance (#2703), reproducible revision-bound empirical assurance report across mutation and 5 workflow classes (#2704), and capability-first editorial doctrine + canonical Decapod Labs brand invariant across embedded constitution, README, and mdBook docs.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate",
-        "python3 -B tests/batch_admission/replay.py",
-        "python3 -B -m unittest discover -s tests/batch_admission -v"
+        "cargo test --locked --test crypto_reference_vectors_2703 --test constitution_doctrine_2400 --test entrypoint_validation_contracts --test security_guarantee_assurance_1964",
+        "python3 tests/verification_qualification_2703/run_campaign.py && python3 tests/verification_qualification_2703/replay_holdout.py && python3 tests/verification_qualification_2703/run_workflow_classes.py",
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The signed Git assembler and guarded disposable target are isolated from the existing production publisher.",
-          "reviewed_code_fingerprint": "0d5b8a653da929db22c8a8517ca1362aeea6bca3cdad33f4bca6ec1f2f7e7f21",
-          "reviewed_diff_fingerprint": "505c9e885f079a5904198e2bc81fc743f5855024558749754b20870fc22463ee",
-          "spec_material_hash": "b2df02e9dfa6929f7b83ff83d960e81a4be8e837f4f53c7071a5e16553faf7a8"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "ShadowBatch binds trusted constituent observations and the current Actions request. The return value supports auditing only.",
-          "reviewed_code_fingerprint": "0d5b8a653da929db22c8a8517ca1362aeea6bca3cdad33f4bca6ec1f2f7e7f21",
-          "reviewed_diff_fingerprint": "505c9e885f079a5904198e2bc81fc743f5855024558749754b20870fc22463ee",
-          "spec_material_hash": "031d65a54a9a6297d8faa7b230c4a85c1420de82e963d698b009b524605a3355"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The latest master advance invalidated the prior observation. Rebuild the aggregate and retain the original contributor commits.",
-          "reviewed_code_fingerprint": "0d5b8a653da929db22c8a8517ca1362aeea6bca3cdad33f4bca6ec1f2f7e7f21",
-          "reviewed_diff_fingerprint": "505c9e885f079a5904198e2bc81fc743f5855024558749754b20870fc22463ee",
-          "spec_material_hash": "5b329ac871a4f110a0259ab34cb8db0787c2df8ad25cb61878d46d9f474e20a8"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The observed rules require signatures and review but cannot enforce all aggregate evidence. Production stays serial under issue 2638.",
-          "reviewed_code_fingerprint": "0d5b8a653da929db22c8a8517ca1362aeea6bca3cdad33f4bca6ec1f2f7e7f21",
-          "reviewed_diff_fingerprint": "505c9e885f079a5904198e2bc81fc743f5855024558749754b20870fc22463ee",
-          "spec_material_hash": "f4e106f40f3c82aed4b924a002e49b5aaffc3b330269e7067f016ca7b9b4cda3"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Qualify batch admission on current master #2636–#2638",
+      "title": "Verification mutation campaign (#2703), empirical assurance report (#2704), crypto vector conformance, and editorial/brand doctrine",
       "todo_ids": [
-        "test_01macwrzqwky1en0"
+        "docs_01makbqskb7qecy9"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798085931Z"
+      "updated_at": "1798094873Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch",
-        "Preserve all release and branch rules. Production publication requires verified per-head authority and an atomic provider contract."
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:8391664c6ce907316f3ddf5239e44c2e2e472bea323a81c46643d0c542a62f61",
+      "artifact_hash": "sha256:9a4b5f9d3be00bbcf554829d32a7db8880250250e2a39560c60b497c842121b4",
       "checks": [
         {
-          "name": "adversarial",
+          "name": "cargo_fmt_check",
           "status": "passed"
         },
         {
-          "name": "adversarial-recovery",
+          "name": "constitution_doctrine_2400",
           "status": "passed"
         },
         {
-          "name": "authored_spec_preservation",
+          "name": "crypto_reference_vectors_2703",
           "status": "passed"
         },
         {
-          "name": "base-trial",
+          "name": "doc_alignment",
           "status": "passed"
         },
         {
-          "name": "batch-fixture-tests",
+          "name": "independent_holdout_replay_8_of_8",
           "status": "passed"
         },
         {
-          "name": "controller-manifest",
+          "name": "mutation_campaign_12_of_12",
           "status": "passed"
         },
         {
-          "name": "current-master-fixture",
+          "name": "verification_contracts_2703",
           "status": "passed"
         },
         {
-          "name": "current-master-race",
-          "status": "passed"
-        },
-        {
-          "name": "docs-receipt-b303bbebc",
-          "status": "unavailable"
-        },
-        {
-          "name": "live-admission",
-          "status": "unavailable"
-        },
-        {
-          "name": "live-publication",
-          "status": "unavailable"
-        },
-        {
-          "name": "master-release-fixture",
-          "status": "passed"
-        },
-        {
-          "name": "native-controller",
-          "status": "unavailable"
-        },
-        {
-          "name": "prebuild",
-          "status": "passed"
-        },
-        {
-          "name": "previous_base",
-          "status": "partial"
-        },
-        {
-          "name": "production_atomicity",
-          "status": "unavailable"
-        },
-        {
-          "name": "project-check",
-          "status": "partial"
-        },
-        {
-          "name": "project-prerequisites",
-          "status": "partial"
-        },
-        {
-          "name": "release-2640",
-          "status": "passed"
-        },
-        {
-          "name": "replay",
-          "status": "passed"
-        },
-        {
-          "name": "source-inventory-review",
+          "name": "workflow_classes_5_of_5",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
+            "intent_id": "intent:change_01MAKCS7Y8781J2BGEMVRTVE48",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
+            "intent_id": "intent:change_01MAKCS7Y8781J2BGEMVRTVE48",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
+            "detail": "trajectory:branch_01MAKCS86KN5SGH0SDFZWSJ0GC",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
+            "intent_id": "intent:change_01MAKCS7Y8781J2BGEMVRTVE48",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:7",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:8",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 8
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:9",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 9
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:10",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 10
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:11",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 11
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:12",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 12
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:13",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 13
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:14",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 14
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:15",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 15
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:16",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 16
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:17",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 17
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:18",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 18
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:19",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 19
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:20",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 20
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:21",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 21
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:22",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 22
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:23",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 23
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:24",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 24
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:25",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 25
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:26",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 26
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:27",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 27
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:28",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 28
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:29",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 29
-          },
-          {
-            "detail": "trajectory:branch_01MAD08DH29TTDE732HQJ17FGA",
-            "event_id": "event:30",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
-            "kind": "trajectory_step_recorded",
-            "sequence": 30
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 30,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAD08DH29TTDE732HQJ17FGA": {
+          "branch_01MAKCS86KN5SGH0SDFZWSJ0GC": {
             "evidence_only": true,
-            "id": "branch_01MAD08DH29TTDE732HQJ17FGA",
-            "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
+            "id": "branch_01MAKCS86KN5SGH0SDFZWSJ0GC",
+            "intent_id": "intent:change_01MAKCS7Y8781J2BGEMVRTVE48",
             "steps": [
               {
-                "action": "trajectory.record",
-                "command": "gh pr list, gh api rules/branches/master, git merge-tree",
+                "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".github/workflows/release.yml",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "Recover authored changes only from e340e9c19 using a new task, plan, evidence, checkpoint and validation. Master advanced to daa9f2816. Both remaining PRs require review and conflict with source."
+                  "src/decapod/core/crypto_agility.rs",
+                  "src/decapod/core/cloud_dpop.rs",
+                  "src/decapod/core/http_transport.rs",
+                  "src/decapod/core/entrypoint_integrity.rs",
+                  "src/decapod/core/deterministic_verification.rs",
+                  "assets/build/constitution_admission.rs",
+                  "assets/schemas/constitution.schema.json",
+                  "tests/governance_fault_detection_1795.rs",
+                  "tests/security_guarantee_assurance_1964.rs",
+                  "tests/crypto_reference_vectors_2703.rs",
+                  "tests/verification_contracts_2703.rs",
+                  "tests/verification_qualification_2703/contracts.v1.json",
+                  "tests/verification_qualification_2703/run_campaign.py",
+                  "tests/verification_qualification_2703/replay_holdout.py",
+                  "tests/verification_qualification_2703/run_workflow_classes.py",
+                  "docs/conformance/empirical-assurance-2704.v1.json",
+                  "docs/conformance/empirical-assurance-2704-replay.json",
+                  "docs/conformance/empirical-assurance-report-2704.md",
+                  "assets/constitution.json",
+                  "README.md",
+                  "docs/book/theme/index.hbs",
+                  "docs/book/src/custom.css",
+                  "docs/book/src/index.md",
+                  "docs/book/src/introduction.md",
+                  "docs/book/src/quickstart.md",
+                  "assets/showcase/generated/decapod-showcase-poster.png",
+                  "assets/showcase/generated/decapod-showcase.gif",
+                  "assets/showcase/generated/decapod-showcase.mp4",
+                  "tests/constitution_doctrine_2400.rs",
+                  "tests/doc_alignment.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "sha256:98974380c824d3ed64d5c22e4576f15e133b573347f4f044e633ad1dc80efd4d docs/conformance/empirical-assurance-2704.v1.json (bad_impl=12/12, verifier_ctrl=1/1 survived, known_good=2/2 eq, workflow_classes=5/5)",
+                  "sha256:8906d4495d5c56d80ea4c8de95434049f79ed8e34f47816eaa72a50643b36827 docs/conformance/empirical-assurance-2704-replay.json (holdout_agreement=8/8)",
+                  "sha256:bbe3e45908a47e188d8906f296499f83c8346015703e4bd133543b8e5bf2bd26 tests/verification_qualification_2703/contracts.v1.json"
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "crypto_reference_vectors_2703",
+                  "verification_contracts_2703",
+                  "constitution_doctrine_2400",
+                  "doc_alignment",
+                  "mutation_campaign_12_of_12",
+                  "independent_holdout_replay_8_of_8",
+                  "workflow_classes_5_of_5",
+                  "cargo_fmt_check"
+                ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "python3 -B tests/batch_admission/replay.py",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/source_merge_full_actions_verdict_2248.rs",
-                  "tests/batch_admission/replay.py",
-                  "tests/batch_admission/target.py",
-                  "tests/batch_admission/test_shadow.py",
-                  "tests/batch_admission/test_target.py",
-                  "docs/studies/batch-admission.md",
-                  ".decapod/managed/.manifest.json",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/README.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "Five tests passed. Fresh replay validated eight contributions in 6.31s serial versus 1.26s batched with identical trees and no repush. On daa9f2816 both open PRs had source conflicts and review required. No production transition."
-                ],
-                "proof_refs": [
-                  "replay",
-                  "adversarial",
-                  "prebuild",
-                  "production_atomicity"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 5,
                 "validation_findings": [
-                  "The disposable provider cannot prove GitHub review and custody enforcement."
+                  "Single-host macOS arm64 empirical run; full cross-OS CI matrix owned by decapod validate GitHub Actions preflight."
                 ]
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod workspace reconcile --dry-run, git merge, decapod govern artifacts reconcile-merge, decapod rpc --op specs.refresh",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "Run 50878627785 first attempt lacked a macOS runner. Attempt 2 passed integration but timed out in Docker lifecycle. Attempt 3 superseded by master advancing to 3a06d58c4. All spec conflicts confined to generated blocks. Verified both parents’ authored prose after CLI regeneration."
-                ],
-                "proof_refs": [
-                  "previous_base",
-                  "authored_spec_preservation"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-ff --no-commit 06c2889d6d691568abc0ebf15ecca1a89222415f",
-                "custody_event_id": "event:7",
-                "observations": [
-                  "docs/studies/batch-admission.md"
-                ],
-                "proof_refs": [
-                  "release-2640",
-                  "live-admission"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 7,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod govern project-check --refresh-specs",
-                "custody_event_id": "event:8",
-                "observations": [
-                  "docs/studies/batch-admission.md"
-                ],
-                "proof_refs": [
-                  "batch-fixture-tests",
-                  "project-check"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 8,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod validate",
-                "custody_event_id": "event:9",
-                "observations": [
-                  "The b303bbebc push predated restoration of docs.yml and has no docs receipt. The accepted workflow became active at 00:36:39 UTC. Collect all workflows again on one signed head."
-                ],
-                "proof_refs": [
-                  "docs-receipt-b303bbebc"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 9,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "python3 -B tests/batch_admission/current_master.py",
-                "custody_event_id": "event:10",
-                "observations": [
-                  "Disposable trial on verified master 06c2889d6d691568abc0ebf15ecca1a89222415f produced tree c5ca2f70c00fa41a0ca77313dd4bb7a289f20d36 with eight signed fixture heads, two workers, one transition and eight recovered dispositions. All five tests passed. Live PRs 2482, 2484, 2659 and 2663 had 81 verified commits and no approval. The two mergeable PRs conflicted on governance, manifest and eight spec fingerprints. No production authority."
-                ],
-                "proof_refs": [
-                  "current-master-fixture",
-                  "adversarial-recovery",
-                  "live-publication"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 10,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-ff --no-commit 9d3003d3b442083c13c56f74d9de064433bf9dda",
-                "custody_event_id": "event:11",
-                "observations": [
-                  "Trial on master 9d3003d3b produced tree e055d577d09afb74aa8fb038bd85633ef1eee6e5 with one transition from two workers and eight synthetic dispositions. The merged docs workflow and controller match master. Prior hosted proof is stale."
-                ],
-                "proof_refs": [
-                  "current-master-race"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 11,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff 52be331465a06bd643610076a59deaf67290cda0",
-                "custody_event_id": "event:12",
-                "observations": [
-                  "The release merge supersedes b6bb5705a. The disposable trial on 52be33146 recovered eight fixture members after two workers contested one transition to tree 4945288d3c80ac1faadf0872a09beb50c3592c02. Native release controller awaiting macOS runner."
-                ],
-                "proof_refs": [
-                  "master-release-fixture",
-                  "native-controller"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 12,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod govern project-check --refresh-specs",
-                "custody_event_id": "event:13",
-                "observations": [
-                  "Native 0.198.3 matches release SHA-256. Generated Dockerfile and timestamp-normalized manifest match the hosted diff on 8f714c4a9. Standalone project-check reported three failures including container_workspace_required. Request full provider validation on the corrected commit."
-                ],
-                "proof_refs": [
-                  "project-prerequisites"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 13,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod rpc --op agent.init",
-                "custody_event_id": "event:14",
-                "observations": [
-                  "Compared all 115 discovered source digests with accepted 52be33146. Since eff8df03b only Cargo version metadata, docs_sync.yml and source_ci_profile.rs changed. The adapter binds the mandatory mdBook build to docs_sync with measured custody. No required check, command, workflow or protection was removed."
-                ],
-                "proof_refs": [
-                  "source-inventory-review"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 14,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff a99d38b420de9be91f03fdd0ade5075f0efc0432",
-                "custody_event_id": "event:15",
-                "observations": [
-                  "New base a99d38b420de9be91f03fdd0ade5075f0efc0432 after #2666 invalidates prior proof. The isolated race produced 87473ae85507d0dbc5b9d97d6cb6ebb5c477909e, one transition, eight synthetic dispositions. Signed contributors unchanged."
-                ],
-                "proof_refs": [
-                  "base-trial"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 15,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff 50337ca22f0b41a1d3ec03365bf8b3069e7ea82c",
-                "custody_event_id": "event:16",
-                "observations": [
-                  "New base 50337ca22f0b41a1d3ec03365bf8b3069e7ea82c after #2659 invalidates prior proof. The isolated race produced f493330be84868fc80622a7cc5a3366d7b3becaf, one transition, eight synthetic dispositions. Signed contributors unchanged."
-                ],
-                "proof_refs": [
-                  "base-trial"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 16,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff c48c31819c821f2ecc36d2307d2ab58081beb644",
-                "custody_event_id": "event:17",
-                "observations": [
-                  "New base c48c31819c821f2ecc36d2307d2ab58081beb644 after #2667 invalidates prior proof. The isolated race produced 226740a6fd15ff26e70ad625b27e9f789f989b1a, one transition, eight synthetic dispositions. Signed contributors unchanged."
-                ],
-                "proof_refs": [
-                  "base-trial"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 17,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff e48780d5ca0cdd1476121f69c58fa83dff0b8039",
-                "custody_event_id": "event:18",
-                "observations": [
-                  "New base e48780d5ca0cdd1476121f69c58fa83dff0b8039 after #2669 invalidates prior proof. The isolated race produced bb105720afd5f7fe38158fc10b1e1c4629818c27, one transition, eight synthetic dispositions. Signed contributors unchanged."
-                ],
-                "proof_refs": [
-                  "base-trial"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 18,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff ae58ed4aa1f8f3570c1e4c8eef3eb4b3d536b391",
-                "custody_event_id": "event:19",
-                "observations": [
-                  "New base ae58ed4aa1f8f3570c1e4c8eef3eb4b3d536b391 after #2665 invalidates prior proof. The isolated race produced 464b8cfd992b58e78d00f4cdccfe1b37e23d4e17, one transition, eight synthetic dispositions. Signed contributors unchanged."
-                ],
-                "proof_refs": [
-                  "base-trial"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 19,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod rpc --op specs.refresh",
-                "custody_event_id": "event:20",
-                "observations": [
-                  "The controller built in the merged #2665 workspace has the accepted source discovery limit and entrypoint templates. Regeneration matches all four template hashes and fingerprints in hosted job 158024888053."
-                ],
-                "proof_refs": [
-                  "controller-manifest"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 20,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff 3a54f57d27e86e4c3f23d4efb47ff917fd87418d",
-                "custody_event_id": "event:21",
-                "observations": [
-                  "Release #2670 invalidated prior proof. Offline race reproduced tree d3e66644740967a1ebb219004189f871af170dbf, one transition, eight synthetic dispositions. Local #2671 build used for generation only after #2675 release failure. No policy changes. Only full independent controller validation may establish readiness."
-                ],
-                "proof_refs": [
-                  "base-trial"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 21,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff 3bbb83078ffcf2527fa2edc98ecb4a1dcf539876",
-                "custody_event_id": "event:22",
-                "observations": [
-                  "Merge #2683 invalidated prior proof. Offline race reproduced tree 527c104b8efca3bb07a903775da2c30c8b65aaee, one transition, eight synthetic dispositions. Accepted #2683 includes the generator source. Native 0.200.0 artifact 17599603285 verified by digest and code signature. Policy matches master. Only full independent controller validation may establish readiness."
-                ],
-                "proof_refs": [
-                  "base-trial"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 22,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff acee1f34d72e96881ad9036b99d147ec0bd81151",
-                "custody_event_id": "event:23",
-                "observations": [
-                  "Merge #2687 invalidated prior proof. Checked authored additions from both sides and regenerated conflicting projections. Two workers produced one disposable transition to da1503f22ae318d6b4bdf06d046dabb4d7c8b3dd and eight recovered synthetic dispositions. Independent review remains required for #2684."
-                ],
-                "proof_refs": [
-                  "base-trial"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 23,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff a9b301979384df73caed6017337329459789a3a9",
-                "custody_event_id": "event:24",
-                "observations": [
-                  "Merge #2685 invalidated prior proof. Checked authored additions from both sides and regenerated conflicting projections. Two workers produced one disposable transition to a807b3312d3e9e560798906707f5b54a812af0b9 and eight recovered synthetic dispositions. Independent review remains required for #2684."
-                ],
-                "proof_refs": [
-                  "base-trial"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 24,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff bd36af33c25c295f75647369b8ee76c177eb1fd9",
-                "custody_event_id": "event:25",
-                "observations": [
-                  "Merge #2692 invalidated prior proof. Checked authored additions from both sides and regenerated conflicting projections. Two workers produced one disposable transition to 1e07129ad4a807651203973a0efd08707444d7f3 and eight recovered synthetic dispositions. Independent review remains required for #2684."
-                ],
-                "proof_refs": [
-                  "base-trial"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 25,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff ab3829e927aa6b8309868905552dd7408419f037",
-                "custody_event_id": "event:26",
-                "observations": [
-                  "Merge #2695 invalidated prior proof. Checked authored additions from both sides and regenerated conflicting projections. Two workers produced one disposable transition to affcba6434fccf9cac436e32de8c5b53a8d7754c and eight recovered synthetic dispositions. Independent review remains required for #2684."
-                ],
-                "proof_refs": [
-                  "base-trial"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 26,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff 4a84b75ad871ab48c54b3630aefd3316ee95be9a",
-                "custody_event_id": "event:27",
-                "observations": [
-                  "Merge #2690 invalidated prior proof. Checked authored additions from both sides and regenerated conflicting projections. Two workers produced one disposable transition to b151fea31c164504ba70aaee788c8cb8fd27f4b2 and eight recovered synthetic dispositions. Independent review remains required for #2684."
-                ],
-                "proof_refs": [
-                  "base-trial"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 27,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff 4e3459f3cd0e12c5f2a0504acc70115c66411286",
-                "custody_event_id": "event:28",
-                "observations": [
-                  "Merge #2699 invalidated prior proof. Checked authored additions from both sides and regenerated conflicting projections. Two workers produced one disposable transition to 890fac301d46b9c34110b2d70db5f069aaeade1a and eight recovered synthetic dispositions. Independent review remains required for #2684."
-                ],
-                "proof_refs": [
-                  "base-trial"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 28,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff d4d77368f7919d5fe2c06da94ce7881885048e81",
-                "custody_event_id": "event:29",
-                "observations": [
-                  "Merge #2698 invalidated prior proof. Checked authored additions from both sides and regenerated conflicting projections. Two workers produced one disposable transition to 2f3e4b8c020adaeb3fb5591ce8fd5b2e713cc40d and eight recovered synthetic dispositions. Independent review remains required for #2684."
-                ],
-                "proof_refs": [
-                  "base-trial"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 29,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff 3c1ec263747c470d626a4af990cff73716b562f1",
-                "custody_event_id": "event:30",
-                "observations": [
-                  "Merge #2689 invalidated prior proof. Verified controller from release artifact 17734664246 by digest, archive checksum and code signature. Checked authored additions from both sides and regenerated conflicting projections. Two workers produced one disposable transition to a0975296432df8e05887e870c33a84ee11ed6732 and eight recovered synthetic dispositions. Independent review remains required for #2684."
-                ],
-                "proof_refs": [
-                  "base-trial"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "docs/studies/batch-admission.md",
-                  "root",
-                  "src/decapod/core/source_merge_verdict.rs",
-                  "tests/batch_admission",
-                  "tests/source_merge_full_actions_verdict_2248.rs"
-                ],
-                "sequence": 30,
-                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [
-        "decapod govern project-check --refresh-specs",
-        "decapod rpc --op agent.init",
-        "decapod rpc --op specs.refresh",
-        "decapod validate",
-        "decapod workspace reconcile --dry-run, git merge, decapod govern artifacts reconcile-merge, decapod rpc --op specs.refresh",
-        "gh pr list, gh api rules/branches/master, git merge-tree",
-        "git diff --check, rustfmt --check, ruff check, decapod rpc --op specs.refresh, decapod validate --pre-build",
-        "git merge --no-commit --no-ff 3a54f57d27e86e4c3f23d4efb47ff917fd87418d",
-        "git merge --no-commit --no-ff 3bbb83078ffcf2527fa2edc98ecb4a1dcf539876",
-        "git merge --no-commit --no-ff 3c1ec263747c470d626a4af990cff73716b562f1",
-        "git merge --no-commit --no-ff 4a84b75ad871ab48c54b3630aefd3316ee95be9a",
-        "git merge --no-commit --no-ff 4e3459f3cd0e12c5f2a0504acc70115c66411286",
-        "git merge --no-commit --no-ff 50337ca22f0b41a1d3ec03365bf8b3069e7ea82c",
-        "git merge --no-commit --no-ff 52be331465a06bd643610076a59deaf67290cda0",
-        "git merge --no-commit --no-ff a99d38b420de9be91f03fdd0ade5075f0efc0432",
-        "git merge --no-commit --no-ff a9b301979384df73caed6017337329459789a3a9",
-        "git merge --no-commit --no-ff ab3829e927aa6b8309868905552dd7408419f037",
-        "git merge --no-commit --no-ff acee1f34d72e96881ad9036b99d147ec0bd81151",
-        "git merge --no-commit --no-ff ae58ed4aa1f8f3570c1e4c8eef3eb4b3d536b391",
-        "git merge --no-commit --no-ff bd36af33c25c295f75647369b8ee76c177eb1fd9",
-        "git merge --no-commit --no-ff c48c31819c821f2ecc36d2307d2ab58081beb644",
-        "git merge --no-commit --no-ff d4d77368f7919d5fe2c06da94ce7881885048e81",
-        "git merge --no-commit --no-ff e48780d5ca0cdd1476121f69c58fa83dff0b8039",
-        "git merge --no-ff --no-commit 06c2889d6d691568abc0ebf15ecca1a89222415f",
-        "git merge --no-ff --no-commit 9d3003d3b442083c13c56f74d9de064433bf9dda",
-        "python3 -B -m unittest discover -s tests/batch_admission -v",
-        "python3 -B tests/batch_admission/current_master.py",
-        "python3 -B tests/batch_admission/replay.py"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Compared all 115 discovered source digests with accepted 52be33146. Since eff8df03b only Cargo version metadata, docs_sync.yml and source_ci_profile.rs changed. The adapter binds the mandatory mdBook build to docs_sync with measured custody. No required check, command, workflow or protection was removed.",
-        "Disposable trial on verified master 06c2889d6d691568abc0ebf15ecca1a89222415f produced tree c5ca2f70c00fa41a0ca77313dd4bb7a289f20d36 with eight signed fixture heads, two workers, one transition and eight recovered dispositions. All five tests passed. Live PRs 2482, 2484, 2659 and 2663 had 81 verified commits and no approval. The two mergeable PRs conflicted on governance, manifest and eight spec fingerprints. No production authority.",
-        "Five tests passed. Fresh replay validated eight contributions in 6.31s serial versus 1.26s batched with identical trees and no repush. On daa9f2816 both open PRs had source conflicts and review required. No production transition.",
-        "Merge #2683 invalidated prior proof. Offline race reproduced tree 527c104b8efca3bb07a903775da2c30c8b65aaee, one transition, eight synthetic dispositions. Accepted #2683 includes the generator source. Native 0.200.0 artifact 17599603285 verified by digest and code signature. Policy matches master. Only full independent controller validation may establish readiness.",
-        "Merge #2685 invalidated prior proof. Checked authored additions from both sides and regenerated conflicting projections. Two workers produced one disposable transition to a807b3312d3e9e560798906707f5b54a812af0b9 and eight recovered synthetic dispositions. Independent review remains required for #2684.",
-        "Merge #2687 invalidated prior proof. Checked authored additions from both sides and regenerated conflicting projections. Two workers produced one disposable transition to da1503f22ae318d6b4bdf06d046dabb4d7c8b3dd and eight recovered synthetic dispositions. Independent review remains required for #2684.",
-        "Merge #2689 invalidated prior proof. Verified controller from release artifact 17734664246 by digest, archive checksum and code signature. Checked authored additions from both sides and regenerated conflicting projections. Two workers produced one disposable transition to a0975296432df8e05887e870c33a84ee11ed6732 and eight recovered synthetic dispositions. Independent review remains required for #2684.",
-        "Merge #2690 invalidated prior proof. Checked authored additions from both sides and regenerated conflicting projections. Two workers produced one disposable transition to b151fea31c164504ba70aaee788c8cb8fd27f4b2 and eight recovered synthetic dispositions. Independent review remains required for #2684.",
-        "Merge #2692 invalidated prior proof. Checked authored additions from both sides and regenerated conflicting projections. Two workers produced one disposable transition to 1e07129ad4a807651203973a0efd08707444d7f3 and eight recovered synthetic dispositions. Independent review remains required for #2684.",
-        "Merge #2695 invalidated prior proof. Checked authored additions from both sides and regenerated conflicting projections. Two workers produced one disposable transition to affcba6434fccf9cac436e32de8c5b53a8d7754c and eight recovered synthetic dispositions. Independent review remains required for #2684.",
-        "Merge #2698 invalidated prior proof. Checked authored additions from both sides and regenerated conflicting projections. Two workers produced one disposable transition to 2f3e4b8c020adaeb3fb5591ce8fd5b2e713cc40d and eight recovered synthetic dispositions. Independent review remains required for #2684.",
-        "Merge #2699 invalidated prior proof. Checked authored additions from both sides and regenerated conflicting projections. Two workers produced one disposable transition to 890fac301d46b9c34110b2d70db5f069aaeade1a and eight recovered synthetic dispositions. Independent review remains required for #2684.",
-        "Native 0.198.3 matches release SHA-256. Generated Dockerfile and timestamp-normalized manifest match the hosted diff on 8f714c4a9. Standalone project-check reported three failures including container_workspace_required. Request full provider validation on the corrected commit.",
-        "New base 50337ca22f0b41a1d3ec03365bf8b3069e7ea82c after #2659 invalidates prior proof. The isolated race produced f493330be84868fc80622a7cc5a3366d7b3becaf, one transition, eight synthetic dispositions. Signed contributors unchanged.",
-        "New base a99d38b420de9be91f03fdd0ade5075f0efc0432 after #2666 invalidates prior proof. The isolated race produced 87473ae85507d0dbc5b9d97d6cb6ebb5c477909e, one transition, eight synthetic dispositions. Signed contributors unchanged.",
-        "New base ae58ed4aa1f8f3570c1e4c8eef3eb4b3d536b391 after #2665 invalidates prior proof. The isolated race produced 464b8cfd992b58e78d00f4cdccfe1b37e23d4e17, one transition, eight synthetic dispositions. Signed contributors unchanged.",
-        "New base c48c31819c821f2ecc36d2307d2ab58081beb644 after #2667 invalidates prior proof. The isolated race produced 226740a6fd15ff26e70ad625b27e9f789f989b1a, one transition, eight synthetic dispositions. Signed contributors unchanged.",
-        "New base e48780d5ca0cdd1476121f69c58fa83dff0b8039 after #2669 invalidates prior proof. The isolated race produced bb105720afd5f7fe38158fc10b1e1c4629818c27, one transition, eight synthetic dispositions. Signed contributors unchanged.",
-        "Recover authored changes only from e340e9c19 using a new task, plan, evidence, checkpoint and validation. Master advanced to daa9f2816. Both remaining PRs require review and conflict with source.",
-        "Release #2670 invalidated prior proof. Offline race reproduced tree d3e66644740967a1ebb219004189f871af170dbf, one transition, eight synthetic dispositions. Local #2671 build used for generation only after #2675 release failure. No policy changes. Only full independent controller validation may establish readiness.",
-        "Run 50878627785 first attempt lacked a macOS runner. Attempt 2 passed integration but timed out in Docker lifecycle. Attempt 3 superseded by master advancing to 3a06d58c4. All spec conflicts confined to generated blocks. Verified both parents’ authored prose after CLI regeneration.",
-        "The b303bbebc push predated restoration of docs.yml and has no docs receipt. The accepted workflow became active at 00:36:39 UTC. Collect all workflows again on one signed head.",
-        "The controller built in the merged #2665 workspace has the accepted source discovery limit and entrypoint templates. Regeneration matches all four template hashes and fingerprints in hosted job 158024888053.",
-        "The release merge supersedes b6bb5705a. The disposable trial on 52be33146 recovered eight fixture members after two workers contested one transition to tree 4945288d3c80ac1faadf0872a09beb50c3592c02. Native release controller awaiting macOS runner.",
-        "Trial on master 9d3003d3b produced tree e055d577d09afb74aa8fb038bd85633ef1eee6e5 with one transition from two workers and eight synthetic dispositions. The merged docs workflow and controller match master. Prior hosted proof is stale.",
-        "docs/studies/batch-admission.md"
+        "sha256:8906d4495d5c56d80ea4c8de95434049f79ed8e34f47816eaa72a50643b36827 docs/conformance/empirical-assurance-2704-replay.json (holdout_agreement=8/8)",
+        "sha256:98974380c824d3ed64d5c22e4576f15e133b573347f4f044e633ad1dc80efd4d docs/conformance/empirical-assurance-2704.v1.json (bad_impl=12/12, verifier_ctrl=1/1 survived, known_good=2/2 eq, workflow_classes=5/5)",
+        "sha256:bbe3e45908a47e188d8906f296499f83c8346015703e4bd133543b8e5bf2bd26 tests/verification_qualification_2703/contracts.v1.json"
       ],
       "inspected_files": [
-        ".github/workflows/release.yml",
-        "src/decapod/core/source_merge_verdict.rs"
+        "assets/build/constitution_admission.rs",
+        "assets/schemas/constitution.schema.json",
+        "src/decapod/core/cloud_dpop.rs",
+        "src/decapod/core/crypto_agility.rs",
+        "src/decapod/core/deterministic_verification.rs",
+        "src/decapod/core/entrypoint_integrity.rs",
+        "src/decapod/core/http_transport.rs",
+        "tests/governance_fault_detection_1795.rs",
+        "tests/security_guarantee_assurance_1964.rs"
       ],
-      "intent_id": "intent:change_01MAD08D91CG6RZ32FM1JJAF95",
+      "intent_id": "intent:change_01MAKCS7Y8781J2BGEMVRTVE48",
       "modified_files": [
-        ".decapod/managed/.manifest.json",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/README.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/SEMANTICS.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "docs/studies/batch-admission.md",
-        "src/decapod/core/source_merge_verdict.rs",
-        "tests/batch_admission/replay.py",
-        "tests/batch_admission/target.py",
-        "tests/batch_admission/test_shadow.py",
-        "tests/batch_admission/test_target.py",
-        "tests/source_merge_full_actions_verdict_2248.rs"
+        "README.md",
+        "assets/constitution.json",
+        "assets/showcase/generated/decapod-showcase-poster.png",
+        "assets/showcase/generated/decapod-showcase.gif",
+        "assets/showcase/generated/decapod-showcase.mp4",
+        "docs/book/src/custom.css",
+        "docs/book/src/index.md",
+        "docs/book/src/introduction.md",
+        "docs/book/src/quickstart.md",
+        "docs/book/theme/index.hbs",
+        "docs/conformance/empirical-assurance-2704-replay.json",
+        "docs/conformance/empirical-assurance-2704.v1.json",
+        "docs/conformance/empirical-assurance-report-2704.md",
+        "tests/constitution_doctrine_2400.rs",
+        "tests/crypto_reference_vectors_2703.rs",
+        "tests/doc_alignment.rs",
+        "tests/verification_contracts_2703.rs",
+        "tests/verification_qualification_2703/contracts.v1.json",
+        "tests/verification_qualification_2703/replay_holdout.py",
+        "tests/verification_qualification_2703/run_campaign.py",
+        "tests/verification_qualification_2703/run_workflow_classes.py"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs",
-        "docs/studies/batch-admission.md",
-        "root",
-        "src/decapod/core/source_merge_verdict.rs",
-        "tests/batch_admission",
-        "tests/source_merge_full_actions_verdict_2248.rs"
+        "root"
       ],
-      "run_id": "branch_01MAD08DH29TTDE732HQJ17FGA",
+      "run_id": "branch_01MAKCS86KN5SGH0SDFZWSJ0GC",
       "schema_version": "1.1.0",
-      "shortcut_risk_signals": [
-        "The disposable provider cannot prove GitHub review and custody enforcement."
-      ],
-      "task_id": "test_01macwrzqwky1en0",
+      "shortcut_risk_signals": [],
+      "task_id": "docs_01makbqskb7qecy9",
       "tool_calls": [],
-      "unresolved_assumptions": []
+      "unresolved_assumptions": [
+        "Single-host macOS arm64 empirical run; full cross-OS CI matrix owned by decapod validate GitHub Actions preflight."
+      ]
     }
   },
   "legacy_digests": {
