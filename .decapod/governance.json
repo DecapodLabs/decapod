@@ -1593,6 +1593,18 @@
         "tests/gatling.rs",
         "tests/unit/cli_tests.rs"
       ]
+    },
+    {
+      "id": "cp-merge-024c69f84-2713",
+      "summary": "Merge origin/master 024c69f84 (#2713) and refresh managed specs (#2702)",
+      "input_digest": "sha256:8a4829070e82095fb4ba120093f4cdf7ff0bd3a8c88e50b14029431d690828f5",
+      "proof_refs": [
+        "tests/cli_version_2702.rs",
+        "tests/doc_alignment.rs",
+        "tests/docs_sync_checkpoint_boundary.rs",
+        "tests/gatling.rs",
+        "tests/unit/cli_tests.rs"
+      ]
     }
   ],
   "intents": {

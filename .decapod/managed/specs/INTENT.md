@@ -1,3 +1,11 @@
+## Independently Replayable Mutation Campaign, Cryptographic Conformance, Empirical Assurance Report & Editorial/Brand Doctrine (#2703, #2704)
+
+Establishes revision-bound, independently replayable empirical assurance over Decapod's cryptographic primitives, core verification boundaries, and recurring engineering workflow classes while institutionalizing capability-first public editorial doctrine and the canonical Decapod Labs brand invariant:
+
+- **Cryptographic reference-vector & entrypoint qualification (`tests/crypto_reference_vectors_2703.rs`, `#2703`)**: Verifies Decapod's pure-Rust NIST FIPS 202 SHA3-256 (`core::crypto_agility::sha3_256`, including exact 135/136/137-byte Keccak rate boundaries and 1,000,000-byte `'a'` input), RFC 8032 Section 7.1 Ed25519 vectors, RFC 7638 / RFC 8037 OKP JWK thumbprint, RFC 9449 DPoP + `decapod_req` integrity binding, constant-time `core::http_transport::verify_bearer_token`, and stale-fingerprint self-hosting vs stable-downstream entrypoint qualification (`core::entrypoint_integrity`).
+- **Frozen-fixture mutation campaign, independent holdout replay & empirical assurance report (`tests/verification_contracts_2703.rs`, `tests/verification_qualification_2703/`, `docs/conformance/empirical-assurance-report-2704.md`, `#2703`, `#2704`)**: Reconciles existing fault-detection and conformance suites (`#1795`, `#1964`, `#2217`, `#2380`–`#2382`) without adding a competing verifier or mandatory lifecycle gate; executes a 15-case risk-ranked isolated mutation campaign (`12/12` bad-implementation contracts killed across `2/2` repeats, `1/1` weak verifier surfaced as `survived`, `2/2` known-good controls with `0` false kills, `8/8` independent frozen-holdout replay agreement) plus a 5-workflow-class comparative harness (`5/5` governed convergence vs `0/5` unguarded controls) and publishes machine-readable JSON receipts and a factual report pinning exact commit, binary, and toolchain provenance.
+- **Editorial doctrine & mandatory brand invariant (`assets/constitution.json`, `README.md`, `docs/book/`, `assets/showcase/generated/`, `tests/constitution_doctrine_2400.rs`, `tests/doc_alignment.rs`)**: Institutionalizes capability-first public communication (`"Lead with the capability. Earn the technical conversation."`) and canonical Decapod Labs brand provenance (`logo-a.png` light, `logo-b.png` dark, official icons/mascot from `DecapodLabs/decapodlabs.github.io`, forbidding improvised or re-lettered marks) into existing constitution nodes (`methodology/PRODUCT`, `docs/README`, `core/DOCS`) while preserving the 241-node admission and schema invariants; fixes `docs/book/theme/index.hbs` dark-theme wordmark (`logo-c.png` -> `logo-b.png`), uplifts `README.md` and `docs/book/src/{index,introduction,quickstart}.md` to capability-first plain English with Homebrew-first installation (`brew install decapodlabs/tap/decapod`), `https://decapodlabs.ai/`, and current `v0.201.0` badge, and syncs visually verified brand-compliant showcase media.
+
 ## External-Review Readiness: Sponsorship, Docs Manifest Parity, Headless Onboarding & Extension/Multi-Agent Documentation (#2700, #2672)
 
 Reconciles GitHub issues `#2700` and `#2672` alongside confirmed P1/P2 external-review runtime and documentation defects without modifying `.github/workflows/*.yml`, `.decapod/config.toml`, or adding new dependencies:
@@ -1963,16 +1971,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 840 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (383), `tests/` (382)
-- Core modules: 231 | Workflows: 10 | Integration targets: 258
+- Tracked significant codebase files: 845 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (383), `tests/` (387)
+- Core modules: 231 | Workflows: 10 | Integration targets: 260
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `175e5de1cb772e24d0eac334a2f9e8ee59a129555decc987c30c7cfa904821a5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (382 files)
+- Repository signal fingerprint: `f83e89cb993befdd84fe14d5365cf4c562eccd940aa816e4287f96a0b0815f85`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (387 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
