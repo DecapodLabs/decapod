@@ -1317,6 +1317,11 @@
       "id": "chk-2675-bind-reviews-d4d77368f",
       "summary": "Bind canonical spec reviews to committed origin/master merge (d4d77368f)",
       "input_digest": "sha256:9b3c69fc511add8604dd5da1da95d80410a9f0f9e3af76977ae50a50b80f8913"
+    },
+    {
+      "id": "chk-2675-merge-3c1ec2637",
+      "summary": "Sync origin/master (3c1ec2637 / PR #2689 v0.201.0) keeping [package.metadata.binstall] and reconciling reviewed_sources_digest",
+      "input_digest": "sha256:ac0064fcb8a705eb834aa6e88b3fb7063fef951773abfedde1bb9a3d3c73107f"
     }
   ],
   "intents": {

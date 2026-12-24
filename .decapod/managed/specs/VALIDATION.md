@@ -6,6 +6,10 @@
 - **Consumer CI scaffolding tests (`tests/init_ci_scaffolding.rs`, `src/decapod/core/assets.rs::template_github_action`)**:
   - Asserts `decapod init --proof` emits exact-version `AGENTS.md` semver extraction, `${{ runner.os }}-decapod-release-v2-${version}` cache isolation, `sha256sum --check --status` archive verification, `decapod system version` controller-parity enforcement, and forbids floating `cargo binstall --no-confirm decapod`.
 
+## Native release of container recovery
+
+Qualify v0.201.0 against the accepted master that includes #2685. Verify both Cargo version fields, unchanged dependencies and the four native archives. Check a denied backup with a claimed candidate and retain the failed snapshot result as distinct evidence from local validation.
+
 ## `[repo] backend = "state"` Zero-SQLite Hardening & Scale/Soak Empirical Verification (#2647, #2648, #2649, #2650, #2652, #2660)
 
 - **Expanded compiled-binary E2E coverage (`tests/state_backend_e2e.rs`, `6/6` passed)**:
@@ -3286,7 +3290,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `58133e39dadf580b91c79cc0454941d5611158d73b12db59d874d5457edc5280`
+- Repository signal fingerprint: `5bd14bb40b7e0f8f93753767dffad00c14f8692b8f6f2c92498e38fecb91ace3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
