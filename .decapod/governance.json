@@ -1302,6 +1302,14 @@
         "src/decapod/core/db.rs::write_probe",
         "tests/core/core.rs::broker_allows_parallel_ops_on_different_databases"
       ]
+    },
+    {
+      "id": "ckpt-03-bind-spec-reviews-3c1ec2637",
+      "summary": "Bind canonical publication spec reviews to committed origin/master (3c1ec2637) merge.",
+      "input_digest": "sha256:17cd16ff38c37f813b11cccb71c2ba85975c97d73c46807fd1c17d64cfd11ced",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
@@ -1349,33 +1357,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Adding a monotonic AtomicU64 suffix to private write_probe filenames in src/decapod/core/db.rs and replacing wall-clock sleeps with deterministic overlap synchronization in tests/core/core.rs does not alter system architecture or DbBroker lock hierarchy.",
-          "reviewed_code_fingerprint": "932a388768a3e355d7364e638c350c0a50a4bc90c04fa36ad6835f739a7aec69",
-          "reviewed_diff_fingerprint": "6b480edd97dafdafe6f4d5de08184e9c62d0a3d6175ffc29273b79c4fa606400",
+          "reason": "Post-merge (3c1ec2637) verification: adding monotonic AtomicU64 suffix to private write_probe filenames in src/decapod/core/db.rs and replacing wall-clock sleeps with deterministic overlap gates in tests/core/core.rs does not alter system architecture or DbBroker lock hierarchy.",
+          "reviewed_code_fingerprint": "bb7ed920d383bfec6356df579d25569061c8cd12282fbd2f86709d97d1aef129",
+          "reviewed_diff_fingerprint": "dd0576cbfe8c86ba536bba59cf6b441a5bdf042b6975251ed3a9d6daafdb21ea",
           "spec_material_hash": "7e48e3fee54bc814e0f6936b8b1a581b36fe6ea5574adb2f3bf46c37eec044cf"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No CLI, RPC, schema, or public Rust API contract changed; write_probe is module-private in src/decapod/core/db.rs and broker_allows_parallel_ops_on_different_databases is an internal integration test.",
-          "reviewed_code_fingerprint": "932a388768a3e355d7364e638c350c0a50a4bc90c04fa36ad6835f739a7aec69",
-          "reviewed_diff_fingerprint": "6b480edd97dafdafe6f4d5de08184e9c62d0a3d6175ffc29273b79c4fa606400",
+          "reason": "Post-merge (3c1ec2637) verification: no CLI, RPC, schema, or public Rust API contract changed; write_probe is module-private in src/decapod/core/db.rs and broker_allows_parallel_ops_on_different_databases is an internal integration test.",
+          "reviewed_code_fingerprint": "bb7ed920d383bfec6356df579d25569061c8cd12282fbd2f86709d97d1aef129",
+          "reviewed_diff_fingerprint": "dd0576cbfe8c86ba536bba59cf6b441a5bdf042b6975251ed3a9d6daafdb21ea",
           "spec_material_hash": "535bb8164f0d5a0628d18f93a9add8858398d603b291c503f697ce319de7be11"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No CI workflow, deployment, release packaging, or operational runbook changed; ephemeral write probes continue to be created and removed within storage_health_preflight.",
-          "reviewed_code_fingerprint": "932a388768a3e355d7364e638c350c0a50a4bc90c04fa36ad6835f739a7aec69",
-          "reviewed_diff_fingerprint": "6b480edd97dafdafe6f4d5de08184e9c62d0a3d6175ffc29273b79c4fa606400",
-          "spec_material_hash": "065940d67fb0186ba7cc6051bf11f4b0a279730e9c2650cd66800f6654e2389f"
+          "reason": "Post-merge (3c1ec2637) verification: preserved origin/master v0.201.0 OPERATIONS.md prose verbatim; no CI workflow, deployment, release packaging, or operational runbook changed.",
+          "reviewed_code_fingerprint": "bb7ed920d383bfec6356df579d25569061c8cd12282fbd2f86709d97d1aef129",
+          "reviewed_diff_fingerprint": "dd0576cbfe8c86ba536bba59cf6b441a5bdf042b6975251ed3a9d6daafdb21ea",
+          "spec_material_hash": "baf32f8b24654ace22a49821359d8e2128c1c901ce0c8ef81b6d00c89e8b95b1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "write_probe retains open_storage_file create_new(true), symlink/permission checks, and immediate probe cleanup; no custody, authentication, or authorization boundary changed.",
-          "reviewed_code_fingerprint": "932a388768a3e355d7364e638c350c0a50a4bc90c04fa36ad6835f739a7aec69",
-          "reviewed_diff_fingerprint": "6b480edd97dafdafe6f4d5de08184e9c62d0a3d6175ffc29273b79c4fa606400",
+          "reason": "Post-merge (3c1ec2637) verification: write_probe retains open_storage_file create_new(true), symlink/permission checks, and immediate probe cleanup; no custody, authentication, or authorization boundary changed.",
+          "reviewed_code_fingerprint": "bb7ed920d383bfec6356df579d25569061c8cd12282fbd2f86709d97d1aef129",
+          "reviewed_diff_fingerprint": "dd0576cbfe8c86ba536bba59cf6b441a5bdf042b6975251ed3a9d6daafdb21ea",
           "spec_material_hash": "870174c9ab68bdbcc26477fa416ef30da581e411836e862dc9eecd29612c78de"
         }
       ],
@@ -1387,7 +1395,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798075129Z"
+      "updated_at": "1798083305Z"
     },
     "trajectory": {
       "active_boundaries": [
