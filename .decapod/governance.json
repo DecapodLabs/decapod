@@ -1420,6 +1420,11 @@
         "tests/gatling.rs",
         "tests/unit/cli_tests.rs"
       ]
+    },
+    {
+      "id": "cp-20-merge-origin-master-31895f41c",
+      "summary": "Merge origin/master 31895f41c (PR #2684), preserve all spec prose, reconcile governance journal, and refresh specs manifest (#2702)",
+      "input_digest": "sha256:f26c61c528f0245bf618c1223c3932a8de42a8dcafd62901efe82e1ff323ae99"
     }
   ],
   "intents": {

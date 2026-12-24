@@ -231,6 +231,13 @@ RepositoryExecution keeps the existing PATH syntax. Value::MeasuredPath binds ca
 
 ## Source-Merge Full GitHub Actions Verdict Gate Contracts (#2248)
 
+The shadow interface in `src/decapod/core/source_merge_verdict.rs` takes two
+`ShadowBatch` observations and a `SourceMergeVerdictRequest`. Each ordered
+`ShadowContribution` identifies a PR, its direct dependencies, exact head,
+custody, approval and obligation receipts. Callers must authenticate those
+receipts and resolve the tree independently. A missing member, stale input or
+ambiguous job yields `None`. A digest identifies evidence for review only.
+
 - **Core merge-verdict API (`src/decapod/core/source_merge_verdict.rs`)**:
   - Exports `SOURCE_MERGE_VERDICT_SCHEMA_VERSION` (`"decapod.source-merge-verdict.v1"`), `GITHUB_ACTIONS_APP_ID` (`15368`), `WorkflowTriggerEvent` (`push | pull_request`), `CandidateWorkflowClassification` (`source_change | metadata_only`), `MergeRoute` (`ordinary_source_merge | manual_merge | metadata_publication`), `ActionsJobStatus`, `ActionsJobConclusion`, `SourceMergeBlockerCode`, `ObservedActionsJob`, `WorkflowRunObservation`, `BranchRuleCheckSnapshot`, `WorkflowTimingRecord`, `SourceMergeVerdictRequest`, `SourceMergeVerdict`, and `evaluate_source_merge_verdict(request)`.
   - Retains exact `(head_sha, base_sha, attempt, completed_at)` provenance separately for `push` and `pull_request` workflows, verifies branch-rule coverage against the full applicable GitHub Actions check set (including `Tests (integration)`), preserves `MetadataOnly` classification so skipped source-only jobs do not block metadata publication, and binds a 64-hex SHA-256 `verdict_digest`.
@@ -3789,8 +3796,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e8f1436f34bcff8725e6e0e522a583df7ae496df13513d065603ec7aaef16bee`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (376 files)
+- Repository signal fingerprint: `6d1927a1e090b1127f02769f059450bad3b9490f937554bbb0d36858a84d2a94`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (381 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

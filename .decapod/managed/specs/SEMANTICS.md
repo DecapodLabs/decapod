@@ -1,5 +1,13 @@
 # Semantics
 
+## Individual and aggregate evidence (#2636–#2638)
+
+An approved contribution identifies a specific reviewed revision with live
+custody. A compatible batch preserves each such revision in dependency order.
+A passing batch establishes evidence only for that exact composition on that
+base. It does not transfer a verdict to a subset, a different order or a
+replacement head. Closure requires evidence of acceptance.
+
 ## How agents use the project record
 
 The public mental model distinguishes the requested outcome, the agent’s interpretation, the authority for an action, and the evidence for a particular revision. A recorded business rule can explain why code changed. An earlier exception remains limited to its original scope. A later agent checks the current requirement and verifies the new candidate before claiming that the change satisfies it. Darkmatter exposes recorded work for inspection. Observing a decision grants no authority to repeat it.
@@ -460,7 +468,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e8f1436f34bcff8725e6e0e522a583df7ae496df13513d065603ec7aaef16bee`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (376 files)
+- Repository signal fingerprint: `6d1927a1e090b1127f02769f059450bad3b9490f937554bbb0d36858a84d2a94`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (381 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
