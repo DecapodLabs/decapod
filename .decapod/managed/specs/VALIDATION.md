@@ -4,6 +4,14 @@
 - **Doc alignment, index parity & egress gates (`tests/doc_alignment.rs`, `tests/contract_conformance.rs`, `tests/trust_egress_gate.rs`, `tests/specs_refresh_docs.rs`)**: Verifies `README.md`, `docs/book/src/{index,quickstart,introduction,concepts/faq,configuration,reference/nix,reference/cli,reference/propodus}.md`, `docs/docs.json`, `docs/agent/{README.md,api-index.md,llms.txt,product-field-guide.md,command-contracts.md}`, zero U+2014 em-dashes in `index.md` and `quickstart.md`, `Documentation Sync` (`docs_sync.yml` / `docs-drift` + mdBook build), and full `decapod validate` on the exact candidate commit.
 - **Governed docs auto-sync release-policy gate (`assets/tools/docs_autosync_governed.sh`, `tests/docs_sync_checkpoint_boundary.rs`)**: Passes `SESSION_PASSWORD` into `decapod session acquire --password-stdin` so subsequent governed commands do not fail with `AGENT_IDENTITY_FORGED` under `#2681` session anti-forgery enforcement, and sets `[workspace] min_free_bytes = 0` in the disposable test fixture so all six scenarios (`scheduled_docs_autosync_governed_lifecycle_covers_all_six_scenarios`) execute deterministically across hosts and runners.
 
+## Permanent Multi-Channel Release Convergence & Consumer CI Verification (#2675)
+
+- **Multi-channel release convergence tests (`tests/release_dependency_policy.rs`, `assets/tools/verify_release_convergence.py`, `.config/build/decapod.BUILD.bzl`)**:
+  - `binstall_metadata_matches_cargo_dist_archives_for_all_four_targets`: verifies `[package.metadata.binstall]` in `Cargo.toml` matches the four `cargo-dist` archive targets declared in `dist-workspace.toml`.
+  - Five offline `--fixture-json` regression cases prove `verify_release_convergence.py` exits `0` only when all six channels (`crates_io`, `github_releases`, `cargo_binstall`, `homebrew`, `nix_cachix`, `ghcr`) and local controller state converge, and fails closed on native-only partial releases (`PARTIAL_RELEASE_NOT_CONVERGED`), distribution version divergence, unpublished registry dependencies, Homebrew SHA-256 mismatch, incomplete GHCR multi-arch indices, stale shadowed local binaries (`STALE_SHADOWED_BINARY`), and `AGENTS.md` controller drift (`INCOMPATIBLE_CONTROLLER_CONTRACT`).
+- **Consumer CI scaffolding tests (`tests/init_ci_scaffolding.rs`, `src/decapod/core/assets.rs::template_github_action`)**:
+  - Asserts `decapod init --proof` emits exact-version `AGENTS.md` semver extraction, `${{ runner.os }}-decapod-release-v2-${version}` cache isolation, `sha256sum --check --status` archive verification, `decapod system version` controller-parity enforcement, and forbids floating `cargo binstall --no-confirm decapod`.
+
 ## Native release of container recovery
 
 Qualify v0.201.0 against the accepted master that includes #2685. Verify both Cargo version fields, unchanged dependencies and the four native archives. Check a denied backup with a claimed candidate and retain the failed snapshot result as distinct evidence from local validation.
@@ -3314,8 +3322,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8771e9450447147286e664803173340ad3cdc30c7289c3512a1002dd70f9dae8`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (380 files)
+- Repository signal fingerprint: `6f43833fbe852ba8d6d7c623a1ca9cbee8c56612b117f5a65d48348b60c9541d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (380 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

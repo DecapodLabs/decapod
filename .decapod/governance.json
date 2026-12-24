@@ -1388,6 +1388,11 @@
       "id": "cp-17",
       "summary": "Reconcile proof.required_profile.reviewed_sources_digest for assets/tools/docs_autosync_governed.sh fix",
       "input_digest": "sha256:ef54ce9b63ff3379496a8ec02cae43e1d84f247cda6a89815291c6cdb9c0cf33"
+    },
+    {
+      "id": "cp-18",
+      "summary": "Merge origin/master (216ec140b / PR #2714), reconcile living specs and reviewed_sources_digest",
+      "input_digest": "sha256:8f5847bbd377378380e93b7ad5c3610473754f8eae7bbbbb3399480aec0860ad"
     }
   ],
   "intents": {
@@ -1435,34 +1440,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented read-only onboarding module, embedded product field guide, and v0.201.1 release alignment",
-          "reviewed_code_fingerprint": "8771e9450447147286e664803173340ad3cdc30c7289c3512a1002dd70f9dae8",
-          "reviewed_diff_fingerprint": "6002d8c9123ffbf66180fbb721fb64c4834ffe34c28794e14addfd525735d136",
-          "spec_material_hash": "e36a2fc36634421c63f158317c2b1df2cc7f88e2df9f03b1d27eba1abacbf63e"
+          "reason": "Merged origin/master (216ec140b / PR #2714) and preserved #2710 read-only onboarding and embedded product field guide architecture",
+          "reviewed_code_fingerprint": "6f43833fbe852ba8d6d7c623a1ca9cbee8c56612b117f5a65d48348b60c9541d",
+          "reviewed_diff_fingerprint": "bbac3b9e9b88e2b89d685b6adaf261b7dbbf39bbb377f012a0b58d5ccde2f599",
+          "spec_material_hash": "3bf2a424d73fc43f69c9887d418d6675979df00af202986436efdef494c1a2d8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented decapod onboarding CLI contract, onboarding.inspect capability, and docs/agent/product-field-guide.md",
-          "reviewed_code_fingerprint": "8771e9450447147286e664803173340ad3cdc30c7289c3512a1002dd70f9dae8",
-          "reviewed_diff_fingerprint": "6002d8c9123ffbf66180fbb721fb64c4834ffe34c28794e14addfd525735d136",
-          "spec_material_hash": "4d19533463f7df88d39b41ea0abc2c76483875a15654a36d1e4d28a820c2b5a1"
+          "reason": "Merged origin/master (216ec140b / PR #2714) and preserved decapod onboarding CLI contract, onboarding.inspect capability, and docs/agent/product-field-guide.md",
+          "reviewed_code_fingerprint": "6f43833fbe852ba8d6d7c623a1ca9cbee8c56612b117f5a65d48348b60c9541d",
+          "reviewed_diff_fingerprint": "bbac3b9e9b88e2b89d685b6adaf261b7dbbf39bbb377f012a0b58d5ccde2f599",
+          "spec_material_hash": "c2636c00f84f9185ba85bb6b6b372490fb2f93540587f483980b5dfe54108c2f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented one-command Homebrew install and agent-first onboarding path (#2710)",
-          "reviewed_code_fingerprint": "8771e9450447147286e664803173340ad3cdc30c7289c3512a1002dd70f9dae8",
-          "reviewed_diff_fingerprint": "6002d8c9123ffbf66180fbb721fb64c4834ffe34c28794e14addfd525735d136",
-          "spec_material_hash": "c7e9db98748a94baa4386e0ce00f29253c5ea386e04f94bee22fc78e492b8ff7"
+          "reason": "Merged origin/master (216ec140b / PR #2714) and preserved #2710 one-command Homebrew install and agent-first onboarding path",
+          "reviewed_code_fingerprint": "6f43833fbe852ba8d6d7c623a1ca9cbee8c56612b117f5a65d48348b60c9541d",
+          "reviewed_diff_fingerprint": "bbac3b9e9b88e2b89d685b6adaf261b7dbbf39bbb377f012a0b58d5ccde2f599",
+          "spec_material_hash": "d25d5d665aae7778d7a88c40d7f3ed9ec0d9b2f14200fd92c46dbb7ebc8b9400"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Read-only zero-network onboarding inspection, docs_autosync_governed.sh --password-stdin binding, and reviewed source inventory digest preserve security posture",
-          "reviewed_code_fingerprint": "8771e9450447147286e664803173340ad3cdc30c7289c3512a1002dd70f9dae8",
-          "reviewed_diff_fingerprint": "6002d8c9123ffbf66180fbb721fb64c4834ffe34c28794e14addfd525735d136",
-          "spec_material_hash": "f4e106f40f3c82aed4b924a002e49b5aaffc3b330269e7067f016ca7b9b4cda3"
+          "reason": "Merged origin/master (216ec140b / PR #2714); read-only zero-network onboarding inspection and docs_autosync_governed.sh --password-stdin binding preserve security posture",
+          "reviewed_code_fingerprint": "6f43833fbe852ba8d6d7c623a1ca9cbee8c56612b117f5a65d48348b60c9541d",
+          "reviewed_diff_fingerprint": "bbac3b9e9b88e2b89d685b6adaf261b7dbbf39bbb377f012a0b58d5ccde2f599",
+          "spec_material_hash": "58f1d2745d7ee5ab93173c7b71345736eb57abac9f51e0398e96153050d5da2f"
         }
       ],
       "state": "APPROVED",
@@ -1473,13 +1478,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798114693Z"
+      "updated_at": "1798122406Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:8d9c3a603b56fad5f068262d974cdf07a8d9e25aa34b3a77343a8bf5f5657879",
+      "artifact_hash": "sha256:2482f73c62bbb493a4672f694b714b5f328ccd440a2a79f69882929a614343e6",
       "checks": [
         {
           "name": "cargo_fmt_check",
@@ -1507,6 +1512,10 @@
         },
         {
           "name": "docs_sync_checkpoint_boundary_autosync",
+          "status": "passed"
+        },
+        {
+          "name": "merge_origin_master_216ec140b",
           "status": "passed"
         },
         {
@@ -1567,10 +1576,17 @@
             "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
             "kind": "trajectory_step_recorded",
             "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 9,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V": {
@@ -1714,6 +1730,21 @@
                   "root"
                 ],
                 "sequence": 8,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:9",
+                "observations": [
+                  ".decapod/config.toml"
+                ],
+                "proof_refs": [
+                  "merge_origin_master_216ec140b"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 9,
                 "validation_findings": []
               }
             ]

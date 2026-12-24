@@ -6,6 +6,12 @@ Blends Homebrew-first installation with `#2710` agent-first repository onboardin
 - **Truthful, versioned embedded product field guide (`docs/agent/product-field-guide.md`, `decapod.product-field-guide.v1`)**: Compiles a factual, inspectable, reviewable product reference into the binary under `docs/agent/` (indexed in `docs/agent/{README.md,api-index.md,llms.txt}` and `.config/build/decapod.BUILD.bzl`) strictly separate from `assets/constitution.json` and `decapod constitution list`. Covers honest governance limits, Local vs. Darkmatter Pro shared-state boundaries without invented pricing or pressure, agent onboarding rules, and public empirical references (`omnigent-ai/omnigent/discussions/19237`, `DecapodLabs/decapod#2693`, `DecapodLabs/memoria#212`, `https://decapodlabs.ai/docs/decapod/`) separating cooperative behavior, detected bypass, independently enforced prevention, and unproven guarantees.
 - **Read-only, zero-network `decapod onboarding` CLI (`src/decapod/core/onboarding.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/docs_cli.rs`)**: Exposes `decapod onboarding [--dir <PATH>] [--format text|json]` under `OperationClass::AnalyzeReadOnly` with zero filesystem mutations and zero network probes, classifying `initialized_resume` (never reinitialize existing governed clones) vs. `uninitialized_bootstrap`, flagging existing custom repository instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `.cursorrules`, `.github/copilot-instructions.md`) for preservation, and emitting only exact verified CLI commands.
 
+## Multi-Channel Release Convergence Gates & Exact-Version Integrity-Verified CI Installer (#2675)
+
+Prevents partial releases and downstream controller drift across crates.io, Cargo Binstall, GitHub Releases, Homebrew, Nix/Cachix, and GHCR:
+- **Exact-version, SHA-256-verified consumer CI installer (`src/decapod/core/assets.rs::template_github_action`, `tests/init_ci_scaffolding.rs`):** Replaces floating unpinned `cargo binstall --no-confirm decapod` (and stale-cache-poisonable `hashFiles('AGENTS.md')` keys) with an installer that parses the exact `<!-- decapod-release: X.Y.Z -->` pin from `AGENTS.md`, caches strictly by exact semver, downloads and verifies the GitHub Release archive with `sha256sum --check --status` before extraction, and verifies `decapod system version` equals the declared pin before running validation.
+- **Permanent 6-channel convergence & stale-binary gate (`assets/tools/verify_release_convergence.py`, `Cargo.toml [package.metadata.binstall]`, `tests/release_dependency_policy.rs`):** Adds `[package.metadata.binstall]` aligned with `dist-workspace.toml` targets and a standalone convergence verifier that fails closed on unpublished registry dependencies, native-vs-registry version divergence (`PARTIAL_RELEASE_NOT_CONVERGED`), Homebrew checksum mismatch, incomplete Nix/Cachix or GHCR multi-arch indices, stale shadowed local binaries, or `AGENTS.md` controller mismatches.
+
 ## `[repo] backend = "state"` Zero-SQLite Hardening, Sub-Millisecond Hot Frontier & Scale/Soak Qualification (#2647, #2648, #2649, #2650, #2652, #2660)
 
 Closes the remaining SQLite leak surfaces across knowledge, ambient orientation, obligations, policy grants, and effective-grant evaluation under `[repo] backend = "state"` while keeping legacy `"local"` (SQLite) and `"darkmatter"` (hosted cloud) 100% preserved and empirically qualifying multi-agent concurrency, sub-5ms hot-frontier latency, linearizability, and >100K-event migration/rollback parity:
@@ -1956,7 +1962,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 838 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (384), `tests/` (380)
+- Tracked significant codebase files: 839 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (384), `tests/` (380)
 - Core modules: 232 | Workflows: 10 | Integration targets: 256
 <!-- decapod:codebase-contract:end -->
 
@@ -1964,8 +1970,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8771e9450447147286e664803173340ad3cdc30c7289c3512a1002dd70f9dae8`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (380 files)
+- Repository signal fingerprint: `6f43833fbe852ba8d6d7c623a1ca9cbee8c56612b117f5a65d48348b60c9541d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (380 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -6,6 +6,12 @@
 - **Strict separation between embedded Product Field Guide and Governance Constitution (`docs/agent/product-field-guide.md`, `assets/build/compress_constitution.rs`, `.config/build/decapod.BUILD.bzl`)**:
   - `assets/build/compress_constitution.rs` embeds `docs/agent/product-field-guide.md` under the `docs/agent/` namespace alongside the rest of the agent orientation corpus (explicitly declared in `.config/build/decapod.BUILD.bzl`'s `build_script` `data` inputs), leaving `assets/constitution.json` untouched and keeping `decapod constitution list` strictly free of product field guide content.
 
+## Permanent Multi-Channel Release Convergence & Consumer CI Integrity Architecture (#2675)
+
+- **Cargo Binstall archive metadata (`Cargo.toml [package.metadata.binstall]`):** Pins `pkg-url = "{ repo }/releases/download/v{ version }/{ name }-{ target }.tar.xz"`, `bin-dir = "{ name }-{ target }/{ bin }{ binary-ext }"`, and `pkg-fmt = "txz"`, aligning Cargo Binstall directly with the four `cargo-dist` native targets in `dist-workspace.toml` without modifying `Cargo.lock` or `MODULE.bazel.lock`.
+- **Standalone convergence gate (`assets/tools/verify_release_convergence.py`, `.config/build/decapod.BUILD.bzl`, `tests/release_dependency_policy.rs`):** Dependency-free stdlib Python verifier supporting both offline `--fixture-json` regression tests (wired into Bazel `compile_data` and Cargo required `release_dependency_policy`) and live public-channel checks across crates.io sparse index, GitHub Releases, Cargo Binstall, Homebrew Tap, Nix/Cachix, GHCR multi-arch OCI indices, and local/CI PATH shadowing + `AGENTS.md` controller compatibility.
+- **Exact-version integrity-verified CI template (`src/decapod/core/assets.rs::template_github_action`, `tests/init_ci_scaffolding.rs`):** Extracts exact `<!-- decapod-release: X.Y.Z -->` from `AGENTS.md`, isolates the Actions cache by `${{ runner.os }}-decapod-release-v2-${version}`, downloads the exact Linux archive plus `.sha256` from GitHub Releases, validates `sha256sum --check --status` before unpacking, and fails closed with `INCOMPATIBLE_CONTROLLER_CONTRACT` if `decapod system version` diverges.
+
 ## `[repo] backend = "state"` SQLite-Leak Elimination, Sub-Millisecond Hot Frontier & Multi-Worktree Concurrency Hardening (#2647, #2648, #2649, #2650, #2652, #2660)
 
 - **Zero-SQLite knowledge, lesson retrieval & ambient orientation (`src/decapod/plugins/knowledge.rs`, `src/decapod/plugins/ambient_learning.rs`, `#2647`, `#2648`)**:
@@ -3033,8 +3039,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8771e9450447147286e664803173340ad3cdc30c7289c3512a1002dd70f9dae8`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (380 files)
+- Repository signal fingerprint: `6f43833fbe852ba8d6d7c623a1ca9cbee8c56612b117f5a65d48348b60c9541d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (380 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
