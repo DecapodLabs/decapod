@@ -1401,6 +1401,16 @@
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "ckpt-14-merge-origin-master-48387cc3d",
+      "summary": "Merge origin/master (48387cc3d / PR #2715 v0.201.2 release-plz) cleanly while preserving deterministic broker concurrency test and write_probe uniqueness fix.",
+      "input_digest": "sha256:d17759718743206c1f923daedd0c58613ea16ee20490c614767e9a2365a732ca",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/db.rs::write_probe",
+        "tests/core/core.rs::broker_allows_parallel_ops_on_different_databases"
+      ]
     }
   ],
   "intents": {
