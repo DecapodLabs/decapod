@@ -1387,6 +1387,11 @@
       "id": "chk-2675-bind-reviews-0.201.1",
       "summary": "Bind canonical spec reviews to 0.201.1 projection refresh commit",
       "input_digest": "sha256:73443bf339a8d5f29888e9a3855fcddab03c19ce40e61de31a883aae51383701"
+    },
+    {
+      "id": "chk-2675-tls13-fallback",
+      "summary": "Add curl TLS 1.3 fallback in verify_release_convergence.py for macOS stock Python LibreSSL compatibility and reconcile reviewed_sources_digest",
+      "input_digest": "sha256:675dbd9c6a8754401b4ea9ae9f25dfaffadbfac5b74224d42e226c83b2597fdd"
     }
   ],
   "intents": {

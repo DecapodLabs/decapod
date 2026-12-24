@@ -66,6 +66,16 @@ def http_get_text(url: str, headers: dict[str, str] | None = None, timeout: int 
     except urllib.error.HTTPError as err:
         return err.code, err.read().decode("utf-8", errors="replace")
     except Exception as exc:  # noqa: BLE001
+        if "TLSV1_ALERT_PROTOCOL_VERSION" in str(exc) and shutil.which("curl"):
+            cmd = ["curl", "-sS", "-L", "--max-time", str(timeout), "-w", "\n%{http_code}"]
+            for k, v in req_headers.items():
+                cmd.extend(["-H", f"{k}: {v}"])
+            cmd.append(url)
+            proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            if proc.returncode == 0 and "\n" in proc.stdout:
+                body, code_str = proc.stdout.rsplit("\n", 1)
+                if code_str.strip().isdigit():
+                    return int(code_str.strip()), body
         return 0, str(exc)
 
 
