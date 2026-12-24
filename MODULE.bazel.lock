@@ -501,7 +501,7 @@
           "REPO_MAPPING:rules_rust+,bazel_tools bazel_tools",
           "REPO_MAPPING:rules_rust+,rules_cc rules_cc+",
           "FILE:@@+cargo_inputs+decapod_cargo_inputs//Cargo.lock 53426299beaa47f5a8795560661518fe1a7d96614e26686a3d5f79e5f78254f4",
-          "FILE:@@+cargo_inputs+decapod_cargo_inputs//Cargo.toml 31b690ba9d71a03de2be1b1472dc2d17588a961de79b6d4bdbbf0a828cf74cbc"
+          "FILE:@@+cargo_inputs+decapod_cargo_inputs//Cargo.toml 84fba69a15a50ad89faa1ad86cc2389e10815a3f4423df4b53aaf8a2c7f85c53"
         ],
         "generatedRepoSpecs": {
           "crates": {
