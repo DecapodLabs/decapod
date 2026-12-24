@@ -46,7 +46,7 @@ Run this inside your project:
 cargo binstall decapod && decapod init
 
 # Homebrew (macOS / Linux)
-brew install DecapodLabs/tap/decapod && decapod init
+brew install decapodlabs/tap/decapod && decapod init
 ```
 
 Open your preferred coding agent and describe the change you want. Decapod supplies the project guidance and workflow the agent uses to plan, implement, and validate it.
