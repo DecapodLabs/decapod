@@ -1327,6 +1327,11 @@
       "id": "chk-2675-bind-reviews-3c1ec2637",
       "summary": "Bind canonical spec reviews to committed origin/master merge (3c1ec2637)",
       "input_digest": "sha256:1cee5f6217d93ede0763e7ba658faf0ab89f843af0d8630798dfd2cbddc08710"
+    },
+    {
+      "id": "chk-2675-projections-02010",
+      "summary": "Refresh .decapod/managed projections with official SHA-256-verified Decapod 0.201.0",
+      "input_digest": "sha256:a79990d2c044e85f84a5cf3f26212792911b8e4c45f64a9fde2934bb40b402f2"
     }
   ],
   "intents": {
@@ -1408,7 +1413,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798083720Z"
+      "updated_at": "1798088569Z"
     },
     "trajectory": {
       "active_boundaries": [
