@@ -302,12 +302,17 @@ always stops at a decision gate; Decapod never force-pushes silently.
 ## `decapod trace`
 - **Intent:** Local trace management
 
+## `decapod version`
+- **Intent:** Show version information
+- **Flags:** Top-level `decapod --version` and `decapod -V` print the exact installed binary version and exit `0`.
+- **Boundary:** Strictly read-only alias for `decapod system version`; runs inside or outside any Git/Decapod repository with zero filesystem, session, or `.decapod/` side effects and without requiring `decapod docs ingest` or `decapod session acquire`.
+
 ## `decapod system`
 - **Intent:** System: capabilities, version, doctor, migrations
 
 ### Read-Only System & Migration Inspection (`decapod system ...`)
 
-- **Non-initializing diagnostics (`decapod system migrations`, `decapod system doctor check`, `decapod system version`, `decapod system capabilities`):** Run without requiring `DECAPOD_SESSION_PASSWORD`, without creating `.decapod/data/`, without modifying `version_counter.json`, `applied.json`, or `catalog.json`, and without consuming a pending migration notice.
+- **Non-initializing diagnostics (`decapod --version`, `decapod -V`, `decapod version`, `decapod system migrations`, `decapod system doctor check`, `decapod system version`, `decapod system capabilities`):** Run without requiring `DECAPOD_SESSION_PASSWORD`, without creating `.decapod/data/`, without modifying `version_counter.json`, `applied.json`, or `catalog.json`, and without consuming a pending migration notice.
 - **Migration inspection (`decapod system migrations --format {json,text}`):** Resolves `workspace_root`, `governance_root`, and `decapod_root` (following the main repository `.decapod` from governed worktrees) and exposes `version_counter`, `applied`, compiled/on-disk `catalog`, `pending_migrations`, `action_required`, `reason_codes`, and actionable `instructions`.
 
 ## `decapod context`

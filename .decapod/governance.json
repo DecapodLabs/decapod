@@ -1324,6 +1324,14 @@
       "proof_refs": [
         "tests/unit/cli_tests.rs"
       ]
+    },
+    {
+      "id": "cp-08-command-contracts-docs",
+      "summary": "Regenerate docs/agent/command-contracts.md with top-level version and --version/-V read-only contract (#2702)",
+      "input_digest": "sha256:16cc50d7c2ac30fa1fae9c65b926adb6a9e5d0ad040f6042fee373edb461c019",
+      "proof_refs": [
+        "tests/doc_alignment.rs"
+      ]
     }
   ],
   "intents": {
