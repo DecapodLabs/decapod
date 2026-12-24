@@ -1408,6 +1408,11 @@
       "id": "cp-21",
       "summary": "Merge origin/master (e82b70d02 / PR #2718), preserve #2700 sponsorship & #2672 docs parity alongside #2710 onboarding, and align quickstart brew command casing",
       "input_digest": "sha256:dabebecb8d428f77580b883d0a2936b46bebd5f2d2b6a284bd1ed38e8209fed1"
+    },
+    {
+      "id": "cp-22",
+      "summary": "Bind canonical spec reviews to committed origin/master merge (e82b70d02 / PR #2718)",
+      "input_digest": "sha256:f6018fb518daec29320b8dc68a32e45443b5b2d6e1d730a4c32b7b66b4ef0140"
     }
   ],
   "intents": {
@@ -1455,33 +1460,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bound spec review to committed origin/master merge (48387cc3d / v0.201.2) preserving #2710 onboarding architecture",
-          "reviewed_code_fingerprint": "05f6e151648910e9a2b4c06faccad4f3b1fc6b83bc222d477b2e7dd79ac1d50a",
-          "reviewed_diff_fingerprint": "71fe03b8c2d2feb85d55888c556f4da19f590cee0090e24d803c3d25edf9d60d",
-          "spec_material_hash": "3bf2a424d73fc43f69c9887d418d6675979df00af202986436efdef494c1a2d8"
+          "reason": "Bound spec review to committed origin/master merge (e82b70d02 / PR #2718) preserving #2710 onboarding architecture and #2700/#2672 updates",
+          "reviewed_code_fingerprint": "ffbf3dc22dfb54492a997806443fb63069dada6ac1c4682205e0cf5754979b0b",
+          "reviewed_diff_fingerprint": "a78df00ac97e8ad7c53546fb63b4a4096ee742d520720e09760313d442f5910d",
+          "spec_material_hash": "9b84acb4c1b9df91e6beba7447276333898d84f5f07f68ea5ac831592dc4ff06"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound spec review to committed origin/master merge (48387cc3d / v0.201.2) preserving decapod onboarding CLI contract and docs/agent/product-field-guide.md",
-          "reviewed_code_fingerprint": "05f6e151648910e9a2b4c06faccad4f3b1fc6b83bc222d477b2e7dd79ac1d50a",
-          "reviewed_diff_fingerprint": "71fe03b8c2d2feb85d55888c556f4da19f590cee0090e24d803c3d25edf9d60d",
-          "spec_material_hash": "c2636c00f84f9185ba85bb6b6b372490fb2f93540587f483980b5dfe54108c2f"
+          "reason": "Bound spec review to committed origin/master merge (e82b70d02 / PR #2718) preserving decapod onboarding CLI contract, product-field-guide.md, and docs parity",
+          "reviewed_code_fingerprint": "ffbf3dc22dfb54492a997806443fb63069dada6ac1c4682205e0cf5754979b0b",
+          "reviewed_diff_fingerprint": "a78df00ac97e8ad7c53546fb63b4a4096ee742d520720e09760313d442f5910d",
+          "spec_material_hash": "0878a3c9adf9fc8c617deaeac65eb62c14d8895ec7680cbf47834c8ab82b6a3e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bound spec review to committed origin/master merge (48387cc3d / v0.201.2) preserving #2710 one-command Homebrew onboarding path",
-          "reviewed_code_fingerprint": "05f6e151648910e9a2b4c06faccad4f3b1fc6b83bc222d477b2e7dd79ac1d50a",
-          "reviewed_diff_fingerprint": "71fe03b8c2d2feb85d55888c556f4da19f590cee0090e24d803c3d25edf9d60d",
+          "reason": "Bound spec review to committed origin/master merge (e82b70d02 / PR #2718) preserving #2710 one-command Homebrew onboarding and lowercase quickstart portal parity",
+          "reviewed_code_fingerprint": "ffbf3dc22dfb54492a997806443fb63069dada6ac1c4682205e0cf5754979b0b",
+          "reviewed_diff_fingerprint": "a78df00ac97e8ad7c53546fb63b4a4096ee742d520720e09760313d442f5910d",
           "spec_material_hash": "d25d5d665aae7778d7a88c40d7f3ed9ec0d9b2f14200fd92c46dbb7ebc8b9400"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bound spec review to committed origin/master merge (48387cc3d / v0.201.2); read-only zero-network onboarding and docs_autosync_governed.sh --password-stdin preserve security posture",
-          "reviewed_code_fingerprint": "05f6e151648910e9a2b4c06faccad4f3b1fc6b83bc222d477b2e7dd79ac1d50a",
-          "reviewed_diff_fingerprint": "71fe03b8c2d2feb85d55888c556f4da19f590cee0090e24d803c3d25edf9d60d",
+          "reason": "Bound spec review to committed origin/master merge (e82b70d02 / PR #2718); security posture preserved",
+          "reviewed_code_fingerprint": "ffbf3dc22dfb54492a997806443fb63069dada6ac1c4682205e0cf5754979b0b",
+          "reviewed_diff_fingerprint": "a78df00ac97e8ad7c53546fb63b4a4096ee742d520720e09760313d442f5910d",
           "spec_material_hash": "58f1d2745d7ee5ab93173c7b71345736eb57abac9f51e0398e96153050d5da2f"
         }
       ],
@@ -1493,7 +1498,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798135666Z"
+      "updated_at": "1798137314Z"
     },
     "trajectory": {
       "active_boundaries": [
