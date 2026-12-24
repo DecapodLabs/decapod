@@ -1437,6 +1437,11 @@
         "tests/gatling.rs",
         "tests/unit/cli_tests.rs"
       ]
+    },
+    {
+      "id": "cp-22-merge-origin-master-e58e5f386",
+      "summary": "Merge origin/master e58e5f386 (PR #2701), preserve #2701 INTERFACES.md prose, reconcile governance journal, and refresh specs manifest (#2702)",
+      "input_digest": "sha256:a1a3ca94d340a43fc467e29b3b4e70256247f74650410d9039db95bebab774d2"
     }
   ],
   "intents": {
