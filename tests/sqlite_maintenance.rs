@@ -2631,7 +2631,7 @@ fn local_operator_database_cli_recovers_corrupt_git_repo_and_keeps_agent_worktre
     );
 
     let root_session = fixture
-        .decapod_cmd(&fixture.repo_root, &alpha.agent_id, None)
+        .decapod_cmd(&fixture.repo_root, "agent-2720-root", None)
         .args(["session", "acquire"])
         .output()
         .expect("root session acquire");
@@ -2646,7 +2646,7 @@ fn local_operator_database_cli_recovers_corrupt_git_repo_and_keeps_agent_worktre
         .expect("root session password");
 
     let agent_env_attempt = fixture
-        .decapod_cmd(&fixture.repo_root, &alpha.agent_id, Some(&root_password))
+        .decapod_cmd(&fixture.repo_root, "agent-2720-root", Some(&root_password))
         .args([
             "data",
             "db",
