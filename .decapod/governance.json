@@ -1310,6 +1310,15 @@
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "ckpt-04-refresh-manifest-0-201-0",
+      "summary": "Refresh .decapod/managed/.manifest.json with released Decapod v0.201.0 and re-bind canonical publication spec reviews against origin/master 3c1ec2637.",
+      "input_digest": "sha256:9c20404616aaa0e0f579654b4a709a5e4930184c7e10b9ecc5b253e89ad160ce",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
@@ -1357,7 +1366,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Post-merge (3c1ec2637) verification: adding monotonic AtomicU64 suffix to private write_probe filenames in src/decapod/core/db.rs and replacing wall-clock sleeps with deterministic overlap gates in tests/core/core.rs does not alter system architecture or DbBroker lock hierarchy.",
+          "reason": "v0.201.0 verification: adding monotonic AtomicU64 suffix to private write_probe filenames in src/decapod/core/db.rs and replacing wall-clock sleeps with deterministic overlap gates in tests/core/core.rs does not alter system architecture or DbBroker lock hierarchy.",
           "reviewed_code_fingerprint": "bb7ed920d383bfec6356df579d25569061c8cd12282fbd2f86709d97d1aef129",
           "reviewed_diff_fingerprint": "dd0576cbfe8c86ba536bba59cf6b441a5bdf042b6975251ed3a9d6daafdb21ea",
           "spec_material_hash": "7e48e3fee54bc814e0f6936b8b1a581b36fe6ea5574adb2f3bf46c37eec044cf"
@@ -1365,7 +1374,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Post-merge (3c1ec2637) verification: no CLI, RPC, schema, or public Rust API contract changed; write_probe is module-private in src/decapod/core/db.rs and broker_allows_parallel_ops_on_different_databases is an internal integration test.",
+          "reason": "v0.201.0 verification: no CLI, RPC, schema, or public Rust API contract changed; write_probe is module-private in src/decapod/core/db.rs and broker_allows_parallel_ops_on_different_databases is an internal integration test.",
           "reviewed_code_fingerprint": "bb7ed920d383bfec6356df579d25569061c8cd12282fbd2f86709d97d1aef129",
           "reviewed_diff_fingerprint": "dd0576cbfe8c86ba536bba59cf6b441a5bdf042b6975251ed3a9d6daafdb21ea",
           "spec_material_hash": "535bb8164f0d5a0628d18f93a9add8858398d603b291c503f697ce319de7be11"
@@ -1373,7 +1382,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Post-merge (3c1ec2637) verification: preserved origin/master v0.201.0 OPERATIONS.md prose verbatim; no CI workflow, deployment, release packaging, or operational runbook changed.",
+          "reason": "v0.201.0 verification: preserved origin/master v0.201.0 OPERATIONS.md prose verbatim; no CI workflow, deployment, release packaging, or operational runbook changed.",
           "reviewed_code_fingerprint": "bb7ed920d383bfec6356df579d25569061c8cd12282fbd2f86709d97d1aef129",
           "reviewed_diff_fingerprint": "dd0576cbfe8c86ba536bba59cf6b441a5bdf042b6975251ed3a9d6daafdb21ea",
           "spec_material_hash": "baf32f8b24654ace22a49821359d8e2128c1c901ce0c8ef81b6d00c89e8b95b1"
@@ -1381,7 +1390,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Post-merge (3c1ec2637) verification: write_probe retains open_storage_file create_new(true), symlink/permission checks, and immediate probe cleanup; no custody, authentication, or authorization boundary changed.",
+          "reason": "v0.201.0 verification: write_probe retains open_storage_file create_new(true), symlink/permission checks, and immediate probe cleanup; no custody, authentication, or authorization boundary changed.",
           "reviewed_code_fingerprint": "bb7ed920d383bfec6356df579d25569061c8cd12282fbd2f86709d97d1aef129",
           "reviewed_diff_fingerprint": "dd0576cbfe8c86ba536bba59cf6b441a5bdf042b6975251ed3a9d6daafdb21ea",
           "spec_material_hash": "870174c9ab68bdbcc26477fa416ef30da581e411836e862dc9eecd29612c78de"
@@ -1395,7 +1404,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798083305Z"
+      "updated_at": "1798084674Z"
     },
     "trajectory": {
       "active_boundaries": [
