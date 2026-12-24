@@ -1,6 +1,6 @@
 # Introduction
 
-Decapod is a local-first metacognitive governance kernel for AI coding agents. It binds intent, reflection, worktree custody, and exact-commit proof.
+Decapod keeps AI coding agents aligned with your repository's intent, isolates parallel branches into dedicated Git worktrees, and requires exact-commit proof before work is marked ready for review. When a session ends or another agent takes over, plans, decisions, task ownership, and failed check evidence remain in Git rather than disappearing with a chat window.
 
 ```text
 Models produce intelligence.
@@ -9,7 +9,7 @@ Repositories preserve state.
 Decapod governs the transition from intent to proof.
 ```
 
-Decapod operates as an **agent-agnostic, daemonless metacognitive governance kernel**. Coding agents invoke its CLI and structured RPC interface to orient decisions against human intent, run bounded reflection, coordinate task custody, isolate workspaces, and validate exact candidate commits. Each call exits; `.decapod/` and Git preserve governance state and proof across agents and sessions.
+Under the hood, Decapod operates as an **agent-agnostic, daemonless metacognitive governance kernel**. Coding agents invoke its CLI and structured RPC interface to orient decisions against human intent, run bounded reflection, coordinate task custody, isolate workspaces, and validate exact candidate commits. Each call exits; `.decapod/` and Git preserve governance state and proof across agents and sessions.
 
 ## Bring Your Own Coding Agents (BYOA)
 

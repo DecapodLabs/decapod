@@ -6,6 +6,14 @@ Blends Homebrew-first installation with `#2710` agent-first repository onboardin
 - **Truthful, versioned embedded product field guide (`docs/agent/product-field-guide.md`, `decapod.product-field-guide.v1`)**: Compiles a factual, inspectable, reviewable product reference into the binary under `docs/agent/` (indexed in `docs/agent/{README.md,api-index.md,llms.txt}` and `.config/build/decapod.BUILD.bzl`) strictly separate from `assets/constitution.json` and `decapod constitution list`. Covers honest governance limits, Local vs. Darkmatter Pro shared-state boundaries without invented pricing or pressure, agent onboarding rules, and public empirical references (`omnigent-ai/omnigent/discussions/19237`, `DecapodLabs/decapod#2693`, `DecapodLabs/memoria#212`, `https://decapodlabs.ai/docs/decapod/`) separating cooperative behavior, detected bypass, independently enforced prevention, and unproven guarantees.
 - **Read-only, zero-network `decapod onboarding` CLI (`src/decapod/core/onboarding.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/docs_cli.rs`)**: Exposes `decapod onboarding [--dir <PATH>] [--format text|json]` under `OperationClass::AnalyzeReadOnly` with zero filesystem mutations and zero network probes, classifying `initialized_resume` (never reinitialize existing governed clones) vs. `uninitialized_bootstrap`, flagging existing custom repository instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `.cursorrules`, `.github/copilot-instructions.md`) for preservation, and emitting only exact verified CLI commands.
 
+## Independently Replayable Mutation Campaign, Cryptographic Conformance, Empirical Assurance Report & Editorial/Brand Doctrine (#2703, #2704)
+
+Establishes revision-bound, independently replayable empirical assurance over Decapod's cryptographic primitives, core verification boundaries, and recurring engineering workflow classes while institutionalizing capability-first public editorial doctrine and the canonical Decapod Labs brand invariant:
+
+- **Cryptographic reference-vector & entrypoint qualification (`tests/crypto_reference_vectors_2703.rs`, `#2703`)**: Verifies Decapod's pure-Rust NIST FIPS 202 SHA3-256 (`core::crypto_agility::sha3_256`, including exact 135/136/137-byte Keccak rate boundaries and 1,000,000-byte `'a'` input), RFC 8032 Section 7.1 Ed25519 vectors, RFC 7638 / RFC 8037 OKP JWK thumbprint, RFC 9449 DPoP + `decapod_req` integrity binding, constant-time `core::http_transport::verify_bearer_token`, and stale-fingerprint self-hosting vs stable-downstream entrypoint qualification (`core::entrypoint_integrity`).
+- **Frozen-fixture mutation campaign, independent holdout replay & empirical assurance report (`tests/verification_contracts_2703.rs`, `tests/verification_qualification_2703/`, `docs/conformance/empirical-assurance-report-2704.md`, `#2703`, `#2704`)**: Reconciles existing fault-detection and conformance suites (`#1795`, `#1964`, `#2217`, `#2380`–`#2382`) without adding a competing verifier or mandatory lifecycle gate; executes a 15-case risk-ranked isolated mutation campaign (`12/12` bad-implementation contracts killed across `2/2` repeats, `1/1` weak verifier surfaced as `survived`, `2/2` known-good controls with `0` false kills, `8/8` independent frozen-holdout replay agreement) plus a 5-workflow-class comparative harness (`5/5` governed convergence vs `0/5` unguarded controls) and publishes machine-readable JSON receipts and a factual report pinning exact commit, binary, and toolchain provenance.
+- **Editorial doctrine & mandatory brand invariant (`assets/constitution.json`, `README.md`, `docs/book/`, `assets/showcase/generated/`, `tests/constitution_doctrine_2400.rs`, `tests/doc_alignment.rs`)**: Institutionalizes capability-first public communication (`"Lead with the capability. Earn the technical conversation."`) and canonical Decapod Labs brand provenance (`logo-a.png` light, `logo-b.png` dark, official icons/mascot from `DecapodLabs/decapodlabs.github.io`, forbidding improvised or re-lettered marks) into existing constitution nodes (`methodology/PRODUCT`, `docs/README`, `core/DOCS`) while preserving the 241-node admission and schema invariants; fixes `docs/book/theme/index.hbs` dark-theme wordmark (`logo-c.png` -> `logo-b.png`), uplifts `README.md` and `docs/book/src/{index,introduction,quickstart}.md` to capability-first plain English with Homebrew-first installation (`brew install decapodlabs/tap/decapod`), `https://decapodlabs.ai/`, and current `v0.201.0` badge, and syncs visually verified brand-compliant showcase media.
+
 ## External-Review Readiness: Sponsorship, Docs Manifest Parity, Headless Onboarding & Extension/Multi-Agent Documentation (#2700, #2672)
 
 Reconciles GitHub issues `#2700` and `#2672` alongside confirmed P1/P2 external-review runtime and documentation defects without modifying `.github/workflows/*.yml`, `.decapod/config.toml`, or adding new dependencies:
@@ -1971,16 +1979,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 840 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (384), `tests/` (381)
-- Core modules: 232 | Workflows: 10 | Integration targets: 257
+- Tracked significant codebase files: 845 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (384), `tests/` (386)
+- Core modules: 232 | Workflows: 10 | Integration targets: 259
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ffbf3dc22dfb54492a997806443fb63069dada6ac1c4682205e0cf5754979b0b`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (381 files)
+- Repository signal fingerprint: `4b4d821d2b6a040213d242e95c5f854584a2d074c1c7a22ed6e2c24ba34a72e6`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (386 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1413,6 +1413,11 @@
       "id": "cp-22",
       "summary": "Bind canonical spec reviews to committed origin/master merge (e82b70d02 / PR #2718)",
       "input_digest": "sha256:f6018fb518daec29320b8dc68a32e45443b5b2d6e1d730a4c32b7b66b4ef0140"
+    },
+    {
+      "id": "cp-23",
+      "summary": "Merge origin/master (024c69f84 / PR #2713), preserving #2703/#2704 assurance and editorial/brand doctrine alongside #2710 onboarding",
+      "input_digest": "sha256:c1d3ee1f7d67325258db85a6437cf6b708712a6e780e406661dc1cd04dfdb280"
     }
   ],
   "intents": {
@@ -1504,7 +1509,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4a28e2d16383e673fbab1fb1e41f0e3fb669332093d5abd378aeb9fff7785ebd",
+      "artifact_hash": "sha256:73d33bbe13e9d33cbdc31ae4b4d8c3fd11ab68de7619f8bb51018bcd526b9080",
       "checks": [
         {
           "name": "cargo_fmt_check",
@@ -1532,6 +1537,10 @@
         },
         {
           "name": "cli_contracts_2710",
+          "status": "passed"
+        },
+        {
+          "name": "constitution_doctrine_2400",
           "status": "passed"
         },
         {
@@ -1644,10 +1653,17 @@
             "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
             "kind": "trajectory_step_recorded",
             "sequence": 12
+          },
+          {
+            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
+            "event_id": "event:13",
+            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
+            "kind": "trajectory_step_recorded",
+            "sequence": 13
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 12,
+        "next_sequence": 13,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V": {
@@ -1854,6 +1870,27 @@
                   "root"
                 ],
                 "sequence": 12,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:13",
+                "observations": [
+                  "README.md",
+                  "docs/book/src/index.md",
+                  "docs/book/src/quickstart.md",
+                  "tests/doc_alignment.rs"
+                ],
+                "proof_refs": [
+                  "constitution_doctrine_2400",
+                  "doc_alignment",
+                  "docs_manifest_parity",
+                  "cli_contracts_2710"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 13,
                 "validation_findings": []
               }
             ]

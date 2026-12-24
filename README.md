@@ -5,12 +5,12 @@
 <h1 align="center">Decapod</h1>
 
 <p align="center">
-  <strong>Metacognition for AI agents.</strong><br />
-  A repo-native governance kernel for bounded, convergent, proof-backed work.
+  <strong>Keep AI coding agents aligned with your repository — and prove every commit before a PR opens.</strong><br />
+  Shared project intent, isolated task worktrees, and commit-bound checks that stay in Git across every coding agent you use.
 </p>
 
 <p align="center">
-  Works with Cursor, Claude Code, Codex, Amp, Pi, Antigravity, Grok, and other coding agents.<br />
+  Works with Cursor, Claude Code, Codex, Amp, Pi, Antigravity, Grok, and custom coding agents.<br />
   Keep your harness. Govern the work.
 </p>
 
@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <a href="https://decapodlabs.ai/">Decapod Labs</a> · <a href="https://decapodlabs.ai/docs/decapod/">Documentation</a> · <a href="https://github.com/sponsors/DecapodLabs">Sponsor DecapodLabs</a>
+  <a href="https://decapodlabs.ai/">Decapod Labs</a> · <a href="https://decapodlabs.ai/docs/decapod/">Documentation</a> · <a href="docs/conformance/empirical-assurance-report-2704.md">Empirical Assurance Report</a> · <a href="https://github.com/sponsors/DecapodLabs">Sponsor DecapodLabs</a>
 </p>
 
 ## Get started
@@ -45,11 +45,9 @@ use decapod in this repo
   <a href="assets/showcase/generated/decapod-showcase.mp4"><img src="assets/showcase/generated/decapod-showcase.gif" alt="Decapod governance kernel: persistent state, enforced boundaries, and commit-bound proof." width="760"></a>
 </p>
 
-Decapod gives coding agents a persistent way to check their work against the project's intent. Requirements, decisions, task ownership, and validation evidence stay with the repository across agents and sessions.
+Coding agents write code quickly, but requirements, design constraints, task ownership, and failed test state disappear whenever a session resets or another agent takes over. Decapod keeps all of that inside your repository: your agent checks project intent before editing files, works in an isolated Git worktree, runs your real validation checks against the exact candidate commit, and leaves inspectable proof before opening a pull request.
 
-An agent plans and implements a change. Decapod keeps track of what that change must satisfy and the evidence required to call it complete. Failed checks and unmet requirements remain visible for the next iteration or handoff.
-
-That is the metacognitive loop: establish intent, do the work, check the result, and resolve what remains. The project retains the basis for judging its progress as the work changes hands.
+Under the hood, Decapod is a daemonless, local-first **metacognitive governance kernel**. An agent plans and implements a change while Decapod tracks what that change must satisfy, enforces scope and custody boundaries, invalidates stale receipts after edits, and carries unresolved obligations forward across handoffs.
 
 ### How onboarding works
 
@@ -134,7 +132,7 @@ Conflicts that require a decision remain visible so they can be resolved explici
 
 ## Documentation and research
 
-[Documentation](https://decapodlabs.ai/docs/decapod/) · [Agent API](docs/agent/api-index.md) · [Product Field Guide](docs/agent/product-field-guide.md) · [Agent contract](AGENTS.md)
+[Documentation](https://decapodlabs.ai/docs/decapod/) · [Empirical assurance report](docs/conformance/empirical-assurance-report-2704.md) · [Agent API](docs/agent/api-index.md) · [Product Field Guide](docs/agent/product-field-guide.md) · [Agent contract](AGENTS.md)
 
 [Research paper](https://github.com/DecapodLabs/accountable-agentic-execution/blob/main/paper/Accountable_Agentic_Execution.pdf) · [Research site](https://decapodlabs.github.io/accountable-agentic-execution/)
 
@@ -143,7 +141,7 @@ Conflicts that require a decision remain visible so they can be resolved explici
 Initialized repositories enable a version-pinned Decapod badge in `README.md` by default (`[init].readme_badge = true` in `.decapod/config.toml`; set `readme_badge = false` to opt out):
 
 ```markdown
-[![🦀 Decapod](https://img.shields.io/badge/🦀%20Decapod-v0.200.0-dc2626)](https://github.com/DecapodLabs/decapod)
+[![🦀 Decapod](https://img.shields.io/badge/🦀%20Decapod-v0.201.2-dc2626)](https://github.com/DecapodLabs/decapod)
 ```
 
 For a self-hosted static badge without external badge services, link [`assets/badge/decapod-governed.svg`](assets/badge/decapod-governed.svg):

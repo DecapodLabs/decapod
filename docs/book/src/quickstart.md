@@ -1,6 +1,6 @@
 # Quickstart
 
-Install Decapod once with Homebrew, tell your coding agent to use Decapod in your repository, and let Codex, Claude Code, Cursor, or Antigravity ship proof-gated commits.
+Install Decapod once with Homebrew and tell your coding agent to use Decapod in your repository so Codex, Claude Code, Cursor, Antigravity, or custom coding agents keep task ownership, isolated Git worktrees, living specs, and exact-commit proof gates in Git. Under the hood, those workflows run on Decapod's local-first metacognitive governance kernel.
 
 > **Who runs what:** A **human operator** installs `decapod` once and prompts their coding agent in the project repository. **Your coding agent** (Codex, Claude Code, Cursor, Antigravity, or a custom agent client) inspects the repository (`decapod onboarding --format json`), handles non-interactive setup while preserving existing project instructions and authority, and invokes Decapod automatically at decision, workspace, and validation boundaries.
 

@@ -306,9 +306,40 @@ fn test_docs_landing_page_links_local_and_cloud_offerings() {
     assert!(!hbs.contains("https://decapodlabs.ai/admin"));
     assert!(hbs.contains("https://decapodlabs.ai/darkmatter/"));
     assert!(!hbs.contains("https://decapodlabs.github.io/"));
+    assert!(
+        !hbs.contains("logo-c.png"),
+        "docs/book/theme/index.hbs must use canonical dark-surface logo-b.png, not logo-c.png"
+    );
+    assert!(
+        hbs.contains("https://decapodlabs.ai/assets/logo-a.png")
+            && hbs.contains("https://decapodlabs.ai/assets/logo-b.png"),
+        "docs/book/theme/index.hbs must reference canonical light (logo-a.png) and dark (logo-b.png) wordmarks"
+    );
+
+    let readme = fs::read_to_string("README.md").expect("read README.md");
+    assert!(
+        readme
+            .to_ascii_lowercase()
+            .contains("brew install decapodlabs/tap/decapod"),
+        "README.md must present Homebrew as primary install method"
+    );
+    assert!(
+        !readme.contains("v0.162.0"),
+        "README.md must not retain stale v0.162.0 badge version"
+    );
+    assert!(
+        readme.contains("https://decapodlabs.ai/"),
+        "README.md must link canonical https://decapodlabs.ai/"
+    );
+    assert!(
+        readme.contains("docs/conformance/empirical-assurance-report-2704.md"),
+        "README.md must link empirical assurance report"
+    );
 
     let css =
         fs::read_to_string("docs/book/src/custom.css").expect("read docs/book/src/custom.css");
+    assert!(css.contains(".decapod-header-brand .logo-b"));
+    assert!(!css.contains(".decapod-header-brand .logo-c"));
     assert!(css.contains(".decapod-docs-offerings"));
     assert!(css.contains(".decapod-offerings-grid"));
     assert!(css.contains(".decapod-offering-badge.badge-cloud"));

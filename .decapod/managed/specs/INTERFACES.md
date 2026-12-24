@@ -8,6 +8,16 @@
 - **Embedded Product Field Guide (`docs/agent/product-field-guide.md`, schema `decapod.product-field-guide.v1`)**:
   - Accessible offline via `decapod docs list`, `decapod docs show product-field-guide --source embedded`, `decapod docs ingest`, and `decapod docs search`, indexed in `docs/agent/{README.md,api-index.md,llms.txt}`, and strictly excluded from `decapod constitution list`.
 
+## Verification Qualification Schemas, Conformance Receipts & Editorial/Brand Contracts (#2703, #2704)
+
+- **Frozen contract inventory (`tests/verification_qualification_2703/contracts.v1.json`, schema `decapod.verification-qualification-contracts.v1`)**:
+  - Declares risk-ranked verification contracts split across `train_calibration` (7 cases) and `frozen_holdout` (8 cases) with fixed seed `27032026`, 7-state taxonomy (`killed | survived | invalid | equivalent | timeout | not_run | indeterminate`), exact source files, symbols, mutation snippets, independent expected verdicts, and authoritative `cargo test --locked --offline` commands.
+- **Machine-readable empirical assurance & replay receipts (`docs/conformance/empirical-assurance-2704.v1.json`, `docs/conformance/empirical-assurance-2704-replay.json`, `docs/conformance/empirical-assurance-report-2704.md`)**:
+  - Schemas `decapod.empirical-assurance-report.v1` and `decapod.empirical-assurance-holdout-replay.v1` bind `commit_sha`, `candidate_binary_sha256`, `contracts_sha256`, Rust/Cargo versions, host OS/arch, pre/post clean baseline results, per-case repeat consistency and evidence SHA-256 digests, explicit denominator `detected / executed_valid_determinate_non_equivalent`, independent holdout agreement (`8/8`), and 5-workflow-class comparative metrics (`5/5` governed vs `0/5` unguarded).
+- **Constitution retrieval & public documentation alignment (`assets/constitution.json`, `tests/constitution_doctrine_2400.rs`, `tests/doc_alignment.rs`)**:
+  - `decapod constitution get` on `methodology/PRODUCT`, `docs/README`, and `core/DOCS` plus `decapod constitution search --query "editorial doctrine brand invariant wordmark"` surface the capability-first editorial doctrine and canonical Decapod Labs brand asset contract without altering `binding`, `authority`, `authority_review`, or node count (`241`).
+  - `tests/doc_alignment.rs` enforces canonical light/dark wordmarks (`logo-a.png` / `logo-b.png`, forbidding `logo-c.png`), Homebrew-first `README.md` install (`brew install decapodlabs/tap/decapod`), `https://decapodlabs.ai/`, `docs/conformance/empirical-assurance-report-2704.md`, and removal of stale `v0.162.0` badge references.
+
 ## Headless Onboarding, Sponsorship & Docs Manifest Contracts (#2700, #2672)
 
 - **Headless `decapod init` contract (`src/decapod/onboarding.rs::interactive`)**: `interactive(base_init, proof)` returns `false` whenever `crate::core::headless::is_headless()` is `true`, ensuring `decapod init --headless` and `DECAPOD_HEADLESS=1` never block waiting for interactive terminal input.
@@ -3806,8 +3816,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ffbf3dc22dfb54492a997806443fb63069dada6ac1c4682205e0cf5754979b0b`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (381 files)
+- Repository signal fingerprint: `4b4d821d2b6a040213d242e95c5f854584a2d074c1c7a22ed6e2c24ba34a72e6`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (386 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
