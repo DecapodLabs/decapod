@@ -97,6 +97,9 @@ pub fn obligation_db_path(root: &Path) -> PathBuf {
 
 pub fn initialize_obligation_db(root: &Path) -> Result<(), error::DecapodError> {
     let broker = DbBroker::new(root);
+    if broker.is_state() {
+        return Ok(());
+    }
     let local = !broker.is_cloud();
     let db_path = obligation_db_path(root);
 
@@ -213,6 +216,11 @@ pub fn add_obligation(
     proofs: &str,
 ) -> Result<String, error::DecapodError> {
     let broker = DbBroker::new(&store.root);
+    if broker.is_state() {
+        return Err(error::DecapodError::NotImplemented(
+            "STATE_OBLIGATION_SQLITE_UNSUPPORTED: SQLite obligation mutations are not active under [repo] backend = \"state\"".into(),
+        ));
+    }
     let db_path = obligation_db_path(&store.root);
     let id = crate::core::ulid::new_ulid();
     let now = crate::core::time::now_epoch_z();
@@ -349,7 +357,11 @@ fn dependency_ids(conn: &Connection, id: &str) -> Result<Vec<String>, error::Dec
 }
 
 pub fn list_obligations(store: &Store) -> Result<Vec<ObligationNode>, error::DecapodError> {
-    DbBroker::new(&store.root).with_conn(
+    let broker = DbBroker::new(&store.root);
+    if broker.is_state() {
+        return Ok(Vec::new());
+    }
+    broker.with_conn(
         &obligation_db_path(&store.root),
         "decapod",
         None,
@@ -381,6 +393,9 @@ pub(crate) fn read_selected_requirement_mappings(
     if DbBroker::new(&store.root).is_cloud() {
         return Err(error::DecapodError::NotImplemented("SELECTED_REQUIREMENTS_BACKEND_UNSUPPORTED: selected DB joins support the local broker only; no shadow fallback".into()));
     }
+    if DbBroker::new(&store.root).is_state() {
+        return Ok(Default::default());
+    }
     if !obligation_db_path(&store.root).exists() {
         return Ok(Default::default());
     }
@@ -409,7 +424,11 @@ pub(crate) fn read_selected_requirement_mappings(
 }
 
 pub fn get_obligation(store: &Store, id: &str) -> Result<ObligationNode, error::DecapodError> {
-    DbBroker::new(&store.root).with_conn(
+    let broker = DbBroker::new(&store.root);
+    if broker.is_state() {
+        return Err(missing_obligation(id));
+    }
+    broker.with_conn(
         &obligation_db_path(&store.root),
         "decapod",
         None,
@@ -603,7 +622,11 @@ pub fn derive_obligation_status(
     store: &Store,
     id: &str,
 ) -> Result<ObligationValidationResult, error::DecapodError> {
-    DbBroker::new(&store.root).with_conn(
+    let broker = DbBroker::new(&store.root);
+    if broker.is_state() {
+        return Err(missing_obligation(id));
+    }
+    broker.with_conn(
         &obligation_db_path(&store.root),
         "decapod",
         None,
@@ -617,7 +640,11 @@ pub fn derive_obligation_status(
 pub(crate) fn derive_completion_attempts(
     store: &Store,
 ) -> Result<Vec<ObligationValidationResult>, error::DecapodError> {
-    DbBroker::new(&store.root).with_conn(
+    let broker = DbBroker::new(&store.root);
+    if broker.is_state() {
+        return Ok(Vec::new());
+    }
+    broker.with_conn(
         &obligation_db_path(&store.root),
         "decapod",
         None,
@@ -641,7 +668,21 @@ pub(crate) fn derive_completion_attempts(
 pub fn validate_obligation_graph(
     store: &Store,
 ) -> Result<GraphValidationResult, error::DecapodError> {
-    DbBroker::new(&store.root).with_conn(
+    let broker = DbBroker::new(&store.root);
+    if broker.is_state() {
+        return Ok(GraphValidationResult {
+            is_valid: true,
+            has_cycles: false,
+            cycle_errors: Vec::new(),
+            dependency_errors: Vec::new(),
+            unsatisfied_obligations: Vec::new(),
+            missing_proofs: Vec::new(),
+            missing_commits: Vec::new(),
+            total_nodes: 0,
+            total_edges: 0,
+        });
+    }
+    broker.with_conn(
         &obligation_db_path(&store.root),
         "decapod",
         None,
@@ -705,7 +746,11 @@ pub fn get_dependencies(
     store: &Store,
     id: &str,
 ) -> Result<Vec<ObligationNode>, error::DecapodError> {
-    DbBroker::new(&store.root).with_conn(
+    let broker = DbBroker::new(&store.root);
+    if broker.is_state() {
+        return Err(missing_obligation(id));
+    }
+    broker.with_conn(
         &obligation_db_path(&store.root),
         "decapod",
         None,
@@ -734,6 +779,11 @@ pub fn complete_obligation(
     commit: &str,
 ) -> Result<(), error::DecapodError> {
     let broker = DbBroker::new(&store.root);
+    if broker.is_state() {
+        return Err(error::DecapodError::NotImplemented(
+            "STATE_OBLIGATION_SQLITE_UNSUPPORTED: SQLite obligation completion is not active under [repo] backend = \"state\"".into(),
+        ));
+    }
     let db_path = obligation_db_path(&store.root);
     let now = crate::core::time::now_epoch_z();
     if commit.trim().is_empty() {

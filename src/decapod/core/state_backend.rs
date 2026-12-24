@@ -641,6 +641,22 @@ pub struct PolicyApprovalRecord {
     pub expires_at: Option<String>,
 }
 
+/// Consumed policy transition receipt state stored alongside Plane 3 grants
+/// (`refs/decapod/policy/grants`) to enforce atomic CAS single-use consumption
+/// and fail-closed post-revocation replay denial (#2649).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PolicyTransitionReceiptState {
+    pub receipt_digest: String,
+    pub transition_id: String,
+    pub approval_id: String,
+    pub scope: String,
+    pub single_use: bool,
+    pub consumed_at: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub revoked_at: Option<String>,
+    pub receipt_json: String,
+}
+
 /// Advisory knowledge record stored in Plane 2 (disjoint per-agent writer refs).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AdvisoryKnowledgeInput {
@@ -765,5 +781,15 @@ pub trait AuditDatasetLog: Send + Sync {
 /// Backend-agnostic policy grant contract (Plane 3).
 pub trait PolicyGrantStore: Send + Sync {
     fn record_approval(&self, approval: &PolicyApprovalRecord) -> Result<(), DecapodError>;
+    fn revoke_approval(&self, approval_id: &str) -> Result<bool, DecapodError>;
     fn list_approvals(&self) -> Result<Vec<PolicyApprovalRecord>, DecapodError>;
+    fn consume_transition_receipt_cas(
+        &self,
+        receipt: &PolicyTransitionReceiptState,
+        approval: Option<&PolicyApprovalRecord>,
+    ) -> Result<(), DecapodError>;
+    fn list_consumed_transition_receipts(
+        &self,
+        transition_id: &str,
+    ) -> Result<Vec<PolicyTransitionReceiptState>, DecapodError>;
 }
