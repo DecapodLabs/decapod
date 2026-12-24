@@ -1290,6 +1290,11 @@
       "id": "cp-omnigent-2693-merge-v201",
       "summary": "Merge origin/master 3c1ec263747c470d626a4af990cff73716b562f1 (v0.201.0) and bind canonical spec reviews (#2693, #2694)",
       "input_digest": "sha256:5ca9435a6f40669630a559c368237dc756642b3124ab9ead242f94d1b74eef17"
+    },
+    {
+      "id": "cp-omnigent-2693-refresh-v201",
+      "summary": "Refresh managed projections (.manifest.json, Dockerfile.decapod) with Decapod 0.201.0 (#2693, #2694)",
+      "input_digest": "sha256:7f59bce51b20e6b81f6614e144019413e6f29a459d6d398c51eaf38104a5767e"
     }
   ],
   "intents": {
