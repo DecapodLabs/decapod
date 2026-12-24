@@ -1392,6 +1392,11 @@
       "id": "chk-2675-tls13-fallback",
       "summary": "Add curl TLS 1.3 fallback in verify_release_convergence.py for macOS stock Python LibreSSL compatibility and reconcile reviewed_sources_digest",
       "input_digest": "sha256:675dbd9c6a8754401b4ea9ae9f25dfaffadbfac5b74224d42e226c83b2597fdd"
+    },
+    {
+      "id": "chk-2675-bind-reviews-tls13",
+      "summary": "Bind canonical spec reviews to TLS 1.3 fallback commit",
+      "input_digest": "sha256:2085686ec737a1a65d5326b56a70488f4e045fcbf2fdb27dab1f094862351ef0"
     }
   ],
   "intents": {
@@ -1436,32 +1441,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented Cargo.toml binstall metadata, verify_release_convergence.py, and template_github_action architecture",
-          "reviewed_code_fingerprint": "5fac8952cdee761ef9e46fa9b922fb46185af1117a790aa884edddcf1eb86537",
-          "reviewed_diff_fingerprint": "2f5d477e17b4ee58fbe11966224e2716c7dbb72547fefe01885ff73695754b14",
+          "reviewed_code_fingerprint": "2a3516c212df55030d086cebdf63ff2a0cd6b9b5ed86dfa72ed61395d6c3d6f6",
+          "reviewed_diff_fingerprint": "2fad86402d298fd53cad0c31bfbf8ebbce0147900d8d73bea9a685f2f4a14013",
           "spec_material_hash": "8c858217583c598e1dc8903317192e7abd74e68050e46114a109fa9491961adb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented verify_release_convergence.py CLI/JSON contract and consumer CI workflow contract",
-          "reviewed_code_fingerprint": "5fac8952cdee761ef9e46fa9b922fb46185af1117a790aa884edddcf1eb86537",
-          "reviewed_diff_fingerprint": "2f5d477e17b4ee58fbe11966224e2716c7dbb72547fefe01885ff73695754b14",
+          "reviewed_code_fingerprint": "2a3516c212df55030d086cebdf63ff2a0cd6b9b5ed86dfa72ed61395d6c3d6f6",
+          "reviewed_diff_fingerprint": "2fad86402d298fd53cad0c31bfbf8ebbce0147900d8d73bea9a685f2f4a14013",
           "spec_material_hash": "f0c4b7d809e5218b07be7f5fa2462bc2f1c76b56f67fe48a36ce5eb6fd39a97e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Documented post-release 6-channel convergence verification, Homebrew-first human installs, and stale PATH binary remediation",
-          "reviewed_code_fingerprint": "5fac8952cdee761ef9e46fa9b922fb46185af1117a790aa884edddcf1eb86537",
-          "reviewed_diff_fingerprint": "2f5d477e17b4ee58fbe11966224e2716c7dbb72547fefe01885ff73695754b14",
+          "reviewed_code_fingerprint": "2a3516c212df55030d086cebdf63ff2a0cd6b9b5ed86dfa72ed61395d6c3d6f6",
+          "reviewed_diff_fingerprint": "2fad86402d298fd53cad0c31bfbf8ebbce0147900d8d73bea9a685f2f4a14013",
           "spec_material_hash": "e310194c706531d18299ff8dc09f43552d1d9bf2fd5e535ac6eb2de03e57f1e7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented SHA-256-verified exact-version CI installer and stale-shadowed controller refusal",
-          "reviewed_code_fingerprint": "5fac8952cdee761ef9e46fa9b922fb46185af1117a790aa884edddcf1eb86537",
-          "reviewed_diff_fingerprint": "2f5d477e17b4ee58fbe11966224e2716c7dbb72547fefe01885ff73695754b14",
+          "reviewed_code_fingerprint": "2a3516c212df55030d086cebdf63ff2a0cd6b9b5ed86dfa72ed61395d6c3d6f6",
+          "reviewed_diff_fingerprint": "2fad86402d298fd53cad0c31bfbf8ebbce0147900d8d73bea9a685f2f4a14013",
           "spec_material_hash": "58f1d2745d7ee5ab93173c7b71345736eb57abac9f51e0398e96153050d5da2f"
         }
       ],
@@ -1473,7 +1478,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798108133Z"
+      "updated_at": "1798117132Z"
     },
     "trajectory": {
       "active_boundaries": [
