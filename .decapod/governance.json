@@ -1300,6 +1300,11 @@
       "id": "cp-03-bind-spec-reviews-4e3459f3c",
       "summary": "Bind canonical spec reviews to committed origin/master merge (4e3459f3c)",
       "input_digest": "sha256:3f46e70a448c64658fa1970575bddabedea5843a54ff9a48ea228ea46ec2a1fe"
+    },
+    {
+      "id": "cp-04-sync-origin-master-d4d77368f",
+      "summary": "Merge origin/master (d4d77368f / PR #2698) cleanly with Homebrew-first README and docs updates",
+      "input_digest": "sha256:b89ae6a654bfe92934cc2f9c9f872e7ad920194390049ef7f722e0f2b198f019"
     }
   ],
   "intents": {

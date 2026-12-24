@@ -6,6 +6,13 @@ Establishes **Homebrew** (`brew install decapodlabs/tap/decapod`) as the primary
 - **Upgrade, FAQ, and Nix packaging alignment (`docs/book/src/configuration.md`, `docs/book/src/concepts/faq.md`, `docs/book/src/reference/nix.md`)**: Aligns legacy upgrade instructions, adds an install/upgrade FAQ entry pointing to Homebrew first, and updates `reference/nix.md` so it identifies Homebrew (rather than Cargo) as Decapod's primary install path while keeping Cargo and Nix flake workflows accurately documented.
 - **Strict scope preservation**: Leaves Rust runtime code (`src/`), `Cargo.toml` version, and agent contract docs (`docs/agent/`) untouched.
 
+## `[repo] backend = "state"` Zero-SQLite Hardening, Sub-Millisecond Hot Frontier & Scale/Soak Qualification (#2647, #2648, #2649, #2650, #2652, #2660)
+
+Closes the remaining SQLite leak surfaces across knowledge, ambient orientation, obligations, policy grants, and effective-grant evaluation under `[repo] backend = "state"` while keeping legacy `"local"` (SQLite) and `"darkmatter"` (hosted cloud) 100% preserved and empirically qualifying multi-agent concurrency, sub-5ms hot-frontier latency, linearizability, and >100K-event migration/rollback parity:
+
+- **End-to-end zero-SQLite recall for external non-coding Memoria agents (`src/decapod/plugins/knowledge.rs`, `src/decapod/plugins/ambient_learning.rs`, `#2647`, `#2648`)**: Routes `resolve_applicable_lessons`, `load_feedback_counts_by_entry`, `decay_knowledge`, `record_temporal_metadata`, `revoke_knowledge_decision`, `add_attested_knowledge`, `add_attested_superseding_knowledge`, `log_retrieval_feedback_with_item_ratings`, `ensure_promotion_source_active`, `lookup_promotion_event`, and `resolve_ambient_knowledge` directly to `SidecarStateRepo` so external non-coding Memoria notes written to `<repo>.decapod` with zero project code checkout are immediately recalled live across `context.resolve`, `resolve_applicable_lessons`, and `decapod infer orientation` with zero `.decapod/data/decapod.db` creation and zero code-repo commits.
+- **Zero-SQLite policy/obligation/grant boundaries & linearizable Plane 3 CAS (`src/decapod/plugins/policy.rs`, `src/decapod/core/obligation.rs`, `src/decapod/core/repository_profile.rs`, `src/decapod/core/effective_grant.rs`, `src/decapod/core/sidecar_state.rs`, `#2649`, `#2650`)**: Routes policy approvals, live revocations, single-use transition receipt CAS consumption, and effective-grant evaluation through `SidecarStateRepo` (`refs/decapod/policy/grants` + Plane 2 `ControlPlane` assurance stream), guards SQLite-only obligation paths fail-closed in `state` mode, serializes concurrent multi-worktree shared sidecar ref updates via daemonless per-ref kernel `flock`, and achieves `< 1 ms p95` hot-frontier reads across 250K sealed Glacier archives alongside 100-agent disjoint claims, 1,000 zero-leak task lifecycles, and >100,500-event crash-resumable migration + byte-identical rollback parity.
+
 ## Container-Validation Ergonomics, Ephemeral Snapshot Classification, Bounded Proof Timeouts, Cross-VM Lease Continuity & Deterministic Validate Output Normalization (#2677, #2678, #2679, #2686)
 
 Eliminates four concrete validation workflow blockers while preserving Decapod's `INV-BOUNDED-VALIDATE` and fail-closed authoring custody boundaries:
@@ -1949,7 +1956,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e36f2c66d31e70389a0aff995bdfcb6855521a094f5c4bc556d1db2817544a56`
+- Repository signal fingerprint: `f3725c4706a353ada98dc4427bfdc6e650f09680ca7976ed515ec2aca1924a31`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (375 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
