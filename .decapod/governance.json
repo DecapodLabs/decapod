@@ -1291,6 +1291,11 @@
       "id": "ckpt-merge-origin-master-f2ca05362",
       "summary": "Merge origin/master f2ca05362 (v0.201.1 release metadata) and refresh living specs projections",
       "input_digest": "sha256:7d5dac7ec21748e8d44a2388eaf60ab9dc14864a4e1fa2df098d85638236f0a7"
+    },
+    {
+      "id": "ckpt-refresh-projections-02011",
+      "summary": "Refresh managed specs manifest and Dockerfile projections for Decapod 0.201.1",
+      "input_digest": "sha256:a3e8c6ac57e6e6f957d21ea2851e762f86614f139951ed412231995627103e44"
     }
   ],
   "intents": {
