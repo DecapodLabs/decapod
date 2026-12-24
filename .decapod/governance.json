@@ -1328,6 +1328,11 @@
       "id": "cp-ext-review-brew-lowercase",
       "summary": "Use lowercase brew install decapodlabs/tap/decapod to match docs_portal_test.ts",
       "input_digest": "sha256:cf606de13d35bd54e3f666290cfa5f954f146e55b4324bb8a47a9f33de8497f7"
+    },
+    {
+      "id": "cp-ext-review-merge-e58e5f386",
+      "summary": "Merge origin/master e58e5f386 (#2701) and re-bind canonical spec reviews",
+      "input_digest": "sha256:ce6f0c2899f16ef04fd19642164ae3b70f664720c6a3587b027a04631edb1a00"
     }
   ],
   "intents": {
@@ -1371,33 +1376,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented headless onboarding guard, docs parity test, and extension/observation boundary doc",
+          "reason": "Documented headless onboarding guard, docs parity test, and extension/observation boundary doc (rebound after origin/master e58e5f386)",
           "reviewed_code_fingerprint": "a1995fc59959b9e09bd7f9f4f25d213de5e528c9887885018f0a36ea28f09b73",
-          "reviewed_diff_fingerprint": "7bc46ac4d78ad3d0582e8c3d783bdc6e205a4aecc3f2c04b121894efc8eea636",
+          "reviewed_diff_fingerprint": "5bcdec45c5ad0bf2995a5aa5c357271498540381ec0f0e27ab27b20e6bef76dc",
           "spec_material_hash": "5f6427f54ff71bde70e3dcda5247a4206434340d6f4b5825a641e8dd3e7e1bf9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented headless init contract, docs manifest parity, sponsorship links, and lowercase brew install decapodlabs/tap/decapod",
+          "reason": "Documented headless init contract, docs manifest parity, sponsorship links, and lowercase brew install decapodlabs/tap/decapod (rebound after origin/master e58e5f386)",
           "reviewed_code_fingerprint": "a1995fc59959b9e09bd7f9f4f25d213de5e528c9887885018f0a36ea28f09b73",
-          "reviewed_diff_fingerprint": "7bc46ac4d78ad3d0582e8c3d783bdc6e205a4aecc3f2c04b121894efc8eea636",
-          "spec_material_hash": "e1e46284fbf5a8f5fc20ac7f1935e3ceb1d260f94f016078a1464ecc09a28add"
+          "reviewed_diff_fingerprint": "5bcdec45c5ad0bf2995a5aa5c357271498540381ec0f0e27ab27b20e6bef76dc",
+          "spec_material_hash": "3762c19e81048880faf98d07d35f796fad505a1d72818a11e16f2d87a18ebcd8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational lifecycle or workflow contract changes",
+          "reason": "No operational lifecycle or workflow contract changes (rebound after origin/master e58e5f386)",
           "reviewed_code_fingerprint": "a1995fc59959b9e09bd7f9f4f25d213de5e528c9887885018f0a36ea28f09b73",
-          "reviewed_diff_fingerprint": "7bc46ac4d78ad3d0582e8c3d783bdc6e205a4aecc3f2c04b121894efc8eea636",
+          "reviewed_diff_fingerprint": "5bcdec45c5ad0bf2995a5aa5c357271498540381ec0f0e27ab27b20e6bef76dc",
           "spec_material_hash": "5b329ac871a4f110a0259ab34cb8db0787c2df8ad25cb61878d46d9f474e20a8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security boundary or policy changes; docs/book/src/reference/extensions.md documents existing grants_readiness=false and default-deny egress invariants",
+          "reason": "No security boundary or policy changes; docs/book/src/reference/extensions.md documents existing grants_readiness=false and default-deny egress invariants (rebound after origin/master e58e5f386)",
           "reviewed_code_fingerprint": "a1995fc59959b9e09bd7f9f4f25d213de5e528c9887885018f0a36ea28f09b73",
-          "reviewed_diff_fingerprint": "7bc46ac4d78ad3d0582e8c3d783bdc6e205a4aecc3f2c04b121894efc8eea636",
+          "reviewed_diff_fingerprint": "5bcdec45c5ad0bf2995a5aa5c357271498540381ec0f0e27ab27b20e6bef76dc",
           "spec_material_hash": "f4e106f40f3c82aed4b924a002e49b5aaffc3b330269e7067f016ca7b9b4cda3"
         }
       ],
@@ -1409,7 +1414,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798093533Z"
+      "updated_at": "1798099395Z"
     },
     "trajectory": {
       "active_boundaries": [

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "template_version": "scaffold-v5",
-  "generated_at": "1798093521Z",
+  "generated_at": "1798099372Z",
   "repo_signal_fingerprint": "a1995fc59959b9e09bd7f9f4f25d213de5e528c9887885018f0a36ea28f09b73",
   "declared_capabilities": [
     "agent-helper",
@@ -17,7 +17,7 @@
   ],
   "capability_definition_version": "1.0.0",
   "config_input_hash": "357f0c1c33c1f41bd2f2d7000049bd972675aa076dd25495ef4a9c7534d9825d",
-  "spec_input_hash": "78e2f8be130a3f808936abad86c448e77dc239bf63e823a05a5fbed038bdebf6",
+  "spec_input_hash": "288749e2c534eb776ddb56cac36df3d915c18610c7232151cd3859a46696054c",
   "decapod_release": "0.201.0",
   "entrypoints": [
     {
@@ -67,7 +67,7 @@
     {
       "path": ".decapod/managed/specs/INTERFACES.md",
       "template_hash": "9c0a3212e52b599fe76b8747da869666f25710115c491adcb8a323782f13c099",
-      "content_hash": "85fd255df0d7539efc3234e9fa4dc5805223c77c97ce23a0c3488662c4d88315",
+      "content_hash": "07b641637c074ed019af590aea40566664307bcbc6301ef1208626450bcfe619",
       "fingerprint": ""
     },
     {
