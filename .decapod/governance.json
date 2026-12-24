@@ -1508,6 +1508,11 @@
         "tests/gatling.rs",
         "tests/unit/cli_tests.rs"
       ]
+    },
+    {
+      "id": "cp-32-merge-origin-master-216ec140b",
+      "summary": "Merge origin/master 216ec140b (PR #2714), reconcile reviewed_sources_digest, preserve all spec prose, and refresh specs manifest (#2702)",
+      "input_digest": "sha256:911a0f14a5444da9ba2fc7b4c63fff83245c4da7c1b55b514a6e0a2dcc815209"
     }
   ],
   "intents": {

@@ -4,6 +4,11 @@
 - **Governed `docs_autosync` session acquisition (`assets/tools/docs_autosync_governed.sh`, `tests/docs_sync_checkpoint_boundary.rs`)**: Scheduled documentation auto-sync passes `SESSION_PASSWORD` strictly via `decapod session acquire --password-stdin` (aligned with `#2216` non-echoed session authentication), preventing `INVALID_SESSION: AGENT_IDENTITY_FORGED` during governed todo/worktree execution.
 - **Proof source inventory & `v0.201.1` container pin (`.decapod/config.toml`, `.decapod/managed/Dockerfile.decapod`)**: Reconciled `[proof.required_profile].reviewed_sources_digest` to cover the merged `v0.201.1` (`Cargo.toml`/`Cargo.lock`) release metadata and `assets/tools/docs_autosync_governed.sh` without weakening `decapod.pr-readiness.v1`, and aligned `.decapod/managed/Dockerfile.decapod` (`DECAPOD_IMAGE` / `DECAPOD_VERSION`) to `v0.201.1`.
 
+## Multi-Channel Release Convergence Verification & Local Shadowing Remediation (#2675)
+
+- **Post-release verification gate:** Run `python3 assets/tools/verify_release_convergence.py --version <X.Y.Z> --check-local` after any release cut. A green native GitHub Release workflow alone is never treated as release completion (`native_only_partial: true` exits non-zero until crates.io, Cargo Binstall, GitHub Releases, Homebrew Tap, Nix/Cachix, and GHCR all report matching `<X.Y.Z>` artifacts and digests).
+- **Human vs CI installation split:** Prefer Homebrew (`brew install decapodlabs/tap/decapod` / `brew upgrade decapodlabs/tap/decapod`) for human workstation installs and reconcile any stale `~/.cargo/bin/decapod` binaries so old versions cannot silently shadow Homebrew on `PATH`. Consumer CI workflows use exact-version, SHA-256-verified GitHub Release archives pinned to `AGENTS.md` rather than floating `cargo binstall`.
+
 ## Native release of container recovery
 
 For v0.201.0, verify the merged Cargo version and tag target before native publication. Keep the signed v0.200.0 tag intact. Record native archive digests separately from registry, Nix cache and container availability while #2675 remains open.
@@ -793,8 +798,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `16fa954b4432e11c5a22c97718b8e4ba28e599eec1724116a09c8d9720ab20ab`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (381 files)
+- Repository signal fingerprint: `0d20d47c925899805a7ea2f42ed9ca1a9d622542b1c636d539c6cdee6fcaab62`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (381 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
