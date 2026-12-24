@@ -1,3 +1,10 @@
+## Direct Local-Operator Database Recovery & Governed `db.recover` Same-Parent Archive Contract (#2720)
+
+Eliminates two compounding recovery bugs that deadlocked remediation of corrupted local SQLite `decapod.db` files while keeping every `#1590` and `#1776` governed-maintenance negative control intact:
+
+- **Direct local-operator bootstrap recovery (`src/decapod/lib.rs`, `src/decapod/core/db_maintenance.rs`, `docs/agent/command-contracts.md`, `docs/agent/error-recovery.md`)**: Restores top-level `decapod data db {verify,backup,recover}` on a canonical protected `local`-backend main repository root when `DECAPOD_AGENT_ID` is unset and no governed flags (`--governed`, `--actor`, `--operation-id`, `--expected-policy-sha256`, `--delegated-grant-id`) are supplied—bypassing startup migrations and worktree-creation deadlocks when `decapod.db` is corrupt, while writing a redacted `local-operator` entry to `.decapod/data/maintenance/audit.ndjson` (`implies_validation_ready = false`). All agent processes (`DECAPOD_AGENT_ID` set), isolated `.decapod/workspaces/*` worktrees, `--governed` invocations, `data db maintain ...` / RPC surfaces, unmerged branches, and `backend = "darkmatter"` / `"state"` repositories remain strictly fail-closed under governed admission.
+- **Governed `db.recover` same-parent archive validation (`src/decapod/core/db_maintenance.rs::validate_agent_recovery_archive_destination`, `run_maintain_recover`)**: Replaces `validate_agent_backup_destination` (which forced `.decapod/backups/` and unconditionally triggered Dactyl's `recovery_paths_must_share_parent` refusal) with strict `.decapod/data/` archive confinement so authorized owner `db.recover` succeeds end-to-end on supported Linux/Android platforms without overwriting active datastores, sidecars, or existing files.
+
 ## Independently Replayable Mutation Campaign, Cryptographic Conformance, Empirical Assurance Report & Editorial/Brand Doctrine (#2703, #2704)
 
 Establishes revision-bound, independently replayable empirical assurance over Decapod's cryptographic primitives, core verification boundaries, and recurring engineering workflow classes while institutionalizing capability-first public editorial doctrine and the canonical Decapod Labs brand invariant:
@@ -1979,7 +1986,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3dbccfd69578c576aefbd41535cc28eca9d57872c7e761ee37843339e7956138`
+- Repository signal fingerprint: `358bc8f36f3cca141192127a9bf0182418dce6dfb318fa076dcd26921f6e8845`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (386 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

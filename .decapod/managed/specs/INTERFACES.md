@@ -1,3 +1,12 @@
+## Direct Local-Operator Database CLI & Same-Parent Governed `db.recover` Contracts (#2720)
+
+- **Public `db_maintenance` helpers (`src/decapod/core/db_maintenance.rs`)**:
+  - Exports `check_direct_local_operator_context(&Path) -> Option<CanonicalMaintenancePolicy>`, `record_direct_local_operator_audit(&CanonicalMaintenancePolicy, &str, &str, &str, Option<String>)`, and `validate_agent_recovery_archive_destination(&CanonicalMaintenancePolicy, &Path) -> Result<PathBuf, (&'static str, String)>`.
+  - Emits typed refusal code `RECOVERY_ARCHIVE_OUTSIDE_DATA_DIR` whenever governed `db.recover` receives an archive path outside canonical `.decapod/data/`.
+- **CLI & Agent Documentation Contracts (`src/decapod/lib.rs`, `docs/agent/command-contracts.md`, `docs/agent/error-recovery.md`, `tests/sqlite_maintenance.rs`)**:
+  - Top-level `decapod data db {verify,backup,recover}` executes direct local-operator maintenance only on the canonical protected `local`-backend checkout with `DECAPOD_AGENT_ID` unset and no governed flags; `--governed`, `DECAPOD_AGENT_ID`, worktree paths, unmerged branches, `data db maintain ...`, RPC `data.database.*`, and `backend = "darkmatter"` / `"state"` continue enforcing governed admission.
+  - Verified by `db_maintenance::tests::recovery_archive_destination_is_confined_to_canonical_data_dir`, `tests/sqlite_maintenance.rs::local_operator_database_cli_recovers_corrupt_git_repo_and_keeps_agent_worktree_cloud_fail_closed`, and `tests/sqlite_maintenance.rs::governed_db_recover_validates_same_parent_data_dir_and_recovers_end_to_end`.
+
 ## Verification Qualification Schemas, Conformance Receipts & Editorial/Brand Contracts (#2703, #2704)
 
 - **Frozen contract inventory (`tests/verification_qualification_2703/contracts.v1.json`, schema `decapod.verification-qualification-contracts.v1`)**:
@@ -3803,7 +3812,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3dbccfd69578c576aefbd41535cc28eca9d57872c7e761ee37843339e7956138`
+- Repository signal fingerprint: `358bc8f36f3cca141192127a9bf0182418dce6dfb318fa076dcd26921f6e8845`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (386 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
