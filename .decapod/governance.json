@@ -1299,6 +1299,11 @@
       "id": "cp-2720-plan-bound",
       "summary": "Bind plan to claimed task bugs_01mamzb29c936eey for #2720",
       "input_digest": "sha256:daf90abd565ebe23dd65556c5345788aab3d0f2c94e48394ce84a181f6f1a2ed"
+    },
+    {
+      "id": "cp-2720-fix-test-and-spec-reviews",
+      "summary": "Fix session scoping in #2720 integration test and record explicit spec reviews",
+      "input_digest": "sha256:6905fc601f69e50b5034cb62ac07d05771b8ada97814c707523cacfe91f02d7c"
     }
   ],
   "intents": {
@@ -1336,6 +1341,40 @@
       "phases": [],
       "proof_hooks": [],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md with #2720 check_direct_local_operator_context and validate_agent_recovery_archive_destination architecture.",
+          "reviewed_code_fingerprint": "4811684b604d6a0f40ecd190f0ab18b12789fc856445881cdd1d98c9d04dbba7",
+          "reviewed_diff_fingerprint": "8f039c9de36a2ddb6e94504a4305513ff9f250809b8f3b8d876c71c8dd121090",
+          "spec_material_hash": "12bad16aff89ddc226398d4bef38b6a74eb78be6e12a7a8df0b0e3d8be396d10"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md with #2720 public db_maintenance helpers, RECOVERY_ARCHIVE_OUTSIDE_DATA_DIR code, and direct local-operator CLI contract.",
+          "reviewed_code_fingerprint": "4811684b604d6a0f40ecd190f0ab18b12789fc856445881cdd1d98c9d04dbba7",
+          "reviewed_diff_fingerprint": "8f039c9de36a2ddb6e94504a4305513ff9f250809b8f3b8d876c71c8dd121090",
+          "spec_material_hash": "9cbccb36cedb54890e2ad4ab048c073c1708ed2d98ab68be10fa6e5a519c904d"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Operational recovery procedure is documented in docs/agent/error-recovery.md and docs/agent/command-contracts.md; no operational runbook schema changed.",
+          "reviewed_code_fingerprint": "4811684b604d6a0f40ecd190f0ab18b12789fc856445881cdd1d98c9d04dbba7",
+          "reviewed_diff_fingerprint": "8f039c9de36a2ddb6e94504a4305513ff9f250809b8f3b8d876c71c8dd121090",
+          "spec_material_hash": "e310194c706531d18299ff8dc09f43552d1d9bf2fd5e535ac6eb2de03e57f1e7"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "All #1590 and #1776 governed maintenance security invariants remain preserved; direct local-operator mode is strictly bounded to canonical protected local root without DECAPOD_AGENT_ID.",
+          "reviewed_code_fingerprint": "4811684b604d6a0f40ecd190f0ab18b12789fc856445881cdd1d98c9d04dbba7",
+          "reviewed_diff_fingerprint": "8f039c9de36a2ddb6e94504a4305513ff9f250809b8f3b8d876c71c8dd121090",
+          "spec_material_hash": "58f1d2745d7ee5ab93173c7b71345736eb57abac9f51e0398e96153050d5da2f"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Fix local operator data db recover bootstrap deadlock and governed run_maintain_recover archive parent mismatch (#2720)",
@@ -1344,7 +1383,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798149274Z"
+      "updated_at": "1798152368Z"
     },
     "trajectory": {
       "active_boundaries": [

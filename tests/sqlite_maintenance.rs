@@ -2568,7 +2568,7 @@ fn local_operator_database_cli_recovers_corrupt_git_repo_and_keeps_agent_worktre
         assert!(after_verify.status.success());
 
         let after_add = fixture
-            .decapod_cmd(&fixture.repo_root, &alpha.agent_id, Some(&alpha.password))
+            .decapod_cmd(&alpha.worktree_dir, &alpha.agent_id, Some(&alpha.password))
             .args([
                 "todo",
                 "add",
@@ -2630,8 +2630,23 @@ fn local_operator_database_cli_recovers_corrupt_git_repo_and_keeps_agent_worktre
         String::from_utf8_lossy(&wt_attempt.stderr)
     );
 
+    let root_session = fixture
+        .decapod_cmd(&fixture.repo_root, &alpha.agent_id, None)
+        .args(["session", "acquire"])
+        .output()
+        .expect("root session acquire");
+    assert!(
+        root_session.status.success(),
+        "root session acquire failed: {}",
+        String::from_utf8_lossy(&root_session.stderr)
+    );
+    let root_password = String::from_utf8_lossy(&root_session.stdout)
+        .lines()
+        .find_map(|l| l.strip_prefix("Password: ").map(|s| s.trim().to_string()))
+        .expect("root session password");
+
     let agent_env_attempt = fixture
-        .decapod_cmd(&fixture.repo_root, &alpha.agent_id, Some(&alpha.password))
+        .decapod_cmd(&fixture.repo_root, &alpha.agent_id, Some(&root_password))
         .args([
             "data",
             "db",
