@@ -1331,6 +1331,11 @@
       "id": "chk-v02011-projections",
       "summary": "Refresh managed projections (.manifest.json, Dockerfile.decapod) for Decapod 0.201.1",
       "input_digest": "sha256:9054075124d57184b341f1666b7ad9c5583da0d8a26df286ec115d082eb222e4"
+    },
+    {
+      "id": "chk-spec-reviews-2703-2704",
+      "summary": "Record canonical living-spec reviews for INTERFACES, ARCHITECTURE, SECURITY, and OPERATIONS on #2703/#2704",
+      "input_digest": "sha256:1294eed9e30fe319d96f4b57f4ae362726d4a6b2130c869bcc2d3628048228df"
     }
   ],
   "intents": {
@@ -1372,6 +1377,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md for #2703 and #2704: documented isolated disposable-copy mutation campaign (run_campaign.py), independent holdout replay (replay_holdout.py), 5-workflow-class comparative runner (run_workflow_classes.py), public-API verification contract suites, and embedded constitution editorial/brand doctrine plus mdBook dark-surface logo-b.png alignment.",
+          "reviewed_code_fingerprint": "175be12e9a1d99c420ace0e9d50a3036bb6be14c964ad9f11a99c64d393efe20",
+          "reviewed_diff_fingerprint": "dfe8041fd263d287669e0244bf717f937502ea433d6f722eba940877685723eb",
+          "spec_material_hash": "ca50b4a71ab7242ef8a119cb2227e286e31811e4aa1b617ce3a5ceb5c3263d10"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md for #2703 and #2704: documented frozen qualification contract schema (tests/verification_qualification_2703/contracts.v1.json), empirical assurance and holdout replay JSON receipts (docs/conformance/empirical-assurance-2704*.json), cryptographic reference-vector suites (tests/crypto_reference_vectors_2703.rs and tests/verification_contracts_2703.rs), embedded constitution doctrine retrieval, and doc_alignment brand invariants.",
+          "reviewed_code_fingerprint": "175be12e9a1d99c420ace0e9d50a3036bb6be14c964ad9f11a99c64d393efe20",
+          "reviewed_diff_fingerprint": "dfe8041fd263d287669e0244bf717f937502ea433d6f722eba940877685723eb",
+          "spec_material_hash": "3acccf8eedf56b8c38c6e7dad85f594a5aba0c19994509926b3aa59eee747848"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Reviewed OPERATIONS.md against all modified paths on this branch: changes introduce offline test suites, disposable-copy qualification scripts, public conformance documentation, embedded constitution guidance, and public docs/showcase updates without altering CI workflow definitions, deployment topology, runtime services, container profiles, or operational runbooks described in OPERATIONS.md.",
+          "reviewed_code_fingerprint": "175be12e9a1d99c420ace0e9d50a3036bb6be14c964ad9f11a99c64d393efe20",
+          "reviewed_diff_fingerprint": "dfe8041fd263d287669e0244bf717f937502ea433d6f722eba940877685723eb",
+          "spec_material_hash": "5b329ac871a4f110a0259ab34cb8db0787c2df8ad25cb61878d46d9f474e20a8"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Reviewed SECURITY.md against all modified paths on this branch: changes add read-only cryptographic reference-vector tests (NIST FIPS 202 SHA3-256, RFC 8032 Ed25519, RFC 7638 JWK thumbprint, RFC 9449 DPoP, constant-time bearer comparison), offline disposable-copy mutation tests that never mutate the working tree or publish mutated binaries, sanitized public empirical assurance reports, embedded editorial/brand doctrine, and README/mdBook/showcase asset updates. No runtime authentication boundary, custody gate, cryptography implementation, or security invariant in SECURITY.md was weakened or changed.",
+          "reviewed_code_fingerprint": "175be12e9a1d99c420ace0e9d50a3036bb6be14c964ad9f11a99c64d393efe20",
+          "reviewed_diff_fingerprint": "dfe8041fd263d287669e0244bf717f937502ea433d6f722eba940877685723eb",
+          "spec_material_hash": "f4e106f40f3c82aed4b924a002e49b5aaffc3b330269e7067f016ca7b9b4cda3"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Verification mutation campaign (#2703), empirical assurance report (#2704), crypto vector conformance, and editorial/brand doctrine",
@@ -1380,7 +1419,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798094873Z"
+      "updated_at": "1798114309Z"
     },
     "trajectory": {
       "active_boundaries": [
