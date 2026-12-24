@@ -1292,6 +1292,14 @@
       "id": "cp-03-docs-cli-version-contract",
       "summary": "Document top-level --version, -V, and version read-only command contract in docs_cli generator (#2702)",
       "input_digest": "sha256:a3add7df61d1c0e6c2278bdb466743332c772020cca2efc584deba10a57b735f"
+    },
+    {
+      "id": "cp-04-unit-cli-version-tests",
+      "summary": "Add CLI unit tests for --version, -V, version subcommand, and clap debug_assert (#2702)",
+      "input_digest": "sha256:4b613b40ef95c590b64c5df774e2795021335a770f9932a6f698fb809a503d1b",
+      "proof_refs": [
+        "tests/unit/cli_tests.rs"
+      ]
     }
   ],
   "intents": {

@@ -689,3 +689,61 @@ quaternary = { harness = "codex" }
         );
     }
 }
+
+#[test]
+fn cli_supports_top_level_version_flags_and_subcommand_without_conflicts() {
+    use super::{Cli, Command, SystemCli, SystemCommand};
+    use clap::{CommandFactory, Parser, error::ErrorKind};
+
+    // Verify no short/long option or subcommand collisions across the entire CLI tree.
+    Cli::command().debug_assert();
+
+    let expected_version = format!("decapod {}\n", env!("CARGO_PKG_VERSION"));
+    for flag in ["--version", "-V"] {
+        let err = Cli::try_parse_from(["decapod", flag])
+            .expect_err(&format!("`decapod {flag}` should display version and exit 0"));
+        assert_eq!(
+            err.kind(),
+            ErrorKind::DisplayVersion,
+            "`decapod {flag}` must produce DisplayVersion"
+        );
+        assert_eq!(err.exit_code(), 0, "`decapod {flag}` must exit 0");
+        assert_eq!(
+            err.to_string(),
+            expected_version,
+            "`decapod {flag}` must print exact package version"
+        );
+    }
+
+    assert!(
+        matches!(
+            Cli::try_parse_from(["decapod", "version"])
+                .expect("`decapod version` must parse cleanly")
+                .command,
+            Command::Version
+        ),
+        "`decapod version` must resolve to Command::Version, never Validate"
+    );
+
+    assert!(
+        matches!(
+            Cli::try_parse_from(["decapod", "system", "version"])
+                .expect("`decapod system version` must continue to parse")
+                .command,
+            Command::System(SystemCli {
+                command: SystemCommand::Version
+            })
+        ),
+        "`decapod system version` must resolve to SystemCommand::Version"
+    );
+
+    assert!(
+        matches!(
+            Cli::try_parse_from(["decapod", "validate", "-v"])
+                .expect("`decapod validate -v` must not conflict with top-level `-V`")
+                .command,
+            Command::Validate(v) if v.verbose
+        ),
+        "`decapod validate -v` must still enable verbose output"
+    );
+}
