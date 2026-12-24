@@ -1341,6 +1341,11 @@
       "id": "ckpt-merge-origin-master-e82b70d02",
       "summary": "Merge origin/master (e82b70d02 / PR #2718) and refresh v0.201.2 managed specs",
       "input_digest": "sha256:2b6f9b843932c95f02b06bddb35814c1ccb0d2414ec16eb2c1152af5d620c9d4"
+    },
+    {
+      "id": "ckpt-bind-reviews-e82b70d02",
+      "summary": "Bind canonical living-spec reviews to committed origin/master e82b70d02 merge",
+      "input_digest": "sha256:5fa71aa87637950ad68bbac91bacbbfa69f1d6a4f1a85caf8974c71c4706eaa6"
     }
   ],
   "intents": {
@@ -1384,33 +1389,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented admission_receipt module architecture, crypto_agility hybrid ECDSA+ML-DSA-65 extension, detached 0600 storage outside checkout, and darkmatter validation_runtime integration with offline local/state invariance; refreshed for v0.201.2.",
-          "reviewed_code_fingerprint": "5c1eeda15edc4876ad5ad3ce0bd8802707aa8f01089f42a81288644e9d222ec2",
-          "reviewed_diff_fingerprint": "48975a4518907a6465ed114f57de91a99eadf392c5e7a764e390d1b18fcaa91f",
-          "spec_material_hash": "324c76cd46f8947625e0719064c21fdbd951c66106d69d774aceda39071a861d"
+          "reason": "Documented admission_receipt module architecture, crypto_agility hybrid ECDSA+ML-DSA-65 extension, detached 0600 storage outside checkout, and darkmatter validation_runtime integration with offline local/state invariance; preserved merged #2718 architecture.",
+          "reviewed_code_fingerprint": "7a31b1edb32e7d8e4b577e823a573ff5eb518f32ddb3ef1456390e632715686a",
+          "reviewed_diff_fingerprint": "84d6bcf0b893ac202b4842d42bbbbfa00ea9dca8c4cf864905cd32412e97f8c3",
+          "spec_material_hash": "928600f8147002efc983605d8d10fb94fccac6667a2d24581604418b58442a3e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented detached cryptographic admission receipt schema, offline verify-admission CLI, runtime EffectiveAssuranceConfig, optional ProjectSpecsManifest assurance identity fields, cloud_proof admission RPC ops, and forge-agnostic RepositoryIdentity digest; refreshed for v0.201.2.",
-          "reviewed_code_fingerprint": "5c1eeda15edc4876ad5ad3ce0bd8802707aa8f01089f42a81288644e9d222ec2",
-          "reviewed_diff_fingerprint": "48975a4518907a6465ed114f57de91a99eadf392c5e7a764e390d1b18fcaa91f",
-          "spec_material_hash": "45512768eb4f6f93b224d1cbf3f48702420582ea28c054f41a373b53275ebf60"
+          "reason": "Documented detached cryptographic admission receipt schema, offline verify-admission CLI, runtime EffectiveAssuranceConfig, optional ProjectSpecsManifest assurance identity fields, cloud_proof admission RPC ops, and forge-agnostic RepositoryIdentity digest; preserved merged #2718 contracts.",
+          "reviewed_code_fingerprint": "7a31b1edb32e7d8e4b577e823a573ff5eb518f32ddb3ef1456390e632715686a",
+          "reviewed_diff_fingerprint": "84d6bcf0b893ac202b4842d42bbbbfa00ea9dca8c4cf864905cd32412e97f8c3",
+          "spec_material_hash": "c757a2af82ceab8164a039028f7205108c45fedfb25a8904bfef80e0b333d7e9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Offline verify-admission CLI and darkmatter admission receipt checks require no new customer operational setup commands or runtime daemons; existing local/state operational workflows and v0.201.2 release projections are unchanged.",
-          "reviewed_code_fingerprint": "5c1eeda15edc4876ad5ad3ce0bd8802707aa8f01089f42a81288644e9d222ec2",
-          "reviewed_diff_fingerprint": "48975a4518907a6465ed114f57de91a99eadf392c5e7a764e390d1b18fcaa91f",
+          "reason": "Offline verify-admission CLI and darkmatter admission receipt checks require no new customer operational setup commands or runtime daemons; existing local/state operational workflows and merged #2718 operations are unchanged.",
+          "reviewed_code_fingerprint": "7a31b1edb32e7d8e4b577e823a573ff5eb518f32ddb3ef1456390e632715686a",
+          "reviewed_diff_fingerprint": "84d6bcf0b893ac202b4842d42bbbbfa00ea9dca8c4cf864905cd32412e97f8c3",
           "spec_material_hash": "e310194c706531d18299ff8dc09f43552d1d9bf2fd5e535ac6eb2de03e57f1e7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed offline admission receipt verification invariants, key-fingerprint pinning, epoch monotonicity, detached 0600 storage, revoked/suspended darkmatter blockers, and non-echoing caller-supplied DECAPOD_SESSION_PASSWORD handling on fresh session acquire; refreshed for v0.201.2.",
-          "reviewed_code_fingerprint": "5c1eeda15edc4876ad5ad3ce0bd8802707aa8f01089f42a81288644e9d222ec2",
-          "reviewed_diff_fingerprint": "48975a4518907a6465ed114f57de91a99eadf392c5e7a764e390d1b18fcaa91f",
+          "reason": "Documented fail-closed offline admission receipt verification invariants, key-fingerprint pinning, epoch monotonicity, detached 0600 storage, revoked/suspended darkmatter blockers, and non-echoing caller-supplied DECAPOD_SESSION_PASSWORD handling on fresh session acquire; refreshed for merged e82b70d02.",
+          "reviewed_code_fingerprint": "7a31b1edb32e7d8e4b577e823a573ff5eb518f32ddb3ef1456390e632715686a",
+          "reviewed_diff_fingerprint": "84d6bcf0b893ac202b4842d42bbbbfa00ea9dca8c4cf864905cd32412e97f8c3",
           "spec_material_hash": "8b4772721ce79edabc241d859ff3c969dbac5340d0e678bf7f7a8926ca7097c2"
         }
       ],
@@ -1422,7 +1427,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798127050Z"
+      "updated_at": "1798136817Z"
     },
     "trajectory": {
       "active_boundaries": [
