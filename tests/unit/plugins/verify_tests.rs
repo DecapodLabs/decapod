@@ -475,6 +475,7 @@ fn diagnose_task_includes_todo_scoped_tmp_cleanup_when_ready_to_publish() {
         credentials: None,
         ownership_kind: None,
         container_snapshot_blocker: None,
+        target_drift: None,
     };
 
     // Before verification baseline exists, cleanup_guidance is null.
@@ -1709,4 +1710,30 @@ fn unified_2380_end_to_end_cli_rpc_anneal_tear_non_conflation_and_live_replay() 
             true
         );
     }
+}
+
+#[test]
+fn extract_safe_diagnostic_codes_from_streams_emits_allowlisted_codes_without_leaking_secrets_2570()
+{
+    let stderr = concat!(
+        "VALIDATION_LEASE_TTL_LOW: advisory line must not count\n",
+        "Validation error: WORKSPACE_DISK_SPACE_LOW: available=10 required=100\n",
+        "SECRET_SENTINEL_2570_DO_NOT_LEAK\n",
+        "API_TOKEN=super_secret_env_value\n",
+        "/Users/private/local/path/secret.txt\n"
+    )
+    .as_bytes();
+    let stdout = b"raw command stdout output with READINESS_BLOCKED and /private/tmp/leak";
+
+    let codes = super::extract_safe_diagnostic_codes_from_streams(stderr, stdout);
+    assert_eq!(
+        codes,
+        vec!["WORKSPACE_DISK_SPACE_LOW", "READINESS_BLOCKED"],
+        "leaf workspace code must be ranked ahead of generic READINESS_BLOCKED"
+    );
+    let joined = codes.join(" ");
+    assert!(!joined.contains("SECRET_SENTINEL"));
+    assert!(!joined.contains("super_secret"));
+    assert!(!joined.contains("/Users/"));
+    assert!(!joined.contains("/private/tmp"));
 }

@@ -1260,16 +1260,17 @@ pub(super) fn ensure_validation_lease_ttl_state(
     if remaining_secs >= required_secs {
         return Ok(ValidationLeaseTtl::Sufficient { remaining_secs });
     }
+    let recommended_secs = super::recommended_validation_lease_secs(required_secs);
     match mode {
         ValidationLeaseTtlMode::Warn => Ok(ValidationLeaseTtl::Low {
             remaining_secs,
             required_secs,
             advisory: format!(
-                "task '{task_id}' remaining lease TTL ({remaining_secs}s) is shorter than validation budget ({required_secs}s); renew with `decapod todo renew --id {task_id} --heartbeat`"
+                "VALIDATION_LEASE_TTL_LOW: task '{task_id}' remaining lease TTL ({remaining_secs}s) is shorter than validation budget ({required_secs}s); renew with `decapod todo renew --heartbeat --id {task_id} --lease-seconds {recommended_secs}` before running validation"
             ),
         }),
         ValidationLeaseTtlMode::Strict => Err(error::DecapodError::ValidationError(format!(
-            "VALIDATION_LEASE_TTL_INSUFFICIENT: task '{task_id}' remaining lease ({remaining_secs}s) < required ({required_secs}s)"
+            "VALIDATION_LEASE_TTL_INSUFFICIENT: task '{task_id}' remaining lease ({remaining_secs}s) < required ({required_secs}s); run `decapod todo renew --heartbeat --id {task_id} --lease-seconds {recommended_secs}` before running validation"
         ))),
         ValidationLeaseTtlMode::Renew => {
             let renew_secs = required_secs.clamp(DEFAULT_CLAIM_LEASE_SECS, MAX_CLAIM_LEASE_SECS);

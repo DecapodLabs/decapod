@@ -305,8 +305,16 @@ pub(crate) fn inspect(root: &Path, operation: &str, pr: Option<u64>, offline: bo
     let base_branch = accepted
         .and_then(|c| c.repo.base_branch.as_deref())
         .unwrap_or("master");
-    let base_ref = format!("refs/remotes/origin/{base_branch}");
-    let local_base = git(&root, &["rev-parse", "--verify", &base_ref]).or_else(|| {
+    let canonical_local_target = accepted
+        .and_then(|c| c.proof.repository_contract.as_ref())
+        .is_some_and(|c| c.canonical_local_target);
+    let target_drift = workspace::inspect_canonical_local_target_drift(&main, base_branch);
+    let base_ref = if canonical_local_target {
+        format!("refs/heads/{base_branch}")
+    } else {
+        format!("refs/remotes/origin/{base_branch}")
+    };
+    let local_base = if canonical_local_target {
         git(
             &main,
             &[
@@ -315,7 +323,29 @@ pub(crate) fn inspect(root: &Path, operation: &str, pr: Option<u64>, offline: bo
                 &format!("refs/heads/{base_branch}"),
             ],
         )
-    });
+    } else {
+        git(&root, &["rev-parse", "--verify", &base_ref]).or_else(|| {
+            git(
+                &main,
+                &[
+                    "rev-parse",
+                    "--verify",
+                    &format!("refs/heads/{base_branch}"),
+                ],
+            )
+        })
+    };
+    if let Some(ref drift) = target_drift
+        && drift.drifted
+    {
+        block(
+            &mut blockers,
+            "CANONICAL_LOCAL_TARGET_DRIFT",
+            drift.governed_sync_step.as_deref().unwrap_or(
+                "Synchronize canonical local refs/heads/<base> with refs/remotes/origin/<base> before allocating a workspace",
+            ),
+        );
+    }
     let merge_base = local_base
         .as_ref()
         .and_then(|base| git(&root, &["merge-base", base, "HEAD"]));
@@ -739,6 +769,8 @@ pub(crate) fn inspect(root: &Path, operation: &str, pr: Option<u64>, offline: bo
             "upstream":git(&root,&["rev-parse","--abbrev-ref","--symbolic-full-name","@{upstream}"])},
         "workspace":workspace_status,"active_todo":task,
         "base_branch":{"name":base_branch,"local_sha":local_base,"observed_remote_sha":observed_base,
+            "canonical_local_target":canonical_local_target,"authoritative_ref":base_ref,
+            "target_drift":target_drift,
             "source":"accepted_repository_config_and_git","remote_verification":if offline{"offline_unverified"}else if observed_base.is_some(){"observed"}else{"unavailable"}},
         "divergence":{"ahead_behind":divergence,"merge_base":merge_base,"source":"local_git"},
         "backend":{"value":accepted.map(|c|c.repo.effective_backend()),"source":"accepted_repository_config"},

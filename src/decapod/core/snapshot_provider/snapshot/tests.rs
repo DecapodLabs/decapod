@@ -711,3 +711,96 @@ fn validation_authorization_preserves_write_and_provider_denials() {
             .is_err()
     );
 }
+
+#[test]
+fn unfetched_remote_release_tags_fail_closed_with_fetch_recovery_hint_2582() {
+    struct TagFake {
+        local: OfficialCli,
+        remote_tags_stdout: String,
+    }
+    impl Runner for TagFake {
+        fn execute(&mut self, spec: &CommandSpec, budget: &Budget<'_>) -> Result<Reply> {
+            if spec.program() == Program::GitLocal {
+                return self.local.execute(spec, budget);
+            }
+            if spec.arguments().iter().any(|arg| arg == "config") {
+                return super::super::fixture_config::execute(&mut self.local, spec, budget);
+            }
+            assert!(spec.arguments().iter().any(|arg| arg == "ls-remote"));
+            assert!(spec.arguments().iter().any(|arg| arg == "--tags"));
+            Ok(Reply {
+                exit_code: 0,
+                stdout: self.remote_tags_stdout.as_bytes().to_vec(),
+            })
+        }
+    }
+
+    let (d, mut r) = setup();
+    let c = Cancellation::default();
+    let b = Budget::new(Duration::from_secs(10), 1024 * 1024, &c).unwrap();
+    let p = prepare(&mut local(), d.path(), r.clone(), &b).unwrap();
+
+    // 1. Remote has newer unfetched release tag while local tag cache is a clean subset:
+    //    must fail closed AND provide explicit `git fetch origin --tags` recovery hint.
+    let remote_tag_oid = "a".repeat(40);
+    let mut unfetched_remote = TagFake {
+        local: local(),
+        remote_tags_stdout: format!(
+            "{remote_tag_oid}\trefs/tags/v0.199.0\n{}\trefs/tags/v0.199.0^{{}}\n",
+            r.source_head
+        ),
+    };
+    let err = verify_remote_tags(&mut unfetched_remote, &p, &b).unwrap_err();
+    let msg = err.to_string();
+    assert!(
+        msg.contains("unfetched tag(s)") && msg.contains("refs/tags/v0.199.0"),
+        "expected unfetched tag details, got: {msg}"
+    );
+    assert!(
+        msg.contains("git fetch origin --tags"),
+        "expected explicit git fetch origin --tags hint, got: {msg}"
+    );
+
+    // 2. Negative control: unpushed local tag not on remote must retain fail-closed
+    //    tag publication refusal without suggesting `git fetch origin --tags`.
+    assert!(
+        Command::new("/usr/bin/git")
+            .current_dir(d.path())
+            .args(["tag", "-a", "v9.9.9-local", "-m", "local unpushed tag"])
+            .status()
+            .unwrap()
+            .success()
+    );
+    r.tags = capture_local_tags(&mut local(), d.path(), &b).unwrap();
+    let p_local = prepare(&mut local(), d.path(), r.clone(), &b).unwrap();
+    let mut empty_remote = TagFake {
+        local: local(),
+        remote_tags_stdout: String::new(),
+    };
+    let local_err = verify_remote_tags(&mut empty_remote, &p_local, &b)
+        .unwrap_err()
+        .to_string();
+    assert!(
+        local_err.contains("tag publication is not authorized"),
+        "expected unauthorized tag publication refusal, got: {local_err}"
+    );
+    assert!(
+        !local_err.contains("git fetch origin --tags"),
+        "must not suggest git fetch for unpushed local tags: {local_err}"
+    );
+
+    // 3. Negative control: mismatched OID for an existing tag name must also fail closed
+    //    without suggesting `git fetch origin --tags`.
+    let mut conflict_remote = TagFake {
+        local: local(),
+        remote_tags_stdout: format!("{}\trefs/tags/v9.9.9-local\n", "f".repeat(40)),
+    };
+    let conflict_err = verify_remote_tags(&mut conflict_remote, &p_local, &b)
+        .unwrap_err()
+        .to_string();
+    assert!(
+        conflict_err.contains("tag publication is not authorized"),
+        "expected unauthorized tag conflict refusal, got: {conflict_err}"
+    );
+    assert!(!conflict_err.contains("git fetch origin --tags"));
+}

@@ -63,6 +63,38 @@ pub struct WorkspaceStatus {
     /// is configured on a local backend without canonical `db.backup` authority (#2671).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub container_snapshot_blocker: Option<Blocker>,
+    /// Observational canonical-local target drift against `refs/remotes/origin/<base>`
+    /// when `proof.repository_contract.canonical_local_target = true` (#2682).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_drift: Option<CanonicalLocalTargetDrift>,
+}
+
+/// Relationship between the authoritative canonical local branch (`refs/heads/<base>`)
+/// and its remote-tracking ref (`refs/remotes/origin/<base>`) when
+/// `canonical_local_target = true` (#2682).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CanonicalLocalTargetRelation {
+    Synchronized,
+    LocalBehindTracking,
+    LocalAheadOfTracking,
+    Diverged,
+    TrackingAbsent,
+}
+
+/// Read-only diagnosis of canonical-local target authority vs remote-tracking ref (#2682).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct CanonicalLocalTargetDrift {
+    pub base_branch: String,
+    pub authoritative_ref: String,
+    pub authoritative_oid: String,
+    pub tracking_ref: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tracking_oid: Option<String>,
+    pub relation: CanonicalLocalTargetRelation,
+    pub drifted: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub governed_sync_step: Option<String>,
 }
 
 /// Read-only source inventory shared by status and workspace creation.
@@ -495,6 +527,10 @@ pub fn get_workspace_status_for_actor(
     } else {
         container_custody_snapshot_blocker(repo_root)
     };
+    let target_drift = {
+        let base_branch = resolve_base_branch(repo_root, None);
+        inspect_canonical_local_target_drift(repo_root, &base_branch)
+    };
 
     Ok(WorkspaceStatus {
         can_work,
@@ -506,6 +542,7 @@ pub fn get_workspace_status_for_actor(
         credentials,
         ownership_kind,
         container_snapshot_blocker,
+        target_drift,
     })
 }
 
@@ -1571,9 +1608,15 @@ fn create_worktree_for_task(
         return Ok((worktree_path, None));
     }
 
-    // Prefer the fetched remote tip so claim/ensure does not snapshot a
-    // stale local protected branch (GitHub #1259).
-    fetch_base_branch_best_effort(&main_repo, base_branch);
+    if let Some(drift) = inspect_canonical_local_target_drift(&main_repo, base_branch) {
+        if drift.drifted {
+            return Err(format_canonical_local_target_drift_error(&drift));
+        }
+    } else {
+        // Prefer the fetched remote tip so claim/ensure does not snapshot a
+        // stale local protected branch (GitHub #1259).
+        fetch_base_branch_best_effort(&main_repo, base_branch);
+    }
     let start_point = base_ref_for_branch(&main_repo, base_branch).ok_or_else(|| {
         DecapodError::ValidationError(format!(
             "WORKSPACE_BASE_UNRESOLVED: committed base {base_branch:?} does not exist; fetch or select an existing committed base. Source files were preserved."
@@ -2287,16 +2330,162 @@ pub fn resolve_base_branch(repo_root: &Path, explicit: Option<&str>) -> String {
         .unwrap_or_else(|| "master".to_string())
 }
 
+/// Returns true when accepted repository policy designates the local branch
+/// (`refs/heads/<base>`) as the authoritative canonical target
+/// (`proof.repository_contract.canonical_local_target = true`).
+pub(crate) fn is_canonical_local_target_accepted(repo_root: &Path) -> bool {
+    let main_repo = get_main_repo_root(repo_root).unwrap_or_else(|_| repo_root.to_path_buf());
+    if let Ok((_main, accepted, _unmerged)) =
+        crate::core::db_maintenance::resolve_accepted_project_config(&main_repo)
+    {
+        return accepted
+            .proof
+            .repository_contract
+            .as_ref()
+            .is_some_and(|contract| contract.canonical_local_target);
+    }
+    crate::cli::DecapodProjectConfig::load(&main_repo)
+        .ok()
+        .and_then(|cfg| cfg.proof.repository_contract)
+        .is_some_and(|contract| contract.canonical_local_target)
+}
+
+fn git_rev_parse_commit(repo_root: &Path, reference: &str) -> Option<String> {
+    let dir = repo_root.to_str()?;
+    let mut cmd = Command::new("git");
+    scrub_ambient_git_overrides(&mut cmd);
+    let output = cmd
+        .args([
+            "-C",
+            dir,
+            "rev-parse",
+            "--verify",
+            &format!("{reference}^{{commit}}"),
+        ])
+        .bounded_output(CONTROL_TIMEOUT)
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let oid = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    (!oid.is_empty()).then_some(oid)
+}
+
+fn git_is_ancestor(repo_root: &Path, ancestor: &str, descendant: &str) -> bool {
+    let Some(dir) = repo_root.to_str() else {
+        return false;
+    };
+    let mut cmd = Command::new("git");
+    scrub_ambient_git_overrides(&mut cmd);
+    cmd.args([
+        "-C",
+        dir,
+        "merge-base",
+        "--is-ancestor",
+        ancestor,
+        descendant,
+    ])
+    .bounded_output(CONTROL_TIMEOUT)
+    .ok()
+    .is_some_and(|output| output.status.success())
+}
+
+/// Inspect canonical-local target drift between authoritative `refs/heads/<base>`
+/// and `refs/remotes/origin/<base>` without mutating any ref or fetching (#2682).
+pub fn inspect_canonical_local_target_drift(
+    repo_root: &Path,
+    base_branch: &str,
+) -> Option<CanonicalLocalTargetDrift> {
+    if !is_canonical_local_target_accepted(repo_root) {
+        return None;
+    }
+    let main_repo = get_main_repo_root(repo_root).unwrap_or_else(|_| repo_root.to_path_buf());
+    let authoritative_ref = format!("refs/heads/{base_branch}");
+    let tracking_ref = format!("refs/remotes/origin/{base_branch}");
+    let authoritative_oid = git_rev_parse_commit(&main_repo, &authoritative_ref)?;
+    let tracking_oid = git_rev_parse_commit(&main_repo, &tracking_ref);
+    let (relation, drifted, governed_sync_step) = match tracking_oid.as_deref() {
+        None => (CanonicalLocalTargetRelation::TrackingAbsent, false, None),
+        Some(remote_oid) if remote_oid == authoritative_oid => {
+            (CanonicalLocalTargetRelation::Synchronized, false, None)
+        }
+        Some(remote_oid) if git_is_ancestor(&main_repo, &authoritative_oid, remote_oid) => (
+            CanonicalLocalTargetRelation::LocalBehindTracking,
+            true,
+            Some(format!(
+                "Authoritative ref is `{authoritative_ref}` ({authoritative_oid}); fast-forward the canonical local branch in the operator checkout (`git merge --ff-only origin/{base_branch}`) or use a clean synchronized clone where `{authoritative_ref}` matches `{tracking_ref}`, then re-admit the workspace and run full validation."
+            )),
+        ),
+        Some(remote_oid) if git_is_ancestor(&main_repo, remote_oid, &authoritative_oid) => (
+            CanonicalLocalTargetRelation::LocalAheadOfTracking,
+            false,
+            Some(format!(
+                "Authoritative ref `{authoritative_ref}` ({authoritative_oid}) is ahead of `{tracking_ref}` ({remote_oid}); workspace admission and validation remain anchored to `{authoritative_ref}`."
+            )),
+        ),
+        Some(_remote_oid) => (
+            CanonicalLocalTargetRelation::Diverged,
+            true,
+            Some(format!(
+                "Authoritative ref `{authoritative_ref}` ({authoritative_oid}) diverged from `{tracking_ref}`; reconcile the local branch in the operator checkout or use a clean synchronized clone before allocating a worker (Decapod will not silently switch to `origin/{base_branch}` or advance the operator checkout)."
+            )),
+        ),
+    };
+    Some(CanonicalLocalTargetDrift {
+        base_branch: base_branch.to_string(),
+        authoritative_ref,
+        authoritative_oid,
+        tracking_ref,
+        tracking_oid,
+        relation,
+        drifted,
+        governed_sync_step,
+    })
+}
+
+pub(crate) fn format_canonical_local_target_drift_error(
+    drift: &CanonicalLocalTargetDrift,
+) -> DecapodError {
+    let relation_text = match drift.relation {
+        CanonicalLocalTargetRelation::LocalBehindTracking => "behind",
+        CanonicalLocalTargetRelation::Diverged => "diverged from",
+        CanonicalLocalTargetRelation::LocalAheadOfTracking => "ahead of",
+        CanonicalLocalTargetRelation::Synchronized => "synchronized with",
+        CanonicalLocalTargetRelation::TrackingAbsent => "without tracking ref for",
+    };
+    let tracking_oid = drift.tracking_oid.as_deref().unwrap_or("absent");
+    let guidance = drift
+        .governed_sync_step
+        .as_deref()
+        .unwrap_or("Synchronize the canonical local branch before allocating a worker.");
+    DecapodError::ValidationError(format!(
+        "CANONICAL_LOCAL_TARGET_DRIFT: canonical local target '{}' ({}) is {} remote-tracking ref '{}' ({}); '{}' is the authoritative accepted base under canonical_local_target=true (Decapod preserves canonical-local authority and root isolation, and will not silently switch to origin/{} or advance the operator checkout). {}",
+        drift.authoritative_ref,
+        drift.authoritative_oid,
+        relation_text,
+        drift.tracking_ref,
+        tracking_oid,
+        drift.authoritative_ref,
+        drift.base_branch,
+        guidance,
+    ))
+}
+
 /// Resolve a git ref usable in `git diff` / `git show` for the configured base.
 ///
-/// Prefers `origin/<branch>` when the remote-tracking ref exists, otherwise the
+/// When `canonical_local_target = true` in accepted config, prefers the
+/// authoritative local branch (`refs/heads/<branch>`). Otherwise prefers
+/// `origin/<branch>` when the remote-tracking ref exists, falling back to the
 /// local branch tip. Returns `None` when neither is available.
 pub fn base_ref_for_branch(repo_root: &Path, branch: &str) -> Option<String> {
+    let local_ref = format!("refs/heads/{branch}");
+    if is_canonical_local_target_accepted(repo_root) {
+        return git_ref_exists(repo_root, &local_ref).then(|| branch.to_string());
+    }
     let remote_ref = format!("refs/remotes/origin/{branch}");
     if git_ref_exists(repo_root, &remote_ref) {
         return Some(format!("origin/{branch}"));
     }
-    let local_ref = format!("refs/heads/{branch}");
     git_ref_exists(repo_root, &local_ref).then(|| branch.to_string())
 }
 
@@ -2317,9 +2506,14 @@ pub fn fetch_base_branch_best_effort(repo_root: &Path, base_branch: &str) {
         .bounded_output(CONTROL_TIMEOUT);
 }
 
-/// SHA of the preferred workspace start point: `origin/<base>` after a
+/// SHA of the preferred workspace start point: `refs/heads/<base>` when
+/// `canonical_local_target = true`, otherwise `origin/<base>` after a
 /// best-effort fetch, else the local base branch tip.
 pub fn preferred_base_oid(repo_root: &Path, base_branch: &str) -> Option<String> {
+    if is_canonical_local_target_accepted(repo_root) {
+        let main_repo = get_main_repo_root(repo_root).unwrap_or_else(|_| repo_root.to_path_buf());
+        return git_rev_parse_commit(&main_repo, &format!("refs/heads/{base_branch}"));
+    }
     fetch_base_branch_best_effort(repo_root, base_branch);
     let dir = repo_root.to_str().unwrap_or(".");
     for candidate in [format!("origin/{base_branch}"), base_branch.to_string()] {

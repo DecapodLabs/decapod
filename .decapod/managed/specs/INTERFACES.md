@@ -1,3 +1,21 @@
+## Validation Diagnostics, Partial-Rerun Custody, Canonical Local Target Drift & Supervisory Trajectory Contracts (#2570, #2571, #2582, #2673, #2682, #2530)
+
+- **Verbose & JSON native check failure diagnostics (`src/decapod/plugins/verify.rs`, `src/decapod/core/native_proof.rs`, `src/decapod/core/validation_runtime.rs`, `src/decapod/core/validate.rs`, `#2570`)**:
+  - `decapod validate -v` prints every `report.failures` and `report.warnings` entry without the 160-character truncation or 10-item cap applied to default non-verbose output.
+  - Native check failures preserve `termination=...`, `exit_code=...`, allowlisted `safe_codes=[...]` (`extract_safe_diagnostic_codes_from_streams`), and relative `private_diagnostic=native-<N>.diagnostic.json` across both `-v` text and `--format json` `readiness.blockers[].detail`, with matching structured `exit_code` and `safe_codes` fields persisted inside the private `native-<N>.diagnostic.json` artifact.
+- **Validation lease TTL renewal hint (`src/decapod/core/todo.rs::recommended_validation_lease_secs`, `src/decapod/core/todo_state.rs`, `#2571`)**:
+  - Emits `--lease-seconds <required_secs + 1500>` (clamped to `[3600, 14400]`, e.g. `--lease-seconds 9000` for a `7500s` budget) in `VALIDATION_LEASE_TTL_LOW` warnings and errors on both local SQLite and `state` sidecar backends.
+- **Snapshot tag sync diagnostic & deduplicated blocker display (`src/decapod/core/snapshot_provider/snapshot.rs`, `src/decapod/core/validation_runtime.rs::summarize_blockers_for_display`, `src/decapod/lib.rs`, `#2582`)**:
+  - Unfetched remote release tags fail closed under `SNAPSHOT_UPLOAD_INCOMPLETE` with the exact unfetched count, sample tag names, and `git fetch origin --tags` guidance; unpushed or conflicting local tags retain `"tag publication is not authorized"`.
+  - CLI text output collapses duplicate `(code, detail)` entries via `summarize_blockers_for_display` (`"{code} ({count} checks): {detail}"`), while `--format json` preserves every individual `readiness.blockers` object per check.
+- **GitHub Actions cross-attempt artifact custody API (`src/decapod/core/snapshot_provider/github_artifacts.rs`, `src/decapod/core/validation_runtime/snapshot/source_import.rs`, `#2673`)**:
+  - Extends `GithubArtifactSelection` with `pub artifact_attempt: u32` and exports `read_jobs_for_attempt`, `artifact_selection_for_attempt`, and `download_artifacts_batch_with_attempts`. Unreconcilable partial reruns emit explicit `gh run rerun <run_id>` (without `--failed`) recovery instructions under `SOURCE_EXECUTION_CUSTODY_BLOCKED`.
+- **Canonical local target drift schema & admission refusal (`src/decapod/core/workspace.rs`, `src/decapod/core/workspace_diagnostic.rs`, `src/decapod/plugins/container.rs`, `#2682`)**:
+  - Exports `CanonicalLocalTargetRelation` (`synchronized | local_behind_tracking | local_ahead_of_tracking | diverged | tracking_absent`), `CanonicalLocalTargetDrift`, and optional `WorkspaceStatus.target_drift`.
+  - `decapod workspace diagnose --json` adds `base_branch.canonical_local_target`, `base_branch.authoritative_ref`, and `base_branch.target_drift` and emits blocker code `CANONICAL_LOCAL_TARGET_DRIFT` when local `refs/heads/<base>` is behind or diverged from `refs/remotes/origin/<base>`. `workspace ensure` and container clone preparation refuse allocation before creating any worktree or mutating `refs/heads/<base>`.
+- **Supervisory trajectory discrepancy projection (`src/decapod/core/observability_projections/supervisory.rs`, `#2530`)**:
+  - When `.decapod/governance.json#/sections/trajectory` contains `checks[*].status == "failed"` or non-empty `blockers` matching `query.task_id`, `decapod observe supervisory --baseline-ref <HEAD> --format json` surfaces `proof_discrepancy:trajectory_check` (`source_ref: ".decapod/governance.json#/sections/trajectory/checks/<name>"`) or `trajectory_blocker` in `smallest_actionable_discrepancy` and returns `null` once cleared.
+
 ## Verification Qualification Schemas, Conformance Receipts & Editorial/Brand Contracts (#2703, #2704)
 
 - **Frozen contract inventory (`tests/verification_qualification_2703/contracts.v1.json`, schema `decapod.verification-qualification-contracts.v1`)**:

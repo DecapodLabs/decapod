@@ -15,6 +15,11 @@ pub struct GithubArtifactSelection {
     pub repository_id: u64,
     pub run_id: u64,
     pub run_attempt: u32,
+    /// Attempt number that actually produced and uploaded this artifact.
+    /// Equals `run_attempt` on uniform-attempt runs, or an earlier passing
+    /// attempt `1 <= artifact_attempt < run_attempt` during verified
+    /// cross-attempt partial `--failed` rerun custody reconciliation (#2673).
+    pub artifact_attempt: u32,
     pub head_sha: String,
     pub branch: String,
     pub artifact_id: u64,
@@ -212,7 +217,7 @@ fn verify_zip_reply(
             "github:{}/runs/{}/attempts/{}/artifacts/{}",
             selection.repository.full_name(),
             selection.run_id,
-            selection.run_attempt,
+            selection.artifact_attempt,
             selection.artifact_id
         ),
         expected_digest,
@@ -271,6 +276,8 @@ fn validate_selection(selection: &GithubArtifactSelection) -> Result<()> {
         selection.repository_id > 0
             && selection.run_id > 0
             && selection.run_attempt > 0
+            && selection.artifact_attempt > 0
+            && selection.artifact_attempt <= selection.run_attempt
             && selection.artifact_id > 0
             && oid(&selection.head_sha)
             && branch(&format!("refs/heads/{}", selection.branch))
@@ -329,7 +336,7 @@ pub fn verify_handoff(
             "github:{}/runs/{}/attempts/{}/artifacts/{}",
             selection.repository.full_name(),
             selection.run_id,
-            selection.run_attempt,
+            selection.artifact_attempt,
             selection.artifact_id
         ),
         &before.digest,
@@ -574,7 +581,31 @@ impl GithubWorkflowInventory {
         Ok(())
     }
 
+    /// Read the authenticated job list for an earlier attempt `1 <= attempt <= run_attempt`
+    /// of this exact run and head SHA during partial `--failed` rerun custody reconciliation (#2673).
+    pub(crate) fn read_jobs_for_attempt(
+        &self,
+        runner: &mut impl Runner,
+        root: &Path,
+        attempt: u32,
+        budget: &Budget<'_>,
+    ) -> Result<Vec<GithubObservedJob>> {
+        ensure(
+            attempt > 0 && attempt <= self.run.run_attempt,
+            "requested GitHub attempt exceeds discovered workflow run attempt",
+        )?;
+        read_jobs_for_attempt(runner, root, &self.repository, &self.run, attempt, budget)
+    }
+
     fn resolve_artifact(&self, name: &str) -> Result<Option<(GithubArtifactSelection, &Metadata)>> {
+        self.resolve_artifact_for_attempt(name, self.run.run_attempt)
+    }
+
+    fn resolve_artifact_for_attempt(
+        &self,
+        name: &str,
+        artifact_attempt: u32,
+    ) -> Result<Option<(GithubArtifactSelection, &Metadata)>> {
         let rows: Vec<_> = self.artifacts.iter().filter(|a| a.name == name).collect();
         ensure(rows.len() <= 1, "ambiguous GitHub artifact name")?;
         let Some(&m) = rows.first() else {
@@ -585,6 +616,7 @@ impl GithubWorkflowInventory {
             repository_id: self.run.repository.id,
             run_id: self.run.id,
             run_attempt: self.run.run_attempt,
+            artifact_attempt,
             head_sha: self.run.head_sha.clone(),
             branch: self.run.head_branch.clone(),
             artifact_id: m.id,
@@ -600,6 +632,18 @@ impl GithubWorkflowInventory {
     /// bind the selection to the exact job and current attempt before use.
     pub fn artifact_selection(&self, name: &str) -> Result<Option<GithubArtifactSelection>> {
         Ok(self.resolve_artifact(name)?.map(|(selection, _)| selection))
+    }
+
+    /// Resolve a verified artifact selection bound to a specific producing attempt
+    /// `1 <= artifact_attempt <= run_attempt` of this exact workflow run (#2673).
+    pub fn artifact_selection_for_attempt(
+        &self,
+        name: &str,
+        artifact_attempt: u32,
+    ) -> Result<Option<GithubArtifactSelection>> {
+        Ok(self
+            .resolve_artifact_for_attempt(name, artifact_attempt)?
+            .map(|(selection, _)| selection))
     }
 
     pub fn artifact_snapshot(&self, name: &str) -> Result<Option<(u64, String, u64)>> {
@@ -650,6 +694,23 @@ impl GithubWorkflowInventory {
         names: &[&str],
         budget: &Budget<'_>,
     ) -> Vec<DownloadedArtifactOutcome> {
+        let items: Vec<(&str, u32)> = names
+            .iter()
+            .map(|&name| (name, self.run.run_attempt))
+            .collect();
+        self.download_artifacts_batch_with_attempts(runner, root, &items, budget)
+    }
+
+    /// Batch-download and SHA-256 verify artifacts with explicit producing attempt
+    /// numbers (`1 <= attempt <= run_attempt`) for cross-attempt partial `--failed`
+    /// rerun custody reconciliation (#2673).
+    pub fn download_artifacts_batch_with_attempts(
+        &self,
+        runner: &mut impl Runner,
+        root: &Path,
+        items: &[(&str, u32)],
+        budget: &Budget<'_>,
+    ) -> Vec<DownloadedArtifactOutcome> {
         enum Entry<'a> {
             Skip(Box<DownloadedArtifactOutcome>),
             Fetch {
@@ -658,9 +719,9 @@ impl GithubWorkflowInventory {
                 spec: Box<CommandSpec>,
             },
         }
-        let mut entries = Vec::with_capacity(names.len());
-        for &name in names {
-            match self.resolve_artifact(name) {
+        let mut entries = Vec::with_capacity(items.len());
+        for &(name, artifact_attempt) in items {
+            match self.resolve_artifact_for_attempt(name, artifact_attempt) {
                 Ok(None) => entries.push(Entry::Skip(Box::new(Ok(None)))),
                 Ok(Some((selection, meta))) => {
                     match artifact_zip_spec(root, &selection, meta.size_in_bytes, budget) {
@@ -980,6 +1041,17 @@ fn read_jobs(
     run: &DiscoveryRun,
     budget: &Budget<'_>,
 ) -> Result<Vec<GithubObservedJob>> {
+    read_jobs_for_attempt(runner, root, repo, run, run.run_attempt, budget)
+}
+
+fn read_jobs_for_attempt(
+    runner: &mut impl Runner,
+    root: &Path,
+    repo: &Repository,
+    run: &DiscoveryRun,
+    attempt: u32,
+    budget: &Budget<'_>,
+) -> Result<Vec<GithubObservedJob>> {
     let mut jobs = Vec::new();
     let mut total = None;
     for page in 1..=20 {
@@ -990,7 +1062,7 @@ fn read_jobs(
                 "{}/actions/runs/{}/attempts/{}/jobs?per_page=100&page={page}",
                 repo.api(),
                 run.id,
-                run.run_attempt
+                attempt
             ),
             budget,
         )?;
@@ -1011,7 +1083,7 @@ fn read_jobs(
             job.id > 0
                 && ids.insert(job.id)
                 && job.run_id == run.id
-                && job.run_attempt == run.run_attempt
+                && job.run_attempt == attempt
                 && job.head_sha == run.head_sha
                 && !job.name.is_empty(),
             "job identity does not bind exact run attempt",
@@ -1160,6 +1232,7 @@ mod tests {
             repository_id: 1,
             run_id: 7,
             run_attempt: 1,
+            artifact_attempt: 1,
             head_sha: "a".repeat(40),
             branch: "work".into(),
             artifact_id: 9,
@@ -1797,5 +1870,54 @@ mod tests {
         let error = outcomes[0].as_ref().err().unwrap();
         assert_eq!(error.kind(), io::ErrorKind::TimedOut);
         assert_eq!(runner.calls, 2);
+    }
+
+    #[test]
+    fn artifact_selection_for_attempt_bounds_prior_attempts_and_preserves_origin_2673() {
+        let mut r = discovery_fixture();
+        let runs_key = r
+            .bodies
+            .keys()
+            .find(|k| k.starts_with("repos/org/repo/actions/workflows/99/runs?"))
+            .unwrap()
+            .clone();
+        r.bodies.get_mut(&runs_key).unwrap()["workflow_runs"][0]["run_attempt"] = 4.into();
+        r.bodies.get_mut("repos/org/repo/actions/runs/7").unwrap()["run_attempt"] = 4.into();
+        let mut jobs_v4 = r
+            .bodies
+            .get("repos/org/repo/actions/runs/7/attempts/1/jobs?per_page=100&page=1")
+            .unwrap()
+            .clone();
+        jobs_v4["jobs"][0]["run_attempt"] = 4.into();
+        r.bodies.insert(
+            "repos/org/repo/actions/runs/7/attempts/4/jobs?per_page=100&page=1".into(),
+            jobs_v4,
+        );
+        let c = Cancellation::default();
+        let b = Budget::new(Duration::from_secs(3), 1024 * 1024, &c).unwrap();
+        let inventory = discover_workflow(&mut r, &prepared(), ".github/workflows/ci.yml", &b)
+            .unwrap()
+            .unwrap();
+        assert_eq!(inventory.run_attempt(), 4);
+
+        // Prior passing attempt 3 (< 4) is admitted with run_attempt=4 and artifact_attempt=3.
+        let prior = inventory
+            .artifact_selection_for_attempt("source-proof", 3)
+            .unwrap()
+            .unwrap();
+        assert_eq!(prior.run_attempt, 4);
+        assert_eq!(prior.artifact_attempt, 3);
+
+        // Attempt 0 or attempt > run_attempt must fail closed.
+        assert!(
+            inventory
+                .artifact_selection_for_attempt("source-proof", 0)
+                .is_err()
+        );
+        assert!(
+            inventory
+                .artifact_selection_for_attempt("source-proof", 5)
+                .is_err()
+        );
     }
 }

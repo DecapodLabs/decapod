@@ -171,13 +171,54 @@ pub(super) fn github_sources(
             Ready {
                 obligations: Vec<&'a profile::Obligation>,
                 artifact_name: String,
+                artifact_attempt: u32,
             },
         }
+        fn verify_completed_upload_job(
+            jobs: &[github::GithubObservedJob],
+            name: &str,
+        ) -> io::Result<()> {
+            let matched_jobs: Vec<_> = jobs.iter().filter(|j| j.name() == name).collect();
+            if matched_jobs.len() != 1 {
+                return Err(invalid(format!(
+                    "actual source job {name:?} missing or ambiguous"
+                )));
+            }
+            let job = matched_jobs[0];
+            if job.status() != "completed" || job.conclusion() != Some("success") {
+                return Err(invalid(
+                    "required actual source job did not complete successfully",
+                ));
+            }
+            let uploads: Vec<_> = job
+                .steps()
+                .iter()
+                .filter(|s| s.name() == source::custody::UPLOAD_STEP_NAME)
+                .collect();
+            match uploads.as_slice() {
+                [] => Err(invalid("required measured-custody upload step is missing")),
+                [upload] if upload.status() != "completed" => Err(invalid(
+                    "required measured-custody upload step is incomplete",
+                )),
+                [upload] if upload.conclusion() != Some("success") => Err(invalid(format!(
+                    "required measured-custody upload step completed without success: {:?}",
+                    upload.conclusion()
+                ))),
+                [_] => Ok(()),
+                _ => Err(invalid(
+                    "required measured-custody upload step is ambiguous",
+                )),
+            }
+        }
+        let current_attempt = inventory.run_attempt();
+        let mut prior_attempt_jobs: BTreeMap<u32, Vec<github::GithubObservedJob>> = BTreeMap::new();
+        let mut current_attempt_ready_count = 0usize;
+        let mut prior_attempt_ready_count = 0usize;
         let mut plans = Vec::with_capacity(jobs.len());
-        let mut batch_names = Vec::new();
+        let mut batch_items: Vec<(String, u32)> = Vec::new();
         let mut seen_batch = BTreeSet::new();
         for ((logical, matrix), job_obligations) in jobs {
-            let prep = (|| -> io::Result<String> {
+            let prep_result: io::Result<(String, u32)> = (|| {
                 let name = job_name_with_counts(
                     workflow,
                     &logical,
@@ -185,77 +226,124 @@ pub(super) fn github_sources(
                     core_total,
                     cli_total,
                 )?;
-                let matched_jobs: Vec<_> = inventory
-                    .jobs()
-                    .iter()
-                    .filter(|j| j.name() == name)
-                    .collect();
-                if matched_jobs.len() != 1 {
-                    return Err(invalid(format!(
-                        "actual source job {name:?} missing or ambiguous"
-                    )));
-                }
-                let job = matched_jobs[0];
-                if job.status() != "completed" || job.conclusion() != Some("success") {
-                    return Err(invalid(
-                        "required actual source job did not complete successfully",
-                    ));
-                }
-                let uploads: Vec<_> = job
-                    .steps()
-                    .iter()
-                    .filter(|s| s.name() == source::custody::UPLOAD_STEP_NAME)
-                    .collect();
-                match uploads.as_slice() {
-                    [] => return Err(invalid("required measured-custody upload step is missing")),
-                    [upload] if upload.status() != "completed" => {
-                        return Err(invalid(
-                            "required measured-custody upload step is incomplete",
-                        ));
-                    }
-                    [upload] if upload.conclusion() != Some("success") => {
-                        return Err(invalid(format!(
-                            "required measured-custody upload step completed without success: {:?}",
-                            upload.conclusion()
-                        )));
-                    }
-                    [_] => {}
-                    _ => {
-                        return Err(invalid(
-                            "required measured-custody upload step is ambiguous",
-                        ));
-                    }
-                }
-                source::custody::artifact_name(
+                verify_completed_upload_job(inventory.jobs(), &name)?;
+                let current_name = source::custody::artifact_name(
                     &logical,
                     matrix.as_deref(),
-                    &inventory.run_attempt().to_string(),
-                )
+                    &current_attempt.to_string(),
+                )?;
+                if inventory.artifact_snapshot(&current_name)?.is_some() {
+                    current_attempt_ready_count += 1;
+                    return Ok((current_name, current_attempt));
+                }
+                if current_attempt > 1 {
+                    for candidate_attempt in (1..current_attempt).rev() {
+                        let candidate_name = source::custody::artifact_name(
+                            &logical,
+                            matrix.as_deref(),
+                            &candidate_attempt.to_string(),
+                        )?;
+                        if inventory.artifact_snapshot(&candidate_name)?.is_none() {
+                            continue;
+                        }
+                        if !prior_attempt_jobs.contains_key(&candidate_attempt) {
+                            let loaded = inventory.read_jobs_for_attempt(
+                                runner,
+                                snapshot.root(),
+                                candidate_attempt,
+                                budget,
+                            )?;
+                            prior_attempt_jobs.insert(candidate_attempt, loaded);
+                        }
+                        let attempt_jobs = &prior_attempt_jobs[&candidate_attempt];
+                        verify_completed_upload_job(attempt_jobs, &name).map_err(|cause| {
+                            invalid(format!(
+                                "required uploaded archive absent: {current_name}; earlier attempt {candidate_attempt} archive {candidate_name} did not pass job custody verification ({cause}); run a full workflow rerun (`gh run rerun {}` without `--failed`)",
+                                inventory.run_id()
+                            ))
+                        })?;
+                        prior_attempt_ready_count += 1;
+                        return Ok((candidate_name, candidate_attempt));
+                    }
+                    return Err(invalid(format!(
+                        "required uploaded archive absent: {current_name} (if this run used a partial `gh run rerun {} --failed`, run a full workflow rerun with `gh run rerun {}` without `--failed`)",
+                        inventory.run_id(),
+                        inventory.run_id()
+                    )));
+                }
+                Ok((current_name, current_attempt))
             })();
-            match prep {
-                Ok(artifact_name) => {
+            // Propagate provider transport/auth/cancellation errors immediately rather
+            // than flattening them into per-job custody blockers.
+            if let Err(ref error) = prep_result
+                && matches!(
+                    error.kind(),
+                    io::ErrorKind::TimedOut
+                        | io::ErrorKind::Interrupted
+                        | io::ErrorKind::PermissionDenied
+                )
+            {
+                return Err(prep_result.unwrap_err());
+            }
+            match prep_result {
+                Ok((artifact_name, artifact_attempt)) => {
                     if directory.is_none() && seen_batch.insert(artifact_name.clone()) {
-                        batch_names.push(artifact_name.clone());
+                        batch_items.push((artifact_name.clone(), artifact_attempt));
                     }
                     plans.push(JobPlan::Ready {
                         obligations: job_obligations,
                         artifact_name,
+                        artifact_attempt,
                     });
                 }
                 Err(error) => plans.push(JobPlan::Missing(job_obligations, error)),
             }
         }
+        // On a partial `--failed` rerun (`run_attempt > 1`), at least one required
+        // job must actually have produced an attempt-N custody archive; otherwise
+        // attempt N cannot be reconciled against earlier attempts.
+        if prior_attempt_ready_count > 0 && current_attempt_ready_count == 0 {
+            let reason = invalid(format!(
+                "run {} attempt {} produced no required attempt-{} custody archives (only earlier attempt archives exist); run a full workflow rerun (`gh run rerun {}` without `--failed`)",
+                inventory.run_id(),
+                current_attempt,
+                current_attempt,
+                inventory.run_id()
+            ));
+            for plan in plans {
+                let obligations = match plan {
+                    JobPlan::Missing(obligations, _) | JobPlan::Ready { obligations, .. } => {
+                        obligations
+                    }
+                };
+                for obligation in &obligations {
+                    collection.failure(
+                        &obligation.key,
+                        "SOURCE_EXECUTION_CUSTODY_BLOCKED",
+                        &reason,
+                    );
+                }
+            }
+            continue;
+        }
         let mut downloaded = BTreeMap::new();
-        if directory.is_none() && !batch_names.is_empty() {
-            let refs: Vec<&str> = batch_names.iter().map(String::as_str).collect();
-            let batch_results =
-                inventory.download_artifacts_batch(runner, &options.root, &refs, budget);
-            for (artifact_name, outcome) in batch_names.into_iter().zip(batch_results) {
+        if directory.is_none() && !batch_items.is_empty() {
+            let refs: Vec<(&str, u32)> = batch_items
+                .iter()
+                .map(|(name, attempt)| (name.as_str(), *attempt))
+                .collect();
+            let batch_results = inventory.download_artifacts_batch_with_attempts(
+                runner,
+                &options.root,
+                &refs,
+                budget,
+            );
+            for ((artifact_name, _), outcome) in batch_items.into_iter().zip(batch_results) {
                 downloaded.insert(artifact_name, outcome);
             }
         }
         for plan in plans {
-            let (obligations, artifact_name) = match plan {
+            let (obligations, artifact_name, artifact_attempt) = match plan {
                 JobPlan::Missing(obligations, error) => {
                     for obligation in &obligations {
                         collection.failure(
@@ -269,7 +357,8 @@ pub(super) fn github_sources(
                 JobPlan::Ready {
                     obligations,
                     artifact_name,
-                } => (obligations, artifact_name),
+                    artifact_attempt,
+                } => (obligations, artifact_name, artifact_attempt),
             };
             let mut transport_failed = false;
             let imported = (|| -> io::Result<()> {
@@ -281,14 +370,11 @@ pub(super) fn github_sources(
                         .ok_or_else(|| {
                             invalid(format!("required uploaded archive absent: {artifact_name}"))
                         })?;
-                    let selection =
-                        inventory
-                            .artifact_selection(&artifact_name)?
-                            .ok_or_else(|| {
-                                invalid(format!(
-                                    "required uploaded archive absent: {artifact_name}"
-                                ))
-                            })?;
+                    let selection = inventory
+                        .artifact_selection_for_attempt(&artifact_name, artifact_attempt)?
+                        .ok_or_else(|| {
+                            invalid(format!("required uploaded archive absent: {artifact_name}"))
+                        })?;
                     debug_assert_eq!(selection.artifact_id, id);
                     // Explicit bootstrap transport supplies bytes only. IDs,
                     // digests and attempts are independently reauthenticated.
@@ -304,7 +390,7 @@ pub(super) fn github_sources(
                                         "GitHub artifact {} for run {} attempt {} could not be verified: {error}",
                                         selection.artifact_id,
                                         selection.run_id,
-                                        selection.run_attempt
+                                        selection.artifact_attempt
                                     ),
                                 )
                             })?;
@@ -327,7 +413,7 @@ pub(super) fn github_sources(
                                 format!(
                                     "GitHub artifact {artifact_name} for run {} attempt {} could not be verified: {error}",
                                     inventory.run_id(),
-                                    inventory.run_attempt()
+                                    artifact_attempt
                                 ),
                             )
                         })?
@@ -347,7 +433,7 @@ pub(super) fn github_sources(
                 let context = ProducerContext {
                     provider: "github",
                     run_id: &inventory.run_id().to_string(),
-                    run_attempt: &inventory.run_attempt().to_string(),
+                    run_attempt: &artifact_attempt.to_string(),
                     native_job: None,
                     step_key: "",
                     imported_recipe: None,

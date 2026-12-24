@@ -30,6 +30,11 @@ enum GithubFault {
     MixedUnacquiredMacosAndLinuxFailure,
     RetiredDocsWorkflowDisabled,
     RequiredDocsSyncWorkflowDisabled,
+    PartialRerunValidCrossAttempt,
+    PartialRerunTamperedAttempt,
+    PartialRerunEmptyAttemptN,
+    PartialRerunPriorJobFailed,
+    PartialRerunMissingPriorArtifact,
 }
 #[derive(Clone, Copy, Debug)]
 enum Scenario {
@@ -195,11 +200,121 @@ impl Runner for FixtureRunner {
                     stdout: serde_json::to_vec(&body).unwrap(),
                 })
             }
+            ProviderRequest::GithubArtifactZip { artifact_id, .. } => {
+                self.state
+                    .borrow_mut()
+                    .record(format!("github-zip:{artifact_id}"));
+                let bytes = self.github_zip(*artifact_id)?;
+                Ok(Reply {
+                    exit_code: 0,
+                    stdout: bytes,
+                })
+            }
             _ => panic!("unexpected fixture provider capability"),
         }
     }
 }
 impl FixtureRunner {
+    fn partial_rerun_artifacts(&self, state: &State, run_id: u64) -> Vec<(u64, String, Vec<u8>)> {
+        let fault = match state.scenario {
+            Scenario::GithubCarrier(f) => f,
+            _ => return Vec::new(),
+        };
+        if run_id != 1001
+            || !matches!(
+                fault,
+                GithubFault::PartialRerunValidCrossAttempt
+                    | GithubFault::PartialRerunTamperedAttempt
+                    | GithubFault::PartialRerunEmptyAttemptN
+                    | GithubFault::PartialRerunPriorJobFailed
+                    | GithubFault::PartialRerunMissingPriorArtifact
+            )
+        {
+            return Vec::new();
+        }
+        let changed = vec!["src/decapod/lib.rs".to_string()];
+        let mut seen = BTreeSet::new();
+        let mut out = Vec::new();
+        let mut next_artifact_id = 90_000_u64;
+        let profile_digest = source::custody::profile_digest().unwrap();
+        for inst in source::inventory(&changed, false) {
+            if inst.workflow != "ci.yml" || !inst.applicable {
+                continue;
+            }
+            let job_key = (inst.job.to_string(), inst.matrix.map(str::to_string));
+            if !seen.insert(job_key) {
+                continue;
+            }
+            if matches!(fault, GithubFault::PartialRerunMissingPriorArtifact) && inst.job == "fmt" {
+                continue;
+            }
+            let artifact_attempt: u32 = match fault {
+                GithubFault::PartialRerunEmptyAttemptN => 3,
+                _ if inst.job == "commit-lint" => 4,
+                _ => 3,
+            };
+            let name = source::custody::artifact_name(
+                inst.job,
+                inst.matrix,
+                &artifact_attempt.to_string(),
+            )
+            .unwrap();
+            let prep_attempt =
+                if matches!(fault, GithubFault::PartialRerunTamperedAttempt) && inst.job == "fmt" {
+                    // Tamper inner preparation.json to claim attempt 4 inside an attempt-3 archive.
+                    "4".to_string()
+                } else {
+                    artifact_attempt.to_string()
+                };
+            let check_id = inst.checks.first().expect("job instance check id");
+            let check = source::find_check(check_id).unwrap();
+            let invocations =
+                source::custody::recipe_json(&source::commands(check, &changed).unwrap())
+                    .into_bytes();
+            let prep_json = serde_json::to_vec(&json!({
+                "schema": "decapod.source-ci.preparation.v1",
+                "authenticated": false,
+                "complete_pr_profile": false,
+                "preparation_complete": true,
+                "workflow": check.workflow,
+                "job": check.job,
+                "check": check.id,
+                "matrix": check.matrix,
+                "platform": check.platform.name(),
+                "base": state.base,
+                "head": state.source_head,
+                "snapshot": state.source_head,
+                "execution_revision": state.source_head,
+                "tree": state.source_tree,
+                "provider": "github",
+                "run_id": run_id.to_string(),
+                "run_attempt": prep_attempt,
+                "job_id": check.job,
+                "step_key": "",
+                "profile_digest": profile_digest,
+                "invocation_digest": hash(&invocations),
+                "toolchain_digest": hash(b"[]"),
+                "context_digest": hash(b"{}"),
+                "executor_digest": hash(b"executor")
+            }))
+            .unwrap();
+            let member = format!("{}/preparation/preparation.json", check.id);
+            let zip = provider::artifact_archive::tests::zip(&member, &prep_json, 0x8000);
+            next_artifact_id += 1;
+            out.push((next_artifact_id, name, zip));
+        }
+        out
+    }
+
+    fn github_zip(&self, artifact_id: u64) -> io::Result<Vec<u8>> {
+        let state = self.state.borrow();
+        self.partial_rerun_artifacts(&state, 1001)
+            .into_iter()
+            .find(|(id, _, _)| *id == artifact_id)
+            .map(|(_, _, bytes)| bytes)
+            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "fixture artifact not found"))
+    }
+
     fn github_get(&self, path: &str) -> io::Result<Value> {
         let endpoint = path.strip_prefix("repos/fixture/decapod/").unwrap();
         let mut state = self.state.borrow_mut();
@@ -393,6 +508,19 @@ impl FixtureRunner {
                                 "status": "completed",
                                 "conclusion": "failure"
                             }]);
+                        } else if wf_path == ".github/workflows/ci.yml"
+                            && matches!(fault, GithubFault::PartialRerunPriorJobFailed)
+                            && attempt == 3
+                            && name == "Lint (fmt)"
+                        {
+                            job_conclusion = "failure";
+                            upload_conclusion = "skipped";
+                            steps = json!([{
+                                "name": source::custody::UPLOAD_STEP_NAME,
+                                "number": 1,
+                                "status": "completed",
+                                "conclusion": upload_conclusion
+                            }]);
                         }
                         jobs.push(json!({
                             "id": next_id,
@@ -435,6 +563,36 @@ impl FixtureRunner {
                             fs::remove_file(directory.join("snapshot-handoff.json")).unwrap();
                         }
                         return Err(io::Error::new(kind, "fixture GitHub artifact read stopped"));
+                    }
+                    let run_id: u64 = rest
+                        .split_once("/artifacts?")
+                        .and_then(|(id, _)| id.parse().ok())
+                        .unwrap_or(0);
+                    let built = self.partial_rerun_artifacts(&state, run_id);
+                    if !built.is_empty() {
+                        let rows: Vec<Value> = built
+                            .into_iter()
+                            .map(|(id, name, bytes)| {
+                                json!({
+                                    "id": id,
+                                    "node_id": format!("node-{id}"),
+                                    "name": name,
+                                    "size_in_bytes": bytes.len(),
+                                    "url": format!("https://api.github.com/repos/fixture/decapod/actions/artifacts/{id}"),
+                                    "archive_download_url": format!("https://api.github.com/repos/fixture/decapod/actions/artifacts/{id}/zip"),
+                                    "expired": false,
+                                    "digest": hash(&bytes),
+                                    "workflow_run": {
+                                        "id": run_id,
+                                        "repository_id": 100,
+                                        "head_repository_id": 100,
+                                        "head_branch": "work",
+                                        "head_sha": snapshot
+                                    }
+                                })
+                            })
+                            .collect();
+                        return Ok(json!({"total_count": rows.len(), "artifacts": rows}));
                     }
                     return Ok(json!({"total_count": 0, "artifacts": []}));
                 }
@@ -1487,4 +1645,201 @@ fn unexpectedly_disabled_required_workflow_fails_closed_and_names_affected_workf
     );
     assert!(host.verified_checks.is_empty());
     fixture.assert_source_preserved();
+}
+
+#[test]
+fn github_partial_failed_rerun_reconciles_cross_attempt_custody_and_rejects_invalid_attempts_2673()
+{
+    // 1. Valid partial `--failed` rerun on attempt 4: only 1 job (`workspace-lifecycle`) has an
+    //    `attempt-4` archive and all remaining `ci.yml` jobs have `attempt-3` archives for the
+    //    exact same `(run_id=1001, head_sha, tree, base)`. Cross-attempt reconciliation must
+    //    authenticate attempt 3's job list, download every attempt-3 and attempt-4 archive, and
+    //    pass exact origin + attempt identity verification without `required uploaded archive absent`.
+    {
+        let cancel = Cancellation::default();
+        let fixture = Fixture::new(
+            Scenario::GithubCarrier(GithubFault::PartialRerunValidCrossAttempt),
+            &cancel,
+        );
+        fixture.state.borrow_mut().ci_attempt = 4;
+        let mut host = fixture.host();
+        let blockers = host
+            .select(
+                &fixture.project,
+                &runtime_budget(&cancel, Duration::from_secs(30)),
+            )
+            .err()
+            .expect("minimal single-member ZIP stops after preparation identity check");
+        let ci_blockers: Vec<&Blocker> = blockers
+            .iter()
+            .filter(|b| {
+                b.check
+                    .as_ref()
+                    .is_some_and(|k| k.workflow == ".github/workflows/ci.yml")
+            })
+            .collect();
+        assert!(
+            !ci_blockers
+                .iter()
+                .any(|b| b.detail.contains("required uploaded archive absent")),
+            "valid partial rerun must reconcile attempt-3 and attempt-4 archives instead of failing with archive absent: {ci_blockers:?}"
+        );
+        let fmt_blocker = ci_blockers
+            .iter()
+            .find(|b| {
+                b.code == "SOURCE_EXECUTION_CUSTODY_BLOCKED"
+                    && b.check.as_ref().is_some_and(|k| k.job == "fmt")
+            })
+            .expect("fmt check custody blocker from minimal ZIP");
+        assert!(
+            fmt_blocker.detail.contains("invocations.json"),
+            "fmt attempt-3 archive must pass origin & preparation.json run_attempt=3 identity checks before reaching invocations.json: {fmt_blocker:?}"
+        );
+        let state = fixture.state.borrow();
+        assert_eq!(
+            state.count("github-read:repos/fixture/decapod/actions/runs/1001/attempts/3/jobs?per_page=100&page=1"),
+            1,
+            "prior attempt 3 job inventory must be independently authenticated exactly once"
+        );
+        drop(state);
+        fixture.assert_source_preserved();
+    }
+
+    // 2. Negative control: tampered attempt-3 archive whose inner preparation.json claims
+    //    run_attempt=4 must fail cryptographic identity verification (zero weakening).
+    {
+        let cancel = Cancellation::default();
+        let fixture = Fixture::new(
+            Scenario::GithubCarrier(GithubFault::PartialRerunTamperedAttempt),
+            &cancel,
+        );
+        fixture.state.borrow_mut().ci_attempt = 4;
+        let mut host = fixture.host();
+        let blockers = host
+            .select(
+                &fixture.project,
+                &runtime_budget(&cancel, Duration::from_secs(30)),
+            )
+            .err()
+            .unwrap();
+        let fmt_blocker = blockers
+            .iter()
+            .find(|b| {
+                b.check
+                    .as_ref()
+                    .is_some_and(|k| k.workflow == ".github/workflows/ci.yml" && k.job == "fmt")
+                    && b.code == "SOURCE_EXECUTION_CUSTODY_BLOCKED"
+            })
+            .expect("tampered fmt blocker");
+        assert!(
+            fmt_blocker.detail.contains("identity mismatch")
+                || fmt_blocker.detail.contains("run_attempt"),
+            "tampered attempt-3 preparation.json must fail identity check, got: {fmt_blocker:?}"
+        );
+    }
+
+    // 3. Negative control: attempt 4 produced ZERO attempt-4 archives (only attempt-3 exists)
+    //    must fail closed with explicit full rerun recovery instruction.
+    {
+        let cancel = Cancellation::default();
+        let fixture = Fixture::new(
+            Scenario::GithubCarrier(GithubFault::PartialRerunEmptyAttemptN),
+            &cancel,
+        );
+        fixture.state.borrow_mut().ci_attempt = 4;
+        let mut host = fixture.host();
+        let blockers = host
+            .select(
+                &fixture.project,
+                &runtime_budget(&cancel, Duration::from_secs(30)),
+            )
+            .err()
+            .unwrap();
+        let ci_blocker = blockers
+            .iter()
+            .find(|b| {
+                b.code == "SOURCE_EXECUTION_CUSTODY_BLOCKED"
+                    && b.check
+                        .as_ref()
+                        .is_some_and(|k| k.workflow == ".github/workflows/ci.yml")
+            })
+            .expect("empty attempt-N custody blocker");
+        assert!(
+            ci_blocker
+                .detail
+                .contains("produced no required attempt-4 custody archives")
+                && ci_blocker.detail.contains("gh run rerun 1001"),
+            "expected explicit full rerun guidance on empty attempt-4, got: {ci_blocker:?}"
+        );
+    }
+
+    // 4. Negative control: prior attempt 3 job failed -> must refuse cross-attempt fallback
+    //    with explicit full rerun recovery guidance.
+    {
+        let cancel = Cancellation::default();
+        let fixture = Fixture::new(
+            Scenario::GithubCarrier(GithubFault::PartialRerunPriorJobFailed),
+            &cancel,
+        );
+        fixture.state.borrow_mut().ci_attempt = 4;
+        let mut host = fixture.host();
+        let blockers = host
+            .select(
+                &fixture.project,
+                &runtime_budget(&cancel, Duration::from_secs(30)),
+            )
+            .err()
+            .unwrap();
+        let fmt_blocker = blockers
+            .iter()
+            .find(|b| {
+                b.code == "SOURCE_EXECUTION_CUSTODY_BLOCKED"
+                    && b.check
+                        .as_ref()
+                        .is_some_and(|k| k.workflow == ".github/workflows/ci.yml" && k.job == "fmt")
+            })
+            .expect("failed prior attempt fmt blocker");
+        assert!(
+            fmt_blocker
+                .detail
+                .contains("did not pass job custody verification")
+                && fmt_blocker.detail.contains("gh run rerun 1001"),
+            "expected prior-attempt verification refusal with rerun hint, got: {fmt_blocker:?}"
+        );
+    }
+
+    // 5. Negative control: missing both attempt-4 and attempt-3 archives -> must emit
+    //    explicit partial-rerun recovery guidance (`gh run rerun 1001` without `--failed`).
+    {
+        let cancel = Cancellation::default();
+        let fixture = Fixture::new(
+            Scenario::GithubCarrier(GithubFault::PartialRerunMissingPriorArtifact),
+            &cancel,
+        );
+        fixture.state.borrow_mut().ci_attempt = 4;
+        let mut host = fixture.host();
+        let blockers = host
+            .select(
+                &fixture.project,
+                &runtime_budget(&cancel, Duration::from_secs(30)),
+            )
+            .err()
+            .unwrap();
+        let fmt_blocker = blockers
+            .iter()
+            .find(|b| {
+                b.code == "SOURCE_EXECUTION_CUSTODY_BLOCKED"
+                    && b.check
+                        .as_ref()
+                        .is_some_and(|k| k.workflow == ".github/workflows/ci.yml" && k.job == "fmt")
+            })
+            .expect("missing fmt archive blocker");
+        assert!(
+            fmt_blocker
+                .detail
+                .contains("required uploaded archive absent: source-ci-custody-fmt-attempt-4")
+                && fmt_blocker.detail.contains("gh run rerun 1001"),
+            "expected missing archive + full rerun hint, got: {fmt_blocker:?}"
+        );
+    }
 }

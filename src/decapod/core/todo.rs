@@ -166,6 +166,19 @@ impl ValidationLeaseTtlMode {
     }
 }
 
+/// Headroom added above the validation budget when recommending a pre-validation
+/// `--lease-seconds` renewal so normal command-launch latency does not
+/// immediately re-trigger `VALIDATION_LEASE_TTL_LOW` (#2571).
+pub(crate) const VALIDATION_LEASE_RENEW_HEADROOM_SECS: u64 = 1500;
+
+/// Compute the recommended `--lease-seconds` value for pre-validation renewal
+/// with headroom above `required_secs`, clamped to valid claim lease bounds.
+pub(crate) fn recommended_validation_lease_secs(required_secs: u64) -> u64 {
+    required_secs
+        .saturating_add(VALIDATION_LEASE_RENEW_HEADROOM_SECS)
+        .clamp(DEFAULT_CLAIM_LEASE_SECS, MAX_CLAIM_LEASE_SECS)
+}
+
 /// Outcome of the pre-capture lease TTL guard.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum ValidationLeaseTtl {
@@ -278,8 +291,9 @@ pub(crate) fn ensure_validation_lease_ttl_for_actor(
     if remaining_secs >= required_secs {
         return Ok(ValidationLeaseTtl::Sufficient { remaining_secs });
     }
+    let recommended_secs = recommended_validation_lease_secs(required_secs);
     let renew_hint = format!(
-        "run `decapod todo renew --heartbeat --id {task_id} --lease-seconds {required_secs}` before running validation (avoid `todo renew` after validation, as a new lease generation invalidates the recorded binding; complete an already-merged candidate with `decapod todo done --id {task_id} --validated --commit <sha>`)"
+        "run `decapod todo renew --heartbeat --id {task_id} --lease-seconds {recommended_secs}` before running validation (avoid `todo renew` after validation, as a new lease generation invalidates the recorded binding; complete an already-merged candidate with `decapod todo done --id {task_id} --validated --commit <sha>`)"
     );
     match mode {
         ValidationLeaseTtlMode::Warn => {

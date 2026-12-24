@@ -1484,6 +1484,11 @@ fn prepare_workspace_clone(
     base_branch: &str,
     runtime: &str,
 ) -> Result<WorkspaceSpec, error::DecapodError> {
+    if let Some(drift) = workspace::inspect_canonical_local_target_drift(repo, base_branch)
+        && drift.drifted
+    {
+        return Err(workspace::format_canonical_local_target_drift_error(&drift));
+    }
     let start_oid = workspace::preferred_base_oid(repo, base_branch).ok_or_else(|| {
         error::DecapodError::ValidationError(format!(
             "WORKSPACE_BASE_UNRESOLVED: {base_branch}; no workspace was created"

@@ -1596,3 +1596,128 @@ fn verify_eval_gate_for_workspace_enforces_governance_root_gate_in_linked_worktr
         "expected fail-closed eval gate error from governance root, got: {msg}"
     );
 }
+
+#[test]
+fn canonical_local_target_drift_refuses_behind_and_diverged_and_allows_synchronized_2682() {
+    let temp = tempfile::tempdir().unwrap();
+    let bare = temp.path().join("origin.git");
+    std::fs::create_dir_all(&bare).unwrap();
+    git(&bare, &["init", "--bare", "-b", "main"]);
+
+    let repo = temp.path().join("repo");
+    std::fs::create_dir_all(repo.join(".decapod")).unwrap();
+    git(&repo, &["init", "-b", "main"]);
+    git(&repo, &["config", "user.name", "Test"]);
+    git(&repo, &["config", "user.email", "test@example.invalid"]);
+    git(&repo, &["remote", "add", "origin", bare.to_str().unwrap()]);
+    std::fs::write(
+        repo.join(".decapod/config.toml"),
+        concat!(
+            "schema_version = \"1.0.0\"\n",
+            "[repo]\n",
+            "backend = \"local\"\n",
+            "base_branch = \"main\"\n",
+            "container_workspaces = false\n",
+            "[workspace]\n",
+            "min_free_bytes = 1\n",
+            "[proof.repository_contract]\n",
+            "canonical_local_target = true\n",
+            "reviewed_commands_digest = \"sha256:0000000000000000000000000000000000000000000000000000000000000000\"\n",
+            "source_coverage = []\n",
+            "[proof.repository_contract.executions]\n",
+        ),
+    )
+    .unwrap();
+    std::fs::write(repo.join("tracked.txt"), "base-a\n").unwrap();
+    git(&repo, &["add", "."]);
+    git(&repo, &["commit", "-qm", "base A"]);
+    git(&repo, &["push", "-u", "origin", "main"]);
+    let base_a = String::from_utf8(
+        std::process::Command::new("git")
+            .args(["-C", repo.to_str().unwrap(), "rev-parse", "refs/heads/main"])
+            .output()
+            .unwrap()
+            .stdout,
+    )
+    .unwrap()
+    .trim()
+    .to_string();
+
+    // Advance origin/main to B via a separate clone and fetch without moving local refs/heads/main.
+    let peer = temp.path().join("peer");
+    git(
+        temp.path(),
+        &["clone", bare.to_str().unwrap(), peer.to_str().unwrap()],
+    );
+    git(&peer, &["config", "user.name", "Peer"]);
+    git(&peer, &["config", "user.email", "peer@example.invalid"]);
+    std::fs::write(peer.join("tracked.txt"), "remote-b\n").unwrap();
+    git(&peer, &["add", "tracked.txt"]);
+    git(&peer, &["commit", "-qm", "remote B"]);
+    git(&peer, &["push", "origin", "main"]);
+    let remote_b = String::from_utf8(
+        std::process::Command::new("git")
+            .args(["-C", peer.to_str().unwrap(), "rev-parse", "HEAD"])
+            .output()
+            .unwrap()
+            .stdout,
+    )
+    .unwrap()
+    .trim()
+    .to_string();
+    git(&repo, &["fetch", "origin", "main"]);
+
+    // 1. Local behind tracking ref: diagnosed and refused before worktree allocation.
+    let behind = inspect_canonical_local_target_drift(&repo, "main").unwrap();
+    assert_eq!(
+        behind.relation,
+        CanonicalLocalTargetRelation::LocalBehindTracking
+    );
+    assert!(behind.drifted);
+    assert_eq!(behind.authoritative_ref, "refs/heads/main");
+    assert_eq!(behind.authoritative_oid, base_a);
+    assert_eq!(behind.tracking_oid.as_deref(), Some(remote_b.as_str()));
+    assert_eq!(base_ref_for_branch(&repo, "main").as_deref(), Some("main"));
+    let err = create_worktree(&repo, "agent/test/behind-2682", "test", "one", "main")
+        .unwrap_err()
+        .to_string();
+    assert!(
+        err.contains("CANONICAL_LOCAL_TARGET_DRIFT")
+            && err.contains("refs/heads/main")
+            && err.contains("merge --ff-only"),
+        "expected CANONICAL_LOCAL_TARGET_DRIFT on behind ref, got: {err}"
+    );
+    assert!(!git_ref_exists(&repo, "refs/heads/agent/test/behind-2682"));
+
+    // 2. Diverged refs: diagnosed and refused before worktree allocation.
+    std::fs::write(repo.join("local.txt"), "diverged-a2\n").unwrap();
+    git(&repo, &["add", "local.txt"]);
+    git(&repo, &["commit", "-qm", "local diverged A2"]);
+    let diverged = inspect_canonical_local_target_drift(&repo, "main").unwrap();
+    assert_eq!(diverged.relation, CanonicalLocalTargetRelation::Diverged);
+    assert!(diverged.drifted);
+    let err_div = create_worktree(&repo, "agent/test/diverged-2682", "test", "two", "main")
+        .unwrap_err()
+        .to_string();
+    assert!(
+        err_div.contains("CANONICAL_LOCAL_TARGET_DRIFT") && err_div.contains("diverged from"),
+        "expected diverged CANONICAL_LOCAL_TARGET_DRIFT, got: {err_div}"
+    );
+    assert!(!git_ref_exists(
+        &repo,
+        "refs/heads/agent/test/diverged-2682"
+    ));
+
+    // 3. Synchronized checkout: clean diagnosis and worktree anchored at refs/heads/main (B).
+    git(&repo, &["reset", "--hard", &remote_b]);
+    let synced = inspect_canonical_local_target_drift(&repo, "main").unwrap();
+    assert_eq!(synced.relation, CanonicalLocalTargetRelation::Synchronized);
+    assert!(!synced.drifted);
+    let (wt, created_base) =
+        create_worktree(&repo, "agent/test/synced-2682", "test", "three", "main").unwrap();
+    assert_eq!(created_base.as_deref(), Some(remote_b.as_str()));
+    assert_eq!(
+        std::fs::read_to_string(wt.join("tracked.txt")).unwrap(),
+        "remote-b\n"
+    );
+}

@@ -1668,6 +1668,26 @@ pub(crate) fn run_native_controlled(
                 artifact_digest,
             },
         });
+        let exit_code = captured.output.status.code();
+        let safe_codes = if conclusion != Conclusion::Success {
+            let mut codes = crate::plugins::verify::extract_safe_diagnostic_codes_from_streams(
+                &captured.output.stderr,
+                &captured.output.stdout,
+            );
+            if let Some(err_text) = error.as_deref() {
+                for code in crate::plugins::verify::extract_safe_diagnostic_codes_from_streams(
+                    err_text.as_bytes(),
+                    &[],
+                ) {
+                    if !codes.contains(&code) && codes.len() < 8 {
+                        codes.push(code);
+                    }
+                }
+            }
+            codes
+        } else {
+            Vec::new()
+        };
         diagnostics.push(CheckDiagnostic {
             key: check.key.clone(),
             duration: captured.duration,
@@ -1679,7 +1699,24 @@ pub(crate) fn run_native_controlled(
         });
         done.insert(check.key.clone());
         if conclusion != Conclusion::Success {
-            failure = Some(format!("native check did not succeed: {:?}", check.key));
+            let termination_label = match captured.termination {
+                Termination::Exited => "exited",
+                Termination::TimedOut => "timed_out",
+                Termination::Cancelled => "cancelled",
+                Termination::OutputLimit => "output_limit",
+            };
+            let exit_code_label = exit_code
+                .map(|code| code.to_string())
+                .unwrap_or_else(|| "signal".to_string());
+            let mut detail = format!(
+                "native check did not succeed: {:?} (termination={termination_label}, exit_code={exit_code_label}",
+                check.key
+            );
+            if !safe_codes.is_empty() {
+                detail.push_str(&format!(", safe_codes=[{}]", safe_codes.join(", ")));
+            }
+            detail.push(')');
+            failure = Some(detail);
             break;
         }
     }

@@ -684,6 +684,15 @@ const SAFE_BLOCKER_LABELS: &[&str] = &[
     "WORKSPACE_STORAGE_PREFLIGHT_FAILED",
     "WORKSPACE_SCHEMA_REPAIR_FAILED",
     "WORKSPACE_PATH_OWNERSHIP_CONFLICT",
+    "WORKSPACE_DISK_SPACE_LOW",
+    "WORKSPACE_DISK_SPACE_UNAVAILABLE",
+    "WORKSPACE_DISK_POLICY_UNAVAILABLE",
+    "WORKSPACE_CAPACITY_EXCEEDED",
+    "WORKSPACE_LEDGER_UNAVAILABLE",
+    "WORKSPACE_SPARSE_CHECKOUT_FAILED",
+    "WORKSPACE_BASE_UNRESOLVED",
+    "WORKSPACE_CREATE_FAILED",
+    "CANONICAL_LOCAL_TARGET_DRIFT",
     "WORKTREE_CUSTODY_MISMATCH",
     "WORKTREE_CUSTODY_REQUIRED",
     "VALIDATION_RULES_FAILED",
@@ -1142,6 +1151,23 @@ fn is_non_blocking_advisory_line(line: &str) -> bool {
     let trimmed = line.trim_start();
     trimmed.starts_with("VALIDATION_LEASE_TTL_LOW:")
         || trimmed.starts_with("VALIDATION_SESSION_TTL_LOW:")
+}
+
+/// Extract bounded, compile-time allowlisted diagnostic codes from native check
+/// output streams (`stderr` prioritized ahead of `stdout`) while ignoring
+/// non-blocking advisory notices (`VALIDATION_LEASE_TTL_LOW:`,
+/// `VALIDATION_SESSION_TTL_LOW:`). Never returns raw child output, secrets,
+/// environment values, or local filesystem paths.
+pub(crate) fn extract_safe_diagnostic_codes_from_streams(
+    stderr: &[u8],
+    stdout: &[u8],
+) -> Vec<&'static str> {
+    let mut labels = Vec::new();
+    collect_tokens_bounded_excluding_advisories(stderr, &mut labels);
+    collect_tokens_bounded_excluding_advisories(stdout, &mut labels);
+    labels.sort_by_key(|label| label_priority(label));
+    labels.truncate(MAX_DIAGNOSTIC_LABELS);
+    labels
 }
 
 /// Extract canonical labels from bounded structured stderr lines while ignoring

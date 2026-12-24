@@ -175,17 +175,13 @@ fn write_consumer_proof_config(repo_root: &Path, canonical_local_target: bool) {
         .expect("repo table");
     repo_tbl.insert("backend".into(), toml::Value::String("local".into()));
     repo_tbl.insert("base_branch".into(), toml::Value::String("main".into()));
-    repo_tbl.insert(
-        "canonical_local_target".into(),
-        toml::Value::Boolean(canonical_local_target),
-    );
-
+    repo_tbl.insert("container_workspaces".into(), toml::Value::Boolean(false));
     let ws_tbl = root_tbl
         .entry("workspace")
         .or_insert_with(|| toml::Value::Table(Default::default()))
         .as_table_mut()
         .expect("workspace table");
-    ws_tbl.insert("container_workspaces".into(), toml::Value::Boolean(false));
+    ws_tbl.insert("min_free_bytes".into(), toml::Value::Integer(1));
 
     let test_bin = find_in_path("test");
     let test_str = test_bin.to_string_lossy().to_string();
@@ -662,10 +658,7 @@ impl ExactCandidateHarness {
             traj_rec.combined
         );
 
-        git(
-            &self.worktree,
-            &["add", "src/app.txt", ".decapod/managed/specs/"],
-        );
+        git(&self.worktree, &["add", "src/app.txt", ".decapod/managed/"]);
 
         let ckpt = self.decapod(&[
             "govern",
@@ -1589,5 +1582,858 @@ fn remote_unvalidated_publish_and_snapshot_prepare_refuse_without_full_proof() {
         !prep.success(),
         "snapshot-prepare must never return success without completed remote proof:\n{}",
         prep.combined
+    );
+}
+
+#[test]
+fn native_check_failure_verbose_and_json_preserve_job_exit_safe_code_without_leaking_secrets_2570()
+{
+    use serde_json::json;
+    let h = ExactCandidateHarness::new(true);
+
+    // Replace the accepted proof command on main + worktree with a real compiled native probe
+    // binary outside the checkout (passing anti-shell/interpreter checks) that emits a known safe
+    // diagnostic code (WORKSPACE_DISK_SPACE_LOW) alongside a secret sentinel, raw environment
+    // value, raw command output, and a child local path, then exits 42.
+    let probe_dir = h._temp.path().join("external-tools");
+    fs::create_dir_all(&probe_dir).expect("create external-tools");
+    let probe_rs = probe_dir.join("space_probe.rs");
+    let probe_bin = probe_dir.join("space-probe");
+    fs::write(
+        &probe_rs,
+        concat!(
+            "fn main() {\n",
+            "    let raw_env = std::env::var(\"PROBE_MARKER_2570\").unwrap_or_default();\n",
+            "    eprintln!(\"Validation error: WORKSPACE_DISK_SPACE_LOW: low free space\");\n",
+            "    eprintln!(\"SECRET_SENTINEL_2570_DO_NOT_LEAK\");\n",
+            "    eprintln!(\"RAW_ENV={raw_env}\");\n",
+            "    println!(\"RAW_CMD_OUT_2570 /private/tmp/secret-child-path-2570/file.txt\");\n",
+            "    std::process::exit(42);\n",
+            "}\n",
+        ),
+    )
+    .expect("write space_probe.rs");
+    let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".to_string());
+    let compile = Command::new(&rustc)
+        .args(["-C", "opt-level=0", "-o"])
+        .arg(&probe_bin)
+        .arg(&probe_rs)
+        .output()
+        .expect("compile space-probe");
+    assert!(
+        compile.status.success(),
+        "rustc probe compilation failed:\n{}",
+        String::from_utf8_lossy(&compile.stderr)
+    );
+    let probe_str = probe_bin
+        .canonicalize()
+        .expect("canonicalize space-probe")
+        .to_string_lossy()
+        .to_string();
+    let configure_failing_probe = |repo_root: &Path| {
+        let config_path = repo_root.join(".decapod/config.toml");
+        let existing = fs::read_to_string(&config_path).expect("read config.toml");
+        let mut config: toml::Value = toml::from_str(&existing).expect("parse config.toml");
+
+        let mut toolchain_files = BTreeMap::new();
+        toolchain_files.insert("space-probe".to_string(), probe_str.clone());
+        let commands = vec![ProofDef {
+            name: "workspace-space-probe".to_string(),
+            command: probe_str.clone(),
+            args: Vec::new(),
+            description: "Failing probe emitting safe code and secret sentinel".to_string(),
+            required: true,
+        }];
+        let mut executions = BTreeMap::new();
+        executions.insert(
+            "workspace-space-probe".to_string(),
+            RepositoryExecution {
+                program: probe_str.clone(),
+                toolchain_files,
+                platforms: BTreeMap::new(),
+                environment: BTreeMap::from([(
+                    "PROBE_MARKER_2570".to_string(),
+                    "RAW_ENV_2570_SECRET_VALUE".to_string(),
+                )]),
+                directory: ".".to_string(),
+                timeout_seconds: 30,
+            },
+        );
+        let coverage = vec![SourceCoverage {
+            source: CHECK_WORKFLOW.to_string(),
+            commands: vec!["workspace-space-probe".to_string()],
+            ci_only: false,
+            reason: None,
+        }];
+        let mut contract = RepositoryContract {
+            canonical_local_target: true,
+            reviewed_commands_digest: String::new(),
+            source_coverage: coverage,
+            executions,
+            targets: Default::default(),
+            non_verification_paths: Vec::new(),
+        };
+        contract.reviewed_commands_digest =
+            repository_profile::command_contract_digest(&commands, &contract)
+                .expect("compute reviewed_commands_digest");
+
+        let sources = runtime::discover_source_inventory(
+            &runtime::Options {
+                root: repo_root.canonicalize().expect("canonicalize repo root"),
+                git: find_in_path("git"),
+                repository: "local/exact-candidate".to_string(),
+                base_branch: "main".to_string(),
+                accepted_base_ref: "refs/heads/main".to_string(),
+                evidence_parent: std::env::temp_dir().canonicalize().expect("temp_dir"),
+                timeout: std::time::Duration::from_secs(60),
+                max_input_bytes: 8 * 1024 * 1024 * 1024,
+                max_files: 200_000,
+                max_output_bytes: 16 * 1024 * 1024,
+                target: None,
+            },
+            &decapod::core::bounded_process::Cancellation::default(),
+        )
+        .expect("discover source inventory");
+
+        let proof_tbl = config
+            .as_table_mut()
+            .unwrap()
+            .get_mut("proof")
+            .unwrap()
+            .as_table_mut()
+            .unwrap();
+        proof_tbl.insert(
+            "commands".into(),
+            toml::Value::try_from(&commands).expect("serialize commands"),
+        );
+        proof_tbl.insert(
+            "repository_contract".into(),
+            toml::Value::try_from(&contract).expect("serialize contract"),
+        );
+        proof_tbl.insert(
+            "required_profile".into(),
+            toml::Value::try_from(&ProfileDeclaration {
+                id: repository_profile::REQUIRED_PROFILE.to_string(),
+                reviewed_sources_digest: sources.digest().expect("sources digest"),
+            })
+            .expect("serialize required_profile"),
+        );
+        fs::write(&config_path, toml::to_string_pretty(&config).unwrap()).unwrap();
+    };
+
+    // Accept the probe configuration on canonical local `main` and bring worktree onto it.
+    configure_failing_probe(&h.repo_root);
+    git(&h.repo_root, &["add", ".decapod/config.toml"]);
+    git(
+        &h.repo_root,
+        &["commit", "-m", "chore: accept failing native probe on main"],
+    );
+    let probe_base = git(&h.repo_root, &["rev-parse", "HEAD"]);
+    git(&h.worktree, &["reset", "--hard", &probe_base]);
+    let reseed = h.decapod(&[
+        "govern",
+        "artifacts",
+        "begin-pr",
+        "--id",
+        "change-probe-2570",
+        "--base-branch",
+        "main",
+    ]);
+    assert!(
+        reseed.success(),
+        "re-seeding governance after probe base reset failed:\n{}",
+        reseed.combined
+    );
+    let traj_init = h.decapod(&[
+        "govern",
+        "trajectory",
+        "init",
+        "--run-id",
+        "run-probe-2570",
+        "--task-id",
+        &h.task_id,
+        "--original-intent",
+        "Trigger native check failure diagnostics",
+        "--derived-intent",
+        "Trigger native check failure diagnostics",
+        "--boundary",
+        "src/",
+        "--scope",
+        "src/",
+    ]);
+    assert!(
+        traj_init.success(),
+        "trajectory init after probe base reset failed:\n{}",
+        traj_init.combined
+    );
+    let plan_init = h.decapod(&[
+        "govern",
+        "plan",
+        "init",
+        "--title",
+        "Native probe validation plan",
+        "--intent",
+        "Trigger native check failure diagnostics",
+        "--todo-id",
+        &h.task_id,
+    ]);
+    assert!(
+        plan_init.success(),
+        "plan init after probe base reset failed:\n{}",
+        plan_init.combined
+    );
+    let _c1 = h.prepare_governed_worktree_commit(
+        "module-probe-2570\n",
+        "probe-2570",
+        "ckpt-probe-2570",
+        "feat: trigger native check failure diagnostics",
+        false,
+    );
+
+    // 1. Verbose output (`decapod validate -v`) must NOT truncate the job name, exit condition,
+    //    safe code, or private diagnostic pointer, and must NOT expose secrets/raw output/paths.
+    let verbose = h.decapod(&["validate", "-v"]);
+    assert!(
+        !verbose.success(),
+        "failing native probe must fail validate -v:\n{}",
+        verbose.combined
+    );
+    let verbose_stdout = String::from_utf8_lossy(&verbose.output.stdout);
+    for expected in [
+        "workspace-space-probe",
+        "termination=exited",
+        "exit_code=42",
+        "safe_codes=[WORKSPACE_DISK_SPACE_LOW]",
+        "private_diagnostic=native-0.diagnostic.json",
+    ] {
+        assert!(
+            verbose_stdout.contains(expected),
+            "validate -v stdout missing untruncated `{expected}`:\n{verbose_stdout}"
+        );
+    }
+    for forbidden in [
+        "SECRET_SENTINEL_2570_DO_NOT_LEAK",
+        "RAW_ENV_2570_SECRET_VALUE",
+        "RAW_CMD_OUT_2570",
+        "/private/tmp/secret-child-path-2570/file.txt",
+    ] {
+        assert!(
+            !verbose.combined.contains(forbidden),
+            "validate -v leaked forbidden token `{forbidden}`:\n{}",
+            verbose.combined
+        );
+    }
+
+    // 2. JSON output (`decapod validate --format json`) must preserve job, exit condition,
+    //    safe code, and bounded private diagnostic pointer without exposing forbidden tokens.
+    let json_out = h.decapod(&["validate", "--format", "json"]);
+    assert!(
+        !json_out.success(),
+        "failing native probe must fail validate --format json:\n{}",
+        json_out.combined
+    );
+    let parsed = json_out.json();
+    let blocker_detail = parsed["readiness"]["blockers"]
+        .as_array()
+        .expect("blockers array")
+        .iter()
+        .filter_map(|b| b["detail"].as_str())
+        .collect::<Vec<_>>()
+        .join("\n");
+    for expected in [
+        "workspace-space-probe",
+        "termination=exited",
+        "exit_code=42",
+        "safe_codes=[WORKSPACE_DISK_SPACE_LOW]",
+        "private_diagnostic=native-0.diagnostic.json",
+    ] {
+        assert!(
+            blocker_detail.contains(expected),
+            "JSON readiness blocker missing `{expected}`:\n{blocker_detail}"
+        );
+    }
+    for forbidden in [
+        "SECRET_SENTINEL_2570_DO_NOT_LEAK",
+        "RAW_ENV_2570_SECRET_VALUE",
+        "RAW_CMD_OUT_2570",
+        "/private/tmp/secret-child-path-2570/file.txt",
+    ] {
+        assert!(
+            !json_out.combined.contains(forbidden),
+            "validate --format json leaked forbidden token `{forbidden}`:\n{}",
+            json_out.combined
+        );
+    }
+
+    // 3. The bounded private diagnostic artifact exists in evidence_path and records structured
+    //    exit_code and safe_codes so operators can diagnose immediately without replaying.
+    let evidence_dir = PathBuf::from(
+        parsed["readiness"]["evidence_path"]
+            .as_str()
+            .expect("readiness.evidence_path"),
+    );
+    let diag_raw = fs::read_to_string(evidence_dir.join("native-0.diagnostic.json"))
+        .expect("read native-0.diagnostic.json");
+    let diag_json: Value = serde_json::from_str(&diag_raw).expect("parse diagnostic JSON");
+    assert_eq!(diag_json["check"]["job"], "workspace-space-probe");
+    assert_eq!(diag_json["termination"], "exited");
+    assert_eq!(diag_json["exit_code"], 42);
+    assert_eq!(diag_json["safe_codes"], json!(["WORKSPACE_DISK_SPACE_LOW"]));
+}
+
+#[test]
+fn canonical_local_target_drift_diagnosed_before_worker_allocation_2682() {
+    use serde_json::json;
+    let temp = TempDir::new().expect("tmpdir");
+    let root_tmp = temp.path();
+    let home = root_tmp.join("home");
+    let xdg_config = root_tmp.join("xdg_config");
+    let xdg_data = root_tmp.join("xdg_data");
+    let xdg_state = root_tmp.join("xdg_state");
+    let xdg_cache = root_tmp.join("xdg_cache");
+    for dir in [&home, &xdg_config, &xdg_data, &xdg_state, &xdg_cache] {
+        fs::create_dir_all(dir).expect("create isolated dir");
+    }
+    let xdg = [
+        xdg_config.as_path(),
+        xdg_data.as_path(),
+        xdg_state.as_path(),
+        xdg_cache.as_path(),
+    ];
+
+    let bare = root_tmp.join("origin.git");
+    fs::create_dir_all(&bare).expect("create bare origin");
+    git(&bare, &["init", "--bare", "-b", "main"]);
+
+    let repo_root = root_tmp.join("repo");
+    fs::create_dir_all(&repo_root).expect("create repo");
+    git(&repo_root, &["init", "-b", "main"]);
+    git(&repo_root, &["config", "user.name", "Canonical Local Test"]);
+    git(
+        &repo_root,
+        &["config", "user.email", "canonical-local@example.invalid"],
+    );
+    git(
+        &repo_root,
+        &["remote", "add", "origin", bare.to_str().unwrap()],
+    );
+
+    let init = run_decapod_raw(
+        &repo_root,
+        &home,
+        xdg,
+        None,
+        &["init", "--force", "--no-container-workspaces", "--no-ci"],
+        &[],
+    );
+    assert!(init.success(), "decapod init failed:\n{}", init.combined);
+    let intent_path = repo_root.join(".decapod/managed/specs/INTENT.md");
+    let intent_raw = fs::read_to_string(&intent_path).expect("read INTENT.md");
+    fs::write(
+        &intent_path,
+        intent_raw.replace(
+            "Define the user-visible outcome in one paragraph.",
+            "Exercise canonical_local_target local-vs-tracking base drift diagnosis (#2682).",
+        ),
+    )
+    .expect("write INTENT.md");
+    fs::create_dir_all(repo_root.join(".github/workflows")).expect("create workflows");
+    fs::write(
+        repo_root.join(CHECK_WORKFLOW),
+        "name: Consumer CI\non: [push, pull_request]\njobs:\n  smoke:\n    runs-on: ubuntu-latest\n    steps:\n      - run: test -f app.txt\n",
+    )
+    .expect("write workflow");
+    fs::create_dir_all(repo_root.join("src")).expect("create src");
+    fs::write(repo_root.join("app.txt"), "base-v1\n").expect("write app.txt");
+    fs::write(repo_root.join("src/app.txt"), "module-v1\n").expect("write src/app.txt");
+    git(&repo_root, &["add", "."]);
+    git(&repo_root, &["commit", "-m", "chore: seed initial base"]);
+    write_consumer_proof_config(&repo_root, true);
+
+    let acquire = run_decapod_raw(&repo_root, &home, xdg, None, &["session", "acquire"], &[]);
+    assert!(
+        acquire.success(),
+        "session acquire failed:\n{}",
+        acquire.combined
+    );
+    let session_password = acquire
+        .combined
+        .lines()
+        .find_map(|line| {
+            line.strip_prefix("Password: ")
+                .map(|s| s.trim().to_string())
+        })
+        .expect("session password");
+
+    git(&repo_root, &["add", "."]);
+    git(
+        &repo_root,
+        &["commit", "-m", "chore: configure canonical local target"],
+    );
+    git(&repo_root, &["push", "-u", "origin", "main"]);
+    let base_a = git(&repo_root, &["rev-parse", "refs/heads/main"]);
+
+    // Advance origin/main in a separate clone to commit B, then fetch origin so
+    // refs/heads/main is at A (behind) while refs/remotes/origin/main is at B.
+    let peer_clone = root_tmp.join("peer");
+    git(
+        root_tmp,
+        &[
+            "clone",
+            bare.to_str().unwrap(),
+            peer_clone.to_str().unwrap(),
+        ],
+    );
+    git(&peer_clone, &["config", "user.name", "Peer"]);
+    git(
+        &peer_clone,
+        &["config", "user.email", "peer@example.invalid"],
+    );
+    fs::write(peer_clone.join("src/app.txt"), "remote-advance-b\n").unwrap();
+    git(&peer_clone, &["add", "src/app.txt"]);
+    git(
+        &peer_clone,
+        &["commit", "-m", "chore: advance remote main to B"],
+    );
+    git(&peer_clone, &["push", "origin", "main"]);
+    let remote_b = git(&peer_clone, &["rev-parse", "HEAD"]);
+    git(&repo_root, &["fetch", "origin", "main"]);
+
+    let todo_add = run_decapod_raw(
+        &repo_root,
+        &home,
+        xdg,
+        Some(&session_password),
+        &[
+            "todo",
+            "add",
+            "Canonical local drift task",
+            "--format",
+            "json",
+        ],
+        &[],
+    );
+    assert!(
+        todo_add.success(),
+        "todo add failed:\n{}",
+        todo_add.combined
+    );
+    let task_id = todo_add.json()["id"].as_str().expect("todo id").to_string();
+    let claim = run_decapod_raw(
+        &repo_root,
+        &home,
+        xdg,
+        Some(&session_password),
+        &["todo", "claim", "--id", &task_id, "--format", "json"],
+        &[],
+    );
+    assert!(claim.success(), "todo claim failed:\n{}", claim.combined);
+    let branch = format!("agent/{AGENT_ID}/{task_id}-drift-2682");
+
+    // Scenario 1: Local branch behind tracking ref (`refs/heads/main` = A, `origin/main` = B).
+    let diag_behind = run_decapod_raw(
+        &repo_root,
+        &home,
+        xdg,
+        Some(&session_password),
+        &[
+            "workspace",
+            "diagnose",
+            "--operation",
+            "workspace.authoring",
+            "--offline",
+            "--json",
+        ],
+        &[],
+    );
+    assert!(
+        !diag_behind.success(),
+        "behind checkout must report blocker"
+    );
+    let diag_behind_json = diag_behind.json();
+    assert_eq!(
+        diag_behind_json["base_branch"]["canonical_local_target"],
+        json!(true)
+    );
+    assert_eq!(
+        diag_behind_json["base_branch"]["authoritative_ref"],
+        json!("refs/heads/main")
+    );
+    assert_eq!(
+        diag_behind_json["base_branch"]["target_drift"]["relation"],
+        json!("local_behind_tracking")
+    );
+    assert_eq!(
+        diag_behind_json["base_branch"]["target_drift"]["authoritative_oid"],
+        json!(base_a)
+    );
+    assert_eq!(
+        diag_behind_json["base_branch"]["target_drift"]["tracking_oid"],
+        json!(remote_b)
+    );
+    assert!(
+        diag_behind_json["blockers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|b| b["code"] == "CANONICAL_LOCAL_TARGET_DRIFT"),
+        "expected CANONICAL_LOCAL_TARGET_DRIFT blocker: {diag_behind_json}"
+    );
+
+    let ensure_behind = run_decapod_raw(
+        &repo_root,
+        &home,
+        xdg,
+        Some(&session_password),
+        &["workspace", "ensure", "--branch", &branch],
+        &[],
+    );
+    assert!(
+        !ensure_behind.success(),
+        "workspace ensure must refuse when local canonical base is behind tracking ref:\n{}",
+        ensure_behind.combined
+    );
+    assert!(
+        ensure_behind
+            .combined
+            .contains("CANONICAL_LOCAL_TARGET_DRIFT")
+            && ensure_behind.combined.contains("refs/heads/main")
+            && ensure_behind.combined.contains("merge --ff-only"),
+        "expected authoritative ref and governed sync guidance, got:\n{}",
+        ensure_behind.combined
+    );
+    // Root checkout must remain completely untouched at A.
+    assert_eq!(git(&repo_root, &["rev-parse", "refs/heads/main"]), base_a);
+    assert_eq!(
+        git(&repo_root, &["worktree", "list", "--porcelain"])
+            .lines()
+            .filter(|l| l.starts_with("worktree "))
+            .count(),
+        1,
+        "no worker worktree may be allocated while canonical local target is drifted"
+    );
+
+    // Scenario 2: Diverged refs (`refs/heads/main` has local-only commit A2, `origin/main` at B).
+    let local_div_branch = "tmp-diverge-check";
+    git(&repo_root, &["checkout", "-b", local_div_branch]);
+    fs::write(repo_root.join("src/local_only.txt"), "diverged-a2\n").unwrap();
+    git(&repo_root, &["add", "src/local_only.txt"]);
+    git(&repo_root, &["commit", "-m", "chore: diverge local main"]);
+    let diverged_a2 = git(&repo_root, &["rev-parse", "HEAD"]);
+    git(&repo_root, &["checkout", "main"]);
+    git(&repo_root, &["reset", "--hard", &diverged_a2]);
+    git(&repo_root, &["branch", "-D", local_div_branch]);
+
+    let diag_div = run_decapod_raw(
+        &repo_root,
+        &home,
+        xdg,
+        Some(&session_password),
+        &[
+            "workspace",
+            "diagnose",
+            "--operation",
+            "workspace.authoring",
+            "--offline",
+            "--json",
+        ],
+        &[],
+    );
+    assert!(!diag_div.success());
+    let diag_div_json = diag_div.json();
+    assert_eq!(
+        diag_div_json["base_branch"]["target_drift"]["relation"],
+        json!("diverged")
+    );
+    assert!(
+        diag_div_json["blockers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|b| b["code"] == "CANONICAL_LOCAL_TARGET_DRIFT"),
+        "expected CANONICAL_LOCAL_TARGET_DRIFT on diverged refs: {diag_div_json}"
+    );
+    let ensure_div = run_decapod_raw(
+        &repo_root,
+        &home,
+        xdg,
+        Some(&session_password),
+        &["workspace", "ensure", "--branch", &branch],
+        &[],
+    );
+    assert!(!ensure_div.success());
+    assert!(
+        ensure_div.combined.contains("CANONICAL_LOCAL_TARGET_DRIFT")
+            && ensure_div.combined.contains("diverged from"),
+        "expected diverged target drift refusal, got:\n{}",
+        ensure_div.combined
+    );
+    assert_eq!(
+        git(&repo_root, &["rev-parse", "refs/heads/main"]),
+        diverged_a2
+    );
+
+    // Scenario 3: Clean synchronized checkout (`refs/heads/main` == `refs/remotes/origin/main` == B).
+    git(&repo_root, &["reset", "--hard", &remote_b]);
+    let diag_sync = run_decapod_raw(
+        &repo_root,
+        &home,
+        xdg,
+        Some(&session_password),
+        &[
+            "workspace",
+            "diagnose",
+            "--operation",
+            "workspace.authoring",
+            "--offline",
+            "--json",
+        ],
+        &[],
+    );
+    let diag_sync_json = diag_sync.json();
+    assert_eq!(
+        diag_sync_json["base_branch"]["target_drift"]["relation"],
+        json!("synchronized")
+    );
+    assert_eq!(
+        diag_sync_json["base_branch"]["target_drift"]["drifted"],
+        json!(false)
+    );
+    assert!(
+        !diag_sync_json["blockers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|b| b["code"] == "CANONICAL_LOCAL_TARGET_DRIFT"),
+        "synchronized checkout must not emit CANONICAL_LOCAL_TARGET_DRIFT: {diag_sync_json}"
+    );
+
+    let ensure_ok = run_decapod_raw(
+        &repo_root,
+        &home,
+        xdg,
+        Some(&session_password),
+        &["workspace", "ensure", "--branch", &branch],
+        &[],
+    );
+    assert!(
+        ensure_ok.success(),
+        "synchronized checkout must allow workspace ensure:\n{}",
+        ensure_ok.combined
+    );
+    let worktree = PathBuf::from(
+        ensure_ok.json()["worktree_path"]
+            .as_str()
+            .expect("worktree_path"),
+    );
+    assert_eq!(git(&worktree, &["rev-parse", "HEAD"]), remote_b);
+
+    // Prepare a governed candidate commit and run full validation on synchronized base B.
+    let plan_upd = run_decapod_raw(
+        &worktree,
+        &home,
+        xdg,
+        Some(&session_password),
+        &[
+            "govern",
+            "plan",
+            "update",
+            "--title",
+            "Canonical local synchronized validation plan",
+            "--intent",
+            "Candidate on synchronized canonical local base",
+            "--todo-id",
+            &task_id,
+            "--proof-hook",
+            "decapod validate",
+        ],
+        &[],
+    );
+    assert!(
+        plan_upd.success(),
+        "plan update failed:\n{}",
+        plan_upd.combined
+    );
+    let approve = run_decapod_raw(
+        &worktree,
+        &home,
+        xdg,
+        Some(&session_password),
+        &["govern", "plan", "approve"],
+        &[],
+    );
+    assert!(
+        approve.success(),
+        "plan approve failed:\n{}",
+        approve.combined
+    );
+    fs::write(worktree.join("src/app.txt"), "candidate-sync-2682\n").unwrap();
+    update_operations_spec(&worktree, "sync-2682");
+    let refresh = run_decapod_raw(
+        &worktree,
+        &home,
+        xdg,
+        Some(&session_password),
+        &["rpc", "--op", "specs.refresh"],
+        &[],
+    );
+    assert!(
+        refresh.success(),
+        "specs.refresh failed:\n{}",
+        refresh.combined
+    );
+    let review = run_decapod_raw(
+        &worktree,
+        &home,
+        xdg,
+        Some(&session_password),
+        &[
+            "govern",
+            "plan",
+            "review-spec",
+            "--path",
+            ".decapod/managed/specs/OPERATIONS.md",
+            "--disposition",
+            "updated",
+            "--reason",
+            "Updated OPERATIONS.md for synchronized canonical local target test (#2682)",
+        ],
+        &[],
+    );
+    assert!(review.success(), "review-spec failed:\n{}", review.combined);
+    for unchanged in ["ARCHITECTURE.md", "INTERFACES.md", "SECURITY.md"] {
+        let r = run_decapod_raw(
+            &worktree,
+            &home,
+            xdg,
+            Some(&session_password),
+            &[
+                "govern",
+                "plan",
+                "review-spec",
+                "--path",
+                &format!(".decapod/managed/specs/{unchanged}"),
+                "--disposition",
+                "unchanged-with-reason",
+                "--reason",
+                "No contract change for canonical local target smoke edit (#2682)",
+            ],
+            &[],
+        );
+        assert!(
+            r.success(),
+            "review-spec {unchanged} failed:\n{}",
+            r.combined
+        );
+    }
+    let gov_raw = fs::read_to_string(worktree.join(".decapod/governance.json"))
+        .expect("read worktree governance.json");
+    let gov_json: Value = serde_json::from_str(&gov_raw).expect("parse governance.json");
+    let run_id = gov_json["sections"]["trajectory"]["run_id"]
+        .as_str()
+        .expect("trajectory run_id")
+        .to_string();
+    let traj_rec = run_decapod_raw(
+        &worktree,
+        &home,
+        xdg,
+        Some(&session_password),
+        &[
+            "govern",
+            "trajectory",
+            "record",
+            "--run-id",
+            &run_id,
+            "--modified-file",
+            "src/app.txt",
+            "--modified-file",
+            ".decapod/managed/specs/OPERATIONS.md",
+            "--check",
+            "smoke=passed",
+        ],
+        &[],
+    );
+    assert!(
+        traj_rec.success(),
+        "trajectory record failed:\n{}",
+        traj_rec.combined
+    );
+    git(&worktree, &["add", "src/app.txt", ".decapod/managed/"]);
+    let ckpt = run_decapod_raw(
+        &worktree,
+        &home,
+        xdg,
+        Some(&session_password),
+        &[
+            "govern",
+            "artifacts",
+            "checkpoint",
+            "--id",
+            "ckpt-sync-2682",
+            "--summary",
+            "Candidate on synchronized canonical local base",
+            "--proof-ref",
+            "smoke=passed",
+        ],
+        &[],
+    );
+    assert!(ckpt.success(), "checkpoint failed:\n{}", ckpt.combined);
+    git(&worktree, &["add", "."]);
+    git(
+        &worktree,
+        &["commit", "-m", "feat: candidate on synchronized base"],
+    );
+
+    let val_ok = run_decapod_raw(
+        &worktree,
+        &home,
+        xdg,
+        Some(&session_password),
+        &["validate", "--format", "json"],
+        &[],
+    );
+    assert!(
+        val_ok.success(),
+        "full canonical-local validation must pass on synchronized checkout:\n{}",
+        val_ok.combined
+    );
+    let val_ok_json = val_ok.json();
+    assert_eq!(val_ok_json["readiness"]["ready"], json!(true));
+    assert_eq!(
+        val_ok_json["readiness"]["scope"],
+        json!("repository_local_git_readiness")
+    );
+    assert_eq!(val_ok_json["publication_ready"], json!(false));
+
+    // Scenario 4: Base movement (`refs/heads/main` advances in canonical checkout after candidate
+    // was branched from B) must be refused with STALE_ACCEPTED_BASE (stale-target refusal preserved).
+    fs::write(repo_root.join("src/base_moved.txt"), "base-c\n").unwrap();
+    git(&repo_root, &["add", "src/base_moved.txt"]);
+    git(
+        &repo_root,
+        &["commit", "-m", "chore: advance canonical local main to C"],
+    );
+
+    let val_stale = run_decapod_raw(
+        &worktree,
+        &home,
+        xdg,
+        Some(&session_password),
+        &["validate", "--format", "json"],
+        &[],
+    );
+    assert!(
+        !val_stale.success(),
+        "validation must refuse when canonical local base advanced:\n{}",
+        val_stale.combined
+    );
+    assert!(
+        val_stale.combined.contains("STALE_ACCEPTED_BASE")
+            || val_stale.combined.contains("ACCEPTED_BASE_NOT_ANCESTOR")
+            || val_stale
+                .combined
+                .contains("accepted base is not an ancestor of the candidate"),
+        "expected stale accepted base refusal after base movement, got:\n{}",
+        val_stale.combined
     );
 }

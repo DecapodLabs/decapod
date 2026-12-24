@@ -1056,3 +1056,166 @@ fn unchanged_head_missing_trajectory_dependency_binding_surfaces_in_supervisory_
         json!("receipt://head/eligibility-d1")
     );
 }
+
+#[test]
+fn supervisory_surfaces_failed_trajectory_check_when_baseline_equals_head_2530() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let _data = init_git_repo_with_db(root);
+    fs::write(root.join("README.md"), "seed\n").unwrap();
+    git(root, &["add", "README.md"]);
+    git(root, &["commit", "-m", "seed repo"]);
+
+    let run_id = "run-2530-failed-check";
+    let task_id = "bugs_01m9supervisory2530";
+    let head = git(root, &["rev-parse", "HEAD"]);
+
+    // Seed clean governance.json with a trajectory and commit so baseline-ref == HEAD has zero commit drift.
+    let seed_gov = json!({
+        "schema_version": "1.0.0",
+        "change": {
+            "id": "change_2530",
+            "base_commit": head,
+            "target_base": "origin/master"
+        },
+        "sections": {
+            "trajectory": {
+                "schema_version": "1.1.0",
+                "run_id": run_id,
+                "task_id": task_id,
+                "original_intent": "Verify failed trajectory checks surface when baseline equals HEAD",
+                "derived_intent": "Surface unresolved failed check in smallest_actionable_discrepancy",
+                "active_boundaries": ["isolated workspace"],
+                "repo_scope": ["src/"],
+                "inspected_files": ["src/app.txt"],
+                "modified_files": [],
+                "declared_commands": [],
+                "tool_calls": [],
+                "checks": [
+                    { "name": "workspace_lint_gate", "status": "failed" }
+                ],
+                "evidence": [],
+                "shortcut_risk_signals": [],
+                "unresolved_assumptions": [],
+                "proof_status": "failed",
+                "verdicts": {
+                    "intent_alignment": "supported",
+                    "boundary_discipline": "supported",
+                    "shortcut_risk": "supported",
+                    "completion_proof": "unsupported"
+                },
+                "artifact_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+            }
+        }
+    });
+    write_governance(root, seed_gov.clone());
+    git(root, &["add", ".decapod/governance.json"]);
+    git(root, &["commit", "-m", "record failed trajectory check"]);
+    let current_head = git(root, &["rev-parse", "HEAD"]);
+
+    // 1. Query with --baseline-ref <HEAD> and matching --task-id: must surface the failed check.
+    let cli_out = Command::new(env!("CARGO_BIN_EXE_decapod"))
+        .args([
+            "observe",
+            "supervisory",
+            "--dir",
+            root.to_str().unwrap(),
+            "--baseline-ref",
+            &current_head,
+            "--task-id",
+            task_id,
+            "--format",
+            "json",
+        ])
+        .output()
+        .expect("run decapod observe supervisory");
+    assert!(
+        cli_out.status.success(),
+        "decapod observe supervisory failed: {}",
+        String::from_utf8_lossy(&cli_out.stderr)
+    );
+    let cli_json: serde_json::Value =
+        serde_json::from_slice(&cli_out.stdout).expect("parse supervisory JSON");
+    assert!(
+        !cli_json["smallest_actionable_discrepancy"].is_null(),
+        "expected smallest_actionable_discrepancy to surface failed trajectory check when baseline-ref == HEAD: {cli_json}"
+    );
+    assert_eq!(
+        cli_json["smallest_actionable_discrepancy"]["code"],
+        json!("proof_discrepancy:trajectory_check")
+    );
+    assert_eq!(
+        cli_json["smallest_actionable_discrepancy"]["source_ref"],
+        json!(".decapod/governance.json#/sections/trajectory/checks/workspace_lint_gate")
+    );
+    let summary = cli_json["smallest_actionable_discrepancy"]["summary"]
+        .as_str()
+        .unwrap_or("");
+    assert!(
+        summary.contains("workspace_lint_gate") && summary.contains("trajectory_check_failed"),
+        "expected summary to name failing check, got: {summary}"
+    );
+
+    // 2. Query with an unrelated --task-id: must not attribute this task's failed check to another task.
+    let other_out = Command::new(env!("CARGO_BIN_EXE_decapod"))
+        .args([
+            "observe",
+            "supervisory",
+            "--dir",
+            root.to_str().unwrap(),
+            "--baseline-ref",
+            &current_head,
+            "--task-id",
+            "bugs_01m9differenttask999",
+            "--format",
+            "json",
+        ])
+        .output()
+        .expect("run decapod observe supervisory for different task");
+    assert!(other_out.status.success());
+    let other_json: serde_json::Value =
+        serde_json::from_slice(&other_out.stdout).expect("parse supervisory JSON");
+    assert!(
+        other_json["smallest_actionable_discrepancy"].is_null(),
+        "unrelated task-id should not inherit another task's failed trajectory check: {other_json}"
+    );
+
+    // 3. Once the check is resolved to passed with no remaining blockers/discrepancies,
+    //    smallest_actionable_discrepancy returns null.
+    let mut resolved_gov = seed_gov;
+    resolved_gov["sections"]["trajectory"]["checks"] = json!([
+        { "name": "workspace_lint_gate", "status": "passed" }
+    ]);
+    resolved_gov["sections"]["trajectory"]["proof_status"] = json!("passed");
+    resolved_gov["sections"]["trajectory"]["verdicts"]["completion_proof"] = json!("supported");
+    write_governance(root, resolved_gov);
+    git(root, &["add", ".decapod/governance.json"]);
+    git(
+        root,
+        &["commit", "-m", "resolve trajectory check to passed"],
+    );
+    let resolved_head = git(root, &["rev-parse", "HEAD"]);
+
+    let clean_out = Command::new(env!("CARGO_BIN_EXE_decapod"))
+        .args([
+            "observe",
+            "supervisory",
+            "--dir",
+            root.to_str().unwrap(),
+            "--baseline-ref",
+            &resolved_head,
+            "--task-id",
+            task_id,
+            "--format",
+            "json",
+        ])
+        .output()
+        .expect("run decapod observe supervisory after resolution");
+    assert!(clean_out.status.success());
+    let clean_json: serde_json::Value =
+        serde_json::from_slice(&clean_out.stdout).expect("parse resolved supervisory JSON");
+    assert!(
+        clean_json["smallest_actionable_discrepancy"].is_null(),
+        "expected null smallest_actionable_discrepancy once all checks pass: {clean_json}"
+    );
+}

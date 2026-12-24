@@ -9860,11 +9860,23 @@ pub fn render_validation_report(report: &ValidationReport, verbose: bool) {
     }
 
     if !report.failures.is_empty() && verbose {
-        println!(
-            "  {} {}",
-            "issues".bright_red().bold(),
-            output::preview_messages(&report.failures, 10, 160)
-        );
+        if report.failures.len() == 1 {
+            let full = report.failures[0]
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ");
+            println!("  {} {}", "issues".bright_red().bold(), full);
+        } else {
+            println!(
+                "  {} {} found:",
+                "issues".bright_red().bold(),
+                report.failures.len().to_string().bright_red()
+            );
+            for failure in &report.failures {
+                let full = failure.split_whitespace().collect::<Vec<_>>().join(" ");
+                println!("    - {}", full);
+            }
+        }
     } else if let Some(first_failure) = report.failures.first() {
         println!(
             "  {} {} found; first item: {}",
@@ -9886,11 +9898,23 @@ pub fn render_validation_report(report: &ValidationReport, verbose: bool) {
     }
 
     if !report.warnings.is_empty() && verbose {
-        println!(
-            "  {} {}",
-            "warnings".bright_yellow().bold(),
-            output::preview_messages(&report.warnings, 10, 160)
-        );
+        if report.warnings.len() == 1 {
+            let full = report.warnings[0]
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ");
+            println!("  {} {}", "warnings".bright_yellow().bold(), full);
+        } else {
+            println!(
+                "  {} {} found:",
+                "warnings".bright_yellow().bold(),
+                report.warnings.len().to_string().bright_yellow()
+            );
+            for warning in &report.warnings {
+                let full = warning.split_whitespace().collect::<Vec<_>>().join(" ");
+                println!("    - {}", full);
+            }
+        }
     } else if !report.warnings.is_empty() {
         println!(
             "  {} {} hidden; use `-v` for warning details",

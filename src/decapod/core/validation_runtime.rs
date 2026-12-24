@@ -534,6 +534,35 @@ impl ValidationReport {
     }
 }
 
+/// Summarize readiness blockers for human-facing CLI rendering while preserving
+/// first-seen order and collapsing repeated identical `(code, detail)` entries
+/// (such as N identical `REQUIRED_PROOF_NOT_AUTHENTICATED` rows from an
+/// unauthenticated catalog) into a single counted line (#2582).
+pub fn summarize_blockers_for_display(blockers: &[Blocker]) -> Vec<String> {
+    let mut order: Vec<(String, String)> = Vec::new();
+    let mut counts: BTreeMap<(String, String), usize> = BTreeMap::new();
+    for blocker in blockers {
+        let key = (blocker.code.clone(), blocker.detail.clone());
+        let entry = counts.entry(key.clone()).or_insert(0);
+        if *entry == 0 {
+            order.push(key);
+        }
+        *entry += 1;
+    }
+    order
+        .into_iter()
+        .map(|key| {
+            let count = counts.get(&key).copied().unwrap_or(1);
+            let (code, detail) = key;
+            if count > 1 {
+                format!("{code} ({count} checks): {detail}")
+            } else {
+                format!("{code}: {detail}")
+            }
+        })
+        .collect()
+}
+
 /// The one invocation deadline is passed through every adapter. The adapter must
 /// enforce it for every process, provider read, poll and cleanup operation.
 pub struct RuntimeBudget<'a> {
@@ -2735,11 +2764,25 @@ pub fn execute_native(
             Termination::Cancelled => "cancelled",
             Termination::OutputLimit => "output_limit",
         };
+        let exit_code = run
+            .evidence
+            .results
+            .get(number)
+            .and_then(|res| match res.observation {
+                evidence::Observation::Executed { exit_code, .. } => exit_code,
+                _ => None,
+            });
+        let safe_codes = crate::plugins::verify::extract_safe_diagnostic_codes_from_streams(
+            &diagnostic.stderr,
+            &diagnostic.stdout,
+        );
         let metadata = serde_json::json!({
             "schema_version": "1.0.0",
             "check": diagnostic.key,
             "duration_ms": diagnostic.duration.as_millis(),
             "termination": termination,
+            "exit_code": exit_code,
+            "safe_codes": safe_codes,
             "error": diagnostic.error,
             "stdout": format!("native-{number}.stdout"),
             "stderr": format!("native-{number}.stderr"),
@@ -2750,10 +2793,20 @@ pub fn execute_native(
             &serde_json::to_vec_pretty(&metadata).map_err(io::Error::other)?,
         )?;
     }
+    let failure = run.failure.map(|mut msg| {
+        if msg.starts_with("native check did not succeed:")
+            && let Some(failed_idx) = run.diagnostics.len().checked_sub(1)
+        {
+            msg.push_str(&format!(
+                "; private_diagnostic=native-{failed_idx}.diagnostic.json"
+            ));
+        }
+        msg
+    });
     Ok(ExecutedSuite {
         observed_path: None,
         evidence: run.evidence,
-        failure: run.failure,
+        failure,
     })
 }
 

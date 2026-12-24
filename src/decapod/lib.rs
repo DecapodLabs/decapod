@@ -10819,8 +10819,10 @@ fn run_validate_command_remote(
                 println!("{cleanup}");
             }
         } else {
-            for blocker in &readiness.blockers {
-                eprintln!("{}: {}", blocker.code, blocker.detail);
+            for line in
+                core::validation_runtime::summarize_blockers_for_display(&readiness.blockers)
+            {
+                eprintln!("{line}");
             }
             eprintln!("{}", readiness.agent_guidance.instruction);
             eprintln!("{}", readiness.agent_guidance.human_input_when);
@@ -11022,11 +11024,9 @@ fn run_validate_command_local(
             "insufficient_proof"
         }
         .into();
-        report.ci_prediction.reasons = readiness
-            .blockers
-            .iter()
-            .map(|b| format!("{}: {}", b.code, b.detail))
-            .collect();
+        let summarized_blockers =
+            core::validation_runtime::summarize_blockers_for_display(&readiness.blockers);
+        report.ci_prediction.reasons = summarized_blockers.clone();
         report.ci_prediction.recommendations = if readiness.ready {
             vec![]
         } else {
@@ -11041,10 +11041,9 @@ fn run_validate_command_local(
             report.status = "fail".into();
             report.fail_count += 1;
             report.failures.extend(
-                readiness
-                    .blockers
-                    .iter()
-                    .map(|b| format!("publication_readiness: {}: {}", b.code, b.detail)),
+                summarized_blockers
+                    .into_iter()
+                    .map(|line| format!("publication_readiness: {line}")),
             );
         }
         Some(readiness)

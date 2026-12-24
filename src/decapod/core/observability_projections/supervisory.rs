@@ -2242,9 +2242,9 @@ pub fn project_supervisory_reentry(
             });
         }
 
-        // #2492: Evaluate trajectory dependent proof bindings & open defects even at unchanged HEAD
-        // so missing coverage, conflicting revisions, material drift, or cross-obligation defects
-        // withhold current credit in supervisory re-entry.
+        // #2492 & #2530: Evaluate active trajectory failed checks, blockers, dependent proof
+        // bindings & open defects even at unchanged HEAD (`--baseline-ref <HEAD>`) so unresolved
+        // failed checks or withheld credit always surface in supervisory re-entry.
         let current_trajectory: Option<crate::core::trajectory::TrajectoryArtifact> = current_doc
             .as_ref()
             .and_then(|d| d.sections.get("trajectory"))
@@ -2254,6 +2254,71 @@ pub fn project_supervisory_reentry(
                     .and_then(|v| v.pointer("/sections/trajectory"))
             })
             .and_then(|v| serde_json::from_value(v.clone()).ok());
+        if let Some(ref traj) = current_trajectory {
+            let trajectory_matches_task = query
+                .task_id
+                .as_deref()
+                .is_none_or(|qid| traj.task_id.as_deref().is_none_or(|tid| tid == qid));
+            if trajectory_matches_task {
+                for check in &traj.checks {
+                    if check.status == crate::core::trajectory::TrajectoryCheckStatus::Failed {
+                        let source_ref = format!(
+                            ".decapod/governance.json#/sections/trajectory/checks/{}",
+                            check.name
+                        );
+                        let reason = format!(
+                            "trajectory_check_failed(run_id={}, check={})",
+                            traj.run_id, check.name
+                        );
+                        sql_facts.proof_changes.push(ProofApplicabilityDelta {
+                            subject_kind: "trajectory_check".to_string(),
+                            subject_id: check.name.clone(),
+                            claim_id: traj.task_id.clone(),
+                            previous_applicability: None,
+                            current_applicability: ProofApplicability::Failed,
+                            invalidated_or_stale: true,
+                            reason,
+                            evidence_ref: source_ref.clone(),
+                            bound_commit: head_commit.clone(),
+                            current_head: head_commit.clone(),
+                        });
+                        sql_facts.non_human.stale_or_failed_evidence_count += 1;
+                        epistemic
+                            .observed_recorded_facts
+                            .push(SupervisoryStatement {
+                                code: "trajectory_check_failed".to_string(),
+                                summary: format!(
+                                    "Trajectory check '{}' failed in run '{}' (status=failed).",
+                                    check.name, traj.run_id
+                                ),
+                                source_ref,
+                                relation_basis: RelationBasis::RecordedCausalOrContract,
+                                epistemic_class: EpistemicClass::ObservedRecordedFact,
+                            });
+                    }
+                }
+                for blocker in &traj.blockers {
+                    let trimmed = blocker.trim();
+                    if trimmed.is_empty() {
+                        continue;
+                    }
+                    epistemic
+                        .observed_recorded_facts
+                        .push(SupervisoryStatement {
+                            code: "trajectory_blocker".to_string(),
+                            summary: format!(
+                                "Active trajectory blocker in run '{}': {}",
+                                traj.run_id,
+                                trace::redact_string(trimmed)
+                            ),
+                            source_ref: ".decapod/governance.json#/sections/trajectory/blockers"
+                                .to_string(),
+                            relation_basis: RelationBasis::RecordedCausalOrContract,
+                            epistemic_class: EpistemicClass::ObservedRecordedFact,
+                        });
+                }
+            }
+        }
         if let Some(ref traj) = current_trajectory
             && (!traj.dependent_proofs.is_empty() || !traj.defect_dispositions.is_empty())
         {
@@ -2811,7 +2876,17 @@ pub fn smallest_actionable_discrepancy(
         });
     }
 
-    // 3. Fallback to first recorded epistemic unknown.
+    // 3. Check unresolved active trajectory blockers recorded in governance.json (#2530).
+    if let Some(blocker) = proj
+        .epistemic_summary
+        .observed_recorded_facts
+        .iter()
+        .find(|fact| fact.code == "trajectory_blocker")
+    {
+        return Some(blocker.clone());
+    }
+
+    // 4. Fallback to first recorded epistemic unknown.
     proj.epistemic_summary.unknowns.first().cloned()
 }
 
@@ -2957,6 +3032,171 @@ mod autonomous_progress_2054_tests {
             report
                 .optional_human_actions_available
                 .contains(&"optional_observation".to_string())
+        );
+    }
+
+    #[test]
+    fn smallest_actionable_discrepancy_surfaces_failed_trajectory_check_and_blocker_2530() {
+        use crate::core::trajectory::{
+            TrajectoryCheck, TrajectoryCheckStatus, TrajectoryInit, fresh_trajectory,
+        };
+        use std::process::Command;
+
+        let dir = tempfile::TempDir::new().expect("tempdir");
+        let root = dir.path();
+        for args in [
+            vec!["init", "-b", "main"],
+            vec!["config", "user.name", "Supervisory Unit Test"],
+            vec!["config", "user.email", "supervisory@example.invalid"],
+        ] {
+            let status = Command::new("git")
+                .args(&args)
+                .current_dir(root)
+                .status()
+                .expect("git init/config");
+            assert!(status.success(), "git {args:?} failed");
+        }
+        std::fs::create_dir_all(root.join(".decapod")).expect("mkdir .decapod");
+
+        let write_and_commit = |checks: Vec<TrajectoryCheck>, blockers: Vec<String>, msg: &str| {
+            let mut traj = fresh_trajectory(
+                root,
+                TrajectoryInit {
+                    run_id: "run-2530".to_string(),
+                    task_id: Some("bugs_01m9test2530".to_string()),
+                    intent_id: Some("intent-2530".to_string()),
+                    original_intent: "Surface failed trajectory checks".to_string(),
+                    derived_intent: "Surface failed trajectory checks".to_string(),
+                    active_boundaries: vec!["src/".to_string()],
+                    repo_scope: vec!["src/".to_string()],
+                    destination: None,
+                    current_phase: None,
+                    next_transitions: Vec::new(),
+                    blockers,
+                },
+            )
+            .expect("fresh_trajectory");
+            traj.checks = checks;
+            let mut doc = GovernanceDocument::default();
+            doc.sections.insert(
+                "trajectory".to_string(),
+                serde_json::to_value(&traj).expect("serialize trajectory"),
+            );
+            std::fs::write(
+                root.join(".decapod/governance.json"),
+                serde_json::to_string_pretty(&doc).expect("serialize governance.json"),
+            )
+            .expect("write governance.json");
+            for args in [
+                vec!["add", ".decapod/governance.json"],
+                vec!["commit", "-m", msg],
+            ] {
+                let status = Command::new("git")
+                    .args(&args)
+                    .current_dir(root)
+                    .status()
+                    .expect("git add/commit");
+                assert!(status.success(), "git {args:?} failed");
+            }
+            String::from_utf8(
+                Command::new("git")
+                    .args(["rev-parse", "HEAD"])
+                    .current_dir(root)
+                    .output()
+                    .expect("rev-parse HEAD")
+                    .stdout,
+            )
+            .expect("utf8 head")
+            .trim()
+            .to_string()
+        };
+
+        // 1. Failed trajectory check with baseline_ref == HEAD surfaces immediately.
+        let head1 = write_and_commit(
+            vec![TrajectoryCheck {
+                name: "lint_gate".to_string(),
+                status: TrajectoryCheckStatus::Failed,
+            }],
+            Vec::new(),
+            "chore: record failed trajectory check",
+        );
+        let proj_failed = project_supervisory_reentry(
+            root,
+            &SupervisoryReentryQuery {
+                baseline_ref: Some(head1.clone()),
+                ..Default::default()
+            },
+        )
+        .expect("project_supervisory_reentry failed check");
+        let disc = proj_failed
+            .smallest_actionable_discrepancy
+            .expect("failed trajectory check must surface when baseline_ref == HEAD");
+        assert_eq!(disc.code, "proof_discrepancy:trajectory_check");
+        assert_eq!(
+            disc.source_ref,
+            ".decapod/governance.json#/sections/trajectory/checks/lint_gate"
+        );
+        assert!(disc.summary.contains("lint_gate"));
+
+        // 2. Scoped query for an unrelated task_id excludes the failed trajectory check.
+        let proj_other_task = project_supervisory_reentry(
+            root,
+            &SupervisoryReentryQuery {
+                baseline_ref: Some(head1),
+                task_id: Some("bugs_other_task".to_string()),
+                ..Default::default()
+            },
+        )
+        .expect("project_supervisory_reentry unrelated task");
+        assert!(
+            proj_other_task.smallest_actionable_discrepancy.is_none(),
+            "unrelated task_id should not inherit another task's failed check"
+        );
+
+        // 3. Passed checks + active trajectory blocker surfaces trajectory_blocker.
+        let head2 = write_and_commit(
+            vec![TrajectoryCheck {
+                name: "lint_gate".to_string(),
+                status: TrajectoryCheckStatus::Passed,
+            }],
+            vec!["missing schema migration".to_string()],
+            "chore: record active trajectory blocker",
+        );
+        let proj_blocker = project_supervisory_reentry(
+            root,
+            &SupervisoryReentryQuery {
+                baseline_ref: Some(head2),
+                ..Default::default()
+            },
+        )
+        .expect("project_supervisory_reentry blocker");
+        let blocker_disc = proj_blocker
+            .smallest_actionable_discrepancy
+            .expect("active trajectory blocker must surface when baseline_ref == HEAD");
+        assert_eq!(blocker_disc.code, "trajectory_blocker");
+        assert!(blocker_disc.summary.contains("missing schema migration"));
+
+        // 4. Passed checks + zero blockers clears smallest_actionable_discrepancy to None.
+        let head3 = write_and_commit(
+            vec![TrajectoryCheck {
+                name: "lint_gate".to_string(),
+                status: TrajectoryCheckStatus::Passed,
+            }],
+            Vec::new(),
+            "chore: clear trajectory checks and blockers",
+        );
+        let proj_clean = project_supervisory_reentry(
+            root,
+            &SupervisoryReentryQuery {
+                baseline_ref: Some(head3),
+                ..Default::default()
+            },
+        )
+        .expect("project_supervisory_reentry clean");
+        assert!(
+            proj_clean.smallest_actionable_discrepancy.is_none(),
+            "clean passed checks and zero blockers must yield None, got: {:?}",
+            proj_clean.smallest_actionable_discrepancy
         );
     }
 }

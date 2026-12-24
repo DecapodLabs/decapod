@@ -1036,3 +1036,92 @@ fn session_expiry_revocation_and_renewal_govern_validation_proof_archival() {
     let persisted = lookup(&repo, &store, &head).unwrap();
     assert_eq!(persisted.task_binding(), &binding_recovered.task);
 }
+
+#[test]
+fn validation_lease_ttl_recommendation_includes_headroom_above_budget_2571() {
+    let _agent_guard = crate::core::todo::test_current_agent_id_guard("lease-headroom-agent-2571");
+    let (_temp, _repo, store, _base) = fixture();
+    const BUDGET: u64 = 7500;
+    let agent_id = crate::current_agent_id();
+
+    // Shorten lease strictly below the 7500s validation budget (matching observed 7475s case).
+    let shortened = todo::renew_claim_lease(&store.root, TASK, &agent_id, Some(7475)).unwrap();
+    assert_eq!(shortened.get("status").and_then(|v| v.as_str()), Some("ok"));
+
+    let expected_recommended = todo::recommended_validation_lease_secs(BUDGET);
+    assert!(
+        expected_recommended > BUDGET,
+        "recommended lease duration ({expected_recommended}s) must include headroom above budget ({BUDGET}s)"
+    );
+    assert_eq!(expected_recommended, 9000);
+
+    let advisory = match todo::ensure_validation_lease_ttl(
+        &store.root,
+        TASK,
+        BUDGET,
+        todo::ValidationLeaseTtlMode::Warn,
+    )
+    .unwrap()
+    {
+        todo::ValidationLeaseTtl::Low {
+            remaining_secs,
+            required_secs,
+            advisory,
+        } => {
+            assert!(remaining_secs < BUDGET);
+            assert_eq!(required_secs, BUDGET);
+            advisory
+        }
+        other => panic!("expected ValidationLeaseTtl::Low, got {other:?}"),
+    };
+    assert!(
+        advisory.contains(&format!("--lease-seconds {expected_recommended}")),
+        "advisory must recommend headroom lease duration {expected_recommended}, got: {advisory}"
+    );
+    assert!(
+        !advisory.contains(&format!("--lease-seconds {BUDGET}")),
+        "advisory must not recommend exact budget {BUDGET} without headroom: {advisory}"
+    );
+
+    // Follow the exact recommended renewal, then simulate 30s elapsed before validation starts.
+    let renewed =
+        todo::renew_claim_lease(&store.root, TASK, &agent_id, Some(expected_recommended)).unwrap();
+    assert_eq!(renewed.get("status").and_then(|v| v.as_str()), Some("ok"));
+
+    let simulated_after_delay = format!("{}Z", crate::now_epoch_secs() + expected_recommended - 30);
+    DbBroker::new(&store.root)
+        .with_conn(
+            &todo::todo_db_path(&store.root),
+            "test",
+            None,
+            "test.lease_headroom_2571.delay",
+            |conn| {
+                conn.execute(
+                    "UPDATE tasks SET lease_expires_at = ?1 WHERE id = ?2",
+                    [simulated_after_delay.as_str(), TASK],
+                )
+                .map_err(crate::core::error::DecapodError::from)?;
+                Ok(())
+            },
+        )
+        .unwrap();
+
+    match todo::ensure_validation_lease_ttl(
+        &store.root,
+        TASK,
+        BUDGET,
+        todo::ValidationLeaseTtlMode::Warn,
+    )
+    .unwrap()
+    {
+        todo::ValidationLeaseTtl::Sufficient { remaining_secs } => {
+            assert!(
+                remaining_secs >= BUDGET,
+                "remaining lease ({remaining_secs}s) must still satisfy {BUDGET}s budget after launch delay"
+            );
+        }
+        other => panic!(
+            "expected ValidationLeaseTtl::Sufficient after recommended renewal, got {other:?}"
+        ),
+    }
+}

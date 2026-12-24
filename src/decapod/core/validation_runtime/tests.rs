@@ -2748,3 +2748,45 @@ fn validation_report_apply_detector_evidence_blocks_false_clean_and_stale_2147()
         );
     }
 }
+
+#[test]
+fn summarize_blockers_for_display_deduplicates_repeated_unauthenticated_proof_2582() {
+    let mut blockers = vec![Blocker::new(
+        "SNAPSHOT_UPLOAD_INCOMPLETE",
+        "remote tags differ from frozen local release history: remote has 1 unfetched tag(s) (refs/tags/v0.199.0); run `git fetch origin --tags` to synchronize local release tags and rerun validation",
+    )];
+    for idx in 0..39 {
+        blockers.push(Blocker {
+            code: "REQUIRED_PROOF_NOT_AUTHENTICATED".into(),
+            detail: "required current execution has not yet supplied complete authenticated measurements".into(),
+            check: Some(evidence::CheckKey {
+                provider: evidence::Provider::GithubActions,
+                workflow: ".github/workflows/ci.yml".into(),
+                job: format!("check-{idx}"),
+                matrix: BTreeMap::new(),
+                profile: format!("decapod.pr-readiness.v1/check-{idx}"),
+            }),
+            failure_gate: None,
+        });
+    }
+    blockers.push(Blocker::new(
+        "SOURCE_EXECUTION_CUSTODY_BLOCKED",
+        "required uploaded archive absent: source-ci-custody-fmt-attempt-4",
+    ));
+
+    let lines = summarize_blockers_for_display(&blockers);
+    assert_eq!(
+        lines.len(),
+        3,
+        "expected 3 summarized lines, got: {lines:?}"
+    );
+    assert!(lines[0].starts_with("SNAPSHOT_UPLOAD_INCOMPLETE: "));
+    assert_eq!(
+        lines[1],
+        "REQUIRED_PROOF_NOT_AUTHENTICATED (39 checks): required current execution has not yet supplied complete authenticated measurements"
+    );
+    assert_eq!(
+        lines[2],
+        "SOURCE_EXECUTION_CUSTODY_BLOCKED: required uploaded archive absent: source-ci-custody-fmt-attempt-4"
+    );
+}

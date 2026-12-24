@@ -202,10 +202,47 @@ pub fn verify_remote_tags(
         ),
         budget,
     )?;
-    ensure(
-        parse_tags(&bytes, true)? == snapshot.request.tags,
-        "remote tags differ from frozen local release history; tag publication is not authorized",
-    )
+    let remote_tags = parse_tags(&bytes, true)?;
+    let local_tags = &snapshot.request.tags;
+    if remote_tags != *local_tags {
+        let missing_locally: Vec<&str> = remote_tags
+            .keys()
+            .filter(|name| !local_tags.contains_key(*name))
+            .map(String::as_str)
+            .collect();
+        let extra_locally = local_tags
+            .keys()
+            .any(|name| !remote_tags.contains_key(name));
+        let mismatched_oids = local_tags.iter().any(|(name, local_oid)| {
+            remote_tags
+                .get(name)
+                .is_some_and(|remote_oid| remote_oid != local_oid)
+        });
+        if !missing_locally.is_empty() && !extra_locally && !mismatched_oids {
+            let sample = missing_locally
+                .iter()
+                .take(3)
+                .copied()
+                .collect::<Vec<_>>()
+                .join(", ");
+            let more = if missing_locally.len() > 3 {
+                format!(" (+{} more)", missing_locally.len() - 3)
+            } else {
+                String::new()
+            };
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                format!(
+                    "remote tags differ from frozen local release history: remote has {} unfetched tag(s) ({sample}{more}); run `git fetch origin --tags` to synchronize local release tags and rerun validation",
+                    missing_locally.len()
+                ),
+            ));
+        }
+        return Err(invalid(
+            "remote tags differ from frozen local release history; tag publication is not authorized",
+        ));
+    }
+    Ok(())
 }
 /// Hash actual bytes with no filters or index stat-cache shortcuts. The committed
 /// tree must cover every declared build input; ignored build inputs remain
