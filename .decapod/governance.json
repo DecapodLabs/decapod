@@ -1326,6 +1326,11 @@
       "id": "chk-refresh-manifest-v02011",
       "summary": "Regenerate managed specs manifest and projections after v0.201.1 merge",
       "input_digest": "sha256:cfdac614f368522c0492f7c281ad44b9c75bbf6128117918278a1afce1fd4e3c"
+    },
+    {
+      "id": "chk-v02011-projections",
+      "summary": "Refresh managed projections (.manifest.json, Dockerfile.decapod) for Decapod 0.201.1",
+      "input_digest": "sha256:9054075124d57184b341f1666b7ad9c5583da0d8a26df286ec115d082eb222e4"
     }
   ],
   "intents": {
