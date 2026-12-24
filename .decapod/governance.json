@@ -1377,6 +1377,11 @@
       "id": "chk-2675-bind-reviews-f2ca05362",
       "summary": "Bind canonical spec reviews to incorporated origin/master merge (f2ca05362)",
       "input_digest": "sha256:74ea8f56cc2c1755074108520cd7b13883b67855d072a7a42cfad33ecb65b467"
+    },
+    {
+      "id": "chk-2675-refresh-0.201.1-projections",
+      "summary": "Refresh release-bound projections (.manifest.json and Dockerfile.decapod) to Decapod 0.201.1",
+      "input_digest": "sha256:74b927ea875b79492ae0a5e8d4df293dedeb0cbaabea24f4893966a26334c35d"
     }
   ],
   "intents": {
