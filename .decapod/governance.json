@@ -1357,6 +1357,11 @@
       "id": "chk-2675-bind-reviews-e58e5f386",
       "summary": "Bind canonical spec reviews to committed origin/master merge (e58e5f386)",
       "input_digest": "sha256:a3a0c1e16adf98affacf007ca9f125e1d6dd36c126634dbdb6db543ee89a4245"
+    },
+    {
+      "id": "chk-2675-merge-e58e5f386-real",
+      "summary": "Incorporate origin/master (e58e5f386 / PR #2701) preserving both authored spec updates and 0.201.0 manifest",
+      "input_digest": "sha256:c8c324e3fc4d960872bede335093ea2dab8d3054ef256c5150e84c21b9edb256"
     }
   ],
   "intents": {
