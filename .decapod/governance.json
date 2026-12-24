@@ -1474,6 +1474,18 @@
       "id": "cp-27-specs-refresh-v02011",
       "summary": "Refresh .decapod/managed/.manifest.json and spec attestations to v0.201.1 via specs.refresh (#2702)",
       "input_digest": "sha256:5f363bfaf0fdb1b206d1ee6a29582b90759c87d1d3dfac318b0e042a16c3c40b"
+    },
+    {
+      "id": "cp-28-bind-reviews-v02011",
+      "summary": "Bind canonical spec reviews to merged origin/master f2ca05362 (v0.201.1) (#2702)",
+      "input_digest": "sha256:b7a5c45c725d93f3c9c8ad7327b472df8965be15c214e904a9fdfd04a19e3d42",
+      "proof_refs": [
+        "tests/cli_version_2702.rs",
+        "tests/doc_alignment.rs",
+        "tests/docs_sync_checkpoint_boundary.rs",
+        "tests/gatling.rs",
+        "tests/unit/cli_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1524,33 +1536,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound post-merge with origin/master e58e5f386 (PR #2701): no architectural boundary changed by #2702.",
-          "reviewed_code_fingerprint": "6d1927a1e090b1127f02769f059450bad3b9490f937554bbb0d36858a84d2a94",
-          "reviewed_diff_fingerprint": "87cc3e35fb0915f381040ee63601cb3004dd22f2a1dba465c95d27790b1e2d94",
+          "reason": "Re-bound post-merge with origin/master f2ca05362 (v0.201.1): no architectural boundary changed by #2702.",
+          "reviewed_code_fingerprint": "16fa954b4432e11c5a22c97718b8e4ba28e599eec1724116a09c8d9720ab20ab",
+          "reviewed_diff_fingerprint": "d038705373991ae2307a217796a18c2511849b6d81adcced9f0a149a64f0a8ac",
           "spec_material_hash": "b2df02e9dfa6929f7b83ff83d960e81a4be8e837f4f53c7071a5e16553faf7a8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound post-merge with origin/master e58e5f386 (PR #2701): preserved #2701 external meta-harness qualification prose and updated Version reporting and migration inspection for top-level --version, -V, and version (#2702).",
-          "reviewed_code_fingerprint": "6d1927a1e090b1127f02769f059450bad3b9490f937554bbb0d36858a84d2a94",
-          "reviewed_diff_fingerprint": "87cc3e35fb0915f381040ee63601cb3004dd22f2a1dba465c95d27790b1e2d94",
+          "reason": "Re-bound post-merge with origin/master f2ca05362 (v0.201.1): updated Version reporting and migration inspection for top-level --version, -V, and version (#2702).",
+          "reviewed_code_fingerprint": "16fa954b4432e11c5a22c97718b8e4ba28e599eec1724116a09c8d9720ab20ab",
+          "reviewed_diff_fingerprint": "d038705373991ae2307a217796a18c2511849b6d81adcced9f0a149a64f0a8ac",
           "spec_material_hash": "5e6419489df4fe9f5954750a01b67781671fa785fd0af9bdceae7af02d001b63"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound post-merge with origin/master e58e5f386 (PR #2701): preserved operational runbooks; #2702 adds zero operational side effects.",
-          "reviewed_code_fingerprint": "6d1927a1e090b1127f02769f059450bad3b9490f937554bbb0d36858a84d2a94",
-          "reviewed_diff_fingerprint": "87cc3e35fb0915f381040ee63601cb3004dd22f2a1dba465c95d27790b1e2d94",
+          "reason": "Re-bound post-merge with origin/master f2ca05362 (v0.201.1): operational runbooks preserved; Dockerfile pin aligned to merged v0.201.1.",
+          "reviewed_code_fingerprint": "16fa954b4432e11c5a22c97718b8e4ba28e599eec1724116a09c8d9720ab20ab",
+          "reviewed_diff_fingerprint": "d038705373991ae2307a217796a18c2511849b6d81adcced9f0a149a64f0a8ac",
           "spec_material_hash": "5b329ac871a4f110a0259ab34cb8db0787c2df8ad25cb61878d46d9f474e20a8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bound post-merge with origin/master e58e5f386 (PR #2701): security posture preserved; --version/-V/version are strictly read-only and docs_autosync_governed.sh uses --password-stdin.",
-          "reviewed_code_fingerprint": "6d1927a1e090b1127f02769f059450bad3b9490f937554bbb0d36858a84d2a94",
-          "reviewed_diff_fingerprint": "87cc3e35fb0915f381040ee63601cb3004dd22f2a1dba465c95d27790b1e2d94",
+          "reason": "Re-bound post-merge with origin/master f2ca05362 (v0.201.1): security posture preserved; --version/-V/version are strictly read-only and docs_autosync_governed.sh uses --password-stdin.",
+          "reviewed_code_fingerprint": "16fa954b4432e11c5a22c97718b8e4ba28e599eec1724116a09c8d9720ab20ab",
+          "reviewed_diff_fingerprint": "d038705373991ae2307a217796a18c2511849b6d81adcced9f0a149a64f0a8ac",
           "spec_material_hash": "f4e106f40f3c82aed4b924a002e49b5aaffc3b330269e7067f016ca7b9b4cda3"
         }
       ],
@@ -1562,7 +1574,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798099428Z"
+      "updated_at": "1798105309Z"
     },
     "trajectory": {
       "active_boundaries": [
