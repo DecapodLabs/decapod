@@ -1,3 +1,12 @@
+## External-Review Readiness: Sponsorship, Docs Manifest Parity, Headless Onboarding & Extension/Multi-Agent Documentation (#2700, #2672)
+
+Reconciles GitHub issues `#2700` and `#2672` alongside confirmed P1/P2 external-review runtime and documentation defects without modifying `.github/workflows/*.yml`, `.decapod/config.toml`, or adding new dependencies:
+
+- **Sponsorship discoverability (`#2700`)**: Adds `DecapodLabs` ahead of `alexhraber` in `.github/FUNDING.yml` (preserving `ko_fi: decapodlabs`) and adds restrained, visible links to `https://github.com/sponsors/DecapodLabs` across `README.md`, `CONTRIBUTING.md`, `docs/book/src/index.md`, and `docs/book/src/contributing.md`.
+- **Docs manifest parity (`#2672`)**: Registers `reference/nix.md` (`slug: "reference/nix"`) and `reference/extensions.md` (`slug: "reference/extensions"`) in both `docs/docs.json` and `docs/book/src/SUMMARY.md`, backed by a deterministic Rust test (`tests/docs_manifest_parity.rs`) enforcing exact 1:1 parity across `docs/docs.json`, `docs/book/src/SUMMARY.md`, and `docs/book/src/**/*.md`.
+- **Headless onboarding fix (`src/decapod/onboarding.rs`)**: Ensures `onboarding::interactive` checks `!crate::core::headless::is_headless()` so `decapod init --headless` (or `DECAPOD_HEADLESS=1`) never blocks on interactive TTY prompts.
+- **Documentation accuracy & walkthroughs**: Fixes broken anchor links in `CONTRIBUTING.md` (`README.md#get-started`) and `docs/book/src/reference/nix.md` (`CONTRIBUTING.md#nix-development-shell`), updates `README.md` (`backend = "darkmatter"`, `v0.200.0`, `https://decapodlabs.ai/docs/decapod/`), documents Homebrew installation (`brew install decapodlabs/tap/decapod`) alongside Cargo in `README.md` and `docs/book/src/quickstart.md`, reconciles stale `bazelisk` instructions out of `docs/book/src/contributing.md`, documents the provider-independent extension and zero-egress observation boundary (including external knowledge providers such as Exa) in `docs/book/src/reference/extensions.md`, and adds a reproducible two-agent (`claude` + `codex`) command walkthrough in `docs/book/src/workflows/multi-agent.md`.
+
 ## Multi-Channel Release Convergence Gates & Exact-Version Integrity-Verified CI Installer (#2675)
 
 Prevents partial releases and downstream controller drift across crates.io, Cargo Binstall, GitHub Releases, Homebrew, Nix/Cachix, and GHCR:
@@ -1954,16 +1963,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 839 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (383), `tests/` (381)
-- Core modules: 231 | Workflows: 10 | Integration targets: 257
+- Tracked significant codebase files: 840 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (383), `tests/` (382)
+- Core modules: 231 | Workflows: 10 | Integration targets: 258
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a752239d383f3d5112eab45e38b40a9372f87f0a5ab267bbe705efba36869af6`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (381 files)
+- Repository signal fingerprint: `175e5de1cb772e24d0eac334a2f9e8ee59a129555decc987c30c7cfa904821a5`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (382 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

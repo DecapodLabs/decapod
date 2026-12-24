@@ -37,5 +37,7 @@
   - [Governance Artifact Inventory](reference/governance-artifacts.md)
   - [Error Codes](reference/errors.md)
   - [Artifacts](reference/artifacts.md)
+  - [Extension & Observation Boundary](reference/extensions.md)
+  - [Nix Packaging](reference/nix.md)
 
 - [Contributing](contributing.md)
