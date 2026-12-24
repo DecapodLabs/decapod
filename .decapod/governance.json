@@ -1346,6 +1346,11 @@
       "id": "ckpt-bind-reviews-e82b70d02",
       "summary": "Bind canonical living-spec reviews to committed origin/master e82b70d02 merge",
       "input_digest": "sha256:5fa71aa87637950ad68bbac91bacbbfa69f1d6a4f1a85caf8974c71c4706eaa6"
+    },
+    {
+      "id": "ckpt-merge-origin-master-024c69f84",
+      "summary": "Merge origin/master (024c69f84 / PR #2713) and refresh v0.201.2 managed specs",
+      "input_digest": "sha256:a22f30dda28e88e284af912f164ce7ee2ed93fe1aeb7c4f140951c46414b934e"
     }
   ],
   "intents": {

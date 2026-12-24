@@ -12,6 +12,16 @@
   - Wires `decapod verify-admission` as a sessionless, worktree-free, zero-network CLI command returning exit code `0` + JSON verdict on valid admission or exit code `1` + typed `ADMISSION_*` error code on any failure.
   - Extends `repo_identity::resolve_repository_identity_from_remote` additively via `parse_forge_agnostic_remote` and `RepositoryIdentity::remote_identity_digest` to normalize GitLab, Forgejo, Gitea, and self-hosted HTTPS/SSH origins while preserving `parse_github_repository` behavior verbatim.
 
+## Verification Mutation Campaign, Holdout Replay, Cryptographic Conformance & Editorial/Brand Architecture (#2703, #2704)
+
+- **Authoritative Rust conformance suites (`tests/crypto_reference_vectors_2703.rs`, `tests/verification_contracts_2703.rs`)**:
+  - Directly exercise public library seams (`core::crypto_agility::sha3_256`, `HybridCustodyEnvelope`, `core::cloud_dpop::{PublicEd25519Jwk, DeviceKeyMaterial, verify_dpop_request_proof}`, `core::http_transport::verify_bearer_token`, `core::entrypoint_integrity::{validate_entrypoint, refresh_entrypoint_metadata}`, `core::workspace::verify_validation_artifacts_for_publish`, `core::action_admission::require_causal_execution_witness`, `core::project_specs::verify_spec_materiality_or_reviewed_attestation`, and `core::deterministic_verification::evaluate_verification_applicability`) without duplicating production verifiers or introducing host disk-reserve coupling.
+- **Isolated frozen-fixture mutation & replay harness (`tests/verification_qualification_2703/{contracts.v1.json,run_campaign.py,replay_holdout.py,run_workflow_classes.py}`)**:
+  - Copies the repository into an isolated disposable temp directory with a separate disposable `CARGO_TARGET_DIR` (seeded via APFS copy-on-write on macOS without mutating `repo_root/target` and cleaned up on exit), runs clean pre/post baselines before and after every batch, classifies strictly under the 7-state taxonomy (`killed | survived | invalid | equivalent | timeout | not_run | indeterminate`), separates `synthetic_bad_implementation`, `verifier_quality_control`, and `known_good_irrelevant_change` buckets so the explicit denominator (`detected / executed_valid_determinate_non_equivalent`) is never inflated, and verifies independent holdout replay agreement against the frozen `frozen_holdout` split.
+  - `run_workflow_classes.py` executes the built `target/debug/decapod` binary on fresh disposable Git repositories across 5 recurring engineering workflow classes (`incremental_spec_reconciliation`, `terse_completion_intent`, `blocked_proof_custody_recovery`, `fresh_agent_continuation`, `concurrent_self_hosting_pr_readiness`), recording both governed candidate and isolated unguarded control observations into `docs/conformance/empirical-assurance-2704.v1.json`.
+- **Embedded constitution & public surface brand alignment (`assets/constitution.json`, `docs/book/theme/index.hbs`, `docs/book/src/custom.css`, `README.md`, `docs/book/src/{index,introduction,quickstart}.md`, `assets/showcase/generated/*`)**:
+  - Reconciles editorial doctrine and the mandatory brand invariant into existing nodes (`methodology/PRODUCT`, `docs/README`, `core/DOCS`) and bounded `lookup` terms (`<= 12` entries each) while preserving the exact 241-node graph, `assets/build/constitution_admission.rs` binding boundaries, and `assets/schemas/constitution.schema.json` constraints; aligns mdBook header light/dark wordmarks (`logo-a.png` / `logo-b.png` with `.logo-b` CSS selectors) and synced README showcase media.
+
 ## Headless Onboarding Gate & Docs Manifest Parity Architecture (#2700, #2672)
 
 - **Headless onboarding guard (`src/decapod/onboarding.rs::interactive`, `interactive_with_state`)**: Routes terminal interactivity checks through `interactive_with_state(base_init, proof, crate::core::headless::is_headless(), io::stdin().is_terminal(), io::stdout().is_terminal())` so both `--headless` and truthy `DECAPOD_HEADLESS` short-circuit interactive onboarding even when attached to a real PTY/TTY.
@@ -3051,8 +3061,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7a31b1edb32e7d8e4b577e823a573ff5eb518f32ddb3ef1456390e632715686a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (382 files)
+- Repository signal fingerprint: `bf16f5d23bb29f524246806930a00dd9cb21c4221c07dd0f9e2128ebfd5925bf`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (387 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

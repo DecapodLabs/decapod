@@ -204,3 +204,51 @@ fn doctrine_updates_introduce_no_unconditional_extra_ceremony() {
         "workspace.ensure mandates must remain the 3 canonical native gates"
     );
 }
+
+#[test]
+fn editorial_doctrine_and_brand_invariant_embedded_and_retrievable() {
+    let graph = constitution_graph();
+    let nodes = graph["nodes"].as_object().expect("nodes object");
+    assert_eq!(
+        nodes.len(),
+        241,
+        "editorial and brand doctrine reconciliation must preserve canonical 241-node graph"
+    );
+
+    for node_id in ["methodology/PRODUCT", "docs/README", "core/DOCS"] {
+        let out = run_decapod(&["constitution", "get", node_id]);
+        assert!(
+            out.status.success(),
+            "constitution get {node_id} failed: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let body = String::from_utf8_lossy(&out.stdout);
+        for phrase in [
+            "Lead with the capability. Earn the technical conversation.",
+            "Mandatory Brand Invariant",
+            "DecapodLabs/decapodlabs.github.io",
+            "logo-a.png",
+            "logo-b.png",
+        ] {
+            assert!(
+                body.contains(phrase),
+                "{node_id} missing required editorial/brand doctrine phrase {phrase:?}"
+            );
+        }
+    }
+
+    let search = run_decapod(&[
+        "constitution",
+        "search",
+        "--query",
+        "editorial doctrine brand invariant wordmark",
+        "--limit",
+        "5",
+    ]);
+    assert!(search.status.success());
+    let stdout = String::from_utf8_lossy(&search.stdout);
+    assert!(
+        stdout.contains("docs/README") || stdout.contains("methodology/PRODUCT"),
+        "editorial/brand search should surface docs/README or methodology/PRODUCT, got:\n{stdout}"
+    );
+}
