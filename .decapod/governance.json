@@ -1337,6 +1337,11 @@
       "id": "chk-2675-dockerfile-02010",
       "summary": "Refresh .decapod/managed/Dockerfile.decapod to Decapod 0.201.0",
       "input_digest": "sha256:172605fd98f070f1212466e97dc42c49ebc3a4b17e524c5b0769dd70b49a09bd"
+    },
+    {
+      "id": "chk-2675-merge-31895f41c",
+      "summary": "Sync origin/master (31895f41c / PR #2684) preserving both authored spec updates and regenerated 0.201.0 manifest",
+      "input_digest": "sha256:a5233526e144ff58827247bb92c3827556ec865fd6b5a542c6f762779af70206"
     }
   ],
   "intents": {
