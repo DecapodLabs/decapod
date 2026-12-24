@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "ab3829e927aa6b8309868905552dd7408419f037",
+    "accepted_commit": "d4d77368f7919d5fe2c06da94ce7881885048e81",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1261,99 +1261,52 @@
     }
   },
   "change": {
-    "id": "pr_state_hardening_v2",
-    "base_commit": "ab3829e927aa6b8309868905552dd7408419f037",
-    "target_base": "master"
+    "id": "change_01MAJWGD89H8C7TAAGHH2VT05A",
+    "base_commit": "d4d77368f7919d5fe2c06da94ce7881885048e81",
+    "target_base": "origin/master"
   },
   "claims": {
-    "claim:state-100k-event-migration-and-rollback-parity": {
-      "statement": "Streaming pre-v1 migration handles >100,500 decapod.db events plus active leases, dependency DAG, knowledge, approvals, Plane 4 witnesses, and legacy .decapod/memoria entries through dry-run, simulated mid-migration crash, idempotent resume, 100% row-count/SHA-256/query parity, and byte-identical non-destructive rollback.",
-      "falsifier": "Crash-resume duplicates or drops rows, active leases or DAG edges fail post-migration, SHA-256 verification fails, or rollback alters the pre-migration backup digest or deletes sidecar state.",
-      "status": "supported",
+    "claim:cli-version-flags-and-subcommand-2702": {
+      "statement": "Top-level decapod --version, decapod -V, and decapod version print the installed binary version and exit 0 with zero filesystem, session, or store side effects inside or outside any Git/Decapod repository, and decapod version never triggers clap suggestion to v/validate.",
+      "falsifier": "Any invocation of decapod --version, decapod -V, or decapod version exits non-zero, omits CARGO_PKG_VERSION, suggests v/validate, requires session/docs-ingest, or creates/modifies files in CWD or XDG_CONFIG_HOME.",
+      "status": "open",
       "proof_refs": [
-        "src/decapod/core/state_migrate.rs",
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs"
-      ]
-    },
-    "claim:state-linearizable-policy-cas-and-scale-soak": {
-      "statement": "SidecarStateRepo achieves <5 ms p95 hot-frontier list_active latency across 250K Glacier archives (measured 0.085 ms p95), zero cross-task ref contention across 100 concurrent disjoint agents, zero leaked lease/resource refs after 1,000 full task lifecycles, zero multi-worktree ref-lock failures, fail-closed cross-clone live policy revocation, and single-winner atomic CAS single-use transition receipt consumption.",
-      "falsifier": "Hot-frontier p95 exceeds 5 ms at 100K-250K archives, concurrent disjoint agents or multi-worktree custody encounter ref-lock/WAL failures, lifecycles leak refs, revoked approvals pass, or >1 concurrent consumer redeems a single-use receipt.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/sidecar_state.rs",
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
-        "tests/state_backend_e2e.rs"
-      ]
-    },
-    "claim:state-zero-sqlite-knowledge-orientation": {
-      "statement": "Under [repo] backend = state, knowledge.rs (including resolve_applicable_lessons, load_feedback_counts_by_entry, decay, temporal metadata, revocation, attestations, feedback, promotion lookup), ambient_learning.rs (infer orientation), obligation.rs, policy.rs, repository_profile.rs, and effective_grant.rs operate against SidecarStateRepo without creating or writing decapod.db, and live-recall external non-coding Memoria AdvisoryMemory notes with zero code-repo commits.",
-      "falsifier": "Any state-mode context.resolve, infer orientation, resolve_applicable_lessons, knowledge decay/feedback, policy approve/check/revoke, or obligation check creates decapod.db, commits to the code repo, or fails to recall an external AdvisoryMemory note.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/plugins/ambient_learning.rs",
-        "src/decapod/plugins/knowledge.rs",
-        "tests/state_backend_e2e.rs"
+        "tests/cli_version_2702.rs",
+        "tests/gatling.rs",
+        "tests/unit/cli_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_state_hardening_v2_01",
-      "summary": "Eliminate remaining backend=state SQLite leaks across knowledge, ambient_learning, obligation, policy, repository_profile, and effective_grant; harden sub-ms hot frontier, linearizable policy CAS, per-ref flock concurrency, and scale/soak/100K-event migration verification",
-      "input_digest": "sha256:0b5c1193a181cfaeaae9e4d49d31b2749eb3d1006222b3b76eba1d862312134c",
-      "proof_refs": [
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
-        "tests/state_backend_e2e.rs"
-      ]
-    },
-    {
-      "id": "chk_merge_master_4a84b75ad",
-      "summary": "Merge origin/master 4a84b75ad (#2690) and refresh specs",
-      "input_digest": "sha256:06a7d2ff0f93cfe8cf47e6c3655df3a474447036ddbeb5cf0a87fc0ea0421a24",
-      "proof_refs": [
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
-        "tests/state_backend_e2e.rs"
-      ]
-    },
-    {
-      "id": "chk_reviews_4a84b75ad",
-      "summary": "Bind canonical spec reviews to origin/master 4a84b75ad (#2647 #2648 #2649 #2650 #2652 #2660)",
-      "input_digest": "sha256:139c430336f2d310de8d81134fc64d8578da19fc7bd193cff5161c4de429c0c2"
-    },
-    {
-      "id": "chk_merge_master_4e3459f3c",
-      "summary": "Merge origin/master 4e3459f3c (#2699) and refresh specs",
-      "input_digest": "sha256:cac5c3f6c26f3beeecb7e0b6343c40d98b6f2dc65d6a8c0cc3af4d37b282abb5",
-      "proof_refs": [
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
-        "tests/state_backend_e2e.rs"
-      ]
-    },
-    {
-      "id": "chk_reviews_4e3459f3c",
-      "summary": "Bind canonical spec reviews to origin/master 4e3459f3c (#2647 #2648 #2649 #2650 #2652 #2660)",
-      "input_digest": "sha256:3de630e7975232b0a8c628ad9af88b57e026a7fc5bc6038f45bbce79f63f5584"
+      "id": "cp-01-cli-version",
+      "summary": "Enable top-level --version/-V flags and add version subcommand in CLI schema (#2702)",
+      "input_digest": "sha256:df0694dd3bbcc08a953059dcc5974c9a39f7bb97470be9e1c066b91425797b1b"
     }
   ],
   "intents": {
-    "intent:branch_state_hardening_v2": {
+    "intent:change_01MAJWGD89H8C7TAAGHH2VT05A": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "src/decapod/cli.rs",
+        "src/decapod/lib.rs",
+        "tests/",
+        "docs/agent/command-contracts.md",
+        ".decapod/managed/specs/"
       ],
       "created_sequence": 1,
-      "id": "intent:branch_state_hardening_v2",
+      "id": "intent:change_01MAJWGD89H8C7TAAGHH2VT05A",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Harden backend=state SQLite isolation and scale/soak empirical verification (#2647 #2648 #2649 #2650 #2652 #2660)",
-      "refined_intent": "Eliminate remaining backend=state SQLite leaks, harden sub-ms hot frontier and linearizable policy CAS, and verify scale/soak/100K-event migration empirically",
+      "raw_intent": "Support top-level --version, -V, and version CLI subcommand (#2702)\n\nSupport standard top-level decapod --version, -V, and version without side effects or suggesting v/validate. Fixes DecapodLabs/decapod#2702.",
+      "refined_intent": "Support top-level --version, -V, and version CLI subcommand (#2702)\n\nSupport standard top-level decapod --version, -V, and version without side effects or suggesting v/validate. Fixes DecapodLabs/decapod#2702.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1366,110 +1319,50 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Harden backend=state SQLite isolation and scale/soak empirical verification (#2647 #2648 #2649 #2650 #2652 #2660)",
+      "intent": "Support top-level --version, -V, and version CLI subcommand (#2702)\n\nSupport standard top-level decapod --version, -V, and version without side effects or suggesting v/validate. Fixes DecapodLabs/decapod#2702.",
       "phases": [],
       "proof_hooks": [
+        "cargo test --lib cli_tests",
+        "cargo test --test gatling t001_version t004_version_command_works",
+        "cargo test --test cli_version_2702",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Merged origin/master 4e3459f3c (#2699) with backend=state SQLite-leak elimination, sub-ms hot frontier, batched fast-import, per-ref flock, and migrated active lease seeding.",
-          "reviewed_code_fingerprint": "2d45ab69fd0872e19fcc10ca52da22db9ddb4a840d2a636c6a8c6a17b17f2600",
-          "reviewed_diff_fingerprint": "3c34a73b3c46e927953b61d13dc90ae65916e3abd04dee5f46ff9abbc640ac63",
-          "spec_material_hash": "7e48e3fee54bc814e0f6936b8b1a581b36fe6ea5574adb2f3bf46c37eec044cf"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Merged origin/master 4e3459f3c (#2699) with PolicyTransitionReceiptState, PolicyGrantStore CAS methods, policy state helpers, obligation state contract, and state_sidecar ambient packet.",
-          "reviewed_code_fingerprint": "2d45ab69fd0872e19fcc10ca52da22db9ddb4a840d2a636c6a8c6a17b17f2600",
-          "reviewed_diff_fingerprint": "3c34a73b3c46e927953b61d13dc90ae65916e3abd04dee5f46ff9abbc640ac63",
-          "spec_material_hash": "535bb8164f0d5a0628d18f93a9add8858398d603b291c503f697ce319de7be11"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserved origin/master 4e3459f3c (#2699) operational runbooks; backend=state migration/rollback/soak evidence recorded in VALIDATION.md and ARCHITECTURE.md.",
-          "reviewed_code_fingerprint": "2d45ab69fd0872e19fcc10ca52da22db9ddb4a840d2a636c6a8c6a17b17f2600",
-          "reviewed_diff_fingerprint": "3c34a73b3c46e927953b61d13dc90ae65916e3abd04dee5f46ff9abbc640ac63",
-          "spec_material_hash": "065940d67fb0186ba7cc6051bf11f4b0a279730e9c2650cd66800f6654e2389f"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserved delegation ceiling security section; zero-SQLite state isolation boundaries unchanged and extended with resolve_live_delegation_ceiling_for_task state guard.",
-          "reviewed_code_fingerprint": "2d45ab69fd0872e19fcc10ca52da22db9ddb4a840d2a636c6a8c6a17b17f2600",
-          "reviewed_diff_fingerprint": "3c34a73b3c46e927953b61d13dc90ae65916e3abd04dee5f46ff9abbc640ac63",
-          "spec_material_hash": "870174c9ab68bdbcc26477fa416ef30da581e411836e862dc9eecd29612c78de"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Harden backend=state SQLite isolation and scale/soak empirical verification (#2647 #2648 #2649 #2650 #2652 #2660)",
+      "title": "Support top-level --version, -V, and version CLI subcommand (#2702)",
       "todo_ids": [
-        "bend_01mahthpvf8js6fx"
+        "bugs_01majvv0c7hf0xfq"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798064820Z"
+      "updated_at": "1798077817Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:216932a47053539f4fb34c4180788484df6208de7026f2b8869f01d3efed3b9b",
-      "checks": [
-        {
-          "name": "cargo_fmt_check",
-          "status": "passed"
-        },
-        {
-          "name": "clippy_modified_files",
-          "status": "passed"
-        },
-        {
-          "name": "ecdysis_v1_sidecar_empirical_eval",
-          "status": "passed"
-        },
-        {
-          "name": "effective_grant_unit_tests",
-          "status": "passed"
-        },
-        {
-          "name": "knowledge_policy_todo_infer_obligation_regression",
-          "status": "passed"
-        },
-        {
-          "name": "release_dependency_policy",
-          "status": "passed"
-        },
-        {
-          "name": "state_backend_e2e",
-          "status": "passed"
-        }
-      ],
-      "current_phase": "validation",
+      "artifact_hash": "sha256:2ea94c23e44b2b99acd91d2e85f0d5d311770ab89e7592f6d8edb2a8cf82a626",
+      "checks": [],
+      "current_phase": "plan",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:branch_state_hardening_v2",
+            "intent_id": "intent:change_01MAJWGD89H8C7TAAGHH2VT05A",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:branch_state_hardening_v2",
+            "intent_id": "intent:change_01MAJWGD89H8C7TAAGHH2VT05A",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_state_hardening_v2",
+            "detail": "trajectory:branch_01MAJWGDCMJ7DR49XWZEJMZP3W",
             "event_id": "event:4",
-            "intent_id": "intent:branch_state_hardening_v2",
+            "intent_id": "intent:change_01MAJWGD89H8C7TAAGHH2VT05A",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1478,51 +1371,30 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_state_hardening_v2": {
+          "branch_01MAJWGDCMJ7DR49XWZEJMZP3W": {
             "evidence_only": true,
-            "id": "branch_state_hardening_v2",
-            "intent_id": "intent:branch_state_hardening_v2",
+            "id": "branch_01MAJWGDCMJ7DR49XWZEJMZP3W",
+            "intent_id": "intent:change_01MAJWGD89H8C7TAAGHH2VT05A",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "plan",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/plugins/knowledge.rs",
-                  "src/decapod/plugins/ambient_learning.rs",
-                  "src/decapod/core/obligation.rs",
-                  "src/decapod/plugins/policy.rs",
-                  "src/decapod/core/repository_profile.rs",
-                  "src/decapod/core/effective_grant.rs",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_backend.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/core/state_backend.rs",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/plugins/knowledge.rs",
-                  "src/decapod/plugins/ambient_learning.rs",
-                  "src/decapod/core/obligation.rs",
-                  "src/decapod/plugins/policy.rs",
-                  "src/decapod/core/repository_profile.rs",
-                  "src/decapod/core/effective_grant.rs",
-                  "tests/state_backend_e2e.rs",
-                  "tests/ecdysis_v1_sidecar_empirical_eval.rs",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/VALIDATION.md"
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "tests/unit/cli_tests.rs",
+                  "tests/gatling.rs",
+                  "docs/agent/command-contracts.md",
+                  ".decapod/managed/specs/INTERFACES.md"
                 ],
-                "proof_refs": [
-                  "cargo_fmt_check",
-                  "clippy_modified_files",
-                  "state_backend_e2e",
-                  "ecdysis_v1_sidecar_empirical_eval",
-                  "knowledge_policy_todo_infer_obligation_regression",
-                  "release_dependency_policy",
-                  "effective_grant_unit_tests"
-                ],
+                "proof_refs": [],
                 "scope": [
-                  "root"
+                  ".decapod/managed/specs/",
+                  "docs/agent/command-contracts.md",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "tests/"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1535,41 +1407,32 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
-        "src/decapod/core/effective_grant.rs",
-        "src/decapod/core/obligation.rs",
-        "src/decapod/core/repository_profile.rs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/state_backend.rs",
-        "src/decapod/core/state_migrate.rs",
-        "src/decapod/plugins/ambient_learning.rs",
-        "src/decapod/plugins/knowledge.rs",
-        "src/decapod/plugins/policy.rs"
-      ],
-      "intent_id": "intent:branch_state_hardening_v2",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/effective_grant.rs",
-        "src/decapod/core/obligation.rs",
-        "src/decapod/core/repository_profile.rs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/state_backend.rs",
-        "src/decapod/core/state_migrate.rs",
-        "src/decapod/plugins/ambient_learning.rs",
-        "src/decapod/plugins/knowledge.rs",
-        "src/decapod/plugins/policy.rs",
-        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
-        "tests/state_backend_e2e.rs"
+        "docs/agent/command-contracts.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/lib.rs",
+        "tests/gatling.rs",
+        "tests/unit/cli_tests.rs"
+      ],
+      "intent_id": "intent:change_01MAJWGD89H8C7TAAGHH2VT05A",
+      "modified_files": [],
+      "next_transitions": [
+        "Implement top-level --version/-V and version subcommand with unit and integration tests",
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/managed/specs/",
+        "docs/agent/command-contracts.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/lib.rs",
+        "tests/"
       ],
-      "run_id": "branch_state_hardening_v2",
+      "run_id": "branch_01MAJWGDCMJ7DR49XWZEJMZP3W",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bend_01mahthpvf8js6fx",
+      "task_id": "bugs_01majvv0c7hf0xfq",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
