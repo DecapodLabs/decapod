@@ -285,3 +285,221 @@ fn local_sdk_budget_preserves_large_compatible_values_and_rejects_overflow_befor
         "budget rejection must not persist a partial write"
     );
 }
+
+#[test]
+fn binstall_metadata_matches_cargo_dist_archives_for_all_four_targets() {
+    let manifest = manifest();
+    let binstall = manifest
+        .get("package")
+        .and_then(|p| p.get("metadata"))
+        .and_then(|m| m.get("binstall"))
+        .expect("Cargo.toml must declare [package.metadata.binstall] (#2675)");
+    assert_eq!(
+        binstall.get("pkg-url").and_then(|v| v.as_str()),
+        Some("{ repo }/releases/download/v{ version }/{ name }-{ target }.tar.xz")
+    );
+    assert_eq!(
+        binstall.get("bin-dir").and_then(|v| v.as_str()),
+        Some("{ name }-{ target }/{ bin }{ binary-ext }")
+    );
+    assert_eq!(
+        binstall.get("pkg-fmt").and_then(|v| v.as_str()),
+        Some("txz")
+    );
+
+    let dist: toml::Value =
+        toml::from_str(include_str!("../dist-workspace.toml")).expect("valid dist-workspace.toml");
+    let targets: Vec<&str> = dist["dist"]["targets"]
+        .as_array()
+        .expect("dist targets")
+        .iter()
+        .filter_map(|v| v.as_str())
+        .collect();
+    for expected in [
+        "x86_64-unknown-linux-gnu",
+        "aarch64-unknown-linux-gnu",
+        "x86_64-apple-darwin",
+        "aarch64-apple-darwin",
+    ] {
+        assert!(
+            targets.contains(&expected),
+            "dist-workspace.toml must publish {expected} matching binstall targets (#2675)"
+        );
+    }
+}
+
+fn run_convergence_fixture(
+    version: &str,
+    fixture: &serde_json::Value,
+    check_local: bool,
+) -> (bool, serde_json::Value) {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let script_path = dir.path().join("verify_release_convergence.py");
+    std::fs::write(
+        &script_path,
+        include_str!("../assets/tools/verify_release_convergence.py"),
+    )
+    .expect("write convergence verifier");
+    let fixture_path = dir.path().join("fixture.json");
+    std::fs::write(
+        &fixture_path,
+        serde_json::to_string_pretty(fixture).unwrap(),
+    )
+    .expect("write fixture");
+
+    let mut cmd = std::process::Command::new("python3");
+    cmd.arg(&script_path)
+        .arg("--version")
+        .arg(version)
+        .arg("--fixture-json")
+        .arg(&fixture_path);
+    if check_local {
+        cmd.arg("--check-local");
+    }
+    let output = cmd.output().expect("execute verify_release_convergence.py");
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap_or_else(|err| {
+        panic!(
+            "invalid verifier JSON ({err}); stdout={} stderr={}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        )
+    });
+    (output.status.success(), report)
+}
+
+fn converged_fixture(version: &str) -> serde_json::Value {
+    let sha_a = "1111111111111111111111111111111111111111111111111111111111111111";
+    let sha_b = "2222222222222222222222222222222222222222222222222222222222222222";
+    let sha_c = "3333333333333333333333333333333333333333333333333333333333333333";
+    let sha_d = "4444444444444444444444444444444444444444444444444444444444444444";
+    serde_json::json!({
+        "crates_io": {
+            "max_version": version,
+            "versions": [{"vers": version, "yanked": false}],
+            "dependencies": [
+                {"name": "memoria-core", "version": "0.2.0", "git_or_path": false, "published": true},
+                {"name": "dactyl-db", "version": "0.29.0", "git_or_path": false, "published": true}
+            ]
+        },
+        "github_releases": {
+            "tag_name": format!("v{version}"),
+            "draft": false,
+            "prerelease": false,
+            "assets": {
+                "decapod-x86_64-unknown-linux-gnu.tar.xz": {"sha256": sha_a},
+                "decapod-x86_64-unknown-linux-gnu.tar.xz.sha256": {"sha256": sha_a},
+                "decapod-aarch64-unknown-linux-gnu.tar.xz": {"sha256": sha_b},
+                "decapod-aarch64-unknown-linux-gnu.tar.xz.sha256": {"sha256": sha_b},
+                "decapod-x86_64-apple-darwin.tar.xz": {"sha256": sha_c},
+                "decapod-x86_64-apple-darwin.tar.xz.sha256": {"sha256": sha_c},
+                "decapod-aarch64-apple-darwin.tar.xz": {"sha256": sha_d},
+                "decapod-aarch64-apple-darwin.tar.xz.sha256": {"sha256": sha_d},
+                "dist-manifest.json": {"sha256": sha_a}
+            }
+        },
+        "cargo_binstall": {
+            "pkg_url": "{ repo }/releases/download/v{ version }/{ name }-{ target }.tar.xz",
+            "bin_dir": "{ name }-{ target }/{ bin }{ binary-ext }",
+            "pkg_fmt": "txz",
+            "reachable_targets": {
+                "x86_64-unknown-linux-gnu": true,
+                "aarch64-unknown-linux-gnu": true,
+                "x86_64-apple-darwin": true,
+                "aarch64-apple-darwin": true
+            }
+        },
+        "homebrew": {
+            "version": version,
+            "sha256_by_target": {
+                "x86_64-unknown-linux-gnu": sha_a,
+                "aarch64-unknown-linux-gnu": sha_b,
+                "x86_64-apple-darwin": sha_c,
+                "aarch64-apple-darwin": sha_d
+            }
+        },
+        "nix_cachix": {
+            "cargo_version": version,
+            "has_git_dependencies": false,
+            "cachix_public": true,
+            "x86_64_linux_verified": true,
+            "aarch64_darwin_verified": true,
+            "cachix_published": true
+        },
+        "ghcr": {
+            format!("v{version}-debian"): ["linux/amd64", "linux/arm64"],
+            format!("v{version}-alpine"): ["linux/amd64", "linux/arm64"]
+        },
+        "local": {
+            "binaries": [{"path": "/opt/homebrew/bin/decapod", "version": version}],
+            "agents_declared_release": version
+        }
+    })
+}
+
+fn finding_codes(report: &serde_json::Value) -> Vec<String> {
+    report["findings"]
+        .as_array()
+        .expect("findings array")
+        .iter()
+        .filter_map(|item| item["code"].as_str().map(str::to_string))
+        .collect()
+}
+
+#[test]
+fn convergence_gate_passes_only_when_all_six_channels_and_local_contract_match() {
+    let fixture = converged_fixture("0.200.1");
+    let (ok, report) = run_convergence_fixture("0.200.1", &fixture, true);
+    assert!(ok, "expected converged release to pass: {report}");
+    assert_eq!(report["converged"], serde_json::json!(true));
+    assert_eq!(report["native_only_partial"], serde_json::json!(false));
+    assert!(finding_codes(&report).is_empty());
+}
+
+#[test]
+fn convergence_gate_rejects_distribution_version_divergence_and_partial_native_release() {
+    let mut fixture = converged_fixture("0.200.0");
+    fixture["crates_io"]["max_version"] = serde_json::json!("0.199.0");
+    fixture["crates_io"]["versions"] = serde_json::json!([{"vers": "0.199.0", "yanked": false}]);
+    let (ok, report) = run_convergence_fixture("0.200.0", &fixture, false);
+    assert!(!ok, "native-only release must fail convergence: {report}");
+    assert_eq!(report["native_only_partial"], serde_json::json!(true));
+    let codes = finding_codes(&report);
+    assert!(codes.contains(&"DISTRIBUTION_VERSION_DIVERGENCE".to_string()));
+    assert!(codes.contains(&"PARTIAL_RELEASE_NOT_CONVERGED".to_string()));
+}
+
+#[test]
+fn convergence_gate_rejects_unpublished_registry_dependency() {
+    let mut fixture = converged_fixture("0.200.1");
+    fixture["crates_io"]["dependencies"][0]["published"] = serde_json::json!(false);
+    let (ok, report) = run_convergence_fixture("0.200.1", &fixture, false);
+    assert!(!ok);
+    assert!(finding_codes(&report).contains(&"UNPUBLISHED_REGISTRY_DEPENDENCY".to_string()));
+}
+
+#[test]
+fn convergence_gate_rejects_homebrew_checksum_mismatch_and_incomplete_ghcr() {
+    let mut fixture = converged_fixture("0.200.1");
+    fixture["homebrew"]["sha256_by_target"]["aarch64-apple-darwin"] =
+        serde_json::json!("ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
+    fixture["ghcr"]["v0.200.1-alpine"] = serde_json::json!(["linux/amd64"]);
+    let (ok, report) = run_convergence_fixture("0.200.1", &fixture, false);
+    assert!(!ok);
+    let codes = finding_codes(&report);
+    assert!(codes.contains(&"HOMEBREW_CHECKSUM_MISMATCH".to_string()));
+    assert!(codes.contains(&"GHCR_ARCH_INCOMPLETE".to_string()));
+}
+
+#[test]
+fn convergence_gate_rejects_stale_shadowed_local_binary_and_incompatible_controller() {
+    let mut fixture = converged_fixture("0.200.1");
+    fixture["local"]["binaries"] = serde_json::json!([
+        {"path": "/Users/arx/.cargo/bin/decapod", "version": "0.199.0"},
+        {"path": "/opt/homebrew/bin/decapod", "version": "0.200.1"}
+    ]);
+    let (ok, report) = run_convergence_fixture("0.200.1", &fixture, true);
+    assert!(!ok);
+    let codes = finding_codes(&report);
+    assert!(codes.contains(&"STALE_SHADOWED_BINARY".to_string()));
+    assert!(codes.contains(&"INCOMPATIBLE_CONTROLLER_CONTRACT".to_string()));
+}

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "4e3459f3cd0e12c5f2a0504acc70115c66411286",
+    "accepted_commit": "4a84b75ad871ab48c54b3630aefd3316ee95be9a",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1266,44 +1266,141 @@
     }
   },
   "change": {
-    "id": "change_01MAJFS2CWR0CZ6ACE1EZPFDQ4",
-    "base_commit": "4e3459f3cd0e12c5f2a0504acc70115c66411286",
+    "id": "change_01MAJEWR78E73VGD0XZSB7S3JC",
+    "base_commit": "4a84b75ad871ab48c54b3630aefd3316ee95be9a",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-omnigent-2693": {
-      "statement": "Unmodified Omnigent 0.27.0 executes heterogeneous native harnesses (codex-native-ui and opencode-native-ui 2.0.32) over Decapod without becoming a governance trust root",
-      "falsifier": "Any Omnigent completion status overrides Decapod not_proven readiness, mutates protected main, or bypasses host_mediated/oci_confined witnesses",
-      "status": "supported",
+    "claim-2675-release-convergence-gates": {
+      "statement": "Permanent release gates verify Cargo.toml binstall target alignment, fail closed on unpublished registry dependencies, native-only partial releases, distribution version/checksum divergence, incomplete GHCR/Nix/Cachix channels, and stale shadowed local binaries, while scaffolded consumer CI installs exact AGENTS.md-pinned GitHub Release archives verified by sha256sum and decapod system version.",
+      "falsifier": "Any native-only partial release exits 0 from verify_release_convergence.py, Cargo.toml binstall metadata drifts from dist-workspace.toml, scaffolded decapod-validate.yml uses floating cargo binstall or skips sha256sum/version verification, or required policy tests fail in decapod validate.",
+      "status": "open",
       "proof_refs": [
-        "docs/conformance/observed-omnigent-host-qualification-v0.199.md"
+        "assets/tools/verify_release_convergence.py",
+        "tests/init_ci_scaffolding.rs",
+        "tests/release_dependency_policy.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-omnigent-2693-v3",
-      "summary": "Retain sanitized Omnigent 0.27.0 qualification bundle on latest origin/master (#2693, #2694)",
-      "input_digest": "sha256:d0866804b452b5a460003b932f6a99d92999109770e0b3eca2bd3e18e6805de1"
+      "id": "chk-2675-release-gates-1",
+      "summary": "Add permanent 6-channel release convergence verifier, Cargo.toml binstall metadata, exact-version SHA-256 consumer CI installer, policy tests, reconciled reviewed_sources_digest, and living specs (#2675)",
+      "input_digest": "sha256:ffc7343b724bcb411f37098755f5af7756f259542a948d76550295e56456830c"
     },
     {
-      "id": "cp-omnigent-2693-merge-v201",
-      "summary": "Merge origin/master 3c1ec263747c470d626a4af990cff73716b562f1 (v0.201.0) and bind canonical spec reviews (#2693, #2694)",
-      "input_digest": "sha256:5ca9435a6f40669630a559c368237dc756642b3124ab9ead242f94d1b74eef17"
+      "id": "chk-2675-merge-4e3459f3c",
+      "summary": "Sync origin/master (4e3459f3c / PR #2699) preserving both authored spec updates and regenerated manifest",
+      "input_digest": "sha256:dd9b4571bcdf0b06194a0aaa5126af80d99529ee8c8e45fa7cf3bc025208af9a"
     },
     {
-      "id": "cp-omnigent-2693-refresh-v201",
-      "summary": "Refresh managed projections (.manifest.json, Dockerfile.decapod) with Decapod 0.201.0 (#2693, #2694)",
-      "input_digest": "sha256:7f59bce51b20e6b81f6614e144019413e6f29a459d6d398c51eaf38104a5767e"
+      "id": "chk-2675-bind-reviews-4e3459f3c",
+      "summary": "Bind canonical spec reviews to committed origin/master merge (4e3459f3c)",
+      "input_digest": "sha256:bcc42e2ee7c063c7a43a1a25986de7240f90f08513d20d777f51c13f00d378fd"
     },
     {
-      "id": "cp-omnigent-2693-merge-2684",
-      "summary": "Merge origin/master 31895f41cd11ef535c79ed912efe30031001f656 (#2684) and bind canonical spec reviews (#2693, #2694)",
-      "input_digest": "sha256:a702500f9c0bde5fba82ecaccd7ca880b3c484aeaf6bdde44c02e902b24228d0"
+      "id": "chk-2675-digest-reconcile",
+      "summary": "Reconcile exact reviewed_sources_digest (sha256:333cb2a0) including symlink-alias rust-toolchain.toml",
+      "input_digest": "sha256:d7494cb559b275bccad63910517ae6f095a18f54a3512c466296d94906ea578e"
+    },
+    {
+      "id": "chk-2675-bazel-lockfile",
+      "summary": "Update MODULE.bazel.lock for Cargo.toml [package.metadata.binstall] and reconcile reviewed_sources_digest",
+      "input_digest": "sha256:5a8831678c9527246f369ad6a090fb25bfd730414254c0cdc80bb1dc3b76a94e"
+    },
+    {
+      "id": "chk-2675-merge-d4d77368f",
+      "summary": "Sync origin/master (d4d77368f / PR #2698) preserving both authored spec updates and regenerated manifest",
+      "input_digest": "sha256:285c0feaaa4ed5b84afe2801cb9baacf80f21f4452004c17df8887c8e907d37e"
+    },
+    {
+      "id": "chk-2675-bind-reviews-d4d77368f",
+      "summary": "Bind canonical spec reviews to committed origin/master merge (d4d77368f)",
+      "input_digest": "sha256:9b3c69fc511add8604dd5da1da95d80410a9f0f9e3af76977ae50a50b80f8913"
+    },
+    {
+      "id": "chk-2675-merge-3c1ec2637",
+      "summary": "Sync origin/master (3c1ec2637 / PR #2689 v0.201.0) keeping [package.metadata.binstall] and reconciling reviewed_sources_digest",
+      "input_digest": "sha256:ac0064fcb8a705eb834aa6e88b3fb7063fef951773abfedde1bb9a3d3c73107f"
+    },
+    {
+      "id": "chk-2675-bind-reviews-3c1ec2637",
+      "summary": "Bind canonical spec reviews to committed origin/master merge (3c1ec2637)",
+      "input_digest": "sha256:1cee5f6217d93ede0763e7ba658faf0ab89f843af0d8630798dfd2cbddc08710"
+    },
+    {
+      "id": "chk-2675-projections-02010",
+      "summary": "Refresh .decapod/managed projections with official SHA-256-verified Decapod 0.201.0",
+      "input_digest": "sha256:a79990d2c044e85f84a5cf3f26212792911b8e4c45f64a9fde2934bb40b402f2"
+    },
+    {
+      "id": "chk-2675-dockerfile-02010",
+      "summary": "Refresh .decapod/managed/Dockerfile.decapod to Decapod 0.201.0",
+      "input_digest": "sha256:172605fd98f070f1212466e97dc42c49ebc3a4b17e524c5b0769dd70b49a09bd"
+    },
+    {
+      "id": "chk-2675-merge-31895f41c",
+      "summary": "Sync origin/master (31895f41c / PR #2684) preserving both authored spec updates and regenerated 0.201.0 manifest",
+      "input_digest": "sha256:a5233526e144ff58827247bb92c3827556ec865fd6b5a542c6f762779af70206"
+    },
+    {
+      "id": "chk-2675-bind-reviews-31895f41c",
+      "summary": "Bind canonical spec reviews to committed origin/master merge (31895f41c)",
+      "input_digest": "sha256:cecadcd8a7bc555b336257202d1e7612b4d3328ebc34eb07ba438d79037ddef9"
+    },
+    {
+      "id": "chk-2675-merge-e58e5f386",
+      "summary": "Sync origin/master (e58e5f386 / PR #2701) preserving both authored spec updates and 0.201.0 manifest",
+      "input_digest": "sha256:cecadcd8a7bc555b336257202d1e7612b4d3328ebc34eb07ba438d79037ddef9"
+    },
+    {
+      "id": "chk-2675-bind-reviews-e58e5f386",
+      "summary": "Bind canonical spec reviews to committed origin/master merge (e58e5f386)",
+      "input_digest": "sha256:a3a0c1e16adf98affacf007ca9f125e1d6dd36c126634dbdb6db543ee89a4245"
+    },
+    {
+      "id": "chk-2675-merge-e58e5f386-real",
+      "summary": "Incorporate origin/master (e58e5f386 / PR #2701) preserving both authored spec updates and 0.201.0 manifest",
+      "input_digest": "sha256:c8c324e3fc4d960872bede335093ea2dab8d3054ef256c5150e84c21b9edb256"
+    },
+    {
+      "id": "chk-2675-bind-reviews-e58e5f386-real",
+      "summary": "Bind canonical spec reviews to incorporated origin/master merge (e58e5f386)",
+      "input_digest": "sha256:970266f09772b59d7fc1d36bd2b758dd38ffd15347747de5ecf9c555dc13670c"
+    },
+    {
+      "id": "chk-2675-merge-f2ca05362",
+      "summary": "Incorporate origin/master (f2ca05362 / PR #2709 v0.201.1) and reconcile reviewed_sources_digest",
+      "input_digest": "sha256:1c59c05287ba5a4c7072853e1c2d2ff98050bd531aa0c1f772781e37e9964808"
+    },
+    {
+      "id": "chk-2675-bind-reviews-f2ca05362",
+      "summary": "Bind canonical spec reviews to incorporated origin/master merge (f2ca05362)",
+      "input_digest": "sha256:74ea8f56cc2c1755074108520cd7b13883b67855d072a7a42cfad33ecb65b467"
+    },
+    {
+      "id": "chk-2675-refresh-0.201.1-projections",
+      "summary": "Refresh release-bound projections (.manifest.json and Dockerfile.decapod) to Decapod 0.201.1",
+      "input_digest": "sha256:74b927ea875b79492ae0a5e8d4df293dedeb0cbaabea24f4893966a26334c35d"
+    },
+    {
+      "id": "chk-2675-bind-reviews-0.201.1",
+      "summary": "Bind canonical spec reviews to 0.201.1 projection refresh commit",
+      "input_digest": "sha256:73443bf339a8d5f29888e9a3855fcddab03c19ce40e61de31a883aae51383701"
+    },
+    {
+      "id": "chk-2675-tls13-fallback",
+      "summary": "Add curl TLS 1.3 fallback in verify_release_convergence.py for macOS stock Python LibreSSL compatibility and reconcile reviewed_sources_digest",
+      "input_digest": "sha256:675dbd9c6a8754401b4ea9ae9f25dfaffadbfac5b74224d42e226c83b2597fdd"
+    },
+    {
+      "id": "chk-2675-bind-reviews-tls13",
+      "summary": "Bind canonical spec reviews to TLS 1.3 fallback commit",
+      "input_digest": "sha256:2085686ec737a1a65d5326b56a70488f4e045fcbf2fdb27dab1f094862351ef0"
     }
   ],
   "intents": {
-    "intent:change_01MAJFS2CWR0CZ6ACE1EZPFDQ4": {
+    "intent:change_01MAJEWR78E73VGD0XZSB7S3JC": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1313,14 +1410,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAJFS2CWR0CZ6ACE1EZPFDQ4",
+      "id": "intent:change_01MAJEWR78E73VGD0XZSB7S3JC",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Retain sanitized Omnigent 0.27.0 qualification bundle (#2693, #2694)",
-      "refined_intent": "Retain sanitized Omnigent 0.27.0 qualification bundle (#2693, #2694)",
+      "raw_intent": "Resolve #2675: permanent multi-channel release gates, exact-version CI installer, and v0.200.1 convergence",
+      "refined_intent": "Resolve #2675: permanent multi-channel release gates, exact-version CI installer, and v0.200.1 convergence",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1333,7 +1430,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Retain sanitized Omnigent 0.27.0 qualification bundle (#2693, #2694)",
+      "intent": "Resolve #2675: permanent multi-channel release gates, exact-version CI installer, and v0.200.1 convergence",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1341,93 +1438,224 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documentation-only conformance receipt reconciled with origin/master 31895f41cd11ef535c79ed912efe30031001f656 (#2684) (#2693, #2694)",
-          "reviewed_code_fingerprint": "0d5b8a653da929db22c8a8517ca1362aeea6bca3cdad33f4bca6ec1f2f7e7f21",
-          "reviewed_diff_fingerprint": "7713b4b7fff9c9f69be6f55e492abb56f21b6abdea5fb60ff11be21398824b02",
-          "spec_material_hash": "b2df02e9dfa6929f7b83ff83d960e81a4be8e837f4f53c7071a5e16553faf7a8"
+          "reason": "Documented Cargo.toml binstall metadata, verify_release_convergence.py, and template_github_action architecture",
+          "reviewed_code_fingerprint": "2a3516c212df55030d086cebdf63ff2a0cd6b9b5ed86dfa72ed61395d6c3d6f6",
+          "reviewed_diff_fingerprint": "2fad86402d298fd53cad0c31bfbf8ebbce0147900d8d73bea9a685f2f4a14013",
+          "spec_material_hash": "8c858217583c598e1dc8903317192e7abd74e68050e46114a109fa9491961adb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled Omnigent 0.27.0 conformance receipt with origin/master 31895f41cd11ef535c79ed912efe30031001f656 (#2684) (#2693, #2694)",
-          "reviewed_code_fingerprint": "0d5b8a653da929db22c8a8517ca1362aeea6bca3cdad33f4bca6ec1f2f7e7f21",
-          "reviewed_diff_fingerprint": "7713b4b7fff9c9f69be6f55e492abb56f21b6abdea5fb60ff11be21398824b02",
-          "spec_material_hash": "c2cc49891dc833665426a802952ccb2c279c137a22488d075c8614f7554c792b"
+          "reason": "Documented verify_release_convergence.py CLI/JSON contract and consumer CI workflow contract",
+          "reviewed_code_fingerprint": "2a3516c212df55030d086cebdf63ff2a0cd6b9b5ed86dfa72ed61395d6c3d6f6",
+          "reviewed_diff_fingerprint": "2fad86402d298fd53cad0c31bfbf8ebbce0147900d8d73bea9a685f2f4a14013",
+          "spec_material_hash": "f0c4b7d809e5218b07be7f5fa2462bc2f1c76b56f67fe48a36ce5eb6fd39a97e"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documentation-only conformance receipt reconciled with origin/master 31895f41cd11ef535c79ed912efe30031001f656 (#2684) (#2693, #2694)",
-          "reviewed_code_fingerprint": "0d5b8a653da929db22c8a8517ca1362aeea6bca3cdad33f4bca6ec1f2f7e7f21",
-          "reviewed_diff_fingerprint": "7713b4b7fff9c9f69be6f55e492abb56f21b6abdea5fb60ff11be21398824b02",
-          "spec_material_hash": "5b329ac871a4f110a0259ab34cb8db0787c2df8ad25cb61878d46d9f474e20a8"
+          "reason": "Documented post-release 6-channel convergence verification, Homebrew-first human installs, and stale PATH binary remediation",
+          "reviewed_code_fingerprint": "2a3516c212df55030d086cebdf63ff2a0cd6b9b5ed86dfa72ed61395d6c3d6f6",
+          "reviewed_diff_fingerprint": "2fad86402d298fd53cad0c31bfbf8ebbce0147900d8d73bea9a685f2f4a14013",
+          "spec_material_hash": "e310194c706531d18299ff8dc09f43552d1d9bf2fd5e535ac6eb2de03e57f1e7"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documentation-only conformance receipt reconciled with origin/master 31895f41cd11ef535c79ed912efe30031001f656 (#2684) (#2693, #2694)",
-          "reviewed_code_fingerprint": "0d5b8a653da929db22c8a8517ca1362aeea6bca3cdad33f4bca6ec1f2f7e7f21",
-          "reviewed_diff_fingerprint": "7713b4b7fff9c9f69be6f55e492abb56f21b6abdea5fb60ff11be21398824b02",
-          "spec_material_hash": "f4e106f40f3c82aed4b924a002e49b5aaffc3b330269e7067f016ca7b9b4cda3"
+          "reason": "Documented SHA-256-verified exact-version CI installer and stale-shadowed controller refusal",
+          "reviewed_code_fingerprint": "2a3516c212df55030d086cebdf63ff2a0cd6b9b5ed86dfa72ed61395d6c3d6f6",
+          "reviewed_diff_fingerprint": "2fad86402d298fd53cad0c31bfbf8ebbce0147900d8d73bea9a685f2f4a14013",
+          "spec_material_hash": "58f1d2745d7ee5ab93173c7b71345736eb57abac9f51e0398e96153050d5da2f"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Retain sanitized Omnigent 0.27.0 qualification bundle (#2693, #2694)",
+      "title": "Resolve #2675: permanent multi-channel release gates, exact-version CI installer, and v0.200.1 convergence",
       "todo_ids": [
-        "code_01mahzkatjw3036r"
+        "cicd_01maje9cbdm7ycds"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798092742Z"
+      "updated_at": "1798117132Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:95ad532bd0be95b38a272cc3dee8c5eab29e67978cb02143775237bded440315",
-      "checks": [],
+      "artifact_hash": "sha256:9043c68f965cca63538ded0f7f64ff5dd2dc9ef57530e330afabd49e25506f52",
+      "checks": [
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "github_actions_eba442eb2_bazel_lockfile",
+          "status": "failed"
+        },
+        {
+          "name": "github_actions_eba442eb2_supabase_consumer_and_clippy",
+          "status": "passed"
+        },
+        {
+          "name": "python_py_compile",
+          "status": "passed"
+        },
+        {
+          "name": "verify_release_convergence_live_0_200_0_detects_partial",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAJFS2CWR0CZ6ACE1EZPFDQ4",
+            "intent_id": "intent:change_01MAJEWR78E73VGD0XZSB7S3JC",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAJFS2CWR0CZ6ACE1EZPFDQ4",
+            "intent_id": "intent:change_01MAJEWR78E73VGD0XZSB7S3JC",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MAJEWRJKQJGSSS8K57W918YS",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MAJEWR78E73VGD0XZSB7S3JC",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAJEWRJKQJGSSS8K57W918YS",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAJEWR78E73VGD0XZSB7S3JC",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MAJEWRJKQJGSSS8K57W918YS": {
+            "evidence_only": true,
+            "id": "branch_01MAJEWRJKQJGSSS8K57W918YS",
+            "intent_id": "intent:change_01MAJEWR78E73VGD0XZSB7S3JC",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "Cargo.toml",
+                  "dist-workspace.toml",
+                  ".config/build/decapod.BUILD.bzl",
+                  "src/decapod/core/assets.rs",
+                  "tests/init_ci_scaffolding.rs",
+                  "tests/release_dependency_policy.rs",
+                  ".github/workflows/release.yml",
+                  ".github/workflows/release-images.yml",
+                  ".github/workflows/nix-flake.yml",
+                  "Cargo.toml",
+                  ".config/build/decapod.BUILD.bzl",
+                  "assets/tools/verify_release_convergence.py",
+                  "src/decapod/core/assets.rs",
+                  "tests/init_ci_scaffolding.rs",
+                  "tests/release_dependency_policy.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "assets/tools/verify_release_convergence.py --version 0.200.0 --check-local exited 1 with native_only_partial=true, DISTRIBUTION_VERSION_DIVERGENCE, BINSTALL_REGISTRY_DIVERGENCE, NIX_CACHIX_UNQUALIFIED, GHCR_ARCH_INCOMPLETE, STALE_SHADOWED_BINARY, INCOMPATIBLE_CONTROLLER_CONTRACT, and PARTIAL_RELEASE_NOT_CONVERGED"
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "python_py_compile",
+                  "verify_release_convergence_live_0_200_0_detects_partial"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": [
+                  "Remote exact-candidate decapod validate owns full Rust and Bazel test/clippy proof; local diagnostics do not substitute for full validation."
+                ]
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "MODULE.bazel.lock",
+                  ".decapod/config.toml",
+                  "CI run 51455813157 failed Bazel jobs with MODULE.bazel.lock stale Cargo.toml digest after adding [package.metadata.binstall]; Supabase consumer (offline fixtures), Lint (clippy/fmt/dependencies), Musl x86_64/aarch64, Golden Vectors (ubuntu), Decapod Validate, Documentation Sync, and Constitution Sync all passed. Refreshed MODULE.bazel.lock via bazelisk mod deps --lockfile_mode=update (1-line Cargo.toml hash update) and reconciled reviewed_sources_digest to sha256:1e3b4ac8."
+                ],
+                "proof_refs": [
+                  "github_actions_eba442eb2_bazel_lockfile",
+                  "github_actions_eba442eb2_supabase_consumer_and_clippy"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MAJFS2CWR0CZ6ACE1EZPFDQ4",
-      "modified_files": [],
+      "evidence": [
+        "CI run 51455813157 failed Bazel jobs with MODULE.bazel.lock stale Cargo.toml digest after adding [package.metadata.binstall]; Supabase consumer (offline fixtures), Lint (clippy/fmt/dependencies), Musl x86_64/aarch64, Golden Vectors (ubuntu), Decapod Validate, Documentation Sync, and Constitution Sync all passed. Refreshed MODULE.bazel.lock via bazelisk mod deps --lockfile_mode=update (1-line Cargo.toml hash update) and reconciled reviewed_sources_digest to sha256:1e3b4ac8.",
+        "assets/tools/verify_release_convergence.py --version 0.200.0 --check-local exited 1 with native_only_partial=true, DISTRIBUTION_VERSION_DIVERGENCE, BINSTALL_REGISTRY_DIVERGENCE, NIX_CACHIX_UNQUALIFIED, GHCR_ARCH_INCOMPLETE, STALE_SHADOWED_BINARY, INCOMPATIBLE_CONTROLLER_CONTRACT, and PARTIAL_RELEASE_NOT_CONVERGED"
+      ],
+      "inspected_files": [
+        ".config/build/decapod.BUILD.bzl",
+        ".github/workflows/nix-flake.yml",
+        ".github/workflows/release-images.yml",
+        ".github/workflows/release.yml",
+        "Cargo.toml",
+        "dist-workspace.toml",
+        "src/decapod/core/assets.rs",
+        "tests/init_ci_scaffolding.rs",
+        "tests/release_dependency_policy.rs"
+      ],
+      "intent_id": "intent:change_01MAJEWR78E73VGD0XZSB7S3JC",
+      "modified_files": [
+        ".config/build/decapod.BUILD.bzl",
+        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "Cargo.toml",
+        "MODULE.bazel.lock",
+        "assets/tools/verify_release_convergence.py",
+        "src/decapod/core/assets.rs",
+        "tests/init_ci_scaffolding.rs",
+        "tests/release_dependency_policy.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAJFS2P0YS7M0W6T3W6CQ2X8",
+      "run_id": "branch_01MAJEWRJKQJGSSS8K57W918YS",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01mahzkatjw3036r",
+      "task_id": "cicd_01maje9cbdm7ycds",
       "tool_calls": [],
-      "unresolved_assumptions": []
+      "unresolved_assumptions": [
+        "Remote exact-candidate decapod validate owns full Rust and Bazel test/clippy proof; local diagnostics do not substitute for full validation."
+      ]
     }
   },
   "legacy_digests": {

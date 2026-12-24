@@ -116,6 +116,11 @@ walkdir = "2.5.0"
 [package.metadata.cargo-machete]
 ignored = ["flate2"]
 
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/{ name }-{ target }.tar.xz"
+bin-dir = "{ name }-{ target }/{ bin }{ binary-ext }"
+pkg-fmt = "txz"
+
 [features]
 default = ["supabase-cloud"]
 build-tools = []

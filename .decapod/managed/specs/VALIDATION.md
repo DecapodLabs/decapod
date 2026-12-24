@@ -1,3 +1,11 @@
+## Permanent Multi-Channel Release Convergence & Consumer CI Verification (#2675)
+
+- **Multi-channel release convergence tests (`tests/release_dependency_policy.rs`, `assets/tools/verify_release_convergence.py`, `.config/build/decapod.BUILD.bzl`)**:
+  - `binstall_metadata_matches_cargo_dist_archives_for_all_four_targets`: verifies `[package.metadata.binstall]` in `Cargo.toml` matches the four `cargo-dist` archive targets declared in `dist-workspace.toml`.
+  - Five offline `--fixture-json` regression cases prove `verify_release_convergence.py` exits `0` only when all six channels (`crates_io`, `github_releases`, `cargo_binstall`, `homebrew`, `nix_cachix`, `ghcr`) and local controller state converge, and fails closed on native-only partial releases (`PARTIAL_RELEASE_NOT_CONVERGED`), distribution version divergence, unpublished registry dependencies, Homebrew SHA-256 mismatch, incomplete GHCR multi-arch indices, stale shadowed local binaries (`STALE_SHADOWED_BINARY`), and `AGENTS.md` controller drift (`INCOMPATIBLE_CONTROLLER_CONTRACT`).
+- **Consumer CI scaffolding tests (`tests/init_ci_scaffolding.rs`, `src/decapod/core/assets.rs::template_github_action`)**:
+  - Asserts `decapod init --proof` emits exact-version `AGENTS.md` semver extraction, `${{ runner.os }}-decapod-release-v2-${version}` cache isolation, `sha256sum --check --status` archive verification, `decapod system version` controller-parity enforcement, and forbids floating `cargo binstall --no-confirm decapod`.
+
 ## Native release of container recovery
 
 Qualify v0.201.0 against the accepted master that includes #2685. Verify both Cargo version fields, unchanged dependencies and the four native archives. Check a denied backup with a claimed candidate and retain the failed snapshot result as distinct evidence from local validation.
@@ -3308,8 +3316,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0d5b8a653da929db22c8a8517ca1362aeea6bca3cdad33f4bca6ec1f2f7e7f21`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (380 files)
+- Repository signal fingerprint: `2a3516c212df55030d086cebdf63ff2a0cd6b9b5ed86dfa72ed61395d6c3d6f6`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (380 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
