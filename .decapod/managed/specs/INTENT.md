@@ -422,6 +422,14 @@ Replaces `core::rpc::error_response`'s hardcoded `"Session may be invalid or exp
 
 # Intent
 
+## Independent review during concurrent integration (#2636–#2638)
+
+Agents should be able to finish compatible changes against the same accepted
+base without refreshing each other's generated pins. Each contribution retains
+its own review, lease, signed history and material specification. Only the
+assembled result shares integration work. The experiment measures whether
+that saves time while keeping serial delivery available during release races.
+
 ## CI shard unbundling, bounded-parallel GHA custody download, and next-hop release admission (`#1672` Hop 1, `#1400`, `#1573`)
 
 Advances three linked throughput and quota reliability tracks off `origin/master` without altering `.github/workflows/*.yml` in Hop 1:
@@ -1949,7 +1957,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 833 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (383), `tests/` (376)
+- Tracked significant codebase files: 838 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (383), `tests/` (381)
 - Core modules: 231 | Workflows: 10 | Integration targets: 257
 <!-- decapod:codebase-contract:end -->
 
@@ -1957,8 +1965,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a47bb3fd1a1f1d112ab43d43dab64fcb464ada1adfc618ec76832844f4db8b8c`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (376 files)
+- Repository signal fingerprint: `43967e943719c6687d10f39bdda437c3d61ab0590f910b5724e3c2f62769cf0e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (381 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

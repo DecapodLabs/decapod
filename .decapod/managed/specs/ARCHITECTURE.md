@@ -801,6 +801,15 @@ each applicable job.
 
 # Architecture
 
+## Batch proof boundary (#2637–#2638)
+
+The disposable assembler in `tests/batch_admission/replay.py` builds an ordered
+multi-parent commit from verified material and one rendering of pinned files.
+Its local provider in `target.py` fences concurrent writers through Git ref
+transactions. Independently, `core::source_merge_verdict::shadow_batch_evidence`
+compares the tested and current batch and delegates check evaluation to
+`evaluate_source_merge_verdict`. Neither component can drive the forge publisher.
+
 ## Bounded-parallel custody download, unbundled CLI/core targets & next-hop workflow admission (`#1400`, `#1573`, `#1672` Hop 1)
 
 - **Batch `Runner` & `OfficialCli` execution (`src/decapod/core/snapshot_provider/mod.rs`)**: Extracts `OfficialCli::prepare_command` and `OfficialCli::run_prepared_command` (preserving `GITHUB_TOKEN`/`GH_TOKEN`/Buildkite env scrubbing and `ProcessLimits`) and implements `Runner::execute_batch` / `OfficialCli::execute_batch` using `std::thread::scope` (`MAX_CONCURRENT_SUBPROCESSES = 6`, checking `budget.remaining()` and `budget.cancel` per task, returning deterministic ordered outcomes).
@@ -3022,8 +3031,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a47bb3fd1a1f1d112ab43d43dab64fcb464ada1adfc618ec76832844f4db8b8c`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (376 files)
+- Repository signal fingerprint: `43967e943719c6687d10f39bdda437c3d61ab0590f910b5724e3c2f62769cf0e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (381 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

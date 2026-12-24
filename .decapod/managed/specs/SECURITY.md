@@ -87,6 +87,12 @@ Reject conflicting shadows of measured names in either order. Recheck the source
 
 ## Source-Merge Full GitHub Actions Gate Anti-Premature-Merge Boundaries (#2248)
 
+A batch digest cannot authenticate its inputs. The observer must verify each
+review against its signed head and check the current custody generation before
+supplying evidence. The trusted provider must bind that evidence to the
+expected base, candidate and tested tree in one guarded transition. A forge
+without these guarantees stays on serial admission (#2638).
+
 - **No premature source merge ahead of full Actions verdict (`src/decapod/core/source_merge_verdict.rs`)**:
   - Rejects ordinary and manual source merges when any applicable GitHub Actions check (including `Tests (integration)`) is queued, unassigned, in-progress, missing, failed, cancelled, or skipped (`UnassignedOrQueuedRequiredJob`, `MissingRequiredActionsJob`, `FailedOrCancelledRequiredJob`, `SkippedRequiredSourceJob`), even if all `push` workflows and a narrow subset of branch rules passed.
   - Rejects unrelated check providers (`provider_app_id != 15368`, `UnrelatedCheckProviderRejected`), stale head/base observations (`HeadOrBaseShaMismatch`), missing PR workflow completion timestamps (`IncompletePullRequestWorkflow`, `MissingWorkflowCompletionTimestamp`), and branch-rule gaps omitting full-gate source checks (`BranchRuleGapBeforeFullVerdict`).
@@ -2061,8 +2067,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a47bb3fd1a1f1d112ab43d43dab64fcb464ada1adfc618ec76832844f4db8b8c`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (376 files)
+- Repository signal fingerprint: `43967e943719c6687d10f39bdda437c3d61ab0590f910b5724e3c2f62769cf0e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (381 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
