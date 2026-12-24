@@ -1828,11 +1828,25 @@ configured publication and proof gates.
 
 ## Version reporting and migration inspection
 
-`decapod system version` reports the installed binary version and existing
-update guidance without reading configuration, acquiring a session, initializing
-a datastore or migrating project state. It works in uninitialized, damaged and
-unsafe-permission checkouts. Stateful commands retain storage permission
-rejection and the first normal command still reports a pending migration.
+Top-level `decapod --version` and `decapod -V` (enabled on `src/decapod/cli.rs::Cli`
+via clap's package version flag with `env!("CARGO_PKG_VERSION")`) print the exact
+installed binary version (`decapod <version>`) and exit `0` during argument parsing
+before any workspace, session, migration, or filesystem lookup. Top-level
+`decapod version` (`src/decapod/cli.rs::Command::Version`, dispatched early in
+`src/decapod/lib.rs::run` to `show_version_info` alongside
+`Command::System(SystemCommand::Version)`) and `decapod system version` report the
+installed binary version (`Decapod version: <version>`) and existing update guidance
+without reading configuration, acquiring a session, requiring `decapod docs ingest`,
+initializing a datastore, or migrating project state; exposing `version` as a
+first-class top-level subcommand also prevents clap from suggesting the `v` alias
+for `decapod validate`. All four forms (`--version`, `-V`, `version`, and
+`system version`) work inside or outside any Git/Decapod repository, including in
+uninitialized, damaged, and unsafe-permission checkouts, with zero filesystem or
+`HOME`/`XDG` side effects (verified in `tests/unit/cli_tests.rs`, `tests/gatling.rs`,
+and `tests/cli_version_2702.rs`; generated contract synchronized via
+`src/decapod/core/docs_cli.rs::build_docs` into `docs/agent/command-contracts.md`).
+Stateful commands retain storage permission rejection and the first normal command
+still reports a pending migration.
 
 `decapod system migrations --format {json,text}` (dispatched early in
 `src/decapod/lib.rs::run_system_migrations_command` via `SystemCommand::Migrations`

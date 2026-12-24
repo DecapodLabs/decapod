@@ -1332,6 +1332,14 @@
       "proof_refs": [
         "tests/doc_alignment.rs"
       ]
+    },
+    {
+      "id": "cp-09-specs-interfaces",
+      "summary": "Update .decapod/managed/specs/INTERFACES.md with top-level --version, -V, and version read-only CLI contract (#2702)",
+      "input_digest": "sha256:849bced293587054d40828bba2a6905573297a781a8a35904c209ff805e8e552",
+      "proof_refs": [
+        "tests/cli_version_2702.rs"
+      ]
     }
   ],
   "intents": {
