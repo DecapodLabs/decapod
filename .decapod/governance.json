@@ -1367,6 +1367,17 @@
       "id": "cp-12-merge-origin-master-v0201",
       "summary": "Merge origin/master 3c1ec2637 (v0.201.0), reconcile governance journal, and refresh v0.201.0 specs manifest (#2702)",
       "input_digest": "sha256:759823adb2b8df11ec58eeb847409b7f79ab068df242549c53631a0866f2b859"
+    },
+    {
+      "id": "cp-13-post-merge-v0201-reviews",
+      "summary": "Bind canonical spec reviews to merged origin/master 3c1ec2637 (v0.201.0) (#2702)",
+      "input_digest": "sha256:97bdfe2dc1df3ca4cb3080b72627f0df6190c08f8a8fbb59eede6faca4831500",
+      "proof_refs": [
+        "tests/cli_version_2702.rs",
+        "tests/doc_alignment.rs",
+        "tests/gatling.rs",
+        "tests/unit/cli_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1417,33 +1428,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architectural boundary or storage/control-plane architecture changed; version flags and version subcommand route through existing show_version_info() read-only early dispatch (#2702).",
-          "reviewed_code_fingerprint": "3966211922a702e1d1f4121b5a3f48561af726723c1ab984c22fdecbf396827d",
-          "reviewed_diff_fingerprint": "507125ee2deff5f68a06c26c109f544b5cae822f984c43d194423f80733c0e02",
+          "reason": "Re-bound post-merge with origin/master 3c1ec2637 (v0.201.0): no architectural boundary or storage/control-plane architecture changed (#2702).",
+          "reviewed_code_fingerprint": "e8f1436f34bcff8725e6e0e522a583df7ae496df13513d065603ec7aaef16bee",
+          "reviewed_diff_fingerprint": "5c4313fdbce16ceb643f0e518c514ae7d8f8f4c7cdb8c18b4fe4ca9ae93d9d40",
           "spec_material_hash": "7e48e3fee54bc814e0f6936b8b1a581b36fe6ea5574adb2f3bf46c37eec044cf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated Version reporting and migration inspection in INTERFACES.md for top-level --version, -V, and version read-only CLI surfaces (#2702).",
-          "reviewed_code_fingerprint": "3966211922a702e1d1f4121b5a3f48561af726723c1ab984c22fdecbf396827d",
-          "reviewed_diff_fingerprint": "507125ee2deff5f68a06c26c109f544b5cae822f984c43d194423f80733c0e02",
+          "reason": "Re-bound post-merge with origin/master 3c1ec2637 (v0.201.0): updated Version reporting and migration inspection in INTERFACES.md for top-level --version, -V, and version read-only CLI surfaces (#2702).",
+          "reviewed_code_fingerprint": "e8f1436f34bcff8725e6e0e522a583df7ae496df13513d065603ec7aaef16bee",
+          "reviewed_diff_fingerprint": "5c4313fdbce16ceb643f0e518c514ae7d8f8f4c7cdb8c18b4fe4ca9ae93d9d40",
           "spec_material_hash": "bdce23d9301edc8a1758344e0476ba800a1039224cbbb7521c6e470b61b7e90c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational runbook, migration, container, or deployment workflow changed; read-only version inspection adds zero operational side effects (#2702).",
-          "reviewed_code_fingerprint": "3966211922a702e1d1f4121b5a3f48561af726723c1ab984c22fdecbf396827d",
-          "reviewed_diff_fingerprint": "507125ee2deff5f68a06c26c109f544b5cae822f984c43d194423f80733c0e02",
-          "spec_material_hash": "065940d67fb0186ba7cc6051bf11f4b0a279730e9c2650cd66800f6654e2389f"
+          "reason": "Re-bound post-merge with origin/master 3c1ec2637 (v0.201.0): preserved v0.201.0 native release operations prose; read-only version inspection adds zero operational side effects (#2702).",
+          "reviewed_code_fingerprint": "e8f1436f34bcff8725e6e0e522a583df7ae496df13513d065603ec7aaef16bee",
+          "reviewed_diff_fingerprint": "5c4313fdbce16ceb643f0e518c514ae7d8f8f4c7cdb8c18b4fe4ca9ae93d9d40",
+          "spec_material_hash": "baf32f8b24654ace22a49821359d8e2128c1c901ce0c8ef81b6d00c89e8b95b1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security and session/store isolation boundaries are preserved; --version, -V, and version execute strictly read-only without session, store, or filesystem access (#2702).",
-          "reviewed_code_fingerprint": "3966211922a702e1d1f4121b5a3f48561af726723c1ab984c22fdecbf396827d",
-          "reviewed_diff_fingerprint": "507125ee2deff5f68a06c26c109f544b5cae822f984c43d194423f80733c0e02",
+          "reason": "Re-bound post-merge with origin/master 3c1ec2637 (v0.201.0): security and session/store isolation boundaries are preserved; --version, -V, and version execute strictly read-only (#2702).",
+          "reviewed_code_fingerprint": "e8f1436f34bcff8725e6e0e522a583df7ae496df13513d065603ec7aaef16bee",
+          "reviewed_diff_fingerprint": "5c4313fdbce16ceb643f0e518c514ae7d8f8f4c7cdb8c18b4fe4ca9ae93d9d40",
           "spec_material_hash": "870174c9ab68bdbcc26477fa416ef30da581e411836e862dc9eecd29612c78de"
         }
       ],
@@ -1455,7 +1466,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798079298Z"
+      "updated_at": "1798083744Z"
     },
     "trajectory": {
       "active_boundaries": [
