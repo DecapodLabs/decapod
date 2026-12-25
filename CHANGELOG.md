@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.203.3](https://github.com/DecapodLabs/decapod/compare/v0.203.2...v0.203.3) - 2026-12-25
+
+### Fixed
+
+- *(docs)* align docs_cli.rs command-contracts generator with #2720 text
+- *(cloud,docs)* align Darkmatter Pro CLI enrollment URLs and scrub dead routes
+- *(cli,container,docs)* support --version/-V/version ([#2702](https://github.com/DecapodLabs/decapod/pull/2702)), fix local container candidate recovery & AND-list exit propagation ([#2706](https://github.com/DecapodLabs/decapod/pull/2706)), and order Homebrew before Cargo in quickstart
+
+### Other
+
+- incorporate origin/master (55ef4d914 / PR #2730) and refresh managed projections
+- incorporate origin/master (668912ada / v0.203.2) and refresh managed projections
+- incorporate origin/master (668912ada / v0.203.2) and refresh managed projections
+- incorporate origin/master (c1f8537ae / PR #2726) and bind full-scope task
+- incorporate origin/master (c1f8537ae / PR #2726) and refresh managed specs
+- incorporate origin/master (1283cb4ba / v0.203.1) and refresh managed projections
+- incorporate origin/master (1283cb4ba / PR #2724 v0.203.1) and refresh projections
+- incorporate origin/master (926327670 / PR #2707) and refresh managed specs
+- incorporate origin/master (926327670 / PR #2707) and refresh projections
+- incorporate origin/master (2e11ec9f9 / PR #2723 v0.203.0) and refresh projections
+- incorporate origin/master (2e11ec9f9 / v0.203.0), refresh managed projections, and bind canonical reviews
+- incorporate origin/master (eccc37bb4 / PR #2711), refresh specs, and bind canonical reviews
+- incorporate origin/master (eccc37bb4 / PR #2711) and refresh projections
+- incorporate origin/master (ebaa5ddbf / PR #2719 v0.202.0) and refresh projections
+- incorporate origin/master (ebaa5ddbf / v0.202.0), refresh specs, and bind canonical reviews
+- incorporate origin/master (83b7502e2 / PR #2721) and refresh projections
+- incorporate origin/master (83b7502e2 / PR #2721), refresh specs, and bind canonical reviews
+
 ## [0.203.2](https://github.com/DecapodLabs/decapod/compare/v0.203.1...v0.203.2) - 2026-12-25
 
 ### Fixed
