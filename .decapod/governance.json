@@ -1287,6 +1287,40 @@
     "base_commit": "ce777293ec145ea568ac7f2d43eae0edee99679b",
     "target_base": "origin/master"
   },
+  "claims": {
+    "dual_root_per_command_and_glob_scoping": {
+      "statement": "Layer B Dual-Root base-verifier overlay scopes missing-legacy exclusions per command and ignores glob/directory runner tokens so missing unrelated legacy runners never disable Dual-Root enforcement.",
+      "falsifier": "Any repository profile containing both a missing unrelated legacy path or wildcard/directory token and a modified accepted-base verifier script allows weakened candidate verification to pass without ACCEPTED_BASE_VERIFIER_FAILED.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/core/repository_profile_tests.rs"
+      ]
+    },
+    "suite_runner_accepted_test_closure": {
+      "statement": "Generic test suite runners (unittest, pytest, cargo test/nextest, go test, swift test, jest, vitest, mocha, node --test) overlay modified or deleted accepted-base test files during Pass 1 while keeping additive new tests as BaseVerifierIntact.",
+      "falsifier": "Weakening or deleting an existing accepted-base test file invoked by a generic suite runner passes Pass 1 validation, or adding a brand-new test file falsely triggers Dual-Root overlay.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/core/repository_profile_tests.rs"
+      ]
+    },
+    "uniform_knowledge_promotion_separate_auth": {
+      "statement": "Knowledge promotion enforces approved_by != actor (PROMOTION_SEPARATE_AUTHORIZATION_REQUIRED) uniformly across both default SQLite and state-file storage backends and during validation.",
+      "falsifier": "An agent can self-approve a knowledge promotion with approved_by == actor in either the default SQLite backend or the state sidecar backend.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/knowledge_promotion_cli.rs"
+      ]
+    },
+    "verifier_rollback_and_reflexive_diff_gating": {
+      "statement": "Reverting an accepted verifier to a superseded historical blob or deleting it triggers fail-closed ACCEPTED_VERIFIER_ROLLBACK / ACCEPTED_VERIFIER_DELETED requiring independent transition approval; forward rollback epochs advance monotonically; recursive improvement passes cross-check actual git diff surfaces against reflexive policy.",
+      "falsifier": "Unapproved reversion of an accepted verifier script to an ancestor commit succeeds, a revoked epoch remains active after forward rollback, or a recursive pass record omits modified governance/verifier paths without failing validation.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/reflexive_assurance.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-decapod-2587-verifier-integrity",
@@ -1307,6 +1341,11 @@
       "id": "cp-decapod-2587-v02033-ready",
       "summary": "Refresh v0.203.3 managed projections and bind canonical spec reviews for #2587 GitHub Actions preflight",
       "input_digest": "sha256:550a4098d1722b8dfbabd0e4419b712a9d1c7cf1e75887e20c140182b0b74a0d"
+    },
+    {
+      "id": "cp-2587-claims-preflight",
+      "summary": "Record falsifiable claims for #2587 verifier integrity, rollback gating, and uniform knowledge promotion authorization",
+      "input_digest": "sha256:6ad67e055e27a24ecb82fe37c472b15c06607f2843634765e96673e379d3ce01"
     }
   ],
   "intents": {
