@@ -1306,6 +1306,11 @@
       "id": "cp-darkmatter-merge-2e11ec9f9",
       "summary": "Merge origin/master 2e11ec9f9 (v0.203.0) and rebind spec reviews and projections",
       "input_digest": "sha256:4805eba619a76eba8e2b7598ebbaaf65cb1afd0aff0128bf6b01303d39851edb"
+    },
+    {
+      "id": "cp-darkmatter-v0203-projections",
+      "summary": "Regenerate v0.203.0 managed projections (Dockerfile.decapod, entrypoints, specs manifest) and rebind canonical spec reviews",
+      "input_digest": "sha256:33780d8abddaaddee44c306ace313b3b0d9c27d94f96b557e0a9f44a6ae5c066"
     }
   ],
   "intents": {
@@ -1350,33 +1355,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound ARCHITECTURE.md review after fast-forward merge of origin/master 2e11ec9f9 (v0.203.0)",
+          "reason": "Re-bound ARCHITECTURE.md review to v0.203.0 managed projections after merging origin/master 2e11ec9f9",
           "reviewed_code_fingerprint": "5f7712b779d3197334c58d8faa13e2018fe3b2f4072e448ff04825fdb91445d4",
-          "reviewed_diff_fingerprint": "4067e4b3bba105f1e1949b57e949211e9e6959a317ac2dac42531d058c3de28c",
+          "reviewed_diff_fingerprint": "b70490a7c6376623ea312212622761ed5f06640895f09c0e739f8522d5cf8153",
           "spec_material_hash": "f950c391b2ebce33e3560b38140e877aff71fc5f2f7edf2bdb1ec2150904d08e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound INTERFACES.md review after fast-forward merge of origin/master 2e11ec9f9 (v0.203.0)",
+          "reason": "Re-bound INTERFACES.md review to v0.203.0 managed projections after merging origin/master 2e11ec9f9",
           "reviewed_code_fingerprint": "5f7712b779d3197334c58d8faa13e2018fe3b2f4072e448ff04825fdb91445d4",
-          "reviewed_diff_fingerprint": "4067e4b3bba105f1e1949b57e949211e9e6959a317ac2dac42531d058c3de28c",
+          "reviewed_diff_fingerprint": "b70490a7c6376623ea312212622761ed5f06640895f09c0e739f8522d5cf8153",
           "spec_material_hash": "d045fe587685a5496514b895bfd33e47970e0f4e3d7090858c1a134e76b57d3d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operational CLI surfaces unchanged after merging origin/master 2e11ec9f9",
+          "reason": "Operational CLI surfaces unchanged under v0.203.0 projections",
           "reviewed_code_fingerprint": "5f7712b779d3197334c58d8faa13e2018fe3b2f4072e448ff04825fdb91445d4",
-          "reviewed_diff_fingerprint": "4067e4b3bba105f1e1949b57e949211e9e6959a317ac2dac42531d058c3de28c",
+          "reviewed_diff_fingerprint": "b70490a7c6376623ea312212622761ed5f06640895f09c0e739f8522d5cf8153",
           "spec_material_hash": "1a10e178f9b69411585e457b284b6f24466aeba635b23ae72a11a86741819b83"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security posture unchanged after merging origin/master 2e11ec9f9",
+          "reason": "Security posture unchanged under v0.203.0 projections",
           "reviewed_code_fingerprint": "5f7712b779d3197334c58d8faa13e2018fe3b2f4072e448ff04825fdb91445d4",
-          "reviewed_diff_fingerprint": "4067e4b3bba105f1e1949b57e949211e9e6959a317ac2dac42531d058c3de28c",
+          "reviewed_diff_fingerprint": "b70490a7c6376623ea312212622761ed5f06640895f09c0e739f8522d5cf8153",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1388,7 +1393,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798177401Z"
+      "updated_at": "1798178799Z"
     },
     "trajectory": {
       "active_boundaries": [
