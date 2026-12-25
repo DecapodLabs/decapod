@@ -1332,6 +1332,11 @@
       "id": "cp-bind-spec-reviews-926327670",
       "summary": "Bind canonical spec reviews for ARCHITECTURE, INTERFACES, OPERATIONS, and SECURITY to committed origin/master merge (926327670)",
       "input_digest": "sha256:4041890a9c0f3b21e11eb58fda019c4b15db15645468b9ff3a56d1500783b2d4"
+    },
+    {
+      "id": "cp-merge-origin-master-1283cb4ba-v0-203-1",
+      "summary": "Incorporate origin/master (1283cb4ba / PR #2724 v0.203.1 release) and refresh v0.203.1 managed projections",
+      "input_digest": "sha256:f34760d6801c789a8aef7eff8558c696019ccf6518499b9245de1338f9c4d977"
     }
   ],
   "intents": {
