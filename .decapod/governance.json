@@ -1319,6 +1319,11 @@
       "id": "cp-2720-post-merge-spec-reviews",
       "summary": "Bind canonical spec reviews to committed 83b7502e2 merge",
       "input_digest": "sha256:80f05f263970b6b6d2f32e5b3a3192cdbabc4f4834b56dc6be464ffacfea78d5"
+    },
+    {
+      "id": "cp-2720-merge-v02020",
+      "summary": "Merge origin/master (ebaa5ddbf / v0.202.0) and refresh projections for #2720",
+      "input_digest": "sha256:fc71a68528a46476d6bf4c9f49dbe98b933feaa3bdb29aacea90be57ff48bcea"
     }
   ],
   "intents": {
