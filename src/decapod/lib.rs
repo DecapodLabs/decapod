@@ -4580,6 +4580,9 @@ pub fn run() -> Result<(), error::DecapodError> {
         Command::VerifyEnvelope(cli) => {
             return run_verify_envelope_command(cli);
         }
+        Command::VerifyAdmission(cli) => {
+            return run_verify_admission_command(cli);
+        }
         Command::DataGov(cli) => {
             return run_data_gov_command(cli);
         }
@@ -5913,6 +5916,7 @@ fn is_cloud_file_only_command(
         | Command::Fleet(_)
         | Command::Delivery(_)
         | Command::VerifyEnvelope(_)
+        | Command::VerifyAdmission(_)
         | Command::DataGov(_)
         | Command::Meter(_)
         | Command::Identity(_)
@@ -6191,6 +6195,7 @@ fn command_requires_worktree(command: &Command) -> bool {
         | Command::Fleet(_)
         | Command::Delivery(_)
         | Command::VerifyEnvelope(_)
+        | Command::VerifyAdmission(_)
         | Command::DataGov(_)
         | Command::Meter(_)
         | Command::Identity(_)
@@ -6248,6 +6253,7 @@ fn command_requires_todo_scoped_worktree(command: &Command) -> bool {
             | Command::Fleet(_)
             | Command::Delivery(_)
             | Command::VerifyEnvelope(_)
+            | Command::VerifyAdmission(_)
             | Command::DataGov(_)
             | Command::Meter(_)
             | Command::Identity(_)
@@ -6290,6 +6296,7 @@ fn command_requires_canonical_worktree_path(command: &Command) -> bool {
             | Command::Fleet(_)
             | Command::Delivery(_)
             | Command::VerifyEnvelope(_)
+            | Command::VerifyAdmission(_)
             | Command::DataGov(_)
             | Command::Meter(_)
             | Command::Identity(_)
@@ -6752,6 +6759,7 @@ fn requires_session_token(command: &Command) -> bool {
         | Command::Fleet(_)
         | Command::Delivery(_)
         | Command::VerifyEnvelope(_)
+        | Command::VerifyAdmission(_)
         | Command::DataGov(_)
         | Command::Meter(_)
         | Command::Identity(_)
@@ -8404,6 +8412,98 @@ fn run_session_command(session_cli: SessionCli) -> Result<(), error::DecapodErro
                                     "issued_at": existing.issued_at_epoch_secs,
                                     "expires_at": existing.expires_at_epoch_secs,
                                     "password_delivery": password_delivery,
+                                }))
+                                .map_err(|e| error::DecapodError::SessionError(e.to_string()))?
+                            );
+                        } else {
+                            ::std::println!(
+                                "Session already active for agent '{agent_id}'. Use 'decapod session status' for details."
+                            );
+                        }
+                    }
+                }
+                return Ok(());
+            }
+
+            if let Some(raw_env_password) = std::env::var("DECAPOD_SESSION_PASSWORD")
+                .ok()
+                .filter(|raw| !raw.trim().is_empty())
+            {
+                let env_password = validate_supplied_session_password(&raw_env_password)?;
+                let existing_active =
+                    read_agent_session(&project_root, &agent_id)?.filter(|existing| {
+                        session_token_matches_backend(&existing.token, session_backend)
+                            && existing.expires_at_epoch_secs > now_epoch_secs()
+                    });
+                let acquire_outcome = if let Some(existing) = existing_active {
+                    Err(existing)
+                } else {
+                    let issued = now_epoch_secs();
+                    let expires = issued.saturating_add(session_ttl_secs());
+                    let token = new_session_token(session_backend);
+                    let rec = AgentSessionRecord {
+                        agent_id: agent_id.clone(),
+                        token: token.clone(),
+                        password_hash: hash_password(&env_password, &token),
+                        issued_at_epoch_secs: issued,
+                        expires_at_epoch_secs: expires,
+                    };
+                    write_agent_session(&project_root, &rec)?;
+                    clear_agent_awareness(&project_root, &agent_id)?;
+                    Ok(rec)
+                };
+
+                if cloud_backend {
+                    match ensure_project_cloud_session(&project_root) {
+                        Ok(_) => {}
+                        Err(error @ error::DecapodError::CloudAuth(_)) => {
+                            if let error::DecapodError::CloudAuth(diagnostic) = &error {
+                                print_cloud_auth_json_if_needed(diagnostic, None);
+                            }
+                            return Err(error);
+                        }
+                        Err(error) => return Err(error),
+                    }
+                }
+
+                match acquire_outcome {
+                    Ok(rec) => {
+                        if format == "json" {
+                            println!(
+                                "{}",
+                                serde_json::to_string_pretty(&serde_json::json!({
+                                    "status": "acquired",
+                                    "agent_id": rec.agent_id,
+                                    "token": rec.token,
+                                    "issued_at": rec.issued_at_epoch_secs,
+                                    "expires_at": rec.expires_at_epoch_secs,
+                                    "password_delivery": "env",
+                                }))
+                                .map_err(|e| error::DecapodError::SessionError(e.to_string()))?
+                            );
+                        } else {
+                            ::std::println!("Session acquired successfully.");
+                            ::std::println!("Agent: {}", rec.agent_id);
+                            ::std::println!("Token: {}", rec.token);
+                            ::std::println!("ExpiresAtEpoch: {}", rec.expires_at_epoch_secs);
+                            ::std::println!(
+                                "Export DECAPOD_AGENT_ID='{}' before running other commands; use the caller-supplied DECAPOD_SESSION_PASSWORD.",
+                                rec.agent_id
+                            );
+                            ::std::println!("\nYou may now use other decapod commands.");
+                        }
+                    }
+                    Err(existing) => {
+                        if format == "json" {
+                            println!(
+                                "{}",
+                                serde_json::to_string_pretty(&serde_json::json!({
+                                    "status": "already_active",
+                                    "agent_id": existing.agent_id,
+                                    "token": existing.token,
+                                    "issued_at": existing.issued_at_epoch_secs,
+                                    "expires_at": existing.expires_at_epoch_secs,
+                                    "password_delivery": "env",
                                 }))
                                 .map_err(|e| error::DecapodError::SessionError(e.to_string()))?
                             );
@@ -17106,6 +17206,118 @@ fn run_compliance_command(cli: ComplianceCli) -> Result<(), error::DecapodError>
             }
             Ok(())
         }
+    }
+}
+
+fn emit_admission_cli_failure(format: &str, code: &str, detail: &str) -> error::DecapodError {
+    if format == "text" {
+        eprintln!("verify-admission REJECTED ({code}): {detail}");
+    } else {
+        let payload = serde_json::json!({
+            "schema": "decapod.admission-verification-result.v1",
+            "status": "rejected",
+            "verified": false,
+            "offline": true,
+            "error_code": code,
+            "detail": detail,
+        });
+        if let Ok(rendered) = serde_json::to_string_pretty(&payload) {
+            println!("{rendered}");
+        }
+    }
+    error::DecapodError::DiagnosticExit(1)
+}
+
+fn run_verify_admission_command(cli: VerifyAdmissionCli) -> Result<(), error::DecapodError> {
+    use core::admission_receipt::{
+        ExpectedAdmissionCandidate, current_epoch_secs, read_detached_receipt,
+        read_pinned_trust_root, verify_admission_receipt,
+    };
+
+    let envelope = match read_detached_receipt(&cli.receipt) {
+        Ok(env) => env,
+        Err(err) => {
+            let text = err.to_string();
+            let code = text
+                .split(':')
+                .next()
+                .map(str::trim)
+                .filter(|c| c.starts_with("ADMISSION_"))
+                .unwrap_or("ADMISSION_RECEIPT_UNREADABLE");
+            return Err(emit_admission_cli_failure(&cli.format, code, &text));
+        }
+    };
+    let trust_root = match read_pinned_trust_root(&cli.trust_root) {
+        Ok(root) => root,
+        Err(err) => {
+            let text = err.to_string();
+            let code = text
+                .split(':')
+                .next()
+                .map(str::trim)
+                .filter(|c| c.starts_with("ADMISSION_"))
+                .unwrap_or("ADMISSION_TRUST_ROOT_UNREADABLE");
+            return Err(emit_admission_cli_failure(&cli.format, code, &text));
+        }
+    };
+
+    let expected = ExpectedAdmissionCandidate {
+        candidate_commit: cli.candidate_commit,
+        candidate_tree: cli.candidate_tree,
+        accepted_base_commit: cli.accepted_base_commit,
+        accepted_base_tree: cli.accepted_base_tree,
+        target_ref: cli.target_ref,
+        project_id: cli
+            .project_id
+            .unwrap_or_else(|| trust_root.project_id.clone()),
+        tenant_id: cli
+            .tenant_id
+            .unwrap_or_else(|| trust_root.tenant_id.clone()),
+        policy_digest: cli.policy_digest,
+        manifest_digest: cli.manifest_digest,
+        release_fingerprints_digest: cli.release_fingerprints_digest,
+        checkpoints_digest: cli.checkpoints_digest,
+    };
+    let now_epoch = cli.now_epoch.unwrap_or_else(current_epoch_secs);
+
+    match verify_admission_receipt(
+        &envelope,
+        &trust_root,
+        &expected,
+        now_epoch,
+        cli.max_clock_skew_secs,
+        None,
+    ) {
+        Ok(verified) => {
+            if cli.format == "text" {
+                println!(
+                    "verify-admission VERIFIED (offline=true, key_id={}, key_epoch={}, sig_alg={}, candidate={}, target={})",
+                    verified.key_id,
+                    verified.key_epoch,
+                    verified.sig_alg,
+                    verified.candidate_commit,
+                    verified.target_ref
+                );
+            } else {
+                let output = serde_json::json!({
+                    "schema": "decapod.admission-verification-result.v1",
+                    "status": "verified",
+                    "verified": true,
+                    "offline": true,
+                    "receipt": verified,
+                });
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&output).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        Err(err) => Err(emit_admission_cli_failure(
+            &cli.format,
+            err.code(),
+            &err.detail,
+        )),
     }
 }
 

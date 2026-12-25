@@ -475,6 +475,14 @@ always stops at a decision gate; Decapod never force-pushes silently.
 - **Anti-masking & 5-state freshness:** Retry passes MUST emit `flaky_pass_on_retry` (never overwritten as clean pass); Chaos/DR drills preserve `Verified | Stale | Failing | Unobserved | NotApplicable` without fabricating green when unexecuted.
 - **AI/ML lineage gates (`decapod.ai-lineage.v1`):** Refuse mutable floating tags (`latest`), stale vector indexes, `silent_model_routing: true`, `auto_promotion_enabled: true`, and keep LLM-as-judge / probabilistic evaluations strictly `InferredHypothesized` (non-authoritative).
 
+## `decapod verify-admission`
+- **Intent:** Offline cryptographic verification of a detached admission receipt against a pinned trust root and exact candidate bindings
+
+### Offline Cryptographic Admission Verification (`decapod verify-admission`)
+
+- **Pure offline verification:** `decapod verify-admission --receipt <PATH> --trust-root <PATH> --candidate-commit <SHA> --candidate-tree <SHA> --accepted-base-commit <SHA> --accepted-base-tree <SHA> --target-ref <REF> --policy-digest <SHA256> --manifest-digest <SHA256> --release-fingerprints-digest <SHA256> --checkpoints-digest <SHA256> [--now-epoch <SECS>] [--format json|text]` verifies a detached `decapod.admission-receipt-envelope.v1` against a pinned public trust root with zero network calls and zero repository writes.
+- **Fail-closed cryptographic binding:** Verifies SHA-256 public-key fingerprint continuity, active trust-root lifecycle state, key epoch currency, canonical lexicographically sorted payload digest, domain-separated signature (`ed25519`, `ecdsa_p256_sha256`, or hybrid PQ), non-empty canonical `sha256:` evidence digests, validity window, and byte-for-byte candidate/base/policy/manifest/release-fingerprint/checkpoint equality; exits `0` on valid admission and non-zero with a typed `ADMISSION_*` error code on any tamper or mismatch.
+
 ## `decapod data-gov`
 - **Intent:** Deterministic schema-evolution compatibility proofs and metadata-only PII/egress data governance (#2453)
 

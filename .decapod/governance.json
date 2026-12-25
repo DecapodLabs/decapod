@@ -1423,6 +1423,11 @@
       "id": "cp-24",
       "summary": "Bind canonical spec reviews to committed origin/master merge (024c69f84 / PR #2713)",
       "input_digest": "sha256:08e383394690634b981f6b4fd07d535fb7599bb91c91ae31c053678f7ebf3df6"
+    },
+    {
+      "id": "cp-25",
+      "summary": "Merge origin/master (83b7502e2 / PR #2721), preserving admission receipt verification alongside #2710 onboarding and zero docs-build drift",
+      "input_digest": "sha256:73ad1947054e8b65f46bc313b56e3aec70e7543d5059836c121292a7f7113308"
     }
   ],
   "intents": {
@@ -1514,7 +1519,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:73d33bbe13e9d33cbdc31ae4b4d8c3fd11ab68de7619f8bb51018bcd526b9080",
+      "artifact_hash": "sha256:af461053889b584049c840046ab342278f621a209fa10ab8edd3b0ae1b32a85b",
       "checks": [
         {
           "name": "cargo_fmt_check",
@@ -1549,7 +1554,15 @@
           "status": "passed"
         },
         {
+          "name": "contract_conformance",
+          "status": "passed"
+        },
+        {
           "name": "doc_alignment",
+          "status": "passed"
+        },
+        {
+          "name": "docs_build_zero_drift",
           "status": "passed"
         },
         {
@@ -1665,10 +1678,17 @@
             "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
             "kind": "trajectory_step_recorded",
             "sequence": 13
+          },
+          {
+            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
+            "event_id": "event:14",
+            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
+            "kind": "trajectory_step_recorded",
+            "sequence": 14
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 13,
+        "next_sequence": 14,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V": {
@@ -1896,6 +1916,22 @@
                   "root"
                 ],
                 "sequence": 13,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:14",
+                "observations": [],
+                "proof_refs": [
+                  "docs_build_zero_drift",
+                  "contract_conformance",
+                  "doc_alignment",
+                  "docs_manifest_parity"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 14,
                 "validation_findings": []
               }
             ]

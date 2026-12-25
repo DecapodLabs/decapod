@@ -4,6 +4,7 @@
 //! and shared primitives live here.
 
 pub mod action_admission;
+pub mod admission_receipt;
 pub mod agent_eval;
 pub mod agent_interop;
 pub mod analyze;
