@@ -1329,6 +1329,11 @@
       "id": "cp-merge-926327670",
       "summary": "Merge origin/master (926327670 / PR #2707), reconcile governance journal, preserve #2589/#2585 and #2707/#2710 specs, and refresh v0.203.0 projections",
       "input_digest": "sha256:7de00888d65145d19651a7aa5876bcb4f704ef95a22ba4c1a859e271fb996ed0"
+    },
+    {
+      "id": "cp-review-926327670",
+      "summary": "Bind canonical spec reviews for ARCHITECTURE, INTERFACES, OPERATIONS, and SECURITY atop committed origin/master merge (926327670)",
+      "input_digest": "sha256:7fb366d73e95f6a01974cfbf0ffcded39c6bf5dca5778e1bfcadf6c8479fa3bf"
     }
   ],
   "intents": {
@@ -1373,33 +1378,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound canonical ARCHITECTURE.md review after merging origin/master 2e11ec9f9 (v0.203.0) and refreshing v0.203.0 projections for #2589 and #2585.",
-          "reviewed_code_fingerprint": "bf57243a27313c09e7e7f64b194fece1f614debb9398e13ea27778d4a18c0bb4",
-          "reviewed_diff_fingerprint": "ce80261a2e3b30e97ab7e3bc08383a4b82534f73387dd5b17c121d9322ed98a3",
-          "spec_material_hash": "a5562b85f9d3f89f8667587f680677b90821203791fba735a6de2aa7f7f5eeb6"
+          "reason": "Bound #2589/#2585 bounded unattended execution, fleet status, and opt-in alternative/review architecture atop origin/master 926327670.",
+          "reviewed_code_fingerprint": "46b4b51cff6620af28036a1b8bc8b301387971b379512da04c6c03194093e023",
+          "reviewed_diff_fingerprint": "507bdacab7deb71069cc6a15ba16be6ddcedac3c40b061dac614c13356110e59",
+          "spec_material_hash": "3391f1c8d5264ed27ef21359c89b163084ef219048d1d00f8402c44e8b4523ee"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound canonical INTERFACES.md review after merging origin/master 2e11ec9f9 (v0.203.0) and refreshing v0.203.0 projections for #2589 and #2585.",
-          "reviewed_code_fingerprint": "bf57243a27313c09e7e7f64b194fece1f614debb9398e13ea27778d4a18c0bb4",
-          "reviewed_diff_fingerprint": "ce80261a2e3b30e97ab7e3bc08383a4b82534f73387dd5b17c121d9322ed98a3",
-          "spec_material_hash": "6ac35a8894974a954fc1f189a8bca0f2c96e30845dabbc1d9711c964a7596c7e"
+          "reason": "Bound #2589/#2585 governed_wait, runtime_budget, obligation_ledger, peer_collaboration, and supervisory projection contracts atop origin/master 926327670.",
+          "reviewed_code_fingerprint": "46b4b51cff6620af28036a1b8bc8b301387971b379512da04c6c03194093e023",
+          "reviewed_diff_fingerprint": "507bdacab7deb71069cc6a15ba16be6ddcedac3c40b061dac614c13356110e59",
+          "spec_material_hash": "dc8b63dbe70eced870607aea140817fd071b745dfb10aa9e70437caa85560a85"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebound canonical OPERATIONS.md review after merging origin/master 2e11ec9f9 (v0.203.0) and refreshing v0.203.0 projections for #2589 and #2585.",
-          "reviewed_code_fingerprint": "bf57243a27313c09e7e7f64b194fece1f614debb9398e13ea27778d4a18c0bb4",
-          "reviewed_diff_fingerprint": "ce80261a2e3b30e97ab7e3bc08383a4b82534f73387dd5b17c121d9322ed98a3",
-          "spec_material_hash": "63d8686950e70c7f05f4de18cb3e18dfc0342d7eeb1cb94fb18b34a4cad33b1a"
+          "reason": "Bound #2589/#2585 unattended fleet stop/reclaim/continuation and bounded-window operations atop origin/master 926327670.",
+          "reviewed_code_fingerprint": "46b4b51cff6620af28036a1b8bc8b301387971b379512da04c6c03194093e023",
+          "reviewed_diff_fingerprint": "507bdacab7deb71069cc6a15ba16be6ddcedac3c40b061dac614c13356110e59",
+          "spec_material_hash": "ddb8900ad1af05392cb1b83ae36c228478c103284495fc28f82cd909cbaf698e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound canonical SECURITY.md review after merging origin/master 2e11ec9f9 (v0.203.0) and refreshing v0.203.0 projections for #2589 and #2585.",
-          "reviewed_code_fingerprint": "bf57243a27313c09e7e7f64b194fece1f614debb9398e13ea27778d4a18c0bb4",
-          "reviewed_diff_fingerprint": "ce80261a2e3b30e97ab7e3bc08383a4b82534f73387dd5b17c121d9322ed98a3",
+          "reason": "Bound #2589/#2585 fail-closed stop-vs-completion, custody isolation, and narrative-free non-authorizing review boundaries atop origin/master 926327670.",
+          "reviewed_code_fingerprint": "46b4b51cff6620af28036a1b8bc8b301387971b379512da04c6c03194093e023",
+          "reviewed_diff_fingerprint": "507bdacab7deb71069cc6a15ba16be6ddcedac3c40b061dac614c13356110e59",
           "spec_material_hash": "43c97bca74808f323d3d01a6f50a97d85f3c42dfdd3002cff1a2ccafe4eb8641"
         }
       ],
@@ -1413,7 +1418,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798180193Z"
+      "updated_at": "1798189135Z"
     },
     "trajectory": {
       "active_boundaries": [
