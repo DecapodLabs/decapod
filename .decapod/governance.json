@@ -1351,6 +1351,17 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "cp-reviews-c1f8537ae",
+      "summary": "Bind all 4 canonical publication spec reviews to committed origin/master c1f8537ae merge.",
+      "input_digest": "sha256:b7410fcf172bfc21e88f3bfa1e6249660f1434e9e2027e59821aef888e30131a",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     }
   ],
   "intents": {
@@ -1412,7 +1423,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bound OPERATIONS.md to committed origin/master merge c1f8537ae (PR #2726) with memoria-core = \"=0.3.0\" registry-pinned Cargo/Bazel lockfiles.",
+          "reason": "Re-bound OPERATIONS.md to committed origin/master c1f8537ae merge with memoria-core = \"=0.3.0\" registry-pinned Cargo/Bazel lockfiles.",
           "reviewed_code_fingerprint": "041aecfb00c44087ca3f065850634d81e7773d94b651c551b76c71c748dc1747",
           "reviewed_diff_fingerprint": "aa39be1a5aea01b4ce2f335133c8eed7a0485de3821cf8cc23c76378e7047054",
           "spec_material_hash": "face7678e8ea8302f3a22daebf3a3c1cdce0ff3ec6357e4fc49e3c9cb89a6f96"
@@ -1420,7 +1431,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md after committed origin/master merge c1f8537ae (PR #2726); security boundaries remain intact.",
+          "reason": "Reviewed SECURITY.md after incorporating origin/master c1f8537ae (PR #2726); security boundaries for embedded memoria-core 0.3.0 and checkout-isolated decapod memoria exec remain intact.",
           "reviewed_code_fingerprint": "041aecfb00c44087ca3f065850634d81e7773d94b651c551b76c71c748dc1747",
           "reviewed_diff_fingerprint": "aa39be1a5aea01b4ce2f335133c8eed7a0485de3821cf8cc23c76378e7047054",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
@@ -1434,7 +1445,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798200890Z"
+      "updated_at": "1798200902Z"
     },
     "trajectory": {
       "active_boundaries": [
