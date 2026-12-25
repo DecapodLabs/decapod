@@ -164,6 +164,8 @@ fn setup_workspace() -> (TempDir, PathBuf) {
         &[
             "init",
             "--force",
+            "--backend",
+            "local",
             "--product-summary",
             "Project Ledger coordinates local tasks, project context, and reviewable evidence.",
         ],

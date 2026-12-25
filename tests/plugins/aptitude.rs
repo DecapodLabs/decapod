@@ -361,7 +361,7 @@ fn test_cli_has_no_skill_subcommand() {
 
     let decapod_init = Command::new(resolve_decapod_bin())
         .current_dir(dir)
-        .args(["init", "--force"])
+        .args(["init", "--force", "--backend", "local"])
         .output()
         .expect("decapod init");
     assert!(

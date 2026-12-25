@@ -41,7 +41,7 @@ decapod onboarding [--dir <path>] [--format text|json]
 
 ### `init` (alias: `i`)
 Bootstrap or manage the Decapod lifecycle.
-- `--backend local|cloud`: Select the logical backend: `local` (**Decapod Local**, default, free and offline) or `cloud` (**Darkmatter**, account required). Cloud starts or resumes
+- `--backend state|darkmatter|local`: Select the logical backend: `state` (**Decapod State**, default for new free installs, offline Git-native `<repo>.decapod` sidecar with zero `decapod.db`, alias `sidecar`), `darkmatter` (**Darkmatter Pro**, account required, legacy alias `cloud`), or `local` (**Decapod Local**, legacy SQLite opt-in). Darkmatter starts or resumes
   managed sign-in through Dactyl and reports pending/account-action/denied
   outcomes as non-success. Setup readiness requires current server authorization.
 - `--restart-cloud-signin`: Explicitly start a new flow after an interrupted
@@ -100,7 +100,7 @@ Bounded A2A Agent Card, fail-closed handoff validator, and opt-in authenticated 
 
 ### `cloud`
 Optional **Darkmatter** credential and project operations. These commands do
-not enable cloud storage or change the **Decapod Local** (`local`) SQLite default.
+not enable cloud storage or change the free offline default (`state` for new installs, or existing `local` configs).
 
 - `cloud login`: the agent starts or resumes the repository's saved sign-in
   flow and checks current repository access.

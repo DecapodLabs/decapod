@@ -23,9 +23,9 @@ Decapod addresses that durability gap by storing governance state directly along
 
 Decapod separates local repository execution from optional hosted team sharing:
 
-- **Decapod Local (`[repo] backend = "local"`, default):** Free, unlimited, offline, and account-independent. Works for individual engineers and concurrent single-machine multi-agent work using local SQLite (`.decapod/data/decapod.db`) and Git-tracked `.decapod/` files with zero network calls and zero account requirement.
-- **Decapod State Sidecar (`[repo] backend = "state"`):** Optional Git-native sibling `<repo>.decapod` operational state and knowledge backend powered by `memoria-core` plus host-local `witnesses.db`, also requiring no hosted account.
-- **Darkmatter Pro (`[repo] backend = "darkmatter"`):** Optional repository-authorized shared Decapod state for teams whose engineers and coding agents work across separate machines and need the same durable tasks, decisions, project knowledge, current proof state, and unfinished obligations. Contributors keep their preferred coding agent (Codex, Claude Code, Cursor, Antigravity, or any CLI/MCP-capable host).
+- **Decapod State (`[repo] backend = "state"`, default for new free installations):** Free, unlimited, offline, and account-independent. Works for individual engineers and concurrent single-machine multi-agent work using a Git-native sibling `<repo>.decapod` operational state and knowledge repository powered by `memoria-core` plus host-local `witnesses.db` with zero `.decapod/data/decapod.db` files, zero network calls, and zero account requirement.
+- **Darkmatter Pro (`[repo] backend = "darkmatter"`, Pro hosted default):** Optional repository-authorized shared Decapod state for teams whose engineers and coding agents work across separate machines and need the same durable tasks, decisions, project knowledge, current proof state, and unfinished obligations. Contributors keep their preferred coding agent (Codex, Claude Code, Cursor, Antigravity, or any CLI/MCP-capable host).
+- **Decapod Local (`[repo] backend = "local"`, legacy SQLite opt-in):** Free, unlimited, offline, and account-independent legacy local SQLite (`.decapod/data/decapod.db`) and Git governance runtime (`decapod init --backend local`). Existing repositories initialized with `local` (or legacy configs omitting `[repo].backend`) remain on `local` across refreshes without silent cutover.
 
 **Truthful product boundaries:**
 
@@ -40,7 +40,7 @@ When a human installs Decapod (`brew install DecapodLabs/tap/decapod`) and asks 
 1. Run `decapod onboarding --format json` first. This command is strictly read-only, makes zero network calls, and mutates zero files.
 2. Check the reported `state`:
    - **`initialized_resume`:** The repository already has `.decapod/`. Resume existing governance state (`decapod docs ingest`, `decapod session acquire`, `decapod rpc --op agent.init`, `decapod workspace status`). **Never reinitialize or overwrite an existing governed clone.**
-   - **`uninitialized_bootstrap`:** The repository is not yet initialized. Inspect any reported `existing_instruction_files` (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `.cursorrules`, `.github/copilot-instructions.md`) and preserve existing project instructions and authority before running the exact non-interactive `decapod init with --backend local` steps emitted by `decapod onboarding`.
+   - **`uninitialized_bootstrap`:** The repository is not yet initialized. Inspect any reported `existing_instruction_files` (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `.cursorrules`, `.github/copilot-instructions.md`) and preserve existing project instructions and authority before running the exact non-interactive `decapod init with --backend state` steps emitted by `decapod onboarding` (or `--backend local` only when legacy SQLite is explicitly requested).
 3. When `decapod init` backs up an existing non-Decapod instruction file to `*.bak`, blend its project-specific rules into `.decapod/OVERRIDE.md` (or preserved user-authored sections) and remove the temporary `.bak` file once preserved.
 
 ## 4. Verifiable Public Evidence and Enforcement Boundaries

@@ -80,7 +80,7 @@ It establishes that required checks ran against identified repository state, pro
 
 ## How do Decapod Local and Darkmatter differ?
 
-**Decapod Local** (`repo.backend = "local"`, default) is free, offline, and local-first, with no account required. **Darkmatter** (`repo.backend = "darkmatter"`) provides hosted repository-bound task custody and team coordination for organizations and repositories enrolled and managed through [Darkmatter](https://decapodlabs.ai/darkmatter/). See [Cloud project routing](../reference/cloud-projects.md) and [Darkmatter sign-in and task access](../reference/propodus.md) for the exact runtime boundary.
+**Decapod State** (`repo.backend = "state"`, default for new free installations) is free, offline, and Git-native (`<repo>.decapod` sidecar with zero local `decapod.db`), requiring no account; legacy SQLite (`repo.backend = "local"`) remains available for existing repos and explicit opt-in. **Darkmatter** (`repo.backend = "darkmatter"`) provides Pro hosted repository-bound task custody and team coordination for organizations and repositories enrolled and managed through [Darkmatter](https://decapodlabs.ai/darkmatter/). See [Cloud project routing](../reference/cloud-projects.md) and [Darkmatter sign-in and task access](../reference/propodus.md) for the exact runtime boundary.
 
 ## How do teams manage Darkmatter subscriptions and repository access?
 

@@ -225,7 +225,7 @@ fn init_isolated_git_repo() -> (TempDir, PathBuf, PathBuf) {
         &home,
         "provider-free-init",
         None,
-        &["init", "--force"],
+        &["init", "--force", "--backend", "local"],
     );
     assert!(
         init.status.success(),

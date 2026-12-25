@@ -116,7 +116,7 @@ fn setup_cli_workspace(root_dir: &std::path::Path) -> (std::path::PathBuf, Strin
         .env("XDG_CONFIG_HOME", root_dir.join("config"))
         .env("DECAPOD_AGENT_ID", "operator")
         .env("DECAPOD_CLAIM_AUTORUN", "0")
-        .args(["init"])
+        .args(["init", "--backend", "local"])
         .output()
         .unwrap();
     assert!(

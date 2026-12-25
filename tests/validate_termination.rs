@@ -108,6 +108,8 @@ fn setup_repo() -> (TempDir, PathBuf, String) {
         &[
             "init",
             "--force",
+            "--backend",
+            "local",
             "--product-summary",
             "Local Records stores and retrieves structured records through bounded commands.",
         ],
@@ -1340,6 +1342,8 @@ fn stale_accepted_base_reconciliation_cli_roundtrip() {
         &[
             "init",
             "--force",
+            "--backend",
+            "local",
             "--product-summary",
             "Stale base reconciliation CLI regression fixture.",
         ],

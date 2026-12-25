@@ -53,7 +53,7 @@ Under the hood, Decapod is a daemonless, local-first **metacognitive governance 
 
 Your coding agent handles repository setup and ordinary Decapod operations: it inspects the repository read-only (`decapod onboarding --format json`), preserves existing project instructions and authority (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, and local rules), initializes `.decapod/` when needed without reinitializing existing governed clones, and operates Decapod at decision, workspace, and validation boundaries.
 
-Homebrew installs prebuilt native binaries for Apple Silicon and Intel macOS as well as ARM64 and x86-64 Linux via [`DecapodLabs/homebrew-tap`](https://github.com/DecapodLabs/homebrew-tap) with no Rust toolchain required. Local mode (`backend = "local"`) is free, unlimited, offline, and requires no account.
+Homebrew installs prebuilt native binaries for Apple Silicon and Intel macOS as well as ARM64 and x86-64 Linux via [`DecapodLabs/homebrew-tap`](https://github.com/DecapodLabs/homebrew-tap) with no Rust toolchain required. Default free mode (`backend = "state"`, Git-native `<repo>.decapod` sidecar with zero local `decapod.db`) is unlimited, offline, and requires no account.
 
 Alternative package managers:
 
@@ -120,7 +120,7 @@ Validation runs locally by default, with optional remote Buildkite preflight. Th
 
 [Governed execution architecture](docs/architecture/governed-execution.md) · [BYOA & interoperability](docs/book/src/concepts/interoperability.md) · [Multi-agent concurrency](docs/book/src/workflows/multi-agent.md) · [Configuration reference](docs/book/src/reference/config-toml.md)
 
-Both `backend = "local"` (`.decapod/data/decapod.db`) and `backend = "darkmatter"` (shared live task custody through Dactyl, subject to verified repository access) remain repo-native: specs, plans, claims, worktrees, and Git proof live with the repository.
+`backend = "state"` (default free Git-native `<repo>.decapod` sidecar, zero local SQLite `decapod.db`), `backend = "darkmatter"` (Pro hosted shared task custody through Dactyl, subject to verified repository access), and legacy opt-in `backend = "local"` (`.decapod/data/decapod.db`) remain repo-native: specs, plans, claims, worktrees, and Git proof live with the repository.
 
 ## The Constitution (Reference Layer)
 

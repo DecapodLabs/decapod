@@ -2335,7 +2335,9 @@ fn apply_repo_context_env_overrides(ctx: &mut RepoContext) {
         ctx.detected_surfaces = read_seed_list_env("DECAPOD_INIT_SURFACES");
     }
     if let Ok(v) = std::env::var("DECAPOD_INIT_BACKEND") {
-        ctx.set_backend(<BackendType as clap::ValueEnum>::from_str(&v, true).unwrap_or_default());
+        ctx.set_backend(
+            <BackendType as clap::ValueEnum>::from_str(&v, true).unwrap_or(BackendType::State),
+        );
     }
     dedupe_sorted(&mut ctx.primary_languages);
     dedupe_sorted(&mut ctx.detected_surfaces);
@@ -3286,8 +3288,8 @@ fn init_with_from_config(
 }
 
 /// Both init surfaces share the same authored defaults. Clap value provenance
-/// distinguishes an omitted default (for example, local/ascii) from an explicit
-/// request to change an existing cloud/mermaid configuration back to it.
+/// distinguishes an omitted default (for example, state/ascii) from an explicit
+/// request to change an existing local/darkmatter/mermaid configuration back to it.
 fn preserve_unspecified_init_options(
     init: &mut InitWithCli,
     config: &DecapodProjectConfig,
@@ -3407,8 +3409,8 @@ fn config_from_init_with(init: &InitWithCli, repo: RepoContext) -> DecapodProjec
         .as_deref()
         .map_or(external_tracker, |provider| provider != "decapod");
     repo.external_tracker = tracker_is_external;
-    // Explicit cloud backend selection is active. Local remains the
-    // default when the caller does not opt in.
+    // Persist the resolved repository backend (state default for new free
+    // installs, darkmatter for Pro, or explicit/preserved local).
     repo.set_backend(init.backend);
 
     let mut entrypoints = Vec::new();
@@ -3678,10 +3680,14 @@ fn setup_review_rows(repo: &RepoContext, init: &InitWithCli) -> Vec<(&'static st
         ),
         (
             "Storage",
-            if init.backend.is_cloud() {
-                "Darkmatter · account required".into()
-            } else {
-                "Decapod Local (local) · free · no account needed".into()
+            match init.backend {
+                BackendType::Cloud => "Darkmatter (Pro) · account required".into(),
+                BackendType::State => {
+                    "Decapod State (state) · Git-native sidecar · free · no account needed".into()
+                }
+                BackendType::Local => {
+                    "Decapod Local (local) · legacy SQLite · free · no account needed".into()
+                }
             },
         ),
     ];
@@ -3806,24 +3812,27 @@ fn customize_setup(
             "Connections" => {
                 let storage = prompt_setup_choice(
                     "Where should work state live?",
-                    &["Decapod Local", "Darkmatter"],
+                    &["Decapod State", "Darkmatter", "Decapod Local"],
                     &[
-                        "On this machine. Free, offline, no account needed.",
-                        "Repository tasks in the cloud. Account and authorized access required.",
+                        "Git-native <repo>.decapod sidecar on this machine. Free, offline, no account needed (default).",
+                        "Repository tasks in Darkmatter (Pro). Account and authorized access required.",
+                        "Legacy local SQLite (.decapod/data/decapod.db) on this machine. Free, offline, opt-in.",
                     ],
-                    if init.backend.is_cloud() {
-                        "Darkmatter"
-                    } else {
-                        "Decapod Local"
+                    match init.backend {
+                        BackendType::Cloud => "Darkmatter",
+                        BackendType::Local => "Decapod Local",
+                        BackendType::State => "Decapod State",
                     },
                 )?;
-                init.backend = if storage == "Darkmatter" {
-                    onboarding::note(
-                        "After you apply, sign in and enroll in Darkmatter at decapodlabs.ai/darkmatter/ if prompted; once authorized, governed work resumes automatically with no Admin setup wizard.",
-                    );
-                    BackendType::Cloud
-                } else {
-                    BackendType::Local
+                init.backend = match storage.as_str() {
+                    "Darkmatter" => {
+                        onboarding::note(
+                            "After you apply, sign in and enroll in Darkmatter at decapodlabs.ai/darkmatter/ if prompted; once authorized, governed work resumes automatically with no Admin setup wizard.",
+                        );
+                        BackendType::Cloud
+                    }
+                    "Decapod Local" => BackendType::Local,
+                    _ => BackendType::State,
                 };
                 repo.set_backend(init.backend);
                 repo.external_tracker =
@@ -3937,8 +3946,8 @@ fn enrich_repo_context_interactive(
         "How would you like to set up?",
         &["Recommended", "Darkmatter", "Customize"],
         &[
-            "Keep the settings shown in your review. Local by default, no account needed.",
-            "Keep detected project settings and store governed task state in Darkmatter.",
+            "Keep the settings shown in your review. Git-native Decapod State by default, free and no account needed.",
+            "Keep detected project settings and store governed task state in Darkmatter (Pro).",
             "Adjust project details, workspace isolation, connections, or advanced settings.",
         ],
         if init.backend.is_cloud() {
@@ -5043,11 +5052,13 @@ pub fn run() -> Result<(), error::DecapodError> {
             let mut init_with = init_with;
             init_with.dir = Some(init_target.clone());
             init_with.project_dir = None;
+            let matches = command_line
+                .subcommand_matches("init")
+                .expect("init arguments");
+            let matches = matches.subcommand_matches("with").unwrap_or(matches);
+            let backend_explicit =
+                matches.value_source("backend") == Some(clap::parser::ValueSource::CommandLine);
             if let Some(config) = existing_config.as_ref() {
-                let matches = command_line
-                    .subcommand_matches("init")
-                    .expect("init arguments");
-                let matches = matches.subcommand_matches("with").unwrap_or(matches);
                 preserve_unspecified_init_options(&mut init_with, config, matches);
             }
             // A refresh starts from the entire authored repo context, including
@@ -5058,14 +5069,10 @@ pub fn run() -> Result<(), error::DecapodError> {
                 None => infer_repo_context(&init_target)?,
             };
             apply_repo_context_env_overrides(&mut repo_ctx);
-            apply_repo_context_cli_overrides(&mut repo_ctx, &init_with);
-            if repo_ctx.effective_backend().is_cloud() && !init_with.backend.is_cloud() {
-                init_with.backend = crate::cli::BackendType::Cloud;
-            } else if repo_ctx.effective_backend().is_state()
-                && init_with.backend == crate::cli::BackendType::Local
-            {
-                init_with.backend = crate::cli::BackendType::State;
+            if !backend_explicit && std::env::var("DECAPOD_INIT_BACKEND").is_ok() {
+                init_with.backend = repo_ctx.effective_backend();
             }
+            apply_repo_context_cli_overrides(&mut repo_ctx, &init_with);
             if existing_config.is_none() {
                 apply_substrate_adoption(&mut repo_ctx, &init_target);
                 apply_architecture_language_recommendation(&mut repo_ctx);

@@ -24,7 +24,13 @@ fn initialize() -> TempDir {
     let temp = TempDir::new().expect("tempdir");
     let init = run_decapod(
         temp.path(),
-        &["init", "--proof", "--no-container-workspaces"],
+        &[
+            "init",
+            "--backend",
+            "local",
+            "--proof",
+            "--no-container-workspaces",
+        ],
     );
     assert!(
         init.status.success(),

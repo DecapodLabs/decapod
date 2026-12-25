@@ -981,6 +981,18 @@ pub(super) fn archive_task_state(
     } else {
         actor
     };
+    crate::plugins::policy::enforce_broker_mutation_policy_for_target(
+        root,
+        effective_actor,
+        "task.archive",
+        Some(task_id),
+    )
+    .map_err(|error| match error {
+        error::DecapodError::PolicyDenied(reason) => {
+            error::DecapodError::MutationRejectedBeforeWrite(reason)
+        }
+        other => other,
+    })?;
     let receipt = sidecar.archive_task(
         task_id,
         effective_actor,
