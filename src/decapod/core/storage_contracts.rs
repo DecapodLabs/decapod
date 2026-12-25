@@ -497,6 +497,12 @@ pub fn validate_knowledge_promotion(
     }
     validate_utf8_field("approved_by", approved_by, MAX_PRINCIPAL_BYTES, true)?;
     validate_utf8_field("actor", actor, MAX_PRINCIPAL_BYTES, true)?;
+    if approved_by.trim().eq_ignore_ascii_case(actor.trim()) {
+        return Err(DecapodError::ValidationError(
+            "PROMOTION_SEPARATE_AUTHORIZATION_REQUIRED: approved_by must differ from actor"
+                .to_string(),
+        ));
+    }
     validate_utf8_field("reason", reason, MAX_DESCRIPTION_BYTES, true)?;
     Ok(())
 }

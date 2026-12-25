@@ -1452,9 +1452,14 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
             overlay_package_json_scripts,
         } = transition_mode
         {
+            let intact_cmds = super::repository_profile::intact_accepted_commands(
+                &options.root,
+                &base,
+                &accepted.commands,
+            );
             dual_root_verification = Some(DualRootBaseVerification {
                 accepted_base_sha: base.clone(),
-                accepted_commands: accepted.commands.clone(),
+                accepted_commands: intact_cmds,
                 accepted_contract: accepted.repository_contract.clone(),
                 base_verifier_paths,
                 overlay_package_json_scripts,

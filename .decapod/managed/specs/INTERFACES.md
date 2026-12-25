@@ -3874,7 +3874,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `51d94a523fdaf56dcb36c66e09cce30494cbb8a3966a33621795ed813fc4d3b9`
+- Repository signal fingerprint: `29582869cc7fc23b2a2df8c4b8fa5c3aff79b3314cf821e0b2162501090f5391`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -4356,3 +4356,8 @@ All four Wave 6 CLI and RPC entrypoints dispatch through read-only zero-write pa
 ## External Meta-Harness Qualification (`#2693`, `#2694`, `v0.199.0` / `v0.200.0`)
 
 - **Sanitized conformance receipt:** `docs/conformance/observed-omnigent-host-qualification-v0.199.md` records empirical, zero-integration-code qualification of `omnigent 0.27.0` as an independent execution host over `decapod 0.199.0`/`0.200.0` across two heterogeneous native Omnigent harnesses (`codex-native-ui` and `opencode-native-ui` `v2.0.32`), external cold handoff (`native agy 1.6.3`), rootless Podman `oci_confined` isolation (`observed_oci_isolation`), local server-side `pre-receive` protected-branch enforcement, a 4-class qualification matrix, and governance recovery friction reconciliation (`#2574`, `#2686`, `#2390`, `#2682`, `#2675`, `#2676`), while preserving upstream Omnigent incompatibilities and the `blocked` hosted-GitHub `#2694` verdict honestly.
+
+## Reflexive Verifier Integrity & Knowledge Promotion Contracts (`#2587`)
+- **Repository transition & dual-root verifier contract (`src/decapod/core/repository_profile.rs`, `src/decapod/core/validation_runtime.rs`):** `verify_accepted_transition_mode` preserves Layer B `DualRootRequired` for all `intact_accepted_commands` (never globally disabled by an unrelated command's missing legacy path or glob/directory arguments), includes modified accepted base test-suite files under generic test runners in `base_verifier_paths`, and requires independent transition authorization (`POLICY_TRANSITION_DECISION_REQUIRED`) with explicit `ACCEPTED_VERIFIER_ROLLBACK` / `ACCEPTED_VERIFIER_DELETED` diagnostics when a candidate reverts an accepted verifier to a previously superseded revision or deletes it.
+- **Forward rollback epoch & recursive pass validation (`src/decapod/core/reflexive_assurance.rs`, `src/decapod/core/validate.rs`):** `AtomicPromotionState` exposes `record_forward_rollback_epoch`, `revoked_epochs()`, and `is_epoch_revoked(u64)`. `validate_recursive_improvement_passes_if_present` enforces `REFLEXIVE_FORBIDDEN_PATH_MODIFIED`, `REFLEXIVE_UNDECLARED_SURFACE_TOUCHED`, and `REFLEXIVE_SURFACE_REQUIRES_APPROVAL` against live `git diff` + `classify_reflexive_surfaces`.
+- **Uniform knowledge promotion separation (`src/decapod/core/storage_contracts.rs`, `src/decapod/core/validate.rs`):** `validate_knowledge_promotion` and `validate_knowledge_promotions_if_present` enforce `PROMOTION_SEPARATE_AUTHORIZATION_REQUIRED` (`approved_by != actor`, case-insensitive) uniformly across default SQLite, Memoria-backed, and `backend = "state"` sidecar promotion records.
