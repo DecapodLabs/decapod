@@ -1329,6 +1329,11 @@
       "id": "cp-2720-post-v02020-reviews",
       "summary": "Bind canonical spec reviews to committed ebaa5ddbf merge",
       "input_digest": "sha256:7471ce140622b43ba386c589b0287ec040768b76af2de6aaa4e2591edc13c494"
+    },
+    {
+      "id": "cp-2720-v02020-projections",
+      "summary": "Refresh managed manifest and Dockerfile projections for Decapod v0.202.0",
+      "input_digest": "sha256:2888d84dbf94f75b284370e27b308812fd726ff504cab0678a79599335e2dd91"
     }
   ],
   "intents": {
@@ -1370,33 +1375,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified ARCHITECTURE.md post-merge with origin/master (ebaa5ddbf / v0.202.0).",
+          "reason": "Re-verified ARCHITECTURE.md for v0.202.0 projection alignment.",
           "reviewed_code_fingerprint": "1ea9fcb8707a1d726026c935bf41bd0cfe9393d222a724c3e4af5f469b766f69",
-          "reviewed_diff_fingerprint": "48a4c14de5fb0d51d036c291ac819a2475b6b720d10cd90edbff0966ae6778a0",
+          "reviewed_diff_fingerprint": "04ba2c51a0cab2a045f7222943669bd1b506e078272d5eda8bdaaa9374b58a7c",
           "spec_material_hash": "e2c472298040644c131c9d4849e3d98bf97a3415a14c404b88817026b12822ef"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified INTERFACES.md post-merge with origin/master (ebaa5ddbf / v0.202.0).",
+          "reason": "Re-verified INTERFACES.md for v0.202.0 projection alignment.",
           "reviewed_code_fingerprint": "1ea9fcb8707a1d726026c935bf41bd0cfe9393d222a724c3e4af5f469b766f69",
-          "reviewed_diff_fingerprint": "48a4c14de5fb0d51d036c291ac819a2475b6b720d10cd90edbff0966ae6778a0",
+          "reviewed_diff_fingerprint": "04ba2c51a0cab2a045f7222943669bd1b506e078272d5eda8bdaaa9374b58a7c",
           "spec_material_hash": "9f7654cafbd2e2f29dda60cbdb3fc15cd61f11438b8c3d34f4abc5afb5411287"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-verified OPERATIONS.md post-merge with origin/master (ebaa5ddbf / v0.202.0).",
+          "reason": "Re-verified OPERATIONS.md for v0.202.0 projection alignment.",
           "reviewed_code_fingerprint": "1ea9fcb8707a1d726026c935bf41bd0cfe9393d222a724c3e4af5f469b766f69",
-          "reviewed_diff_fingerprint": "48a4c14de5fb0d51d036c291ac819a2475b6b720d10cd90edbff0966ae6778a0",
+          "reviewed_diff_fingerprint": "04ba2c51a0cab2a045f7222943669bd1b506e078272d5eda8bdaaa9374b58a7c",
           "spec_material_hash": "e310194c706531d18299ff8dc09f43552d1d9bf2fd5e535ac6eb2de03e57f1e7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified SECURITY.md post-merge with origin/master (ebaa5ddbf / v0.202.0); #1590/#1776 invariants intact.",
+          "reason": "Re-verified SECURITY.md for v0.202.0 projection alignment; #1590/#1776 invariants intact.",
           "reviewed_code_fingerprint": "1ea9fcb8707a1d726026c935bf41bd0cfe9393d222a724c3e4af5f469b766f69",
-          "reviewed_diff_fingerprint": "48a4c14de5fb0d51d036c291ac819a2475b6b720d10cd90edbff0966ae6778a0",
+          "reviewed_diff_fingerprint": "04ba2c51a0cab2a045f7222943669bd1b506e078272d5eda8bdaaa9374b58a7c",
           "spec_material_hash": "8b4772721ce79edabc241d859ff3c969dbac5340d0e678bf7f7a8926ca7097c2"
         }
       ],
@@ -1408,7 +1413,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798162351Z"
+      "updated_at": "1798165404Z"
     },
     "trajectory": {
       "active_boundaries": [
