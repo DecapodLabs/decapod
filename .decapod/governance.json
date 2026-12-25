@@ -1342,6 +1342,11 @@
       "id": "cp-bind-spec-reviews-1283cb4ba-v0-203-1",
       "summary": "Bind canonical spec reviews for ARCHITECTURE, INTERFACES, OPERATIONS, and SECURITY to committed v0.203.1 projections (1283cb4ba)",
       "input_digest": "sha256:a58238be8a06a711ef56af4b944c1e52ad8996600dafc13d05f9253b0b351ad4"
+    },
+    {
+      "id": "cp-merge-origin-master-c1f8537ae-task-bind",
+      "summary": "Incorporate origin/master (c1f8537ae / PR #2726), reconcile governance journal, bind full-scope task docs_01maphp2t9p4j8c8, preserve authored specs, and refresh v0.203.1 projections",
+      "input_digest": "sha256:d016de734b1b531c1ed6b1c535bfb4bba52e63ac1384c72090b65e5d467b1dda"
     }
   ],
   "intents": {
@@ -1423,17 +1428,17 @@
       "stop_conditions": [],
       "title": "Align Darkmatter Pro CLI enrollment URLs and scrub dead routes and stale docs",
       "todo_ids": [
-        "docs_01man5wxeqdd2rcw"
+        "docs_01maphp2t9p4j8c8"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798194303Z"
+      "updated_at": "1798201272Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4e3634886e974fe994748dfc99c748fd68be0ab55aab2f56ce1657c5b23496b7",
+      "artifact_hash": "sha256:0ce69b34f6b0b8b5793d2372daf3555e34983e9613b29471e714bb2acec439eb",
       "checks": [
         {
           "name": "rustfmt_check",
@@ -1468,10 +1473,17 @@
             "intent_id": "intent:change_01MAN632XCTPHZJY6DYBW40ZRY",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MAN6332D72H51RA3YWXS1ZM8",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MAN632XCTPHZJY6DYBW40ZRY",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAN6332D72H51RA3YWXS1ZM8": {
@@ -1547,6 +1559,27 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "Merged origin/master c1f8537ae (PR #2726) and bound plan/trajectory to full-scope task docs_01maphp2t9p4j8c8"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/managed/specs/",
+                  "README.md",
+                  "docs/cloud-repository-billing.md",
+                  "src/decapod/core/cloud_admin.rs",
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/core/cloud_project.rs",
+                  "src/decapod/core/cloud_zero_setup_onboarding.rs",
+                  "src/decapod/lib.rs",
+                  "tests/"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1555,6 +1588,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Merged origin/master c1f8537ae (PR #2726) and bound plan/trajectory to full-scope task docs_01maphp2t9p4j8c8",
         "rustfmt --edition 2024 --check passed across all 9 modified Rust files"
       ],
       "inspected_files": [
@@ -1606,7 +1640,7 @@
       "run_id": "branch_01MAN6332D72H51RA3YWXS1ZM8",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01man5wxeqdd2rcw",
+      "task_id": "docs_01maphp2t9p4j8c8",
       "tool_calls": [],
       "unresolved_assumptions": [
         "README.md:31 on origin/master (024c69f84) already points to https://decapodlabs.ai/; no legacy decapodlabs.github.io link remains on line 31.",

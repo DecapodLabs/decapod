@@ -809,7 +809,14 @@ fn unaccepted_root_rbac_proposal_cannot_authorize_its_own_bypass() {
 
 impl GovernedRepoFixture {
     fn new() -> Self {
-        let temp = tempdir().expect("governed repo fixture");
+        Self::new_with_temp(tempdir().expect("governed repo fixture"))
+    }
+
+    fn new_in_recovery_dir() -> Self {
+        Self::new_with_temp(private_recovery_directory())
+    }
+
+    fn new_with_temp(temp: TempDir) -> Self {
         let repo_root = temp.path().join("repo");
         let xdg_config = temp.path().join("xdg");
         let home_dir = temp.path().join("home");
@@ -2410,4 +2417,395 @@ fn legacy_todo_nonempty_export_quarantine_and_opt_in_import_without_silent_overw
     );
     assert!(repeat.status.success());
     assert_eq!(legacy_recovery_report(&repeat)["already_committed"], true);
+}
+
+#[test]
+fn local_operator_database_cli_recovers_corrupt_git_repo_and_keeps_agent_worktree_cloud_fail_closed()
+ {
+    let fixture = GovernedRepoFixture::new_in_recovery_dir();
+    let alpha = fixture.spawn_claimed_agent("agent-2720", "op-recover");
+
+    let operator_cmd = |cwd: &Path| {
+        let mut cmd = GovernedRepoFixture::isolated_command();
+        cmd.current_dir(cwd)
+            .env("XDG_CONFIG_HOME", &fixture.xdg_config)
+            .env("HOME", &fixture.home_dir)
+            .env_remove("DECAPOD_AGENT_ID")
+            .env_remove("DECAPOD_SESSION_PASSWORD")
+            .env_remove("DECAPOD_VALIDATE_SKIP_GIT_GATES");
+        cmd
+    };
+
+    // 1. Healthy Git-backed local repo on protected master without DECAPOD_VALIDATE_SKIP_GIT_GATES:
+    //    direct local operator verify & backup succeed even when `[governance.db_maintenance]` is default-deny.
+    let healthy_verify = operator_cmd(&fixture.repo_root)
+        .args(["data", "db", "verify"])
+        .output()
+        .expect("operator verify");
+    assert!(
+        healthy_verify.status.success(),
+        "local operator verify failed: {}",
+        String::from_utf8_lossy(&healthy_verify.stderr)
+    );
+    let healthy_json: serde_json::Value =
+        serde_json::from_slice(&healthy_verify.stdout).expect("healthy verify json");
+    assert_eq!(healthy_json["status"], "ok");
+    assert_eq!(healthy_json["diagnostic_status"], "healthy");
+
+    let op_backup_out = operator_cmd(&fixture.repo_root)
+        .args([
+            "data",
+            "db",
+            "backup",
+            "--destination",
+            ".decapod/data/op-backup-2720.db",
+        ])
+        .output()
+        .expect("operator backup");
+    assert!(
+        op_backup_out.status.success(),
+        "local operator backup failed: {}",
+        String::from_utf8_lossy(&op_backup_out.stderr)
+    );
+    assert!(
+        fixture
+            .repo_root
+            .join(".decapod/data/op-backup-2720.db")
+            .is_file()
+    );
+
+    // 2. Introduce secondary-index B-tree corruption in canonical decapod.db (same failure class
+    //    that deadlocks `todo add` / `workspace ensure`).
+    let source_path = fixture.repo_root.join(".decapod/data/decapod.db");
+    let (page_size, root_page) = {
+        let db = open_local(&source_path, AccessMode::ReadWrite);
+        db.write(
+            "create table recovery_probe_2720 (id integer primary key, code text not null)",
+            &[],
+        )
+        .expect("probe table");
+        db.write(
+            "create unique index idx_recovery_probe_2720_code on recovery_probe_2720(code)",
+            &[],
+        )
+        .expect("probe index");
+        db.write(
+            "insert into recovery_probe_2720 (code) values ('alpha'), ('beta')",
+            &[],
+        )
+        .expect("probe rows");
+        db.write("pragma wal_checkpoint(TRUNCATE)", &[])
+            .expect("checkpoint");
+        let page_size = db.read("pragma page_size", &[]).unwrap().as_slice()[0]
+            .get_int(0)
+            .unwrap();
+        let root_page = db
+            .read(
+                "select rootpage from sqlite_schema where type = 'index' and name = 'idx_recovery_probe_2720_code'",
+                &[],
+            )
+            .unwrap()
+            .as_slice()[0]
+            .get_int(0)
+            .unwrap();
+        (page_size, root_page)
+    };
+    {
+        let mut file = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(&source_path)
+            .unwrap();
+        file.seek(SeekFrom::Start((root_page as u64 - 1) * page_size as u64))
+            .unwrap();
+        file.write_all(&[0]).unwrap();
+        file.sync_all().unwrap();
+    }
+    let damaged_bytes = fs::read(&source_path).unwrap();
+
+    // Direct operator verify reports corruption without repairing.
+    let corrupt_verify = operator_cmd(&fixture.repo_root)
+        .args(["data", "db", "verify"])
+        .output()
+        .expect("corrupt verify");
+    assert!(!corrupt_verify.status.success());
+    let corrupt_json: serde_json::Value =
+        serde_json::from_slice(&corrupt_verify.stdout).expect("corrupt verify json");
+    assert_eq!(corrupt_json["diagnostic_status"], "corrupt");
+    assert_eq!(fs::read(&source_path).unwrap(), damaged_bytes);
+
+    // 3. Direct operator recover reaches Dactyl's recovery primitive (never deadlocked on
+    //    AGENT_IDENTITY_UNAUTHENTICATED or WORKTREE_CUSTODY_REQUIRED) using a relative archive path.
+    let archive_rel = ".decapod/data/corrupt-archive-2720.db";
+    let archive_abs = fixture.repo_root.join(archive_rel);
+    let recovery = operator_cmd(&fixture.repo_root)
+        .args([
+            "data",
+            "db",
+            "recover",
+            "--preserve-original-at",
+            archive_rel,
+        ])
+        .output()
+        .expect("operator recover");
+    if cfg!(any(target_os = "linux", target_os = "android")) {
+        assert!(
+            recovery.status.success(),
+            "local operator recover failed on Linux: stdout={} stderr={}",
+            String::from_utf8_lossy(&recovery.stdout),
+            String::from_utf8_lossy(&recovery.stderr)
+        );
+        let recovery_json: serde_json::Value =
+            serde_json::from_slice(&recovery.stdout).expect("recovery json");
+        assert_eq!(recovery_json["operation"], "recovery");
+        assert_eq!(recovery_json["diagnostic_status"], "healthy");
+        assert_eq!(fs::read(&archive_abs).unwrap(), damaged_bytes);
+
+        let after_verify = operator_cmd(&fixture.repo_root)
+            .args(["data", "db", "verify"])
+            .output()
+            .expect("verify after recovery");
+        assert!(after_verify.status.success());
+
+        let after_add = fixture
+            .decapod_cmd(&alpha.worktree_dir, &alpha.agent_id, Some(&alpha.password))
+            .args([
+                "todo",
+                "add",
+                "Task after local operator recovery",
+                "--format",
+                "json",
+            ])
+            .output()
+            .expect("todo add after recovery");
+        assert!(
+            after_add.status.success(),
+            "todo add after recovery failed: {}",
+            String::from_utf8_lossy(&after_add.stderr)
+        );
+    } else {
+        assert!(!recovery.status.success());
+        let refusal_json: serde_json::Value =
+            serde_json::from_slice(&recovery.stdout).expect("non-linux refusal json");
+        assert_eq!(refusal_json["diagnostic_status"], "unsupported");
+        assert_eq!(refusal_json["failure_code"], "secure_recovery_unsupported");
+        assert!(!archive_abs.exists());
+        assert_eq!(fs::read(&source_path).unwrap(), damaged_bytes);
+    }
+
+    // Verify redacted local-operator audit record was appended (`implies_validation_ready = false`).
+    let audit_raw = fs::read_to_string(
+        fixture
+            .repo_root
+            .join(".decapod/data/maintenance/audit.ndjson"),
+    )
+    .expect("maintenance audit log");
+    assert!(
+        audit_raw.contains("\"agent_id\":\"local-operator\"")
+            && audit_raw.contains("\"capability\":\"db.recover\"")
+            && audit_raw.contains("\"implies_validation_ready\":false"),
+        "expected redacted local-operator audit record, got: {audit_raw}"
+    );
+    assert!(
+        !audit_raw.contains(fixture.repo_root.to_string_lossy().as_ref()),
+        "operator audit log must redact absolute repo root path"
+    );
+
+    // 4. Negative controls: worktree, DECAPOD_AGENT_ID, --governed, unmerged branch, and cloud
+    //    backend MUST remain fail-closed under governed agent admission.
+    let wt_attempt = operator_cmd(&alpha.worktree_dir)
+        .args([
+            "data",
+            "db",
+            "recover",
+            "--preserve-original-at",
+            ".decapod/data/wt-denied.db",
+        ])
+        .output()
+        .expect("worktree attempt");
+    assert!(!wt_attempt.status.success());
+    assert!(
+        String::from_utf8_lossy(&wt_attempt.stderr).contains("AGENT_IDENTITY_UNAUTHENTICATED"),
+        "worktree invocation must stay governed: {}",
+        String::from_utf8_lossy(&wt_attempt.stderr)
+    );
+
+    let root_session = fixture
+        .decapod_cmd(&fixture.repo_root, "agent-2720-root", None)
+        .args(["session", "acquire"])
+        .output()
+        .expect("root session acquire");
+    assert!(
+        root_session.status.success(),
+        "root session acquire failed: {}",
+        String::from_utf8_lossy(&root_session.stderr)
+    );
+    let root_password = String::from_utf8_lossy(&root_session.stdout)
+        .lines()
+        .find_map(|l| l.strip_prefix("Password: ").map(|s| s.trim().to_string()))
+        .expect("root session password");
+
+    let agent_env_attempt = fixture
+        .decapod_cmd(&fixture.repo_root, "agent-2720-root", Some(&root_password))
+        .args([
+            "data",
+            "db",
+            "recover",
+            "--preserve-original-at",
+            ".decapod/data/env-denied.db",
+        ])
+        .output()
+        .expect("agent env attempt");
+    assert!(!agent_env_attempt.status.success());
+    assert!(
+        String::from_utf8_lossy(&agent_env_attempt.stderr).contains("WORKTREE_CUSTODY_REQUIRED"),
+        "DECAPOD_AGENT_ID on main root must stay governed: {}",
+        String::from_utf8_lossy(&agent_env_attempt.stderr)
+    );
+
+    let governed_flag_attempt = operator_cmd(&fixture.repo_root)
+        .args([
+            "data",
+            "db",
+            "recover",
+            "--governed",
+            "--preserve-original-at",
+            ".decapod/data/flag-denied.db",
+        ])
+        .output()
+        .expect("governed flag attempt");
+    assert!(!governed_flag_attempt.status.success());
+    assert!(
+        String::from_utf8_lossy(&governed_flag_attempt.stderr)
+            .contains("AGENT_IDENTITY_UNAUTHENTICATED"),
+        "--governed must force governed admission: {}",
+        String::from_utf8_lossy(&governed_flag_attempt.stderr)
+    );
+
+    assert!(
+        Command::new("git")
+            .args(["checkout", "-b", "feature/unmerged-2720"])
+            .current_dir(&fixture.repo_root)
+            .output()
+            .unwrap()
+            .status
+            .success()
+    );
+    let unmerged_attempt = operator_cmd(&fixture.repo_root)
+        .args(["data", "db", "verify"])
+        .output()
+        .expect("unmerged branch attempt");
+    assert!(!unmerged_attempt.status.success());
+    assert!(
+        String::from_utf8_lossy(&unmerged_attempt.stderr)
+            .contains("AGENT_IDENTITY_UNAUTHENTICATED"),
+        "non-protected branch must not enter direct local operator mode: {}",
+        String::from_utf8_lossy(&unmerged_attempt.stderr)
+    );
+    assert!(
+        Command::new("git")
+            .args(["checkout", "master"])
+            .current_dir(&fixture.repo_root)
+            .output()
+            .unwrap()
+            .status
+            .success()
+    );
+
+    let main_cfg_path = fixture.repo_root.join(".decapod/config.toml");
+    let orig_cfg = fs::read_to_string(&main_cfg_path).unwrap();
+    let cloud_cfg = orig_cfg.replace("backend = \"local\"", "backend = \"darkmatter\"");
+    let cloud_cfg = if cloud_cfg == orig_cfg {
+        orig_cfg.replace("[repo]\n", "[repo]\nbackend = \"darkmatter\"\n")
+    } else {
+        cloud_cfg
+    };
+    fs::write(&main_cfg_path, cloud_cfg).unwrap();
+    let cloud_attempt = operator_cmd(&fixture.repo_root)
+        .args(["data", "db", "verify"])
+        .output()
+        .expect("cloud backend attempt");
+    assert!(!cloud_attempt.status.success());
+    assert!(
+        String::from_utf8_lossy(&cloud_attempt.stderr).contains("AGENT_IDENTITY_UNAUTHENTICATED"),
+        "backend=darkmatter must never use direct local SQLite operator mode: {}",
+        String::from_utf8_lossy(&cloud_attempt.stderr)
+    );
+    fs::write(&main_cfg_path, orig_cfg).unwrap();
+}
+
+#[test]
+fn governed_db_recover_validates_same_parent_data_dir_and_recovers_end_to_end() {
+    let fixture = GovernedRepoFixture::new_in_recovery_dir();
+    let owner = fixture.spawn_claimed_agent("owner-2720", "gov-recover");
+
+    // Configure explicit owner_repair_enabled = true + db.recover allowlist + RBAC owner role.
+    let cfg_path = fixture.repo_root.join(".decapod/config.toml");
+    let current = fs::read_to_string(&cfg_path).unwrap();
+    let updated = format!(
+        "{}\n\n[governance.db_maintenance]\nenabled = true\nowner_repair_enabled = true\nallowed = [\"db.verify\", \"db.backup\", \"db.recover\"]\n\n[governance.rbac.actor_roles]\nowner-2720 = [\"owner\"]\n",
+        current.trim_end()
+    );
+    fs::write(&cfg_path, updated).unwrap();
+
+    // 1. Archive path under `.decapod/backups/` is rejected with explicit typed code because
+    //    Dactyl requires the archive to share the `.decapod/data/` parent directory.
+    let wrong_parent = fixture
+        .decapod_cmd(&owner.worktree_dir, &owner.agent_id, Some(&owner.password))
+        .args([
+            "data",
+            "db",
+            "maintain",
+            "recover",
+            "--preserve-original-at",
+            ".decapod/backups/wrong-parent.db",
+        ])
+        .output()
+        .expect("wrong parent recover");
+    assert!(!wrong_parent.status.success());
+    assert!(
+        String::from_utf8_lossy(&wrong_parent.stderr).contains("RECOVERY_ARCHIVE_OUTSIDE_DATA_DIR"),
+        "expected RECOVERY_ARCHIVE_OUTSIDE_DATA_DIR, got: {}",
+        String::from_utf8_lossy(&wrong_parent.stderr)
+    );
+
+    // 2. Archive path directly inside `.decapod/data/` passes governed validation and invokes
+    //    Dactyl's recovery primitive (never failing with recovery_paths_must_share_parent).
+    let archive_rel = ".decapod/data/governed-recover-2720.db";
+    let ok_parent = fixture
+        .decapod_cmd(&owner.worktree_dir, &owner.agent_id, Some(&owner.password))
+        .args([
+            "data",
+            "db",
+            "maintain",
+            "recover",
+            "--preserve-original-at",
+            archive_rel,
+        ])
+        .output()
+        .expect("governed recover");
+    let stderr = String::from_utf8_lossy(&ok_parent.stderr);
+    assert!(
+        !stderr.contains("recovery_paths_must_share_parent")
+            && !stderr.contains("BACKUP_DESTINATION_OUTSIDE_BOUNDARY")
+            && !stderr.contains("RECOVERY_ARCHIVE_OUTSIDE_DATA_DIR"),
+        "governed recover hit archive-parent bug: {stderr}"
+    );
+    if cfg!(any(target_os = "linux", target_os = "android")) {
+        assert!(
+            ok_parent.status.success(),
+            "governed recover failed on Linux: stdout={} stderr={stderr}",
+            String::from_utf8_lossy(&ok_parent.stdout)
+        );
+        let json: serde_json::Value = serde_json::from_slice(&ok_parent.stdout).unwrap();
+        assert_eq!(json["status"], "ok");
+        assert_eq!(json["operation"], "recover");
+        assert!(fixture.repo_root.join(archive_rel).is_file());
+    } else {
+        assert!(!ok_parent.status.success());
+        assert!(
+            stderr.contains("secure_recovery_unsupported"),
+            "expected typed non-linux refusal, got: {stderr}"
+        );
+    }
 }

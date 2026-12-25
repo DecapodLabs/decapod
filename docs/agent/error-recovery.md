@@ -39,6 +39,29 @@ For a cloud `todo add` handoff, retain the returned `operation_id`. After login,
 repeat the original arguments with that same `--operation-id`; a fresh add is
 not a retry. Login continuation never proves the task was created.
 
+### Corrupt local `decapod.db` (`database disk image is malformed`, `#2720`)
+
+Do not hand-edit `.decapod/data/decapod.db` with `sqlite3`, `rm`, or custom
+scripts (`INV-STORE-BOUNDARY`). First inspect read-only via
+`decapod data database inspect` and `decapod todo journal verify`.
+
+When corruption prevents creating a todo or worktree, a local repository owner
+on the canonical protected `local`-backend checkout (`main`/`master`) with
+`DECAPOD_AGENT_ID` unset can run Decapod's direct operator recovery CLI:
+
+```bash
+decapod data database verify
+decapod data database recover --preserve-original-at .decapod/data/decapod.db.corrupt-archive
+```
+
+The archive path must be unused and reside directly inside `.decapod/data/`
+(sharing the active `decapod.db` parent directory). Dactyl's secure logical
+dump/reload primitive is supported on Linux and Android (on macOS/non-Linux,
+run the released Linux `ghcr.io/decapodlabs/decapod:v<ver>-debian` container
+with the repository mounted, since native non-Linux returns typed
+`secure_recovery_unsupported` without modifying data). After recovery, verify
+cleanly with `decapod data database verify` and `decapod data database inspect`.
+
 ### Interrupted runtime checkpoint or projection write
 
 Inspect `todo journal verify` or `govern workunit journal-status --task-id <id>`

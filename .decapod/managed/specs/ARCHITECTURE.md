@@ -7,6 +7,12 @@
   - `cloud_project::enrich_diagnostic` matches both `"Darkmatter Settings ->"` and `"Darkmatter Admin ->"` alongside `enrollment_url` when `admin_contact_required == Some(true)` so non-admin contributors continue receiving org-admin contact instructions rather than purchase/binding CTAs.
   - Unit and integration suites verify canonical purchase-first URL generation, negative controls against `/auth/github`, `/pricing`, `/signup`, `/admin`, stale `"Darkmatter Admin"` labels, and hardcoded `$` price strings, while keeping free local (`backend = "local"`) and sidecar (`backend = "state"`) defaults zero-egress and account-free.
 
+## Direct Local-Operator Database Recovery & Governed Same-Parent Archive Architecture (#2720)
+
+- **Fail-closed local-operator eligibility gate (`src/decapod/core/db_maintenance.rs::check_direct_local_operator_context`, `record_direct_local_operator_audit`)**: Evaluates canonical policy via `resolve_canonical_policy(invocation_dir)` and admits direct local-operator dispatch only when `DECAPOD_AGENT_ID` is unset/empty, `policy.backend == BackendType::Local`, `policy.unmerged_branch_violation.is_none()`, `!policy.canonical_revision.ends_with(":accepted-ref")`, `policy.workspace_root == policy.main_root` (not inside `.decapod/workspaces/*` or a linked worktree), and `workspace::get_workspace_status(&policy.main_root)` confirms `is_main_repo && !in_worktree && is_protected`. Every local-operator execution writes a redacted `DbMaintenanceAuditRecord` (`agent_id = "local-operator"`, `worktree_id = "canonical-main-root"`, `implies_validation_ready = false`).
+- **Pre-migration CLI dispatch (`src/decapod/lib.rs::should_dispatch_governed_database_cli`, `run_direct_local_operator_database_cli`, `resolve_direct_operator_path`)**: Dispatches eligible top-level `DatabaseCommand::{Verify,Backup,Recover}` before startup migrations, presence clock-in, and protected-branch agent guards, resolving relative paths against canonicalized `invocation_dir` so relative `.decapod/data/<archive>.db` arguments match `policy.main_store_root` without masking symlinked absolute paths.
+- **Same-parent governed archive confinement (`src/decapod/core/db_maintenance.rs::validate_agent_recovery_archive_destination`, `run_maintain_recover`)**: Defaults governed `db.recover` archives to `.decapod/data/pre_recover_<ulid>.db`, enforces `canonical_parent == canonical_store` (rejecting `.decapod/backups/` with `RECOVERY_ARCHIVE_OUTSIDE_DATA_DIR`), blocks `..` traversal, symlinks, hidden/sidecar extensions, active Decapod datastore names (`decapod.db`, `todo.db`, `witnesses.db`, `automation.db`, `governance.db`, `memory.db`, `broker.dedupe.db`), and existing target/sidecar paths before calling `DactylBridge::recover_from_dump_reload`.
+
 ## Read-Only Onboarding Inspection & Embedded Product Field Guide Separation (`#2710`)
 
 - **Pre-migration, zero-write, zero-egress onboarding dispatch (`src/decapod/core/onboarding.rs`, `src/decapod/lib.rs`, `src/decapod/cli.rs`)**:
@@ -3085,7 +3091,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cf9c6653c5724703793de4b120d83bc17b313afb3f068edb279e80c3c6f4d7b2`
+- Repository signal fingerprint: `90d7d219c2d8d6b501e343dad7719d1d20fb035d591ab63d3361cfece8c226af`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (388 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
