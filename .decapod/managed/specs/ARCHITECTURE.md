@@ -7,6 +7,14 @@
   - `cloud_project::enrich_diagnostic` matches both `"Darkmatter Settings ->"` and `"Darkmatter Admin ->"` alongside `enrollment_url` when `admin_contact_required == Some(true)` so non-admin contributors continue receiving org-admin contact instructions rather than purchase/binding CTAs.
   - Unit and integration suites verify canonical purchase-first URL generation, negative controls against `/auth/github`, `/pricing`, `/signup`, `/admin`, stale `"Darkmatter Admin"` labels, and hardcoded `$` price strings, while keeping free local (`backend = "local"`) and sidecar (`backend = "state"`) defaults zero-egress and account-free.
 
+## Read-Only Onboarding Inspection & Embedded Product Field Guide Separation (`#2710`)
+
+- **Pre-migration, zero-write, zero-egress onboarding dispatch (`src/decapod/core/onboarding.rs`, `src/decapod/lib.rs`, `src/decapod/cli.rs`)**:
+  - Routes `Command::Onboarding(OnboardingCli)` in `lib.rs::run` alongside `Command::Eval`, `Command::Analyze`, and `Command::Discover` before startup migrations, `.decapod/` resolution, storage locks, session acquisition, or worktree enforcement, executing under `OperationClass::AnalyzeReadOnly` with `read_only = true`, `mutations_performed = 0`, and `network_probes_performed = 0`.
+  - Resolves exact Git root via read-only `git --no-optional-locks -c core.hooksPath=/dev/null -c core.fsmonitor=false rev-parse --show-toplevel` (`GIT_OPTIONAL_LOCKS=0`, `GIT_TERMINAL_PROMPT=0`, `GIT_NO_LAZY_FETCH=1`), inspects `.decapod/` presence to distinguish `OnboardingState::InitializedResume` from `OnboardingState::UninitializedBootstrap` (`should_reinitialize = false`), parses active backend read-only via `DecapodProjectConfig::load` without creating files, and scans standard instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `.cursorrules`, `.github/copilot-instructions.md`) with a bounded 64 KiB read cap to distinguish Decapod-managed entrypoints from custom project instructions requiring preservation.
+- **Strict separation between embedded Product Field Guide and Governance Constitution (`docs/agent/product-field-guide.md`, `assets/build/compress_constitution.rs`, `.config/build/decapod.BUILD.bzl`)**:
+  - `assets/build/compress_constitution.rs` embeds `docs/agent/product-field-guide.md` under the `docs/agent/` namespace alongside the rest of the agent orientation corpus (explicitly declared in `.config/build/decapod.BUILD.bzl`'s `build_script` `data` inputs), leaving `assets/constitution.json` untouched and keeping `decapod constitution list` strictly free of product field guide content.
+
 ## Observed Failure Regression Fixture & Exact-Subject Evaluation Architecture (`src/decapod/plugins/eval.rs`, #2696)
 
 - **Session-native, zero-new-service extension of existing evaluation kernel (`src/decapod/plugins/eval.rs`)**: Extends Decapod's existing `qa eval` artifact model (`EvalPlan`, `EvalRun`, `EvalAggregate`, `RequiredEvalCase`) additively with backwards-compatible optional fields (`schema_version` `"2.1.0"` when extended fields are present; `"1.0.0"` / `"2.0.0"` hashes preserved byte-for-byte when omitted) while reusing existing `core/interop/portable_observation.rs`, `core/fleet_workforce.rs`, `core/governed_transition.rs`, `core/agent_eval.rs`, and `core/causal_graph.rs` with zero new daemons, schedulers, collectors, prompt CMSes, or slash commands.
@@ -3068,7 +3076,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (232): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+216 more)
+- Core modules (233): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+217 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -3077,8 +3085,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0ec11deb77b0e1dd3a87f25e542629ba6e63dd446785a16a4cec27f716b59de4`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (388 files)
+- Repository signal fingerprint: `b09b43fba805ef5a0ef69aa88ed022ef096b06152a902ab92bedc9f565b55bf5`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (388 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

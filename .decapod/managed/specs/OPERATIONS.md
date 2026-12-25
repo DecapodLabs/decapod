@@ -1,3 +1,8 @@
+## Agent-First Repository Onboarding (`#2710`)
+
+- **Human setup step**: Install once via `brew install DecapodLabs/tap/decapod` (or Cargo/Nix secondary options), open a coding agent in the repository, and paste `use decapod in this repo`.
+- **Agent onboarding workflow**: Run `decapod onboarding --format json` first (strictly read-only, zero network calls, zero mutations). On `initialized_resume`, resume via `decapod docs ingest`, `decapod session acquire`, `decapod rpc --op agent.init`, and `decapod workspace status` without reinitializing `.decapod/`. On `uninitialized_bootstrap`, inspect any flagged `existing_instruction_files` to preserve project instructions and authority, consult `decapod docs show product-field-guide --source embedded` as factual product context, preview with `decapod init with --dry-run --backend local`, initialize with `decapod init with --backend local`, and blend any backed-up `*.bak` project rules into `.decapod/OVERRIDE.md`.
+
 ## Operating Observed-Failure Regression Fixture Qualification (`decapod qa eval`, #2696)
 
 - **Session-native regression fixture workflow (no slash command or new daemon)**:
@@ -262,10 +267,10 @@ agent or reviewer can continue without the original conversation.
 
 ## Human setup and agent responsibility
 
-The human starts in the project with:
+The human starts in the project with Homebrew (or alternatively Cargo `cargo binstall decapod` / `cargo install decapod --locked`, or Nix `nix profile install github:DecapodLabs/decapod`):
 
 ```sh
-cargo binstall decapod && decapod init
+brew install decapodlabs/tap/decapod && decapod init
 ```
 
 Then they use their coding agent normally. The agent owns orientation, task
@@ -801,8 +806,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0ec11deb77b0e1dd3a87f25e542629ba6e63dd446785a16a4cec27f716b59de4`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (388 files)
+- Repository signal fingerprint: `b09b43fba805ef5a0ef69aa88ed022ef096b06152a902ab92bedc9f565b55bf5`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (388 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
