@@ -1316,6 +1316,11 @@
       "id": "cp-darkmatter-fix-todo-test-broker",
       "summary": "Restore missing let broker = DbBroker::new(root) in cfg(test) dependency_completion_gate so clippy, lib tests, and supabase-consumer fixtures compile cleanly",
       "input_digest": "sha256:463b5d467bbcbe98ab52fdcb9d5d5bfb4073beb82094fcf98a57fe17deaa0585"
+    },
+    {
+      "id": "cp-darkmatter-sync-master-926327670",
+      "summary": "Synced origin/master 926327670 and refreshed v0.203.0 managed projections and canonical spec reviews",
+      "input_digest": "sha256:ca85efca416568ca1da8192faa92b65ab3f025db1dddf7852450812547894b85"
     }
   ],
   "intents": {
@@ -1360,33 +1365,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified Supabase-native Memoria architecture remains accurate after restoring DbBroker test binding in todo.rs.",
-          "reviewed_code_fingerprint": "da19dcd687600b9af3f42b96e9594bfbb10c5484e38e9487397825bc60b1b982",
-          "reviewed_diff_fingerprint": "634f8501f61623bd9405a5b3fe1e83b3b45906366387cd4e3f55eeb1e8dd9776",
-          "spec_material_hash": "f950c391b2ebce33e3560b38140e877aff71fc5f2f7edf2bdb1ec2150904d08e"
+          "reason": "Merged origin/master 926327670 (Homebrew onboarding) and preserved Supabase-native Memoria architecture spec.",
+          "reviewed_code_fingerprint": "696fed281824f2e6829fbb057f6e9d4dfed19fd43704b23bc77d1ff51aecb3ab",
+          "reviewed_diff_fingerprint": "1206adf87572f70e7570e694f37c5f4697f737362b76bd0e6db3a96dc0dfc1cc",
+          "spec_material_hash": "e08f0c7b64dd8414aa64255c771c84a8c4f98c8200687448bcb62dd2c5bc6fd0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified Supabase-native Memoria RPC and CLI interfaces remain accurate after restoring DbBroker test binding in todo.rs.",
-          "reviewed_code_fingerprint": "da19dcd687600b9af3f42b96e9594bfbb10c5484e38e9487397825bc60b1b982",
-          "reviewed_diff_fingerprint": "634f8501f61623bd9405a5b3fe1e83b3b45906366387cd4e3f55eeb1e8dd9776",
-          "spec_material_hash": "d045fe587685a5496514b895bfd33e47970e0f4e3d7090858c1a134e76b57d3d"
+          "reason": "Merged origin/master 926327670 and preserved Supabase-native Memoria RPC and CLI interface specs.",
+          "reviewed_code_fingerprint": "696fed281824f2e6829fbb057f6e9d4dfed19fd43704b23bc77d1ff51aecb3ab",
+          "reviewed_diff_fingerprint": "1206adf87572f70e7570e694f37c5f4697f737362b76bd0e6db3a96dc0dfc1cc",
+          "spec_material_hash": "f86b38fd93257276f8ea1e4eaecbf1859a912c0ce225a73970717a6d91c79305"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operational runbooks unchanged by restoring cfg(test) DbBroker binding in src/decapod/core/todo.rs.",
-          "reviewed_code_fingerprint": "da19dcd687600b9af3f42b96e9594bfbb10c5484e38e9487397825bc60b1b982",
-          "reviewed_diff_fingerprint": "634f8501f61623bd9405a5b3fe1e83b3b45906366387cd4e3f55eeb1e8dd9776",
-          "spec_material_hash": "1a10e178f9b69411585e457b284b6f24466aeba635b23ae72a11a86741819b83"
+          "reason": "Operational runbooks synchronized with origin/master 926327670 without additional Darkmatter Memoria changes.",
+          "reviewed_code_fingerprint": "696fed281824f2e6829fbb057f6e9d4dfed19fd43704b23bc77d1ff51aecb3ab",
+          "reviewed_diff_fingerprint": "1206adf87572f70e7570e694f37c5f4697f737362b76bd0e6db3a96dc0dfc1cc",
+          "spec_material_hash": "ef186a6a6b4d841417e3a84a9ce027885a9896b3c9f1526fd47adff054159b1f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security boundaries unchanged by restoring cfg(test) DbBroker binding in src/decapod/core/todo.rs.",
-          "reviewed_code_fingerprint": "da19dcd687600b9af3f42b96e9594bfbb10c5484e38e9487397825bc60b1b982",
-          "reviewed_diff_fingerprint": "634f8501f61623bd9405a5b3fe1e83b3b45906366387cd4e3f55eeb1e8dd9776",
+          "reason": "Security boundaries unchanged after merging origin/master 926327670.",
+          "reviewed_code_fingerprint": "696fed281824f2e6829fbb057f6e9d4dfed19fd43704b23bc77d1ff51aecb3ab",
+          "reviewed_diff_fingerprint": "1206adf87572f70e7570e694f37c5f4697f737362b76bd0e6db3a96dc0dfc1cc",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1398,7 +1403,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798181079Z"
+      "updated_at": "1798189161Z"
     },
     "trajectory": {
       "active_boundaries": [
