@@ -41,10 +41,12 @@ mod task_journal;
 #[path = "todo_state.rs"]
 mod todo_state;
 pub use authoring::{
-    AuthoringBindingInfo, OWNERSHIP_KIND_DECAPOD_MANAGED, OWNERSHIP_KIND_EXTERNALLY_PROVISIONED,
-    admit_authoring, admit_external_authoring, check_authoring, detach_external_authoring,
+    AuthoringBindingInfo, CONTAINER_CANDIDATE_CUSTODY_FILENAME, ContainerCandidateCustody,
+    OWNERSHIP_KIND_DECAPOD_MANAGED, OWNERSHIP_KIND_EXTERNALLY_PROVISIONED, admit_authoring,
+    admit_external_authoring, check_authoring, detach_external_authoring,
     enforce_shared_resource_available, is_externally_provisioned_worktree,
     list_externally_provisioned_bindings, lookup_authoring_binding, release_authoring_binding,
+    verify_host_live_claim_for_candidate,
 };
 pub(crate) use authoring::{authoring_actor_required_error, is_missing_or_unknown_actor};
 #[cfg(test)]

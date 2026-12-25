@@ -11,6 +11,12 @@
   - Under `[repo] backend = "darkmatter"`, `decapod todo *` (including `edit`, `comment`, `archive`, exclusive CAS claims, `--operation-id` MFA/onboarding resume, and completion), `decapod data knowledge *`, `decapod govern policy *`, and RPC `store.upsert` / `store.query` for `entity = "knowledge"` route natively to Supabase Memoria with zero `.decapod/data/decapod.db` creation and zero Git storage gates (SQLite-only entities like `federation` continue to fail closed).
   - `container_signer.rs` admits `/functions/v1/{decapod,propodus}-onboarding/cloud-memoria-{write,read}` and `/rest/v1/rpc/propodus_memoria_{write,read}_v1`.
 
+## CLI Version Surface & Local Container Candidate Recovery Contracts (#2702, #2706)
+
+- **Top-level version invocations (`decapod --version`, `decapod -V`, `decapod version`)**: Read-only, zero-side-effect invocations that print `env!("CARGO_PKG_VERSION")` and exit `0` outside any Git/Decapod checkout without touching `.decapod/` or requiring `decapod docs ingest` / `decapod session acquire`.
+- **Local container candidate custody contract (`src/decapod/core/todo.rs` re-exporting `CONTAINER_CANDIDATE_CUSTODY_FILENAME`, `ContainerCandidateCustody`, `verify_host_live_claim_for_candidate`)**: `decapod auto container run --headless --local-only --agent <actor> --task-id <task> --branch <branch> --candidate <full-oid> --cmd '...'` may be invoked directly from the retained claimed worktree without `--repo` (documented in `docs/agent/payload-examples.md` and `src/decapod/core/workspace.rs::container_custody_snapshot_blocker`). Nonzero exit codes from `user_cmd`—including failed non-final AND-list elements—always abort before checkpointing and never report `status: "ok"`.
+- **Quickstart install ordering (`docs/book/src/quickstart.md`)**: Lists `brew install decapodlabs/tap/decapod` cleanly ahead of `cargo binstall decapod` and `cargo install decapod --locked`.
+
 ## Direct Local-Operator Database CLI & Same-Parent Governed `db.recover` Contracts (#2720)
 
 - **Public `db_maintenance` helpers (`src/decapod/core/db_maintenance.rs`)**:
@@ -3868,8 +3874,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `07817bf7173aa5265256d2e07870f57ffef2fdd99f73605c8a19f97b8bc3cbdf`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (389 files)
+- Repository signal fingerprint: `498f0b1adf9acae061797a69fdf952d444d84998c07827ae157167c96ddbebcc`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

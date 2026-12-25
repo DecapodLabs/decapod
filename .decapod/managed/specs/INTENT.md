@@ -6,6 +6,14 @@ Cut over `[repo] backend = "darkmatter"` in place so Decapod persists Memoria bi
 - **Unified Memoria runtime across `todo`, `knowledge`, `policy`, and `validate` (`src/decapod/core/sidecar_state.rs`, `state_runtime.rs`, `broker.rs`, `todo_state.rs`, `todo.rs`, `plugins/knowledge.rs`, `plugins/policy.rs`, `plugins/memoria_bridge.rs`, `lib.rs`, `core/validate.rs`)**: Extends `SidecarStateRepo` with `SidecarStateRepo::open_supabase_native` (`is_supabase_native() == true`, `requires_git_gates() == false`), preserves `CloudTodoJournal` / `--operation-id` MFA and onboarding resume plus invoking-workspace precedence for mixed worktrees (`cloud` root + `local` worktree), scopes RPC `store.upsert` / `store.query` in Darkmatter strictly to `entity = "knowledge"` (keeping SQLite-only entities like `federation` fail-closed), routes `todo`, `knowledge`, `policy`, and `validate_repo_store_dogfood` through Supabase Memoria in `[repo] backend = "darkmatter"`, and bypasses Git-only checkout checks in `memoria_bridge::resolve_project_memoria_root` and `canonical_repo_identity`.
 - **Boundaries & Gaps**: `[repo] backend = "local"` (SQLite) and `[repo] backend = "state"` (Git `<repo>.decapod` sidecar) remain unchanged. End-to-end non-Git Darkmatter integration (`tests/darkmatter_memoria_supabase.rs`) plus the loopback HTTP/DPoP suites (`tests/cloud_supabase_boundary.rs`, `tests/common/cloud_managed_scenarios.rs`, `tests/cloud_dpop_e2e_1878.rs`, `tests/cloud_cli_boundary.rs`, `tests/cloud_todo_resume_wire.rs`) prove zero Git gates and zero local SQLite creation against the Migration 136 wire contract; live hosted execution requires Propodus Migration 136 and Edge gateway deployment.
 
+## Standard CLI Version Discovery, Local Container Candidate Recovery & Homebrew Quickstart Ordering (#2702, #2706)
+
+Resolves GitHub issues `#2702` and `#2706` alongside the Homebrew-before-Cargo quickstart ordering fix without modifying `.github/workflows/*.yml` or `.decapod/config.toml`:
+
+- **Zero-side-effect CLI version surface (`#2702`)**: Enables top-level `decapod --version`, `decapod -V`, and `decapod version` to print `env!("CARGO_PKG_VERSION")` and exit `0` outside any Git or Decapod repository without creating `.decapod/` state, requiring `decapod docs ingest` / `decapod session acquire`, or triggering clap's `v` (`validate`) suggestion.
+- **Local container candidate recovery & AND-list exit propagation (`#2706`)**: Automatically resolves the trusted canonical repository root when `decapod auto container run` is invoked from a retained worktree without `--repo`, verifies live host task claims and binds a host-owned read-only container candidate custody attestation into the read-only policy view so fresh container clones pass authoring custody without granting `db.backup` or weakening host controls (strictly denying mismatched actor, branch, or SHA), and propagates nonzero command exit status—including non-final failed AND-list (`cmd1 && cmd2`) elements—before any checkpoint, publication, or cleanup post-processing.
+- **Quickstart Homebrew ordering (`docs/book/src/quickstart.md`)**: Ensures `brew install decapodlabs/tap/decapod` appears cleanly ahead of Cargo (`cargo binstall` / `cargo install`) in the Install section to align with the docs portal publication checks.
+
 ## Direct Local-Operator Database Recovery & Governed `db.recover` Same-Parent Archive Contract (#2720)
 
 Eliminates two compounding recovery bugs that deadlocked remediation of corrupted local SQLite `decapod.db` files while keeping every `#1590` and `#1776` governed-maintenance negative control intact:
@@ -2010,16 +2018,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 850 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (386), `tests/` (389)
-- Core modules: 234 | Workflows: 10 | Integration targets: 262
+- Tracked significant codebase files: 850 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (385), `tests/` (390)
+- Core modules: 233 | Workflows: 10 | Integration targets: 263
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `07817bf7173aa5265256d2e07870f57ffef2fdd99f73605c8a19f97b8bc3cbdf`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (389 files)
+- Repository signal fingerprint: `498f0b1adf9acae061797a69fdf952d444d84998c07827ae157167c96ddbebcc`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -4363,6 +4363,7 @@ pub fn run() -> Result<(), error::DecapodError> {
         core::headless::set_cli_headless(true);
     }
     let command = match parsed_cli.command {
+        Command::Version => return show_version_info(),
         Command::Eval(eval_cli) => return core::agent_eval::run_agent_eval_cli(eval_cli),
         Command::Analyze(analyze_cli) => return core::analyze::run_analyze_cli(analyze_cli),
         Command::Discover(discover_cli) => return core::discover::run_discover_cli(discover_cli),
@@ -5837,6 +5838,7 @@ fn should_auto_clock_in(command: &Command) -> bool {
     match command {
         Command::Todo(todo_cli) => !todo::is_heartbeat_command(todo_cli),
         Command::Activate
+        | Command::Version
         | Command::Eval(_)
         | Command::Analyze(_)
         | Command::Discover(_)
@@ -5912,6 +5914,7 @@ fn is_cloud_file_only_command(
         | Command::Capabilities(_)
         | Command::Constitution(_)
         | Command::Docs(_)
+        | Command::Version
         | Command::Eval(_)
         | Command::Analyze(_)
         | Command::Discover(_)
@@ -6198,6 +6201,7 @@ fn command_requires_worktree(command: &Command) -> bool {
         }) => false,
         Command::Init(_)
         | Command::Activate
+        | Command::Version
         | Command::Eval(_)
         | Command::Analyze(_)
         | Command::Discover(_)
@@ -6262,6 +6266,7 @@ fn command_requires_todo_scoped_worktree(command: &Command) -> bool {
     !matches!(
         command,
         Command::Validate(_)
+            | Command::Version
             | Command::Eval(_)
             | Command::Analyze(_)
             | Command::Discover(_)
@@ -6305,6 +6310,7 @@ fn command_requires_canonical_worktree_path(command: &Command) -> bool {
     !matches!(
         command,
         Command::Validate(_)
+            | Command::Version
             | Command::Eval(_)
             | Command::Analyze(_)
             | Command::Discover(_)
@@ -6763,6 +6769,7 @@ fn requires_session_token(command: &Command) -> bool {
         }) => false,
         // Bootstrap/session lifecycle + version + capabilities are sessionless.
         Command::Init(_)
+        | Command::Version
         | Command::Eval(_)
         | Command::Analyze(_)
         | Command::Discover(_)
