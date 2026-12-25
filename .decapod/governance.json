@@ -1369,6 +1369,11 @@
       "id": "chk-2720-spec-reviews-926327670",
       "summary": "Record current-content-bound canonical spec reviews for merged 926327670 candidate",
       "input_digest": "sha256:2596cda346923191550af012cad51da86fbfcdeee89a0302f5976f7389b2553a"
+    },
+    {
+      "id": "chk-2720-sync-1283cb4ba",
+      "summary": "Merge origin/master (1283cb4ba / v0.203.1) and refresh v0.203.1 managed projections",
+      "input_digest": "sha256:a5b879f0525998efaec38cb11065ff7e1e22530eca67364a7d57305662ed31a1"
     }
   ],
   "intents": {
