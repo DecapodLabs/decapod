@@ -366,10 +366,24 @@ Agent must clear the disable marker through Decapod self-heal before retrying.",
         .unwrap_or_else(|| default_branch_name(agent, task_id));
     let base_branch = resolve_base_branch(&repo, pr_base);
     let workspace = prepare_workspace_clone(&repo, &branch_name, &base_branch, &docker)?;
-    if let Some(oid) = candidate {
+    let candidate_custody = if let Some(oid) = candidate {
         // Keep the candidate's committed governance intact. A fresh branch
         // journal would invalidate the exact material being validated.
         checkout_candidate(&repo, &workspace, oid, task_id)?;
+        let task = task_id.ok_or_else(|| {
+            error::DecapodError::ValidationError(
+                "CONTAINER_CANDIDATE_REQUIRES_LOCAL_TASK: --task-id is required".into(),
+            )
+        })?;
+        Some(crate::core::todo::verify_host_live_claim_for_candidate(
+            &repo,
+            &workspace.path,
+            agent,
+            task,
+            &workspace.branch,
+            oid,
+            &workspace.base_commit,
+        )?)
     } else {
         workspace::initialize_workbranch_governance_at(
             &workspace.path,
@@ -377,7 +391,8 @@ Agent must clear the disable marker through Decapod self-heal before retrying.",
             Some(&workspace.base_branch),
             Some(&workspace.base_commit),
         )?;
-    }
+        None
+    };
 
     let mut spec = build_docker_spec(
         &docker,
@@ -398,6 +413,18 @@ Agent must clear the disable marker through Decapod self-heal before retrying.",
 
     let _policy_view = if local_policy {
         let view = policy_view::prepare(&repo, &workspace.base_commit)?;
+        if let Some(ref custody) = candidate_custody {
+            let custody_path = view
+                .path()
+                .join(".git")
+                .join(crate::core::todo::CONTAINER_CANDIDATE_CUSTODY_FILENAME);
+            let encoded = serde_json::to_vec_pretty(custody).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "CONTAINER_CANDIDATE_CUSTODY_ENCODE: {e}"
+                ))
+            })?;
+            fs::write(&custody_path, encoded).map_err(error::DecapodError::IoError)?;
+        }
         let source = view.path().join(".git");
         let target = repo.join(".git");
         for path in [&source, &target] {
@@ -590,12 +617,28 @@ fn execute_container_with_timeout(
 }
 
 fn resolve_repo_path(repo_override: Option<&str>) -> Result<PathBuf, error::DecapodError> {
+    let cwd = std::env::current_dir().map_err(error::DecapodError::IoError)?;
+    resolve_repo_path_from(repo_override, &cwd)
+}
+
+fn resolve_repo_path_from(
+    repo_override: Option<&str>,
+    cwd: &Path,
+) -> Result<PathBuf, error::DecapodError> {
     let base = if let Some(path) = repo_override {
         PathBuf::from(path)
     } else {
-        std::env::current_dir().map_err(error::DecapodError::IoError)?
+        cwd.to_path_buf()
     };
-    base.canonicalize().map_err(error::DecapodError::IoError)
+    let canonical = base.canonicalize().map_err(error::DecapodError::IoError)?;
+    if repo_override.is_none()
+        && let Ok(main_root) = workspace::get_main_repo_root(&canonical)
+    {
+        return main_root
+            .canonicalize()
+            .map_err(error::DecapodError::IoError);
+    }
+    Ok(canonical)
 }
 
 fn override_file_path(repo_root: &Path) -> PathBuf {
@@ -2640,6 +2683,9 @@ fn build_container_script(
     ));
     script.push_str(user_cmd);
     script.push('\n');
+    script.push_str(
+        "__decapod_cmd_status=$?\nif [ \"$__decapod_cmd_status\" -ne 0 ]; then\n  exit \"$__decapod_cmd_status\"\nfi\n",
+    );
 
     script.push_str(
         "if [ -n \"$(git_safe status --porcelain)\" ]; then\n  git_safe add -A || exit $?\n  decapod govern artifacts checkpoint --id \"container-$(git_safe rev-parse HEAD)\" --summary \"Capture branch-local container work and governance\" || exit $?\n  git_safe add .decapod/governance.json || exit $?\n  git_safe commit -m \"chore: automated container updates\" || exit $?\nfi\n",

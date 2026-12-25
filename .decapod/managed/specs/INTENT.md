@@ -6,6 +6,14 @@ Aligns Decapod's CLI-to-Darkmatter browser handoff URLs, user-facing diagnostics
 - **Elimination of dead zero-setup onboarding route (`src/decapod/core/cloud_zero_setup_onboarding.rs`)**: Replaces the retired `https://decapodlabs.ai/auth/github?repo=...&op=...` URLs in both unauthenticated fresh-clone and expired-session branches with the canonical Darkmatter Pro URL (`pricing_enrollment_url` + RFC 3986 encoded `&op=<operation_id>`), verified by unit and integration tests (`tests/cloud_zero_setup_onboarding_1896.rs`) asserting absence of `/auth/github`.
 - **Diagnostic label & public documentation hygiene (`src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_project.rs`, `docs/cloud-repository-billing.md`)**: Replaces stale `"Darkmatter Admin"` labels in user-facing CLI diagnostics with `"Darkmatter Settings"` / `"Darkmatter Pro"` while preserving non-admin purchase CTA suppression in `cloud_project::enrich_diagnostic`, confirms `README.md:31` already links to `https://decapodlabs.ai/`, and replaces internal backend codename prose in `docs/cloud-repository-billing.md` with `"the Darkmatter Pro cloud control plane"` without disturbing `docs/docs.json` navigation parity.
 
+## Standard CLI Version Discovery, Local Container Candidate Recovery & Homebrew Quickstart Ordering (#2702, #2706)
+
+Resolves GitHub issues `#2702` and `#2706` alongside the Homebrew-before-Cargo quickstart ordering fix without modifying `.github/workflows/*.yml` or `.decapod/config.toml`:
+
+- **Zero-side-effect CLI version surface (`#2702`)**: Enables top-level `decapod --version`, `decapod -V`, and `decapod version` to print `env!("CARGO_PKG_VERSION")` and exit `0` outside any Git or Decapod repository without creating `.decapod/` state, requiring `decapod docs ingest` / `decapod session acquire`, or triggering clap's `v` (`validate`) suggestion.
+- **Local container candidate recovery & AND-list exit propagation (`#2706`)**: Automatically resolves the trusted canonical repository root when `decapod auto container run` is invoked from a retained worktree without `--repo`, verifies live host task claims and binds a host-owned read-only container candidate custody attestation into the read-only policy view so fresh container clones pass authoring custody without granting `db.backup` or weakening host controls (strictly denying mismatched actor, branch, or SHA), and propagates nonzero command exit status—including non-final failed AND-list (`cmd1 && cmd2`) elements—before any checkpoint, publication, or cleanup post-processing.
+- **Quickstart Homebrew ordering (`docs/book/src/quickstart.md`)**: Ensures `brew install decapodlabs/tap/decapod` appears cleanly ahead of Cargo (`cargo binstall` / `cargo install`) in the Install section to align with the docs portal publication checks.
+
 ## Direct Local-Operator Database Recovery & Governed `db.recover` Same-Parent Archive Contract (#2720)
 
 Eliminates two compounding recovery bugs that deadlocked remediation of corrupted local SQLite `decapod.db` files while keeping every `#1590` and `#1776` governed-maintenance negative control intact:
@@ -2010,16 +2018,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 848 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (385), `tests/` (388)
-- Core modules: 233 | Workflows: 10 | Integration targets: 261
+- Tracked significant codebase files: 850 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (385), `tests/` (390)
+- Core modules: 233 | Workflows: 10 | Integration targets: 263
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a4198445fd65ba235a24011fa39d903d1093b705c764258dec330d44ced04125`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (388 files)
+- Repository signal fingerprint: `51d94a523fdaf56dcb36c66e09cce30494cbb8a3966a33621795ed813fc4d3b9`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

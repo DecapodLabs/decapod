@@ -2514,3 +2514,103 @@ fn local_candidate_requires_exact_task_tip_and_accepted_ancestry() {
     assert_eq!(git_value(repo, &["rev-parse", "HEAD"]), base);
     assert_eq!(fs::read_to_string(repo.join("README")).unwrap(), "accepted");
 }
+
+#[test]
+fn resolve_repo_path_resolves_canonical_root_from_retained_worktree() {
+    let temp = tempdir().unwrap();
+    let repo = temp.path().join("repo");
+    fs::create_dir_all(&repo).unwrap();
+    git(&repo, &["init", "-b", "main"]);
+    commit_workspace_file(&repo, "README", "initial");
+
+    let worktree = repo.join(".decapod/workspaces/retained-wt");
+    fs::create_dir_all(worktree.parent().unwrap()).unwrap();
+    git(
+        &repo,
+        &[
+            "worktree",
+            "add",
+            "-b",
+            "agent/test/code_01mad1ccp3dp970v-topic",
+            worktree.to_str().unwrap(),
+            "HEAD",
+        ],
+    );
+
+    let resolved = resolve_repo_path_from(None, &worktree).unwrap();
+    assert_eq!(resolved, repo.canonicalize().unwrap());
+
+    let nested = worktree.join("sub");
+    fs::create_dir_all(&nested).unwrap();
+    let resolved_nested = resolve_repo_path_from(None, &nested).unwrap();
+    assert_eq!(resolved_nested, repo.canonicalize().unwrap());
+}
+
+#[test]
+fn generated_container_script_propagates_failed_and_list_before_checkpoint() {
+    let temp = tempdir().unwrap();
+    let repo = temp.path().join("repo");
+    fs::create_dir(&repo).unwrap();
+    git(&repo, &["init", "-b", "main"]);
+    commit_workspace_file(&repo, "README", "initial");
+
+    let workspace = repo.join(".decapod/workspaces/branch");
+    fs::create_dir_all(workspace.parent().unwrap()).unwrap();
+    git(
+        &repo,
+        &[
+            "worktree",
+            "add",
+            "-b",
+            "agent/test/code_01mad1ccp3dp970v",
+            workspace.to_str().unwrap(),
+            "HEAD",
+        ],
+    );
+    let home = temp.path().join("home");
+    let bin = temp.path().join("bin");
+    fs::create_dir_all(&bin).unwrap();
+    #[cfg(unix)]
+    for (name, executable) in [
+        ("git", "/usr/bin/git"),
+        ("mkdir", "/bin/mkdir"),
+        ("echo", "/bin/echo"),
+    ] {
+        std::os::unix::fs::symlink(executable, bin.join(name)).unwrap();
+    }
+
+    // A non-final AND-list element fails after modifying a file.
+    // POSIX `set -e` alone does not abort on non-final `&&` elements; our wrapper
+    // must capture and propagate exit status 42 before any checkpoint or commit.
+    let script = build_container_script(
+        "echo dirty > README && (exit 42) && echo should_never_run",
+        "agent/test/code_01mad1ccp3dp970v",
+        "main",
+        true,
+    );
+    let output = Command::new("/bin/sh")
+        .args(["-c", &script])
+        .env("DECAPOD_WORKSPACE", &workspace)
+        .env("HOME", &home)
+        .env("PATH", &bin)
+        .env("GIT_CONFIG_GLOBAL", home.join(".gitconfig"))
+        .output()
+        .unwrap();
+
+    assert_eq!(
+        output.status.code(),
+        Some(42),
+        "failed AND-list must propagate exact nonzero exit code, stdout={} stderr={}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(
+        !String::from_utf8_lossy(&output.stdout).contains("should_never_run"),
+        "subsequent AND-list command must not run"
+    );
+    assert_eq!(
+        git_value(&workspace, &["log", "-1", "--format=%s"]),
+        "fixture work",
+        "checkpoint/commit post-processing must not run after failed AND-list"
+    );
+}

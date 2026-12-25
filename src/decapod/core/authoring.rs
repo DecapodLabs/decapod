@@ -4,6 +4,222 @@ use super::*;
 
 pub const OWNERSHIP_KIND_DECAPOD_MANAGED: &str = "decapod_managed";
 pub const OWNERSHIP_KIND_EXTERNALLY_PROVISIONED: &str = "externally_provisioned";
+pub const CONTAINER_CANDIDATE_CUSTODY_FILENAME: &str = "decapod-container-candidate.json";
+
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct ContainerCandidateCustody {
+    pub schema_version: String,
+    pub workspace_path: String,
+    pub repository_id: String,
+    pub task_id: String,
+    pub agent_id: String,
+    pub lease_generation: i64,
+    pub branch: String,
+    pub candidate_sha: String,
+    pub base_commit: String,
+}
+
+fn git_head_commit_oid(dir: &Path) -> Option<String> {
+    let output = std::process::Command::new("git")
+        .arg("-C")
+        .arg(dir)
+        .args(["rev-parse", "--verify", "HEAD^{commit}"])
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let oid = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    if oid.is_empty() { None } else { Some(oid) }
+}
+
+/// Host-side live claim verification for a local container candidate clone (#2706).
+///
+/// Strictly requires an active exclusive task claim owned by `agent` for `task_id`,
+/// and denies any mismatched actor or branch against an existing live authoring binding.
+pub fn verify_host_live_claim_for_candidate(
+    repo: &Path,
+    workspace: &Path,
+    agent: &str,
+    task_id: &str,
+    branch: &str,
+    candidate_sha: &str,
+    base_commit: &str,
+) -> Result<ContainerCandidateCustody, error::DecapodError> {
+    if is_missing_or_unknown_actor(agent) {
+        return Err(authoring_actor_required_error());
+    }
+    let task_id = task_id.trim();
+    if task_id.is_empty()
+        || branch.is_empty()
+        || crate::core::workspace::is_branch_protected(branch)
+        || !crate::core::workspace::branch_names_task(branch, task_id, "")
+    {
+        return Err(denied_with_detail(
+            "AUTHORING_CHECKOUT_UNVERIFIED",
+            "container candidate branch must name the claimed non-protected task",
+        ));
+    }
+    let canonical_ws = fs::canonicalize(workspace).map_err(|_| {
+        denied_with_detail(
+            "AUTHORING_CHECKOUT_UNVERIFIED",
+            "container candidate workspace path cannot be canonicalized",
+        )
+    })?;
+    let expected_git = fs::canonicalize(repo.join(".git")).map_err(|_| {
+        denied_with_detail(
+            "AUTHORING_CHECKOUT_UNVERIFIED",
+            "canonical repository .git directory is unavailable",
+        )
+    })?;
+    let store_root = repo.join(".decapod/data");
+    let broker = DbBroker::new(&store_root);
+
+    let lease_generation = if broker.is_state()
+        || crate::core::state_runtime::is_state_project(repo)
+    {
+        use crate::core::state_backend::FrontierTodoStore;
+        let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store_root)?;
+        let now_secs = now_unix_secs();
+        let Some(task) = sidecar.get_task(task_id)? else {
+            return Err(denied("AUTHORING_CUSTODY_STALE"));
+        };
+        let generation = task.lease_generation as i64;
+        if task.assigned_to.as_deref() != Some(agent)
+            || generation <= 0
+            || !matches!(task.status.as_str(), "open" | "in_progress")
+            || task.lease_expires_at.is_none_or(|exp| exp <= now_secs)
+        {
+            return Err(denied("AUTHORING_CUSTODY_STALE"));
+        }
+        if !super::todo_state::dependency_readiness_state(&sidecar, task_id)?.is_ready() {
+            return Err(denied("AUTHORING_DEPENDENCIES_BLOCKED"));
+        }
+        for existing in state_list_authoring_bindings(&store_root)? {
+            if existing.task_id == task_id
+                && (existing.agent_id != agent
+                    || existing.branch != branch
+                    || existing.lease_generation != generation)
+            {
+                return Err(denied("AUTHORING_BINDING_STALE"));
+            }
+        }
+        generation
+    } else {
+        let db_path = todo_db_path(&store_root);
+        if !db_path.is_file() {
+            return Err(denied_with_detail(
+                "AUTHORING_EVIDENCE_UNAVAILABLE",
+                "canonical task custody database is absent",
+            ));
+        }
+        let now = now_iso();
+        broker.with_conn(&db_path, agent, None, "authoring.candidate.verify", |conn| {
+            if !conn.has_table("tasks")? {
+                return Err(denied_with_detail(
+                    "AUTHORING_EVIDENCE_UNAVAILABLE",
+                    "canonical task custody schema is absent",
+                ));
+            }
+            let (owner, generation, expiry, lifecycle, status): (
+                String,
+                i64,
+                Option<String>,
+                String,
+                String,
+            ) = conn
+                .query_row(
+                    "SELECT assigned_to,COALESCE(lease_generation,0),lease_expires_at,COALESCE(lease_lifecycle,''),status FROM tasks WHERE id=?1",
+                    [task_id],
+                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+                )
+                .optional()?
+                .ok_or_else(|| denied("AUTHORING_CUSTODY_STALE"))?;
+            if owner != agent
+                || generation <= 0
+                || !matches!(status.as_str(), "open" | "in_progress")
+                || !LeaseLifecycle::parse(Some(&lifecycle)).holds_exclusive_custody()
+                || fleet_coord::lease_state(expiry.as_deref(), &now)
+                    != fleet_coord::LeaseState::Active
+            {
+                return Err(denied("AUTHORING_CUSTODY_STALE"));
+            }
+            task_journal::check_execution_authority(conn, task_id)?;
+            if !load_dependency_readiness(conn, task_id)?.is_ready() {
+                return Err(denied("AUTHORING_DEPENDENCIES_BLOCKED"));
+            }
+            if conn.has_table("authoring_bindings")? {
+                let existing: Option<(String, i64, String)> = conn
+                    .query_row(
+                        "SELECT agent_id, lease_generation, branch FROM authoring_bindings WHERE task_id = ?1 LIMIT 1",
+                        [task_id],
+                        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+                    )
+                    .optional()?;
+                if let Some((bound_agent, bound_gen, bound_branch)) = existing
+                    && (bound_agent != agent || bound_gen != generation || bound_branch != branch)
+                {
+                    return Err(denied("AUTHORING_BINDING_STALE"));
+                }
+            }
+            Ok(generation)
+        })?
+    };
+
+    Ok(ContainerCandidateCustody {
+        schema_version: "1.0.0".to_string(),
+        workspace_path: canonical_ws.to_string_lossy().to_string(),
+        repository_id: expected_git.to_string_lossy().to_string(),
+        task_id: task_id.to_string(),
+        agent_id: agent.to_string(),
+        lease_generation,
+        branch: branch.to_string(),
+        candidate_sha: candidate_sha.to_string(),
+        base_commit: base_commit.to_string(),
+    })
+}
+
+fn load_and_verify_container_candidate_custody(
+    main: &Path,
+    checkout: &Path,
+    observed: &crate::core::workspace::CheckoutIdentity,
+    expected_git: &Path,
+    actor: &str,
+) -> Result<Option<ContainerCandidateCustody>, error::DecapodError> {
+    if !crate::core::workspace::is_in_container_runtime()
+        || !crate::core::workspace::is_canonical_decapod_workspace_path(checkout)
+    {
+        return Ok(None);
+    }
+    let path = main.join(".git").join(CONTAINER_CANDIDATE_CUSTODY_FILENAME);
+    let Ok(meta) = fs::symlink_metadata(&path) else {
+        return Ok(None);
+    };
+    if meta.file_type().is_symlink() || !meta.file_type().is_file() {
+        return Err(denied("AUTHORING_CHECKOUT_UNVERIFIED"));
+    }
+    let raw = fs::read_to_string(&path).map_err(|_| denied("AUTHORING_CHECKOUT_UNVERIFIED"))?;
+    let custody: ContainerCandidateCustody =
+        serde_json::from_str(&raw).map_err(|_| denied("AUTHORING_CHECKOUT_UNVERIFIED"))?;
+    let canonical_checkout =
+        fs::canonicalize(checkout).map_err(|_| denied("AUTHORING_CHECKOUT_UNVERIFIED"))?;
+    let expected_repo_id = expected_git.to_string_lossy();
+    let observed_head = git_head_commit_oid(&canonical_checkout);
+    let observed_base = git_head_commit_oid(main);
+
+    if custody.schema_version != "1.0.0"
+        || custody.workspace_path != canonical_checkout.to_string_lossy()
+        || custody.repository_id != expected_repo_id
+        || custody.agent_id != actor
+        || custody.branch != observed.branch
+        || observed_head.as_deref() != Some(custody.candidate_sha.as_str())
+        || observed_base.as_deref() != Some(custody.base_commit.as_str())
+        || !crate::core::workspace::branch_names_task(&observed.branch, &custody.task_id, "")
+    {
+        return Err(denied("AUTHORING_CHECKOUT_UNVERIFIED"));
+    }
+    Ok(Some(custody))
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct AuthoringBindingInfo {
@@ -1136,10 +1352,16 @@ pub fn check_authoring(
         .is_some_and(|(candidate, main_dir)| candidate == main_dir);
     let is_canonical_managed =
         crate::core::workspace::is_canonical_decapod_workspace_path(checkout);
-    if !observed.registered
-        || expected_git
-            .as_ref()
-            .is_none_or(|git| git.to_string_lossy() != observed.repository_id)
+    let repo_matches = expected_git
+        .as_ref()
+        .is_some_and(|git| git.to_string_lossy() == observed.repository_id);
+    let container_custody = if !repo_matches && let Some(ref git) = expected_git {
+        load_and_verify_container_candidate_custody(&main, checkout, &observed, git, actor)?
+    } else {
+        None
+    };
+    if (!repo_matches && container_custody.is_none())
+        || (!observed.registered && container_custody.is_none())
         || observed.branch.is_empty()
         || crate::core::workspace::is_branch_protected(&observed.branch)
         || is_main_checkout
@@ -1159,8 +1381,15 @@ pub fn check_authoring(
             Some(binding) => Some(binding),
             None => query_container_rebound_binding(conn, &observed)?,
         };
-        let (task_id, ownership_kind, preserved_external_ref) = if let Some(ref binding) =
-            existing_binding
+        let (task_id, ownership_kind, preserved_external_ref) = if let Some(ref custody) =
+            container_custody
+        {
+            (
+                custody.task_id.clone(),
+                OWNERSHIP_KIND_DECAPOD_MANAGED.to_string(),
+                None,
+            )
+        } else if let Some(ref binding) = existing_binding
             && binding.ownership_kind == OWNERSHIP_KIND_EXTERNALLY_PROVISIONED
         {
             if binding.repository_id != observed.repository_id || binding.branch != observed.branch
@@ -1226,6 +1455,32 @@ pub fn check_authoring(
         task_journal::check_execution_authority(conn, task_id)?;
         if !load_dependency_readiness(conn, task_id)?.is_ready() {
             return Err(denied("AUTHORING_DEPENDENCIES_BLOCKED"));
+        }
+        if let Some(ref custody) = container_custody {
+            if generation != custody.lease_generation {
+                return Err(denied("AUTHORING_CUSTODY_STALE"));
+            }
+            if conn.has_table("authoring_bindings")? {
+                let bound_task: Option<(String, i64, String, String)> = conn
+                    .query_row(
+                        "SELECT agent_id, lease_generation, branch, repository_id FROM authoring_bindings WHERE task_id = ?1 LIMIT 1",
+                        [task_id],
+                        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+                    )
+                    .optional()?;
+                if let Some((bound_agent, bound_gen, bound_branch, bound_repo)) = bound_task
+                    && (bound_agent != actor
+                        || bound_gen != generation
+                        || bound_branch != observed.branch
+                        || bound_repo != custody.repository_id)
+                {
+                    return Err(denied("AUTHORING_BINDING_STALE"));
+                }
+            }
+            if crate::core::workspace::observe_checkout(checkout) != observed {
+                return Err(denied("AUTHORING_CHECKOUT_CHANGED"));
+            }
+            return Ok(());
         }
         if !bind && !conn.has_table("authoring_bindings")? {
             return Err(denied("AUTHORING_BINDING_REQUIRED"));
@@ -1894,10 +2149,16 @@ fn state_check_authoring(
         .is_some_and(|(candidate, main_dir)| candidate == main_dir);
     let is_canonical_managed =
         crate::core::workspace::is_canonical_decapod_workspace_path(checkout);
-    if !observed.registered
-        || expected_git
-            .as_ref()
-            .is_none_or(|git| git.to_string_lossy() != observed.repository_id)
+    let repo_matches = expected_git
+        .as_ref()
+        .is_some_and(|git| git.to_string_lossy() == observed.repository_id);
+    let container_custody = if !repo_matches && let Some(ref git) = expected_git {
+        load_and_verify_container_candidate_custody(&main, checkout, &observed, git, actor)?
+    } else {
+        None
+    };
+    if (!repo_matches && container_custody.is_none())
+        || (!observed.registered && container_custody.is_none())
         || observed.branch.is_empty()
         || crate::core::workspace::is_branch_protected(&observed.branch)
         || is_main_checkout
@@ -1910,8 +2171,15 @@ fn state_check_authoring(
     let now_secs = now_unix_secs();
     let existing_binding = state_lookup_authoring_binding(root, &observed.worktree_id)?;
 
-    let (task_id, ownership_kind, preserved_external_ref) = if let Some(ref binding) =
-        existing_binding
+    let (task_id, ownership_kind, preserved_external_ref) = if let Some(ref custody) =
+        container_custody
+    {
+        (
+            custody.task_id.clone(),
+            OWNERSHIP_KIND_DECAPOD_MANAGED.to_string(),
+            None,
+        )
+    } else if let Some(ref binding) = existing_binding
         && binding.ownership_kind == OWNERSHIP_KIND_EXTERNALLY_PROVISIONED
     {
         if binding.repository_id != observed.repository_id || binding.branch != observed.branch {
@@ -1963,6 +2231,25 @@ fn state_check_authoring(
     }
     if !super::todo_state::dependency_readiness_state(&sidecar, &task_id)?.is_ready() {
         return Err(denied("AUTHORING_DEPENDENCIES_BLOCKED"));
+    }
+    if let Some(ref custody) = container_custody {
+        if generation != custody.lease_generation {
+            return Err(denied("AUTHORING_CUSTODY_STALE"));
+        }
+        for other in state_list_authoring_bindings(root)? {
+            if other.task_id == task_id
+                && (other.agent_id != actor
+                    || other.lease_generation != generation
+                    || other.branch != observed.branch
+                    || other.repository_id != custody.repository_id)
+            {
+                return Err(denied("AUTHORING_BINDING_STALE"));
+            }
+        }
+        if crate::core::workspace::observe_checkout(checkout) != observed {
+            return Err(denied("AUTHORING_CHECKOUT_CHANGED"));
+        }
+        return Ok(());
     }
 
     if bind {

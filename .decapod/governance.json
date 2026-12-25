@@ -1362,6 +1362,11 @@
       "id": "cp-bind-spec-reviews-668912ada-v02032",
       "summary": "Bind canonical spec reviews for ARCHITECTURE, INTERFACES, OPERATIONS, and SECURITY to committed 668912ada (v0.203.2) merge",
       "input_digest": "sha256:980d1fef1bd38cb893a31f17b0d5c99874ed63d4fa58a4f18f55275a19bfc602"
+    },
+    {
+      "id": "cp-merge-origin-master-55ef4d914-pr2730",
+      "summary": "Incorporate origin/master (55ef4d914 / PR #2730), preserve authored specs from both branches, refresh managed projections to Decapod 0.203.2, and reconcile governance journal",
+      "input_digest": "sha256:7ecbba98112b030ca1155130739bdf03f6f67bf0d78c5c8c65afb89ee2a1ffc1"
     }
   ],
   "intents": {
