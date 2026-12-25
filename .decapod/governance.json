@@ -1292,6 +1292,11 @@
       "id": "cp-darkmatter-pro-cli-funnel-1",
       "summary": "Align Darkmatter Pro CLI purchase-first enrollment URLs, replace dead /auth/github onboarding routes, update stale Darkmatter Admin diagnostic labels, scrub internal codename prose in docs/cloud-repository-billing.md, and update living specs and tests",
       "input_digest": "sha256:e291484f3fea87e9c6192905fa63df19cc6c20afb848141825e94462d78dbeac"
+    },
+    {
+      "id": "cp-merge-origin-master-83b7502e2",
+      "summary": "Incorporate origin/master (83b7502e2 / PR #2721), reconcile governance journal, preserve authored specs from both branches, and refresh managed projections",
+      "input_digest": "sha256:65d819711cdf27d7cf59703485a9cb5980be74368e047ae2d5958c595f2ddf09"
     }
   ],
   "intents": {
