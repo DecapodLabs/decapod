@@ -1369,6 +1369,17 @@
         "tests/memoria_cli_integration.rs",
         "tests/release_dependency_policy.rs"
       ]
+    },
+    {
+      "id": "ckpt-memoria-cli-10",
+      "summary": "Reconcile proof.required_profile.reviewed_sources_digest in .decapod/config.toml to sha256:b458ff9fbab114e92fd8d67230f6c6879aa8aa70cb960e32b733ab51a86d8463 after pinning memoria-core = \"=0.3.0\" and syncing Cargo.lock + MODULE.bazel.lock.",
+      "input_digest": "sha256:5fd4a008810591f0e60eded1f18cbeef051d3b940e3719d7b471e11eb70c633c",
+      "proof_refs": [
+        ".decapod/config.toml",
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock"
+      ]
     }
   ],
   "intents": {
@@ -1413,33 +1424,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md to pin memoria-core = \"=0.3.0\" (crates.io sha256 6fe83d78646cb352e59f6f9a4f75b4927be45980fcb8023cf860adaebf30b670) with synced Cargo.lock and MODULE.bazel.lock.",
+          "reason": "Re-bound ARCHITECTURE.md after reconciling proof.required_profile.reviewed_sources_digest for memoria-core 0.3.0 lockfile updates.",
           "reviewed_code_fingerprint": "92c0e5f7ef792de6dd01969c138a099ebcc0c935e5479f64cd8db5ee401f591a",
-          "reviewed_diff_fingerprint": "42144f3c27a5e1fec720a7631f52ae2d72a1464f1f099feac33ddadfdcba2b90",
+          "reviewed_diff_fingerprint": "604583c2b09074a016dbf63a635b80ebaed861c61bb9ad747b54008e7905106f",
           "spec_material_hash": "ba51934b58d534be46cea85a565e6a1f6282d39fca5bbc27cf18ecdd8922bbf1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound INTERFACES.md to refreshed v0.203.0 spec content with memoria-core = \"=0.3.0\".",
+          "reason": "Re-bound INTERFACES.md after reconciling reviewed_sources_digest for memoria-core 0.3.0.",
           "reviewed_code_fingerprint": "92c0e5f7ef792de6dd01969c138a099ebcc0c935e5479f64cd8db5ee401f591a",
-          "reviewed_diff_fingerprint": "42144f3c27a5e1fec720a7631f52ae2d72a1464f1f099feac33ddadfdcba2b90",
+          "reviewed_diff_fingerprint": "604583c2b09074a016dbf63a635b80ebaed861c61bb9ad747b54008e7905106f",
           "spec_material_hash": "bab947c9fe227be2d685221a188c8b91269499b01999afca0bcd1c6238e0969f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md registry-pinned release packaging note to reflect memoria-core = \"=0.3.0\" across Cargo.toml, Cargo.lock, and MODULE.bazel.lock.",
+          "reason": "Re-bound OPERATIONS.md after reconciling reviewed_sources_digest for memoria-core 0.3.0 Cargo/Bazel lockfile updates.",
           "reviewed_code_fingerprint": "92c0e5f7ef792de6dd01969c138a099ebcc0c935e5479f64cd8db5ee401f591a",
-          "reviewed_diff_fingerprint": "42144f3c27a5e1fec720a7631f52ae2d72a1464f1f099feac33ddadfdcba2b90",
+          "reviewed_diff_fingerprint": "604583c2b09074a016dbf63a635b80ebaed861c61bb9ad747b54008e7905106f",
           "spec_material_hash": "082e5cae7f104c8d737ef653d93fefa5124068d70b83447493aacbf022a80903"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md after pinning memoria-core = \"=0.3.0\"; pure-Rust acyclic crate boundary, checkout-isolated exec, and nested-git rejection guarantees are unchanged.",
+          "reason": "Reviewed SECURITY.md after non-weakening reviewed_sources_digest reconciliation; security policy and CI obligations are preserved intact.",
           "reviewed_code_fingerprint": "92c0e5f7ef792de6dd01969c138a099ebcc0c935e5479f64cd8db5ee401f591a",
-          "reviewed_diff_fingerprint": "42144f3c27a5e1fec720a7631f52ae2d72a1464f1f099feac33ddadfdcba2b90",
+          "reviewed_diff_fingerprint": "604583c2b09074a016dbf63a635b80ebaed861c61bb9ad747b54008e7905106f",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1451,7 +1462,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798185614Z"
+      "updated_at": "1798186142Z"
     },
     "trajectory": {
       "active_boundaries": [
