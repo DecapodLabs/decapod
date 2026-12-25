@@ -1438,6 +1438,11 @@
       "id": "cp-27",
       "summary": "Merge origin/master (ebaa5ddbf / v0.202.0), refresh managed projections to Decapod 0.202.0, and reconcile reviewed_sources_digest",
       "input_digest": "sha256:abde0940397142ddb7b380c8677a0d56ec70518fbe1cc2c2a579ee8c4d44eb62"
+    },
+    {
+      "id": "cp-28",
+      "summary": "Bind canonical spec reviews to committed origin/master merge (ebaa5ddbf / v0.202.0)",
+      "input_digest": "sha256:824a6a6681a09e2320d87440c002c1d9e577a67a8851941e01fa8757b4f6960d"
     }
   ],
   "intents": {
@@ -1485,33 +1490,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bound spec review to committed origin/master merge (83b7502e2 / PR #2721) preserving #2710 onboarding architecture and #2721 admission receipt verification",
-          "reviewed_code_fingerprint": "4948e781bd38b415983a9def4a3400316b5157b26e5accf4b57c95196af812a6",
-          "reviewed_diff_fingerprint": "d43e4f14b3afb25514f33f5e2176ccff187ec5e0a61ef76926f1038a8c29ae42",
+          "reason": "Bound spec review to committed origin/master merge (ebaa5ddbf / v0.202.0) preserving #2710 onboarding architecture",
+          "reviewed_code_fingerprint": "0e618065e9f6c81ad308fc4c1d9779dbe25974f420b2ec9c5c03ad52047bceb2",
+          "reviewed_diff_fingerprint": "14e146aa9552cb035aa424f1dc6af7110991896e2010ade89559afbb1361755a",
           "spec_material_hash": "396091b2e4de0ac8b0f77f584c0de2370dc7ecba5a2739802d0ea744e6b787fb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound spec review to committed origin/master merge (83b7502e2 / PR #2721) preserving decapod onboarding CLI contract, product-field-guide.md, and admission CLI contract",
-          "reviewed_code_fingerprint": "4948e781bd38b415983a9def4a3400316b5157b26e5accf4b57c95196af812a6",
-          "reviewed_diff_fingerprint": "d43e4f14b3afb25514f33f5e2176ccff187ec5e0a61ef76926f1038a8c29ae42",
+          "reason": "Bound spec review to committed origin/master merge (ebaa5ddbf / v0.202.0) preserving decapod onboarding CLI contract and docs/agent/product-field-guide.md",
+          "reviewed_code_fingerprint": "0e618065e9f6c81ad308fc4c1d9779dbe25974f420b2ec9c5c03ad52047bceb2",
+          "reviewed_diff_fingerprint": "14e146aa9552cb035aa424f1dc6af7110991896e2010ade89559afbb1361755a",
           "spec_material_hash": "e895413682b32d998e6f11e3ae1e4b11b8c46415a6f0da707632af0f5f6359f0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bound spec review to committed origin/master merge (83b7502e2 / PR #2721) preserving #2710 onboarding operations",
-          "reviewed_code_fingerprint": "4948e781bd38b415983a9def4a3400316b5157b26e5accf4b57c95196af812a6",
-          "reviewed_diff_fingerprint": "d43e4f14b3afb25514f33f5e2176ccff187ec5e0a61ef76926f1038a8c29ae42",
+          "reason": "Bound spec review to committed origin/master merge (ebaa5ddbf / v0.202.0) preserving #2710 onboarding operations",
+          "reviewed_code_fingerprint": "0e618065e9f6c81ad308fc4c1d9779dbe25974f420b2ec9c5c03ad52047bceb2",
+          "reviewed_diff_fingerprint": "14e146aa9552cb035aa424f1dc6af7110991896e2010ade89559afbb1361755a",
           "spec_material_hash": "d25d5d665aae7778d7a88c40d7f3ed9ec0d9b2f14200fd92c46dbb7ebc8b9400"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bound spec review to committed origin/master merge (83b7502e2 / PR #2721); read-only zero-network onboarding and admission verification preserve security posture",
-          "reviewed_code_fingerprint": "4948e781bd38b415983a9def4a3400316b5157b26e5accf4b57c95196af812a6",
-          "reviewed_diff_fingerprint": "d43e4f14b3afb25514f33f5e2176ccff187ec5e0a61ef76926f1038a8c29ae42",
+          "reason": "Bound spec review to committed origin/master merge (ebaa5ddbf / v0.202.0); security posture preserved",
+          "reviewed_code_fingerprint": "0e618065e9f6c81ad308fc4c1d9779dbe25974f420b2ec9c5c03ad52047bceb2",
+          "reviewed_diff_fingerprint": "14e146aa9552cb035aa424f1dc6af7110991896e2010ade89559afbb1361755a",
           "spec_material_hash": "8b4772721ce79edabc241d859ff3c969dbac5340d0e678bf7f7a8926ca7097c2"
         }
       ],
@@ -1523,7 +1528,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798159155Z"
+      "updated_at": "1798165466Z"
     },
     "trajectory": {
       "active_boundaries": [
