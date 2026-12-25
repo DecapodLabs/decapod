@@ -1324,6 +1324,11 @@
       "id": "cp-2720-merge-v02020",
       "summary": "Merge origin/master (ebaa5ddbf / v0.202.0) and refresh projections for #2720",
       "input_digest": "sha256:fc71a68528a46476d6bf4c9f49dbe98b933feaa3bdb29aacea90be57ff48bcea"
+    },
+    {
+      "id": "cp-2720-post-v02020-reviews",
+      "summary": "Bind canonical spec reviews to committed ebaa5ddbf merge",
+      "input_digest": "sha256:7471ce140622b43ba386c589b0287ec040768b76af2de6aaa4e2591edc13c494"
     }
   ],
   "intents": {
@@ -1365,33 +1370,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified ARCHITECTURE.md post-merge with origin/master (83b7502e2) retaining both #2720 and #2721 architecture sections.",
-          "reviewed_code_fingerprint": "79c5927e38a28981eaebb2f4a3f841ea9c9e7256af53f085be10289c66c46ad4",
-          "reviewed_diff_fingerprint": "8b08cb3aa3edeaa166fa24d1004de56c972d25895a5cadf82734bb41096ee5c7",
+          "reason": "Re-verified ARCHITECTURE.md post-merge with origin/master (ebaa5ddbf / v0.202.0).",
+          "reviewed_code_fingerprint": "1ea9fcb8707a1d726026c935bf41bd0cfe9393d222a724c3e4af5f469b766f69",
+          "reviewed_diff_fingerprint": "48a4c14de5fb0d51d036c291ac819a2475b6b720d10cd90edbff0966ae6778a0",
           "spec_material_hash": "e2c472298040644c131c9d4849e3d98bf97a3415a14c404b88817026b12822ef"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified INTERFACES.md post-merge with origin/master (83b7502e2) retaining both #2720 and #2721 interface contracts.",
-          "reviewed_code_fingerprint": "79c5927e38a28981eaebb2f4a3f841ea9c9e7256af53f085be10289c66c46ad4",
-          "reviewed_diff_fingerprint": "8b08cb3aa3edeaa166fa24d1004de56c972d25895a5cadf82734bb41096ee5c7",
+          "reason": "Re-verified INTERFACES.md post-merge with origin/master (ebaa5ddbf / v0.202.0).",
+          "reviewed_code_fingerprint": "1ea9fcb8707a1d726026c935bf41bd0cfe9393d222a724c3e4af5f469b766f69",
+          "reviewed_diff_fingerprint": "48a4c14de5fb0d51d036c291ac819a2475b6b720d10cd90edbff0966ae6778a0",
           "spec_material_hash": "9f7654cafbd2e2f29dda60cbdb3fc15cd61f11438b8c3d34f4abc5afb5411287"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-verified OPERATIONS.md post-merge with origin/master (83b7502e2); local operator recovery runbook documented in docs/agent/.",
-          "reviewed_code_fingerprint": "79c5927e38a28981eaebb2f4a3f841ea9c9e7256af53f085be10289c66c46ad4",
-          "reviewed_diff_fingerprint": "8b08cb3aa3edeaa166fa24d1004de56c972d25895a5cadf82734bb41096ee5c7",
+          "reason": "Re-verified OPERATIONS.md post-merge with origin/master (ebaa5ddbf / v0.202.0).",
+          "reviewed_code_fingerprint": "1ea9fcb8707a1d726026c935bf41bd0cfe9393d222a724c3e4af5f469b766f69",
+          "reviewed_diff_fingerprint": "48a4c14de5fb0d51d036c291ac819a2475b6b720d10cd90edbff0966ae6778a0",
           "spec_material_hash": "e310194c706531d18299ff8dc09f43552d1d9bf2fd5e535ac6eb2de03e57f1e7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified SECURITY.md post-merge with origin/master (83b7502e2); all #1590 and #1776 governed maintenance invariants remain intact.",
-          "reviewed_code_fingerprint": "79c5927e38a28981eaebb2f4a3f841ea9c9e7256af53f085be10289c66c46ad4",
-          "reviewed_diff_fingerprint": "8b08cb3aa3edeaa166fa24d1004de56c972d25895a5cadf82734bb41096ee5c7",
+          "reason": "Re-verified SECURITY.md post-merge with origin/master (ebaa5ddbf / v0.202.0); #1590/#1776 invariants intact.",
+          "reviewed_code_fingerprint": "1ea9fcb8707a1d726026c935bf41bd0cfe9393d222a724c3e4af5f469b766f69",
+          "reviewed_diff_fingerprint": "48a4c14de5fb0d51d036c291ac819a2475b6b720d10cd90edbff0966ae6778a0",
           "spec_material_hash": "8b4772721ce79edabc241d859ff3c969dbac5340d0e678bf7f7a8926ca7097c2"
         }
       ],
@@ -1403,7 +1408,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798157462Z"
+      "updated_at": "1798162351Z"
     },
     "trajectory": {
       "active_boundaries": [
