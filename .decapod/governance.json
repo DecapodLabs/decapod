@@ -1361,6 +1361,11 @@
       "id": "cp-2702-2706-sync-docs-cli",
       "summary": "Align docs_cli.rs command-contracts generator with #2720 text so docs_sync passes with zero drift",
       "input_digest": "sha256:19e78056b66f1329d4f93a6cd72ccaba50a3f7a10c816c0ad90e99f030fc77ad"
+    },
+    {
+      "id": "cp-2702-2706-merge-668912ada",
+      "summary": "Merge origin/master 668912ada (v0.203.2) and refresh managed projections and Dockerfile pin",
+      "input_digest": "sha256:6075bc9682653aacc20e4d6a1da17e644f5655eba349615a32f8d87f65cb4f52"
     }
   ],
   "intents": {
