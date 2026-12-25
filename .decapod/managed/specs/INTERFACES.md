@@ -8,6 +8,7 @@
   - `decapod onboarding --format json` reports `"default_backend": "state"` and emits `"decapod init with --dry-run --backend state"` and `"decapod init with --backend state"` for `uninitialized_bootstrap` repositories while continuing to report exact `"active_backend"` (`"local" | "state" | "darkmatter"`) without advising reinitialization on `initialized_resume`.
   - `decapod capabilities --format json` advertises `backends` entry `id = "state"`, `name = "Decapod State"`, `default = true`, `account_required = false` alongside `id = "cloud"` (`Darkmatter`, `default = false`, `account_required = true`) and `id = "local"` (`Decapod Local`, `default = false`, `account_required = false`).
 - **Aligned documentation contracts (`src/decapod/core/docs_cli.rs`, `docs/agent/{config-schema,api-index,product-field-guide}.md`, `docs/trust-and-egress-inventory.md`, `docs/book/src/{index,quickstart,concepts/faq,reference/cli,reference/config-toml}.md`, `README.md`)**: Document `backend = "state"` as the free offline default for new installations, `backend = "darkmatter"` for Pro hosted teams, and `backend = "local"` as legacy SQLite opt-in with backwards-compatible refresh preservation.
+- **State-mode policy, workunit, plan-gate & trace parity (`src/decapod/plugins/policy.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/plan_governance.rs`, `src/decapod/core/workunit.rs`, `src/decapod/core/trace.rs`)**: Enforces `policy.control` and `task.archive` trust/approval gates in `state` mode identically to `local` mode, supports `govern plan check-execute`, `govern workunit {init,get,status,attach-spec,set-proof-plan,transition}`, and `trace export` directly on `[repo].backend = "state"` repositories with zero `.decapod/data/decapod.db` creation.
 
 ## CLI Version Surface & Local Container Candidate Recovery Contracts (#2702, #2706)
 
@@ -3872,7 +3873,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0bda53bdbd6b1ef6c570686148cc37f613cc7dd26b3559019b5865901b21f5fd`
+- Repository signal fingerprint: `c7ac278499ecfff5edc195f77fc1b174b10d82ceb7bf4a347d3a478ddf40c281`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

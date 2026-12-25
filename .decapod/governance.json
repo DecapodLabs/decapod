@@ -1283,6 +1283,11 @@
       "id": "cp-2722-init-state-default",
       "summary": "Default new installations to [repo].backend = state (free) and darkmatter (Pro) while preserving existing local and omitted-backend configs (#2722)",
       "input_digest": "sha256:18539829ffd4b1ecda50f866288aeca6ab2c717ee1b76bbefd5e2d0ed88371f6"
+    },
+    {
+      "id": "cp-2722-state-parity-fixes",
+      "summary": "Fix state-mode policy.control/task.archive enforcement, workunit sidecar journal, plan_governance lookup, state-traces.jsonl export, and remaining SQLite-specific test fixtures (#2722)",
+      "input_digest": "sha256:c2a82644a022122761a7a6c5c366d2cb32d16a2990d727beb9157c0a7d030fa5"
     }
   ],
   "intents": {
@@ -1326,33 +1331,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented separation of InitCli/InitWithCli state default from BackendType::Local TOML deserialization default and refresh preservation (#2722).",
-          "reviewed_code_fingerprint": "0bda53bdbd6b1ef6c570686148cc37f613cc7dd26b3559019b5865901b21f5fd",
-          "reviewed_diff_fingerprint": "e5188557c129737e08853aa6071fbd5b533515df952ce6952a982aa384435776",
-          "spec_material_hash": "8d210f4801299700754657263f711719c679cd3809668644992d587b891c1556"
+          "reason": "Added state-mode policy enforcement, sidecar workunit journal, plan-governance lookup, and state-traces.jsonl architecture (#2722).",
+          "reviewed_code_fingerprint": "c7ac278499ecfff5edc195f77fc1b174b10d82ceb7bf4a347d3a478ddf40c281",
+          "reviewed_diff_fingerprint": "a851161dd097078efdc9d057abe13948c297041d1c67f798a69f7476bdae024d",
+          "spec_material_hash": "1c373a3e9f477dfe57ef961e8083af92bcf1ed763d362653b59046b92e17f8cd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented new default backend=state (free) and darkmatter (Pro) contracts across init, onboarding, capabilities, and docs (#2722).",
-          "reviewed_code_fingerprint": "0bda53bdbd6b1ef6c570686148cc37f613cc7dd26b3559019b5865901b21f5fd",
-          "reviewed_diff_fingerprint": "e5188557c129737e08853aa6071fbd5b533515df952ce6952a982aa384435776",
-          "spec_material_hash": "09225f6bfb46d31189ee2560c59e2130ed83dde0db17afa7cdb9b93d5f1ba39e"
+          "reason": "Added state-mode policy, workunit, plan-gate, and trace parity contracts exposed under default backend=state (#2722).",
+          "reviewed_code_fingerprint": "c7ac278499ecfff5edc195f77fc1b174b10d82ceb7bf4a347d3a478ddf40c281",
+          "reviewed_diff_fingerprint": "a851161dd097078efdc9d057abe13948c297041d1c67f798a69f7476bdae024d",
+          "spec_material_hash": "1402962a33b29e207c5112f386f314760d0bf2e821690cb94fc1b8fa13e54691"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No change to operational runbooks or release/CI pipelines; existing local repos remain preserved across refreshes.",
-          "reviewed_code_fingerprint": "0bda53bdbd6b1ef6c570686148cc37f613cc7dd26b3559019b5865901b21f5fd",
-          "reviewed_diff_fingerprint": "e5188557c129737e08853aa6071fbd5b533515df952ce6952a982aa384435776",
+          "reason": "No change to operational runbooks or CI/release procedures.",
+          "reviewed_code_fingerprint": "c7ac278499ecfff5edc195f77fc1b174b10d82ceb7bf4a347d3a478ddf40c281",
+          "reviewed_diff_fingerprint": "a851161dd097078efdc9d057abe13948c297041d1c67f798a69f7476bdae024d",
           "spec_material_hash": "ef186a6a6b4d841417e3a84a9ce027885a9896b3c9f1526fd47adff054159b1f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No change to security enforcement, trust roots, or egress boundaries; default state backend remains offline and secret-free.",
-          "reviewed_code_fingerprint": "0bda53bdbd6b1ef6c570686148cc37f613cc7dd26b3559019b5865901b21f5fd",
-          "reviewed_diff_fingerprint": "e5188557c129737e08853aa6071fbd5b533515df952ce6952a982aa384435776",
+          "reason": "Restored policy.control and task.archive trust/approval enforcement in state mode to match existing security model; no boundary relaxation.",
+          "reviewed_code_fingerprint": "c7ac278499ecfff5edc195f77fc1b174b10d82ceb7bf4a347d3a478ddf40c281",
+          "reviewed_diff_fingerprint": "a851161dd097078efdc9d057abe13948c297041d1c67f798a69f7476bdae024d",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1364,14 +1369,19 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798227854Z"
+      "updated_at": "1798231306Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:32293803967aa7bcee1b943227d9afdacd3e7b091a891f57f6cb6b7174f52be6",
-      "checks": [],
+      "artifact_hash": "sha256:a3fc409e54bd1baf5c19ab2535049cb867af6819a411893785ad4dd23ae7c690",
+      "checks": [
+        {
+          "name": "ci_51838792397",
+          "status": "failed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -1393,10 +1403,17 @@
             "intent_id": "intent:change_01MAQB3RQW7D0ANX2HWZWT5PG1",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAQB3S2BNBX8XGEJ0A63H0H3",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAQB3RQW7D0ANX2HWZWT5PG1",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAQB3S2BNBX8XGEJ0A63H0H3": {
@@ -1433,6 +1450,34 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/plugins/policy.rs",
+                  "src/decapod/core/todo_state.rs",
+                  "src/decapod/plan_governance.rs",
+                  "src/decapod/core/governance_document/scope_reconciliation.rs",
+                  "src/decapod/core/workunit.rs",
+                  "src/decapod/core/trace.rs",
+                  "tests/init_config_behavior.rs",
+                  "tests/interop_conformance.rs",
+                  "tests/sqlite_maintenance.rs",
+                  "tests/plugins/obligation.rs",
+                  "tests/cli_contract_enforcement.rs",
+                  "tests/group_broker_strict.rs",
+                  "tests/crash_durability_1934.rs",
+                  "tests/todo_enforcement.rs"
+                ],
+                "proof_refs": [
+                  "ci_51838792397"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1460,9 +1505,23 @@
         "docs/trust-and-egress-inventory.md",
         "src/decapod/cli.rs",
         "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/governance_document/scope_reconciliation.rs",
         "src/decapod/core/onboarding.rs",
         "src/decapod/core/rpc.rs",
-        "src/decapod/lib.rs"
+        "src/decapod/core/todo_state.rs",
+        "src/decapod/core/trace.rs",
+        "src/decapod/core/workunit.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plan_governance.rs",
+        "src/decapod/plugins/policy.rs",
+        "tests/cli_contract_enforcement.rs",
+        "tests/crash_durability_1934.rs",
+        "tests/group_broker_strict.rs",
+        "tests/init_config_behavior.rs",
+        "tests/interop_conformance.rs",
+        "tests/plugins/obligation.rs",
+        "tests/sqlite_maintenance.rs",
+        "tests/todo_enforcement.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"

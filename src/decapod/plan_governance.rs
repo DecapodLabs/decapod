@@ -1250,6 +1250,15 @@ pub fn ensure_execute_ready(
                 }
             }
         }
+    } else if crate::core::state_runtime::is_state_store_root(input.store_root)
+        || crate::core::state_runtime::is_state_project(input.project_root)
+    {
+        for todo_id in &candidate_todo_ids {
+            if crate::core::todo::get_task(input.store_root, todo_id)?.is_some() {
+                found = true;
+                break;
+            }
+        }
     } else {
         let db_path = crate::core::todo::todo_db_path(input.store_root);
         if db_path.exists() {

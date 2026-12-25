@@ -68,7 +68,7 @@ fn setup_workspace_with_policy(policy: &str) -> (TempDir, std::path::PathBuf, St
 
     // Init decapod
     let out = Command::new(resolve_decapod_bin())
-        .args(["init", "--force"])
+        .args(["init", "--force", "--backend", "local"])
         .current_dir(&dir)
         .output()
         .expect("decapod init");

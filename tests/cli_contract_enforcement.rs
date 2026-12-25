@@ -81,6 +81,8 @@ fn public_task_transfer_preserves_identity_without_importing_a_live_lease() {
             .args([
                 "init",
                 "--force",
+                "--backend",
+                "local",
                 "--no-ci",
                 "--no-specs",
                 "--no-container-workspaces",

@@ -842,7 +842,7 @@ impl GovernedRepoFixture {
         git(&["config", "user.name", "Decapod Test"]);
 
         let init = Self::isolated_command()
-            .args(["init", "--force", "--dir"])
+            .args(["init", "--force", "--backend", "local", "--dir"])
             .arg(&repo_root)
             .env("XDG_CONFIG_HOME", &xdg_config)
             .env("HOME", &home_dir)

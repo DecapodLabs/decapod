@@ -585,10 +585,17 @@ fn init_preserves_existing_local_and_omitted_backend_configs_and_supports_explic
         "schema_version = \"1.0.0\"\n[repo]\nproduct_name = \"legacy-app\"\n",
     )
     .unwrap();
-    let parsed = decapod::cli::DecapodProjectConfig::load(&legacy_repo).expect("load legacy cfg");
+    let onboard_out = run_decapod(&legacy_repo, &["onboarding", "--format", "json"]);
+    assert!(
+        onboard_out.status.success(),
+        "onboarding inspect on legacy config failed: {}",
+        String::from_utf8_lossy(&onboard_out.stderr)
+    );
+    let onboard_json: serde_json::Value =
+        serde_json::from_slice(&onboard_out.stdout).expect("parse legacy onboarding JSON");
     assert_eq!(
-        parsed.repo.effective_backend(),
-        decapod::cli::BackendType::Local
+        onboard_json["active_backend"], "local",
+        "legacy config omitting [repo].backend must still resolve to local: {onboard_json}"
     );
     let legacy_refresh = run_decapod(&legacy_repo, &["init", "--no-ci", "--no-specs"]);
     assert!(

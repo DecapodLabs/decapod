@@ -653,7 +653,7 @@ mod tests {
             assert!(output.status.success(), "git init: {output:?}");
             let init = fixture
                 .command(resolve_decapod_bin(), &repo)
-                .args(["init", "--force"])
+                .args(["init", "--force", "--backend", "local"])
                 .bounded_output(Duration::from_secs(60))
                 .unwrap();
             assert!(init.status.success(), "fixture init: {init:?}");
