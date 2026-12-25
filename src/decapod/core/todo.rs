@@ -6780,6 +6780,7 @@ fn dependency_completion_gate(
             }
         })));
     }
+    let broker = DbBroker::new(root);
     broker.with_conn(
         &todo_db_path(root),
         "decapod",

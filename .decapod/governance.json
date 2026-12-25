@@ -1311,6 +1311,11 @@
       "id": "cp-darkmatter-v0203-projections",
       "summary": "Regenerate v0.203.0 managed projections (Dockerfile.decapod, entrypoints, specs manifest) and rebind canonical spec reviews",
       "input_digest": "sha256:33780d8abddaaddee44c306ace313b3b0d9c27d94f96b557e0a9f44a6ae5c066"
+    },
+    {
+      "id": "cp-darkmatter-fix-todo-test-broker",
+      "summary": "Restore missing let broker = DbBroker::new(root) in cfg(test) dependency_completion_gate so clippy, lib tests, and supabase-consumer fixtures compile cleanly",
+      "input_digest": "sha256:463b5d467bbcbe98ab52fdcb9d5d5bfb4073beb82094fcf98a57fe17deaa0585"
     }
   ],
   "intents": {
@@ -1355,33 +1360,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound ARCHITECTURE.md review to v0.203.0 managed projections after merging origin/master 2e11ec9f9",
-          "reviewed_code_fingerprint": "5f7712b779d3197334c58d8faa13e2018fe3b2f4072e448ff04825fdb91445d4",
-          "reviewed_diff_fingerprint": "b70490a7c6376623ea312212622761ed5f06640895f09c0e739f8522d5cf8153",
+          "reason": "Verified Supabase-native Memoria architecture remains accurate after restoring DbBroker test binding in todo.rs.",
+          "reviewed_code_fingerprint": "da19dcd687600b9af3f42b96e9594bfbb10c5484e38e9487397825bc60b1b982",
+          "reviewed_diff_fingerprint": "634f8501f61623bd9405a5b3fe1e83b3b45906366387cd4e3f55eeb1e8dd9776",
           "spec_material_hash": "f950c391b2ebce33e3560b38140e877aff71fc5f2f7edf2bdb1ec2150904d08e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound INTERFACES.md review to v0.203.0 managed projections after merging origin/master 2e11ec9f9",
-          "reviewed_code_fingerprint": "5f7712b779d3197334c58d8faa13e2018fe3b2f4072e448ff04825fdb91445d4",
-          "reviewed_diff_fingerprint": "b70490a7c6376623ea312212622761ed5f06640895f09c0e739f8522d5cf8153",
+          "reason": "Verified Supabase-native Memoria RPC and CLI interfaces remain accurate after restoring DbBroker test binding in todo.rs.",
+          "reviewed_code_fingerprint": "da19dcd687600b9af3f42b96e9594bfbb10c5484e38e9487397825bc60b1b982",
+          "reviewed_diff_fingerprint": "634f8501f61623bd9405a5b3fe1e83b3b45906366387cd4e3f55eeb1e8dd9776",
           "spec_material_hash": "d045fe587685a5496514b895bfd33e47970e0f4e3d7090858c1a134e76b57d3d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operational CLI surfaces unchanged under v0.203.0 projections",
-          "reviewed_code_fingerprint": "5f7712b779d3197334c58d8faa13e2018fe3b2f4072e448ff04825fdb91445d4",
-          "reviewed_diff_fingerprint": "b70490a7c6376623ea312212622761ed5f06640895f09c0e739f8522d5cf8153",
+          "reason": "Operational runbooks unchanged by restoring cfg(test) DbBroker binding in src/decapod/core/todo.rs.",
+          "reviewed_code_fingerprint": "da19dcd687600b9af3f42b96e9594bfbb10c5484e38e9487397825bc60b1b982",
+          "reviewed_diff_fingerprint": "634f8501f61623bd9405a5b3fe1e83b3b45906366387cd4e3f55eeb1e8dd9776",
           "spec_material_hash": "1a10e178f9b69411585e457b284b6f24466aeba635b23ae72a11a86741819b83"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security posture unchanged under v0.203.0 projections",
-          "reviewed_code_fingerprint": "5f7712b779d3197334c58d8faa13e2018fe3b2f4072e448ff04825fdb91445d4",
-          "reviewed_diff_fingerprint": "b70490a7c6376623ea312212622761ed5f06640895f09c0e739f8522d5cf8153",
+          "reason": "Security boundaries unchanged by restoring cfg(test) DbBroker binding in src/decapod/core/todo.rs.",
+          "reviewed_code_fingerprint": "da19dcd687600b9af3f42b96e9594bfbb10c5484e38e9487397825bc60b1b982",
+          "reviewed_diff_fingerprint": "634f8501f61623bd9405a5b3fe1e83b3b45906366387cd4e3f55eeb1e8dd9776",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1393,7 +1398,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798178799Z"
+      "updated_at": "1798181079Z"
     },
     "trajectory": {
       "active_boundaries": [
