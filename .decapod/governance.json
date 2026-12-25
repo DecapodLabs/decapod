@@ -1316,6 +1316,11 @@
       "id": "cp-2702-2706-merge-eccc37bb4",
       "summary": "Merge origin/master eccc37bb4 (PR #2711), refresh v0.202.0 managed specs, and bind all 4 canonical spec reviews",
       "input_digest": "sha256:e28b4a78b22a46fb62d6a765f6c4c51803d3e4581df5ae90cc566b0d02447489"
+    },
+    {
+      "id": "cp-2702-2706-merge-2e11ec9f9",
+      "summary": "Merge origin/master 2e11ec9f9 (v0.203.0), refresh managed projections and Dockerfile pin, and bind all 4 canonical spec reviews",
+      "input_digest": "sha256:cbb340e0efdbd69a075eb9bb4d82033c5d2c244458a2ca9407152ee905353919"
     }
   ],
   "intents": {
@@ -1359,33 +1364,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented early-return version dispatch, retained-worktree canonical root resolution, host-attested read-only container candidate custody, and pre-checkpoint AND-list exit status propagation after origin/master eccc37bb4 merge.",
-          "reviewed_code_fingerprint": "e0e3df068c26b35bfb6a9eb42be844ce1c90a9b524817bbb841a62923f59e327",
-          "reviewed_diff_fingerprint": "40961161ef1b5d243130e37662b15fe76133c4d539b04312a8f02499e7532a02",
+          "reason": "Documented early-return version dispatch, retained-worktree canonical root resolution, host-attested read-only container candidate custody, and pre-checkpoint AND-list exit status propagation for v0.203.0.",
+          "reviewed_code_fingerprint": "2a791b4a927b0a37c0136d2427290d3aab4296df5a8dbae63191a4c45f577637",
+          "reviewed_diff_fingerprint": "1e2949a86563fa5fb07cdeb5b70be28b873c7df3cbfc0aae7a6a1aa1405461dd",
           "spec_material_hash": "c5a75702f94e4be19ef51cb6e5de4bb0788978d51491b7042157123a78e4199a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented --version/-V/version CLI contracts, ContainerCandidateCustody re-exports, updated local container recovery payload example, and clean quickstart Homebrew ordering after origin/master eccc37bb4 merge.",
-          "reviewed_code_fingerprint": "e0e3df068c26b35bfb6a9eb42be844ce1c90a9b524817bbb841a62923f59e327",
-          "reviewed_diff_fingerprint": "40961161ef1b5d243130e37662b15fe76133c4d539b04312a8f02499e7532a02",
+          "reason": "Documented --version/-V/version CLI contracts, ContainerCandidateCustody re-exports, updated local container recovery payload example, and clean quickstart Homebrew ordering for v0.203.0.",
+          "reviewed_code_fingerprint": "2a791b4a927b0a37c0136d2427290d3aab4296df5a8dbae63191a4c45f577637",
+          "reviewed_diff_fingerprint": "1e2949a86563fa5fb07cdeb5b70be28b873c7df3cbfc0aae7a6a1aa1405461dd",
           "spec_material_hash": "048a4741c34d3e6531704ae44e3f32b8074930b1a781610116bfd8d84b057290"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Operational runbooks are unchanged; retained-worktree local container recovery and quickstart Homebrew ordering align with existing workflows.",
-          "reviewed_code_fingerprint": "e0e3df068c26b35bfb6a9eb42be844ce1c90a9b524817bbb841a62923f59e327",
-          "reviewed_diff_fingerprint": "40961161ef1b5d243130e37662b15fe76133c4d539b04312a8f02499e7532a02",
+          "reviewed_code_fingerprint": "2a791b4a927b0a37c0136d2427290d3aab4296df5a8dbae63191a4c45f577637",
+          "reviewed_diff_fingerprint": "1e2949a86563fa5fb07cdeb5b70be28b873c7df3cbfc0aae7a6a1aa1405461dd",
           "spec_material_hash": "1a10e178f9b69411585e457b284b6f24466aeba635b23ae72a11a86741819b83"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Host-attested read-only container candidate custody preserves all host authoring boundaries, requires live task lease and exact actor/branch/SHA match, and grants zero db.backup permissions.",
-          "reviewed_code_fingerprint": "e0e3df068c26b35bfb6a9eb42be844ce1c90a9b524817bbb841a62923f59e327",
-          "reviewed_diff_fingerprint": "40961161ef1b5d243130e37662b15fe76133c4d539b04312a8f02499e7532a02",
+          "reviewed_code_fingerprint": "2a791b4a927b0a37c0136d2427290d3aab4296df5a8dbae63191a4c45f577637",
+          "reviewed_diff_fingerprint": "1e2949a86563fa5fb07cdeb5b70be28b873c7df3cbfc0aae7a6a1aa1405461dd",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1397,7 +1402,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798170532Z"
+      "updated_at": "1798178531Z"
     },
     "trajectory": {
       "active_boundaries": [
