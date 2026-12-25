@@ -1321,6 +1321,11 @@
       "id": "cp-darkmatter-sync-master-926327670",
       "summary": "Synced origin/master 926327670 and refreshed v0.203.0 managed projections and canonical spec reviews",
       "input_digest": "sha256:ca85efca416568ca1da8192faa92b65ab3f025db1dddf7852450812547894b85"
+    },
+    {
+      "id": "cp-darkmatter-sync-1283cb4ba",
+      "summary": "Sync origin/master 1283cb4ba (v0.203.1) managed projections and canonical spec reviews",
+      "input_digest": "sha256:5d7fbe7d46151245487b54fd335711d0382a67ed8761706dc15da3968744cd36"
     }
   ],
   "intents": {
@@ -1365,33 +1370,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Merged origin/master 926327670 (Homebrew onboarding) and preserved Supabase-native Memoria architecture spec.",
-          "reviewed_code_fingerprint": "696fed281824f2e6829fbb057f6e9d4dfed19fd43704b23bc77d1ff51aecb3ab",
-          "reviewed_diff_fingerprint": "1206adf87572f70e7570e694f37c5f4697f737362b76bd0e6db3a96dc0dfc1cc",
+          "reason": "Verified Supabase-native Memoria architecture spec remains accurate atop origin/master 1283cb4ba.",
+          "reviewed_code_fingerprint": "f7cc020cbb8d6e1fd98166134f7b22a619d3735888a845bf6dcec354b0352a68",
+          "reviewed_diff_fingerprint": "18d20d64b43c013b9c75ee9bd9e2498f84c3a47e347cbaa9cc57609cf459ba70",
           "spec_material_hash": "e08f0c7b64dd8414aa64255c771c84a8c4f98c8200687448bcb62dd2c5bc6fd0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Merged origin/master 926327670 and preserved Supabase-native Memoria RPC and CLI interface specs.",
-          "reviewed_code_fingerprint": "696fed281824f2e6829fbb057f6e9d4dfed19fd43704b23bc77d1ff51aecb3ab",
-          "reviewed_diff_fingerprint": "1206adf87572f70e7570e694f37c5f4697f737362b76bd0e6db3a96dc0dfc1cc",
+          "reason": "Verified Supabase-native Memoria RPC and CLI interface spec remains accurate atop origin/master 1283cb4ba.",
+          "reviewed_code_fingerprint": "f7cc020cbb8d6e1fd98166134f7b22a619d3735888a845bf6dcec354b0352a68",
+          "reviewed_diff_fingerprint": "18d20d64b43c013b9c75ee9bd9e2498f84c3a47e347cbaa9cc57609cf459ba70",
           "spec_material_hash": "f86b38fd93257276f8ea1e4eaecbf1859a912c0ce225a73970717a6d91c79305"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operational runbooks synchronized with origin/master 926327670 without additional Darkmatter Memoria changes.",
-          "reviewed_code_fingerprint": "696fed281824f2e6829fbb057f6e9d4dfed19fd43704b23bc77d1ff51aecb3ab",
-          "reviewed_diff_fingerprint": "1206adf87572f70e7570e694f37c5f4697f737362b76bd0e6db3a96dc0dfc1cc",
+          "reason": "Operational runbooks unchanged after merging origin/master 1283cb4ba.",
+          "reviewed_code_fingerprint": "f7cc020cbb8d6e1fd98166134f7b22a619d3735888a845bf6dcec354b0352a68",
+          "reviewed_diff_fingerprint": "18d20d64b43c013b9c75ee9bd9e2498f84c3a47e347cbaa9cc57609cf459ba70",
           "spec_material_hash": "ef186a6a6b4d841417e3a84a9ce027885a9896b3c9f1526fd47adff054159b1f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security boundaries unchanged after merging origin/master 926327670.",
-          "reviewed_code_fingerprint": "696fed281824f2e6829fbb057f6e9d4dfed19fd43704b23bc77d1ff51aecb3ab",
-          "reviewed_diff_fingerprint": "1206adf87572f70e7570e694f37c5f4697f737362b76bd0e6db3a96dc0dfc1cc",
+          "reason": "Security boundaries unchanged after merging origin/master 1283cb4ba.",
+          "reviewed_code_fingerprint": "f7cc020cbb8d6e1fd98166134f7b22a619d3735888a845bf6dcec354b0352a68",
+          "reviewed_diff_fingerprint": "18d20d64b43c013b9c75ee9bd9e2498f84c3a47e347cbaa9cc57609cf459ba70",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1403,7 +1408,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798189161Z"
+      "updated_at": "1798200042Z"
     },
     "trajectory": {
       "active_boundaries": [
