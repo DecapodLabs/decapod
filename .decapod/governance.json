@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "31895f41cd11ef535c79ed912efe30031001f656",
+    "accepted_commit": "e58e5f386641ca70ee6c7c0339f5dfd75494333f",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1266,100 +1266,100 @@
     }
   },
   "change": {
-    "id": "change_01MAKCS7Y8781J2BGEMVRTVE48",
-    "base_commit": "31895f41cd11ef535c79ed912efe30031001f656",
+    "id": "change_01MAKJGX513D530V8C99A38Q3B",
+    "base_commit": "e58e5f386641ca70ee6c7c0339f5dfd75494333f",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-crypto-vectors-2703": {
-      "statement": "Pure-Rust FIPS 202 SHA3-256, RFC 8032 Ed25519, RFC 7638 JWK thumbprint, RFC 9449 DPoP, constant-time bearer verification, and entrypoint integrity pass official reference vectors and negative controls",
-      "falsifier": "Any official NIST FIPS 202 / RFC 8032 / RFC 7638 / RFC 9449 vector mismatch, missing negative-control rejection, or unhealed tamper acceptance in tests/crypto_reference_vectors_2703.rs",
+    "claim:cryptographic-admission-receipt-verification": {
+      "statement": "Detached cryptographic admission receipts verify offline against pinned trust roots and exact candidate/base/policy/manifest/release-fingerprint/checkpoint digests across Ed25519, ECDSA P-256 SHA-256, and hybrid PQ modes, failing closed on any tamper, stale epoch, revocation, or missing proof while leaving local and state backends completely offline and unchanged.",
+      "falsifier": "Any tampered file, copied receipt, forged signature, substituted public key, stale key epoch, revoked/suspended assurance state, expired receipt, malformed evidence digest, non-allow verdict, missing PQ backend/signature in hybrid mode, or local-mode manifest/network drift passes verification or validation.",
       "status": "supported",
       "proof_refs": [
-        "docs/conformance/empirical-assurance-report-2704.md",
-        "tests/crypto_reference_vectors_2703.rs"
-      ]
-    },
-    "claim-editorial-brand-doctrine": {
-      "statement": "Embedded constitution institutionalizes capability-first editorial doctrine and canonical Decapod Labs brand invariant while preserving all admission/schema/node-count invariants; README and mdBook fix dark-theme wordmark (logo-b.png), Homebrew-first install, capability-first lead, and current release badges",
-      "falsifier": "Failure of constitution_admission::validate, constitution.schema.json validation, constitution_doctrine_2400 tests, or remaining logo-c.png/stale v0.162.0/decapodlabs.github.io defects",
-      "status": "supported",
-      "proof_refs": [
-        "assets/constitution.json",
-        "tests/constitution_doctrine_2400.rs",
-        "tests/doc_alignment.rs"
-      ]
-    },
-    "claim-empirical-report-2704": {
-      "statement": "Revision-bound empirical assurance report publishes exact SHA/binary/toolchain provenance, explicit mutation denominator, 5 recurring workflow-class comparative results, independent holdout replay receipt, and factual public summary",
-      "falsifier": "Missing provenance digests, unverified narrative claims, missing workflow-class measurements, or mismatch between JSON receipts and Markdown report",
-      "status": "supported",
-      "proof_refs": [
-        "docs/conformance/empirical-assurance-2704-replay.json",
-        "docs/conformance/empirical-assurance-2704.v1.json",
-        "docs/conformance/empirical-assurance-report-2704.md"
-      ]
-    },
-    "claim-mutation-replay-2703": {
-      "statement": "Frozen-fixture risk-ranked mutation campaign (>=10 real kernel contracts split train_calibration vs frozen_holdout) classifies strictly with 7-state taxonomy, catches synthetic bad implementations and weak verifiers, passes clean controls, and independently replays frozen holdout with matching verdicts",
-      "falsifier": "Any unhandled survivor on an active kernel contract, false kill on known-good controls, unknown counted as success, or holdout replay verdict mismatch",
-      "status": "supported",
-      "proof_refs": [
-        "docs/conformance/empirical-assurance-2704-replay.json",
-        "docs/conformance/empirical-assurance-2704.v1.json",
-        "tests/verification_qualification_2703/contracts.v1.json"
+        "src/decapod/core/admission_receipt.rs",
+        "tests/admission_receipt_verification.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-2703-2704-brand-doctrine",
-      "summary": "Add crypto reference-vector conformance, frozen-fixture mutation campaign + holdout replay + 5-workflow-class harnesses, empirical assurance report (#2703, #2704), and editorial/brand doctrine + README/mdBook/showcase uplift",
-      "input_digest": "sha256:82a382375260ff9a7b2fb4f649f796dbb7211dee5b54eeb0100d2198acdf88b3"
+      "id": "ckpt-admission-receipt-v1",
+      "summary": "Implement detached cryptographic admission receipt verification, offline verify-admission CLI, additive runtime/manifest public identity, darkmatter validation admission checks, forge-agnostic remote identity, living specs, and positive/negative tests",
+      "input_digest": "sha256:c7462a3634b393f4be27e26c0535bd7719420a6acf031ef3e1fdbfa2bd229342"
     },
     {
-      "id": "chk-merge-origin-master-f2ca05362",
-      "summary": "Merge origin/master (f2ca05362, v0.201.1) and reconcile governance journal and managed specs",
-      "input_digest": "sha256:f08709efd2979f2de80433aa07ac42f1c0ff08d784297d8de72b2cc8340fa148"
+      "id": "ckpt-merge-origin-master-f2ca05362",
+      "summary": "Merge origin/master f2ca05362 (v0.201.1 release metadata) and refresh living specs projections",
+      "input_digest": "sha256:7d5dac7ec21748e8d44a2388eaf60ab9dc14864a4e1fa2df098d85638236f0a7"
     },
     {
-      "id": "chk-refresh-manifest-v02011",
-      "summary": "Regenerate managed specs manifest and projections after v0.201.1 merge",
-      "input_digest": "sha256:cfdac614f368522c0492f7c281ad44b9c75bbf6128117918278a1afce1fd4e3c"
+      "id": "ckpt-refresh-projections-02011",
+      "summary": "Refresh managed specs manifest and Dockerfile projections for Decapod 0.201.1",
+      "input_digest": "sha256:a3e8c6ac57e6e6f957d21ea2851e762f86614f139951ed412231995627103e44"
     },
     {
-      "id": "chk-v02011-projections",
-      "summary": "Refresh managed projections (.manifest.json, Dockerfile.decapod) for Decapod 0.201.1",
-      "input_digest": "sha256:9054075124d57184b341f1666b7ad9c5583da0d8a26df286ec115d082eb222e4"
+      "id": "ckpt-fix-snapshot-test-literal",
+      "summary": "Initialize assurance: None in RemoteEffectivePolicySnapshot literal in tests/enterprise_auth_effective_config_2483.rs",
+      "input_digest": "sha256:de0bdfb4f4f0672ce1bfc2823adceeca2e87b083fd46402b37fe721d7c6b96a6"
     },
     {
-      "id": "chk-spec-reviews-2703-2704",
-      "summary": "Record canonical living-spec reviews for INTERFACES, ARCHITECTURE, SECURITY, and OPERATIONS on #2703/#2704",
-      "input_digest": "sha256:1294eed9e30fe319d96f4b57f4ae362726d4a6b2130c869bcc2d3628048228df"
+      "id": "ckpt-refresh-specs-after-test-fix",
+      "summary": "Refresh managed living specs attestation fingerprints and manifest after test literal fix",
+      "input_digest": "sha256:2622eaff624c75ddff5763406971f878254951185475ab1f38338c824b64d686"
     },
     {
-      "id": "chk-merge-origin-master-48387cc3d",
-      "summary": "Merge origin/master (48387cc3d, PR #2714 + #2715 v0.201.2) and reconcile living specs and governance",
-      "input_digest": "sha256:5eb6e2071850862299e928d0fffafe91df112c6efdf9db1bde4cdaee3b210a94"
+      "id": "ckpt-spec-reviews-and-docs-autosync-session",
+      "summary": "Bind canonical living-spec reviews and fix explicit --password-stdin session acquisition in docs_autosync_governed.sh",
+      "input_digest": "sha256:ef9e1d91e2a30c9b2ad6de81daa7c9d19d51405878a8b4114c82c5374c5885eb"
     },
     {
-      "id": "chk-v0-201-2-projection-and-spec-reviews",
-      "summary": "Refresh managed Dockerfile pin to Decapod 0.201.2 and bind canonical living-spec reviews to merged origin/master (48387cc3d)",
-      "input_digest": "sha256:aa3255c94a20d3602a24d1a0897af35ac8a184db3f7beaecc4fdf20c83560252"
+      "id": "ckpt-session-acquire-env-and-spec-reviews",
+      "summary": "Honor explicit DECAPOD_SESSION_PASSWORD on fresh session acquire, restore docs_autosync_governed.sh to origin/master, and re-bind canonical spec reviews",
+      "input_digest": "sha256:8d1664e3065c79de72a1630c3dd0be35e65cc29cfaf8d81dc9005605b1577ccf"
     },
     {
-      "id": "chk-merge-origin-master-e82b70d02",
-      "summary": "Merge origin/master (e82b70d02 / PR #2718) and reconcile README, quickstart, living specs, and governance",
-      "input_digest": "sha256:7e9774a0cb762032e2c708cd132185a5c788727569763510bba2cca9b9bcb58e"
+      "id": "ckpt-merge-origin-master-216ec140b",
+      "summary": "Merge origin/master (216ec140b / PR #2714) preserving both living-spec additions",
+      "input_digest": "sha256:895500293111a253b38583c5a68a6c2258336ea8523698a5bae288ef88c265f8"
     },
     {
-      "id": "chk-bind-spec-reviews-e82b70d02",
-      "summary": "Bind canonical living-spec reviews to merged origin/master (e82b70d02 / PR #2718)",
-      "input_digest": "sha256:0d7d2036d87bdc370e81ad22ba97039d7b4c032e893f6ca947c33e2dae954a98"
+      "id": "ckpt-env-session-non-echo-and-216ec140b-reviews",
+      "summary": "Handle caller-supplied DECAPOD_SESSION_PASSWORD in non-echoing branch on fresh session acquire and bind canonical spec reviews after origin/master 216ec140b merge",
+      "input_digest": "sha256:8da4a4ff1aa2b721f06cbb76879aeb0838fd7c86606e04af3cc784c76bca6d9b"
+    },
+    {
+      "id": "ckpt-merge-origin-master-48387cc3d",
+      "summary": "Merge origin/master (48387cc3d / v0.201.2 release-plz)",
+      "input_digest": "sha256:e7cd17cc355ab520727778d479c4acdbedd2a24b4c47e09363209cff751db62c"
+    },
+    {
+      "id": "ckpt-refresh-projections-02012",
+      "summary": "Refresh managed specs manifest, Dockerfile projection, and canonical spec reviews for Decapod 0.201.2",
+      "input_digest": "sha256:3f2f3b31c3ae8e2c4f3b49352931e19f1d21386771aca1a7541d81582288ea2e"
+    },
+    {
+      "id": "ckpt-merge-origin-master-e82b70d02",
+      "summary": "Merge origin/master (e82b70d02 / PR #2718) and refresh v0.201.2 managed specs",
+      "input_digest": "sha256:2b6f9b843932c95f02b06bddb35814c1ccb0d2414ec16eb2c1152af5d620c9d4"
+    },
+    {
+      "id": "ckpt-bind-reviews-e82b70d02",
+      "summary": "Bind canonical living-spec reviews to committed origin/master e82b70d02 merge",
+      "input_digest": "sha256:5fa71aa87637950ad68bbac91bacbbfa69f1d6a4f1a85caf8974c71c4706eaa6"
+    },
+    {
+      "id": "ckpt-merge-origin-master-024c69f84",
+      "summary": "Merge origin/master (024c69f84 / PR #2713) and refresh v0.201.2 managed specs",
+      "input_digest": "sha256:a22f30dda28e88e284af912f164ce7ee2ed93fe1aeb7c4f140951c46414b934e"
+    },
+    {
+      "id": "ckpt-bind-reviews-024c69f84",
+      "summary": "Bind canonical living-spec reviews to committed origin/master 024c69f84 merge",
+      "input_digest": "sha256:1ef4048d10a6ddc86a2f4a4b5c6bbd7e2b48c87d2fd74bb71e1d3958631b81ba"
     }
   ],
   "intents": {
-    "intent:change_01MAKCS7Y8781J2BGEMVRTVE48": {
+    "intent:change_01MAKJGX513D530V8C99A38Q3B": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1369,14 +1369,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAKCS7Y8781J2BGEMVRTVE48",
+      "id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Verification mutation campaign (#2703), empirical assurance report (#2704), crypto vector conformance, and editorial/brand doctrine",
-      "refined_intent": "Verification mutation campaign (#2703), empirical assurance report (#2704), crypto vector conformance, and editorial/brand doctrine",
+      "raw_intent": "Implement public cryptographic admission receipt verification contract\n\nImplement generic detached cryptographic admission receipt schema, offline verification engine, runtime assurance identity, verify-admission CLI, and forge-agnostic remote identity support.",
+      "refined_intent": "Implement public cryptographic admission receipt verification contract\n\nImplement generic detached cryptographic admission receipt schema, offline verification engine, runtime assurance identity, verify-admission CLI, and forge-agnostic remote identity support.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1389,11 +1389,9 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Deliver independently replayable verification mutation campaign & NIST/RFC cryptographic reference-vector conformance (#2703), reproducible revision-bound empirical assurance report across mutation and 5 workflow classes (#2704), and capability-first editorial doctrine + canonical Decapod Labs brand invariant across embedded constitution, README, and mdBook docs.",
+      "intent": "Implement public cryptographic admission receipt verification contract\n\nImplement generic detached cryptographic admission receipt schema, offline verification engine, runtime assurance identity, verify-admission CLI, and forge-agnostic remote identity support.",
       "phases": [],
       "proof_hooks": [
-        "cargo test --locked --test crypto_reference_vectors_2703 --test constitution_doctrine_2400 --test entrypoint_validation_contracts --test security_guarantee_assurance_1964",
-        "python3 tests/verification_qualification_2703/run_campaign.py && python3 tests/verification_qualification_2703/replay_holdout.py && python3 tests/verification_qualification_2703/run_workflow_classes.py",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
@@ -1401,82 +1399,114 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for #2703 and #2704 and reconciled with origin/master e82b70d02 (PR #2714, #2715 v0.201.2, #2718): documented isolated disposable-copy mutation campaign, independent holdout replay, 5-workflow-class comparative runner, public-API verification contract suites, and embedded constitution editorial/brand doctrine plus mdBook dark-surface logo-b.png alignment alongside #2675 and #2700/#2672 architecture.",
-          "reviewed_code_fingerprint": "3dbccfd69578c576aefbd41535cc28eca9d57872c7e761ee37843339e7956138",
-          "reviewed_diff_fingerprint": "abe7da280769c6a0c859ba6df1c4739bcefa2a234869e3b28fbfb63379b25994",
-          "spec_material_hash": "6bb1c9a0c7d6590f2fa398bc4bb4461cdaaeef50e40a2e54d2d8cf24d6d483d7"
+          "reason": "Documented admission_receipt module architecture, crypto_agility hybrid ECDSA+ML-DSA-65 extension, detached 0600 storage outside checkout, and darkmatter validation_runtime integration with offline local/state invariance; preserved merged #2713 architecture.",
+          "reviewed_code_fingerprint": "bf16f5d23bb29f524246806930a00dd9cb21c4221c07dd0f9e2128ebfd5925bf",
+          "reviewed_diff_fingerprint": "4bf353c6d9eca2e8758f55c0256f388763a3d3e2af071a9bdcf210359ec4b08e",
+          "spec_material_hash": "ccde6573f59178f621e16f69935bcdf19530af7c520035b775f5b6240397c3ac"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for #2703 and #2704 and reconciled with origin/master e82b70d02 (PR #2714, #2715 v0.201.2, #2718): documented frozen qualification contract schema, empirical assurance and holdout replay JSON receipts, cryptographic reference-vector suites, embedded constitution doctrine retrieval, and doc_alignment brand invariants alongside #2675 and #2700/#2672 contracts.",
-          "reviewed_code_fingerprint": "3dbccfd69578c576aefbd41535cc28eca9d57872c7e761ee37843339e7956138",
-          "reviewed_diff_fingerprint": "abe7da280769c6a0c859ba6df1c4739bcefa2a234869e3b28fbfb63379b25994",
-          "spec_material_hash": "6cb1f37fd918525e848476a4a1e2b95afabc0d76188444dd0918c8fe60b61b52"
+          "reason": "Documented detached cryptographic admission receipt schema, offline verify-admission CLI, runtime EffectiveAssuranceConfig, optional ProjectSpecsManifest assurance identity fields, cloud_proof admission RPC ops, and forge-agnostic RepositoryIdentity digest; preserved merged #2713 contracts.",
+          "reviewed_code_fingerprint": "bf16f5d23bb29f524246806930a00dd9cb21c4221c07dd0f9e2128ebfd5925bf",
+          "reviewed_diff_fingerprint": "4bf353c6d9eca2e8758f55c0256f388763a3d3e2af071a9bdcf210359ec4b08e",
+          "spec_material_hash": "d4e04218533ba40b958006b0b9fa357742c54fda6d515f7f6f99ade22a117564"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md against all modified paths after merging origin/master e82b70d02 (v0.201.2): candidate changes introduce offline test suites, disposable-copy qualification scripts, public conformance documentation, embedded constitution guidance, public docs/showcase updates, and the generated v0.201.2 managed Dockerfile pin refresh without altering CI workflow definitions, deployment topology, runtime services, or operational runbooks described in OPERATIONS.md.",
-          "reviewed_code_fingerprint": "3dbccfd69578c576aefbd41535cc28eca9d57872c7e761ee37843339e7956138",
-          "reviewed_diff_fingerprint": "abe7da280769c6a0c859ba6df1c4739bcefa2a234869e3b28fbfb63379b25994",
+          "reason": "Offline verify-admission CLI and darkmatter admission receipt checks require no new customer operational setup commands or runtime daemons; existing local/state operational workflows and merged #2713 operations are unchanged.",
+          "reviewed_code_fingerprint": "bf16f5d23bb29f524246806930a00dd9cb21c4221c07dd0f9e2128ebfd5925bf",
+          "reviewed_diff_fingerprint": "4bf353c6d9eca2e8758f55c0256f388763a3d3e2af071a9bdcf210359ec4b08e",
           "spec_material_hash": "e310194c706531d18299ff8dc09f43552d1d9bf2fd5e535ac6eb2de03e57f1e7"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md against all modified paths after merging origin/master e82b70d02 (v0.201.2): candidate changes add read-only cryptographic reference-vector tests (NIST FIPS 202 SHA3-256, RFC 8032 Ed25519, RFC 7638 JWK thumbprint, RFC 9449 DPoP, constant-time bearer comparison), offline disposable-copy mutation tests that never mutate the working tree or publish mutated binaries, sanitized public empirical assurance reports, embedded editorial/brand doctrine, README/mdBook/showcase updates, and the v0.201.2 Dockerfile pin refresh. No runtime authentication boundary, custody gate, cryptography implementation, or security invariant in SECURITY.md was weakened or changed.",
-          "reviewed_code_fingerprint": "3dbccfd69578c576aefbd41535cc28eca9d57872c7e761ee37843339e7956138",
-          "reviewed_diff_fingerprint": "abe7da280769c6a0c859ba6df1c4739bcefa2a234869e3b28fbfb63379b25994",
-          "spec_material_hash": "58f1d2745d7ee5ab93173c7b71345736eb57abac9f51e0398e96153050d5da2f"
+          "reason": "Documented fail-closed offline admission receipt verification invariants, key-fingerprint pinning, epoch monotonicity, detached 0600 storage, revoked/suspended darkmatter blockers, and non-echoing caller-supplied DECAPOD_SESSION_PASSWORD handling on fresh session acquire; refreshed for merged 024c69f84.",
+          "reviewed_code_fingerprint": "bf16f5d23bb29f524246806930a00dd9cb21c4221c07dd0f9e2128ebfd5925bf",
+          "reviewed_diff_fingerprint": "4bf353c6d9eca2e8758f55c0256f388763a3d3e2af071a9bdcf210359ec4b08e",
+          "spec_material_hash": "8b4772721ce79edabc241d859ff3c969dbac5340d0e678bf7f7a8926ca7097c2"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Verification mutation campaign (#2703), empirical assurance report (#2704), crypto vector conformance, and editorial/brand doctrine",
+      "title": "Implement public cryptographic admission receipt verification contract",
       "todo_ids": [
-        "docs_01makbqskb7qecy9"
+        "feat_01makh332wnn9smg"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798136892Z"
+      "updated_at": "1798142534Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:9a4b5f9d3be00bbcf554829d32a7db8880250250e2a39560c60b497c842121b4",
+      "artifact_hash": "sha256:a681990b72426475eded09e901528424a61a16a4ef11b6f639eda03f2f42a3b0",
       "checks": [
         {
-          "name": "cargo_fmt_check",
+          "name": "admission_receipt_verification_tests",
           "status": "passed"
         },
         {
-          "name": "constitution_doctrine_2400",
+          "name": "clippy_admission_receipt",
           "status": "passed"
         },
         {
-          "name": "crypto_reference_vectors_2703",
+          "name": "clippy_all_targets_all_features",
           "status": "passed"
         },
         {
-          "name": "doc_alignment",
+          "name": "cloud_proof_tests",
           "status": "passed"
         },
         {
-          "name": "independent_holdout_replay_8_of_8",
+          "name": "crypto_agility_tests",
           "status": "passed"
         },
         {
-          "name": "mutation_campaign_12_of_12",
+          "name": "docs_autosync_governed_scenarios",
           "status": "passed"
         },
         {
-          "name": "verification_contracts_2703",
+          "name": "docs_sync",
           "status": "passed"
         },
         {
-          "name": "workflow_classes_5_of_5",
+          "name": "enterprise_auth_effective_config_2483",
+          "status": "passed"
+        },
+        {
+          "name": "explicit_wrong_session_password_fails_closed",
+          "status": "passed"
+        },
+        {
+          "name": "project_specs_tests",
+          "status": "passed"
+        },
+        {
+          "name": "repo_identity_tests",
+          "status": "passed"
+        },
+        {
+          "name": "runtime_credentials_generator_proof",
+          "status": "passed"
+        },
+        {
+          "name": "rustfmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "session_acquire_env_binding",
+          "status": "passed"
+        },
+        {
+          "name": "session_acquire_env_non_echo",
+          "status": "passed"
+        },
+        {
+          "name": "unmodified_docs_autosync_governed",
           "status": "passed"
         }
       ],
@@ -1485,140 +1515,245 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAKCS7Y8781J2BGEMVRTVE48",
+            "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAKCS7Y8781J2BGEMVRTVE48",
+            "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAKCS86KN5SGH0SDFZWSJ0GC",
+            "detail": "trajectory:branch_01MAKJGXBRNZ06M1CSGC7MF70Q",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAKCS7Y8781J2BGEMVRTVE48",
+            "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAKJGXBRNZ06M1CSGC7MF70Q",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MAKJGXBRNZ06M1CSGC7MF70Q",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MAKJGXBRNZ06M1CSGC7MF70Q",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01MAKJGXBRNZ06M1CSGC7MF70Q",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAKCS86KN5SGH0SDFZWSJ0GC": {
+          "branch_01MAKJGXBRNZ06M1CSGC7MF70Q": {
             "evidence_only": true,
-            "id": "branch_01MAKCS86KN5SGH0SDFZWSJ0GC",
-            "intent_id": "intent:change_01MAKCS7Y8781J2BGEMVRTVE48",
+            "id": "branch_01MAKJGXBRNZ06M1CSGC7MF70Q",
+            "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
             "steps": [
               {
                 "action": "verification",
+                "command": "cargo test --test admission_receipt_verification",
                 "custody_event_id": "event:4",
                 "observations": [
                   "src/decapod/core/crypto_agility.rs",
-                  "src/decapod/core/cloud_dpop.rs",
-                  "src/decapod/core/http_transport.rs",
+                  "src/decapod/core/proof_carrier.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/project_specs.rs",
+                  "src/decapod/core/enterprise_auth.rs",
+                  "src/decapod/core/cloud_proof.rs",
+                  "src/decapod/core/cloud_workspace.rs",
+                  "src/decapod/core/repo_identity.rs",
                   "src/decapod/core/entrypoint_integrity.rs",
-                  "src/decapod/core/deterministic_verification.rs",
-                  "assets/build/constitution_admission.rs",
-                  "assets/schemas/constitution.schema.json",
-                  "tests/governance_fault_detection_1795.rs",
-                  "tests/security_guarantee_assurance_1964.rs",
-                  "tests/crypto_reference_vectors_2703.rs",
-                  "tests/verification_contracts_2703.rs",
-                  "tests/verification_qualification_2703/contracts.v1.json",
-                  "tests/verification_qualification_2703/run_campaign.py",
-                  "tests/verification_qualification_2703/replay_holdout.py",
-                  "tests/verification_qualification_2703/run_workflow_classes.py",
-                  "docs/conformance/empirical-assurance-2704.v1.json",
-                  "docs/conformance/empirical-assurance-2704-replay.json",
-                  "docs/conformance/empirical-assurance-report-2704.md",
-                  "assets/constitution.json",
-                  "README.md",
-                  "docs/book/theme/index.hbs",
-                  "docs/book/src/custom.css",
-                  "docs/book/src/index.md",
-                  "docs/book/src/introduction.md",
-                  "docs/book/src/quickstart.md",
-                  "assets/showcase/generated/decapod-showcase-poster.png",
-                  "assets/showcase/generated/decapod-showcase.gif",
-                  "assets/showcase/generated/decapod-showcase.mp4",
-                  "tests/constitution_doctrine_2400.rs",
-                  "tests/doc_alignment.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/admission_receipt.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/crypto_agility.rs",
+                  "src/decapod/core/enterprise_auth.rs",
+                  "src/decapod/core/project_specs.rs",
+                  "src/decapod/core/scaffold.rs",
+                  "src/decapod/core/cloud_proof.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/repo_identity.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "docs/agent/command-contracts.md",
+                  "tests/admission_receipt_verification.rs",
+                  "tests/unit/core/repo_identity_tests.rs",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  "sha256:98974380c824d3ed64d5c22e4576f15e133b573347f4f044e633ad1dc80efd4d docs/conformance/empirical-assurance-2704.v1.json (bad_impl=12/12, verifier_ctrl=1/1 survived, known_good=2/2 eq, workflow_classes=5/5)",
-                  "sha256:8906d4495d5c56d80ea4c8de95434049f79ed8e34f47816eaa72a50643b36827 docs/conformance/empirical-assurance-2704-replay.json (holdout_agreement=8/8)",
-                  "sha256:bbe3e45908a47e188d8906f296499f83c8346015703e4bd133543b8e5bf2bd26 tests/verification_qualification_2703/contracts.v1.json"
+                  "tests/admission_receipt_verification.rs: 11/11 passed (Ed25519 raw/SPKI, ECDSA P-256 ASN.1/fixed raw/SPKI, hybrid PQ, key rotation, detached 0600 storage, local invariance, darkmatter enforcement, offline verify-admission CLI)",
+                  "tests/unit/core/repo_identity_tests.rs: 5/5 passed (GitHub preserved + GitLab/Forgejo/Gitea/self-hosted additive remote identity and digest)",
+                  "core::project_specs::tests: 26/26 passed"
                 ],
                 "proof_refs": [
-                  "crypto_reference_vectors_2703",
-                  "verification_contracts_2703",
-                  "constitution_doctrine_2400",
-                  "doc_alignment",
-                  "mutation_campaign_12_of_12",
-                  "independent_holdout_replay_8_of_8",
-                  "workflow_classes_5_of_5",
-                  "cargo_fmt_check"
+                  "admission_receipt_verification_tests",
+                  "repo_identity_tests",
+                  "project_specs_tests",
+                  "cloud_proof_tests",
+                  "crypto_agility_tests",
+                  "rustfmt_check",
+                  "clippy_admission_receipt",
+                  "docs_sync"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": [
-                  "Single-host macOS arm64 empirical run; full cross-OS CI matrix owned by decapod validate GitHub Actions preflight."
-                ]
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "tests/enterprise_auth_effective_config_2483.rs",
+                  "Fixed missing assurance: None field in RemoteEffectivePolicySnapshot literal in tests/enterprise_auth_effective_config_2483.rs; cargo clippy --all-targets --all-features exited 0 and enterprise_auth_effective_config_2483 passed 10/10."
+                ],
+                "proof_refs": [
+                  "clippy_all_targets_all_features",
+                  "enterprise_auth_effective_config_2483"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "assets/tools/docs_autosync_governed.sh",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Updated assets/tools/docs_autosync_governed.sh to pass --password-stdin on session acquire so scheduled docs autosync matches active session hash under fail-closed AGENT_IDENTITY_FORGED enforcement; all end-to-end governed docs_autosync scenarios passed. Added detached admission verification security invariants to SECURITY.md and recorded current-content-bound spec reviews."
+                ],
+                "proof_refs": [
+                  "docs_autosync_governed_scenarios"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "src/decapod/lib.rs",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Restored assets/tools/docs_autosync_governed.sh to origin/master to preserve reviewed_sources_digest; updated fresh SessionCommand::Acquire in src/decapod/lib.rs to bind an explicit validated DECAPOD_SESSION_PASSWORD when no active session exists yet while keeping AGENT_IDENTITY_FORGED fail-closed. Verified unmodified docs_autosync_governed.sh and explicit_wrong_session_password_fails_closed_without_auto_acquire pass."
+                ],
+                "proof_refs": [
+                  "session_acquire_env_binding",
+                  "explicit_wrong_session_password_fails_closed",
+                  "unmodified_docs_autosync_governed"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "src/decapod/lib.rs",
+                  "Merged origin/master 216ec140b (PR #2714) cleanly with exact-material checkpoint. Moved caller-supplied DECAPOD_SESSION_PASSWORD handling on fresh session acquire into a non-echoing early-return branch so core::gatekeeper::runtime_credentials::tests::actual_session_acquisition_keeps_generator_to_match_proof (4/4), explicit_wrong_session_password_fails_closed_without_auto_acquire, admission_receipt_verification (11/11), and unmodified docs_autosync_governed.sh all pass."
+                ],
+                "proof_refs": [
+                  "runtime_credentials_generator_proof",
+                  "session_acquire_env_non_echo",
+                  "unmodified_docs_autosync_governed"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "cargo fmt --all -- --check",
+        "cargo test --lib core::cloud_proof::tests",
+        "cargo test --lib core::crypto_agility::tests",
+        "cargo test --lib core::project_specs::tests",
+        "cargo test --lib core::repo_identity::tests",
+        "cargo test --test admission_receipt_verification",
+        "decapod docs build"
+      ],
       "destination": "pull request",
       "evidence": [
-        "sha256:8906d4495d5c56d80ea4c8de95434049f79ed8e34f47816eaa72a50643b36827 docs/conformance/empirical-assurance-2704-replay.json (holdout_agreement=8/8)",
-        "sha256:98974380c824d3ed64d5c22e4576f15e133b573347f4f044e633ad1dc80efd4d docs/conformance/empirical-assurance-2704.v1.json (bad_impl=12/12, verifier_ctrl=1/1 survived, known_good=2/2 eq, workflow_classes=5/5)",
-        "sha256:bbe3e45908a47e188d8906f296499f83c8346015703e4bd133543b8e5bf2bd26 tests/verification_qualification_2703/contracts.v1.json"
+        "Fixed missing assurance: None field in RemoteEffectivePolicySnapshot literal in tests/enterprise_auth_effective_config_2483.rs; cargo clippy --all-targets --all-features exited 0 and enterprise_auth_effective_config_2483 passed 10/10.",
+        "Merged origin/master 216ec140b (PR #2714) cleanly with exact-material checkpoint. Moved caller-supplied DECAPOD_SESSION_PASSWORD handling on fresh session acquire into a non-echoing early-return branch so core::gatekeeper::runtime_credentials::tests::actual_session_acquisition_keeps_generator_to_match_proof (4/4), explicit_wrong_session_password_fails_closed_without_auto_acquire, admission_receipt_verification (11/11), and unmodified docs_autosync_governed.sh all pass.",
+        "Restored assets/tools/docs_autosync_governed.sh to origin/master to preserve reviewed_sources_digest; updated fresh SessionCommand::Acquire in src/decapod/lib.rs to bind an explicit validated DECAPOD_SESSION_PASSWORD when no active session exists yet while keeping AGENT_IDENTITY_FORGED fail-closed. Verified unmodified docs_autosync_governed.sh and explicit_wrong_session_password_fails_closed_without_auto_acquire pass.",
+        "Updated assets/tools/docs_autosync_governed.sh to pass --password-stdin on session acquire so scheduled docs autosync matches active session hash under fail-closed AGENT_IDENTITY_FORGED enforcement; all end-to-end governed docs_autosync scenarios passed. Added detached admission verification security invariants to SECURITY.md and recorded current-content-bound spec reviews.",
+        "core::project_specs::tests: 26/26 passed",
+        "tests/admission_receipt_verification.rs: 11/11 passed (Ed25519 raw/SPKI, ECDSA P-256 ASN.1/fixed raw/SPKI, hybrid PQ, key rotation, detached 0600 storage, local invariance, darkmatter enforcement, offline verify-admission CLI)",
+        "tests/unit/core/repo_identity_tests.rs: 5/5 passed (GitHub preserved + GitLab/Forgejo/Gitea/self-hosted additive remote identity and digest)"
       ],
       "inspected_files": [
-        "assets/build/constitution_admission.rs",
-        "assets/schemas/constitution.schema.json",
-        "src/decapod/core/cloud_dpop.rs",
+        "src/decapod/cli.rs",
+        "src/decapod/core/cloud_proof.rs",
+        "src/decapod/core/cloud_workspace.rs",
         "src/decapod/core/crypto_agility.rs",
-        "src/decapod/core/deterministic_verification.rs",
+        "src/decapod/core/enterprise_auth.rs",
         "src/decapod/core/entrypoint_integrity.rs",
-        "src/decapod/core/http_transport.rs",
-        "tests/governance_fault_detection_1795.rs",
-        "tests/security_guarantee_assurance_1964.rs"
+        "src/decapod/core/project_specs.rs",
+        "src/decapod/core/proof_carrier.rs",
+        "src/decapod/core/repo_identity.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/lib.rs"
       ],
-      "intent_id": "intent:change_01MAKCS7Y8781J2BGEMVRTVE48",
+      "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        "README.md",
-        "assets/constitution.json",
-        "assets/showcase/generated/decapod-showcase-poster.png",
-        "assets/showcase/generated/decapod-showcase.gif",
-        "assets/showcase/generated/decapod-showcase.mp4",
-        "docs/book/src/custom.css",
-        "docs/book/src/index.md",
-        "docs/book/src/introduction.md",
-        "docs/book/src/quickstart.md",
-        "docs/book/theme/index.hbs",
-        "docs/conformance/empirical-assurance-2704-replay.json",
-        "docs/conformance/empirical-assurance-2704.v1.json",
-        "docs/conformance/empirical-assurance-report-2704.md",
-        "tests/constitution_doctrine_2400.rs",
-        "tests/crypto_reference_vectors_2703.rs",
-        "tests/doc_alignment.rs",
-        "tests/verification_contracts_2703.rs",
-        "tests/verification_qualification_2703/contracts.v1.json",
-        "tests/verification_qualification_2703/replay_holdout.py",
-        "tests/verification_qualification_2703/run_campaign.py",
-        "tests/verification_qualification_2703/run_workflow_classes.py"
+        ".decapod/managed/specs/SECURITY.md",
+        "assets/tools/docs_autosync_governed.sh",
+        "docs/agent/command-contracts.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/admission_receipt.rs",
+        "src/decapod/core/cloud_proof.rs",
+        "src/decapod/core/crypto_agility.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/enterprise_auth.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/project_specs.rs",
+        "src/decapod/core/repo_identity.rs",
+        "src/decapod/core/scaffold.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/lib.rs",
+        "tests/admission_receipt_verification.rs",
+        "tests/enterprise_auth_effective_config_2483.rs",
+        "tests/unit/core/repo_identity_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1626,14 +1761,12 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAKCS86KN5SGH0SDFZWSJ0GC",
+      "run_id": "branch_01MAKJGXBRNZ06M1CSGC7MF70Q",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01makbqskb7qecy9",
+      "task_id": "feat_01makh332wnn9smg",
       "tool_calls": [],
-      "unresolved_assumptions": [
-        "Single-host macOS arm64 empirical run; full cross-OS CI matrix owned by decapod validate GitHub Actions preflight."
-      ]
+      "unresolved_assumptions": []
     }
   },
   "legacy_digests": {

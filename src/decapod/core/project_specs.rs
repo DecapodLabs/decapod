@@ -388,6 +388,15 @@ pub struct ProjectSpecsManifest {
     #[serde(default)]
     pub entrypoints: Vec<ProjectSpecManifestEntry>,
     pub files: Vec<ProjectSpecManifestEntry>,
+    /// Optional non-secret cryptographic assurance signing key identity (omitted in local/state mode).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub assurance_key_id: Option<String>,
+    /// Optional active key epoch for cryptographic admission receipts (omitted in local/state mode).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub assurance_key_epoch: Option<u64>,
+    /// Optional SHA-256 fingerprint of the active assurance public key (omitted in local/state mode).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub assurance_public_key_fingerprint: Option<String>,
 }
 
 pub fn hash_text(text: &str) -> String {
@@ -955,6 +964,38 @@ pub fn refresh_specs_manifest(
     let config_input_hash = config_input_hash(project_root)?;
     let spec_input_hash = spec_input_hash(project_root)?;
     let entrypoints = entrypoint_manifest_entries(project_root)?;
+    // Preserve 100% offline, unchanged manifests in local/state modes.
+    // Only darkmatter repositories carry additive non-secret public assurance key identity.
+    let (assurance_key_id, assurance_key_epoch, assurance_public_key_fingerprint) =
+        if crate::cli::DecapodProjectConfig::load(project_root)
+            .ok()
+            .is_some_and(|cfg| cfg.repo.effective_backend().is_cloud())
+        {
+            let runtime_assurance = crate::core::enterprise_auth::resolve_effective_config(
+                project_root,
+                &crate::core::enterprise_auth::EffectiveConfigQuery::default(),
+            )
+            .ok()
+            .and_then(|eff| eff.assurance)
+            .filter(|a| a.protection_state == "protected");
+            if let Some(a) = runtime_assurance {
+                (
+                    Some(a.key_id),
+                    Some(a.key_epoch),
+                    Some(a.public_key_fingerprint),
+                )
+            } else {
+                (
+                    existing.as_ref().and_then(|m| m.assurance_key_id.clone()),
+                    existing.as_ref().and_then(|m| m.assurance_key_epoch),
+                    existing
+                        .as_ref()
+                        .and_then(|m| m.assurance_public_key_fingerprint.clone()),
+                )
+            }
+        } else {
+            (None, None, None)
+        };
     let generated_at = existing
         .as_ref()
         .filter(|manifest| {
@@ -968,6 +1009,9 @@ pub fn refresh_specs_manifest(
                 && manifest.decapod_release == crate::core::entrypoint_integrity::RELEASE_VERSION
                 && manifest.entrypoints == entrypoints
                 && manifest.files == manifest_entries
+                && manifest.assurance_key_id == assurance_key_id
+                && manifest.assurance_key_epoch == assurance_key_epoch
+                && manifest.assurance_public_key_fingerprint == assurance_public_key_fingerprint
         })
         .map(|manifest| manifest.generated_at.clone())
         .unwrap_or_else(crate::core::time::now_epoch_z);
@@ -983,6 +1027,9 @@ pub fn refresh_specs_manifest(
         decapod_release: crate::core::entrypoint_integrity::RELEASE_VERSION.to_string(),
         entrypoints,
         files: manifest_entries,
+        assurance_key_id,
+        assurance_key_epoch,
+        assurance_public_key_fingerprint,
     };
 
     let manifest_path = project_root.join(LOCAL_PROJECT_SPECS_MANIFEST);
