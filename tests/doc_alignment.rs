@@ -318,7 +318,9 @@ fn test_docs_landing_page_links_local_and_cloud_offerings() {
 
     let readme = fs::read_to_string("README.md").expect("read README.md");
     assert!(
-        readme.contains("brew install decapodlabs/tap/decapod"),
+        readme
+            .to_ascii_lowercase()
+            .contains("brew install decapodlabs/tap/decapod"),
         "README.md must present Homebrew as primary install method"
     );
     assert!(
@@ -345,4 +347,65 @@ fn test_docs_landing_page_links_local_and_cloud_offerings() {
     assert!(css.contains("@media(max-width:760px)"));
     assert!(css.contains(":focus-visible"));
     assert!(css.contains("prefers-reduced-motion:reduce"));
+}
+
+#[test]
+fn test_public_onboarding_flow_and_embedded_product_field_guide_2710() {
+    let readme = fs::read_to_string("README.md").expect("read README.md");
+    let before_showcase = readme
+        .split_once("decapod-showcase.gif")
+        .expect("README should place Get started before showcase")
+        .0;
+    assert!(before_showcase.contains("brew install DecapodLabs/tap/decapod"));
+    assert!(before_showcase.contains("use decapod in this repo"));
+    assert!(before_showcase.contains("[Documentation](https://decapodlabs.ai/docs/decapod/)"));
+    assert!(!before_showcase.contains("decapod init"));
+    assert!(!before_showcase.contains("decapod cloud login"));
+    assert!(!readme.contains("https://decapodlabs.github.io/decapod/"));
+    assert!(readme.contains("cargo binstall decapod"));
+    assert!(readme.contains("nix profile install github:DecapodLabs/decapod"));
+
+    let index = fs::read_to_string("docs/book/src/index.md").expect("read docs/book/src/index.md");
+    assert!(index.contains("brew install DecapodLabs/tap/decapod"));
+    assert!(index.contains("use decapod in this repo"));
+    assert!(
+        index.find("brew install DecapodLabs/tap/decapod").unwrap()
+            < index.find("cargo binstall decapod").unwrap()
+    );
+    assert!(!index.contains("decapod init"));
+    assert!(!index.contains("decapod cloud login"));
+
+    let quickstart = fs::read_to_string("docs/book/src/quickstart.md")
+        .expect("read docs/book/src/quickstart.md");
+    assert!(quickstart.contains("brew install decapodlabs/tap/decapod"));
+    assert!(quickstart.contains("use decapod in this repo"));
+    assert!(
+        quickstart
+            .find("brew install decapodlabs/tap/decapod")
+            .unwrap()
+            < quickstart.find("cargo binstall decapod").unwrap()
+    );
+    assert!(quickstart.contains("cargo install decapod --locked"));
+    assert!(quickstart.contains("id=\"1-installation-human\""));
+    assert!(!quickstart.contains("Run `decapod init` from your repository root"));
+    assert!(!quickstart.contains("Interactive terminal setup steps through"));
+    assert!(!quickstart.contains("Each teammate signs in per machine with `decapod cloud login`"));
+    assert!(!quickstart.contains('—'));
+
+    let field_guide = fs::read_to_string("docs/agent/product-field-guide.md")
+        .expect("read docs/agent/product-field-guide.md");
+    let embedded_raw = decapod::core::assets::get_embedded_doc("docs/agent/product-field-guide.md")
+        .expect("docs/agent/product-field-guide.md must be embedded in the binary");
+    let embedded_json: serde_json::Value =
+        serde_json::from_str(&embedded_raw).expect("parse embedded product-field-guide JSON");
+    assert_eq!(
+        embedded_json["sections"]["concepts"][0].as_str().unwrap(),
+        field_guide,
+        "embedded product-field-guide.md must match workspace file"
+    );
+    assert!(field_guide.contains("decapod.product-field-guide.v1"));
+    assert!(field_guide.contains("https://github.com/omnigent-ai/omnigent/discussions/19237"));
+    assert!(field_guide.contains("https://github.com/DecapodLabs/decapod/issues/2693"));
+    assert!(field_guide.contains("https://github.com/DecapodLabs/memoria/issues/212"));
+    assert!(field_guide.contains("https://decapodlabs.ai/docs/decapod/"));
 }

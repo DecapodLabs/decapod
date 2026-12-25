@@ -2215,6 +2215,14 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "onboarding.inspect".to_string(),
+                description:
+                    "Inspect repository onboarding state read-only (`decapod onboarding [--format json]`) with zero network calls or mutations, reporting initialized_resume vs uninitialized_bootstrap, instruction preservation notices, active backend, and verified next steps"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "action.matrix".to_string(),
                 description:
                     "Inspect the versioned host enforcement conformance matrix across observed OCI, host-mediated, cooperative, simulated, and unmediated boundaries"
