@@ -1288,6 +1288,11 @@
       "id": "cp-2722-state-parity-fixes",
       "summary": "Fix state-mode policy.control/task.archive enforcement, workunit sidecar journal, plan_governance lookup, state-traces.jsonl export, and remaining SQLite-specific test fixtures (#2722)",
       "input_digest": "sha256:c2a82644a022122761a7a6c5c366d2cb32d16a2990d727beb9157c0a7d030fa5"
+    },
+    {
+      "id": "cp-2722-merge-ce777293e",
+      "summary": "Synchronize #2722 candidate with origin/master ce777293e (PR #2728) and refresh living specs and canonical spec reviews",
+      "input_digest": "sha256:a329a37e0f2b40ccf25355cfec58e072b98ca36c3769642cc4a4aedcced7f8a8"
     }
   ],
   "intents": {
@@ -1331,33 +1336,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Added state-mode policy enforcement, sidecar workunit journal, plan-governance lookup, and state-traces.jsonl architecture (#2722).",
-          "reviewed_code_fingerprint": "c7ac278499ecfff5edc195f77fc1b174b10d82ceb7bf4a347d3a478ddf40c281",
-          "reviewed_diff_fingerprint": "a851161dd097078efdc9d057abe13948c297041d1c67f798a69f7476bdae024d",
-          "spec_material_hash": "1c373a3e9f477dfe57ef961e8083af92bcf1ed763d362653b59046b92e17f8cd"
+          "reason": "Preserved #2728 Darkmatter Pro CLI funnel architecture alongside #2722 default backend=state and state-mode parity architecture.",
+          "reviewed_code_fingerprint": "2c9c35f050ef6d2296e525255f2d6d254851baea1cbaedd82b5d3a9aab71116f",
+          "reviewed_diff_fingerprint": "97728a60a10dbeaed8ec3e5ecb4888aea64e0a26c61ccfe3015bf6ce3f2a31b4",
+          "spec_material_hash": "05592eb7ee396ece267ec1c2dacb99d567ba01a7105a367f95926cafea7c17c2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Added state-mode policy, workunit, plan-gate, and trace parity contracts exposed under default backend=state (#2722).",
-          "reviewed_code_fingerprint": "c7ac278499ecfff5edc195f77fc1b174b10d82ceb7bf4a347d3a478ddf40c281",
-          "reviewed_diff_fingerprint": "a851161dd097078efdc9d057abe13948c297041d1c67f798a69f7476bdae024d",
-          "spec_material_hash": "1402962a33b29e207c5112f386f314760d0bf2e821690cb94fc1b8fa13e54691"
+          "reason": "Preserved #2728 Darkmatter Pro CLI enrollment contracts alongside #2722 default backend=state and state-mode parity contracts.",
+          "reviewed_code_fingerprint": "2c9c35f050ef6d2296e525255f2d6d254851baea1cbaedd82b5d3a9aab71116f",
+          "reviewed_diff_fingerprint": "97728a60a10dbeaed8ec3e5ecb4888aea64e0a26c61ccfe3015bf6ce3f2a31b4",
+          "spec_material_hash": "ddca8972721079aee74c952b68763e907e99660c5582b0e352338acdf4e15a2f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No change to operational runbooks or CI/release procedures.",
-          "reviewed_code_fingerprint": "c7ac278499ecfff5edc195f77fc1b174b10d82ceb7bf4a347d3a478ddf40c281",
-          "reviewed_diff_fingerprint": "a851161dd097078efdc9d057abe13948c297041d1c67f798a69f7476bdae024d",
+          "reviewed_code_fingerprint": "2c9c35f050ef6d2296e525255f2d6d254851baea1cbaedd82b5d3a9aab71116f",
+          "reviewed_diff_fingerprint": "97728a60a10dbeaed8ec3e5ecb4888aea64e0a26c61ccfe3015bf6ce3f2a31b4",
           "spec_material_hash": "ef186a6a6b4d841417e3a84a9ce027885a9896b3c9f1526fd47adff054159b1f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Restored policy.control and task.archive trust/approval enforcement in state mode to match existing security model; no boundary relaxation.",
-          "reviewed_code_fingerprint": "c7ac278499ecfff5edc195f77fc1b174b10d82ceb7bf4a347d3a478ddf40c281",
-          "reviewed_diff_fingerprint": "a851161dd097078efdc9d057abe13948c297041d1c67f798a69f7476bdae024d",
+          "reason": "Restored policy.control and task.archive trust/approval enforcement in state mode; no security boundary relaxation.",
+          "reviewed_code_fingerprint": "2c9c35f050ef6d2296e525255f2d6d254851baea1cbaedd82b5d3a9aab71116f",
+          "reviewed_diff_fingerprint": "97728a60a10dbeaed8ec3e5ecb4888aea64e0a26c61ccfe3015bf6ce3f2a31b4",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1369,7 +1374,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798231306Z"
+      "updated_at": "1798231759Z"
     },
     "trajectory": {
       "active_boundaries": [
