@@ -1362,6 +1362,15 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "cp-sync-docs-cli-2720",
+      "summary": "Synchronize src/decapod/core/docs_cli.rs::db_maintenance_command_contract with PR #2726 (#2720) command-contracts.md so docs-drift.sh matches byte-for-byte.",
+      "input_digest": "sha256:bc6a4fc7789755f2cbdb025553ba6f828fdc3e8ea995bf8caad6341a99809831",
+      "proof_refs": [
+        "docs/agent/command-contracts.md",
+        "src/decapod/core/docs_cli.rs"
+      ]
     }
   ],
   "intents": {
@@ -1407,33 +1416,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound ARCHITECTURE.md to committed origin/master c1f8537ae (PR #2726) merge preserving both embedded decapod memoria CLI (memoria-core = \"=0.3.0\") and #2720 local-operator db recovery architecture.",
-          "reviewed_code_fingerprint": "041aecfb00c44087ca3f065850634d81e7773d94b651c551b76c71c748dc1747",
-          "reviewed_diff_fingerprint": "aa39be1a5aea01b4ce2f335133c8eed7a0485de3821cf8cc23c76378e7047054",
+          "reason": "Re-bound ARCHITECTURE.md after synchronizing docs_cli.rs db_maintenance_command_contract with #2720 command-contracts.md.",
+          "reviewed_code_fingerprint": "37767fccdd55691cf7486646ccd6fa15d44f041ae5de96d9b23602696e8966c4",
+          "reviewed_diff_fingerprint": "99f429d9db850968367fb495ab2a67f27cb9c93b6d0240ab25148786fdd575f5",
           "spec_material_hash": "c5f8712b14a406bc2f43f2b43d227e3a9ac6bdc5849c3d46b78870042c99bef6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound INTERFACES.md to committed origin/master c1f8537ae (PR #2726) merge preserving both decapod memoria CLI / version / capabilities contracts and #2720 db recovery interfaces.",
-          "reviewed_code_fingerprint": "041aecfb00c44087ca3f065850634d81e7773d94b651c551b76c71c748dc1747",
-          "reviewed_diff_fingerprint": "aa39be1a5aea01b4ce2f335133c8eed7a0485de3821cf8cc23c76378e7047054",
+          "reason": "Re-bound INTERFACES.md after synchronizing docs_cli.rs db_maintenance_command_contract with #2720 command-contracts.md.",
+          "reviewed_code_fingerprint": "37767fccdd55691cf7486646ccd6fa15d44f041ae5de96d9b23602696e8966c4",
+          "reviewed_diff_fingerprint": "99f429d9db850968367fb495ab2a67f27cb9c93b6d0240ab25148786fdd575f5",
           "spec_material_hash": "1b57a8197091141d0eac6a1bc22ed6e96bb6f76fa45ff724f307c9d02a14cffb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound OPERATIONS.md to committed origin/master c1f8537ae merge with memoria-core = \"=0.3.0\" registry-pinned Cargo/Bazel lockfiles.",
-          "reviewed_code_fingerprint": "041aecfb00c44087ca3f065850634d81e7773d94b651c551b76c71c748dc1747",
-          "reviewed_diff_fingerprint": "aa39be1a5aea01b4ce2f335133c8eed7a0485de3821cf8cc23c76378e7047054",
+          "reason": "Re-bound OPERATIONS.md after syncing docs_cli.rs with #2720 command-contracts.md.",
+          "reviewed_code_fingerprint": "37767fccdd55691cf7486646ccd6fa15d44f041ae5de96d9b23602696e8966c4",
+          "reviewed_diff_fingerprint": "99f429d9db850968367fb495ab2a67f27cb9c93b6d0240ab25148786fdd575f5",
           "spec_material_hash": "face7678e8ea8302f3a22daebf3a3c1cdce0ff3ec6357e4fc49e3c9cb89a6f96"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md after incorporating origin/master c1f8537ae (PR #2726); security boundaries for embedded memoria-core 0.3.0 and checkout-isolated decapod memoria exec remain intact.",
-          "reviewed_code_fingerprint": "041aecfb00c44087ca3f065850634d81e7773d94b651c551b76c71c748dc1747",
-          "reviewed_diff_fingerprint": "aa39be1a5aea01b4ce2f335133c8eed7a0485de3821cf8cc23c76378e7047054",
+          "reason": "Reviewed SECURITY.md after syncing docs_cli.rs db_maintenance_command_contract; security boundaries unchanged.",
+          "reviewed_code_fingerprint": "37767fccdd55691cf7486646ccd6fa15d44f041ae5de96d9b23602696e8966c4",
+          "reviewed_diff_fingerprint": "99f429d9db850968367fb495ab2a67f27cb9c93b6d0240ab25148786fdd575f5",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1445,7 +1454,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798200902Z"
+      "updated_at": "1798201744Z"
     },
     "trajectory": {
       "active_boundaries": [
