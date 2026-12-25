@@ -5,6 +5,14 @@ Guarantees that every `decapod` binary — including inside self-contained Darkm
 - **Embedded `memoria-core` version & capability reporting (`src/decapod/core/memoria_cli.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**: Extends `decapod system version` with `--format {text,json}` (preserving backwards-compatible `Decapod version: <ver>\n` output in text mode while reporting `Embedded Memoria core: <ver>`, and emitting `version`, `memoria_core_version`, `memoria_core`, and `memoria` metadata in JSON mode with zero `.decapod/` writes) and adds `memoria_core_version`, `memoria` (`EmbeddedMemoriaInfo`), capability `memoria.embedded`, and subsystem `memoria` to `decapod capabilities --format json`.
 - **First-class `decapod memoria` CLI entrypoint (`src/decapod/cli.rs`, `src/decapod/core/memoria_cli.rs`, `tests/memoria_cli_integration.rs`)**: Adds `decapod memoria {version|discover|schema|init|status|remember|recall|search|exec}` operating directly on repository-owned `.decapod/memoria/` (`RepoMemoriaStore`) or external Git-native Memoria stores (`--store <PATH>` / `MEMORIA_STORE` via `memoria_core::engine::MemoriaEngine`) without requiring a standalone `memoria` binary on `PATH`, while providing fail-closed, checkout-isolated transparent handoff (`decapod memoria exec -- <ARGS...>`) to a verified standalone `memoria` binary when installed.
 
+## Standard CLI Version Discovery, Local Container Candidate Recovery & Homebrew Quickstart Ordering (#2702, #2706)
+
+Resolves GitHub issues `#2702` and `#2706` alongside the Homebrew-before-Cargo quickstart ordering fix without modifying `.github/workflows/*.yml` or `.decapod/config.toml`:
+
+- **Zero-side-effect CLI version surface (`#2702`)**: Enables top-level `decapod --version`, `decapod -V`, and `decapod version` to print `env!("CARGO_PKG_VERSION")` and exit `0` outside any Git or Decapod repository without creating `.decapod/` state, requiring `decapod docs ingest` / `decapod session acquire`, or triggering clap's `v` (`validate`) suggestion.
+- **Local container candidate recovery & AND-list exit propagation (`#2706`)**: Automatically resolves the trusted canonical repository root when `decapod auto container run` is invoked from a retained worktree without `--repo`, verifies live host task claims and binds a host-owned read-only container candidate custody attestation into the read-only policy view so fresh container clones pass authoring custody without granting `db.backup` or weakening host controls (strictly denying mismatched actor, branch, or SHA), and propagates nonzero command exit status—including non-final failed AND-list (`cmd1 && cmd2`) elements—before any checkpoint, publication, or cleanup post-processing.
+- **Quickstart Homebrew ordering (`docs/book/src/quickstart.md`)**: Ensures `brew install decapodlabs/tap/decapod` appears cleanly ahead of Cargo (`cargo binstall` / `cargo install`) in the Install section to align with the docs portal publication checks.
+
 ## Direct Local-Operator Database Recovery & Governed `db.recover` Same-Parent Archive Contract (#2720)
 
 Eliminates two compounding recovery bugs that deadlocked remediation of corrupted local SQLite `decapod.db` files while keeping every `#1590` and `#1776` governed-maintenance negative control intact:
@@ -2009,16 +2017,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 850 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (386), `tests/` (389)
-- Core modules: 234 | Workflows: 10 | Integration targets: 262
+- Tracked significant codebase files: 852 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (386), `tests/` (391)
+- Core modules: 234 | Workflows: 10 | Integration targets: 264
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `58ff68551ee7ab46cc989044732b8cf8555bb9ee91b1cdb1832cc1176db1bdc6`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (389 files)
+- Repository signal fingerprint: `46d9e8b78323c7d98ac5abb99d58595ad2dd21714566e60b45c9a6de6b566fb5`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

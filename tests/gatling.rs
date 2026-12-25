@@ -241,19 +241,23 @@ fn extract_task_id(dir: &Path) -> String {
 
 #[test]
 fn t001_version() {
-    let out = Command::new(resolve_decapod_bin())
-        .arg("--version")
-        .output()
-        .unwrap();
-    assert!(
-        !out.status.success(),
-        "--version flag should be rejected; use `decapod version`"
-    );
-    let s = String::from_utf8_lossy(&out.stderr);
-    assert!(
-        s.contains("unexpected argument '--version'") || s.contains("Usage: decapod <COMMAND>"),
-        "expected clap argument rejection for --version, got:\n{s}"
-    );
+    let expected = env!("CARGO_PKG_VERSION");
+    for flag in ["--version", "-V", "version"] {
+        let out = Command::new(resolve_decapod_bin())
+            .arg(flag)
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "`decapod {flag}` should succeed, stderr:\n{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let s = String::from_utf8_lossy(&out.stdout);
+        assert!(
+            s.contains(expected),
+            "expected `decapod {flag}` stdout to contain `{expected}`, got:\n{s}"
+        );
+    }
 }
 
 #[test]

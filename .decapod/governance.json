@@ -1394,6 +1394,17 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "ckpt-memoria-cli-030-merge-55ef4d914",
+      "summary": "Merge origin/master 55ef4d914 (PR #2730: --version/-V/version #2702, local container recovery #2706, quickstart Homebrew order), wire Command::Version to show_version_info(\"text\"), reconcile governance.json via reconcile-merge, and preserve memoria-core = \"=0.3.0\" + embedded decapod memoria CLI.",
+      "input_digest": "sha256:9792efaf56f3c313c36ac85a32841a14825ca0fdd80857c2fea4f854d92d85c7",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        "src/decapod/lib.rs",
+        "tests/cli_version_2702.rs",
+        "tests/memoria_cli_integration.rs"
+      ]
     }
   ],
   "intents": {

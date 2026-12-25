@@ -18,8 +18,7 @@ use std::path::{Component, Path, PathBuf};
 #[clap(
     name = "decapod",
     version = env!("CARGO_PKG_VERSION"),
-    about = "Decapod is the daemonless, local-first control plane that agents call on demand to turn intent into context, then context into explicit specifications before inference, enforce boundaries, and produce proof-backed completion across concurrent multi-agent work. 🦀",
-    disable_version_flag = true
+    about = "Decapod is the daemonless, local-first control plane that agents call on demand to turn intent into context, then context into explicit specifications before inference, enforce boundaries, and produce proof-backed completion across concurrent multi-agent work. 🦀"
 )]
 pub(crate) struct Cli {
     /// Run in first-class headless / non-interactive mode (equivalent to DECAPOD_HEADLESS=1):
@@ -3646,6 +3645,10 @@ pub(crate) enum ContextGroupCommand {
 
 #[derive(Subcommand, Debug)]
 pub(crate) enum Command {
+    /// Show the installed Decapod binary version without touching repository state.
+    #[clap(name = "version")]
+    Version,
+
     /// Evaluate an untrusted agent prompt before any repository or tool action.
     #[clap(name = "eval")]
     Eval(AgentEvalCli),

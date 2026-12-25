@@ -11,6 +11,12 @@
   - Fail-closed diagnostics: `MEMORIA_NESTED_GIT_FORBIDDEN`, `MEMORIA_EMPTY_CONTENT`, `MEMORIA_EMPTY_QUERY`, `MEMORIA_INVALID_SENSITIVITY`, `MEMORIA_EXEC_ARGS_REQUIRED`, `MEMORIA_CLI_UNAVAILABLE`, `MEMORIA_CLI_UNTRUSTED_BINARY`, `MEMORIA_CLI_INCOMPATIBLE`, and `MEMORIA_CLI_EXIT_NONZERO`.
   - Verified end-to-end in `tests/memoria_cli_integration.rs` and synchronized in `docs/agent/command-contracts.md` (`src/decapod/core/docs_cli.rs::memoria_command_contract`).
 
+## CLI Version Surface & Local Container Candidate Recovery Contracts (#2702, #2706)
+
+- **Top-level version invocations (`decapod --version`, `decapod -V`, `decapod version`)**: Read-only, zero-side-effect invocations that print `env!("CARGO_PKG_VERSION")` and exit `0` outside any Git/Decapod checkout without touching `.decapod/` or requiring `decapod docs ingest` / `decapod session acquire`.
+- **Local container candidate custody contract (`src/decapod/core/todo.rs` re-exporting `CONTAINER_CANDIDATE_CUSTODY_FILENAME`, `ContainerCandidateCustody`, `verify_host_live_claim_for_candidate`)**: `decapod auto container run --headless --local-only --agent <actor> --task-id <task> --branch <branch> --candidate <full-oid> --cmd '...'` may be invoked directly from the retained claimed worktree without `--repo` (documented in `docs/agent/payload-examples.md` and `src/decapod/core/workspace.rs::container_custody_snapshot_blocker`). Nonzero exit codes from `user_cmd`—including failed non-final AND-list elements—always abort before checkpointing and never report `status: "ok"`.
+- **Quickstart install ordering (`docs/book/src/quickstart.md`)**: Lists `brew install decapodlabs/tap/decapod` cleanly ahead of `cargo binstall decapod` and `cargo install decapod --locked`.
+
 ## Direct Local-Operator Database CLI & Same-Parent Governed `db.recover` Contracts (#2720)
 
 - **Public `db_maintenance` helpers (`src/decapod/core/db_maintenance.rs`)**:
@@ -3868,8 +3874,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `58ff68551ee7ab46cc989044732b8cf8555bb9ee91b1cdb1832cc1176db1bdc6`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (389 files)
+- Repository signal fingerprint: `46d9e8b78323c7d98ac5abb99d58595ad2dd21714566e60b45c9a6de6b566fb5`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
