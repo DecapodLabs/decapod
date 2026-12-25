@@ -95,6 +95,8 @@ pub struct Diagnostic {
     pub authorization_url: Option<Box<str>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub enrollment_url: Option<Box<str>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub purchase_url: Option<Box<str>>,
 }
 
 impl Diagnostic {
@@ -153,6 +155,7 @@ impl Diagnostic {
             readback_required: (effective_status == Outcome::OutcomeUnknown).then_some(true),
             authorization_url: None,
             enrollment_url: None,
+            purchase_url: None,
             next_action: format!(
                 "{recovery}repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add to retry this operation.",
                 record.operation_id
@@ -173,6 +176,9 @@ impl std::fmt::Display for Diagnostic {
         }
         if let Some(url) = &self.enrollment_url {
             write!(f, "; enroll: {url}")?;
+        }
+        if let Some(url) = &self.purchase_url {
+            write!(f, "; purchase: {url}")?;
         }
         Ok(())
     }

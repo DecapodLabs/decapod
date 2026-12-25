@@ -229,6 +229,7 @@ pub(super) fn ready(
     repair_count: usize,
     is_cloud: bool,
     cloud_connected: bool,
+    darkmatter_purchase_url: Option<&str>,
 ) {
     println!();
     println!(
@@ -263,6 +264,10 @@ pub(super) fn ready(
                 note(
                     "Darkmatter is connected. Governed work resumes automatically with no Admin setup wizard.",
                 );
+            } else if let Some(purchase_url) = darkmatter_purchase_url {
+                note(&format!(
+                    "Darkmatter is configured. Open {purchase_url} in your browser to sign in with GitHub and complete Darkmatter Pro purchase/enrollment, then run `decapod cloud login` to connect."
+                ));
             } else {
                 note(
                     "Darkmatter is configured. Finish browser sign-in (or enroll in Darkmatter at decapodlabs.ai/darkmatter/ if prompted) and run `decapod cloud login` to connect.",

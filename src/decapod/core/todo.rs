@@ -9457,6 +9457,7 @@ fn cloud_todo_diagnostic_with_auth(
         diagnostic.authorization_url = safe_auth.authorization_url.clone();
     }
     diagnostic.enrollment_url = safe_auth.enrollment_url.clone();
+    diagnostic.purchase_url = safe_auth.purchase_url.clone();
     // Auth message/recovery text can contain private adapter
     // details. Only explicit validated handoff fields cross
     // into the public task receipt; guidance stays fixed.
@@ -9466,7 +9467,7 @@ fn cloud_todo_diagnostic_with_auth(
             operation.operation_id
         ),
         crate::core::error::CloudAuthStatus::PaymentRequired => format!(
-            "Agent: share enrollment_url when present (no Admin setup wizard is required), wait for repository subscription checkout to complete, then repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
+            "Agent: share purchase_url (or enrollment_url) when present (no Admin setup wizard is required), wait for Darkmatter Pro subscription checkout to complete, then repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
             operation.operation_id
         ),
         crate::core::error::CloudAuthStatus::PendingFulfillment => format!(
@@ -9481,8 +9482,8 @@ fn cloud_todo_diagnostic_with_auth(
             "Agent: this organization is already enrolled in Darkmatter; ask an existing organization administrator for an invite or seat assignment instead of re-purchasing, then repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
             operation.operation_id
         ),
-        _ if safe_auth.enrollment_url.is_some() => format!(
-            "Agent: share enrollment_url when present or ask the organization administrator to assign a paid seat (no Admin setup wizard is required), then repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
+        _ if safe_auth.purchase_url.is_some() || safe_auth.enrollment_url.is_some() => format!(
+            "Agent: share purchase_url (or enrollment_url) when present or ask the organization administrator to assign a paid seat (no Admin setup wizard is required), then repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
             operation.operation_id
         ),
         _ => format!(

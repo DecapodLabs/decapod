@@ -74,27 +74,37 @@ fn pricing_enrollment_url_encodes_valid_slugs_and_falls_back_safely() {
 #[test]
 fn p0_onboarding_status_codes_map_to_expected_diagnostics_and_json() {
     let expected_url = "https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2Fdecapod";
+    let expected_purchase_url = "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=decapod_cli&seats=1&billing=month&repo=DecapodLabs%2Fdecapod";
 
     let payment = diagnostic_for_status_code("payment_required", Some("DecapodLabs/decapod"))
         .expect("payment_required diagnostic");
     assert_eq!(payment.status, CloudAuthStatus::PaymentRequired);
     assert_eq!(payment.enrollment_url.as_deref(), Some(expected_url));
+    assert_eq!(payment.purchase_url.as_deref(), Some(expected_purchase_url));
     assert!(payment.next_action.contains(expected_url));
+    assert!(payment.next_action.contains(expected_purchase_url));
     assert!(payment.next_action.contains("no Admin setup wizard"));
     assert!(
         DecapodError::CloudAuth(payment.clone())
             .to_string()
             .contains(&format!("; enroll: {expected_url}"))
     );
+    assert!(
+        DecapodError::CloudAuth(payment.clone())
+            .to_string()
+            .contains(&format!("; purchase: {expected_purchase_url}"))
+    );
     let payment_json = serde_json::to_value(&payment).unwrap();
     assert_eq!(payment_json["status"], "payment_required");
     assert_eq!(payment_json["enrollment_url"], expected_url);
+    assert_eq!(payment_json["purchase_url"], expected_purchase_url);
 
     for code in ["pending_fulfillment", "payment_pending"] {
         let pending = diagnostic_for_status_code(code, Some("DecapodLabs/decapod"))
             .expect("pending_fulfillment diagnostic");
         assert_eq!(pending.status, CloudAuthStatus::PendingFulfillment);
         assert_eq!(pending.enrollment_url, None);
+        assert_eq!(pending.purchase_url, None);
         assert!(pending.next_action.contains("do not restart sign-in"));
         assert!(
             !DecapodError::CloudAuth(pending.clone())
@@ -104,6 +114,7 @@ fn p0_onboarding_status_codes_map_to_expected_diagnostics_and_json() {
         let pending_json = serde_json::to_value(&pending).unwrap();
         assert_eq!(pending_json["status"], "pending_fulfillment");
         assert!(pending_json.get("enrollment_url").is_none());
+        assert!(pending_json.get("purchase_url").is_none());
     }
 
     let admin = diagnostic_for_status_code("admin_approval_required", Some("DecapodLabs/decapod"))
@@ -269,6 +280,10 @@ fn non_admin_never_gets_purchase_cta_and_backend_internals_never_leak() {
         assert!(
             diag.enrollment_url.is_none(),
             "non-admin `{disposition}` must not expose enrollment_url"
+        );
+        assert!(
+            diag.purchase_url.is_none(),
+            "non-admin `{disposition}` must not expose purchase_url"
         );
         assert!(
             !diag.next_action.contains("decapodlabs.ai/pricing")

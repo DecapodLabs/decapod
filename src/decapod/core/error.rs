@@ -392,6 +392,8 @@ pub struct CloudAuthDiagnostic {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub enrollment_url: Option<Box<str>>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub purchase_url: Option<Box<str>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub error_code: Option<CloudAuthErrorCode>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub failure_class: Option<CloudFailureClass>,
@@ -416,6 +418,7 @@ impl CloudAuthDiagnostic {
             next_action: next_action.into(),
             authorization_url: None,
             enrollment_url: None,
+            purchase_url: None,
             error_code: None,
             failure_class: None,
             retry_after_seconds: None,
@@ -431,6 +434,11 @@ impl CloudAuthDiagnostic {
 
     pub fn with_enrollment_url(mut self, url: impl Into<String>) -> Self {
         self.enrollment_url = Some(url.into().into_boxed_str());
+        self
+    }
+
+    pub fn with_purchase_url(mut self, url: impl Into<String>) -> Self {
+        self.purchase_url = Some(url.into().into_boxed_str());
         self
     }
 
@@ -876,6 +884,9 @@ impl fmt::Display for DecapodError {
                 }
                 if let Some(url) = &diagnostic.enrollment_url {
                     write!(f, "; enroll: {url}")?;
+                }
+                if let Some(url) = &diagnostic.purchase_url {
+                    write!(f, "; purchase: {url}")?;
                 }
                 if let Some(seconds) = diagnostic.retry_after_seconds {
                     write!(f, "; retry after: {seconds}s")?;

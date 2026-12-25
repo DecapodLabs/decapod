@@ -317,6 +317,99 @@ fn ensure_project_cloud_session(
     Ok(identity)
 }
 
+fn resolve_darkmatter_init_repo_slug(target_dir: &Path) -> Option<String> {
+    core::repo_identity::resolve_repository_identity(target_dir)
+        .ok()
+        .map(|identity| identity.canonical_name)
+        .filter(|slug| core::cloud_client::is_valid_repo_slug(slug))
+}
+
+fn resolve_darkmatter_init_purchase_url(target_dir: &Path) -> String {
+    let repo_slug = resolve_darkmatter_init_repo_slug(target_dir);
+    core::cloud_client::darkmatter_purchase_flow_url(repo_slug.as_deref(), None)
+}
+
+fn darkmatter_init_purchase_guidance_json(
+    purchase_url: &str,
+    repo_slug: Option<&str>,
+) -> serde_json::Value {
+    let mut obj = serde_json::Map::new();
+    obj.insert(
+        "schema_version".to_string(),
+        serde_json::json!("decapod.darkmatter.purchase-flow.v1"),
+    );
+    obj.insert("backend".to_string(), serde_json::json!("darkmatter"));
+    obj.insert(
+        "purchase_contract".to_string(),
+        serde_json::json!("darkmatter_pro"),
+    );
+    obj.insert("purchase_url".to_string(), serde_json::json!(purchase_url));
+    if let Some(slug) = repo_slug.filter(|s| core::cloud_client::is_valid_repo_slug(s)) {
+        obj.insert("repository".to_string(), serde_json::json!(slug));
+    }
+    obj.insert(
+        "next_action".to_string(),
+        serde_json::json!(format!(
+            "Open {purchase_url} in your browser to sign in with GitHub and complete Darkmatter Pro purchase and repository enrollment, then run `decapod cloud login --format json`."
+        )),
+    );
+    serde_json::Value::Object(obj)
+}
+
+fn format_darkmatter_init_purchase_guidance(purchase_url: &str, repo_slug: Option<&str>) -> String {
+    let mut lines = Vec::new();
+    lines.push("Darkmatter Pro Purchase Flow".to_string());
+    if let Some(slug) = repo_slug.filter(|s| core::cloud_client::is_valid_repo_slug(s)) {
+        lines.push(format!("  Repository: {slug}"));
+    }
+    lines.push(format!("  Purchase URL: {purchase_url}"));
+    lines.push(
+        "  Human: Open the Purchase URL above in your browser to sign in with GitHub and complete Darkmatter Pro purchase and repository enrollment."
+            .to_string(),
+    );
+    lines.push(
+        "  Agent: Surface this exact purchase_url to the user to complete Darkmatter Pro purchase/enrollment in their browser, then run `decapod cloud login --format json` to verify access."
+            .to_string(),
+    );
+    let guidance = darkmatter_init_purchase_guidance_json(purchase_url, repo_slug);
+    if let Ok(serialized) = serde_json::to_string(&guidance) {
+        lines.push(format!("  Agent JSON: {serialized}"));
+    }
+    lines.join("\n")
+}
+
+fn can_prompt_interactive_browser_handoff(interactive: bool) -> bool {
+    interactive
+        && io::stdin().is_terminal()
+        && io::stdout().is_terminal()
+        && !core::headless::is_headless()
+        && std::env::var_os("CI").is_none()
+        && std::env::var_os("GITHUB_ACTIONS").is_none()
+}
+
+fn offer_interactive_darkmatter_purchase_handoff(
+    purchase_url: &str,
+) -> Result<bool, error::DecapodError> {
+    if !can_prompt_interactive_browser_handoff(true) {
+        return Ok(false);
+    }
+    if prompt_yes_no(
+        "Open Darkmatter Pro purchase flow in your browser now?",
+        true,
+    )? {
+        let opened = try_open_browser_url(purchase_url);
+        if opened {
+            onboarding::note("Opened Darkmatter Pro purchase flow in your default browser.");
+        } else {
+            onboarding::note(&format!(
+                "Could not launch a browser automatically. Open this URL in your browser: {purchase_url}"
+            ));
+        }
+        return Ok(opened);
+    }
+    Ok(false)
+}
+
 fn bootstrap_cloud_session(
     project_root: &Path,
     restart: bool,
@@ -328,13 +421,24 @@ fn bootstrap_cloud_session(
     } else {
         core::cloud_client::connect(project_root, &identity, restart, true)
     };
-    match session.map(|_| identity) {
-        Ok(identity) => {
+    match session {
+        Ok(_) => {
             println!(
                 "Darkmatter setup ready for {}; the service confirmed repository read access. Credentials remain machine-private.",
                 identity.canonical_name
             );
             Ok(())
+        }
+        Err(error::DecapodError::CloudAuth(mut diag))
+            if administrator_setup
+                && diag.status == core::error::CloudAuthStatus::OnboardingPending
+                && diag.purchase_url.is_none() =>
+        {
+            diag = diag.with_purchase_url(core::cloud_client::darkmatter_purchase_flow_url(
+                Some(&identity.canonical_name),
+                None,
+            ));
+            Err(error::DecapodError::CloudAuth(diag))
         }
         Err(error) => Err(error),
     }
@@ -403,6 +507,7 @@ fn bootstrap_cloud_session_interactive(
     let show_admin_approval = |diagnostic: &CloudAuthDiagnostic| {
         if diagnostic.status != CloudAuthStatus::AdminApprovalRequired
             || diagnostic.enrollment_url.is_some()
+            || diagnostic.purchase_url.is_some()
         {
             return false;
         }
@@ -473,22 +578,45 @@ fn bootstrap_cloud_session_interactive(
             ("Repository", identity.canonical_name.clone()),
             ("Status", diag.message.clone()),
         ];
-        if let Some(url) = diag.enrollment_url.as_deref() {
-            rows.push(("Enroll URL", url.to_string()));
+        let show_purchase = diag.purchase_url.is_some()
+            || diag.enrollment_url.is_some()
+            || matches!(
+                diag.status,
+                CloudAuthStatus::PaymentRequired | CloudAuthStatus::ActionRequired
+            )
+            || (administrator_setup
+                && matches!(
+                    diag.status,
+                    CloudAuthStatus::AuthRequired
+                        | CloudAuthStatus::RegistrationRequired
+                        | CloudAuthStatus::Offline
+                ));
+        if show_purchase {
+            let purchase_url = diag
+                .purchase_url
+                .as_deref()
+                .map(str::to_owned)
+                .unwrap_or_else(|| {
+                    core::cloud_client::darkmatter_purchase_flow_url(
+                        Some(&identity.canonical_name),
+                        None,
+                    )
+                });
+            rows.push(("Purchase URL", purchase_url.clone()));
+            if let Some(url) = diag.enrollment_url.as_deref()
+                && url != purchase_url
+            {
+                rows.push(("Enroll URL", url.to_string()));
+            }
+            onboarding::card("Darkmatter setup", &rows);
+            let _ = offer_interactive_darkmatter_purchase_handoff(&purchase_url)?;
+            onboarding::note(
+                "Complete sign-in and Darkmatter Pro purchase/enrollment in your browser, then run `decapod cloud login` to verify access.",
+            );
         } else {
-            rows.push((
-                "Signup URL",
-                format!(
-                    "{}?repo={}",
-                    core::cloud_client::CLOUD_SIGNUP_URL,
-                    identity.canonical_name.replace('/', "%2F")
-                ),
-            ));
+            rows.push(("Next step", diag.next_action.clone()));
+            onboarding::card("Darkmatter setup", &rows);
         }
-        onboarding::card("Darkmatter setup", &rows);
-        onboarding::note(
-            "Complete sign-in or repository enrollment in your browser, then run `decapod cloud login` to verify access.",
-        );
         return Ok(false);
     } else {
         let Some(auth_url) = diag.authorization_url.as_deref().map(str::to_owned) else {
@@ -498,21 +626,28 @@ fn bootstrap_cloud_session_interactive(
         };
 
         let opened = try_open_browser_url(&auth_url);
-        onboarding::card(
-            "Sign in to Darkmatter",
-            &[
-                ("Repository", identity.canonical_name.clone()),
-                ("Sign in URL", auth_url.clone()),
-                (
-                    "Browser",
-                    if opened {
-                        "Opened in your default browser".to_string()
-                    } else {
-                        "Open the URL above in your browser to sign in".to_string()
-                    },
+        let mut rows = vec![
+            ("Repository", identity.canonical_name.clone()),
+            ("Sign in URL", auth_url.clone()),
+            (
+                "Browser",
+                if opened {
+                    "Opened in your default browser".to_string()
+                } else {
+                    "Open the URL above in your browser to sign in".to_string()
+                },
+            ),
+        ];
+        if administrator_setup {
+            rows.push((
+                "Purchase URL",
+                core::cloud_client::darkmatter_purchase_flow_url(
+                    Some(&identity.canonical_name),
+                    None,
                 ),
-            ],
-        );
+            ));
+        }
+        onboarding::card("Sign in to Darkmatter", &rows);
     }
 
     let timeout = cloud_interactive_poll_timeout();
@@ -592,22 +727,38 @@ fn bootstrap_cloud_session_interactive(
                     ("Repository", identity.canonical_name.clone()),
                     ("Status", next_diag.message.clone()),
                 ];
-                let signup_url = next_diag
-                    .enrollment_url
-                    .as_deref()
-                    .map(str::to_string)
-                    .unwrap_or_else(|| {
-                        format!(
-                            "{}?repo={}",
-                            core::cloud_client::CLOUD_SIGNUP_URL,
-                            identity.canonical_name.replace('/', "%2F")
-                        )
-                    });
-                rows.push(("Enroll URL", signup_url));
-                onboarding::card("Darkmatter setup", &rows);
-                onboarding::note(
-                    "Browser sign-in succeeded. Complete repository enrollment at the URL above, then run `decapod cloud login`.",
-                );
+                let show_purchase = next_diag.purchase_url.is_some()
+                    || next_diag.enrollment_url.is_some()
+                    || matches!(
+                        next_diag.status,
+                        CloudAuthStatus::PaymentRequired | CloudAuthStatus::ActionRequired
+                    );
+                if show_purchase {
+                    let purchase_url = next_diag
+                        .purchase_url
+                        .as_deref()
+                        .map(str::to_owned)
+                        .unwrap_or_else(|| {
+                            core::cloud_client::darkmatter_purchase_flow_url(
+                                Some(&identity.canonical_name),
+                                None,
+                            )
+                        });
+                    rows.push(("Purchase URL", purchase_url.clone()));
+                    if let Some(url) = next_diag.enrollment_url.as_deref()
+                        && url != purchase_url
+                    {
+                        rows.push(("Enroll URL", url.to_string()));
+                    }
+                    onboarding::card("Darkmatter setup", &rows);
+                    let _ = offer_interactive_darkmatter_purchase_handoff(&purchase_url)?;
+                    onboarding::note(
+                        "Browser sign-in succeeded. Complete Darkmatter Pro purchase/enrollment at the Purchase URL above, then run `decapod cloud login`.",
+                    );
+                } else {
+                    rows.push(("Next step", next_diag.next_action.clone()));
+                    onboarding::card("Darkmatter setup", &rows);
+                }
                 return Ok(false);
             }
             Err(error) => return Err(error),
@@ -864,7 +1015,11 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
                                 .any(|p| p.backend_authorized == Some(false))
                             {
                                 println!(
-                                    "The service has not granted data access yet. Enroll this repository at {} or ask an organization administrator to assign a paid seat (no Admin setup wizard is required), then retry.",
+                                    "The service has not granted data access yet. Open {} to sign in with GitHub and complete Darkmatter Pro purchase/enrollment (or {}) or ask an organization administrator to assign a paid seat (no Admin setup wizard is required), then retry.",
+                                    core::cloud_client::darkmatter_purchase_flow_url(
+                                        Some(&identity.canonical_name),
+                                        None,
+                                    ),
                                     core::cloud_client::pricing_enrollment_url(Some(
                                         &identity.canonical_name
                                     ))
@@ -3694,10 +3849,16 @@ fn setup_review_rows(repo: &RepoContext, init: &InitWithCli) -> Vec<(&'static st
         ),
     ];
     if init.backend.is_cloud() {
+        let purchase_url = init
+            .dir
+            .as_deref()
+            .map(resolve_darkmatter_init_purchase_url)
+            .unwrap_or_else(|| core::cloud_client::darkmatter_purchase_flow_url(None, None));
         rows.push((
             "Darkmatter setup",
             "Sign in and enroll at decapodlabs.ai/darkmatter/ if prompted; the service confirms repository access and resumes automatically (no Admin setup wizard)".into(),
         ));
+        rows.push(("Purchase URL", purchase_url));
     }
     let selected = config_from_init_with(init, repo.clone());
     rows.push(("Agent files", selected.init.entrypoints.join(", ")));
@@ -3826,9 +3987,16 @@ fn customize_setup(
                     },
                 )?;
                 init.backend = if storage == "Darkmatter" {
-                    onboarding::note(
-                        "After you apply, sign in and enroll in Darkmatter at decapodlabs.ai/darkmatter/ if prompted; once authorized, governed work resumes automatically with no Admin setup wizard.",
-                    );
+                    let purchase_url = init
+                        .dir
+                        .as_deref()
+                        .map(resolve_darkmatter_init_purchase_url)
+                        .unwrap_or_else(|| {
+                            core::cloud_client::darkmatter_purchase_flow_url(None, None)
+                        });
+                    onboarding::note(&format!(
+                        "After you apply, open {purchase_url} in your browser to sign in with GitHub and complete Darkmatter Pro purchase/enrollment; once authorized, governed work resumes automatically with no Admin setup wizard."
+                    ));
                     BackendType::Cloud
                 } else {
                     BackendType::Local
@@ -4335,6 +4503,30 @@ fn run_init_apply_with_verbosity(
                 .bright_white()
                 .bold()
         );
+    }
+    if init_with.backend.is_cloud() || repo_ctx.effective_backend().is_cloud() {
+        let repo_slug = resolve_darkmatter_init_repo_slug(&target_dir);
+        let purchase_url =
+            core::cloud_client::darkmatter_purchase_flow_url(repo_slug.as_deref(), None);
+        if interactive {
+            let mut rows = vec![
+                ("Purchase URL", purchase_url),
+                (
+                    "Next step",
+                    "Open the URL above in your browser to sign in with GitHub and complete Darkmatter Pro purchase and repository enrollment."
+                        .to_string(),
+                ),
+            ];
+            if let Some(slug) = repo_slug {
+                rows.insert(0, ("Repository", slug));
+            }
+            onboarding::card("Darkmatter Pro Purchase Flow", &rows);
+        } else {
+            println!(
+                "\n{}",
+                format_darkmatter_init_purchase_guidance(&purchase_url, repo_slug.as_deref())
+            );
+        }
     }
     Ok(target_dir)
 }
@@ -5206,16 +5398,21 @@ pub fn run() -> Result<(), error::DecapodError> {
                 )?;
                 initialized_state_target = Some(target);
             }
+            let darkmatter_purchase_url = config
+                .repo
+                .effective_backend()
+                .is_cloud()
+                .then(|| resolve_darkmatter_init_purchase_url(&target_dir));
             if !is_interactive {
                 print_init_reconciliation(&reconciliation);
                 if !init_with.dry_run {
                     println!(
                         "Continue with your coding agent. Describe what you want to build; your agent handles Decapod from here."
                     );
-                    if config.repo.effective_backend().is_cloud() {
+                    if let Some(ref purchase_url) = darkmatter_purchase_url {
                         println!(
-                            "Your agent will guide you through browser sign-in and enrollment at {} when needed, then resume automatically without an Admin setup wizard.",
-                            core::cloud_client::CLOUD_SIGNUP_URL
+                            "Your agent will guide you through browser sign-in and Darkmatter Pro purchase/enrollment at {} when needed, then resume automatically without an Admin setup wizard.",
+                            purchase_url
                         );
                     } else if let Some(ref target) = initialized_state_target {
                         println!("{}", target.terraform_ops_explanation());
@@ -5235,11 +5432,21 @@ pub fn run() -> Result<(), error::DecapodError> {
                         "Darkmatter configuration prepared for proof; sign-in and server readiness were not evaluated."
                     );
                 } else if is_interactive {
-                    cloud_connected = bootstrap_cloud_session_interactive(
+                    match bootstrap_cloud_session_interactive(
                         &target_dir,
                         init_with.restart_cloud_signin,
                         true,
-                    )?;
+                    ) {
+                        Ok(connected) => cloud_connected = connected,
+                        Err(err) => {
+                            if let Some(ref purchase_url) = darkmatter_purchase_url {
+                                onboarding::note(&format!("Darkmatter connection deferred: {err}"));
+                                let _ =
+                                    offer_interactive_darkmatter_purchase_handoff(purchase_url)?;
+                            }
+                            return Err(err);
+                        }
+                    }
                 } else if let Err(error) =
                     bootstrap_cloud_session(&target_dir, init_with.restart_cloud_signin, true)
                 {
@@ -5258,6 +5465,7 @@ pub fn run() -> Result<(), error::DecapodError> {
                     reconciliation.repair_tasks.len(),
                     config.repo.effective_backend().is_cloud(),
                     cloud_connected,
+                    darkmatter_purchase_url.as_deref(),
                 );
             }
         }

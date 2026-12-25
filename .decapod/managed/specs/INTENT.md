@@ -1,3 +1,10 @@
+## Unified Darkmatter Pro Browser Purchase Flow Prompt in `decapod init --backend darkmatter`
+
+Aligns `decapod init --backend darkmatter` and un-enrolled Darkmatter enrollment/entitlement diagnostics with the single unified Darkmatter Pro browser purchase flow box shared across Darkmatter Desktop, `decapodlabs.ai`, and `decapod` CLI, while keeping `[repo] backend = "local"` (default) and `[repo] backend = "state"` 100% unchanged and account-free:
+
+- **Canonical repository-scoped purchase flow URL (`src/decapod/core/cloud_client.rs::darkmatter_purchase_flow_url`)**: Constructs `https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=decapod_cli&seats=1&billing=month` (validating optional `source` overrides and appending `&repo=<RFC3986-encoded owner/repo>` only when `repo_slug` passes `is_valid_repo_slug`), rejecting malformed or injected slugs safely while preserving existing `darkmatter_destination_url`, `pricing_enrollment_url`, and `signup_enrollment_url` contracts intact.
+- **Direct human & agent handoff on Darkmatter init and un-enrolled diagnostics (`src/decapod/lib.rs`, `src/decapod/onboarding.rs`, `src/decapod/core/cloud_project.rs`, `src/decapod/core/cloud_admin.rs`, `src/decapod/core/error.rs`, `src/decapod/core/cloud_todo_operation.rs`, `src/decapod/core/todo.rs`)**: Prompts humans and agents with the exact canonical `purchase_url` during `decapod init --backend darkmatter` (both human-readable CLI guidance and structured `decapod.darkmatter.purchase-flow.v1` / `decapod.cloud.auth.v1` JSON), offers an optional one-step interactive browser handoff strictly in interactive TTY sessions without ever blocking CI/non-interactive/agent runs, and suppresses purchase CTAs for non-admin collaborator denials, already-enrolled orgs, pending fulfillment, and local/state initialization.
+
 ## One-Command Homebrew Install, Agent-First Onboarding (`#2710`), Embedded Product Field Guide & `decapod onboarding` CLI
 
 Blends Homebrew-first installation with `#2710` agent-first repository onboarding, a truthful versioned embedded product field guide, and a read-only `decapod onboarding` CLI entrypoint while preserving `decapod init`, `agent.init`, free offline local operation, and technical CLI reference compatibility:
@@ -2003,7 +2010,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ddec60e7d057678c887fb4d8dcbb05b3dd1de35d5cba353b025fa19c4554375a`
+- Repository signal fingerprint: `3e05cce6da27fc4a0d8194b0e31d4b5504d65389a7f85c2bd6bc8649e78c30a8`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (388 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

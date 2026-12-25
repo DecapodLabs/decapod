@@ -2889,15 +2889,18 @@ fn build_repository_enroll_payload(
     };
     let Some(token_secret) = op.provider_token.as_ref() else {
         let signup_url = crate::core::cloud_client::signup_enrollment_url(Some(&repository_slug));
+        let purchase_url =
+            crate::core::cloud_client::darkmatter_purchase_flow_url(Some(&repository_slug), None);
         return Err(DecapodError::CloudAuth(
             CloudAuthDiagnostic::new(
                 CloudAuthStatus::ActionRequired,
                 "Repository enrollment requires a verified GitHub/GitLab SCM provider token or browser enrollment.",
                 format!(
-                    "Enroll `{repository_slug}` in the browser at {signup_url}, or rerun with `--provider {provider} --provider-token-stdin` piping a verified SCM token via stdin."
+                    "Open {purchase_url} to sign in with GitHub and complete Darkmatter Pro purchase/enrollment for `{repository_slug}` (or {signup_url}), or rerun with `--provider {provider} --provider-token-stdin` piping a verified SCM token via stdin."
                 ),
             )
-            .with_enrollment_url(signup_url),
+            .with_enrollment_url(signup_url)
+            .with_purchase_url(purchase_url),
         ));
     };
     let token = validate_provider_token(token_secret)?;

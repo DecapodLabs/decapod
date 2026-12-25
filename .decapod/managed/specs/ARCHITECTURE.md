@@ -1,3 +1,13 @@
+## Unified Darkmatter Pro Purchase Flow Handoff Architecture (`src/decapod/core/cloud_client.rs`, `src/decapod/lib.rs`, `src/decapod/core/cloud_project.rs`)
+
+- **Canonical URL construction & input sanitization (`src/decapod/core/cloud_client.rs::darkmatter_purchase_flow_url`, `CLOUD_PURCHASE_FLOW_DEFAULT_SOURCE`)**: Builds the unified Darkmatter Pro browser purchase URL over `CLOUD_DARKMATTER_URL` (`https://decapodlabs.ai/darkmatter/`) with fixed contract query parameters (`intent=onboard&purchase_contract=darkmatter_pro&source=<validated>&seats=1&billing=month`) and appends `&repo=<RFC3986-encoded owner/repo>` strictly after `is_valid_repo_slug` validation, defaulting invalid/injected `source` values to `decapod_cli` and omitting invalid/injected `repo_slug` values without breaking `darkmatter_destination_url`, `pricing_enrollment_url`, or `signup_enrollment_url`.
+- **Additive diagnostic & sanitization propagation (`src/decapod/core/error.rs`, `src/decapod/core/cloud_mfa.rs`, `src/decapod/core/cloud_todo_operation.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/cloud_project.rs`, `src/decapod/core/cloud_admin.rs`)**:
+  - Adds optional `#[serde(skip_serializing_if = "Option::is_none")] pub purchase_url: Option<Box<str>>` to `CloudAuthDiagnostic` and `cloud_todo_operation::Diagnostic`, sanitized identically to `authorization_url` / `enrollment_url` inside `cloud_mfa::sanitize_diagnostic`.
+  - Attaches `purchase_url` alongside existing `enrollment_url` on actionable enrollment/entitlement/signup diagnostics (`signup_required`, `payment_required`, `entitlement_required`, `repository_reservation_exhausted`, `billing_binding_required`, un-enrolled admin project lookup, missing-token repository enroll, and `init`-scoped `OnboardingPending`), while `cloud_project::enrich_diagnostic` strips `purchase_url` whenever `admin_contact_required == Some(true)` and `contributor_route` treats `purchase_url` identically to `enrollment_url`.
+- **Non-blocking CLI/agent & interactive TTY init wiring (`src/decapod/lib.rs`, `src/decapod/onboarding.rs`)**:
+  - `run_init_apply_with_verbosity` emits a Darkmatter Pro purchase flow card in interactive TTY sessions and human-readable guidance plus compact `decapod.darkmatter.purchase-flow.v1` `Agent JSON` in non-interactive sessions strictly when initializing `[repo] backend = "darkmatter"`, leaving `local` and `state` initialization untouched.
+  - `bootstrap_cloud_session_interactive` and `offer_interactive_darkmatter_purchase_handoff` gate the optional one-step browser launch prompt behind `can_prompt_interactive_browser_handoff` (`interactive && stdin/stdout TTY && !headless && !CI && !GITHUB_ACTIONS`) so non-interactive agent, CI, and proof runs never block or hang.
+
 ## Read-Only Onboarding Inspection & Embedded Product Field Guide Separation (`#2710`)
 
 - **Pre-migration, zero-write, zero-egress onboarding dispatch (`src/decapod/core/onboarding.rs`, `src/decapod/lib.rs`, `src/decapod/cli.rs`)**:
@@ -3076,7 +3086,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ddec60e7d057678c887fb4d8dcbb05b3dd1de35d5cba353b025fa19c4554375a`
+- Repository signal fingerprint: `3e05cce6da27fc4a0d8194b0e31d4b5504d65389a7f85c2bd6bc8649e78c30a8`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (388 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

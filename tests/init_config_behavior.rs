@@ -483,6 +483,138 @@ fn init_with_backend_darkmatter_saves_to_config() {
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(stdout.contains("sign-in and server readiness were not evaluated"));
     assert!(!stdout.contains("Darkmatter setup ready"));
+    assert!(stdout.contains(
+        "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=decapod_cli&seats=1&billing=month"
+    ));
+}
+
+#[test]
+fn init_darkmatter_prompts_canonical_purchase_flow_url_for_human_and_agent_without_hanging() {
+    let tmp = tempdir().expect("tempdir");
+    assert!(
+        Command::new("git")
+            .args(["init", "-q"])
+            .current_dir(tmp.path())
+            .status()
+            .expect("git init")
+            .success()
+    );
+    assert!(
+        Command::new("git")
+            .args([
+                "remote",
+                "add",
+                "origin",
+                "git@github.com:DecapodLabs/decapod.git",
+            ])
+            .current_dir(tmp.path())
+            .status()
+            .expect("git remote add")
+            .success()
+    );
+
+    let out = Command::new(resolve_decapod_bin())
+        .args(["init", "--backend", "darkmatter", "--force", "--proof"])
+        .current_dir(tmp.path())
+        .stdin(std::process::Stdio::null())
+        .output()
+        .expect("run decapod init --backend darkmatter");
+    assert!(
+        out.status.success(),
+        "decapod init --backend darkmatter --proof failed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+
+    let expected_url = "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=decapod_cli&seats=1&billing=month&repo=DecapodLabs%2Fdecapod";
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        stdout.contains("Darkmatter Pro Purchase Flow"),
+        "expected purchase flow heading in stdout: {stdout}"
+    );
+    assert!(
+        stdout.contains(&format!("Purchase URL: {expected_url}")),
+        "expected canonical Purchase URL in stdout: {stdout}"
+    );
+    assert!(
+        stdout.contains("Human:") && stdout.contains("Agent:"),
+        "expected human and agent guidance lines in stdout: {stdout}"
+    );
+    let agent_json_line = stdout
+        .lines()
+        .find_map(|line| line.strip_prefix("  Agent JSON: "))
+        .expect("expected structured Agent JSON line in stdout");
+    let parsed: serde_json::Value =
+        serde_json::from_str(agent_json_line).expect("parse Agent JSON");
+    assert_eq!(
+        parsed["schema_version"],
+        "decapod.darkmatter.purchase-flow.v1"
+    );
+    assert_eq!(parsed["backend"], "darkmatter");
+    assert_eq!(parsed["purchase_contract"], "darkmatter_pro");
+    assert_eq!(parsed["purchase_url"], expected_url);
+    assert_eq!(parsed["repository"], "DecapodLabs/decapod");
+}
+
+#[test]
+fn init_local_and_state_backends_emit_zero_darkmatter_purchase_prompts() {
+    for args in [
+        vec!["init", "--force"],
+        vec!["init", "--backend", "local", "--force"],
+        vec!["init", "--backend", "state", "--force"],
+    ] {
+        let tmp = tempdir().expect("tempdir");
+        let project_dir = tmp.path().join("sample-repo");
+        fs::create_dir_all(&project_dir).expect("create sample-repo");
+        assert!(
+            Command::new("git")
+                .args(["init", "-q"])
+                .current_dir(&project_dir)
+                .status()
+                .expect("git init")
+                .success()
+        );
+        assert!(
+            Command::new("git")
+                .args([
+                    "remote",
+                    "add",
+                    "origin",
+                    "git@github.com:DecapodLabs/decapod.git",
+                ])
+                .current_dir(&project_dir)
+                .status()
+                .expect("git remote add")
+                .success()
+        );
+
+        let out = Command::new(resolve_decapod_bin())
+            .args(&args)
+            .current_dir(&project_dir)
+            .stdin(std::process::Stdio::null())
+            .output()
+            .expect("run decapod init");
+        assert!(
+            out.status.success(),
+            "decapod {args:?} failed: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let combined = format!(
+            "{}\n{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        for forbidden in [
+            "purchase_contract=darkmatter_pro",
+            "Darkmatter Pro Purchase Flow",
+            "decapod.darkmatter.purchase-flow.v1",
+            "decapodlabs.ai/darkmatter/",
+        ] {
+            assert!(
+                !combined.contains(forbidden),
+                "decapod {args:?} unexpectedly emitted `{forbidden}`: {combined}"
+            );
+        }
+    }
 }
 
 #[test]

@@ -520,6 +520,17 @@ pub fn sanitize_diagnostic(mut diagnostic: CloudAuthDiagnostic) -> CloudAuthDiag
             diagnostic.enrollment_url = None;
         }
     }
+    if let Some(url) = diagnostic.purchase_url.as_deref() {
+        let lower = url.to_ascii_lowercase();
+        let unsafe_url = lower.starts_with("otpauth://")
+            || lower.starts_with("data:")
+            || url.contains('#')
+            || contains_sensitive_mfa_or_token_material(url)
+            || has_forbidden_query_key(url);
+        if unsafe_url {
+            diagnostic.purchase_url = None;
+        }
+    }
     diagnostic
 }
 

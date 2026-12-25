@@ -2,8 +2,8 @@
 //! eligibility; the private record is only a routing reference and retry journal.
 
 use crate::core::cloud_client::{
-    diagnostic_for_status_code, is_valid_repo_slug, pricing_enrollment_url,
-    transport_error_for_operation_with_metadata,
+    darkmatter_purchase_flow_url, diagnostic_for_status_code, is_valid_repo_slug,
+    pricing_enrollment_url, transport_error_for_operation_with_metadata,
 };
 use crate::core::cloud_session::SessionGuard;
 use crate::core::error::{
@@ -431,11 +431,16 @@ fn enrich_diagnostic(
     }
     if response.admin_contact_required == Some(true) {
         let had_enrollment_url = diagnostic.enrollment_url.take().is_some();
+        let had_purchase_url = diagnostic.purchase_url.take().is_some();
         if had_enrollment_url
+            || had_purchase_url
             || diagnostic.next_action.contains("pricing")
             || diagnostic.next_action.contains("Darkmatter Admin ->")
             || diagnostic.next_action.contains("Cloud Admin ->")
             || diagnostic.next_action.contains("Purchase")
+            || diagnostic
+                .next_action
+                .contains("purchase_contract=darkmatter_pro")
             || diagnostic
                 .next_action
                 .contains("Complete repository enrollment")
@@ -510,14 +515,16 @@ fn project_auth_diagnostic(response: &Response, repo_slug: Option<&str>) -> Clou
         );
     }
     let enroll_url = pricing_enrollment_url(effective_repo);
+    let purchase_url = darkmatter_purchase_flow_url(effective_repo, None);
     CloudAuthDiagnostic::new(
         CloudAuthStatus::ActionRequired,
         "The service has not authorized the selected cloud project.",
         format!(
-            "Enroll this repository at {enroll_url} or ask your organization administrator to assign a paid seat (no Admin setup wizard is required), then retry. Selection and browser completion alone do not grant data access."
+            "Open {purchase_url} to sign in with GitHub and complete Darkmatter Pro purchase/enrollment for this repository (or {enroll_url}), or ask your organization administrator to assign a paid seat (no Admin setup wizard is required), then retry. Selection and browser completion alone do not grant data access."
         ),
     )
     .with_enrollment_url(enroll_url)
+    .with_purchase_url(purchase_url)
 }
 
 fn association_blocked(response: &Response) -> bool {
@@ -904,6 +911,7 @@ pub(crate) fn contributor_route(
     .map_err(|error| match error {
         DecapodError::CloudAuth(ref diagnostic)
             if diagnostic.enrollment_url.is_some()
+                || diagnostic.purchase_url.is_some()
                 || matches!(
                     diagnostic.status,
                     CloudAuthStatus::AdminApprovalRequired
@@ -1042,15 +1050,17 @@ fn reconcile_originating_repository(
             .any(|org| org.admin == Some(true))
         {
             let enroll_url = pricing_enrollment_url(Some(&original.canonical_name));
+            let purchase_url = darkmatter_purchase_flow_url(Some(&original.canonical_name), None);
             return Err(DecapodError::CloudAuth(
                 CloudAuthDiagnostic::new(
                     CloudAuthStatus::ActionRequired,
                     "This repository is not yet enrolled or enabled in your Darkmatter organization.",
                     format!(
-                        "Bind an existing repository reservation in Darkmatter Admin -> Repositories, enroll it via `decapod cloud project enroll`, or subscribe at {enroll_url}, then retry."
+                        "Open {purchase_url} to complete Darkmatter Pro purchase/enrollment, bind an existing repository reservation in Darkmatter Admin -> Repositories, enroll it via `decapod cloud project enroll`, or subscribe at {enroll_url}, then retry."
                     ),
                 )
                 .with_enrollment_url(enroll_url)
+                .with_purchase_url(purchase_url)
                 .with_error_code(CloudAuthErrorCode::RepositoryNotApproved),
             ));
         }

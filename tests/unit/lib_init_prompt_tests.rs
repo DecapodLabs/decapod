@@ -894,3 +894,78 @@ fn explicit_wrong_session_password_fails_closed_without_auto_acquire() {
     ensure_session_valid_in_dir(root, agent, Some(&password), true).unwrap();
     remove_agent_session_files(root, agent).unwrap();
 }
+
+#[test]
+fn darkmatter_init_purchase_guidance_formats_human_and_agent_json_and_gates_local() {
+    let url_with_repo =
+        core::cloud_client::darkmatter_purchase_flow_url(Some("DecapodLabs/decapod"), None);
+    assert_eq!(
+        url_with_repo,
+        "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=decapod_cli&seats=1&billing=month&repo=DecapodLabs%2Fdecapod"
+    );
+
+    let rendered =
+        format_darkmatter_init_purchase_guidance(&url_with_repo, Some("DecapodLabs/decapod"));
+    assert!(rendered.contains("Darkmatter Pro Purchase Flow"));
+    assert!(rendered.contains(&format!("Purchase URL: {url_with_repo}")));
+    assert!(rendered.contains("Repository: DecapodLabs/decapod"));
+    assert!(rendered.contains("Human:"));
+    assert!(rendered.contains("Agent:"));
+    let json_line = rendered
+        .lines()
+        .find_map(|line| line.strip_prefix("  Agent JSON: "))
+        .expect("structured Agent JSON line");
+    let parsed: serde_json::Value =
+        serde_json::from_str(json_line).expect("valid purchase guidance JSON");
+    assert_eq!(
+        parsed["schema_version"],
+        "decapod.darkmatter.purchase-flow.v1"
+    );
+    assert_eq!(parsed["backend"], "darkmatter");
+    assert_eq!(parsed["purchase_contract"], "darkmatter_pro");
+    assert_eq!(parsed["purchase_url"], url_with_repo);
+    assert_eq!(parsed["repository"], "DecapodLabs/decapod");
+
+    // Invalid repo slugs are omitted from the JSON and text output safely.
+    let url_no_repo = core::cloud_client::darkmatter_purchase_flow_url(Some("../bad?x=1"), None);
+    let sanitized_json = darkmatter_init_purchase_guidance_json(&url_no_repo, Some("../bad?x=1"));
+    assert_eq!(sanitized_json["purchase_url"], url_no_repo);
+    assert!(sanitized_json.get("repository").is_none());
+
+    // Non-interactive mode must never trigger interactive browser handoff prompts.
+    assert!(!can_prompt_interactive_browser_handoff(false));
+
+    // Local and state setup review rows must remain 100% free of Darkmatter purchase URLs.
+    let dir = tempdir().unwrap();
+    for backend in [BackendType::Local, BackendType::State] {
+        let mut config = DecapodProjectConfig::default();
+        config.repo.set_backend(backend);
+        let init = init_with_from_config(&config, dir.path().to_path_buf(), false, false);
+        let rows = setup_review_rows(&config.repo, &init);
+        assert!(
+            rows.iter()
+                .all(|(_, value)| !value.contains("purchase_contract=darkmatter_pro")),
+            "backend {backend:?} must not emit Darkmatter purchase URL"
+        );
+    }
+
+    // Cloud setup review rows surface the exact canonical purchase flow URL while keeping
+    // the Darkmatter setup guidance intact.
+    let mut cloud_cfg = DecapodProjectConfig::default();
+    cloud_cfg.repo.set_backend(BackendType::Cloud);
+    let cloud_init = init_with_from_config(&cloud_cfg, dir.path().to_path_buf(), false, false);
+    let cloud_rows = setup_review_rows(&cloud_cfg.repo, &cloud_init);
+    let setup_row = cloud_rows
+        .iter()
+        .find(|(label, _)| *label == "Darkmatter setup")
+        .expect("Darkmatter setup row");
+    assert!(setup_row.1.contains("service confirms repository access"));
+    let purchase_row = cloud_rows
+        .iter()
+        .find(|(label, _)| *label == "Purchase URL")
+        .expect("Purchase URL row");
+    assert_eq!(
+        purchase_row.1,
+        "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=decapod_cli&seats=1&billing=month"
+    );
+}

@@ -25,6 +25,8 @@ pub const CLOUD_DARKMATTER_URL: &str = "https://decapodlabs.ai/darkmatter/";
 pub const CLOUD_PRICING_URL: &str = CLOUD_DARKMATTER_URL;
 /// Canonical browser destination for Cloud enrollment and sign-up (alias of [`CLOUD_DARKMATTER_URL`]).
 pub const CLOUD_SIGNUP_URL: &str = CLOUD_DARKMATTER_URL;
+/// Default `source` attribution parameter for Darkmatter Pro browser purchase flow handoffs.
+pub const CLOUD_PURCHASE_FLOW_DEFAULT_SOURCE: &str = "decapod_cli";
 
 fn valid_repo_segment(segment: &str) -> bool {
     !segment.is_empty()
@@ -92,6 +94,30 @@ pub fn pricing_enrollment_url(repo_slug: Option<&str>) -> String {
 /// a valid `<owner>/<repo>` slug; otherwise fall back to [`CLOUD_DARKMATTER_URL`].
 pub fn signup_enrollment_url(repo_slug: Option<&str>) -> String {
     darkmatter_destination_url(repo_slug, None)
+}
+
+/// Build the unified Darkmatter Pro browser purchase flow URL used across
+/// Darkmatter Desktop, `decapodlabs.ai`, and `decapod` CLI.
+///
+/// Always emits:
+/// `https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=<source>&seats=1&billing=month`
+/// defaulting `source` to `decapod_cli` when `None` or invalid, and appending
+/// `&repo=<RFC3986-encoded owner/repo>` whenever `repo_slug` passes
+/// [`is_valid_repo_slug`], rejecting invalid or injected slugs safely.
+pub fn darkmatter_purchase_flow_url(repo_slug: Option<&str>, source: Option<&str>) -> String {
+    let valid_source = source
+        .map(str::trim)
+        .filter(|s| valid_destination_step(s))
+        .unwrap_or(CLOUD_PURCHASE_FLOW_DEFAULT_SOURCE);
+    let mut url = format!(
+        "{CLOUD_DARKMATTER_URL}?intent=onboard&purchase_contract=darkmatter_pro&source={}&seats=1&billing=month",
+        encode_rfc3986(valid_source)
+    );
+    if let Some(slug) = repo_slug.filter(|s| is_valid_repo_slug(s)) {
+        url.push_str("&repo=");
+        url.push_str(&encode_rfc3986(slug));
+    }
+    url
 }
 
 fn diagnostic(
@@ -221,6 +247,7 @@ pub(crate) fn diagnostic_for_status_code(
     repo_slug: Option<&str>,
 ) -> Option<CloudAuthDiagnostic> {
     let enroll_url = pricing_enrollment_url(repo_slug);
+    let purchase_url = darkmatter_purchase_flow_url(repo_slug, None);
     let diagnostic = match code {
         "mfa_step_up_required" => {
             let mfa_url = crate::core::cloud_mfa::mfa_handoff_url(repo_slug);
@@ -328,19 +355,21 @@ pub(crate) fn diagnostic_for_status_code(
             CloudAuthStatus::PaymentRequired,
             "Complete Darkmatter signup and subscription enrollment to unlock this repository.",
             format!(
-                "Open {enroll_url} to complete enrollment for this repository, then retry your command."
+                "Open {purchase_url} to sign in with GitHub and complete Darkmatter Pro purchase and enrollment for this repository (or {enroll_url}), then retry your command."
             ),
         )
         .with_enrollment_url(enroll_url)
+        .with_purchase_url(purchase_url)
         .with_error_code(CloudAuthErrorCode::SignupRequired),
         "payment_required" => CloudAuthDiagnostic::new(
             CloudAuthStatus::PaymentRequired,
             "This repository requires an active Darkmatter subscription before governed access can resume.",
             format!(
-                "Open {enroll_url} to subscribe and enroll this repository (no Admin setup wizard is required), then retry your original command once checkout completes."
+                "Open {purchase_url} to sign in with GitHub and complete Darkmatter Pro purchase and enrollment for this repository (or {enroll_url}; no Admin setup wizard is required), then retry your original command once checkout completes."
             ),
         )
-        .with_enrollment_url(enroll_url),
+        .with_enrollment_url(enroll_url)
+        .with_purchase_url(purchase_url),
         "pending_fulfillment" | "payment_pending" | "order_pending" => {
             let mut diag = CloudAuthDiagnostic::new(
                 CloudAuthStatus::PendingFulfillment,
@@ -368,10 +397,11 @@ pub(crate) fn diagnostic_for_status_code(
             CloudAuthStatus::QuotaExceeded,
             "No unbound Darkmatter repository reservation slots remain for this organization.",
             format!(
-                "Purchase an additional repository slot at {enroll_url}, or ask an organization administrator to bind or release a reservation slot."
+                "Purchase an additional Darkmatter Pro repository slot at {purchase_url} (or {enroll_url}), or ask an organization administrator to bind or release a reservation slot."
             ),
         )
         .with_enrollment_url(enroll_url)
+        .with_purchase_url(purchase_url)
         .with_error_code(CloudAuthErrorCode::RepositoryReservationExhausted),
         "reservation_available_for_binding" => CloudAuthDiagnostic::new(
             CloudAuthStatus::ActionRequired,
@@ -649,10 +679,11 @@ pub(crate) fn diagnostic_for_status_code(
             CloudAuthStatus::ActionRequired,
             "This cloud organization does not have an active billing customer binding yet.",
             format!(
-                "Complete organization subscription enrollment at {enroll_url} or in Organization Admin before accessing the billing portal or managing subscriptions."
+                "Complete Darkmatter Pro subscription enrollment at {purchase_url} (or {enroll_url}) or in Organization Admin before accessing the billing portal or managing subscriptions."
             ),
         )
         .with_enrollment_url(enroll_url)
+        .with_purchase_url(purchase_url)
         .with_error_code(CloudAuthErrorCode::BillingBindingRequired),
         "entitlement_required"
         | "organization_seat_required"
@@ -664,10 +695,11 @@ pub(crate) fn diagnostic_for_status_code(
             CloudAuthStatus::ActionRequired,
             "The service has not confirmed the repository account entitlement.",
             format!(
-                "Complete repository enrollment at {enroll_url} if this repository is not yet enrolled, or ask your organization administrator to assign a seat (no Admin setup wizard is required), then retry. Payment or browser completion alone does not establish access."
+                "Open {purchase_url} to complete Darkmatter Pro purchase and repository enrollment (or {enroll_url}) if this repository is not yet enrolled, or ask your organization administrator to assign a seat (no Admin setup wizard is required), then retry. Payment or browser completion alone does not establish access."
             ),
         )
-        .with_enrollment_url(enroll_url),
+        .with_enrollment_url(enroll_url)
+        .with_purchase_url(purchase_url),
         "authorization_denied" | "repository_not_authorized" => CloudAuthDiagnostic::new(
             CloudAuthStatus::RepositoryDenied,
             "The service denied access to this repository.",
@@ -4080,6 +4112,7 @@ mod cloud_admin_client_tests {
             pricing_enrollment_url(Some("DecapodLabs/decapod")),
             signup_enrollment_url(Some("DecapodLabs/decapod")),
             darkmatter_destination_url(Some("DecapodLabs/decapod"), Some("mfa")),
+            darkmatter_purchase_flow_url(Some("DecapodLabs/decapod"), None),
         ] {
             assert!(
                 !generated.contains("/pricing"),
@@ -4092,6 +4125,95 @@ mod cloud_admin_client_tests {
             assert!(
                 !generated.contains("/admin"),
                 "retired /admin in {generated}"
+            );
+        }
+    }
+
+    #[test]
+    fn darkmatter_purchase_flow_url_encodes_valid_slugs_and_rejects_invalid_or_injected_inputs() {
+        let base = "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=decapod_cli&seats=1&billing=month";
+        assert_eq!(darkmatter_purchase_flow_url(None, None), base);
+        assert_eq!(
+            darkmatter_purchase_flow_url(Some("DecapodLabs/decapod"), None),
+            format!("{base}&repo=DecapodLabs%2Fdecapod")
+        );
+        assert_eq!(
+            darkmatter_purchase_flow_url(Some("my_org.1/my-repo.2"), Some("decapod_cli")),
+            format!("{base}&repo=my_org.1%2Fmy-repo.2")
+        );
+        assert_eq!(
+            darkmatter_purchase_flow_url(Some("DecapodLabs/decapod"), Some("darkmatter_desktop")),
+            "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=darkmatter_desktop&seats=1&billing=month&repo=DecapodLabs%2Fdecapod"
+        );
+
+        for invalid_slug in [
+            "",
+            "owner",
+            "a/b/c",
+            "a/b?x=1",
+            "../b",
+            "DecapodLabs/decapod&seats=99",
+            "DecapodLabs/decapod#frag",
+            "https://evil.example/DecapodLabs/decapod",
+            "00000000-0000-0000-0000-000000000001",
+        ] {
+            assert_eq!(
+                darkmatter_purchase_flow_url(Some(invalid_slug), None),
+                base,
+                "invalid or injected repo slug `{invalid_slug}` must be rejected"
+            );
+        }
+
+        let too_long_source = "a".repeat(33);
+        for invalid_source in [
+            "",
+            "   ",
+            "decapod_cli&admin=1",
+            "UPPERCASE",
+            "../evil",
+            "a/b",
+            too_long_source.as_str(),
+        ] {
+            assert_eq!(
+                darkmatter_purchase_flow_url(Some("DecapodLabs/decapod"), Some(invalid_source)),
+                format!("{base}&repo=DecapodLabs%2Fdecapod"),
+                "invalid or injected source `{invalid_source}` must fall back to decapod_cli"
+            );
+        }
+
+        for code in [
+            "signup_required",
+            "payment_required",
+            "entitlement_required",
+            "repository_reservation_exhausted",
+            "billing_binding_required",
+        ] {
+            let diag = diagnostic_for_status_code(code, Some("DecapodLabs/decapod"))
+                .unwrap_or_else(|| panic!("missing diagnostic for `{code}`"));
+            assert_eq!(
+                diag.purchase_url.as_deref(),
+                Some(
+                    "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=decapod_cli&seats=1&billing=month&repo=DecapodLabs%2Fdecapod"
+                ),
+                "diagnostic `{code}` must expose canonical purchase_url"
+            );
+        }
+
+        for no_purchase_code in [
+            "admin_approval_required",
+            "repository_not_approved",
+            "repository_access_denied",
+            "seat_available_for_assignment",
+            "organization_already_enrolled",
+            "pending_fulfillment",
+            "payment_pending",
+            "maintenance",
+        ] {
+            let diag = diagnostic_for_status_code(no_purchase_code, Some("DecapodLabs/decapod"))
+                .unwrap_or_else(|| panic!("missing diagnostic for `{no_purchase_code}`"));
+            assert!(
+                diag.purchase_url.is_none(),
+                "diagnostic `{no_purchase_code}` must not expose purchase_url"
             );
         }
     }

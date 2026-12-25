@@ -1,3 +1,14 @@
+## Unified Darkmatter Pro Browser Purchase Flow Interfaces (`src/decapod/core/cloud_client.rs`, `src/decapod/lib.rs`, `src/decapod/core/error.rs`)
+
+- **Canonical URL helper (`src/decapod/core/cloud_client.rs`)**:
+  - Exports `CLOUD_PURCHASE_FLOW_DEFAULT_SOURCE` (`"decapod_cli"`) and `pub fn darkmatter_purchase_flow_url(repo_slug: Option<&str>, source: Option<&str>) -> String`.
+  - Returns `https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=<source>&seats=1&billing=month[&repo=<RFC3986-encoded owner/repo>]`, rejecting invalid/injected `repo_slug` values and falling back invalid `source` values to `"decapod_cli"`. Existing `darkmatter_destination_url`, `pricing_enrollment_url`, and `signup_enrollment_url` signatures and return values remain unchanged.
+- **Structured CLI & diagnostic envelopes (`src/decapod/lib.rs`, `src/decapod/core/error.rs`, `src/decapod/core/cloud_todo_operation.rs`)**:
+  - `decapod init --backend darkmatter` emits human-readable `Darkmatter Pro Purchase Flow` guidance (`Purchase URL`, `Human`, `Agent`) alongside a single-line `Agent JSON` envelope (`schema_version = "decapod.darkmatter.purchase-flow.v1"`, `backend = "darkmatter"`, `purchase_contract = "darkmatter_pro"`, `purchase_url`, optional validated `repository`, `next_action`) without hanging non-interactive runs; default `decapod init`, `--backend local`, and `--backend state` emit zero cloud/purchase prompts.
+  - `CloudAuthDiagnostic` (`decapod.cloud.auth.v1`) and `cloud_todo_operation::Diagnostic` (`decapod.cloud.todo-operation.v1`) expose optional `purchase_url` (omitted when `None`, sanitized in `cloud_mfa::sanitize_diagnostic`, rendered as `; purchase: <url>` in error display, and withheld on non-admin collaborator denials, `organization_already_enrolled`, `pending_fulfillment`, and transient outage diagnostics).
+- **Verification (`src/decapod/core/cloud_client.rs`, `tests/unit/core/cloud_project_tests.rs`, `tests/unit/lib_init_prompt_tests.rs`, `tests/init_config_behavior.rs`)**:
+  - Covers valid `owner/repo`, missing slug, invalid/injection slug and source rejection, non-admin CTA withholding, human + agent JSON `decapod init --backend darkmatter` output without hanging, and zero-prompt `local` / `state` init invariance.
+
 ## Public Onboarding Surface (`#2710`), Embedded Product Field Guide & `decapod onboarding` CLI
 
 - **One-command human onboarding surface (`README.md`, `docs/book/src/{index,quickstart,introduction,concepts/faq,configuration,reference/nix}.md`, `docs/docs.json`)**: Presents `brew install DecapodLabs/tap/decapod` followed by pasting `use decapod in this repo` into the user's coding agent and linking `https://decapodlabs.ai/docs/decapod/`, removing manual human `decapod init`, setup wizard, and cloud login steps from human onboarding while retaining Cargo (`cargo binstall decapod`, `cargo install decapod --locked`) and Nix (`nix profile install github:DecapodLabs/decapod`) secondary options and full technical CLI reference pages (`docs/book/src/reference/{cli,propodus,cloud-projects}.md`).
@@ -3846,7 +3857,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ddec60e7d057678c887fb4d8dcbb05b3dd1de35d5cba353b025fa19c4554375a`
+- Repository signal fingerprint: `3e05cce6da27fc4a0d8194b0e31d4b5504d65389a7f85c2bd6bc8649e78c30a8`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (388 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
