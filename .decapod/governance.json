@@ -1307,6 +1307,11 @@
       "id": "cp-refresh-projections-v0-202-0",
       "summary": "Refresh .decapod/managed/.manifest.json and .decapod/managed/Dockerfile.decapod projections with official Decapod 0.202.0",
       "input_digest": "sha256:a3240eae7e96fd3e5bff2ce627ad7daaa870966edbaab7e60ba8084a41020f38"
+    },
+    {
+      "id": "cp-merge-origin-master-eccc37bb4",
+      "summary": "Incorporate origin/master (eccc37bb4 / PR #2711), reconcile governance journal, preserve authored specs from both branches, and refresh v0.202.0 managed projections",
+      "input_digest": "sha256:e6693937c46d19c3b28ec14838f3b00886deea4facf1b543c17f2df03bf2ab3b"
     }
   ],
   "intents": {
