@@ -1300,6 +1300,15 @@
         "src/decapod/core/memoria_cli.rs",
         "tests/memoria_cli_integration.rs"
       ]
+    },
+    {
+      "id": "ckpt-memoria-cli-3",
+      "summary": "Fix MEMORIA_STORE env resolution without clap env feature and use MemoriaCliBinary::executable_path",
+      "input_digest": "sha256:b96d097f18f4df94c0e2813d7293e374b472eb32dae6c8d15809e97ac3e7573d",
+      "proof_refs": [
+        "src/decapod/core/memoria_cli.rs",
+        "tests/memoria_cli_integration.rs"
+      ]
     }
   ],
   "intents": {
@@ -1344,33 +1353,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented acyclic memoria-core embedding, dual store execution, and fail-closed standalone memoria CLI handoff architecture alongside origin/master 83b7502e2.",
-          "reviewed_code_fingerprint": "6fd693331468d2fc77437ebdee22f6f06ebbd904ec6820f1bdb4ba8249b54222",
-          "reviewed_diff_fingerprint": "474ad92853b754046783c1c456fab42ebe0937424c7f80e4c1e1d1b98ae6d5fa",
+          "reason": "Documented acyclic memoria-core embedding, dual store execution, and fail-closed standalone memoria CLI handoff architecture.",
+          "reviewed_code_fingerprint": "ce0ea8da699251ae246abc7e4793822a32cdd5100961450e95e5f193da54030f",
+          "reviewed_diff_fingerprint": "134de5638b2567080eafa7b9d18b540d2b9205d08a983273d1f86dc6a53c1b97",
           "spec_material_hash": "cc36736213ba7129f589db358f70d5b4136652923f350a67ae05f02e4af4586c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented decapod system version --format json|text, CapabilitiesReport memoria fields, and decapod memoria CLI contracts alongside origin/master 83b7502e2.",
-          "reviewed_code_fingerprint": "6fd693331468d2fc77437ebdee22f6f06ebbd904ec6820f1bdb4ba8249b54222",
-          "reviewed_diff_fingerprint": "474ad92853b754046783c1c456fab42ebe0937424c7f80e4c1e1d1b98ae6d5fa",
+          "reason": "Documented decapod system version --format json|text, CapabilitiesReport memoria fields, and decapod memoria CLI contracts.",
+          "reviewed_code_fingerprint": "ce0ea8da699251ae246abc7e4793822a32cdd5100961450e95e5f193da54030f",
+          "reviewed_diff_fingerprint": "134de5638b2567080eafa7b9d18b540d2b9205d08a983273d1f86dc6a53c1b97",
           "spec_material_hash": "9de0e2c4cd573ec4a1b5b57c415584206e2af6d7ac2b8503a99470ffdbf5d688"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No runtime daemon, deployment topology, or recovery runbook changes; embedded memoria-core executes daemonlessly.",
-          "reviewed_code_fingerprint": "6fd693331468d2fc77437ebdee22f6f06ebbd904ec6820f1bdb4ba8249b54222",
-          "reviewed_diff_fingerprint": "474ad92853b754046783c1c456fab42ebe0937424c7f80e4c1e1d1b98ae6d5fa",
+          "reviewed_code_fingerprint": "ce0ea8da699251ae246abc7e4793822a32cdd5100961450e95e5f193da54030f",
+          "reviewed_diff_fingerprint": "134de5638b2567080eafa7b9d18b540d2b9205d08a983273d1f86dc6a53c1b97",
           "spec_material_hash": "e310194c706531d18299ff8dc09f43552d1d9bf2fd5e535ac6eb2de03e57f1e7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Reuses existing MemoriaCliAdapter checkout-isolation and no-nested-git boundaries without altering security policy or threat model.",
-          "reviewed_code_fingerprint": "6fd693331468d2fc77437ebdee22f6f06ebbd904ec6820f1bdb4ba8249b54222",
-          "reviewed_diff_fingerprint": "474ad92853b754046783c1c456fab42ebe0937424c7f80e4c1e1d1b98ae6d5fa",
+          "reviewed_code_fingerprint": "ce0ea8da699251ae246abc7e4793822a32cdd5100961450e95e5f193da54030f",
+          "reviewed_diff_fingerprint": "134de5638b2567080eafa7b9d18b540d2b9205d08a983273d1f86dc6a53c1b97",
           "spec_material_hash": "8b4772721ce79edabc241d859ff3c969dbac5340d0e678bf7f7a8926ca7097c2"
         }
       ],
@@ -1382,7 +1391,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798158210Z"
+      "updated_at": "1798158706Z"
     },
     "trajectory": {
       "active_boundaries": [

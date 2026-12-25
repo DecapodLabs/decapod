@@ -161,7 +161,13 @@ pub fn build_system_version_json() -> Value {
 
 /// Execute `decapod memoria <subcommand>`.
 pub(crate) fn run_memoria_command(cli: MemoriaCli) -> Result<(), DecapodError> {
-    let global_store = cli.store;
+    let global_store = cli.store.or_else(|| {
+        std::env::var("MEMORIA_STORE")
+            .ok()
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .map(PathBuf::from)
+    });
     match cli.command {
         MemoriaCommand::Version { format } => run_version(&format),
         MemoriaCommand::Discover => run_discover(),
@@ -1041,7 +1047,7 @@ fn run_exec(store: Option<&Path>, dir: Option<&Path>, args: &[String]) -> Result
     let verified_bin = match git_in(&start, &["rev-parse", "--show-toplevel"]) {
         Ok(top) if !top.is_empty() => {
             let adapter = MemoriaCliAdapter::resolve_and_verify(Path::new(&top), None)?;
-            adapter.binary.executable
+            adapter.binary.executable_path
         }
         _ => {
             let candidate = probe_standalone_memoria_bin().ok_or_else(|| {

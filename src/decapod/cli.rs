@@ -3861,8 +3861,8 @@ pub(crate) enum Command {
 
 #[derive(clap::Args, Debug)]
 pub(crate) struct MemoriaCli {
-    /// Optional external Git-native Memoria store directory (overrides repo-owned `.decapod/memoria/`).
-    #[clap(long, global = true, env = "MEMORIA_STORE")]
+    /// Optional external Git-native Memoria store directory (overrides repo-owned `.decapod/memoria/`; also honors `MEMORIA_STORE`).
+    #[clap(long, global = true)]
     pub store: Option<PathBuf>,
     #[clap(subcommand)]
     pub command: MemoriaCommand,
