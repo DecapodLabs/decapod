@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.203.1](https://github.com/DecapodLabs/decapod/compare/v0.203.0...v0.203.1) - 2026-12-25
+
+### Added
+
+- *(onboarding,docs)* one-command Homebrew install, agent-first onboarding ([#2710](https://github.com/DecapodLabs/decapod/pull/2710)), product field guide, and decapod onboarding CLI
+
+### Fixed
+
+- *(docs-sync)* pass session password via stdin in docs_autosync_governed.sh
+
+### Other
+
+- *(merge)* sync origin/master (2e11ec9f9 / v0.203.0) and refresh projections
+- *(merge)* sync origin/master (eccc37bb4 / PR #2711)
+- *(merge)* sync origin/master (ebaa5ddbf / v0.202.0) and refresh projections
+- *(merge)* sync origin/master (83b7502e2 / PR #2721)
+- *(merge)* sync origin/master (024c69f84 / PR #2713)
+- *(merge)* sync origin/master (e82b70d02 / PR #2718)
+- *(merge)* sync origin/master (48387cc3d / v0.201.2) and refresh projections
+- *(merge)* sync origin/master (216ec140b / PR #2714)
+- sync origin/master (31895f41c / PR #2684)
+- sync origin/master (3c1ec2637 / PR #2689 v0.201.0)
+- sync origin/master (d4d77368f / PR #2698)
+- sync origin/master (4e3459f3c / PR #2699)
+- make Homebrew the primary installation method across README and docs
+
 ## [0.203.0](https://github.com/DecapodLabs/decapod/compare/v0.202.0...v0.203.0) - 2026-12-25
 
 ### Added

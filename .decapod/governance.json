@@ -1334,6 +1334,11 @@
       "id": "cp-review-926327670",
       "summary": "Bind canonical spec reviews for ARCHITECTURE, INTERFACES, OPERATIONS, and SECURITY atop committed origin/master merge (926327670)",
       "input_digest": "sha256:7fb366d73e95f6a01974cfbf0ffcded39c6bf5dca5778e1bfcadf6c8479fa3bf"
+    },
+    {
+      "id": "cp-merge-v02031",
+      "summary": "Merge origin/master (1283cb4bacff1137b53b65af5b02ed59f9d1cd7b / v0.203.1) and refresh managed projections to Decapod 0.203.1",
+      "input_digest": "sha256:d12a9a44e5ccaa112ab0c204e52c7e17cfb11673d8a53eb846493bac79323084"
     }
   ],
   "intents": {
