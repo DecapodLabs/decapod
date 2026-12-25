@@ -1341,6 +1341,11 @@
       "id": "cp-darkmatter-sync-c1f8537ae",
       "summary": "Sync origin/master c1f8537ae (PR #2726) managed projections and canonical spec reviews at Decapod 0.203.1",
       "input_digest": "sha256:88cc9c27d6de276e944693337df0dbdea39bb6abfefe08760d2be248922fcb8f"
+    },
+    {
+      "id": "cp-darkmatter-sync-55ef4d914",
+      "summary": "Sync origin/master 55ef4d914 (v0.203.2) managed projections and canonical spec reviews",
+      "input_digest": "sha256:76476f9c4a1fbce1c9807d2a164aa40cf7f26145a43ba3c4a54f64b2aaa557b5"
     }
   ],
   "intents": {
@@ -1385,33 +1390,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified Supabase-native Memoria architecture spec remains accurate after merging origin/master c1f8537ae (PR #2726).",
-          "reviewed_code_fingerprint": "07817bf7173aa5265256d2e07870f57ffef2fdd99f73605c8a19f97b8bc3cbdf",
-          "reviewed_diff_fingerprint": "1e7f3511983a3e39aa06916acaae95a3f268e52d99bc1e8d98ab0de3b54b05e6",
-          "spec_material_hash": "66e94014afdcdbaa19b0fb7dd7656dc374e306bc5625ed915a985e0af717342e"
+          "reason": "Verified Supabase-native Memoria architecture spec remains accurate after merging origin/master 55ef4d914 (v0.203.2).",
+          "reviewed_code_fingerprint": "5c65f598651675af2746db06a40d261b178a95cdee083322e8e5d9fb5b1772a8",
+          "reviewed_diff_fingerprint": "3320e2412333586d088495354696d0ee46bbdd381efb4a58dcd693b35c898976",
+          "spec_material_hash": "d767d81486b3bbded07376752a2b116228d4be50746d4b4cac56566fb26793df"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified Supabase-native Memoria RPC and CLI interface spec remains accurate after merging origin/master c1f8537ae (PR #2726).",
-          "reviewed_code_fingerprint": "07817bf7173aa5265256d2e07870f57ffef2fdd99f73605c8a19f97b8bc3cbdf",
-          "reviewed_diff_fingerprint": "1e7f3511983a3e39aa06916acaae95a3f268e52d99bc1e8d98ab0de3b54b05e6",
-          "spec_material_hash": "6623363607481b6ba5b079a5dc92539ee008282c7afcc7ee8260503a4c1bca49"
+          "reason": "Verified Supabase-native Memoria RPC and CLI interface spec remains accurate after merging origin/master 55ef4d914 (v0.203.2).",
+          "reviewed_code_fingerprint": "5c65f598651675af2746db06a40d261b178a95cdee083322e8e5d9fb5b1772a8",
+          "reviewed_diff_fingerprint": "3320e2412333586d088495354696d0ee46bbdd381efb4a58dcd693b35c898976",
+          "spec_material_hash": "ab08939deb86923e059978c4fe923351aa94167760a460084dafc98aabd1c206"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operational runbooks unchanged for Darkmatter Memoria after merging origin/master c1f8537ae.",
-          "reviewed_code_fingerprint": "07817bf7173aa5265256d2e07870f57ffef2fdd99f73605c8a19f97b8bc3cbdf",
-          "reviewed_diff_fingerprint": "1e7f3511983a3e39aa06916acaae95a3f268e52d99bc1e8d98ab0de3b54b05e6",
+          "reason": "Operational runbooks unchanged for Darkmatter Memoria after merging origin/master 55ef4d914.",
+          "reviewed_code_fingerprint": "5c65f598651675af2746db06a40d261b178a95cdee083322e8e5d9fb5b1772a8",
+          "reviewed_diff_fingerprint": "3320e2412333586d088495354696d0ee46bbdd381efb4a58dcd693b35c898976",
           "spec_material_hash": "ef186a6a6b4d841417e3a84a9ce027885a9896b3c9f1526fd47adff054159b1f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security boundaries unchanged for Darkmatter Memoria after merging origin/master c1f8537ae.",
-          "reviewed_code_fingerprint": "07817bf7173aa5265256d2e07870f57ffef2fdd99f73605c8a19f97b8bc3cbdf",
-          "reviewed_diff_fingerprint": "1e7f3511983a3e39aa06916acaae95a3f268e52d99bc1e8d98ab0de3b54b05e6",
+          "reason": "Security boundaries unchanged for Darkmatter Memoria after merging origin/master 55ef4d914.",
+          "reviewed_code_fingerprint": "5c65f598651675af2746db06a40d261b178a95cdee083322e8e5d9fb5b1772a8",
+          "reviewed_diff_fingerprint": "3320e2412333586d088495354696d0ee46bbdd381efb4a58dcd693b35c898976",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1423,7 +1428,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798200806Z"
+      "updated_at": "1798226510Z"
     },
     "trajectory": {
       "active_boundaries": [
