@@ -11,6 +11,15 @@
   - Under `[repo] backend = "darkmatter"`, `decapod todo *` (including `edit`, `comment`, `archive`, exclusive CAS claims, `--operation-id` MFA/onboarding resume, and completion), `decapod data knowledge *`, `decapod govern policy *`, and RPC `store.upsert` / `store.query` for `entity = "knowledge"` route natively to Supabase Memoria with zero `.decapod/data/decapod.db` creation and zero Git storage gates (SQLite-only entities like `federation` continue to fail closed).
   - `container_signer.rs` admits `/functions/v1/{decapod,propodus}-onboarding/cloud-memoria-{write,read}` and `/rest/v1/rpc/propodus_memoria_{write,read}_v1`.
 
+## Direct Local-Operator Database CLI & Same-Parent Governed `db.recover` Contracts (#2720)
+
+- **Public `db_maintenance` helpers (`src/decapod/core/db_maintenance.rs`)**:
+  - Exports `check_direct_local_operator_context(&Path) -> Option<CanonicalMaintenancePolicy>`, `record_direct_local_operator_audit(&CanonicalMaintenancePolicy, &str, &str, &str, Option<String>)`, and `validate_agent_recovery_archive_destination(&CanonicalMaintenancePolicy, &Path) -> Result<PathBuf, (&'static str, String)>`.
+  - Emits typed refusal code `RECOVERY_ARCHIVE_OUTSIDE_DATA_DIR` whenever governed `db.recover` receives an archive path outside canonical `.decapod/data/`.
+- **CLI & Agent Documentation Contracts (`src/decapod/lib.rs`, `docs/agent/command-contracts.md`, `docs/agent/error-recovery.md`, `tests/sqlite_maintenance.rs`)**:
+  - Top-level `decapod data db {verify,backup,recover}` executes direct local-operator maintenance only on the canonical protected `local`-backend checkout with `DECAPOD_AGENT_ID` unset and no governed flags; `--governed`, `DECAPOD_AGENT_ID`, worktree paths, unmerged branches, `data db maintain ...`, RPC `data.database.*`, and `backend = "darkmatter"` / `"state"` continue enforcing governed admission.
+  - Verified by `db_maintenance::tests::recovery_archive_destination_is_confined_to_canonical_data_dir`, `tests/sqlite_maintenance.rs::local_operator_database_cli_recovers_corrupt_git_repo_and_keeps_agent_worktree_cloud_fail_closed`, and `tests/sqlite_maintenance.rs::governed_db_recover_validates_same_parent_data_dir_and_recovers_end_to_end`.
+
 ## Public Onboarding Surface (`#2710`), Embedded Product Field Guide & `decapod onboarding` CLI
 
 - **One-command human onboarding surface (`README.md`, `docs/book/src/{index,quickstart,introduction,concepts/faq,configuration,reference/nix}.md`, `docs/docs.json`)**: Presents `brew install DecapodLabs/tap/decapod` followed by pasting `use decapod in this repo` into the user's coding agent and linking `https://decapodlabs.ai/docs/decapod/`, removing manual human `decapod init`, setup wizard, and cloud login steps from human onboarding while retaining Cargo (`cargo binstall decapod`, `cargo install decapod --locked`) and Nix (`nix profile install github:DecapodLabs/decapod`) secondary options and full technical CLI reference pages (`docs/book/src/reference/{cli,propodus,cloud-projects}.md`).
@@ -3859,8 +3868,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f7cc020cbb8d6e1fd98166134f7b22a619d3735888a845bf6dcec354b0352a68`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (389 files)
+- Repository signal fingerprint: `f46c4e9209518f1f641a40f1cc95c304bc8e21e9932b14cf650a37cbb3da0cf8`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (388 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -4695,6 +4695,20 @@ pub fn run() -> Result<(), error::DecapodError> {
             return run_governed_database_cli(&std::env::current_dir()?, db_cmd);
         }
         Command::Data(DataCli {
+            command: DataCommand::Database(DatabaseCli { command: db_cmd }),
+        }) if matches!(
+            db_cmd,
+            DatabaseCommand::Verify { .. }
+                | DatabaseCommand::Backup { .. }
+                | DatabaseCommand::Recover { .. }
+        ) && core::db_maintenance::check_direct_local_operator_context(
+            &std::env::current_dir()?,
+        )
+        .is_some() =>
+        {
+            return run_direct_local_operator_database_cli(&std::env::current_dir()?, db_cmd);
+        }
+        Command::Data(DataCli {
             command:
                 DataCommand::Compact {
                     dry_run,
@@ -15574,8 +15588,82 @@ fn should_dispatch_governed_database_cli(invocation_dir: &Path, command: &Databa
             {
                 return false;
             }
+            if core::db_maintenance::check_direct_local_operator_context(invocation_dir).is_some() {
+                return false;
+            }
             true
         }
+    }
+}
+
+fn resolve_direct_operator_path(
+    invocation_dir: &Path,
+    raw: &Path,
+) -> Result<PathBuf, error::DecapodError> {
+    if raw.is_absolute() {
+        Ok(raw.to_path_buf())
+    } else {
+        Ok(invocation_dir.canonicalize()?.join(raw))
+    }
+}
+
+/// Execute direct local-operator `data db {verify, backup, recover}` on the canonical
+/// protected `local`-backend repository root when no agent identity or governed flags
+/// are supplied (#2720). Bypasses startup migrations and writes a redacted audit entry.
+fn run_direct_local_operator_database_cli(
+    invocation_dir: &Path,
+    command: DatabaseCommand,
+) -> Result<(), error::DecapodError> {
+    let Some(policy) = core::db_maintenance::check_direct_local_operator_context(invocation_dir)
+    else {
+        return Err(error::DecapodError::ValidationError(
+            "WORKTREE_CUSTODY_REQUIRED: direct local operator database maintenance is restricted to the canonical protected local-backend repository root without DECAPOD_AGENT_ID".to_string(),
+        ));
+    };
+
+    match command {
+        DatabaseCommand::Verify { .. } => {
+            let res = verify_database_integrity(&policy.main_store_root);
+            let outcome = if res.is_ok() { "ok" } else { "failed" };
+            core::db_maintenance::record_direct_local_operator_audit(
+                &policy,
+                "db.verify",
+                outcome,
+                "LOCAL_OPERATOR_CLI",
+                None,
+            );
+            res
+        }
+        DatabaseCommand::Backup { destination, .. } => {
+            let resolved = resolve_direct_operator_path(invocation_dir, &destination)?;
+            let res = backup_database_with_dactyl(&policy.main_store_root, &resolved);
+            let outcome = if res.is_ok() { "ok" } else { "failed" };
+            core::db_maintenance::record_direct_local_operator_audit(
+                &policy,
+                "db.backup",
+                outcome,
+                "LOCAL_OPERATOR_CLI",
+                Some(resolved.to_string_lossy().into_owned()),
+            );
+            res
+        }
+        DatabaseCommand::Recover {
+            preserve_original_at,
+            ..
+        } => {
+            let resolved = resolve_direct_operator_path(invocation_dir, &preserve_original_at)?;
+            let res = recover_database_with_dactyl(&policy.main_store_root, &resolved);
+            let outcome = if res.is_ok() { "ok" } else { "failed" };
+            core::db_maintenance::record_direct_local_operator_audit(
+                &policy,
+                "db.recover",
+                outcome,
+                "LOCAL_OPERATOR_CLI",
+                Some(resolved.to_string_lossy().into_owned()),
+            );
+            res
+        }
+        _ => unreachable!("only verify, backup, and recover dispatch to local operator handler"),
     }
 }
 

@@ -2796,11 +2796,11 @@ pub fn run_maintain_recover(
     }
 
     let archive_name = format!(
-        ".decapod/backups/pre_recover_{}.db",
+        ".decapod/data/pre_recover_{}.db",
         crate::core::ulid::new_ulid().to_lowercase()
     );
     let archive_target = preserve_original_at.unwrap_or_else(|| Path::new(&archive_name));
-    let resolved_archive = validate_agent_backup_destination(policy, archive_target)?;
+    let resolved_archive = validate_agent_recovery_archive_destination(policy, archive_target)?;
     let mut bridge = crate::core::dactyl::DactylBridge::open_canonical(
         &policy.main_store_root,
         AccessMode::ReadWrite,
@@ -3205,6 +3205,211 @@ pub fn validate_agent_backup_destination(
     }
 
     Ok(resolved)
+}
+
+/// Validate a governed `db.recover` archive destination strictly inside canonical `.decapod/data/`.
+///
+/// Dactyl's verified dump/reload recovery requires the archive path to share the exact parent
+/// directory of the active `decapod.db` (`recovery_paths_must_share_parent`), so governed recovery
+/// cannot archive into `.decapod/backups/`. This helper enforces non-hidden database filenames,
+/// rejects active datastore filenames, sidecars, symlinks, `..` traversal, and existing paths,
+/// and confines the archive directly to `policy.main_store_root` (#2720).
+pub fn validate_agent_recovery_archive_destination(
+    policy: &CanonicalMaintenancePolicy,
+    raw_destination: &Path,
+) -> Result<PathBuf, (&'static str, String)> {
+    let raw_str = raw_destination.to_string_lossy();
+    if raw_str.trim().is_empty() || raw_str.contains('\0') {
+        return Err((
+            "BACKUP_DESTINATION_UNSAFE",
+            "recovery archive path must not be empty or contain NUL bytes".to_string(),
+        ));
+    }
+    for comp in raw_destination.components() {
+        if matches!(comp, Component::ParentDir) {
+            return Err((
+                "BACKUP_DESTINATION_OUTSIDE_BOUNDARY",
+                "recovery archive destination must not contain '..' parent traversal components"
+                    .to_string(),
+            ));
+        }
+    }
+
+    let candidate = if raw_destination.is_absolute() {
+        raw_destination.to_path_buf()
+    } else {
+        policy.main_root.join(raw_destination)
+    };
+
+    let file_name = candidate
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or_else(|| {
+            (
+                "BACKUP_DESTINATION_UNSAFE",
+                "recovery archive destination must name a file".to_string(),
+            )
+        })?;
+    if file_name.starts_with('.')
+        || file_name.ends_with(".lock")
+        || file_name.ends_with("-wal")
+        || file_name.ends_with("-shm")
+        || file_name.ends_with("-journal")
+        || !(file_name.ends_with(".db")
+            || file_name.ends_with(".sqlite")
+            || file_name.ends_with(".sqlite3")
+            || file_name.ends_with(".bak"))
+    {
+        return Err((
+            "BACKUP_DESTINATION_UNSAFE",
+            "recovery archive filename must be a non-hidden .db/.sqlite/.bak file and never a sidecar"
+                .to_string(),
+        ));
+    }
+    if matches!(
+        file_name,
+        "decapod.db"
+            | "todo.db"
+            | "witnesses.db"
+            | "automation.db"
+            | "governance.db"
+            | "memory.db"
+            | "broker.dedupe.db"
+    ) {
+        return Err((
+            "BACKUP_DESTINATION_UNSAFE",
+            format!(
+                "recovery archive filename '{file_name}' collides with an active Decapod datastore"
+            ),
+        ));
+    }
+
+    let parent = candidate.parent().ok_or_else(|| {
+        (
+            "BACKUP_DESTINATION_UNSAFE",
+            "recovery archive destination must have a parent directory".to_string(),
+        )
+    })?;
+    reject_symlink_chain(&policy.main_root, parent)?;
+
+    let canonical_store = policy
+        .main_store_root
+        .canonicalize()
+        .map_err(|e| ("BACKUP_DESTINATION_UNSAFE", e.to_string()))?;
+    let canonical_parent = parent.canonicalize().map_err(|_| {
+        (
+            "RECOVERY_ARCHIVE_OUTSIDE_DATA_DIR",
+            "db.recover archive destination must reside directly in '.decapod/data/' so it shares the active decapod.db parent directory"
+                .to_string(),
+        )
+    })?;
+    if canonical_parent != canonical_store {
+        return Err((
+            "RECOVERY_ARCHIVE_OUTSIDE_DATA_DIR",
+            "db.recover archive destination must reside directly in '.decapod/data/' so it shares the active decapod.db parent directory"
+                .to_string(),
+        ));
+    }
+
+    let resolved = canonical_store.join(file_name);
+    if fs::symlink_metadata(&resolved).is_ok() {
+        return Err((
+            "BACKUP_DESTINATION_EXISTS",
+            "recovery archive destination already exists; db.recover requires a fresh non-existing path"
+                .to_string(),
+        ));
+    }
+    for suffix in ["-wal", "-shm", "-journal"] {
+        let sidecar = PathBuf::from(format!("{}{}", resolved.to_string_lossy(), suffix));
+        if fs::symlink_metadata(&sidecar).is_ok() {
+            return Err((
+                "BACKUP_DESTINATION_EXISTS",
+                format!(
+                    "recovery archive sidecar '{file_name}{suffix}' already exists; db.recover requires unused archive paths"
+                ),
+            ));
+        }
+    }
+
+    Ok(resolved)
+}
+
+/// Check whether `invocation_dir` qualifies for direct local-operator `data db {verify,backup,recover}`.
+///
+/// Direct operator mode resolves the bootstrap deadlock where a corrupted local `decapod.db`
+/// prevents `todo add` / `workspace ensure` from creating an isolated worktree (#2720).
+/// It fails closed (returns `None`, forcing governed agent admission) whenever:
+/// - `DECAPOD_AGENT_ID` is set (non-empty),
+/// - invocation is inside `.decapod/workspaces/*` or any linked worktree,
+/// - canonical backend is not `BackendType::Local` (Cloud/Darkmatter and State never qualify),
+/// - canonical repository is on an unmerged/non-protected branch or detached HEAD, or
+/// - canonical policy cannot be verified from a Git-backed repository root.
+pub fn check_direct_local_operator_context(
+    invocation_dir: &Path,
+) -> Option<CanonicalMaintenancePolicy> {
+    if std::env::var("DECAPOD_AGENT_ID").is_ok_and(|v| !v.trim().is_empty()) {
+        return None;
+    }
+    let policy = resolve_canonical_policy(invocation_dir).ok()?;
+    if policy.backend != BackendType::Local {
+        return None;
+    }
+    if policy.unmerged_branch_violation.is_some()
+        || policy.canonical_revision.ends_with(":accepted-ref")
+    {
+        return None;
+    }
+    if policy.workspace_root != policy.main_root
+        || crate::core::workspace::is_canonical_decapod_workspace_path(&policy.workspace_root)
+    {
+        return None;
+    }
+    let resolved_main = crate::core::workspace::get_main_repo_root(&policy.workspace_root)
+        .ok()
+        .and_then(|p| p.canonicalize().ok())?;
+    if resolved_main != policy.main_root {
+        return None;
+    }
+    let status = crate::core::workspace::get_workspace_status(&policy.main_root).ok()?;
+    if !status.git.is_main_repo || status.git.in_worktree || !status.git.is_protected {
+        return None;
+    }
+    Some(policy)
+}
+
+/// Append a redacted audit record for direct local-operator database maintenance (#2720).
+pub fn record_direct_local_operator_audit(
+    policy: &CanonicalMaintenancePolicy,
+    capability: &str,
+    outcome: &str,
+    reason_code: &str,
+    evidence_ref: Option<String>,
+) {
+    let redacted_evidence = evidence_ref.map(|e| redact_for_repo(&e, &policy.main_root));
+    let _ = append_audit_record(
+        &policy.main_store_root,
+        &DbMaintenanceAuditRecord {
+            schema_version: DB_MAINTENANCE_AUDIT_SCHEMA_VERSION.to_string(),
+            audit_id: format!("maint_{}", crate::core::ulid::new_ulid()),
+            ts: crate::core::time::now_epoch_z(),
+            operation_id: None,
+            agent_id: "local-operator".to_string(),
+            task_id: None,
+            worktree_id: "canonical-main-root".to_string(),
+            repo_identity: policy.repo_identity.clone(),
+            database: crate::core::schemas::LOCAL_DB_NAME.to_string(),
+            backend: backend_label(policy.backend).to_string(),
+            canonical_policy_sha256: Some(policy.policy_sha256.clone()),
+            canonical_revision: Some(policy.canonical_revision.clone()),
+            capability: capability.to_string(),
+            preconditions: vec!["direct_local_operator=true".to_string()],
+            decision: CapabilityDecision::Allowed,
+            reason_code: reason_code.to_string(),
+            outcome: outcome.to_string(),
+            evidence_ref: redacted_evidence,
+            implies_validation_ready: false,
+        },
+    );
 }
 
 fn reject_symlink_chain(anchor: &Path, target: &Path) -> Result<(), (&'static str, String)> {
@@ -4232,5 +4437,66 @@ mod tests {
             !temp.path().join(".decapod/data/decapod.db").exists(),
             "cloud maintenance must never create local SQLite database"
         );
+    }
+
+    #[test]
+    fn recovery_archive_destination_is_confined_to_canonical_data_dir() {
+        let temp = tempfile::TempDir::new().unwrap();
+        let main_root = temp.path().canonicalize().unwrap();
+        let data_dir = main_root.join(".decapod/data");
+        let backups_dir = main_root.join(".decapod/backups");
+        fs::create_dir_all(&data_dir).unwrap();
+        fs::create_dir_all(&backups_dir).unwrap();
+        fs::write(data_dir.join("existing.db"), b"occupied").unwrap();
+        fs::write(data_dir.join("has_sidecar.db-wal"), b"wal").unwrap();
+
+        let policy = CanonicalMaintenancePolicy {
+            main_root: main_root.clone(),
+            workspace_root: main_root.join(".decapod/workspaces/wt-1"),
+            main_store_root: data_dir.clone(),
+            repo_identity: "github:DecapodLabs/example".to_string(),
+            backend: BackendType::Local,
+            policy_sha256: "sha256:test".to_string(),
+            canonical_revision: "deadbeef:clean".to_string(),
+            config: DbMaintenanceConfig::default(),
+            unmerged_branch_violation: None,
+        };
+
+        // Valid fresh archive inside `.decapod/data/` succeeds and shares exact store parent.
+        let ok = validate_agent_recovery_archive_destination(
+            &policy,
+            Path::new(".decapod/data/pre_recover_01test.db"),
+        )
+        .expect("archive inside .decapod/data/ must be accepted");
+        assert_eq!(ok, data_dir.join("pre_recover_01test.db"));
+
+        // `.decapod/backups/` is rejected with explicit typed code because Dactyl requires same parent.
+        assert_eq!(
+            validate_agent_recovery_archive_destination(
+                &policy,
+                Path::new(".decapod/backups/pre_recover_01test.db"),
+            )
+            .unwrap_err()
+            .0,
+            "RECOVERY_ARCHIVE_OUTSIDE_DATA_DIR"
+        );
+
+        // Active datastore names, traversal, sidecars, hidden files, and existing destinations are rejected.
+        for (bad_path, expected_code) in [
+            (".decapod/data/decapod.db", "BACKUP_DESTINATION_UNSAFE"),
+            (".decapod/data/witnesses.db", "BACKUP_DESTINATION_UNSAFE"),
+            (".decapod/data/.hidden.db", "BACKUP_DESTINATION_UNSAFE"),
+            (".decapod/data/archive.db-wal", "BACKUP_DESTINATION_UNSAFE"),
+            (
+                ".decapod/data/../backups/escape.db",
+                "BACKUP_DESTINATION_OUTSIDE_BOUNDARY",
+            ),
+            (".decapod/data/existing.db", "BACKUP_DESTINATION_EXISTS"),
+            (".decapod/data/has_sidecar.db", "BACKUP_DESTINATION_EXISTS"),
+        ] {
+            let err = validate_agent_recovery_archive_destination(&policy, Path::new(bad_path))
+                .expect_err(bad_path);
+            assert_eq!(err.0, expected_code, "path={bad_path} err={err:?}");
+        }
     }
 }
