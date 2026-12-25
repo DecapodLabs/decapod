@@ -11,6 +11,21 @@
   - Fail-closed diagnostics: `MEMORIA_NESTED_GIT_FORBIDDEN`, `MEMORIA_EMPTY_CONTENT`, `MEMORIA_EMPTY_QUERY`, `MEMORIA_INVALID_SENSITIVITY`, `MEMORIA_EXEC_ARGS_REQUIRED`, `MEMORIA_CLI_UNAVAILABLE`, `MEMORIA_CLI_UNTRUSTED_BINARY`, `MEMORIA_CLI_INCOMPATIBLE`, and `MEMORIA_CLI_EXIT_NONZERO`.
   - Verified end-to-end in `tests/memoria_cli_integration.rs` and synchronized in `docs/agent/command-contracts.md` (`src/decapod/core/docs_cli.rs::memoria_command_contract`).
 
+## Detached Cryptographic Admission Receipt & Offline Verification Contracts
+
+- **Core admission receipt contract (`src/decapod/core/admission_receipt.rs`)**:
+  - Constants: `ADMISSION_RECEIPT_SCHEMA` (`"decapod.admission-receipt.v1"`), `ADMISSION_RECEIPT_ENVELOPE_SCHEMA` (`"decapod.admission-receipt-envelope.v1"`), `ADMISSION_RECEIPT_DOMAIN_SEPARATOR` (`"decapod.admission-receipt.v1\n"`), `ADMISSION_RECEIPT_PATH_ENV` (`"DECAPOD_ADMISSION_RECEIPT_PATH"`), `DEFAULT_ADMISSION_CLOCK_SKEW_SECS` (`300`).
+  - Types: `AdmissionReceiptPayload` (`canonical_payload_bytes`, `payload_sha256`, `signing_input`), `AdmissionReceiptEnvelope`, `PinnedTrustRoot`, `ExpectedAdmissionCandidate`, `VerifiedAdmissionReceipt`, and `AdmissionVerificationError`.
+  - Functions: `verify_admission_receipt`, `compute_release_fingerprints_digest`, `compute_manifest_digest`, `compute_policy_digest`, `compute_checkpoints_digest`, `detached_receipt_path`, `write_detached_receipt`, `read_detached_receipt`, `read_pinned_trust_root`, `wrap_ed25519_spki_der`, `wrap_p256_spki_der`, `admission_crypto_agility_descriptor`.
+- **Runtime public identity & specs manifest extensions (`src/decapod/core/enterprise_auth.rs`, `src/decapod/core/project_specs.rs`)**:
+  - `EffectiveConfigV1.assurance: Option<EffectiveAssuranceConfig>` (`mode`, `protection_state`, `scope_id`, `key_id`, `key_epoch`, `sig_alg`, `public_key_encoding`, `public_key_b64`, `public_key_fingerprint`, `policy_digest`, `revocation_epoch`; omitted when `None`).
+  - `ProjectSpecsManifest.{assurance_key_id, assurance_key_epoch, assurance_public_key_fingerprint}` (all `Option`, omitted in local/state modes, `schema_version` unchanged at `"1.1.0"`).
+- **Hosted control transport & validation enforcement (`src/decapod/core/cloud_proof.rs`, `src/decapod/core/validation_runtime.rs`)**:
+  - Exposes `ADMISSION_RECEIPT_ISSUE_OP`, `ADMISSION_RECEIPT_GET_OP`, `AdmissionReceiptIssueRequest`, `AdmissionReceiptGetRequest`, `AdmissionReceiptResponse`, `issue_admission_receipt`, `get_admission_receipt`, `DactylProofControlTransport::{issue_admission_receipt, get_admission_receipt}`, and `validation_runtime::verify_darkmatter_admission_for_candidate` with fail-closed `ADMISSION_*` blocker codes (`ADMISSION_KEY_REVOKED`, `ADMISSION_KEY_SUSPENDED`, `ADMISSION_RECEIPT_MISSING`, `ADMISSION_STALE_KEY_EPOCH`, `ADMISSION_SIGNATURE_INVALID`, `ADMISSION_PUBLIC_KEY_FINGERPRINT_MISMATCH`, `ADMISSION_RELEASE_FINGERPRINTS_MISMATCH`, etc.).
+- **Offline CLI & forge-agnostic remote identity (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/repo_identity.rs`, `src/decapod/core/docs_cli.rs`)**:
+  - CLI: `decapod verify-admission --receipt <PATH> --trust-root <PATH> --candidate-commit <SHA> --candidate-tree <SHA> --accepted-base-commit <SHA> --accepted-base-tree <SHA> --target-ref <REF> --policy-digest <SHA256> --manifest-digest <SHA256> --release-fingerprints-digest <SHA256> --checkpoints-digest <SHA256> [--project-id <ID>] [--tenant-id <ID>] [--now-epoch <SECS>] [--max-clock-skew-secs <SECS>] [--format json|text]`.
+  - Remote identity: `parse_forge_agnostic_remote` and `RepositoryIdentity::remote_identity_digest` / `compute_remote_identity_digest` provide deterministic protocol-independent SHA-256 identity digests across GitHub, GitLab, Forgejo, Gitea, and self-hosted Git origins.
+
 ## Verification Qualification Schemas, Conformance Receipts & Editorial/Brand Contracts (#2703, #2704)
 
 - **Frozen contract inventory (`tests/verification_qualification_2703/contracts.v1.json`, schema `decapod.verification-qualification-contracts.v1`)**:
@@ -3816,8 +3831,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `29bd3f3da670b3229498af8a09780d3bab244acac17fab554e2c3e3fffc78e58`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (387 files)
+- Repository signal fingerprint: `6fd693331468d2fc77437ebdee22f6f06ebbd904ec6820f1bdb4ba8249b54222`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (388 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

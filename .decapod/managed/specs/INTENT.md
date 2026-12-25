@@ -5,6 +5,14 @@ Guarantees that every `decapod` binary — including inside self-contained Darkm
 - **Embedded `memoria-core` version & capability reporting (`src/decapod/core/memoria_cli.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**: Extends `decapod system version` with `--format {text,json}` (preserving backwards-compatible `Decapod version: <ver>\n` output in text mode while reporting `Embedded Memoria core: <ver>`, and emitting `version`, `memoria_core_version`, `memoria_core`, and `memoria` metadata in JSON mode with zero `.decapod/` writes) and adds `memoria_core_version`, `memoria` (`EmbeddedMemoriaInfo`), capability `memoria.embedded`, and subsystem `memoria` to `decapod capabilities --format json`.
 - **First-class `decapod memoria` CLI entrypoint (`src/decapod/cli.rs`, `src/decapod/core/memoria_cli.rs`, `tests/memoria_cli_integration.rs`)**: Adds `decapod memoria {version|discover|schema|init|status|remember|recall|search|exec}` operating directly on repository-owned `.decapod/memoria/` (`RepoMemoriaStore`) or external Git-native Memoria stores (`--store <PATH>` / `MEMORIA_STORE` via `memoria_core::engine::MemoriaEngine`) without requiring a standalone `memoria` binary on `PATH`, while providing fail-closed, checkout-isolated transparent handoff (`decapod memoria exec -- <ARGS...>`) to a verified standalone `memoria` binary when installed.
 
+## Detached Cryptographic Admission Receipt Verification & Offline Consumer Contract
+
+Establishes Decapod's generic public detached cryptographic admission receipt verification interface for hosted `[repo] backend = "darkmatter"` repositories while keeping `[repo] backend = "local"` and `[repo] backend = "state"` 100% offline, free, and byte-unchanged:
+
+- **Detached cryptographic admission receipts (`src/decapod/core/admission_receipt.rs`)**: Defines the deterministic `decapod.admission-receipt.v1` / `decapod.admission-receipt-envelope.v1` schemas, lexicographically sorted compact JSON canonicalization, domain-separated verification (`ring::signature` + `sha2` + `crypto_agility` `PqSignatureBackend` with zero new dependencies), release entrypoint fingerprint digesting (`compute_release_fingerprints_digest`), and out-of-worktree `0600` receipt custody (`.decapod/data/admission-receipts/<commit>.json`) that never alters Git commit hashes.
+- **Zero new repository settings and fail-closed hosted assurance (`src/decapod/core/enterprise_auth.rs`, `src/decapod/core/project_specs.rs`, `src/decapod/core/cloud_proof.rs`, `src/decapod/core/validation_runtime.rs`)**: Preserves `[repo] backend = "darkmatter"` as the sole repository setting, surfaces optional non-secret runtime assurance identity (`EffectiveAssuranceConfig`) on `EffectiveConfigV1` and optional `assurance_*` public identity fields on `.decapod/managed/.manifest.json` (omitted in local/state modes), fails closed on revoked or suspended assurance keys with zero silent local fallback, and automatically fetches/persists/verifies detached receipts when `protection_state == "protected"`.
+- **Pure offline verification CLI & forge-agnostic remote identity (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/repo_identity.rs`)**: Exposes `decapod verify-admission` for zero-network, compromised-forge-resilient offline verification against pinned trust roots and exact candidate/base/policy/manifest/release-fingerprint/checkpoint digests, and additively resolves non-GitHub HTTPS/SSH Git remotes (GitLab, Forgejo, Gitea, self-hosted Git) into deterministic `RepositoryIdentity` and `remote_identity_digest` bindings while preserving GitHub normalization unchanged.
+
 ## Independently Replayable Mutation Campaign, Cryptographic Conformance, Empirical Assurance Report & Editorial/Brand Doctrine (#2703, #2704)
 
 Establishes revision-bound, independently replayable empirical assurance over Decapod's cryptographic primitives, core verification boundaries, and recurring engineering workflow classes while institutionalizing capability-first public editorial doctrine and the canonical Decapod Labs brand invariant:
@@ -1978,16 +1986,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 846 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (384), `tests/` (387)
-- Core modules: 232 | Workflows: 10 | Integration targets: 260
+- Tracked significant codebase files: 848 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (385), `tests/` (388)
+- Core modules: 233 | Workflows: 10 | Integration targets: 261
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `29bd3f3da670b3229498af8a09780d3bab244acac17fab554e2c3e3fffc78e58`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (387 files)
+- Repository signal fingerprint: `6fd693331468d2fc77437ebdee22f6f06ebbd904ec6820f1bdb4ba8249b54222`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (388 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

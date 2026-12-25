@@ -855,6 +855,9 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
                 "verify-envelope" => {
                     writeln!(file, "\n{}", verify_envelope_command_contract())?;
                 }
+                "verify-admission" => {
+                    writeln!(file, "\n{}", verify_admission_command_contract())?;
+                }
                 "data-gov" => {
                     writeln!(file, "\n{}", data_gov_command_contract())?;
                 }
@@ -1724,6 +1727,13 @@ harness = "pincher"
 model = "meta/llama-3.3-70b-instruct"
 ```"#
 }
+fn verify_admission_command_contract() -> &'static str {
+    r#"### Offline Cryptographic Admission Verification (`decapod verify-admission`)
+
+- **Pure offline verification:** `decapod verify-admission --receipt <PATH> --trust-root <PATH> --candidate-commit <SHA> --candidate-tree <SHA> --accepted-base-commit <SHA> --accepted-base-tree <SHA> --target-ref <REF> --policy-digest <SHA256> --manifest-digest <SHA256> --release-fingerprints-digest <SHA256> --checkpoints-digest <SHA256> [--now-epoch <SECS>] [--format json|text]` verifies a detached `decapod.admission-receipt-envelope.v1` against a pinned public trust root with zero network calls and zero repository writes.
+- **Fail-closed cryptographic binding:** Verifies SHA-256 public-key fingerprint continuity, active trust-root lifecycle state, key epoch currency, canonical lexicographically sorted payload digest, domain-separated signature (`ed25519`, `ecdsa_p256_sha256`, or hybrid PQ), non-empty canonical `sha256:` evidence digests, validity window, and byte-for-byte candidate/base/policy/manifest/release-fingerprint/checkpoint equality; exits `0` on valid admission and non-zero with a typed `ADMISSION_*` error code on any tamper or mismatch."#
+}
+
 fn verify_envelope_command_contract() -> &'static str {
     r#"### Verification Depth Envelopes & AI/ML Lineage (`decapod verify-envelope`, `#2452`)
 
