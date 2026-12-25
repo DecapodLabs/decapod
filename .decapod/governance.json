@@ -1334,6 +1334,11 @@
       "id": "cp-2720-v02020-projections",
       "summary": "Refresh managed manifest and Dockerfile projections for Decapod v0.202.0",
       "input_digest": "sha256:2888d84dbf94f75b284370e27b308812fd726ff504cab0678a79599335e2dd91"
+    },
+    {
+      "id": "cp-2720-merge-eccc37bb4",
+      "summary": "Merge origin/master (eccc37bb4 / PR #2711) and refresh v0.202.0 projections for #2720",
+      "input_digest": "sha256:a2fb6a56c5b63cd2197ea4ae75c6a7a36c8dbd6eb52272146ef1f0b095b9f437"
     }
   ],
   "intents": {

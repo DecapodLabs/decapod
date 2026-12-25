@@ -5,6 +5,14 @@ Eliminates two compounding recovery bugs that deadlocked remediation of corrupte
 - **Direct local-operator bootstrap recovery (`src/decapod/lib.rs`, `src/decapod/core/db_maintenance.rs`, `docs/agent/command-contracts.md`, `docs/agent/error-recovery.md`)**: Restores top-level `decapod data db {verify,backup,recover}` on a canonical protected `local`-backend main repository root when `DECAPOD_AGENT_ID` is unset and no governed flags (`--governed`, `--actor`, `--operation-id`, `--expected-policy-sha256`, `--delegated-grant-id`) are supplied—bypassing startup migrations and worktree-creation deadlocks when `decapod.db` is corrupt, while writing a redacted `local-operator` entry to `.decapod/data/maintenance/audit.ndjson` (`implies_validation_ready = false`). All agent processes (`DECAPOD_AGENT_ID` set), isolated `.decapod/workspaces/*` worktrees, `--governed` invocations, `data db maintain ...` / RPC surfaces, unmerged branches, and `backend = "darkmatter"` / `"state"` repositories remain strictly fail-closed under governed admission.
 - **Governed `db.recover` same-parent archive validation (`src/decapod/core/db_maintenance.rs::validate_agent_recovery_archive_destination`, `run_maintain_recover`)**: Replaces `validate_agent_backup_destination` (which forced `.decapod/backups/` and unconditionally triggered Dactyl's `recovery_paths_must_share_parent` refusal) with strict `.decapod/data/` archive confinement so authorized owner `db.recover` succeeds end-to-end on supported Linux/Android platforms without overwriting active datastores, sidecars, or existing files.
 
+## Observed Failure to Independently Verified Regression Fixture Qualification (#2696)
+
+Qualifies Decapod's existing evaluation, incident-proposal, portable-observation, governed-transition, prompt-safety, and causal-graph machinery to turn observed agent failures into reproducible, independently verified regression fixtures without introducing a new eval service, daemon, prompt CMS, collector, scheduler, or slash-command workflow:
+
+- **Proposal-only bounded scenario fixtures from redacted observations (`src/decapod/plugins/eval.rs::propose_regression_scenario_fixture`, `decapod qa eval propose-fixture`)**: Compiles authorized redacted observations/traces into bounded, content-addressed `decapod.eval-regression-fixture-proposal.v1` proposals (`proposal_only = true`, `auto_applied = false`, `grants_readiness = false`, `requires_governance_admission = true`) carrying bounded inputs, deterministic external-tool mocks, initial state, source/revision/intent/constraints, deterministic checks, partitioned required/optional cases, expected independently observable effects, exact applicable policy/compiler/test hashes, and explicit replay/fidelity limits while rejecting raw transcripts, hidden reasoning, secrets, private source copies, unfrozen holdouts, and weak or self-serving agent assertions.
+- **Explicit replay honesty, case partitioning, advisory model graders, and exact-subject invalidation (`src/decapod/plugins/eval.rs`, `tests/regression_fixture_qualification_2696.rs`)**: Separates `deterministic_offline_replay` (requiring `mocked_deterministic` external state) from `nondeterministic_live_rerun`, `repeated_run`, and `unknown_external_state`; partitions cases into `regression`, `adversarial`, and repair-independent frozen `holdout` sets where required-case failures dominate unchanged aggregate scores; records versioned advisory model grader disagreements, `unknown` verdicts, and judge model/prompt sensitivity without ever minting independent proof or overriding deterministic failures; and enforces failing baseline plus passing candidate bound to exact `(repo, revision, subject_digest)` with fail-closed invalidation whenever input, test, policy, compiler, repo, revision, or subject digest changes.
+- **Failure families and exact occurrence preservation (`src/decapod/plugins/eval.rs::group_failure_families`, `normalize_failure_signature`, `verify_failure_family_index`, coordinating `#2476`/`#2589` & Memoria authorized recall)**: Deterministically groups comparable redacted failure observations by verified predicate, applicable subject (`repo`, `obligation_id`, `scope`), and versioned normalized failure signature (`sig-norm.v1`/`sig-norm.v2`) strictly as a non-authoritative investigation index (`signature_role = "investigation_index_only"`, `common_root_cause_asserted = false`) while preserving independently distinct attempts, first/last observation timestamps, changed inputs, source/coverage metadata, classification correction history, identity conflicts, missing-identity uncertainty, and recurrence after independently verified repair without collecting raw transcripts, creating a clustering service, or allowing later successful unrelated calls to close earlier obligations.
+
 ## Detached Cryptographic Admission Receipt Verification & Offline Consumer Contract
 
 Establishes Decapod's generic public detached cryptographic admission receipt verification interface for hosted `[repo] backend = "darkmatter"` repositories while keeping `[repo] backend = "local"` and `[repo] backend = "state"` 100% offline, free, and byte-unchanged:
@@ -1986,16 +1994,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 846 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (384), `tests/` (387)
-- Core modules: 232 | Workflows: 10 | Integration targets: 260
+- Tracked significant codebase files: 847 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (384), `tests/` (388)
+- Core modules: 232 | Workflows: 10 | Integration targets: 261
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1ea9fcb8707a1d726026c935bf41bd0cfe9393d222a724c3e4af5f469b766f69`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (387 files)
+- Repository signal fingerprint: `236e680eadd9cdc4b838eea02ca720a696114619b3cbbf69041616cc71fd30df`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (388 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
