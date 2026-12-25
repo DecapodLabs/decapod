@@ -6,6 +6,13 @@ Resolves GitHub issues `#2702` and `#2706` alongside the Homebrew-before-Cargo q
 - **Local container candidate recovery & AND-list exit propagation (`#2706`)**: Automatically resolves the trusted canonical repository root when `decapod auto container run` is invoked from a retained worktree without `--repo`, verifies live host task claims and binds a host-owned read-only container candidate custody attestation into the read-only policy view so fresh container clones pass authoring custody without granting `db.backup` or weakening host controls (strictly denying mismatched actor, branch, or SHA), and propagates nonzero command exit status—including non-final failed AND-list (`cmd1 && cmd2`) elements—before any checkpoint, publication, or cleanup post-processing.
 - **Quickstart Homebrew ordering (`docs/book/src/quickstart.md`)**: Ensures `brew install decapodlabs/tap/decapod` appears cleanly ahead of Cargo (`cargo binstall` / `cargo install`) in the Install section to align with the docs portal publication checks.
 
+## Direct Local-Operator Database Recovery & Governed `db.recover` Same-Parent Archive Contract (#2720)
+
+Eliminates two compounding recovery bugs that deadlocked remediation of corrupted local SQLite `decapod.db` files while keeping every `#1590` and `#1776` governed-maintenance negative control intact:
+
+- **Direct local-operator bootstrap recovery (`src/decapod/lib.rs`, `src/decapod/core/db_maintenance.rs`, `docs/agent/command-contracts.md`, `docs/agent/error-recovery.md`)**: Restores top-level `decapod data db {verify,backup,recover}` on a canonical protected `local`-backend main repository root when `DECAPOD_AGENT_ID` is unset and no governed flags (`--governed`, `--actor`, `--operation-id`, `--expected-policy-sha256`, `--delegated-grant-id`) are supplied—bypassing startup migrations and worktree-creation deadlocks when `decapod.db` is corrupt, while writing a redacted `local-operator` entry to `.decapod/data/maintenance/audit.ndjson` (`implies_validation_ready = false`). All agent processes (`DECAPOD_AGENT_ID` set), isolated `.decapod/workspaces/*` worktrees, `--governed` invocations, `data db maintain ...` / RPC surfaces, unmerged branches, and `backend = "darkmatter"` / `"state"` repositories remain strictly fail-closed under governed admission.
+- **Governed `db.recover` same-parent archive validation (`src/decapod/core/db_maintenance.rs::validate_agent_recovery_archive_destination`, `run_maintain_recover`)**: Replaces `validate_agent_backup_destination` (which forced `.decapod/backups/` and unconditionally triggered Dactyl's `recovery_paths_must_share_parent` refusal) with strict `.decapod/data/` archive confinement so authorized owner `db.recover` succeeds end-to-end on supported Linux/Android platforms without overwriting active datastores, sidecars, or existing files.
+
 ## One-Command Homebrew Install, Agent-First Onboarding (`#2710`), Embedded Product Field Guide & `decapod onboarding` CLI
 
 Blends Homebrew-first installation with `#2710` agent-first repository onboarding, a truthful versioned embedded product field guide, and a read-only `decapod onboarding` CLI entrypoint while preserving `decapod init`, `agent.init`, free offline local operation, and technical CLI reference compatibility:
@@ -2011,7 +2018,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `67018c043bb3060eebb3181f0e921c29ed91062417c4ea297efcfb556d4aba8a`
+- Repository signal fingerprint: `ad69df13697168fb50a46d84b5b2ae8cdaf93e45d8d194f938b8bd93968131ba`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

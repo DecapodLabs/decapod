@@ -4,6 +4,15 @@
 - **Local container candidate custody contract (`src/decapod/core/todo.rs` re-exporting `CONTAINER_CANDIDATE_CUSTODY_FILENAME`, `ContainerCandidateCustody`, `verify_host_live_claim_for_candidate`)**: `decapod auto container run --headless --local-only --agent <actor> --task-id <task> --branch <branch> --candidate <full-oid> --cmd '...'` may be invoked directly from the retained claimed worktree without `--repo` (documented in `docs/agent/payload-examples.md` and `src/decapod/core/workspace.rs::container_custody_snapshot_blocker`). Nonzero exit codes from `user_cmd`—including failed non-final AND-list elements—always abort before checkpointing and never report `status: "ok"`.
 - **Quickstart install ordering (`docs/book/src/quickstart.md`)**: Lists `brew install decapodlabs/tap/decapod` cleanly ahead of `cargo binstall decapod` and `cargo install decapod --locked`.
 
+## Direct Local-Operator Database CLI & Same-Parent Governed `db.recover` Contracts (#2720)
+
+- **Public `db_maintenance` helpers (`src/decapod/core/db_maintenance.rs`)**:
+  - Exports `check_direct_local_operator_context(&Path) -> Option<CanonicalMaintenancePolicy>`, `record_direct_local_operator_audit(&CanonicalMaintenancePolicy, &str, &str, &str, Option<String>)`, and `validate_agent_recovery_archive_destination(&CanonicalMaintenancePolicy, &Path) -> Result<PathBuf, (&'static str, String)>`.
+  - Emits typed refusal code `RECOVERY_ARCHIVE_OUTSIDE_DATA_DIR` whenever governed `db.recover` receives an archive path outside canonical `.decapod/data/`.
+- **CLI & Agent Documentation Contracts (`src/decapod/lib.rs`, `docs/agent/command-contracts.md`, `docs/agent/error-recovery.md`, `tests/sqlite_maintenance.rs`)**:
+  - Top-level `decapod data db {verify,backup,recover}` executes direct local-operator maintenance only on the canonical protected `local`-backend checkout with `DECAPOD_AGENT_ID` unset and no governed flags; `--governed`, `DECAPOD_AGENT_ID`, worktree paths, unmerged branches, `data db maintain ...`, RPC `data.database.*`, and `backend = "darkmatter"` / `"state"` continue enforcing governed admission.
+  - Verified by `db_maintenance::tests::recovery_archive_destination_is_confined_to_canonical_data_dir`, `tests/sqlite_maintenance.rs::local_operator_database_cli_recovers_corrupt_git_repo_and_keeps_agent_worktree_cloud_fail_closed`, and `tests/sqlite_maintenance.rs::governed_db_recover_validates_same_parent_data_dir_and_recovers_end_to_end`.
+
 ## Public Onboarding Surface (`#2710`), Embedded Product Field Guide & `decapod onboarding` CLI
 
 - **One-command human onboarding surface (`README.md`, `docs/book/src/{index,quickstart,introduction,concepts/faq,configuration,reference/nix}.md`, `docs/docs.json`)**: Presents `brew install DecapodLabs/tap/decapod` followed by pasting `use decapod in this repo` into the user's coding agent and linking `https://decapodlabs.ai/docs/decapod/`, removing manual human `decapod init`, setup wizard, and cloud login steps from human onboarding while retaining Cargo (`cargo binstall decapod`, `cargo install decapod --locked`) and Nix (`nix profile install github:DecapodLabs/decapod`) secondary options and full technical CLI reference pages (`docs/book/src/reference/{cli,propodus,cloud-projects}.md`).
@@ -3852,7 +3861,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `67018c043bb3060eebb3181f0e921c29ed91062417c4ea297efcfb556d4aba8a`
+- Repository signal fingerprint: `ad69df13697168fb50a46d84b5b2ae8cdaf93e45d8d194f938b8bd93968131ba`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
