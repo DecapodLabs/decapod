@@ -4,6 +4,20 @@
 - **Pre-migration CLI dispatch (`src/decapod/lib.rs::should_dispatch_governed_database_cli`, `run_direct_local_operator_database_cli`, `resolve_direct_operator_path`)**: Dispatches eligible top-level `DatabaseCommand::{Verify,Backup,Recover}` before startup migrations, presence clock-in, and protected-branch agent guards, resolving relative paths against canonicalized `invocation_dir` so relative `.decapod/data/<archive>.db` arguments match `policy.main_store_root` without masking symlinked absolute paths.
 - **Same-parent governed archive confinement (`src/decapod/core/db_maintenance.rs::validate_agent_recovery_archive_destination`, `run_maintain_recover`)**: Defaults governed `db.recover` archives to `.decapod/data/pre_recover_<ulid>.db`, enforces `canonical_parent == canonical_store` (rejecting `.decapod/backups/` with `RECOVERY_ARCHIVE_OUTSIDE_DATA_DIR`), blocks `..` traversal, symlinks, hidden/sidecar extensions, active Decapod datastore names (`decapod.db`, `todo.db`, `witnesses.db`, `automation.db`, `governance.db`, `memory.db`, `broker.dedupe.db`), and existing target/sidecar paths before calling `DactylBridge::recover_from_dump_reload`.
 
+## Detached Cryptographic Admission Receipt Verification Architecture
+
+- **Pure offline verification kernel (`src/decapod/core/admission_receipt.rs`, `src/decapod/core/crypto_agility.rs`)**:
+  - Reuses existing `ring` (`ED25519`, `ECDSA_P256_SHA256_ASN1`, `ECDSA_P256_SHA256_FIXED`), `sha2` (`Sha256`), and `crypto_agility` (`CryptoAgilityDescriptor`, `SignatureAlgorithm::HybridEcdsaP256MlDsa65`, `PqSignatureBackend`) with zero new crate dependencies and zero custom cryptographic primitives.
+  - Canonicalizes `AdmissionReceiptPayload` into a `BTreeMap`-ordered compact JSON byte string (`canonical_payload_bytes`) hashed with `Sha256` and signed under the explicit domain separator `decapod.admission-receipt.v1\n`.
+  - Verifies raw base64 and RFC 8410 / RFC 5480 SPKI DER public keys by checking `sha256(public_key_bytes)` against both `trust_root.public_key_fingerprint` and `envelope.public_key_fingerprint`, enforces `lifecycle_state == "active"`, exact `key_id`/`key_epoch`/`active_epoch`/`min_accepted_epoch`/`sig_alg` continuity, fail-closed hybrid PQ verification when a hybrid `sig_alg` is declared, non-empty canonical `sha256:<64hex>` evidence digests, bounded validity windows, and byte-for-byte `ExpectedAdmissionCandidate` binding.
+  - Computes `compute_release_fingerprints_digest` over sorted `ENTRYPOINT_FILES` without changing any entrypoint format, and stores detached receipts outside the checkout at `.decapod/data/admission-receipts/<commit>.json` via atomic `0600` writes so worktrees stay clean and commit OIDs remain acyclic.
+- **Runtime assurance identity, manifest provenance & hosted validation enforcement (`src/decapod/core/enterprise_auth.rs`, `src/decapod/core/project_specs.rs`, `src/decapod/core/cloud_proof.rs`, `src/decapod/core/validation_runtime.rs`)**:
+  - Extends `EffectiveConfigV1` and `RemoteEffectivePolicySnapshot` with optional `assurance: Option<EffectiveAssuranceConfig>` (omitted when `None` or in local/state modes) and extends `ProjectSpecsManifest` with optional `assurance_key_id`, `assurance_key_epoch`, and `assurance_public_key_fingerprint` while retaining `schema_version = "1.1.0"`.
+  - Adds `ADMISSION_RECEIPT_ISSUE_OP` / `ADMISSION_RECEIPT_GET_OP` helpers on `ProofControlTransport` and `DactylProofControlTransport`, and integrates `verify_darkmatter_admission_for_candidate` into `validation_runtime::run` so accepted darkmatter repos fail closed on `revoked` (`ADMISSION_KEY_REVOKED`) or `suspended` (`ADMISSION_KEY_SUSPENDED`), auto-fetch/cache/verify detached receipts on `protected` (honoring `DECAPOD_ADMISSION_RECEIPT_PATH`), and leave `local`, `state`, and `not_configured` paths completely unchanged.
+- **Offline CLI & forge-agnostic remote identity (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/repo_identity.rs`)**:
+  - Wires `decapod verify-admission` as a sessionless, worktree-free, zero-network CLI command returning exit code `0` + JSON verdict on valid admission or exit code `1` + typed `ADMISSION_*` error code on any failure.
+  - Extends `repo_identity::resolve_repository_identity_from_remote` additively via `parse_forge_agnostic_remote` and `RepositoryIdentity::remote_identity_digest` to normalize GitLab, Forgejo, Gitea, and self-hosted HTTPS/SSH origins while preserving `parse_github_repository` behavior verbatim.
+
 ## Verification Mutation Campaign, Holdout Replay, Cryptographic Conformance & Editorial/Brand Architecture (#2703, #2704)
 
 - **Authoritative Rust conformance suites (`tests/crypto_reference_vectors_2703.rs`, `tests/verification_contracts_2703.rs`)**:
@@ -3044,7 +3058,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (231): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+215 more)
+- Core modules (232): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+216 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -3053,8 +3067,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9f3259c967c0aa0d67af2108b1ead7e807f8ed472cd0496d7608781a13575803`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (386 files)
+- Repository signal fingerprint: `79c5927e38a28981eaebb2f4a3f841ea9c9e7256af53f085be10289c66c46ad4`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (387 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

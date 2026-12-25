@@ -1309,6 +1309,11 @@
       "id": "cp-2720-fresh-root-session",
       "summary": "Use fresh agent ID for root session acquisition in #2720 negative-control test",
       "input_digest": "sha256:8f3af191875a8f2294d30131f21d1d14b0e20f2d7c1c830ad98d25039dc7aa27"
+    },
+    {
+      "id": "cp-2720-merge-83b7502e2",
+      "summary": "Merge origin/master (83b7502e2 / PR #2721) and refresh projections for #2720",
+      "input_digest": "sha256:7492e0b13723e1adac8fe6e95664a3fefdb09f8c99162ed457424d476b452287"
     }
   ],
   "intents": {
