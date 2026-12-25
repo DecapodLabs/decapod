@@ -1303,6 +1303,11 @@
       "id": "cp-2722-v02033-sync",
       "summary": "Merge origin/master v0.203.3 (6f91c2002), refresh v0.203.3 projections, and re-bind all 4 canonical spec reviews for final #2722 validation",
       "input_digest": "sha256:e6e3194fa8e1eaab3b31621275df22301919a5ddf9cef3c24261dbd4f5fd132d"
+    },
+    {
+      "id": "cp-2722-spec-bind-v02033",
+      "summary": "Bind canonical spec reviews against committed v0.203.3 merge-base 6f91c2002 (#2722)",
+      "input_digest": "sha256:07687107b88d00e1ff46ef236342efcea928a030e9ea713d54c4ccbc73fc28a6"
     }
   ],
   "intents": {
@@ -1346,33 +1351,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound ARCHITECTURE.md canonical spec review after v0.203.3 merge (6f91c2002), projection refresh, and state-default parity fixes (#2722).",
+          "reason": "Bound ARCHITECTURE.md canonical spec review against committed merge-base 6f91c2002 (v0.203.3) for #2722.",
           "reviewed_code_fingerprint": "ddca27a5f020beae8a2469be182eaef92fa53aec37444f80a5a8e2a6e2e635b0",
-          "reviewed_diff_fingerprint": "87e845c45f298e6b992e264f9586c287fae2b69b8b10622be2223c07f0ce189a",
+          "reviewed_diff_fingerprint": "47cbd5a7b2e40d62f05672bdb2c2ad289e4eaf652bd72e0465dea0c50b1d4036",
           "spec_material_hash": "05592eb7ee396ece267ec1c2dacb99d567ba01a7105a367f95926cafea7c17c2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound INTERFACES.md canonical spec review after v0.203.3 merge (6f91c2002), projection refresh, and state-default CLI/trace/workunit/policy changes (#2722).",
+          "reason": "Bound INTERFACES.md canonical spec review against committed merge-base 6f91c2002 (v0.203.3) for #2722.",
           "reviewed_code_fingerprint": "ddca27a5f020beae8a2469be182eaef92fa53aec37444f80a5a8e2a6e2e635b0",
-          "reviewed_diff_fingerprint": "87e845c45f298e6b992e264f9586c287fae2b69b8b10622be2223c07f0ce189a",
+          "reviewed_diff_fingerprint": "47cbd5a7b2e40d62f05672bdb2c2ad289e4eaf652bd72e0465dea0c50b1d4036",
           "spec_material_hash": "ddca8972721079aee74c952b68763e907e99660c5582b0e352338acdf4e15a2f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "OPERATIONS.md workflow unchanged after v0.203.3 merge and projection refresh (#2722).",
+          "reason": "OPERATIONS.md unchanged against committed merge-base 6f91c2002 (v0.203.3) (#2722).",
           "reviewed_code_fingerprint": "ddca27a5f020beae8a2469be182eaef92fa53aec37444f80a5a8e2a6e2e635b0",
-          "reviewed_diff_fingerprint": "87e845c45f298e6b992e264f9586c287fae2b69b8b10622be2223c07f0ce189a",
+          "reviewed_diff_fingerprint": "47cbd5a7b2e40d62f05672bdb2c2ad289e4eaf652bd72e0465dea0c50b1d4036",
           "spec_material_hash": "ef186a6a6b4d841417e3a84a9ce027885a9896b3c9f1526fd47adff054159b1f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "SECURITY.md invariants unchanged: state-mode policy.control and task.archive checks restore parity with local mode without weakening trust boundaries (#2722).",
+          "reason": "SECURITY.md unchanged against committed merge-base 6f91c2002 (v0.203.3); state-mode policy parity restored (#2722).",
           "reviewed_code_fingerprint": "ddca27a5f020beae8a2469be182eaef92fa53aec37444f80a5a8e2a6e2e635b0",
-          "reviewed_diff_fingerprint": "87e845c45f298e6b992e264f9586c287fae2b69b8b10622be2223c07f0ce189a",
+          "reviewed_diff_fingerprint": "47cbd5a7b2e40d62f05672bdb2c2ad289e4eaf652bd72e0465dea0c50b1d4036",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1384,7 +1389,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798237247Z"
+      "updated_at": "1798238491Z"
     },
     "trajectory": {
       "active_boundaries": [
