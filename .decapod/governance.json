@@ -1267,122 +1267,114 @@
     }
   },
   "change": {
-    "id": "change_01MAMZSP2V4CBSM2XE6PYW9YNN",
+    "id": "change_01MAN4ACAHQZ4NRSDEBR2ZMWYD",
     "base_commit": "024c69f8447de8643626b7e54ae5c0f50a8b764c",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2720-governed-archive-parent": {
-      "statement": "Governed db_maintenance::run_maintain_recover confines recovery archive paths directly inside .decapod/data/ so DactylBridge::recover_from_dump_reload succeeds on Linux/Android instead of failing with recovery_paths_must_share_parent.",
-      "falsifier": "governed_db_recover_validates_same_parent_data_dir_and_recovers_end_to_end or recovery_archive_destination_is_confined_to_canonical_data_dir fails.",
-      "status": "open",
+    "claim-2702-version-surface": {
+      "statement": "Top-level decapod --version, -V, and version print env!(CARGO_PKG_VERSION) and exit 0 with zero side effects outside any Git or Decapod repository.",
+      "falsifier": "Any of --version, -V, or version exits nonzero, omits CARGO_PKG_VERSION, suggests validate, or creates any file in an empty directory.",
+      "status": "supported",
       "proof_refs": [
-        "tests/sqlite_maintenance.rs"
+        "tests/cli_version_2702.rs",
+        "tests/gatling.rs"
       ]
     },
-    "claim-2720-operator-dispatch": {
-      "statement": "Direct local-operator data db verify/backup/recover runs on canonical protected local-backend main root without DECAPOD_VALIDATE_SKIP_GIT_GATES while worktrees, DECAPOD_AGENT_ID, --governed, unmerged branches, and backend=darkmatter remain fail-closed.",
-      "falsifier": "local_operator_database_cli_recovers_corrupt_git_repo_and_keeps_agent_worktree_cloud_fail_closed fails or any #1590/#1776 negative control weakens.",
-      "status": "open",
+    "claim-2706-container-recovery": {
+      "statement": "Local container candidate recovery resolves the canonical root from retained worktrees, binds a host-attested read-only custody file denying mismatched actor/branch/SHA without db.backup, and propagates failed AND-list exit codes before post-processing.",
+      "falsifier": "Omitting --repo from a retained worktree triggers CANONICAL_POLICY_MISSING, a mismatched actor/branch/SHA passes custody, an unattested standalone clone passes custody, or a failed AND-list exits 0.",
+      "status": "supported",
       "proof_refs": [
-        "tests/sqlite_maintenance.rs"
+        "tests/local_container_candidate_recovery_2706.rs",
+        "tests/unit/plugins/container_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-2720-initial",
-      "summary": "Fix local-operator data db recover bootstrap deadlock and governed run_maintain_recover .decapod/data/ archive parent validation (#2720)",
-      "input_digest": "sha256:349bc9a0eb289758561c01453bae37a1ef9b188126d5826590ecdcf1030a7d16"
+      "id": "cp-2702-2706-clean",
+      "summary": "Implement #2702 (--version/-V/version), #2706 (local container candidate recovery & AND-list exit propagation), and quickstart.md Homebrew ordering with tests, synced docs, spec reviews, and claims",
+      "input_digest": "sha256:fd818aa1796404e0c068986b2e56e767699be74141122171e39685a335b661c8"
     },
     {
-      "id": "cp-2720-plan-bound",
-      "summary": "Bind plan to claimed task bugs_01mamzb29c936eey for #2720",
-      "input_digest": "sha256:daf90abd565ebe23dd65556c5345788aab3d0f2c94e48394ce84a181f6f1a2ed"
+      "id": "cp-2702-2706-merge-83b7502e2",
+      "summary": "Merge origin/master 83b7502e2 (PR #2721), refresh managed specs, and bind all 4 canonical spec reviews",
+      "input_digest": "sha256:3f1a56ac1c55490bc7a6fded40412d8235b00777ae6accb04d3ce273b550f624"
     },
     {
-      "id": "cp-2720-fix-test-and-spec-reviews",
-      "summary": "Fix session scoping in #2720 integration test and record explicit spec reviews",
-      "input_digest": "sha256:6905fc601f69e50b5034cb62ac07d05771b8ada97814c707523cacfe91f02d7c"
+      "id": "cp-2702-2706-merge-ebaa5ddbf",
+      "summary": "Merge origin/master ebaa5ddbf (release v0.202.0), refresh managed specs, and bind all 4 canonical spec reviews",
+      "input_digest": "sha256:cbf8ea092988467afe7faa9638061d6cd84a8c6e7a0aadb047405ebb3583d030"
     },
     {
-      "id": "cp-2720-fresh-root-session",
-      "summary": "Use fresh agent ID for root session acquisition in #2720 negative-control test",
-      "input_digest": "sha256:8f3af191875a8f2294d30131f21d1d14b0e20f2d7c1c830ad98d25039dc7aa27"
+      "id": "cp-2702-2706-v02020-projections",
+      "summary": "Refresh v0.202.0 release-bound entrypoints, Dockerfile.decapod, specs manifest, and canonical spec reviews",
+      "input_digest": "sha256:a0655d9854dda7f8aae7d1d1b712d7415df41700b4dc4cc0e3332f3a52667aeb"
     },
     {
-      "id": "cp-2720-merge-83b7502e2",
-      "summary": "Merge origin/master (83b7502e2 / PR #2721) and refresh projections for #2720",
-      "input_digest": "sha256:7492e0b13723e1adac8fe6e95664a3fefdb09f8c99162ed457424d476b452287"
+      "id": "cp-2702-2706-merge-eccc37bb4",
+      "summary": "Merge origin/master eccc37bb4 (PR #2711), refresh v0.202.0 managed specs, and bind all 4 canonical spec reviews",
+      "input_digest": "sha256:e28b4a78b22a46fb62d6a765f6c4c51803d3e4581df5ae90cc566b0d02447489"
     },
     {
-      "id": "cp-2720-post-merge-spec-reviews",
-      "summary": "Bind canonical spec reviews to committed 83b7502e2 merge",
-      "input_digest": "sha256:80f05f263970b6b6d2f32e5b3a3192cdbabc4f4834b56dc6be464ffacfea78d5"
+      "id": "cp-2702-2706-merge-2e11ec9f9",
+      "summary": "Merge origin/master 2e11ec9f9 (v0.203.0), refresh managed projections and Dockerfile pin, and bind all 4 canonical spec reviews",
+      "input_digest": "sha256:cbb340e0efdbd69a075eb9bb4d82033c5d2c244458a2ca9407152ee905353919"
     },
     {
-      "id": "cp-2720-merge-v02020",
-      "summary": "Merge origin/master (ebaa5ddbf / v0.202.0) and refresh projections for #2720",
-      "input_digest": "sha256:fc71a68528a46476d6bf4c9f49dbe98b933feaa3bdb29aacea90be57ff48bcea"
+      "id": "cp-2702-2706-bind-reviews-2e11ec9f9",
+      "summary": "Bind all 4 canonical spec reviews to committed origin/master 2e11ec9f9 merge diff",
+      "input_digest": "sha256:2c34f45034dbcc9928c60b402cf114a8fbd5f14127690985e180b8e75f22b35c"
     },
     {
-      "id": "cp-2720-post-v02020-reviews",
-      "summary": "Bind canonical spec reviews to committed ebaa5ddbf merge",
-      "input_digest": "sha256:7471ce140622b43ba386c589b0287ec040768b76af2de6aaa4e2591edc13c494"
+      "id": "cp-2702-2706-merge-926327670",
+      "summary": "Merge origin/master 926327670 (PR #2707) and refresh managed specs",
+      "input_digest": "sha256:40a5419519023c887020b81ac9077237e97fd6da2a2b7b22793f12b7c3bff82c"
     },
     {
-      "id": "cp-2720-v02020-projections",
-      "summary": "Refresh managed manifest and Dockerfile projections for Decapod v0.202.0",
-      "input_digest": "sha256:2888d84dbf94f75b284370e27b308812fd726ff504cab0678a79599335e2dd91"
+      "id": "cp-2702-2706-bind-reviews-926327670",
+      "summary": "Bind all 4 canonical spec reviews to committed origin/master 926327670 merge diff",
+      "input_digest": "sha256:0815c2e6d816152da41a190f5c50843dfa6e2209e0b49d2f7d0b29e1cfaa5bc4"
     },
     {
-      "id": "cp-2720-merge-eccc37bb4",
-      "summary": "Merge origin/master (eccc37bb4 / PR #2711) and refresh v0.202.0 projections for #2720",
-      "input_digest": "sha256:a2fb6a56c5b63cd2197ea4ae75c6a7a36c8dbd6eb52272146ef1f0b095b9f437"
+      "id": "cp-2702-2706-merge-1283cb4ba",
+      "summary": "Merge origin/master 1283cb4ba (v0.203.1) and refresh managed projections and Dockerfile pin",
+      "input_digest": "sha256:dae0fe1640e1b071e5bc86c8137251acc639a5d10776210635165bb9af8803c0"
     },
     {
-      "id": "cp-2720-post-eccc37bb4-reviews",
-      "summary": "Bind canonical spec reviews to committed eccc37bb4 merge",
-      "input_digest": "sha256:aeb4898c4990d832bcaa129c45db559e93a260cbccd556e5ccf834e3181f8982"
+      "id": "cp-2702-2706-bind-reviews-1283cb4ba",
+      "summary": "Bind all 4 canonical spec reviews to committed origin/master 1283cb4ba merge diff",
+      "input_digest": "sha256:0719a273e29bd7e40a868293d948fdb12b93c224b6cc63a5ec753479ba826da8"
     },
     {
-      "id": "cp-2720-merge-v02030",
-      "summary": "Merge origin/master (2e11ec9f9 / v0.203.0)",
-      "input_digest": "sha256:ca99347d67f2a2109f475c68992934cdf5f2c81e1a48dd97efbd46dc465e60a3"
+      "id": "cp-2702-2706-merge-c1f8537ae",
+      "summary": "Merge origin/master c1f8537ae (PR #2726) and refresh managed specs",
+      "input_digest": "sha256:142750b739ae522ab201b399f3efed924b5b5e3f94807923b72ace08daf22aee"
     },
     {
-      "id": "cp-2720-v02030-projections",
-      "summary": "Refresh managed manifest and Dockerfile projections for Decapod v0.203.0",
-      "input_digest": "sha256:24991e326076766277fc12e1a82a805fc9406d72410f1d18100f804deab52e86"
+      "id": "cp-2702-2706-bind-reviews-c1f8537ae",
+      "summary": "Bind all 4 canonical spec reviews to committed origin/master c1f8537ae merge diff",
+      "input_digest": "sha256:ae0870b3d28e1b3fe1d9d05eb84d7eb18d7ef59f80a47dbcbb0a2fa95806a293"
     },
     {
-      "id": "chk-2720-sync-926327670",
-      "summary": "Merge origin/master (926327670 / #2707) and refresh v0.203.0 living specs and manifest",
-      "input_digest": "sha256:d5513f54712b177db914f585ccfd0c1bfd91924debde76210f36dc5807a95da3"
+      "id": "cp-2702-2706-sync-docs-cli",
+      "summary": "Align docs_cli.rs command-contracts generator with #2720 text so docs_sync passes with zero drift",
+      "input_digest": "sha256:19e78056b66f1329d4f93a6cd72ccaba50a3f7a10c816c0ad90e99f030fc77ad"
     },
     {
-      "id": "chk-2720-spec-review-926327670",
-      "summary": "Bind canonical spec reviews to merged 926327670 candidate diff",
-      "input_digest": "sha256:d5513f54712b177db914f585ccfd0c1bfd91924debde76210f36dc5807a95da3"
+      "id": "cp-2702-2706-merge-668912ada",
+      "summary": "Merge origin/master 668912ada (v0.203.2) and refresh managed projections and Dockerfile pin",
+      "input_digest": "sha256:6075bc9682653aacc20e4d6a1da17e644f5655eba349615a32f8d87f65cb4f52"
     },
     {
-      "id": "chk-2720-spec-reviews-926327670",
-      "summary": "Record current-content-bound canonical spec reviews for merged 926327670 candidate",
-      "input_digest": "sha256:2596cda346923191550af012cad51da86fbfcdeee89a0302f5976f7389b2553a"
-    },
-    {
-      "id": "chk-2720-sync-1283cb4ba",
-      "summary": "Merge origin/master (1283cb4ba / v0.203.1) and refresh v0.203.1 managed projections",
-      "input_digest": "sha256:a5b879f0525998efaec38cb11065ff7e1e22530eca67364a7d57305662ed31a1"
-    },
-    {
-      "id": "chk-2720-spec-reviews-1283cb4ba",
-      "summary": "Bind canonical spec reviews to merged 1283cb4ba (v0.203.1) candidate",
-      "input_digest": "sha256:a0d42655cc1f25429dace942e6eaa48d6c3103a14ea1806e3068563a56bb48a4"
+      "id": "cp-2702-2706-bind-reviews-668912ada",
+      "summary": "Bind all 4 canonical spec reviews to committed origin/master 668912ada merge diff",
+      "input_digest": "sha256:228291ed87aedb8fc2f8feae345284e909f177be7ffcde49cf685382d4fafa0c"
     }
   ],
   "intents": {
-    "intent:change_01MAMZSP2V4CBSM2XE6PYW9YNN": {
+    "intent:change_01MAN4ACAHQZ4NRSDEBR2ZMWYD": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1392,14 +1384,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAMZSP2V4CBSM2XE6PYW9YNN",
+      "id": "intent:change_01MAN4ACAHQZ4NRSDEBR2ZMWYD",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix local operator data db recover bootstrap deadlock and governed run_maintain_recover archive parent mismatch (#2720)",
-      "refined_intent": "Fix local operator data db recover bootstrap deadlock and governed run_maintain_recover archive parent mismatch (#2720)",
+      "raw_intent": "Fix #2702 (--version/-V/version), #2706 (local container candidate recovery & AND-list exit propagation), and quickstart.md Homebrew ordering",
+      "refined_intent": "Fix #2702 (--version/-V/version), #2706 (local container candidate recovery & AND-list exit propagation), and quickstart.md Homebrew ordering",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1412,148 +1404,99 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Resolve the local operator db.recover bootstrap deadlock on corrupted decapod.db and fix governed run_maintain_recover archive-parent validation without weakening #1590/#1776 negative controls.",
+      "intent": "Fix #2702 (--version/-V/version), #2706 (local container candidate recovery & AND-list exit propagation), and quickstart.md Homebrew ordering",
       "phases": [],
-      "proof_hooks": [],
+      "proof_hooks": [
+        "decapod validate"
+      ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for pre-migration direct local-operator recovery gate and same-parent governed archive confinement (#2720), aligned with v0.203.1 (1283cb4ba)",
-          "reviewed_code_fingerprint": "f46c4e9209518f1f641a40f1cc95c304bc8e21e9932b14cf650a37cbb3da0cf8",
-          "reviewed_diff_fingerprint": "fea719859832b07236495e07f996ff714e135cc40a3d94121d1d8310091a900d",
-          "spec_material_hash": "01319d8eb4ea60f2870478ae784ea66faf5fea3c9c5c06d24d4ab699a872abee"
+          "reason": "Bound to committed origin/master 668912ada merge (v0.203.2): early-return version dispatch, retained-worktree canonical root resolution, host-attested read-only container candidate custody, and pre-checkpoint AND-list exit status propagation.",
+          "reviewed_code_fingerprint": "498f0b1adf9acae061797a69fdf952d444d84998c07827ae157167c96ddbebcc",
+          "reviewed_diff_fingerprint": "6f49128f0418981c16ee471dcae71db032f64987985b19cb8b29f8cee4e1329d",
+          "spec_material_hash": "fcce939f13bbf4f17e7a33e885182a3d7d1b4e1ce0592964016884af11c726e8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for direct local-operator database CLI dispatch and governed db.recover .decapod/data/ archive confinement (#2720), aligned with v0.203.1 (1283cb4ba)",
-          "reviewed_code_fingerprint": "f46c4e9209518f1f641a40f1cc95c304bc8e21e9932b14cf650a37cbb3da0cf8",
-          "reviewed_diff_fingerprint": "fea719859832b07236495e07f996ff714e135cc40a3d94121d1d8310091a900d",
-          "spec_material_hash": "07b803bd7b26ad0ba775c64eb7185c1a0d282ed2483ac15fbab4b85b64581a7c"
+          "reason": "Bound to committed origin/master 668912ada merge (v0.203.2): --version/-V/version CLI contracts, ContainerCandidateCustody re-exports, updated local container recovery payload example, and clean quickstart Homebrew ordering.",
+          "reviewed_code_fingerprint": "498f0b1adf9acae061797a69fdf952d444d84998c07827ae157167c96ddbebcc",
+          "reviewed_diff_fingerprint": "6f49128f0418981c16ee471dcae71db032f64987985b19cb8b29f8cee4e1329d",
+          "spec_material_hash": "f39d0a53c4a947d67cd0f441e90ba79a30f22825d36d99e4dbd96d2facd9fac9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md for v0.203.1 (1283cb4ba): local-operator recovery audit entries carry implies_validation_ready=false and governed db.recover archives remain confined to canonical .decapod/data/",
-          "reviewed_code_fingerprint": "f46c4e9209518f1f641a40f1cc95c304bc8e21e9932b14cf650a37cbb3da0cf8",
-          "reviewed_diff_fingerprint": "fea719859832b07236495e07f996ff714e135cc40a3d94121d1d8310091a900d",
+          "reason": "Bound to committed origin/master 668912ada merge (v0.203.2): operational runbooks are unchanged; retained-worktree local container recovery and quickstart Homebrew ordering align with existing workflows.",
+          "reviewed_code_fingerprint": "498f0b1adf9acae061797a69fdf952d444d84998c07827ae157167c96ddbebcc",
+          "reviewed_diff_fingerprint": "6f49128f0418981c16ee471dcae71db032f64987985b19cb8b29f8cee4e1329d",
           "spec_material_hash": "ef186a6a6b4d841417e3a84a9ce027885a9896b3c9f1526fd47adff054159b1f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md for v0.203.1 (1283cb4ba): direct local-operator dispatch remains restricted strictly to unset DECAPOD_AGENT_ID on canonical protected local-backend main root with redacted audit; all #1590/#1776 negative controls remain fail-closed",
-          "reviewed_code_fingerprint": "f46c4e9209518f1f641a40f1cc95c304bc8e21e9932b14cf650a37cbb3da0cf8",
-          "reviewed_diff_fingerprint": "fea719859832b07236495e07f996ff714e135cc40a3d94121d1d8310091a900d",
+          "reason": "Bound to committed origin/master 668912ada merge (v0.203.2): host-attested read-only container candidate custody preserves all host authoring boundaries, requires live task lease and exact actor/branch/SHA match, and grants zero db.backup permissions.",
+          "reviewed_code_fingerprint": "498f0b1adf9acae061797a69fdf952d444d84998c07827ae157167c96ddbebcc",
+          "reviewed_diff_fingerprint": "6f49128f0418981c16ee471dcae71db032f64987985b19cb8b29f8cee4e1329d",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
-      "state": "APPROVED",
+      "state": "DRAFT",
       "stop_conditions": [],
-      "title": "Fix local operator data db recover bootstrap deadlock and governed run_maintain_recover archive parent mismatch (#2720)",
+      "title": "Fix #2702 (--version/-V/version), #2706 (local container candidate recovery & AND-list exit propagation), and quickstart.md Homebrew ordering",
       "todo_ids": [
-        "bugs_01mamzb29c936eey"
+        "bugs_01mampv8txe9dbbk"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798195299Z"
+      "updated_at": "1798204284Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:9dea5392d63345e0ba9e3e6a58205f37ff8bb59c46d63b056d3270e7adcafaba",
+      "artifact_hash": "sha256:8563893a53e0b7e1d3cd8bf5893b42eb1c393cbd5a03e46fefb71fc7d2c5bb3d",
       "checks": [],
-      "current_phase": "implementation",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAMZSP2V4CBSM2XE6PYW9YNN",
+            "intent_id": "intent:change_01MAN4ACAHQZ4NRSDEBR2ZMWYD",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAMZSP2V4CBSM2XE6PYW9YNN",
+            "intent_id": "intent:change_01MAN4ACAHQZ4NRSDEBR2ZMWYD",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MAMZSPECR9NC1KGFCHQ47YCT",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MAMZSP2V4CBSM2XE6PYW9YNN",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MAMZSPECR9NC1KGFCHQ47YCT": {
-            "evidence_only": true,
-            "id": "branch_01MAMZSPECR9NC1KGFCHQ47YCT",
-            "intent_id": "intent:change_01MAMZSP2V4CBSM2XE6PYW9YNN",
-            "steps": [
-              {
-                "action": "implementation",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/lib.rs",
-                  "src/decapod/core/db_maintenance.rs",
-                  "tests/sqlite_maintenance.rs",
-                  "src/decapod/lib.rs",
-                  "src/decapod/core/db_maintenance.rs",
-                  "tests/sqlite_maintenance.rs",
-                  "docs/agent/command-contracts.md",
-                  "docs/agent/error-recovery.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md"
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/db_maintenance.rs",
-        "src/decapod/lib.rs",
-        "tests/sqlite_maintenance.rs"
-      ],
-      "intent_id": "intent:change_01MAMZSP2V4CBSM2XE6PYW9YNN",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        "docs/agent/command-contracts.md",
-        "docs/agent/error-recovery.md",
-        "src/decapod/core/db_maintenance.rs",
-        "src/decapod/lib.rs",
-        "tests/sqlite_maintenance.rs"
-      ],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MAN4ACAHQZ4NRSDEBR2ZMWYD",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAMZSPECR9NC1KGFCHQ47YCT",
+      "run_id": "branch_01MAN4ACRK1WWN85AVX30KDA8R",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mamzb29c936eey",
+      "task_id": "bugs_01mampv8txe9dbbk",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
