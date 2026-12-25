@@ -1336,6 +1336,11 @@
       "id": "cp-darkmatter-projections-02031-v2",
       "summary": "Bind canonical spec reviews to Decapod 0.203.1 managed projections atop 1283cb4ba",
       "input_digest": "sha256:554c707d76ec311d594089f1ac2ffc0f734dcb3f6914b173f56b280030749a6a"
+    },
+    {
+      "id": "cp-darkmatter-sync-c1f8537ae",
+      "summary": "Sync origin/master c1f8537ae (PR #2726) managed projections and canonical spec reviews at Decapod 0.203.1",
+      "input_digest": "sha256:88cc9c27d6de276e944693337df0dbdea39bb6abfefe08760d2be248922fcb8f"
     }
   ],
   "intents": {
@@ -1380,33 +1385,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified Supabase-native Memoria architecture spec matches Decapod 0.203.1 projections atop 1283cb4ba.",
-          "reviewed_code_fingerprint": "f7cc020cbb8d6e1fd98166134f7b22a619d3735888a845bf6dcec354b0352a68",
-          "reviewed_diff_fingerprint": "7590fc74858252627c87119af676c7082d81c81a825983d8938500c14a653bf8",
-          "spec_material_hash": "e08f0c7b64dd8414aa64255c771c84a8c4f98c8200687448bcb62dd2c5bc6fd0"
+          "reason": "Verified Supabase-native Memoria architecture spec remains accurate after merging origin/master c1f8537ae (PR #2726).",
+          "reviewed_code_fingerprint": "07817bf7173aa5265256d2e07870f57ffef2fdd99f73605c8a19f97b8bc3cbdf",
+          "reviewed_diff_fingerprint": "1e7f3511983a3e39aa06916acaae95a3f268e52d99bc1e8d98ab0de3b54b05e6",
+          "spec_material_hash": "66e94014afdcdbaa19b0fb7dd7656dc374e306bc5625ed915a985e0af717342e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified Supabase-native Memoria RPC and CLI interface spec matches Decapod 0.203.1 projections atop 1283cb4ba.",
-          "reviewed_code_fingerprint": "f7cc020cbb8d6e1fd98166134f7b22a619d3735888a845bf6dcec354b0352a68",
-          "reviewed_diff_fingerprint": "7590fc74858252627c87119af676c7082d81c81a825983d8938500c14a653bf8",
-          "spec_material_hash": "f86b38fd93257276f8ea1e4eaecbf1859a912c0ce225a73970717a6d91c79305"
+          "reason": "Verified Supabase-native Memoria RPC and CLI interface spec remains accurate after merging origin/master c1f8537ae (PR #2726).",
+          "reviewed_code_fingerprint": "07817bf7173aa5265256d2e07870f57ffef2fdd99f73605c8a19f97b8bc3cbdf",
+          "reviewed_diff_fingerprint": "1e7f3511983a3e39aa06916acaae95a3f268e52d99bc1e8d98ab0de3b54b05e6",
+          "spec_material_hash": "6623363607481b6ba5b079a5dc92539ee008282c7afcc7ee8260503a4c1bca49"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operational runbooks unchanged after refreshing Decapod 0.203.1 managed projections.",
-          "reviewed_code_fingerprint": "f7cc020cbb8d6e1fd98166134f7b22a619d3735888a845bf6dcec354b0352a68",
-          "reviewed_diff_fingerprint": "7590fc74858252627c87119af676c7082d81c81a825983d8938500c14a653bf8",
+          "reason": "Operational runbooks unchanged for Darkmatter Memoria after merging origin/master c1f8537ae.",
+          "reviewed_code_fingerprint": "07817bf7173aa5265256d2e07870f57ffef2fdd99f73605c8a19f97b8bc3cbdf",
+          "reviewed_diff_fingerprint": "1e7f3511983a3e39aa06916acaae95a3f268e52d99bc1e8d98ab0de3b54b05e6",
           "spec_material_hash": "ef186a6a6b4d841417e3a84a9ce027885a9896b3c9f1526fd47adff054159b1f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security boundaries unchanged after refreshing Decapod 0.203.1 managed projections.",
-          "reviewed_code_fingerprint": "f7cc020cbb8d6e1fd98166134f7b22a619d3735888a845bf6dcec354b0352a68",
-          "reviewed_diff_fingerprint": "7590fc74858252627c87119af676c7082d81c81a825983d8938500c14a653bf8",
+          "reason": "Security boundaries unchanged for Darkmatter Memoria after merging origin/master c1f8537ae.",
+          "reviewed_code_fingerprint": "07817bf7173aa5265256d2e07870f57ffef2fdd99f73605c8a19f97b8bc3cbdf",
+          "reviewed_diff_fingerprint": "1e7f3511983a3e39aa06916acaae95a3f268e52d99bc1e8d98ab0de3b54b05e6",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1418,7 +1423,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798200291Z"
+      "updated_at": "1798200806Z"
     },
     "trajectory": {
       "active_boundaries": [
