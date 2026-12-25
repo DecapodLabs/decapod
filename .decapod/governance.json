@@ -1352,6 +1352,11 @@
       "id": "cp-bind-spec-reviews-c1f8537ae",
       "summary": "Bind canonical spec reviews for ARCHITECTURE, INTERFACES, OPERATIONS, and SECURITY to committed c1f8537ae merge",
       "input_digest": "sha256:b0dcb1adaeed893a9a718e9b6cc0204dd63cf8c68aff8f0de41f55bcf1483f7e"
+    },
+    {
+      "id": "cp-merge-origin-master-668912ada-v02032",
+      "summary": "Incorporate origin/master (668912ada / v0.203.2), refresh managed Dockerfile/manifest/specs to Decapod 0.203.2, and reconcile governance journal",
+      "input_digest": "sha256:3e18c6de85fd17466c29f0530eea9773b49dde54eef5c21d4b1ad6afaa7ce663"
     }
   ],
   "intents": {
