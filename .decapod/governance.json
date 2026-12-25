@@ -1301,6 +1301,11 @@
       "id": "cp-darkmatter-memoria-supabase-v0202",
       "summary": "Refresh v0.202.0 managed projections and bind canonical spec reviews for Darkmatter Supabase-native Memoria cutover",
       "input_digest": "sha256:b7a959db552df09f1ae1d6966233919316bbdb8d4f93b414a92a467014b7d06d"
+    },
+    {
+      "id": "cp-darkmatter-merge-2e11ec9f9",
+      "summary": "Merge origin/master 2e11ec9f9 (v0.203.0) and rebind spec reviews and projections",
+      "input_digest": "sha256:4805eba619a76eba8e2b7598ebbaaf65cb1afd0aff0128bf6b01303d39851edb"
     }
   ],
   "intents": {
@@ -1345,33 +1350,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented SupabaseMemoriaDriver, dual-backend SidecarStateRepo, unified Memoria routing, and zero Git/SQLite gates for darkmatter (v0.202.0 projections)",
-          "reviewed_code_fingerprint": "53e03322a759427279aa7ab3ea1b52e766e3d6bd2a2c22b905ca8fb88baf7064",
-          "reviewed_diff_fingerprint": "3d4a2746a1ad2f0485f90ab7d824714d101dd9dbaa7bd518db7b44207df103b8",
+          "reason": "Re-bound ARCHITECTURE.md review after fast-forward merge of origin/master 2e11ec9f9 (v0.203.0)",
+          "reviewed_code_fingerprint": "5f7712b779d3197334c58d8faa13e2018fe3b2f4072e448ff04825fdb91445d4",
+          "reviewed_diff_fingerprint": "4067e4b3bba105f1e1949b57e949211e9e6959a317ac2dac42531d058c3de28c",
           "spec_material_hash": "f950c391b2ebce33e3560b38140e877aff71fc5f2f7edf2bdb1ec2150904d08e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented propodus_memoria_write_v1/read_v1 wire contracts, container_signer routes, CloudTodoJournal resume, and store.* knowledge scoping (v0.202.0 projections)",
-          "reviewed_code_fingerprint": "53e03322a759427279aa7ab3ea1b52e766e3d6bd2a2c22b905ca8fb88baf7064",
-          "reviewed_diff_fingerprint": "3d4a2746a1ad2f0485f90ab7d824714d101dd9dbaa7bd518db7b44207df103b8",
+          "reason": "Re-bound INTERFACES.md review after fast-forward merge of origin/master 2e11ec9f9 (v0.203.0)",
+          "reviewed_code_fingerprint": "5f7712b779d3197334c58d8faa13e2018fe3b2f4072e448ff04825fdb91445d4",
+          "reviewed_diff_fingerprint": "4067e4b3bba105f1e1949b57e949211e9e6959a317ac2dac42531d058c3de28c",
           "spec_material_hash": "d045fe587685a5496514b895bfd33e47970e0f4e3d7090858c1a134e76b57d3d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operational lifecycle commands remain unchanged; darkmatter reuses existing decapod todo/knowledge/policy/validate CLI surfaces (v0.202.0 projections)",
-          "reviewed_code_fingerprint": "53e03322a759427279aa7ab3ea1b52e766e3d6bd2a2c22b905ca8fb88baf7064",
-          "reviewed_diff_fingerprint": "3d4a2746a1ad2f0485f90ab7d824714d101dd9dbaa7bd518db7b44207df103b8",
+          "reason": "Operational CLI surfaces unchanged after merging origin/master 2e11ec9f9",
+          "reviewed_code_fingerprint": "5f7712b779d3197334c58d8faa13e2018fe3b2f4072e448ff04825fdb91445d4",
+          "reviewed_diff_fingerprint": "4067e4b3bba105f1e1949b57e949211e9e6959a317ac2dac42531d058c3de28c",
           "spec_material_hash": "1a10e178f9b69411585e457b284b6f24466aeba635b23ae72a11a86741819b83"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Darkmatter Supabase Memoria preserves DPoP/bearer auth, RestartRequired rejection custody, container signer allowlists, and zero SQLite fallback (v0.202.0 projections)",
-          "reviewed_code_fingerprint": "53e03322a759427279aa7ab3ea1b52e766e3d6bd2a2c22b905ca8fb88baf7064",
-          "reviewed_diff_fingerprint": "3d4a2746a1ad2f0485f90ab7d824714d101dd9dbaa7bd518db7b44207df103b8",
+          "reason": "Security posture unchanged after merging origin/master 2e11ec9f9",
+          "reviewed_code_fingerprint": "5f7712b779d3197334c58d8faa13e2018fe3b2f4072e448ff04825fdb91445d4",
+          "reviewed_diff_fingerprint": "4067e4b3bba105f1e1949b57e949211e9e6959a317ac2dac42531d058c3de28c",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1383,7 +1388,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798176730Z"
+      "updated_at": "1798177401Z"
     },
     "trajectory": {
       "active_boundaries": [
