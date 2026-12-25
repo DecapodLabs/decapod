@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "e58e5f386641ca70ee6c7c0339f5dfd75494333f",
+    "accepted_commit": "4a84b75ad871ab48c54b3630aefd3316ee95be9a",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1266,100 +1266,234 @@
     }
   },
   "change": {
-    "id": "change_01MAKJGX513D530V8C99A38Q3B",
-    "base_commit": "e58e5f386641ca70ee6c7c0339f5dfd75494333f",
+    "id": "change_01MAJE5WRNFFPCZR9D6EJAX6JS",
+    "base_commit": "4a84b75ad871ab48c54b3630aefd3316ee95be9a",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:cryptographic-admission-receipt-verification": {
-      "statement": "Detached cryptographic admission receipts verify offline against pinned trust roots and exact candidate/base/policy/manifest/release-fingerprint/checkpoint digests across Ed25519, ECDSA P-256 SHA-256, and hybrid PQ modes, failing closed on any tamper, stale epoch, revocation, or missing proof while leaving local and state backends completely offline and unchanged.",
-      "falsifier": "Any tampered file, copied receipt, forged signature, substituted public key, stale key epoch, revoked/suspended assurance state, expired receipt, malformed evidence digest, non-allow verdict, missing PQ backend/signature in hybrid mode, or local-mode manifest/network drift passes verification or validation.",
+    "claim:failure-family-occurrence-preservation-2696": {
+      "statement": "Failure-family grouping in src/decapod/plugins/eval.rs deterministically groups comparable redacted observations by verified predicate, applicable subject, and versioned normalized signature strictly as a non-authoritative investigation index while preserving distinct attempts, inputs, first/last observations, source/coverage, classification corrections, identity conflicts, missing-identity uncertainty, and recurrence after qualified repair, without collecting raw transcripts or allowing unrelated successes to close obligations.",
+      "falsifier": "Any raw transcript/secret/private source passes grouping, a signature asserts common root cause or grants authority, missing identity deduplicates, conflicting delivery_identity uses last-write-wins, same output with different input collapses or depends on input order, a classification correction erases original provenance, a later successful unrelated call closes an earlier obligation, or recurrence after qualified repair fails to reopen the family.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/admission_receipt.rs",
-        "tests/admission_receipt_verification.rs"
+        "tests/regression_fixture_qualification_2696.rs::qualification_2696_failure_families_and_exact_occurrence_preservation_all_seven_cases",
+        "tests/regression_fixture_qualification_2696.rs::qualification_2696_failure_family_reuses_existing_structures_memoria_recall_and_rejects_raw_transcripts"
+      ]
+    },
+    "claim:regression-fixture-qualification-2696": {
+      "statement": "Authorized redacted observations/traces compile strictly into proposal-only bounded regression scenario fixtures (proposal_only=true, auto_applied=false, zero raw transcripts/hidden reasoning/secrets/private source, exact policy/compiler/test hashes); evaluation distinguishes deterministic offline replay from nondeterministic live reruns and unknown external state; case partitioning (regression, adversarial, frozen holdout) ensures required-case failures dominate unchanged mean scores; versioned advisory model graders record disagreement, unknown, and judge/model/prompt sensitivity without minting independent proof or overriding deterministic failures; and regression proof requires failing baseline plus passing candidate bound to exact (repo, revision, subject_digest) with fail-closed invalidation on changed input/test/policy/compiler.",
+      "falsifier": "Any raw transcript, hidden reasoning, secret, or private source material is admitted into a scenario proposal; a proposal auto-applies or grants readiness; a live rerun or unknown external state claims deterministic offline replay; a frozen holdout weakens or fails silently while mean score stays unchanged; an advisory model grader overrides a failed deterministic check or mints independent proof; a baseline that passes the regression check is accepted as proof; or a changed input, test, policy, compiler, repo, revision, or subject digest preserves an old passing verdict.",
+      "status": "supported",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/plugins/eval.rs",
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "ckpt-admission-receipt-v1",
-      "summary": "Implement detached cryptographic admission receipt verification, offline verify-admission CLI, additive runtime/manifest public identity, darkmatter validation admission checks, forge-agnostic remote identity, living specs, and positive/negative tests",
-      "input_digest": "sha256:c7462a3634b393f4be27e26c0535bd7719420a6acf031ef3e1fdbfa2bd229342"
+      "id": "cp-2696-regression-fixture",
+      "summary": "Qualify DecapodLabs/decapod#2696 regression fixture lifecycle, close eval.rs contract gaps, and update living specs",
+      "input_digest": "sha256:dfb6656070cd9977736d7836daf3bafa6b4242f491670b4e4a63ff475fb8c9fc",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     },
     {
-      "id": "ckpt-merge-origin-master-f2ca05362",
-      "summary": "Merge origin/master f2ca05362 (v0.201.1 release metadata) and refresh living specs projections",
-      "input_digest": "sha256:7d5dac7ec21748e8d44a2388eaf60ab9dc14864a4e1fa2df098d85638236f0a7"
+      "id": "cp-2696-merge-4e3459f3c",
+      "summary": "Merge origin/master 4e3459f3c (PR #2699) and reconcile living specs for #2696",
+      "input_digest": "sha256:e1081e0ea772ea1bf04e2d7b708cea6128230aff04220309010b5305009c9d20",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     },
     {
-      "id": "ckpt-refresh-projections-02011",
-      "summary": "Refresh managed specs manifest and Dockerfile projections for Decapod 0.201.1",
-      "input_digest": "sha256:a3e8c6ac57e6e6f957d21ea2851e762f86614f139951ed412231995627103e44"
+      "id": "cp-2696-bind-reviews-4e3459f3c",
+      "summary": "Bind canonical spec reviews to committed diff against origin/master 4e3459f3c (#2696)",
+      "input_digest": "sha256:6b5ec9d1abd91fb8d49cf01aa2a68aab96d5014cc6040f521dbe0ebaaba2ed9c",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     },
     {
-      "id": "ckpt-fix-snapshot-test-literal",
-      "summary": "Initialize assurance: None in RemoteEffectivePolicySnapshot literal in tests/enterprise_auth_effective_config_2483.rs",
-      "input_digest": "sha256:de0bdfb4f4f0672ce1bfc2823adceeca2e87b083fd46402b37fe721d7c6b96a6"
+      "id": "cp-2696-merge-d4d77368f",
+      "summary": "Merge origin/master d4d77368f (PR #2698) and reconcile living specs with #2696 qualification changes",
+      "input_digest": "sha256:e1f908d10aa639c970baa4349b9745d4d9f0c68cb97cb43a4d850baacfbefaf9",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     },
     {
-      "id": "ckpt-refresh-specs-after-test-fix",
-      "summary": "Refresh managed living specs attestation fingerprints and manifest after test literal fix",
-      "input_digest": "sha256:2622eaff624c75ddff5763406971f878254951185475ab1f38338c824b64d686"
+      "id": "cp-2696-bind-reviews-d4d77368f",
+      "summary": "Bind canonical spec reviews to committed diff against origin/master d4d77368f (#2696)",
+      "input_digest": "sha256:0c4795d648be3ffb9f7a313bdf10f120c885b6a1b2ae7f65a47e5aaae107e6de",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     },
     {
-      "id": "ckpt-spec-reviews-and-docs-autosync-session",
-      "summary": "Bind canonical living-spec reviews and fix explicit --password-stdin session acquisition in docs_autosync_governed.sh",
-      "input_digest": "sha256:ef9e1d91e2a30c9b2ad6de81daa7c9d19d51405878a8b4114c82c5374c5885eb"
+      "id": "cp-2696-merge-3c1ec2637",
+      "summary": "Merge origin/master 3c1ec2637 (PR #2689 / v0.201.0) and refresh living specs manifest for v0.201.0 (#2696)",
+      "input_digest": "sha256:09cc38340086034060a7e8f46f4c0a9d54848442f69ca890b87c135d4ddd5e72",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     },
     {
-      "id": "ckpt-session-acquire-env-and-spec-reviews",
-      "summary": "Honor explicit DECAPOD_SESSION_PASSWORD on fresh session acquire, restore docs_autosync_governed.sh to origin/master, and re-bind canonical spec reviews",
-      "input_digest": "sha256:8d1664e3065c79de72a1630c3dd0be35e65cc29cfaf8d81dc9005605b1577ccf"
+      "id": "cp-2696-bind-reviews-3c1ec2637",
+      "summary": "Bind canonical spec reviews to committed diff against origin/master 3c1ec2637 (#2696)",
+      "input_digest": "sha256:600ba68a3051b2ed023a42225b2edd2c04595db4ef2be83b08dbba86b9668267",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     },
     {
-      "id": "ckpt-merge-origin-master-216ec140b",
-      "summary": "Merge origin/master (216ec140b / PR #2714) preserving both living-spec additions",
-      "input_digest": "sha256:895500293111a253b38583c5a68a6c2258336ea8523698a5bae288ef88c265f8"
+      "id": "cp-2696-merge-31895f41c",
+      "summary": "Merge origin/master 31895f41c (PR #2684) and reconcile living specs with #2696 qualification changes",
+      "input_digest": "sha256:fd92360bc935d76ec79a12fd03e6183b747d32ec0ab51492f7af1b2a4c1d0fa8",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     },
     {
-      "id": "ckpt-env-session-non-echo-and-216ec140b-reviews",
-      "summary": "Handle caller-supplied DECAPOD_SESSION_PASSWORD in non-echoing branch on fresh session acquire and bind canonical spec reviews after origin/master 216ec140b merge",
-      "input_digest": "sha256:8da4a4ff1aa2b721f06cbb76879aeb0838fd7c86606e04af3cc784c76bca6d9b"
+      "id": "cp-2696-bind-reviews-31895f41c",
+      "summary": "Bind canonical spec reviews to committed diff against origin/master 31895f41c (#2696)",
+      "input_digest": "sha256:11169db0eec9d1c42be1e8480fc92c2e10da1602435a721b58ee5151abbb88d0",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     },
     {
-      "id": "ckpt-merge-origin-master-48387cc3d",
-      "summary": "Merge origin/master (48387cc3d / v0.201.2 release-plz)",
-      "input_digest": "sha256:e7cd17cc355ab520727778d479c4acdbedd2a24b4c47e09363209cff751db62c"
+      "id": "cp-2696-merge-e58e5f386",
+      "summary": "Merge origin/master e58e5f386 (PR #2701) and reconcile living specs with #2696 qualification changes",
+      "input_digest": "sha256:4a2fee5d81bf3e997539072f7badbd4fcc7c9627b3e02b4d9a987756a63d01d3",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     },
     {
-      "id": "ckpt-refresh-projections-02012",
-      "summary": "Refresh managed specs manifest, Dockerfile projection, and canonical spec reviews for Decapod 0.201.2",
-      "input_digest": "sha256:3f2f3b31c3ae8e2c4f3b49352931e19f1d21386771aca1a7541d81582288ea2e"
+      "id": "cp-2696-bind-reviews-e58e5f386",
+      "summary": "Bind canonical spec reviews to committed diff against origin/master e58e5f386 (#2696)",
+      "input_digest": "sha256:f1520c0ebbd42d6ce03c5448af137d34c35524b8729e181a85898284efed4185",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     },
     {
-      "id": "ckpt-merge-origin-master-e82b70d02",
-      "summary": "Merge origin/master (e82b70d02 / PR #2718) and refresh v0.201.2 managed specs",
-      "input_digest": "sha256:2b6f9b843932c95f02b06bddb35814c1ccb0d2414ec16eb2c1152af5d620c9d4"
+      "id": "cp-2696-merge-f2ca05362",
+      "summary": "Merge origin/master f2ca05362 (PR #2709 / v0.201.1), refresh v0.201.1 release-bound projections, and reconcile reviewed_sources_digest (#2696)",
+      "input_digest": "sha256:efd217d009a7e5881c7e0676ce140395280c29e701a93e4d2067cf7c41b43863",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     },
     {
-      "id": "ckpt-bind-reviews-e82b70d02",
-      "summary": "Bind canonical living-spec reviews to committed origin/master e82b70d02 merge",
-      "input_digest": "sha256:5fa71aa87637950ad68bbac91bacbbfa69f1d6a4f1a85caf8974c71c4706eaa6"
+      "id": "cp-2696-bind-reviews-f2ca05362",
+      "summary": "Bind canonical spec reviews to committed diff against origin/master f2ca05362 (#2696)",
+      "input_digest": "sha256:a321fcb18207ee236c7974499b42b78ca6719d6b38268831be7e8f1636deb8a0",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     },
     {
-      "id": "ckpt-merge-origin-master-024c69f84",
-      "summary": "Merge origin/master (024c69f84 / PR #2713) and refresh v0.201.2 managed specs",
-      "input_digest": "sha256:a22f30dda28e88e284af912f164ce7ee2ed93fe1aeb7c4f140951c46414b934e"
+      "id": "cp-2696-merge-024c69f84",
+      "summary": "Merge origin/master 024c69f84 (PR #2714/#2715 v0.201.2/#2718/#2713) and reconcile living specs and governance artifacts (#2696)",
+      "input_digest": "sha256:e262f6be7f6d3e7373d285338f8e1a6d72d62e043d2d8abd5aa6195113dfcc26",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     },
     {
-      "id": "ckpt-bind-reviews-024c69f84",
-      "summary": "Bind canonical living-spec reviews to committed origin/master 024c69f84 merge",
-      "input_digest": "sha256:1ef4048d10a6ddc86a2f4a4b5c6bbd7e2b48c87d2fd74bb71e1d3958631b81ba"
+      "id": "cp-2696-failure-families",
+      "summary": "Implement deterministic failure families and exact occurrence preservation (#2696) with all 7 named qualification cases and material living spec updates",
+      "input_digest": "sha256:6e8648765451e4e9a6a7b15750dcf9b4cce941a0fe7343a4e6c3de64844e4207",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
+    },
+    {
+      "id": "cp-2696-bind-reviews-024c69f84",
+      "summary": "Bind canonical spec reviews to committed diff against origin/master 024c69f84 (#2696)",
+      "input_digest": "sha256:b4dc8a7dd5537941dd09c748778e2e09b890356c366ab2f5170de3210e3e3e42",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
+    },
+    {
+      "id": "cp-2696-merge-83b7502e2",
+      "summary": "Merge origin/master 83b7502e2 (PR #2721) and reconcile living specs and governance artifacts (#2696)",
+      "input_digest": "sha256:c6824a1037b3b26240e06102ae07b2f2324ee85827cb63e2ab06170e77d1242b",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
+    },
+    {
+      "id": "cp-2696-bind-reviews-83b7502e2",
+      "summary": "Bind canonical spec reviews to committed diff against origin/master 83b7502e2 (#2696)",
+      "input_digest": "sha256:ac1456429b7e0a12e61bc22843a4a7f7f7193337793f8b0ac12723fce9aa7c87",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
+    },
+    {
+      "id": "cp-2696-merge-ebaa5ddbf",
+      "summary": "Merge origin/master ebaa5ddbf (PR #2719 / v0.202.0) and refresh managed spec projections (#2696)",
+      "input_digest": "sha256:2500d52e49ea2605521aa4572022134779a394ec50dfa0505afcb2d5d510c267",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
+    },
+    {
+      "id": "cp-2696-bind-reviews-ebaa5ddbf",
+      "summary": "Bind canonical spec reviews to committed diff against origin/master ebaa5ddbf (#2696)",
+      "input_digest": "sha256:113f26381594434e9b693c4a490bc6363a58050985316a3c35bb145a8f3bae02",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
+    },
+    {
+      "id": "cp-2696-refresh-v02020",
+      "summary": "Refresh managed projections (.manifest.json and Dockerfile.decapod) to Decapod 0.202.0 (#2696)",
+      "input_digest": "sha256:b08b1eabfe5194be742b6b90c055b01a4ab0d6898d3d8f1996abc9298b2e2fce",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
+    },
+    {
+      "id": "cp-2696-bind-reviews-v02020",
+      "summary": "Bind canonical spec reviews to committed v0.202.0 projections (#2696)",
+      "input_digest": "sha256:594c495811fb324a9821fa5dc70e836adbbad6778e5a2c27aade14bbe4c1f074",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MAKJGX513D530V8C99A38Q3B": {
+    "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1369,14 +1503,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
+      "id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement public cryptographic admission receipt verification contract\n\nImplement generic detached cryptographic admission receipt schema, offline verification engine, runtime assurance identity, verify-admission CLI, and forge-agnostic remote identity support.",
-      "refined_intent": "Implement public cryptographic admission receipt verification contract\n\nImplement generic detached cryptographic admission receipt schema, offline verification engine, runtime assurance identity, verify-admission CLI, and forge-agnostic remote identity support.",
+      "raw_intent": "Issue #2696: Verification qualification turning observed agent failure into reproducible independently verified regression fixture",
+      "refined_intent": "Issue #2696: Verification qualification turning observed agent failure into reproducible independently verified regression fixture",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1389,9 +1523,11 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement public cryptographic admission receipt verification contract\n\nImplement generic detached cryptographic admission receipt schema, offline verification engine, runtime assurance identity, verify-admission CLI, and forge-agnostic remote identity support.",
+      "intent": "Qualify DecapodLabs/decapod#2696 over existing evaluation, incident-proposal, portable-observation, and causal-graph machinery; close reproduced contract gaps in src/decapod/plugins/eval.rs without adding any new eval service, daemon, CMS, collector, scheduler, or slash-command path.",
       "phases": [],
       "proof_hooks": [
+        "cargo test --test eval_kernel",
+        "cargo test --test regression_fixture_qualification_2696",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
@@ -1399,225 +1535,222 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented admission_receipt module architecture, crypto_agility hybrid ECDSA+ML-DSA-65 extension, detached 0600 storage outside checkout, and darkmatter validation_runtime integration with offline local/state invariance; preserved merged #2713 architecture.",
-          "reviewed_code_fingerprint": "bf16f5d23bb29f524246806930a00dd9cb21c4221c07dd0f9e2128ebfd5925bf",
-          "reviewed_diff_fingerprint": "4bf353c6d9eca2e8758f55c0256f388763a3d3e2af071a9bdcf210359ec4b08e",
-          "spec_material_hash": "ccde6573f59178f621e16f69935bcdf19530af7c520035b775f5b6240397c3ac"
+          "reason": "Bound canonical ARCHITECTURE.md review to v0.202.0 managed projections and #2696 failure-families diff.",
+          "reviewed_code_fingerprint": "8e7ba5b3a25ce1235bc19a02e03cfc774717459f787ea48c80d974084385eff6",
+          "reviewed_diff_fingerprint": "f16256153363959c8ef9686fc0028b8479d709cfaf0d4a7a809dc0c055609e88",
+          "spec_material_hash": "c875f27ae085a7b26c5caef4a3eedf265722d24d44a4112480eb9401757d2806"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented detached cryptographic admission receipt schema, offline verify-admission CLI, runtime EffectiveAssuranceConfig, optional ProjectSpecsManifest assurance identity fields, cloud_proof admission RPC ops, and forge-agnostic RepositoryIdentity digest; preserved merged #2713 contracts.",
-          "reviewed_code_fingerprint": "bf16f5d23bb29f524246806930a00dd9cb21c4221c07dd0f9e2128ebfd5925bf",
-          "reviewed_diff_fingerprint": "4bf353c6d9eca2e8758f55c0256f388763a3d3e2af071a9bdcf210359ec4b08e",
-          "spec_material_hash": "d4e04218533ba40b958006b0b9fa357742c54fda6d515f7f6f99ade22a117564"
+          "reason": "Bound canonical INTERFACES.md review to v0.202.0 managed projections and #2696 failure-families diff.",
+          "reviewed_code_fingerprint": "8e7ba5b3a25ce1235bc19a02e03cfc774717459f787ea48c80d974084385eff6",
+          "reviewed_diff_fingerprint": "f16256153363959c8ef9686fc0028b8479d709cfaf0d4a7a809dc0c055609e88",
+          "spec_material_hash": "43882740aca8923d3b53245cf1d3082ff949eb131dcbb826b67a54ef260dc351"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Offline verify-admission CLI and darkmatter admission receipt checks require no new customer operational setup commands or runtime daemons; existing local/state operational workflows and merged #2713 operations are unchanged.",
-          "reviewed_code_fingerprint": "bf16f5d23bb29f524246806930a00dd9cb21c4221c07dd0f9e2128ebfd5925bf",
-          "reviewed_diff_fingerprint": "4bf353c6d9eca2e8758f55c0256f388763a3d3e2af071a9bdcf210359ec4b08e",
-          "spec_material_hash": "e310194c706531d18299ff8dc09f43552d1d9bf2fd5e535ac6eb2de03e57f1e7"
+          "reason": "Bound canonical OPERATIONS.md review to v0.202.0 managed projections and #2696 failure-families diff.",
+          "reviewed_code_fingerprint": "8e7ba5b3a25ce1235bc19a02e03cfc774717459f787ea48c80d974084385eff6",
+          "reviewed_diff_fingerprint": "f16256153363959c8ef9686fc0028b8479d709cfaf0d4a7a809dc0c055609e88",
+          "spec_material_hash": "1a10e178f9b69411585e457b284b6f24466aeba635b23ae72a11a86741819b83"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed offline admission receipt verification invariants, key-fingerprint pinning, epoch monotonicity, detached 0600 storage, revoked/suspended darkmatter blockers, and non-echoing caller-supplied DECAPOD_SESSION_PASSWORD handling on fresh session acquire; refreshed for merged 024c69f84.",
-          "reviewed_code_fingerprint": "bf16f5d23bb29f524246806930a00dd9cb21c4221c07dd0f9e2128ebfd5925bf",
-          "reviewed_diff_fingerprint": "4bf353c6d9eca2e8758f55c0256f388763a3d3e2af071a9bdcf210359ec4b08e",
-          "spec_material_hash": "8b4772721ce79edabc241d859ff3c969dbac5340d0e678bf7f7a8926ca7097c2"
+          "reason": "Bound canonical SECURITY.md review to v0.202.0 managed projections and #2696 failure-families diff.",
+          "reviewed_code_fingerprint": "8e7ba5b3a25ce1235bc19a02e03cfc774717459f787ea48c80d974084385eff6",
+          "reviewed_diff_fingerprint": "f16256153363959c8ef9686fc0028b8479d709cfaf0d4a7a809dc0c055609e88",
+          "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Implement public cryptographic admission receipt verification contract",
+      "title": "Issue #2696: Verification qualification turning observed agent failure into reproducible independently verified regression fixture",
       "todo_ids": [
-        "feat_01makh332wnn9smg"
+        "bugs_01majdqbf3ez9rzt"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798142534Z"
+      "updated_at": "1798163588Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a681990b72426475eded09e901528424a61a16a4ef11b6f639eda03f2f42a3b0",
+      "artifact_hash": "sha256:5d2a57b0bf8407afb61d53aba1b50768f601052919a6c658a36c6e6fcb89c0ab",
       "checks": [
         {
-          "name": "admission_receipt_verification_tests",
+          "name": "clippy_modified_files",
           "status": "passed"
         },
         {
-          "name": "clippy_admission_receipt",
+          "name": "eval_kernel",
           "status": "passed"
         },
         {
-          "name": "clippy_all_targets_all_features",
+          "name": "eval_kernel_non_regression",
           "status": "passed"
         },
         {
-          "name": "cloud_proof_tests",
+          "name": "failure_family_7_cases_2696",
           "status": "passed"
         },
         {
-          "name": "crypto_agility_tests",
+          "name": "merge-origin-master-31895f41c",
           "status": "passed"
         },
         {
-          "name": "docs_autosync_governed_scenarios",
+          "name": "merge-origin-master-3c1ec2637-v02010",
           "status": "passed"
         },
         {
-          "name": "docs_sync",
+          "name": "merge-origin-master-d4d77368f",
           "status": "passed"
         },
         {
-          "name": "enterprise_auth_effective_config_2483",
+          "name": "merge-origin-master-e58e5f386",
           "status": "passed"
         },
         {
-          "name": "explicit_wrong_session_password_fails_closed",
+          "name": "merge-origin-master-f2ca05362-v02011",
           "status": "passed"
         },
         {
-          "name": "project_specs_tests",
+          "name": "pre-build-validate-v02011",
           "status": "passed"
         },
         {
-          "name": "repo_identity_tests",
+          "name": "regression_fixture_qualification_2696",
           "status": "passed"
         },
         {
-          "name": "runtime_credentials_generator_proof",
+          "name": "rustfmt",
           "status": "passed"
         },
         {
-          "name": "rustfmt_check",
+          "name": "rustfmt_2696",
           "status": "passed"
         },
         {
-          "name": "session_acquire_env_binding",
+          "name": "specs-refresh-post-31895f41c",
           "status": "passed"
         },
         {
-          "name": "session_acquire_env_non_echo",
+          "name": "specs-refresh-post-e58e5f386",
           "status": "passed"
         },
         {
-          "name": "unmodified_docs_autosync_governed",
+          "name": "specs-refresh-post-merge",
+          "status": "passed"
+        },
+        {
+          "name": "specs-refresh-v02010",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
+            "intent_id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
+            "intent_id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAKJGXBRNZ06M1CSGC7MF70Q",
+            "detail": "trajectory:branch_01MAJE5WZ645V70QZY8DKGQ70Q",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
+            "intent_id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01MAKJGXBRNZ06M1CSGC7MF70Q",
+            "detail": "trajectory:branch_01MAJE5WZ645V70QZY8DKGQ70Q",
             "event_id": "event:5",
-            "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
+            "intent_id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
             "kind": "trajectory_step_recorded",
             "sequence": 5
           },
           {
-            "detail": "trajectory:branch_01MAKJGXBRNZ06M1CSGC7MF70Q",
+            "detail": "trajectory:branch_01MAJE5WZ645V70QZY8DKGQ70Q",
             "event_id": "event:6",
-            "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
+            "intent_id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
             "kind": "trajectory_step_recorded",
             "sequence": 6
           },
           {
-            "detail": "trajectory:branch_01MAKJGXBRNZ06M1CSGC7MF70Q",
+            "detail": "trajectory:branch_01MAJE5WZ645V70QZY8DKGQ70Q",
             "event_id": "event:7",
-            "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
+            "intent_id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
             "kind": "trajectory_step_recorded",
             "sequence": 7
           },
           {
-            "detail": "trajectory:branch_01MAKJGXBRNZ06M1CSGC7MF70Q",
+            "detail": "trajectory:branch_01MAJE5WZ645V70QZY8DKGQ70Q",
             "event_id": "event:8",
-            "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
+            "intent_id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
             "kind": "trajectory_step_recorded",
             "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01MAJE5WZ645V70QZY8DKGQ70Q",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
+          },
+          {
+            "detail": "trajectory:branch_01MAJE5WZ645V70QZY8DKGQ70Q",
+            "event_id": "event:10",
+            "intent_id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
+            "kind": "trajectory_step_recorded",
+            "sequence": 10
+          },
+          {
+            "detail": "trajectory:branch_01MAJE5WZ645V70QZY8DKGQ70Q",
+            "event_id": "event:11",
+            "intent_id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
+            "kind": "trajectory_step_recorded",
+            "sequence": 11
+          },
+          {
+            "detail": "trajectory:branch_01MAJE5WZ645V70QZY8DKGQ70Q",
+            "event_id": "event:12",
+            "intent_id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
+            "kind": "trajectory_step_recorded",
+            "sequence": 12
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 12,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAKJGXBRNZ06M1CSGC7MF70Q": {
+          "branch_01MAJE5WZ645V70QZY8DKGQ70Q": {
             "evidence_only": true,
-            "id": "branch_01MAKJGXBRNZ06M1CSGC7MF70Q",
-            "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
+            "id": "branch_01MAJE5WZ645V70QZY8DKGQ70Q",
+            "intent_id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
             "steps": [
               {
-                "action": "verification",
-                "command": "cargo test --test admission_receipt_verification",
+                "action": "planning",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/crypto_agility.rs",
-                  "src/decapod/core/proof_carrier.rs",
-                  "src/decapod/core/validation_runtime.rs",
-                  "src/decapod/core/project_specs.rs",
-                  "src/decapod/core/enterprise_auth.rs",
-                  "src/decapod/core/cloud_proof.rs",
-                  "src/decapod/core/cloud_workspace.rs",
-                  "src/decapod/core/repo_identity.rs",
-                  "src/decapod/core/entrypoint_integrity.rs",
-                  "src/decapod/cli.rs",
-                  "src/decapod/lib.rs",
-                  "src/decapod/core/admission_receipt.rs",
-                  "src/decapod/core/mod.rs",
-                  "src/decapod/core/crypto_agility.rs",
-                  "src/decapod/core/enterprise_auth.rs",
-                  "src/decapod/core/project_specs.rs",
-                  "src/decapod/core/scaffold.rs",
-                  "src/decapod/core/cloud_proof.rs",
-                  "src/decapod/core/validation_runtime.rs",
-                  "src/decapod/core/repo_identity.rs",
-                  "src/decapod/core/docs_cli.rs",
-                  "src/decapod/cli.rs",
-                  "src/decapod/lib.rs",
-                  "docs/agent/command-contracts.md",
-                  "tests/admission_receipt_verification.rs",
-                  "tests/unit/core/repo_identity_tests.rs",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "tests/admission_receipt_verification.rs: 11/11 passed (Ed25519 raw/SPKI, ECDSA P-256 ASN.1/fixed raw/SPKI, hybrid PQ, key rotation, detached 0600 storage, local invariance, darkmatter enforcement, offline verify-admission CLI)",
-                  "tests/unit/core/repo_identity_tests.rs: 5/5 passed (GitHub preserved + GitLab/Forgejo/Gitea/self-hosted additive remote identity and digest)",
-                  "core::project_specs::tests: 26/26 passed"
+                  "src/decapod/plugins/eval.rs",
+                  "src/decapod/core/fleet_workforce.rs",
+                  "src/decapod/core/interop/portable_observation.rs",
+                  "src/decapod/core/causal_graph.rs",
+                  "src/decapod/core/causal_attribution.rs",
+                  "tests/eval_kernel.rs",
+                  "Oriented against DecapodLabs/decapod#2696 and related issues (#2586, #2478, #2587, #2494, #2495, #2446, #2460); identified 5 concrete contract gaps in src/decapod/plugins/eval.rs while confirming zero new eval service, daemon, CMS, collector, scheduler, or slash-command path is needed."
                 ],
-                "proof_refs": [
-                  "admission_receipt_verification_tests",
-                  "repo_identity_tests",
-                  "project_specs_tests",
-                  "cloud_proof_tests",
-                  "crypto_agility_tests",
-                  "rustfmt_check",
-                  "clippy_admission_receipt",
-                  "docs_sync"
-                ],
+                "proof_refs": [],
                 "scope": [
                   "root"
                 ],
@@ -1625,15 +1758,35 @@
                 "validation_findings": []
               },
               {
-                "action": "trajectory.record",
+                "action": "validation",
+                "command": "cargo test --test eval_kernel",
                 "custody_event_id": "event:5",
                 "observations": [
-                  "tests/enterprise_auth_effective_config_2483.rs",
-                  "Fixed missing assurance: None field in RemoteEffectivePolicySnapshot literal in tests/enterprise_auth_effective_config_2483.rs; cargo clippy --all-targets --all-features exited 0 and enterprise_auth_effective_config_2483 passed 10/10."
+                  "src/decapod/plugins/eval.rs",
+                  "src/decapod/core/fleet_workforce.rs",
+                  "src/decapod/core/interop/portable_observation.rs",
+                  "src/decapod/core/causal_graph.rs",
+                  "src/decapod/core/causal_attribution.rs",
+                  "src/decapod/core/governed_transition.rs",
+                  "src/decapod/core/agent_eval.rs",
+                  "tests/eval_kernel.rs",
+                  "src/decapod/plugins/eval.rs",
+                  "tests/regression_fixture_qualification_2696.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/.manifest.json",
+                  "Local offline qualification passed: eval_kernel 11/11 passed, regression_fixture_qualification_2696 6/6 passed on exact formatted bytes, rustfmt clean, zero clippy warnings in src/decapod/plugins/eval.rs and tests/regression_fixture_qualification_2696.rs, specs refreshed (repo_signal_fingerprint a8d9d0f2f0e61f9f4f96e666e07b6ce08b857a33dcb4395a29f8d31621aca030). Full exact-candidate decapod validate remains authoritative for publication readiness."
                 ],
                 "proof_refs": [
-                  "clippy_all_targets_all_features",
-                  "enterprise_auth_effective_config_2483"
+                  "eval_kernel",
+                  "regression_fixture_qualification_2696",
+                  "rustfmt",
+                  "clippy_modified_files"
                 ],
                 "scope": [
                   "root"
@@ -1642,16 +1795,13 @@
                 "validation_findings": []
               },
               {
-                "action": "trajectory.record",
+                "action": "validation",
+                "command": "git merge --no-commit --no-ff 4e3459f3cd0e12c5f2a0504acc70115c66411286",
                 "custody_event_id": "event:6",
                 "observations": [
-                  "assets/tools/docs_autosync_governed.sh",
-                  ".decapod/managed/specs/SECURITY.md",
-                  "Updated assets/tools/docs_autosync_governed.sh to pass --password-stdin on session acquire so scheduled docs autosync matches active session hash under fail-closed AGENT_IDENTITY_FORGED enforcement; all end-to-end governed docs_autosync scenarios passed. Added detached admission verification security invariants to SECURITY.md and recorded current-content-bound spec reviews."
+                  "Merged origin/master 4e3459f3c (PR #2699) cleanly with zero source conflicts; preserved all authored living spec sections from both branches and refreshed .decapod/managed/.manifest.json (repo_signal_fingerprint 806e0a0ca5de6bf00a5def9646d2b8e057a361700117781f54d0ba48f0518222)."
                 ],
-                "proof_refs": [
-                  "docs_autosync_governed_scenarios"
-                ],
+                "proof_refs": [],
                 "scope": [
                   "root"
                 ],
@@ -1662,14 +1812,15 @@
                 "action": "trajectory.record",
                 "custody_event_id": "event:7",
                 "observations": [
-                  "src/decapod/lib.rs",
-                  ".decapod/managed/specs/SECURITY.md",
-                  "Restored assets/tools/docs_autosync_governed.sh to origin/master to preserve reviewed_sources_digest; updated fresh SessionCommand::Acquire in src/decapod/lib.rs to bind an explicit validated DECAPOD_SESSION_PASSWORD when no active session exists yet while keeping AGENT_IDENTITY_FORGED fail-closed. Verified unmodified docs_autosync_governed.sh and explicit_wrong_session_password_fails_closed_without_auto_acquire pass."
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  ".decapod/managed/.manifest.json"
                 ],
                 "proof_refs": [
-                  "session_acquire_env_binding",
-                  "explicit_wrong_session_password_fails_closed",
-                  "unmodified_docs_autosync_governed"
+                  "merge-origin-master-d4d77368f",
+                  "specs-refresh-post-merge"
                 ],
                 "scope": [
                   "root"
@@ -1681,18 +1832,99 @@
                 "action": "trajectory.record",
                 "custody_event_id": "event:8",
                 "observations": [
-                  "src/decapod/lib.rs",
-                  "Merged origin/master 216ec140b (PR #2714) cleanly with exact-material checkpoint. Moved caller-supplied DECAPOD_SESSION_PASSWORD handling on fresh session acquire into a non-echoing early-return branch so core::gatekeeper::runtime_credentials::tests::actual_session_acquisition_keeps_generator_to_match_proof (4/4), explicit_wrong_session_password_fails_closed_without_auto_acquire, admission_receipt_verification (11/11), and unmodified docs_autosync_governed.sh all pass."
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  ".decapod/managed/.manifest.json"
                 ],
                 "proof_refs": [
-                  "runtime_credentials_generator_proof",
-                  "session_acquire_env_non_echo",
-                  "unmodified_docs_autosync_governed"
+                  "merge-origin-master-3c1ec2637-v02010",
+                  "specs-refresh-v02010"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 8,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:9",
+                "observations": [
+                  ".decapod/managed/.manifest.json"
+                ],
+                "proof_refs": [
+                  "merge-origin-master-31895f41c",
+                  "specs-refresh-post-31895f41c"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 9,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:10",
+                "observations": [
+                  ".decapod/managed/.manifest.json"
+                ],
+                "proof_refs": [
+                  "merge-origin-master-e58e5f386",
+                  "specs-refresh-post-e58e5f386"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 10,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:11",
+                "observations": [
+                  ".decapod/config.toml",
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
+                  "AGENTS.md",
+                  "CLAUDE.md",
+                  "CODEX.md",
+                  "GEMINI.md"
+                ],
+                "proof_refs": [
+                  "merge-origin-master-f2ca05362-v02011",
+                  "pre-build-validate-v02011"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 11,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:12",
+                "observations": [
+                  "src/decapod/plugins/eval.rs",
+                  "tests/regression_fixture_qualification_2696.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/.manifest.json",
+                  "Merged origin/master 024c69f84 (v0.201.2 + PR #2713); implemented deterministic failure-family grouping and exact occurrence preservation (decapod.eval-failure-family-index.v1) in src/decapod/plugins/eval.rs with 2 new offline qualification tests covering all 7 named #2696 cases, Memoria recall, and existing structure reuse (regression_fixture_qualification_2696 8/8 passed, eval_kernel 11/11 passed, rustfmt clean)."
+                ],
+                "proof_refs": [
+                  "failure_family_7_cases_2696",
+                  "eval_kernel_non_regression",
+                  "rustfmt_2696"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 12,
                 "validation_findings": []
               }
             ]
@@ -1700,60 +1932,48 @@
         }
       },
       "declared_commands": [
-        "cargo fmt --all -- --check",
-        "cargo test --lib core::cloud_proof::tests",
-        "cargo test --lib core::crypto_agility::tests",
-        "cargo test --lib core::project_specs::tests",
-        "cargo test --lib core::repo_identity::tests",
-        "cargo test --test admission_receipt_verification",
-        "decapod docs build"
+        "CLIPPY_CONF_DIR=.config cargo clippy --test regression_fixture_qualification_2696",
+        "cargo test --test eval_kernel",
+        "cargo test --test regression_fixture_qualification_2696",
+        "decapod rpc --op specs.refresh",
+        "git merge --no-commit --no-ff 4e3459f3cd0e12c5f2a0504acc70115c66411286",
+        "rustfmt --edition 2024 --check src/decapod/plugins/eval.rs tests/regression_fixture_qualification_2696.rs"
       ],
       "destination": "pull request",
       "evidence": [
-        "Fixed missing assurance: None field in RemoteEffectivePolicySnapshot literal in tests/enterprise_auth_effective_config_2483.rs; cargo clippy --all-targets --all-features exited 0 and enterprise_auth_effective_config_2483 passed 10/10.",
-        "Merged origin/master 216ec140b (PR #2714) cleanly with exact-material checkpoint. Moved caller-supplied DECAPOD_SESSION_PASSWORD handling on fresh session acquire into a non-echoing early-return branch so core::gatekeeper::runtime_credentials::tests::actual_session_acquisition_keeps_generator_to_match_proof (4/4), explicit_wrong_session_password_fails_closed_without_auto_acquire, admission_receipt_verification (11/11), and unmodified docs_autosync_governed.sh all pass.",
-        "Restored assets/tools/docs_autosync_governed.sh to origin/master to preserve reviewed_sources_digest; updated fresh SessionCommand::Acquire in src/decapod/lib.rs to bind an explicit validated DECAPOD_SESSION_PASSWORD when no active session exists yet while keeping AGENT_IDENTITY_FORGED fail-closed. Verified unmodified docs_autosync_governed.sh and explicit_wrong_session_password_fails_closed_without_auto_acquire pass.",
-        "Updated assets/tools/docs_autosync_governed.sh to pass --password-stdin on session acquire so scheduled docs autosync matches active session hash under fail-closed AGENT_IDENTITY_FORGED enforcement; all end-to-end governed docs_autosync scenarios passed. Added detached admission verification security invariants to SECURITY.md and recorded current-content-bound spec reviews.",
-        "core::project_specs::tests: 26/26 passed",
-        "tests/admission_receipt_verification.rs: 11/11 passed (Ed25519 raw/SPKI, ECDSA P-256 ASN.1/fixed raw/SPKI, hybrid PQ, key rotation, detached 0600 storage, local invariance, darkmatter enforcement, offline verify-admission CLI)",
-        "tests/unit/core/repo_identity_tests.rs: 5/5 passed (GitHub preserved + GitLab/Forgejo/Gitea/self-hosted additive remote identity and digest)"
+        "Local offline qualification passed: eval_kernel 11/11 passed, regression_fixture_qualification_2696 6/6 passed on exact formatted bytes, rustfmt clean, zero clippy warnings in src/decapod/plugins/eval.rs and tests/regression_fixture_qualification_2696.rs, specs refreshed (repo_signal_fingerprint a8d9d0f2f0e61f9f4f96e666e07b6ce08b857a33dcb4395a29f8d31621aca030). Full exact-candidate decapod validate remains authoritative for publication readiness.",
+        "Merged origin/master 024c69f84 (v0.201.2 + PR #2713); implemented deterministic failure-family grouping and exact occurrence preservation (decapod.eval-failure-family-index.v1) in src/decapod/plugins/eval.rs with 2 new offline qualification tests covering all 7 named #2696 cases, Memoria recall, and existing structure reuse (regression_fixture_qualification_2696 8/8 passed, eval_kernel 11/11 passed, rustfmt clean).",
+        "Merged origin/master 4e3459f3c (PR #2699) cleanly with zero source conflicts; preserved all authored living spec sections from both branches and refreshed .decapod/managed/.manifest.json (repo_signal_fingerprint 806e0a0ca5de6bf00a5def9646d2b8e057a361700117781f54d0ba48f0518222).",
+        "Oriented against DecapodLabs/decapod#2696 and related issues (#2586, #2478, #2587, #2494, #2495, #2446, #2460); identified 5 concrete contract gaps in src/decapod/plugins/eval.rs while confirming zero new eval service, daemon, CMS, collector, scheduler, or slash-command path is needed."
       ],
       "inspected_files": [
-        "src/decapod/cli.rs",
-        "src/decapod/core/cloud_proof.rs",
-        "src/decapod/core/cloud_workspace.rs",
-        "src/decapod/core/crypto_agility.rs",
-        "src/decapod/core/enterprise_auth.rs",
-        "src/decapod/core/entrypoint_integrity.rs",
-        "src/decapod/core/project_specs.rs",
-        "src/decapod/core/proof_carrier.rs",
-        "src/decapod/core/repo_identity.rs",
-        "src/decapod/core/validation_runtime.rs",
-        "src/decapod/lib.rs"
+        "src/decapod/core/agent_eval.rs",
+        "src/decapod/core/causal_attribution.rs",
+        "src/decapod/core/causal_graph.rs",
+        "src/decapod/core/fleet_workforce.rs",
+        "src/decapod/core/governed_transition.rs",
+        "src/decapod/core/interop/portable_observation.rs",
+        "src/decapod/plugins/eval.rs",
+        "tests/eval_kernel.rs"
       ],
-      "intent_id": "intent:change_01MAKJGX513D530V8C99A38Q3B",
+      "intent_id": "intent:change_01MAJE5WRNFFPCZR9D6EJAX6JS",
       "modified_files": [
+        ".decapod/config.toml",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md",
-        "assets/tools/docs_autosync_governed.sh",
-        "docs/agent/command-contracts.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/admission_receipt.rs",
-        "src/decapod/core/cloud_proof.rs",
-        "src/decapod/core/crypto_agility.rs",
-        "src/decapod/core/docs_cli.rs",
-        "src/decapod/core/enterprise_auth.rs",
-        "src/decapod/core/mod.rs",
-        "src/decapod/core/project_specs.rs",
-        "src/decapod/core/repo_identity.rs",
-        "src/decapod/core/scaffold.rs",
-        "src/decapod/core/validation_runtime.rs",
-        "src/decapod/lib.rs",
-        "tests/admission_receipt_verification.rs",
-        "tests/enterprise_auth_effective_config_2483.rs",
-        "tests/unit/core/repo_identity_tests.rs"
+        ".decapod/managed/specs/SEMANTICS.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "CODEX.md",
+        "GEMINI.md",
+        "src/decapod/plugins/eval.rs",
+        "tests/regression_fixture_qualification_2696.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1761,10 +1981,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAKJGXBRNZ06M1CSGC7MF70Q",
+      "run_id": "branch_01MAJE5WZ645V70QZY8DKGQ70Q",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01makh332wnn9smg",
+      "task_id": "bugs_01majdqbf3ez9rzt",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
