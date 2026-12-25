@@ -6,6 +6,14 @@ Qualifies Decapod's existing evaluation, incident-proposal, portable-observation
 - **Explicit replay honesty, case partitioning, advisory model graders, and exact-subject invalidation (`src/decapod/plugins/eval.rs`, `tests/regression_fixture_qualification_2696.rs`)**: Separates `deterministic_offline_replay` (requiring `mocked_deterministic` external state) from `nondeterministic_live_rerun`, `repeated_run`, and `unknown_external_state`; partitions cases into `regression`, `adversarial`, and repair-independent frozen `holdout` sets where required-case failures dominate unchanged aggregate scores; records versioned advisory model grader disagreements, `unknown` verdicts, and judge model/prompt sensitivity without ever minting independent proof or overriding deterministic failures; and enforces failing baseline plus passing candidate bound to exact `(repo, revision, subject_digest)` with fail-closed invalidation whenever input, test, policy, compiler, repo, revision, or subject digest changes.
 - **Failure families and exact occurrence preservation (`src/decapod/plugins/eval.rs::group_failure_families`, `normalize_failure_signature`, `verify_failure_family_index`, coordinating `#2476`/`#2589` & Memoria authorized recall)**: Deterministically groups comparable redacted failure observations by verified predicate, applicable subject (`repo`, `obligation_id`, `scope`), and versioned normalized failure signature (`sig-norm.v1`/`sig-norm.v2`) strictly as a non-authoritative investigation index (`signature_role = "investigation_index_only"`, `common_root_cause_asserted = false`) while preserving independently distinct attempts, first/last observation timestamps, changed inputs, source/coverage metadata, classification correction history, identity conflicts, missing-identity uncertainty, and recurrence after independently verified repair without collecting raw transcripts, creating a clustering service, or allowing later successful unrelated calls to close earlier obligations.
 
+## Detached Cryptographic Admission Receipt Verification & Offline Consumer Contract
+
+Establishes Decapod's generic public detached cryptographic admission receipt verification interface for hosted `[repo] backend = "darkmatter"` repositories while keeping `[repo] backend = "local"` and `[repo] backend = "state"` 100% offline, free, and byte-unchanged:
+
+- **Detached cryptographic admission receipts (`src/decapod/core/admission_receipt.rs`)**: Defines the deterministic `decapod.admission-receipt.v1` / `decapod.admission-receipt-envelope.v1` schemas, lexicographically sorted compact JSON canonicalization, domain-separated verification (`ring::signature` + `sha2` + `crypto_agility` `PqSignatureBackend` with zero new dependencies), release entrypoint fingerprint digesting (`compute_release_fingerprints_digest`), and out-of-worktree `0600` receipt custody (`.decapod/data/admission-receipts/<commit>.json`) that never alters Git commit hashes.
+- **Zero new repository settings and fail-closed hosted assurance (`src/decapod/core/enterprise_auth.rs`, `src/decapod/core/project_specs.rs`, `src/decapod/core/cloud_proof.rs`, `src/decapod/core/validation_runtime.rs`)**: Preserves `[repo] backend = "darkmatter"` as the sole repository setting, surfaces optional non-secret runtime assurance identity (`EffectiveAssuranceConfig`) on `EffectiveConfigV1` and optional `assurance_*` public identity fields on `.decapod/managed/.manifest.json` (omitted in local/state modes), fails closed on revoked or suspended assurance keys with zero silent local fallback, and automatically fetches/persists/verifies detached receipts when `protection_state == "protected"`.
+- **Pure offline verification CLI & forge-agnostic remote identity (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/repo_identity.rs`)**: Exposes `decapod verify-admission` for zero-network, compromised-forge-resilient offline verification against pinned trust roots and exact candidate/base/policy/manifest/release-fingerprint/checkpoint digests, and additively resolves non-GitHub HTTPS/SSH Git remotes (GitLab, Forgejo, Gitea, self-hosted Git) into deterministic `RepositoryIdentity` and `remote_identity_digest` bindings while preserving GitHub normalization unchanged.
+
 ## Independently Replayable Mutation Campaign, Cryptographic Conformance, Empirical Assurance Report & Editorial/Brand Doctrine (#2703, #2704)
 
 Establishes revision-bound, independently replayable empirical assurance over Decapod's cryptographic primitives, core verification boundaries, and recurring engineering workflow classes while institutionalizing capability-first public editorial doctrine and the canonical Decapod Labs brand invariant:
@@ -1979,16 +1987,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 845 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (383), `tests/` (387)
-- Core modules: 231 | Workflows: 10 | Integration targets: 260
+- Tracked significant codebase files: 847 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (384), `tests/` (388)
+- Core modules: 232 | Workflows: 10 | Integration targets: 261
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `015375f957a8454549e7a3007e2170e0eeb15507b226b7ff126ba914c15bc323`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (387 files)
+- Repository signal fingerprint: `3256fc3e5fc6ee67fe827691f468d408799ee6651c5a24fb3dd718ee5f13e4f3`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (388 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

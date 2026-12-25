@@ -989,6 +989,7 @@ allowed_egress_hosts = ["api.example.org"]
         intake_enabled: Some(true),
         principal_role_override: None,
         require_aal2_for_mutations: Some(true),
+        assurance: None,
     };
     fs::write(
         &snap_path,

@@ -18,6 +18,8 @@ pub const PROOF_CAPTURE_CONTRACT_DIGEST: &str =
 pub const PROOF_ACCEPTANCE_CONTROL_OP: &str = "propodus_proof_acceptance_v1";
 pub const PROOF_ACCEPTANCE_READ_OP: &str = "propodus_proof_acceptance_get_v1";
 pub const REPOSITORY_ACCESS_CONTROL_OP: &str = "propodus_repository_access_v1";
+pub const ADMISSION_RECEIPT_ISSUE_OP: &str = "propodus_admission_receipt_v1";
+pub const ADMISSION_RECEIPT_GET_OP: &str = "propodus_admission_receipt_get_v1";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LeaseCustodyRecord {
@@ -410,6 +412,21 @@ impl DactylProofControlTransport {
                 .with_proof_signer(signer);
         }
         Ok((Self::new(connector, bearer.to_owned()), repository.clone()))
+    }
+
+    pub fn issue_admission_receipt(
+        &self,
+        req: &AdmissionReceiptIssueRequest,
+    ) -> Result<crate::core::admission_receipt::AdmissionReceiptEnvelope, DecapodError> {
+        issue_admission_receipt(self, req)
+    }
+
+    pub fn get_admission_receipt(
+        &self,
+        req: &AdmissionReceiptGetRequest,
+    ) -> Result<Option<crate::core::admission_receipt::AdmissionReceiptEnvelope>, DecapodError>
+    {
+        get_admission_receipt(self, req)
     }
 }
 
@@ -1712,6 +1729,154 @@ pub fn new_uuid_v4() -> Result<String, DecapodError> {
         bytes[14],
         bytes[15]
     ))
+}
+
+/// Request payload for issuing a detached cryptographic admission receipt
+/// through the hosted control plane (`ADMISSION_RECEIPT_ISSUE_OP`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AdmissionReceiptIssueRequest {
+    pub project_id: String,
+    pub operation_id: String,
+    pub task_id: String,
+    pub task_revision: u64,
+    pub fencing_generation: u64,
+    pub candidate_commit: String,
+    pub candidate_tree: String,
+    pub accepted_base_commit: String,
+    pub accepted_base_tree: String,
+    pub target_ref: String,
+    pub policy_digest: String,
+    pub manifest_digest: String,
+    pub release_fingerprints_digest: String,
+    pub checkpoints_digest: String,
+    pub intent_digest: String,
+    pub remote_identity_digest: String,
+    pub evidence_digests: Vec<String>,
+    pub request_nonce: String,
+}
+
+/// Request payload for fetching a detached cryptographic admission receipt
+/// through the hosted control plane (`ADMISSION_RECEIPT_GET_OP`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AdmissionReceiptGetRequest {
+    pub project_id: String,
+    pub candidate_commit: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub candidate_tree: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accepted_base_commit: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_ref: Option<String>,
+}
+
+/// Response wrapper for detached admission receipt lookup or issuance.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AdmissionReceiptResponse {
+    pub found: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub receipt: Option<crate::core::admission_receipt::AdmissionReceiptEnvelope>,
+}
+
+fn parse_admission_receipt_envelope_response(
+    resp: &JsonValue,
+) -> Result<Option<crate::core::admission_receipt::AdmissionReceiptEnvelope>, DecapodError> {
+    if resp.get("found").and_then(JsonValue::as_bool) == Some(false) {
+        return Ok(None);
+    }
+    let candidate = if let Some(inner) = resp.get("receipt").filter(|v| !v.is_null()) {
+        inner
+    } else if resp.get("payload").is_some() && resp.get("signature_hex").is_some() {
+        resp
+    } else if resp.get("found").and_then(JsonValue::as_bool) == Some(true) {
+        return Err(DecapodError::ValidationError(
+            "ADMISSION_RECEIPT_MALFORMED: control response reported found=true without receipt envelope"
+                .into(),
+        ));
+    } else {
+        return Ok(None);
+    };
+    let envelope: crate::core::admission_receipt::AdmissionReceiptEnvelope =
+        serde_json::from_value(candidate.clone()).map_err(|err| {
+            DecapodError::ValidationError(format!(
+                "ADMISSION_RECEIPT_MALFORMED: invalid admission receipt envelope from control transport: {err}"
+            ))
+        })?;
+    Ok(Some(envelope))
+}
+
+/// Request issuance of a detached cryptographic admission receipt via `ADMISSION_RECEIPT_ISSUE_OP`.
+pub fn issue_admission_receipt<T: ProofControlTransport>(
+    transport: &T,
+    req: &AdmissionReceiptIssueRequest,
+) -> Result<crate::core::admission_receipt::AdmissionReceiptEnvelope, DecapodError> {
+    let payload = json!({
+        "version": 1,
+        "action": "issue",
+        "project_id": req.project_id,
+        "operation_id": req.operation_id,
+        "task_id": req.task_id,
+        "task_revision": req.task_revision,
+        "fencing_generation": req.fencing_generation,
+        "candidate_commit": req.candidate_commit,
+        "candidate_tree": req.candidate_tree,
+        "accepted_base_commit": req.accepted_base_commit,
+        "accepted_base_tree": req.accepted_base_tree,
+        "target_ref": req.target_ref,
+        "policy_digest": req.policy_digest,
+        "manifest_digest": req.manifest_digest,
+        "release_fingerprints_digest": req.release_fingerprints_digest,
+        "checkpoints_digest": req.checkpoints_digest,
+        "intent_digest": req.intent_digest,
+        "remote_identity_digest": req.remote_identity_digest,
+        "evidence_digests": req.evidence_digests,
+        "request_nonce": req.request_nonce,
+    });
+    let resp = transport
+        .write_control(ADMISSION_RECEIPT_ISSUE_OP, &payload)
+        .map_err(|err| err.to_decapod_error(Some(&req.operation_id)))?;
+    parse_admission_receipt_envelope_response(&resp)?.ok_or_else(|| {
+        DecapodError::ValidationError(
+            "ADMISSION_RECEIPT_MISSING: control transport returned no admission receipt envelope"
+                .into(),
+        )
+    })
+}
+
+/// Fetch an existing detached cryptographic admission receipt via `ADMISSION_RECEIPT_GET_OP`.
+pub fn get_admission_receipt<T: ProofControlTransport>(
+    transport: &T,
+    req: &AdmissionReceiptGetRequest,
+) -> Result<Option<crate::core::admission_receipt::AdmissionReceiptEnvelope>, DecapodError> {
+    let mut payload = json!({
+        "version": 1,
+        "action": "get",
+        "project_id": req.project_id,
+        "candidate_commit": req.candidate_commit,
+    });
+    if let Some(obj) = payload.as_object_mut() {
+        if let Some(ref tree) = req.candidate_tree {
+            obj.insert("candidate_tree".to_string(), json!(tree));
+        }
+        if let Some(ref base) = req.accepted_base_commit {
+            obj.insert("accepted_base_commit".to_string(), json!(base));
+        }
+        if let Some(ref target_ref) = req.target_ref {
+            obj.insert("target_ref".to_string(), json!(target_ref));
+        }
+    }
+    let resp = match transport.read_control(ADMISSION_RECEIPT_GET_OP, &payload) {
+        Ok(val) => val,
+        Err(err) if err.http_status == Some(404) || err.code == "admission_receipt_not_found" => {
+            return Ok(None);
+        }
+        Err(mut err) => {
+            if err.kind == CloudControlDenialKind::OutcomeUnknown {
+                err.kind = CloudControlDenialKind::Unavailable;
+            }
+            return Err(err.to_decapod_error(None));
+        }
+    };
+    parse_admission_receipt_envelope_response(&resp)
 }
 
 #[cfg(test)]

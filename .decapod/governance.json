@@ -1436,6 +1436,15 @@
         "tests/eval_kernel.rs",
         "tests/regression_fixture_qualification_2696.rs"
       ]
+    },
+    {
+      "id": "cp-2696-merge-83b7502e2",
+      "summary": "Merge origin/master 83b7502e2 (PR #2721) and reconcile living specs and governance artifacts (#2696)",
+      "input_digest": "sha256:c6824a1037b3b26240e06102ae07b2f2324ee85827cb63e2ab06170e77d1242b",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     }
   ],
   "intents": {

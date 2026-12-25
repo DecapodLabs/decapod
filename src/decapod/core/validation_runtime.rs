@@ -501,15 +501,17 @@ impl ValidationReport {
                 })
                 .is_some();
             let error_text = error.to_string();
-            let code = if unsupported_controller {
+            let code: String = if unsupported_controller {
                 self.agent_guidance = ValidationGuidance::for_controller_contract_unsupported();
-                "CONTROLLER_CONTRACT_UNSUPPORTED"
+                "CONTROLLER_CONTRACT_UNSUPPORTED".to_string()
             } else if incompatible_executable {
-                "INCOMPATIBLE_NATIVE_EXECUTABLE"
+                "INCOMPATIBLE_NATIVE_EXECUTABLE".to_string()
+            } else if let Some(admission_code) = extract_admission_blocker_code(&error_text) {
+                admission_code
             } else if let Some(reflexive_code) =
                 super::reflexive_assurance::ReflexiveBlockerCode::from_error_message(&error_text)
             {
-                reflexive_code
+                reflexive_code.to_string()
             } else {
                 if error_text.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED")
                     || error_text.contains("CARRIER_POLICY_NOT_ACCEPTED")
@@ -518,12 +520,12 @@ impl ValidationReport {
                     self.agent_guidance = ValidationGuidance::for_repository_contract_repair();
                 }
                 if error_text.contains("ACCEPTED_BASE_VERIFIER_FAILED") {
-                    "ACCEPTED_BASE_VERIFIER_FAILED"
+                    "ACCEPTED_BASE_VERIFIER_FAILED".to_string()
                 } else {
-                    "READINESS_BLOCKED"
+                    "READINESS_BLOCKED".to_string()
                 }
             };
-            let blocker = Blocker::new(code, error_text);
+            let blocker = Blocker::new(&code, error_text);
             self.blockers.push(if code == "READINESS_BLOCKED" {
                 blocker.at_gate(failure_gate)
             } else {
@@ -542,7 +544,21 @@ pub struct RuntimeBudget<'a> {
     max_output_bytes: usize,
     bytes_left: u64,
 }
-impl RuntimeBudget<'_> {
+impl<'a> RuntimeBudget<'a> {
+    pub fn bounded(
+        timeout: Duration,
+        cancel: &'a Cancellation,
+        max_output_bytes: usize,
+        bytes_left: u64,
+    ) -> Self {
+        Self {
+            deadline: Instant::now() + timeout,
+            cancel,
+            max_output_bytes,
+            bytes_left,
+        }
+    }
+
     pub fn remaining(&self) -> io::Result<Duration> {
         if self.cancel.is_cancelled() {
             return Err(io::Error::new(
@@ -683,6 +699,34 @@ pub trait Host {
         None
     }
 
+    /// Optional effective runtime assurance configuration for Darkmatter validation.
+    /// Defaults to consulting read-only `enterprise_auth::resolve_effective_config`
+    /// with zero writes and zero network egress.
+    fn effective_assurance_config(
+        &self,
+        repo_root: &Path,
+    ) -> io::Result<Option<super::enterprise_auth::EffectiveAssuranceConfig>> {
+        let query = super::enterprise_auth::EffectiveConfigQuery::default();
+        let effective = super::enterprise_auth::resolve_effective_config(repo_root, &query)
+            .map_err(|err| invalid(err.to_string()))?;
+        Ok(effective.assurance)
+    }
+
+    /// Fetch a detached cryptographic admission receipt via hosted control transport
+    /// when not already present/current on disk.
+    fn fetch_admission_receipt(
+        &mut self,
+        repo_root: &Path,
+        request: &super::cloud_proof::AdmissionReceiptGetRequest,
+    ) -> io::Result<Option<super::admission_receipt::AdmissionReceiptEnvelope>> {
+        fetch_admission_receipt_via_dactyl(repo_root, request)
+    }
+
+    /// Wall-clock UTC epoch seconds used when verifying admission receipt validity windows.
+    fn admission_now_epoch(&self) -> u64 {
+        super::admission_receipt::current_epoch_secs()
+    }
+
     /// Logs/artifacts go in the fresh external evidence directory. No source writes.
     fn execute(
         &mut self,
@@ -693,6 +737,272 @@ pub trait Host {
         evidence_directory: &Path,
         budget: &RuntimeBudget<'_>,
     ) -> io::Result<ExecutedSuite>;
+}
+
+fn extract_admission_blocker_code(error_text: &str) -> Option<String> {
+    let prefix = error_text.split(':').next()?.trim();
+    if prefix.starts_with("ADMISSION_")
+        && prefix
+            .bytes()
+            .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_')
+    {
+        Some(prefix.to_string())
+    } else {
+        None
+    }
+}
+
+fn fetch_admission_receipt_via_dactyl(
+    repo_root: &Path,
+    request: &super::cloud_proof::AdmissionReceiptGetRequest,
+) -> io::Result<Option<super::admission_receipt::AdmissionReceiptEnvelope>> {
+    #[cfg(feature = "supabase-cloud")]
+    {
+        let identity = super::repo_identity::resolve_repository_identity(repo_root)
+            .map_err(|err| invalid(format!("ADMISSION_RECEIPT_FETCH_FAILED: {err}")))?;
+        let (transport, _routed) =
+            super::cloud_proof::DactylProofControlTransport::from_context(repo_root, &identity)
+                .map_err(|err| invalid(format!("ADMISSION_RECEIPT_FETCH_FAILED: {err}")))?;
+        transport
+            .get_admission_receipt(request)
+            .map_err(|err| invalid(format!("ADMISSION_RECEIPT_FETCH_FAILED: {err}")))
+    }
+    #[cfg(not(feature = "supabase-cloud"))]
+    {
+        let _ = (repo_root, request);
+        Err(invalid(
+            "ADMISSION_RECEIPT_FETCH_UNAVAILABLE: hosted control transport is disabled and no detached admission receipt was provided",
+        ))
+    }
+}
+
+fn accepted_base_config_bytes(
+    options: &Options,
+    budget: &RuntimeBudget<'_>,
+    accepted_base_sha: &str,
+) -> io::Result<Option<Vec<u8>>> {
+    let entries = git(
+        options,
+        budget,
+        &["ls-tree", "-z", accepted_base_sha, "--", CONFIG],
+    )?;
+    if entries.is_empty() {
+        return Ok(None);
+    }
+    let bytes = git(
+        options,
+        budget,
+        &["show", &format!("{accepted_base_sha}:{CONFIG}")],
+    )?;
+    Ok(Some(bytes))
+}
+
+fn config_bytes_select_darkmatter(bytes: &[u8]) -> io::Result<bool> {
+    let raw = std::str::from_utf8(bytes).map_err(io::Error::other)?;
+    let parsed: toml::Value = toml::from_str(raw).map_err(io::Error::other)?;
+    Ok(matches!(
+        parsed
+            .get("repo")
+            .and_then(|repo| repo.get("backend"))
+            .and_then(toml::Value::as_str),
+        Some("darkmatter" | "cloud")
+    ))
+}
+
+/// Fail-closed pre-check for darkmatter assurance posture when the accepted base
+/// selects `[repo] backend = "darkmatter"`. Preserves local/state/not_configured
+/// behavior 100% unchanged.
+fn check_darkmatter_assurance_key_state(
+    options: &Options,
+    host: &dyn Host,
+    accepted_base_sha: &str,
+    budget: &RuntimeBudget<'_>,
+) -> io::Result<()> {
+    let Some(accepted_bytes) = accepted_base_config_bytes(options, budget, accepted_base_sha)?
+    else {
+        return Ok(());
+    };
+    if !config_bytes_select_darkmatter(&accepted_bytes)? {
+        return Ok(());
+    }
+    let Some(assurance) = host.effective_assurance_config(&options.root)? else {
+        return Ok(());
+    };
+    match assurance.protection_state.as_str() {
+        "not_configured" | "protected" => Ok(()),
+        "revoked" => Err(invalid(
+            "ADMISSION_KEY_REVOKED: assurance signing key is revoked; validation fails closed with no local fallback",
+        )),
+        "suspended" => Err(invalid(
+            "ADMISSION_KEY_SUSPENDED: assurance signing key is suspended; validation fails closed with no local fallback",
+        )),
+        other => Err(invalid(format!(
+            "ADMISSION_TRUST_ROOT_INACTIVE: unsupported assurance protection_state `{other}`"
+        ))),
+    }
+}
+
+/// Enforce detached cryptographic admission receipt verification when the accepted
+/// base uses `[repo] backend = "darkmatter"` and effective runtime config reports
+/// an active/revoked/suspended assurance posture.
+///
+/// - `backend = "local"` / `"state"`, missing `assurance`, or `protection_state == "not_configured"`:
+///   returns `Ok(None)` with zero network or filesystem side effects.
+/// - `protection_state == "revoked"` or `"suspended"`: fails closed immediately with
+///   `ADMISSION_KEY_REVOKED` / `ADMISSION_KEY_SUSPENDED` and no silent local fallback.
+/// - `protection_state == "protected"`: loads detached receipt (from
+///   `DECAPOD_ADMISSION_RECEIPT_PATH` or `.decapod/data/admission-receipts/<commit>.json`),
+///   fetches via `Host::fetch_admission_receipt` (`DactylProofControlTransport`) if not
+///   already present/current, persists atomically (`0600`) outside the worktree, and
+///   verifies cryptographically via `verify_admission_receipt`.
+#[allow(clippy::too_many_arguments)]
+pub fn verify_darkmatter_admission_for_candidate(
+    options: &Options,
+    host: &mut dyn Host,
+    gov_store_root: &Path,
+    candidate_commit: &str,
+    accepted_base_commit: &str,
+    budget: &RuntimeBudget<'_>,
+) -> io::Result<Option<super::admission_receipt::VerifiedAdmissionReceipt>> {
+    use super::admission_receipt::{
+        ADMISSION_RECEIPT_PATH_ENV, DEFAULT_ADMISSION_CLOCK_SKEW_SECS, ExpectedAdmissionCandidate,
+        compute_checkpoints_digest, compute_manifest_digest, compute_policy_digest,
+        compute_release_fingerprints_digest, detached_receipt_path, read_detached_receipt,
+        verify_admission_receipt, write_detached_receipt,
+    };
+
+    let Some(accepted_bytes) = accepted_base_config_bytes(options, budget, accepted_base_commit)?
+    else {
+        return Ok(None);
+    };
+    if !config_bytes_select_darkmatter(&accepted_bytes)? {
+        return Ok(None);
+    }
+
+    let Some(assurance) = host.effective_assurance_config(&options.root)? else {
+        return Ok(None);
+    };
+
+    match assurance.protection_state.as_str() {
+        "not_configured" => return Ok(None),
+        "revoked" => {
+            return Err(invalid(
+                "ADMISSION_KEY_REVOKED: assurance signing key is revoked; validation fails closed with no local fallback",
+            ));
+        }
+        "suspended" => {
+            return Err(invalid(
+                "ADMISSION_KEY_SUSPENDED: assurance signing key is suspended; validation fails closed with no local fallback",
+            ));
+        }
+        "protected" => {}
+        other => {
+            return Err(invalid(format!(
+                "ADMISSION_TRUST_ROOT_INACTIVE: unsupported assurance protection_state `{other}`"
+            )));
+        }
+    }
+
+    let candidate_tree = text(git(
+        options,
+        budget,
+        &[
+            "rev-parse",
+            "--verify",
+            &format!("{candidate_commit}^{{tree}}"),
+        ],
+    )?)?;
+    let accepted_base_tree = text(git(
+        options,
+        budget,
+        &[
+            "rev-parse",
+            "--verify",
+            &format!("{accepted_base_commit}^{{tree}}"),
+        ],
+    )?)?;
+    let target_ref = format!("refs/heads/{}", options.base_branch);
+    let tenant_id = assurance
+        .tenant_id
+        .clone()
+        .unwrap_or_else(|| assurance.scope_id.clone());
+    let policy_digest = compute_policy_digest(&accepted_bytes);
+    let manifest_digest =
+        compute_manifest_digest(&options.root).map_err(|err| invalid(err.to_string()))?;
+    let release_fingerprints_digest = compute_release_fingerprints_digest(&options.root)
+        .map_err(|err| invalid(err.to_string()))?;
+    let checkpoints_digest =
+        compute_checkpoints_digest(&options.root).map_err(|err| invalid(err.to_string()))?;
+
+    let expected = ExpectedAdmissionCandidate {
+        candidate_commit: candidate_commit.to_string(),
+        candidate_tree: candidate_tree.clone(),
+        accepted_base_commit: accepted_base_commit.to_string(),
+        accepted_base_tree,
+        target_ref: target_ref.clone(),
+        project_id: options.repository.clone(),
+        tenant_id: tenant_id.clone(),
+        policy_digest,
+        manifest_digest,
+        release_fingerprints_digest,
+        checkpoints_digest,
+    };
+    let trust_root = assurance.to_pinned_trust_root(&tenant_id, &options.repository);
+
+    let explicit_receipt_path = std::env::var_os(ADMISSION_RECEIPT_PATH_ENV)
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from);
+    let envelope = if let Some(explicit_path) = explicit_receipt_path {
+        read_detached_receipt(&explicit_path).map_err(|err| invalid(err.to_string()))?
+    } else {
+        let local_path = detached_receipt_path(gov_store_root, candidate_commit);
+        let existing_current = if local_path.exists() {
+            match read_detached_receipt(&local_path) {
+                Ok(env)
+                    if env.payload.candidate_commit == candidate_commit
+                        && env.payload.candidate_tree == candidate_tree
+                        && env.key_epoch == assurance.key_epoch
+                        && env.key_id == assurance.key_id =>
+                {
+                    Some(env)
+                }
+                _ => None,
+            }
+        } else {
+            None
+        };
+        if let Some(env) = existing_current {
+            env
+        } else {
+            let fetch_req = super::cloud_proof::AdmissionReceiptGetRequest {
+                project_id: options.repository.clone(),
+                candidate_commit: candidate_commit.to_string(),
+                candidate_tree: Some(candidate_tree),
+                accepted_base_commit: Some(accepted_base_commit.to_string()),
+                target_ref: Some(target_ref),
+            };
+            let fetched = host.fetch_admission_receipt(&options.root, &fetch_req)?;
+            let Some(env) = fetched else {
+                return Err(invalid(format!(
+                    "ADMISSION_RECEIPT_MISSING: no detached cryptographic admission receipt found for candidate `{candidate_commit}`"
+                )));
+            };
+            write_detached_receipt(gov_store_root, candidate_commit, &env)
+                .map_err(|err| invalid(err.to_string()))?;
+            env
+        }
+    };
+
+    let verified = verify_admission_receipt(
+        &envelope,
+        &trust_root,
+        &expected,
+        host.admission_now_epoch(),
+        DEFAULT_ADMISSION_CLOCK_SKEW_SECS,
+        None,
+    )
+    .map_err(|err| invalid(err.to_string()))?;
+    Ok(Some(verified))
 }
 
 fn invalid(message: impl Into<String>) -> io::Error {
@@ -1773,6 +2083,12 @@ fn run(
             "STALE_ACCEPTED_BASE: current remote target differs before adapter preparation",
         ));
     }
+    check_darkmatter_assurance_key_state(
+        options,
+        host,
+        &initial_identity.accepted_base_revision,
+        &budget,
+    )?;
     *failure_gate = ReadinessGate::PublicationPrivacy;
     let (privacy_evidence, privacy_result) =
         publication_privacy::check(options, &budget, &initial_identity);
@@ -2326,6 +2642,30 @@ fn run(
             ));
         }
         Ok(_) => {}
+    }
+    match verify_darkmatter_admission_for_candidate(
+        options,
+        host,
+        &gov_store_root,
+        &current.identity.head_revision,
+        &current.identity.accepted_base_revision,
+        &budget,
+    ) {
+        Ok(Some(verified_receipt)) => {
+            write_new(
+                &directory.join("admission-receipt-verified.json"),
+                &serde_json::to_vec_pretty(&verified_receipt).map_err(io::Error::other)?,
+            )?;
+        }
+        Ok(None) => {}
+        Err(err) => {
+            let err_text = err.to_string();
+            let code = extract_admission_blocker_code(&err_text)
+                .unwrap_or_else(|| "ADMISSION_VERIFICATION_FAILED".to_string());
+            report.proof_ready = false;
+            report.ready = false;
+            report.blockers.push(Blocker::new(&code, err_text));
+        }
     }
     if !report.detector_evidence.is_empty() {
         let current_binding =
