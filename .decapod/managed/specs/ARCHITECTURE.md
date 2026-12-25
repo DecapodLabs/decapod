@@ -1,3 +1,15 @@
+## Embedded `decapod memoria` CLI & Version/Capability Discovery Architecture
+
+- **Acyclic crate layering (`Cargo.toml`, `src/decapod/core/memoria_cli.rs`)**:
+  - `decapod` depends exclusively on the published pure-Rust `memoria-core` library (`memoria-core = "=0.2.0"`, which has zero Cargo or runtime dependency on `decapod`). `memoria-ai` (`DecapodLabs/memoria`) remains a sibling CLI consumer that delegates governance to `decapod` via process invocation without any Cargo dependency on `decapod`, preserving a strictly acyclic dependency graph.
+- **Side-effect-free version & capability advertisement (`src/decapod/core/memoria_cli.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:
+  - `memoria_cli::{embedded_memoria_core_version, static_embedded_memoria_info, runtime_embedded_memoria_info, probe_standalone_memoria_bin, build_system_version_json}` derive compiled engine metadata directly from `memoria_core::engine::core_info()` and probe `DECAPOD_MEMORIA_BIN` / `MEMORIA_BIN` / `PATH` without spawning child processes or touching `.decapod/`.
+  - `static_capabilities()` keeps `CapabilitiesReport` deterministic (`standalone_cli_available: false`), while `generate_capabilities()` layers live host availability onto `CapabilitiesReport.memoria`.
+- **Dual-mode embedded `decapod memoria` execution & fail-closed handoff (`src/decapod/core/memoria_cli.rs`, `src/decapod/cli.rs`)**:
+  - Non-initializing discovery commands (`version`, `discover`, `schema`) bypass repository and session initialization so they succeed anywhere (including inside Darkmatter bundles with an empty `PATH`).
+  - Default store operations (`init`, `status`, `remember`, `recall`, `search`) target repository-owned `.decapod/memoria/` via `RepoMemoriaStore` (activating fresh generation-0 stores atomically via `activate_fresh_repo_memoria`), while `--store <PATH>` / `MEMORIA_STORE` operates directly on external Git-native Memoria repositories via `MemoriaEngine::{open, status, capture_conditional, rank, search}` with mandatory v2 14-field `ValidatedClassification`, UTF-8-safe 240-byte datagram preview + SHA-256-verified `AuxiliaryRecord::with_long_body` overflow, atomic `WriteCondition::ExpectedRef` CAS commits, and `MEMORIA_NESTED_GIT_FORBIDDEN` refusal for paths inside `.decapod/`.
+  - `decapod memoria exec -- <ARGS...>` routes through `MemoriaCliAdapter::resolve_and_verify` inside Git repositories (strictly rejecting checkout-supplied binaries with `MEMORIA_CLI_UNTRUSTED_BINARY` and verifying `memoria discover` v2 / 256-byte wire contract) or `verify_standalone_bin_outside_repo` outside repositories.
+
 ## Verification Mutation Campaign, Holdout Replay, Cryptographic Conformance & Editorial/Brand Architecture (#2703, #2704)
 
 - **Authoritative Rust conformance suites (`tests/crypto_reference_vectors_2703.rs`, `tests/verification_contracts_2703.rs`)**:
@@ -3038,7 +3050,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (231): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+215 more)
+- Core modules (232): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+216 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -3047,8 +3059,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3dbccfd69578c576aefbd41535cc28eca9d57872c7e761ee37843339e7956138`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (386 files)
+- Repository signal fingerprint: `29bd3f3da670b3229498af8a09780d3bab244acac17fab554e2c3e3fffc78e58`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (387 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

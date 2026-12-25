@@ -1,3 +1,16 @@
+## Embedded `decapod memoria` CLI & Version/Capabilities Contracts (`src/decapod/core/memoria_cli.rs`, `src/decapod/core/rpc.rs`, `src/decapod/cli.rs`)
+
+- **`decapod system version [--format {text,json}]`**:
+  - Default `text` mode preserves `Decapod version: <semver>\n` as line 1 and prints `  Embedded Memoria core: <memoria_core_version> (CLI: \`decapod memoria\`)` with zero stderr and zero `.decapod/` mutations.
+  - `--format json` emits `{ "version", "memoria_core_version", "memoria_core", "memoria": EmbeddedMemoriaInfo }`.
+- **`decapod capabilities --format json` (`CapabilitiesReport`)**:
+  - Additively exposes `memoria_core_version: String`, `memoria: Option<EmbeddedMemoriaInfo>`, capability `memoria.embedded`, and subsystem `memoria` (`version`, `discover`, `schema`, `init`, `status`, `remember`, `recall`, `search`, `exec`).
+- **`decapod memoria [--store <PATH>] <subcommand>` (`MemoriaCli`, `MemoriaCommand`, `MEMORIA_VERSION_SCHEMA = "decapod.memoria-version.v1"`)**:
+  - Exports `EmbeddedMemoriaInfo`, `embedded_memoria_core_version`, `static_embedded_memoria_info`, `probe_standalone_memoria_bin`, `runtime_embedded_memoria_info`, and `build_system_version_json`.
+  - Subcommands: `version [--format json|text]`, `discover`, `schema`, `init [--dir <DIR>] [--format json|text]`, `status [--dir <DIR>] [--rev <REV>] [--format json|text]`, `remember --content <TEXT> [--title <TITLE>] [--scope <SCOPE>] [--tags <CSV>] [--provenance <PROV>] [--sensitivity <SENS>] [--dir <DIR>] [--format json|text]`, `recall <QUERY> [--dir <DIR>] [--rev <REV>] [--limit <N>] [--format json|text]`, `search <QUERY> [--dir <DIR>] [--rev <REV>] [--limit <N>] [--format json|text]`, and `exec [--dir <DIR>] -- <ARGS...>`.
+  - Fail-closed diagnostics: `MEMORIA_NESTED_GIT_FORBIDDEN`, `MEMORIA_EMPTY_CONTENT`, `MEMORIA_EMPTY_QUERY`, `MEMORIA_INVALID_SENSITIVITY`, `MEMORIA_EXEC_ARGS_REQUIRED`, `MEMORIA_CLI_UNAVAILABLE`, `MEMORIA_CLI_UNTRUSTED_BINARY`, `MEMORIA_CLI_INCOMPATIBLE`, and `MEMORIA_CLI_EXIT_NONZERO`.
+  - Verified end-to-end in `tests/memoria_cli_integration.rs` and synchronized in `docs/agent/command-contracts.md` (`src/decapod/core/docs_cli.rs::memoria_command_contract`).
+
 ## Verification Qualification Schemas, Conformance Receipts & Editorial/Brand Contracts (#2703, #2704)
 
 - **Frozen contract inventory (`tests/verification_qualification_2703/contracts.v1.json`, schema `decapod.verification-qualification-contracts.v1`)**:
@@ -3803,8 +3816,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3dbccfd69578c576aefbd41535cc28eca9d57872c7e761ee37843339e7956138`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (386 files)
+- Repository signal fingerprint: `29bd3f3da670b3229498af8a09780d3bab244acac17fab554e2c3e3fffc78e58`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (387 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

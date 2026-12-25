@@ -4521,8 +4521,8 @@ pub fn run() -> Result<(), error::DecapodError> {
             return Ok(());
         }
         Command::System(SystemCli {
-            command: SystemCommand::Version,
-        }) => return show_version_info(),
+            command: SystemCommand::Version { format },
+        }) => return show_version_info(&format),
         Command::System(SystemCli {
             command: SystemCommand::Capabilities(cap_cli),
         }) => return run_capabilities_command(cap_cli),
@@ -4594,6 +4594,9 @@ pub fn run() -> Result<(), error::DecapodError> {
         }
         Command::State(state_cli) => {
             return run_state_command(state_cli);
+        }
+        Command::Memoria(memoria_cli) => {
+            return core::memoria_cli::run_memoria_command(memoria_cli);
         }
         command => command,
     };
@@ -5914,6 +5917,7 @@ fn is_cloud_file_only_command(
         | Command::Scorecard(_)
         | Command::Attest(_)
         | Command::State(_)
+        | Command::Memoria(_)
         | Command::Validate(_)
         | Command::Session(_)
         | Command::Mcp(_)
@@ -6191,6 +6195,7 @@ fn command_requires_worktree(command: &Command) -> bool {
         | Command::Scorecard(_)
         | Command::Attest(_)
         | Command::State(_)
+        | Command::Memoria(_)
         | Command::Qa(_) => false,
         Command::Data(data_cli) => !matches!(
             &data_cli.command,
@@ -6247,6 +6252,7 @@ fn command_requires_todo_scoped_worktree(command: &Command) -> bool {
             | Command::Scorecard(_)
             | Command::Attest(_)
             | Command::State(_)
+            | Command::Memoria(_)
             | Command::Qa(_)
     )
 }
@@ -6288,6 +6294,7 @@ fn command_requires_canonical_worktree_path(command: &Command) -> bool {
             | Command::Scorecard(_)
             | Command::Attest(_)
             | Command::State(_)
+            | Command::Memoria(_)
             | Command::Qa(_)
     )
 }
@@ -6748,7 +6755,8 @@ fn requires_session_token(command: &Command) -> bool {
         | Command::Identity(_)
         | Command::Scorecard(_)
         | Command::Attest(_)
-        | Command::State(_) => false,
+        | Command::State(_)
+        | Command::Memoria(_) => false,
         Command::Context(ContextGroupCli {
             command: ContextGroupCommand::Preflight(_) | ContextGroupCommand::Impact(_),
         }) => false,
@@ -19695,11 +19703,31 @@ fn run_command_help_smoke() -> Result<(), error::DecapodError> {
 }
 
 /// Show version information
-fn show_version_info() -> Result<(), error::DecapodError> {
-    println!("Decapod version: {}", migration::DECAPOD_VERSION);
-    println!(
-        "  Update: decapod session acquire (auto-install is opt-in via repo.session_auto_update)"
-    );
+fn show_version_info(format: &str) -> Result<(), error::DecapodError> {
+    match format {
+        "json" => {
+            let payload = core::memoria_cli::build_system_version_json();
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&payload).map_err(io::Error::other)?
+            );
+        }
+        "text" => {
+            println!("Decapod version: {}", migration::DECAPOD_VERSION);
+            println!(
+                "  Embedded Memoria core: {} (CLI: `decapod memoria`)",
+                core::memoria_cli::embedded_memoria_core_version()
+            );
+            println!(
+                "  Update: decapod session acquire (auto-install is opt-in via repo.session_auto_update)"
+            );
+        }
+        other => {
+            return Err(error::DecapodError::ValidationError(format!(
+                "Unsupported format '{other}'. Expected 'text' or 'json'."
+            )));
+        }
+    }
 
     Ok(())
 }
@@ -29018,6 +29046,10 @@ fn run_capabilities_command(cli: CapabilitiesCli) -> Result<(), error::DecapodEr
         }
         _ => {
             println!("Decapod {}", report.version);
+            println!(
+                "Embedded Memoria core: {} (CLI: `decapod memoria`)",
+                report.memoria_core_version
+            );
             println!("==================\n");
 
             if !report.backends.is_empty() {
@@ -29136,7 +29168,7 @@ fn run_system_command(
     project_root: &Path,
 ) -> Result<(), error::DecapodError> {
     match cli.command {
-        SystemCommand::Version => show_version_info(),
+        SystemCommand::Version { format } => show_version_info(&format),
         SystemCommand::Doctor(doctor_cli) => {
             doctor::run_doctor_cli(project_store, project_root, doctor_cli)
         }

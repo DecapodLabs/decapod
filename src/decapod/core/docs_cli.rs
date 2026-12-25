@@ -870,6 +870,9 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
                 "attest" => {
                     writeln!(file, "\n{}", attest_command_contract())?;
                 }
+                "memoria" => {
+                    writeln!(file, "\n{}", memoria_command_contract())?;
+                }
                 _ => {}
             }
             writeln!(file)?;
@@ -1002,7 +1005,17 @@ fn system_command_contract() -> &'static str {
     r#"### Read-Only System & Migration Inspection (`decapod system ...`)
 
 - **Non-initializing diagnostics (`decapod system migrations`, `decapod system doctor check`, `decapod system version`, `decapod system capabilities`):** Run without requiring `DECAPOD_SESSION_PASSWORD`, without creating `.decapod/data/`, without modifying `version_counter.json`, `applied.json`, or `catalog.json`, and without consuming a pending migration notice.
-- **Migration inspection (`decapod system migrations --format {json,text}`):** Resolves `workspace_root`, `governance_root`, and `decapod_root` (following the main repository `.decapod` from governed worktrees) and exposes `version_counter`, `applied`, compiled/on-disk `catalog`, `pending_migrations`, `action_required`, `reason_codes`, and actionable `instructions`."#
+- **Migration inspection (`decapod system migrations --format {json,text}`):** Resolves `workspace_root`, `governance_root`, and `decapod_root` (following the main repository `.decapod` from governed worktrees) and exposes `version_counter`, `applied`, compiled/on-disk `catalog`, `pending_migrations`, `action_required`, `reason_codes`, and actionable `instructions`.
+- **Version inspection (`decapod system version [--format {text,json}]`):** Emits Decapod's version and compiled `memoria-core` engine version (`memoria_core_version`, `memoria_core`, and `memoria` metadata in JSON mode; backwards-compatible `Decapod version: <ver>` header in text mode) without opening or mutating `.decapod/`."#
+}
+
+fn memoria_command_contract() -> &'static str {
+    r#"### Embedded Memoria Engine & Standalone CLI Bridge (`decapod memoria ...`)
+
+- **Zero-dependency embedded engine:** Every `decapod` binary embeds pure-Rust `memoria-core` (`decapod_dependency = false`, zero cyclic dependency) and exposes `decapod memoria {version|discover|schema|init|status|remember|recall|search|exec}`.
+- **Non-initializing discovery (`decapod memoria version|discover|schema`):** Runs without a Decapod repository, without `DECAPOD_SESSION_PASSWORD`, and without a standalone `memoria` binary on `PATH`, emitting `decapod.memoria-version.v1`, the v2 wire manifest, and the mandatory 14-field classification schema.
+- **Dual store modes:** Targets repository-owned `.decapod/memoria/` by default (`RepoMemoriaStore`), or an external Git-native Memoria store via `--store <PATH>` / `MEMORIA_STORE` powered directly by `memoria_core::engine::MemoriaEngine` (refusing nested Git stores inside `.decapod/` with `MEMORIA_NESTED_GIT_FORBIDDEN`).
+- **Fail-closed standalone CLI handoff (`decapod memoria exec -- <ARGS...>`):** Verifies any standalone `memoria` executable outside the governed checkout via `MemoriaCliAdapter::resolve_and_verify` (`version == 2`, `max_datagram_bytes == 256`), rejecting checkout-local binaries (`MEMORIA_CLI_UNTRUSTED_BINARY`) and missing binaries (`MEMORIA_CLI_UNAVAILABLE`)."#
 }
 
 fn backend_selection_config_contract() -> &'static str {
