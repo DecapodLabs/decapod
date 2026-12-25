@@ -1,3 +1,11 @@
+## Darkmatter Pro Purchase-First CLI Enrollment URLs, Onboarding Route & Public Docs Hygiene
+
+Aligns Decapod's CLI-to-Darkmatter browser handoff URLs, user-facing diagnostics, and customer documentation with the canonical Darkmatter Pro onboarding destination while preserving Decapod's strict separation of concerns: free offline local (`backend = "local"`) and sidecar (`backend = "state"`) defaults remain untouched, server-owned pricing stays strictly outside the Rust CLI with zero hardcoded USD price tables, and MFA step-up URLs (`?step=mfa`) stay isolated from enrollment checkout parameters:
+
+- **Canonical purchase-first CLI enrollment URLs (`src/decapod/core/cloud_client.rs`, `src/decapod/lib.rs`)**: Updates `CLOUD_PRICING_URL`, `CLOUD_SIGNUP_URL`, `pricing_enrollment_url`, and `signup_enrollment_url` to emit `https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli` (appending RFC 3986 encoded `&repo=<owner>%2F<repo>` for validated `<owner>/<repo>` slugs) and routes interactive `decapod init` / `cloud login` signup fallback links in `src/decapod/lib.rs` through `signup_enrollment_url` so query separators are never duplicated.
+- **Elimination of dead zero-setup onboarding route (`src/decapod/core/cloud_zero_setup_onboarding.rs`)**: Replaces the retired `https://decapodlabs.ai/auth/github?repo=...&op=...` URLs in both unauthenticated fresh-clone and expired-session branches with the canonical Darkmatter Pro URL (`pricing_enrollment_url` + RFC 3986 encoded `&op=<operation_id>`), verified by unit and integration tests (`tests/cloud_zero_setup_onboarding_1896.rs`) asserting absence of `/auth/github`.
+- **Diagnostic label & public documentation hygiene (`src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_project.rs`, `docs/cloud-repository-billing.md`)**: Replaces stale `"Darkmatter Admin"` labels in user-facing CLI diagnostics with `"Darkmatter Settings"` / `"Darkmatter Pro"` while preserving non-admin purchase CTA suppression in `cloud_project::enrich_diagnostic`, confirms `README.md:31` already links to `https://decapodlabs.ai/`, and replaces internal backend codename prose in `docs/cloud-repository-billing.md` with `"the Darkmatter Pro cloud control plane"` without disturbing `docs/docs.json` navigation parity.
+
 ## One-Command Homebrew Install, Agent-First Onboarding (`#2710`), Embedded Product Field Guide & `decapod onboarding` CLI
 
 Blends Homebrew-first installation with `#2710` agent-first repository onboarding, a truthful versioned embedded product field guide, and a read-only `decapod onboarding` CLI entrypoint while preserving `decapod init`, `agent.init`, free offline local operation, and technical CLI reference compatibility:
@@ -2003,7 +2011,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ddec60e7d057678c887fb4d8dcbb05b3dd1de35d5cba353b025fa19c4554375a`
+- Repository signal fingerprint: `cf9c6653c5724703793de4b120d83bc17b313afb3f068edb279e80c3c6f4d7b2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (388 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

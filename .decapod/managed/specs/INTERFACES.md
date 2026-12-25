@@ -1,3 +1,16 @@
+## Darkmatter Pro CLI Enrollment, Zero-Setup Onboarding & Diagnostic Contracts
+
+- **Purchase-first enrollment constants & builders (`src/decapod/core/cloud_client.rs`)**:
+  - `CLOUD_DARKMATTER_URL` remains `"https://decapodlabs.ai/darkmatter/"` (preserving `cloud_mfa::CLOUD_MFA_SETUP_URL` and `darkmatter_destination_url(repo_slug, Some("mfa"))` -> `https://decapodlabs.ai/darkmatter/?step=mfa[&repo=...]`).
+  - `CLOUD_PRICING_URL` and `CLOUD_SIGNUP_URL` resolve to `"https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli"`.
+  - `pricing_enrollment_url(repo_slug)` and `signup_enrollment_url(repo_slug)` append `&repo=<rfc3986(slug)>` only when `is_valid_repo_slug(slug)` succeeds and fall back to `CLOUD_PRICING_URL` otherwise, with zero hardcoded USD price tables and zero `/pricing`, `/signup`, `/admin`, or `/auth/github` paths.
+  - `encode_rfc3986` is `pub(crate)` for consistent percent-encoding across cloud handoff builders.
+- **Zero-setup contributor sign-in handoff (`src/decapod/core/cloud_zero_setup_onboarding.rs`)**:
+  - `evaluate_zero_setup_onboarding` emits `minimal_signin_url = https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli&repo=<rfc3986(slug)>&op=<rfc3986(operation_id)>` for both `UnauthenticatedFreshClone` / `ExpiredOrRevoked` and expired `TrustedSessionReusable` custody states, preserving exact `operation_id` and `original_prompt_digest` resumption parity without emitting dead `/auth/github` routes.
+- **User-facing CLI diagnostics & customer billing boundary (`src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_project.rs`, `src/decapod/lib.rs`, `docs/cloud-repository-billing.md`)**:
+  - `diagnostic_for_status_code`, `transport_error_ref_for_operation`, `admin_transport_error_with_metadata`, `status_live`, and `cloud_project::require_or_reconcile` direct users to `"Darkmatter Settings"` / `"Darkmatter Pro"` instead of `"Darkmatter Admin"`, while `cloud_project::enrich_diagnostic` suppresses purchase/settings CTAs (`Darkmatter Settings ->`, `Darkmatter Admin ->`, `enrollment_url`) whenever `admin_contact_required == Some(true)`.
+  - `docs/cloud-repository-billing.md` describes server-side grants and expiration/revocation rechecks using `"the Darkmatter Pro cloud control plane"` while preserving `docs/docs.json` chapter parity (`tests/docs_manifest_parity.rs`).
+
 ## Public Onboarding Surface (`#2710`), Embedded Product Field Guide & `decapod onboarding` CLI
 
 - **One-command human onboarding surface (`README.md`, `docs/book/src/{index,quickstart,introduction,concepts/faq,configuration,reference/nix}.md`, `docs/docs.json`)**: Presents `brew install DecapodLabs/tap/decapod` followed by pasting `use decapod in this repo` into the user's coding agent and linking `https://decapodlabs.ai/docs/decapod/`, removing manual human `decapod init`, setup wizard, and cloud login steps from human onboarding while retaining Cargo (`cargo binstall decapod`, `cargo install decapod --locked`) and Nix (`nix profile install github:DecapodLabs/decapod`) secondary options and full technical CLI reference pages (`docs/book/src/reference/{cli,propodus,cloud-projects}.md`).
@@ -3846,7 +3859,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ddec60e7d057678c887fb4d8dcbb05b3dd1de35d5cba353b025fa19c4554375a`
+- Repository signal fingerprint: `cf9c6653c5724703793de4b120d83bc17b313afb3f068edb279e80c3c6f4d7b2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (388 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

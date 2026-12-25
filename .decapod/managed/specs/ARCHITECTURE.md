@@ -1,3 +1,12 @@
+## Darkmatter Pro CLI Funnel & Onboarding Boundary Architecture
+
+- **Single-source enrollment URL construction (`src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_zero_setup_onboarding.rs`, `src/decapod/lib.rs`)**:
+  - Centralizes purchase-first CLI enrollment parameters (`intent=onboard&purchase_contract=darkmatter_pro&source=cli`) in `cloud_client::{CLOUD_PRICING_URL, CLOUD_SIGNUP_URL, pricing_enrollment_url, signup_enrollment_url}` while isolating MFA/destination routing in `CLOUD_DARKMATTER_URL` / `darkmatter_destination_url`.
+  - Both `cloud_zero_setup_onboarding::minimal_darkmatter_signin_url` and interactive onboarding cards in `src/decapod/lib.rs` compose on `cloud_client::{pricing_enrollment_url, signup_enrollment_url, encode_rfc3986}` rather than concatenating raw `?repo=` strings or legacy `/auth/github` paths, guaranteeing single-`?` query structure, safe RFC 3986 parameter encoding, and zero server-pricing duplication in the Rust CLI.
+- **Non-admin CTA suppression & test coverage (`src/decapod/core/cloud_project.rs`, `tests/unit/core/cloud_project_tests.rs`, `tests/cloud_zero_setup_onboarding_1896.rs`, `tests/common/cloud_managed_scenarios.rs`, `tests/cloud_admin_boundary.rs`)**:
+  - `cloud_project::enrich_diagnostic` matches both `"Darkmatter Settings ->"` and `"Darkmatter Admin ->"` alongside `enrollment_url` when `admin_contact_required == Some(true)` so non-admin contributors continue receiving org-admin contact instructions rather than purchase/binding CTAs.
+  - Unit and integration suites verify canonical purchase-first URL generation, negative controls against `/auth/github`, `/pricing`, `/signup`, `/admin`, stale `"Darkmatter Admin"` labels, and hardcoded `$` price strings, while keeping free local (`backend = "local"`) and sidecar (`backend = "state"`) defaults zero-egress and account-free.
+
 ## Read-Only Onboarding Inspection & Embedded Product Field Guide Separation (`#2710`)
 
 - **Pre-migration, zero-write, zero-egress onboarding dispatch (`src/decapod/core/onboarding.rs`, `src/decapod/lib.rs`, `src/decapod/cli.rs`)**:
@@ -3076,7 +3085,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ddec60e7d057678c887fb4d8dcbb05b3dd1de35d5cba353b025fa19c4554375a`
+- Repository signal fingerprint: `cf9c6653c5724703793de4b120d83bc17b313afb3f068edb279e80c3c6f4d7b2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (388 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
