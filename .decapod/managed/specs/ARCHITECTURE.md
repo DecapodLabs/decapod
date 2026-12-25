@@ -10,6 +10,14 @@
   - `DbBroker::is_memoria_backed()` and `state_runtime::{is_memoria_backed_project, is_memoria_backed_store_root, open_memoria_state_for_project, open_memoria_state_for_store}` unify both `[repo] backend = "state"` (Git sidecar) and `[repo] backend = "darkmatter"` (Supabase-native Memoria) across `todo`, `knowledge`, `policy`, `witness_store` (`open_isolated`), and `lib.rs` CLI dispatch without creating `.decapod/data/decapod.db`, while `todo::run_todo_cli_in_workspace` and `todo_state::state_runtime_for_project` preserve mixed-worktree invoking-workspace precedence and `CloudTodoJournal` `--operation-id` resume for auth/MFA-interrupted task creation.
   - `memoria_bridge::{is_supabase_native_memoria_project, resolve_project_memoria_root, canonical_repo_identity}` short-circuit Git checkout/bare-repo gates for `[repo] backend = "darkmatter"`, `lib.rs::is_cloud_file_only_command` admits RPC `store.upsert`/`store.query` in Darkmatter strictly for `entity = "knowledge"`, and `validate::validate_repo_store_dogfood` validates Darkmatter directly against the Supabase-native Memoria manifest and hot frontier.
 
+## Read-Only Onboarding Inspection & Embedded Product Field Guide Separation (`#2710`)
+
+- **Pre-migration, zero-write, zero-egress onboarding dispatch (`src/decapod/core/onboarding.rs`, `src/decapod/lib.rs`, `src/decapod/cli.rs`)**:
+  - Routes `Command::Onboarding(OnboardingCli)` in `lib.rs::run` alongside `Command::Eval`, `Command::Analyze`, and `Command::Discover` before startup migrations, `.decapod/` resolution, storage locks, session acquisition, or worktree enforcement, executing under `OperationClass::AnalyzeReadOnly` with `read_only = true`, `mutations_performed = 0`, and `network_probes_performed = 0`.
+  - Resolves exact Git root via read-only `git --no-optional-locks -c core.hooksPath=/dev/null -c core.fsmonitor=false rev-parse --show-toplevel` (`GIT_OPTIONAL_LOCKS=0`, `GIT_TERMINAL_PROMPT=0`, `GIT_NO_LAZY_FETCH=1`), inspects `.decapod/` presence to distinguish `OnboardingState::InitializedResume` from `OnboardingState::UninitializedBootstrap` (`should_reinitialize = false`), parses active backend read-only via `DecapodProjectConfig::load` without creating files, and scans standard instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `.cursorrules`, `.github/copilot-instructions.md`) with a bounded 64 KiB read cap to distinguish Decapod-managed entrypoints from custom project instructions requiring preservation.
+- **Strict separation between embedded Product Field Guide and Governance Constitution (`docs/agent/product-field-guide.md`, `assets/build/compress_constitution.rs`, `.config/build/decapod.BUILD.bzl`)**:
+  - `assets/build/compress_constitution.rs` embeds `docs/agent/product-field-guide.md` under the `docs/agent/` namespace alongside the rest of the agent orientation corpus (explicitly declared in `.config/build/decapod.BUILD.bzl`'s `build_script` `data` inputs), leaving `assets/constitution.json` untouched and keeping `decapod constitution list` strictly free of product field guide content.
+
 ## Observed Failure Regression Fixture & Exact-Subject Evaluation Architecture (`src/decapod/plugins/eval.rs`, #2696)
 
 - **Session-native, zero-new-service extension of existing evaluation kernel (`src/decapod/plugins/eval.rs`)**: Extends Decapod's existing `qa eval` artifact model (`EvalPlan`, `EvalRun`, `EvalAggregate`, `RequiredEvalCase`) additively with backwards-compatible optional fields (`schema_version` `"2.1.0"` when extended fields are present; `"1.0.0"` / `"2.0.0"` hashes preserved byte-for-byte when omitted) while reusing existing `core/interop/portable_observation.rs`, `core/fleet_workforce.rs`, `core/governed_transition.rs`, `core/agent_eval.rs`, and `core/causal_graph.rs` with zero new daemons, schedulers, collectors, prompt CMSes, or slash commands.
@@ -3080,8 +3088,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `da19dcd687600b9af3f42b96e9594bfbb10c5484e38e9487397825bc60b1b982`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (389 files)
+- Repository signal fingerprint: `ddec60e7d057678c887fb4d8dcbb05b3dd1de35d5cba353b025fa19c4554375a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (388 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
