@@ -10,6 +10,7 @@ This agent document list matches the Documentation Index in `docs/agent/api-inde
 - [Config Schema](docs/agent/config-schema.md)
 - [Contribution Conventions](docs/agent/contribution-conventions.md)
 - [MCP Integration](docs/agent/mcp.md)
+- [Product Field Guide](docs/agent/product-field-guide.md)
 - [Repository Readiness](docs/agent/repository-readiness.md)
 
 # Decapod Human Book

@@ -178,6 +178,7 @@ The human book remains a separate index in `llms.txt`.
 | [Config Schema](config-schema.md) | Policy keys that govern your behavior. |
 | [Contribution Conventions](contribution-conventions.md) | Project tooling standard, source layout, and per-PR governance artifact rules. |
 | [MCP Integration](mcp.md) | Using Decapod via Model Context Protocol. |
+| [Product Field Guide](product-field-guide.md) | Factual, versioned product boundaries, local-vs-shared state guidance, onboarding flow, and public evidence (distinct from the Constitution). |
 | [Repository Readiness](repository-readiness.md) | Repository proof profiles and readiness contracts. |
 
 ### Independently Authorized Execution and Security Boundaries (`#2031`, `#2032`, `#2145`)

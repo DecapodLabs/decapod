@@ -18,7 +18,7 @@ One engineering project rarely uses a single agent tool forever. A single engine
 Decapod treats agent tools as interchangeable consumers of a common repository kernel:
 
 - **No proprietary agent runtime or central chat UI:** Keep the coding agent and editor you already use.
-- **No manual command choreography:** Humans run `decapod init` once per repository; coding agents invoke Decapod through its CLI and structured RPC interface (`decapod rpc`).
+- **No manual command choreography:** Humans install Decapod with Homebrew (`brew install DecapodLabs/tap/decapod`) and prompt their coding agent (`use decapod in this repo`); coding agents handle repository setup, preserve existing instructions and authority, and invoke Decapod through its CLI and structured RPC interface (`decapod rpc`).
 - **Shared durable substrate:** `.decapod/` preserves intent, plans, task claims, trajectories, living specifications, and validation receipts in the repository so any later agent can inspect what happened and carry unresolved obligations forward.
 
 See [BYOA & Interoperability](concepts/interoperability.md) for the exact discovery and negotiation contract (`interop.manifest`, `interop.negotiate`, `interop.project`).
