@@ -1364,6 +1364,11 @@
       "id": "chk-2720-spec-review-926327670",
       "summary": "Bind canonical spec reviews to merged 926327670 candidate diff",
       "input_digest": "sha256:d5513f54712b177db914f585ccfd0c1bfd91924debde76210f36dc5807a95da3"
+    },
+    {
+      "id": "chk-2720-spec-reviews-926327670",
+      "summary": "Record current-content-bound canonical spec reviews for merged 926327670 candidate",
+      "input_digest": "sha256:2596cda346923191550af012cad51da86fbfcdeee89a0302f5976f7389b2553a"
     }
   ],
   "intents": {
@@ -1405,33 +1410,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified ARCHITECTURE.md for v0.203.0 projection alignment.",
-          "reviewed_code_fingerprint": "e3dc8b06d667d25ace92a2e214c751772ac52fdd90a2fa9069f6750763d8e6af",
-          "reviewed_diff_fingerprint": "8060725baba157f5d9dff303ca5f3ac229409d89a3154c9b737b452f9e8029c1",
-          "spec_material_hash": "afd1977ccdc20e3629502a670536370a93184d4230d578bfcd40f7254a3611b4"
+          "reason": "Updated ARCHITECTURE.md for pre-migration direct local-operator recovery gate and same-parent governed archive confinement (#2720) while preserving #2707 onboarding architecture",
+          "reviewed_code_fingerprint": "59b6c2b0f36e9b9e1f17254cb8db5d2e38b6af226df9fbe4d6368b40313fe8c3",
+          "reviewed_diff_fingerprint": "a0b2956d7564f8039a7bc661062be061e646d010aff43cc04a75a56485e0352a",
+          "spec_material_hash": "01319d8eb4ea60f2870478ae784ea66faf5fea3c9c5c06d24d4ab699a872abee"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified INTERFACES.md for v0.203.0 projection alignment.",
-          "reviewed_code_fingerprint": "e3dc8b06d667d25ace92a2e214c751772ac52fdd90a2fa9069f6750763d8e6af",
-          "reviewed_diff_fingerprint": "8060725baba157f5d9dff303ca5f3ac229409d89a3154c9b737b452f9e8029c1",
-          "spec_material_hash": "8730068042cd9b26ff7c59b60102950935d48a48dccbde21358b7448e8e0b792"
+          "reason": "Updated INTERFACES.md for direct local-operator database CLI dispatch and governed db.recover .decapod/data/ archive confinement (#2720) while preserving #2707 onboarding CLI interfaces",
+          "reviewed_code_fingerprint": "59b6c2b0f36e9b9e1f17254cb8db5d2e38b6af226df9fbe4d6368b40313fe8c3",
+          "reviewed_diff_fingerprint": "a0b2956d7564f8039a7bc661062be061e646d010aff43cc04a75a56485e0352a",
+          "spec_material_hash": "07b803bd7b26ad0ba775c64eb7185c1a0d282ed2483ac15fbab4b85b64581a7c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-verified OPERATIONS.md for v0.203.0 projection alignment.",
-          "reviewed_code_fingerprint": "e3dc8b06d667d25ace92a2e214c751772ac52fdd90a2fa9069f6750763d8e6af",
-          "reviewed_diff_fingerprint": "8060725baba157f5d9dff303ca5f3ac229409d89a3154c9b737b452f9e8029c1",
-          "spec_material_hash": "1a10e178f9b69411585e457b284b6f24466aeba635b23ae72a11a86741819b83"
+          "reason": "Reviewed OPERATIONS.md: local-operator recovery audit entries carry implies_validation_ready=false and governed db.recover archives remain confined to canonical .decapod/data/ without weakening operational custody",
+          "reviewed_code_fingerprint": "59b6c2b0f36e9b9e1f17254cb8db5d2e38b6af226df9fbe4d6368b40313fe8c3",
+          "reviewed_diff_fingerprint": "a0b2956d7564f8039a7bc661062be061e646d010aff43cc04a75a56485e0352a",
+          "spec_material_hash": "ef186a6a6b4d841417e3a84a9ce027885a9896b3c9f1526fd47adff054159b1f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified SECURITY.md for v0.203.0 projection alignment; #1590/#1776 invariants intact.",
-          "reviewed_code_fingerprint": "e3dc8b06d667d25ace92a2e214c751772ac52fdd90a2fa9069f6750763d8e6af",
-          "reviewed_diff_fingerprint": "8060725baba157f5d9dff303ca5f3ac229409d89a3154c9b737b452f9e8029c1",
+          "reason": "Reviewed SECURITY.md: direct local-operator dispatch is restricted strictly to unset DECAPOD_AGENT_ID on canonical protected local-backend main root with redacted audit; all #1590/#1776 agent, worktree, unmerged-branch, governed-flag, RPC, and non-local negative controls remain fail-closed",
+          "reviewed_code_fingerprint": "59b6c2b0f36e9b9e1f17254cb8db5d2e38b6af226df9fbe4d6368b40313fe8c3",
+          "reviewed_diff_fingerprint": "a0b2956d7564f8039a7bc661062be061e646d010aff43cc04a75a56485e0352a",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1443,7 +1448,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798180251Z"
+      "updated_at": "1798189183Z"
     },
     "trajectory": {
       "active_boundaries": [
