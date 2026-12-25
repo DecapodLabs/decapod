@@ -1296,6 +1296,11 @@
       "id": "cp-2702-2706-clean",
       "summary": "Implement #2702 (--version/-V/version), #2706 (local container candidate recovery & AND-list exit propagation), and quickstart.md Homebrew ordering with tests, synced docs, spec reviews, and claims",
       "input_digest": "sha256:fd818aa1796404e0c068986b2e56e767699be74141122171e39685a335b661c8"
+    },
+    {
+      "id": "cp-2702-2706-merge-83b7502e2",
+      "summary": "Merge origin/master 83b7502e2 (PR #2721), refresh managed specs, and bind all 4 canonical spec reviews",
+      "input_digest": "sha256:3f1a56ac1c55490bc7a6fded40412d8235b00777ae6accb04d3ce273b550f624"
     }
   ],
   "intents": {
@@ -1339,34 +1344,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented early-return version dispatch, retained-worktree canonical root resolution, host-attested read-only container candidate custody, and pre-checkpoint AND-list exit status propagation.",
-          "reviewed_code_fingerprint": "da2740652f06610787609fd7256945b09fd82bfef8336ef4fcd06d8e4815b744",
-          "reviewed_diff_fingerprint": "f7a31198b1f9a02154d9e1376f4f701334df760d5fe118cd27e5ebe1b1fe65cf",
-          "spec_material_hash": "9ac3247bc37bff7bfd5a1e2c3bab296a076999c7a686bdc618e3897593dcb8b9"
+          "reason": "Documented early-return version dispatch, retained-worktree canonical root resolution, host-attested read-only container candidate custody, and pre-checkpoint AND-list exit status propagation after origin/master 83b7502e2 merge.",
+          "reviewed_code_fingerprint": "786eb653f356862a01c140ea59242d8748e3289b72989e152488f30cbd3b7873",
+          "reviewed_diff_fingerprint": "c185e5809b88994849b9dc8eb779b450d3a4d6327afc3d40a4f824b4bb6bae69",
+          "spec_material_hash": "fb911238a4baf2f3a7b630729b4c6641d997af892a8af8514e7b261d052a1864"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented --version/-V/version CLI contracts (synced with docs/agent/command-contracts.md), ContainerCandidateCustody re-exports, updated local container recovery payload example, and clean quickstart Homebrew ordering.",
-          "reviewed_code_fingerprint": "da2740652f06610787609fd7256945b09fd82bfef8336ef4fcd06d8e4815b744",
-          "reviewed_diff_fingerprint": "f7a31198b1f9a02154d9e1376f4f701334df760d5fe118cd27e5ebe1b1fe65cf",
-          "spec_material_hash": "0a652c22584732fc023b595d40724d2033fcc79f3162d292cb5f6cbd8ce4742c"
+          "reason": "Documented --version/-V/version CLI contracts, ContainerCandidateCustody re-exports, updated local container recovery payload example, and clean quickstart Homebrew ordering after origin/master 83b7502e2 merge.",
+          "reviewed_code_fingerprint": "786eb653f356862a01c140ea59242d8748e3289b72989e152488f30cbd3b7873",
+          "reviewed_diff_fingerprint": "c185e5809b88994849b9dc8eb779b450d3a4d6327afc3d40a4f824b4bb6bae69",
+          "spec_material_hash": "4fefa4a3383497ce51549bc34fc5d5fcaeeaf21ffd7694ca682f1b26d5a16732"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Operational runbooks are unchanged; retained-worktree local container recovery and quickstart Homebrew ordering align with existing workflows.",
-          "reviewed_code_fingerprint": "da2740652f06610787609fd7256945b09fd82bfef8336ef4fcd06d8e4815b744",
-          "reviewed_diff_fingerprint": "f7a31198b1f9a02154d9e1376f4f701334df760d5fe118cd27e5ebe1b1fe65cf",
+          "reviewed_code_fingerprint": "786eb653f356862a01c140ea59242d8748e3289b72989e152488f30cbd3b7873",
+          "reviewed_diff_fingerprint": "c185e5809b88994849b9dc8eb779b450d3a4d6327afc3d40a4f824b4bb6bae69",
           "spec_material_hash": "e310194c706531d18299ff8dc09f43552d1d9bf2fd5e535ac6eb2de03e57f1e7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Host-attested read-only container candidate custody preserves all host authoring boundaries, requires live task lease and exact actor/branch/SHA match, and grants zero db.backup permissions.",
-          "reviewed_code_fingerprint": "da2740652f06610787609fd7256945b09fd82bfef8336ef4fcd06d8e4815b744",
-          "reviewed_diff_fingerprint": "f7a31198b1f9a02154d9e1376f4f701334df760d5fe118cd27e5ebe1b1fe65cf",
-          "spec_material_hash": "58f1d2745d7ee5ab93173c7b71345736eb57abac9f51e0398e96153050d5da2f"
+          "reviewed_code_fingerprint": "786eb653f356862a01c140ea59242d8748e3289b72989e152488f30cbd3b7873",
+          "reviewed_diff_fingerprint": "c185e5809b88994849b9dc8eb779b450d3a4d6327afc3d40a4f824b4bb6bae69",
+          "spec_material_hash": "8b4772721ce79edabc241d859ff3c969dbac5340d0e678bf7f7a8926ca7097c2"
         }
       ],
       "state": "DRAFT",
@@ -1377,7 +1382,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798153060Z"
+      "updated_at": "1798157454Z"
     },
     "trajectory": {
       "active_boundaries": [

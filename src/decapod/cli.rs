@@ -3825,6 +3825,10 @@ pub(crate) enum Command {
     #[clap(name = "verify-envelope")]
     VerifyEnvelope(VerifyEnvelopeCli),
 
+    /// Offline cryptographic verification of a detached admission receipt against a pinned trust root and exact candidate bindings
+    #[clap(name = "verify-admission")]
+    VerifyAdmission(VerifyAdmissionCli),
+
     /// Deterministic schema-evolution compatibility proofs and metadata-only PII/egress data governance (#2453)
     #[clap(name = "data-gov")]
     DataGov(DataGovCli),
@@ -5628,6 +5632,58 @@ pub(crate) struct DiscoverCli {
     /// Maximum cumulative committed blob bytes inspected (1..=67108864).
     #[clap(long, default_value_t = 8 * 1024 * 1024)]
     pub max_bytes: u64,
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct VerifyAdmissionCli {
+    /// Path to the detached admission receipt envelope JSON file.
+    #[clap(long, value_name = "PATH")]
+    pub receipt: PathBuf,
+    /// Path to the pinned public trust root JSON file.
+    #[clap(long, value_name = "PATH")]
+    pub trust_root: PathBuf,
+    /// Expected candidate Git commit OID (SHA-1 or SHA-256).
+    #[clap(long = "candidate-commit", value_name = "SHA")]
+    pub candidate_commit: String,
+    /// Expected candidate Git tree OID.
+    #[clap(long = "candidate-tree", value_name = "SHA")]
+    pub candidate_tree: String,
+    /// Expected accepted base Git commit OID.
+    #[clap(long = "accepted-base-commit", value_name = "SHA")]
+    pub accepted_base_commit: String,
+    /// Expected accepted base Git tree OID.
+    #[clap(long = "accepted-base-tree", value_name = "SHA")]
+    pub accepted_base_tree: String,
+    /// Expected canonical Git target ref (e.g. refs/heads/main).
+    #[clap(long = "target-ref", value_name = "REF")]
+    pub target_ref: String,
+    /// Expected policy digest (`sha256:<64hex>`).
+    #[clap(long = "policy-digest", value_name = "SHA256")]
+    pub policy_digest: String,
+    /// Expected specs manifest digest (`sha256:<64hex>`).
+    #[clap(long = "manifest-digest", value_name = "SHA256")]
+    pub manifest_digest: String,
+    /// Expected release entrypoint fingerprints digest (`sha256:<64hex>`).
+    #[clap(long = "release-fingerprints-digest", value_name = "SHA256")]
+    pub release_fingerprints_digest: String,
+    /// Expected governance checkpoints digest (`sha256:<64hex>`).
+    #[clap(long = "checkpoints-digest", value_name = "SHA256")]
+    pub checkpoints_digest: String,
+    /// Optional expected project identifier (defaults to trust_root.project_id).
+    #[clap(long = "project-id", value_name = "ID")]
+    pub project_id: Option<String>,
+    /// Optional expected tenant identifier (defaults to trust_root.tenant_id).
+    #[clap(long = "tenant-id", value_name = "ID")]
+    pub tenant_id: Option<String>,
+    /// Optional evaluation Unix timestamp in seconds (defaults to current UTC time).
+    #[clap(long = "now-epoch", value_name = "SECS")]
+    pub now_epoch: Option<u64>,
+    /// Maximum tolerated clock skew in seconds (defaults to 300).
+    #[clap(long = "max-clock-skew-secs", default_value_t = crate::core::admission_receipt::DEFAULT_ADMISSION_CLOCK_SKEW_SECS)]
+    pub max_clock_skew_secs: u64,
+    /// Output format: 'json' or 'text'.
+    #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+    pub format: String,
 }
 
 #[derive(clap::Args, Debug)]

@@ -1,8 +1,22 @@
 ## CLI Version Entrypoint, Local Container Candidate Custody & Shell Exit Propagation (#2702, #2706)
 
-- **Early-return CLI version dispatch (`src/decapod/cli.rs::Cli`, `Command::Version`, `src/decapod/lib.rs::run`)**: Removes `disable_version_flag = true` on `Cli` so clap handles `--version` and `-V` at parse time with zero filesystem or session side effects, and adds top-level `Command::Version` handled in `run()`'s pre-session match before repository discovery, migrations, or store initialization (`tests/cli_version_2702.rs`).
+- **Early-return CLI version dispatch (`src/decapod/cli.rs::Cli`, `Command::Version`, `src/decapod/lib.rs::run`)**: Removes `disable_version_flag = true` on `Cli` so clap handles `--version` and `-V` at parse time with zero filesystem or session side effects, and adds top-level `Command::Version` handled in `run()`'s pre-session match before repository discovery, migrations, or store initialization (`tests/cli_version_2702.rs`, `tests/gatling.rs`).
 - **Retained-worktree canonical root resolution & host-attested container candidate custody (`src/decapod/plugins/container.rs::resolve_repo_path_from`, `run_container`; `src/decapod/core/authoring.rs::ContainerCandidateCustody`, `verify_host_live_claim_for_candidate`, `load_and_verify_container_candidate_custody`, `check_authoring`, `state_check_authoring`)**: Resolves `workspace::get_main_repo_root` when `--repo` is omitted so `policy_view::prepare` mounts at the canonical host `.git` without `CANONICAL_POLICY_MISSING`. For `--candidate`, verifies the live exclusive task claim and matching binding on the host before container launch and writes `decapod-container-candidate.json` inside the read-only `policy_view/.git` mount; inside the container (`is_in_container_runtime()`), `check_authoring` and `state_check_authoring` verify exact workspace path, canonical repository ID, actor, branch, `HEAD` SHA, base commit, and live lease/binding state while keeping unattested or host-side standalone clones fail-closed (`tests/local_container_candidate_recovery_2706.rs`).
 - **Pre-checkpoint command status propagation (`src/decapod/plugins/container.rs::build_container_script`)**: Captures `__decapod_cmd_status=$?` immediately after `user_cmd` and exits with `$__decapod_cmd_status` whenever nonzero, preventing POSIX `set -e` AND-list (`cmd1 && cmd2`) fallthrough into checkpoint, commit, or host-control-plane post-processing (`tests/unit/plugins/container_tests.rs`).
+
+## Detached Cryptographic Admission Receipt Verification Architecture
+
+- **Pure offline verification kernel (`src/decapod/core/admission_receipt.rs`, `src/decapod/core/crypto_agility.rs`)**:
+  - Reuses existing `ring` (`ED25519`, `ECDSA_P256_SHA256_ASN1`, `ECDSA_P256_SHA256_FIXED`), `sha2` (`Sha256`), and `crypto_agility` (`CryptoAgilityDescriptor`, `SignatureAlgorithm::HybridEcdsaP256MlDsa65`, `PqSignatureBackend`) with zero new crate dependencies and zero custom cryptographic primitives.
+  - Canonicalizes `AdmissionReceiptPayload` into a `BTreeMap`-ordered compact JSON byte string (`canonical_payload_bytes`) hashed with `Sha256` and signed under the explicit domain separator `decapod.admission-receipt.v1\n`.
+  - Verifies raw base64 and RFC 8410 / RFC 5480 SPKI DER public keys by checking `sha256(public_key_bytes)` against both `trust_root.public_key_fingerprint` and `envelope.public_key_fingerprint`, enforces `lifecycle_state == "active"`, exact `key_id`/`key_epoch`/`active_epoch`/`min_accepted_epoch`/`sig_alg` continuity, fail-closed hybrid PQ verification when a hybrid `sig_alg` is declared, non-empty canonical `sha256:<64hex>` evidence digests, bounded validity windows, and byte-for-byte `ExpectedAdmissionCandidate` binding.
+  - Computes `compute_release_fingerprints_digest` over sorted `ENTRYPOINT_FILES` without changing any entrypoint format, and stores detached receipts outside the checkout at `.decapod/data/admission-receipts/<commit>.json` via atomic `0600` writes so worktrees stay clean and commit OIDs remain acyclic.
+- **Runtime assurance identity, manifest provenance & hosted validation enforcement (`src/decapod/core/enterprise_auth.rs`, `src/decapod/core/project_specs.rs`, `src/decapod/core/cloud_proof.rs`, `src/decapod/core/validation_runtime.rs`)**:
+  - Extends `EffectiveConfigV1` and `RemoteEffectivePolicySnapshot` with optional `assurance: Option<EffectiveAssuranceConfig>` (omitted when `None` or in local/state modes) and extends `ProjectSpecsManifest` with optional `assurance_key_id`, `assurance_key_epoch`, and `assurance_public_key_fingerprint` while retaining `schema_version = "1.1.0"`.
+  - Adds `ADMISSION_RECEIPT_ISSUE_OP` / `ADMISSION_RECEIPT_GET_OP` helpers on `ProofControlTransport` and `DactylProofControlTransport`, and integrates `verify_darkmatter_admission_for_candidate` into `validation_runtime::run` so accepted darkmatter repos fail closed on `revoked` (`ADMISSION_KEY_REVOKED`) or `suspended` (`ADMISSION_KEY_SUSPENDED`), auto-fetch/cache/verify detached receipts on `protected` (honoring `DECAPOD_ADMISSION_RECEIPT_PATH`), and leave `local`, `state`, and `not_configured` paths completely unchanged.
+- **Offline CLI & forge-agnostic remote identity (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/repo_identity.rs`)**:
+  - Wires `decapod verify-admission` as a sessionless, worktree-free, zero-network CLI command returning exit code `0` + JSON verdict on valid admission or exit code `1` + typed `ADMISSION_*` error code on any failure.
+  - Extends `repo_identity::resolve_repository_identity_from_remote` additively via `parse_forge_agnostic_remote` and `RepositoryIdentity::remote_identity_digest` to normalize GitLab, Forgejo, Gitea, and self-hosted HTTPS/SSH origins while preserving `parse_github_repository` behavior verbatim.
 
 ## Verification Mutation Campaign, Holdout Replay, Cryptographic Conformance & Editorial/Brand Architecture (#2703, #2704)
 
@@ -3044,7 +3058,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (231): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, `broker`, (+215 more)
+- Core modules (232): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+216 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -3053,8 +3067,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `da2740652f06610787609fd7256945b09fd82bfef8336ef4fcd06d8e4815b744`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (388 files)
+- Repository signal fingerprint: `786eb653f356862a01c140ea59242d8748e3289b72989e152488f30cbd3b7873`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (389 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
