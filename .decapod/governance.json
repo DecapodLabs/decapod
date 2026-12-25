@@ -1443,6 +1443,11 @@
       "id": "cp-28",
       "summary": "Bind canonical spec reviews to committed origin/master merge (ebaa5ddbf / v0.202.0)",
       "input_digest": "sha256:824a6a6681a09e2320d87440c002c1d9e577a67a8851941e01fa8757b4f6960d"
+    },
+    {
+      "id": "cp-29",
+      "summary": "Merge origin/master (eccc37bb4 / PR #2711) and refresh v0.202.0 projections",
+      "input_digest": "sha256:81ae66554f783184c5c7c95d6bd59fa13d2168ee27a4a7d35dfc915e6c49d344"
     }
   ],
   "intents": {
@@ -1534,7 +1539,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:f004b2fe8317dda2874e5bd204773df3f18997a4d6fd17300d95594afaa17cde",
+      "artifact_hash": "sha256:678e782cb1a1729c4ecc7d21203a09632fe2f5ac0e310b94293d53b461a16656",
       "checks": [
         {
           "name": "cargo_fmt_check",
@@ -1598,6 +1603,10 @@
         },
         {
           "name": "merge_origin_master_ebaa5ddbf_v0_202_0",
+          "status": "passed"
+        },
+        {
+          "name": "merge_origin_master_eccc37bb4",
           "status": "passed"
         },
         {
@@ -1711,10 +1720,17 @@
             "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
             "kind": "trajectory_step_recorded",
             "sequence": 15
+          },
+          {
+            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
+            "event_id": "event:16",
+            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
+            "kind": "trajectory_step_recorded",
+            "sequence": 16
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 15,
+        "next_sequence": 16,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V": {
@@ -1974,6 +1990,19 @@
                   "root"
                 ],
                 "sequence": 15,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:16",
+                "observations": [],
+                "proof_refs": [
+                  "merge_origin_master_eccc37bb4"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 16,
                 "validation_findings": []
               }
             ]
