@@ -1293,6 +1293,11 @@
       "id": "cp-2722-merge-ce777293e",
       "summary": "Synchronize #2722 candidate with origin/master ce777293e (PR #2728) and refresh living specs and canonical spec reviews",
       "input_digest": "sha256:a329a37e0f2b40ccf25355cfec58e072b98ca36c3769642cc4a4aedcced7f8a8"
+    },
+    {
+      "id": "cp-2722-trace-mut-opts",
+      "summary": "Fix &mut opts mutability in trace::append_trace for state-traces.jsonl (#2722)",
+      "input_digest": "sha256:48be9163da328d87a4680e6db5f34035a158174fa9044dfe14e07cb738952e21"
     }
   ],
   "intents": {

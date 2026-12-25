@@ -136,7 +136,7 @@ pub fn append_trace(project_root: &Path, event: TraceEvent) -> Result<(), Decapo
         let trace_path = data_dir.join(STATE_TRACES_FILE);
         let mut opts = std::fs::OpenOptions::new();
         opts.create(true).append(true).read(true);
-        let mut file = crate::core::fs_permissions::open_storage_file(&trace_path, &opts)?;
+        let mut file = crate::core::fs_permissions::open_storage_file(&trace_path, &mut opts)?;
         file.lock_exclusive()?;
         let line = serde_json::to_string(&redacted_event)
             .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
