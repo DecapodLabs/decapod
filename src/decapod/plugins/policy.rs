@@ -396,10 +396,7 @@ pub fn run_policy_cli_as(
     caller: &str,
 ) -> Result<(), error::DecapodError> {
     let broker = DbBroker::new(&store.root);
-    if broker.is_cloud() {
-        return Err(error::DecapodError::NotImplemented("LOCAL_POLICY_PROFILE_UNSUPPORTED: local trust/approvals do not authorize Supabase repository operations".into()));
-    }
-    let is_state = broker.is_state();
+    let is_state = broker.is_memoria_backed();
     let observing = matches!(
         &cli.command,
         PolicyCommand::Eval { .. }
@@ -661,7 +658,7 @@ pub fn policy_db_path(root: &Path) -> PathBuf {
 
 pub fn initialize_policy_db(root: &Path) -> Result<(), error::DecapodError> {
     let broker = DbBroker::new(root);
-    if broker.is_state() {
+    if broker.is_memoria_backed() {
         return Ok(());
     }
     let db_path = policy_db_path(root);
@@ -1325,7 +1322,7 @@ fn zone_policy_from_todo(
     zone_name: &str,
 ) -> Result<Option<(String, bool)>, error::DecapodError> {
     let broker = DbBroker::new(root);
-    if broker.is_state() {
+    if broker.is_memoria_backed() {
         return Ok(None);
     }
     let todo_db = root.join(schemas::LOCAL_DB_NAME);
@@ -1383,7 +1380,7 @@ fn actor_trust_level_raw(root: &Path, actor: &str) -> Result<String, error::Deca
         return Ok("core".to_string());
     }
     let broker = DbBroker::new(root);
-    if broker.is_state() {
+    if broker.is_memoria_backed() {
         return Ok("basic".to_string());
     }
     let todo_db = root.join(schemas::LOCAL_DB_NAME);
@@ -1601,7 +1598,7 @@ pub fn approve_action_as_with_expiry(
         }
     }
 
-    if broker.is_state() {
+    if broker.is_memoria_backed() {
         use crate::core::state_backend::{PolicyApprovalRecord, PolicyGrantStore};
         enforce_broker_mutation_policy(&store.root, executing_principal, "policy.approve")?;
         let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
@@ -1681,7 +1678,7 @@ pub fn revoke_approval_as(
     executing_principal: &str,
 ) -> Result<bool, error::DecapodError> {
     let broker = DbBroker::new(&store.root);
-    if broker.is_state() {
+    if broker.is_memoria_backed() {
         use crate::core::state_backend::PolicyGrantStore;
         enforce_broker_mutation_policy(&store.root, executing_principal, "policy.revoke")?;
         let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
@@ -1711,7 +1708,7 @@ pub fn check_approval(
 ) -> Result<bool, error::DecapodError> {
     let broker = DbBroker::new(&store.root);
     let fingerprint = approval_fingerprint(command, target_path, scope);
-    if broker.is_state() {
+    if broker.is_memoria_backed() {
         use crate::core::state_backend::PolicyGrantStore;
         let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
         let approvals = sidecar.list_approvals()?;
@@ -2017,7 +2014,7 @@ pub fn consume_transition_receipt_in_workspace(
     {
         return build_cloud_consumed_receipt(caller, caller, &verified);
     }
-    if DbBroker::new(&store.root).is_state() {
+    if DbBroker::new(&store.root).is_memoria_backed() {
         use crate::core::state_backend::{
             PolicyApprovalRecord, PolicyGrantStore, PolicyTransitionReceiptState,
         };
@@ -2378,7 +2375,7 @@ pub fn consumed_transition_receipts_state(
 
 pub fn list_approvals(store: &Store) -> Result<Vec<Approval>, error::DecapodError> {
     let broker = DbBroker::new(&store.root);
-    if broker.is_state() {
+    if broker.is_memoria_backed() {
         use crate::core::state_backend::PolicyGrantStore;
         let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
         let records = sidecar.list_approvals()?;

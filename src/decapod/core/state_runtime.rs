@@ -1,10 +1,8 @@
-//! Central runtime routing helpers for `[repo] backend = "state"` (`<repo>.decapod`
-//! Git-native sidecar state repo + Plane 4 host-local `witnesses.db`).
-//!
-//! Resolves 3-way backend detection (`local` | `darkmatter` | `state`), opens or
-//! lazily initializes `<parent>/<repo>.decapod` via `state_migrate::resolve_project_state_target`,
-//! attaches `[state].remote_url` when explicitly configured, and ensures Plane 4
-//! `HostWitnessStore` runs strictly isolated without touching `decapod.db`.
+//! Central runtime routing helpers for Memoria-backed Decapod state & knowledge:
+//! - `[repo] backend = "state"`: `<repo>.decapod` Git-native sidecar state repo + Plane 4 host-local `witnesses.db`.
+//! - `[repo] backend = "darkmatter"`: Supabase/Propodus PostgreSQL native Memoria backend
+//!   (`propodus.memoria_objects` / `memoria_refs` / `memoria_record_index` / `memoria_edges`),
+//!   removing Git-style storage gates and operating with zero `.decapod/data/decapod.db` fallback.
 
 #![forbid(unsafe_code)]
 
@@ -76,6 +74,26 @@ pub fn is_state_store_root(store_root: &Path) -> bool {
     effective_backend_for_project(&project_root).is_state()
 }
 
+/// Return `true` when `path` uses Memoria as its primary state/knowledge engine
+/// (`[repo] backend = "state"` via Git OR `[repo] backend = "darkmatter"` via Supabase).
+pub fn is_memoria_backed_project(path: &Path) -> bool {
+    let project_root = if path.join(".decapod").join("config.toml").is_file() {
+        path.to_path_buf()
+    } else {
+        find_decapod_project_root(path).unwrap_or_else(|_| path.to_path_buf())
+    };
+    let backend = effective_backend_for_project(&project_root);
+    backend.is_state() || backend.is_cloud()
+}
+
+/// Return `true` when `store_root` uses Memoria as its primary state/knowledge engine
+/// (`[repo] backend = "state"` via Git OR `[repo] backend = "darkmatter"` via Supabase).
+pub fn is_memoria_backed_store_root(store_root: &Path) -> bool {
+    let project_root = project_root_from_store_root(store_root);
+    let backend = effective_backend_for_project(&project_root);
+    backend.is_state() || backend.is_cloud()
+}
+
 /// Load effective `[state]` configuration for `project_root`, preferring the
 /// checkout's `.decapod/config.toml` and falling back to accepted base config.
 pub fn resolve_state_config_for_project(project_root: &Path) -> StateRepoConfig {
@@ -107,17 +125,37 @@ pub fn resolve_target_for_project(
     resolve_project_state_target(&project, &state_cfg)
 }
 
-/// Open (or lazily initialize on an initialized `state` repo) the sibling
-/// `<parent>/<repo>.decapod` `SidecarStateRepo` for `project_root`.
-///
-/// When `[state].remote_url` is explicitly configured in `.decapod/config.toml`,
-/// attaches it as `origin` and performs a best-effort initial fetch when lazily initialized.
-pub fn open_sidecar_for_project(project_root: &Path) -> Result<SidecarStateRepo, DecapodError> {
+/// Open the active Memoria state engine for `project_root`:
+/// - For `[repo] backend = "darkmatter"` (`BackendType::Cloud`), opens the Supabase/Propodus
+///   PostgreSQL native Memoria backend (`SidecarStateRepo::open_supabase_native`) with zero
+///   Git-style storage gates and zero local SQLite.
+/// - For `[repo] backend = "state"`, opens or lazily initializes `<parent>/<repo>.decapod`.
+pub fn open_memoria_state_for_project(
+    project_root: &Path,
+) -> Result<SidecarStateRepo, DecapodError> {
     let project = if project_root.join(".decapod").join("config.toml").is_file() {
         project_root.to_path_buf()
     } else {
         find_decapod_project_root(project_root).unwrap_or_else(|_| project_root.to_path_buf())
     };
+
+    if effective_backend_for_project(&project).is_cloud() {
+        let driver =
+            crate::core::supabase_memoria::SupabaseMemoriaDriver::open_for_project(&project)?;
+        let project_repo_name = DecapodProjectConfig::load(&project)
+            .ok()
+            .and_then(|c| c.repo.product_name)
+            .filter(|n| !n.trim().is_empty())
+            .or_else(|| {
+                project
+                    .file_name()
+                    .and_then(|s| s.to_str())
+                    .map(str::to_string)
+            })
+            .unwrap_or_else(|| driver.project_id().to_string());
+        return SidecarStateRepo::open_supabase_native(driver, &project_repo_name);
+    }
+
     let state_cfg = resolve_state_config_for_project(&project);
     let target = resolve_project_state_target(&project, &state_cfg)?;
     let explicit_remote = state_cfg
@@ -156,17 +194,28 @@ pub fn open_sidecar_for_project(project_root: &Path) -> Result<SidecarStateRepo,
     Ok(repo)
 }
 
-/// Open (or lazily initialize) the sibling `<parent>/<repo>.decapod` `SidecarStateRepo`
-/// given a store/data root (`<repo>/.decapod/data`).
-pub fn open_sidecar_for_store(store_root: &Path) -> Result<SidecarStateRepo, DecapodError> {
+/// Open the active Memoria state engine given a store/data root (`<repo>/.decapod/data`).
+pub fn open_memoria_state_for_store(store_root: &Path) -> Result<SidecarStateRepo, DecapodError> {
     let project_root = project_root_from_store_root(store_root);
-    open_sidecar_for_project(&project_root)
+    open_memoria_state_for_project(&project_root)
+}
+
+/// Compatibility alias routing both `[repo] backend = "state"` (Git sidecar) and
+/// `[repo] backend = "darkmatter"` (Supabase-native Memoria) cleanly.
+pub fn open_sidecar_for_project(project_root: &Path) -> Result<SidecarStateRepo, DecapodError> {
+    open_memoria_state_for_project(project_root)
+}
+
+/// Compatibility alias routing both `[repo] backend = "state"` (Git sidecar) and
+/// `[repo] backend = "darkmatter"` (Supabase-native Memoria) cleanly.
+pub fn open_sidecar_for_store(store_root: &Path) -> Result<SidecarStateRepo, DecapodError> {
+    open_memoria_state_for_store(store_root)
 }
 
 /// Open the Plane 4 host-local `HostWitnessStore` for `store_root`, enforcing
-/// strict isolation (`open_isolated`, zero `decapod.db` fallback) in `State` mode.
+/// strict isolation (`open_isolated`, zero `decapod.db` fallback) in Memoria-backed modes.
 pub fn open_witness_store_for_store(store_root: &Path) -> Result<HostWitnessStore, DecapodError> {
-    if is_state_store_root(store_root) {
+    if is_memoria_backed_store_root(store_root) {
         HostWitnessStore::open_isolated(&store_root.join(WITNESS_DB_NAME))
     } else {
         HostWitnessStore::open(store_root)

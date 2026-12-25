@@ -338,6 +338,14 @@ impl DbBroker {
         self.effective_backend().is_state()
     }
 
+    /// Return `true` when this repository stores state/knowledge in Memoria
+    /// (either Git-native `[repo] backend = "state"` or Supabase-native
+    /// `[repo] backend = "darkmatter"`).
+    pub fn is_memoria_backed(&self) -> bool {
+        let backend = self.effective_backend();
+        backend.is_state() || backend.is_cloud()
+    }
+
     /// Execute a write through the queue (synchronous for now) and return its
     /// affected-row count. IDs belong to the caller; this API never reads
     /// connection-local generated-ID state.

@@ -466,24 +466,22 @@ pub fn resolve_context(
         packet.status = "private_store_excluded".into();
         return Ok(packet);
     }
-    // A worktree can select Cloud, but it cannot downgrade an accepted Cloud
-    // repository. Resolve the effective project configuration before accessing
-    // the canonical local store, which points at the main checkout even from a
-    // linked worktree.
-    if crate::core::cloud_workspace::is_cloud_project(repo_root) {
-        return match crate::core::cloud_context::resolve(repo_root, query, task_id, touched_paths) {
+    // A worktree can select Cloud/Darkmatter or State, and cannot downgrade an
+    // accepted non-local backend. Both `[repo] backend = "darkmatter"` (Supabase-native
+    // Memoria) and `[repo] backend = "state"` (Git-native sidecar Memoria) resolve
+    // through `resolve_context_state` -> `SidecarStateRepo` without touching local SQLite.
+    if DbBroker::new(&store.root).is_memoria_backed()
+        || crate::core::state_runtime::is_memoria_backed_project(repo_root)
+    {
+        return match resolve_context_state(repo_root, query, task_id, touched_paths, as_of) {
             Ok(context) => Ok(context),
-            Err(error) => {
+            Err(error) if crate::core::cloud_workspace::is_cloud_project(repo_root) => {
                 packet.status = "cloud_knowledge_unavailable".into();
                 packet.cloud_unavailable_reason = crate::core::cloud_context::reason(&error);
                 Ok(packet)
             }
+            Err(error) => Err(error),
         };
-    }
-    if DbBroker::new(&store.root).is_state()
-        || crate::core::state_runtime::is_state_project(repo_root)
-    {
-        return resolve_context_state(repo_root, query, task_id, touched_paths, as_of);
     }
     let repo_memoria = authoritative_repo_memoria(store, Some(repo_root))?;
     if repo_memoria.is_none() && !knowledge_db_path(&store.root).is_file() {
@@ -1945,8 +1943,8 @@ fn authoritative_repo_memoria(
     store: &Store,
     repo_root: Option<&Path>,
 ) -> Result<Option<crate::plugins::memoria_bridge::RepoMemoriaStore>, error::DecapodError> {
-    if DbBroker::new(&store.root).is_state()
-        || repo_root.is_some_and(crate::core::state_runtime::is_state_project)
+    if DbBroker::new(&store.root).is_memoria_backed()
+        || repo_root.is_some_and(crate::core::state_runtime::is_memoria_backed_project)
     {
         return Ok(None);
     }
@@ -2166,7 +2164,7 @@ pub fn record_temporal_metadata(
     }
     let event_id = crate::core::ulid::new_ulid();
     let now = now_iso();
-    if DbBroker::new(&store.root).is_state() {
+    if DbBroker::new(&store.root).is_memoria_backed() {
         use crate::core::state_backend::{AuditDatasetLog, GovernanceAuditRecord};
         let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
         if sidecar.get_advisory_entry(entry_id)?.is_none() {
@@ -2377,7 +2375,7 @@ pub fn revoke_knowledge_decision(
         None => now.clone(),
     };
     let event_id = crate::core::ulid::new_ulid();
-    if DbBroker::new(&store.root).is_state() {
+    if DbBroker::new(&store.root).is_memoria_backed() {
         use crate::core::state_backend::{
             AdvisoryKnowledgeInput, AdvisoryKnowledgeMetadata, AuditDatasetLog,
             GovernanceAuditRecord,
@@ -2635,8 +2633,8 @@ pub fn add_attested_knowledge(
         "content_sha256": content_sha256,
         "observed_source_sha256": observed_source_sha256,
     });
-    if DbBroker::new(&store.root).is_state()
-        || crate::core::state_runtime::is_state_project(repo_root)
+    if DbBroker::new(&store.root).is_memoria_backed()
+        || crate::core::state_runtime::is_memoria_backed_project(repo_root)
     {
         use crate::core::state_backend::{AuditDatasetLog, GovernanceAuditRecord};
         let sidecar = crate::core::state_runtime::open_sidecar_for_project(repo_root)?;
@@ -2776,8 +2774,8 @@ pub fn add_attested_superseding_knowledge(
         "content_sha256": content_sha256,
         "observed_source_sha256": observed_source_sha256,
     });
-    if DbBroker::new(&store.root).is_state()
-        || crate::core::state_runtime::is_state_project(repo_root)
+    if DbBroker::new(&store.root).is_memoria_backed()
+        || crate::core::state_runtime::is_memoria_backed_project(repo_root)
     {
         use crate::core::state_backend::{AuditDatasetLog, GovernanceAuditRecord};
         let sidecar = crate::core::state_runtime::open_sidecar_for_project(repo_root)?;
@@ -2885,7 +2883,7 @@ fn add_scoped_knowledge_inner(
         parse_epoch_z(expires_ts)?;
     }
 
-    if DbBroker::new(&store.root).is_state() {
+    if DbBroker::new(&store.root).is_memoria_backed() {
         return add_scoped_knowledge_state(
             store,
             args,
@@ -3265,7 +3263,7 @@ pub fn search_knowledge(
     query: &str,
     options: SearchOptions<'_>,
 ) -> Result<Vec<KnowledgeEntry>, error::DecapodError> {
-    let mut rows = if DbBroker::new(&store.root).is_state() {
+    let mut rows = if DbBroker::new(&store.root).is_memoria_backed() {
         search_knowledge_state(store, query)?
     } else if let Some(memoria) = authoritative_repo_memoria(store, None)? {
         memoria.search_entries(query)?
@@ -3673,7 +3671,7 @@ pub fn get_knowledge(
     store: &Store,
     id: &str,
 ) -> Result<Option<KnowledgeEntry>, error::DecapodError> {
-    if DbBroker::new(&store.root).is_state() {
+    if DbBroker::new(&store.root).is_memoria_backed() {
         let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
         return Ok(sidecar
             .get_advisory_entry(id)?
@@ -3696,7 +3694,7 @@ pub fn knowledge_history(
     store: &Store,
     id: &str,
 ) -> Result<Vec<serde_json::Value>, error::DecapodError> {
-    if DbBroker::new(&store.root).is_state() {
+    if DbBroker::new(&store.root).is_memoria_backed() {
         use crate::core::state_backend::AuditDatasetLog;
         let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
         let records = sidecar.list_control_records("knowledge", 1000)?;
@@ -3858,7 +3856,7 @@ pub fn log_retrieval_feedback_with_item_ratings(
         );
     }
 
-    if DbBroker::new(&store.root).is_state() {
+    if DbBroker::new(&store.root).is_memoria_backed() {
         use crate::core::state_backend::{AuditDatasetLog, GovernanceAuditRecord};
         let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
         let audit = GovernanceAuditRecord {
@@ -3923,7 +3921,7 @@ pub fn decay_knowledge(
     let as_of_owned = as_of.map(|s| s.to_string()).unwrap_or_else(now_iso);
     let as_of = as_of_owned.as_str();
     let as_of_secs = parse_epoch_z(as_of)?;
-    if DbBroker::new(&store.root).is_state() {
+    if DbBroker::new(&store.root).is_memoria_backed() {
         use crate::core::state_backend::{
             AdvisoryKnowledgeInput, AdvisoryKnowledgeMetadata, AuditDatasetLog,
             GovernanceAuditRecord,
@@ -4176,7 +4174,7 @@ pub fn record_promotion_event(
         input.actor.trim(),
         input.reason.trim(),
     )?;
-    if DbBroker::new(&store.root).is_state() {
+    if DbBroker::new(&store.root).is_memoria_backed() {
         use crate::core::state_backend::{AuditDatasetLog, GovernanceAuditRecord};
         if input.approved_by.trim() == input.actor.trim() {
             return Err(error::DecapodError::ValidationError(
@@ -4299,7 +4297,7 @@ fn ensure_promotion_source_active(
     store: &Store,
     source_entry_id: &str,
 ) -> Result<(), error::DecapodError> {
-    if DbBroker::new(&store.root).is_state() {
+    if DbBroker::new(&store.root).is_memoria_backed() {
         let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
         if let Some(hit) = sidecar.get_advisory_entry(source_entry_id)? {
             if hit.status != "active" {
@@ -4371,7 +4369,7 @@ fn lookup_promotion_event(
     store: &Store,
     event_id: &str,
 ) -> Result<Option<KnowledgePromotionEvent>, error::DecapodError> {
-    if DbBroker::new(&store.root).is_state() {
+    if DbBroker::new(&store.root).is_memoria_backed() {
         use crate::core::state_backend::AuditDatasetLog;
         let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
         let records = sidecar.list_control_records("knowledge", 1000)?;
@@ -4969,7 +4967,7 @@ fn load_feedback_counts_by_entry(
     let mut raw_counts: FeedbackSummaryMap = BTreeMap::new();
     let mut unattributed = KnowledgeFeedbackSummary::default();
     let broker = DbBroker::new(&store.root);
-    if broker.is_state() {
+    if broker.is_memoria_backed() {
         use crate::core::state_backend::AuditDatasetLog;
         if let Ok(sidecar) = crate::core::state_runtime::open_sidecar_for_store(&store.root)
             && let Ok(mut records) = sidecar.list_control_records("knowledge", 1000)
@@ -5051,7 +5049,7 @@ pub fn resolve_applicable_lessons(
     };
 
     let broker = DbBroker::new(&store.root);
-    let is_state_backend = broker.is_state();
+    let is_state_backend = broker.is_memoria_backed();
     // Tuple: (entry, extra_tags, is_sidecar_advisory_note, source_ref, hit_scope)
     let all_candidates: Vec<(KnowledgeEntry, Vec<String>, bool, String, String)> =
         if is_state_backend {

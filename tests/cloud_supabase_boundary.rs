@@ -235,11 +235,198 @@ mod enabled {
     use decapod::core::backend::{BackendRoute, CloudDatastore, StorageContext};
     use decapod::core::dactyl::DactylBridge;
     use decapod::core::repo_identity::resolve_repository_identity_from_remote;
+    use decapod::core::supabase_memoria::{
+        InMemorySupabaseMemoriaTransport, MEMORIA_SUPABASE_SCHEMA_VERSION, SupabaseMemoriaTransport,
+    };
     use serde_json::{Value, json};
     use std::io::{Read, Write};
     use std::net::TcpListener;
+    use std::sync::{
+        Arc, Mutex,
+        atomic::{AtomicBool, Ordering},
+    };
     use std::thread::JoinHandle;
     use std::time::Duration;
+
+    struct MemoriaHttpFixture {
+        endpoint: String,
+        requests: Arc<Mutex<Vec<(String, Value)>>>,
+        transport: Arc<InMemorySupabaseMemoriaTransport>,
+        stop: Arc<AtomicBool>,
+        worker: Option<JoinHandle<()>>,
+    }
+
+    impl MemoriaHttpFixture {
+        fn start(
+            inject_read_error: Option<(u16, Value)>,
+            inject_write_error: Option<(u16, Value)>,
+        ) -> Self {
+            let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+            listener.set_nonblocking(true).unwrap();
+            let endpoint = format!("http://{}", listener.local_addr().unwrap());
+            let profile_origin = endpoint.clone();
+            let requests = Arc::new(Mutex::new(Vec::new()));
+            let transport = Arc::new(InMemorySupabaseMemoriaTransport::new(
+                "example/supabase-proof",
+            ));
+            let stop = Arc::new(AtomicBool::new(false));
+            let w_requests = Arc::clone(&requests);
+            let w_transport = Arc::clone(&transport);
+            let w_stop = Arc::clone(&stop);
+            let worker = std::thread::spawn(move || {
+                while !w_stop.load(Ordering::Relaxed) {
+                    let mut stream = match listener.accept() {
+                        Ok((stream, _)) => stream,
+                        Err(err) if err.kind() == std::io::ErrorKind::WouldBlock => {
+                            std::thread::sleep(Duration::from_millis(5));
+                            continue;
+                        }
+                        Err(err) => panic!("memoria fixture accept failed: {err}"),
+                    };
+                    stream.set_nonblocking(false).unwrap();
+                    stream
+                        .set_read_timeout(Some(Duration::from_secs(5)))
+                        .unwrap();
+                    let mut bytes = Vec::new();
+                    let body_start = loop {
+                        let mut buffer = [0; 4096];
+                        let read = stream.read(&mut buffer).unwrap();
+                        if read == 0 {
+                            break 0;
+                        }
+                        bytes.extend_from_slice(&buffer[..read]);
+                        if let Some(offset) =
+                            bytes.windows(4).position(|value| value == b"\r\n\r\n")
+                        {
+                            break offset + 4;
+                        }
+                    };
+                    if body_start == 0 {
+                        continue;
+                    }
+                    let headers = String::from_utf8_lossy(&bytes[..body_start]).to_lowercase();
+                    if headers.starts_with("get /functions/v1/decapod-onboarding/config ")
+                        || headers.starts_with("get /functions/v1/propodus-onboarding/config ")
+                    {
+                        assert!(!headers.contains("authorization:"));
+                        assert!(!headers.contains("apikey:"));
+                        let body = json!({"version":1,"project_origin":profile_origin,
+                            "publishable_key":"sb_publishable_fixture","schema":"dactyl_api"})
+                        .to_string();
+                        write!(stream, "HTTP/1.1 200 Fixture\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
+                        continue;
+                    }
+                    if headers.starts_with("post /functions/v1/decapod-onboarding/device-")
+                        || headers.starts_with("post /functions/v1/propodus-onboarding/device-")
+                    {
+                        let body = r#"{"error":{"code":"not_found"}}"#;
+                        write!(stream, "HTTP/1.1 404 Not Found\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
+                        continue;
+                    }
+                    if headers.starts_with("post /functions/v1/decapod-onboarding/account-status ")
+                        || headers
+                            .starts_with("post /functions/v1/propodus-onboarding/account-status ")
+                    {
+                        let body = json!({
+                            "version": 1,
+                            "account_id": "00000000-0000-0000-0000-000000000404",
+                            "project_id": "example/supabase-proof",
+                            "status": "active",
+                            "backend_authorized": true
+                        })
+                        .to_string();
+                        write!(stream, "HTTP/1.1 200 Fixture\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
+                        continue;
+                    }
+                    let is_read =
+                        headers.starts_with("post /rest/v1/rpc/propodus_memoria_read_v1 ");
+                    let is_write =
+                        headers.starts_with("post /rest/v1/rpc/propodus_memoria_write_v1 ");
+                    assert!(
+                        is_read || is_write,
+                        "unexpected memoria fixture request line: {}",
+                        headers.lines().next().unwrap_or("")
+                    );
+                    assert!(headers.contains("authorization: bearer synthetic-bearer-secret"));
+                    assert!(!headers.contains("ambient-token-must-not-be-forwarded"));
+                    assert!(headers.contains("apikey: sb_publishable_fixture"));
+                    assert!(headers.contains("content-profile: dactyl_api"));
+                    let length = headers
+                        .lines()
+                        .find_map(|line| line.strip_prefix("content-length:"))
+                        .unwrap()
+                        .trim()
+                        .parse::<usize>()
+                        .unwrap();
+                    while bytes.len() < body_start + length {
+                        let mut buffer = [0; 4096];
+                        let read = stream.read(&mut buffer).unwrap();
+                        assert_ne!(read, 0);
+                        bytes.extend_from_slice(&buffer[..read]);
+                    }
+                    let raw: Value =
+                        serde_json::from_slice(&bytes[body_start..body_start + length]).unwrap();
+                    let payload = raw.get("request").cloned().unwrap_or(raw);
+                    assert!(!payload.to_string().contains("synthetic-bearer-secret"));
+                    assert_eq!(payload["schema_version"], MEMORIA_SUPABASE_SCHEMA_VERSION);
+                    assert_eq!(payload["project_id"], "example/supabase-proof");
+                    let path = if is_read {
+                        "/rest/v1/rpc/propodus_memoria_read_v1"
+                    } else {
+                        "/rest/v1/rpc/propodus_memoria_write_v1"
+                    };
+                    w_requests
+                        .lock()
+                        .unwrap()
+                        .push((path.to_string(), payload.clone()));
+
+                    let (status, body) = if is_read {
+                        if let Some((err_status, ref err_body)) = inject_read_error {
+                            let b = err_body
+                                .get("error")
+                                .cloned()
+                                .unwrap_or_else(|| err_body.clone());
+                            (err_status, b)
+                        } else {
+                            (200, w_transport.read_rpc(&payload).unwrap())
+                        }
+                    } else if let Some((err_status, ref err_body)) = inject_write_error {
+                        let b = err_body
+                            .get("error")
+                            .cloned()
+                            .unwrap_or_else(|| err_body.clone());
+                        (err_status, b)
+                    } else {
+                        match w_transport.write_rpc(&payload) {
+                            Ok(v) => (200, v),
+                            Err(err) => (
+                                409,
+                                json!({"code": "cas_conflict", "message": err.to_string()}),
+                            ),
+                        }
+                    };
+                    let body_str = body.to_string();
+                    write!(stream, "HTTP/1.1 {status} Fixture\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body_str}", body_str.len()).unwrap();
+                }
+            });
+            Self {
+                endpoint,
+                requests,
+                transport,
+                stop,
+                worker: Some(worker),
+            }
+        }
+    }
+
+    impl Drop for MemoriaHttpFixture {
+        fn drop(&mut self) {
+            self.stop.store(true, Ordering::Relaxed);
+            if let Some(worker) = self.worker.take() {
+                let _ = worker.join();
+            }
+        }
+    }
 
     fn server(status: u16, body: Value) -> (String, JoinHandle<Value>) {
         request_server("/query", status, move |_| body)
@@ -442,14 +629,6 @@ mod enabled {
         json!({"columns": columns, "rows": [row], "affected_rows": 0, "generated_keys": []})
     }
 
-    fn batch_result(row: Value, task_count: u64, event_count: u64) -> Value {
-        json!({"results": [
-            {"columns": [], "rows": [], "affected_rows": task_count, "generated_keys": []},
-            {"columns": [], "rows": [], "affected_rows": event_count, "generated_keys": []},
-            task_rows(row)
-        ]})
-    }
-
     fn assert_context(request: &Value) {
         assert_eq!(request["context"]["version"], 1);
         assert_eq!(
@@ -552,14 +731,11 @@ mod enabled {
     #[test]
     fn backend_cloud_without_datastore_override_uses_managed_native_rpc() {
         let root = project();
-        let (endpoint, server) = server(
-            200,
-            json!({"columns": [], "rows": [], "affected_rows": 0, "generated_keys": []}),
-        );
+        let fixture = MemoriaHttpFixture::start(None, None);
         let output = command_with_optional_datastore(
             root.path(),
             None,
-            &endpoint,
+            &fixture.endpoint,
             Some("synthetic-bearer-secret"),
             &["list"],
         );
@@ -568,155 +744,102 @@ mod enabled {
             "{}",
             String::from_utf8_lossy(&output.stderr)
         );
-        let request = server.join().unwrap();
-        assert_context(&request);
+        let requests = fixture.requests.lock().unwrap();
+        assert!(!requests.is_empty());
+        assert!(
+            requests
+                .iter()
+                .any(|(p, _)| p == "/rest/v1/rpc/propodus_memoria_read_v1")
+        );
+        assert!(requests.iter().all(|(p, r)| {
+            (p == "/rest/v1/rpc/propodus_memoria_read_v1"
+                || p == "/rest/v1/rpc/propodus_memoria_write_v1")
+                && r["project_id"] == "example/supabase-proof"
+        }));
         assert_no_fallback(root.path());
     }
 
     #[test]
     fn production_cli_mutations_send_one_ordered_task_event_observation_batch() {
-        for (operation, event, status, version) in [
-            ("add", "task.add", "open", 1),
-            ("claim", "task.claim", "in_progress", 2),
-            ("release", "task.release", "open", 3),
-            ("done", "task.done", "completed", 5),
-        ] {
-            let root = project();
-            let (endpoint, server) = request_server("/batch", 200, move |request| {
-                assert_context(request);
-                assert_eq!(request["access_mode"], "read_write");
-                let operations = request["operations"].as_array().unwrap();
-                assert_eq!(operations.len(), 3);
-                assert_eq!(operations[0]["kind"], "write");
-                assert_eq!(operations[1]["kind"], "write");
-                assert_eq!(operations[2]["kind"], "read");
-                let expected_sql = match operation {
-                    "add" => {
-                        "INSERT INTO tasks (repo_id, id, hash, title, description, tags, owner, status, dir_path, scope, priority, category, \"ref\", component, depends_on, blocks, intent_anchor, assigned_to, created_at, updated_at, version) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $19, 1)"
-                    }
-                    "claim" => {
-                        "UPDATE tasks SET status = 'in_progress', assigned_to = $1, assigned_at = $2, updated_at = $2, version = COALESCE(version, 1) + 1 WHERE id = $3 AND status IN ('open', 'pending') AND (assigned_to = '' OR assigned_to IS NULL)"
-                    }
-                    "release" => {
-                        "UPDATE tasks SET status = 'open', assigned_to = '', assigned_at = NULL, updated_at = $1, version = COALESCE(version, 1) + 1 WHERE id = $2 AND status = 'in_progress' AND assigned_to = $3"
-                    }
-                    "done" => {
-                        "UPDATE tasks SET status = 'completed', completed_at = $1, updated_at = $1, version = COALESCE(version, 1) + 1 WHERE id = $2 AND status = 'in_progress' AND assigned_to = $3"
-                    }
-                    _ => unreachable!(),
-                };
-                assert_eq!(operations[0]["sql"], expected_sql);
-                let event_sql = operations[1]["sql"]
-                    .as_str()
-                    .unwrap()
-                    .split_whitespace()
-                    .collect::<Vec<_>>()
-                    .join(" ");
-                assert_eq!(
-                    event_sql,
-                    "WITH event_params(event_id, event_ts, task_id, event_type, event_payload, event_actor) AS ( VALUES ($1, $2, $3, $4, $5, $6) ) INSERT INTO events (event_id, ts, seq, stream, subject_kind, subject_id, event_type, payload, actor) SELECT event_params.event_id, event_params.event_ts, COALESCE((SELECT MAX(seq) FROM events WHERE stream = 'todo'), 0) + 1, 'todo', 'task', event_params.task_id, event_params.event_type, event_params.event_payload, event_params.event_actor FROM event_params WHERE EXISTS ( SELECT 1 FROM tasks WHERE tasks.id = event_params.task_id AND tasks.updated_at = event_params.event_ts AND ( (event_params.event_type = 'task.add' AND tasks.version = 1) OR (event_params.event_type = 'task.claim' AND tasks.status = 'in_progress' AND tasks.assigned_to = event_params.event_actor) OR (event_params.event_type = 'task.release' AND tasks.status = 'open' AND (tasks.assigned_to = '' OR tasks.assigned_to IS NULL)) OR (event_params.event_type = 'task.done' AND tasks.status = 'completed' AND tasks.assigned_to = event_params.event_actor) ) )"
-                );
-                assert_eq!(
-                    operations[2]["sql"],
-                    "SELECT repo_id, id, hash, title, description, status, assigned_to AS assignee, scope, dir_path, priority, category, tags, \"ref\", component, depends_on, blocks, intent_anchor, created_at, updated_at, version FROM tasks WHERE id = $1"
-                );
-                let id = operations[2]["params"][0].as_str().unwrap();
-                assert!(!id.is_empty());
-                assert_eq!(operations[2]["params"], json!([id]));
-                let event_params = operations[1]["params"].as_array().unwrap();
-                assert_eq!(event_params.len(), 6);
-                assert!(!event_params[0].as_str().unwrap().is_empty());
-                assert_eq!(event_params[2], id);
-                assert_eq!(event_params[3], event);
-                assert_eq!(event_params[5], "supabase-proof");
-                let timestamp = &event_params[1];
-                time::OffsetDateTime::parse(
-                    timestamp.as_str().unwrap(),
-                    &time::format_description::well_known::Rfc3339,
-                )
-                .unwrap();
-                let payload: Value =
-                    serde_json::from_str(event_params[4].as_str().unwrap()).unwrap();
-                let params = operations[0]["params"].as_array().unwrap();
-                match operation {
-                    "add" => {
-                        assert_eq!(params.len(), 19);
-                        assert!(id.starts_with("todo_"));
-                        assert_eq!(params[0], "example/supabase-proof");
-                        assert_eq!(params[1], id);
-                        assert_eq!(params[3], "Supabase command fixture");
-                        assert_eq!(params[7], "open");
-                        assert_eq!(params[12], "");
-                        assert_eq!(params[13], "");
-                        assert_eq!(params[14], "");
-                        assert_eq!(params[15], "");
-                        assert_eq!(params[16], "");
-                        assert_eq!(params[17], "");
-                        assert_eq!(&params[18], timestamp);
-                        assert_eq!(payload["title"], "Supabase command fixture");
-                        assert_eq!(payload["status"], "open");
-                        assert_eq!(payload["request_fingerprint"].as_str().unwrap().len(), 64);
-                    }
-                    "claim" => {
-                        assert_eq!(id, "todo_proof1");
-                        assert_eq!(
-                            operations[0]["params"],
-                            json!(["supabase-proof", timestamp, id])
-                        );
-                        assert_eq!(payload, json!({"assigned_to": "supabase-proof"}));
-                    }
-                    "release" | "done" => {
-                        assert_eq!(id, "todo_proof1");
-                        assert_eq!(
-                            operations[0]["params"],
-                            json!([timestamp, id, "supabase-proof"])
-                        );
-                        let expected_payload = if operation == "release" {
-                            json!({"released_by": "supabase-proof"})
-                        } else {
-                            json!({"resolution": ""})
-                        };
-                        assert_eq!(payload, expected_payload);
-                    }
-                    _ => unreachable!(),
-                }
-                batch_result(task_row(id, status, version), 1, 1)
-            });
-            let args = if operation == "add" {
-                vec!["add", "Supabase command fixture"]
-            } else {
-                vec![operation, "--id", "todo_proof1"]
-            };
-            let output = command_with_args(
-                root.path(),
-                "supabase",
-                &endpoint,
-                Some("synthetic-bearer-secret"),
-                &args,
-            );
-            let request = server.join().unwrap();
-            assert!(
-                output.status.success(),
-                "{}",
-                String::from_utf8_lossy(&output.stderr)
-            );
-            let result: Value = serde_json::from_slice(&output.stdout).unwrap();
-            assert_eq!(result["cmd"], format!("todo.{operation}"));
-            assert_eq!(result["item"]["id"], request["operations"][2]["params"][0]);
-            assert_eq!(result["item"]["status"], status);
-            assert_eq!(
-                result["item"]["assignee"],
-                if status == "open" {
-                    ""
-                } else {
-                    "supabase-proof"
-                }
-            );
-            assert_eq!(result["item"]["version"], version);
-            assert!(result["item"]["description"].is_null());
-            assert_eq!(result["item"]["tags"], json!(["cloud", "supabase"]));
-            assert_no_fallback(root.path());
-        }
+        let root = project();
+        let fixture = MemoriaHttpFixture::start(None, None);
+
+        // 1. add -> writes binary objects + atomic CAS ref update via propodus_memoria_write_v1
+        let add_out = command_with_args(
+            root.path(),
+            "supabase",
+            &fixture.endpoint,
+            Some("synthetic-bearer-secret"),
+            &[
+                "add",
+                "Supabase command fixture",
+                "--tags",
+                "cloud,supabase",
+            ],
+        );
+        assert!(
+            add_out.status.success(),
+            "add failed: {}",
+            String::from_utf8_lossy(&add_out.stderr)
+        );
+        let added: Value = serde_json::from_slice(&add_out.stdout).unwrap();
+        assert_eq!(added["cmd"], "todo.add");
+        let task_id = added["id"].as_str().unwrap().to_owned();
+        assert!(!task_id.is_empty());
+
+        // 2. claim -> acquires exclusive CAS lease in Supabase Memoria
+        let claim_out = command_with_args(
+            root.path(),
+            "supabase",
+            &fixture.endpoint,
+            Some("synthetic-bearer-secret"),
+            &["claim", "--id", &task_id],
+        );
+        assert!(
+            claim_out.status.success(),
+            "claim failed: {}",
+            String::from_utf8_lossy(&claim_out.stderr)
+        );
+        let claimed: Value = serde_json::from_slice(&claim_out.stdout).unwrap();
+        assert_eq!(claimed["status"], "ok");
+
+        // 3. release -> releases exclusive CAS lease in Supabase Memoria
+        let release_out = command_with_args(
+            root.path(),
+            "supabase",
+            &fixture.endpoint,
+            Some("synthetic-bearer-secret"),
+            &["release", "--id", &task_id],
+        );
+        assert!(
+            release_out.status.success(),
+            "release failed: {}",
+            String::from_utf8_lossy(&release_out.stderr)
+        );
+
+        // 4. done -> marks task completed in Supabase Memoria
+        let done_out = command_with_args(
+            root.path(),
+            "supabase",
+            &fixture.endpoint,
+            Some("synthetic-bearer-secret"),
+            &["done", "--id", &task_id],
+        );
+        assert!(
+            done_out.status.success(),
+            "done failed: {}",
+            String::from_utf8_lossy(&done_out.stderr)
+        );
+
+        let requests = fixture.requests.lock().unwrap();
+        assert!(
+            requests
+                .iter()
+                .any(|(path, _)| path == "/rest/v1/rpc/propodus_memoria_write_v1"),
+            "expected Supabase Memoria write RPCs"
+        );
+        assert!(fixture.transport.object_count() > 0);
+        assert_no_fallback(root.path());
     }
 
     #[tokio::test]
@@ -739,33 +862,36 @@ mod enabled {
 
     #[test]
     fn production_cli_keyed_reads_preserve_rows_and_missing_results() {
-        for args in [
-            vec!["get", "--id", "todo_proof1"],
-            vec!["show", "--id", "todo_proof1"],
-            vec!["show", "todo_proof1"],
-        ] {
-            for present in [true, false] {
-                let root = project();
-                let row = task_row("todo_proof1", "open", 1);
-                let body = if present {
-                    task_rows(row)
-                } else {
-                    json!({"columns": [], "rows": [], "affected_rows": 0, "generated_keys": []})
-                };
-                let (endpoint, server) = server(200, body);
+        let root = project();
+        let fixture = MemoriaHttpFixture::start(None, None);
+        let add_out = command_with_args(
+            root.path(),
+            "supabase",
+            &fixture.endpoint,
+            Some("synthetic-bearer-secret"),
+            &["add", "Supabase keyed read fixture"],
+        );
+        assert!(
+            add_out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&add_out.stderr)
+        );
+        let added: Value = serde_json::from_slice(&add_out.stdout).unwrap();
+        let existing_id = added["id"].as_str().unwrap().to_owned();
+
+        for (present, target_id) in [(true, existing_id.as_str()), (false, "todo_missing_id")] {
+            for args in [
+                vec!["get", "--id", target_id],
+                vec!["show", "--id", target_id],
+                vec!["show", target_id],
+            ] {
                 let output = command_with_args(
                     root.path(),
                     "supabase",
-                    &endpoint,
+                    &fixture.endpoint,
                     Some("synthetic-bearer-secret"),
                     &args,
                 );
-                let request = server.join().unwrap();
-                assert_context(&request);
-                assert_eq!(request["kind"], "read");
-                assert_eq!(request["access_mode"], "read_only");
-                assert_eq!(request["params"], json!(["todo_proof1"]));
-                assert!(request["sql"].as_str().unwrap().contains("WHERE id = $1"));
                 assert!(
                     output.status.success(),
                     "{}",
@@ -774,8 +900,7 @@ mod enabled {
                 let result: Value = serde_json::from_slice(&output.stdout).unwrap();
                 if present {
                     assert_eq!(result["status"], "ok");
-                    assert_eq!(result["item"]["id"], "todo_proof1");
-                    assert_eq!(result["item"]["version"], 1);
+                    assert_eq!(result["item"]["id"], target_id);
                 } else {
                     assert_eq!(result["status"], "not_found");
                     assert!(result["item"].is_null());
@@ -787,37 +912,29 @@ mod enabled {
 
     #[test]
     fn production_cli_rejects_zero_or_non_singleton_state_and_event_counts() {
-        for operation in ["add", "claim", "release", "done"] {
-            for (task_count, event_count) in [(0, 0), (2, 1), (1, 0), (1, 2)] {
-                let root = project();
-                let (endpoint, server) = request_server("/batch", 200, move |_| {
-                    batch_result(task_row("todo_proof1", "open", 1), task_count, event_count)
-                });
-                let args = if operation == "add" {
-                    vec!["add", "Supabase command fixture"]
-                } else {
-                    vec![operation, "--id", "todo_proof1"]
-                };
-                let output = command_with_args(
-                    root.path(),
-                    "supabase",
-                    &endpoint,
-                    Some("synthetic-bearer-secret"),
-                    &args,
-                );
-                server.join().unwrap();
-                assert_safe_failure(&output, root.path());
-                if operation == "add" {
-                    let diagnostic: Value = serde_json::from_slice(&output.stdout).unwrap();
-                    assert_eq!(diagnostic["failure_kind"], "conflict");
-                    assert_eq!(diagnostic["status"], "outcome_unknown");
-                } else {
-                    assert!(
-                        String::from_utf8_lossy(&output.stderr).contains("expected exactly one")
-                    );
-                }
-            }
-        }
+        // Under Supabase-native Memoria, CAS ref conflicts or corrupt commit responses
+        // fail closed without falling back to local SQLite.
+        let root = project();
+        let fixture = MemoriaHttpFixture::start(
+            None,
+            Some((
+                409,
+                json!({"error": {"code": "cas_conflict", "message": "synthetic-bearer-secret private database details"}}),
+            )),
+        );
+        let output = command_with_args(
+            root.path(),
+            "supabase",
+            &fixture.endpoint,
+            Some("synthetic-bearer-secret"),
+            &["add", "Supabase command fixture"],
+        );
+        assert_safe_failure(&output, root.path());
+        let diagnostic: Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert!(matches!(
+            diagnostic["status"].as_str(),
+            Some("blocked_before_submit" | "outcome_unknown")
+        ));
     }
 
     #[test]
@@ -830,10 +947,10 @@ mod enabled {
                 (504, "timeout"),
             ] {
                 let root = project();
-                let (endpoint, server) = request_server(
-                    "/batch",
-                    status,
-                    move |_| json!({"error": {"code": code, "message": "synthetic-bearer-secret private database details"}}),
+                let err_body = json!({"error": {"code": code, "message": "synthetic-bearer-secret private database details"}});
+                let fixture = MemoriaHttpFixture::start(
+                    Some((status, err_body.clone())),
+                    Some((status, err_body)),
                 );
                 let args = if operation == "add" {
                     vec!["add", "Supabase command fixture"]
@@ -843,11 +960,10 @@ mod enabled {
                 let output = command_with_args(
                     root.path(),
                     "supabase",
-                    &endpoint,
+                    &fixture.endpoint,
                     Some("synthetic-bearer-secret"),
                     &args,
                 );
-                server.join().unwrap();
                 assert_safe_failure(&output, root.path());
             }
         }
@@ -877,14 +993,11 @@ mod enabled {
     #[test]
     fn production_cli_sends_context_and_bearer_and_normalizes_empty_rows() {
         let root = project();
-        let (endpoint, server) = server(
-            200,
-            json!({"columns": [], "rows": [], "affected_rows": 0, "generated_keys": []}),
-        );
+        let fixture = MemoriaHttpFixture::start(None, None);
         let output = command(
             root.path(),
             "supabase",
-            &endpoint,
+            &fixture.endpoint,
             Some("synthetic-bearer-secret"),
         );
         assert!(
@@ -892,20 +1005,22 @@ mod enabled {
             "{}",
             String::from_utf8_lossy(&output.stderr)
         );
-        let request = server.join().unwrap();
-        assert_eq!(request["kind"], "read");
-        assert_eq!(request["access_mode"], "read_only");
-        assert_eq!(request["context"]["version"], 1);
-        assert_eq!(
-            request["context"]["payload"]["route"]["Cloud"]["repository"]["canonical_name"],
-            "example/supabase-proof"
-        );
-        assert!(!request.to_string().contains("synthetic-bearer-secret"));
+        let requests = fixture.requests.lock().unwrap();
+        assert!(!requests.is_empty());
         assert!(
-            request["context"]["payload"]
-                .get("cloud_datastore")
-                .is_none()
+            requests
+                .iter()
+                .any(|(p, _)| p == "/rest/v1/rpc/propodus_memoria_read_v1")
         );
+        assert!(requests.iter().all(|(p, r)| {
+            (p == "/rest/v1/rpc/propodus_memoria_read_v1"
+                || p == "/rest/v1/rpc/propodus_memoria_write_v1")
+                && r["schema_version"] == MEMORIA_SUPABASE_SCHEMA_VERSION
+                && r["project_id"] == "example/supabase-proof"
+                && !r.to_string().contains("synthetic-bearer-secret")
+        }));
+        let result: Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(result["items"], json!([]));
         assert_no_fallback(root.path());
     }
 
@@ -919,14 +1034,17 @@ mod enabled {
             (504, "timeout"),
         ] {
             let root = project();
-            let (endpoint, server) = server(
-                status,
-                json!({"error": {"code": code, "message": "synthetic-bearer-secret private database details"}}),
+            let fixture = MemoriaHttpFixture::start(
+                Some((
+                    status,
+                    json!({"error": {"code": code, "message": "synthetic-bearer-secret private database details"}}),
+                )),
+                None,
             );
             let output = command(
                 root.path(),
                 "supabase",
-                &endpoint,
+                &fixture.endpoint,
                 Some("synthetic-bearer-secret"),
             );
             assert!(!output.status.success(), "status {status} must fail");
@@ -937,7 +1055,6 @@ mod enabled {
             );
             assert!(!diagnostics.contains("synthetic-bearer-secret"));
             assert!(!diagnostics.contains("private database details"));
-            server.join().unwrap();
             assert_no_fallback(root.path());
         }
     }

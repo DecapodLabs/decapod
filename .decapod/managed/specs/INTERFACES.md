@@ -1,3 +1,16 @@
+## `[repo] backend = "darkmatter"` Supabase-Native Memoria Interfaces
+
+- **Core Supabase Memoria driver (`src/decapod/core/supabase_memoria.rs`, `src/decapod/core/cloud_client.rs`)**:
+  - Constants: `MEMORIA_SUPABASE_SCHEMA_VERSION = "memoria.supabase-native.v1"`, `PROPODUS_MEMORIA_WRITE_RPC = "propodus_memoria_write_v1"`, `PROPODUS_MEMORIA_READ_RPC = "propodus_memoria_read_v1"`.
+  - Traits & types: `SupabaseMemoriaTransport::{project_id, write_rpc, read_rpc}`, `DactylSupabaseMemoriaTransport::from_project`, `InMemorySupabaseMemoriaTransport`, `SupabaseMemoriaDriver::{new, open_for_project, resolve_ref, list_refs_with_oids, read_commit_blob, list_commit_paths, stage_unattached_commit, execute_multi_ref_cas, commit_files_to_ref, query_indexed_records}`, `build_glacier_index_row`, `resolve_darkmatter_identity`, `cloud_client::record_rejected_credential_for_identity`, and test transport registry `register_transport_for_project` / `unregister_transport_for_project`.
+- **Dual-backend state & broker interfaces (`src/decapod/core/sidecar_state.rs`, `state_runtime.rs`, `broker.rs`, `plugins/memoria_bridge.rs`)**:
+  - `SidecarStateRepo::{open_supabase_native, is_supabase_native, requires_git_gates, supabase_driver}`.
+  - `DbBroker::is_memoria_backed`, `state_runtime::{is_memoria_backed_project, is_memoria_backed_store_root, open_memoria_state_for_project, open_memoria_state_for_store}`.
+  - `memoria_bridge::is_supabase_native_memoria_project` (enabling `resolve_project_memoria_root` and `canonical_repo_identity` to succeed on Darkmatter projects with zero `.git` checkout).
+- **CLI & container proxy contracts (`src/decapod/lib.rs`, `core/todo.rs`, `plugins/knowledge.rs`, `plugins/policy.rs`, `core/container_signer.rs`)**:
+  - Under `[repo] backend = "darkmatter"`, `decapod todo *` (including `edit`, `comment`, `archive`, exclusive CAS claims, `--operation-id` MFA/onboarding resume, and completion), `decapod data knowledge *`, `decapod govern policy *`, and RPC `store.upsert` / `store.query` for `entity = "knowledge"` route natively to Supabase Memoria with zero `.decapod/data/decapod.db` creation and zero Git storage gates (SQLite-only entities like `federation` continue to fail closed).
+  - `container_signer.rs` admits `/functions/v1/{decapod,propodus}-onboarding/cloud-memoria-{write,read}` and `/rest/v1/rpc/propodus_memoria_{write,read}_v1`.
+
 ## Regression Scenario Fixture, Execution Mode & Advisory Grader Eval Interfaces (`src/decapod/plugins/eval.rs`, #2696)
 
 - **Proposal-only fixture contract (`decapod.eval-regression-fixture-proposal.v1`, `decapod qa eval propose-fixture --input-file <PATH>`)**:
@@ -3833,8 +3846,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8e7ba5b3a25ce1235bc19a02e03cfc774717459f787ea48c80d974084385eff6`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (388 files)
+- Repository signal fingerprint: `53e03322a759427279aa7ab3ea1b52e766e3d6bd2a2c22b905ca8fb88baf7064`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (389 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -15,6 +15,10 @@ use decapod::core::dactyl::DactylBridge;
 use decapod::core::dactyl_todo::DactylTodoStore;
 use decapod::core::error::{CloudAuthStatus, DecapodError};
 use decapod::core::repo_identity::resolve_repository_identity;
+use decapod::core::supabase_memoria::{
+    InMemorySupabaseMemoriaTransport, PROPODUS_MEMORIA_READ_RPC, PROPODUS_MEMORIA_WRITE_RPC,
+    SupabaseMemoriaTransport,
+};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::fs;
@@ -75,6 +79,17 @@ struct RecordedCall {
     has_dpop: bool,
 }
 
+#[derive(Clone)]
+struct SharedMemoria(Arc<InMemorySupabaseMemoriaTransport>);
+
+impl std::fmt::Debug for SharedMemoria {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SharedMemoria")
+            .field("project_id", &self.0.project_id())
+            .finish()
+    }
+}
+
 #[derive(Clone, Debug)]
 struct GatewayFixtureState {
     origin: String,
@@ -96,6 +111,7 @@ struct GatewayFixtureState {
     refresh_body: Option<Value>,
     control_body: Option<Value>,
     revoke_body: Option<Value>,
+    memoria: SharedMemoria,
 }
 
 impl GatewayFixtureState {
@@ -120,6 +136,9 @@ impl GatewayFixtureState {
             refresh_body: None,
             control_body: None,
             revoke_body: None,
+            memoria: SharedMemoria(Arc::new(InMemorySupabaseMemoriaTransport::new(
+                "DecapodLabs/dpop-proof-repo",
+            ))),
         }
     }
 }
@@ -655,10 +674,37 @@ impl PropodusGatewayServer {
                 .expect("valid cloud-control DPoP proof");
                 assert_eq!(st.enrolled_jkt.as_deref(), Some(verified.jkt.as_str()));
                 st.control_body = Some(body.clone());
-                (
-                    200,
-                    json!({"version": 1, "decision": "allow", "allowed": true}),
-                )
+                let rpc = body
+                    .get("function")
+                    .or_else(|| body.get("rpc"))
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("");
+                let payload = body
+                    .get("request")
+                    .or_else(|| body.get("payload"))
+                    .unwrap_or(&body);
+                if rpc == PROPODUS_MEMORIA_READ_RPC {
+                    match st.memoria.0.read_rpc(payload) {
+                        Ok(resp) => (200, resp),
+                        Err(err) => (
+                            400,
+                            json!({"error": {"code": "memoria_read_error", "message": err.to_string()}}),
+                        ),
+                    }
+                } else if rpc == PROPODUS_MEMORIA_WRITE_RPC {
+                    match st.memoria.0.write_rpc(payload) {
+                        Ok(resp) => (200, resp),
+                        Err(err) => (
+                            409,
+                            json!({"error": {"code": "cas_conflict", "message": err.to_string()}}),
+                        ),
+                    }
+                } else {
+                    (
+                        200,
+                        json!({"version": 1, "decision": "allow", "allowed": true}),
+                    )
+                }
             }
             "/functions/v1/decapod-onboarding/device-revoke" => {
                 st.revoke_body = Some(body.clone());

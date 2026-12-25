@@ -1066,38 +1066,78 @@ fn validate_repo_store_dogfood(
     if DbBroker::new(&store.root).is_cloud()
         || crate::core::cloud_workspace::is_cloud_project(working_root)
     {
-        info("Store: cloud (hosted custody verification)", ctx);
-        let main_root = crate::core::workspace::get_main_repo_root(working_root)
-            .unwrap_or_else(|_| working_root.to_path_buf());
-        match crate::core::workspace::git_toplevel(working_root) {
-            Ok(Some(toplevel))
-                if crate::core::workspace::is_canonical_decapod_workspace_path(&toplevel) =>
-            {
-                if std::env::var("DECAPOD_VALIDATE_SKIP_GIT_GATES").is_ok() {
-                    skip(
-                        "Cloud hosted custody live check skipped via DECAPOD_VALIDATE_SKIP_GIT_GATES",
+        info(
+            "Store: darkmatter (Supabase-native Memoria backend; Git storage gates removed)",
+            ctx,
+        );
+        // Local SQLite must never exist as an authoritative fallback in Darkmatter mode.
+        let local_db = store.root.join(crate::core::schemas::LOCAL_DB_NAME);
+        if local_db.exists() {
+            warn(
+                &format!(
+                    "Historical local {} exists alongside [repo] backend = \"darkmatter\"; Supabase-native Memoria ignores local SQLite",
+                    local_db.display()
+                ),
+                ctx,
+            );
+        }
+        // When a Supabase Memoria transport is available (registered test transport or live
+        // Darkmatter session), verify the native manifest & active frontier directly without
+        // requiring any Git checkout, `<repo>.decapod` sidecar, or `.decapod/memoria/` dir.
+        match crate::core::state_runtime::open_memoria_state_for_project(working_root) {
+            Ok(sidecar) => {
+                if sidecar.requires_git_gates() {
+                    fail(
+                        "DARKMATTER_GIT_GATE_REGRESSION: Supabase-native Memoria must not require Git storage gates",
                         ctx,
                     );
-                } else {
-                    match crate::core::cloud_workspace::check_cloud_authoring(
-                        &main_root,
-                        &toplevel,
-                        &ctx.actor_id,
-                        true,
-                    ) {
-                        Ok(()) => pass(
-                            "Cloud hosted custody verified (no local SQLite fallback)",
-                            ctx,
+                    return Ok(());
+                }
+                match sidecar.read_manifest() {
+                    Ok(manifest) => pass(
+                        &format!(
+                            "Supabase-native Memoria manifest verified ({} -> {}, schema={})",
+                            manifest.project_repo_name,
+                            manifest.state_repo_name,
+                            manifest.schema_version
                         ),
-                        Err(err) => {
-                            fail(&format!("Cloud hosted custody invalid: {err}"), ctx);
-                        }
-                    }
+                        ctx,
+                    ),
+                    Err(err) => fail(
+                        &format!("Supabase-native Memoria manifest unreadable: {err}"),
+                        ctx,
+                    ),
+                }
+                match sidecar.load_frontier_state() {
+                    Ok(frontier) => pass(
+                        &format!(
+                            "Supabase-native Memoria hot frontier verified ({} active task(s), {} completed tracked; zero Git gates)",
+                            frontier.tasks.len(),
+                            frontier.completed_ids.len()
+                        ),
+                        ctx,
+                    ),
+                    Err(err) => fail(
+                        &format!("Supabase-native Memoria frontier unreadable: {err}"),
+                        ctx,
+                    ),
                 }
             }
-            _ => {
+            Err(_) if std::env::var("DECAPOD_VALIDATE_SKIP_GIT_GATES").is_ok() => {
+                skip(
+                    "Supabase-native Memoria live check skipped via DECAPOD_VALIDATE_SKIP_GIT_GATES",
+                    ctx,
+                );
+            }
+            Err(error::DecapodError::CloudAuth(_)) => {
                 pass(
-                    "Cloud backend configured; no local decapod.db required",
+                    "Darkmatter Supabase-native Memoria backend configured; no local decapod.db or Git Memoria sidecar required",
+                    ctx,
+                );
+            }
+            Err(err) => {
+                fail(
+                    &format!("Supabase-native Memoria backend unavailable: {err}"),
                     ctx,
                 );
             }

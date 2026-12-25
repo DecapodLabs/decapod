@@ -1,3 +1,15 @@
+## `[repo] backend = "darkmatter"` Supabase-Native Memoria Architecture
+
+- **Supabase Memoria transport & commit-manifest driver (`src/decapod/core/supabase_memoria.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/container_signer.rs`)**:
+  - Implements wire schema `memoria.supabase-native.v1` (`MEMORIA_SUPABASE_SCHEMA_VERSION`) using strict pure-Rust RFC 4648 base64 (`base64_encode`/`base64_decode`, `#![forbid(unsafe_code)]`, zero new Cargo dependencies).
+  - `DactylSupabaseMemoriaTransport` reuses `cloud_client::connect_control` and `dactyl_db::CloudConnector::control_request_with_metadata` (already present in pinned `dactyl-db = "=0.29.0"`) to invoke `propodus_memoria_write_v1` and `propodus_memoria_read_v1`, persists `RestartRequired` on 401/auth rejection via `cloud_client::record_rejected_credential_for_identity`, and uses `resolve_darkmatter_identity` to remove hard Git remote prerequisites when a Darkmatter project has no `.git` remote.
+  - `SupabaseMemoriaDriver` maps Memoria commit trees (`commits/<oid>.json`), content-addressed binary objects (`objects/<xx>/<sha>.bin` and `note-data/aux/<xx>/<sha>.blob`, SHA-256 verified on every read/write), atomic multi-ref CAS (`execute_multi_ref_cas`), bounded CAS commits (`commit_files_to_ref`), and `build_glacier_index_row` (`memoria_record_index` rows encoding `plane`, `sensitivity`, `scope`, `entry_id`, `writer_id`, bitemporal timestamps, and normalized `search_terms`) directly onto Propodus Migration 136 RPCs.
+  - `container_signer.rs` allowlists `/functions/v1/{decapod,propodus}-onboarding/cloud-memoria-{write,read}` and `/rest/v1/rpc/propodus_memoria_{write,read}_v1`.
+- **Dual-backend `SidecarStateRepo` & unified Memoria routing (`src/decapod/core/sidecar_state.rs`, `state_runtime.rs`, `broker.rs`, `todo_state.rs`, `todo.rs`, `plugins/{knowledge,policy,memoria_bridge}.rs`, `lib.rs`, `core/validate.rs`)**:
+  - `SidecarStateRepo` holds `supabase: Option<Arc<SupabaseMemoriaDriver>>` and exposes `open_supabase_native(driver, project_repo_name)`, `is_supabase_native()`, `requires_git_gates()`, and `supabase_driver()`. All low-level primitives (`resolve_ref_fast`, `list_refs_with_oids`, `read_blob_pooled`, `list_tree_paths`, `create_unattached_commits_batch`, `execute_multi_ref_cas`, `commit_files_to_ref_internal`) dispatch transparently to `SupabaseMemoriaDriver` when present, bypassing all Git subprocesses, local ref locks, remote push/fetch calls, and offline provisional lease gates (`LeaseAuthority::RemoteCasAuthoritative`).
+  - `DbBroker::is_memoria_backed()` and `state_runtime::{is_memoria_backed_project, is_memoria_backed_store_root, open_memoria_state_for_project, open_memoria_state_for_store}` unify both `[repo] backend = "state"` (Git sidecar) and `[repo] backend = "darkmatter"` (Supabase-native Memoria) across `todo`, `knowledge`, `policy`, `witness_store` (`open_isolated`), and `lib.rs` CLI dispatch without creating `.decapod/data/decapod.db`, while `todo::run_todo_cli_in_workspace` and `todo_state::state_runtime_for_project` preserve mixed-worktree invoking-workspace precedence and `CloudTodoJournal` `--operation-id` resume for auth/MFA-interrupted task creation.
+  - `memoria_bridge::{is_supabase_native_memoria_project, resolve_project_memoria_root, canonical_repo_identity}` short-circuit Git checkout/bare-repo gates for `[repo] backend = "darkmatter"`, `lib.rs::is_cloud_file_only_command` admits RPC `store.upsert`/`store.query` in Darkmatter strictly for `entity = "knowledge"`, and `validate::validate_repo_store_dogfood` validates Darkmatter directly against the Supabase-native Memoria manifest and hot frontier.
+
 ## Observed Failure Regression Fixture & Exact-Subject Evaluation Architecture (`src/decapod/plugins/eval.rs`, #2696)
 
 - **Session-native, zero-new-service extension of existing evaluation kernel (`src/decapod/plugins/eval.rs`)**: Extends Decapod's existing `qa eval` artifact model (`EvalPlan`, `EvalRun`, `EvalAggregate`, `RequiredEvalCase`) additively with backwards-compatible optional fields (`schema_version` `"2.1.0"` when extended fields are present; `"1.0.0"` / `"2.0.0"` hashes preserved byte-for-byte when omitted) while reusing existing `core/interop/portable_observation.rs`, `core/fleet_workforce.rs`, `core/governed_transition.rs`, `core/agent_eval.rs`, and `core/causal_graph.rs` with zero new daemons, schedulers, collectors, prompt CMSes, or slash commands.
@@ -3059,7 +3071,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (232): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+216 more)
+- Core modules (233): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+217 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -3068,8 +3080,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8e7ba5b3a25ce1235bc19a02e03cfc774717459f787ea48c80d974084385eff6`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (388 files)
+- Repository signal fingerprint: `53e03322a759427279aa7ab3ea1b52e766e3d6bd2a2c22b905ca8fb88baf7064`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (389 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

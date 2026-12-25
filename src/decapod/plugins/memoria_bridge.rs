@@ -421,11 +421,31 @@ pub fn validate_no_ambient_personal_store(candidate_dir: &Path) -> Result<(), De
     Ok(())
 }
 
+/// Return `true` when `path` belongs to a project configured with
+/// `[repo] backend = "darkmatter"`, which stores Memoria natively in Supabase/Propodus
+/// PostgreSQL and removes Git-style Memoria storage gates.
+pub fn is_supabase_native_memoria_project(path: &Path) -> bool {
+    let probe = if path.is_file() {
+        path.parent().unwrap_or(path)
+    } else {
+        path
+    };
+    let project_root = if probe.join(".decapod").join("config.toml").is_file() {
+        probe.to_path_buf()
+    } else {
+        match crate::core::store::find_decapod_project_root(probe) {
+            Ok(root) => root,
+            Err(_) => return false,
+        }
+    };
+    crate::core::state_runtime::effective_backend_for_project(&project_root).is_cloud()
+}
+
 /// Derive a portable repository identity without embedding machine-local filesystem paths.
 ///
-/// Uses the repository's oldest Git root commit SHA when available (shared across clones,
-/// linked worktrees, and forks that share tracked history), falling back to a deterministic
-/// hash of the repository's `.decapod/config.toml` or Git initial ref when unborn.
+/// For `[repo] backend = "darkmatter"`, uses the Darkmatter project identity directly with
+/// zero Git subprocess calls. Otherwise uses the repository's oldest Git root commit SHA
+/// when available, falling back to a deterministic hash of `.decapod/config.toml`.
 pub fn canonical_repo_identity(repo_root: &Path) -> Result<String, DecapodError> {
     let canon = fs::canonicalize(repo_root).map_err(|e| {
         DecapodError::ValidationError(format!(
@@ -433,6 +453,11 @@ pub fn canonical_repo_identity(repo_root: &Path) -> Result<String, DecapodError>
             repo_root.display()
         ))
     })?;
+
+    if is_supabase_native_memoria_project(&canon) {
+        let dm = crate::core::supabase_memoria::resolve_darkmatter_identity(&canon)?;
+        return Ok(format!("darkmatter:{}", dm.canonical_name));
+    }
 
     // Check if inside a bare repository or non-git directory.
     if let Ok(out) = Command::new("git")
@@ -512,6 +537,27 @@ pub fn resolve_project_memoria_root(
     } else {
         start_dir
     };
+
+    // When `[repo] backend = "darkmatter"`, Memoria stores directly in Supabase/Propodus
+    // PostgreSQL instead of Git — bypass Git-style working-tree/bare/CLI gates cleanly.
+    if is_supabase_native_memoria_project(probe_dir) {
+        let raw_root = if probe_dir.join(".decapod").join("config.toml").is_file() {
+            probe_dir.to_path_buf()
+        } else {
+            crate::core::store::find_decapod_project_root(probe_dir)
+                .unwrap_or_else(|_| probe_dir.to_path_buf())
+        };
+        let repo_root = fs::canonicalize(&raw_root).map_err(DecapodError::IoError)?;
+        let memoria_dir = repo_root.join(".decapod").join("memoria");
+        validate_no_ambient_personal_store(&memoria_dir)?;
+        let dm = crate::core::supabase_memoria::resolve_darkmatter_identity(&repo_root)?;
+        return Ok(ResolvedMemoriaLocation {
+            repo_root,
+            memoria_dir,
+            repo_id: format!("darkmatter:{}", dm.canonical_name),
+            is_linked_worktree: false,
+        });
+    }
 
     // Check bare repo explicitly before show-toplevel.
     let bare_check = Command::new("git")

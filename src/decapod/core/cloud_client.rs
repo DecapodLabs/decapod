@@ -1441,7 +1441,30 @@ pub fn record_rejected_credential(
     let Some(rejected) = context.bearer() else {
         return Ok(());
     };
-    let store = SessionStore::for_project(origin, &identity.canonical_name, project_root)?;
+    let routed = match context.route() {
+        BackendRoute::Cloud { repository, .. } => repository.canonical_name.as_str(),
+        _ => identity.canonical_name.as_str(),
+    };
+    record_rejected_credential_for_identity(
+        project_root,
+        origin,
+        &identity.canonical_name,
+        routed,
+        rejected,
+    )
+}
+
+/// Mark a rejected credential `RestartRequired` for an explicit checkout identity
+/// and routed project scope (used by Supabase-native Memoria transport without
+/// imposing a Git remote gate).
+pub fn record_rejected_credential_for_identity(
+    project_root: &Path,
+    origin: &str,
+    identity_canonical: &str,
+    routed_canonical: &str,
+    rejected: &str,
+) -> Result<(), DecapodError> {
+    let store = SessionStore::for_project(origin, identity_canonical, project_root)?;
     let mut guard = store.lock(LOCK_TIMEOUT)?;
     let mut state = guard.state().clone();
     if state
@@ -1456,18 +1479,12 @@ pub fn record_rejected_credential(
     #[cfg(feature = "supabase-cloud")]
     {
         let matched_repo = guard
-            .device_session(&identity.canonical_name)?
+            .device_session(identity_canonical)?
             .is_some_and(|session| session.access_token == rejected);
-        let matched_routed = match context.route() {
-            BackendRoute::Cloud { repository, .. }
-                if repository.canonical_name != identity.canonical_name =>
-            {
-                guard
-                    .device_session(&repository.canonical_name)?
-                    .is_some_and(|session| session.access_token == rejected)
-            }
-            _ => false,
-        };
+        let matched_routed = routed_canonical != identity_canonical
+            && guard
+                .device_session(routed_canonical)?
+                .is_some_and(|session| session.access_token == rejected);
         if matched_repo || matched_routed {
             guard.clear_device_session()?;
         }

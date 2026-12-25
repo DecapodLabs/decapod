@@ -66,7 +66,7 @@ pub(crate) fn reconcile_legacy_todo_with_options(
 }
 
 pub(crate) fn guard_pending_legacy_reconciliation(root: &Path) -> Result<(), error::DecapodError> {
-    if crate::core::state_runtime::is_state_store_root(root) {
+    if crate::core::state_runtime::is_memoria_backed_store_root(root) {
         return Ok(());
     }
     legacy_todo_recovery::guard_pending(root)
@@ -121,15 +121,10 @@ pub(crate) fn capture_validation_binding_at(
     task_id: &str,
     now_ts: &str,
 ) -> Result<HistoricalTaskBinding, error::DecapodError> {
-    let broker = DbBroker::new(store_root);
-    if broker.is_cloud() {
-        return Err(error::DecapodError::NotImplemented(
-            "VALIDATION_HISTORY_BACKEND_UNSUPPORTED: historical task proof requires the local canonical journal".into(),
-        ));
-    }
     if let Some(sidecar) = todo_state::state_runtime(store_root)? {
         return todo_state::capture_validation_binding_state(&sidecar, task_id);
     }
+    let broker = DbBroker::new(store_root);
     broker.with_conn(
         &todo_db_path(store_root),
         "decapod",
@@ -208,11 +203,6 @@ pub(crate) fn ensure_validation_lease_ttl_for_actor(
     mode: ValidationLeaseTtlMode,
 ) -> Result<ValidationLeaseTtl, error::DecapodError> {
     let broker = DbBroker::new(store_root).with_caller_agent_id(agent_id);
-    if broker.is_cloud() {
-        return Err(error::DecapodError::NotImplemented(
-            "VALIDATION_HISTORY_BACKEND_UNSUPPORTED: historical task proof requires the local canonical journal".into(),
-        ));
-    }
     if let Some(sidecar) = todo_state::state_runtime(store_root)? {
         return todo_state::ensure_validation_lease_ttl_state(
             &sidecar,
@@ -332,11 +322,6 @@ pub(crate) fn ensure_task_full_validation_plan(
     task_id: &str,
 ) -> Result<(), error::DecapodError> {
     let broker = DbBroker::new(store_root);
-    if broker.is_cloud() {
-        return Err(error::DecapodError::NotImplemented(
-            "VALIDATION_HISTORY_BACKEND_UNSUPPORTED: no local fallback for cloud task proof".into(),
-        ));
-    }
     if let Some(sidecar) = todo_state::state_runtime(store_root)? {
         use crate::core::state_backend::FrontierTodoStore;
         let Some(_) = sidecar.get_task(task_id)? else {
@@ -539,9 +524,6 @@ fn capture_execution_custody_inner(
     actor: &str,
     bind_checkpoint: bool,
 ) -> Result<JsonValue, error::DecapodError> {
-    if DbBroker::new(root).is_cloud() {
-        return Err(error::DecapodError::NotImplemented("execution custody requires the supported local lease contract; cloud mode never falls back locally".into()));
-    }
     if let Some(sidecar) = todo_state::state_runtime(root)? {
         return todo_state::capture_execution_custody_state(&sidecar, task_id, actor);
     }
@@ -2053,7 +2035,7 @@ pub struct Category {
 }
 
 pub fn list_categories(root: &Path) -> Result<Vec<Category>, error::DecapodError> {
-    if crate::core::state_runtime::is_state_store_root(root) {
+    if crate::core::state_runtime::is_memoria_backed_store_root(root) {
         return Ok(todo_state::default_state_categories());
     }
     let broker = DbBroker::new(root);
@@ -3151,7 +3133,7 @@ pub fn check_trust_level(
 }
 
 pub fn initialize_todo_db(root: &Path) -> Result<(), error::DecapodError> {
-    if crate::core::state_runtime::is_state_store_root(root) {
+    if crate::core::state_runtime::is_memoria_backed_store_root(root) {
         return Ok(());
     }
     fs::create_dir_all(root).map_err(error::DecapodError::IoError)?;
@@ -6196,16 +6178,6 @@ fn heartbeat_claim_lease_for_authenticated_actor_at(
         return Err(authoring::authoring_actor_required_error());
     }
     let broker = DbBroker::new(root).with_caller_agent_id(agent_id);
-    if broker.is_cloud() {
-        return cloud_heartbeat_or_renew_lease(
-            root,
-            id,
-            agent_id,
-            lease_seconds,
-            expected_generation,
-            true,
-        );
-    }
     if let Some(sidecar) = todo_state::state_runtime(root)? {
         return todo_state::heartbeat_claim_lease_state(
             &sidecar,
@@ -6214,6 +6186,16 @@ fn heartbeat_claim_lease_for_authenticated_actor_at(
             lease_seconds,
             expected_generation,
             now_ts,
+        );
+    }
+    if broker.is_cloud() {
+        return cloud_heartbeat_or_renew_lease(
+            root,
+            id,
+            agent_id,
+            lease_seconds,
+            expected_generation,
+            true,
         );
     }
     let lease_secs = lease_seconds
@@ -6772,10 +6754,6 @@ fn dependency_completion_gate(
     root: &Path,
     task_id: &str,
 ) -> Result<Option<serde_json::Value>, error::DecapodError> {
-    let broker = DbBroker::new(root);
-    if broker.is_cloud() {
-        return Ok(None);
-    }
     if let Some(sidecar) = todo_state::state_runtime(root)? {
         let readiness = todo_state::dependency_readiness_state(&sidecar, task_id)?;
         if readiness.is_ready() {
@@ -9358,6 +9336,11 @@ fn cloud_runtime_for_project(
 fn cloud_runtime(
     root: &Path,
 ) -> Result<Option<(CloudRuntimeConfig, RepositoryIdentity)>, error::DecapodError> {
+    // `[repo] backend = "darkmatter"` routes natively through `todo_state::state_runtime`
+    // (`SidecarStateRepo::open_supabase_native`) with zero Git-remote or SQLite gates.
+    if crate::core::state_runtime::is_memoria_backed_store_root(root) {
+        return Ok(None);
+    }
     let project_root = project_root_from_store_root(root)?;
     cloud_runtime_for_project(&project_root)
 }
@@ -11104,8 +11087,278 @@ pub fn run_todo_cli(store: &Store, cli: TodoCli) -> Result<(), error::DecapodErr
 pub fn run_todo_cli_in_workspace(
     store: &Store,
     workspace_root: &Path,
-    cli: TodoCli,
+    mut cli: TodoCli,
 ) -> Result<(), error::DecapodError> {
+    // Route `[repo] backend = "darkmatter"` in-place through the Supabase-native Memoria
+    // backend (`SidecarStateRepo::open_supabase_native`) with zero Git-style storage gates
+    // and zero local SQLite fallback! Honor invoking-workspace backend declaration in
+    // mixed worktrees (local worktree under a darkmatter root stays local).
+    let invoking_backend = if workspace_root.join(".decapod/config.toml").is_file() {
+        crate::cli::DecapodProjectConfig::load(workspace_root)
+            .map(|cfg| cfg.repo.effective_backend())
+            .unwrap_or_else(|_| {
+                crate::core::state_runtime::effective_backend_for_project(workspace_root)
+            })
+    } else {
+        crate::core::state_runtime::effective_backend_for_project(workspace_root)
+    };
+    if invoking_backend.is_cloud() && !matches!(cli.command, TodoCommand::Operations) {
+        if matches!(
+            cli.command,
+            TodoCommand::Transfer { .. }
+                | TodoCommand::Journal {
+                    command: TodoJournalCommand::Verify
+                }
+        ) {
+            return Err(error::DecapodError::ValidationError(
+                "DARKMATTER_SQLITE_COMMAND_UNSUPPORTED: `todo journal` and `todo transfer` operate only on local SQLite; `[repo] backend = \"darkmatter\"` stores canonical tasks natively in Supabase/Propodus Memoria".into(),
+            ));
+        }
+        if cli.operation_id.is_some() && !matches!(cli.command, TodoCommand::Add { .. }) {
+            return Err(error::DecapodError::ValidationError(
+                "--operation-id is only supported for cloud todo add".into(),
+            ));
+        }
+        if (cli.external_intent_uri.is_some() || cli.sync_policy.is_some())
+            && !matches!(cli.command, TodoCommand::Add { .. })
+        {
+            return Err(error::DecapodError::ValidationError(
+                "INTENT_INTAKE_FLAG_ONLY_FOR_ADD: --external-intent-uri and --sync-policy are only supported on `todo add`".into(),
+            ));
+        }
+        if cli.sync_policy.is_some() && cli.external_intent_uri.is_none() {
+            return Err(error::DecapodError::ValidationError(
+                "INTENT_INTAKE_SYNC_POLICY_REQUIRES_URI: --sync-policy requires --external-intent-uri".into(),
+            ));
+        }
+        check_cloud_todo_preflight(workspace_root, &cli.command)?;
+        let admitted_intake = if let Some(raw_uri) = cli.external_intent_uri.as_deref() {
+            let sync_policy = match cli.sync_policy.as_deref() {
+                Some(raw) => crate::core::intent_intake::SyncPolicy::parse(raw)?,
+                None => crate::core::intent_intake::SyncPolicy::IntakeOnly,
+            };
+            let TodoCommand::Add {
+                title,
+                description,
+                owner,
+                r#ref,
+                ..
+            } = &mut cli.command
+            else {
+                unreachable!("validated above");
+            };
+            let prompt_text =
+                crate::core::intent_intake::combine_task_prompt_text(title, description);
+            let principal = if !owner.trim().is_empty() {
+                owner.trim().to_string()
+            } else {
+                let current = crate::current_agent_id();
+                if current.trim().is_empty() || current == "unknown" {
+                    "human_operator".to_string()
+                } else {
+                    current
+                }
+            };
+            let intake = crate::core::intent_intake::admit_intent_intake(
+                &crate::core::intent_intake::IntentIntakeRequest {
+                    external_intent_uri: raw_uri.to_string(),
+                    prompt_text,
+                    submitted_by_principal: principal,
+                    sync_policy,
+                },
+            )?;
+            if !r#ref.trim().is_empty() && r#ref.trim() != intake.external_intent_uri {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "INTENT_INTAKE_REF_CONFLICT: --ref '{}' conflicts with --external-intent-uri '{}'",
+                    r#ref.trim(),
+                    intake.external_intent_uri
+                )));
+            }
+            *r#ref = intake.external_intent_uri.clone();
+            Some(intake)
+        } else {
+            None
+        };
+
+        let emit_cloud_error = |error: &error::DecapodError| {
+            let structured = matches!(cli.format, OutputFormat::Json)
+                || !std::io::stdin().is_terminal()
+                || crate::core::headless::is_headless()
+                || std::env::var_os("GITHUB_ACTIONS").is_some();
+            if structured {
+                match error {
+                    error::DecapodError::CloudTodo(diagnostic) => {
+                        println!(
+                            "{}",
+                            serde_json::to_string_pretty(diagnostic)
+                                .expect("diagnostic serializes")
+                        );
+                    }
+                    error::DecapodError::CloudAuth(diagnostic) => {
+                        println!("{}", serde_json::to_string_pretty(diagnostic).unwrap());
+                    }
+                    error::DecapodError::CloudResourceContention(diagnostic) => {
+                        println!(
+                            "{}",
+                            serde_json::to_string_pretty(diagnostic)
+                                .expect("diagnostic serializes")
+                        );
+                    }
+                    _ => {}
+                }
+            }
+        };
+
+        let journal = matches!(cli.command, TodoCommand::Add { .. })
+            .then(CloudTodoJournal::machine)
+            .transpose()?;
+        let identity = crate::core::supabase_memoria::resolve_darkmatter_identity(workspace_root)?;
+        let logical_api_url = CloudRuntimeConfig::logical_cloud()
+            .map(|cfg| cfg.api_url)
+            .unwrap_or_default();
+        let mut operation = cloud_add_request(&cli.command)
+            .map(|payload| {
+                OperationRecord::new(
+                    cloud_todo_operation::fingerprint(
+                        &logical_api_url,
+                        &identity.canonical_name,
+                        &payload,
+                    ),
+                    cli.operation_id.as_deref(),
+                )
+            })
+            .transpose()?;
+        if let (Some(op), Some(j)) = (&mut operation, journal.as_ref()) {
+            *op = j.prepare(op)?;
+        }
+
+        let sidecar =
+            match crate::core::state_runtime::open_memoria_state_for_project(workspace_root) {
+                Ok(repo) => repo,
+                Err(error) => {
+                    if let (Some(op), Some(j)) = (&operation, journal.as_ref()) {
+                        let kind = cloud_todo_operation::failure_kind(&error);
+                        let _ = j.finish(op, Outcome::BlockedBeforeSubmit, Some(kind));
+                        let diagnostic = if let error::DecapodError::CloudAuth(auth) = &error {
+                            cloud_todo_diagnostic_with_auth(
+                                op,
+                                Outcome::BlockedBeforeSubmit,
+                                kind,
+                                auth,
+                            )
+                        } else {
+                            CloudTodoDiagnostic::new(op, Outcome::BlockedBeforeSubmit, kind)
+                        };
+                        let wrapped = error::DecapodError::CloudTodo(diagnostic);
+                        emit_cloud_error(&wrapped);
+                        return Err(wrapped);
+                    }
+                    emit_cloud_error(&error);
+                    return Err(error);
+                }
+            };
+
+        if let (Some(op), Some(j)) = (&mut operation, journal.as_ref()) {
+            let routed_repo = sidecar
+                .supabase_driver()
+                .map(|d| d.project_id().to_string())
+                .unwrap_or_else(|| identity.canonical_name.clone());
+            *op = j.bind_route(
+                op,
+                &cloud_todo_operation::fingerprint(
+                    &logical_api_url,
+                    &routed_repo,
+                    &serde_json::json!({"kind":"resolved-project-v1"}),
+                ),
+                &cloud_todo_operation::fingerprint(
+                    &logical_api_url,
+                    &identity.canonical_name,
+                    &serde_json::json!({"kind":"resolved-project-v1"}),
+                ),
+            )?;
+            let _ = j.finish(op, Outcome::OutcomeUnknown, None);
+            if op.status != Outcome::Succeeded {
+                op.status = Outcome::OutcomeUnknown;
+            }
+        }
+
+        let mut out =
+            match todo_state::run_state_todo_command(store, workspace_root, &sidecar, &cli.command)
+            {
+                Ok(out) => {
+                    if let (Some(op), Some(j)) = (&operation, journal.as_ref()) {
+                        let _ = j.finish(op, Outcome::Succeeded, None);
+                    }
+                    out
+                }
+                Err(error) => {
+                    if let (Some(op), Some(j)) = (&operation, journal.as_ref()) {
+                        let kind = cloud_todo_operation::failure_kind(&error);
+                        let outcome = if matches!(
+                            kind,
+                            cloud_todo_operation::FailureKind::Authentication
+                                | cloud_todo_operation::FailureKind::Authorization
+                        ) {
+                            Outcome::BlockedBeforeSubmit
+                        } else {
+                            Outcome::OutcomeUnknown
+                        };
+                        let _ = j.finish(op, outcome, Some(kind));
+                        let diagnostic = if let error::DecapodError::CloudAuth(auth) = &error {
+                            cloud_todo_diagnostic_with_auth(op, outcome, kind, auth)
+                        } else {
+                            CloudTodoDiagnostic::new(op, outcome, kind)
+                        };
+                        let wrapped = error::DecapodError::CloudTodo(diagnostic);
+                        emit_cloud_error(&wrapped);
+                        return Err(wrapped);
+                    }
+                    emit_cloud_error(&error);
+                    return Err(error);
+                }
+            };
+        if matches!(cli.command, TodoCommand::Add { .. }) {
+            attach_intent_intake_metadata(&mut out, admitted_intake);
+        }
+        enrich_todo_output_external_intent_uri(&mut out);
+        match cli.format {
+            OutputFormat::Json => println!("{}", serde_json::to_string_pretty(&out).unwrap()),
+            OutputFormat::Text => match &cli.command {
+                TodoCommand::List { .. } => {
+                    let items = out
+                        .get("items")
+                        .and_then(JsonValue::as_array)
+                        .cloned()
+                        .unwrap_or_default();
+                    if items.is_empty() {
+                        println!("No tasks found.");
+                    } else {
+                        println!(
+                            "Tasks (darkmatter/memoria: {}):",
+                            sidecar.repo_root().display()
+                        );
+                        for v in &items {
+                            let id = v.get("id").and_then(|x| x.as_str()).unwrap_or("?");
+                            let status = v.get("status").and_then(|x| x.as_str()).unwrap_or("?");
+                            let prio = v.get("priority").and_then(|x| x.as_str()).unwrap_or("?");
+                            let title = v.get("title").and_then(|x| x.as_str()).unwrap_or("");
+                            let scope = v.get("scope").and_then(|x| x.as_str()).unwrap_or("root");
+                            println!("- {id} [{status}|{prio}|{scope}] {title}");
+                        }
+                    }
+                }
+                TodoCommand::Claim { .. } => {
+                    if let Some(summary) = format_claim_conflict_stderr(&out) {
+                        eprintln!("{summary}");
+                    }
+                    println!("{}", serde_json::to_string(&out).unwrap());
+                }
+                _ => println!("{}", serde_json::to_string(&out).unwrap()),
+            },
+        }
+        return Ok(());
+    }
+
     run_todo_cli_with_cloud_factory_in_workspace(
         store,
         workspace_root,

@@ -5418,31 +5418,31 @@ pub fn run() -> Result<(), error::DecapodError> {
                     .unwrap_or_default()
             };
             let cloud_todo_command = is_cloud_todo_command(&cli.command, &workspace_root)?;
-            if configured_backend.is_cloud()
-                && let Command::Data(DataCli {
-                    command: DataCommand::Knowledge(knowledge_cli),
-                }) = &cli.command
-                && core::cloud_context::supported(&knowledge_cli.command)
-            {
-                return core::cloud_context::run_command(&workspace_root, &knowledge_cli.command);
-            }
+            let cloud_memoria_command = configured_backend.is_cloud()
+                && matches!(
+                    &cli.command,
+                    Command::Data(DataCli {
+                        command: DataCommand::Knowledge(_),
+                    })
+                );
             if configured_backend.is_cloud()
                 && !cloud_todo_command
+                && !cloud_memoria_command
                 && !is_cloud_file_only_command(&cli.command, predecoded_rpc_request.as_ref())
             {
                 return Err(core::cloud_backend::unavailable_error());
             }
-            let local_sqlite_startup = configured_backend.is_local() && !cloud_todo_command;
-            let local_data_dir_startup = !configured_backend.is_cloud() && !cloud_todo_command;
+            let local_sqlite_startup =
+                configured_backend.is_local() && !cloud_todo_command && !cloud_memoria_command;
+            let local_data_dir_startup =
+                !configured_backend.is_cloud() && !cloud_todo_command && !cloud_memoria_command;
             if local_sqlite_startup {
                 core::dactyl::ensure_local_sqlite_runtime()?;
             }
-            // Cloud todo operations use the Dactyl-managed session bearer for
-            // authentication, then route physical storage through Dactyl and
-            // deliberately bypass the local SQLite-backed agent session. This
-            // keeps the cloud path free of local database locks while leaving
-            // every local command on its existing governance/session path.
-            if requires_session_token(&cli.command) && !cloud_todo_command {
+            // Cloud/Darkmatter todo & Memoria knowledge operations authenticate through
+            // Darkmatter/Supabase control-plane sessions and never open `.decapod/data/decapod.db`.
+            if requires_session_token(&cli.command) && !cloud_todo_command && !cloud_memoria_command
+            {
                 ensure_session_valid()?;
             }
             if local_data_dir_startup {
@@ -5954,141 +5954,161 @@ fn is_cloud_file_only_command(
                 | GovernCommand::Artifacts(_)
                 | GovernCommand::ProjectCheck { .. }
         ),
-        Command::Rpc(rpc_cli) => matches!(
-            rpc_cli
+        Command::Rpc(rpc_cli) => {
+            let op = rpc_cli
                 .op
                 .as_deref()
-                .or_else(|| predecoded_rpc.map(|req| req.op.as_str())),
-            Some(
-                "agent.init"
-                    | "session.acquire"
-                    | "session.renew"
-                    | "workspace.status"
-                    | "workspace.ensure"
-                    | "workspace.attach"
-                    | "workspace.detach"
-                    | "workspace.publish"
-                    | "todo.add"
-                    | "intent.intake"
-                    | "todo.claim"
-                    | "workspace.gc"
-                    | "workspace.storage"
-                    | "workspace.reconcile"
-                    | "todo.done"
-                    | "todo.list"
-                    | "validate.run"
-                    | "specs.refresh"
-                    | "intent.reconcile"
-                    | "context.resolve"
-                    | "context.scope"
-                    | "context.capsule.query"
-                    | "context.evidence.query"
-                    | "context.bindings"
-                    | "constitution.get"
-                    | "schema.get"
-                    | "state.resolve"
-                    | "state.diff"
-                    | "policy.grant.explain"
-                    | "recovery.plan"
-                    | "counterexample.evaluate"
-                    | "action.admit"
-                    | "action.execute_confined"
-                    | "action.reconcile"
-                    | "action.matrix"
-                    | "action.status"
-                    | "action.audit"
-                    | "secret.ref.list"
-                    | "secret.ref.inspect"
-                    | "secret.ref.drift"
-                    | "ext.verify"
-                    | "crypto.cbom"
-                    | "compliance.check"
-                    | "compliance.verify_pack"
-                    | "verify.lane.capabilities"
-                    | "verify.lane.run"
-                    | "verify.lane.inspect"
-                    | "verify.lane.replay"
-                    | "verify.lane.formal"
-                    | "inquisition.simulate"
-                    | "maintenance.evaluate"
-                    | "attest.verify_upstream"
-                    | "standards.resolve"
-                    | "mentor.obligations"
-                    | "assurance.evaluate"
-                    | "interop.manifest"
-                    | "interop.negotiate"
-                    | "interop.project"
-                    | "interop.capability_contracts"
-                    | "interop.cloud_parity"
-                    | "interop.envelope.verify"
-                    | "interop.drift.check"
-                    | "interop.registry.query"
-                    | "interop.skills.select"
-                    | "interop.rules.evaluate"
-                    | "interop.rules.taxonomy"
-                    | "interop.overlap.classify"
-                    | "constitution.overlay.status"
-                    | "health.inspect"
-                    | "health.list"
-                    | "observe.specs"
-                    | "observe.timeline"
-                    | "observe.workspace"
-                    | "observe.validation_plan"
-                    | "observe.pr_manifest"
-                    | "observe.context_provenance"
-                    | "observe.telemetry"
-                    | "observe.supervisory"
-                    | "observe.evidence_ref"
-                    | "observe.discover"
-                    | "observe.causal_graph"
-                    | "inquisition.impact"
-                    | "inquisition.coverage"
-                    | "inquisition.root_cause"
-                    | "inquisition.delivery_chain"
-                    | "inquisition.handoff"
-                    | "observe.group.convergence"
-                    | "observe.group.blast_radius"
-                    | "observe.group.lineage"
-                    | "group.verify_receipt"
-                    | "observe.supply_chain"
-                    | "supply_chain.verify"
-                    | "supply_chain.bind_runtime"
-                    | "fleet.capsule_drift"
-                    | "fleet.handoff.verify"
-                    | "fleet.postmortem.propose"
-                    | "delivery.policy.evaluate"
-                    | "delivery.executor.dispatch"
-                    | "delivery.readback.reconcile"
-                    | "delivery.receipt.verify"
-                    | "observe.resource_accounting"
-                    | "observe.scorecard"
-                    | "verify.envelope.evaluate"
-                    | "data_gov.evaluate"
-                    | "identity.authz.evaluate"
-                    | "cloud.orgs"
-                    | "cloud.members"
-                    | "cloud.invites"
-                    | "cloud.identity"
-                    | "cloud.billing"
-                    | "cloud.enroll"
-                    | "cloud.admins"
-                    | "cloud.recovery"
-                    | "cloud.policies"
-                    | "cloud.upgrades"
-                    | "cloud.projection.publish"
-                    | "cloud.projection.status"
-                    | "cloud.projection.recover"
-                    | "cloud.projection.readback"
-                    | "auth.status"
-                    | "auth.whoami"
-                    | "config.effective"
-                    | "config.external"
-                    | "config.preservation"
-                    | "upgrade.plan"
-                    | "upgrade.verify"
-                    | "upgrade.apply"
+                .or_else(|| predecoded_rpc.map(|req| req.op.as_str()));
+            if matches!(op, Some("store.upsert" | "store.query")) {
+                let entity = predecoded_rpc
+                    .and_then(|req| req.params.get("entity").and_then(|v| v.as_str()))
+                    .map(str::to_owned)
+                    .or_else(|| {
+                        rpc_cli
+                            .params
+                            .as_deref()
+                            .and_then(|raw| serde_json::from_str::<serde_json::Value>(raw).ok())
+                            .and_then(|val| {
+                                val.get("entity")
+                                    .and_then(|v| v.as_str())
+                                    .map(str::to_owned)
+                            })
+                    });
+                return matches!(entity.as_deref(), Some("knowledge"));
+            }
+            matches!(
+                op,
+                Some(
+                    "agent.init"
+                        | "session.acquire"
+                        | "session.renew"
+                        | "workspace.status"
+                        | "workspace.ensure"
+                        | "workspace.attach"
+                        | "workspace.detach"
+                        | "workspace.publish"
+                        | "todo.add"
+                        | "intent.intake"
+                        | "todo.claim"
+                        | "workspace.gc"
+                        | "workspace.storage"
+                        | "workspace.reconcile"
+                        | "todo.done"
+                        | "todo.list"
+                        | "validate.run"
+                        | "specs.refresh"
+                        | "intent.reconcile"
+                        | "context.resolve"
+                        | "context.scope"
+                        | "context.capsule.query"
+                        | "context.evidence.query"
+                        | "context.bindings"
+                        | "constitution.get"
+                        | "schema.get"
+                        | "state.resolve"
+                        | "state.diff"
+                        | "policy.grant.explain"
+                        | "recovery.plan"
+                        | "counterexample.evaluate"
+                        | "action.admit"
+                        | "action.execute_confined"
+                        | "action.reconcile"
+                        | "action.matrix"
+                        | "action.status"
+                        | "action.audit"
+                        | "secret.ref.list"
+                        | "secret.ref.inspect"
+                        | "secret.ref.drift"
+                        | "ext.verify"
+                        | "crypto.cbom"
+                        | "compliance.check"
+                        | "compliance.verify_pack"
+                        | "verify.lane.capabilities"
+                        | "verify.lane.run"
+                        | "verify.lane.inspect"
+                        | "verify.lane.replay"
+                        | "verify.lane.formal"
+                        | "inquisition.simulate"
+                        | "maintenance.evaluate"
+                        | "attest.verify_upstream"
+                        | "standards.resolve"
+                        | "mentor.obligations"
+                        | "assurance.evaluate"
+                        | "interop.manifest"
+                        | "interop.negotiate"
+                        | "interop.project"
+                        | "interop.capability_contracts"
+                        | "interop.cloud_parity"
+                        | "interop.envelope.verify"
+                        | "interop.drift.check"
+                        | "interop.registry.query"
+                        | "interop.skills.select"
+                        | "interop.rules.evaluate"
+                        | "interop.rules.taxonomy"
+                        | "interop.overlap.classify"
+                        | "constitution.overlay.status"
+                        | "health.inspect"
+                        | "health.list"
+                        | "observe.specs"
+                        | "observe.timeline"
+                        | "observe.workspace"
+                        | "observe.validation_plan"
+                        | "observe.pr_manifest"
+                        | "observe.context_provenance"
+                        | "observe.telemetry"
+                        | "observe.supervisory"
+                        | "observe.evidence_ref"
+                        | "observe.discover"
+                        | "observe.causal_graph"
+                        | "inquisition.impact"
+                        | "inquisition.coverage"
+                        | "inquisition.root_cause"
+                        | "inquisition.delivery_chain"
+                        | "inquisition.handoff"
+                        | "observe.group.convergence"
+                        | "observe.group.blast_radius"
+                        | "observe.group.lineage"
+                        | "group.verify_receipt"
+                        | "observe.supply_chain"
+                        | "supply_chain.verify"
+                        | "supply_chain.bind_runtime"
+                        | "fleet.capsule_drift"
+                        | "fleet.handoff.verify"
+                        | "fleet.postmortem.propose"
+                        | "delivery.policy.evaluate"
+                        | "delivery.executor.dispatch"
+                        | "delivery.readback.reconcile"
+                        | "delivery.receipt.verify"
+                        | "observe.resource_accounting"
+                        | "observe.scorecard"
+                        | "verify.envelope.evaluate"
+                        | "data_gov.evaluate"
+                        | "identity.authz.evaluate"
+                        | "cloud.orgs"
+                        | "cloud.members"
+                        | "cloud.invites"
+                        | "cloud.identity"
+                        | "cloud.billing"
+                        | "cloud.enroll"
+                        | "cloud.admins"
+                        | "cloud.recovery"
+                        | "cloud.policies"
+                        | "cloud.upgrades"
+                        | "cloud.projection.publish"
+                        | "cloud.projection.status"
+                        | "cloud.projection.recover"
+                        | "cloud.projection.readback"
+                        | "auth.status"
+                        | "auth.whoami"
+                        | "config.effective"
+                        | "config.external"
+                        | "config.preservation"
+                        | "upgrade.plan"
+                        | "upgrade.verify"
+                        | "upgrade.apply"
+                )
             )
-        ),
+        }
         _ => false,
     }
 }

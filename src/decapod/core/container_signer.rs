@@ -477,10 +477,14 @@ fn is_container_allowed_cloud_operation(method: &str, path: &str) -> bool {
         "/functions/v1/decapod-onboarding/cloud-query"
             | "/functions/v1/decapod-onboarding/cloud-batch"
             | "/functions/v1/decapod-onboarding/cloud-control"
+            | "/functions/v1/decapod-onboarding/cloud-memoria-write"
+            | "/functions/v1/decapod-onboarding/cloud-memoria-read"
             | "/rest/v1/rpc/dactyl_query_v1"
             | "/rest/v1/rpc/dactyl_batch_v1"
             | "/rest/v1/rpc/propodus_proof_acceptance_v1"
             | "/rest/v1/rpc/propodus_proof_acceptance_get_v1"
+            | "/rest/v1/rpc/propodus_memoria_write_v1"
+            | "/rest/v1/rpc/propodus_memoria_read_v1"
     )
 }
 

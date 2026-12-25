@@ -745,12 +745,14 @@ fn cloud_non_todo_stores_and_rpc_stdin_fail_closed_without_sqlite_fallback() {
         );
     }
 
-    // `decapod rpc --stdin` with store.upsert / store.query must fail closed without creating SQLite.
+    // `decapod rpc --stdin` with store.upsert / store.query for SQLite-only entities
+    // (e.g. federation) must fail closed without creating SQLite (`knowledge` is backed
+    // by Supabase-native Memoria in Darkmatter mode and never falls back to SQLite).
     for op in ["store.upsert", "store.query"] {
         let payload = serde_json::json!({
             "op": op,
             "id": format!("req-{op}"),
-            "params": {"entity": "knowledge", "query": {"text": "probe"}}
+            "params": {"entity": "federation", "query": {"text": "probe"}}
         });
         let mut child = Command::new(env!("CARGO_BIN_EXE_decapod"))
             .args(["rpc", "--stdin"])

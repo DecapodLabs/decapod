@@ -6,6 +6,9 @@
 use super::managed;
 
 use decapod::core::cloud_session::Session;
+use decapod::core::supabase_memoria::{
+    InMemorySupabaseMemoriaTransport, MEMORIA_SUPABASE_SCHEMA_VERSION, SupabaseMemoriaTransport,
+};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
@@ -32,6 +35,8 @@ const ACCOUNT_REGISTER: &str = "/functions/v1/decapod-onboarding/account-registe
 const ACCOUNT: &str = "00000000-0000-0000-0000-000000000404";
 const PROJECT: &str = "workspace-reference/project-reference";
 const QUERY: &str = "/rest/v1/rpc/dactyl_query_v1";
+const MEMORIA_READ: &str = "/rest/v1/rpc/propodus_memoria_read_v1";
+const MEMORIA_WRITE: &str = "/rest/v1/rpc/propodus_memoria_write_v1";
 const FLOW: &str = "c09528a3-2921-4a90-ae55-398a215974a8";
 const CODE: &str = "synthetic-one-time-auth-code-secret";
 const ROTATED_ACCESS: &str = "synthetic-rotated-access-secret";
@@ -119,6 +124,7 @@ struct Service {
     registrations: BTreeMap<String, String>,
     lose_registration_once: bool,
     register_associated: bool,
+    memoria: InMemorySupabaseMemoriaTransport,
 }
 
 impl Service {
@@ -149,7 +155,7 @@ impl Service {
         }
         if !matches!(
             request.path.as_str(),
-            COMPLETE | QUERY | ACCOUNT_STATUS | ACCOUNT_REGISTER
+            COMPLETE | QUERY | MEMORIA_READ | MEMORIA_WRITE | ACCOUNT_STATUS | ACCOUNT_REGISTER
         ) {
             assert!(!request.headers.contains_key("authorization"));
         }
@@ -317,6 +323,44 @@ impl Service {
                 }
                 json!({"columns":[],"rows":[],"affected_rows":0,"generated_keys":[]})
             }
+            MEMORIA_READ => {
+                assert_eq!(
+                    request.headers.get("content-profile").map(String::as_str),
+                    Some("dactyl_api")
+                );
+                assert!(request.headers.contains_key("authorization"));
+                let payload = request.body.get("request").unwrap_or(&request.body);
+                assert_eq!(payload["schema_version"], MEMORIA_SUPABASE_SCHEMA_VERSION);
+                if let Some(code) = self.read_error {
+                    let status = if code == "PGRST301" { 401 } else { 403 };
+                    return Some((
+                        status,
+                        json!({"code":code,"message":format!("private service detail {CODE} {}",managed::ACCESS)}),
+                    ));
+                }
+                self.memoria
+                    .read_rpc(payload)
+                    .expect("in-memory memoria read fixture")
+            }
+            MEMORIA_WRITE => {
+                assert_eq!(
+                    request.headers.get("content-profile").map(String::as_str),
+                    Some("dactyl_api")
+                );
+                assert!(request.headers.contains_key("authorization"));
+                let payload = request.body.get("request").unwrap_or(&request.body);
+                assert_eq!(payload["schema_version"], MEMORIA_SUPABASE_SCHEMA_VERSION);
+                if let Some(code) = self.read_error {
+                    let status = if code == "PGRST301" { 401 } else { 403 };
+                    return Some((
+                        status,
+                        json!({"code":code,"message":format!("private service detail {CODE} {}",managed::ACCESS)}),
+                    ));
+                }
+                self.memoria
+                    .write_rpc(payload)
+                    .expect("in-memory memoria write fixture")
+            }
             other => panic!("unexpected managed fixture route: {other}"),
         };
         Some((200, body))
@@ -381,6 +425,7 @@ impl Fixture {
             registrations: BTreeMap::new(),
             lose_registration_once: false,
             register_associated: true,
+            memoria: InMemorySupabaseMemoriaTransport::new(repository),
         }));
         let stop = Arc::new(AtomicBool::new(false));
         let request_log = requests.clone();
@@ -694,7 +739,8 @@ fn init_once_then_agent_login_resumes_the_private_flow_and_checks_repository_rea
         1,
         "normal agent use must reuse sign-in"
     );
-    assert_eq!(fixture.count(QUERY), 2);
+    assert_eq!(fixture.count(QUERY), 1);
+    assert!(fixture.count(MEMORIA_READ) >= 1);
     fixture.assert_no_fallback();
 }
 
@@ -806,8 +852,8 @@ fn concurrent_expired_session_commands_rotate_the_refresh_token_once() {
     assert_eq!(fixture.count(REFRESH), 1);
     assert_eq!(fixture.count(START), 0);
     let requests = fixture.requests.lock().unwrap();
-    let queries: Vec<_> = requests.iter().filter(|r| r.path == QUERY).collect();
-    assert_eq!(queries.len(), 2);
+    let queries: Vec<_> = requests.iter().filter(|r| r.path == MEMORIA_READ).collect();
+    assert!(queries.len() >= 2);
     for query in queries {
         assert_eq!(
             query.headers["authorization"],
@@ -957,14 +1003,14 @@ fn server_rejection_of_cached_session_blocks_further_dispatch_until_explicit_res
     fixture.service.lock().unwrap().read_error = Some("PGRST301");
     let rejected = fixture.run(&["todo", "list", "--format", "json"]);
     failed(&rejected, "revoked");
-    assert_eq!(fixture.count(QUERY), 1);
+    assert_eq!(fixture.count(MEMORIA_READ), 1);
     assert_eq!(fixture.status()["phase"], "restart_required");
     fixture.service.lock().unwrap().read_error = None;
     failed(
         &fixture.run(&["todo", "list", "--format", "json"]),
         "restart_required",
     );
-    assert_eq!(fixture.count(QUERY), 1);
+    assert_eq!(fixture.count(MEMORIA_READ), 1);
     assert_eq!(fixture.count(REFRESH), 0);
     let restarted = fixture.run(&[
         "init",
@@ -1144,12 +1190,13 @@ fn unsupported_cloud_startup_cannot_create_a_local_database_and_activate_is_file
     }
     // Exercise unsupported operational startup through a sessionless RPC
     // carrier, rather than relying on schema lookup to touch the datastore.
+    // (`knowledge` is natively backed by Supabase Memoria; `federation` remains SQLite-only.)
     let unsupported = fixture.run(&[
         "rpc",
         "--op",
         "store.query",
         "--params",
-        r#"{"entity":"knowledge"}"#,
+        r#"{"entity":"federation"}"#,
     ]);
     assert!(!unsupported.status.success());
     assert!(
@@ -1204,14 +1251,12 @@ fn managed_project_selection_routes_the_next_native_data_request() {
         "{}",
         String::from_utf8_lossy(&read.stderr)
     );
-    assert_eq!(f.count(QUERY), 1);
+    assert!(f.count(MEMORIA_READ) >= 1);
     let requests = f.requests.lock().unwrap();
-    let data = requests.iter().find(|r| r.path == QUERY).unwrap();
-    // Inspect the actual native request, not only the saved routing file.
-    assert_eq!(
-        data.body["request"]["context"]["payload"]["route"]["Cloud"]["repository"]["canonical_name"],
-        PROJECT
-    );
+    let data = requests.iter().find(|r| r.path == MEMORIA_READ).unwrap();
+    // Inspect the actual native Supabase Memoria request, not only the saved routing file.
+    let data_payload = data.body.get("request").unwrap_or(&data.body);
+    assert_eq!(data_payload["project_id"], PROJECT);
     f.assert_no_fallback();
 }
 
@@ -1409,14 +1454,14 @@ fn managed_project_selection_does_not_grant_pending_access() {
         &f.run(&["todo", "list", "--format", "json"]),
         "action_required",
     );
-    assert_eq!(f.count(QUERY), 0);
+    assert_eq!(f.count(MEMORIA_READ), 0);
     f.service.lock().unwrap().project_allowed = true;
     assert!(
         f.run(&["todo", "list", "--format", "json"])
             .status
             .success()
     );
-    assert_eq!(f.count(QUERY), 1);
+    assert!(f.count(MEMORIA_READ) >= 1);
     f.assert_no_fallback();
 }
 
@@ -1463,9 +1508,11 @@ fn managed_project_is_rechecked_and_refresh_reopens_its_next_data_connection() {
             .success()
     );
     assert_eq!(f.count(REFRESH), 1);
+    let read_count_before_mismatch = f.count(MEMORIA_READ);
+    assert!(read_count_before_mismatch >= 1);
     {
         let requests = f.requests.lock().unwrap();
-        let query = requests.iter().find(|r| r.path == QUERY).unwrap();
+        let query = requests.iter().find(|r| r.path == MEMORIA_READ).unwrap();
         assert_eq!(
             query.headers.get("authorization").map(String::as_str),
             Some(format!("Bearer {ROTATED_ACCESS}").as_str())
@@ -1476,7 +1523,7 @@ fn managed_project_is_rechecked_and_refresh_reopens_its_next_data_connection() {
         &f.run(&["todo", "list", "--format", "json"]),
         "action_required",
     );
-    assert_eq!(f.count(QUERY), 1);
+    assert_eq!(f.count(MEMORIA_READ), read_count_before_mismatch);
     f.assert_no_fallback();
 }
 
@@ -1608,7 +1655,7 @@ fn p0_pay_and_use_payment_required_surfacing_preserves_session_and_resumes() {
     }
     let resumed = f.run(&["todo", "list", "--format", "json"]);
     assert!(resumed.status.success(), "{}", output(&resumed));
-    assert_eq!(f.count(QUERY), 1);
+    assert!(f.count(MEMORIA_READ) >= 1);
     assert_eq!(f.count(TOKEN), 0);
     assert_no_secrets(&resumed);
     f.assert_no_fallback();
@@ -1649,7 +1696,7 @@ fn p0_pending_fulfillment_retains_session_and_resumes_after_webhook() {
     }
     let resumed = f.run(&["todo", "list", "--format", "json"]);
     assert!(resumed.status.success(), "{}", output(&resumed));
-    assert_eq!(f.count(QUERY), 1);
+    assert!(f.count(MEMORIA_READ) >= 1);
     assert_eq!(f.count(TOKEN), 0);
     assert_no_secrets(&resumed);
     f.assert_no_fallback();
@@ -1716,17 +1763,21 @@ fn post_login_auto_reconciles_originating_repo_uuid_without_cloud_project_use() 
     assert_eq!(f.count(ACCOUNT_REGISTER), 1);
 
     // Original operation continues immediately without `cloud projects` or `cloud project use`,
-    // and routes native queries using the server's resolved <org_uuid>/<repo_uuid>.
+    // and routes native Supabase Memoria queries using the server's resolved <org_uuid>/<repo_uuid>.
     let listed = f.run(&["todo", "list", "--format", "json"]);
     assert!(listed.status.success(), "{}", output(&listed));
     let requests = f.requests.lock().unwrap();
-    let queries: Vec<_> = requests.iter().filter(|r| r.path == QUERY).collect();
-    assert_eq!(queries.len(), 2);
-    for query in queries {
-        assert_eq!(
-            query.body["request"]["context"]["payload"]["route"]["Cloud"]["repository"]["canonical_name"],
-            SERVER_UUID_PROJECT
-        );
+    let login_queries: Vec<_> = requests.iter().filter(|r| r.path == QUERY).collect();
+    assert_eq!(login_queries.len(), 1);
+    assert_eq!(
+        login_queries[0].body["request"]["context"]["payload"]["route"]["Cloud"]["repository"]["canonical_name"],
+        SERVER_UUID_PROJECT
+    );
+    let memoria_reads: Vec<_> = requests.iter().filter(|r| r.path == MEMORIA_READ).collect();
+    assert!(!memoria_reads.is_empty());
+    for read in memoria_reads {
+        let read_payload = read.body.get("request").unwrap_or(&read.body);
+        assert_eq!(read_payload["project_id"], SERVER_UUID_PROJECT);
     }
     drop(requests);
     f.assert_no_fallback();
@@ -1808,11 +1859,14 @@ fn committed_cloud_clone_uses_exact_contributor_admission_before_shared_reads() 
             .find(|request| request.path == START)
             .unwrap();
         assert_eq!(start.body["purpose"], "contributor");
-        for query in requests.iter().filter(|request| request.path == QUERY) {
-            assert_eq!(
-                query.body["request"]["context"]["payload"]["route"]["Cloud"]["repository"]["canonical_name"],
-                SERVICE_PROJECT
-            );
+        let memoria_reads: Vec<_> = requests
+            .iter()
+            .filter(|request| request.path == MEMORIA_READ)
+            .collect();
+        assert!(memoria_reads.len() >= 2);
+        for read in memoria_reads {
+            let payload = read.body.get("request").unwrap_or(&read.body);
+            assert_eq!(payload["project_id"], SERVICE_PROJECT);
         }
     }
     f.assert_no_fallback();

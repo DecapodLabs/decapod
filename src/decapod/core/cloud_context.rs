@@ -1,4 +1,7 @@
-//! Repository operational context over the existing Dactyl storage route.
+//! Repository operational context over the legacy Dactyl SQL storage route
+//! (retained for unit/reason compatibility while `[repo] backend = "darkmatter"`
+//! executes natively over Supabase Memoria).
+#![allow(dead_code)]
 use crate::cli::KnowledgeCommand;
 use crate::core::backend::StorageContext;
 use crate::core::dactyl::DactylBridge;
