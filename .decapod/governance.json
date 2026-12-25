@@ -1329,6 +1329,17 @@
         ".decapod/managed/specs/INTERFACES.md",
         "Cargo.toml"
       ]
+    },
+    {
+      "id": "cp-merge-c1f8537ae",
+      "summary": "Merge origin/master c1f8537ae (PR #2726) preserving memoria-core = \"=0.3.0\" and decapod memoria CLI, and refresh v0.203.1 specs/manifest.",
+      "input_digest": "sha256:483fd4ffde7662685b97c0255dc78ae31b996d3fb4b84065e60659311b2b022b",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
+        "Cargo.lock",
+        "Cargo.toml"
+      ]
     }
   ],
   "intents": {
@@ -1374,25 +1385,25 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented embedded decapod memoria CLI architecture, acyclic memoria-core = \"=0.3.0\" layering, disjoint pending-ref CAS capture, and synced Cargo/Bazel lockfiles atop v0.203.1 (1283cb4ba).",
-          "reviewed_code_fingerprint": "942c19061cee13baeaa3f3c23657c90bd9e010adeeec603e47f99e6408fd5586",
-          "reviewed_diff_fingerprint": "41689b021043bcccec7b1f4ed49116c3f5b7ae401aaf2d822e2d1fc8db218740",
-          "spec_material_hash": "eecc9b53bb3ff7296fe581eaba5169758f91ea9b87e76a9c75c5af0b9faf7c67"
+          "reason": "Bound ARCHITECTURE.md to committed origin/master merge c1f8537ae (PR #2726) preserving embedded memoria-core 0.3.0 and #2720 recovery architecture.",
+          "reviewed_code_fingerprint": "041aecfb00c44087ca3f065850634d81e7773d94b651c551b76c71c748dc1747",
+          "reviewed_diff_fingerprint": "aa39be1a5aea01b4ce2f335133c8eed7a0485de3821cf8cc23c76378e7047054",
+          "spec_material_hash": "c5f8712b14a406bc2f43f2b43d227e3a9ac6bdc5849c3d46b78870042c99bef6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented decapod system version (--format json|text), CapabilitiesReport memoria fields, and decapod memoria CLI subcommands and fail-closed diagnostics.",
-          "reviewed_code_fingerprint": "942c19061cee13baeaa3f3c23657c90bd9e010adeeec603e47f99e6408fd5586",
-          "reviewed_diff_fingerprint": "41689b021043bcccec7b1f4ed49116c3f5b7ae401aaf2d822e2d1fc8db218740",
-          "spec_material_hash": "750856cd16433ea23ea9b2f3dcfea286295413e2c512f15e3bbbb9a35aaed27a"
+          "reason": "Bound INTERFACES.md to committed origin/master merge c1f8537ae (PR #2726) preserving decapod memoria CLI and #2720 recovery contracts.",
+          "reviewed_code_fingerprint": "041aecfb00c44087ca3f065850634d81e7773d94b651c551b76c71c748dc1747",
+          "reviewed_diff_fingerprint": "aa39be1a5aea01b4ce2f335133c8eed7a0485de3821cf8cc23c76378e7047054",
+          "spec_material_hash": "1b57a8197091141d0eac6a1bc22ed6e96bb6f76fa45ff724f307c9d02a14cffb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated registry-pinned release packaging specification to memoria-core = \"=0.3.0\" with matching Cargo.lock checksum and synced MODULE.bazel.lock.",
-          "reviewed_code_fingerprint": "942c19061cee13baeaa3f3c23657c90bd9e010adeeec603e47f99e6408fd5586",
-          "reviewed_diff_fingerprint": "41689b021043bcccec7b1f4ed49116c3f5b7ae401aaf2d822e2d1fc8db218740",
+          "reason": "Bound OPERATIONS.md to committed origin/master merge c1f8537ae (PR #2726) with memoria-core = \"=0.3.0\" registry-pinned Cargo/Bazel lockfiles.",
+          "reviewed_code_fingerprint": "041aecfb00c44087ca3f065850634d81e7773d94b651c551b76c71c748dc1747",
+          "reviewed_diff_fingerprint": "aa39be1a5aea01b4ce2f335133c8eed7a0485de3821cf8cc23c76378e7047054",
           "spec_material_hash": "face7678e8ea8302f3a22daebf3a3c1cdce0ff3ec6357e4fc49e3c9cb89a6f96"
         },
         {
@@ -1412,7 +1423,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798199281Z"
+      "updated_at": "1798200878Z"
     },
     "trajectory": {
       "active_boundaries": [
