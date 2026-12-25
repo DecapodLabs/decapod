@@ -4,6 +4,14 @@
 - **Retained-worktree canonical root resolution & host-attested container candidate custody (`src/decapod/plugins/container.rs::resolve_repo_path_from`, `run_container`; `src/decapod/core/authoring.rs::ContainerCandidateCustody`, `verify_host_live_claim_for_candidate`, `load_and_verify_container_candidate_custody`, `check_authoring`, `state_check_authoring`)**: Resolves `workspace::get_main_repo_root` when `--repo` is omitted so `policy_view::prepare` mounts at the canonical host `.git` without `CANONICAL_POLICY_MISSING`. For `--candidate`, verifies the live exclusive task claim and matching binding on the host before container launch and writes `decapod-container-candidate.json` inside the read-only `policy_view/.git` mount; inside the container (`is_in_container_runtime()`), `check_authoring` and `state_check_authoring` verify exact workspace path, canonical repository ID, actor, branch, `HEAD` SHA, base commit, and live lease/binding state while keeping unattested or host-side standalone clones fail-closed (`tests/local_container_candidate_recovery_2706.rs`).
 - **Pre-checkpoint command status propagation (`src/decapod/plugins/container.rs::build_container_script`)**: Captures `__decapod_cmd_status=$?` immediately after `user_cmd` and exits with `$__decapod_cmd_status` whenever nonzero, preventing POSIX `set -e` AND-list (`cmd1 && cmd2`) fallthrough into checkpoint, commit, or host-control-plane post-processing (`tests/unit/plugins/container_tests.rs`).
 
+## Read-Only Onboarding Inspection & Embedded Product Field Guide Separation (`#2710`)
+
+- **Pre-migration, zero-write, zero-egress onboarding dispatch (`src/decapod/core/onboarding.rs`, `src/decapod/lib.rs`, `src/decapod/cli.rs`)**:
+  - Routes `Command::Onboarding(OnboardingCli)` in `lib.rs::run` alongside `Command::Eval`, `Command::Analyze`, and `Command::Discover` before startup migrations, `.decapod/` resolution, storage locks, session acquisition, or worktree enforcement, executing under `OperationClass::AnalyzeReadOnly` with `read_only = true`, `mutations_performed = 0`, and `network_probes_performed = 0`.
+  - Resolves exact Git root via read-only `git --no-optional-locks -c core.hooksPath=/dev/null -c core.fsmonitor=false rev-parse --show-toplevel` (`GIT_OPTIONAL_LOCKS=0`, `GIT_TERMINAL_PROMPT=0`, `GIT_NO_LAZY_FETCH=1`), inspects `.decapod/` presence to distinguish `OnboardingState::InitializedResume` from `OnboardingState::UninitializedBootstrap` (`should_reinitialize = false`), parses active backend read-only via `DecapodProjectConfig::load` without creating files, and scans standard instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `.cursorrules`, `.github/copilot-instructions.md`) with a bounded 64 KiB read cap to distinguish Decapod-managed entrypoints from custom project instructions requiring preservation.
+- **Strict separation between embedded Product Field Guide and Governance Constitution (`docs/agent/product-field-guide.md`, `assets/build/compress_constitution.rs`, `.config/build/decapod.BUILD.bzl`)**:
+  - `assets/build/compress_constitution.rs` embeds `docs/agent/product-field-guide.md` under the `docs/agent/` namespace alongside the rest of the agent orientation corpus (explicitly declared in `.config/build/decapod.BUILD.bzl`'s `build_script` `data` inputs), leaving `assets/constitution.json` untouched and keeping `decapod constitution list` strictly free of product field guide content.
+
 ## Observed Failure Regression Fixture & Exact-Subject Evaluation Architecture (`src/decapod/plugins/eval.rs`, #2696)
 
 - **Session-native, zero-new-service extension of existing evaluation kernel (`src/decapod/plugins/eval.rs`)**: Extends Decapod's existing `qa eval` artifact model (`EvalPlan`, `EvalRun`, `EvalAggregate`, `RequiredEvalCase`) additively with backwards-compatible optional fields (`schema_version` `"2.1.0"` when extended fields are present; `"1.0.0"` / `"2.0.0"` hashes preserved byte-for-byte when omitted) while reusing existing `core/interop/portable_observation.rs`, `core/fleet_workforce.rs`, `core/governed_transition.rs`, `core/agent_eval.rs`, and `core/causal_graph.rs` with zero new daemons, schedulers, collectors, prompt CMSes, or slash commands.
@@ -3065,7 +3073,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (232): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+216 more)
+- Core modules (233): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+217 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -3074,8 +3082,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2a791b4a927b0a37c0136d2427290d3aab4296df5a8dbae63191a4c45f577637`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (390 files)
+- Repository signal fingerprint: `86defacfb688405d723e217b72ba4e2d4f25d755f148088d5237b60929fa0530`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

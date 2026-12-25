@@ -37,6 +37,22 @@ definitions, database migrations, API specs, and baseline static CBOM algorithm
 occurrences, and anchors every observation explicitly to
 `(repo_id, commit_sha, hash_alg, branch, tag)`.
 
+## `decapod onboarding`
+- **Intent:** Inspect repository onboarding state read-only and emit exact supported bootstrap or resume steps (#2710)
+
+### Read-only agent onboarding inspection (`decapod onboarding`)
+
+`decapod onboarding [--dir <PATH>] [--format text|json]` executes under
+`OperationClass::AnalyzeReadOnly` before startup migrations, sessions, or storage
+locks. It performs zero filesystem mutations and zero network probes, inspects the
+exact Git root, installed Decapod version, whether `.decapod/` is already
+initialized (`initialized_resume` vs `uninitialized_bootstrap`, never instructing
+reinitialization of an existing governed clone), existing repository instruction
+files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `.cursorrules`,
+`.github/copilot-instructions.md`) to preserve, active backend (`local`, `state`,
+or `darkmatter`), and emits only exact verified CLI commands plus the embedded
+product field guide reference (`docs/agent/product-field-guide.md`).
+
 ## `decapod activate`
 - **Intent:** Activate local control plane state and run startup migrations
 

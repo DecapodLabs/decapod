@@ -4,7 +4,15 @@ Resolves GitHub issues `#2702` and `#2706` alongside the Homebrew-before-Cargo q
 
 - **Zero-side-effect CLI version surface (`#2702`)**: Enables top-level `decapod --version`, `decapod -V`, and `decapod version` to print `env!("CARGO_PKG_VERSION")` and exit `0` outside any Git or Decapod repository without creating `.decapod/` state, requiring `decapod docs ingest` / `decapod session acquire`, or triggering clap's `v` (`validate`) suggestion.
 - **Local container candidate recovery & AND-list exit propagation (`#2706`)**: Automatically resolves the trusted canonical repository root when `decapod auto container run` is invoked from a retained worktree without `--repo`, verifies live host task claims and binds a host-owned read-only container candidate custody attestation into the read-only policy view so fresh container clones pass authoring custody without granting `db.backup` or weakening host controls (strictly denying mismatched actor, branch, or SHA), and propagates nonzero command exit status—including non-final failed AND-list (`cmd1 && cmd2`) elements—before any checkpoint, publication, or cleanup post-processing.
-- **Quickstart Homebrew ordering (`docs/book/src/quickstart.md`)**: Places `brew install decapodlabs/tap/decapod` cleanly ahead of Cargo (`cargo binstall` / `cargo install`) in the Install section to align with the docs portal publication checks.
+- **Quickstart Homebrew ordering (`docs/book/src/quickstart.md`)**: Ensures `brew install decapodlabs/tap/decapod` appears cleanly ahead of Cargo (`cargo binstall` / `cargo install`) in the Install section to align with the docs portal publication checks.
+
+## One-Command Homebrew Install, Agent-First Onboarding (`#2710`), Embedded Product Field Guide & `decapod onboarding` CLI
+
+Blends Homebrew-first installation with `#2710` agent-first repository onboarding, a truthful versioned embedded product field guide, and a read-only `decapod onboarding` CLI entrypoint while preserving `decapod init`, `agent.init`, free offline local operation, and technical CLI reference compatibility:
+
+- **One-command human onboarding (`README.md`, `docs/book/src/{index,quickstart,introduction,concepts/faq,configuration,reference/nix}.md`, `docs/docs.json`)**: Leads before the fold in `README.md` and across human-facing onboarding pages with the single install command `brew install DecapodLabs/tap/decapod`, followed immediately by pasting `use decapod in this repo` into the user's preferred coding agent and linking `https://decapodlabs.ai/docs/decapod/`. Removes manual human `decapod init`, interactive terminal setup wizard, and manual cloud login choreography from human onboarding paths while preserving Cargo (`cargo binstall decapod`, `cargo install decapod --locked`) and Nix (`nix profile install github:DecapodLabs/decapod`) alternatives and all technical CLI/agent reference pages (`docs/book/src/reference/{cli,propodus,cloud-projects}.md`).
+- **Truthful, versioned embedded product field guide (`docs/agent/product-field-guide.md`, `decapod.product-field-guide.v1`)**: Compiles a factual, inspectable, reviewable product reference into the binary under `docs/agent/` (indexed in `docs/agent/{README.md,api-index.md,llms.txt}` and `.config/build/decapod.BUILD.bzl`) strictly separate from `assets/constitution.json` and `decapod constitution list`. Covers honest governance limits, Local vs. Darkmatter Pro shared-state boundaries without invented pricing or pressure, agent onboarding rules, and public empirical references (`omnigent-ai/omnigent/discussions/19237`, `DecapodLabs/decapod#2693`, `DecapodLabs/memoria#212`, `https://decapodlabs.ai/docs/decapod/`) separating cooperative behavior, detected bypass, independently enforced prevention, and unproven guarantees.
+- **Read-only, zero-network `decapod onboarding` CLI (`src/decapod/core/onboarding.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/docs_cli.rs`)**: Exposes `decapod onboarding [--dir <PATH>] [--format text|json]` under `OperationClass::AnalyzeReadOnly` with zero filesystem mutations and zero network probes, classifying `initialized_resume` (never reinitialize existing governed clones) vs. `uninitialized_bootstrap`, flagging existing custom repository instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `.cursorrules`, `.github/copilot-instructions.md`) for preservation, and emitting only exact verified CLI commands.
 
 ## Observed Failure to Independently Verified Regression Fixture Qualification (#2696)
 
@@ -1191,10 +1199,10 @@ the evidence and decisions needed for delivery.
 
 ## Human and agent experience
 
-The human installs and initializes Decapod in the project:
+The human installs and initializes Decapod in the project (Homebrew primary, with Cargo and Nix as secondary alternatives):
 
 ```bash
-cargo binstall decapod && decapod init
+brew install decapodlabs/tap/decapod && decapod init
 ```
 
 They then give work to their coding agent, review its understanding and results,
@@ -1995,16 +2003,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 849 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (384), `tests/` (390)
-- Core modules: 232 | Workflows: 10 | Integration targets: 263
+- Tracked significant codebase files: 850 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (385), `tests/` (390)
+- Core modules: 233 | Workflows: 10 | Integration targets: 263
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2a791b4a927b0a37c0136d2427290d3aab4296df5a8dbae63191a4c45f577637`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (390 files)
+- Repository signal fingerprint: `86defacfb688405d723e217b72ba4e2d4f25d755f148088d5237b60929fa0530`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

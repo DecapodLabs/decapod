@@ -1326,6 +1326,11 @@
       "id": "cp-2702-2706-bind-reviews-2e11ec9f9",
       "summary": "Bind all 4 canonical spec reviews to committed origin/master 2e11ec9f9 merge diff",
       "input_digest": "sha256:2c34f45034dbcc9928c60b402cf114a8fbd5f14127690985e180b8e75f22b35c"
+    },
+    {
+      "id": "cp-2702-2706-merge-926327670",
+      "summary": "Merge origin/master 926327670 (PR #2707) and refresh managed specs",
+      "input_digest": "sha256:40a5419519023c887020b81ac9077237e97fd6da2a2b7b22793f12b7c3bff82c"
     }
   ],
   "intents": {

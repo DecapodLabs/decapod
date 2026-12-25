@@ -1,9 +1,13 @@
 # Nix packaging
 
-Decapod’s primary install path is Cargo (`cargo binstall decapod`). The
-repository also ships a Nix flake for packagers and Nix-native users.
+Decapod’s primary install path is Homebrew (`brew install DecapodLabs/tap/decapod`),
+followed by prompting your coding agent (`use decapod in this repo`). Cargo
+(`cargo binstall decapod` or `cargo install decapod --locked`) remains an
+alternative for Rust users. The repository also ships a Nix flake for packagers
+and Nix-native users.
 
 ```bash
+nix profile install github:DecapodLabs/decapod
 nix run github:DecapodLabs/decapod -- init
 nix build github:DecapodLabs/decapod    # ./result/bin/decapod
 nix develop github:DecapodLabs/decapod  # optional shell

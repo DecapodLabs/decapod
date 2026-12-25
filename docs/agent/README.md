@@ -25,5 +25,6 @@ publication.
 - [config-schema.md](config-schema.md): Configuration policy keys.
 - [contribution-conventions.md](contribution-conventions.md): Project tooling standard, source layout, and per-PR governance artifact rules.
 - [mcp.md](mcp.md): Using Decapod via Model Context Protocol.
+- [product-field-guide.md](product-field-guide.md): Factual, versioned product boundaries, local-vs-shared state guidance, onboarding flow, and verifiable public evidence (distinct from the Constitution).
 - [repository-readiness.md](repository-readiness.md): Repository proof profiles and readiness contracts.
 - [llms.txt](llms.txt): The same agent document index, followed by the separate human book index.
