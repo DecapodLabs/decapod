@@ -1317,6 +1317,11 @@
       "id": "cp-merge-origin-master-2e11ec9f9-v0-203-0",
       "summary": "Incorporate origin/master (2e11ec9f9 / PR #2723 v0.203.0 release) and refresh v0.203.0 managed projections",
       "input_digest": "sha256:a775405efb99b9164da123e5a882c38dac335dcf08322fad059d903c6bb1ecb4"
+    },
+    {
+      "id": "cp-bind-spec-reviews-v0-203-0",
+      "summary": "Bind canonical spec reviews for ARCHITECTURE, INTERFACES, OPERATIONS, and SECURITY to committed v0.203.0 projections",
+      "input_digest": "sha256:f2530c59cc90e1e966e4463778e2382eb5f64ca92aa70b973b3938a26748f983"
     }
   ],
   "intents": {
@@ -1360,6 +1365,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md documenting single-source Darkmatter Pro enrollment URL construction, MFA URL isolation, and non-admin CTA suppression aligned to v0.203.0.",
+          "reviewed_code_fingerprint": "0ec11deb77b0e1dd3a87f25e542629ba6e63dd446785a16a4cec27f716b59de4",
+          "reviewed_diff_fingerprint": "1e49f1ed6d1ba672d52bc8b1ff4df2b134e4914af1c069cb4818f22f24e42d45",
+          "spec_material_hash": "6cec669cab87a507afa3bb9aedddcb427d308433b3ad4898629bb867a05c8175"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md with CLOUD_PRICING_URL/CLOUD_SIGNUP_URL purchase-first query contracts, minimal_signin_url onboarding contract, Darkmatter Settings diagnostics, and customer billing doc boundary aligned to v0.203.0.",
+          "reviewed_code_fingerprint": "0ec11deb77b0e1dd3a87f25e542629ba6e63dd446785a16a4cec27f716b59de4",
+          "reviewed_diff_fingerprint": "1e49f1ed6d1ba672d52bc8b1ff4df2b134e4914af1c069cb4818f22f24e42d45",
+          "spec_material_hash": "85fc0427d714af1c3e8057db7079f9671f59706f982793fdf23d9fa47b2944a6"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Reviewed OPERATIONS.md against Darkmatter Pro CLI funnel URL and docs diff: no operational runbook, deployment topology, or local/state runtime procedure changed; only generated codebase attestation refreshed for v0.203.0.",
+          "reviewed_code_fingerprint": "0ec11deb77b0e1dd3a87f25e542629ba6e63dd446785a16a4cec27f716b59de4",
+          "reviewed_diff_fingerprint": "1e49f1ed6d1ba672d52bc8b1ff4df2b134e4914af1c069cb4818f22f24e42d45",
+          "spec_material_hash": "1a10e178f9b69411585e457b284b6f24466aeba635b23ae72a11a86741819b83"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Reviewed SECURITY.md against Darkmatter Pro CLI funnel URL and docs diff: RFC 3986 encoding, MFA step-up URL isolation, non-admin CTA suppression, and zero-pricing-in-CLI boundaries preserve existing security invariants; only generated codebase attestation refreshed for v0.203.0.",
+          "reviewed_code_fingerprint": "0ec11deb77b0e1dd3a87f25e542629ba6e63dd446785a16a4cec27f716b59de4",
+          "reviewed_diff_fingerprint": "1e49f1ed6d1ba672d52bc8b1ff4df2b134e4914af1c069cb4818f22f24e42d45",
+          "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Align Darkmatter Pro CLI enrollment URLs and scrub dead routes and stale docs",
@@ -1368,7 +1407,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798154929Z"
+      "updated_at": "1798185889Z"
     },
     "trajectory": {
       "active_boundaries": [
