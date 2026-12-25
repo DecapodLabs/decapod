@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "4a84b75ad871ab48c54b3630aefd3316ee95be9a",
+    "accepted_commit": "024c69f8447de8643626b7e54ae5c0f50a8b764c",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1168,6 +1168,7 @@
       "trajectory:19c255ade3d72661": "25unit tests and actualMetal8elementprobe passed; one138tokenCPU inference matches independent scalar subset, memory chunks inactive, same-author/shared-infrastructure limits remain. Metal model reset failed; holdout not executed. New owned-model discard, reuse assertion, real alternate-API fallback diagnostics, nonempty-chunk fixture and independent four-phase collector are authored repairs awaiting fresh validation. No 5percent production calibration claim.",
       "trajectory:22ceeec9cc8afae2": "Validmodeluncertaintyyes0.573/two-labelsetcausedcalibrationpositiveabstainbothbackends; frozenexpectedacceptmismatchpreservednotrelabeled. Workingmeaningfulmodelapprovalsareobservedgate/prompt; alladversecontrolsnonready. We donotknowwhythemodelabstained. Independentcoverageauditdemonstratedmetadatafixtureclaimedorderbutonlyinvalidlength/namechecked; addcanonical+all23permutationchecksandtruthfulobservationacrossfamily. Currentvalidatedworkandactualcheckinventoryexpand; no question/threshold/weight/calibration/labeltuning. Userclarificationonsafeabstentionpending; strictallpositive ruleunchanged. Fullnewcandidatevalidate,donotclaimpreviousfullreportgreen or domainaccuracy. Sameoriginaltaskbranch/custody/noPRmerge release.",
       "trajectory:2318b54d5863154f": "Confirmed pinned CUDA dynamic links can prevent worker startup before its CPU path. Prepare optional separately pinned CPU executable in private local binding; model-free GPU startup before exposing model/state, typed hardware-only fallback, exact immutable pins and same deadline. Negative/abstaining/malformed inference and numerical failures remain non-ready and never trigger a new answer search. No actual Metal/model/reference/holdout evidence exists yet.",
+      "trajectory:23ce9281a49cfcf6": "Single-host macOS arm64 empirical run; full cross-OS CI matrix owned by decapod validate GitHub Actions preflight.",
       "trajectory:280aab34e7c0084a": "Source-built generator is used solely for report-prescribed Markdown regeneration and grants no kernel authority. No native build or scientific test executed on132because source docs proof failed. All earlier failed reports retained. Return to official1191 plain validate on exact repaired candidate; no bootstrap exception or manual shadow preflight.",
       "trajectory:2815464be8cb3ccc": "Hosted Supabase e2e proof (#1369/#1378) requires authorized managed fixture; #1220 pure-Rust no-SQLite irreducibly conflicts with dactyl-db SQLite",
       "trajectory:306f3433d7e5e778": "Final candidate and provider proof remain required; local macOS failures are not waived.",
@@ -1266,207 +1267,122 @@
     }
   },
   "change": {
-    "id": "change_01MAJB5CTVATE61KB1GW8EE6GT",
-    "base_commit": "4a84b75ad871ab48c54b3630aefd3316ee95be9a",
+    "id": "change_01MAMZSP2V4CBSM2XE6PYW9YNN",
+    "base_commit": "024c69f8447de8643626b7e54ae5c0f50a8b764c",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-embedded-product-field-guide": {
-      "statement": "docs/agent/product-field-guide.md is embedded in the compiled binary under docs/agent/, listed in all canonical agent doc indexes, discoverable via decapod docs and decapod onboarding, strictly excluded from decapod constitution list, and contains only truthful, reviewable engineering and product guidance with zero confidential strategy or imperative sales prompts.",
-      "falsifier": "product-field-guide.md fails embedding, fails contract_conformance index parity, appears in decapod constitution list, or contains invented pricing/endorsements or coercive/hidden sales prompts.",
-      "status": "open"
+    "claim-2720-governed-archive-parent": {
+      "statement": "Governed db_maintenance::run_maintain_recover confines recovery archive paths directly inside .decapod/data/ so DactylBridge::recover_from_dump_reload succeeds on Linux/Android instead of failing with recovery_paths_must_share_parent.",
+      "falsifier": "governed_db_recover_validates_same_parent_data_dir_and_recovers_end_to_end or recovery_archive_destination_is_confined_to_canonical_data_dir fails.",
+      "status": "open",
+      "proof_refs": [
+        "tests/sqlite_maintenance.rs"
+      ]
     },
-    "claim-homebrew-first-docs": {
-      "statement": "README.md and human-facing docs/book/src/** present one-command Homebrew install (brew install DecapodLabs/tap/decapod) followed by agent-first onboarding ('use decapod in this repo') and https://decapodlabs.ai/docs/decapod/, removing manual decapod init, setup wizard, and cloud login choreography from human onboarding while preserving Cargo/Nix alternatives, technical CLI references, and doc_alignment invariants.",
-      "falsifier": "README before the fold omits brew install DecapodLabs/tap/decapod or 'use decapod in this repo' or instructs manual human decapod init/cloud login; any doc_alignment or contract_conformance test fails; or Cargo/Nix alternatives or technical CLI references are broken.",
-      "status": "open"
-    },
-    "claim-living-specs-aligned": {
-      "statement": "Authored living specs (INTENT.md, ARCHITECTURE.md, INTERFACES.md, OPERATIONS.md, VALIDATION.md) materially reflect #2710 one-command Homebrew + agent-first onboarding, the embedded product field guide, and decapod onboarding CLI, and pass specs.refresh, canonical review-spec, and decapod validate on the exact candidate commit.",
-      "falsifier": "decapod validate fails spec review, FINGERPRINT_ONLY_SPECS, docs-drift, or CI checks on the candidate commit.",
-      "status": "open"
-    },
-    "claim-onboarding-cli": {
-      "statement": "decapod onboarding [--dir <PATH>] [--format text|json] executes strictly read-only with zero mutations and zero network calls, accurately classifying uninitialized_bootstrap vs initialized_resume, detecting existing instruction files to preserve, reporting active backend and installed version, and emitting only real verified CLI commands discoverable from --help, capabilities, and docs.",
-      "falsifier": "decapod onboarding mutates any file, opens network connections, advises reinitializing an already-governed repo, misses custom AGENTS.md/CLAUDE.md preservation notices, emits fictional flags, or is missing from --help, capabilities, or generated command-contracts.md.",
-      "status": "open"
+    "claim-2720-operator-dispatch": {
+      "statement": "Direct local-operator data db verify/backup/recover runs on canonical protected local-backend main root without DECAPOD_VALIDATE_SKIP_GIT_GATES while worktrees, DECAPOD_AGENT_ID, --governed, unmerged branches, and backend=darkmatter remain fail-closed.",
+      "falsifier": "local_operator_database_cli_recovers_corrupt_git_repo_and_keeps_agent_worktree_cloud_fail_closed fails or any #1590/#1776 negative control weakens.",
+      "status": "open",
+      "proof_refs": [
+        "tests/sqlite_maintenance.rs"
+      ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-01-homebrew-first-docs",
-      "summary": "Promote Homebrew as primary installation method across README.md and docs/book/src/** with Cargo and Nix secondary, and align living specs",
-      "input_digest": "sha256:90afe26272dd8b44baac1d69ea3e56167044705c47df433b581bb189c1c2d0fd",
-      "proof_refs": [
-        "static_doc_invariants"
-      ]
+      "id": "cp-2720-initial",
+      "summary": "Fix local-operator data db recover bootstrap deadlock and governed run_maintain_recover .decapod/data/ archive parent validation (#2720)",
+      "input_digest": "sha256:349bc9a0eb289758561c01453bae37a1ef9b188126d5826590ecdcf1030a7d16"
     },
     {
-      "id": "cp-02-sync-origin-master-4e3459f3c",
-      "summary": "Merge origin/master (4e3459f3c / PR #2699) cleanly with Homebrew-first README and docs updates",
-      "input_digest": "sha256:e70304f87f149beb65c771f7761523dadfc942d04d0b28abca834688eb987f57"
+      "id": "cp-2720-plan-bound",
+      "summary": "Bind plan to claimed task bugs_01mamzb29c936eey for #2720",
+      "input_digest": "sha256:daf90abd565ebe23dd65556c5345788aab3d0f2c94e48394ce84a181f6f1a2ed"
     },
     {
-      "id": "cp-03-bind-spec-reviews-4e3459f3c",
-      "summary": "Bind canonical spec reviews to committed origin/master merge (4e3459f3c)",
-      "input_digest": "sha256:3f46e70a448c64658fa1970575bddabedea5843a54ff9a48ea228ea46ec2a1fe"
+      "id": "cp-2720-fix-test-and-spec-reviews",
+      "summary": "Fix session scoping in #2720 integration test and record explicit spec reviews",
+      "input_digest": "sha256:6905fc601f69e50b5034cb62ac07d05771b8ada97814c707523cacfe91f02d7c"
     },
     {
-      "id": "cp-04-sync-origin-master-d4d77368f",
-      "summary": "Merge origin/master (d4d77368f / PR #2698) cleanly with Homebrew-first README and docs updates",
-      "input_digest": "sha256:b89ae6a654bfe92934cc2f9c9f872e7ad920194390049ef7f722e0f2b198f019"
+      "id": "cp-2720-fresh-root-session",
+      "summary": "Use fresh agent ID for root session acquisition in #2720 negative-control test",
+      "input_digest": "sha256:8f3af191875a8f2294d30131f21d1d14b0e20f2d7c1c830ad98d25039dc7aa27"
     },
     {
-      "id": "cp-05-bind-spec-reviews-d4d77368f",
-      "summary": "Bind canonical spec reviews to committed origin/master merge (d4d77368f)",
-      "input_digest": "sha256:ddd515ec3bc414c9b36654aa08c661f3e87ca481e780d163f4a38cc35a2ee51b"
+      "id": "cp-2720-merge-83b7502e2",
+      "summary": "Merge origin/master (83b7502e2 / PR #2721) and refresh projections for #2720",
+      "input_digest": "sha256:7492e0b13723e1adac8fe6e95664a3fefdb09f8c99162ed457424d476b452287"
     },
     {
-      "id": "cp-06-sync-origin-master-3c1ec2637",
-      "summary": "Merge origin/master (3c1ec2637 / PR #2689 v0.201.0) cleanly with Homebrew-first README and docs updates",
-      "input_digest": "sha256:e525a7fc0c7796d7c248804a31d7be3ccaf079c56359dc7b4f992dd12d1a5e15"
+      "id": "cp-2720-post-merge-spec-reviews",
+      "summary": "Bind canonical spec reviews to committed 83b7502e2 merge",
+      "input_digest": "sha256:80f05f263970b6b6d2f32e5b3a3192cdbabc4f4834b56dc6be464ffacfea78d5"
     },
     {
-      "id": "cp-07-bind-spec-reviews-3c1ec2637",
-      "summary": "Bind canonical spec reviews to committed origin/master merge (3c1ec2637)",
-      "input_digest": "sha256:9d3f1f83dcf445e2516bd420921cde4ccdeed32edc91d40288b9bd5e20909de0"
+      "id": "cp-2720-merge-v02020",
+      "summary": "Merge origin/master (ebaa5ddbf / v0.202.0) and refresh projections for #2720",
+      "input_digest": "sha256:fc71a68528a46476d6bf4c9f49dbe98b933feaa3bdb29aacea90be57ff48bcea"
     },
     {
-      "id": "cp-08-refresh-v02010-manifest",
-      "summary": "Regenerate .decapod/managed/.manifest.json with official decapod v0.201.0 and re-bind canonical spec reviews against origin/master (3c1ec2637)",
-      "input_digest": "sha256:b13515f8b316ed2a0accea56d9fa27a8900c008226179afbbd333e3998d5497b"
+      "id": "cp-2720-post-v02020-reviews",
+      "summary": "Bind canonical spec reviews to committed ebaa5ddbf merge",
+      "input_digest": "sha256:7471ce140622b43ba386c589b0287ec040768b76af2de6aaa4e2591edc13c494"
     },
     {
-      "id": "cp-09-sync-origin-master-31895f41c",
-      "summary": "Merge origin/master (31895f41c / PR #2684) cleanly with Homebrew-first README and docs updates",
-      "input_digest": "sha256:2b92206bab357470a55e2256e098609dcb88ddc3a7d0caa3fd2d974f948047a2"
+      "id": "cp-2720-v02020-projections",
+      "summary": "Refresh managed manifest and Dockerfile projections for Decapod v0.202.0",
+      "input_digest": "sha256:2888d84dbf94f75b284370e27b308812fd726ff504cab0678a79599335e2dd91"
     },
     {
-      "id": "cp-10-bind-spec-reviews-31895f41c",
-      "summary": "Bind canonical spec reviews to committed origin/master merge (31895f41c)",
-      "input_digest": "sha256:30fa88434543dfc6c5958b6781aa8ad06e83e8045e5bcb3e838d838d72beb735"
+      "id": "cp-2720-merge-eccc37bb4",
+      "summary": "Merge origin/master (eccc37bb4 / PR #2711) and refresh v0.202.0 projections for #2720",
+      "input_digest": "sha256:a2fb6a56c5b63cd2197ea4ae75c6a7a36c8dbd6eb52272146ef1f0b095b9f437"
     },
     {
-      "id": "cp-11-sync-origin-master-e58e5f386",
-      "summary": "Merge origin/master (e58e5f386 / PR #2701) cleanly with Homebrew-first README and docs updates",
-      "input_digest": "sha256:2bd6d1cda53eff91b644754c39656f60ea7895610a863b542b52dd8cb4e3b748"
+      "id": "cp-2720-post-eccc37bb4-reviews",
+      "summary": "Bind canonical spec reviews to committed eccc37bb4 merge",
+      "input_digest": "sha256:aeb4898c4990d832bcaa129c45db559e93a260cbccd556e5ccf834e3181f8982"
     },
     {
-      "id": "cp-12-bind-spec-reviews-e58e5f386",
-      "summary": "Bind canonical spec reviews to committed origin/master merge (e58e5f386)",
-      "input_digest": "sha256:c706c697b942e6e67af645684a5945ea0df0dd0806816fb712add3da960f15e6"
+      "id": "cp-2720-merge-v02030",
+      "summary": "Merge origin/master (2e11ec9f9 / v0.203.0)",
+      "input_digest": "sha256:ca99347d67f2a2109f475c68992934cdf5f2c81e1a48dd97efbd46dc465e60a3"
     },
     {
-      "id": "cp-13-onboarding-2710-and-field-guide",
-      "summary": "Merge origin/master (f2ca05362 v0.201.1) and blend #2710 one-command Homebrew + agent-first onboarding, embedded product field guide, and read-only decapod onboarding CLI with living specs and tests",
-      "input_digest": "sha256:49b0753d9d9435d854019705e57c9210f3e0c5a84a4ef1c007f6fd3632bfaa19",
-      "proof_refs": [
-        "cargo_fmt_check",
-        "cargo_test_cli_contracts_2710",
-        "cargo_test_contract_conformance",
-        "cargo_test_doc_alignment",
-        "cargo_test_onboarding",
-        "cargo_test_policy_sharding"
-      ]
+      "id": "cp-2720-v02030-projections",
+      "summary": "Refresh managed manifest and Dockerfile projections for Decapod v0.203.0",
+      "input_digest": "sha256:24991e326076766277fc12e1a82a805fc9406d72410f1d18100f804deab52e86"
     },
     {
-      "id": "cp-14-reconcile-source-inventory",
-      "summary": "Reconcile proof.required_profile.reviewed_sources_digest (sha256:7ffca14b...) after v0.201.1 origin/master merge and decapod.BUILD.bzl product-field-guide.md input, and bind canonical spec reviews",
-      "input_digest": "sha256:885527e38f5a2660164bab8a24f5b8d6dff4f7c1943da7fe8c655d8774e9cbdd"
+      "id": "chk-2720-sync-926327670",
+      "summary": "Merge origin/master (926327670 / #2707) and refresh v0.203.0 living specs and manifest",
+      "input_digest": "sha256:d5513f54712b177db914f585ccfd0c1bfd91924debde76210f36dc5807a95da3"
     },
     {
-      "id": "cp-15-refresh-v02011-projections",
-      "summary": "Refresh v0.201.1 .decapod/managed/.manifest.json and .decapod/managed/Dockerfile.decapod projections with official decapod 0.201.1 and bind canonical spec reviews",
-      "input_digest": "sha256:4cab370166b871daae9ccdf4baa14072932f385bcf5347eb44bac8e86c8365db"
+      "id": "chk-2720-spec-review-926327670",
+      "summary": "Bind canonical spec reviews to merged 926327670 candidate diff",
+      "input_digest": "sha256:d5513f54712b177db914f585ccfd0c1bfd91924debde76210f36dc5807a95da3"
     },
     {
-      "id": "cp-16",
-      "summary": "Bind docs_autosync_governed.sh session acquire to --password-stdin (#2681 compatibility) and configure disposable fixture disk reserve in docs_sync_checkpoint_boundary",
-      "input_digest": "sha256:52493ddd2b10bf4ba28144aa967531bbb97878aede7455b8308c029635dc7a5b"
+      "id": "chk-2720-spec-reviews-926327670",
+      "summary": "Record current-content-bound canonical spec reviews for merged 926327670 candidate",
+      "input_digest": "sha256:2596cda346923191550af012cad51da86fbfcdeee89a0302f5976f7389b2553a"
     },
     {
-      "id": "cp-17",
-      "summary": "Reconcile proof.required_profile.reviewed_sources_digest for assets/tools/docs_autosync_governed.sh fix",
-      "input_digest": "sha256:ef54ce9b63ff3379496a8ec02cae43e1d84f247cda6a89815291c6cdb9c0cf33"
+      "id": "chk-2720-sync-1283cb4ba",
+      "summary": "Merge origin/master (1283cb4ba / v0.203.1) and refresh v0.203.1 managed projections",
+      "input_digest": "sha256:a5b879f0525998efaec38cb11065ff7e1e22530eca67364a7d57305662ed31a1"
     },
     {
-      "id": "cp-18",
-      "summary": "Merge origin/master (216ec140b / PR #2714), reconcile living specs and reviewed_sources_digest",
-      "input_digest": "sha256:8f5847bbd377378380e93b7ad5c3610473754f8eae7bbbbb3399480aec0860ad"
-    },
-    {
-      "id": "cp-19",
-      "summary": "Merge origin/master (48387cc3d / v0.201.2), refresh managed projections to Decapod 0.201.2, and reconcile reviewed_sources_digest",
-      "input_digest": "sha256:85aeddc013858229c6920d94b1ce578e38b5d607f54a489d1951ba101627cdc5"
-    },
-    {
-      "id": "cp-20",
-      "summary": "Bind canonical spec reviews to committed origin/master merge (48387cc3d / v0.201.2)",
-      "input_digest": "sha256:3f90c26b56a879a741e91406b0ab29f90ac174ad24a8c34c12fa194124f20849"
-    },
-    {
-      "id": "cp-21",
-      "summary": "Merge origin/master (e82b70d02 / PR #2718), preserve #2700 sponsorship & #2672 docs parity alongside #2710 onboarding, and align quickstart brew command casing",
-      "input_digest": "sha256:dabebecb8d428f77580b883d0a2936b46bebd5f2d2b6a284bd1ed38e8209fed1"
-    },
-    {
-      "id": "cp-22",
-      "summary": "Bind canonical spec reviews to committed origin/master merge (e82b70d02 / PR #2718)",
-      "input_digest": "sha256:f6018fb518daec29320b8dc68a32e45443b5b2d6e1d730a4c32b7b66b4ef0140"
-    },
-    {
-      "id": "cp-23",
-      "summary": "Merge origin/master (024c69f84 / PR #2713), preserving #2703/#2704 assurance and editorial/brand doctrine alongside #2710 onboarding",
-      "input_digest": "sha256:c1d3ee1f7d67325258db85a6437cf6b708712a6e780e406661dc1cd04dfdb280"
-    },
-    {
-      "id": "cp-24",
-      "summary": "Bind canonical spec reviews to committed origin/master merge (024c69f84 / PR #2713)",
-      "input_digest": "sha256:08e383394690634b981f6b4fd07d535fb7599bb91c91ae31c053678f7ebf3df6"
-    },
-    {
-      "id": "cp-25",
-      "summary": "Merge origin/master (83b7502e2 / PR #2721), preserving admission receipt verification alongside #2710 onboarding and zero docs-build drift",
-      "input_digest": "sha256:73ad1947054e8b65f46bc313b56e3aec70e7543d5059836c121292a7f7113308"
-    },
-    {
-      "id": "cp-26",
-      "summary": "Bind canonical spec reviews to committed origin/master merge (83b7502e2 / PR #2721)",
-      "input_digest": "sha256:c85e7fbb20db919d1b98a616f0b0f9ed9847004839d68d2e56b42e7e9cac6b00"
-    },
-    {
-      "id": "cp-27",
-      "summary": "Merge origin/master (ebaa5ddbf / v0.202.0), refresh managed projections to Decapod 0.202.0, and reconcile reviewed_sources_digest",
-      "input_digest": "sha256:abde0940397142ddb7b380c8677a0d56ec70518fbe1cc2c2a579ee8c4d44eb62"
-    },
-    {
-      "id": "cp-28",
-      "summary": "Bind canonical spec reviews to committed origin/master merge (ebaa5ddbf / v0.202.0)",
-      "input_digest": "sha256:824a6a6681a09e2320d87440c002c1d9e577a67a8851941e01fa8757b4f6960d"
-    },
-    {
-      "id": "cp-29",
-      "summary": "Merge origin/master (eccc37bb4 / PR #2711) and refresh v0.202.0 projections",
-      "input_digest": "sha256:81ae66554f783184c5c7c95d6bd59fa13d2168ee27a4a7d35dfc915e6c49d344"
-    },
-    {
-      "id": "cp-30",
-      "summary": "Bind canonical spec reviews to committed origin/master merge (eccc37bb4 / PR #2711)",
-      "input_digest": "sha256:9066794c6e6b46fdeca6fce18bbacadeeafd6ca64e62d7d87730524e817cba8b"
-    },
-    {
-      "id": "cp-31",
-      "summary": "Merge origin/master (2e11ec9f9 / v0.203.0), refresh managed projections to Decapod 0.203.0, and reconcile reviewed_sources_digest",
-      "input_digest": "sha256:b5d9d21659863be3664c66d84dab0843561d063839de8a1b52fd607328422ef2"
-    },
-    {
-      "id": "cp-32",
-      "summary": "Bind canonical spec reviews to committed origin/master merge (2e11ec9f9 / v0.203.0)",
-      "input_digest": "sha256:d2a7920bcbac6af23cc1dcf87196caf19ca541396f95dec86cc7c2e937323e35"
+      "id": "chk-2720-spec-reviews-1283cb4ba",
+      "summary": "Bind canonical spec reviews to merged 1283cb4ba (v0.203.1) candidate",
+      "input_digest": "sha256:a0d42655cc1f25429dace942e6eaa48d6c3103a14ea1806e3068563a56bb48a4"
     }
   ],
   "intents": {
-    "intent:change_01MAJB5CTVATE61KB1GW8EE6GT": {
+    "intent:change_01MAMZSP2V4CBSM2XE6PYW9YNN": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1476,14 +1392,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
+      "id": "intent:change_01MAMZSP2V4CBSM2XE6PYW9YNN",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Make Homebrew the primary installation method across README and docs",
-      "refined_intent": "Make Homebrew the primary installation method across README and docs",
+      "raw_intent": "Fix local operator data db recover bootstrap deadlock and governed run_maintain_recover archive parent mismatch (#2720)",
+      "refined_intent": "Fix local operator data db recover bootstrap deadlock and governed run_maintain_recover archive parent mismatch (#2720)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1496,288 +1412,107 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Blend #2710 one-command Homebrew install (brew install DecapodLabs/tap/decapod) and agent-first onboarding ('use decapod in this repo') across README.md and human-facing docs/book/src/**, add a truthful versioned embedded product field guide (docs/agent/product-field-guide.md) strictly distinct from the Constitution, and ship a read-only zero-network decapod onboarding CLI entrypoint with full unit/CLI/doc regression tests and aligned living specs.",
+      "intent": "Resolve the local operator db.recover bootstrap deadlock on corrupted decapod.db and fix governed run_maintain_recover archive-parent validation without weakening #1590/#1776 negative controls.",
       "phases": [],
-      "proof_hooks": [
-        "decapod validate",
-        "cargo test --test doc_alignment",
-        "cargo test --test contract_conformance",
-        "cargo test --test trust_egress_gate",
-        "cargo test --lib onboarding"
-      ],
+      "proof_hooks": [],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bound spec review to committed origin/master merge (2e11ec9f9 / v0.203.0) preserving #2710 onboarding architecture",
-          "reviewed_code_fingerprint": "ddec60e7d057678c887fb4d8dcbb05b3dd1de35d5cba353b025fa19c4554375a",
-          "reviewed_diff_fingerprint": "937ee96d645871101077902b0e194d4fe76652e1e5a88616a57540ec77ce2413",
-          "spec_material_hash": "c6baa8dc635ebce5b5b025158be13c5d654bfe7572be67f6b80c11c8b80747b0"
+          "reason": "Updated ARCHITECTURE.md for pre-migration direct local-operator recovery gate and same-parent governed archive confinement (#2720), aligned with v0.203.1 (1283cb4ba)",
+          "reviewed_code_fingerprint": "f46c4e9209518f1f641a40f1cc95c304bc8e21e9932b14cf650a37cbb3da0cf8",
+          "reviewed_diff_fingerprint": "fea719859832b07236495e07f996ff714e135cc40a3d94121d1d8310091a900d",
+          "spec_material_hash": "01319d8eb4ea60f2870478ae784ea66faf5fea3c9c5c06d24d4ab699a872abee"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound spec review to committed origin/master merge (2e11ec9f9 / v0.203.0) preserving decapod onboarding CLI contract and docs/agent/product-field-guide.md",
-          "reviewed_code_fingerprint": "ddec60e7d057678c887fb4d8dcbb05b3dd1de35d5cba353b025fa19c4554375a",
-          "reviewed_diff_fingerprint": "937ee96d645871101077902b0e194d4fe76652e1e5a88616a57540ec77ce2413",
-          "spec_material_hash": "55c079c35d727143b6ea8adf56a7d9b99e43abe32c5b05eb67f23bd6d7330b9c"
+          "reason": "Updated INTERFACES.md for direct local-operator database CLI dispatch and governed db.recover .decapod/data/ archive confinement (#2720), aligned with v0.203.1 (1283cb4ba)",
+          "reviewed_code_fingerprint": "f46c4e9209518f1f641a40f1cc95c304bc8e21e9932b14cf650a37cbb3da0cf8",
+          "reviewed_diff_fingerprint": "fea719859832b07236495e07f996ff714e135cc40a3d94121d1d8310091a900d",
+          "spec_material_hash": "07b803bd7b26ad0ba775c64eb7185c1a0d282ed2483ac15fbab4b85b64581a7c"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bound spec review to committed origin/master merge (2e11ec9f9 / v0.203.0) preserving #2710 onboarding operations",
-          "reviewed_code_fingerprint": "ddec60e7d057678c887fb4d8dcbb05b3dd1de35d5cba353b025fa19c4554375a",
-          "reviewed_diff_fingerprint": "937ee96d645871101077902b0e194d4fe76652e1e5a88616a57540ec77ce2413",
+          "reason": "Reviewed OPERATIONS.md for v0.203.1 (1283cb4ba): local-operator recovery audit entries carry implies_validation_ready=false and governed db.recover archives remain confined to canonical .decapod/data/",
+          "reviewed_code_fingerprint": "f46c4e9209518f1f641a40f1cc95c304bc8e21e9932b14cf650a37cbb3da0cf8",
+          "reviewed_diff_fingerprint": "fea719859832b07236495e07f996ff714e135cc40a3d94121d1d8310091a900d",
           "spec_material_hash": "ef186a6a6b4d841417e3a84a9ce027885a9896b3c9f1526fd47adff054159b1f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bound spec review to committed origin/master merge (2e11ec9f9 / v0.203.0); security posture preserved",
-          "reviewed_code_fingerprint": "ddec60e7d057678c887fb4d8dcbb05b3dd1de35d5cba353b025fa19c4554375a",
-          "reviewed_diff_fingerprint": "937ee96d645871101077902b0e194d4fe76652e1e5a88616a57540ec77ce2413",
+          "reason": "Reviewed SECURITY.md for v0.203.1 (1283cb4ba): direct local-operator dispatch remains restricted strictly to unset DECAPOD_AGENT_ID on canonical protected local-backend main root with redacted audit; all #1590/#1776 negative controls remain fail-closed",
+          "reviewed_code_fingerprint": "f46c4e9209518f1f641a40f1cc95c304bc8e21e9932b14cf650a37cbb3da0cf8",
+          "reviewed_diff_fingerprint": "fea719859832b07236495e07f996ff714e135cc40a3d94121d1d8310091a900d",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "One-command Homebrew install, agent-first onboarding (#2710), embedded product field guide, and decapod onboarding CLI",
+      "title": "Fix local operator data db recover bootstrap deadlock and governed run_maintain_recover archive parent mismatch (#2720)",
       "todo_ids": [
-        "docs_01majagdz8ftcwdh"
+        "bugs_01mamzb29c936eey"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798179828Z"
+      "updated_at": "1798195299Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:cdc114e2d750da4e59a97eda745668e6a5b0f1577c45d191db7a70e8bcc14421",
-      "checks": [
-        {
-          "name": "cargo_fmt_check",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_cli_contracts_2710",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_contract_conformance",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_doc_alignment",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_onboarding",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_policy_sharding",
-          "status": "passed"
-        },
-        {
-          "name": "cli_contracts_2710",
-          "status": "passed"
-        },
-        {
-          "name": "constitution_doctrine_2400",
-          "status": "passed"
-        },
-        {
-          "name": "contract_conformance",
-          "status": "passed"
-        },
-        {
-          "name": "doc_alignment",
-          "status": "passed"
-        },
-        {
-          "name": "docs_build_zero_drift",
-          "status": "passed"
-        },
-        {
-          "name": "docs_manifest_parity",
-          "status": "passed"
-        },
-        {
-          "name": "docs_sync_checkpoint_boundary_autosync",
-          "status": "passed"
-        },
-        {
-          "name": "merge_origin_master_216ec140b",
-          "status": "passed"
-        },
-        {
-          "name": "merge_origin_master_2e11ec9f9_v0_203_0",
-          "status": "passed"
-        },
-        {
-          "name": "merge_origin_master_48387cc3d_v0_201_2",
-          "status": "passed"
-        },
-        {
-          "name": "merge_origin_master_ebaa5ddbf_v0_202_0",
-          "status": "passed"
-        },
-        {
-          "name": "merge_origin_master_eccc37bb4",
-          "status": "passed"
-        },
-        {
-          "name": "source_inventory_reconciled",
-          "status": "passed"
-        },
-        {
-          "name": "spec_reviews_bound_to_48387cc3d",
-          "status": "passed"
-        },
-        {
-          "name": "static_doc_invariants",
-          "status": "passed"
-        }
-      ],
-      "current_phase": "verify",
+      "artifact_hash": "sha256:9dea5392d63345e0ba9e3e6a58205f37ff8bb59c46d63b056d3270e7adcafaba",
+      "checks": [],
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
+            "intent_id": "intent:change_01MAMZSP2V4CBSM2XE6PYW9YNN",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
+            "intent_id": "intent:change_01MAMZSP2V4CBSM2XE6PYW9YNN",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
+            "detail": "trajectory:branch_01MAMZSPECR9NC1KGFCHQ47YCT",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
+            "intent_id": "intent:change_01MAMZSP2V4CBSM2XE6PYW9YNN",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
-          },
-          {
-            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
-            "event_id": "event:7",
-            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
-          },
-          {
-            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
-            "event_id": "event:8",
-            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
-            "kind": "trajectory_step_recorded",
-            "sequence": 8
-          },
-          {
-            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
-            "event_id": "event:9",
-            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
-            "kind": "trajectory_step_recorded",
-            "sequence": 9
-          },
-          {
-            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
-            "event_id": "event:10",
-            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
-            "kind": "trajectory_step_recorded",
-            "sequence": 10
-          },
-          {
-            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
-            "event_id": "event:11",
-            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
-            "kind": "trajectory_step_recorded",
-            "sequence": 11
-          },
-          {
-            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
-            "event_id": "event:12",
-            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
-            "kind": "trajectory_step_recorded",
-            "sequence": 12
-          },
-          {
-            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
-            "event_id": "event:13",
-            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
-            "kind": "trajectory_step_recorded",
-            "sequence": 13
-          },
-          {
-            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
-            "event_id": "event:14",
-            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
-            "kind": "trajectory_step_recorded",
-            "sequence": 14
-          },
-          {
-            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
-            "event_id": "event:15",
-            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
-            "kind": "trajectory_step_recorded",
-            "sequence": 15
-          },
-          {
-            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
-            "event_id": "event:16",
-            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
-            "kind": "trajectory_step_recorded",
-            "sequence": 16
-          },
-          {
-            "detail": "trajectory:branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
-            "event_id": "event:17",
-            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
-            "kind": "trajectory_step_recorded",
-            "sequence": 17
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 17,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V": {
+          "branch_01MAMZSPECR9NC1KGFCHQ47YCT": {
             "evidence_only": true,
-            "id": "branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
-            "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
+            "id": "branch_01MAMZSPECR9NC1KGFCHQ47YCT",
+            "intent_id": "intent:change_01MAMZSP2V4CBSM2XE6PYW9YNN",
             "steps": [
               {
-                "action": "implement",
+                "action": "implementation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "README.md",
-                  "docs/book/src/index.md",
-                  "docs/book/src/quickstart.md",
-                  "docs/book/src/configuration.md",
-                  "docs/book/src/reference/nix.md",
-                  "docs/book/src/concepts/faq.md",
-                  "tests/doc_alignment.rs",
-                  "tests/unit/core/docs_tests.rs",
-                  ".github/workflows/docs_sync.yml",
-                  "dist-workspace.toml"
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/db_maintenance.rs",
+                  "tests/sqlite_maintenance.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/db_maintenance.rs",
+                  "tests/sqlite_maintenance.rs",
+                  "docs/agent/command-contracts.md",
+                  "docs/agent/error-recovery.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md"
                 ],
                 "proof_refs": [],
                 "scope": [
@@ -1785,348 +1520,40 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
-              },
-              {
-                "action": "verify",
-                "command": "decapod rpc --op specs.refresh",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "README.md",
-                  "docs/book/src/index.md",
-                  "docs/book/src/quickstart.md",
-                  "docs/book/src/configuration.md",
-                  "docs/book/src/reference/nix.md",
-                  "docs/book/src/concepts/faq.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  ".decapod/managed/.manifest.json",
-                  "Verified Homebrew-first ordering, preserved Quickstart anchors (#1-installation-human..#8), zero em-dashes in docs/book/src/index.md, preserved Darkmatter links, and DecapodLabs/homebrew-tap Formula/decapod.rb targets (aarch64/x86_64 macOS and Linux)."
-                ],
-                "proof_refs": [
-                  "static_doc_invariants"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod docs build && cargo test --lib onboarding && cargo test --test doc_alignment && cargo test --test contract_conformance && cargo test --test cli_contracts onboarding_cli_product_field_guide_and_readme_contract_2710 && cargo test --test integration_sharding_policy && cargo test --test source_ci_profile_policy",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "src/decapod/cli.rs",
-                  "src/decapod/lib.rs",
-                  "src/decapod/core/docs_cli.rs",
-                  "src/decapod/core/rpc.rs",
-                  "assets/build/compress_constitution.rs",
-                  ".config/build/decapod.BUILD.bzl",
-                  "src/decapod/core/onboarding.rs",
-                  "src/decapod/core/mod.rs",
-                  "src/decapod/cli.rs",
-                  "src/decapod/lib.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/core/docs_cli.rs",
-                  ".config/build/decapod.BUILD.bzl",
-                  "docs/agent/product-field-guide.md",
-                  "docs/agent/README.md",
-                  "docs/agent/api-index.md",
-                  "docs/agent/llms.txt",
-                  "docs/agent/command-contracts.md",
-                  "README.md",
-                  "docs/docs.json",
-                  "docs/book/src/index.md",
-                  "docs/book/src/quickstart.md",
-                  "docs/book/src/introduction.md",
-                  "docs/book/src/concepts/faq.md",
-                  "docs/book/src/configuration.md",
-                  "docs/book/src/reference/nix.md",
-                  "docs/book/src/reference/cli.md",
-                  "docs/book/src/reference/propodus.md",
-                  "tests/cli_contracts.rs",
-                  "tests/doc_alignment.rs",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  ".decapod/managed/.manifest.json",
-                  "All unit, CLI, doc_alignment, contract_conformance, sharding/profile policy, fmt, and zero-drift docs-build checks passed; 0 U+2014 em-dashes and 0 forbidden strategy/sales strings in diff."
-                ],
-                "proof_refs": [
-                  "cargo_test_onboarding",
-                  "cargo_test_doc_alignment",
-                  "cargo_test_contract_conformance",
-                  "cargo_test_cli_contracts_2710",
-                  "cargo_test_policy_sharding",
-                  "cargo_fmt_check"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:7",
-                "observations": [
-                  "assets/tools/docs_autosync_governed.sh",
-                  "tests/docs_sync_checkpoint_boundary.rs",
-                  ".decapod/managed/specs/VALIDATION.md"
-                ],
-                "proof_refs": [
-                  "docs_sync_checkpoint_boundary_autosync"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 7,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:8",
-                "observations": [
-                  ".decapod/config.toml"
-                ],
-                "proof_refs": [
-                  "source_inventory_reconciled"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 8,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:9",
-                "observations": [
-                  ".decapod/config.toml"
-                ],
-                "proof_refs": [
-                  "merge_origin_master_216ec140b"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 9,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:10",
-                "observations": [
-                  ".decapod/config.toml",
-                  ".decapod/managed/Dockerfile.decapod"
-                ],
-                "proof_refs": [
-                  "merge_origin_master_48387cc3d_v0_201_2"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 10,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:11",
-                "observations": [],
-                "proof_refs": [
-                  "spec_reviews_bound_to_48387cc3d"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 11,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:12",
-                "observations": [
-                  "README.md",
-                  "docs/book/src/quickstart.md",
-                  "tests/doc_alignment.rs"
-                ],
-                "proof_refs": [
-                  "doc_alignment",
-                  "docs_manifest_parity",
-                  "cli_contracts_2710"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 12,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:13",
-                "observations": [
-                  "README.md",
-                  "docs/book/src/index.md",
-                  "docs/book/src/quickstart.md",
-                  "tests/doc_alignment.rs"
-                ],
-                "proof_refs": [
-                  "constitution_doctrine_2400",
-                  "doc_alignment",
-                  "docs_manifest_parity",
-                  "cli_contracts_2710"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 13,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:14",
-                "observations": [],
-                "proof_refs": [
-                  "docs_build_zero_drift",
-                  "contract_conformance",
-                  "doc_alignment",
-                  "docs_manifest_parity"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 14,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:15",
-                "observations": [
-                  ".decapod/config.toml",
-                  ".decapod/managed/Dockerfile.decapod"
-                ],
-                "proof_refs": [
-                  "merge_origin_master_ebaa5ddbf_v0_202_0"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 15,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:16",
-                "observations": [],
-                "proof_refs": [
-                  "merge_origin_master_eccc37bb4"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 16,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:17",
-                "observations": [
-                  ".decapod/config.toml",
-                  ".decapod/managed/Dockerfile.decapod"
-                ],
-                "proof_refs": [
-                  "merge_origin_master_2e11ec9f9_v0_203_0"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 17,
-                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [
-        "decapod docs build && cargo test --lib onboarding && cargo test --test doc_alignment && cargo test --test contract_conformance && cargo test --test cli_contracts onboarding_cli_product_field_guide_and_readme_contract_2710 && cargo test --test integration_sharding_policy && cargo test --test source_ci_profile_policy",
-        "decapod rpc --op specs.refresh"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "All unit, CLI, doc_alignment, contract_conformance, sharding/profile policy, fmt, and zero-drift docs-build checks passed; 0 U+2014 em-dashes and 0 forbidden strategy/sales strings in diff.",
-        "Verified Homebrew-first ordering, preserved Quickstart anchors (#1-installation-human..#8), zero em-dashes in docs/book/src/index.md, preserved Darkmatter links, and DecapodLabs/homebrew-tap Formula/decapod.rb targets (aarch64/x86_64 macOS and Linux)."
-      ],
+      "evidence": [],
       "inspected_files": [
-        ".config/build/decapod.BUILD.bzl",
-        ".github/workflows/docs_sync.yml",
-        "README.md",
-        "assets/build/compress_constitution.rs",
-        "dist-workspace.toml",
-        "docs/book/src/concepts/faq.md",
-        "docs/book/src/configuration.md",
-        "docs/book/src/index.md",
-        "docs/book/src/quickstart.md",
-        "docs/book/src/reference/nix.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/docs_cli.rs",
-        "src/decapod/core/rpc.rs",
+        "src/decapod/core/db_maintenance.rs",
         "src/decapod/lib.rs",
-        "tests/doc_alignment.rs",
-        "tests/unit/core/docs_tests.rs"
+        "tests/sqlite_maintenance.rs"
       ],
-      "intent_id": "intent:change_01MAJB5CTVATE61KB1GW8EE6GT",
+      "intent_id": "intent:change_01MAMZSP2V4CBSM2XE6PYW9YNN",
       "modified_files": [
-        ".config/build/decapod.BUILD.bzl",
-        ".decapod/config.toml",
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "README.md",
-        "assets/tools/docs_autosync_governed.sh",
-        "docs/agent/README.md",
-        "docs/agent/api-index.md",
         "docs/agent/command-contracts.md",
-        "docs/agent/llms.txt",
-        "docs/agent/product-field-guide.md",
-        "docs/book/src/concepts/faq.md",
-        "docs/book/src/configuration.md",
-        "docs/book/src/index.md",
-        "docs/book/src/introduction.md",
-        "docs/book/src/quickstart.md",
-        "docs/book/src/reference/cli.md",
-        "docs/book/src/reference/nix.md",
-        "docs/book/src/reference/propodus.md",
-        "docs/docs.json",
-        "src/decapod/cli.rs",
-        "src/decapod/core/docs_cli.rs",
-        "src/decapod/core/mod.rs",
-        "src/decapod/core/onboarding.rs",
-        "src/decapod/core/rpc.rs",
+        "docs/agent/error-recovery.md",
+        "src/decapod/core/db_maintenance.rs",
         "src/decapod/lib.rs",
-        "tests/cli_contracts.rs",
-        "tests/doc_alignment.rs",
-        "tests/docs_sync_checkpoint_boundary.rs"
+        "tests/sqlite_maintenance.rs"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks",
-        "Stage authored and refreshed files, checkpoint, commit, and run plain decapod validate",
-        "Update living specs, run doc_alignment tests, checkpoint, and run decapod validate"
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAJB5CZNKPWQ8N3YQ3Q7ZG5V",
+      "run_id": "branch_01MAMZSPECR9NC1KGFCHQ47YCT",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01majagdz8ftcwdh",
+      "task_id": "bugs_01mamzb29c936eey",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

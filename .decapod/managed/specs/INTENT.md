@@ -1,3 +1,10 @@
+## Direct Local-Operator Database Recovery & Governed `db.recover` Same-Parent Archive Contract (#2720)
+
+Eliminates two compounding recovery bugs that deadlocked remediation of corrupted local SQLite `decapod.db` files while keeping every `#1590` and `#1776` governed-maintenance negative control intact:
+
+- **Direct local-operator bootstrap recovery (`src/decapod/lib.rs`, `src/decapod/core/db_maintenance.rs`, `docs/agent/command-contracts.md`, `docs/agent/error-recovery.md`)**: Restores top-level `decapod data db {verify,backup,recover}` on a canonical protected `local`-backend main repository root when `DECAPOD_AGENT_ID` is unset and no governed flags (`--governed`, `--actor`, `--operation-id`, `--expected-policy-sha256`, `--delegated-grant-id`) are supplied—bypassing startup migrations and worktree-creation deadlocks when `decapod.db` is corrupt, while writing a redacted `local-operator` entry to `.decapod/data/maintenance/audit.ndjson` (`implies_validation_ready = false`). All agent processes (`DECAPOD_AGENT_ID` set), isolated `.decapod/workspaces/*` worktrees, `--governed` invocations, `data db maintain ...` / RPC surfaces, unmerged branches, and `backend = "darkmatter"` / `"state"` repositories remain strictly fail-closed under governed admission.
+- **Governed `db.recover` same-parent archive validation (`src/decapod/core/db_maintenance.rs::validate_agent_recovery_archive_destination`, `run_maintain_recover`)**: Replaces `validate_agent_backup_destination` (which forced `.decapod/backups/` and unconditionally triggered Dactyl's `recovery_paths_must_share_parent` refusal) with strict `.decapod/data/` archive confinement so authorized owner `db.recover` succeeds end-to-end on supported Linux/Android platforms without overwriting active datastores, sidecars, or existing files.
+
 ## One-Command Homebrew Install, Agent-First Onboarding (`#2710`), Embedded Product Field Guide & `decapod onboarding` CLI
 
 Blends Homebrew-first installation with `#2710` agent-first repository onboarding, a truthful versioned embedded product field guide, and a read-only `decapod onboarding` CLI entrypoint while preserving `decapod init`, `agent.init`, free offline local operation, and technical CLI reference compatibility:
@@ -2003,7 +2010,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ddec60e7d057678c887fb4d8dcbb05b3dd1de35d5cba353b025fa19c4554375a`
+- Repository signal fingerprint: `f46c4e9209518f1f641a40f1cc95c304bc8e21e9932b14cf650a37cbb3da0cf8`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (388 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
