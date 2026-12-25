@@ -3603,8 +3603,12 @@ pub(crate) struct SystemCli {
 
 #[derive(Subcommand, Debug)]
 pub(crate) enum SystemCommand {
-    /// Show version information
-    Version,
+    /// Show version information (including embedded Memoria core version)
+    Version {
+        /// Output format: 'text' or 'json'
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+    },
     /// Preflight health checks for the workspace
     Doctor(doctor::DoctorCli),
     /// Show Decapod capabilities (for agent discovery)
@@ -3853,6 +3857,124 @@ pub(crate) enum Command {
     /// Operational state repository (`<repo>.decapod` sidecar, Terraform state/ops model, pre-v1 migration & rollback, #2650/#2652/#2660)
     #[clap(name = "state")]
     State(StateCli),
+
+    /// Embedded Memoria knowledge engine (`memoria-core`) and standalone `memoria` CLI bridge
+    #[clap(name = "memoria")]
+    Memoria(MemoriaCli),
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct MemoriaCli {
+    /// Optional external Git-native Memoria store directory (overrides repo-owned `.decapod/memoria/`; also honors `MEMORIA_STORE`).
+    #[clap(long, global = true)]
+    pub store: Option<PathBuf>,
+    #[clap(subcommand)]
+    pub command: MemoriaCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum MemoriaCommand {
+    /// Show embedded Memoria core engine version and standalone `memoria` CLI availability.
+    Version {
+        /// Output format: json or text.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Emit the machine-readable Memoria wire contract and embedded capability manifest.
+    Discover,
+    /// Emit the mandatory v2 14-field Memoria classification schema contract.
+    Schema,
+    /// Initialize repository-owned `.decapod/memoria/` or an external Git-native Memoria store (`--store`).
+    Init {
+        /// Repository directory when targeting `.decapod/memoria/` (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Output format: json or text.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Inspect status of `.decapod/memoria/` or an external Git-native Memoria store (`--store`).
+    Status {
+        /// Repository directory when targeting `.decapod/memoria/` (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Git revision to inspect when targeting an external Git-native Memoria store (`--store`).
+        #[clap(long, default_value = "HEAD")]
+        rev: String,
+        /// Output format: json or text.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Persist durable knowledge into `.decapod/memoria/` or an external Git-native Memoria store (`--store`).
+    Remember {
+        /// Knowledge content text to persist.
+        #[clap(long)]
+        content: String,
+        /// Optional short title.
+        #[clap(long)]
+        title: Option<String>,
+        /// Optional scope label (e.g., repo, architecture, operations).
+        #[clap(long)]
+        scope: Option<String>,
+        /// Optional comma-separated tags/labels.
+        #[clap(long)]
+        tags: Option<String>,
+        /// Provenance identifier for this record.
+        #[clap(long, default_value = "cli:decapod-memoria")]
+        provenance: String,
+        /// Sensitivity classification: public_safe, internal, confidential, or restricted.
+        #[clap(long, default_value = "internal")]
+        sensitivity: String,
+        /// Repository directory when targeting `.decapod/memoria/` (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Output format: json or text.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Recall ranked knowledge from `.decapod/memoria/` or an external Git-native Memoria store (`--store`).
+    Recall {
+        /// Search query string.
+        query: String,
+        /// Repository directory when targeting `.decapod/memoria/` (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Git revision to query when targeting an external Git-native Memoria store (`--store`).
+        #[clap(long, default_value = "HEAD")]
+        rev: String,
+        /// Maximum number of matches to return.
+        #[clap(long, default_value_t = 10)]
+        limit: usize,
+        /// Output format: json or text.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Search knowledge entries in `.decapod/memoria/` or an external Git-native Memoria store (`--store`).
+    Search {
+        /// Search query string.
+        query: String,
+        /// Repository directory when targeting `.decapod/memoria/` (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Git revision to query when targeting an external Git-native Memoria store (`--store`).
+        #[clap(long, default_value = "HEAD")]
+        rev: String,
+        /// Maximum number of matches to return.
+        #[clap(long, default_value_t = 10)]
+        limit: usize,
+        /// Output format: json or text.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Transparently hand off to a verified standalone `memoria` CLI binary outside the checkout.
+    Exec {
+        /// Repository directory for checkout-isolation enforcement (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Arguments forwarded verbatim to the standalone `memoria` binary (use `--` before flags).
+        #[clap(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<String>,
+    },
 }
 
 #[derive(clap::Args, Debug)]

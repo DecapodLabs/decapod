@@ -1,3 +1,10 @@
+## First-Class Embedded `decapod memoria` CLI & Embedded `memoria-core` Version Reporting
+
+Guarantees that every `decapod` binary — including inside self-contained Darkmatter bundles — ships with Memoria knowledge operations built in directly via the acyclic pure-Rust `memoria-core` library (zero cyclic dependency on `memoria-ai`) and advertises its exact compiled `memoria-core` version across system and capability discovery surfaces:
+
+- **Embedded `memoria-core` version & capability reporting (`src/decapod/core/memoria_cli.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**: Extends `decapod system version` with `--format {text,json}` (preserving backwards-compatible `Decapod version: <ver>\n` output in text mode while reporting `Embedded Memoria core: <ver>`, and emitting `version`, `memoria_core_version`, `memoria_core`, and `memoria` metadata in JSON mode with zero `.decapod/` writes) and adds `memoria_core_version`, `memoria` (`EmbeddedMemoriaInfo`), capability `memoria.embedded`, and subsystem `memoria` to `decapod capabilities --format json`.
+- **First-class `decapod memoria` CLI entrypoint (`src/decapod/cli.rs`, `src/decapod/core/memoria_cli.rs`, `tests/memoria_cli_integration.rs`)**: Adds `decapod memoria {version|discover|schema|init|status|remember|recall|search|exec}` operating directly on repository-owned `.decapod/memoria/` (`RepoMemoriaStore`) or external Git-native Memoria stores (`--store <PATH>` / `MEMORIA_STORE` via `memoria_core::engine::MemoriaEngine`) without requiring a standalone `memoria` binary on `PATH`, while providing fail-closed, checkout-isolated transparent handoff (`decapod memoria exec -- <ARGS...>`) to a verified standalone `memoria` binary when installed.
+
 ## One-Command Homebrew Install, Agent-First Onboarding (`#2710`), Embedded Product Field Guide & `decapod onboarding` CLI
 
 Blends Homebrew-first installation with `#2710` agent-first repository onboarding, a truthful versioned embedded product field guide, and a read-only `decapod onboarding` CLI entrypoint while preserving `decapod init`, `agent.init`, free offline local operation, and technical CLI reference compatibility:
@@ -1995,16 +2002,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 848 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (385), `tests/` (388)
-- Core modules: 233 | Workflows: 10 | Integration targets: 261
+- Tracked significant codebase files: 850 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (386), `tests/` (389)
+- Core modules: 234 | Workflows: 10 | Integration targets: 262
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ddec60e7d057678c887fb4d8dcbb05b3dd1de35d5cba353b025fa19c4554375a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (388 files)
+- Repository signal fingerprint: `942c19061cee13baeaa3f3c23657c90bd9e010adeeec603e47f99e6408fd5586`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (389 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
