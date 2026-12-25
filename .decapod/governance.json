@@ -1314,6 +1314,11 @@
       "id": "cp-bounded-unattended-2589-2585-02020",
       "summary": "Refresh managed .manifest.json and Dockerfile.decapod projections under official Decapod v0.202.0 and re-bind canonical spec reviews.",
       "input_digest": "sha256:7002c2a23a63dd1ffad883fa2e18f3a69a0b85b4b5bb497e16ea97ef22db6772"
+    },
+    {
+      "id": "cp-bounded-unattended-2589-2585-merge-eccc37bb4",
+      "summary": "Merge origin/master eccc37bb4 (PR #2711), reconcile governance journal and living-spec projections under v0.202.0, and re-bind canonical spec reviews.",
+      "input_digest": "sha256:13c3a7021f2b27d83e7f555cd9512d7658d647941b3df888b3b12d066c0bd397"
     }
   ],
   "intents": {
@@ -1358,34 +1363,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound canonical ARCHITECTURE.md review after refreshing v0.202.0 managed manifest and Dockerfile pin for #2589 and #2585.",
-          "reviewed_code_fingerprint": "bf60d92fe3466d8adbc21ce6b83e64ab5527d5d007d59ede54d0603c14a880c8",
-          "reviewed_diff_fingerprint": "9701f3b56dec5df87b3e9554fae267fd02c747fe50b4e28a166be7bdbddb3a41",
-          "spec_material_hash": "71301e9775caf14c6f45ae4728339850ccd50b34e259277eed1a32ee71bfac49"
+          "reason": "Rebound canonical ARCHITECTURE.md review after merging origin/master eccc37bb4 (PR #2711 / v0.202.0) and refreshing projections preserving #2589 and #2585 prose.",
+          "reviewed_code_fingerprint": "9b7774a54ce5029899dde0e13818dd43ea9b016b6c5cd2a6d5abc08189c5c48e",
+          "reviewed_diff_fingerprint": "4ad2622bc5accd9a49a2ddd21c5270372901b526e530a2c0f10ef72d9f05affd",
+          "spec_material_hash": "a5562b85f9d3f89f8667587f680677b90821203791fba735a6de2aa7f7f5eeb6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound canonical INTERFACES.md review after refreshing v0.202.0 managed manifest and Dockerfile pin for #2589 and #2585.",
-          "reviewed_code_fingerprint": "bf60d92fe3466d8adbc21ce6b83e64ab5527d5d007d59ede54d0603c14a880c8",
-          "reviewed_diff_fingerprint": "9701f3b56dec5df87b3e9554fae267fd02c747fe50b4e28a166be7bdbddb3a41",
-          "spec_material_hash": "89155e52954509faaeb75f8ed55dd9aba05c2d92960bc999004d612756d2b764"
+          "reason": "Rebound canonical INTERFACES.md review after merging origin/master eccc37bb4 (PR #2711 / v0.202.0) and refreshing projections preserving #2589 and #2585 prose.",
+          "reviewed_code_fingerprint": "9b7774a54ce5029899dde0e13818dd43ea9b016b6c5cd2a6d5abc08189c5c48e",
+          "reviewed_diff_fingerprint": "4ad2622bc5accd9a49a2ddd21c5270372901b526e530a2c0f10ef72d9f05affd",
+          "spec_material_hash": "6ac35a8894974a954fc1f189a8bca0f2c96e30845dabbc1d9711c964a7596c7e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebound canonical OPERATIONS.md review after refreshing v0.202.0 managed manifest and Dockerfile pin for #2589 and #2585.",
-          "reviewed_code_fingerprint": "bf60d92fe3466d8adbc21ce6b83e64ab5527d5d007d59ede54d0603c14a880c8",
-          "reviewed_diff_fingerprint": "9701f3b56dec5df87b3e9554fae267fd02c747fe50b4e28a166be7bdbddb3a41",
-          "spec_material_hash": "db94a96a1b6b934b6f7797156c493492176dbdc7c47a08cb4eb48085eef34d64"
+          "reason": "Rebound canonical OPERATIONS.md review after merging origin/master eccc37bb4 (PR #2711 / v0.202.0) and refreshing projections preserving #2589 and #2585 prose.",
+          "reviewed_code_fingerprint": "9b7774a54ce5029899dde0e13818dd43ea9b016b6c5cd2a6d5abc08189c5c48e",
+          "reviewed_diff_fingerprint": "4ad2622bc5accd9a49a2ddd21c5270372901b526e530a2c0f10ef72d9f05affd",
+          "spec_material_hash": "63d8686950e70c7f05f4de18cb3e18dfc0342d7eeb1cb94fb18b34a4cad33b1a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound canonical SECURITY.md review after refreshing v0.202.0 managed manifest and Dockerfile pin for #2589 and #2585.",
-          "reviewed_code_fingerprint": "bf60d92fe3466d8adbc21ce6b83e64ab5527d5d007d59ede54d0603c14a880c8",
-          "reviewed_diff_fingerprint": "9701f3b56dec5df87b3e9554fae267fd02c747fe50b4e28a166be7bdbddb3a41",
-          "spec_material_hash": "075c98290da97efabd7cf1ef0a7ec79bd03deb3cdbab43618289343ab50b0cb5"
+          "reason": "Rebound canonical SECURITY.md review after merging origin/master eccc37bb4 (PR #2711 / v0.202.0) and refreshing projections preserving #2589 and #2585 prose.",
+          "reviewed_code_fingerprint": "9b7774a54ce5029899dde0e13818dd43ea9b016b6c5cd2a6d5abc08189c5c48e",
+          "reviewed_diff_fingerprint": "4ad2622bc5accd9a49a2ddd21c5270372901b526e530a2c0f10ef72d9f05affd",
+          "spec_material_hash": "43c97bca74808f323d3d01a6f50a97d85f3c42dfdd3002cff1a2ccafe4eb8641"
         }
       ],
       "state": "APPROVED",
@@ -1398,7 +1403,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798165880Z"
+      "updated_at": "1798170120Z"
     },
     "trajectory": {
       "active_boundaries": [

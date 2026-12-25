@@ -14,6 +14,21 @@
 - **6-way unattended status projection contract (`src/decapod/core/observability_projections/supervisory.rs`, re-exported from `observability_projections.rs`, `#2589`)**:
   - Schema `decapod.unattended-status.v1`. Exports `UnattendedWorkStatus`, `UnattendedTaskStatusInput`, `UnattendedTaskStatusProjection`, `project_unattended_task_status`, and `project_unattended_fleet_status` with `read_only = true`, `authoritative = false`, `mutated_state = false`, `duplicate_work_created = false`, and poll-count-invariant `projection_digest`.
 
+## Regression Scenario Fixture, Execution Mode & Advisory Grader Eval Interfaces (`src/decapod/plugins/eval.rs`, #2696)
+
+- **Proposal-only fixture contract (`decapod.eval-regression-fixture-proposal.v1`, `decapod qa eval propose-fixture --input-file <PATH>`)**:
+  - Exports `RegressionScenarioFixtureInput`, `RegressionScenarioFixtureProposal`, `MockExternalToolSpec`, `DeterministicCheckSpec`, `ScenarioCaseSpec`, `TestWeaknessFinding`, `propose_regression_scenario_fixture`, `inspect_fixture_test_weakness`, `verify_scenario_fixture_proposal`, and `proposal_to_required_eval_cases`.
+  - Fail-closed error codes: `EVAL_FIXTURE_RAW_TRANSCRIPT_FORBIDDEN`, `EVAL_FIXTURE_HIDDEN_REASONING_FORBIDDEN`, `EVAL_FIXTURE_SECRET_FORBIDDEN`, `EVAL_FIXTURE_PRIVATE_SOURCE_FORBIDDEN`, `EVAL_FIXTURE_SIZE_EXCEEDED`, `EVAL_HOLDOUT_NOT_FROZEN`, `EVAL_FIXTURE_TAMPERED`, `EVAL_FIXTURE_PROPOSAL_ONLY_VIOLATION`, and `EVAL_FIXTURE_WEAKNESS_BLOCKED`.
+- **Additive `qa eval plan`, `ingest-run`, `judge`, and `aggregate` flags & schemas**:
+  - `qa eval plan` adds optional `--execution-mode`, `--subject-repo`, `--baseline-revision`, `--candidate-revision`, `--baseline-subject-digest`, `--candidate-subject-digest`, `--policy-hash`, `--compiler-hash`, `--test-suite-hash`, and repeatable `--replay-fidelity-limit`; `--required-case` adds optional `partition=regression|adversarial|holdout`, `holdout_frozen_digest`, `policy_hash`, `compiler_hash`, `test_suite_hash`, and `require_failing_baseline`.
+  - `qa eval ingest-run` adds optional `--execution-mode`, `--external-state-mode`, `--subject-repo`, `--subject-revision`, `--subject-digest`, `--policy-hash`, `--compiler-hash`, `--test-suite-hash`, and `--holdout-frozen-digest`, rejecting invalid offline determinism claims (`EVAL_DETERMINISM_CLAIM_INVALID`), execution-mode mismatches (`EVAL_EXECUTION_MODE_MISMATCH`), and subject mismatches (`EVAL_SUBJECT_BINDING_MISMATCH`).
+  - `qa eval judge` adds optional `--advisory-only`, `--judge-model-id`, `--judge-prompt-hash`, and `--judge-rubric-version`, supporting explicit `pass|fail|unknown` verdicts via `record_advisory_judgment` and `summarize_advisory_sensitivity` while rejecting non-advisory `unknown` submissions (`EVAL_JUDGE_UNKNOWN_NOT_PROOF`).
+- **Exact-subject regression proof verification (`decapod.eval-regression-proof.v1`)**:
+  - Exports `CurrentRegressionSubject`, `RegressionProofVerdict`, and `verify_regression_fixture_proof`, surfacing fail-closed invalidation codes (`EVAL_PROOF_INVALIDATED_INPUT_CHANGED`, `EVAL_PROOF_INVALIDATED_TEST_CHANGED`, `EVAL_PROOF_INVALIDATED_POLICY_CHANGED`, `EVAL_PROOF_INVALIDATED_COMPILER_CHANGED`, `EVAL_PROOF_INVALIDATED_REPO_CHANGED`, `EVAL_PROOF_INVALIDATED_REVISION_CHANGED`, `EVAL_PROOF_INVALIDATED_SUBJECT_CHANGED`, `EVAL_PROOF_INVALIDATED_IDENTICAL_SUBJECT`, `EVAL_HOLDOUT_ISOLATION_VIOLATION`, `EVAL_REGRESSION_BASELINE_DID_NOT_FAIL`, `EVAL_OFFLINE_REPLAY_REQUIRED`) and a compact `typed_evidence_digest`.
+- **Failure-family investigation index contract (`decapod.eval-failure-family-index.v1`, `FAILURE_FAMILY_INDEX` artifact)**:
+  - Exports `FAILURE_FAMILY_INDEX_SCHEMA`, `FAILURE_SIGNATURE_NORMALIZER_V1`, `FAILURE_SIGNATURE_NORMALIZER_V2`, `RedactedFailureObservation`, `FailureApplicableSubject`, `FailureApplicableSubjectKey`, `FailureObservationSourceKind` (`eval_run | verification_check | incident_bundle | portable_observation | memoria_recall`), `FailureCoverageStatus`, `OccurrenceIdentityStatus`, `FailureOccurrenceDisposition`, `FamilyObligationStatus`, `FailureClassificationCorrection`, `QualifiedRepairRecord`, `RelatedCallObservation`, `FailureFamilyGroupingInput`, `NormalizedFailureSignature`, `ClassificationRevisionEntry`, `FailureIdentityConflict`, `PreservedFailureOccurrence`, `FailureFamily`, `FailureFamilyIndex`, `FailureObservationContext`, `normalize_failure_signature`, `group_failure_families`, `verify_failure_family_index`, `failure_observation_from_eval_run`, `failure_observation_from_portable_observation`, and `failure_observation_from_incident_bundle`.
+  - Fail-closed error codes: `EVAL_FAILURE_SIGNATURE_VERSION_UNSUPPORTED`, `EVAL_FAILURE_OBSERVATIONS_EXCEEDED`, `EVAL_FAILURE_OBSERVATION_INVALID`, `EVAL_FAILURE_CORRECTION_INVALID`, `EVAL_FAILURE_FAMILY_SCHEMA_MISMATCH`, `EVAL_FAILURE_FAMILY_AUTHORITY_VIOLATION`, `EVAL_FAILURE_FAMILY_TAMPERED`, plus all fixture redaction codes (`EVAL_FIXTURE_{RAW_TRANSCRIPT,HIDDEN_REASONING,SECRET,PRIVATE_SOURCE}_FORBIDDEN`).
+
 ## Detached Cryptographic Admission Receipt & Offline Verification Contracts
 
 - **Core admission receipt contract (`src/decapod/core/admission_receipt.rs`)**:
@@ -3834,8 +3849,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bf60d92fe3466d8adbc21ce6b83e64ab5527d5d007d59ede54d0603c14a880c8`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (389 files)
+- Repository signal fingerprint: `9b7774a54ce5029899dde0e13818dd43ea9b016b6c5cd2a6d5abc08189c5c48e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
