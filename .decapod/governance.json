@@ -1454,6 +1454,15 @@
         "tests/eval_kernel.rs",
         "tests/regression_fixture_qualification_2696.rs"
       ]
+    },
+    {
+      "id": "cp-2696-merge-ebaa5ddbf",
+      "summary": "Merge origin/master ebaa5ddbf (PR #2719 / v0.202.0) and refresh managed spec projections (#2696)",
+      "input_digest": "sha256:2500d52e49ea2605521aa4572022134779a394ec50dfa0505afcb2d5d510c267",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     }
   ],
   "intents": {
