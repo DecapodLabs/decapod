@@ -1297,6 +1297,11 @@
       "id": "cp-decapod-2587-synced-v02033",
       "summary": "Sync origin/master v0.203.3, restore v0.203.2 Dockerfile pin, and bind canonical spec reviews for #2587",
       "input_digest": "sha256:0e2c7fc076b338fde1e20db8e508142dfc91c7f14a0b6ebea7ace2a4fc55d317"
+    },
+    {
+      "id": "cp-decapod-2587-projections-synced",
+      "summary": "Commit v0.203.2 refreshed projections and spec reviews for #2587 preflight",
+      "input_digest": "sha256:3a92efae4a9e8655b06910affecdbab3769a6f6f367e648173f66e2cc77545a5"
     }
   ],
   "intents": {
@@ -1340,7 +1345,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound ARCHITECTURE.md review after syncing origin/master v0.203.3 for #2587 verifier integrity and promotion separation.",
+          "reason": "Re-bound ARCHITECTURE.md review after v0.203.2 managed projection refresh for #2587.",
           "reviewed_code_fingerprint": "a9772a1bdc0638baddf168aa9aa58ff88a5b55213b955db0ede45aed7fa73c8f",
           "reviewed_diff_fingerprint": "0b3a240d0c1cdb5ccf804ec960a5951c74f0fc3d44df5ce3f9f31d8787b5794a",
           "spec_material_hash": "29d15e03e8dc9b638ec243c5e0a94033ad2c2b6086253b046dcb0b0ff979d473"
@@ -1348,7 +1353,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound INTERFACES.md review after syncing origin/master v0.203.3 for #2587 verifier integrity and promotion separation.",
+          "reason": "Re-bound INTERFACES.md review after v0.203.2 managed projection refresh for #2587.",
           "reviewed_code_fingerprint": "a9772a1bdc0638baddf168aa9aa58ff88a5b55213b955db0ede45aed7fa73c8f",
           "reviewed_diff_fingerprint": "0b3a240d0c1cdb5ccf804ec960a5951c74f0fc3d44df5ce3f9f31d8787b5794a",
           "spec_material_hash": "c4abcbff62cc60c0b77988cbd87c9f19895693a0cce8a4acc87538b82fd97c5a"
@@ -1356,7 +1361,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No change to operational topology after syncing origin/master; local and CI validation contracts remain unchanged.",
+          "reason": "No change to OPERATIONS.md scope after v0.203.2 projection refresh.",
           "reviewed_code_fingerprint": "a9772a1bdc0638baddf168aa9aa58ff88a5b55213b955db0ede45aed7fa73c8f",
           "reviewed_diff_fingerprint": "0b3a240d0c1cdb5ccf804ec960a5951c74f0fc3d44df5ce3f9f31d8787b5794a",
           "spec_material_hash": "ef186a6a6b4d841417e3a84a9ce027885a9896b3c9f1526fd47adff054159b1f"
@@ -1364,7 +1369,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No change to SECURITY.md scope after syncing origin/master; #2587 verifier closure and promotion separation reinforce existing boundaries.",
+          "reason": "No change to SECURITY.md scope after v0.203.2 projection refresh.",
           "reviewed_code_fingerprint": "a9772a1bdc0638baddf168aa9aa58ff88a5b55213b955db0ede45aed7fa73c8f",
           "reviewed_diff_fingerprint": "0b3a240d0c1cdb5ccf804ec960a5951c74f0fc3d44df5ce3f9f31d8787b5794a",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
@@ -1378,7 +1383,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798234587Z"
+      "updated_at": "1798234654Z"
     },
     "trajectory": {
       "active_boundaries": [
