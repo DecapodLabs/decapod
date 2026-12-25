@@ -1340,6 +1340,17 @@
         "Cargo.lock",
         "Cargo.toml"
       ]
+    },
+    {
+      "id": "ckpt-memoria-cli-030-reviews-c1f8537ae",
+      "summary": "Bind all 4 canonical publication spec reviews to committed origin/master merge c1f8537ae (PR #2726).",
+      "input_digest": "sha256:1a49103e08aa49c3f1545cbb529eda7847d730bfe35a68a2f6fad86de117252e",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     }
   ],
   "intents": {
@@ -1385,7 +1396,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bound ARCHITECTURE.md to committed origin/master merge c1f8537ae (PR #2726) preserving embedded memoria-core 0.3.0 and #2720 recovery architecture.",
+          "reason": "Re-bound ARCHITECTURE.md to committed origin/master c1f8537ae (PR #2726) merge preserving both embedded decapod memoria CLI (memoria-core = \"=0.3.0\") and #2720 local-operator db recovery architecture.",
           "reviewed_code_fingerprint": "041aecfb00c44087ca3f065850634d81e7773d94b651c551b76c71c748dc1747",
           "reviewed_diff_fingerprint": "aa39be1a5aea01b4ce2f335133c8eed7a0485de3821cf8cc23c76378e7047054",
           "spec_material_hash": "c5f8712b14a406bc2f43f2b43d227e3a9ac6bdc5849c3d46b78870042c99bef6"
@@ -1393,7 +1404,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound INTERFACES.md to committed origin/master merge c1f8537ae (PR #2726) preserving decapod memoria CLI and #2720 recovery contracts.",
+          "reason": "Re-bound INTERFACES.md to committed origin/master c1f8537ae (PR #2726) merge preserving both decapod memoria CLI / version / capabilities contracts and #2720 db recovery interfaces.",
           "reviewed_code_fingerprint": "041aecfb00c44087ca3f065850634d81e7773d94b651c551b76c71c748dc1747",
           "reviewed_diff_fingerprint": "aa39be1a5aea01b4ce2f335133c8eed7a0485de3821cf8cc23c76378e7047054",
           "spec_material_hash": "1b57a8197091141d0eac6a1bc22ed6e96bb6f76fa45ff724f307c9d02a14cffb"
@@ -1409,9 +1420,9 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md: embedded memoria-core 0.3.0 remains pure-Rust with only serde/serde_json and zero Decapod dependency; decapod memoria exec preserves checkout isolation and nested-.git store rejection.",
-          "reviewed_code_fingerprint": "942c19061cee13baeaa3f3c23657c90bd9e010adeeec603e47f99e6408fd5586",
-          "reviewed_diff_fingerprint": "41689b021043bcccec7b1f4ed49116c3f5b7ae401aaf2d822e2d1fc8db218740",
+          "reason": "Reviewed SECURITY.md after committed origin/master merge c1f8537ae (PR #2726); security boundaries remain intact.",
+          "reviewed_code_fingerprint": "041aecfb00c44087ca3f065850634d81e7773d94b651c551b76c71c748dc1747",
+          "reviewed_diff_fingerprint": "aa39be1a5aea01b4ce2f335133c8eed7a0485de3821cf8cc23c76378e7047054",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1423,7 +1434,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798200878Z"
+      "updated_at": "1798200890Z"
     },
     "trajectory": {
       "active_boundaries": [
