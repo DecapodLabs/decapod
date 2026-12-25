@@ -1380,6 +1380,17 @@
         "Cargo.toml",
         "MODULE.bazel.lock"
       ]
+    },
+    {
+      "id": "ckpt-memoria-cli-030-digest",
+      "summary": "Reconcile proof.required_profile.reviewed_sources_digest in .decapod/config.toml to sha256:b458ff9fbab114e92fd8d67230f6c6879aa8aa70cb960e32b733ab51a86d8463 for memoria-core 0.3.0 Cargo.toml/Cargo.lock/MODULE.bazel.lock updates.",
+      "input_digest": "sha256:5fd4a008810591f0e60eded1f18cbeef051d3b940e3719d7b471e11eb70c633c",
+      "proof_refs": [
+        ".decapod/config.toml",
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock"
+      ]
     }
   ],
   "intents": {
