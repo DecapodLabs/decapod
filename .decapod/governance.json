@@ -1318,6 +1318,17 @@
         "tests/memoria_cli_integration.rs",
         "tests/release_dependency_policy.rs"
       ]
+    },
+    {
+      "id": "ckpt-memoria-cli-030-merge-c1f8537ae",
+      "summary": "Merge origin/master c1f8537ae (PR #2726) preserving memoria-core = \"=0.3.0\", embedded decapod memoria CLI, and v0.203.1 managed projections.",
+      "input_digest": "sha256:0459e2ed147ceb702455dc0b859a8ee244f677b0c02bff6cc483d5de6ec2d2a5",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        "Cargo.toml"
+      ]
     }
   ],
   "intents": {

@@ -10,6 +10,12 @@
   - Default store operations (`init`, `status`, `remember`, `recall`, `search`) target repository-owned `.decapod/memoria/` via `RepoMemoriaStore` (activating fresh generation-0 stores atomically via `activate_fresh_repo_memoria`), while `--store <PATH>` / `MEMORIA_STORE` operates directly on external Git-native Memoria repositories via `MemoriaEngine::{open, status, capture, rank, search}` with mandatory v2 14-field `ValidatedClassification`, UTF-8-safe 240-byte datagram preview + SHA-256-verified `AuxiliaryRecord::with_long_body` overflow, disjoint pending-ref capture followed by atomic `git update-ref <branch> <commit> <base>` CAS advancement, and `MEMORIA_NESTED_GIT_FORBIDDEN` refusal for paths inside `.decapod/`.
   - `decapod memoria exec -- <ARGS...>` routes through `MemoriaCliAdapter::resolve_and_verify` inside Git repositories (strictly rejecting checkout-supplied binaries with `MEMORIA_CLI_UNTRUSTED_BINARY` and verifying `memoria discover` v2 / 256-byte wire contract) or `verify_standalone_bin_outside_repo` outside repositories.
 
+## Direct Local-Operator Database Recovery & Governed Same-Parent Archive Architecture (#2720)
+
+- **Fail-closed local-operator eligibility gate (`src/decapod/core/db_maintenance.rs::check_direct_local_operator_context`, `record_direct_local_operator_audit`)**: Evaluates canonical policy via `resolve_canonical_policy(invocation_dir)` and admits direct local-operator dispatch only when `DECAPOD_AGENT_ID` is unset/empty, `policy.backend == BackendType::Local`, `policy.unmerged_branch_violation.is_none()`, `!policy.canonical_revision.ends_with(":accepted-ref")`, `policy.workspace_root == policy.main_root` (not inside `.decapod/workspaces/*` or a linked worktree), and `workspace::get_workspace_status(&policy.main_root)` confirms `is_main_repo && !in_worktree && is_protected`. Every local-operator execution writes a redacted `DbMaintenanceAuditRecord` (`agent_id = "local-operator"`, `worktree_id = "canonical-main-root"`, `implies_validation_ready = false`).
+- **Pre-migration CLI dispatch (`src/decapod/lib.rs::should_dispatch_governed_database_cli`, `run_direct_local_operator_database_cli`, `resolve_direct_operator_path`)**: Dispatches eligible top-level `DatabaseCommand::{Verify,Backup,Recover}` before startup migrations, presence clock-in, and protected-branch agent guards, resolving relative paths against canonicalized `invocation_dir` so relative `.decapod/data/<archive>.db` arguments match `policy.main_store_root` without masking symlinked absolute paths.
+- **Same-parent governed archive confinement (`src/decapod/core/db_maintenance.rs::validate_agent_recovery_archive_destination`, `run_maintain_recover`)**: Defaults governed `db.recover` archives to `.decapod/data/pre_recover_<ulid>.db`, enforces `canonical_parent == canonical_store` (rejecting `.decapod/backups/` with `RECOVERY_ARCHIVE_OUTSIDE_DATA_DIR`), blocks `..` traversal, symlinks, hidden/sidecar extensions, active Decapod datastore names (`decapod.db`, `todo.db`, `witnesses.db`, `automation.db`, `governance.db`, `memory.db`, `broker.dedupe.db`), and existing target/sidecar paths before calling `DactylBridge::recover_from_dump_reload`.
+
 ## Read-Only Onboarding Inspection & Embedded Product Field Guide Separation (`#2710`)
 
 - **Pre-migration, zero-write, zero-egress onboarding dispatch (`src/decapod/core/onboarding.rs`, `src/decapod/lib.rs`, `src/decapod/cli.rs`)**:
@@ -3088,7 +3094,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `942c19061cee13baeaa3f3c23657c90bd9e010adeeec603e47f99e6408fd5586`
+- Repository signal fingerprint: `041aecfb00c44087ca3f065850634d81e7773d94b651c551b76c71c748dc1747`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (389 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
