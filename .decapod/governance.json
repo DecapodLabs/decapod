@@ -1481,6 +1481,15 @@
         "tests/eval_kernel.rs",
         "tests/regression_fixture_qualification_2696.rs"
       ]
+    },
+    {
+      "id": "cp-2696-bind-reviews-v02020",
+      "summary": "Bind canonical spec reviews to committed v0.202.0 projections (#2696)",
+      "input_digest": "sha256:594c495811fb324a9821fa5dc70e836adbbad6778e5a2c27aade14bbe4c1f074",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     }
   ],
   "intents": {
@@ -1526,33 +1535,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bound canonical ARCHITECTURE.md review to committed #2696 failure-families and origin/master ebaa5ddbf (v0.202.0) reconciliation.",
+          "reason": "Bound canonical ARCHITECTURE.md review to v0.202.0 managed projections and #2696 failure-families diff.",
           "reviewed_code_fingerprint": "8e7ba5b3a25ce1235bc19a02e03cfc774717459f787ea48c80d974084385eff6",
-          "reviewed_diff_fingerprint": "fd655ac20ac8337c02d54b5fcfb2b97896bef4d95c11ac678d80e147600a0851",
+          "reviewed_diff_fingerprint": "f16256153363959c8ef9686fc0028b8479d709cfaf0d4a7a809dc0c055609e88",
           "spec_material_hash": "c875f27ae085a7b26c5caef4a3eedf265722d24d44a4112480eb9401757d2806"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound canonical INTERFACES.md review to committed #2696 failure-families and origin/master ebaa5ddbf (v0.202.0) reconciliation.",
+          "reason": "Bound canonical INTERFACES.md review to v0.202.0 managed projections and #2696 failure-families diff.",
           "reviewed_code_fingerprint": "8e7ba5b3a25ce1235bc19a02e03cfc774717459f787ea48c80d974084385eff6",
-          "reviewed_diff_fingerprint": "fd655ac20ac8337c02d54b5fcfb2b97896bef4d95c11ac678d80e147600a0851",
+          "reviewed_diff_fingerprint": "f16256153363959c8ef9686fc0028b8479d709cfaf0d4a7a809dc0c055609e88",
           "spec_material_hash": "43882740aca8923d3b53245cf1d3082ff949eb131dcbb826b67a54ef260dc351"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bound canonical OPERATIONS.md review to committed #2696 failure-families and origin/master ebaa5ddbf (v0.202.0) reconciliation.",
+          "reason": "Bound canonical OPERATIONS.md review to v0.202.0 managed projections and #2696 failure-families diff.",
           "reviewed_code_fingerprint": "8e7ba5b3a25ce1235bc19a02e03cfc774717459f787ea48c80d974084385eff6",
-          "reviewed_diff_fingerprint": "fd655ac20ac8337c02d54b5fcfb2b97896bef4d95c11ac678d80e147600a0851",
+          "reviewed_diff_fingerprint": "f16256153363959c8ef9686fc0028b8479d709cfaf0d4a7a809dc0c055609e88",
           "spec_material_hash": "1a10e178f9b69411585e457b284b6f24466aeba635b23ae72a11a86741819b83"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bound canonical SECURITY.md review to committed #2696 failure-families and origin/master ebaa5ddbf (v0.202.0) reconciliation.",
+          "reason": "Bound canonical SECURITY.md review to v0.202.0 managed projections and #2696 failure-families diff.",
           "reviewed_code_fingerprint": "8e7ba5b3a25ce1235bc19a02e03cfc774717459f787ea48c80d974084385eff6",
-          "reviewed_diff_fingerprint": "fd655ac20ac8337c02d54b5fcfb2b97896bef4d95c11ac678d80e147600a0851",
+          "reviewed_diff_fingerprint": "f16256153363959c8ef9686fc0028b8479d709cfaf0d4a7a809dc0c055609e88",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1564,7 +1573,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798162371Z"
+      "updated_at": "1798163588Z"
     },
     "trajectory": {
       "active_boundaries": [
