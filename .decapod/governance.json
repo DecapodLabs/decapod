@@ -1298,6 +1298,11 @@
       "id": "cp-2722-trace-mut-opts",
       "summary": "Fix &mut opts mutability in trace::append_trace for state-traces.jsonl (#2722)",
       "input_digest": "sha256:48be9163da328d87a4680e6db5f34035a158174fa9044dfe14e07cb738952e21"
+    },
+    {
+      "id": "cp-2722-v02033-sync",
+      "summary": "Merge origin/master v0.203.3 (6f91c2002), refresh v0.203.3 projections, and re-bind all 4 canonical spec reviews for final #2722 validation",
+      "input_digest": "sha256:e6e3194fa8e1eaab3b31621275df22301919a5ddf9cef3c24261dbd4f5fd132d"
     }
   ],
   "intents": {
@@ -1341,33 +1346,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserved #2728 Darkmatter Pro CLI funnel architecture alongside #2722 default backend=state and state-mode parity architecture.",
-          "reviewed_code_fingerprint": "2c9c35f050ef6d2296e525255f2d6d254851baea1cbaedd82b5d3a9aab71116f",
-          "reviewed_diff_fingerprint": "97728a60a10dbeaed8ec3e5ecb4888aea64e0a26c61ccfe3015bf6ce3f2a31b4",
+          "reason": "Re-bound ARCHITECTURE.md canonical spec review after v0.203.3 merge (6f91c2002), projection refresh, and state-default parity fixes (#2722).",
+          "reviewed_code_fingerprint": "ddca27a5f020beae8a2469be182eaef92fa53aec37444f80a5a8e2a6e2e635b0",
+          "reviewed_diff_fingerprint": "87e845c45f298e6b992e264f9586c287fae2b69b8b10622be2223c07f0ce189a",
           "spec_material_hash": "05592eb7ee396ece267ec1c2dacb99d567ba01a7105a367f95926cafea7c17c2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserved #2728 Darkmatter Pro CLI enrollment contracts alongside #2722 default backend=state and state-mode parity contracts.",
-          "reviewed_code_fingerprint": "2c9c35f050ef6d2296e525255f2d6d254851baea1cbaedd82b5d3a9aab71116f",
-          "reviewed_diff_fingerprint": "97728a60a10dbeaed8ec3e5ecb4888aea64e0a26c61ccfe3015bf6ce3f2a31b4",
+          "reason": "Re-bound INTERFACES.md canonical spec review after v0.203.3 merge (6f91c2002), projection refresh, and state-default CLI/trace/workunit/policy changes (#2722).",
+          "reviewed_code_fingerprint": "ddca27a5f020beae8a2469be182eaef92fa53aec37444f80a5a8e2a6e2e635b0",
+          "reviewed_diff_fingerprint": "87e845c45f298e6b992e264f9586c287fae2b69b8b10622be2223c07f0ce189a",
           "spec_material_hash": "ddca8972721079aee74c952b68763e907e99660c5582b0e352338acdf4e15a2f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No change to operational runbooks or CI/release procedures.",
-          "reviewed_code_fingerprint": "2c9c35f050ef6d2296e525255f2d6d254851baea1cbaedd82b5d3a9aab71116f",
-          "reviewed_diff_fingerprint": "97728a60a10dbeaed8ec3e5ecb4888aea64e0a26c61ccfe3015bf6ce3f2a31b4",
+          "reason": "OPERATIONS.md workflow unchanged after v0.203.3 merge and projection refresh (#2722).",
+          "reviewed_code_fingerprint": "ddca27a5f020beae8a2469be182eaef92fa53aec37444f80a5a8e2a6e2e635b0",
+          "reviewed_diff_fingerprint": "87e845c45f298e6b992e264f9586c287fae2b69b8b10622be2223c07f0ce189a",
           "spec_material_hash": "ef186a6a6b4d841417e3a84a9ce027885a9896b3c9f1526fd47adff054159b1f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Restored policy.control and task.archive trust/approval enforcement in state mode; no security boundary relaxation.",
-          "reviewed_code_fingerprint": "2c9c35f050ef6d2296e525255f2d6d254851baea1cbaedd82b5d3a9aab71116f",
-          "reviewed_diff_fingerprint": "97728a60a10dbeaed8ec3e5ecb4888aea64e0a26c61ccfe3015bf6ce3f2a31b4",
+          "reason": "SECURITY.md invariants unchanged: state-mode policy.control and task.archive checks restore parity with local mode without weakening trust boundaries (#2722).",
+          "reviewed_code_fingerprint": "ddca27a5f020beae8a2469be182eaef92fa53aec37444f80a5a8e2a6e2e635b0",
+          "reviewed_diff_fingerprint": "87e845c45f298e6b992e264f9586c287fae2b69b8b10622be2223c07f0ce189a",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1379,17 +1384,21 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798231759Z"
+      "updated_at": "1798237247Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a3fc409e54bd1baf5c19ab2535049cb867af6819a411893785ad4dd23ae7c690",
+      "artifact_hash": "sha256:ca5910804e4836b81f998c757db29d2b408c687b5848590c0649112575dbdda0",
       "checks": [
         {
           "name": "ci_51838792397",
           "status": "failed"
+        },
+        {
+          "name": "v02033_projection_refresh",
+          "status": "passed"
         }
       ],
       "current_phase": "intent",
@@ -1420,10 +1429,17 @@
             "intent_id": "intent:change_01MAQB3RQW7D0ANX2HWZWT5PG1",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MAQB3S2BNBX8XGEJ0A63H0H3",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MAQB3RQW7D0ANX2HWZWT5PG1",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAQB3S2BNBX8XGEJ0A63H0H3": {
@@ -1488,6 +1504,23 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  ".decapod/managed/Dockerfile.decapod",
+                  ".decapod/managed/.manifest.json",
+                  "Merged origin/master 6f91c2002 (v0.203.3), refreshed Dockerfile and manifest projections with verified v0.203.3 binary, and re-bound all 4 canonical spec reviews after all 36 code/test shards passed on CI run 51847052853."
+                ],
+                "proof_refs": [
+                  "v02033_projection_refresh"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1495,7 +1528,9 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "Merged origin/master 6f91c2002 (v0.203.3), refreshed Dockerfile and manifest projections with verified v0.203.3 binary, and re-bound all 4 canonical spec reviews after all 36 code/test shards passed on CI run 51847052853."
+      ],
       "inspected_files": [
         "src/decapod/cli.rs",
         "src/decapod/core/docs_cli.rs",
@@ -1505,6 +1540,8 @@
       ],
       "intent_id": "intent:change_01MAQB3RQW7D0ANX2HWZWT5PG1",
       "modified_files": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
