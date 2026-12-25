@@ -1416,6 +1416,19 @@
         "Cargo.toml",
         "MODULE.bazel.lock"
       ]
+    },
+    {
+      "id": "ckpt-memoria-cli-030-v02031",
+      "summary": "Synchronize candidate with origin/master v0.203.1 (1283cb4ba), refresh v0.203.1 manifest/Dockerfile/specs, reconcile reviewed_sources_digest to sha256:871c2037a60790b37fe843b0ea33a58363bece1f3e4b97e07a518550ea86dd73, and re-bind 4 canonical spec reviews.",
+      "input_digest": "sha256:cf36681a39fea10f319f4cfc6787b4786a67e2f40d473f77bfcbe4ae6550b7e3",
+      "proof_refs": [
+        ".decapod/config.toml",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock"
+      ]
     }
   ],
   "intents": {
@@ -1460,33 +1473,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound ARCHITECTURE.md after incorporating origin/master 926327670 (PR #2707) with memoria-core = \"=0.3.0\" and reconciled reviewed_sources_digest.",
-          "reviewed_code_fingerprint": "0db8534e906fd9d89dabf8acd65b3ffc391e35ea86a200aa206f9abd8b3f750f",
-          "reviewed_diff_fingerprint": "2b5c3b28956793fdaf0efb4f27e357d771fceb18cf4b48b44b910fbde0fe6b6a",
+          "reason": "Re-bound ARCHITECTURE.md after merging origin/master v0.203.1 (1283cb4ba) and refreshing release projections with official decapod v0.203.1.",
+          "reviewed_code_fingerprint": "942c19061cee13baeaa3f3c23657c90bd9e010adeeec603e47f99e6408fd5586",
+          "reviewed_diff_fingerprint": "41689b021043bcccec7b1f4ed49116c3f5b7ae401aaf2d822e2d1fc8db218740",
           "spec_material_hash": "eecc9b53bb3ff7296fe581eaba5169758f91ea9b87e76a9c75c5af0b9faf7c67"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound INTERFACES.md after incorporating origin/master 926327670 (PR #2707) preserving both decapod memoria and decapod onboarding CLI contracts.",
-          "reviewed_code_fingerprint": "0db8534e906fd9d89dabf8acd65b3ffc391e35ea86a200aa206f9abd8b3f750f",
-          "reviewed_diff_fingerprint": "2b5c3b28956793fdaf0efb4f27e357d771fceb18cf4b48b44b910fbde0fe6b6a",
+          "reason": "Re-bound INTERFACES.md after merging origin/master v0.203.1 (1283cb4ba) and refreshing release projections with official decapod v0.203.1.",
+          "reviewed_code_fingerprint": "942c19061cee13baeaa3f3c23657c90bd9e010adeeec603e47f99e6408fd5586",
+          "reviewed_diff_fingerprint": "41689b021043bcccec7b1f4ed49116c3f5b7ae401aaf2d822e2d1fc8db218740",
           "spec_material_hash": "750856cd16433ea23ea9b2f3dcfea286295413e2c512f15e3bbbb9a35aaed27a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound OPERATIONS.md after incorporating origin/master 926327670 (PR #2707) with memoria-core = \"=0.3.0\" registry-pinned Cargo/Bazel lockfiles.",
-          "reviewed_code_fingerprint": "0db8534e906fd9d89dabf8acd65b3ffc391e35ea86a200aa206f9abd8b3f750f",
-          "reviewed_diff_fingerprint": "2b5c3b28956793fdaf0efb4f27e357d771fceb18cf4b48b44b910fbde0fe6b6a",
+          "reason": "Re-bound OPERATIONS.md after merging origin/master v0.203.1 (1283cb4ba) with memoria-core = \"=0.3.0\" and reconciled v0.203.1 reviewed_sources_digest.",
+          "reviewed_code_fingerprint": "942c19061cee13baeaa3f3c23657c90bd9e010adeeec603e47f99e6408fd5586",
+          "reviewed_diff_fingerprint": "41689b021043bcccec7b1f4ed49116c3f5b7ae401aaf2d822e2d1fc8db218740",
           "spec_material_hash": "face7678e8ea8302f3a22daebf3a3c1cdce0ff3ec6357e4fc49e3c9cb89a6f96"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md after merging origin/master 926327670 and reconciling reviewed_sources_digest; security boundaries and required CI obligations remain unchanged.",
-          "reviewed_code_fingerprint": "0db8534e906fd9d89dabf8acd65b3ffc391e35ea86a200aa206f9abd8b3f750f",
-          "reviewed_diff_fingerprint": "2b5c3b28956793fdaf0efb4f27e357d771fceb18cf4b48b44b910fbde0fe6b6a",
+          "reason": "Reviewed SECURITY.md after merging origin/master v0.203.1 (1283cb4ba) and reconciling reviewed_sources_digest; security policy and CI boundaries remain intact.",
+          "reviewed_code_fingerprint": "942c19061cee13baeaa3f3c23657c90bd9e010adeeec603e47f99e6408fd5586",
+          "reviewed_diff_fingerprint": "41689b021043bcccec7b1f4ed49116c3f5b7ae401aaf2d822e2d1fc8db218740",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1498,7 +1511,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798189451Z"
+      "updated_at": "1798194625Z"
     },
     "trajectory": {
       "active_boundaries": [
