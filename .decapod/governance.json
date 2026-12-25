@@ -1297,6 +1297,11 @@
       "id": "cp-merge-origin-master-83b7502e2",
       "summary": "Incorporate origin/master (83b7502e2 / PR #2721), reconcile governance journal, preserve authored specs from both branches, and refresh managed projections",
       "input_digest": "sha256:65d819711cdf27d7cf59703485a9cb5980be74368e047ae2d5958c595f2ddf09"
+    },
+    {
+      "id": "cp-merge-origin-master-ebaa5ddbf",
+      "summary": "Incorporate origin/master (ebaa5ddbf / PR #2719 v0.202.0 release) and refresh managed spec projections",
+      "input_digest": "sha256:a19f66305c23179c36a064920338f09dd5ac04530bf4f236a949e94b73a91584"
     }
   ],
   "intents": {
