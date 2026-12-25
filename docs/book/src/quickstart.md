@@ -33,7 +33,7 @@ cargo install decapod --locked
 nix profile install github:DecapodLabs/decapod
 ```
 
-**Local SQLite prerequisite:** Default local mode (`backend = "local"`) uses a host SQLite shared library via Dactyl. If `decapod` reports `LOCAL_SQLITE_RUNTIME_REQUIRED`, install your OS SQLite runtime or set `DACTYL_SQLITE_LIBRARY`; see [Local Dactyl SQLite prerequisite](reference/errors.md#local-dactyl-sqlite-prerequisite). Cloud-backed repositories do not require local SQLite.
+**Storage runtime note:** New free installations default to `backend = "state"` (Git-native sibling `<repo>.decapod` sidecar + host-local `witnesses.db`, creating zero `.decapod/data/decapod.db` files). Legacy SQLite opt-in mode (`backend = "local"`) uses a host SQLite shared library via Dactyl; if `decapod` reports `LOCAL_SQLITE_RUNTIME_REQUIRED`, install your OS SQLite runtime or set `DACTYL_SQLITE_LIBRARY` (see [Local Dactyl SQLite prerequisite](reference/errors.md#local-dactyl-sqlite-prerequisite)). State and Darkmatter repositories do not require local `decapod.db`.
 
 ---
 
@@ -51,7 +51,7 @@ You do **not** need to run manual repository initialization commands, interactiv
 
 - **Inspect first, never reinitialize existing clones:** The agent runs `decapod onboarding --format json` (read-only, zero network calls) to detect whether `.decapod/` is already initialized (`initialized_resume`) or needs first-time local setup (`uninitialized_bootstrap`).
 - **Preserve existing instructions and authority:** If the repository already has `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `.cursorrules`, or other project rules, the agent preserves those rules and repository authority rather than discarding them.
-- **Free offline local default:** Decapod Local (`backend = "local"`) is free, unlimited, offline, and account-independent, including single-machine multi-agent work.
+- **Free offline Git-native default:** Decapod State (`backend = "state"`) is free, unlimited, offline, and account-independent, including single-machine multi-agent work, with zero local `decapod.db` files. Existing `backend = "local"` repositories stay compatible across refreshes, and explicit `--backend local` remains available.
 - **Optional shared team state:** When multiple engineers or agents across separate machines need shared durable tasks, decisions, project knowledge, current proof, and unfinished obligations, teams can configure repository-authorized shared custody in [Darkmatter](https://decapodlabs.ai/darkmatter/) (see [Cloud project routing](reference/cloud-projects.md) and [Darkmatter Boundary](reference/propodus.md)). Existing repo upgrades and legacy JSONL imports are documented in [Configuration: Legacy Upgrades](configuration.md#legacy-upgrades-and-config-backups).
 
 ---

@@ -53,7 +53,7 @@ fn setup_workspace() -> (TempDir, PathBuf) {
 
     let exe = resolve_decapod_bin();
     let out = Command::new(&exe)
-        .args(["init", "--force"])
+        .args(["init", "--force", "--backend", "local"])
         .current_dir(&dir)
         .env("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1")
         .output()

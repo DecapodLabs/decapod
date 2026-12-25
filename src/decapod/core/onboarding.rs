@@ -192,7 +192,7 @@ pub fn inspect_onboarding(target_dir: &Path) -> Result<OnboardingReport, Decapod
         decapod_initialized,
         should_reinitialize: false,
         active_backend,
-        default_backend: "local".to_string(),
+        default_backend: "state".to_string(),
         local_offline_usable: true,
         existing_instruction_files,
         preserve_existing_instructions,
@@ -203,7 +203,7 @@ pub fn inspect_onboarding(target_dir: &Path) -> Result<OnboardingReport, Decapod
         next_steps,
         boundaries: vec![
             "Read-only local inspection only: zero filesystem mutations, zero network probes, and zero automatic enrollment or sign-in.".to_string(),
-            "Decapod Local (backend = \"local\") is free, unlimited, offline, and account-independent, including single-machine multi-agent work.".to_string(),
+            "Decapod State (backend = \"state\") is the free, unlimited, offline, and account-independent default for new installations (Git-native <repo>.decapod sidecar with zero local decapod.db), including single-machine multi-agent work; legacy SQLite (backend = \"local\") remains available via --backend local.".to_string(),
             "Existing project instruction files and repository authority must be preserved.".to_string(),
             "Onboarding inspection never grants validation proof, workspace custody, or publication authority.".to_string(),
         ],
@@ -253,7 +253,7 @@ pub fn format_onboarding_text(report: &OnboardingReport) -> String {
         report
             .active_backend
             .as_deref()
-            .unwrap_or("(uninitialized; default local)")
+            .unwrap_or("(uninitialized; default state)")
     ));
     out.push_str(&format!(
         "Should reinitialize: {}\n",
@@ -476,30 +476,30 @@ fn build_bootstrap_steps(guide: &ProductFieldGuideRef) -> Vec<OnboardingStep> {
         OnboardingStep {
             order: 2,
             action: "preview_local_init".to_string(),
-            command: "decapod init with --dry-run --backend local".to_string(),
+            command: "decapod init with --dry-run --backend state".to_string(),
             argv: vec![
                 "decapod".to_string(),
                 "init".to_string(),
                 "with".to_string(),
                 "--dry-run".to_string(),
                 "--backend".to_string(),
-                "local".to_string(),
+                "state".to_string(),
             ],
-            purpose: "Preview non-interactive local initialization changes without modifying repository files.".to_string(),
+            purpose: "Preview non-interactive free offline Git-native state initialization changes without modifying repository files.".to_string(),
             mutates_repo: false,
         },
         OnboardingStep {
             order: 3,
             action: "bootstrap_local_repo".to_string(),
-            command: "decapod init with --backend local".to_string(),
+            command: "decapod init with --backend state".to_string(),
             argv: vec![
                 "decapod".to_string(),
                 "init".to_string(),
                 "with".to_string(),
                 "--backend".to_string(),
-                "local".to_string(),
+                "state".to_string(),
             ],
-            purpose: "Initialize Decapod non-interactively in free offline local mode while backing up any existing custom instruction files (*.bak) so their project rules can be blended into .decapod/OVERRIDE.md.".to_string(),
+            purpose: "Initialize Decapod non-interactively in free offline Git-native state mode (<repo>.decapod sidecar, zero local decapod.db) while backing up any existing custom instruction files (*.bak) so their project rules can be blended into .decapod/OVERRIDE.md.".to_string(),
             mutates_repo: true,
         },
         OnboardingStep {
@@ -573,7 +573,7 @@ mod tests {
         assert!(!report.decapod_initialized);
         assert!(!report.should_reinitialize);
         assert_eq!(report.active_backend, None);
-        assert_eq!(report.default_backend, "local");
+        assert_eq!(report.default_backend, "state");
         assert!(report.local_offline_usable);
         assert!(report.existing_instruction_files.is_empty());
         assert!(!report.preserve_existing_instructions);
@@ -586,7 +586,7 @@ mod tests {
             report
                 .next_steps
                 .iter()
-                .any(|s| s.command == "decapod init with --backend local")
+                .any(|s| s.command == "decapod init with --backend state")
         );
         assert!(
             !tmp.path().join(".decapod").exists(),

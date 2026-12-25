@@ -480,19 +480,41 @@ fn init_with_backend_darkmatter_saves_to_config() {
             .join(".decapod/managed/cloud/init-registration.json")
             .exists()
     );
+    assert!(
+        !tmp.path().join(".decapod/data/decapod.db").exists(),
+        "darkmatter init must not create local decapod.db"
+    );
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(stdout.contains("sign-in and server readiness were not evaluated"));
     assert!(!stdout.contains("Darkmatter setup ready"));
 }
 
 #[test]
-fn init_with_backend_local_is_default() {
-    let tmp = tempdir().expect("tempdir");
-    let _ = run_decapod(tmp.path(), &["init", "with", "--force"]);
+fn init_with_backend_state_is_default_and_creates_zero_decapod_db() {
+    let parent = tempdir().expect("tempdir");
+    let repo = parent.path().join("fresh-state-default");
+    fs::create_dir(&repo).unwrap();
+    let out = run_decapod(&repo, &["init", "with", "--force"]);
+    assert!(
+        out.status.success(),
+        "decapod init with --force failed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 
-    let config_path = tmp.path().join(".decapod/config.toml");
+    let config_path = repo.join(".decapod/config.toml");
     let config = fs::read_to_string(config_path).expect("read config.toml");
-    assert!(config.contains("backend = \"local\""));
+    assert!(
+        config.contains("backend = \"state\""),
+        "new installations must default to state backend: {config}"
+    );
+    assert!(
+        parent.path().join("fresh-state-default.decapod").is_dir(),
+        "default state init must initialize sibling <repo>.decapod sidecar"
+    );
+    assert!(
+        !repo.join(".decapod/data/decapod.db").exists(),
+        "default state init must create zero .decapod/data/decapod.db files"
+    );
     assert!(
         !config.contains("[decision]"),
         "retired provider configuration must not be generated: {config}"
@@ -501,6 +523,89 @@ fn init_with_backend_local_is_default() {
     assert!(
         !config.contains("[cloud]"),
         "cloud service details must not be serialized: {config}"
+    );
+}
+
+#[test]
+fn init_preserves_existing_local_and_omitted_backend_configs_and_supports_explicit_local() {
+    let parent = tempdir().expect("tempdir");
+
+    // 1. Bare `decapod init` on a brand-new repo defaults to `state` with zero decapod.db.
+    let fresh = parent.path().join("bare-init-repo");
+    fs::create_dir(&fresh).unwrap();
+    let fresh_out = run_decapod(&fresh, &["init", "--no-ci", "--no-specs"]);
+    assert!(
+        fresh_out.status.success(),
+        "bare decapod init failed: {}",
+        String::from_utf8_lossy(&fresh_out.stderr)
+    );
+    let fresh_cfg = fs::read_to_string(fresh.join(".decapod/config.toml")).unwrap();
+    assert!(
+        fresh_cfg.contains("backend = \"state\""),
+        "bare init must default to state: {fresh_cfg}"
+    );
+    assert!(parent.path().join("bare-init-repo.decapod").is_dir());
+    assert!(!fresh.join(".decapod/data/decapod.db").exists());
+
+    // 2. Explicit `--backend local` remains opt-in and survives subsequent refresh without `--backend`.
+    let local_repo = parent.path().join("explicit-local-repo");
+    fs::create_dir(&local_repo).unwrap();
+    let local_init = run_decapod(
+        &local_repo,
+        &["init", "--backend", "local", "--no-ci", "--no-specs"],
+    );
+    assert!(
+        local_init.status.success(),
+        "explicit local init failed: {}",
+        String::from_utf8_lossy(&local_init.stderr)
+    );
+    let local_cfg_before = fs::read_to_string(local_repo.join(".decapod/config.toml")).unwrap();
+    assert!(local_cfg_before.contains("backend = \"local\""));
+    assert!(!parent.path().join("explicit-local-repo.decapod").exists());
+
+    let local_refresh = run_decapod(&local_repo, &["init", "--no-ci", "--no-specs"]);
+    assert!(
+        local_refresh.status.success(),
+        "local refresh failed: {}",
+        String::from_utf8_lossy(&local_refresh.stderr)
+    );
+    let local_cfg_after = fs::read_to_string(local_repo.join(".decapod/config.toml")).unwrap();
+    assert!(
+        local_cfg_after.contains("backend = \"local\""),
+        "refresh must preserve existing local backend: {local_cfg_after}"
+    );
+    assert!(!parent.path().join("explicit-local-repo.decapod").exists());
+
+    // 3. Legacy config omitting `[repo].backend` still resolves to `local` and stays `local` on refresh.
+    let legacy_repo = parent.path().join("legacy-omitted-backend");
+    fs::create_dir_all(legacy_repo.join(".decapod")).unwrap();
+    run_git(&legacy_repo, &["init", "-q", "-b", "main"]);
+    fs::write(
+        legacy_repo.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n[repo]\nproduct_name = \"legacy-app\"\n",
+    )
+    .unwrap();
+    let parsed = decapod::cli::DecapodProjectConfig::load(&legacy_repo).expect("load legacy cfg");
+    assert_eq!(
+        parsed.repo.effective_backend(),
+        decapod::cli::BackendType::Local
+    );
+    let legacy_refresh = run_decapod(&legacy_repo, &["init", "--no-ci", "--no-specs"]);
+    assert!(
+        legacy_refresh.status.success(),
+        "legacy refresh failed: {}",
+        String::from_utf8_lossy(&legacy_refresh.stderr)
+    );
+    let legacy_cfg_after = fs::read_to_string(legacy_repo.join(".decapod/config.toml")).unwrap();
+    assert!(
+        legacy_cfg_after.contains("backend = \"local\""),
+        "refresh of legacy config omitting backend must not silently cut over to state: {legacy_cfg_after}"
+    );
+    assert!(
+        !parent
+            .path()
+            .join("legacy-omitted-backend.decapod")
+            .exists()
     );
 }
 

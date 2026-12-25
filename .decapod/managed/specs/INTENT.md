@@ -1,3 +1,11 @@
+## Default New Installations to `[repo].backend = "state"` (Free) & `"darkmatter"` (Pro) (#2722)
+
+Switches the default `[repo].backend` written for new Decapod installations so new repositories avoid legacy local SQLite (`.decapod/data/decapod.db`) by default while preserving full backwards compatibility for existing installations:
+
+- **Free / unpaid new installations (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/onboarding.rs`, `src/decapod/core/rpc.rs`)**: Defaults `decapod init`, `decapod init with`, interactive `"Recommended"` setup, `decapod onboarding`, and `decapod capabilities` to `[repo].backend = "state"` (free, offline Git-native `<parent>/<repo>.decapod` sibling state repository powered by `memoria-core` plus host-local Plane 4 `witnesses.db`, creating zero `.decapod/data/decapod.db` files).
+- **Darkmatter Pro new installations**: Selects `[repo].backend = "darkmatter"` via `--backend darkmatter` (or interactive `"Darkmatter"` setup) for Pro hosted repository-bound sharing with zero local `decapod.db` creation.
+- **Backwards compatibility for existing & opt-in local repositories (`src/decapod/cli.rs::BackendType`, `src/decapod/lib.rs::preserve_unspecified_init_options`)**: Retains `#[default] BackendType::Local` for TOML deserialization so legacy `.decapod/config.toml` files omitting `[repo].backend` continue resolving to `local` without silent cutover, preserves existing `local`, `state`, or `darkmatter` settings across `decapod init` / `--refresh` runs when `--backend` is not explicitly supplied, keeps explicit `--backend local` opt-in available, updates agent/book documentation (`src/decapod/core/docs_cli.rs`, `docs/agent/*`, `docs/book/src/*`, `docs/trust-and-egress-inventory.md`, `README.md`), and explicitly passes `--backend local` in SQLite-specific integration tests while exercising default `backend = "state"` with zero `decapod.db` in greenfield and init tests.
+
 ## Standard CLI Version Discovery, Local Container Candidate Recovery & Homebrew Quickstart Ordering (#2702, #2706)
 
 Resolves GitHub issues `#2702` and `#2706` alongside the Homebrew-before-Cargo quickstart ordering fix without modifying `.github/workflows/*.yml` or `.decapod/config.toml`:
@@ -2018,7 +2026,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `498f0b1adf9acae061797a69fdf952d444d84998c07827ae157167c96ddbebcc`
+- Repository signal fingerprint: `0bda53bdbd6b1ef6c570686148cc37f613cc7dd26b3559019b5865901b21f5fd`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

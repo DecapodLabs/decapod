@@ -27,7 +27,7 @@ Defines the operational policy and metadata for the repository.
 | `detected_surfaces` | list | `[]` | Entrypoints and interfaces detected in the repo (e.g., "cargo", "npm"). |
 | `external_tracker` | bool | `false` | Whether Decapod should expect and validate external issue references. |
 | `container_workspaces` | bool | `true` | If true, Decapod will strongly encourage/enforce Docker isolation for worktrees. |
-| `backend` | enum | `"local"` | Storage backend for the project todo path (`"local"` for Decapod Local, or `"darkmatter"` for Darkmatter, with `"cloud"` accepted for compatibility). Darkmatter uses the binary-owned service endpoint and GitHub origin identity. |
+| `backend` | enum | `"state"` (new `init`) / `"local"` (legacy configs omitting key) | Storage backend for the project governance store (`"state"` default for new free installations using sibling `<repo>.decapod` Git sidecar with zero `decapod.db`, `"darkmatter"` for Pro hosted sharing with `"cloud"` accepted for compatibility, or `"local"` for legacy SQLite opt-in). Darkmatter uses the binary-owned service endpoint and GitHub origin identity. |
 
 Cloud service details are intentionally not project configuration. Decapod
 owns the Darkmatter deployment defaults in the binary, derives `repo_id` from

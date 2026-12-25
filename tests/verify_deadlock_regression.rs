@@ -59,6 +59,8 @@ fn test_verify_deadlock_prevention() {
         &main_repo,
         &[
             "init",
+            "--backend",
+            "local",
             "--dir",
             ".",
             "--product-summary",
@@ -389,7 +391,11 @@ fn test_verify_replay_excludes_target_from_missing_plan_gate() {
 
     init_git_repo(&main_repo);
 
-    let init = run_cmd(&main_repo, &["init", "--dir", "."], &[]);
+    let init = run_cmd(
+        &main_repo,
+        &["init", "--backend", "local", "--dir", "."],
+        &[],
+    );
     assert!(
         init.status.success(),
         "init failed: {}",
@@ -537,6 +543,8 @@ fn test_verify_recover_and_regen_json_surface_scoped_blockers_without_leaking() 
         &main_repo,
         &[
             "init",
+            "--backend",
+            "local",
             "--dir",
             ".",
             "--proof",

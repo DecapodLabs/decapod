@@ -881,7 +881,15 @@ fn test_issue_1737_unknown_claim_rejected_and_legacy_unknown_recovery_preserves_
     );
     let init_out = run_isolated(
         &dir,
-        &["init", "--proof", "--no-ci", "--isolation-mode", "worktree"],
+        &[
+            "init",
+            "--backend",
+            "local",
+            "--proof",
+            "--no-ci",
+            "--isolation-mode",
+            "worktree",
+        ],
         None,
         None,
     );

@@ -418,7 +418,8 @@ mod terminal_onboarding {
         assert!(!terminal.output.contains("DEBUG:"));
         let config = fs::read_to_string(project.path().join(".decapod/config.toml")).unwrap();
         assert!(config.contains("A quiet place to plan good work."));
-        assert!(config.contains("backend = \"local\""));
+        assert!(config.contains("backend = \"state\""));
+        assert!(!project.path().join(".decapod/data/decapod.db").exists());
         assert!(project.path().join("AGENTS.md").exists());
     }
 
@@ -637,7 +638,14 @@ mod claim_boundaries {
             root,
             root,
             "setup",
-            &["init", "--no-ci", "--no-specs", "--no-container-workspaces"],
+            &[
+                "init",
+                "--backend",
+                "local",
+                "--no-ci",
+                "--no-specs",
+                "--no-container-workspaces",
+            ],
         );
         assert!(
             init.status.success(),
@@ -1070,7 +1078,7 @@ fn onboarding_cli_product_field_guide_and_readme_contract_2710() {
     assert_eq!(uninit_json["in_git_repo"], true);
     assert_eq!(uninit_json["local_offline_usable"], true);
     assert_eq!(uninit_json["active_backend"], serde_json::Value::Null);
-    assert_eq!(uninit_json["default_backend"], "local");
+    assert_eq!(uninit_json["default_backend"], "state");
     assert_eq!(
         uninit_json["product_field_guide"]["doc_id"],
         "docs/agent/product-field-guide.md"
@@ -1087,8 +1095,8 @@ fn onboarding_cli_product_field_guide_and_readme_contract_2710() {
     let steps = uninit_json["next_steps"].as_array().unwrap();
     let step_cmds: Vec<&str> = steps.iter().filter_map(|s| s["command"].as_str()).collect();
     assert!(step_cmds.contains(&"decapod docs show product-field-guide --source embedded"));
-    assert!(step_cmds.contains(&"decapod init with --dry-run --backend local"));
-    assert!(step_cmds.contains(&"decapod init with --backend local"));
+    assert!(step_cmds.contains(&"decapod init with --dry-run --backend state"));
+    assert!(step_cmds.contains(&"decapod init with --backend state"));
     assert!(step_cmds.contains(&"decapod docs ingest"));
     assert!(step_cmds.contains(&"decapod rpc --op agent.init"));
 

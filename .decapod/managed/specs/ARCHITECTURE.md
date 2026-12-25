@@ -1,3 +1,9 @@
+## Default `[repo].backend = "state"` (Free) & `"darkmatter"` (Pro) Initialization Architecture (#2722)
+
+- **Separation of CLI init default from legacy config deserialization default (`src/decapod/cli.rs::InitCli`, `InitWithCli`, `BackendType`)**: Sets `default_value_t = BackendType::State` on `InitCli::backend` and `InitWithCli::backend` while keeping `#[default] BackendType::Local` on `BackendType` so existing `.decapod/config.toml` files that omit `[repo].backend` continue deserializing to `BackendType::Local` via `RepoContext::effective_backend` without silent migration.
+- **Explicit precedence & non-destructive refresh preservation (`src/decapod/lib.rs::run`, `preserve_unspecified_init_options`, `apply_repo_context_env_overrides`, `setup_review_rows`, `customize_setup`, `enrich_repo_context_interactive`)**: Evaluates `clap::parser::ValueSource::CommandLine` on `"backend"` so omitted `--backend` preserves `existing_config.repo.effective_backend()` during refreshes (preventing silent cutover of existing `local` or omitted-backend repos), honors `DECAPOD_INIT_BACKEND` only when `--backend` is not explicitly supplied on the CLI, defaults brand-new repos to `BackendType::State` (initializing sibling `<parent>/<repo>.decapod` with zero `.decapod/data/decapod.db`), and exposes `"Decapod State"`, `"Darkmatter"`, and `"Decapod Local"` in interactive review and Connections setup.
+- **Aligned onboarding, capabilities, embedded docs & test boundaries (`src/decapod/core/onboarding.rs`, `src/decapod/core/rpc.rs::static_capabilities`, `src/decapod/core/docs_cli.rs::backend_selection_config_contract`, `docs/`, `README.md`, `tests/`)**: Updates `OnboardingReport.default_backend` and bootstrap steps to `"state"`, marks `state` (`Decapod State`) as `default = true` and `local` (`Decapod Local`) as `default = false` in `static_capabilities()`, aligns embedded and book documentation, adds regression tests in `tests/init_config_behavior.rs`, `tests/cli_contracts.rs`, and `tests/cli_contract_enforcement.rs`, and scopes explicit `--backend local` to SQLite-specific integration tests so default-init tests verify `backend = "state"` end-to-end.
+
 ## CLI Version Entrypoint, Local Container Candidate Custody & Shell Exit Propagation (#2702, #2706)
 
 - **Early-return CLI version dispatch (`src/decapod/cli.rs::Cli`, `Command::Version`, `src/decapod/lib.rs::run`)**: Removes `disable_version_flag = true` on `Cli` so clap handles `--version` and `-V` at parse time with zero filesystem or session side effects, and adds top-level `Command::Version` handled in `run()`'s pre-session match before repository discovery, migrations, or store initialization (`tests/cli_version_2702.rs`, `tests/gatling.rs`).
@@ -3088,7 +3094,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `498f0b1adf9acae061797a69fdf952d444d84998c07827ae157167c96ddbebcc`
+- Repository signal fingerprint: `0bda53bdbd6b1ef6c570686148cc37f613cc7dd26b3559019b5865901b21f5fd`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
