@@ -1012,9 +1012,9 @@ checksum = "88904434abc2901f197fe8cc55f0445e7ded921dba5911dad2e2b39b48e663c4"
 
 [[package]]
 name = "memoria-core"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "76e322b6415aa19541a6b264bccc05a47e2fc41058f6385bb1f860351dd5ee9c"
+checksum = "6fe83d78646cb352e59f6f9a4f75b4927be45980fcb8023cf860adaebf30b670"
 dependencies = [
  "serde",
  "serde_json",

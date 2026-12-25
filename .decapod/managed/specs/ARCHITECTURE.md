@@ -1,7 +1,7 @@
 ## Embedded `decapod memoria` CLI & Version/Capability Discovery Architecture
 
 - **Acyclic crate layering (`Cargo.toml`, `src/decapod/core/memoria_cli.rs`)**:
-  - `decapod` depends exclusively on the published pure-Rust `memoria-core` library (`memoria-core = "=0.2.0"`, which has zero Cargo or runtime dependency on `decapod`). `memoria-ai` (`DecapodLabs/memoria`) remains a sibling CLI consumer that delegates governance to `decapod` via process invocation without any Cargo dependency on `decapod`, preserving a strictly acyclic dependency graph.
+  - `decapod` depends exclusively on the published pure-Rust `memoria-core` library (`memoria-core = "=0.3.0"`, which has zero Cargo or runtime dependency on `decapod`). `memoria-ai` (`DecapodLabs/memoria`) remains a sibling CLI consumer that delegates governance to `decapod` via process invocation without any Cargo dependency on `decapod`, preserving a strictly acyclic dependency graph.
 - **Side-effect-free version & capability advertisement (`src/decapod/core/memoria_cli.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:
   - `memoria_cli::{embedded_memoria_core_version, static_embedded_memoria_info, runtime_embedded_memoria_info, probe_standalone_memoria_bin, build_system_version_json}` derive compiled engine metadata directly from `memoria_core::engine::core_info()` and probe `DECAPOD_MEMORIA_BIN` / `MEMORIA_BIN` / `PATH` without spawning child processes or touching `.decapod/`.
   - `static_capabilities()` keeps `CapabilitiesReport` deterministic (`standalone_cli_available: false`), while `generate_capabilities()` layers live host availability onto `CapabilitiesReport.memoria`.
@@ -110,7 +110,7 @@
   - All 7 public functions in `authoring.rs` route to `SidecarStateRepo` + Plane 4 `HostWitnessStore` (`WitnessKind::AuthoringBinding`). `knowledge.rs` dispatches `resolve_context`, `add_scoped_knowledge_inner`, `search_knowledge`, `get_knowledge`, `knowledge_history`, and `record_promotion_event` (recording `ControlPlane` audit records under stream `"knowledge"` with `approved_by != actor`).
   - Eliminates hidden `decapod.db` writes across `lib.rs` (CLI startup splits `local_sqlite_startup` vs `local_data_dir_startup`, guarding `group_broker`, `initialize_all_dbs`, `initialize_knowledge_db`, `initialize_todo_db`, and `validation_worker_lock_preflight`), `trace.rs`, `workspace_lifecycle.rs` & `workspace_ledger.rs` & `workspace_storage.rs` & `workspace_gc.rs` & `validation_runtime/rust_worker.rs` (host-local JSON ownership receipts & resource ledger), `workspace.rs` (workbranch governance seeding without `decapod.db`, zero backup snapshot blocker in state mode, container launch mounting `-v <repo>.decapod:<repo>.decapod`), `plugins/container.rs` + `policy_view.rs`, `effective_grant.rs`, `plan_governance.rs`, `validation_history.rs`, `assurance.rs`, `storage_compaction.rs`, `task_transfer.rs`, `legacy_todo_recovery.rs`, `action_admission.rs` (atomic Plane 4 `witnesses.db` + host-local flock without touching `decapod.db`), and `plugins/policy.rs`.
 - **Publishable `crates.io` dependency hygiene (`Cargo.toml`, `Cargo.lock`, `MODULE.bazel.lock`, `flake.nix`, `#2675`)**:
-  - Replaces the Git-only `memoria-core` dependency in `Cargo.toml` with the published crates.io release `memoria-core = "=0.2.0"` (locked with crates.io SHA-256 checksum `76e322b6415aa19541a6b264bccc05a47e2fc41058f6385bb1f860351dd5ee9c` and synced `MODULE.bazel.lock`), restoring clean `cargo package`, `flake.nix` (`cargoLock.lockFile` without Git `outputHashes`), and GHCR release builds across all platforms.
+  - Replaces the Git-only `memoria-core` dependency in `Cargo.toml` with the published crates.io release `memoria-core = "=0.3.0"` (locked with crates.io SHA-256 checksum `6fe83d78646cb352e59f6f9a4f75b4927be45980fcb8023cf860adaebf30b670` and synced `MODULE.bazel.lock`), restoring clean `cargo package`, `flake.nix` (`cargoLock.lockFile` without Git `outputHashes`), and GHCR release builds across all platforms.
 
 ## Local container validation without database backup (#2592, #2641)
 
@@ -3080,7 +3080,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fa3d3b22726c72d333d063007f523654f35d1be322f70707cffc914603231291`
+- Repository signal fingerprint: `92c0e5f7ef792de6dd01969c138a099ebcc0c935e5479f64cd8db5ee401f591a`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (389 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
