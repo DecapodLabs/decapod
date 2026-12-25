@@ -1324,6 +1324,11 @@
       "id": "cp-bounded-unattended-2589-2585-merge-2e11ec9f9-02030",
       "summary": "Merge origin/master 2e11ec9f9 (release v0.203.0), refresh v0.203.0 managed manifest/Dockerfile/specs projections, and re-bind canonical spec reviews.",
       "input_digest": "sha256:e29a6c572454d411b7b28468e25a39cab7e9bdf6a4ae27bd684759d9e1e14235"
+    },
+    {
+      "id": "cp-merge-926327670",
+      "summary": "Merge origin/master (926327670 / PR #2707), reconcile governance journal, preserve #2589/#2585 and #2707/#2710 specs, and refresh v0.203.0 projections",
+      "input_digest": "sha256:7de00888d65145d19651a7aa5876bcb4f704ef95a22ba4c1a859e271fb996ed0"
     }
   ],
   "intents": {

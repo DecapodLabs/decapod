@@ -5,6 +5,11 @@
 - **Dormant wake, external prerequisites & poll-idempotent status checks (`#2589`)**: After zero surviving sessions, fresh agents reconstruct intent, blocked obligations, and handoff envelopes strictly from canonical state (never chat transcripts), reconcile unknown external effects via authoritative readback before retrying, and project fleet state via `project_unattended_fleet_status` across the 6-way taxonomy (`Ongoing`, `BlockedOnExternalPrerequisite`, `WaitingForAuthority`, `IdleOrUnknown`, `AgentReportedDone`, `IndependentlyQualifiedCompletion`) so repeated human status checks never mutate custody or create duplicate work.
 - **Opt-in candidate comparison & narrative-free review (`#2585`)**: Only tasks with `admits_candidate_attempts = true` run `evaluate_authorized_candidate_attempts` over isolated worktrees/custody/effect domains; optional narrative-free reviews run fresh independent sessions via `evaluate_narrative_free_advisory_review` and stay `advisory_only = true` unless contract-admitted independent evidence is recorded. Shared-module composed regressions block aggregate admission until repaired and requalified on the exact integrated `(head_sha, tree_sha)`.
 
+## Agent-First Repository Onboarding (`#2710`)
+
+- **Human setup step**: Install once via `brew install DecapodLabs/tap/decapod` (or Cargo/Nix secondary options), open a coding agent in the repository, and paste `use decapod in this repo`.
+- **Agent onboarding workflow**: Run `decapod onboarding --format json` first (strictly read-only, zero network calls, zero mutations). On `initialized_resume`, resume via `decapod docs ingest`, `decapod session acquire`, `decapod rpc --op agent.init`, and `decapod workspace status` without reinitializing `.decapod/`. On `uninitialized_bootstrap`, inspect any flagged `existing_instruction_files` to preserve project instructions and authority, consult `decapod docs show product-field-guide --source embedded` as factual product context, preview with `decapod init with --dry-run --backend local`, initialize with `decapod init with --backend local`, and blend any backed-up `*.bak` project rules into `.decapod/OVERRIDE.md`.
+
 ## Operating Observed-Failure Regression Fixture Qualification (`decapod qa eval`, #2696)
 
 - **Session-native regression fixture workflow (no slash command or new daemon)**:
@@ -269,10 +274,10 @@ agent or reviewer can continue without the original conversation.
 
 ## Human setup and agent responsibility
 
-The human starts in the project with:
+The human starts in the project with Homebrew (or alternatively Cargo `cargo binstall decapod` / `cargo install decapod --locked`, or Nix `nix profile install github:DecapodLabs/decapod`):
 
 ```sh
-cargo binstall decapod && decapod init
+brew install decapodlabs/tap/decapod && decapod init
 ```
 
 Then they use their coding agent normally. The agent owns orientation, task
@@ -808,8 +813,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bf57243a27313c09e7e7f64b194fece1f614debb9398e13ea27778d4a18c0bb4`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (390 files)
+- Repository signal fingerprint: `46b4b51cff6620af28036a1b8bc8b301387971b379512da04c6c03194093e023`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

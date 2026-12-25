@@ -214,6 +214,14 @@ fn scheduled_docs_autosync_governed_lifecycle_covers_all_six_scenarios() {
         String::from_utf8_lossy(&init_out.stdout),
         String::from_utf8_lossy(&init_out.stderr)
     );
+    let config_path = work.join(".decapod/config.toml");
+    let config_text = fs::read_to_string(&config_path).unwrap();
+    let updated_config = if config_text.contains("[workspace]\n") {
+        config_text.replacen("[workspace]\n", "[workspace]\nmin_free_bytes = 0\n", 1)
+    } else {
+        format!("{config_text}\n[workspace]\nmin_free_bytes = 0\n")
+    };
+    fs::write(&config_path, updated_config).unwrap();
     git(&work, &["add", "-A"]);
     git(&work, &["commit", "-qm", "chore: seed baseline"]);
     git(&work, &["push", "-u", "origin", "master"]);
