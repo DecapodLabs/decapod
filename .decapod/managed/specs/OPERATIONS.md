@@ -1,3 +1,12 @@
+## Operating Observed-Failure Regression Fixture Qualification (`decapod qa eval`, #2696)
+
+- **Session-native regression fixture workflow (no slash command or new daemon)**:
+  1. Generate a bounded, redacted, proposal-only scenario fixture from an authorized redacted observation/trace via `decapod qa eval propose-fixture --input-file <bundle.json>` (or `eval::propose_regression_scenario_fixture`); inspect `weakness_findings` and resolve any blocking self-serving assertion or missing observable-effect diagnostics before admitting required cases under existing governance.
+  2. Freeze admitted `regression`, `adversarial`, and `holdout` (with immutable `holdout_frozen_digest`) cases alongside `--execution-mode`, `--subject-repo`, `--baseline-revision`, `--candidate-revision`, `--baseline-subject-digest`, `--candidate-subject-digest`, `--policy-hash`, `--compiler-hash`, `--test-suite-hash`, and `--replay-fidelity-limit` in `decapod qa eval plan`.
+  3. Ingest exact baseline (reproducing the independent deterministic failure) and candidate (passing independent deterministic checks) runs via `decapod qa eval ingest-run`, record optional versioned advisory model grader evaluations via `decapod qa eval judge --advisory-only --judge-model-id ... --judge-prompt-hash ...` to track disagreement/unknown/sensitivity without granting proof, run `decapod qa eval aggregate` and `decapod qa eval gate --mark-required`, and verify exact-subject non-invalidation with `eval::verify_regression_fixture_proof`.
+  4. Feed only the compact typed evidence (`RegressionProofVerdict` / `typed_evidence_digest`, `grants_readiness = false`) into existing causal-graph or governance trajectory projections; whenever input, test, policy, compiler, repo, revision, or subject digest changes, re-run verification against the exact new candidate rather than reusing invalidated proof.
+  5. Group comparable redacted failure observations across `EvalRun`, `ImportedPortableObservation`, `IncidentRootCauseBundle`, verification checks, and authorized `MemoriaRecall` sources via `eval::group_failure_families` (validated with `eval::verify_failure_family_index`) to investigate recurring families, changed inputs, classification corrections, identity conflicts, missing-identity gaps, and post-repair recurrences without introducing a clustering daemon or closing obligations on unrelated successes.
+
 ## Multi-Channel Release Convergence Verification & Local Shadowing Remediation (#2675)
 
 - **Post-release verification gate:** Run `python3 assets/tools/verify_release_convergence.py --version <X.Y.Z> --check-local` after any release cut. A green native GitHub Release workflow alone is never treated as release completion (`native_only_partial: true` exits non-zero until crates.io, Cargo Binstall, GitHub Releases, Homebrew Tap, Nix/Cachix, and GHCR all report matching `<X.Y.Z>` artifacts and digests).
@@ -792,8 +801,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2625699d7627d8e893cbd4b9433b62ea065b125efb39f297c0e6110a73bdd565`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (389 files)
+- Repository signal fingerprint: `e0e3df068c26b35bfb6a9eb42be844ce1c90a9b524817bbb841a62923f59e327`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (384 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
