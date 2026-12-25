@@ -291,7 +291,7 @@ fn memoria_external_git_store_lifecycle_and_nested_git_rejection() {
         String::from_utf8_lossy(&recall.stderr)
     );
     let rec_json: Value = serde_json::from_slice(&recall.stdout).unwrap();
-    assert!(!rec_json["result"]["results"].as_array().unwrap().is_empty());
+    assert!(!rec_json["result"]["hits"].as_array().unwrap().is_empty());
 
     let search = run_decapod(
         tmp.path(),

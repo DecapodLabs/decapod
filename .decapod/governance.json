@@ -1336,6 +1336,16 @@
         "src/decapod/core/memoria_cli.rs",
         "tests/memoria_cli_integration.rs"
       ]
+    },
+    {
+      "id": "ckpt-memoria-cli-7",
+      "summary": "Fix git-native store CAS ref update via disjoint pending ref + git update-ref, read rank_search hits key, and initialize store-local git identity fallback; verified under empty git config.",
+      "input_digest": "sha256:a212b997e847afdda63861161d325536395dbdbc696b7f448cf64b460b83602e",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        "src/decapod/core/memoria_cli.rs",
+        "tests/memoria_cli_integration.rs"
+      ]
     }
   ],
   "intents": {
@@ -1380,33 +1390,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented acyclic memoria-core embedding, dual store execution, and fail-closed standalone memoria CLI handoff architecture on origin/master eccc37bb4.",
-          "reviewed_code_fingerprint": "5b535c6d26b983961d092fc725b1b417885a77f41480be953fa3d9aaab35b58e",
-          "reviewed_diff_fingerprint": "fcf009e2a73e45740799db7cc8ca9f7059978dd9b20f5cf287c298851995717b",
-          "spec_material_hash": "f69266ad8da844347b0208af238858040d0e66ee8fd64f90691178d0d9b2eab4"
+          "reason": "Updated ARCHITECTURE.md for disjoint pending-ref capture plus atomic git update-ref CAS advancement in memoria_cli and re-bound to refreshed v0.202.0 spec content.",
+          "reviewed_code_fingerprint": "1ebcf7dbfda2d88ecdaf647cc9fe00df82e9882a5e8e2cd0ed87c7111490f7fc",
+          "reviewed_diff_fingerprint": "13acb6cb434e8bf58e9d3242ec87f8d9c2ffaba3d7d9f31b9e5063749d5d161e",
+          "spec_material_hash": "8e400671e861821d6708a2f1e4fc0af8a00fbd04e08e9b9896e11f7e5417eac7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented decapod system version --format json|text, CapabilitiesReport memoria fields, and decapod memoria CLI contracts on origin/master eccc37bb4.",
-          "reviewed_code_fingerprint": "5b535c6d26b983961d092fc725b1b417885a77f41480be953fa3d9aaab35b58e",
-          "reviewed_diff_fingerprint": "fcf009e2a73e45740799db7cc8ca9f7059978dd9b20f5cf287c298851995717b",
+          "reason": "Re-bound INTERFACES.md to refreshed v0.202.0 spec content covering decapod memoria subcommands, system version memoria_core_version, and capabilities memoria payload.",
+          "reviewed_code_fingerprint": "1ebcf7dbfda2d88ecdaf647cc9fe00df82e9882a5e8e2cd0ed87c7111490f7fc",
+          "reviewed_diff_fingerprint": "13acb6cb434e8bf58e9d3242ec87f8d9c2ffaba3d7d9f31b9e5063749d5d161e",
           "spec_material_hash": "bab947c9fe227be2d685221a188c8b91269499b01999afca0bcd1c6238e0969f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No runtime daemon, deployment topology, or recovery runbook changes; embedded memoria-core executes daemonlessly.",
-          "reviewed_code_fingerprint": "5b535c6d26b983961d092fc725b1b417885a77f41480be953fa3d9aaab35b58e",
-          "reviewed_diff_fingerprint": "fcf009e2a73e45740799db7cc8ca9f7059978dd9b20f5cf287c298851995717b",
+          "reason": "Reviewed OPERATIONS.md after v0.202.0 spec refresh; no authored operational behavior changed by the memoria_cli CAS and rank_search hits fix.",
+          "reviewed_code_fingerprint": "1ebcf7dbfda2d88ecdaf647cc9fe00df82e9882a5e8e2cd0ed87c7111490f7fc",
+          "reviewed_diff_fingerprint": "13acb6cb434e8bf58e9d3242ec87f8d9c2ffaba3d7d9f31b9e5063749d5d161e",
           "spec_material_hash": "1a10e178f9b69411585e457b284b6f24466aeba635b23ae72a11a86741819b83"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reuses existing MemoriaCliAdapter checkout-isolation and no-nested-git boundaries without altering security policy or threat model.",
-          "reviewed_code_fingerprint": "5b535c6d26b983961d092fc725b1b417885a77f41480be953fa3d9aaab35b58e",
-          "reviewed_diff_fingerprint": "fcf009e2a73e45740799db7cc8ca9f7059978dd9b20f5cf287c298851995717b",
+          "reason": "Reviewed SECURITY.md after v0.202.0 spec refresh; checkout-isolated decapod memoria exec and nested-.git store rejection guarantees remain unchanged.",
+          "reviewed_code_fingerprint": "1ebcf7dbfda2d88ecdaf647cc9fe00df82e9882a5e8e2cd0ed87c7111490f7fc",
+          "reviewed_diff_fingerprint": "13acb6cb434e8bf58e9d3242ec87f8d9c2ffaba3d7d9f31b9e5063749d5d161e",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1418,14 +1428,27 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798170102Z"
+      "updated_at": "1798176538Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:812ea8ef06c79e53c6069a5357185de84a652ae52a10f77c0ab610e11a93a233",
-      "checks": [],
+      "artifact_hash": "sha256:d57f0b255d7ef342e60f085c5484aa03d7335587db709612deaf07437a78e636",
+      "checks": [
+        {
+          "name": "cargo-clippy-memoria-cli",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-test-memoria-cli-integration",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-test-memoria-cli-lib",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -1447,10 +1470,17 @@
             "intent_id": "intent:change_01MAN89QR40EZZ3H6X7WQ681TV",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAN89QW82A6TGHERKJAR4JTE",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAN89QR40EZZ3H6X7WQ681TV",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAN89QW82A6TGHERKJAR4JTE": {
@@ -1486,6 +1516,26 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/memoria_cli.rs",
+                  "tests/memoria_cli_integration.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  "Verified 5/5 core::memoria_cli unit tests and 6/6 memoria_cli_integration tests under GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_COUNT=0 plus zero clippy diagnostics in memoria_cli."
+                ],
+                "proof_refs": [
+                  "cargo-test-memoria-cli-lib",
+                  "cargo-test-memoria-cli-integration",
+                  "cargo-clippy-memoria-cli"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1493,7 +1543,9 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "Verified 5/5 core::memoria_cli unit tests and 6/6 memoria_cli_integration tests under GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_COUNT=0 plus zero clippy diagnostics in memoria_cli."
+      ],
       "inspected_files": [
         "Cargo.toml",
         "src/decapod/cli.rs",

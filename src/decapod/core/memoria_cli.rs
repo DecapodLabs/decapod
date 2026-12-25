@@ -15,7 +15,7 @@ use crate::plugins::memoria_bridge::{
     self, AuthoritativeWriter, EpistemicClass, KnowledgeSemanticMeta, MemoriaCliAdapter,
     MemoriaKnowledgeRecord, RepoMemoriaStore, activate_fresh_repo_memoria,
 };
-use memoria_core::engine::{AuxiliaryRecord, MemoriaEngine, WriteCondition, core_info};
+use memoria_core::engine::{AuxiliaryRecord, MemoriaEngine, core_info};
 use memoria_core::retrieval::{RankRequest, SemanticMode};
 use memoria_core::schema::{ValidatedClassification, schema_contract_json};
 use memoria_core::store::{
@@ -370,6 +370,9 @@ fn init_git_native_store(store_path: &Path) -> Result<Value, DecapodError> {
         created_repo = true;
     }
 
+    if created_repo {
+        let _ = git_in(&canon, &["config", "commit.gpgsign", "false"]);
+    }
     if git_in(&canon, &["config", "user.name"]).is_err() {
         let _ = git_in(&canon, &["config", "user.name", "Decapod Memoria"]);
     }
@@ -662,10 +665,22 @@ fn remember_in_git_native_store(
     .map_err(|e| DecapodError::ValidationError(format!("MEMORIA_CLASSIFICATION_ERROR: {e}")))?
     .to_form_json();
 
+    // Ensure store-local git identity exists when global git config is absent (e.g. CI/containers).
+    if git_in(store_path, &["config", "user.name"]).is_err() {
+        let _ = git_in(store_path, &["config", "user.name", "Decapod Memoria"]);
+    }
+    if git_in(store_path, &["config", "user.email"]).is_err() {
+        let _ = git_in(
+            store_path,
+            &["config", "user.email", "memoria@decapodlabs.local"],
+        );
+    }
+
+    let base_short = &base[..base.len().min(8)];
     let capture = Capture {
         version: MEMORIA_WIRE_VERSION,
         base: base.clone(),
-        branch: format!("decapod-remember-{next_id}"),
+        branch: format!("decapod-remember-{next_id}-{base_short}"),
         sources: sources_delta,
         times: times_delta,
         labels: labels_delta,
@@ -696,17 +711,35 @@ fn remember_in_git_native_store(
         remote: None,
     };
 
+    // Publish to a disjoint pending ref (`refs/heads/memoria/...`) first because
+    // `memoria-core`'s `publish_pending` runs `verify HEAD <base>` + update in one
+    // `git update-ref --stdin` transaction, which Git rejects if the target ref is
+    // the branch `HEAD` points to. Then atomically CAS-advance the current branch ref.
+    let capture_res = engine
+        .capture(capture)
+        .map_err(|e| DecapodError::ValidationError(format!("MEMORIA_CAPTURE_ERROR: {e}")))?;
+    let commit = capture_res["commit"]
+        .as_str()
+        .ok_or_else(|| {
+            DecapodError::ValidationError("MEMORIA_CAPTURE_ERROR: missing commit OID".into())
+        })?
+        .to_string();
+    let pending_ref = capture_res["branch"]
+        .as_str()
+        .ok_or_else(|| {
+            DecapodError::ValidationError("MEMORIA_CAPTURE_ERROR: missing pending branch".into())
+        })?
+        .to_string();
+
     let symbolic_head = git_in(store_path, &["symbolic-ref", "-q", "HEAD"]).ok();
-    let capture_res = if let Some(ref branch_ref) = symbolic_head {
-        let res = engine
-            .capture_conditional(
-                capture,
-                WriteCondition::ExpectedRef {
-                    ref_name: branch_ref.clone(),
-                    expected_oid: Some(base),
-                },
-            )
-            .map_err(|e| DecapodError::ValidationError(format!("MEMORIA_CAPTURE_ERROR: {e}")))?;
+    let final_ref = if let Some(branch_ref) = symbolic_head {
+        if let Err(err) = git_in(store_path, &["update-ref", &branch_ref, &commit, &base]) {
+            let _ = git_in(store_path, &["update-ref", "-d", &pending_ref, &commit]);
+            return Err(DecapodError::ValidationError(format!(
+                "MEMORIA_CAPTURE_CONFLICT: failed to CAS-advance '{branch_ref}' from {base} to {commit}: {err}"
+            )));
+        }
+        let _ = git_in(store_path, &["update-ref", "-d", &pending_ref, &commit]);
         let is_bare = git_in(store_path, &["rev-parse", "--is-bare-repository"])
             .map(|s| s == "true")
             .unwrap_or(false);
@@ -716,11 +749,9 @@ fn remember_in_git_native_store(
                 &["checkout", "--quiet", "HEAD", "--", "note-data"],
             );
         }
-        res
+        branch_ref
     } else {
-        engine
-            .capture(capture)
-            .map_err(|e| DecapodError::ValidationError(format!("MEMORIA_CAPTURE_ERROR: {e}")))?
+        pending_ref
     };
 
     Ok(json!({
@@ -728,8 +759,8 @@ fn remember_in_git_native_store(
         "mode": "git_native_store",
         "store_path": store_path.display().to_string(),
         "node_id": next_id,
-        "commit": capture_res["commit"],
-        "ref": capture_res["branch"],
+        "commit": commit,
+        "ref": final_ref,
         "truncated_with_auxiliary": truncated_with_auxiliary,
         "memoria_core_version": embedded_memoria_core_version(),
     }))
@@ -958,9 +989,10 @@ fn run_recall(
 
     emit_output(&report, format, |v| {
         if v["mode"] == "git_native_store" {
-            let count = v["result"]["results"]
+            let count = v["result"]["hits"]
                 .as_array()
                 .or_else(|| v["result"]["nodes"].as_array())
+                .or_else(|| v["result"]["results"].as_array())
                 .map(Vec::len)
                 .unwrap_or(0);
             format!(
@@ -1206,7 +1238,7 @@ mod tests {
                 filter: None,
             })
             .unwrap();
-        let hits = ranked["results"].as_array().unwrap();
+        let hits = ranked["hits"].as_array().unwrap();
         assert!(!hits.is_empty());
     }
 
