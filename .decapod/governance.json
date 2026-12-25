@@ -1371,6 +1371,18 @@
         "docs/agent/command-contracts.md",
         "src/decapod/core/docs_cli.rs"
       ]
+    },
+    {
+      "id": "cp-merge-v02032",
+      "summary": "Merge origin/master v0.203.2 (668912ada), refresh v0.203.2 manifest/Dockerfile/specs, and reconcile reviewed_sources_digest to sha256:410cf2c09da8263dd583b62725f6c4ac0d8e6539a03150bd3a589e47f84a3341 while preserving memoria-core = \"=0.3.0\".",
+      "input_digest": "sha256:a2d2853b8d8e5e67efebff6541f33bc6c0ac560096f5bc2829caeee87f69d940",
+      "proof_refs": [
+        ".decapod/config.toml",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
+        "Cargo.lock",
+        "Cargo.toml"
+      ]
     }
   ],
   "intents": {

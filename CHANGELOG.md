@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.203.2](https://github.com/DecapodLabs/decapod/compare/v0.203.1...v0.203.2) - 2026-12-25
+
+### Fixed
+
+- *(test)* use fresh agent ID for root session negative control in #2720
+- *(test)* scope #2720 test sessions and record spec reviews
+- *(db)* resolve local operator data db recover bootstrap deadlock and governed archive parent mismatch ([#2720](https://github.com/DecapodLabs/decapod/pull/2720))
+
+### Other
+
+- *(merge)* sync origin/master (1283cb4ba / v0.203.1) and refresh v0.203.1 projections
+- *(merge)* sync origin/master (926327670) and refresh v0.203.0 projections
+- incorporate origin/master (2e11ec9f9 / v0.203.0)
+- incorporate origin/master (eccc37bb4 / PR #2711) and refresh v0.202.0 projections
+- incorporate origin/master (ebaa5ddbf / v0.202.0) and refresh projections
+- incorporate origin/master (83b7502e2 / PR #2721) and refresh projections
+
 ## [0.203.1](https://github.com/DecapodLabs/decapod/compare/v0.203.0...v0.203.1) - 2026-12-25
 
 ### Added
