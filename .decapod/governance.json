@@ -1294,6 +1294,11 @@
       "id": "cp-bounded-unattended-2589-2585-1",
       "summary": "Extend governed_wait, runtime_budget, obligation_ledger, peer_collaboration, and supervisory projections with bounded unattended execution (#2589) and opt-in candidate alternatives / narrative-free advisory review (#2585) contracts, living specs, and focused integration suites.",
       "input_digest": "sha256:7d4e52fb718e64ddf5ab1098198dfd5b8fb38bf41cf385aa463f63a3d3f32a8b"
+    },
+    {
+      "id": "cp-bounded-unattended-2589-2585-merge-83b7502e2",
+      "summary": "Merge origin/master 83b7502e2 (PR #2721), reconcile governance journal and living-spec projections, and re-bind canonical spec reviews.",
+      "input_digest": "sha256:5ca60ed26d6fe57b95921140de548cca6878e75fcd0db606d838bed1d80306f2"
     }
   ],
   "intents": {
@@ -1338,34 +1343,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for bounded unattended execution (#2589) and isolated alternative candidate / narrative-free review qualification (#2585) after specs.refresh.",
-          "reviewed_code_fingerprint": "c3385fb61b1e5b0e155bf507bd142f03ba77b5b6f4ea9feaffd60af48d847b12",
-          "reviewed_diff_fingerprint": "ff9aec44b9e019d0ffa115c8e434433c32d840d9c677feb3792aa5222c890ce0",
-          "spec_material_hash": "0bdc2c6c45216fc8bb88d7178ac7a3b550a14307cecf2dd953e93abea6a5a070"
+          "reason": "Rebound canonical ARCHITECTURE.md review after merging origin/master 83b7502e2 (PR #2721) and refreshing projections while preserving both branches' authored prose for #2589 and #2585.",
+          "reviewed_code_fingerprint": "bf872b50edbdc8dbc711d490b51cbbdd19e7a58ba78b597798b21eda3c8046cc",
+          "reviewed_diff_fingerprint": "a7c28ee177ded156db97918348fa672d8ef566f99da9b5efaf735b8073c444a9",
+          "spec_material_hash": "5d6077a774b8217bcd4b5127ebb8fd27ecdd7b5ef7583a40b0fd65b19c9a0d9a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for bounded unattended execution (#2589) and isolated alternative candidate / narrative-free review qualification (#2585) after specs.refresh.",
-          "reviewed_code_fingerprint": "c3385fb61b1e5b0e155bf507bd142f03ba77b5b6f4ea9feaffd60af48d847b12",
-          "reviewed_diff_fingerprint": "ff9aec44b9e019d0ffa115c8e434433c32d840d9c677feb3792aa5222c890ce0",
-          "spec_material_hash": "8a9858d52360ba27bd90f1c40bc8782a54b2ea3aeb6cf3ada7f17cdb62650304"
+          "reason": "Rebound canonical INTERFACES.md review after merging origin/master 83b7502e2 (PR #2721) and refreshing projections while preserving both branches' authored prose for #2589 and #2585.",
+          "reviewed_code_fingerprint": "bf872b50edbdc8dbc711d490b51cbbdd19e7a58ba78b597798b21eda3c8046cc",
+          "reviewed_diff_fingerprint": "a7c28ee177ded156db97918348fa672d8ef566f99da9b5efaf735b8073c444a9",
+          "spec_material_hash": "9823a35affd87b2f037042f5f82e1409cd0a59298f051524ea303095c9185f72"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md for bounded unattended execution (#2589) and isolated alternative candidate / narrative-free review qualification (#2585) after specs.refresh.",
-          "reviewed_code_fingerprint": "c3385fb61b1e5b0e155bf507bd142f03ba77b5b6f4ea9feaffd60af48d847b12",
-          "reviewed_diff_fingerprint": "ff9aec44b9e019d0ffa115c8e434433c32d840d9c677feb3792aa5222c890ce0",
+          "reason": "Rebound canonical OPERATIONS.md review after merging origin/master 83b7502e2 (PR #2721) and refreshing projections while preserving both branches' authored prose for #2589 and #2585.",
+          "reviewed_code_fingerprint": "bf872b50edbdc8dbc711d490b51cbbdd19e7a58ba78b597798b21eda3c8046cc",
+          "reviewed_diff_fingerprint": "a7c28ee177ded156db97918348fa672d8ef566f99da9b5efaf735b8073c444a9",
           "spec_material_hash": "db94a96a1b6b934b6f7797156c493492176dbdc7c47a08cb4eb48085eef34d64"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md for bounded unattended execution (#2589) and isolated alternative candidate / narrative-free review qualification (#2585) after specs.refresh.",
-          "reviewed_code_fingerprint": "c3385fb61b1e5b0e155bf507bd142f03ba77b5b6f4ea9feaffd60af48d847b12",
-          "reviewed_diff_fingerprint": "ff9aec44b9e019d0ffa115c8e434433c32d840d9c677feb3792aa5222c890ce0",
-          "spec_material_hash": "ad3d73db0b2ddd5f6fb621c63c08cd48744bac90f19f145b8640aec0e06de97f"
+          "reason": "Rebound canonical SECURITY.md review after merging origin/master 83b7502e2 (PR #2721) and refreshing projections while preserving both branches' authored prose for #2589 and #2585.",
+          "reviewed_code_fingerprint": "bf872b50edbdc8dbc711d490b51cbbdd19e7a58ba78b597798b21eda3c8046cc",
+          "reviewed_diff_fingerprint": "a7c28ee177ded156db97918348fa672d8ef566f99da9b5efaf735b8073c444a9",
+          "spec_material_hash": "075c98290da97efabd7cf1ef0a7ec79bd03deb3cdbab43618289343ab50b0cb5"
         }
       ],
       "state": "APPROVED",
@@ -1378,7 +1383,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798153845Z"
+      "updated_at": "1798157478Z"
     },
     "trajectory": {
       "active_boundaries": [
