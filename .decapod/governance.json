@@ -1472,6 +1472,15 @@
         "tests/eval_kernel.rs",
         "tests/regression_fixture_qualification_2696.rs"
       ]
+    },
+    {
+      "id": "cp-2696-refresh-v02020",
+      "summary": "Refresh managed projections (.manifest.json and Dockerfile.decapod) to Decapod 0.202.0 (#2696)",
+      "input_digest": "sha256:b08b1eabfe5194be742b6b90c055b01a4ab0d6898d3d8f1996abc9298b2e2fce",
+      "proof_refs": [
+        "tests/eval_kernel.rs",
+        "tests/regression_fixture_qualification_2696.rs"
+      ]
     }
   ],
   "intents": {
