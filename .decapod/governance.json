@@ -1346,6 +1346,17 @@
         "src/decapod/core/memoria_cli.rs",
         "tests/memoria_cli_integration.rs"
       ]
+    },
+    {
+      "id": "ckpt-memoria-cli-8",
+      "summary": "Synchronize candidate with origin/master v0.203.0 (2e11ec9f9) and refresh release-bound manifest, Dockerfile, and canonical spec reviews with official decapod v0.203.0.",
+      "input_digest": "sha256:a9a57b7b08113aefe5c92ab21928315ca080d7e7c0014f560858faa4eb0f1cb9",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
+        "src/decapod/core/memoria_cli.rs",
+        "tests/memoria_cli_integration.rs"
+      ]
     }
   ],
   "intents": {
@@ -1390,33 +1401,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for disjoint pending-ref capture plus atomic git update-ref CAS advancement in memoria_cli and re-bound to refreshed v0.202.0 spec content.",
-          "reviewed_code_fingerprint": "1ebcf7dbfda2d88ecdaf647cc9fe00df82e9882a5e8e2cd0ed87c7111490f7fc",
-          "reviewed_diff_fingerprint": "13acb6cb434e8bf58e9d3242ec87f8d9c2ffaba3d7d9f31b9e5063749d5d161e",
+          "reason": "Re-bound ARCHITECTURE.md after merging origin/master v0.203.0 (2e11ec9f9) and refreshing release projections with official decapod v0.203.0.",
+          "reviewed_code_fingerprint": "fa3d3b22726c72d333d063007f523654f35d1be322f70707cffc914603231291",
+          "reviewed_diff_fingerprint": "cab88daa20353a3b53b3360056d3c78ad64d848c6204b9d0b9ee68f9167b6abc",
           "spec_material_hash": "8e400671e861821d6708a2f1e4fc0af8a00fbd04e08e9b9896e11f7e5417eac7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound INTERFACES.md to refreshed v0.202.0 spec content covering decapod memoria subcommands, system version memoria_core_version, and capabilities memoria payload.",
-          "reviewed_code_fingerprint": "1ebcf7dbfda2d88ecdaf647cc9fe00df82e9882a5e8e2cd0ed87c7111490f7fc",
-          "reviewed_diff_fingerprint": "13acb6cb434e8bf58e9d3242ec87f8d9c2ffaba3d7d9f31b9e5063749d5d161e",
+          "reason": "Re-bound INTERFACES.md after merging origin/master v0.203.0 (2e11ec9f9) and refreshing release projections with official decapod v0.203.0.",
+          "reviewed_code_fingerprint": "fa3d3b22726c72d333d063007f523654f35d1be322f70707cffc914603231291",
+          "reviewed_diff_fingerprint": "cab88daa20353a3b53b3360056d3c78ad64d848c6204b9d0b9ee68f9167b6abc",
           "spec_material_hash": "bab947c9fe227be2d685221a188c8b91269499b01999afca0bcd1c6238e0969f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md after v0.202.0 spec refresh; no authored operational behavior changed by the memoria_cli CAS and rank_search hits fix.",
-          "reviewed_code_fingerprint": "1ebcf7dbfda2d88ecdaf647cc9fe00df82e9882a5e8e2cd0ed87c7111490f7fc",
-          "reviewed_diff_fingerprint": "13acb6cb434e8bf58e9d3242ec87f8d9c2ffaba3d7d9f31b9e5063749d5d161e",
+          "reason": "Reviewed OPERATIONS.md after merging origin/master v0.203.0 (2e11ec9f9) and refreshing projections; operational procedures unchanged.",
+          "reviewed_code_fingerprint": "fa3d3b22726c72d333d063007f523654f35d1be322f70707cffc914603231291",
+          "reviewed_diff_fingerprint": "cab88daa20353a3b53b3360056d3c78ad64d848c6204b9d0b9ee68f9167b6abc",
           "spec_material_hash": "1a10e178f9b69411585e457b284b6f24466aeba635b23ae72a11a86741819b83"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md after v0.202.0 spec refresh; checkout-isolated decapod memoria exec and nested-.git store rejection guarantees remain unchanged.",
-          "reviewed_code_fingerprint": "1ebcf7dbfda2d88ecdaf647cc9fe00df82e9882a5e8e2cd0ed87c7111490f7fc",
-          "reviewed_diff_fingerprint": "13acb6cb434e8bf58e9d3242ec87f8d9c2ffaba3d7d9f31b9e5063749d5d161e",
+          "reason": "Reviewed SECURITY.md after merging origin/master v0.203.0 (2e11ec9f9) and refreshing projections; security boundaries unchanged.",
+          "reviewed_code_fingerprint": "fa3d3b22726c72d333d063007f523654f35d1be322f70707cffc914603231291",
+          "reviewed_diff_fingerprint": "cab88daa20353a3b53b3360056d3c78ad64d848c6204b9d0b9ee68f9167b6abc",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1428,7 +1439,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798176538Z"
+      "updated_at": "1798180263Z"
     },
     "trajectory": {
       "active_boundaries": [
