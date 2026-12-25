@@ -5,6 +5,15 @@
 - **Aligned onboarding, capabilities, embedded docs & test boundaries (`src/decapod/core/onboarding.rs`, `src/decapod/core/rpc.rs::static_capabilities`, `src/decapod/core/docs_cli.rs::backend_selection_config_contract`, `docs/`, `README.md`, `tests/`)**: Updates `OnboardingReport.default_backend` and bootstrap steps to `"state"`, marks `state` (`Decapod State`) as `default = true` and `local` (`Decapod Local`) as `default = false` in `static_capabilities()`, aligns embedded and book documentation, adds regression tests in `tests/init_config_behavior.rs`, `tests/cli_contracts.rs`, and `tests/cli_contract_enforcement.rs`, and scopes explicit `--backend local` to SQLite-specific integration tests so default-init tests verify `backend = "state"` end-to-end.
 - **Zero-SQLite runtime parity hardening exposed under default `state` mode (`src/decapod/plugins/policy.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/plan_governance.rs`, `src/decapod/core/governance_document/scope_reconciliation.rs`, `src/decapod/core/workunit.rs`, `src/decapod/core/trace.rs`)**: Restores `enforce_broker_mutation_policy` on `policy.control` and `task.archive` in `state` mode so basic-trust callers and unapproved destructive archives remain fail-closed without creating `decapod.db`; routes `plan_governance` and `scope_reconciliation` task existence lookups through `todo::get_task` (`SidecarStateRepo`); persists hash-chained `WorkUnitJournalRecord` histories onto Plane 2 `ControlPlane` stream `"workunit"` in `<repo>.decapod` (`journal_records_state`, `require_initialized_workunit_runtime`); and records redacted host-local RPC traces to `.decapod/data/state-traces.jsonl` (`append_trace`, `get_last_traces`) with zero SQLite writes.
 
+## Darkmatter Pro CLI Funnel & Onboarding Boundary Architecture
+
+- **Single-source enrollment URL construction (`src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_zero_setup_onboarding.rs`, `src/decapod/lib.rs`)**:
+  - Centralizes purchase-first CLI enrollment parameters (`intent=onboard&purchase_contract=darkmatter_pro&source=cli`) in `cloud_client::{CLOUD_PRICING_URL, CLOUD_SIGNUP_URL, pricing_enrollment_url, signup_enrollment_url}` while isolating MFA/destination routing in `CLOUD_DARKMATTER_URL` / `darkmatter_destination_url`.
+  - Both `cloud_zero_setup_onboarding::minimal_darkmatter_signin_url` and interactive onboarding cards in `src/decapod/lib.rs` compose on `cloud_client::{pricing_enrollment_url, signup_enrollment_url, encode_rfc3986}` rather than concatenating raw `?repo=` strings or legacy `/auth/github` paths, guaranteeing single-`?` query structure, safe RFC 3986 parameter encoding, and zero server-pricing duplication in the Rust CLI.
+- **Non-admin CTA suppression & test coverage (`src/decapod/core/cloud_project.rs`, `tests/unit/core/cloud_project_tests.rs`, `tests/cloud_zero_setup_onboarding_1896.rs`, `tests/common/cloud_managed_scenarios.rs`, `tests/cloud_admin_boundary.rs`)**:
+  - `cloud_project::enrich_diagnostic` matches both `"Darkmatter Settings ->"` and `"Darkmatter Admin ->"` alongside `enrollment_url` when `admin_contact_required == Some(true)` so non-admin contributors continue receiving org-admin contact instructions rather than purchase/binding CTAs.
+  - Unit and integration suites verify canonical purchase-first URL generation, negative controls against `/auth/github`, `/pricing`, `/signup`, `/admin`, stale `"Darkmatter Admin"` labels, and hardcoded `$` price strings, while keeping free local (`backend = "local"`) and sidecar (`backend = "state"`) defaults zero-egress and account-free.
+
 ## CLI Version Entrypoint, Local Container Candidate Custody & Shell Exit Propagation (#2702, #2706)
 
 - **Early-return CLI version dispatch (`src/decapod/cli.rs::Cli`, `Command::Version`, `src/decapod/lib.rs::run`)**: Removes `disable_version_flag = true` on `Cli` so clap handles `--version` and `-V` at parse time with zero filesystem or session side effects, and adds top-level `Command::Version` handled in `run()`'s pre-session match before repository discovery, migrations, or store initialization (`tests/cli_version_2702.rs`, `tests/gatling.rs`).
@@ -3095,7 +3104,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c7ac278499ecfff5edc195f77fc1b174b10d82ceb7bf4a347d3a478ddf40c281`
+- Repository signal fingerprint: `51d94a523fdaf56dcb36c66e09cce30494cbb8a3966a33621795ed813fc4d3b9`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
