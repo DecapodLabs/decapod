@@ -1306,6 +1306,11 @@
       "id": "cp-2702-2706-merge-ebaa5ddbf",
       "summary": "Merge origin/master ebaa5ddbf (release v0.202.0), refresh managed specs, and bind all 4 canonical spec reviews",
       "input_digest": "sha256:cbf8ea092988467afe7faa9638061d6cd84a8c6e7a0aadb047405ebb3583d030"
+    },
+    {
+      "id": "cp-2702-2706-v02020-projections",
+      "summary": "Refresh v0.202.0 release-bound entrypoints, Dockerfile.decapod, specs manifest, and canonical spec reviews",
+      "input_digest": "sha256:a0655d9854dda7f8aae7d1d1b712d7415df41700b4dc4cc0e3332f3a52667aeb"
     }
   ],
   "intents": {
@@ -1349,17 +1354,17 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented early-return version dispatch, retained-worktree canonical root resolution, host-attested read-only container candidate custody, and pre-checkpoint AND-list exit status propagation after origin/master ebaa5ddbf merge.",
+          "reason": "Documented early-return version dispatch, retained-worktree canonical root resolution, host-attested read-only container candidate custody, and pre-checkpoint AND-list exit status propagation for v0.202.0.",
           "reviewed_code_fingerprint": "2625699d7627d8e893cbd4b9433b62ea065b125efb39f297c0e6110a73bdd565",
-          "reviewed_diff_fingerprint": "53153fce524bdb0f299a32c7cfce8096a6e55466f06259e6ff829e116611828f",
+          "reviewed_diff_fingerprint": "3c282dc1d6f4f17775681f051a1dac31aadc95fe58a8cd2b3d020381efc7cf29",
           "spec_material_hash": "fb911238a4baf2f3a7b630729b4c6641d997af892a8af8514e7b261d052a1864"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented --version/-V/version CLI contracts, ContainerCandidateCustody re-exports, updated local container recovery payload example, and clean quickstart Homebrew ordering after origin/master ebaa5ddbf merge.",
+          "reason": "Documented --version/-V/version CLI contracts, ContainerCandidateCustody re-exports, updated local container recovery payload example, and clean quickstart Homebrew ordering for v0.202.0.",
           "reviewed_code_fingerprint": "2625699d7627d8e893cbd4b9433b62ea065b125efb39f297c0e6110a73bdd565",
-          "reviewed_diff_fingerprint": "53153fce524bdb0f299a32c7cfce8096a6e55466f06259e6ff829e116611828f",
+          "reviewed_diff_fingerprint": "3c282dc1d6f4f17775681f051a1dac31aadc95fe58a8cd2b3d020381efc7cf29",
           "spec_material_hash": "4fefa4a3383497ce51549bc34fc5d5fcaeeaf21ffd7694ca682f1b26d5a16732"
         },
         {
@@ -1367,7 +1372,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Operational runbooks are unchanged; retained-worktree local container recovery and quickstart Homebrew ordering align with existing workflows.",
           "reviewed_code_fingerprint": "2625699d7627d8e893cbd4b9433b62ea065b125efb39f297c0e6110a73bdd565",
-          "reviewed_diff_fingerprint": "53153fce524bdb0f299a32c7cfce8096a6e55466f06259e6ff829e116611828f",
+          "reviewed_diff_fingerprint": "3c282dc1d6f4f17775681f051a1dac31aadc95fe58a8cd2b3d020381efc7cf29",
           "spec_material_hash": "e310194c706531d18299ff8dc09f43552d1d9bf2fd5e535ac6eb2de03e57f1e7"
         },
         {
@@ -1375,7 +1380,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Host-attested read-only container candidate custody preserves all host authoring boundaries, requires live task lease and exact actor/branch/SHA match, and grants zero db.backup permissions.",
           "reviewed_code_fingerprint": "2625699d7627d8e893cbd4b9433b62ea065b125efb39f297c0e6110a73bdd565",
-          "reviewed_diff_fingerprint": "53153fce524bdb0f299a32c7cfce8096a6e55466f06259e6ff829e116611828f",
+          "reviewed_diff_fingerprint": "3c282dc1d6f4f17775681f051a1dac31aadc95fe58a8cd2b3d020381efc7cf29",
           "spec_material_hash": "8b4772721ce79edabc241d859ff3c969dbac5340d0e678bf7f7a8926ca7097c2"
         }
       ],
@@ -1387,7 +1392,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798162358Z"
+      "updated_at": "1798163522Z"
     },
     "trajectory": {
       "active_boundaries": [
