@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.202.0](https://github.com/DecapodLabs/decapod/compare/v0.201.2...v0.202.0) - 2026-12-25
+
+### Added
+
+- *(assurance,docs)* add #2703 crypto/mutation replay harness, #2704 empirical report, and editorial/brand doctrine
+- *(admission)* add detached cryptographic admission receipt verification and offline CLI
+
+### Fixed
+
+- *(session)* handle DECAPOD_SESSION_PASSWORD without stdout echo and re-bind spec reviews
+- *(session)* bind explicit DECAPOD_SESSION_PASSWORD on fresh acquire and re-bind spec reviews
+- *(ci,specs)* bind canonical spec reviews and password-stdin session in docs_autosync
+
+### Other
+
+- incorporate origin/master (024c69f84 / PR #2713) and refresh projections
+- incorporate origin/master (e82b70d02 / PR #2718)
+- incorporate origin/master (e82b70d02 / PR #2718) and refresh projections
+- incorporate origin/master (48387cc3d / PR #2714 + #2715 v0.201.2)
+- merge origin/master 48387cc3d (v0.201.2) and refresh projections
+- *(decapod)* refresh managed projections and spec reviews for v0.201.2
+- merge origin/master 216ec140b ([#2714](https://github.com/DecapodLabs/decapod/pull/2714)) and re-bind canonical spec reviews
+- *(specs)* refresh repo signal fingerprint after test fix
+- *(governance)* merge origin/master (f2ca05362, v0.201.1) and reconcile specs
+- merge origin/master f2ca05362 (v0.201.1) and re-bind canonical spec reviews
+- merge origin/master f2ca05362 (v0.201.1) and refresh projections
+- use lowercase brew install decapodlabs/tap/decapod for docs portal test parity
+- merge origin/master 31895f41c ([#2684](https://github.com/DecapodLabs/decapod/pull/2684)) and re-bind canonical spec reviews
+- merge origin/master 3c1ec2637 (v0.201.0) and re-bind canonical spec reviews
+- keep decapod.BUILD.bzl untouched and resolve repo root via CARGO_MANIFEST_DIR
+- merge origin/master d4d77368f and re-bind canonical spec reviews
+- reconcile #2700 sponsorship, #2672 docs parity, and external-review readiness
+
 ## [0.201.2](https://github.com/DecapodLabs/decapod/compare/v0.201.1...v0.201.2) - 2026-12-24
 
 ### Added
