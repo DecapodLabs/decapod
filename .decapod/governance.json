@@ -1339,6 +1339,11 @@
       "id": "cp-merge-v02031",
       "summary": "Merge origin/master (1283cb4bacff1137b53b65af5b02ed59f9d1cd7b / v0.203.1) and refresh managed projections to Decapod 0.203.1",
       "input_digest": "sha256:d12a9a44e5ccaa112ab0c204e52c7e17cfb11673d8a53eb846493bac79323084"
+    },
+    {
+      "id": "cp-review-v02031",
+      "summary": "Bind canonical spec reviews atop committed origin/master merge (1283cb4bacff1137b53b65af5b02ed59f9d1cd7b / v0.203.1)",
+      "input_digest": "sha256:bfe96235c69f81f7f0d1964d707da5747279263c95b5afd5f8f4fac314775549"
     }
   ],
   "intents": {
@@ -1383,33 +1388,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bound #2589/#2585 bounded unattended execution, fleet status, and opt-in alternative/review architecture atop origin/master 926327670.",
-          "reviewed_code_fingerprint": "46b4b51cff6620af28036a1b8bc8b301387971b379512da04c6c03194093e023",
-          "reviewed_diff_fingerprint": "507bdacab7deb71069cc6a15ba16be6ddcedac3c40b061dac614c13356110e59",
+          "reason": "Bound #2589/#2585 bounded unattended execution, fleet status, and opt-in alternative/review architecture atop v0.203.1 (1283cb4bacff1137b53b65af5b02ed59f9d1cd7b).",
+          "reviewed_code_fingerprint": "228c7931a3d56d72b4a9eb8cc8b44cadf46e534db28c41dbe79506a373032dca",
+          "reviewed_diff_fingerprint": "d38f6d8ed69d0defba3091f6fa5bda875f1a78b33ecfb9c302c7bd0adfa872b5",
           "spec_material_hash": "3391f1c8d5264ed27ef21359c89b163084ef219048d1d00f8402c44e8b4523ee"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound #2589/#2585 governed_wait, runtime_budget, obligation_ledger, peer_collaboration, and supervisory projection contracts atop origin/master 926327670.",
-          "reviewed_code_fingerprint": "46b4b51cff6620af28036a1b8bc8b301387971b379512da04c6c03194093e023",
-          "reviewed_diff_fingerprint": "507bdacab7deb71069cc6a15ba16be6ddcedac3c40b061dac614c13356110e59",
+          "reason": "Bound #2589/#2585 governed_wait, runtime_budget, obligation_ledger, peer_collaboration, and supervisory projection contracts atop v0.203.1 (1283cb4bacff1137b53b65af5b02ed59f9d1cd7b).",
+          "reviewed_code_fingerprint": "228c7931a3d56d72b4a9eb8cc8b44cadf46e534db28c41dbe79506a373032dca",
+          "reviewed_diff_fingerprint": "d38f6d8ed69d0defba3091f6fa5bda875f1a78b33ecfb9c302c7bd0adfa872b5",
           "spec_material_hash": "dc8b63dbe70eced870607aea140817fd071b745dfb10aa9e70437caa85560a85"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bound #2589/#2585 unattended fleet stop/reclaim/continuation and bounded-window operations atop origin/master 926327670.",
-          "reviewed_code_fingerprint": "46b4b51cff6620af28036a1b8bc8b301387971b379512da04c6c03194093e023",
-          "reviewed_diff_fingerprint": "507bdacab7deb71069cc6a15ba16be6ddcedac3c40b061dac614c13356110e59",
+          "reason": "Bound #2589/#2585 unattended fleet stop/reclaim/continuation and bounded-window operations atop v0.203.1 (1283cb4bacff1137b53b65af5b02ed59f9d1cd7b).",
+          "reviewed_code_fingerprint": "228c7931a3d56d72b4a9eb8cc8b44cadf46e534db28c41dbe79506a373032dca",
+          "reviewed_diff_fingerprint": "d38f6d8ed69d0defba3091f6fa5bda875f1a78b33ecfb9c302c7bd0adfa872b5",
           "spec_material_hash": "ddb8900ad1af05392cb1b83ae36c228478c103284495fc28f82cd909cbaf698e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bound #2589/#2585 fail-closed stop-vs-completion, custody isolation, and narrative-free non-authorizing review boundaries atop origin/master 926327670.",
-          "reviewed_code_fingerprint": "46b4b51cff6620af28036a1b8bc8b301387971b379512da04c6c03194093e023",
-          "reviewed_diff_fingerprint": "507bdacab7deb71069cc6a15ba16be6ddcedac3c40b061dac614c13356110e59",
+          "reason": "Bound #2589/#2585 fail-closed stop-vs-completion, custody isolation, and narrative-free non-authorizing review boundaries atop v0.203.1 (1283cb4bacff1137b53b65af5b02ed59f9d1cd7b).",
+          "reviewed_code_fingerprint": "228c7931a3d56d72b4a9eb8cc8b44cadf46e534db28c41dbe79506a373032dca",
+          "reviewed_diff_fingerprint": "d38f6d8ed69d0defba3091f6fa5bda875f1a78b33ecfb9c302c7bd0adfa872b5",
           "spec_material_hash": "43c97bca74808f323d3d01a6f50a97d85f3c42dfdd3002cff1a2ccafe4eb8641"
         }
       ],
@@ -1423,7 +1428,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798189135Z"
+      "updated_at": "1798194636Z"
     },
     "trajectory": {
       "active_boundaries": [
