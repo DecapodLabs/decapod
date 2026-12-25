@@ -1,3 +1,11 @@
+## Cross-Repo Release Cascade Emitter & Downstream Dependency Auto-Updater (`data_01maqan6xdej0s4c`)
+
+Wires Decapod into the cross-repository DecapodLabs release cascade as both an upstream publisher and a downstream consumer without modifying `release.yml`'s cargo-dist generated blocks or weakening `decapod.pr-readiness.v1` finite workflow review:
+
+- **Standalone release cascade emitter (`.github/workflows/emit-release-cascade.yml`)**: Triggers on `release: types: [published]` and manual `workflow_dispatch` (`tag: string`), mints a scoped GitHub App token (`CASCADE_APP_*` -> `GH_APP_*`, `repositories: pincher,darkmatter,homebrew-tap`, `continue-on-error: true`), and emits `repository_dispatch` (`event_type: "upstream-release-published"`, `decapodlabs.release_cascade.v1`) to `DecapodLabs/pincher`, `DecapodLabs/darkmatter`, and `DecapodLabs/homebrew-tap` while emitting a non-failing `skipped_unconfigured` diagnostic if cross-repo credentials are absent.
+- **Zero-trust downstream dependency auto-updater (`assets/tools/cascade-upgrade-deps.py`, `assets/tools/test_cascade_upgrade_deps.py`, `.github/workflows/cascade-upgrade.yml`)**: Independently queries `crates.io` and GitHub Releases for the latest stable non-draft, non-prerelease `dactyl-db` (`DecapodLabs/dactyl`) and `memoria-core` (`DecapodLabs/memoria`, also verifying `memoria-ai` parity), refuses downgrades (exit `4`) and incomplete/skewed upstreams (exit `3`), and with `--apply` deterministically updates `Cargo.toml`, refreshes `Cargo.lock` via `cargo update -p dactyl-db -p memoria-core`, and synchronizes the exact `Cargo.lock` SHA-256 checksums and versions in `tests/release_dependency_policy.rs`. `.github/workflows/cascade-upgrade.yml` gates PR updates on Python unit tests, `cargo test --locked --test release_dependency_policy`, and `cargo check --locked --all-features --tests` before opening/updating an idempotent PR on `cascade/deps-upgrade`.
+- **Reviewed finite readiness-profile admission (`src/decapod/core/readiness_profile.rs`, `src/decapod/core/init_reconciliation/mod.rs`, `tests/source_ci_profile_policy.rs`, `.decapod/config.toml`)**: Admits `.github/workflows/emit-release-cascade.yml` and `.github/workflows/cascade-upgrade.yml` strictly at their exact reviewed SHA-256 digests without altering PR obligations or exclusions, and reconciles `.decapod/config.toml` `reviewed_sources_digest`.
+
 ## Standard CLI Version Discovery, Local Container Candidate Recovery & Homebrew Quickstart Ordering (#2702, #2706)
 
 Resolves GitHub issues `#2702` and `#2706` alongside the Homebrew-before-Cargo quickstart ordering fix without modifying `.github/workflows/*.yml` or `.decapod/config.toml`:
@@ -2010,16 +2018,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 850 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (385), `tests/` (390)
-- Core modules: 233 | Workflows: 10 | Integration targets: 263
+- Tracked significant codebase files: 854 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (385), `tests/` (390)
+- Core modules: 233 | Workflows: 12 | Integration targets: 263
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `498f0b1adf9acae061797a69fdf952d444d84998c07827ae157167c96ddbebcc`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `795e222e0f0037e42aa2da2b20fdefa53090dc374dc09ca2c9f19140bb97d086`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

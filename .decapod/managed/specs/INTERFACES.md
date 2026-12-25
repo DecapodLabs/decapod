@@ -1,3 +1,18 @@
+## Cross-Repo Release Cascade & Dependency Auto-Updater Contracts (`data_01maqan6xdej0s4c`)
+
+- **Outbound release cascade emitter (`.github/workflows/emit-release-cascade.yml`)**:
+  - Triggers: `release: types: [published]` and `workflow_dispatch` (`tag: string`).
+  - Credential precedence: `CASCADE_APP_ID` / `CASCADE_APP_PRIVATE_KEY` -> `GH_APP_ID` / `GH_APP_PRIVATE_KEY` (`owner: DecapodLabs`, `repositories: pincher,darkmatter,homebrew-tap`, `continue-on-error: true`), falling back cleanly to a non-failing `skipped_unconfigured` summary when absent.
+  - Dispatch schema: `POST /repos/{DecapodLabs/pincher,DecapodLabs/darkmatter,DecapodLabs/homebrew-tap}/dispatches` with `event_type: "upstream-release-published"` and `client_payload` (`schema_version: "decapodlabs.release_cascade.v1"`, `source_repo: "DecapodLabs/decapod"`, `package: "decapod"`, `tag`, `version`, `commit_sha`, `release_url`, `triggered_by`, `run_id`).
+- **Downstream dependency auto-updater CLI (`assets/tools/cascade-upgrade-deps.py`, schema `decapod.cascade_upgrade.v1`)**:
+  - Options: `--dry-run` (default) | `--apply`, `--json`, `--cargo-toml <PATH>`, `--cargo-lock <PATH>`, `--policy-test <PATH>`, `--cargo-bin <BIN>`, `--fixtures-json <PATH>`, `--github-api-base <URL>`, `--crates-api-base <URL>`, `--summary-file <PATH>`.
+  - Exit codes: `0` (`converged`, `dry_run_update`, or `updated`), `1` (`error`), `3` (`waiting_on_upstream`), `4` (`downgrade_refused`).
+  - Managed crates: `dactyl-db` (`DecapodLabs/dactyl`) and `memoria-core` (`DecapodLabs/memoria`, checking `memoria-ai` crates.io parity).
+- **Automated upgrade workflow (`.github/workflows/cascade-upgrade.yml`)**:
+  - Triggers: `repository_dispatch: types: [upstream-release-published]`, `schedule` (`cron: '23 */2 * * *'`), and `workflow_dispatch` (`dry_run: boolean`).
+  - Gates: `python3 -m unittest discover -s assets/tools -p 'test_*.py' -v`, `cargo test --locked --test release_dependency_policy`, and `cargo check --locked --all-features --tests` prior to opening/updating PR branch `cascade/deps-upgrade` against `master` (`CASCADE_APP_*` -> `GH_APP_*` -> `github.token`).
+- **Readiness profile admission (`src/decapod/core/readiness_profile.rs`)**: Exports `EMIT_RELEASE_CASCADE_WORKFLOW_PATH`, `CASCADE_UPGRADE_WORKFLOW_PATH`, and `SourceInventory::validate_cascade_workflows()` (verified by `core::readiness_profile::tests::reviewed_cascade_workflows_admitted_only_at_exact_digests_without_changing_pr_obligations` and `tests/source_ci_profile_policy.rs`).
+
 ## CLI Version Surface & Local Container Candidate Recovery Contracts (#2702, #2706)
 
 - **Top-level version invocations (`decapod --version`, `decapod -V`, `decapod version`)**: Read-only, zero-side-effect invocations that print `env!("CARGO_PKG_VERSION")` and exit `0` outside any Git/Decapod checkout without touching `.decapod/` or requiring `decapod docs ingest` / `decapod session acquire`.
@@ -3861,8 +3876,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `498f0b1adf9acae061797a69fdf952d444d84998c07827ae157167c96ddbebcc`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `795e222e0f0037e42aa2da2b20fdefa53090dc374dc09ca2c9f19140bb97d086`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

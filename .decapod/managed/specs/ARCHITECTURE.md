@@ -1,3 +1,9 @@
+## Cross-Repo Release Cascade Emitter, Downstream Auto-Updater & Finite Readiness Admission (`data_01maqan6xdej0s4c`)
+
+- **Standalone non-PR cascade workflows (`.github/workflows/emit-release-cascade.yml`, `.github/workflows/cascade-upgrade.yml`)**: Keeps `.github/workflows/release.yml` byte-unchanged (preserving all cargo-dist generated jobs and `DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST` transitions). Both new workflows carry zero `pull_request` triggers, bind all GitHub event/input expressions strictly via `env:` mappings (preventing shell expression injection), and enforce `github.repository == 'DecapodLabs/decapod'`.
+- **Zero-trust stdlib Python upgrader with atomic rollback (`assets/tools/cascade-upgrade-deps.py`)**: Uses Python 3.9+ stdlib only (`LiveUpstreamResolver` + offline `FixtureUpstreamResolver`), ignores external dispatch payloads, verifies GitHub Releases + `crates.io` parity for `dactyl-db` (`DecapodLabs/dactyl`) and `memoria-core` + `memoria-ai` (`DecapodLabs/memoria`), enforces monotonic semver (`EXIT_DOWNGRADE_REFUSED = 4`) and completeness (`EXIT_WAITING_ON_UPSTREAM = 3`), and on `--apply` atomically updates `Cargo.toml` (`[dependencies]` exact `=X.Y.Z` pins preserving `dactyl-db` features `["sqlite", "neon"]`), runs `cargo update -p dactyl-db -p memoria-core`, verifies exact single-entry `crates.io` registry `Cargo.lock` 64-hex SHA-256 checksums, and rewrites the scoped test assertions inside `tests/release_dependency_policy.rs::{dactyl_release_uses_registry_version_and_matching_lockfile, memoria_core_release_uses_registry_version_and_matching_lockfile}` with full rollback on error.
+- **Exact-digest finite workflow admission (`src/decapod/core/readiness_profile.rs`, `src/decapod/core/init_reconciliation/mod.rs`, `tests/source_ci_profile_policy.rs`)**: Mirrors the `RELEASE_IMAGES_WORKFLOW_PATH` pattern via `EMIT_RELEASE_CASCADE_WORKFLOW_PATH`, `CASCADE_UPGRADE_WORKFLOW_PATH`, exact compiled SHA-256 constants (`EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST`, `CASCADE_UPGRADE_WORKFLOW_DIGEST`), and `SourceInventory::validate_cascade_workflows()`, rejecting tampered cascade workflows (`ControllerContractUnsupported`) and unknown sibling workflows (`UnsupportedSource`) while preserving existing PR obligations and exclusions identically.
+
 ## CLI Version Entrypoint, Local Container Candidate Custody & Shell Exit Propagation (#2702, #2706)
 
 - **Early-return CLI version dispatch (`src/decapod/cli.rs::Cli`, `Command::Version`, `src/decapod/lib.rs::run`)**: Removes `disable_version_flag = true` on `Cli` so clap handles `--version` and `-V` at parse time with zero filesystem or session side effects, and adds top-level `Command::Version` handled in `run()`'s pre-session match before repository discovery, migrations, or store initialization (`tests/cli_version_2702.rs`, `tests/gatling.rs`).
@@ -3088,8 +3094,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `498f0b1adf9acae061797a69fdf952d444d84998c07827ae157167c96ddbebcc`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `795e222e0f0037e42aa2da2b20fdefa53090dc374dc09ca2c9f19140bb97d086`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
