@@ -1391,6 +1391,19 @@
         "Cargo.toml",
         "MODULE.bazel.lock"
       ]
+    },
+    {
+      "id": "ckpt-memoria-cli-merge-926327670",
+      "summary": "Merge origin/master 926327670 (PR #2707), reconcile reviewed_sources_digest to sha256:70a172c60b18b57dc447aa22f3be44ffa170a25401014ab138d005a25b24bd36, and refresh v0.203.0 projections and canonical spec reviews with memoria-core = \"=0.3.0\".",
+      "input_digest": "sha256:13170f678fd9f862eef0c5c735897ca64e9cf3e445a9ec3fd4d125b56292643e",
+      "proof_refs": [
+        ".decapod/config.toml",
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock",
+        "tests/memoria_cli_integration.rs",
+        "tests/release_dependency_policy.rs"
+      ]
     }
   ],
   "intents": {
@@ -1435,33 +1448,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound ARCHITECTURE.md after reconciling proof.required_profile.reviewed_sources_digest for memoria-core 0.3.0 lockfile updates.",
-          "reviewed_code_fingerprint": "92c0e5f7ef792de6dd01969c138a099ebcc0c935e5479f64cd8db5ee401f591a",
-          "reviewed_diff_fingerprint": "604583c2b09074a016dbf63a635b80ebaed861c61bb9ad747b54008e7905106f",
-          "spec_material_hash": "ba51934b58d534be46cea85a565e6a1f6282d39fca5bbc27cf18ecdd8922bbf1"
+          "reason": "Re-bound ARCHITECTURE.md after merging origin/master 926327670 (PR #2707 onboarding & docs) while preserving embedded decapod memoria and memoria-core = \"=0.3.0\" architecture.",
+          "reviewed_code_fingerprint": "0db8534e906fd9d89dabf8acd65b3ffc391e35ea86a200aa206f9abd8b3f750f",
+          "reviewed_diff_fingerprint": "2b5c3b28956793fdaf0efb4f27e357d771fceb18cf4b48b44b910fbde0fe6b6a",
+          "spec_material_hash": "eecc9b53bb3ff7296fe581eaba5169758f91ea9b87e76a9c75c5af0b9faf7c67"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound INTERFACES.md after reconciling reviewed_sources_digest for memoria-core 0.3.0.",
-          "reviewed_code_fingerprint": "92c0e5f7ef792de6dd01969c138a099ebcc0c935e5479f64cd8db5ee401f591a",
-          "reviewed_diff_fingerprint": "604583c2b09074a016dbf63a635b80ebaed861c61bb9ad747b54008e7905106f",
-          "spec_material_hash": "bab947c9fe227be2d685221a188c8b91269499b01999afca0bcd1c6238e0969f"
+          "reason": "Re-bound INTERFACES.md after merging origin/master 926327670 (PR #2707) while preserving all decapod memoria, system version, and capabilities contracts.",
+          "reviewed_code_fingerprint": "0db8534e906fd9d89dabf8acd65b3ffc391e35ea86a200aa206f9abd8b3f750f",
+          "reviewed_diff_fingerprint": "2b5c3b28956793fdaf0efb4f27e357d771fceb18cf4b48b44b910fbde0fe6b6a",
+          "spec_material_hash": "750856cd16433ea23ea9b2f3dcfea286295413e2c512f15e3bbbb9a35aaed27a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound OPERATIONS.md after reconciling reviewed_sources_digest for memoria-core 0.3.0 Cargo/Bazel lockfile updates.",
-          "reviewed_code_fingerprint": "92c0e5f7ef792de6dd01969c138a099ebcc0c935e5479f64cd8db5ee401f591a",
-          "reviewed_diff_fingerprint": "604583c2b09074a016dbf63a635b80ebaed861c61bb9ad747b54008e7905106f",
-          "spec_material_hash": "082e5cae7f104c8d737ef653d93fefa5124068d70b83447493aacbf022a80903"
+          "reason": "Re-bound OPERATIONS.md after merging origin/master 926327670 and keeping memoria-core = \"=0.3.0\" registry-pinned packaging note.",
+          "reviewed_code_fingerprint": "0db8534e906fd9d89dabf8acd65b3ffc391e35ea86a200aa206f9abd8b3f750f",
+          "reviewed_diff_fingerprint": "2b5c3b28956793fdaf0efb4f27e357d771fceb18cf4b48b44b910fbde0fe6b6a",
+          "spec_material_hash": "face7678e8ea8302f3a22daebf3a3c1cdce0ff3ec6357e4fc49e3c9cb89a6f96"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md after non-weakening reviewed_sources_digest reconciliation; security policy and CI obligations are preserved intact.",
-          "reviewed_code_fingerprint": "92c0e5f7ef792de6dd01969c138a099ebcc0c935e5479f64cd8db5ee401f591a",
-          "reviewed_diff_fingerprint": "604583c2b09074a016dbf63a635b80ebaed861c61bb9ad747b54008e7905106f",
+          "reason": "Reviewed SECURITY.md after merging origin/master 926327670 and reconciling proof.required_profile.reviewed_sources_digest; security policy and CI boundaries remain intact.",
+          "reviewed_code_fingerprint": "0db8534e906fd9d89dabf8acd65b3ffc391e35ea86a200aa206f9abd8b3f750f",
+          "reviewed_diff_fingerprint": "2b5c3b28956793fdaf0efb4f27e357d771fceb18cf4b48b44b910fbde0fe6b6a",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1473,7 +1486,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798186142Z"
+      "updated_at": "1798189299Z"
     },
     "trajectory": {
       "active_boundaries": [
