@@ -1309,6 +1309,11 @@
       "id": "cp-bounded-unattended-2589-2585-merge-ebaa5ddbf",
       "summary": "Merge origin/master ebaa5ddbf (release v0.202.0), refresh living-spec projections, and re-bind canonical spec reviews.",
       "input_digest": "sha256:f6c2b4b667f9ef5cffcc06afaaa8a46d7d05893f2579c85426d6dc35e4519f5d"
+    },
+    {
+      "id": "cp-bounded-unattended-2589-2585-02020",
+      "summary": "Refresh managed .manifest.json and Dockerfile.decapod projections under official Decapod v0.202.0 and re-bind canonical spec reviews.",
+      "input_digest": "sha256:7002c2a23a63dd1ffad883fa2e18f3a69a0b85b4b5bb497e16ea97ef22db6772"
     }
   ],
   "intents": {
@@ -1353,33 +1358,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound canonical ARCHITECTURE.md review after merging origin/master ebaa5ddbf (release v0.202.0) and refreshing projections for #2589 and #2585.",
+          "reason": "Rebound canonical ARCHITECTURE.md review after refreshing v0.202.0 managed manifest and Dockerfile pin for #2589 and #2585.",
           "reviewed_code_fingerprint": "bf60d92fe3466d8adbc21ce6b83e64ab5527d5d007d59ede54d0603c14a880c8",
-          "reviewed_diff_fingerprint": "663fece76a7676111282ef296b7f2da2c4ff416523a5788a424d12ac1fbc3e55",
+          "reviewed_diff_fingerprint": "9701f3b56dec5df87b3e9554fae267fd02c747fe50b4e28a166be7bdbddb3a41",
           "spec_material_hash": "71301e9775caf14c6f45ae4728339850ccd50b34e259277eed1a32ee71bfac49"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound canonical INTERFACES.md review after merging origin/master ebaa5ddbf (release v0.202.0) and refreshing projections for #2589 and #2585.",
+          "reason": "Rebound canonical INTERFACES.md review after refreshing v0.202.0 managed manifest and Dockerfile pin for #2589 and #2585.",
           "reviewed_code_fingerprint": "bf60d92fe3466d8adbc21ce6b83e64ab5527d5d007d59ede54d0603c14a880c8",
-          "reviewed_diff_fingerprint": "663fece76a7676111282ef296b7f2da2c4ff416523a5788a424d12ac1fbc3e55",
+          "reviewed_diff_fingerprint": "9701f3b56dec5df87b3e9554fae267fd02c747fe50b4e28a166be7bdbddb3a41",
           "spec_material_hash": "89155e52954509faaeb75f8ed55dd9aba05c2d92960bc999004d612756d2b764"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebound canonical OPERATIONS.md review after merging origin/master ebaa5ddbf (release v0.202.0) and refreshing projections for #2589 and #2585.",
+          "reason": "Rebound canonical OPERATIONS.md review after refreshing v0.202.0 managed manifest and Dockerfile pin for #2589 and #2585.",
           "reviewed_code_fingerprint": "bf60d92fe3466d8adbc21ce6b83e64ab5527d5d007d59ede54d0603c14a880c8",
-          "reviewed_diff_fingerprint": "663fece76a7676111282ef296b7f2da2c4ff416523a5788a424d12ac1fbc3e55",
+          "reviewed_diff_fingerprint": "9701f3b56dec5df87b3e9554fae267fd02c747fe50b4e28a166be7bdbddb3a41",
           "spec_material_hash": "db94a96a1b6b934b6f7797156c493492176dbdc7c47a08cb4eb48085eef34d64"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound canonical SECURITY.md review after merging origin/master ebaa5ddbf (release v0.202.0) and refreshing projections for #2589 and #2585.",
+          "reason": "Rebound canonical SECURITY.md review after refreshing v0.202.0 managed manifest and Dockerfile pin for #2589 and #2585.",
           "reviewed_code_fingerprint": "bf60d92fe3466d8adbc21ce6b83e64ab5527d5d007d59ede54d0603c14a880c8",
-          "reviewed_diff_fingerprint": "663fece76a7676111282ef296b7f2da2c4ff416523a5788a424d12ac1fbc3e55",
+          "reviewed_diff_fingerprint": "9701f3b56dec5df87b3e9554fae267fd02c747fe50b4e28a166be7bdbddb3a41",
           "spec_material_hash": "075c98290da97efabd7cf1ef0a7ec79bd03deb3cdbab43618289343ab50b0cb5"
         }
       ],
@@ -1393,7 +1398,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798162376Z"
+      "updated_at": "1798165880Z"
     },
     "trajectory": {
       "active_boundaries": [
