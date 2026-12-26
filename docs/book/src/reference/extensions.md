@@ -22,7 +22,22 @@ decapod ext verify --manifest path/to/extension-manifest.json
 decapod ext verify --manifest path/to/extension-manifest.json --artifact path/to/plugin.wasm
 ```
 
-- **RPC equivalent:** `ext.verify`
+The first command and the `ext.verify` RPC inspect the manifest alone. Look for
+`artifact.sha256_format` to check the declared digest. The second command also
+reports `artifact.sha256_integrity` after reading the file. Empty files and
+mismatched bytes fail. These two reports have different digests even when both
+pass. A successful byte comparison establishes a match to the declared digest.
+It says nothing about the safety or behavior of the binary.
+
+For reports from older hosts, the integrity check could appear even when the
+file was omitted. Require the format check and a passing integrity check from
+the updated verifier, or recheck the actual bytes with a current host.
+
+A conformance report cannot approve a release or authorize a plugin to run.
+The separate Marketplace verifier requires a matching listed release, a current
+account grant and the selected bytes. It refuses requests when platform trust
+roots are unavailable.
+
 - **What it enforces:**
   - `grants_readiness: false` (fails closed if any manifest or output claims readiness authority)
   - `wasm32-wasip2` or scrubbed stdio JSON-RPC (`decapod.plugin.rpc.v1`) runtime bounds
