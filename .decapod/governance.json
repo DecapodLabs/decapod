@@ -1286,6 +1286,14 @@
       "proof_refs": [
         "tests/unit/core/fleet_coord_tests.rs"
       ]
+    },
+    {
+      "id": "nested-2479-current-review",
+      "summary": "Bind spec review and exact candidate evidence to the accepted target",
+      "input_digest": "sha256:24846927c1f13fc2062e6c53e1e9791b5de895ee312aa0d4692fb1bffc563030",
+      "proof_refs": [
+        "tests/unit/core/fleet_coord_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1354,11 +1362,72 @@
               "src/decapod/core/fleet_coord.rs",
               "tests/unit/core/fleet_coord_tests.rs"
             ]
+          },
+          {
+            "evidence": [],
+            "input_digest": "sha256:97961389f28c34417429484dc0b7f01534548346a4e870d2cef29861e4ad3de4",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:c321713cd670eac8f2d5b15198f0387970e779efa6cb99b05652dcfd32e84788",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "stagnant",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 1,
+              "round": 2,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:eda133eccebfa81ff4a7c2a0049c15af704a21098de4be9b69baa8bb63c22cd9"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "nested-2479-current-reviewed",
+            "touched_paths": [
+              "src/decapod/core/fleet_coord.rs",
+              "tests/unit/core/fleet_coord_tests.rs"
+            ]
           }
         ],
         "task_id": "code_01marbj4s50k2b6h"
       },
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The prerequisite projection now retains contradictory observations. Gate evaluation and the reader share one predicate for direct blockers.",
+          "reviewed_code_fingerprint": "a5d72ad54ecfbe9baaee314e33bd7710c0a06e9b088cbb513055ed7f6995579a",
+          "reviewed_diff_fingerprint": "cfdf204689ed2bf70ebb744dc367004b2598b9754d613ae7dd2541587f14957f",
+          "spec_material_hash": "f94947c5a660cae5edd263b2d4591dbb45c39e0447b48e29d565ce40529b5083"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "A supplied dependency observation must contain its state. Explicit ready with an observed empty set remains valid. Contradictions cannot establish readiness.",
+          "reviewed_code_fingerprint": "a5d72ad54ecfbe9baaee314e33bd7710c0a06e9b088cbb513055ed7f6995579a",
+          "reviewed_diff_fingerprint": "cfdf204689ed2bf70ebb744dc367004b2598b9754d613ae7dd2541587f14957f",
+          "spec_material_hash": "9b9618d85eadec7dafc80bfc38c2ca23196f1a14a83ffdda2ccf30090a0324c5"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "This affects in-memory projection and decoding only. No migration, additional process, transport or service configuration is required.",
+          "reviewed_code_fingerprint": "a5d72ad54ecfbe9baaee314e33bd7710c0a06e9b088cbb513055ed7f6995579a",
+          "reviewed_diff_fingerprint": "cfdf204689ed2bf70ebb744dc367004b2598b9754d613ae7dd2541587f14957f",
+          "spec_material_hash": "4c410cdc3714686b8beb671bac2ae7c20316b7c8416ae0b28cbaff0f136f0f19"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The existing fail-closed execution boundary remains in force. The reader adds no credential, trust source, execution capability or authority.",
+          "reviewed_code_fingerprint": "a5d72ad54ecfbe9baaee314e33bd7710c0a06e9b088cbb513055ed7f6995579a",
+          "reviewed_diff_fingerprint": "cfdf204689ed2bf70ebb744dc367004b2598b9754d613ae7dd2541587f14957f",
+          "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Reject missing nested dependency disposition in work observations (#2479)",
@@ -1367,7 +1436,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798261926Z"
+      "updated_at": "1798262131Z"
     },
     "trajectory": {
       "active_boundaries": [
