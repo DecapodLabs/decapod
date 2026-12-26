@@ -1320,6 +1320,11 @@
       "id": "cascade-step1-spec-reviews",
       "summary": "Bind canonical 4-spec reviews and trajectory evidence to committed Step-1 merge",
       "input_digest": "sha256:ad4fffece743f18e6b31749f491813b7b577668c06b8cc8e421bd69dca9dda52"
+    },
+    {
+      "id": "cascade-step1-merge-bff33ef61",
+      "summary": "Merge origin/master bff33ef61 (v0.203.4 release-plz) and reconcile reviewed_sources_digest",
+      "input_digest": "sha256:f87114393cd03a95a6251f66acc6d53148cfa0a2c414adae4d1f711a0b8208ab"
     }
   ],
   "intents": {
