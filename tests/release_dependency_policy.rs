@@ -549,7 +549,7 @@ fn packaged_knowledge_ref_refuses_invalid_refs_and_missing_credentials() {
 
     for (reference, expected) in [
         ("heads/../../test", "Invalid knowledge ref"),
-        ("main", "auth_required"),
+        ("main", "\"status\": \"missing\""),
     ] {
         let result = execute(
             env!("CARGO_BIN_EXE_decapod"),

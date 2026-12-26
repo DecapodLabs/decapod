@@ -1,3 +1,5 @@
+A knowledge read resolves the account routing decision and then uses the managed operational connector for the selected repository. It validates the context before passing that connector and its matching credentials to Memoria.
+
 The default binary links the published Memoria storage handlers and one compatible Dactyl implementation. The read path routes the selected repository through the managed session and passes the resulting connector to Memoria. Existing direct database dependencies remain until their remaining callers and admission policy can migrate together.
 
 ## Canonical `[repo].backend = "local"` Memoria Sidecar Convergence & Legacy Detection Architecture (#2725, #2722)
@@ -3120,7 +3122,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6f7e087db19fe7dbde1506c7c92436abca0327d57223271a2f5e822919307112`
+- Repository signal fingerprint: `2f2e304fe821018ac2f20d37e7fe2dc7f3ca26e8cb2b7f16026c85845bc11473`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1286,6 +1286,14 @@
       "proof_refs": [
         "tests/release_dependency_policy.rs"
       ]
+    },
+    {
+      "id": "operational-knowledge",
+      "summary": "Use the validated managed operational session for repository knowledge reads",
+      "input_digest": "sha256:a092cb8e0ef4c51436f686439f671eff78dcef06b418aa1cf8ad11ce63a4a366",
+      "proof_refs": [
+        "tests/release_dependency_policy.rs"
+      ]
     }
   ],
   "intents": {
@@ -1329,33 +1337,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Route explicit remote ref lookup through the shared published storage handler.",
-          "reviewed_code_fingerprint": "6f7e087db19fe7dbde1506c7c92436abca0327d57223271a2f5e822919307112",
-          "reviewed_diff_fingerprint": "2aa39a8221baca48f8c678fd6627385b3524fc8b7c1955bd20c7aba7fd3a4fe6",
-          "spec_material_hash": "64c09ab9bf3c78c74985f1074e986040b381f10166b3119d7d9c563611c7e5e7"
+          "reason": "Separate account routing from the existing operational session used for knowledge reads.",
+          "reviewed_code_fingerprint": "2f2e304fe821018ac2f20d37e7fe2dc7f3ca26e8cb2b7f16026c85845bc11473",
+          "reviewed_diff_fingerprint": "4f6b2706304d4ec319cebdbff0ccd73a775b3c855ef673a30da4a388df63952c",
+          "spec_material_hash": "f970b17cc04e1b877e85a5fcf9b0a67355fc8c01738c33f1324c00084fa72908"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Describe project, ref, object ID and generation and the limited scope of a read.",
-          "reviewed_code_fingerprint": "6f7e087db19fe7dbde1506c7c92436abca0327d57223271a2f5e822919307112",
-          "reviewed_diff_fingerprint": "2aa39a8221baca48f8c678fd6627385b3524fc8b7c1955bd20c7aba7fd3a4fe6",
-          "spec_material_hash": "b8f968a2c7056e2df9148cb5acfb86706071523ccf58f8c30dc4cc782eb6a3e3"
+          "reason": "Document the shared session diagnostic and absence of implicit offline reads.",
+          "reviewed_code_fingerprint": "2f2e304fe821018ac2f20d37e7fe2dc7f3ca26e8cb2b7f16026c85845bc11473",
+          "reviewed_diff_fingerprint": "4f6b2706304d4ec319cebdbff0ccd73a775b3c855ef673a30da4a388df63952c",
+          "spec_material_hash": "196639789da4370b12a87de01174144d677d2cd0b300967b2e7a9de789e9c31f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment, release policy, checkout or authority migration is part of the explicit lookup.",
-          "reviewed_code_fingerprint": "6f7e087db19fe7dbde1506c7c92436abca0327d57223271a2f5e822919307112",
-          "reviewed_diff_fingerprint": "2aa39a8221baca48f8c678fd6627385b3524fc8b7c1955bd20c7aba7fd3a4fe6",
+          "reason": "The existing managed session and explicit authentication workflow remain required.",
+          "reviewed_code_fingerprint": "2f2e304fe821018ac2f20d37e7fe2dc7f3ca26e8cb2b7f16026c85845bc11473",
+          "reviewed_diff_fingerprint": "4f6b2706304d4ec319cebdbff0ccd73a775b3c855ef673a30da4a388df63952c",
           "spec_material_hash": "19d8aaca9fd9bd7925a51804b717c07143301425e7162166ced3e62cab7e637c"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reuse the managed signer and reject unauthenticated lookup without fallback.",
-          "reviewed_code_fingerprint": "6f7e087db19fe7dbde1506c7c92436abca0327d57223271a2f5e822919307112",
-          "reviewed_diff_fingerprint": "2aa39a8221baca48f8c678fd6627385b3524fc8b7c1955bd20c7aba7fd3a4fe6",
+          "reason": "The same context validation, project routing and device policy remain mandatory.",
+          "reviewed_code_fingerprint": "2f2e304fe821018ac2f20d37e7fe2dc7f3ca26e8cb2b7f16026c85845bc11473",
+          "reviewed_diff_fingerprint": "4f6b2706304d4ec319cebdbff0ccd73a775b3c855ef673a30da4a388df63952c",
           "spec_material_hash": "969be9239687fb2d397a6e64ccd5e0f48fe3592587f40ec10043ffdf7b927f4e"
         }
       ],
@@ -1367,13 +1375,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798313828Z"
+      "updated_at": "1798314577Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a559af326a26084cdd6316d9c871ab05388060a5aa816ce4cfbaa8950cb5310f",
+      "artifact_hash": "sha256:73fe812e091aef1dff516a38b96e8f1f4194cb0d66b4d590f73d3512287b8951",
       "checks": [
         {
           "name": "cascade_policy",
@@ -1384,7 +1392,15 @@
           "status": "passed"
         },
         {
+          "name": "packaged_managed_read",
+          "status": "passed"
+        },
+        {
           "name": "release_dependencies",
+          "status": "passed"
+        },
+        {
+          "name": "release_dependency_policy",
           "status": "passed"
         }
       ],
@@ -1409,10 +1425,17 @@
             "intent_id": "intent:change_01MAST89KTACYQSFJ58M5XMJHG",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAST89RXRFBNCA59A0H8QBQM",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAST89KTACYQSFJ58M5XMJHG",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAST89RXRFBNCA59A0H8QBQM": {
@@ -1448,6 +1471,26 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "command": "cargo test --locked --offline --test release_dependency_policy",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/cloud_client.rs",
+                  "tests/release_dependency_policy.rs",
+                  ".decapod/managed/Dockerfile.decapod",
+                  "Fourteen release checks passed. Built the normalized package and compared independently authorized reads to the committed remote ref and generation. A separate tenant and a revoked principal were refused. The evaluating release refreshed the managed image pin. Full governance validation remains separate."
+                ],
+                "proof_refs": [
+                  "release_dependency_policy",
+                  "packaged_managed_read"
+                ],
+                "scope": [
+                  "data"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1461,6 +1504,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "Fourteen release checks passed. Built the normalized package and compared independently authorized reads to the committed remote ref and generation. A separate tenant and a revoked principal were refused. The evaluating release refreshed the managed image pin. Full governance validation remains separate.",
         "Validated the exact current base with 14 policy and refusal tests and nine cascade tests. Compiled the normalized package offline and proved the actual command refused absent credentials and invalid refs. Live authorized remote lookup is outstanding."
       ],
       "inspected_files": [
@@ -1470,6 +1514,7 @@
       "intent_id": "intent:change_01MAST89KTACYQSFJ58M5XMJHG",
       "modified_files": [
         ".decapod/config.toml",
+        ".decapod/managed/Dockerfile.decapod",
         "Cargo.lock",
         "Cargo.toml",
         "MODULE.bazel.lock",

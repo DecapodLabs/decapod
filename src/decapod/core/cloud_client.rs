@@ -2291,46 +2291,6 @@ fn local_status(
     })
 }
 
-#[cfg(feature = "supabase-cloud")]
-fn live_read_session<'a>(
-    project_root: &Path,
-    identity: &RepositoryIdentity,
-    origin: &str,
-    guard: &'a SessionGuard,
-) -> Result<
-    (
-        &'a Session,
-        dactyl_db::CloudConnector,
-        dactyl_db::CloudResponseMetadata,
-    ),
-    DecapodError,
-> {
-    let state = guard.state();
-    let session = state
-        .session
-        .as_ref()
-        .filter(|session| {
-            matches!(state.phase, Phase::Ready | Phase::CheckingReadiness)
-                && session.expires_at > now()
-        })
-        .ok_or_else(|| {
-            diagnostic(
-                CloudAuthStatus::AuthRequired,
-                "Live cloud status requires a current managed session.",
-                "Run `decapod cloud login` to establish a session, then repeat live status.",
-            )
-        })?;
-    let (connector, discover_meta) = dactyl_db::CloudConnector::discover_with_metadata(origin)
-        .map_err(|error| transport_error_for_read(error, Some(&identity.canonical_name)))?;
-    let connector = attach_account_request_proof_signer_for_guard(
-        attach_read_retry_budget(connector),
-        project_root,
-        guard,
-        identity,
-    )?;
-    Ok((session, connector, discover_meta))
-}
-
 /// Explicit read only. Never initiate sign-in, switch authority or use a local ref.
 #[cfg(feature = "supabase-cloud")]
 pub fn knowledge_ref(
@@ -2345,12 +2305,14 @@ pub fn knowledge_ref(
     };
     let name = normalize_git_ref_name(reference)
         .map_err(|_| DecapodError::ValidationError("Invalid knowledge ref".into()))?;
-    let origin = selected_origin()?;
-    let store = SessionStore::for_project(&origin, &identity.canonical_name, project_root)?;
-    let guard = store.lock(LOCK_TIMEOUT)?;
-    let (session, connector, _) = live_read_session(project_root, identity, &origin, &guard)?;
-    let selected =
-        crate::core::cloud_project::route(&connector, &guard, &session.access_token, identity)?;
+    // Account routing and operational reads can require different sessions.
+    // Resolve both through the existing managed, noninteractive read path.
+    let (connector, context) = connect_existing_read_only(project_root, identity)?;
+    context.validate()?;
+    let selected = context.route().repository_identity().ok_or_else(|| {
+        DecapodError::ValidationError("Remote repository identity is required".into())
+    })?;
+    let bearer = context.bearer().ok_or_else(restart_required)?;
     let unavailable = |_| {
         diagnostic(
             CloudAuthStatus::ProviderUnavailable,
@@ -2360,7 +2322,7 @@ pub fn knowledge_ref(
     };
     let transport = DactylCloudTransport::new(connector, &selected.canonical_name)
         .map_err(unavailable)?
-        .with_bearer_token(&session.access_token);
+        .with_bearer_token(bearer);
     let remote = CloudObjectStoreBackend::new(transport)
         .get_ref(&name)
         .map_err(unavailable)?
@@ -2390,14 +2352,34 @@ pub fn status_live(
     project_root: &Path,
     identity: &RepositoryIdentity,
 ) -> Result<serde_json::Value, DecapodError> {
-    use dactyl_db::{AccountOperation, CloudResponseMetadata};
+    use dactyl_db::{AccountOperation, CloudConnector, CloudResponseMetadata};
 
     let origin = selected_origin()?;
     let store = SessionStore::for_project(&origin, &identity.canonical_name, project_root)?;
     let guard = store.lock(LOCK_TIMEOUT)?;
     let state = guard.state();
-    let (session, connector, discover_meta) =
-        live_read_session(project_root, identity, &origin, &guard)?;
+    let session = state
+        .session
+        .as_ref()
+        .filter(|session| {
+            matches!(state.phase, Phase::Ready | Phase::CheckingReadiness)
+                && session.expires_at > now()
+        })
+        .ok_or_else(|| {
+            diagnostic(
+                CloudAuthStatus::AuthRequired,
+                "Live cloud status requires a current managed session.",
+                "Run `decapod cloud login` to establish a session, then repeat live status.",
+            )
+        })?;
+    let (connector, discover_meta) = CloudConnector::discover_with_metadata(&origin)
+        .map_err(|error| transport_error_for_read(error, Some(&identity.canonical_name)))?;
+    let connector = attach_account_request_proof_signer_for_guard(
+        attach_read_retry_budget(connector),
+        project_root,
+        &guard,
+        identity,
+    )?;
     let mut warnings = crate::core::propodus::warnings_from_cloud_metadata(&discover_meta);
     let selected =
         crate::core::cloud_project::route(&connector, &guard, &session.access_token, identity)?;

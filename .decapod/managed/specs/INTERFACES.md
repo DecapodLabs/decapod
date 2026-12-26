@@ -1,3 +1,5 @@
+A missing managed session returns the standard missing-session diagnostic. The command neither starts interactive sign-in nor reads a local copy when a remote read fails.
+
 The command `decapod cloud knowledge-ref [reference] --format json` resolves a branch or tag and returns the selected project, normalized ref, verified object identifier syntax and generation. It defaults to refs/heads/main. This command reports the remote ref only. It does not verify an entire object graph.
 
 ## Canonical `[repo].backend = "local"` (Memoria Sidecar), Legacy SQLite & ETL Cutover Contracts (#2725, #2722)
@@ -3903,7 +3905,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6f7e087db19fe7dbde1506c7c92436abca0327d57223271a2f5e822919307112`
+- Repository signal fingerprint: `2f2e304fe821018ac2f20d37e7fe2dc7f3ca26e8cb2b7f16026c85845bc11473`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
