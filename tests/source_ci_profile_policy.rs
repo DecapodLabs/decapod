@@ -495,14 +495,12 @@ fn any_new_workflow_requires_explicit_inventory_review() {
         .filter(|name| name.ends_with(".yml") || name.ends_with(".yaml"))
         .collect();
     let expected: BTreeSet<_> = [
-        "cascade-upgrade.yml",
         "ci.yml",
         "constitution-sync.yml",
         "decapod-validate.yml",
         "docs.yml",
         "docs_autosync.yml",
         "docs_sync.yml",
-        "emit-release-cascade.yml",
         "nix-flake.yml",
         "release.yml",
         "release-images.yml",
@@ -591,9 +589,7 @@ fn finite_inventory_exactly_covers_pr_jobs_and_explicitly_excludes_other_jobs() 
         .unwrap();
     assert!(archive_events.lines().any(|line| line == image_event_tag));
     for file in [
-        include_str!("../.github/workflows/cascade-upgrade.yml"),
         include_str!("../.github/workflows/docs_autosync.yml"),
-        include_str!("../.github/workflows/emit-release-cascade.yml"),
         include_str!("../.github/workflows/security-audit.yml"),
         include_str!("../.github/workflows/nix-flake.yml"),
         images,

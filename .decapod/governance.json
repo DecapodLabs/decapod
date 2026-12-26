@@ -1310,6 +1310,11 @@
         "tests/release_dependency_policy.rs",
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "cascade-step1-merge-5a21b4f8c7",
+      "summary": "Merge origin/master (5a21b4f8c7 / v0.203.3) and split release cascade cleanly into Step-1 controller admission + staged workflow fixtures + dependency auto-updater",
+      "input_digest": "sha256:6bfbe3b2be91f74dce4b04cffbaee121854a3aa903a50a856e3a9cc265678f45"
     }
   ],
   "intents": {

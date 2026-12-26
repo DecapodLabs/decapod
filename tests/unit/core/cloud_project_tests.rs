@@ -24,7 +24,8 @@ fn account_statuses_requiring_action_are_explicit() {
             panic!("account state should produce a Cloud Auth diagnostic");
         };
         assert_eq!(diagnostic.status, expected);
-        assert!(diagnostic.next_action.contains("Darkmatter Admin"));
+        assert!(diagnostic.next_action.contains("Darkmatter Settings"));
+        assert!(!diagnostic.next_action.contains("Darkmatter Admin"));
     }
 }
 
@@ -63,17 +64,17 @@ fn pricing_enrollment_url_encodes_valid_slugs_and_falls_back_safely() {
     );
     assert_eq!(
         pricing_enrollment_url(Some("DecapodLabs/decapod")),
-        "https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2Fdecapod"
+        "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli&repo=DecapodLabs%2Fdecapod"
     );
     assert_eq!(
         pricing_enrollment_url(Some("my_org.1/my-repo.2")),
-        "https://decapodlabs.ai/darkmatter/?repo=my_org.1%2Fmy-repo.2"
+        "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli&repo=my_org.1%2Fmy-repo.2"
     );
 }
 
 #[test]
 fn p0_onboarding_status_codes_map_to_expected_diagnostics_and_json() {
-    let expected_url = "https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2Fdecapod";
+    let expected_url = "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli&repo=DecapodLabs%2Fdecapod";
 
     let payment = diagnostic_for_status_code("payment_required", Some("DecapodLabs/decapod"))
         .expect("payment_required diagnostic");
@@ -144,7 +145,9 @@ fn project_auth_diagnostic_respects_p0_fields_and_uuid_project_fallback() {
     assert_eq!(diag.status, CloudAuthStatus::PaymentRequired);
     assert_eq!(
         diag.enrollment_url.as_deref(),
-        Some("https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2Fdecapod")
+        Some(
+            "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli&repo=DecapodLabs%2Fdecapod"
+        )
     );
     assert!(require_association(&payment_response, Some("DecapodLabs/decapod")).is_ok());
 

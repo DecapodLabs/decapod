@@ -2073,13 +2073,25 @@ fn reviewed_cascade_workflows_admitted_only_at_exact_digests_without_changing_pr
     let (mut declaration, sources, facts, _) = inputs();
     let original = required_source_catalog(Some(&declaration), &sources, &facts).unwrap();
 
-    let emit_bytes = include_bytes!("../../../../.github/workflows/emit-release-cascade.yml");
-    let upgrade_bytes = include_bytes!("../../../../.github/workflows/cascade-upgrade.yml");
+    let emit_bytes = include_bytes!("../../../../tests/fixtures/emit-release-cascade.yml");
+    let upgrade_bytes = include_bytes!("../../../../tests/fixtures/cascade-upgrade.yml");
     assert_eq!(
         bytes_digest(emit_bytes),
         EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST
     );
     assert_eq!(bytes_digest(upgrade_bytes), CASCADE_UPGRADE_WORKFLOW_DIGEST);
+    assert!(
+        !std::str::from_utf8(emit_bytes)
+            .unwrap()
+            .contains("pull_request:"),
+        "staged emit-release-cascade.yml must never carry a pull_request trigger"
+    );
+    assert!(
+        !std::str::from_utf8(upgrade_bytes)
+            .unwrap()
+            .contains("pull_request:"),
+        "staged cascade-upgrade.yml must never carry a pull_request trigger"
+    );
 
     let mut with_cascade = sources.clone();
     with_cascade.files.insert(

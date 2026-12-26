@@ -1,17 +1,28 @@
-## Cross-Repo Release Cascade & Dependency Auto-Updater Contracts (`data_01maqan6xdej0s4c`)
+## Cross-Repo Release Cascade Step-1 Admission & Dependency Auto-Updater Contracts (`data_01maqan6xdej0s4c`)
 
-- **Outbound release cascade emitter (`.github/workflows/emit-release-cascade.yml`)**:
-  - Triggers: `release: types: [published]` and `workflow_dispatch` (`tag: string`).
-  - Credential precedence: `CASCADE_APP_ID` / `CASCADE_APP_PRIVATE_KEY` -> `GH_APP_ID` / `GH_APP_PRIVATE_KEY` (`owner: DecapodLabs`, `repositories: pincher,darkmatter,homebrew-tap`, `continue-on-error: true`), falling back cleanly to a non-failing `skipped_unconfigured` summary when absent.
-  - Dispatch schema: `POST /repos/{DecapodLabs/pincher,DecapodLabs/darkmatter,DecapodLabs/homebrew-tap}/dispatches` with `event_type: "upstream-release-published"` and `client_payload` (`schema_version: "decapodlabs.release_cascade.v1"`, `source_repo: "DecapodLabs/decapod"`, `package: "decapod"`, `tag`, `version`, `commit_sha`, `release_url`, `triggered_by`, `run_id`).
+- **Readiness profile admission (`src/decapod/core/readiness_profile.rs`, `src/decapod/core/init_reconciliation/mod.rs`)**:
+  - Exports `pub(crate) const EMIT_RELEASE_CASCADE_WORKFLOW_PATH` (`".github/workflows/emit-release-cascade.yml"`), `pub(crate) const CASCADE_UPGRADE_WORKFLOW_PATH` (`".github/workflows/cascade-upgrade.yml"`), exact reviewed SHA-256 digests (`EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST = "sha256:5a1eaa36d6dc48cabbfe340242af67fda9ba6613bedc81bb2dda07afce5b84ea"`, `CASCADE_UPGRADE_WORKFLOW_DIGEST = "sha256:5683f09bd24e2d29f7940e0614be3041b72f74cc23d8ff7d2b1ddd21796805d3"`), and `SourceInventory::validate_cascade_workflows()`.
+  - Verified against pinned fixtures (`tests/fixtures/emit-release-cascade.yml`, `tests/fixtures/cascade-upgrade.yml`) by `core::readiness_profile::tests::reviewed_cascade_workflows_admitted_only_at_exact_digests_without_changing_pr_obligations`.
 - **Downstream dependency auto-updater CLI (`assets/tools/cascade-upgrade-deps.py`, schema `decapod.cascade_upgrade.v1`)**:
   - Options: `--dry-run` (default) | `--apply`, `--json`, `--cargo-toml <PATH>`, `--cargo-lock <PATH>`, `--policy-test <PATH>`, `--cargo-bin <BIN>`, `--fixtures-json <PATH>`, `--github-api-base <URL>`, `--crates-api-base <URL>`, `--summary-file <PATH>`.
   - Exit codes: `0` (`converged`, `dry_run_update`, or `updated`), `1` (`error`), `3` (`waiting_on_upstream`), `4` (`downgrade_refused`).
   - Managed crates: `dactyl-db` (`DecapodLabs/dactyl`) and `memoria-core` (`DecapodLabs/memoria`, checking `memoria-ai` crates.io parity).
-- **Automated upgrade workflow (`.github/workflows/cascade-upgrade.yml`)**:
-  - Triggers: `repository_dispatch: types: [upstream-release-published]`, `schedule` (`cron: '23 */2 * * *'`), and `workflow_dispatch` (`dry_run: boolean`).
-  - Gates: `python3 -m unittest discover -s assets/tools -p 'test_*.py' -v`, `cargo test --locked --test release_dependency_policy`, and `cargo check --locked --all-features --tests` prior to opening/updating PR branch `cascade/deps-upgrade` against `master` (`CASCADE_APP_*` -> `GH_APP_*` -> `github.token`).
-- **Readiness profile admission (`src/decapod/core/readiness_profile.rs`)**: Exports `EMIT_RELEASE_CASCADE_WORKFLOW_PATH`, `CASCADE_UPGRADE_WORKFLOW_PATH`, and `SourceInventory::validate_cascade_workflows()` (verified by `core::readiness_profile::tests::reviewed_cascade_workflows_admitted_only_at_exact_digests_without_changing_pr_obligations` and `tests/source_ci_profile_policy.rs`).
+- **Staged Step-2 cascade workflow contracts (`tests/fixtures/emit-release-cascade.yml`, `tests/fixtures/cascade-upgrade.yml`, activated under `.github/workflows/` in Step 2 after controller release)**:
+  - `emit-release-cascade.yml`: `release: types: [published]` + `workflow_dispatch` (`tag: string`); mints `CASCADE_APP_*` -> `GH_APP_*` scoped to `pincher,darkmatter,homebrew-tap` (`continue-on-error: true`); emits `repository_dispatch` (`event_type: "upstream-release-published"`, `decapodlabs.release_cascade.v1`) to `DecapodLabs/{pincher,darkmatter,homebrew-tap}` with non-failing `skipped_unconfigured` fallback.
+  - `cascade-upgrade.yml`: `repository_dispatch: types: [upstream-release-published]`, `schedule` (`cron: '23 */2 * * *'`), and `workflow_dispatch` (`dry_run: boolean`); runs `assets/tools/cascade-upgrade-deps.py`, gates behind `python3 -m unittest discover -s assets/tools -p 'test_*.py' -v`, `cargo test --locked --test release_dependency_policy`, and `cargo check --locked --all-features --tests`, and opens/updates PR branch `cascade/deps-upgrade` against `master` (`CASCADE_APP_*` -> `GH_APP_*` -> `github.token`).
+
+## Darkmatter Pro CLI Enrollment, Zero-Setup Onboarding & Diagnostic Contracts
+
+- **Purchase-first enrollment constants & builders (`src/decapod/core/cloud_client.rs`)**:
+  - `CLOUD_DARKMATTER_URL` remains `"https://decapodlabs.ai/darkmatter/"` (preserving `cloud_mfa::CLOUD_MFA_SETUP_URL` and `darkmatter_destination_url(repo_slug, Some("mfa"))` -> `https://decapodlabs.ai/darkmatter/?step=mfa[&repo=...]`).
+  - `CLOUD_PRICING_URL` and `CLOUD_SIGNUP_URL` resolve to `"https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli"`.
+  - `pricing_enrollment_url(repo_slug)` and `signup_enrollment_url(repo_slug)` append `&repo=<rfc3986(slug)>` only when `is_valid_repo_slug(slug)` succeeds and fall back to `CLOUD_PRICING_URL` otherwise, with zero hardcoded USD price tables and zero `/pricing`, `/signup`, `/admin`, or `/auth/github` paths.
+  - `encode_rfc3986` is `pub(crate)` for consistent percent-encoding across cloud handoff builders.
+- **Zero-setup contributor sign-in handoff (`src/decapod/core/cloud_zero_setup_onboarding.rs`)**:
+  - `evaluate_zero_setup_onboarding` emits `minimal_signin_url = https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli&repo=<rfc3986(slug)>&op=<rfc3986(operation_id)>` for both `UnauthenticatedFreshClone` / `ExpiredOrRevoked` and expired `TrustedSessionReusable` custody states, preserving exact `operation_id` and `original_prompt_digest` resumption parity without emitting dead `/auth/github` routes.
+- **User-facing CLI diagnostics & customer billing boundary (`src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_project.rs`, `src/decapod/lib.rs`, `docs/cloud-repository-billing.md`)**:
+  - `diagnostic_for_status_code`, `transport_error_ref_for_operation`, `admin_transport_error_with_metadata`, `status_live`, and `cloud_project::require_or_reconcile` direct users to `"Darkmatter Settings"` / `"Darkmatter Pro"` instead of `"Darkmatter Admin"`, while `cloud_project::enrich_diagnostic` suppresses purchase/settings CTAs (`Darkmatter Settings ->`, `Darkmatter Admin ->`, `enrollment_url`) whenever `admin_contact_required == Some(true)`.
+  - `docs/cloud-repository-billing.md` describes server-side grants and expiration/revocation rechecks using `"the Darkmatter Pro cloud control plane"` while preserving `docs/docs.json` chapter parity (`tests/docs_manifest_parity.rs`).
 
 ## CLI Version Surface & Local Container Candidate Recovery Contracts (#2702, #2706)
 
@@ -3876,8 +3887,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `795e222e0f0037e42aa2da2b20fdefa53090dc374dc09ca2c9f19140bb97d086`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `4bee7fa6834d81344c4c453610f1e3c35502027d3e92a3dffe3d079dce8c217a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -4358,3 +4369,8 @@ All four Wave 6 CLI and RPC entrypoints dispatch through read-only zero-write pa
 ## External Meta-Harness Qualification (`#2693`, `#2694`, `v0.199.0` / `v0.200.0`)
 
 - **Sanitized conformance receipt:** `docs/conformance/observed-omnigent-host-qualification-v0.199.md` records empirical, zero-integration-code qualification of `omnigent 0.27.0` as an independent execution host over `decapod 0.199.0`/`0.200.0` across two heterogeneous native Omnigent harnesses (`codex-native-ui` and `opencode-native-ui` `v2.0.32`), external cold handoff (`native agy 1.6.3`), rootless Podman `oci_confined` isolation (`observed_oci_isolation`), local server-side `pre-receive` protected-branch enforcement, a 4-class qualification matrix, and governance recovery friction reconciliation (`#2574`, `#2686`, `#2390`, `#2682`, `#2675`, `#2676`), while preserving upstream Omnigent incompatibilities and the `blocked` hosted-GitHub `#2694` verdict honestly.
+
+## Reflexive Verifier Integrity & Knowledge Promotion Contracts (`#2587`)
+- **Repository transition & dual-root verifier contract (`src/decapod/core/repository_profile.rs`, `src/decapod/core/validation_runtime.rs`):** `verify_accepted_transition_mode` preserves Layer B `DualRootRequired` for all `intact_accepted_commands` (never globally disabled by an unrelated command's missing legacy path or glob/directory arguments), includes modified accepted base test-suite files under generic test runners in `base_verifier_paths`, and requires independent transition authorization (`POLICY_TRANSITION_DECISION_REQUIRED`) with explicit `ACCEPTED_VERIFIER_ROLLBACK` / `ACCEPTED_VERIFIER_DELETED` diagnostics when a candidate reverts an accepted verifier to a previously superseded revision or deletes it.
+- **Forward rollback epoch & recursive pass validation (`src/decapod/core/reflexive_assurance.rs`, `src/decapod/core/validate.rs`):** `AtomicPromotionState` exposes `record_forward_rollback_epoch`, `revoked_epochs()`, and `is_epoch_revoked(u64)`. `validate_recursive_improvement_passes_if_present` enforces `REFLEXIVE_FORBIDDEN_PATH_MODIFIED`, `REFLEXIVE_UNDECLARED_SURFACE_TOUCHED`, and `REFLEXIVE_SURFACE_REQUIRES_APPROVAL` against live `git diff` + `classify_reflexive_surfaces`.
+- **Uniform knowledge promotion separation (`src/decapod/core/storage_contracts.rs`, `src/decapod/core/validate.rs`):** `validate_knowledge_promotion` and `validate_knowledge_promotions_if_present` enforce `PROMOTION_SEPARATE_AUTHORIZATION_REQUIRED` (`approved_by != actor`, case-insensitive) uniformly across default SQLite, Memoria-backed, and `backend = "state"` sidecar promotion records.

@@ -24,8 +24,15 @@ SCRIPT_PATH = REPO_ROOT / "assets" / "tools" / "cascade-upgrade-deps.py"
 CARGO_TOML_SRC = REPO_ROOT / "Cargo.toml"
 CARGO_LOCK_SRC = REPO_ROOT / "Cargo.lock"
 POLICY_TEST_SRC = REPO_ROOT / "tests" / "release_dependency_policy.rs"
-CASCADE_UPGRADE_WORKFLOW = REPO_ROOT / ".github" / "workflows" / "cascade-upgrade.yml"
-EMIT_CASCADE_WORKFLOW = REPO_ROOT / ".github" / "workflows" / "emit-release-cascade.yml"
+
+
+def _resolve_workflow_path(name: str) -> Path:
+    live = REPO_ROOT / ".github" / "workflows" / name
+    return live if live.is_file() else REPO_ROOT / "tests" / "fixtures" / name
+
+
+CASCADE_UPGRADE_WORKFLOW = _resolve_workflow_path("cascade-upgrade.yml")
+EMIT_CASCADE_WORKFLOW = _resolve_workflow_path("emit-release-cascade.yml")
 
 
 def _load_module():

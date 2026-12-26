@@ -1,8 +1,10 @@
 ## Operating Cross-Repo Release Cascade & Dependency Auto-Updates (`data_01maqan6xdej0s4c`)
 
-- **Outbound release notification (`.github/workflows/emit-release-cascade.yml`)**: Automatically notifies `DecapodLabs/pincher`, `DecapodLabs/darkmatter`, and `DecapodLabs/homebrew-tap` upon GitHub Release publication, or manually via `workflow_dispatch` (`tag`). Missing cross-repo App credentials emit `skipped_unconfigured` without failing the release workflow; downstream repos converge independently via scheduled reconciliation.
-- **Inbound dependency convergence (`.github/workflows/cascade-upgrade.yml`, `assets/tools/cascade-upgrade-deps.py`)**: Runs on `upstream-release-published` dispatch, every 2 hours (`cron: '23 */2 * * *'`), or manual `workflow_dispatch` (`dry_run: true|false`). Operators can verify locally via `python3 assets/tools/cascade-upgrade-deps.py --dry-run --json` and test offline via `python3 -m unittest discover -s assets/tools -p 'test_*.py' -v`. Whenever `dactyl-db` or `memoria-core` advances on both GitHub Releases and `crates.io` (with `memoria-ai` parity), `--apply` updates `Cargo.toml`, refreshes `Cargo.lock`, synchronizes exact `Cargo.lock` SHA-256 checksums in `tests/release_dependency_policy.rs`, runs verification gates, and maintains a single idempotent PR on branch `cascade/deps-upgrade`.
-- **Two-step controller rollout note**: Because `decapod.pr-readiness.v1` evaluates `.github/workflows/*` against the evaluating controller binary's compiled workflow allowlist, a pre-existing `v0.203.2` controller binary reports `UNSUPPORTED_SOURCE_CONTRACT` on newly introduced `.github/workflows/{emit-release-cascade,cascade-upgrade}.yml` until a controller release carrying `readiness_profile.rs::validate_cascade_workflows()` is cut (or the candidate controller evaluates the change).
+- **Two-step governed workflow rollout (Step 1 vs. Step 2)**:
+  - **Step 1 (this PR)**: Ships `assets/tools/cascade-upgrade-deps.py`, its unit test suite `assets/tools/test_cascade_upgrade_deps.py`, exact-digest controller admission in `src/decapod/core/readiness_profile.rs` and `src/decapod/core/init_reconciliation/mod.rs`, and the exact Step-2 workflow fixtures at `tests/fixtures/emit-release-cascade.yml` and `tests/fixtures/cascade-upgrade.yml` without modifying `.github/workflows/*` so the active `v0.203.3` controller validates cleanly under `decapod.pr-readiness.v1`.
+  - **Step 2 (follow-up after next controller release)**: Promotes `tests/fixtures/emit-release-cascade.yml` and `tests/fixtures/cascade-upgrade.yml` byte-for-byte into `.github/workflows/` and reconciles `.decapod/config.toml` `reviewed_sources_digest` + `tests/source_ci_profile_policy.rs` once a Decapod release carrying `validate_cascade_workflows()` is cut.
+- **Local & automated dependency convergence (`assets/tools/cascade-upgrade-deps.py`)**: Operators can check upstream `dactyl-db` and `memoria-core` readiness locally via `python3 assets/tools/cascade-upgrade-deps.py --dry-run --json` and run offline tests via `python3 -m unittest discover -s assets/tools -p 'test_*.py' -v`. Whenever `dactyl-db` or `memoria-core` advances on both GitHub Releases and `crates.io` (with `memoria-ai` parity), `--apply` updates `Cargo.toml`, refreshes `Cargo.lock`, and synchronizes exact `Cargo.lock` SHA-256 checksums in `tests/release_dependency_policy.rs`.
+- **Planned Step-2 runtime automation (`tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml`)**: Once activated in Step 2, `emit-release-cascade.yml` will notify `DecapodLabs/{pincher,darkmatter,homebrew-tap}` on GitHub Release publication (or manual `workflow_dispatch`, emitting `skipped_unconfigured` when cross-repo App credentials are absent), and `cascade-upgrade.yml` will reconcile `dactyl-db` and `memoria-core` on `upstream-release-published` dispatch, every 2 hours (`cron: '23 */2 * * *'`), or manual `workflow_dispatch` (`dry_run`), opening/updating PR branch `cascade/deps-upgrade`.
 
 ## Agent-First Repository Onboarding (`#2710`)
 
@@ -805,15 +807,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Operational/deployment/workflow surfaces (15): `.github/workflows/cascade-upgrade.yml`, `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/emit-release-cascade.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`, `flake.nix`, `src/decapod/plugins/container/Dockerfile.template`, `tests/unit/lib_generated_dockerfile_heal_tests.rs`
+- Operational/deployment/workflow surfaces (13): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`, `flake.nix`, `src/decapod/plugins/container/Dockerfile.template`, `tests/unit/lib_generated_dockerfile_heal_tests.rs`
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `795e222e0f0037e42aa2da2b20fdefa53090dc374dc09ca2c9f19140bb97d086`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `4bee7fa6834d81344c4c453610f1e3c35502027d3e92a3dffe3d079dce8c217a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
