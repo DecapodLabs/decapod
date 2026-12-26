@@ -7,6 +7,14 @@ Converges Decapod's default free offline repository backend (`[repo].backend = "
 - **Verified lift-and-shift ETL cutover & rollback (`src/decapod/core/state_migrate.rs`, `src/decapod/lib.rs`)**: `decapod state migrate` freezes a streaming SHA-256 pre-v1 backup (`.decapod/data/decapod.db.pre-v1-backup`), exports all SQLite tables + `.decapod/memoria/` entries into `<parent>/<project>.decapod` and Plane 4 witnesses into `.decapod/data/witnesses.db`, runs independent read-back parity verification (`verify_migration` with isolated `HostWitnessStore`), persists `migration_receipt.json`, switches `.decapod/config.toml` to `[repo].backend = "local"` + `[state].backend = "sidecar"`, and retires active `.decapod/data/decapod.db` (plus `-wal`/`-shm`) once the frozen backup SHA-256 is re-verified. `decapod state rollback` restores `[repo].backend = "sqlite"` + `[state].backend = "sqlite"` and the exact SHA-256 backup without deleting `<parent>/<project>.decapod`.
 - **Sidecar runtime parity (`src/decapod/core/governance_document/scope_reconciliation.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/trace.rs`, `src/decapod/core/workunit.rs`, `src/decapod/plan_governance.rs`, `src/decapod/plugins/policy.rs`, `src/decapod/core/assurance.rs`, `src/decapod/lib.rs`)**: Eliminates remaining SQLite-initialization leaks across RPC handlers, knowledge/assurance/todo-handoff/workunit/trace paths, and enforces broker mutation policies uniformly across `todo archive` and `policy` commands in sidecar mode.
 
+## Cross-Repo Release Cascade Step-1 Controller Admission & Downstream Dependency Auto-Updater (`data_01maqan6xdej0s4c`)
+
+Prepares Decapod's governed two-step rollout into the cross-repository DecapodLabs release cascade as both an upstream publisher and a downstream consumer without modifying `.github/workflows/*.yml` or `release.yml`'s cargo-dist generated blocks in Step 1:
+
+- **Step-1 reviewed finite readiness-profile admission (`src/decapod/core/readiness_profile.rs`, `src/decapod/core/init_reconciliation/mod.rs`, `src/decapod/core/readiness_profile/tests.rs`)**: Admits the two planned non-PR workflows (`.github/workflows/emit-release-cascade.yml` and `.github/workflows/cascade-upgrade.yml`) strictly at their exact reviewed SHA-256 digests (`EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST`, `CASCADE_UPGRADE_WORKFLOW_DIGEST`) without changing any PR obligations or exclusions, and pins the exact staged workflow payloads under `tests/fixtures/emit-release-cascade.yml` and `tests/fixtures/cascade-upgrade.yml`. Once released in a controller cut, Step 2 can activate those exact workflows under `.github/workflows/` cleanly under `decapod.pr-readiness.v1`.
+- **Zero-trust downstream dependency auto-updater (`assets/tools/cascade-upgrade-deps.py`, `assets/tools/test_cascade_upgrade_deps.py`)**: Independently queries `crates.io` and GitHub Releases for the latest stable non-draft, non-prerelease `dactyl-db` (`DecapodLabs/dactyl`) and `memoria-core` (`DecapodLabs/memoria`, also verifying `memoria-ai` parity), refuses downgrades (exit `4`) and incomplete/skewed upstreams (exit `3`), and with `--apply` deterministically updates `Cargo.toml`, refreshes `Cargo.lock` via `cargo update -p dactyl-db -p memoria-core`, and synchronizes the exact `Cargo.lock` SHA-256 checksums and versions in `tests/release_dependency_policy.rs`.
+- **Staged Step-2 cascade workflow contracts (`tests/fixtures/emit-release-cascade.yml`, `tests/fixtures/cascade-upgrade.yml`)**: Verified offline by `assets/tools/test_cascade_upgrade_deps.py` and `readiness_profile::tests` for YAML validity, zero `pull_request` triggers, `env:`-only expression binding (no shell injection), non-failing `skipped_unconfigured` emitter behavior (`DecapodLabs/{pincher,darkmatter,homebrew-tap}`), and gated idempotent PR updates on `cascade/deps-upgrade`. Reconciles `.decapod/config.toml` `reviewed_sources_digest` for the added `assets/tools/` Python tooling while leaving `.github/workflows/*` identical to `origin/master`.
+
 ## Darkmatter Pro Purchase-First CLI Enrollment URLs, Onboarding Route & Public Docs Hygiene
 
 Aligns Decapod's CLI-to-Darkmatter browser handoff URLs, user-facing diagnostics, and customer documentation with the canonical Darkmatter Pro onboarding destination while preserving Decapod's strict separation of concerns: free offline local (`backend = "local"`) and sidecar (`backend = "state"`) defaults remain untouched, server-owned pricing stays strictly outside the Rust CLI with zero hardcoded USD price tables, and MFA step-up URLs (`?step=mfa`) stay isolated from enrollment checkout parameters:
@@ -2027,7 +2035,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 850 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (385), `tests/` (390)
+- Tracked significant codebase files: 852 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (385), `tests/` (390)
 - Core modules: 233 | Workflows: 10 | Integration targets: 263
 <!-- decapod:codebase-contract:end -->
 
@@ -2035,8 +2043,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8989e8b84adb2e7add48cf48f59d0ada58187d17dde91582e7f0d9fec781ad99`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `2b945181057ffd922e791fe4f91fd4af6168578d290ea2c4b38da917d24d94ca`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

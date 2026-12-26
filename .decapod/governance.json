@@ -1483,33 +1483,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md reflects converged [repo].backend=local Memoria sidecar runtime, single-writer ETL migration, physical-sidecar NC8 dispatch, and explicit sqlite opt-in for SQLite-direct test fixtures",
-          "reviewed_code_fingerprint": "8989e8b84adb2e7add48cf48f59d0ada58187d17dde91582e7f0d9fec781ad99",
-          "reviewed_diff_fingerprint": "03632426e49a17bc65af8fa3c80059203ccb0a7eb2f0dd9f397e6b714838026b",
-          "spec_material_hash": "639b7ae655d9b292ac33eb3bc9f8c485dfc87e4fdf34d03340421485966da669"
+          "reason": "Verified ARCHITECTURE.md after merging origin/master f3192614d (#2734) with converged [repo].backend=local Memoria sidecar architecture and single-writer ETL migration",
+          "reviewed_code_fingerprint": "2b945181057ffd922e791fe4f91fd4af6168578d290ea2c4b38da917d24d94ca",
+          "reviewed_diff_fingerprint": "368fa4198eb6ae51b4584ecf67a4d73c94bbf8e817275c459dea9fda4ba6d43c",
+          "spec_material_hash": "4433981fc0746b42e4e3410ebe42cf8d48e6cfcdc0f58aebe5676ecaad31ee32"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md reflects converged [repo].backend=local Memoria sidecar runtime, single-writer ETL migration, physical-sidecar NC8 dispatch, and explicit sqlite opt-in for SQLite-direct test fixtures",
-          "reviewed_code_fingerprint": "8989e8b84adb2e7add48cf48f59d0ada58187d17dde91582e7f0d9fec781ad99",
-          "reviewed_diff_fingerprint": "03632426e49a17bc65af8fa3c80059203ccb0a7eb2f0dd9f397e6b714838026b",
-          "spec_material_hash": "860327e78ed373ff678ec1d53acb245f72301b47a014c7282e7ec9ff9e5b784d"
+          "reason": "Verified INTERFACES.md after merging origin/master f3192614d (#2734) with converged [repo].backend=local Memoria sidecar architecture and single-writer ETL migration",
+          "reviewed_code_fingerprint": "2b945181057ffd922e791fe4f91fd4af6168578d290ea2c4b38da917d24d94ca",
+          "reviewed_diff_fingerprint": "368fa4198eb6ae51b4584ecf67a4d73c94bbf8e817275c459dea9fda4ba6d43c",
+          "spec_material_hash": "5e46d953e1f6690b6ad4eb069ba42eaddf7a97e70c858c31624ca8bea815c969"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified OPERATIONS.md reflects converged [repo].backend=local Memoria sidecar runtime, single-writer ETL migration, physical-sidecar NC8 dispatch, and explicit sqlite opt-in for SQLite-direct test fixtures",
-          "reviewed_code_fingerprint": "8989e8b84adb2e7add48cf48f59d0ada58187d17dde91582e7f0d9fec781ad99",
-          "reviewed_diff_fingerprint": "03632426e49a17bc65af8fa3c80059203ccb0a7eb2f0dd9f397e6b714838026b",
-          "spec_material_hash": "051bf6bec47e967e5861058a7b954dbc900a877b7307c0822b21bf6a0c6f8c67"
+          "reason": "Verified OPERATIONS.md after merging origin/master f3192614d (#2734) with converged [repo].backend=local Memoria sidecar architecture and single-writer ETL migration",
+          "reviewed_code_fingerprint": "2b945181057ffd922e791fe4f91fd4af6168578d290ea2c4b38da917d24d94ca",
+          "reviewed_diff_fingerprint": "368fa4198eb6ae51b4584ecf67a4d73c94bbf8e817275c459dea9fda4ba6d43c",
+          "spec_material_hash": "19d8aaca9fd9bd7925a51804b717c07143301425e7162166ced3e62cab7e637c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md reflects converged [repo].backend=local Memoria sidecar runtime, single-writer ETL migration, physical-sidecar NC8 dispatch, and explicit sqlite opt-in for SQLite-direct test fixtures",
-          "reviewed_code_fingerprint": "8989e8b84adb2e7add48cf48f59d0ada58187d17dde91582e7f0d9fec781ad99",
-          "reviewed_diff_fingerprint": "03632426e49a17bc65af8fa3c80059203ccb0a7eb2f0dd9f397e6b714838026b",
+          "reason": "Verified SECURITY.md after merging origin/master f3192614d (#2734) with converged [repo].backend=local Memoria sidecar architecture and single-writer ETL migration",
+          "reviewed_code_fingerprint": "2b945181057ffd922e791fe4f91fd4af6168578d290ea2c4b38da917d24d94ca",
+          "reviewed_diff_fingerprint": "368fa4198eb6ae51b4584ecf67a4d73c94bbf8e817275c459dea9fda4ba6d43c",
           "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
         }
       ],
@@ -1521,7 +1521,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798256649Z"
+      "updated_at": "1798257685Z"
     },
     "trajectory": {
       "active_boundaries": [
