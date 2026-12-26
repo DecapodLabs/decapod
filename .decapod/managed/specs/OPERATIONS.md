@@ -10,6 +10,14 @@
   - **Error-code lookup (`#2762`)**: Run `decapod docs search --query "<ERROR_CODE>"` to retrieve exact remediation guidance from `docs/agent/error-recovery.md`.
   - **Subprocess cleanup (`#2763`)**: Process-group `SIGTERM -> grace -> SIGKILL` reaping runs automatically on `native_proof`, legacy `ProofExec`, migration validation, and validation worker termination so no orphaned `decapod-readiness-*` processes persist.
 
+## Operating Cross-Repo Release Cascade v2 Step-1 Admission & Lockstep Dependency Convergence (`cicd_01marb4dgcjf7754`)
+
+- **Local & automated lockstep convergence (`assets/tools/cascade-upgrade-deps.py`)**: Run `python3 assets/tools/cascade-upgrade-deps.py --dry-run --json` to evaluate latest `DecapodLabs/memoria` (`memoria-core`) and its declared exact `dactyl-db` pin (never advancing `dactyl-db` ahead of `memoria-core`), and `python3 assets/tools/cascade-upgrade-deps.py --apply --update-bazel-lock --json` to synchronize `Cargo.toml`, `Cargo.lock`, `tests/release_dependency_policy.rs`, `MODULE.bazel.lock`, and the bounded `<!-- decapod-upstream-pins:start/end -->` block in `.decapod/managed/specs/INTERFACES.md`. Verify offline fixtures via `python3 -m unittest discover -s assets/tools -p 'test_*.py' -v`.
+- **Two-step v2 workflow activation sequence (`v0.204.1`)**:
+  1. **Step 1 v2 (this PR)**: Ships the hardened `cascade-upgrade-deps.py` + tests, stages the hardened v2 workflows in `tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml`, admits their exact SHA-256 digests (`402ef104...` and `4c1d9b62...`) in `src/decapod/core/readiness_profile.rs`, leaves `.github/workflows/` unchanged so `decapod v0.204.0` validates cleanly, and merges with `fix(release):` so `release-plz` cuts `v0.204.1`.
+  2. **Step 2 v2 (follow-up after `v0.204.1`)**: Copies `tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml` byte-for-byte into `.github/workflows/`, adds both non-PR workflows to `tests/source_ci_profile_policy.rs`, reconciles `.decapod/config.toml` `reviewed_sources_digest`, and validates under `v0.204.1`.
+- **Staged v2 runtime guarantees**: Once activated in Step 2, `emit-release-cascade.yml` mints independent per-target App tokens for `pincher`, `darkmatter`, and `homebrew-tap` (so an uninstalled repo never blocks dispatch to the others), and `cascade-upgrade.yml` opens GitHub-verified signed PRs (`createCommitOnBranch`) titled `fix(deps): cascade upgrade (...)` with synchronized `MODULE.bazel.lock`, reconciled `reviewed_sources_digest`, refreshed `INTERFACES.md` living-spec pin block, and valid `.decapod/governance.json` checkpoints.
+
 ## Operating Canonical `[repo].backend = "local"` (Memoria Sidecar) & Repo-by-Repo Lift-and-Shift ETL Cutover (#2725, #2722)
 
 - **Fresh repository setup**: Run `decapod init` (defaults to `--backend local`; compatible aliases `--backend state` and `--backend sidecar` normalize identically). Decapod writes `[repo].backend = "local"` and `[state].backend = "sidecar"` into `.decapod/config.toml`, creates sibling `<parent>/<project>.decapod`, and executes `todo`, `knowledge`, `workspace`, `rpc`, `session`, and `validate` with zero `.decapod/data/decapod.db` files created. Confirm with `decapod state status --format json` (`resolved_backend: "local (memoria sidecar)"`).
@@ -838,7 +846,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a6754012da0ce82e98c2529d69b940cfa00e3f4ef411310c6b07745d2d6bd2a2`
+- Repository signal fingerprint: `f0c239721b46bba8e72524ad0a02733b309abbd389c71b7887e001770f863bc6`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
