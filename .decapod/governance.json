@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "6f91c2002d87e45dcf9cef9e9908a70966241a7c",
+    "accepted_commit": "55ef4d91431f42143aca275b0c10235b4dcc2ac0",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -185,20 +185,6 @@
           "tests/unit/plugins/container_tests.rs"
         ],
         "statement": "Automatic container workspace deletion requires successful command completion, branch foldback, verified ownership and a clean Git worktree; failed, unsynced, dirty or unverifiable work remains available with recovery diagnostics.",
-        "status": "open"
-      },
-      "claim:claim:darkmatter-pro-cli-funnel-alignment": {
-        "falsifier": "Any CLI enrollment or zero-setup onboarding URL omits intent=onboard, purchase_contract=darkmatter_pro, or source=cli, emits /auth/github, /pricing, /signup, or /admin, introduces hardcoded USD price tables in Rust CLI, breaks MFA step=mfa handoff URLs or non-admin purchase CTA suppression, leaves stale Darkmatter Admin labels in cloud_client.rs diagnostics, or leaves internal backend codename prose in docs/cloud-repository-billing.md.",
-        "proof_refs": [
-          "docs/cloud-repository-billing.md",
-          "src/decapod/core/cloud_client.rs",
-          "src/decapod/core/cloud_zero_setup_onboarding.rs",
-          "tests/cloud_admin_boundary.rs",
-          "tests/cloud_zero_setup_onboarding_1896.rs",
-          "tests/common/cloud_managed_scenarios.rs",
-          "tests/unit/core/cloud_project_tests.rs"
-        ],
-        "statement": "CLI Darkmatter Pro enrollment and zero-setup onboarding URLs emit canonical purchase-first parameters (?intent=onboard&purchase_contract=darkmatter_pro&source=cli with optional RFC 3986 encoded repo/op), eliminate dead /auth/github routes and stale Darkmatter Admin diagnostic labels, keep zero hardcoded USD price tables in Rust CLI, preserve free local/state defaults and MFA handoff URLs, and scrub internal backend codename prose in docs/cloud-repository-billing.md without breaking docs navigation.",
         "status": "open"
       },
       "claim:claim:decapod-cloud-client": {
@@ -894,75 +880,6 @@
         "source_governance_blob": "2e0f047dc9c3c3721233dab55767bafc657e0731",
         "source_tree": "0905330dbe36bb00d073cc04784cf591162d0bd9"
       },
-      "history-recovery:5dfdfa2cbff2b9317629d2d4244a0aee492ea401": {
-        "actor": "antigravity-reflexive-2587-clean",
-        "assessment": {
-          "base_commit": "ce777293ec145ea568ac7f2d43eae0edee99679b",
-          "disposition": "unproven_history",
-          "findings": [
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "e0300792faf2bf5c5ff0460be8dad82a1b087525",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit e0300792faf2bf5c5ff0460be8dad82a1b087525 needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:7b038a367a271b74a4d59295871d7aa7a8f835a3360e1df19e2d18159e10c25a",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "781b57e007fb381bbc181d0e4ea582afa9b03e2c"
-            },
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "6f91c2002d87e45dcf9cef9e9908a70966241a7c",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 6f91c2002d87e45dcf9cef9e9908a70966241a7c needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:7b038a367a271b74a4d59295871d7aa7a8f835a3360e1df19e2d18159e10c25a",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "781b57e007fb381bbc181d0e4ea582afa9b03e2c"
-            },
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "810f8c49305f83fbf98855af26a2838c48545b50",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 810f8c49305f83fbf98855af26a2838c48545b50 needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:9403afa7da05082f94abe67897b790f9d7332959b1b51c3f8ac1f20f3411a846",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "963db1db68f9364eada7d4c11e02d4834032cb5e"
-            }
-          ],
-          "head_commit": "5dfdfa2cbff2b9317629d2d4244a0aee492ea401",
-          "history_proven": false,
-          "inspection_complete": true,
-          "publication_ready": false,
-          "schema": "decapod.checkpoint-history.v1",
-          "scope": "checkpoint_history",
-          "verified_commits": [
-            "b0728b4096515ce1057ad8844cef379138ac0d04",
-            "4f7582dce64aa1bc0ec68cc17af6bb8d7bb07ffa",
-            "89a75ed85504398b681778a907be207a995bc68e",
-            "02a6e49fb26f394117044f1767f81c6c83cf29a9",
-            "5dfdfa2cbff2b9317629d2d4244a0aee492ea401"
-          ]
-        },
-        "authority": "current_task_custody_only",
-        "destination_base": "6f91c2002d87e45dcf9cef9e9908a70966241a7c",
-        "destination_change": "change_01MAQSGE8R0GF068QRZ60EYANX",
-        "exception_authorized": false,
-        "exception_identity_assurance": "none",
-        "historical_proof": "not_proven",
-        "history_proven": false,
-        "policy_permits_exceptional_admission": false,
-        "reason": "Prior branch merge commit 810f8c49305f83fbf98855af26a2838c48545b50 lacked a merge-time governance checkpoint; reauthoring reviewed #2587 fixes and Clippy cleanup cleanly atop accepted origin/master 6f91c2002d87e45dcf9cef9e9908a70966241a7c.",
-        "recovery": "reauthor_and_obtain_fresh_proof",
-        "schema": "decapod.history-recovery.v1",
-        "source_commit": "5dfdfa2cbff2b9317629d2d4244a0aee492ea401",
-        "source_governance_blob": "95343d8cdea35d2d4b0928b80ce158b0f89e3f8c",
-        "source_tree": "bc966578736dba3aef95bb05ddda50a54a666eaa"
-      },
       "history-recovery:97f56f7c946281b1cc6d3a310920de04ba0d0c27": {
         "actor": "codex-issue-iteration",
         "assessment": {
@@ -1277,7 +1194,6 @@
       "trajectory:5ee1fa08127d67cd": "Mock fixture counters are not LLM semantic reasoning measurements.",
       "trajectory:5fe8315a1e8b30f0": "Native acceptance remains unmet mandatory publication evidence in blocked claim, plan proof hooks, deferred evidence, and publication stop condition; not an unresolved architecture decision.",
       "trajectory:62203fa208725296": "Four-platform release packaging is outside current source readiness; genuine artifact proof and resource limits must remain explicit",
-      "trajectory:6254cb0384834b6d": "Server-side checkout pricing remains server-owned; Rust CLI keeps zero hardcoded USD price tables and preserves free local/state defaults.",
       "trajectory:6279504af9ea3fac": "Substantive evidence/spec reconciliation only; implementation/model/recipe/criteria unchanged. 719 sourceCI passes but BuildkiteCI helper failed before workflow parsing, latest full validation has public403. Public logs are diagnostics, not substituted proof. 23-lineage agent-proxy holdout has related cases and four positives without P2P; all byte bounds do not imply token bounds. Native719 repairs and model holdout remain unexecuted; no PR readiness claim.",
       "trajectory:629235671bebf582": "The explicit opt-in operates under a cooperative local filesystem boundary; same-user edits and caller labels are not authenticated.",
       "trajectory:63e29ae0c70a9499": "All failure history and scientific criteria remain. New4.5MiBpublic fixture initiallyplaced underexecutable-discoveryroot triggeredDISCOVERY_BLOCKED; movedunchanged into existingtests/fixtures data boundary, hash50ce9421unchanged; executableauditor remains discovered. Reviewed allchanged authored sources/coverage and explicit user-configbf95 pin withoutchanging workflow/executor/requiredness/recipe/model/calibration. No newprerequisite/manualtest or candidatecontrollerauthority. Newcorpus sourceaudit is provisional, not independentlyadjudicated labels or risk proof; no newinference/fitting/holdoutselection basedon model results.",
@@ -1310,7 +1226,6 @@
       "trajectory:9dc5e300bb3bd67b": "User explicitly requires team-configurable Vega selected during init, Metal preference on macOS, supported GPU elsewhere and safe CPU fallback. Updated plan separately approved and oriented. Added both init flags, interactive selection, preservation of omitted settings/pins and authored regression for enable/disable/dry-run/no runtime setup. These newer changes have not executed. Current Mac-only worker and absolute installation policy must be extended; pinned attention dependency rejects neither-backend builds and has GPU-only GDN kernels. No CPU support claimed. Corrected previous candidate bad94 complete source CI passed; full readiness remains blocked.",
       "trajectory:9ec958ffca8a0a63": "Independent scalar reference repair only; own block19 floor-bucket accumulation and analytic anchors do not call candidate pooling. New tests and nonempty chunk comparisons unexecuted until next fullvalidate. Model/runtime/calibration/holdout/tolerances fixed; partial model-judgment failures and long-reference/productionfallback/independentlabel gaps still block publication.",
       "trajectory:a20c20e43c7307b1": "Neighboring session/onboarding owners confirmed project binding is outside their scopes. Full source validation owns build/tests; no separate manual test was run. Real native service evidence remains separate from modeled HTTP.",
-      "trajectory:a865c5b8e41a3d18": "README.md:31 on origin/master (024c69f84) already points to https://decapodlabs.ai/; no legacy decapodlabs.github.io link remains on line 31.",
       "trajectory:ac23859f7db4e13e": "Preserve explicit cancellation and all remote sourcepass evidence. Late final report failure must dominate earlier readiness; this repair changes no scientific threshold or model result. Sourcepass is not nativeverification. Continue official validate exactnewcandidate on originalbranch; no new ownership, manual tests, forcepush, PR while acceptance fails, merge or release.",
       "trajectory:acca78c440a4be4f": "User requests continued execution, not stopping at a temporary quota blocker. Preserve denied public API403 and wait until reset before supported validate. Use wait for measured fail-fast repair: final reducer must not access assets after knownfailed required numeric collection, while keeping every earlier independent collection and bound diagnostics. Production failed required proof already skipsVega. No gate waiver, holdout tuning or new ownership.",
       "trajectory:ad78b8b133b57577": "Only released119 snapshot blocker retired: merged fix is officially published1191. Native/parity/calibration acceptance remains unverified and required recipe remains nonaccepting until actual evidence; authored inputs and frozen criteria unchanged.",
@@ -1352,53 +1267,83 @@
     }
   },
   "change": {
-    "id": "change_01MAQSGE8R0GF068QRZ60EYANX",
-    "base_commit": "6f91c2002d87e45dcf9cef9e9908a70966241a7c",
+    "id": "change_01MAQBSD9Z13J8GAJHBF8EBKV6",
+    "base_commit": "55ef4d91431f42143aca275b0c10235b4dcc2ac0",
     "target_base": "origin/master"
   },
   "claims": {
-    "dual_root_per_command_and_glob_scoping": {
-      "statement": "Layer B Dual-Root base-verifier overlay scopes missing-legacy exclusions per command and ignores glob/directory runner tokens so missing unrelated legacy runners never disable Dual-Root enforcement.",
-      "falsifier": "Any repository profile containing both a missing unrelated legacy path or wildcard/directory token and a modified accepted-base verifier script allows weakened candidate verification to pass without ACCEPTED_BASE_VERIFIER_FAILED.",
+    "claim-decapod-cascade-auto-updater": {
+      "statement": "assets/tools/cascade-upgrade-deps.py independently verifies crates.io and GitHub Releases for dactyl-db and memoria-core (+ memoria-ai parity), refuses downgrades (exit 4) and incomplete upstreams (exit 3), and atomically syncs Cargo.toml, Cargo.lock, and tests/release_dependency_policy.rs SHA-256 assertions",
+      "falsifier": "Any case in assets/tools/test_cascade_upgrade_deps.py or tests/release_dependency_policy.rs fails",
       "status": "supported",
       "proof_refs": [
-        "tests/unit/core/repository_profile_tests.rs"
+        "assets/tools/test_cascade_upgrade_deps.py",
+        "tests/release_dependency_policy.rs"
       ]
     },
-    "suite_runner_accepted_test_closure": {
-      "statement": "Generic test suite runners (unittest, pytest, cargo test/nextest, go test, swift test, jest, vitest, mocha, node --test) overlay modified or deleted accepted-base test files during Pass 1 while keeping additive new tests as BaseVerifierIntact.",
-      "falsifier": "Weakening or deleting an existing accepted-base test file invoked by a generic suite runner passes Pass 1 validation, or adding a brand-new test file falsely triggers Dual-Root overlay.",
+    "claim-decapod-readiness-workflow-admission": {
+      "statement": "Exact-digest admission of emit-release-cascade.yml and cascade-upgrade.yml in readiness_profile.rs and init_reconciliation/mod.rs preserves all PR source obligations and rejects tampered or unreviewed workflows",
+      "falsifier": "core::readiness_profile::tests, core::init_reconciliation::tests, or tests/source_ci_profile_policy.rs fails",
       "status": "supported",
       "proof_refs": [
-        "tests/unit/core/repository_profile_tests.rs"
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/source_ci_profile_policy.rs"
       ]
     },
-    "uniform_knowledge_promotion_separate_auth": {
-      "statement": "Knowledge promotion enforces approved_by != actor (PROMOTION_SEPARATE_AUTHORIZATION_REQUIRED) uniformly across both default SQLite and state-file storage backends and during validation.",
-      "falsifier": "An agent can self-approve a knowledge promotion with approved_by == actor in either the default SQLite backend or the state sidecar backend.",
+    "claim-decapod-release-cascade-emitter": {
+      "statement": "Standalone .github/workflows/emit-release-cascade.yml dispatches upstream-release-published (decapodlabs.release_cascade.v1) to pincher, darkmatter, and homebrew-tap on release published or workflow_dispatch without touching release.yml and without failing when credentials are absent",
+      "falsifier": "test_emit_release_cascade_workflow_contract_and_injection_safety or ruby YAML parse fails",
       "status": "supported",
       "proof_refs": [
-        "tests/knowledge_promotion_cli.rs"
-      ]
-    },
-    "verifier_rollback_and_reflexive_diff_gating": {
-      "statement": "Reverting an accepted verifier to a superseded historical blob or deleting it triggers fail-closed ACCEPTED_VERIFIER_ROLLBACK / ACCEPTED_VERIFIER_DELETED requiring independent transition approval; forward rollback epochs advance monotonically; recursive improvement passes cross-check actual git diff surfaces against reflexive policy.",
-      "falsifier": "Unapproved reversion of an accepted verifier script to an ancestor commit succeeds, a revoked epoch remains active after forward rollback, or a recursive pass record omits modified governance/verifier paths without failing validation.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/reflexive_assurance.rs"
+        "assets/tools/test_cascade_upgrade_deps.py",
+        "tests/source_ci_profile_policy.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-2587-clean-v1",
-      "summary": "Harden Dual-Root verifier scoping, generic suite-runner test closure, verifier rollback gating, reflexive diff cross-checks, uniform knowledge promotion separation, and Clippy cleanup (#2587)",
-      "input_digest": "sha256:71ad72d525c1b483aea3dab2f3bcf1d045379aac0d48b0dcd1bbffd9b2609bea"
+      "id": "cp-decapod-release-cascade",
+      "summary": "Wire standalone emit-release-cascade.yml, downstream cascade-upgrade-deps.py + workflow + tests, exact-digest readiness admission, reconciled config digest, and living specs",
+      "input_digest": "sha256:c52711594e2906338bfc7ef7a5ab5cc0ce47f7bd2de0a6e32d9b45c5addd0bed",
+      "proof_refs": [
+        "assets/tools/test_cascade_upgrade_deps.py",
+        "tests/release_dependency_policy.rs",
+        "tests/source_ci_profile_policy.rs"
+      ]
+    },
+    {
+      "id": "cascade-step1-merge-5a21b4f8c7",
+      "summary": "Merge origin/master (5a21b4f8c7 / v0.203.3) and split release cascade cleanly into Step-1 controller admission + staged workflow fixtures + dependency auto-updater",
+      "input_digest": "sha256:6bfbe3b2be91f74dce4b04cffbaee121854a3aa903a50a856e3a9cc265678f45"
+    },
+    {
+      "id": "cascade-step1-spec-reviews",
+      "summary": "Bind canonical 4-spec reviews and trajectory evidence to committed Step-1 merge",
+      "input_digest": "sha256:ad4fffece743f18e6b31749f491813b7b577668c06b8cc8e421bd69dca9dda52"
+    },
+    {
+      "id": "cascade-step1-merge-bff33ef61",
+      "summary": "Merge origin/master bff33ef61 (v0.203.4 release-plz) and reconcile reviewed_sources_digest",
+      "input_digest": "sha256:f87114393cd03a95a6251f66acc6d53148cfa0a2c414adae4d1f711a0b8208ab"
+    },
+    {
+      "id": "cascade-step1-reviews-bff33ef61",
+      "summary": "Re-bind 4 canonical spec reviews to merged bff33ef61 Step-1 tree",
+      "input_digest": "sha256:5d8c91436a4bbdb69ffb69a1cf13a74f6e9ef253899cf04ccc8297a213d768ff"
+    },
+    {
+      "id": "cascade-step1-projections-02034",
+      "summary": "Refresh .manifest.json and Dockerfile.decapod projections for Decapod v0.203.4",
+      "input_digest": "sha256:6bcd616f0bb09e237d59b535c3e83a05282c91886ee3f9cb983f304a55acc1c2"
+    },
+    {
+      "id": "cascade-step1-reviews-02034",
+      "summary": "Bind canonical 4-spec reviews after v0.203.4 projection refresh",
+      "input_digest": "sha256:4b85498cf68a6b543a921bed292609cd34842c950c3f3225ad4a439f3d4e4404"
     }
   ],
   "intents": {
-    "intent:change_01MAQSGE8R0GF068QRZ60EYANX": {
+    "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1408,14 +1353,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAQSGE8R0GF068QRZ60EYANX",
+      "id": "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Harden Dual-Root verifier scoping, suite-runner test closure, verifier rollback gating, and uniform knowledge promotion separation (#2587)",
-      "refined_intent": "Harden Dual-Root verifier scoping, suite-runner test closure, verifier rollback gating, and uniform knowledge promotion separation (#2587)",
+      "raw_intent": "Wire release cascade emitter and downstream dactyl-db/memoria-core dependency auto-updater in decapod",
+      "refined_intent": "Wire release cascade emitter and downstream dactyl-db/memoria-core dependency auto-updater in decapod",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1428,74 +1373,100 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Close Layer B Dual-Root global bypass when unrelated legacy commands or glob/dir tokens appear, include generic suite-runner accepted-base test files in Pass 1 overlay, fail closed on unapproved verifier rollbacks with monotonic forward rollback epochs and recursive-pass git-diff cross-checks, and enforce approved_by != actor uniformly across SQLite and state-file knowledge promotion paths.",
+      "intent": "Wire release cascade emitter and downstream dactyl-db/memoria-core dependency auto-updater in decapod",
       "phases": [],
       "proof_hooks": [
-        "tests/unit/core/repository_profile_tests.rs",
-        "src/decapod/core/reflexive_assurance.rs",
-        "tests/knowledge_promotion_cli.rs"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with per-command Layer B Dual-Root scoping, suite-runner test closure, verifier rollback gating, forward rollback epochs, reflexive diff cross-checks, and uniform knowledge promotion authorization (#2587).",
-          "reviewed_code_fingerprint": "29582869cc7fc23b2a2df8c4b8fa5c3aff79b3314cf821e0b2162501090f5391",
-          "reviewed_diff_fingerprint": "1063a2d358893f7c58a80bc90ac8b091b9316c365989462084b4cb837f9cbb96",
-          "spec_material_hash": "29d15e03e8dc9b638ec243c5e0a94033ad2c2b6086253b046dcb0b0ff979d473"
+          "reason": "Updated ARCHITECTURE.md for Step-1 two-step finite workflow admission (validate_cascade_workflows, exact SHA-256 fixtures under tests/fixtures/) and zero-trust assets/tools/cascade-upgrade-deps.py while keeping .github/workflows/* byte-unchanged on origin/master.",
+          "reviewed_code_fingerprint": "6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5",
+          "reviewed_diff_fingerprint": "51640dc4c6579063aaa53587cd9c600c599f701859f3485cc78e068749ca1ee0",
+          "spec_material_hash": "65398108ed504681eab4de2569b8a4486d5819d9c9d971b5fff8044a38e85bef"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with ACCEPTED_VERIFIER_ROLLBACK, ACCEPTED_VERIFIER_DELETED, REFLEXIVE_FORBIDDEN_PATH_MODIFIED, REFLEXIVE_UNDECLARED_SURFACE_TOUCHED, REFLEXIVE_SURFACE_REQUIRES_APPROVAL, and PROMOTION_SEPARATE_AUTHORIZATION_REQUIRED interface contracts (#2587).",
-          "reviewed_code_fingerprint": "29582869cc7fc23b2a2df8c4b8fa5c3aff79b3314cf821e0b2162501090f5391",
-          "reviewed_diff_fingerprint": "1063a2d358893f7c58a80bc90ac8b091b9316c365989462084b4cb837f9cbb96",
-          "spec_material_hash": "c4abcbff62cc60c0b77988cbd87c9f19895693a0cce8a4acc87538b82fd97c5a"
+          "reason": "Updated INTERFACES.md with Step-1 readiness_profile exports (EMIT_RELEASE_CASCADE_WORKFLOW_PATH, CASCADE_UPGRADE_WORKFLOW_PATH, validate_cascade_workflows), assets/tools/cascade-upgrade-deps.py CLI/exit contracts, and staged Step-2 workflow fixture schemas.",
+          "reviewed_code_fingerprint": "6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5",
+          "reviewed_diff_fingerprint": "51640dc4c6579063aaa53587cd9c600c599f701859f3485cc78e068749ca1ee0",
+          "spec_material_hash": "385be08682036af05a70a74e6b3345933cabde8c53d707b72482517ec25a8b94"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No change to operational workflows; #2587 hardens existing verifier integrity and promotion enforcement gates.",
-          "reviewed_code_fingerprint": "29582869cc7fc23b2a2df8c4b8fa5c3aff79b3314cf821e0b2162501090f5391",
-          "reviewed_diff_fingerprint": "1063a2d358893f7c58a80bc90ac8b091b9316c365989462084b4cb837f9cbb96",
-          "spec_material_hash": "ef186a6a6b4d841417e3a84a9ce027885a9896b3c9f1526fd47adff054159b1f"
+          "reason": "Updated OPERATIONS.md documenting the two-step Step-1 (controller admission + fixture digests + Python upgrader) vs Step-2 (workflow activation after controller release) rollout and local dry-run/unittest procedures.",
+          "reviewed_code_fingerprint": "6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5",
+          "reviewed_diff_fingerprint": "51640dc4c6579063aaa53587cd9c600c599f701859f3485cc78e068749ca1ee0",
+          "spec_material_hash": "4c410cdc3714686b8beb671bac2ae7c20316b7c8416ae0b28cbaff0f136f0f19"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No change to SECURITY.md top-level model; #2587 tightens existing Dual-Root verifier integrity, rollback gating, and promotion separation boundaries.",
-          "reviewed_code_fingerprint": "29582869cc7fc23b2a2df8c4b8fa5c3aff79b3314cf821e0b2162501090f5391",
-          "reviewed_diff_fingerprint": "1063a2d358893f7c58a80bc90ac8b091b9316c365989462084b4cb837f9cbb96",
+          "reason": "Step-1 controller admission keeps .github/workflows/* unchanged on origin/master, rejects any tampered or unexpected workflow digest fail-closed in readiness_profile::validate_cascade_workflows, enforces zero-trust crates.io/GitHub verification and monotonic semver in assets/tools/cascade-upgrade-deps.py, and binds all staged workflow fixture expressions strictly via env: mappings without introducing new credentials, attack surfaces, or trust-boundary changes requiring SECURITY.md revision.",
+          "reviewed_code_fingerprint": "6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5",
+          "reviewed_diff_fingerprint": "51640dc4c6579063aaa53587cd9c600c599f701859f3485cc78e068749ca1ee0",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Harden Dual-Root verifier scoping, suite-runner test closure, verifier rollback gating, and uniform knowledge promotion separation (#2587)",
+      "title": "Wire release cascade emitter and downstream dactyl-db/memoria-core dependency auto-updater in decapod",
       "todo_ids": [
-        "test_01maqr9cav8p48hf"
+        "data_01maqan6xdej0s4c"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798242520Z"
+      "updated_at": "1798253121Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:03a923f6da52db1b1e0165629f59367a777ed26a6db80a528a091280f73d1c49",
+      "artifact_hash": "sha256:ad5a17eb23d9f5bd84aa89213567c8f2ecd3041a4ff9668d827a770c9db3a265",
       "checks": [
         {
-          "name": "cargo_test_knowledge_promotion_cli",
+          "name": "cargo-fmt-check",
           "status": "passed"
         },
         {
-          "name": "cargo_test_reflexive_assurance",
+          "name": "live-cascade-dry-run",
           "status": "passed"
         },
         {
-          "name": "cargo_test_repository_profile",
+          "name": "python-cascade-tests",
+          "status": "passed"
+        },
+        {
+          "name": "python-cascade-unittests",
+          "status": "passed"
+        },
+        {
+          "name": "rust-init-reconciliation-tests",
+          "status": "passed"
+        },
+        {
+          "name": "rust-readiness-profile-tests",
+          "status": "passed"
+        },
+        {
+          "name": "rust-release-dependency-policy",
+          "status": "passed"
+        },
+        {
+          "name": "rust-source-ci-profile-policy",
+          "status": "passed"
+        },
+        {
+          "name": "rustfmt-check",
+          "status": "passed"
+        },
+        {
+          "name": "yaml-parse",
           "status": "passed"
         }
       ],
@@ -1504,61 +1475,108 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAQSGE8R0GF068QRZ60EYANX",
+            "intent_id": "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAQSGE8R0GF068QRZ60EYANX",
+            "intent_id": "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAQSGEF8YZNZEP4AXGN9T086",
+            "detail": "trajectory:branch_01MAQBSDMRP0F4NCW4AXE947G1",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAQSGE8R0GF068QRZ60EYANX",
+            "intent_id": "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAQBSDMRP0F4NCW4AXE947G1",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAQSGEF8YZNZEP4AXGN9T086": {
+          "branch_01MAQBSDMRP0F4NCW4AXE947G1": {
             "evidence_only": true,
-            "id": "branch_01MAQSGEF8YZNZEP4AXGN9T086",
-            "intent_id": "intent:change_01MAQSGE8R0GF068QRZ60EYANX",
+            "id": "branch_01MAQBSDMRP0F4NCW4AXE947G1",
+            "intent_id": "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/repository_profile.rs",
-                  "src/decapod/core/validation_runtime.rs",
-                  "src/decapod/core/reflexive_assurance.rs",
-                  "src/decapod/core/storage_contracts.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/core/repository_profile.rs",
-                  "src/decapod/core/validation_runtime.rs",
-                  "src/decapod/core/reflexive_assurance.rs",
-                  "src/decapod/core/storage_contracts.rs",
-                  "src/decapod/core/validate.rs",
-                  "tests/unit/core/repository_profile_tests.rs",
-                  "tests/knowledge_promotion_cli.rs",
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  "tests/release_dependency_policy.rs",
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/init_reconciliation/mod.rs",
+                  "tests/source_ci_profile_policy.rs",
+                  ".decapod/config.toml",
+                  ".github/workflows/emit-release-cascade.yml",
+                  ".github/workflows/cascade-upgrade.yml",
+                  "assets/tools/cascade-upgrade-deps.py",
+                  "assets/tools/test_cascade_upgrade_deps.py",
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  "src/decapod/core/init_reconciliation/mod.rs",
+                  "tests/source_ci_profile_policy.rs",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md"
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "Verified 9/9 Python unittest cases in assets/tools/test_cascade_upgrade_deps.py, ruby YAML parsing of both workflows, live dry-run detecting dactyl-db 0.29.0->0.30.0 and memoria-core 0.2.0->0.3.0, cargo fmt --check, and 100% pass across core::readiness_profile::tests (48/48), core::init_reconciliation::tests (23/23), tests/source_ci_profile_policy.rs (60/60), and tests/release_dependency_policy.rs (13/13)."
                 ],
                 "proof_refs": [
-                  "cargo_test_repository_profile",
-                  "cargo_test_reflexive_assurance",
-                  "cargo_test_knowledge_promotion_cli"
+                  "python-cascade-tests",
+                  "yaml-parse",
+                  "cargo-fmt-check",
+                  "rust-readiness-profile-tests",
+                  "rust-init-reconciliation-tests",
+                  "rust-source-ci-profile-policy",
+                  "rust-release-dependency-policy",
+                  "live-cascade-dry-run"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/config.toml",
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  "src/decapod/core/init_reconciliation/mod.rs",
+                  "assets/tools/cascade-upgrade-deps.py",
+                  "assets/tools/test_cascade_upgrade_deps.py",
+                  "tests/fixtures/emit-release-cascade.yml",
+                  "tests/fixtures/cascade-upgrade.yml",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "Merged origin/master 5a21b4f8c7 (v0.203.3), moved planned cascade workflows into tests/fixtures/ verified at exact SHA-256 digests in readiness_profile.rs, reconciled Step-1 reviewed_sources_digest, passed 9/9 Python unit tests, refreshed specs, and bound all 4 canonical spec reviews."
+                ],
+                "proof_refs": [
+                  "python-cascade-unittests",
+                  "rustfmt-check"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -1567,25 +1585,36 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/reflexive_assurance.rs",
-        "src/decapod/core/repository_profile.rs",
-        "src/decapod/core/storage_contracts.rs",
-        "src/decapod/core/validate.rs",
-        "src/decapod/core/validation_runtime.rs"
+      "evidence": [
+        "Merged origin/master 5a21b4f8c7 (v0.203.3), moved planned cascade workflows into tests/fixtures/ verified at exact SHA-256 digests in readiness_profile.rs, reconciled Step-1 reviewed_sources_digest, passed 9/9 Python unit tests, refreshed specs, and bound all 4 canonical spec reviews.",
+        "Verified 9/9 Python unittest cases in assets/tools/test_cascade_upgrade_deps.py, ruby YAML parsing of both workflows, live dry-run detecting dactyl-db 0.29.0->0.30.0 and memoria-core 0.2.0->0.3.0, cargo fmt --check, and 100% pass across core::readiness_profile::tests (48/48), core::init_reconciliation::tests (23/23), tests/source_ci_profile_policy.rs (60/60), and tests/release_dependency_policy.rs (13/13)."
       ],
-      "intent_id": "intent:change_01MAQSGE8R0GF068QRZ60EYANX",
+      "inspected_files": [
+        ".decapod/config.toml",
+        "Cargo.lock",
+        "Cargo.toml",
+        "src/decapod/core/init_reconciliation/mod.rs",
+        "src/decapod/core/readiness_profile.rs",
+        "tests/release_dependency_policy.rs",
+        "tests/source_ci_profile_policy.rs"
+      ],
+      "intent_id": "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6",
       "modified_files": [
+        ".decapod/config.toml",
         ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        "src/decapod/core/reflexive_assurance.rs",
-        "src/decapod/core/repository_profile.rs",
-        "src/decapod/core/storage_contracts.rs",
-        "src/decapod/core/validate.rs",
-        "src/decapod/core/validation_runtime.rs",
-        "tests/knowledge_promotion_cli.rs",
-        "tests/unit/core/repository_profile_tests.rs"
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".github/workflows/cascade-upgrade.yml",
+        ".github/workflows/emit-release-cascade.yml",
+        "assets/tools/cascade-upgrade-deps.py",
+        "assets/tools/test_cascade_upgrade_deps.py",
+        "src/decapod/core/init_reconciliation/mod.rs",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/fixtures/cascade-upgrade.yml",
+        "tests/fixtures/emit-release-cascade.yml",
+        "tests/source_ci_profile_policy.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1593,10 +1622,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAQSGEF8YZNZEP4AXGN9T086",
+      "run_id": "branch_01MAQBSDMRP0F4NCW4AXE947G1",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "test_01maqr9cav8p48hf",
+      "task_id": "data_01maqan6xdej0s4c",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

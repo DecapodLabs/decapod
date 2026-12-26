@@ -27,6 +27,17 @@ pub const REQUIRED_PROFILE: &str = "decapod.pr-readiness.v1";
 
 const RELEASE_WORKFLOW_PATH: &str = ".github/workflows/release.yml";
 pub(crate) const RELEASE_IMAGES_WORKFLOW_PATH: &str = ".github/workflows/release-images.yml";
+pub(crate) const EMIT_RELEASE_CASCADE_WORKFLOW_PATH: &str =
+    ".github/workflows/emit-release-cascade.yml";
+pub(crate) const CASCADE_UPGRADE_WORKFLOW_PATH: &str = ".github/workflows/cascade-upgrade.yml";
+// Reviewed standalone cross-repo release cascade emitter (release published + manual dispatch,
+// zero pull_request triggers; dispatches upstream-release-published to pincher, darkmatter, homebrew-tap).
+const EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST: &str =
+    "sha256:5a1eaa36d6dc48cabbfe340242af67fda9ba6613bedc81bb2dda07afce5b84ea";
+// Reviewed automated downstream dependency cascade receiver (repository_dispatch + schedule +
+// workflow_dispatch, zero pull_request triggers; verifies dactyl-db and memoria-core against crates.io).
+const CASCADE_UPGRADE_WORKFLOW_DIGEST: &str =
+    "sha256:5683f09bd24e2d29f7940e0614be3041b72f74cc23d8ff7d2b1ddd21796805d3";
 const SPLIT_RELEASE_WORKFLOW_DIGEST: &str =
     "sha256:084586333f1bc3b49b0151ac124ab6a74004dcce9ab92813f7115431238d311f";
 // Reviewed successor `.github/workflows/release.yml` for issue #2159:
@@ -430,6 +441,27 @@ impl SourceInventory {
         }
     }
 
+    // Standalone non-PR cascade workflows are admitted only at their exact reviewed digests.
+    pub(crate) fn validate_cascade_workflows(&self) -> Result<(), PlanningFailure> {
+        for (path, expected) in [
+            (
+                EMIT_RELEASE_CASCADE_WORKFLOW_PATH,
+                EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST,
+            ),
+            (
+                CASCADE_UPGRADE_WORKFLOW_PATH,
+                CASCADE_UPGRADE_WORKFLOW_DIGEST,
+            ),
+        ] {
+            if let Some(actual) = self.files.get(path).map(String::as_str)
+                && actual != expected
+            {
+                return Err(PlanningFailure::ControllerContractUnsupported(path.into()));
+            }
+        }
+        Ok(())
+    }
+
     pub fn digest(&self) -> Result<String, PlanningFailure> {
         hash(self)
     }
@@ -768,12 +800,15 @@ pub(crate) fn required_source_catalog_for_provider(
         }
     }
     discovered.validate_release_workflow_pair()?;
+    discovered.validate_cascade_workflows()?;
     // This finite profile has no interpreter for a new source workflow or native
     // Buildkite pipeline. A changed review pin cannot add semantics by itself.
     for path in discovered.files.keys() {
         if (path.starts_with(".github/workflows/")
             && !catalog_source_paths().contains(&path.as_str())
-            && path != RELEASE_IMAGES_WORKFLOW_PATH)
+            && path != RELEASE_IMAGES_WORKFLOW_PATH
+            && path != EMIT_RELEASE_CASCADE_WORKFLOW_PATH
+            && path != CASCADE_UPGRADE_WORKFLOW_PATH)
             || path.starts_with(".buildkite/")
             || path.starts_with(".circleci/")
             || path.starts_with(".gitlab/")

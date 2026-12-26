@@ -1,3 +1,11 @@
+## Operating Cross-Repo Release Cascade & Dependency Auto-Updates (`data_01maqan6xdej0s4c`)
+
+- **Two-step governed workflow rollout (Step 1 vs. Step 2)**:
+  - **Step 1 (this PR)**: Ships `assets/tools/cascade-upgrade-deps.py`, its unit test suite `assets/tools/test_cascade_upgrade_deps.py`, exact-digest controller admission in `src/decapod/core/readiness_profile.rs` and `src/decapod/core/init_reconciliation/mod.rs`, and the exact Step-2 workflow fixtures at `tests/fixtures/emit-release-cascade.yml` and `tests/fixtures/cascade-upgrade.yml` without modifying `.github/workflows/*` so the active `v0.203.3` controller validates cleanly under `decapod.pr-readiness.v1`.
+  - **Step 2 (follow-up after next controller release)**: Promotes `tests/fixtures/emit-release-cascade.yml` and `tests/fixtures/cascade-upgrade.yml` byte-for-byte into `.github/workflows/` and reconciles `.decapod/config.toml` `reviewed_sources_digest` + `tests/source_ci_profile_policy.rs` once a Decapod release carrying `validate_cascade_workflows()` is cut.
+- **Local & automated dependency convergence (`assets/tools/cascade-upgrade-deps.py`)**: Operators can check upstream `dactyl-db` and `memoria-core` readiness locally via `python3 assets/tools/cascade-upgrade-deps.py --dry-run --json` and run offline tests via `python3 -m unittest discover -s assets/tools -p 'test_*.py' -v`. Whenever `dactyl-db` or `memoria-core` advances on both GitHub Releases and `crates.io` (with `memoria-ai` parity), `--apply` updates `Cargo.toml`, refreshes `Cargo.lock`, and synchronizes exact `Cargo.lock` SHA-256 checksums in `tests/release_dependency_policy.rs`.
+- **Planned Step-2 runtime automation (`tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml`)**: Once activated in Step 2, `emit-release-cascade.yml` will notify `DecapodLabs/{pincher,darkmatter,homebrew-tap}` on GitHub Release publication (or manual `workflow_dispatch`, emitting `skipped_unconfigured` when cross-repo App credentials are absent), and `cascade-upgrade.yml` will reconcile `dactyl-db` and `memoria-core` on `upstream-release-published` dispatch, every 2 hours (`cron: '23 */2 * * *'`), or manual `workflow_dispatch` (`dry_run`), opening/updating PR branch `cascade/deps-upgrade`.
+
 ## Agent-First Repository Onboarding (`#2710`)
 
 - **Human setup step**: Install once via `brew install DecapodLabs/tap/decapod` (or Cargo/Nix secondary options), open a coding agent in the repository, and paste `use decapod in this repo`.
@@ -806,8 +814,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `29582869cc7fc23b2a2df8c4b8fa5c3aff79b3314cf821e0b2162501090f5391`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
