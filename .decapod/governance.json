@@ -1468,6 +1468,14 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "ckpt-memoria-cli-040-security-review-edbfeff8f",
+      "summary": "Record honest unchanged-with-reason review for SECURITY.md relative to origin/master edbfeff8f.",
+      "input_digest": "sha256:8b59206bd5cbb329a570c4b910e053f091a26730dd0b158a9bd63b2ac766267d",
+      "proof_refs": [
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     }
   ],
   "intents": {
@@ -1535,9 +1543,9 @@
           "spec_material_hash": "9e10b61b925598176c5cdc3dddcda234e65e94211c7a3999eac9d75153b3f1a8"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bound SECURITY.md to committed origin/master merge edbfeff8f (PR #2742) preserving #2725 sidecar/cutover security invariants and #2729 checkout-isolated exec / nested-.git boundaries.",
+          "reason": "Reviewed SECURITY.md after merging origin/master edbfeff8f (PR #2742); this PR adds no material SECURITY.md changes beyond inherited #2742 invariants, and checkout-isolated exec / nested-.git boundaries remain unchanged.",
           "reviewed_code_fingerprint": "ef67c1d4cfb211cd945f924ea6af080de63d37bf2bb79aa49af5f83e5163ae23",
           "reviewed_diff_fingerprint": "ad84d360e2a4e9795fed2ebcd38f60daab58ac89bd7826214fe2f49d92ff46e0",
           "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
@@ -1551,7 +1559,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798310333Z"
+      "updated_at": "1798310359Z"
     },
     "trajectory": {
       "active_boundaries": [
