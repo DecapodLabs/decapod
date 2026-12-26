@@ -72,6 +72,13 @@ pub struct DecapodProjectConfig {
         skip_serializing_if = "crate::core::state_backend::StateRepoConfig::is_default"
     )]
     pub state: crate::core::state_backend::StateRepoConfig,
+    /// Optional top-level shorthand for `[proof].skip_validation`.
+    /// Defaults to false (fail-closed): Decapod-managed repos refuse to submit
+    /// GitHub PRs until local validation passes green. Setting `skip_validation = true`
+    /// in the accepted base `.decapod/config.toml` explicitly opts in to allowing
+    /// unvalidated/broken PR submissions; candidate branches cannot self-authorize it.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub skip_validation: bool,
 }
 ```
 

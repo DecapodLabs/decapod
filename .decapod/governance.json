@@ -1271,11 +1271,36 @@
     "base_commit": "ca18cbc71ce3a3d661e2c97fd468888c105ca38c",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim-dx-2758-2763": {
+      "statement": "Issues #2758-#2763 are resolved: config-derived validation timeout includes migration_validation and reports active command elapsed time; fast structural checks fail before spawning proof suites; accepted_repository_contract diagnostics are untruncated with offending paths/digests/classification; unset DECAPOD_AGENT_ID never auto-acquires an unknown session and surfaces recorded task_id/lease_owner; error codes rank #1 in decapod docs search alongside global version flags; Unix child process groups are reaped via SIGTERM->grace->SIGKILL under WNOWAIT.",
+      "falsifier": "Any test failure in validate_timeout_tests, core::bounded_process, core::docs, core::validate, or tests/dx_validation_2758_2763.rs.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/bounded_process.rs",
+        "tests/dx_validation_2758_2763.rs"
+      ]
+    },
+    "claim-local-pre-pr-validation-skip": {
+      "statement": "Decapod-managed repos require passing local validation before GitHub PR submission (LOCAL_VALIDATION_REQUIRED_BEFORE_PR) even when remote CI preflights are configured, unless accepted base .decapod/config.toml sets skip_validation = true; candidate-only skip_validation is rejected with POLICY_SELF_AUTHORIZATION_REJECTED; setup hook --pre-push installs/uninstalls a managed pre-push hook honoring accepted skip_validation.",
+      "falsifier": "Any failure in local_validation_pr_gate_skip_validation_anti_self_auth_and_pre_push_hook or validation_scope tests.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/validation_scope.rs",
+        "tests/dx_validation_2758_2763.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "ckpt-dx-2758-2763-local-pr-gate",
       "summary": "Fix #2758-#2763 DX/validation/custody/process-group issues, enforce local validation before GitHub PR submission, and add accepted skip_validation opt-in + pre-push hook",
       "input_digest": "sha256:e5971bdbdbfc42696ccd161329d90deddc5db72d2ad43519a66758ae9fdea7a5"
+    },
+    {
+      "id": "ckpt-dx-2758-2763-docs-claims",
+      "summary": "Sync generated docs/agent/config-schema.md from decapod docs build and record falsifiable claims in .decapod/governance.json",
+      "input_digest": "sha256:3d6c3aedcd7752cd8162af05283bfb8bc6d62329e5f56c55b3b5d39e2d4d556e"
     }
   ],
   "intents": {
@@ -1319,33 +1344,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated for #2758-#2763 validation DX hardening, mandatory local pre-PR validation gate, accepted skip_validation opt-in, and pre-push hook.",
+          "reason": "Updated and synced with generated docs/agent/config-schema.md and falsifiable governance claims for #2758-#2763 and local pre-PR validation / skip_validation.",
           "reviewed_code_fingerprint": "56b12949079c213627c17d1aafe09931cc0f09dbb90097f8d854f4b2d58d1668",
-          "reviewed_diff_fingerprint": "48e02410a8c124503db6f5fb2c64a02a96da33b9fa96fc18146beaa1a2580a8a",
+          "reviewed_diff_fingerprint": "ddbfb43dbb5857e9f361fe6fd25f88721f7bf366ac5441ed3a0d883f9ade9d0c",
           "spec_material_hash": "6c44b6e0c7d2c358a86687c2b22fc8e16ff563cc0e01755cb8d33a42bfb96e78"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated for #2758-#2763 validation DX hardening, mandatory local pre-PR validation gate, accepted skip_validation opt-in, and pre-push hook.",
+          "reason": "Updated and synced with generated docs/agent/config-schema.md and falsifiable governance claims for #2758-#2763 and local pre-PR validation / skip_validation.",
           "reviewed_code_fingerprint": "56b12949079c213627c17d1aafe09931cc0f09dbb90097f8d854f4b2d58d1668",
-          "reviewed_diff_fingerprint": "48e02410a8c124503db6f5fb2c64a02a96da33b9fa96fc18146beaa1a2580a8a",
+          "reviewed_diff_fingerprint": "ddbfb43dbb5857e9f361fe6fd25f88721f7bf366ac5441ed3a0d883f9ade9d0c",
           "spec_material_hash": "0db8dd4b714385e868c8da6f6303283ebce932c9dc45f859752a45718c3981a3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated for #2758-#2763 validation DX hardening, mandatory local pre-PR validation gate, accepted skip_validation opt-in, and pre-push hook.",
+          "reason": "Updated and synced with generated docs/agent/config-schema.md and falsifiable governance claims for #2758-#2763 and local pre-PR validation / skip_validation.",
           "reviewed_code_fingerprint": "56b12949079c213627c17d1aafe09931cc0f09dbb90097f8d854f4b2d58d1668",
-          "reviewed_diff_fingerprint": "48e02410a8c124503db6f5fb2c64a02a96da33b9fa96fc18146beaa1a2580a8a",
+          "reviewed_diff_fingerprint": "ddbfb43dbb5857e9f361fe6fd25f88721f7bf366ac5441ed3a0d883f9ade9d0c",
           "spec_material_hash": "43c7caa79e347813014a104025932068de0dccbb57287f4a36a8b0fab4a3d24b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated for #2758-#2763 validation DX hardening, mandatory local pre-PR validation gate, accepted skip_validation opt-in, and pre-push hook.",
+          "reason": "Updated and synced with generated docs/agent/config-schema.md and falsifiable governance claims for #2758-#2763 and local pre-PR validation / skip_validation.",
           "reviewed_code_fingerprint": "56b12949079c213627c17d1aafe09931cc0f09dbb90097f8d854f4b2d58d1668",
-          "reviewed_diff_fingerprint": "48e02410a8c124503db6f5fb2c64a02a96da33b9fa96fc18146beaa1a2580a8a",
+          "reviewed_diff_fingerprint": "ddbfb43dbb5857e9f361fe6fd25f88721f7bf366ac5441ed3a0d883f9ade9d0c",
           "spec_material_hash": "2891c373207f1b01fc4c5d6aa62b595d6d0352ea257ff78d87bf8f6b6c8eac6f"
         }
       ],
@@ -1357,16 +1382,20 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798322788Z"
+      "updated_at": "1798323716Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:d01c65e43e35861308e26c22f897e16d3477b489dab896666a7f2fae8e98317a",
+      "artifact_hash": "sha256:df301443b530fe0ee8b2dd37e0e68d32ec8e270dbc2d3998e9a87bf4b10ea9df",
       "checks": [
         {
           "name": "cli_version_2702",
+          "status": "passed"
+        },
+        {
+          "name": "decapod_docs_build",
           "status": "passed"
         },
         {
@@ -1407,10 +1436,17 @@
             "intent_id": "intent:change_01MASZHD8G9QBAESVQEWM1M8YJ",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MASZHDS5ETZR6TW4ZQ32BPSG",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MASZHD8G9QBAESVQEWM1M8YJ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MASZHDS5ETZR6TW4ZQ32BPSG": {
@@ -1455,6 +1491,21 @@
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "docs/agent/config-schema.md"
+                ],
+                "proof_refs": [
+                  "decapod_docs_build"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
