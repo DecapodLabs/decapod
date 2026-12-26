@@ -1286,6 +1286,14 @@
       "proof_refs": [
         "src/decapod/core/todo_state.rs"
       ]
+    },
+    {
+      "id": "frontier-2479-current-review",
+      "summary": "Bind spec review and exact candidate evidence to the accepted target",
+      "input_digest": "sha256:02960ae0377dcfbcf690bfa5ddb3337784ee21890c6e61cd6a71197550ce61a1",
+      "proof_refs": [
+        "src/decapod/core/todo_state.rs"
+      ]
     }
   ],
   "intents": {
@@ -1353,11 +1361,72 @@
               "src/decapod/core/sidecar_state.rs",
               "src/decapod/core/todo_state.rs"
             ]
+          },
+          {
+            "evidence": [],
+            "input_digest": "sha256:22c93352601c602f36e991b114192385b98efd794ee03f2ae539297d757aa2b9",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:d078ca1852991065f4510a73ce0db18750bc87d741fc54c6bfafd3d9bfa42eff",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "stagnant",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 1,
+              "round": 2,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:a57576e077a64c8476ccf44fe6ef7009ea2beac6c83e9277ec3466e96a9f38fd"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "frontier-2479-current-reviewed",
+            "touched_paths": [
+              "src/decapod/core/sidecar_state.rs",
+              "src/decapod/core/todo_state.rs"
+            ]
           }
         ],
         "task_id": "fend_01marcqtecarq8z5"
       },
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Use one active frontier for the subject and its prerequisite observations. Keep the current lease overlay separate.",
+          "reviewed_code_fingerprint": "dd8090e2da12bfb8413cbc71d49285cd67cb5a30ba1ea56e84d2b852464ef104",
+          "reviewed_diff_fingerprint": "aaeceab519e834e54206c525a3b5cfbaccfff275dffd2ca8e3d8f595e535f0fb",
+          "spec_material_hash": "5c1b5c9b66bd8a700c4a4525536a2eeb91c9829ae10425864224524d43ceb1b9"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Unknown active subjects fail closed. An observed empty dependency list remains ready.",
+          "reviewed_code_fingerprint": "dd8090e2da12bfb8413cbc71d49285cd67cb5a30ba1ea56e84d2b852464ef104",
+          "reviewed_diff_fingerprint": "aaeceab519e834e54206c525a3b5cfbaccfff275dffd2ca8e3d8f595e535f0fb",
+          "spec_material_hash": "a1d58fcbdc10ee1a15bf2dc6ae6894dd7e030ecd14e67d85728effd94171ed22"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No new persistence, migration, service or background work is introduced.",
+          "reviewed_code_fingerprint": "dd8090e2da12bfb8413cbc71d49285cd67cb5a30ba1ea56e84d2b852464ef104",
+          "reviewed_diff_fingerprint": "aaeceab519e834e54206c525a3b5cfbaccfff275dffd2ca8e3d8f595e535f0fb",
+          "spec_material_hash": "4c410cdc3714686b8beb671bac2ae7c20316b7c8416ae0b28cbaff0f136f0f19"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Preserve existing access, custody and policy checks. Read-only task projections grant no authority.",
+          "reviewed_code_fingerprint": "dd8090e2da12bfb8413cbc71d49285cd67cb5a30ba1ea56e84d2b852464ef104",
+          "reviewed_diff_fingerprint": "aaeceab519e834e54206c525a3b5cfbaccfff275dffd2ca8e3d8f595e535f0fb",
+          "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Observe sidecar prerequisites with their active task (#2479)",
@@ -1366,7 +1435,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798263073Z"
+      "updated_at": "1798264015Z"
     },
     "trajectory": {
       "active_boundaries": [
