@@ -1325,6 +1325,14 @@
       "proof_refs": [
         "assets/tools/test_cascade_upgrade_deps.py"
       ]
+    },
+    {
+      "id": "cp-refresh-02040-projections",
+      "summary": "Refresh .decapod/managed/.manifest.json and Dockerfile.decapod to v0.204.0 and rebind canonical spec reviews",
+      "input_digest": "sha256:3b6295b212c994c8039e7ba0ee2b70d2b838de7cf0f103c5ff9302363a4962b3",
+      "proof_refs": [
+        "assets/tools/test_cascade_upgrade_deps.py"
+      ]
     }
   ],
   "intents": {
@@ -1368,33 +1376,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserved #2742/#2743 baseline alongside Step-2 live cascade workflow activation and reconciled reviewed_sources_digest for v0.204.0.",
+          "reason": "Preserved #2742/#2743 baseline alongside Step-2 live cascade workflow activation, reconciled reviewed_sources_digest, and refreshed v0.204.0 projections.",
           "reviewed_code_fingerprint": "52b812088c7c339085a39ffcbca3536a0d58a1309ffc8e3f7f733b1dae7aa269",
-          "reviewed_diff_fingerprint": "2f86802cb66049c2a20eb05babbd310021debbc840b9cef0823609d562fd4325",
+          "reviewed_diff_fingerprint": "f983ce65eefbb37ef032ca77c7faf9ff70e13c6adabf977bb472b910ea90099e",
           "spec_material_hash": "c6afe0287eab40e9dbdcf669a5008571b7de4be24846bf545fec2f516d19a64b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserved #2742/#2743 baseline alongside Step-2 cascade workflow activation and workflow inventory test contracts.",
+          "reason": "Preserved #2742/#2743 baseline alongside Step-2 cascade workflow activation and workflow inventory test contracts under v0.204.0 projections.",
           "reviewed_code_fingerprint": "52b812088c7c339085a39ffcbca3536a0d58a1309ffc8e3f7f733b1dae7aa269",
-          "reviewed_diff_fingerprint": "2f86802cb66049c2a20eb05babbd310021debbc840b9cef0823609d562fd4325",
+          "reviewed_diff_fingerprint": "f983ce65eefbb37ef032ca77c7faf9ff70e13c6adabf977bb472b910ea90099e",
           "spec_material_hash": "ff12ff208617354b720a96d531ab9719b4215f421fe9ab7f8010f1d5650ae6a2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserved #2742/#2743 baseline alongside Step-2 live release-cascade dispatch and automated dependency upgrade workflow operations.",
+          "reason": "Preserved #2742/#2743 baseline alongside Step-2 live release-cascade dispatch and automated dependency upgrade workflow operations under v0.204.0 projections.",
           "reviewed_code_fingerprint": "52b812088c7c339085a39ffcbca3536a0d58a1309ffc8e3f7f733b1dae7aa269",
-          "reviewed_diff_fingerprint": "2f86802cb66049c2a20eb05babbd310021debbc840b9cef0823609d562fd4325",
+          "reviewed_diff_fingerprint": "f983ce65eefbb37ef032ca77c7faf9ff70e13c6adabf977bb472b910ea90099e",
           "spec_material_hash": "fd7e16ef3f9187aa19ad2f083833613686c992ee1921ef68bcee6b455ba21db5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserved SECURITY.md unchanged after #2743 v0.204.0 version bump; Step-2 activation only materializes v0.203.5 digest-reviewed non-PR cascade workflows.",
+          "reason": "Preserved SECURITY.md unchanged after #2743 v0.204.0 projection refresh; Step-2 activation only materializes digest-reviewed non-PR cascade workflows.",
           "reviewed_code_fingerprint": "52b812088c7c339085a39ffcbca3536a0d58a1309ffc8e3f7f733b1dae7aa269",
-          "reviewed_diff_fingerprint": "2f86802cb66049c2a20eb05babbd310021debbc840b9cef0823609d562fd4325",
+          "reviewed_diff_fingerprint": "f983ce65eefbb37ef032ca77c7faf9ff70e13c6adabf977bb472b910ea90099e",
           "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
         }
       ],
@@ -1406,7 +1414,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798311295Z"
+      "updated_at": "1798313592Z"
     },
     "trajectory": {
       "active_boundaries": [
