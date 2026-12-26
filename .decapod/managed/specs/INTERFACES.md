@@ -1,3 +1,7 @@
+## Explicit prerequisite disposition (#2479)
+
+A supplied DependencyReadiness object must carry an explicit state. Missing nested state fails deserialization. The is_ready predicate additionally rejects recorded blockers, cycles, empty task identities, unfinished dependencies and missing or unsuccessful verification. Explicit ready with an observed empty set remains valid. The enclosing adapter still owns evidence coverage.
+
 ## Cross-Repo Release Cascade Step-1 Admission & Dependency Auto-Updater Contracts (`data_01maqan6xdej0s4c`)
 
 - **Readiness profile admission (`src/decapod/core/readiness_profile.rs`, `src/decapod/core/init_reconciliation/mod.rs`)**:
@@ -3887,7 +3891,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5`
+- Repository signal fingerprint: `a5d72ad54ecfbe9baaee314e33bd7710c0a06e9b088cbb513055ed7f6995579a`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
