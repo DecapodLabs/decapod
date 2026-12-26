@@ -1413,6 +1413,17 @@
         "tests/state_backend_e2e.rs",
         "tests/unit/core/backend_tests.rs"
       ]
+    },
+    {
+      "id": "cp-ci-parity-fixes",
+      "summary": "Fix sidecar knowledge authority, claim authoring_permission, validation_history physical-backend routing, backend error wording, and SQLite-direct test fixtures",
+      "input_digest": "sha256:99ae81d066ddd9d6b81337362c815d478a1602d2058295fa85091d21a98d6975",
+      "proof_refs": [
+        "tests/agent_rpc_suite.rs",
+        "tests/plugins/policy.rs",
+        "tests/plugins/todo.rs",
+        "tests/state_backend_e2e.rs"
+      ]
     }
   ],
   "intents": {
@@ -1456,33 +1467,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented 3-way BackendType/StateBackendKind routing (Local->Sidecar, Sqlite, Cloud/darkmatter), bounded project-root detection, single-writer MigrationWriterLock cutover, and sidecar runtime parity fixes across broker, authoring, trace, workunit, and todo_state; reconciled with origin/master bff33ef61 (v0.203.4).",
-          "reviewed_code_fingerprint": "e502da2bb8ba5bb9de827c31a014c846ce8f15ea74d1efe2fee8ea4b35828886",
-          "reviewed_diff_fingerprint": "4b4d606b5d92497b8a0d488227933761106b072d056bf289ee5e3d791531b5ba",
+          "reason": "Documented 3-way BackendType/StateBackendKind routing (Local->Sidecar, Sqlite, Cloud/darkmatter), bounded project-root detection, single-writer MigrationWriterLock cutover, and sidecar runtime parity fixes across broker, authoring, trace, workunit, knowledge, validation_history, and todo_state.",
+          "reviewed_code_fingerprint": "9e0fe5cdc95cb6d78730a4c2ae662492dab61daed4fff0894bdf9e1526d9aaf1",
+          "reviewed_diff_fingerprint": "8234b2ea52aaf5c79f563b7c4b53a0ef0a9a992a4dd8f1fac5fcf714245d4352",
           "spec_material_hash": "639b7ae655d9b292ac33eb3bc9f8c485dfc87e4fdf34d03340421485966da669"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated CLI and config interfaces for canonical [repo].backend = local (aliases state/sidecar), explicit sqlite opt-in, preserved emitted hosted darkmatter spelling (alias cloud), and decapod state status/migrate/verify/rollback contracts; reconciled with origin/master bff33ef61 (v0.203.4).",
-          "reviewed_code_fingerprint": "e502da2bb8ba5bb9de827c31a014c846ce8f15ea74d1efe2fee8ea4b35828886",
-          "reviewed_diff_fingerprint": "4b4d606b5d92497b8a0d488227933761106b072d056bf289ee5e3d791531b5ba",
+          "reason": "Updated CLI and config interfaces for canonical [repo].backend = local (aliases state/sidecar), explicit sqlite opt-in, preserved emitted hosted darkmatter spelling (alias cloud), sidecar knowledge authority and claim authoring_permission parity, and decapod state status/migrate/verify/rollback contracts.",
+          "reviewed_code_fingerprint": "9e0fe5cdc95cb6d78730a4c2ae662492dab61daed4fff0894bdf9e1526d9aaf1",
+          "reviewed_diff_fingerprint": "8234b2ea52aaf5c79f563b7c4b53a0ef0a9a992a4dd8f1fac5fcf714245d4352",
           "spec_material_hash": "860327e78ed373ff678ec1d53acb245f72301b47a014c7282e7ec9ff9e5b784d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented fresh local Memoria sidecar setup, repo-by-repo lift-and-shift ETL cutover (dry-run, migrate, verify, private remote attachment), cold-interruption recovery, and non-destructive rollback procedures; reconciled with origin/master bff33ef61 (v0.203.4).",
-          "reviewed_code_fingerprint": "e502da2bb8ba5bb9de827c31a014c846ce8f15ea74d1efe2fee8ea4b35828886",
-          "reviewed_diff_fingerprint": "4b4d606b5d92497b8a0d488227933761106b072d056bf289ee5e3d791531b5ba",
+          "reason": "Documented fresh local Memoria sidecar setup, repo-by-repo lift-and-shift ETL cutover (dry-run, migrate, verify, private remote attachment), cold-interruption recovery, and non-destructive rollback procedures.",
+          "reviewed_code_fingerprint": "9e0fe5cdc95cb6d78730a4c2ae662492dab61daed4fff0894bdf9e1526d9aaf1",
+          "reviewed_diff_fingerprint": "8234b2ea52aaf5c79f563b7c4b53a0ef0a9a992a4dd8f1fac5fcf714245d4352",
           "spec_material_hash": "051bf6bec47e967e5861058a7b954dbc900a877b7307c0822b21bf6a0c6f8c67"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed sidecar-to-sqlite non-downgrade, single-writer state-migrate.lock + MIGRATION_IN_PROGRESS dual-writer fence, SHA-256 verified backup before active decapod.db retirement, physical-sidecar NC8 knowledge promotion enforcement, and sidecar authoring bind serialization; reconciled with origin/master bff33ef61 (v0.203.4).",
-          "reviewed_code_fingerprint": "e502da2bb8ba5bb9de827c31a014c846ce8f15ea74d1efe2fee8ea4b35828886",
-          "reviewed_diff_fingerprint": "4b4d606b5d92497b8a0d488227933761106b072d056bf289ee5e3d791531b5ba",
+          "reason": "Documented fail-closed sidecar-to-sqlite non-downgrade, single-writer state-migrate.lock + MIGRATION_IN_PROGRESS dual-writer fence, SHA-256 verified backup before active decapod.db retirement, physical-sidecar NC8 knowledge promotion enforcement, and sidecar authoring bind serialization.",
+          "reviewed_code_fingerprint": "9e0fe5cdc95cb6d78730a4c2ae662492dab61daed4fff0894bdf9e1526d9aaf1",
+          "reviewed_diff_fingerprint": "8234b2ea52aaf5c79f563b7c4b53a0ef0a9a992a4dd8f1fac5fcf714245d4352",
           "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
         }
       ],
@@ -1494,7 +1505,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798252276Z"
+      "updated_at": "1798253003Z"
     },
     "trajectory": {
       "active_boundaries": [

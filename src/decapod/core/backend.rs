@@ -62,7 +62,7 @@ impl BackendSelection {
             BackendType::Local => {
                 if remote_uri.is_some() {
                     return Err(DecapodError::Config(
-                        "local backend must not receive a cloud datastore URI; configure [state].remote_url instead"
+                        "local backend must not receive a remote datastore route; configure [state].remote_url instead"
                             .to_string(),
                     ));
                 }

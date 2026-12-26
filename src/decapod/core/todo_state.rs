@@ -601,6 +601,9 @@ pub(super) fn claim_task_state(
                     "lease_ref": receipt.lease_ref,
                     "intent_anchor": effective_anchor,
                     "dependency_readiness": readiness,
+                    "authoring_isolation": "custody_acquired_workspace_unproven",
+                    "authoring_permission": "permitted_after_isolated_workspace_bind",
+                    "authoring_state": "custody_pending",
                     "authority_granted": receipt.authority != LeaseAuthority::LocalProvisionalOffline,
                     "message": format!("Task {id} claimed by {agent_id}")
                 }

@@ -1642,6 +1642,7 @@ ci = true
 diagram_style = "mermaid"
 entrypoints = []
 [repo]
+backend = "sqlite"
 product_name = "approval-test"
 [governance]
 approval_categories = ["destructive_operations"]
@@ -2380,7 +2381,7 @@ fn explicit_scope_handoff_treats_source_overlap_as_advisory() {
 
 fn write_basic_shared_config(repo: &Path, enabled: bool) {
     let config = format!(
-        "schema_version = \"1.0.0\"\n[init]\ndiagram_style = \"ascii\"\nentrypoints = []\n[repo]\n[governance]\nallow_basic_shared_claims = {enabled}\n"
+        "schema_version = \"1.0.0\"\n[init]\ndiagram_style = \"ascii\"\nentrypoints = []\n[repo]\nbackend = \"sqlite\"\n[governance]\nallow_basic_shared_claims = {enabled}\n"
     );
     std::fs::write(repo.join(".decapod/config.toml"), config).unwrap();
 }

@@ -1254,7 +1254,7 @@ fn state_external_non_coding_memoria_agent_live_recall_across_context_lessons_an
         ctx_records.iter().any(|r| {
             r["title"] == "Release webhook retry backoff"
                 && r["provenance_class"] == "advisory_memory"
-                && r["authority"] == "advisory"
+                && r["authority"] == "advisory_below_current_intent_and_policy"
         }),
         "context.resolve must live-recall external AdvisoryMemory note; got: {ctx_records:?}"
     );
