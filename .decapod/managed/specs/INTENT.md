@@ -1,3 +1,11 @@
+## Cross-Repo Release Cascade Step-2 Workflow Activation (`cicd_01marb4dgcjf7754`)
+
+Completes **Step 2** of Decapod's two-step governed release cascade rollout on top of `v0.203.5` (which shipped Step-1 controller admission in `#2734`), activating both standalone non-PR cascade workflows live under `.github/workflows/` without modifying `.github/workflows/release.yml` or altering PR readiness obligations:
+
+- **Live release cascade emitter (`.github/workflows/emit-release-cascade.yml`)**: Activated byte-identically from `tests/fixtures/emit-release-cascade.yml` (`sha256:5a1eaa36d6dc48cabbfe340242af67fda9ba6613bedc81bb2dda07afce5b84ea`), firing on `release: types: [published]` and `workflow_dispatch` (`tag`) to dispatch `upstream-release-published` (`decapodlabs.release_cascade.v1`) to `DecapodLabs/{pincher,darkmatter,homebrew-tap}` via `CASCADE_APP_*` -> `GH_APP_*` with non-failing `skipped_unconfigured` fallback.
+- **Live downstream dependency auto-updater workflow (`.github/workflows/cascade-upgrade.yml`)**: Activated byte-identically from `tests/fixtures/cascade-upgrade.yml` (`sha256:5683f09bd24e2d29f7940e0614be3041b72f74cc23d8ff7d2b1ddd21796805d3`), firing on `repository_dispatch: types: [upstream-release-published]`, `schedule` (`cron: '23 */2 * * *'`), and `workflow_dispatch` (`dry_run`) to run `assets/tools/cascade-upgrade-deps.py`, gate on Python + Cargo verification, and maintain an idempotent upgrade PR on `cascade/deps-upgrade`.
+- **Inventory parity & `v0.203.5` readiness reconciliation (`tests/source_ci_profile_policy.rs`, `assets/tools/test_cascade_upgrade_deps.py`, `.decapod/config.toml`)**: Registers both activated non-PR workflows in `tests/source_ci_profile_policy.rs`, verifies live-vs-fixture SHA-256 byte identity in `assets/tools/test_cascade_upgrade_deps.py`, reconciles `.decapod/config.toml` `[proof.required_profile].reviewed_sources_digest`, and refreshes `v0.203.5` managed projections.
+
 ## Cross-Repo Release Cascade Step-1 Controller Admission & Downstream Dependency Auto-Updater (`data_01maqan6xdej0s4c`)
 
 Prepares Decapod's governed two-step rollout into the cross-repository DecapodLabs release cascade as both an upstream publisher and a downstream consumer without modifying `.github/workflows/*.yml` or `release.yml`'s cargo-dist generated blocks in Step 1:
@@ -2026,16 +2034,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 852 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (385), `tests/` (390)
-- Core modules: 233 | Workflows: 10 | Integration targets: 263
+- Tracked significant codebase files: 854 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (385), `tests/` (390)
+- Core modules: 233 | Workflows: 12 | Integration targets: 263
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `984a6ad160dae6be03efd8fbce306ad517b3bba535d66e32a5c5d5a4d4557105`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

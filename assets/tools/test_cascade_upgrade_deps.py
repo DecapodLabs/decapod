@@ -6,6 +6,7 @@ Run via:
 """
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import os
@@ -26,13 +27,12 @@ CARGO_LOCK_SRC = REPO_ROOT / "Cargo.lock"
 POLICY_TEST_SRC = REPO_ROOT / "tests" / "release_dependency_policy.rs"
 
 
-def _resolve_workflow_path(name: str) -> Path:
-    live = REPO_ROOT / ".github" / "workflows" / name
-    return live if live.is_file() else REPO_ROOT / "tests" / "fixtures" / name
-
-
-CASCADE_UPGRADE_WORKFLOW = _resolve_workflow_path("cascade-upgrade.yml")
-EMIT_CASCADE_WORKFLOW = _resolve_workflow_path("emit-release-cascade.yml")
+CASCADE_UPGRADE_WORKFLOW = REPO_ROOT / ".github" / "workflows" / "cascade-upgrade.yml"
+EMIT_CASCADE_WORKFLOW = REPO_ROOT / ".github" / "workflows" / "emit-release-cascade.yml"
+CASCADE_UPGRADE_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "cascade-upgrade.yml"
+EMIT_CASCADE_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "emit-release-cascade.yml"
+EXPECTED_EMIT_DIGEST = "sha256:5a1eaa36d6dc48cabbfe340242af67fda9ba6613bedc81bb2dda07afce5b84ea"
+EXPECTED_UPGRADE_DIGEST = "sha256:5683f09bd24e2d29f7940e0614be3041b72f74cc23d8ff7d2b1ddd21796805d3"
 
 
 def _load_module():
@@ -486,6 +486,27 @@ class TestDecapodCascadeUpgradeDeps(unittest.TestCase):
 
 
 class TestDecapodCascadeWorkflowInvariants(unittest.TestCase):
+    def test_live_cascade_workflows_match_reviewed_digests_and_fixtures(self) -> None:
+        pairs = [
+            (EMIT_CASCADE_WORKFLOW, EMIT_CASCADE_FIXTURE, EXPECTED_EMIT_DIGEST),
+            (CASCADE_UPGRADE_WORKFLOW, CASCADE_UPGRADE_FIXTURE, EXPECTED_UPGRADE_DIGEST),
+        ]
+        for live, fixture, expected_digest in pairs:
+            self.assertTrue(live.is_file(), f"Missing active workflow {live}")
+            self.assertTrue(fixture.is_file(), f"Missing reviewed fixture {fixture}")
+            live_bytes = live.read_bytes()
+            self.assertEqual(
+                live_bytes,
+                fixture.read_bytes(),
+                msg=f"Active workflow {live.name} diverged from reviewed fixture {fixture.name}",
+            )
+            observed = "sha256:" + hashlib.sha256(live_bytes).hexdigest()
+            self.assertEqual(
+                observed,
+                expected_digest,
+                msg=f"Active workflow {live.name} digest mismatch: {observed} != {expected_digest}",
+            )
+
     def test_cascade_workflows_parse_as_valid_yaml(self) -> None:
         ruby = shutil.which("ruby")
         self.assertIsNotNone(ruby, "ruby is required for YAML syntax verification")

@@ -1,3 +1,9 @@
+## Cross-Repo Release Cascade Step-2 Active Workflow Contracts (`cicd_01marb4dgcjf7754`)
+
+- **Active `.github/workflows/emit-release-cascade.yml` (`sha256:5a1eaa36d6dc48cabbfe340242af67fda9ba6613bedc81bb2dda07afce5b84ea`)**: Live GitHub Actions workflow triggered by `release: types: [published]` and `workflow_dispatch` (`tag: string`), restricted to `github.repository == 'DecapodLabs/decapod'`, minting `CASCADE_APP_*` -> `GH_APP_*` tokens scoped to `pincher,darkmatter,homebrew-tap` (`continue-on-error: true`) and dispatching `upstream-release-published` (`decapodlabs.release_cascade.v1`) to `DecapodLabs/{pincher,darkmatter,homebrew-tap}` with non-failing `skipped_unconfigured` fallback.
+- **Active `.github/workflows/cascade-upgrade.yml` (`sha256:5683f09bd24e2d29f7940e0614be3041b72f74cc23d8ff7d2b1ddd21796805d3`)**: Live GitHub Actions workflow triggered by `repository_dispatch: types: [upstream-release-published]`, `schedule` (`cron: '23 */2 * * *'`), and `workflow_dispatch` (`dry_run: boolean`), executing `assets/tools/cascade-upgrade-deps.py`, gating updates on `python3 -m unittest discover -s assets/tools -p 'test_*.py' -v`, `cargo test --locked --test release_dependency_policy`, and `cargo check --locked --all-features --tests`, and maintaining PR branch `cascade/deps-upgrade` against `master`.
+- **Parity & inventory test gates (`tests/source_ci_profile_policy.rs`, `assets/tools/test_cascade_upgrade_deps.py`)**: Enforces 12-workflow inventory parity, zero `pull_request:` triggers on both cascade workflows, and byte-for-byte SHA-256 parity between active `.github/workflows/{emit-release-cascade,cascade-upgrade}.yml` and reviewed `tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml`.
+
 ## Cross-Repo Release Cascade Step-1 Admission & Dependency Auto-Updater Contracts (`data_01maqan6xdej0s4c`)
 
 - **Readiness profile admission (`src/decapod/core/readiness_profile.rs`, `src/decapod/core/init_reconciliation/mod.rs`)**:
@@ -3887,8 +3893,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `984a6ad160dae6be03efd8fbce306ad517b3bba535d66e32a5c5d5a4d4557105`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
