@@ -1309,6 +1309,14 @@
       "proof_refs": [
         "assets/tools/test_cascade_upgrade_deps.py"
       ]
+    },
+    {
+      "id": "cp-merge-master-2743-v02040",
+      "summary": "Merge origin/master (#2743 v0.204.0 release bump) and reconcile reviewed_sources_digest and v0.203.5 projections",
+      "input_digest": "sha256:f7015cd13c3e2b88381439b1ae1f033f0adbcd56a1b11ed41ab09b40dab6c647",
+      "proof_refs": [
+        "assets/tools/test_cascade_upgrade_deps.py"
+      ]
     }
   ],
   "intents": {
