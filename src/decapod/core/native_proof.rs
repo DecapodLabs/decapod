@@ -1136,6 +1136,7 @@ fn verify_measured_path(invocation: &Invocation, scratch: &Path) -> io::Result<(
     Ok(())
 }
 
+#[allow(clippy::too_many_arguments)]
 fn execute_commands(
     command_label: &str,
     invocation: &Invocation,

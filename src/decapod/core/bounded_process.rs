@@ -250,7 +250,8 @@ impl OwnedChild {
         }
     }
 
-    /// Reap the entire child process group (`SIGTERM` -> bounded grace -> `SIGKILL`)
+    /// Reap the entire child process group (`SIGTERM` -> bounded grace -> `SIGKILL`
+    /// when `grace` is non-zero, or immediate `SIGKILL` when `grace` is zero)
     /// before the leader PID is reaped (`WNOWAIT` retains PID ownership until `reap()`).
     fn terminate_group(&mut self, leader_exited: bool, grace: Duration) {
         // WNOWAIT retains ownership of the leader PID until this signal. Never
@@ -259,10 +260,10 @@ impl OwnedChild {
         {
             let pgid = self.child.id() as libc::pid_t;
             if pgid > 0 {
-                unsafe {
-                    libc::killpg(pgid, libc::SIGTERM);
-                }
                 if !grace.is_zero() {
+                    unsafe {
+                        libc::killpg(pgid, libc::SIGTERM);
+                    }
                     let deadline = Instant::now() + grace;
                     if leader_exited {
                         // Leader is already a zombie in `pgid`; allow a bounded
@@ -309,7 +310,7 @@ impl OwnedChild {
     }
 
     fn terminate(&mut self) {
-        self.terminate_group(false, Duration::from_millis(50));
+        self.terminate_group(false, Duration::ZERO);
     }
 }
 impl Drop for OwnedChild {
@@ -620,12 +621,7 @@ impl BoundedCommand for Command {
                     std::thread::sleep(Duration::from_millis(2));
                 }
             };
-            let grace = if termination == Termination::Exited {
-                Duration::ZERO
-            } else {
-                Duration::from_millis(250)
-            };
-            child.terminate_group(termination == Termination::Exited, grace);
+            child.terminate_group(termination == Termination::Exited, Duration::ZERO);
             let status = child.reap()?;
             let mut noisy_out = false;
             if termination == Termination::Exited {
@@ -882,12 +878,7 @@ impl CaptureWithCeiling for Command {
                 }
             };
             drop(stdin_pipe);
-            let grace = if termination == Termination::Exited {
-                exit_grace
-            } else {
-                exit_grace.max(Duration::from_millis(250))
-            };
-            child.terminate_group(termination == Termination::Exited, grace);
+            child.terminate_group(termination == Termination::Exited, exit_grace);
             let status = child.reap()?;
             if termination == Termination::Exited
                 && let Some(check) = process_check.as_mut()

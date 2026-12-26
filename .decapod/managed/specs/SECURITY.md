@@ -1,6 +1,6 @@
 ## Anti-Self-Authorization for `skip_validation`, Non-Fabricated Publication & Process-Group Isolation Boundaries (#2758–#2763)
 
-- **No candidate self-authorization of `skip_validation` (`src/decapod/lib.rs::resolve_accepted_skip_validation`, `src/decapod/core/effective_grant.rs`, `src/decapod/core/external_config.rs`, `src/decapod/hooks/pre-push.sh`)**:
+- **No candidate self-authorization of `skip_validation` (`src/decapod/lib.rs::resolve_accepted_skip_validation`, `src/decapod/core/effective_grant.rs`, `src/decapod/core/external_config.rs`, `src/decapod/lib.rs::run_hook_install`)**:
   - Enabling `skip_validation = true` in a candidate worktree when the accepted base branch (`origin/<base_branch>`) has `skip_validation = false` (or omitted) fails closed with `POLICY_SELF_AUTHORIZATION_REJECTED` (`CandidatePolicyWideningRejected`).
   - External config overlays under `[external_configs]` are strictly forbidden from setting `skip_validation`.
   - The managed `.git/hooks/pre-push` script evaluates `git show origin/<base_branch>:.decapod/config.toml` (falling back to `<base_branch>`) rather than the candidate working tree so unmerged branches cannot bypass local push validation.
@@ -2095,8 +2095,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `56b12949079c213627c17d1aafe09931cc0f09dbb90097f8d854f4b2d58d1668`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
+- Repository signal fingerprint: `a6754012da0ce82e98c2529d69b940cfa00e3f4ef411310c6b07745d2d6bd2a2`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

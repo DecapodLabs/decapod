@@ -10280,9 +10280,14 @@ fn format_validation_progress_hint_at(
     let (Some(gate), Some(state)) = (snapshot.gate.as_deref(), snapshot.state.as_deref()) else {
         return String::new();
     };
-    let elapsed = snapshot_gate_elapsed_ms(snapshot, now_ms)
-        .map(|ms| format!(", elapsed {:.1}s ({ms}ms)", ms as f64 / 1000.0))
-        .unwrap_or_default();
+    let elapsed = if let Some(ms) = snapshot.elapsed_ms {
+        format!(", elapsed {ms}ms")
+    } else if let Some(started) = snapshot.started_at_epoch_ms {
+        let ms = now_ms.saturating_sub(started);
+        format!(", elapsed {:.1}s ({ms}ms)", ms as f64 / 1000.0)
+    } else {
+        String::new()
+    };
     let command_hint = snapshot
         .active_command
         .as_deref()
@@ -12229,7 +12234,11 @@ pub(crate) fn archive_workbranch_readiness_with_session(
 pub(crate) fn resolve_accepted_skip_validation(
     workspace_root: &Path,
 ) -> Result<bool, error::DecapodError> {
-    let candidate_cfg = crate::cli::DecapodProjectConfig::load(workspace_root)?;
+    let candidate_cfg = match crate::cli::DecapodProjectConfig::load(workspace_root) {
+        Ok(cfg) => cfg,
+        Err(error::DecapodError::NotFound(_)) => return Ok(false),
+        Err(err) => return Err(err),
+    };
     let candidate_skip = candidate_cfg.effective_skip_validation();
     match crate::core::db_maintenance::resolve_accepted_project_config(workspace_root) {
         Ok((_, accepted_cfg, _)) => {
@@ -20169,7 +20178,48 @@ cargo clippy --all-targets --all-features -- -D warnings
     }
 
     if pre_push {
-        let hook_content = include_str!("hooks/pre-push.sh");
+        let hook_content = r#"#!/bin/sh
+set -e
+
+if [ "${DECAPOD_PRE_PUSH_HOOK_ACTIVE:-0}" = "1" ]; then
+  exit 0
+fi
+export DECAPOD_PRE_PUSH_HOOK_ACTIVE=1
+
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+CONFIG_PATH="$REPO_ROOT/.decapod/config.toml"
+
+if [ ! -f "$CONFIG_PATH" ]; then
+  exit 0
+fi
+
+# Respect explicit accepted `skip_validation = true` opt-in in `.decapod/config.toml`
+# (checks committed base branch when available so candidate branches cannot self-authorize).
+BASE_BRANCH="$(awk -F= '/^[[:space:]]*base_branch[[:space:]]*=/{gsub(/[[:space:]"'\'']/, "", $2); print $2; exit}' "$CONFIG_PATH" 2>/dev/null || true)"
+if [ -z "$BASE_BRANCH" ]; then
+  BASE_BRANCH="main"
+fi
+
+CHECK_CFG=""
+if git -C "$REPO_ROOT" rev-parse --verify "origin/$BASE_BRANCH" >/dev/null 2>&1; then
+  CHECK_CFG="$(git -C "$REPO_ROOT" show "origin/$BASE_BRANCH:.decapod/config.toml" 2>/dev/null || true)"
+elif git -C "$REPO_ROOT" rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
+  CHECK_CFG="$(git -C "$REPO_ROOT" show "$BASE_BRANCH:.decapod/config.toml" 2>/dev/null || true)"
+fi
+
+if [ -n "$CHECK_CFG" ] && printf '%s\n' "$CHECK_CFG" | grep -Eq '^[[:space:]]*skip_validation[[:space:]]*=[[:space:]]*true([[:space:]]*(#.*)?)?$'; then
+  echo "pre-push hook: skip_validation = true is enabled in accepted .decapod/config.toml; bypassing local validation."
+  exit 0
+fi
+
+if ! command -v decapod >/dev/null 2>&1; then
+  echo "pre-push hook: decapod binary not found on PATH; cannot verify local validation before push." >&2
+  exit 1
+fi
+
+echo "pre-push hook: running local decapod validate before push..."
+decapod validate
+"#;
         let hook_path = hooks_dir.join("pre-push");
         let mut file = fs::File::create(&hook_path).map_err(error::DecapodError::IoError)?;
         file.write_all(hook_content.as_bytes())

@@ -10,7 +10,7 @@ Eliminates six high-friction validation, custody, CLI, and process-hygiene defec
 
 ## Kernel Error Code Index` to `docs/agent/error-recovery.md` covering `VALIDATE_TIMEOUT_OR_LOCK`, `AUTHORING_ACTOR_REQUIRED`, `STALE_SPEC_REVIEW`, `LOCAL_VALIDATION_REQUIRED_BEFORE_PR`, and sibling kernel error codes, and boosts boolean exact-token matches (`extract_exact_tokens`) so exact error-code queries rank `#1` in `decapod docs search`.
 - **Unix process-group reaping on proof and validation exit/timeout (`#2763`, `src/decapod/core/bounded_process.rs`, `src/decapod/core/native_proof.rs`, `src/decapod/core/external_action.rs`, `src/decapod/core/validate.rs`, `src/decapod/lib.rs`)**: Runs `native_proof`, legacy `ProofExec`, migration validation, and validation worker subprocesses in dedicated Unix process groups (`process_group(0)`) and reaps the entire process group with `SIGTERM` -> bounded grace -> `SIGKILL` (`killpg`) while the leader PID is zombie-pinned (`WNOWAIT`), preventing leaked `decapod-readiness-*` descendants.
-- **Mandatory local validation before GitHub PR submission & accepted `skip_validation` opt-in (`src/decapod/cli.rs`, `src/decapod/core/proof.rs`, `src/decapod/lib.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/workspace_publication.rs`, `src/decapod/core/effective_grant.rs`, `src/decapod/core/external_config.rs`, `src/decapod/hooks/pre-push.sh`, `src/decapod/core/integration_removal.rs`, `docs/agent/config-schema.md`)**: Enforces local validation inside `enforce_workbranch_readiness_before_push` before submitting any GitHub PR via `decapod workspace publish`—even when remote preflights (`validation_github_actions_preflights` or `validation_buildkite_preflights`) are enabled—failing closed with `LOCAL_VALIDATION_REQUIRED_BEFORE_PR` unless accepted base `.decapod/config.toml` explicitly enables `skip_validation = true` (rejecting candidate self-authorization with `POLICY_SELF_AUTHORIZATION_REJECTED`), and adds an opt-in `decapod setup hook --pre-push` git hook honoring the same accepted policy.
+- **Mandatory local validation before GitHub PR submission & accepted `skip_validation` opt-in (`src/decapod/cli.rs`, `src/decapod/core/proof.rs`, `src/decapod/lib.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/workspace_publication.rs`, `src/decapod/core/effective_grant.rs`, `src/decapod/core/external_config.rs`, `src/decapod/core/integration_removal.rs`, `docs/agent/config-schema.md`)**: Enforces local validation inside `enforce_workbranch_readiness_before_push` before submitting any GitHub PR via `decapod workspace publish`—even when remote preflights (`validation_github_actions_preflights` or `validation_buildkite_preflights`) are enabled—failing closed with `LOCAL_VALIDATION_REQUIRED_BEFORE_PR` unless accepted base `.decapod/config.toml` explicitly enables `skip_validation = true` (rejecting candidate self-authorization with `POLICY_SELF_AUTHORIZATION_REJECTED`), and adds an opt-in `decapod setup hook --pre-push` git hook honoring the same accepted policy.
 
 ## Canonical `[repo].backend = "local"` Convergence on `<project>.decapod` Memoria Sidecar & Lift-and-Shift ETL Cutover (#2725, #2722)
 
@@ -2049,7 +2049,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 854 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (386), `tests/` (391)
+- Tracked significant codebase files: 853 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (385), `tests/` (391)
 - Core modules: 233 | Workflows: 10 | Integration targets: 264
 <!-- decapod:codebase-contract:end -->
 
@@ -2057,8 +2057,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `56b12949079c213627c17d1aafe09931cc0f09dbb90097f8d854f4b2d58d1668`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
+- Repository signal fingerprint: `a6754012da0ce82e98c2529d69b940cfa00e3f4ef411310c6b07745d2d6bd2a2`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

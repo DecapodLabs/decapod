@@ -3,7 +3,7 @@
 - **Configuration schema (`src/decapod/cli.rs`, `src/decapod/core/proof.rs`, `docs/agent/config-schema.md`, `src/decapod/core/docs_cli.rs`)**:
   - Adds optional `skip_validation: bool` (default `false`, omitted when serialized as `false`) at top-level `.decapod/config.toml`, `[proof].skip_validation`, and `[governance].skip_validation`, resolved uniformly via `DecapodProjectConfig::effective_skip_validation()`. Forbidden in external configs (`src/decapod/core/external_config.rs`) and enforced against candidate self-authorization (`src/decapod/core/effective_grant.rs`, `POLICY_SELF_AUTHORIZATION_REJECTED`).
   - `proof::schema()` exposes `skip_validation` alongside existing proof configuration fields.
-- **CLI & Git hook contracts (`src/decapod/cli.rs::SetupCommand::Hook`, `src/decapod/lib.rs`, `src/decapod/hooks/pre-push.sh`, `src/decapod/core/integration_removal.rs`)**:
+- **CLI & Git hook contracts (`src/decapod/cli.rs::SetupCommand::Hook`, `src/decapod/lib.rs::run_hook_install`, `src/decapod/core/integration_removal.rs`)**:
   - `decapod setup hook --pre-push [--uninstall]` installs or removes a managed `.git/hooks/pre-push` hook that runs `decapod validate` (guarded against recursion by `DECAPOD_PRE_PUSH_HOOK_ACTIVE`) unless accepted base `.decapod/config.toml` sets `skip_validation = true`.
   - `decapod workspace publish` requires green local validation on the exact candidate commit even when remote CI preflights are configured, failing with `PUBLICATION_NOT_READY: LOCAL_VALIDATION_REQUIRED_BEFORE_PR: ...` unless accepted base policy enables `skip_validation = true` (which publishes with an explicit warning and `readiness = None` rather than fabricating a proof).
   - `decapod validate -v` prints every validation failure completely untruncated; `decapod validate` timeout output (`VALIDATE_TIMEOUT_OR_LOCK`) includes active gate elapsed seconds and `Active proof command: <cmd> (elapsed <secs>s).` in both text and JSON (`active_command`, `active_command_elapsed_secs`).
@@ -3918,8 +3918,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `56b12949079c213627c17d1aafe09931cc0f09dbb90097f8d854f4b2d58d1668`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
+- Repository signal fingerprint: `a6754012da0ce82e98c2529d69b940cfa00e3f4ef411310c6b07745d2d6bd2a2`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

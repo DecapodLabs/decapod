@@ -13,7 +13,7 @@
   - `docs::extract_exact_tokens` preserves underscore/hyphen/dot identifier tokens alongside standard tokenization and applies bounded boolean presence boosts (`+1000` heading/metadata, `+200` body) in `resolve_scoped_context` and `get_best_fragment_for_terms_and_exact`, preserving the anti-keyword-stuffing and explicit-operation-binding invariants.
 - **Race-free Unix process-group reaping (`#2763`, `src/decapod/core/bounded_process.rs`, `src/decapod/core/native_proof.rs`, `src/decapod/core/external_action.rs`, `src/decapod/core/validate.rs`, `src/decapod/lib.rs`)**:
   - `OwnedChild::terminate_group(leader_exited, grace)` and `bounded_capture_with_group_grace` signal `libc::killpg(pgid, SIGTERM)` -> bounded grace -> `libc::killpg(pgid, SIGKILL)` while `waitid(..., WNOWAIT)` pins leader PID ownership, wired across `native_proof::execute_commands`, `external_action::execute` (`ProofExec`), `validate::run_migration_validation` (`waitid(..., WNOWAIT)` + `killpg`), and `lib.rs::{build_validation_worker_command, supervise_piped_child_with_cancellation}` (`process_group(0)` + `terminate_child_process_group`).
-- **Local validation PR-submission gate & accepted `skip_validation` policy (`src/decapod/lib.rs::{resolve_accepted_skip_validation, enforce_workbranch_readiness_before_push}`, `src/decapod/core/workspace.rs::publish_workspace_with_options`, `src/decapod/core/workspace_publication.rs::verify_remote_with_options`, `src/decapod/hooks/pre-push.sh`)**:
+- **Local validation PR-submission gate & accepted `skip_validation` policy (`src/decapod/lib.rs::{resolve_accepted_skip_validation, enforce_workbranch_readiness_before_push}`, `src/decapod/core/workspace.rs::publish_workspace_with_options`, `src/decapod/core/workspace_publication.rs::verify_remote_with_options`, `src/decapod/lib.rs::run_hook_install`)**:
   - `enforce_workbranch_readiness_before_push` unconditionally requires local validation to pass on the exact candidate commit (`run_validation_bounded_with_receipt_for_actor`) before PR publication even when `config.proof.uses_remote_preflight()` is true, unless `resolve_accepted_skip_validation` confirms `skip_validation = true` on the accepted base (rejecting candidate-only widening with `POLICY_SELF_AUTHORIZATION_REJECTED`).
   - `publish_workspace_with_options` disables local git hooks (`-c core.hooksPath=/dev/null`) on its post-validation push to avoid duplicate execution when `decapod setup hook --pre-push` is installed, while standalone `git push` triggers `.git/hooks/pre-push` (`decapod validate` unless accepted base sets `skip_validation = true`).
 
@@ -3137,8 +3137,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `56b12949079c213627c17d1aafe09931cc0f09dbb90097f8d854f4b2d58d1668`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
+- Repository signal fingerprint: `a6754012da0ce82e98c2529d69b940cfa00e3f4ef411310c6b07745d2d6bd2a2`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
