@@ -1330,6 +1330,11 @@
       "id": "cascade-step1-reviews-bff33ef61",
       "summary": "Re-bind 4 canonical spec reviews to merged bff33ef61 Step-1 tree",
       "input_digest": "sha256:5d8c91436a4bbdb69ffb69a1cf13a74f6e9ef253899cf04ccc8297a213d768ff"
+    },
+    {
+      "id": "cascade-step1-projections-02034",
+      "summary": "Refresh .manifest.json and Dockerfile.decapod projections for Decapod v0.203.4",
+      "input_digest": "sha256:6bcd616f0bb09e237d59b535c3e83a05282c91886ee3f9cb983f304a55acc1c2"
     }
   ],
   "intents": {
