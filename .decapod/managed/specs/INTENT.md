@@ -1,3 +1,13 @@
+## Cross-Repo Release Cascade v2 Step-1 Admission & `dactyl -
+
+> memoria -> decapod` Upgrader (`cicd_01marb4dgcjf7754`)
+
+Hardens Decapod's cross-repository release cascade contract (`dactyl -> memoria -> decapod -> darkmatter`) under Decapod's strict two-step governed workflow rollout on top of `v0.204.0` without activating unhardened v1 workflows or modifying `.github/workflows/*.yml`, `.github/actions/*`, `src/decapod/core/validate.rs`, or `src/decapod/core/release_metadata.rs`:
+
+- **Diamond-safe `memoria-core` canonical upgrader (`assets/tools/cascade-upgrade-deps.py`, `assets/tools/test_cascade_upgrade_deps.py`)**: Enforces `DecapodLabs/memoria` (`memoria-core`) as the sole upstream driver so `dactyl-db` never advances ahead of `memoria-core`'s declared exact `=X.Y.Z` crates.io dependency; verifies non-yanked `crates.io` + `DecapodLabs/dactyl` GitHub Release parity for the exact declared `dactyl-db` version; adds `--update-bazel-lock` (`MODULE.bazel.lock`) and bounded `.decapod/managed/specs/INTERFACES.md` (`<!-- decapod-upstream-pins:start/end -->`) synchronization with full rollback safety.
+- **Hardened Step-1 v2 workflow fixtures & controller admission (`src/decapod/core/readiness_profile.rs`, `tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml`)**: Admits `emit-release-cascade.yml` v2 (`sha256:402ef104...`, per-target GitHub App token minting for `pincher`, `darkmatter`, and `homebrew-tap` individually so a missing installation on one repo never blocks dispatch to the others) and `cascade-upgrade.yml` v2 (`sha256:4c1d9b62...`, `fix(deps):` PR/commit titles to trigger `release-plz`, pinned Bazelisk `v1.26.0` + `--update-bazel-lock`, SHA-256-verified pinned `decapod` binary refreshing specs, reconciling `reviewed_sources_digest`, and recording valid `.decapod/governance.json` claim/plan/trajectory/spec-reviews/checkpoint, and GraphQL `createCommitOnBranch` verified signatures).
+- **Clean two-step controller cut (`v0.204.1`)**: Keeping `.github/workflows/` unchanged in this PR allows `decapod v0.204.0` validation to pass cleanly (`publication_ready: true`) while cutting `v0.204.1` via `fix(release):`, unblocking immediate byte-for-byte Step-2 workflow activation in the follow-up PR.
+
 ## Canonical `[repo].backend = "local"` Convergence on `<project>.decapod` Memoria Sidecar & Lift-and-Shift ETL Cutover (#2725, #2722)
 
 Converges Decapod's default free offline repository backend (`[repo].backend = "local"`) directly onto the Git-native `<parent>/<project>.decapod` Memoria sidecar powered by `memoria-core` + host-local Plane 4 `witnesses.db`, while preserving zero-data-loss legacy SQLite detection, explicit `"sqlite"` opt-in/rollback, and compatible `"state"` / `"sidecar"` / `"cloud"` / `"darkmatter"` aliases without modifying `Cargo.toml`, `Cargo.lock`, or `.github/workflows/*.yml`:
@@ -2043,7 +2053,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039`
+- Repository signal fingerprint: `22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
