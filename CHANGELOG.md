@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.203.5](https://github.com/DecapodLabs/decapod/compare/v0.203.4...v0.203.5) - 2026-12-26
+
+### Other
+
+- *(cascade)* incorporate origin/master bff33ef61 (v0.203.4) and refresh digest
+- *(cascade)* incorporate origin/master (5a21b4f8c7) and scope PR to Step-1 controller admission
+- *(release)* wire cross-repo cascade emitter and downstream dependency auto-updater
+
 ## [0.203.4](https://github.com/DecapodLabs/decapod/compare/v0.203.3...v0.203.4) - 2026-12-26
 
 ### Fixed
