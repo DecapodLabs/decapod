@@ -1325,6 +1325,11 @@
       "id": "cascade-step1-merge-bff33ef61",
       "summary": "Merge origin/master bff33ef61 (v0.203.4 release-plz) and reconcile reviewed_sources_digest",
       "input_digest": "sha256:f87114393cd03a95a6251f66acc6d53148cfa0a2c414adae4d1f711a0b8208ab"
+    },
+    {
+      "id": "cascade-step1-reviews-bff33ef61",
+      "summary": "Re-bind 4 canonical spec reviews to merged bff33ef61 Step-1 tree",
+      "input_digest": "sha256:5d8c91436a4bbdb69ffb69a1cf13a74f6e9ef253899cf04ccc8297a213d768ff"
     }
   ],
   "intents": {
@@ -1369,32 +1374,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Updated ARCHITECTURE.md for Step-1 two-step finite workflow admission (validate_cascade_workflows, exact SHA-256 fixtures under tests/fixtures/) and zero-trust assets/tools/cascade-upgrade-deps.py while keeping .github/workflows/* byte-unchanged on origin/master.",
-          "reviewed_code_fingerprint": "4bee7fa6834d81344c4c453610f1e3c35502027d3e92a3dffe3d079dce8c217a",
-          "reviewed_diff_fingerprint": "33aef972e87e823170c60825933bc302e8c102177966c5d325fc208b656b3b17",
+          "reviewed_code_fingerprint": "6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5",
+          "reviewed_diff_fingerprint": "4d0facdcbbc2a8ddc385db3523330f279beed29e131f305c6601ad9c7bd203f4",
           "spec_material_hash": "65398108ed504681eab4de2569b8a4486d5819d9c9d971b5fff8044a38e85bef"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Updated INTERFACES.md with Step-1 readiness_profile exports (EMIT_RELEASE_CASCADE_WORKFLOW_PATH, CASCADE_UPGRADE_WORKFLOW_PATH, validate_cascade_workflows), assets/tools/cascade-upgrade-deps.py CLI/exit contracts, and staged Step-2 workflow fixture schemas.",
-          "reviewed_code_fingerprint": "4bee7fa6834d81344c4c453610f1e3c35502027d3e92a3dffe3d079dce8c217a",
-          "reviewed_diff_fingerprint": "33aef972e87e823170c60825933bc302e8c102177966c5d325fc208b656b3b17",
+          "reviewed_code_fingerprint": "6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5",
+          "reviewed_diff_fingerprint": "4d0facdcbbc2a8ddc385db3523330f279beed29e131f305c6601ad9c7bd203f4",
           "spec_material_hash": "385be08682036af05a70a74e6b3345933cabde8c53d707b72482517ec25a8b94"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Updated OPERATIONS.md documenting the two-step Step-1 (controller admission + fixture digests + Python upgrader) vs Step-2 (workflow activation after controller release) rollout and local dry-run/unittest procedures.",
-          "reviewed_code_fingerprint": "4bee7fa6834d81344c4c453610f1e3c35502027d3e92a3dffe3d079dce8c217a",
-          "reviewed_diff_fingerprint": "33aef972e87e823170c60825933bc302e8c102177966c5d325fc208b656b3b17",
+          "reviewed_code_fingerprint": "6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5",
+          "reviewed_diff_fingerprint": "4d0facdcbbc2a8ddc385db3523330f279beed29e131f305c6601ad9c7bd203f4",
           "spec_material_hash": "4c410cdc3714686b8beb671bac2ae7c20316b7c8416ae0b28cbaff0f136f0f19"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Step-1 controller admission keeps .github/workflows/* unchanged on origin/master, rejects any tampered or unexpected workflow digest fail-closed in readiness_profile::validate_cascade_workflows, enforces zero-trust crates.io/GitHub verification and monotonic semver in assets/tools/cascade-upgrade-deps.py, and binds all staged workflow fixture expressions strictly via env: mappings without introducing new credentials, attack surfaces, or trust-boundary changes requiring SECURITY.md revision.",
-          "reviewed_code_fingerprint": "4bee7fa6834d81344c4c453610f1e3c35502027d3e92a3dffe3d079dce8c217a",
-          "reviewed_diff_fingerprint": "33aef972e87e823170c60825933bc302e8c102177966c5d325fc208b656b3b17",
+          "reviewed_code_fingerprint": "6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5",
+          "reviewed_diff_fingerprint": "4d0facdcbbc2a8ddc385db3523330f279beed29e131f305c6601ad9c7bd203f4",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1406,7 +1411,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798250487Z"
+      "updated_at": "1798252069Z"
     },
     "trajectory": {
       "active_boundaries": [
