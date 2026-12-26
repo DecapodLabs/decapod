@@ -1457,6 +1457,15 @@
         "src/decapod/core/db.rs",
         "tests/core/core.rs"
       ]
+    },
+    {
+      "id": "cp-bind-spec-reviews-edbfeff8f",
+      "summary": "Bind canonical spec reviews atop origin/master edbfeff8f (v0.203.5)",
+      "input_digest": "sha256:c9c50520001379b0cdec1b05e29bdb81e334d4705dbfe9eca9ea977fb8d9a6d8",
+      "proof_refs": [
+        "src/decapod/core/db.rs",
+        "tests/core/core.rs"
+      ]
     }
   ],
   "intents": {
@@ -1504,34 +1513,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Post-merge (e82b70d02) v0.201.2 verification: adding monotonic AtomicU64 suffix to private write_probe filenames in src/decapod/core/db.rs and replacing wall-clock sleeps with deterministic overlap gates in tests/core/core.rs does not alter system architecture or DbBroker lock hierarchy.",
-          "reviewed_code_fingerprint": "1de652b049950046873bd3876985a0f65307c74d76c960b3c0c522a50ea2c5ea",
-          "reviewed_diff_fingerprint": "88fac5a4d21007d6a49069a179cff91fe0ec45e56483df853a3a9b801a5e5991",
-          "spec_material_hash": "1de363d36f1d395f2a0d5c8168dcffd3f7bd068a9b4041f0c3f1301a49d762d0"
+          "reason": "Write-probe monotonic sequence suffix and deterministic test barrier preserve existing DbBroker/storage architecture atop origin/master edbfeff8f",
+          "reviewed_code_fingerprint": "3759ce2a424c41d415ab0ee931cfcd035ef12cddc03f1c9f22d966c099f83aef",
+          "reviewed_diff_fingerprint": "c9688ebcd0e39b22725cc135e9eb84694ea9f5b272c194b45d910b348ed99d36",
+          "spec_material_hash": "4433981fc0746b42e4e3410ebe42cf8d48e6cfcdc0f58aebe5676ecaad31ee32"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Post-merge (e82b70d02) v0.201.2 verification: preserved origin/master INTERFACES.md prose verbatim; no CLI, RPC, schema, or public Rust API contract changed.",
-          "reviewed_code_fingerprint": "1de652b049950046873bd3876985a0f65307c74d76c960b3c0c522a50ea2c5ea",
-          "reviewed_diff_fingerprint": "88fac5a4d21007d6a49069a179cff91fe0ec45e56483df853a3a9b801a5e5991",
-          "spec_material_hash": "a466e4b474dfc697ed06ca119ecf0d7140c24d48c022caddaf5dcdb4b2661d85"
+          "reason": "No CLI, RPC, or public API changes; internal write_probe filename suffix and test synchronization only",
+          "reviewed_code_fingerprint": "3759ce2a424c41d415ab0ee931cfcd035ef12cddc03f1c9f22d966c099f83aef",
+          "reviewed_diff_fingerprint": "c9688ebcd0e39b22725cc135e9eb84694ea9f5b272c194b45d910b348ed99d36",
+          "spec_material_hash": "5e46d953e1f6690b6ad4eb069ba42eaddf7a97e70c858c31624ca8bea815c969"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Post-merge (e82b70d02) v0.201.2 verification: preserved origin/master OPERATIONS.md prose verbatim; no CI workflow, deployment, release packaging, or operational runbook changed.",
-          "reviewed_code_fingerprint": "1de652b049950046873bd3876985a0f65307c74d76c960b3c0c522a50ea2c5ea",
-          "reviewed_diff_fingerprint": "88fac5a4d21007d6a49069a179cff91fe0ec45e56483df853a3a9b801a5e5991",
-          "spec_material_hash": "e310194c706531d18299ff8dc09f43552d1d9bf2fd5e535ac6eb2de03e57f1e7"
+          "reason": "No operational, workflow, or deployment contract changes atop origin/master edbfeff8f",
+          "reviewed_code_fingerprint": "3759ce2a424c41d415ab0ee931cfcd035ef12cddc03f1c9f22d966c099f83aef",
+          "reviewed_diff_fingerprint": "c9688ebcd0e39b22725cc135e9eb84694ea9f5b272c194b45d910b348ed99d36",
+          "spec_material_hash": "19d8aaca9fd9bd7925a51804b717c07143301425e7162166ced3e62cab7e637c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Post-merge (e82b70d02) v0.201.2 verification: write_probe retains open_storage_file create_new(true), symlink/permission checks, and immediate probe cleanup; no custody, authentication, or authorization boundary changed.",
-          "reviewed_code_fingerprint": "1de652b049950046873bd3876985a0f65307c74d76c960b3c0c522a50ea2c5ea",
-          "reviewed_diff_fingerprint": "88fac5a4d21007d6a49069a179cff91fe0ec45e56483df853a3a9b801a5e5991",
-          "spec_material_hash": "58f1d2745d7ee5ab93173c7b71345736eb57abac9f51e0398e96153050d5da2f"
+          "reason": "Preserves create_new(true) atomic write_probe permissions and file-permission boundaries while preventing intra-process EEXIST collisions",
+          "reviewed_code_fingerprint": "3759ce2a424c41d415ab0ee931cfcd035ef12cddc03f1c9f22d966c099f83aef",
+          "reviewed_diff_fingerprint": "c9688ebcd0e39b22725cc135e9eb84694ea9f5b272c194b45d910b348ed99d36",
+          "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
         }
       ],
       "state": "APPROVED",
@@ -1542,7 +1551,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798136845Z"
+      "updated_at": "1798308959Z"
     },
     "trajectory": {
       "active_boundaries": [
