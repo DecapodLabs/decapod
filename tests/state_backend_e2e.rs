@@ -2575,3 +2575,91 @@ fn backend_configuration_matrix_cli_config_and_invalid_exit_2() {
         "expected INVALID_CONFIG_SCHEMA / unknown variant error, got:\n{bad_cfg_text}"
     );
 }
+
+#[test]
+fn inspect_project_page_is_bound_to_existing_state_and_ignores_legacy_files() {
+    let parent = tempfile::tempdir().unwrap();
+    let root = parent.path().join("inspection");
+    let sidecar = parent.path().join("inspection.decapod");
+    let agent = "inspect-190";
+    init_git_repo(&root);
+    let inspect = |offset: &str| {
+        parse_json_output(&run_decapod_ok(
+            &root,
+            agent,
+            None,
+            &[],
+            &[
+                "state", "inspect", "--limit", "1", "--offset", offset, "--format", "json",
+            ],
+        ))
+    };
+    assert_eq!(inspect("0")["status"], "missing");
+    assert!(!sidecar.exists());
+    assert!(!root.join(".decapod").exists());
+    run_decapod_ok(&root, agent, None, &[], &["init", "--backend", "local"]);
+    let empty = inspect("0");
+    assert_eq!(empty["status"], "ready", "{empty}");
+    assert_eq!(empty["total"], 0);
+    let pw = acquire_session(&root, agent);
+    for title in ["first", "second"] {
+        run_decapod_ok(
+            &root,
+            agent,
+            Some(&pw),
+            &[],
+            &[
+                "todo",
+                "add",
+                title,
+                "--description",
+                "private-body",
+                "--format",
+                "json",
+            ],
+        );
+    }
+    let db = root.join(".decapod/data/decapod.db");
+    assert!(!db.exists());
+    let first = inspect("0");
+    assert_eq!(first["status"], "ready");
+    assert_eq!(first["total"], 2);
+    assert_ne!(empty["revision"], first["revision"]);
+    assert!(!first.to_string().contains("private-body"));
+    let second = inspect("1");
+    assert_eq!(first["revision"], second["revision"]);
+    assert_ne!(first["tasks"][0]["id"], second["tasks"][0]["id"]);
+    let id = first["tasks"][0]["id"].as_str().unwrap();
+    run_decapod_ok(
+        &root,
+        agent,
+        Some(&pw),
+        &[],
+        &["todo", "claim", "--id", id, "--format", "json"],
+    );
+    let claimed = inspect("0");
+    assert_ne!(claimed["revision"], first["revision"]);
+    assert_eq!(claimed["tasks"][0]["assigned_to"], agent);
+    assert_eq!(claimed["tasks"][0]["status"], "in_progress");
+    assert!(claimed["tasks"][0]["local_lease_expires_at"].is_u64());
+    fs::write(&db, b"foreign").unwrap();
+    assert_eq!(claimed, inspect("0"));
+    assert_eq!(fs::read(&db).unwrap(), b"foreign");
+    let backup = parent.path().join("retained");
+    fs::rename(&sidecar, &backup).unwrap();
+    assert_eq!(inspect("0")["status"], "missing");
+    assert!(!sidecar.exists());
+    let other = parent.path().join("different");
+    init_git_repo(&other);
+    run_decapod_ok(&other, agent, None, &[], &["init", "--backend", "local"]);
+    fs::rename(parent.path().join("different.decapod"), &sidecar).unwrap();
+    let wrong = inspect("0");
+    assert_eq!(wrong["status"], "denied");
+    assert_eq!(wrong["tasks"], serde_json::json!([]));
+    let config = root.join(".decapod/config.toml");
+    let mut parsed: toml::Value = toml::from_str(&fs::read_to_string(&config).unwrap()).unwrap();
+    parsed["repo"]["backend"] = toml::Value::String("cloud".to_string());
+    parsed.as_table_mut().unwrap().remove("state");
+    fs::write(&config, toml::to_string(&parsed).unwrap()).unwrap();
+    assert_eq!(inspect("0")["status"], "offline");
+}

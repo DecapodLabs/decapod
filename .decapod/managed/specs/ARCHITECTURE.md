@@ -13,6 +13,10 @@
   - `migrate_sqlite_to_sidecar` drops the SQLite connection before post-verification retirement, verifies parity with `HostWitnessStore::open_isolated`, writes `[repo].backend = "local"` + `[state].backend = "sidecar"` atomically via `set_project_config_backend`, re-verifies `.decapod/data/decapod.db.pre-v1-backup` SHA-256, and removes retired `.decapod/data/decapod.db` (`-wal`/`-shm`) via `retire_active_sqlite_db`. `rollback_migration` verifies backup SHA-256, restores `decapod.db`, and writes `[repo].backend = "sqlite"` + `[state].backend = "sqlite"`.
   - Harvested sidecar parity paths persist traces to locked `.decapod/data/state-traces.jsonl`, store `workunit` journals in Plane 2 `ControlPlane` (`AuditDatasetLog` stream `events::WORKUNIT`), resolve plan-execution todo readiness via `todo::get_task`, skip `todo_db_path().exists()` in `reconcile_scope_projections`, and enforce `enforce_broker_mutation_policy[_for_target]` in `todo_state::archive_task_state` and `plugins/policy.rs::run_policy_cli_as`.
 
+## Read-only project inspection (#2725)
+
+`src/decapod/core/state_inspect.rs` runs before ordinary session startup. It checks the selected Git root and configuration, uses `state_runtime::effective_backend_for_project` for routing, and never requests physical legacy-store detection. The local reader pins Memoria manifest, frontier and completion refs and compares lease records before and after projecting rows. Only locally authoritative, single-host leases carry a local expiry. Offline copies of remote work carry no such authority. The remote reader uses the current authenticated task adapter and rejects diagnostics, fallback, and identity changes. Full hosted ledger parity remains separate work.
+
 ## Cross-Repo Release Cascade Step-1 Admission, Downstream Auto-Updater & Workflow Fixtures (`data_01maqan6xdej0s4c`)
 
 - **Two-step finite workflow admission (`src/decapod/core/readiness_profile.rs`, `src/decapod/core/init_reconciliation/mod.rs`, `src/decapod/core/readiness_profile/tests.rs`)**: Because `decapod.pr-readiness.v1` evaluates `.github/workflows/*` against the active controller's compiled allowlist, Step 1 leaves `.github/workflows/*` byte-unchanged on `origin/master` while adding `EMIT_RELEASE_CASCADE_WORKFLOW_PATH`, `CASCADE_UPGRADE_WORKFLOW_PATH`, exact compiled SHA-256 constants (`EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST`, `CASCADE_UPGRADE_WORKFLOW_DIGEST`), and `SourceInventory::validate_cascade_workflows()` (mirroring `RELEASE_IMAGES_WORKFLOW_PATH`). Both workflows remain optional when absent (Step 1) and admitted strictly at their exact reviewed SHA-256 digests when present (Step 2), rejecting tampered bytes (`ControllerContractUnsupported`) and unknown sibling workflows (`UnsupportedSource`) while preserving all PR obligations and exclusions unchanged.
@@ -3109,7 +3113,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (233): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+217 more)
+- Core modules (234): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+218 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -3118,8 +3122,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `9b5cb8873b8849320ea7ae70ff2d81263740d0bff0b3d8f697428fc1e4268ebb`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

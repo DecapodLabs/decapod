@@ -12,6 +12,10 @@
   - `decapod state verify [--format json]` independently re-verifies `<parent>/<project>.decapod` and isolated Plane 4 witnesses against `migration_receipt.json` and frozen backup SHA-256.
   - `decapod state rollback [--format json]` non-destructively restores `[repo].backend = "sqlite"` + `[state].backend = "sqlite"` and byte-identical `.decapod/data/decapod.db` while preserving `<parent>/<project>.decapod`.
 
+## Read-only project inspection (#2725)
+
+Run `decapod state inspect --format json --offset 0 --limit 100` in a Git project root. The `decapod.state-inspection.v1` envelope carries the canonical root, read-only flag, status, offset and task array. Only `ready` includes a backend, revision, total and coverage flag. Keep pages together only if root, backend and revision match. The limit is 1–500. Local archive coverage stops at 10,000 receipts. When the hosted reader reaches its 1,024-row cap, `complete=false` marks an observed lower bound. Hosted reads require `--allow-cloud` and current authorization. Treat missing, denied, stale, unsupported, unavailable and offline observations as unknown coverage. See `tests/state_backend_e2e.rs` for omission and isolation checks.
+
 ## Cross-Repo Release Cascade Step-1 Admission & Dependency Auto-Updater Contracts (`data_01maqan6xdej0s4c`)
 
 - **Readiness profile admission (`src/decapod/core/readiness_profile.rs`, `src/decapod/core/init_reconciliation/mod.rs`)**:
@@ -3901,8 +3905,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `9b5cb8873b8849320ea7ae70ff2d81263740d0bff0b3d8f697428fc1e4268ebb`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

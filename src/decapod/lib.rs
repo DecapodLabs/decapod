@@ -19157,6 +19157,17 @@ fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
     };
 
     match cli.command {
+        StateCommand::Inspect {
+            limit,
+            offset,
+            allow_cloud,
+            format: _,
+        } => {
+            let root = std::env::current_dir()?.canonicalize()?;
+            let page = core::state_inspect::inspect(&root, offset, limit, allow_cloud);
+            println!("{page}");
+            Ok(())
+        }
         StateCommand::Explain { dir, format } => {
             let project_root = resolve_root(dir)?;
             let state_cfg = load_state_cfg(&project_root);

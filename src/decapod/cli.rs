@@ -3881,6 +3881,21 @@ pub(crate) struct StateCli {
 
 #[derive(Subcommand, Debug)]
 pub(crate) enum StateCommand {
+    /// Inspect a scoped task page in the current project without activating storage or logging in.
+    Inspect {
+        /// Maximum returned tasks (1 to 500).
+        #[clap(long, default_value_t = 100)]
+        limit: usize,
+        /// Start of the page within this observation.
+        #[clap(long, default_value_t = 0)]
+        offset: usize,
+        /// Permit an existing authenticated remote reader for a cloud project.
+        #[clap(long)]
+        allow_cloud: bool,
+        /// Machine-readable output.
+        #[clap(long, default_value = "json", value_parser = ["json"])]
+        format: String,
+    },
     /// Explain the Terraform state/ops separation between `<repo>/.decapod/` (Plane 1) and sibling `<repo>.decapod` (Planes 2 & 3).
     Explain {
         /// Project repository root directory (defaults to current working directory).

@@ -149,6 +149,7 @@ pub mod snapshot_provider;
 pub mod standards;
 pub mod state_backend;
 pub mod state_commit;
+pub(crate) mod state_inspect;
 pub mod state_migrate;
 pub mod state_runtime;
 pub mod storage;

@@ -7,6 +7,10 @@ Converges Decapod's default free offline repository backend (`[repo].backend = "
 - **Verified lift-and-shift ETL cutover & rollback (`src/decapod/core/state_migrate.rs`, `src/decapod/lib.rs`)**: `decapod state migrate` freezes a streaming SHA-256 pre-v1 backup (`.decapod/data/decapod.db.pre-v1-backup`), exports all SQLite tables + `.decapod/memoria/` entries into `<parent>/<project>.decapod` and Plane 4 witnesses into `.decapod/data/witnesses.db`, runs independent read-back parity verification (`verify_migration` with isolated `HostWitnessStore`), persists `migration_receipt.json`, switches `.decapod/config.toml` to `[repo].backend = "local"` + `[state].backend = "sidecar"`, and retires active `.decapod/data/decapod.db` (plus `-wal`/`-shm`) once the frozen backup SHA-256 is re-verified. `decapod state rollback` restores `[repo].backend = "sqlite"` + `[state].backend = "sqlite"` and the exact SHA-256 backup without deleting `<parent>/<project>.decapod`.
 - **Sidecar runtime parity (`src/decapod/core/governance_document/scope_reconciliation.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/trace.rs`, `src/decapod/core/workunit.rs`, `src/decapod/plan_governance.rs`, `src/decapod/plugins/policy.rs`, `src/decapod/core/assurance.rs`, `src/decapod/lib.rs`)**: Eliminates remaining SQLite-initialization leaks across RPC handlers, knowledge/assurance/todo-handoff/workunit/trace paths, and enforces broker mutation policies uniformly across `todo archive` and `policy` commands in sidecar mode.
 
+## Read-only project inspection (#2725)
+
+Project readers need to distinguish a checked-out Git tree from a configured project, and an empty frontier from a missing or inaccessible one. `decapod state inspect` offers task summaries for one existing project without joining an agent session, claiming work, migrating old stores or following a sibling remote. A user must opt into hosted inspection for that invocation. A completion receipt digest identifies recorded work. Consumers still need independent, revision-bound verification before reporting proof.
+
 ## Cross-Repo Release Cascade Step-1 Controller Admission & Downstream Dependency Auto-Updater (`data_01maqan6xdej0s4c`)
 
 Prepares Decapod's governed two-step rollout into the cross-repository DecapodLabs release cascade as both an upstream publisher and a downstream consumer without modifying `.github/workflows/*.yml` or `release.yml`'s cargo-dist generated blocks in Step 1:
@@ -2035,16 +2039,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 852 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (385), `tests/` (390)
-- Core modules: 233 | Workflows: 10 | Integration targets: 263
+- Tracked significant codebase files: 853 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (386), `tests/` (390)
+- Core modules: 234 | Workflows: 10 | Integration targets: 263
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `9b5cb8873b8849320ea7ae70ff2d81263740d0bff0b3d8f697428fc1e4268ebb`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

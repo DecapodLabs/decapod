@@ -122,6 +122,9 @@ Validation runs locally by default, with optional remote Buildkite preflight. Th
 
 Both `backend = "local"` (sibling `<project>.decapod` Git-native Memoria sidecar + host-local `witnesses.db`, with verified lift-and-shift ETL via `decapod state migrate` for existing `.decapod/data/decapod.db` repos) and `backend = "darkmatter"` (shared live task custody through Dactyl, subject to verified repository access) remain repo-native: specs, plans, claims, worktrees, and Git proof live with the repository.
 
+For a read-only task page, run `decapod state inspect --format json --limit 50 --offset 0` from the project root. This command leaves uninitialized checkouts alone. Check for `status=ready` and compare the revision across pages before combining results. A page with `complete=false` has partial coverage. Hosted inspection requires explicit `--allow-cloud` and an authorized account. The command never switches to a local database after a hosted error.
+
+
 ## The Constitution (Reference Layer)
 
 Decapod includes a global, embedded engineering Constitution (architecture, security, testing, research, and software-business golden paths) that agents consult inside the governed loop—not as a per-project instruction blob, and not as a substitute for validation proof. It is community-contributable through pull requests.
