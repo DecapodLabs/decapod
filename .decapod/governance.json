@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "024c69f8447de8643626b7e54ae5c0f50a8b764c",
+    "accepted_commit": "6f91c2002d87e45dcf9cef9e9908a70966241a7c",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -185,6 +185,20 @@
           "tests/unit/plugins/container_tests.rs"
         ],
         "statement": "Automatic container workspace deletion requires successful command completion, branch foldback, verified ownership and a clean Git worktree; failed, unsynced, dirty or unverifiable work remains available with recovery diagnostics.",
+        "status": "open"
+      },
+      "claim:claim:darkmatter-pro-cli-funnel-alignment": {
+        "falsifier": "Any CLI enrollment or zero-setup onboarding URL omits intent=onboard, purchase_contract=darkmatter_pro, or source=cli, emits /auth/github, /pricing, /signup, or /admin, introduces hardcoded USD price tables in Rust CLI, breaks MFA step=mfa handoff URLs or non-admin purchase CTA suppression, leaves stale Darkmatter Admin labels in cloud_client.rs diagnostics, or leaves internal backend codename prose in docs/cloud-repository-billing.md.",
+        "proof_refs": [
+          "docs/cloud-repository-billing.md",
+          "src/decapod/core/cloud_client.rs",
+          "src/decapod/core/cloud_zero_setup_onboarding.rs",
+          "tests/cloud_admin_boundary.rs",
+          "tests/cloud_zero_setup_onboarding_1896.rs",
+          "tests/common/cloud_managed_scenarios.rs",
+          "tests/unit/core/cloud_project_tests.rs"
+        ],
+        "statement": "CLI Darkmatter Pro enrollment and zero-setup onboarding URLs emit canonical purchase-first parameters (?intent=onboard&purchase_contract=darkmatter_pro&source=cli with optional RFC 3986 encoded repo/op), eliminate dead /auth/github routes and stale Darkmatter Admin diagnostic labels, keep zero hardcoded USD price tables in Rust CLI, preserve free local/state defaults and MFA handoff URLs, and scrub internal backend codename prose in docs/cloud-repository-billing.md without breaking docs navigation.",
         "status": "open"
       },
       "claim:claim:decapod-cloud-client": {
@@ -1194,6 +1208,7 @@
       "trajectory:5ee1fa08127d67cd": "Mock fixture counters are not LLM semantic reasoning measurements.",
       "trajectory:5fe8315a1e8b30f0": "Native acceptance remains unmet mandatory publication evidence in blocked claim, plan proof hooks, deferred evidence, and publication stop condition; not an unresolved architecture decision.",
       "trajectory:62203fa208725296": "Four-platform release packaging is outside current source readiness; genuine artifact proof and resource limits must remain explicit",
+      "trajectory:6254cb0384834b6d": "Server-side checkout pricing remains server-owned; Rust CLI keeps zero hardcoded USD price tables and preserves free local/state defaults.",
       "trajectory:6279504af9ea3fac": "Substantive evidence/spec reconciliation only; implementation/model/recipe/criteria unchanged. 719 sourceCI passes but BuildkiteCI helper failed before workflow parsing, latest full validation has public403. Public logs are diagnostics, not substituted proof. 23-lineage agent-proxy holdout has related cases and four positives without P2P; all byte bounds do not imply token bounds. Native719 repairs and model holdout remain unexecuted; no PR readiness claim.",
       "trajectory:629235671bebf582": "The explicit opt-in operates under a cooperative local filesystem boundary; same-user edits and caller labels are not authenticated.",
       "trajectory:63e29ae0c70a9499": "All failure history and scientific criteria remain. New4.5MiBpublic fixture initiallyplaced underexecutable-discoveryroot triggeredDISCOVERY_BLOCKED; movedunchanged into existingtests/fixtures data boundary, hash50ce9421unchanged; executableauditor remains discovered. Reviewed allchanged authored sources/coverage and explicit user-configbf95 pin withoutchanging workflow/executor/requiredness/recipe/model/calibration. No newprerequisite/manualtest or candidatecontrollerauthority. Newcorpus sourceaudit is provisional, not independentlyadjudicated labels or risk proof; no newinference/fitting/holdoutselection basedon model results.",
@@ -1226,6 +1241,7 @@
       "trajectory:9dc5e300bb3bd67b": "User explicitly requires team-configurable Vega selected during init, Metal preference on macOS, supported GPU elsewhere and safe CPU fallback. Updated plan separately approved and oriented. Added both init flags, interactive selection, preservation of omitted settings/pins and authored regression for enable/disable/dry-run/no runtime setup. These newer changes have not executed. Current Mac-only worker and absolute installation policy must be extended; pinned attention dependency rejects neither-backend builds and has GPU-only GDN kernels. No CPU support claimed. Corrected previous candidate bad94 complete source CI passed; full readiness remains blocked.",
       "trajectory:9ec958ffca8a0a63": "Independent scalar reference repair only; own block19 floor-bucket accumulation and analytic anchors do not call candidate pooling. New tests and nonempty chunk comparisons unexecuted until next fullvalidate. Model/runtime/calibration/holdout/tolerances fixed; partial model-judgment failures and long-reference/productionfallback/independentlabel gaps still block publication.",
       "trajectory:a20c20e43c7307b1": "Neighboring session/onboarding owners confirmed project binding is outside their scopes. Full source validation owns build/tests; no separate manual test was run. Real native service evidence remains separate from modeled HTTP.",
+      "trajectory:a865c5b8e41a3d18": "README.md:31 on origin/master (024c69f84) already points to https://decapodlabs.ai/; no legacy decapodlabs.github.io link remains on line 31.",
       "trajectory:ac23859f7db4e13e": "Preserve explicit cancellation and all remote sourcepass evidence. Late final report failure must dominate earlier readiness; this repair changes no scientific threshold or model result. Sourcepass is not nativeverification. Continue official validate exactnewcandidate on originalbranch; no new ownership, manual tests, forcepush, PR while acceptance fails, merge or release.",
       "trajectory:acca78c440a4be4f": "User requests continued execution, not stopping at a temporary quota blocker. Preserve denied public API403 and wait until reset before supported validate. Use wait for measured fail-fast repair: final reducer must not access assets after knownfailed required numeric collection, while keeping every earlier independent collection and bound diagnostics. Production failed required proof already skipsVega. No gate waiver, holdout tuning or new ownership.",
       "trajectory:ad78b8b133b57577": "Only released119 snapshot blocker retired: merged fix is officially published1191. Native/parity/calibration acceptance remains unverified and required recipe remains nonaccepting until actual evidence; authored inputs and frozen criteria unchanged.",
@@ -1267,136 +1283,55 @@
     }
   },
   "change": {
-    "id": "change_01MAN632XCTPHZJY6DYBW40ZRY",
-    "base_commit": "024c69f8447de8643626b7e54ae5c0f50a8b764c",
+    "id": "change_01MAQK5ECKZN1N11R9XKXN9W45",
+    "base_commit": "6f91c2002d87e45dcf9cef9e9908a70966241a7c",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:darkmatter-pro-cli-funnel-alignment": {
-      "statement": "CLI Darkmatter Pro enrollment and zero-setup onboarding URLs emit canonical purchase-first parameters (?intent=onboard&purchase_contract=darkmatter_pro&source=cli with optional RFC 3986 encoded repo/op), eliminate dead /auth/github routes and stale Darkmatter Admin diagnostic labels, keep zero hardcoded USD price tables in Rust CLI, preserve free local/state defaults and MFA handoff URLs, and scrub internal backend codename prose in docs/cloud-repository-billing.md without breaking docs navigation.",
-      "falsifier": "Any CLI enrollment or zero-setup onboarding URL omits intent=onboard, purchase_contract=darkmatter_pro, or source=cli, emits /auth/github, /pricing, /signup, or /admin, introduces hardcoded USD price tables in Rust CLI, breaks MFA step=mfa handoff URLs or non-admin purchase CTA suppression, leaves stale Darkmatter Admin labels in cloud_client.rs diagnostics, or leaves internal backend codename prose in docs/cloud-repository-billing.md.",
+    "claim:local-memoria-backend-2725": {
+      "statement": "Canonical [repo].backend = local (accepting compatible state/sidecar aliases) routes fresh and migrated repositories onto sibling <project>.decapod Memoria sidecar plus Plane 4 host-local witnesses.db with zero decapod.db created, preserves zero-data-loss legacy SQLite detection until explicit single-writer locked decapod state migrate with cold-interruption recovery and verified rollback, preserves emitted hosted darkmatter spelling (accepting cloud alias), and enforces physical-sidecar NC8 knowledge promotion validation.",
+      "falsifier": "Fresh init or migrated local repo creates .decapod/data/decapod.db; unmigrated legacy repo loses data or silently switches before migrate; concurrent writers or cold crash mid-migration cause split-brain or duplicates; invalid --backend exits != 2; or decapod validate / CI fails.",
       "status": "open",
       "proof_refs": [
-        "docs/cloud-repository-billing.md",
-        "src/decapod/core/cloud_client.rs",
-        "src/decapod/core/cloud_zero_setup_onboarding.rs",
-        "tests/cloud_admin_boundary.rs",
-        "tests/cloud_zero_setup_onboarding_1896.rs",
-        "tests/common/cloud_managed_scenarios.rs",
-        "tests/unit/core/cloud_project_tests.rs"
+        "tests/doc_alignment.rs",
+        "tests/init_config_behavior.rs",
+        "tests/state_backend_e2e.rs",
+        "tests/unit/core/backend_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-darkmatter-pro-cli-funnel-1",
-      "summary": "Align Darkmatter Pro CLI purchase-first enrollment URLs, replace dead /auth/github onboarding routes, update stale Darkmatter Admin diagnostic labels, scrub internal codename prose in docs/cloud-repository-billing.md, and update living specs and tests",
-      "input_digest": "sha256:e291484f3fea87e9c6192905fa63df19cc6c20afb848141825e94462d78dbeac"
-    },
-    {
-      "id": "cp-merge-origin-master-83b7502e2",
-      "summary": "Incorporate origin/master (83b7502e2 / PR #2721), reconcile governance journal, preserve authored specs from both branches, and refresh managed projections",
-      "input_digest": "sha256:65d819711cdf27d7cf59703485a9cb5980be74368e047ae2d5958c595f2ddf09"
-    },
-    {
-      "id": "cp-merge-origin-master-ebaa5ddbf",
-      "summary": "Incorporate origin/master (ebaa5ddbf / PR #2719 v0.202.0 release) and refresh managed spec projections",
-      "input_digest": "sha256:a19f66305c23179c36a064920338f09dd5ac04530bf4f236a949e94b73a91584"
-    },
-    {
-      "id": "cp-refresh-projections-v0-202-0",
-      "summary": "Refresh .decapod/managed/.manifest.json and .decapod/managed/Dockerfile.decapod projections with official Decapod 0.202.0",
-      "input_digest": "sha256:a3240eae7e96fd3e5bff2ce627ad7daaa870966edbaab7e60ba8084a41020f38"
-    },
-    {
-      "id": "cp-merge-origin-master-eccc37bb4",
-      "summary": "Incorporate origin/master (eccc37bb4 / PR #2711), reconcile governance journal, preserve authored specs from both branches, and refresh v0.202.0 managed projections",
-      "input_digest": "sha256:e6693937c46d19c3b28ec14838f3b00886deea4facf1b543c17f2df03bf2ab3b"
-    },
-    {
-      "id": "cp-merge-origin-master-2e11ec9f9-v0-203-0",
-      "summary": "Incorporate origin/master (2e11ec9f9 / PR #2723 v0.203.0 release) and refresh v0.203.0 managed projections",
-      "input_digest": "sha256:a775405efb99b9164da123e5a882c38dac335dcf08322fad059d903c6bb1ecb4"
-    },
-    {
-      "id": "cp-bind-spec-reviews-v0-203-0",
-      "summary": "Bind canonical spec reviews for ARCHITECTURE, INTERFACES, OPERATIONS, and SECURITY to committed v0.203.0 projections",
-      "input_digest": "sha256:f2530c59cc90e1e966e4463778e2382eb5f64ca92aa70b973b3938a26748f983"
-    },
-    {
-      "id": "cp-merge-origin-master-926327670",
-      "summary": "Incorporate origin/master (926327670 / PR #2707), reconcile governance journal, preserve authored specs from both branches, and refresh v0.203.0 managed projections",
-      "input_digest": "sha256:3e6cb4d7baf8ef56b3f409d03e51b778b9fef4e11422dac1374384d45ea79188"
-    },
-    {
-      "id": "cp-bind-spec-reviews-926327670",
-      "summary": "Bind canonical spec reviews for ARCHITECTURE, INTERFACES, OPERATIONS, and SECURITY to committed origin/master merge (926327670)",
-      "input_digest": "sha256:4041890a9c0f3b21e11eb58fda019c4b15db15645468b9ff3a56d1500783b2d4"
-    },
-    {
-      "id": "cp-merge-origin-master-1283cb4ba-v0-203-1",
-      "summary": "Incorporate origin/master (1283cb4ba / PR #2724 v0.203.1 release) and refresh v0.203.1 managed projections",
-      "input_digest": "sha256:f34760d6801c789a8aef7eff8558c696019ccf6518499b9245de1338f9c4d977"
-    },
-    {
-      "id": "cp-bind-spec-reviews-1283cb4ba-v0-203-1",
-      "summary": "Bind canonical spec reviews for ARCHITECTURE, INTERFACES, OPERATIONS, and SECURITY to committed v0.203.1 projections (1283cb4ba)",
-      "input_digest": "sha256:a58238be8a06a711ef56af4b944c1e52ad8996600dafc13d05f9253b0b351ad4"
-    },
-    {
-      "id": "cp-merge-origin-master-c1f8537ae-task-bind",
-      "summary": "Incorporate origin/master (c1f8537ae / PR #2726), reconcile governance journal, bind full-scope task docs_01maphp2t9p4j8c8, preserve authored specs, and refresh v0.203.1 projections",
-      "input_digest": "sha256:d016de734b1b531c1ed6b1c535bfb4bba52e63ac1384c72090b65e5d467b1dda"
-    },
-    {
-      "id": "cp-bind-spec-reviews-c1f8537ae",
-      "summary": "Bind canonical spec reviews for ARCHITECTURE, INTERFACES, OPERATIONS, and SECURITY to committed c1f8537ae merge",
-      "input_digest": "sha256:b0dcb1adaeed893a9a718e9b6cc0204dd63cf8c68aff8f0de41f55bcf1483f7e"
-    },
-    {
-      "id": "cp-merge-origin-master-668912ada-v02032",
-      "summary": "Incorporate origin/master (668912ada / v0.203.2), refresh managed Dockerfile/manifest/specs to Decapod 0.203.2, and reconcile governance journal",
-      "input_digest": "sha256:3e18c6de85fd17466c29f0530eea9773b49dde54eef5c21d4b1ad6afaa7ce663"
-    },
-    {
-      "id": "cp-bind-spec-reviews-668912ada-v02032",
-      "summary": "Bind canonical spec reviews for ARCHITECTURE, INTERFACES, OPERATIONS, and SECURITY to committed 668912ada (v0.203.2) merge",
-      "input_digest": "sha256:980d1fef1bd38cb893a31f17b0d5c99874ed63d4fa58a4f18f55275a19bfc602"
-    },
-    {
-      "id": "cp-merge-origin-master-55ef4d914-pr2730",
-      "summary": "Incorporate origin/master (55ef4d914 / PR #2730), preserve authored specs from both branches, refresh managed projections to Decapod 0.203.2, and reconcile governance journal",
-      "input_digest": "sha256:7ecbba98112b030ca1155130739bdf03f6f67bf0d78c5c8c65afb89ee2a1ffc1"
-    },
-    {
-      "id": "cp-bind-spec-reviews-55ef4d914-pr2730",
-      "summary": "Bind canonical spec reviews for ARCHITECTURE, INTERFACES, OPERATIONS, and SECURITY to committed origin/master 55ef4d914 (PR #2730) merge",
-      "input_digest": "sha256:d7f86e44278e98b0e8aadad1a2cbff9c593a1c5d1a5de3b7e9e69e768e52e2df"
+      "id": "cp-local-memoria-2725",
+      "summary": "Converge canonical [repo].backend = local onto <project>.decapod Memoria sidecar with zero-data-loss legacy SQLite compatibility, single-writer locked lift-and-shift ETL with cold-interruption recovery and verified rollback, physical-sidecar NC8 promotion enforcement, and unified config matrix (#2725, #2722)",
+      "input_digest": "sha256:616c252057ac1962cf09bb93c05c09f3e683abe5768801b4cbddcb447fdf15c9",
+      "proof_refs": [
+        "tests/doc_alignment.rs",
+        "tests/init_config_behavior.rs",
+        "tests/state_backend_e2e.rs",
+        "tests/unit/core/backend_tests.rs"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MAN632XCTPHZJY6DYBW40ZRY": {
+    "intent:change_01MAQK5ECKZN1N11R9XKXN9W45": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "src/decapod/core/cloud_client.rs",
-        "src/decapod/core/cloud_zero_setup_onboarding.rs",
-        "docs/cloud-repository-billing.md",
-        "README.md",
-        "tests/"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAN632XCTPHZJY6DYBW40ZRY",
+      "id": "intent:change_01MAQK5ECKZN1N11R9XKXN9W45",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Align Darkmatter Pro CLI enrollment URLs and scrub dead routes and stale docs\n\nUpdate Darkmatter Pro CLI enrollment URLs to canonical purchase-first parameters, replace dead /auth/github onboarding URLs, update stale Darkmatter Admin diagnostic references, and clean customer-facing documentation.",
-      "refined_intent": "Align Darkmatter Pro CLI enrollment URLs and scrub dead routes and stale docs\n\nUpdate Darkmatter Pro CLI enrollment URLs to canonical purchase-first parameters, replace dead /auth/github onboarding URLs, update stale Darkmatter Admin diagnostic references, and clean customer-facing documentation.",
+      "raw_intent": "Converge [repo].backend = local to Memoria sidecar + lift-and-shift ETL cutover (#2725 #2722)",
+      "refined_intent": "Converge [repo].backend = local to Memoria sidecar + lift-and-shift ETL cutover (#2725 #2722)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1409,7 +1344,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Align Darkmatter Pro CLI enrollment URLs and scrub dead routes and stale docs\n\nUpdate Darkmatter Pro CLI enrollment URLs to canonical purchase-first parameters, replace dead /auth/github onboarding URLs, update stale Darkmatter Admin diagnostic references, and clean customer-facing documentation.",
+      "intent": "Converge [repo].backend = local to Memoria sidecar + lift-and-shift ETL cutover (#2725 #2722)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1419,54 +1354,90 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md documenting single-source Darkmatter Pro enrollment URL construction, MFA URL isolation, and non-admin CTA suppression aligned to origin/master 55ef4d914 (PR #2730 / v0.203.2).",
-          "reviewed_code_fingerprint": "51d94a523fdaf56dcb36c66e09cce30494cbb8a3966a33621795ed813fc4d3b9",
-          "reviewed_diff_fingerprint": "75ab5380567fa447d9a9b7d2e8a1f2bd8312489d5d7e7d4177b6e7c8eefaf4de",
-          "spec_material_hash": "840be3f58b101798acf388ed880e4e6b86e8f9313f7739a3fb09e03d53bf95bd"
+          "reason": "Documented 3-way BackendType/StateBackendKind routing (Local->Sidecar, Sqlite, Cloud/darkmatter), bounded project-root detection, single-writer MigrationWriterLock cutover, and sidecar runtime parity fixes across broker, authoring, trace, workunit, and todo_state.",
+          "reviewed_code_fingerprint": "12096d9df20f10af0ab6ef49fe6ab2400aa0e56511fc85ba1c55ce8e42205eac",
+          "reviewed_diff_fingerprint": "4591f4144b7c5b1fc539d12d52fd8eb23d373aa76a7348610b79e5b069a6b113",
+          "spec_material_hash": "0edcccda5de8cc990a71afedd1c730bf89ed82ebdc92cb092d91965f332505dc"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with CLOUD_PRICING_URL/CLOUD_SIGNUP_URL purchase-first query contracts, minimal_signin_url onboarding contract, Darkmatter Settings diagnostics, and customer billing doc boundary aligned to origin/master 55ef4d914 (PR #2730 / v0.203.2).",
-          "reviewed_code_fingerprint": "51d94a523fdaf56dcb36c66e09cce30494cbb8a3966a33621795ed813fc4d3b9",
-          "reviewed_diff_fingerprint": "75ab5380567fa447d9a9b7d2e8a1f2bd8312489d5d7e7d4177b6e7c8eefaf4de",
-          "spec_material_hash": "a8eb56208c5fc327e654f30080270f17aa09877200bfd3f045b86780d53b0a35"
+          "reason": "Updated CLI and config interfaces for canonical [repo].backend = local (aliases state/sidecar), explicit sqlite opt-in, preserved emitted hosted darkmatter spelling (alias cloud), and decapod state status/migrate/verify/rollback contracts.",
+          "reviewed_code_fingerprint": "12096d9df20f10af0ab6ef49fe6ab2400aa0e56511fc85ba1c55ce8e42205eac",
+          "reviewed_diff_fingerprint": "4591f4144b7c5b1fc539d12d52fd8eb23d373aa76a7348610b79e5b069a6b113",
+          "spec_material_hash": "1e910f9ac7ee740d2ec34f7f236015e3df26bf8393403665944ef21d0d1b2542"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md against Darkmatter Pro CLI funnel URL and docs diff: no operational runbook, deployment topology, or local/state runtime procedure changed after origin/master 55ef4d914 (PR #2730 / v0.203.2) merge.",
-          "reviewed_code_fingerprint": "51d94a523fdaf56dcb36c66e09cce30494cbb8a3966a33621795ed813fc4d3b9",
-          "reviewed_diff_fingerprint": "75ab5380567fa447d9a9b7d2e8a1f2bd8312489d5d7e7d4177b6e7c8eefaf4de",
-          "spec_material_hash": "ef186a6a6b4d841417e3a84a9ce027885a9896b3c9f1526fd47adff054159b1f"
+          "reason": "Documented fresh local Memoria sidecar setup, repo-by-repo lift-and-shift ETL cutover (dry-run, migrate, verify, private remote attachment), cold-interruption recovery, and non-destructive rollback procedures.",
+          "reviewed_code_fingerprint": "12096d9df20f10af0ab6ef49fe6ab2400aa0e56511fc85ba1c55ce8e42205eac",
+          "reviewed_diff_fingerprint": "4591f4144b7c5b1fc539d12d52fd8eb23d373aa76a7348610b79e5b069a6b113",
+          "spec_material_hash": "051bf6bec47e967e5861058a7b954dbc900a877b7307c0822b21bf6a0c6f8c67"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md against Darkmatter Pro CLI funnel URL and docs diff: RFC 3986 encoding, MFA step-up URL isolation, non-admin CTA suppression, and zero-pricing-in-CLI boundaries preserve existing security invariants after origin/master 55ef4d914 (PR #2730 / v0.203.2) merge.",
-          "reviewed_code_fingerprint": "51d94a523fdaf56dcb36c66e09cce30494cbb8a3966a33621795ed813fc4d3b9",
-          "reviewed_diff_fingerprint": "75ab5380567fa447d9a9b7d2e8a1f2bd8312489d5d7e7d4177b6e7c8eefaf4de",
-          "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
+          "reason": "Documented fail-closed sidecar-to-sqlite non-downgrade, single-writer state-migrate.lock + MIGRATION_IN_PROGRESS dual-writer fence, SHA-256 verified backup before active decapod.db retirement, physical-sidecar NC8 knowledge promotion enforcement, and sidecar authoring bind serialization.",
+          "reviewed_code_fingerprint": "12096d9df20f10af0ab6ef49fe6ab2400aa0e56511fc85ba1c55ce8e42205eac",
+          "reviewed_diff_fingerprint": "4591f4144b7c5b1fc539d12d52fd8eb23d373aa76a7348610b79e5b069a6b113",
+          "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Align Darkmatter Pro CLI enrollment URLs and scrub dead routes and stale docs",
+      "title": "Converge [repo].backend = local to Memoria sidecar + lift-and-shift ETL cutover (#2725 #2722)",
       "todo_ids": [
-        "docs_01maphp2t9p4j8c8"
+        "bend_01maqjttca945vyk"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798227149Z"
+      "updated_at": "1798250554Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0ce69b34f6b0b8b5793d2372daf3555e34983e9613b29471e714bb2acec439eb",
+      "artifact_hash": "sha256:adf11b59364746aac709645d70304cbab6ab9d03950a2bd0f5e128cfe3466bf0",
       "checks": [
         {
-          "name": "rustfmt_check",
+          "name": "cargo_clippy_1_96_1",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "cli_contracts_27",
+          "status": "passed"
+        },
+        {
+          "name": "doc_alignment_6",
+          "status": "passed"
+        },
+        {
+          "name": "init_config_behavior_42",
+          "status": "passed"
+        },
+        {
+          "name": "interop_conformance_13",
+          "status": "passed"
+        },
+        {
+          "name": "release_dependency_policy_13",
+          "status": "passed"
+        },
+        {
+          "name": "source_ci_profile_policy_60",
+          "status": "passed"
+        },
+        {
+          "name": "state_backend_e2e_12",
+          "status": "passed"
+        },
+        {
+          "name": "unit_backend_cli_knowledge_44",
           "status": "passed"
         }
       ],
@@ -1475,136 +1446,70 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAN632XCTPHZJY6DYBW40ZRY",
+            "intent_id": "intent:change_01MAQK5ECKZN1N11R9XKXN9W45",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAN632XCTPHZJY6DYBW40ZRY",
+            "intent_id": "intent:change_01MAQK5ECKZN1N11R9XKXN9W45",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAN6332D72H51RA3YWXS1ZM8",
+            "detail": "trajectory:branch_01MAQK5EJFKMXR1ARK1F4PK2V6",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAN632XCTPHZJY6DYBW40ZRY",
+            "intent_id": "intent:change_01MAQK5ECKZN1N11R9XKXN9W45",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAN6332D72H51RA3YWXS1ZM8",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAN632XCTPHZJY6DYBW40ZRY",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01MAN6332D72H51RA3YWXS1ZM8",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01MAN632XCTPHZJY6DYBW40ZRY",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAN6332D72H51RA3YWXS1ZM8": {
+          "branch_01MAQK5EJFKMXR1ARK1F4PK2V6": {
             "evidence_only": true,
-            "id": "branch_01MAN6332D72H51RA3YWXS1ZM8",
-            "intent_id": "intent:change_01MAN632XCTPHZJY6DYBW40ZRY",
+            "id": "branch_01MAQK5EJFKMXR1ARK1F4PK2V6",
+            "intent_id": "intent:change_01MAQK5ECKZN1N11R9XKXN9W45",
             "steps": [
               {
-                "action": "implementation",
+                "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/cloud_client.rs",
-                  "src/decapod/core/cloud_zero_setup_onboarding.rs",
-                  "src/decapod/core/cloud_project.rs",
-                  "src/decapod/core/cloud_admin.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/backend.rs",
+                  "src/decapod/core/state_backend.rs",
+                  "src/decapod/core/state_runtime.rs",
+                  "src/decapod/core/state_migrate.rs",
+                  "src/decapod/core/broker.rs",
+                  "src/decapod/core/authoring.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/docs_cli.rs",
                   "src/decapod/lib.rs",
-                  "docs/cloud-repository-billing.md",
-                  "README.md",
-                  "tests/unit/core/cloud_project_tests.rs",
-                  "tests/cloud_zero_setup_onboarding_1896.rs",
-                  "tests/common/cloud_managed_scenarios.rs",
-                  "tests/cloud_admin_boundary.rs",
-                  "tests/doc_alignment.rs",
-                  "tests/docs_manifest_parity.rs"
+                  "docs/agent/config-schema.md",
+                  "tests/state_backend_e2e.rs"
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy_1_96_1",
+                  "unit_backend_cli_knowledge_44",
+                  "state_backend_e2e_12",
+                  "init_config_behavior_42",
+                  "doc_alignment_6",
+                  "release_dependency_policy_13",
+                  "source_ci_profile_policy_60",
+                  "interop_conformance_13",
+                  "cli_contracts_27"
+                ],
                 "scope": [
-                  "README.md",
-                  "docs/cloud-repository-billing.md",
-                  "src/decapod/core/cloud_client.rs",
-                  "src/decapod/core/cloud_zero_setup_onboarding.rs",
-                  "tests/"
+                  "root"
                 ],
                 "sequence": 4,
                 "validation_findings": [
-                  "README.md:31 on origin/master (024c69f84) already points to https://decapodlabs.ai/; no legacy decapodlabs.github.io link remains on line 31.",
-                  "Server-side checkout pricing remains server-owned; Rust CLI keeps zero hardcoded USD price tables and preserves free local/state defaults."
+                  "Remote GitHub Actions preflight via decapod validate remains pending for full publication readiness; Cargo.toml, Cargo.lock, and .github/workflows remain untouched while memoria-core 0.4.0 crate-graph inversion awaits crates.io release."
                 ]
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "src/decapod/core/cloud_client.rs",
-                  "src/decapod/core/cloud_zero_setup_onboarding.rs",
-                  "src/decapod/core/cloud_project.rs",
-                  "src/decapod/core/cloud_admin.rs",
-                  "src/decapod/lib.rs",
-                  "docs/cloud-repository-billing.md",
-                  "tests/unit/core/cloud_project_tests.rs",
-                  "tests/cloud_zero_setup_onboarding_1896.rs",
-                  "tests/common/cloud_managed_scenarios.rs",
-                  "tests/cloud_admin_boundary.rs",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/.manifest.json",
-                  "rustfmt --edition 2024 --check passed across all 9 modified Rust files"
-                ],
-                "proof_refs": [
-                  "rustfmt_check"
-                ],
-                "scope": [
-                  ".decapod/managed/specs/",
-                  "README.md",
-                  "docs/cloud-repository-billing.md",
-                  "src/decapod/core/cloud_admin.rs",
-                  "src/decapod/core/cloud_client.rs",
-                  "src/decapod/core/cloud_project.rs",
-                  "src/decapod/core/cloud_zero_setup_onboarding.rs",
-                  "src/decapod/lib.rs",
-                  "tests/"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "Merged origin/master c1f8537ae (PR #2726) and bound plan/trajectory to full-scope task docs_01maphp2t9p4j8c8"
-                ],
-                "proof_refs": [],
-                "scope": [
-                  ".decapod/managed/specs/",
-                  "README.md",
-                  "docs/cloud-repository-billing.md",
-                  "src/decapod/core/cloud_admin.rs",
-                  "src/decapod/core/cloud_client.rs",
-                  "src/decapod/core/cloud_project.rs",
-                  "src/decapod/core/cloud_zero_setup_onboarding.rs",
-                  "src/decapod/lib.rs",
-                  "tests/"
-                ],
-                "sequence": 6,
-                "validation_findings": []
               }
             ]
           }
@@ -1612,64 +1517,37 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "Merged origin/master c1f8537ae (PR #2726) and bound plan/trajectory to full-scope task docs_01maphp2t9p4j8c8",
-        "rustfmt --edition 2024 --check passed across all 9 modified Rust files"
-      ],
-      "inspected_files": [
-        "README.md",
-        "docs/cloud-repository-billing.md",
-        "src/decapod/core/cloud_admin.rs",
-        "src/decapod/core/cloud_client.rs",
-        "src/decapod/core/cloud_project.rs",
-        "src/decapod/core/cloud_zero_setup_onboarding.rs",
-        "src/decapod/lib.rs",
-        "tests/cloud_admin_boundary.rs",
-        "tests/cloud_zero_setup_onboarding_1896.rs",
-        "tests/common/cloud_managed_scenarios.rs",
-        "tests/doc_alignment.rs",
-        "tests/docs_manifest_parity.rs",
-        "tests/unit/core/cloud_project_tests.rs"
-      ],
-      "intent_id": "intent:change_01MAN632XCTPHZJY6DYBW40ZRY",
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MAQK5ECKZN1N11R9XKXN9W45",
       "modified_files": [
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        "docs/cloud-repository-billing.md",
-        "src/decapod/core/cloud_admin.rs",
-        "src/decapod/core/cloud_client.rs",
-        "src/decapod/core/cloud_project.rs",
-        "src/decapod/core/cloud_zero_setup_onboarding.rs",
+        "docs/agent/config-schema.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/authoring.rs",
+        "src/decapod/core/backend.rs",
+        "src/decapod/core/broker.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/state_backend.rs",
+        "src/decapod/core/state_migrate.rs",
+        "src/decapod/core/state_runtime.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/validate.rs",
         "src/decapod/lib.rs",
-        "tests/cloud_admin_boundary.rs",
-        "tests/cloud_zero_setup_onboarding_1896.rs",
-        "tests/common/cloud_managed_scenarios.rs",
-        "tests/unit/core/cloud_project_tests.rs"
+        "tests/state_backend_e2e.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/",
-        "README.md",
-        "docs/cloud-repository-billing.md",
-        "src/decapod/core/cloud_admin.rs",
-        "src/decapod/core/cloud_client.rs",
-        "src/decapod/core/cloud_project.rs",
-        "src/decapod/core/cloud_zero_setup_onboarding.rs",
-        "src/decapod/lib.rs",
-        "tests/"
+        "root"
       ],
-      "run_id": "branch_01MAN6332D72H51RA3YWXS1ZM8",
+      "run_id": "branch_01MAQK5EJFKMXR1ARK1F4PK2V6",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01maphp2t9p4j8c8",
+      "task_id": "bend_01maqjttca945vyk",
       "tool_calls": [],
       "unresolved_assumptions": [
-        "README.md:31 on origin/master (024c69f84) already points to https://decapodlabs.ai/; no legacy decapodlabs.github.io link remains on line 31.",
-        "Server-side checkout pricing remains server-owned; Rust CLI keeps zero hardcoded USD price tables and preserves free local/state defaults."
+        "Remote GitHub Actions preflight via decapod validate remains pending for full publication readiness; Cargo.toml, Cargo.lock, and .github/workflows remain untouched while memoria-core 0.4.0 crate-graph inversion awaits crates.io release."
       ]
     }
   },

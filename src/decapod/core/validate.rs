@@ -2159,7 +2159,9 @@ fn validate_project_config_toml(
         );
     }
 
-    if typed_config.repo.effective_backend().is_state() {
+    if crate::core::state_runtime::is_state_project(repo_root)
+        || typed_config.state.backend == Some(crate::core::state_backend::StateBackendKind::Sidecar)
+    {
         match typed_config.state.validate() {
             Ok(()) => {
                 match crate::core::state_migrate::resolve_project_state_target(
@@ -2168,7 +2170,7 @@ fn validate_project_config_toml(
                 ) {
                     Ok(target) => pass(
                         &format!(
-                            "Project config selects state backend; sibling sidecar target '{}' is valid",
+                            "Project config selects local Memoria sidecar backend; sibling sidecar target '{}' is valid",
                             target.state_repo_name
                         ),
                         ctx,
@@ -2316,11 +2318,14 @@ fn validate_project_config_toml(
                     ctx,
                 );
             }
-            if accepted_cfg.repo.effective_backend().is_state()
-                && typed_config.repo.effective_backend().is_local()
-            {
+            let accepted_sidecar = accepted_cfg.state.backend
+                == Some(crate::core::state_backend::StateBackendKind::Sidecar);
+            let candidate_sqlite = typed_config.repo.effective_backend().is_sqlite()
+                || typed_config.state.backend
+                    == Some(crate::core::state_backend::StateBackendKind::Sqlite);
+            if accepted_sidecar && candidate_sqlite {
                 fail(
-                    "BACKEND_POLICY_DOWNGRADE: candidate cannot switch accepted state backend to local",
+                    "BACKEND_POLICY_DOWNGRADE: candidate cannot downgrade accepted Memoria sidecar backend to legacy sqlite",
                     ctx,
                 );
             }
@@ -5047,51 +5052,125 @@ fn validate_knowledge_promotions_if_present(
     repo_root: &Path,
     is_cloud_backend: bool,
 ) -> Result<(), error::DecapodError> {
+    use crate::core::state_backend::AuditDatasetLog;
+
     info("Knowledge Promotion Ledger Gate", ctx);
 
-    // Authority is decapod.db events (stream=knowledge). Legacy JSONL is retired.
-    let data_root = repo_root.join(".decapod").join("data");
-    let db_path = data_root.join(crate::core::schemas::LOCAL_DB_NAME);
-    if is_cloud_backend
-        || crate::core::cloud_workspace::is_cloud_project(repo_root)
-        || !db_path.exists()
-    {
+    if is_cloud_backend || crate::core::cloud_workspace::is_cloud_project(repo_root) {
         skip(
-            "No active local datastore; skipping knowledge promotion ledger gate",
+            "Hosted cloud backend active; skipping local knowledge promotion ledger gate",
             ctx,
         );
         return Ok(());
     }
 
-    let promotions =
-        match crate::core::events::query(&data_root, crate::core::events::KNOWLEDGE, usize::MAX) {
-            Ok(rows) => rows
-                .into_iter()
-                .filter(|e| {
-                    e.payload.get("target_class").is_some()
-                        || e.payload.get("source_entry_id").is_some()
-                        || e.event_type.contains("promotion")
-                })
-                .collect::<Vec<_>>(),
-            Err(_) => {
+    // Physical sidecar dispatch: covers canonical `[repo].backend = "local"` (Memoria
+    // sidecar) as well as compatible `"state"` / `"sidecar"` aliases without hardcoding
+    // literal backend strings (#2725, #2587 NC8).
+    let (source_label, promotion_rows): (&str, Vec<(String, String, String, serde_json::Value)>) =
+        if crate::core::state_runtime::is_state_project(repo_root) {
+            let Ok(target) = crate::core::state_runtime::resolve_target_for_project(repo_root)
+            else {
                 skip(
-                    "Knowledge events unreadable; skipping promotion ledger gate",
+                    "Unable to resolve sidecar target; skipping knowledge promotion ledger gate",
+                    ctx,
+                );
+                return Ok(());
+            };
+            if !memoria_core::git_transport::is_git_repository(&target.local_state_dir) {
+                skip(
+                    "No initialized sidecar state repo; skipping knowledge promotion ledger gate",
                     ctx,
                 );
                 return Ok(());
             }
+            let Ok(sidecar) =
+                crate::core::sidecar_state::SidecarStateRepo::open(&target.local_state_dir)
+            else {
+                skip(
+                    "Sidecar state repo unreadable; skipping knowledge promotion ledger gate",
+                    ctx,
+                );
+                return Ok(());
+            };
+            match sidecar.list_control_records("knowledge", 10_000) {
+                Ok(records) => {
+                    let rows = records
+                        .into_iter()
+                        .filter_map(|rec| {
+                            let payload: serde_json::Value =
+                                serde_json::from_str(&rec.payload_json).ok()?;
+                            if payload.get("target_class").is_some()
+                                || payload.get("source_entry_id").is_some()
+                                || rec.op.contains("promotion")
+                            {
+                                Some((
+                                    rec.event_id,
+                                    rec.recorded_at_secs.to_string(),
+                                    rec.actor,
+                                    payload,
+                                ))
+                            } else {
+                                None
+                            }
+                        })
+                        .collect();
+                    ("sidecar", rows)
+                }
+                Err(_) => {
+                    skip(
+                        "Sidecar knowledge control records unreadable; skipping promotion ledger gate",
+                        ctx,
+                    );
+                    return Ok(());
+                }
+            }
+        } else {
+            // Legacy SQLite mode: authority is decapod.db events (stream=knowledge).
+            let data_root = repo_root.join(".decapod").join("data");
+            let db_path = data_root.join(crate::core::schemas::LOCAL_DB_NAME);
+            if !db_path.exists() {
+                skip(
+                    "No active local datastore; skipping knowledge promotion ledger gate",
+                    ctx,
+                );
+                return Ok(());
+            }
+            match crate::core::events::query(&data_root, crate::core::events::KNOWLEDGE, usize::MAX)
+            {
+                Ok(rows) => {
+                    let filtered = rows
+                        .into_iter()
+                        .filter(|e| {
+                            e.payload.get("target_class").is_some()
+                                || e.payload.get("source_entry_id").is_some()
+                                || e.event_type.contains("promotion")
+                        })
+                        .map(|e| (e.event_id, e.ts, e.actor, e.payload))
+                        .collect();
+                    ("decapod.db", filtered)
+                }
+                Err(_) => {
+                    skip(
+                        "Knowledge events unreadable; skipping promotion ledger gate",
+                        ctx,
+                    );
+                    return Ok(());
+                }
+            }
         };
 
-    if promotions.is_empty() {
+    if promotion_rows.is_empty() {
         skip(
-            "No knowledge promotion events in decapod.db; skipping promotion ledger gate",
+            &format!(
+                "No knowledge promotion events in {source_label}; skipping promotion ledger gate"
+            ),
             ctx,
         );
         return Ok(());
     }
 
-    for event in &promotions {
-        let v = &event.payload;
+    for (event_id, event_ts, event_actor, v) in &promotion_rows {
         // Canonical writers store the domain object; some rows may still hold
         // envelope fields at the top level after legacy import.
         let row = if v.get("source_entry_id").is_some() {
@@ -5112,14 +5191,13 @@ fn validate_knowledge_promotions_if_present(
             "reason",
         ] {
             let present = row.get(key).is_some()
-                || (key == "event_id" && !event.event_id.is_empty())
-                || (key == "ts" && !event.ts.is_empty())
-                || (key == "actor" && !event.actor.is_empty());
+                || (key == "event_id" && !event_id.is_empty())
+                || (key == "ts" && !event_ts.is_empty())
+                || (key == "actor" && !event_actor.is_empty());
             if !present {
                 fail(
                     &format!(
-                        "Knowledge promotion event '{}' missing required field '{}'",
-                        event.event_id, key
+                        "Knowledge promotion event '{event_id}' missing required field '{key}'"
                     ),
                     ctx,
                 );
@@ -5133,8 +5211,7 @@ fn validate_knowledge_promotions_if_present(
         if target != "procedural" {
             fail(
                 &format!(
-                    "Knowledge promotion event '{}' requires target_class='procedural' (got '{target}')",
-                    event.event_id
+                    "Knowledge promotion event '{event_id}' requires target_class='procedural' (got '{target}')"
                 ),
                 ctx,
             );
@@ -5153,8 +5230,7 @@ fn validate_knowledge_promotions_if_present(
         if !evidence_ok {
             fail(
                 &format!(
-                    "Knowledge promotion event '{}' evidence_refs must be a non-empty string array",
-                    event.event_id
+                    "Knowledge promotion event '{event_id}' evidence_refs must be a non-empty string array"
                 ),
                 ctx,
             );
@@ -5166,23 +5242,46 @@ fn validate_knowledge_promotions_if_present(
                 .and_then(|x| x.as_str())
                 .map(|s| !s.trim().is_empty())
                 .unwrap_or(false)
-                || (key == "actor" && !event.actor.trim().is_empty());
+                || (key == "actor" && !event_actor.trim().is_empty());
             if !non_empty {
                 fail(
                     &format!(
-                        "Knowledge promotion event '{}' field '{}' must be a non-empty string",
-                        event.event_id, key
+                        "Knowledge promotion event '{event_id}' field '{key}' must be a non-empty string"
                     ),
                     ctx,
                 );
             }
         }
+
+        // NC8: Separate authorization invariant (`approved_by != actor`).
+        let effective_actor = row
+            .get("actor")
+            .and_then(|x| x.as_str())
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or(event_actor.trim());
+        let effective_approver = row
+            .get("approved_by")
+            .and_then(|x| x.as_str())
+            .map(str::trim)
+            .unwrap_or("");
+        if !effective_actor.is_empty()
+            && !effective_approver.is_empty()
+            && effective_approver.eq_ignore_ascii_case(effective_actor)
+        {
+            fail(
+                &format!(
+                    "PROMOTION_SEPARATE_AUTHORIZATION_REQUIRED: Knowledge promotion event '{event_id}' self-approved by actor '{effective_actor}'"
+                ),
+                ctx,
+            );
+        }
     }
 
     pass(
         &format!(
-            "Knowledge promotion ledger schema check passed ({} event(s) in decapod.db)",
-            promotions.len()
+            "Knowledge promotion ledger schema check passed ({} event(s) in {source_label})",
+            promotion_rows.len()
         ),
         ctx,
     );
@@ -9394,7 +9493,7 @@ pub fn run_validation_for_actor(
             timings,
             ctx,
             "validate_knowledge_promotions_if_present",
-            validate_knowledge_promotions_if_present(ctx, main_root, skip_local_sqlite)
+            validate_knowledge_promotions_if_present(ctx, main_root, is_cloud_backend)
         );
         gate!(
             s,

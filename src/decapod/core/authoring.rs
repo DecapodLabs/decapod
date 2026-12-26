@@ -2286,6 +2286,15 @@ fn state_check_authoring(
     }
 
     if bind {
+        use fs2::FileExt;
+        fs::create_dir_all(root).map_err(error::DecapodError::IoError)?;
+        let bind_lock_file = crate::core::fs_permissions::open_private_file(
+            &root.join(".authoring-bind.lock"),
+            fs::OpenOptions::new().read(true).write(true).create(true),
+        )?;
+        bind_lock_file
+            .lock_exclusive()
+            .map_err(error::DecapodError::IoError)?;
         let ws = HostWitnessStore::open_for_store(root)?;
         for other in state_list_authoring_bindings(root)? {
             if other.task_id == task_id && other.worktree_id != observed.worktree_id {
@@ -2295,6 +2304,7 @@ fn state_check_authoring(
                     &main,
                     &other.worktree_id,
                 ) {
+                    let _ = bind_lock_file.unlock();
                     return Err(denied_with_detail(
                         "AUTHORING_TASK_ALREADY_BOUND",
                         &format!(
@@ -2308,11 +2318,13 @@ fn state_check_authoring(
             }
         }
         if crate::core::workspace::observe_checkout(checkout) != observed {
+            let _ = bind_lock_file.unlock();
             return Err(denied("AUTHORING_CHECKOUT_CHANGED"));
         }
         if bound.as_ref() != Some(&desired) {
             state_upsert_authoring_binding(root, &desired)?;
         }
+        let _ = bind_lock_file.unlock();
     }
     Ok(())
 }

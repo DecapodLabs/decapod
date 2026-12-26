@@ -981,6 +981,18 @@ pub(super) fn archive_task_state(
     } else {
         actor
     };
+    crate::plugins::policy::enforce_broker_mutation_policy_for_target(
+        root,
+        effective_actor,
+        "task.archive",
+        Some(task_id),
+    )
+    .map_err(|error| match error {
+        error::DecapodError::PolicyDenied(reason) => {
+            error::DecapodError::MutationRejectedBeforeWrite(reason)
+        }
+        other => other,
+    })?;
     let receipt = sidecar.archive_task(
         task_id,
         effective_actor,
@@ -1813,7 +1825,7 @@ pub(super) fn run_state_todo_command(
         }
         TodoCommand::Rebuild | TodoCommand::Journal { .. } | TodoCommand::Transfer { .. } => {
             Err(error::DecapodError::ValidationError(
-                "STATE_SQLITE_COMMAND_UNSUPPORTED: `todo rebuild`, `todo journal`, and `todo transfer` operate only on local SQLite (`[repo] backend = \"local\"`); `[repo] backend = \"state\"` stores canonical tasks in the Git-native `<repo>.decapod` sidecar (inspect with `decapod state status`)".into(),
+                "STATE_SQLITE_COMMAND_UNSUPPORTED: `todo rebuild`, `todo journal`, and `todo transfer` operate only on legacy SQLite (`[repo] backend = \"sqlite\"`); `[repo] backend = \"local\"` stores canonical tasks in the Git-native `<repo>.decapod` Memoria sidecar (inspect with `decapod state status`)".into(),
             ))
         }
     }

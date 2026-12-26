@@ -3678,10 +3678,15 @@ fn setup_review_rows(repo: &RepoContext, init: &InitWithCli) -> Vec<(&'static st
         ),
         (
             "Storage",
-            if init.backend.is_cloud() {
-                "Darkmatter · account required".into()
-            } else {
-                "Decapod Local (local) · free · no account needed".into()
+            match init.backend {
+                BackendType::Cloud => "Darkmatter (Pro) · account required".into(),
+                BackendType::Local => {
+                    "Decapod Local (local) · Git-native Memoria sidecar · free · no account needed"
+                        .into()
+                }
+                BackendType::Sqlite => {
+                    "Decapod Legacy SQLite (sqlite) · free · no account needed".into()
+                }
             },
         ),
     ];
@@ -3806,24 +3811,27 @@ fn customize_setup(
             "Connections" => {
                 let storage = prompt_setup_choice(
                     "Where should work state live?",
-                    &["Decapod Local", "Darkmatter"],
+                    &["Decapod Local", "Darkmatter", "Legacy SQLite"],
                     &[
-                        "On this machine. Free, offline, no account needed.",
-                        "Repository tasks in the cloud. Account and authorized access required.",
+                        "Git-native <repo>.decapod Memoria sidecar on this machine. Free, offline, no account needed (default).",
+                        "Repository tasks in Darkmatter (Pro). Account and authorized access required.",
+                        "Legacy local SQLite (.decapod/data/decapod.db) on this machine. Free, offline, opt-in.",
                     ],
-                    if init.backend.is_cloud() {
-                        "Darkmatter"
-                    } else {
-                        "Decapod Local"
+                    match init.backend {
+                        BackendType::Cloud => "Darkmatter",
+                        BackendType::Sqlite => "Legacy SQLite",
+                        BackendType::Local => "Decapod Local",
                     },
                 )?;
-                init.backend = if storage == "Darkmatter" {
-                    onboarding::note(
-                        "After you apply, sign in and enroll in Darkmatter at decapodlabs.ai/darkmatter/ if prompted; once authorized, governed work resumes automatically with no Admin setup wizard.",
-                    );
-                    BackendType::Cloud
-                } else {
-                    BackendType::Local
+                init.backend = match storage.as_str() {
+                    "Darkmatter" => {
+                        onboarding::note(
+                            "After you apply, sign in and enroll in Darkmatter at decapodlabs.ai/darkmatter/ if prompted; once authorized, governed work resumes automatically with no Admin setup wizard.",
+                        );
+                        BackendType::Cloud
+                    }
+                    "Legacy SQLite" => BackendType::Sqlite,
+                    _ => BackendType::Local,
                 };
                 repo.set_backend(init.backend);
                 repo.external_tracker =
@@ -4072,10 +4080,10 @@ fn run_init_apply_with_verbosity(
         // Sync override checksums
         let _ = docs_cli::sync_override_checksum(&target_dir, false, init_with.dry_run)?;
         if !init_with.dry_run
-            && init_with.backend.is_local()
+            && !init_with.backend.is_cloud()
             && !core::cloud_workspace::is_cloud_project(&target_dir)
             && !core::state_runtime::is_state_project(&target_dir)
-            && repo_ctx.effective_backend().is_local()
+            && !repo_ctx.effective_backend().is_cloud()
         {
             // Existing projects upgrade autonomously on the same path as normal
             // governed commands. Legacy event files remain recovery inputs while
@@ -5043,11 +5051,13 @@ pub fn run() -> Result<(), error::DecapodError> {
             let mut init_with = init_with;
             init_with.dir = Some(init_target.clone());
             init_with.project_dir = None;
+            let matches = command_line
+                .subcommand_matches("init")
+                .expect("init arguments");
+            let matches = matches.subcommand_matches("with").unwrap_or(matches);
+            let backend_explicit =
+                matches.value_source("backend") == Some(clap::parser::ValueSource::CommandLine);
             if let Some(config) = existing_config.as_ref() {
-                let matches = command_line
-                    .subcommand_matches("init")
-                    .expect("init arguments");
-                let matches = matches.subcommand_matches("with").unwrap_or(matches);
                 preserve_unspecified_init_options(&mut init_with, config, matches);
             }
             // A refresh starts from the entire authored repo context, including
@@ -5058,14 +5068,10 @@ pub fn run() -> Result<(), error::DecapodError> {
                 None => infer_repo_context(&init_target)?,
             };
             apply_repo_context_env_overrides(&mut repo_ctx);
-            apply_repo_context_cli_overrides(&mut repo_ctx, &init_with);
-            if repo_ctx.effective_backend().is_cloud() && !init_with.backend.is_cloud() {
-                init_with.backend = crate::cli::BackendType::Cloud;
-            } else if repo_ctx.effective_backend().is_state()
-                && init_with.backend == crate::cli::BackendType::Local
-            {
-                init_with.backend = crate::cli::BackendType::State;
+            if !backend_explicit && std::env::var("DECAPOD_INIT_BACKEND").is_ok() {
+                init_with.backend = repo_ctx.effective_backend();
             }
+            apply_repo_context_cli_overrides(&mut repo_ctx, &init_with);
             if existing_config.is_none() {
                 apply_substrate_adoption(&mut repo_ctx, &init_target);
                 apply_architecture_language_recommendation(&mut repo_ctx);
@@ -5107,6 +5113,25 @@ pub fn run() -> Result<(), error::DecapodError> {
             if let Some(existing) = existing_config.as_ref() {
                 config.laya = existing.laya.clone();
                 config.workspace = existing.workspace.clone();
+                config.state = existing.state.clone();
+            }
+            match init_with.backend {
+                BackendType::Local => {
+                    let preserve_legacy_sqlite = existing_config.is_some()
+                        && !backend_explicit
+                        && core::state_runtime::has_legacy_unmigrated_sqlite_db(&target_dir);
+                    if !preserve_legacy_sqlite {
+                        config.state.backend = Some(core::state_backend::StateBackendKind::Sidecar);
+                    }
+                }
+                BackendType::Sqlite => {
+                    config.state.backend = Some(core::state_backend::StateBackendKind::Sqlite);
+                }
+                BackendType::Cloud => {
+                    if backend_explicit {
+                        config.state.backend = None;
+                    }
+                }
             }
             if let Some(enabled) = init_with.laya_decisions {
                 config.laya.mode = if enabled {
@@ -5194,14 +5219,10 @@ pub fn run() -> Result<(), error::DecapodError> {
                 config.repo.product_name.as_deref(),
             );
             let mut initialized_state_target = None;
-            if !init_with.dry_run && config.repo.effective_backend().is_state() {
-                let mut effective_state_cfg = config.state.clone();
-                if effective_state_cfg.backend.is_none() {
-                    effective_state_cfg.backend =
-                        Some(core::state_backend::StateBackendKind::from_repo_backend(
-                            config.repo.effective_backend(),
-                        ));
-                }
+            if !init_with.dry_run
+                && config.state.backend == Some(core::state_backend::StateBackendKind::Sidecar)
+            {
+                let effective_state_cfg = config.state.clone();
                 let target = core::state_migrate::resolve_project_state_target(
                     &target_dir,
                     &effective_state_cfg,
@@ -5442,7 +5463,8 @@ pub fn run() -> Result<(), error::DecapodError> {
             {
                 return Err(core::cloud_backend::unavailable_error());
             }
-            let local_sqlite_startup = configured_backend.is_local() && !cloud_todo_command;
+            let local_sqlite_startup =
+                core::state_runtime::is_sqlite_project(&workspace_root) && !cloud_todo_command;
             let local_data_dir_startup = !configured_backend.is_cloud() && !cloud_todo_command;
             if local_sqlite_startup {
                 core::dactyl::ensure_local_sqlite_runtime()?;
@@ -5463,6 +5485,12 @@ pub fn run() -> Result<(), error::DecapodError> {
                 // A missing legacy path after interrupted archival is not a
                 // completed recovery. Fence normal work before broker routing.
                 todo::guard_pending_legacy_reconciliation(&store_root)?;
+                // Fence normal non-`state` commands before SQLite startup migrations or
+                // broker routing so an active or cold-interrupted `decapod state migrate`
+                // cannot experience source-DB drift or two-writer split-brain.
+                if !matches!(&cli.command, Command::State(_)) {
+                    core::state_migrate::assert_no_active_migration_for_mutation(&store_root)?;
+                }
             }
 
             let project_store = Store {
@@ -12505,9 +12533,7 @@ fn run_validation_in_process_for_library(
 ) -> Result<validate::ValidationReport, error::DecapodError> {
     core::library_seam::check_cancelled_pre_effect(cancelled)?;
     core::workspace::initialize_workbranch_governance(workspace_root, agent_id, None)?;
-    let is_non_sqlite = !core::broker::DbBroker::new(&store.root)
-        .effective_backend()
-        .is_local()
+    let is_non_sqlite = !core::broker::DbBroker::new(&store.root).is_sqlite()
         || core::cloud_workspace::is_cloud_project(workspace_root)
         || core::cloud_workspace::is_cloud_project(governance_root)
         || core::state_runtime::is_state_project(workspace_root)
@@ -12927,9 +12953,7 @@ fn run_validation_worker_command(validate_cli: ValidateCli) -> Result<(), error:
         },
         root: store_root,
     };
-    let is_non_sqlite = !core::broker::DbBroker::new(&store.root)
-        .effective_backend()
-        .is_local()
+    let is_non_sqlite = !core::broker::DbBroker::new(&store.root).is_sqlite()
         || core::cloud_workspace::is_cloud_project(&workspace_root)
         || core::cloud_workspace::is_cloud_project(&governance_root)
         || core::state_runtime::is_state_project(&workspace_root)
@@ -14910,10 +14934,7 @@ fn run_data_command(
             }
         }
         DataCommand::Knowledge(knowledge_cli) => {
-            if core::broker::DbBroker::new(store_root)
-                .effective_backend()
-                .is_local()
-            {
+            if core::broker::DbBroker::new(store_root).is_sqlite() {
                 db::initialize_knowledge_db(store_root)?;
             }
             match knowledge_cli.command {
@@ -19126,10 +19147,9 @@ fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
             .map(|c| {
                 let mut state_cfg = c.state;
                 if state_cfg.backend.is_none() {
-                    state_cfg.backend =
-                        Some(core::state_backend::StateBackendKind::from_repo_backend(
-                            c.repo.effective_backend(),
-                        ));
+                    state_cfg.backend = Some(
+                        core::state_runtime::effective_state_backend_for_project(project_root),
+                    );
                 }
                 state_cfg
             })
@@ -19177,9 +19197,17 @@ fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
             let active_repo_backend = DecapodProjectConfig::load(&project_root)
                 .map(|c| c.repo.effective_backend().as_str().to_string())
                 .unwrap_or_else(|_| "local".to_string());
+            let resolved_backend =
+                core::state_runtime::resolved_backend_status_label(&project_root);
+            let physical_state_backend =
+                core::state_runtime::effective_state_backend_for_project(&project_root).as_str();
+            let migration_in_progress = core::state_migrate::is_migration_in_progress(&data_dir);
             let read_telemetry = core::broker::read_audit_telemetry();
             let payload = serde_json::json!({
                 "active_repo_backend": active_repo_backend,
+                "resolved_backend": resolved_backend,
+                "physical_state_backend": physical_state_backend,
+                "migration_in_progress": migration_in_progress,
                 "target": target,
                 "sidecar_initialized": sidecar_status.is_some(),
                 "sidecar_status": sidecar_status,
@@ -19196,6 +19224,16 @@ fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
                 );
             } else {
                 println!("{}", target.terraform_ops_explanation());
+                println!("- Resolved backend: {resolved_backend}");
+                if let Some(ref st) = sidecar_status {
+                    println!(
+                        "- Sidecar counts: active_tasks={} | active_leases={} | writer_refs={} | remote={}",
+                        st.active_tasks,
+                        st.active_leases,
+                        st.writer_refs,
+                        st.remote_name.as_deref().unwrap_or("(local-only)")
+                    );
+                }
                 println!(
                     "- Sidecar initialized: {} | Legacy SQLite bytes: {:?} | Plane 4 witnesses: {}",
                     sidecar_status.is_some(),
@@ -19211,7 +19249,8 @@ fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
             format,
         } => {
             let project_root = resolve_root(dir)?;
-            let state_cfg = load_state_cfg(&project_root);
+            let mut state_cfg = load_state_cfg(&project_root);
+            state_cfg.backend = Some(core::state_backend::StateBackendKind::Sidecar);
             let target = resolve_project_state_target(&project_root, &state_cfg)?;
             let sidecar = SidecarStateRepo::init_from_target(&target, !non_bare)?;
             let status = sidecar.status()?;
@@ -19248,7 +19287,8 @@ fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
             format,
         } => {
             let project_root = resolve_root(dir)?;
-            let state_cfg = load_state_cfg(&project_root);
+            let mut state_cfg = load_state_cfg(&project_root);
+            state_cfg.backend = Some(core::state_backend::StateBackendKind::Sidecar);
             let origin = memoria_core::git_transport::git_in_dir(
                 &project_root,
                 &["remote", "get-url", "origin"],
@@ -21001,7 +21041,7 @@ mod rpc_handlers {
             parent: params.parent,
             one_shot: params.one_shot,
         };
-        if core::state_runtime::effective_backend_for_project(ctx.project_root).is_local() {
+        if core::state_runtime::is_sqlite_project(ctx.project_root) {
             subsystems::initialize_all_dbs(&ctx.store.root)?;
         }
         let mut outcome = todo::add_task_for_actor(&ctx.store.root, &cmd, Some(ctx.agent_id))?;
@@ -21066,7 +21106,7 @@ mod rpc_handlers {
             serde_json::from_value(ctx.request.params.clone()).map_err(|error| {
                 error::DecapodError::ValidationError(format!("Invalid params: {error}"))
             })?;
-        if core::state_runtime::effective_backend_for_project(ctx.project_root).is_local() {
+        if core::state_runtime::is_sqlite_project(ctx.project_root) {
             subsystems::initialize_all_dbs(&ctx.store.root)?;
         }
         let governance_root = super::find_governance_root(ctx.project_root);
@@ -21178,7 +21218,7 @@ mod rpc_handlers {
             serde_json::from_value(ctx.request.params.clone()).map_err(|error| {
                 error::DecapodError::ValidationError(format!("Invalid params: {error}"))
             })?;
-        if core::state_runtime::effective_backend_for_project(ctx.project_root).is_local() {
+        if core::state_runtime::is_sqlite_project(ctx.project_root) {
             subsystems::initialize_all_dbs(&ctx.store.root)?;
         }
         let outcome = todo::claim_task_with_lease(
@@ -22309,10 +22349,7 @@ mod rpc_handlers {
                     .unwrap_or("")
                     .to_string();
 
-                if core::broker::DbBroker::new(&ctx.store.root)
-                    .effective_backend()
-                    .is_local()
-                {
+                if core::broker::DbBroker::new(&ctx.store.root).is_sqlite() {
                     db::initialize_knowledge_db(&ctx.store.root)?;
                 }
                 let field = |name: &str| payload.and_then(|p| p.get(name)).and_then(|v| v.as_str());
@@ -22468,10 +22505,7 @@ mod rpc_handlers {
                     .and_then(|q| q.get("text"))
                     .and_then(|v| v.as_str())
                     .unwrap_or("");
-                if core::broker::DbBroker::new(&ctx.store.root)
-                    .effective_backend()
-                    .is_local()
-                {
+                if core::broker::DbBroker::new(&ctx.store.root).is_sqlite() {
                     db::initialize_knowledge_db(&ctx.store.root)?;
                 }
                 let entries = if let Some(id) = params
@@ -23468,7 +23502,7 @@ mod rpc_handlers {
                 parent: None,
                 one_shot: 0,
             };
-            if core::state_runtime::effective_backend_for_project(ctx.project_root).is_local() {
+            if core::state_runtime::is_sqlite_project(ctx.project_root) {
                 subsystems::initialize_all_dbs(&ctx.store.root)?;
             }
             let created = todo::add_task_for_actor(&ctx.store.root, &cmd, Some(ctx.agent_id))?;
@@ -24435,7 +24469,7 @@ mod rpc_handlers {
                 "Invalid todo.delegation.revoke params: {e}"
             ))
         })?;
-        if core::state_runtime::effective_backend_for_project(ctx.project_root).is_local() {
+        if core::state_runtime::is_sqlite_project(ctx.project_root) {
             crate::core::todo::initialize_todo_db(&ctx.store.root)?;
         }
         let record = crate::core::effective_grant::revoke_delegation(
@@ -24470,7 +24504,7 @@ mod rpc_handlers {
                     "Invalid peer.request.propose params: {e}"
                 ))
             })?;
-        if core::state_runtime::effective_backend_for_project(ctx.project_root).is_local() {
+        if core::state_runtime::is_sqlite_project(ctx.project_root) {
             crate::core::todo::initialize_todo_db(&ctx.store.root)?;
         }
         let record = crate::core::peer_collaboration::propose_scoped_peer_request(
@@ -24576,7 +24610,7 @@ mod rpc_handlers {
                     "Invalid peer.gap.propose params: {e}"
                 ))
             })?;
-        if core::state_runtime::effective_backend_for_project(ctx.project_root).is_local() {
+        if core::state_runtime::is_sqlite_project(ctx.project_root) {
             crate::core::todo::initialize_todo_db(&ctx.store.root)?;
         }
         let recorded = crate::core::peer_collaboration::record_gap_proposal(
@@ -24678,7 +24712,7 @@ mod rpc_handlers {
                     "Invalid peer.impossibility.record params: {e}"
                 ))
             })?;
-        if core::state_runtime::effective_backend_for_project(ctx.project_root).is_local() {
+        if core::state_runtime::is_sqlite_project(ctx.project_root) {
             crate::core::todo::initialize_todo_db(&ctx.store.root)?;
         }
         let record = crate::core::peer_collaboration::record_impossibility_claim(
@@ -28031,6 +28065,12 @@ fn initialize_project_library_inner(
     if let Some(existing) = existing_config.as_ref() {
         config.laya = existing.laya.clone();
         config.workspace.min_free_bytes = existing.workspace.min_free_bytes;
+        config.state = existing.state.clone();
+    }
+    let preserve_legacy_sqlite = existing_config.is_some()
+        && core::state_runtime::has_legacy_unmigrated_sqlite_db(&target_dir);
+    if !preserve_legacy_sqlite && config.state.backend.is_none() {
+        config.state.backend = Some(core::state_backend::StateBackendKind::Sidecar);
     }
     write_project_config_with_verbosity(&target_dir, &config, init_with.dry_run, true)?;
     if !init_with.dry_run && init_with.specs {
@@ -28041,8 +28081,10 @@ fn initialize_project_library_inner(
         let data_root = target_dir.join(".decapod").join("data");
         core::fs_permissions::ensure_storage_dir(&data_root)
             .map_err(error::DecapodError::IoError)?;
-        if config.repo.effective_backend().is_local() {
+        if core::state_runtime::is_sqlite_project(&target_dir) {
             subsystems::initialize_all_dbs(&data_root)?;
+        } else if core::state_runtime::is_state_project(&target_dir) {
+            let _ = core::state_runtime::open_sidecar_for_project(&target_dir)?;
         }
     }
 

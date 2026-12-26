@@ -100,6 +100,8 @@ fn issue_1956_terminal_reflection_uncommitted_recovery_preserves_budget_and_hono
         &[
             "init",
             "--force",
+            "--backend",
+            "sqlite",
             "--no-ci",
             "--no-specs",
             "--no-container-workspaces",
@@ -593,6 +595,8 @@ fn issue_1957_machine_only_completed_task_preserves_unverified_history_while_unb
         &main_repo,
         &[
             "init",
+            "--backend",
+            "sqlite",
             "--dir",
             ".",
             "--product-summary",

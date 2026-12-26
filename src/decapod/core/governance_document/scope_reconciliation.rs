@@ -150,7 +150,9 @@ pub fn reconcile_scope_projections(
                 .map_err(|e| invalid(format!("Invalid governed plan: {e}")))?;
 
         let task_id = resolve_unambiguous_task_id(&trajectory, plan.as_ref(), explicit_task_id)?;
-        if !crate::core::todo::todo_db_path(store_root).exists() {
+        if !crate::core::state_runtime::is_state_store_root(store_root)
+            && !crate::core::todo::todo_db_path(store_root).exists()
+        {
             return Err(invalid(format!(
                 "TODO_PROJECTION_MISSING: todo store missing at {}; cannot verify authoritative scope for '{task_id}'",
                 store_root.display()

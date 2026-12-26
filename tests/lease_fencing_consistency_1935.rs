@@ -191,7 +191,14 @@ impl FencingHarness {
             "bootstrap",
             None,
             &h.repo_root,
-            &["init", "--force", "--no-container-workspaces", "--no-ci"],
+            &[
+                "init",
+                "--force",
+                "--backend",
+                "sqlite",
+                "--no-container-workspaces",
+                "--no-ci",
+            ],
         );
         assert!(init.success(), "decapod init failed:\n{}", init.combined);
         let intent_path = h.repo_root.join(".decapod/managed/specs/INTENT.md");

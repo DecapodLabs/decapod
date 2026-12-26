@@ -5,7 +5,6 @@ use decapod::core::dactyl::DactylBridge;
 use decapod::core::error::{DecapodError, StorageFailureKind};
 use fs2::FileExt;
 use std::fs::{self, OpenOptions};
-#[cfg(any(target_os = "linux", target_os = "android"))]
 use std::io::{Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -321,7 +320,7 @@ fn operator_cli_exposes_verify_backup_and_recovery_without_automatic_repair() {
     let project = tmp.path();
     let executable = resolve_decapod_bin();
     let init = Command::new(&executable)
-        .args(["init", "--force", "--no-ci"])
+        .args(["init", "--force", "--backend", "sqlite", "--no-ci"])
         .current_dir(project)
         .env("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1")
         .output()
@@ -460,7 +459,7 @@ fn operator_cli_reports_malformed_database_without_repairing_it() {
     let project = tmp.path();
     let executable = resolve_decapod_bin();
     let init = Command::new(&executable)
-        .args(["init", "--force", "--no-ci"])
+        .args(["init", "--force", "--backend", "sqlite", "--no-ci"])
         .current_dir(project)
         .env("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1")
         .output()
@@ -842,7 +841,7 @@ impl GovernedRepoFixture {
         git(&["config", "user.name", "Decapod Test"]);
 
         let init = Self::isolated_command()
-            .args(["init", "--force", "--dir"])
+            .args(["init", "--force", "--backend", "sqlite", "--dir"])
             .arg(&repo_root)
             .env("XDG_CONFIG_HOME", &xdg_config)
             .env("HOME", &home_dir)

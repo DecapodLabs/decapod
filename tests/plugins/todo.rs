@@ -672,7 +672,7 @@ fn run_raw_as(repo_root: &Path, args: &[&str], actor: &str) -> std::process::Out
 }
 
 fn bootstrap_repo(repo: &Path) {
-    let init = run_raw(repo, &["init", "--force"]);
+    let init = run_raw(repo, &["init", "--force", "--backend", "sqlite"]);
     assert!(
         init.status.success(),
         "init failed: {}",
@@ -791,7 +791,7 @@ fn test_risk_zones_and_trust_tiers_enforced() {
     // Keep one actual caller throughout this isolated CLI session, including
     // bootstrap; --from is only the expected previous owner.
     assert!(
-        run_raw_as(repo, &["init", "--force"], "agent-b")
+        run_raw_as(repo, &["init", "--force", "--backend", "sqlite"], "agent-b")
             .status
             .success()
     );
@@ -2112,7 +2112,7 @@ fn cli_handoff_without_from_uses_active_caller() {
         }
         cmd.output().unwrap()
     };
-    let init = run(&["init", "--force"], None);
+    let init = run(&["init", "--force", "--backend", "sqlite"], None);
     assert!(
         init.status.success(),
         "{}",

@@ -68,7 +68,7 @@ fn setup_workspace_with_policy(policy: &str) -> (TempDir, std::path::PathBuf, St
 
     // Init decapod
     let out = Command::new(resolve_decapod_bin())
-        .args(["init", "--force"])
+        .args(["init", "--force", "--backend", "sqlite"])
         .current_dir(&dir)
         .output()
         .expect("decapod init");
@@ -881,7 +881,15 @@ fn test_issue_1737_unknown_claim_rejected_and_legacy_unknown_recovery_preserves_
     );
     let init_out = run_isolated(
         &dir,
-        &["init", "--proof", "--no-ci", "--isolation-mode", "worktree"],
+        &[
+            "init",
+            "--backend",
+            "sqlite",
+            "--proof",
+            "--no-ci",
+            "--isolation-mode",
+            "worktree",
+        ],
         None,
         None,
     );

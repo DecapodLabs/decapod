@@ -153,6 +153,27 @@ fn sha256_file(path: &Path) -> String {
     format!("{:x}", Sha256::digest(&bytes))
 }
 
+fn set_state_remote_url_for_test(repo: &Path, remote_url: &str) {
+    let cfg_path = repo.join(".decapod").join("config.toml");
+    let raw = fs::read_to_string(&cfg_path).unwrap();
+    let mut parsed: toml::Value = toml::from_str(&raw).unwrap();
+    let tbl = parsed.as_table_mut().expect("config root table");
+    let state_tbl = tbl
+        .entry("state".to_string())
+        .or_insert_with(|| toml::Value::Table(toml::map::Map::new()))
+        .as_table_mut()
+        .expect("state table");
+    state_tbl.insert(
+        "backend".to_string(),
+        toml::Value::String("sidecar".to_string()),
+    );
+    state_tbl.insert(
+        "remote_url".to_string(),
+        toml::Value::String(remote_url.to_string()),
+    );
+    fs::write(&cfg_path, toml::to_string_pretty(&parsed).unwrap()).unwrap();
+}
+
 fn append_workspace_capacity_for_test(repo: &Path) {
     let cfg_path = repo.join(".decapod").join("config.toml");
     let mut text = fs::read_to_string(&cfg_path).unwrap();
@@ -576,10 +597,10 @@ fn state_migrate_cutover_keeps_legacy_decapod_db_byte_identical() {
 
     let agent = "agent-migrate-e2e";
 
-    // 1. Initialize legacy `local` SQLite repo and populate tasks + knowledge
-    let _ = run_decapod_ok(&repo, agent, None, &[], &["init", "--backend", "local"]);
+    // 1. Initialize legacy SQLite repo and populate tasks + knowledge
+    let _ = run_decapod_ok(&repo, agent, None, &[], &["init", "--backend", "sqlite"]);
     append_workspace_capacity_for_test(&repo);
-    commit_all(&repo, "Commit legacy local decapod init");
+    commit_all(&repo, "Commit legacy sqlite decapod init");
 
     let pw = acquire_session(&repo, agent);
     let add1 = parse_json_output(&run_decapod_ok(
@@ -662,7 +683,8 @@ fn state_migrate_cutover_keeps_legacy_decapod_db_byte_identical() {
     );
 
     let db_path = repo.join(".decapod/data/decapod.db");
-    assert!(db_path.is_file(), "legacy local repo must have decapod.db");
+    assert!(db_path.is_file(), "legacy sqlite repo must have decapod.db");
+    let sha_pre_migration = sha256_file(&db_path);
 
     // 2. Cut over via `decapod state migrate`
     let mig_raw = run_decapod_ok(
@@ -675,8 +697,27 @@ fn state_migrate_cutover_keeps_legacy_decapod_db_byte_identical() {
     let mig_json = parse_json_output(&mig_raw);
     assert_eq!(mig_json["verified_parity"], JsonValue::Bool(true));
 
-    // Record exact SHA-256 of frozen legacy decapod.db immediately after cutover.
-    let sha_before = sha256_file(&db_path);
+    // Active decapod.db is retired post-cutover while frozen pre-v1 backup stays byte-identical!
+    assert!(
+        !db_path.exists(),
+        "active decapod.db must be retired after verified migration cutover"
+    );
+    let backup_path = repo.join(".decapod/data/decapod.db.pre-v1-backup");
+    assert!(
+        backup_path.is_file(),
+        "frozen pre-v1 backup must remain intact"
+    );
+    assert_eq!(sha256_file(&backup_path), sha_pre_migration);
+
+    let cutover_cfg = fs::read_to_string(repo.join(".decapod/config.toml")).unwrap();
+    assert!(
+        cutover_cfg.contains("backend = \"local\""),
+        "migrated config must converge on canonical [repo].backend = \"local\":\n{cutover_cfg}"
+    );
+    assert!(
+        cutover_cfg.contains("[state]") && cutover_cfg.contains("backend = \"sidecar\""),
+        "migrated config must record [state].backend = \"sidecar\":\n{cutover_cfg}"
+    );
 
     // 3. Execute full post-cutover workflow (todo + knowledge + workspace ensure + validate)
     let list_open = parse_json_output(&run_decapod_ok(
@@ -766,11 +807,15 @@ fn state_migrate_cutover_keeps_legacy_decapod_db_byte_identical() {
         &["validate", "--format", "json"],
     );
 
-    // 4. Assert legacy `decapod.db` remained 100% byte-identical!
-    let sha_after = sha256_file(&db_path);
+    // 4. Assert zero active decapod.db recreated AND frozen pre-v1 backup remained 100% byte-identical!
+    assert!(
+        !db_path.exists(),
+        "post-cutover commands must never recreate active decapod.db"
+    );
     assert_eq!(
-        sha_before, sha_after,
-        "legacy decapod.db MUST remain byte-identical after state cutover!"
+        sha_pre_migration,
+        sha256_file(&backup_path),
+        "frozen pre-v1 backup MUST remain byte-identical after state cutover!"
     );
 }
 
@@ -792,17 +837,11 @@ fn state_multi_agent_concurrent_bare_remote_cas_and_knowledge_sync() {
     let agent_b = "agent-remote-beta";
 
     let remote_str = shared_remote.canonicalize().unwrap();
-    let remote_toml_snippet = format!(
-        "\n[state]\nbackend = \"sidecar\"\nremote_url = \"{}\"\n",
-        remote_str.display()
-    );
+    let remote_display = remote_str.display().to_string();
 
     for (repo, agent) in [(&repo_a, agent_a), (&repo_b, agent_b)] {
         let _ = run_decapod_ok(repo, agent, None, &[], &["init", "--backend", "state"]);
-        let cfg_path = repo.join(".decapod/config.toml");
-        let mut text = fs::read_to_string(&cfg_path).unwrap();
-        text.push_str(&remote_toml_snippet);
-        fs::write(&cfg_path, text).unwrap();
+        set_state_remote_url_for_test(repo, &remote_display);
         append_workspace_capacity_for_test(repo);
         commit_all(repo, "Commit state remote config");
     }
@@ -1107,13 +1146,7 @@ fn state_external_non_coding_memoria_agent_live_recall_across_context_lessons_an
         &["init", "--backend", "state"],
     );
     let remote_canon = shared_remote.canonicalize().unwrap();
-    let cfg_path = repo.join(".decapod/config.toml");
-    let mut cfg_text = fs::read_to_string(&cfg_path).unwrap();
-    cfg_text.push_str(&format!(
-        "\n[state]\nbackend = \"sidecar\"\nremote_url = \"{}\"\n",
-        remote_canon.display()
-    ));
-    fs::write(&cfg_path, cfg_text).unwrap();
+    set_state_remote_url_for_test(&repo, &remote_canon.display().to_string());
     append_workspace_capacity_for_test(&repo);
     commit_all(&repo, "Configure state backend with bare sidecar remote");
 
@@ -1588,4 +1621,957 @@ fn state_parallel_multi_worktree_and_container_custody_zero_sqlite_and_zero_wal_
         "0 leaked leases across all 4 worktrees"
     );
     assert_eq!(status.resource_locks, 0, "0 leaked resource locks");
+}
+
+#[test]
+fn local_default_init_uses_memoria_sidecar_and_creates_zero_decapod_db() {
+    let parent = tempfile::tempdir().unwrap();
+    let repo = parent.path().join("fresh-local-memoria");
+    let sidecar_dir = parent.path().join("fresh-local-memoria.decapod");
+    init_git_repo(&repo);
+
+    let agent = "agent-local-default";
+
+    // Plain `decapod init` (no `--backend` flag) converges on canonical `[repo].backend = "local"`
+    // + `[state].backend = "sidecar"` with sibling `<project>.decapod` and ZERO `decapod.db`!
+    let _ = run_decapod_ok(&repo, agent, None, &[], &["init"]);
+    let cfg = fs::read_to_string(repo.join(".decapod/config.toml")).unwrap();
+    assert!(
+        cfg.contains("backend = \"local\""),
+        "fresh init must write canonical [repo].backend = \"local\":\n{cfg}"
+    );
+    assert!(
+        cfg.contains("[state]") && cfg.contains("backend = \"sidecar\""),
+        "fresh init must write [state].backend = \"sidecar\":\n{cfg}"
+    );
+    assert!(
+        sidecar_dir.is_dir(),
+        "fresh local init must create sibling <project>.decapod sidecar"
+    );
+    assert!(
+        !repo.join(".decapod/data/decapod.db").exists(),
+        "fresh local init must create ZERO .decapod/data/decapod.db"
+    );
+
+    append_workspace_capacity_for_test(&repo);
+    commit_all(&repo, "Commit fresh local memoria init");
+
+    let pw = acquire_session(&repo, agent);
+    let state_status = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["state", "status", "--format", "json"],
+    ));
+    assert_eq!(state_status["active_repo_backend"], "local");
+    assert_eq!(state_status["resolved_backend"], "local (memoria sidecar)");
+    assert_eq!(state_status["sidecar_initialized"], JsonValue::Bool(true));
+
+    let add = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &[
+            "todo",
+            "add",
+            "Local Memoria end-to-end task",
+            "--priority",
+            "high",
+            "--format",
+            "json",
+        ],
+    ));
+    let task_id = add["id"].as_str().expect("task id").to_string();
+
+    let claim = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["todo", "claim", "--id", &task_id, "--format", "json"],
+    ));
+    assert_eq!(claim["status"], "ok");
+
+    let branch = format!("agent/{agent}/{task_id}-local-memoria");
+    let ws = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["workspace", "ensure", "--branch", &branch],
+    ));
+    let wt_path = PathBuf::from(ws["worktree_path"].as_str().expect("worktree_path"));
+
+    let _ = run_decapod_ok(
+        &wt_path,
+        agent,
+        Some(&pw),
+        &[],
+        &[
+            "data",
+            "knowledge",
+            "add",
+            "--id",
+            "know_local_memoria_01",
+            "--title",
+            "Local Memoria Default Note",
+            "--text",
+            "Canonical backend=local uses Memoria sidecar with zero decapod.db writes",
+            "--provenance",
+            "file:README.md",
+        ],
+    );
+    let found = parse_json_output(&run_decapod_ok(
+        &wt_path,
+        agent,
+        Some(&pw),
+        &[],
+        &["data", "knowledge", "search", "--query", "Memoria sidecar"],
+    ));
+    assert!(
+        found
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|k| k["id"] == "know_local_memoria_01")
+    );
+
+    let _ = run_decapod(
+        &wt_path,
+        agent,
+        Some(&pw),
+        &[("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1")],
+        &["validate", "--format", "json"],
+    );
+
+    let done = parse_json_output(&run_decapod_ok(
+        &wt_path,
+        agent,
+        Some(&pw),
+        &[],
+        &["todo", "done", "--id", &task_id, "--format", "json"],
+    ));
+    assert_eq!(done["status"], "ok");
+
+    assert!(
+        !repo.join(".decapod/data/decapod.db").exists(),
+        "root repo must have ZERO decapod.db across full local-memoria lifecycle"
+    );
+    assert!(
+        !wt_path.join(".decapod/data/decapod.db").exists(),
+        "worktree must have ZERO decapod.db across full local-memoria lifecycle"
+    );
+}
+
+#[test]
+fn lift_and_shift_etl_legacy_local_sqlite_cutover_verify_and_rollback() {
+    use decapod::core::db::{Connection, params};
+    use decapod::core::witness_store::{WitnessKind, WitnessRecord};
+
+    let parent = tempfile::tempdir().unwrap();
+    let repo = parent.path().join("legacy-etl-repo");
+    let sidecar_dir = parent.path().join("legacy-etl-repo.decapod");
+    init_git_repo(&repo);
+    run_git(
+        &repo,
+        &[
+            "remote",
+            "add",
+            "origin",
+            "https://github.com/DecapodLabs/legacy-etl-repo.git",
+        ],
+    );
+
+    let agent = "agent-etl-cutover";
+
+    // 1. Seed a realistic pre-convergence legacy repo with `[repo] backend = "local"` (NO `[state]` section!)
+    //    plus a populated `.decapod/data/decapod.db` (tasks, dependencies, knowledge, approvals, events, witnesses)
+    //    and legacy `.decapod/memoria/entries/*.json`.
+    let _ = run_decapod_ok(&repo, agent, None, &[], &["init", "--backend", "sqlite"]);
+    append_workspace_capacity_for_test(&repo);
+    let pw = acquire_session(&repo, agent);
+    // Initialize canonical SQLite tables via ordinary CLI before rewriting config to legacy `[repo].backend = "local"`.
+    let _ = run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["todo", "list", "--status", "open", "--format", "json"],
+    );
+
+    // Rewrite config to exact legacy unmigrated shape: `[repo].backend = "local"` with NO `[state]` section.
+    let cfg_path = repo.join(".decapod/config.toml");
+    let raw_cfg = fs::read_to_string(&cfg_path).unwrap();
+    let mut parsed_toml: toml::Value = toml::from_str(&raw_cfg).unwrap();
+    if let Some(tbl) = parsed_toml.as_table_mut() {
+        if let Some(repo_tbl) = tbl.get_mut("repo").and_then(|v| v.as_table_mut()) {
+            repo_tbl.insert(
+                "backend".to_string(),
+                toml::Value::String("local".to_string()),
+            );
+        }
+        tbl.remove("state");
+    }
+    fs::write(&cfg_path, toml::to_string_pretty(&parsed_toml).unwrap()).unwrap();
+
+    // Populate legacy SQLite DB tables directly so zero sidecar exists yet.
+    let data_dir = repo.join(".decapod/data");
+    decapod::core::db::initialize_knowledge_db(&data_dir).unwrap();
+    decapod::plugins::policy::initialize_policy_db(&data_dir).unwrap();
+    let db_path = data_dir.join("decapod.db");
+    {
+        let conn = Connection::open(&db_path).unwrap();
+        let now = "1798235000Z";
+        conn.execute(
+            "INSERT INTO tasks (id, hash, title, description, status, priority, category, component, scope, dir_path, owner, \"ref\", tags, created_at, updated_at, intent_anchor)
+             VALUES (?1, '01m900', 'ETL Parent Task', 'Parent description', 'open', 'high', 'bend', 'core', 'repo', '.', '', '', 'etl', ?2, ?2, 'intent:todo:bend_01m9000000000001')",
+            params!["bend_01m9000000000001", now],
+        ).unwrap();
+        conn.execute(
+            "INSERT INTO tasks (id, hash, title, description, status, priority, category, component, scope, dir_path, owner, \"ref\", tags, created_at, updated_at, intent_anchor)
+             VALUES (?1, '01m901', 'ETL Child Task', 'Depends on parent', 'open', 'medium', 'bend', 'core', 'repo', '.', '', '', 'etl', ?2, ?2, 'intent:todo:bend_01m9000000000002')",
+            params!["bend_01m9000000000002", now],
+        ).unwrap();
+        conn.execute(
+            "INSERT INTO task_dependencies (task_id, depends_on_task_id, created_at) VALUES (?1, ?2, ?3)",
+            params!["bend_01m9000000000002", "bend_01m9000000000001", now],
+        ).unwrap();
+        conn.execute(
+            "INSERT INTO knowledge (id, title, content, provenance, tags, dir_path, scope, status, ttl_policy, created_at, updated_at)
+             VALUES ('know_etl_01', 'Legacy DB Fact', 'Must survive full lift-and-shift ETL', 'file:README.md', 'etl,sqlite', '.', 'root', 'active', 'persistent', ?1, ?1)",
+            params![now],
+        ).unwrap();
+        conn.execute(
+            "INSERT INTO approvals (approval_id, action_fingerprint, actor, ts, scope, expires_at)
+             VALUES ('appr_etl_01', 'fp:etl:test', 'operator', ?1, 'repo', NULL)",
+            params![now],
+        )
+        .unwrap();
+        conn.execute(
+            "INSERT INTO events (event_id, ts, seq, event_type, actor, stream, payload)
+             VALUES ('ev_broker_read_1', ?1, 9001, 'broker.op', 'decapod', 'broker', '{\"op\":\"todo.get\",\"status\":\"success\",\"db_id\":\"decapod.db\"}')",
+            params![now],
+        ).unwrap();
+        conn.execute_batch(
+            "CREATE TABLE IF NOT EXISTS request_dedupe (
+                request_id TEXT PRIMARY KEY,
+                payload_hash TEXT NOT NULL,
+                status TEXT NOT NULL,
+                commit_marker TEXT,
+                result_envelope TEXT NOT NULL,
+                retry_after_ms_hint INTEGER,
+                created_at TEXT NOT NULL
+            );",
+        )
+        .unwrap();
+        let witness_key = WitnessKind::AdmissionNonce.legacy_request_id("nonce-etl-01");
+        let _ = WitnessRecord {
+            kind: WitnessKind::AdmissionNonce,
+            key: "nonce-etl-01".into(),
+            payload_hash: "sha256:etl".into(),
+            status: "consumed".into(),
+            commit_marker: "commit-etl".into(),
+            envelope_json: "{}".into(),
+            created_at: now.into(),
+        };
+        conn.execute(
+            "INSERT INTO request_dedupe (request_id, payload_hash, status, commit_marker, result_envelope, created_at)
+             VALUES (?1, 'sha256:etl', 'consumed', 'commit-etl', '{}', ?2)",
+            params![witness_key, now],
+        ).unwrap();
+    }
+
+    // Seed legacy `.decapod/memoria/entries/*.json`
+    let mem_dir = repo.join(".decapod/memoria/entries");
+    fs::create_dir_all(&mem_dir).unwrap();
+    fs::write(
+        mem_dir.join("legacy_note_01.json"),
+        serde_json::to_vec_pretty(&serde_json::json!({
+            "id": "mem_etl_01",
+            "title": "Legacy Repo Memoria Note",
+            "content": "Lift-and-shift memoria entry into sidecar knowledge plane",
+            "provenance": "repo-memoria"
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    commit_all(&repo, "Commit legacy unmigrated local repo fixture");
+
+    assert!(!sidecar_dir.exists(), "sidecar must not exist before ETL");
+
+    // 2. Pre-migration: legacy unmigrated repo stays safely readable in legacy SQLite compatibility mode!
+    let status_before = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["state", "status", "--format", "json"],
+    ));
+    assert_eq!(status_before["active_repo_backend"], "local");
+    assert_eq!(
+        status_before["resolved_backend"],
+        "local (legacy sqlite — run decapod state migrate)"
+    );
+    let legacy_list = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["todo", "list", "--status", "open", "--format", "json"],
+    ));
+    assert!(
+        legacy_list["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|t| t["id"] == "bend_01m9000000000001"),
+        "legacy unmigrated repo must remain readable before migration"
+    );
+
+    // 3. `decapod state migrate --dry-run`: zero disk mutation + exact inventory + remote steps
+    let pre_migration_sha = sha256_file(&db_path);
+    let dry_json = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["state", "migrate", "--dry-run", "--format", "json"],
+    ));
+    assert!(!sidecar_dir.exists(), "dry-run must NOT create sidecar dir");
+    assert!(db_path.is_file(), "dry-run must NOT retire decapod.db");
+    assert_eq!(
+        sha256_file(&db_path),
+        pre_migration_sha,
+        "dry-run must not modify decapod.db by a single byte"
+    );
+    assert_eq!(dry_json["active_tasks_count"], 2);
+    assert_eq!(dry_json["knowledge_rows_count"], 1);
+    assert_eq!(dry_json["legacy_repo_memoria_entries"], 1);
+    assert!(
+        dry_json["remote_provisioning_steps"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|s| s
+                .as_str()
+                .unwrap_or("")
+                .contains("DecapodLabs/legacy-etl-repo.decapod")),
+        "dry-run must surface exact private remote provisioning steps: {dry_json}"
+    );
+
+    // 4. `decapod state migrate`: full lift-and-shift ETL cutover!
+    let mig_json = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["state", "migrate", "--format", "json"],
+    ));
+    assert_eq!(mig_json["verified_parity"], JsonValue::Bool(true));
+    assert_eq!(mig_json["active_tasks_migrated"], 2);
+    assert_eq!(mig_json["approvals_migrated"], 1);
+    assert_eq!(mig_json["knowledge_entries_migrated"], 1);
+    assert_eq!(mig_json["legacy_repo_memoria_entries_migrated"], 1);
+    assert!(sidecar_dir.is_dir(), "sidecar must exist after migration");
+    assert!(
+        !db_path.exists(),
+        "active decapod.db must be retired after cutover"
+    );
+    assert!(
+        repo.join(".decapod/data/migration_receipt.json").is_file(),
+        "migration_receipt.json must be persisted"
+    );
+    let backup_path = repo.join(".decapod/data/decapod.db.pre-v1-backup");
+    assert_eq!(sha256_file(&backup_path), pre_migration_sha);
+
+    let cfg_after_migrate = fs::read_to_string(&cfg_path).unwrap();
+    assert!(cfg_after_migrate.contains("backend = \"local\""));
+    assert!(
+        cfg_after_migrate.contains("[state]")
+            && cfg_after_migrate.contains("backend = \"sidecar\"")
+    );
+
+    // 5. `decapod state verify`: independent read-back verification against receipt & backup SHA-256
+    let verify_json = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["state", "verify", "--format", "json"],
+    ));
+    assert_eq!(verify_json["verified_ok"], JsonValue::Bool(true));
+    assert_eq!(verify_json["backup_sha256_intact"], JsonValue::Bool(true));
+    assert!(verify_json["witness_store_count"].as_u64().unwrap_or(0) >= 1);
+
+    // 6. Post-cutover `state status` + live reads from `<project>.decapod` with ZERO `decapod.db` recreated!
+    let status_after = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["state", "status", "--format", "json"],
+    ));
+    assert_eq!(status_after["active_repo_backend"], "local");
+    assert_eq!(status_after["resolved_backend"], "local (memoria sidecar)");
+
+    let post_list = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["todo", "list", "--status", "open", "--format", "json"],
+    ));
+    let items = post_list["items"].as_array().unwrap();
+    assert!(items.iter().any(|t| t["id"] == "bend_01m9000000000001"));
+    assert!(items.iter().any(|t| t["id"] == "bend_01m9000000000002"));
+
+    // Claim migrated task + open isolated worktree to verify knowledge search under INV-ROOT-ISOLATION.
+    commit_all(&repo, "Commit migrated local memoria sidecar config");
+    let _ = run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &[
+            "todo",
+            "claim",
+            "--id",
+            "bend_01m9000000000001",
+            "--format",
+            "json",
+        ],
+    );
+    let wt_branch = format!("agent/{agent}/bend_01m9000000000001-verify-etl");
+    let ws = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["workspace", "ensure", "--branch", &wt_branch],
+    ));
+    let wt_path = PathBuf::from(ws["worktree_path"].as_str().expect("worktree_path"));
+
+    let post_know = parse_json_output(&run_decapod_ok(
+        &wt_path,
+        agent,
+        Some(&pw),
+        &[],
+        &["data", "knowledge", "search", "--query", "lift-and-shift"],
+    ));
+    assert!(
+        post_know.as_array().unwrap().len() >= 2,
+        "both SQLite knowledge and legacy .decapod/memoria entries must be searchable: {post_know}"
+    );
+    let _ = run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &[
+            "todo",
+            "release",
+            "--id",
+            "bend_01m9000000000001",
+            "--format",
+            "json",
+        ],
+    );
+    assert!(
+        !db_path.exists() && !wt_path.join(".decapod/data/decapod.db").exists(),
+        "post-migration queries must never recreate active decapod.db"
+    );
+
+    // 7. `decapod state rollback`: restores `[repo].backend = "sqlite"` + `[state].backend = "sqlite"`
+    //    + exact pre-migration `decapod.db` SHA-256 while preserving `<project>.decapod`!
+    let rb_json = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["state", "rollback", "--format", "json"],
+    ));
+    assert_eq!(rb_json["rolled_back_to_backend"], "sqlite");
+    assert_eq!(
+        rb_json["matches_pre_migration_backup"],
+        JsonValue::Bool(true)
+    );
+    assert!(db_path.is_file(), "rollback must restore active decapod.db");
+    assert_eq!(sha256_file(&db_path), pre_migration_sha);
+    assert!(
+        sidecar_dir.is_dir(),
+        "rollback must preserve <project>.decapod non-destructively"
+    );
+
+    let cfg_after_rb = fs::read_to_string(&cfg_path).unwrap();
+    assert!(
+        cfg_after_rb.contains("backend = \"sqlite\""),
+        "rollback must set [repo].backend = \"sqlite\" and [state].backend = \"sqlite\":\n{cfg_after_rb}"
+    );
+    let status_rb = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["state", "status", "--format", "json"],
+    ));
+    assert_eq!(status_rb["active_repo_backend"], "sqlite");
+    assert_eq!(status_rb["resolved_backend"], "sqlite");
+}
+
+#[test]
+fn compatible_aliases_state_sidecar_and_cloud_darkmatter_route_cleanly() {
+    let parent = tempfile::tempdir().unwrap();
+    let agent = "agent-alias-check";
+
+    // 1. `--backend state` and `--backend sidecar` both normalize cleanly to `[repo].backend = "local"`
+    //    + `[state].backend = "sidecar"` with sibling `<project>.decapod` and ZERO `decapod.db`!
+    for (slug, alias) in [
+        ("alias-state-app", "state"),
+        ("alias-sidecar-app", "sidecar"),
+    ] {
+        let repo = parent.path().join(slug);
+        init_git_repo(&repo);
+        let _ = run_decapod_ok(&repo, agent, None, &[], &["init", "--backend", alias]);
+        let cfg = fs::read_to_string(repo.join(".decapod/config.toml")).unwrap();
+        assert!(
+            cfg.contains("backend = \"local\""),
+            "--backend {alias} must normalize to [repo].backend = \"local\":\n{cfg}"
+        );
+        assert!(
+            cfg.contains("[state]") && cfg.contains("backend = \"sidecar\""),
+            "--backend {alias} must write [state].backend = \"sidecar\":\n{cfg}"
+        );
+        assert!(parent.path().join(format!("{slug}.decapod")).is_dir());
+        assert!(!repo.join(".decapod/data/decapod.db").exists());
+    }
+
+    // 2. Hand-authored legacy config with `[repo].backend = "state"` or `"sidecar"` routes cleanly to sidecar.
+    let hand_repo = parent.path().join("hand-authored-state");
+    init_git_repo(&hand_repo);
+    fs::create_dir_all(hand_repo.join(".decapod")).unwrap();
+    fs::write(
+        hand_repo.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"sidecar\"\n",
+    )
+    .unwrap();
+    let pw = acquire_session(&hand_repo, agent);
+    let st = parse_json_output(&run_decapod_ok(
+        &hand_repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["state", "status", "--format", "json"],
+    ));
+    assert_eq!(st["resolved_backend"], "local (memoria sidecar)");
+    assert!(!hand_repo.join(".decapod/data/decapod.db").exists());
+
+    // 3. `--backend darkmatter` and `--backend cloud` remain untouched hosted configs with zero `decapod.db`.
+    for (slug, alias) in [
+        ("alias-darkmatter-app", "darkmatter"),
+        ("alias-cloud-app", "cloud"),
+    ] {
+        let repo = parent.path().join(slug);
+        init_git_repo(&repo);
+        let _ = run_decapod_ok(
+            &repo,
+            agent,
+            None,
+            &[],
+            &["init", "--proof", "--backend", alias],
+        );
+        let cfg = fs::read_to_string(repo.join(".decapod/config.toml")).unwrap();
+        assert!(
+            cfg.contains("backend = \"darkmatter\""),
+            "--backend {alias} must preserve darkmatter serialization:\n{cfg}"
+        );
+        assert!(!parent.path().join(format!("{slug}.decapod")).exists());
+        assert!(!repo.join(".decapod/data/decapod.db").exists());
+    }
+}
+
+#[test]
+fn interrupted_migration_blocks_concurrent_writers_and_resumes_cleanly() {
+    use decapod::core::state_backend::{StateBackendKind, StateRepoConfig};
+    use decapod::core::state_migrate::{
+        MIGRATION_CHECKPOINT_FILE, MIGRATION_RECEIPT_FILE, MigrationOptions, MigrationWriterLock,
+        is_migration_in_progress, migrate_sqlite_to_sidecar, verify_migration,
+    };
+    use decapod::core::state_runtime::{
+        effective_state_backend_for_project, has_legacy_unmigrated_sqlite_db,
+        open_sidecar_for_project,
+    };
+
+    let parent = tempfile::tempdir().unwrap();
+    let repo = parent.path().join("interrupted-cutover-repo");
+    let sidecar_dir = parent.path().join("interrupted-cutover-repo.decapod");
+    init_git_repo(&repo);
+    let agent = "agent-interrupted-cutover";
+
+    // Seed a legacy unmigrated SQLite repo (`[repo].backend = "local"` + populated `decapod.db`).
+    let _ = run_decapod_ok(&repo, agent, None, &[], &["init", "--backend", "sqlite"]);
+    let pw = acquire_session(&repo, agent);
+    let data_dir = repo.join(".decapod/data");
+    decapod::core::todo::initialize_todo_db(&data_dir).unwrap();
+    decapod::core::db::initialize_knowledge_db(&data_dir).unwrap();
+    let add = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &[
+            "todo",
+            "add",
+            "Survive cold crash mid-migration",
+            "--format",
+            "json",
+        ],
+    ));
+    let task_id = add["id"].as_str().expect("task id").to_string();
+    assert!(data_dir.join("decapod.db").is_file());
+
+    // Simulate a pre-v0.204 repository whose config has `[repo].backend = "local"` with no `[state]` section.
+    let cfg_path = repo.join(".decapod/config.toml");
+    let mut parsed_cfg: toml::Value =
+        toml::from_str(&fs::read_to_string(&cfg_path).unwrap()).unwrap();
+    parsed_cfg["repo"]["backend"] = toml::Value::String("local".to_string());
+    if let Some(tbl) = parsed_cfg.as_table_mut() {
+        tbl.remove("state");
+    }
+    fs::write(&cfg_path, toml::to_string_pretty(&parsed_cfg).unwrap()).unwrap();
+    commit_all(&repo, "Commit legacy local SQLite config");
+
+    // 1. Simulate cold crash mid-migration after 2 tables (AFTER `<project>.decapod` is created!).
+    let state_cfg = StateRepoConfig {
+        backend: Some(StateBackendKind::Sidecar),
+        ..StateRepoConfig::default()
+    };
+    let crash_err = migrate_sqlite_to_sidecar(
+        &repo,
+        &state_cfg,
+        None,
+        &MigrationOptions {
+            fail_after_tables: Some(2),
+            ..MigrationOptions::default()
+        },
+    )
+    .expect_err("simulated mid-migration crash must fail");
+    assert!(
+        crash_err.to_string().contains("SIMULATED_MIGRATION_CRASH"),
+        "unexpected error: {crash_err}"
+    );
+
+    // 2. Verify NO two-writer split-brain after cold crash:
+    //    - `migration_checkpoint.json` exists, `migration_receipt.json` does NOT exist
+    //    - `<project>.decapod` exists (partially seeded), YET repo stays protected (does NOT flip to active sidecar)
+    //    - Both SQLite runtime writes AND Sidecar runtime opens fail closed with `MIGRATION_IN_PROGRESS`
+    assert!(data_dir.join(MIGRATION_CHECKPOINT_FILE).is_file());
+    assert!(!data_dir.join(MIGRATION_RECEIPT_FILE).exists());
+    assert!(sidecar_dir.is_dir());
+    assert!(is_migration_in_progress(&data_dir));
+    assert!(has_legacy_unmigrated_sqlite_db(&repo));
+    assert_eq!(
+        effective_state_backend_for_project(&repo),
+        StateBackendKind::Sqlite
+    );
+
+    let status_interrupted = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["state", "status", "--format", "json"],
+    ));
+    assert_eq!(
+        status_interrupted["migration_in_progress"],
+        JsonValue::Bool(true)
+    );
+    assert!(
+        status_interrupted["resolved_backend"]
+            .as_str()
+            .unwrap_or("")
+            .contains("migration interrupted"),
+        "state status must surface interrupted migration clearly: {status_interrupted}"
+    );
+
+    let Err(sidecar_open_err) = open_sidecar_for_project(&repo) else {
+        panic!("runtime sidecar open must fail closed while migration checkpoint exists");
+    };
+    assert!(
+        sidecar_open_err
+            .to_string()
+            .contains("MIGRATION_IN_PROGRESS"),
+        "expected MIGRATION_IN_PROGRESS on sidecar open, got: {sidecar_open_err}"
+    );
+
+    let blocked_write = run_decapod(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &[
+            "todo",
+            "add",
+            "Concurrent writer during crash",
+            "--format",
+            "json",
+        ],
+    );
+    assert!(
+        !blocked_write.status.success(),
+        "concurrent SQLite writer MUST fail closed while migration is interrupted"
+    );
+    let blocked_out = format!(
+        "{}\n{}",
+        String::from_utf8_lossy(&blocked_write.stdout),
+        String::from_utf8_lossy(&blocked_write.stderr)
+    );
+    assert!(
+        blocked_out.contains("MIGRATION_IN_PROGRESS"),
+        "expected MIGRATION_IN_PROGRESS on blocked CLI writer, got:\n{blocked_out}"
+    );
+
+    // 3. Prove exclusive single-writer OS lock prevents a second concurrent migration process.
+    {
+        let _held_lock =
+            MigrationWriterLock::try_acquire(&data_dir).expect("acquire exclusive cutover lock");
+        let concurrent_err =
+            migrate_sqlite_to_sidecar(&repo, &state_cfg, None, &MigrationOptions::default())
+                .expect_err("second concurrent migration must fail while lock is held");
+        assert!(
+            concurrent_err.to_string().contains("MIGRATION_IN_PROGRESS"),
+            "expected MIGRATION_IN_PROGRESS on lock contention, got: {concurrent_err}"
+        );
+    }
+
+    // 4. Cold restart: resume migration cleanly from `migration_checkpoint.json` -> completes with 0 duplicates!
+    let receipt = migrate_sqlite_to_sidecar(&repo, &state_cfg, None, &MigrationOptions::default())
+        .expect("resumed migration must succeed cleanly");
+    assert!(receipt.verified_parity);
+    assert!(!data_dir.join(MIGRATION_CHECKPOINT_FILE).exists());
+    assert!(data_dir.join(MIGRATION_RECEIPT_FILE).is_file());
+    assert!(!data_dir.join("decapod.db").exists());
+    assert!(!is_migration_in_progress(&data_dir));
+
+    let verified = verify_migration(&repo, &receipt).expect("independent verify");
+    assert!(verified.verified_ok);
+
+    // 5. Post-recovery single active writer is Memoria sidecar with zero `decapod.db`!
+    let listed = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["todo", "list", "--format", "json"],
+    ));
+    let items = listed["items"].as_array().expect("items array");
+    assert_eq!(
+        items
+            .iter()
+            .filter(|t| t["id"].as_str() == Some(task_id.as_str()))
+            .count(),
+        1,
+        "resumed migration must preserve exact task with zero duplicates: {listed}"
+    );
+    let post_add = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &[
+            "todo",
+            "add",
+            "Post-recovery sidecar task",
+            "--format",
+            "json",
+        ],
+    ));
+    assert!(post_add["id"].as_str().is_some());
+    assert!(!data_dir.join("decapod.db").exists());
+}
+
+#[test]
+fn interrupted_migration_can_safely_rollback_to_legacy_sqlite() {
+    use decapod::core::state_backend::{StateBackendKind, StateRepoConfig};
+    use decapod::core::state_migrate::{
+        MIGRATION_CHECKPOINT_FILE, MigrationOptions, is_migration_in_progress,
+        migrate_sqlite_to_sidecar,
+    };
+
+    let parent = tempfile::tempdir().unwrap();
+    let repo = parent.path().join("rollback-interrupted-repo");
+    let sidecar_dir = parent.path().join("rollback-interrupted-repo.decapod");
+    init_git_repo(&repo);
+    let agent = "agent-rollback-interrupted";
+
+    let _ = run_decapod_ok(&repo, agent, None, &[], &["init", "--backend", "sqlite"]);
+    let pw = acquire_session(&repo, agent);
+    let data_dir = repo.join(".decapod/data");
+    decapod::core::todo::initialize_todo_db(&data_dir).unwrap();
+    let add = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &[
+            "todo",
+            "add",
+            "Task preserved on interrupted rollback",
+            "--format",
+            "json",
+        ],
+    ));
+    let task_id = add["id"].as_str().expect("task id").to_string();
+    let pre_sha = sha256_file(&data_dir.join("decapod.db"));
+
+    // Crash mid-migration after 2 tables.
+    let state_cfg = StateRepoConfig {
+        backend: Some(StateBackendKind::Sidecar),
+        ..StateRepoConfig::default()
+    };
+    let _ = migrate_sqlite_to_sidecar(
+        &repo,
+        &state_cfg,
+        None,
+        &MigrationOptions {
+            fail_after_tables: Some(2),
+            ..MigrationOptions::default()
+        },
+    )
+    .expect_err("simulated crash");
+    assert!(data_dir.join(MIGRATION_CHECKPOINT_FILE).is_file());
+    assert!(is_migration_in_progress(&data_dir));
+
+    // Rollback cleans up checkpoint, verifies backup SHA-256, preserves sidecar, and restores SQLite writes.
+    let rb = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["state", "rollback", "--format", "json"],
+    ));
+    assert_eq!(rb["matches_pre_migration_backup"], JsonValue::Bool(true));
+    assert!(!data_dir.join(MIGRATION_CHECKPOINT_FILE).exists());
+    assert!(!is_migration_in_progress(&data_dir));
+    assert!(sidecar_dir.is_dir());
+    assert_eq!(sha256_file(&data_dir.join("decapod.db")), pre_sha);
+
+    let after_add = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &[
+            "todo",
+            "add",
+            "Resumed SQLite write after rollback",
+            "--format",
+            "json",
+        ],
+    ));
+    assert!(after_add["id"].as_str().is_some());
+    let listed = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["todo", "list", "--format", "json"],
+    ));
+    assert!(
+        listed["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|t| t["id"].as_str() == Some(task_id.as_str())),
+        "original task must remain intact after rollback: {listed}"
+    );
+}
+
+#[test]
+fn backend_configuration_matrix_cli_config_and_invalid_exit_2() {
+    use decapod::core::state_backend::StateBackendKind;
+    use decapod::core::state_runtime::effective_state_backend_for_project;
+
+    let parent = tempfile::tempdir().unwrap();
+    let agent = "agent-config-matrix";
+
+    // 1. Omitted backend (fresh config.toml, no legacy DB) -> Memoria sidecar, zero decapod.db.
+    let omitted_repo = parent.path().join("matrix-omitted");
+    init_git_repo(&omitted_repo);
+    fs::create_dir_all(omitted_repo.join(".decapod")).unwrap();
+    fs::write(
+        omitted_repo.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n[repo]\nproduct_name = \"omitted\"\n",
+    )
+    .unwrap();
+    assert_eq!(
+        effective_state_backend_for_project(&omitted_repo),
+        StateBackendKind::Sidecar
+    );
+    assert!(!omitted_repo.join(".decapod/data/decapod.db").exists());
+
+    // 2. Existing unmigrated SQLite `local` -> stays safely readable in legacy SQLite compat mode.
+    let unmigrated_repo = parent.path().join("matrix-legacy-sqlite");
+    init_git_repo(&unmigrated_repo);
+    fs::create_dir_all(unmigrated_repo.join(".decapod/data")).unwrap();
+    decapod::core::todo::initialize_todo_db(&unmigrated_repo.join(".decapod/data")).unwrap();
+    fs::write(
+        unmigrated_repo.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n[repo]\nbackend = \"local\"\n",
+    )
+    .unwrap();
+    assert_eq!(
+        effective_state_backend_for_project(&unmigrated_repo),
+        StateBackendKind::Sqlite
+    );
+
+    // 3. Invalid CLI backend spelling MUST exit with code 2 (clap usage error) and create no config.
+    let invalid_repo = parent.path().join("matrix-invalid-cli");
+    init_git_repo(&invalid_repo);
+    let invalid_out = run_decapod(
+        &invalid_repo,
+        agent,
+        None,
+        &[],
+        &["init", "--backend", "not-a-backend"],
+    );
+    assert_eq!(
+        invalid_out.status.code(),
+        Some(2),
+        "unknown --backend must exit code 2, got {:?}\nstderr: {}",
+        invalid_out.status.code(),
+        String::from_utf8_lossy(&invalid_out.stderr)
+    );
+    assert!(!invalid_repo.join(".decapod/config.toml").exists());
+
+    // 4. Invalid config TOML backend value fails closed on CLI mutation with INVALID_CONFIG_SCHEMA.
+    let bad_cfg_repo = parent.path().join("matrix-invalid-toml");
+    init_git_repo(&bad_cfg_repo);
+    fs::create_dir_all(bad_cfg_repo.join(".decapod")).unwrap();
+    fs::write(
+        bad_cfg_repo.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n[repo]\nbackend = \"bogus\"\n",
+    )
+    .unwrap();
+    let bad_cfg_out = run_decapod(
+        &bad_cfg_repo,
+        agent,
+        None,
+        &[],
+        &["todo", "add", "Must reject bogus backend"],
+    );
+    assert!(
+        !bad_cfg_out.status.success(),
+        "unknown [repo].backend in TOML must fail closed"
+    );
+    let bad_cfg_text = format!(
+        "{}\n{}",
+        String::from_utf8_lossy(&bad_cfg_out.stdout),
+        String::from_utf8_lossy(&bad_cfg_out.stderr)
+    );
+    assert!(
+        bad_cfg_text.contains("INVALID_CONFIG_SCHEMA") || bad_cfg_text.contains("unknown variant"),
+        "expected INVALID_CONFIG_SCHEMA / unknown variant error, got:\n{bad_cfg_text}"
+    );
 }
