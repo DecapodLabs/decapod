@@ -1,8 +1,10 @@
-## Operating Active Cross-Repo Release Cascade Workflows (`cicd_01marb4dgcjf7754`)
+## Operating Cross-Repo Release Cascade v2 Step-1 Admission & Lockstep Dependency Convergence (`cicd_01marb4dgcjf7754`)
 
-- **Step 2 live activation complete**: `.github/workflows/emit-release-cascade.yml` and `.github/workflows/cascade-upgrade.yml` are now active on `DecapodLabs/decapod` matching `v0.203.5`'s compiled `readiness_profile.rs` SHA-256 digests (`5a1eaa36...` and `5683f09b...`) while leaving `.github/workflows/release.yml` untouched.
-- **Outbound dispatch & manual replay**: Every published `DecapodLabs/decapod` GitHub Release automatically invokes `Emit release cascade` to notify `DecapodLabs/{pincher,darkmatter,homebrew-tap}`; operators can also trigger it manually via `workflow_dispatch` (`tag`). Missing cross-repo App credentials emit `skipped_unconfigured` cleanly without failing the workflow.
-- **Inbound dependency convergence**: `Cascade dependency upgrade` runs automatically on `upstream-release-published` dispatch from `DecapodLabs/dactyl` or `DecapodLabs/memoria`, every 2 hours (`cron: '23 */2 * * *'`), or on manual `workflow_dispatch` (`dry_run: true|false`), verifying crates.io + GitHub Releases independently before gating and updating `cascade/deps-upgrade`.
+- **Local & automated lockstep convergence (`assets/tools/cascade-upgrade-deps.py`)**: Run `python3 assets/tools/cascade-upgrade-deps.py --dry-run --json` to evaluate latest `DecapodLabs/memoria` (`memoria-core`) and its declared exact `dactyl-db` pin (never advancing `dactyl-db` ahead of `memoria-core`), and `python3 assets/tools/cascade-upgrade-deps.py --apply --update-bazel-lock --json` to synchronize `Cargo.toml`, `Cargo.lock`, `tests/release_dependency_policy.rs`, `MODULE.bazel.lock`, and the bounded `<!-- decapod-upstream-pins:start/end -->` block in `.decapod/managed/specs/INTERFACES.md`. Verify offline fixtures via `python3 -m unittest discover -s assets/tools -p 'test_*.py' -v`.
+- **Two-step v2 workflow activation sequence (`v0.204.1`)**:
+  1. **Step 1 v2 (this PR)**: Ships the hardened `cascade-upgrade-deps.py` + tests, stages the hardened v2 workflows in `tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml`, admits their exact SHA-256 digests (`402ef104...` and `4c1d9b62...`) in `src/decapod/core/readiness_profile.rs`, leaves `.github/workflows/` unchanged so `decapod v0.204.0` validates cleanly, and merges with `fix(release):` so `release-plz` cuts `v0.204.1`.
+  2. **Step 2 v2 (follow-up after `v0.204.1`)**: Copies `tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml` byte-for-byte into `.github/workflows/`, adds both non-PR workflows to `tests/source_ci_profile_policy.rs`, reconciles `.decapod/config.toml` `reviewed_sources_digest`, and validates under `v0.204.1`.
+- **Staged v2 runtime guarantees**: Once activated in Step 2, `emit-release-cascade.yml` mints independent per-target App tokens for `pincher`, `darkmatter`, and `homebrew-tap` (so an uninstalled repo never blocks dispatch to the others), and `cascade-upgrade.yml` opens GitHub-verified signed PRs (`createCommitOnBranch`) titled `fix(deps): cascade upgrade (...)` with synchronized `MODULE.bazel.lock`, reconciled `reviewed_sources_digest`, refreshed `INTERFACES.md` living-spec pin block, and valid `.decapod/governance.json` checkpoints.
 
 ## Operating Canonical `[repo].backend = "local"` (Memoria Sidecar) & Repo-by-Repo Lift-and-Shift ETL Cutover (#2725, #2722)
 
@@ -825,15 +827,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Operational/deployment/workflow surfaces (15): `.github/workflows/cascade-upgrade.yml`, `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/emit-release-cascade.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`, `flake.nix`, `src/decapod/plugins/container/Dockerfile.template`, `tests/unit/lib_generated_dockerfile_heal_tests.rs`
+- Operational/deployment/workflow surfaces (13): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`, `flake.nix`, `src/decapod/plugins/container/Dockerfile.template`, `tests/unit/lib_generated_dockerfile_heal_tests.rs`
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `52b812088c7c339085a39ffcbca3536a0d58a1309ffc8e3f7f733b1dae7aa269`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

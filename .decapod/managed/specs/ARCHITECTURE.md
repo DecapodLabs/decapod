@@ -1,7 +1,9 @@
-## Cross-Repo Release Cascade Step-2 Workflow Activation (`cicd_01marb4dgcjf7754`)
+## Cross-Repo Release Cascade v2 Step-1 Admission & `dactyl -
 
-- **Live `.github/workflows/` activation matching `v0.203.5` compiled digests (`.github/workflows/emit-release-cascade.yml`, `.github/workflows/cascade-upgrade.yml`)**: Materializes both reviewed workflow files byte-for-byte from `tests/fixtures/` so `SourceInventory::validate_cascade_workflows()` in `v0.203.5` (`src/decapod/core/readiness_profile.rs`) admits both workflows at their exact compiled SHA-256 digests (`EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST`, `CASCADE_UPGRADE_WORKFLOW_DIGEST`) with zero changes to `.github/workflows/release.yml`, `decapod.pr-readiness.v1` PR obligations, or exclusions.
-- **Explicit workflow inventory & non-PR trigger enforcement (`tests/source_ci_profile_policy.rs`, `assets/tools/test_cascade_upgrade_deps.py`, `.decapod/config.toml`)**: Adds `emit-release-cascade.yml` and `cascade-upgrade.yml` to `any_new_workflow_requires_explicit_inventory_review` and `finite_inventory_exactly_covers_pr_jobs_and_explicitly_excludes_other_jobs` (proving zero `pull_request:` triggers), enforces live-vs-fixture byte identity and exact SHA-256 digests in `test_live_cascade_workflows_match_reviewed_digests_and_fixtures`, and reconciles `.decapod/config.toml` `reviewed_sources_digest`.
+> memoria -> decapod` Lockstep Architecture (`cicd_01marb4dgcjf7754`)
+
+- **Diamond-safe `memoria-core`-driven dependency resolution (`assets/tools/cascade-upgrade-deps.py`, `assets/tools/test_cascade_upgrade_deps.py`)**: Replaces independent `dactyl-db`/`memoria-core` max-version resolution with a strict lockstep graph (`dactyl -> memoria -> decapod`) where `DecapodLabs/memoria` (`memoria-core`) is the canonical driver, `dactyl-db` is derived solely from `memoria-core`'s crates.io normal `=X.Y.Z` dependency metadata and independently verified against `crates.io` (non-yanked) and `DecapodLabs/dactyl` GitHub Releases (`v{D}`), and `--apply` atomically synchronizes `Cargo.toml`, `Cargo.lock`, `tests/release_dependency_policy.rs`, optional `MODULE.bazel.lock` (`--update-bazel-lock`), and the bounded `<!-- decapod-upstream-pins:start/end -->` living-spec block in `.decapod/managed/specs/INTERFACES.md` with full rollback on error.
+- **Governed two-step v2 workflow admission (`src/decapod/core/readiness_profile.rs`, `src/decapod/core/readiness_profile/tests.rs`, `tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml`)**: Keeps `.github/workflows/` unchanged on `v0.204.0` (avoiding `CONTROLLER_CONTRACT_UNSUPPORTED` against the released `v0.204.0` controller while preventing premature activation of v1 workflows) and updates the staged v2 fixtures and compiled `EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST` (`402ef104...`, per-target App token minting) and `CASCADE_UPGRADE_WORKFLOW_DIGEST` (`4c1d9b62...`, `fix(deps):`, Bazelisk `v1.26.0`, pinned `decapod` governance/specs/digest reconciliation, GraphQL `createCommitOnBranch` signed commit) so `v0.204.1` admits immediate byte-for-byte Step-2 activation without altering any PR obligations or exclusions.
 
 ## Canonical `[repo].backend = "local"` Memoria Sidecar Convergence & Legacy Detection Architecture (#2725, #2722)
 
@@ -3123,8 +3125,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `52b812088c7c339085a39ffcbca3536a0d58a1309ffc8e3f7f733b1dae7aa269`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

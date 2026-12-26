@@ -2080,17 +2080,25 @@ fn reviewed_cascade_workflows_admitted_only_at_exact_digests_without_changing_pr
         EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST
     );
     assert_eq!(bytes_digest(upgrade_bytes), CASCADE_UPGRADE_WORKFLOW_DIGEST);
+    let emit_text = std::str::from_utf8(emit_bytes).unwrap();
+    let upgrade_text = std::str::from_utf8(upgrade_bytes).unwrap();
     assert!(
-        !std::str::from_utf8(emit_bytes)
-            .unwrap()
-            .contains("pull_request:"),
+        !emit_text.contains("pull_request:"),
         "staged emit-release-cascade.yml must never carry a pull_request trigger"
     );
     assert!(
-        !std::str::from_utf8(upgrade_bytes)
-            .unwrap()
-            .contains("pull_request:"),
+        !emit_text.contains("repositories: pincher,darkmatter,homebrew-tap"),
+        "staged emit-release-cascade.yml must mint per-target tokens individually"
+    );
+    assert!(
+        !upgrade_text.contains("pull_request:"),
         "staged cascade-upgrade.yml must never carry a pull_request trigger"
+    );
+    assert!(
+        upgrade_text.contains("fix(deps): cascade upgrade")
+            && upgrade_text.contains("--update-bazel-lock")
+            && upgrade_text.contains("createCommitOnBranch"),
+        "staged cascade-upgrade.yml must preserve v2 release-plz, Bazel lock, and verified signature contracts"
     );
 
     let mut with_cascade = sources.clone();

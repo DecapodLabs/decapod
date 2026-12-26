@@ -1,10 +1,12 @@
-## Cross-Repo Release Cascade Step-2 Workflow Activation (`cicd_01marb4dgcjf7754`)
+## Cross-Repo Release Cascade v2 Step-1 Admission & `dactyl -
 
-Completes **Step 2** of Decapod's two-step governed release cascade rollout on top of `v0.203.5` (which shipped Step-1 controller admission in `#2734`), activating both standalone non-PR cascade workflows live under `.github/workflows/` without modifying `.github/workflows/release.yml` or altering PR readiness obligations:
+> memoria -> decapod` Upgrader (`cicd_01marb4dgcjf7754`)
 
-- **Live release cascade emitter (`.github/workflows/emit-release-cascade.yml`)**: Activated byte-identically from `tests/fixtures/emit-release-cascade.yml` (`sha256:5a1eaa36d6dc48cabbfe340242af67fda9ba6613bedc81bb2dda07afce5b84ea`), firing on `release: types: [published]` and `workflow_dispatch` (`tag`) to dispatch `upstream-release-published` (`decapodlabs.release_cascade.v1`) to `DecapodLabs/{pincher,darkmatter,homebrew-tap}` via `CASCADE_APP_*` -> `GH_APP_*` with non-failing `skipped_unconfigured` fallback.
-- **Live downstream dependency auto-updater workflow (`.github/workflows/cascade-upgrade.yml`)**: Activated byte-identically from `tests/fixtures/cascade-upgrade.yml` (`sha256:5683f09bd24e2d29f7940e0614be3041b72f74cc23d8ff7d2b1ddd21796805d3`), firing on `repository_dispatch: types: [upstream-release-published]`, `schedule` (`cron: '23 */2 * * *'`), and `workflow_dispatch` (`dry_run`) to run `assets/tools/cascade-upgrade-deps.py`, gate on Python + Cargo verification, and maintain an idempotent upgrade PR on `cascade/deps-upgrade`.
-- **Inventory parity & `v0.203.5` readiness reconciliation (`tests/source_ci_profile_policy.rs`, `assets/tools/test_cascade_upgrade_deps.py`, `.decapod/config.toml`)**: Registers both activated non-PR workflows in `tests/source_ci_profile_policy.rs`, verifies live-vs-fixture SHA-256 byte identity in `assets/tools/test_cascade_upgrade_deps.py`, reconciles `.decapod/config.toml` `[proof.required_profile].reviewed_sources_digest`, and refreshes `v0.203.5` managed projections.
+Hardens Decapod's cross-repository release cascade contract (`dactyl -> memoria -> decapod -> darkmatter`) under Decapod's strict two-step governed workflow rollout on top of `v0.204.0` without activating unhardened v1 workflows or modifying `.github/workflows/*.yml`, `.github/actions/*`, `src/decapod/core/validate.rs`, or `src/decapod/core/release_metadata.rs`:
+
+- **Diamond-safe `memoria-core` canonical upgrader (`assets/tools/cascade-upgrade-deps.py`, `assets/tools/test_cascade_upgrade_deps.py`)**: Enforces `DecapodLabs/memoria` (`memoria-core`) as the sole upstream driver so `dactyl-db` never advances ahead of `memoria-core`'s declared exact `=X.Y.Z` crates.io dependency; verifies non-yanked `crates.io` + `DecapodLabs/dactyl` GitHub Release parity for the exact declared `dactyl-db` version; adds `--update-bazel-lock` (`MODULE.bazel.lock`) and bounded `.decapod/managed/specs/INTERFACES.md` (`<!-- decapod-upstream-pins:start/end -->`) synchronization with full rollback safety.
+- **Hardened Step-1 v2 workflow fixtures & controller admission (`src/decapod/core/readiness_profile.rs`, `tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml`)**: Admits `emit-release-cascade.yml` v2 (`sha256:402ef104...`, per-target GitHub App token minting for `pincher`, `darkmatter`, and `homebrew-tap` individually so a missing installation on one repo never blocks dispatch to the others) and `cascade-upgrade.yml` v2 (`sha256:4c1d9b62...`, `fix(deps):` PR/commit titles to trigger `release-plz`, pinned Bazelisk `v1.26.0` + `--update-bazel-lock`, SHA-256-verified pinned `decapod` binary refreshing specs, reconciling `reviewed_sources_digest`, and recording valid `.decapod/governance.json` claim/plan/trajectory/spec-reviews/checkpoint, and GraphQL `createCommitOnBranch` verified signatures).
+- **Clean two-step controller cut (`v0.204.1`)**: Keeping `.github/workflows/` unchanged in this PR allows `decapod v0.204.0` validation to pass cleanly (`publication_ready: true`) while cutting `v0.204.1` via `fix(release):`, unblocking immediate byte-for-byte Step-2 workflow activation in the follow-up PR.
 
 ## Canonical `[repo].backend = "local"` Convergence on `<project>.decapod` Memoria Sidecar & Lift-and-Shift ETL Cutover (#2725, #2722)
 
@@ -2043,16 +2045,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 854 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (385), `tests/` (390)
-- Core modules: 233 | Workflows: 12 | Integration targets: 263
+- Tracked significant codebase files: 852 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (385), `tests/` (390)
+- Core modules: 233 | Workflows: 10 | Integration targets: 263
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `52b812088c7c339085a39ffcbca3536a0d58a1309ffc8e3f7f733b1dae7aa269`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

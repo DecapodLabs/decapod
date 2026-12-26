@@ -1,8 +1,27 @@
-## Cross-Repo Release Cascade Step-2 Active Workflow Contracts (`cicd_01marb4dgcjf7754`)
+## Cross-Repo Release Cascade v2 Step-1 Admission & `dactyl -
 
-- **Active `.github/workflows/emit-release-cascade.yml` (`sha256:5a1eaa36d6dc48cabbfe340242af67fda9ba6613bedc81bb2dda07afce5b84ea`)**: Live GitHub Actions workflow triggered by `release: types: [published]` and `workflow_dispatch` (`tag: string`), restricted to `github.repository == 'DecapodLabs/decapod'`, minting `CASCADE_APP_*` -> `GH_APP_*` tokens scoped to `pincher,darkmatter,homebrew-tap` (`continue-on-error: true`) and dispatching `upstream-release-published` (`decapodlabs.release_cascade.v1`) to `DecapodLabs/{pincher,darkmatter,homebrew-tap}` with non-failing `skipped_unconfigured` fallback.
-- **Active `.github/workflows/cascade-upgrade.yml` (`sha256:5683f09bd24e2d29f7940e0614be3041b72f74cc23d8ff7d2b1ddd21796805d3`)**: Live GitHub Actions workflow triggered by `repository_dispatch: types: [upstream-release-published]`, `schedule` (`cron: '23 */2 * * *'`), and `workflow_dispatch` (`dry_run: boolean`), executing `assets/tools/cascade-upgrade-deps.py`, gating updates on `python3 -m unittest discover -s assets/tools -p 'test_*.py' -v`, `cargo test --locked --test release_dependency_policy`, and `cargo check --locked --all-features --tests`, and maintaining PR branch `cascade/deps-upgrade` against `master`.
-- **Parity & inventory test gates (`tests/source_ci_profile_policy.rs`, `assets/tools/test_cascade_upgrade_deps.py`)**: Enforces 12-workflow inventory parity, zero `pull_request:` triggers on both cascade workflows, and byte-for-byte SHA-256 parity between active `.github/workflows/{emit-release-cascade,cascade-upgrade}.yml` and reviewed `tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml`.
+> memoria -> decapod` Upgrader Contracts (`cicd_01marb4dgcjf7754`)
+
+- **Canonical `memoria-core -> dactyl-db` cascade upgrader CLI (`assets/tools/cascade-upgrade-deps.py`, schema `decapod.cascade_upgrade.v2`)**:
+  - Makes `DecapodLabs/memoria` (`memoria-core`) the sole canonical upstream driver — never advances `dactyl-db` independently ahead of `memoria-core`.
+  - Independently verifies latest stable non-draft, non-prerelease `DecapodLabs/memoria` GitHub Release (`M`) and non-yanked `crates.io` parity for both `memoria-core` and `memoria-ai`, extracts the single normal `dactyl-db` exact `=X.Y.Z` pin (`D`) from `/api/v1/crates/memoria-core/{M}/dependencies`, and independently verifies non-yanked `crates.io` `/api/v1/crates/dactyl-db/{D}` plus non-draft, non-prerelease `DecapodLabs/dactyl` GitHub Release `v{D}`.
+  - Exits `3` (`waiting_on_upstream`, zero edits) on any diamond skew, missing/non-exact `dactyl-db` dep, yanked crate, or missing GitHub release; exits `4` (`downgrade_refused`, zero edits) on any downgrade of `memoria-core` or `dactyl-db`; exits `0` (`converged`, zero edits) when already synchronized.
+  - Options: `--dry-run` (default) | `--apply`, `--json`, `--cargo-toml <PATH>`, `--cargo-lock <PATH>`, `--policy-test <PATH>`, `--interfaces-spec <PATH>`, `--cargo-bin <BIN>`, `--update-bazel-lock`, `--bazel-bin <BIN>`, `--fixtures-json <PATH>`, `--github-api-base <URL>`, `--crates-api-base <URL>`, `--summary-file <PATH>`. On `--apply`, atomically updates `Cargo.toml`, `Cargo.lock`, `tests/release_dependency_policy.rs`, optional `MODULE.bazel.lock` (`bazelisk`/`bazel mod deps --lockfile_mode=update`), and the bounded `<!-- decapod-upstream-pins:start/end -->` block below with full rollback on any failure.
+- **Staged Step-2 v2 cascade workflow fixtures & controller digest admission (`src/decapod/core/readiness_profile.rs`, `tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml`)**:
+  - `EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST = "sha256:402ef1040204d41933a84e4a0e85dde6bf9a74514b9086685ede3ab49727b14d"`: Per-target GitHub App token minting (`pincher`, `darkmatter`, `homebrew-tap` individually, each `continue-on-error: true`, zero batch 422 failure propagation, zero `pull_request:` triggers).
+  - `CASCADE_UPGRADE_WORKFLOW_DIGEST = "sha256:4c1d9b62fbc7cebea1b6aaebb9bd27e5edc5d4001049a318e7311db171c8dc38"`: Uses `fix(deps): cascade upgrade (${CHANGES_SUMMARY})` so merges cut a `release-plz` release, installs pinned Bazelisk `v1.26.0` + `--update-bazel-lock`, installs SHA-256-verified pinned `decapod` binary (`Cargo.toml` / `.manifest.json` / `AGENTS.md`) to reconcile `.decapod/config.toml` `reviewed_sources_digest`, refresh managed specs (`decapod rpc --op specs.refresh`), and record claim/plan/trajectory/spec-reviews/checkpoint in `.decapod/governance.json`, and commits via GitHub GraphQL `createCommitOnBranch` for GitHub-verified signatures on `cascade/deps-upgrade`.
+
+<!-- decapod-upstream-pins:start -->
+### Upstream Cascade Dependency Pins (`dactyl -> memoria -> decapod`)
+
+- **Canonical Upstream Driver:** `DecapodLabs/memoria` (`memoria-core = "=0.2.0"`, verified against `memoria-ai` crates.io parity and `DecapodLabs/memoria` GitHub Releases)
+- **Declared Transitive Substrate Pin:** `dactyl-db = "=0.29.0"` (resolved from `memoria-core` crates.io dependency metadata and independently verified against `crates.io` and `DecapodLabs/dactyl` GitHub Releases)
+
+| Crate | Upstream Repository | Exact `Cargo.toml` Pin | Verified `Cargo.lock` SHA-256 (`crates.io`) |
+| --- | --- | --- | --- |
+| `memoria-core` | `DecapodLabs/memoria` | `=0.2.0` | `76e322b6415aa19541a6b264bccc05a47e2fc41058f6385bb1f860351dd5ee9c` |
+| `dactyl-db` | `DecapodLabs/dactyl` | `=0.29.0` | `212dd32b6f43ba9c496a2350a271950cfccb329b6d4a5372a8f13f88acb3c460` |
+<!-- decapod-upstream-pins:end -->
 
 ## Canonical `[repo].backend = "local"` (Memoria Sidecar), Legacy SQLite & ETL Cutover Contracts (#2725, #2722)
 
@@ -3907,8 +3926,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `52b812088c7c339085a39ffcbca3536a0d58a1309ffc8e3f7f733b1dae7aa269`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
