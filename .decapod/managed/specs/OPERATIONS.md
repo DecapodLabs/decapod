@@ -6,7 +6,15 @@
   - Mixed worktrees honor the invoking workspace's declared backend (`[repo].backend = "local"` linked worktrees under a Darkmatter root stay local; Darkmatter worktrees under a local root stay cloud).
 - **Verifying the inverted crate graph & offline/loopback cloud proofs**:
   - Run `cargo test --locked --test release_dependency_policy --test darkmatter_memoria_cloud --test cloud_cli_boundary --test cloud_supabase_boundary --test cloud_dpop_e2e_1878 --test state_backend_e2e --test init_config_behavior` plus `cargo check --no-default-features --lib` and `python3 -m unittest assets/tools/test_cascade_upgrade_deps.py -v` to verify the single-hop `decapod -> memoria-core -> dactyl-db` dependency graph, loopback Propodus Migration 137 wire compatibility + 1 MiB archive batching, zero regressions in Part 1 local sidecar mode, and offline cascade updater behavior with zero live production mutations.
-  - When upstream `memoria-core` releases advance (including future `dactyl-db` transitive bumps), `python3 assets/tools/cascade-upgrade-deps.py --apply` updates `memoria-core` in `Cargo.toml`, refreshes `Cargo.lock` via `cargo update -p memoria-core`, and synchronizes both `memoria-core` and transitive `dactyl-db` lockfile pin assertions in `tests/release_dependency_policy.rs` alongside `MODULE.bazel.lock` (`bazel mod deps --lockfile_mode=update`).
+  - When upstream `memoria-core` releases advance (including future `dactyl-db` transitive bumps), `python3 assets/tools/cascade-upgrade-deps.py --apply --update-bazel-lock` updates `memoria-core` in `Cargo.toml`, refreshes `Cargo.lock` via `cargo update -p memoria-core`, and synchronizes both `memoria-core` and transitive `dactyl-db` lockfile pin assertions in `tests/release_dependency_policy.rs`, `MODULE.bazel.lock`, and `.decapod/managed/specs/INTERFACES.md`.
+
+## Operating Cross-Repo Release Cascade v2 Step-1 Admission & Lockstep Dependency Convergence (`cicd_01marb4dgcjf7754`)
+
+- **Local & automated lockstep convergence (`assets/tools/cascade-upgrade-deps.py`)**: Run `python3 assets/tools/cascade-upgrade-deps.py --dry-run --json` to evaluate latest `DecapodLabs/memoria` (`memoria-core`) and its declared exact `dactyl-db` pin (never advancing `dactyl-db` ahead of `memoria-core`), and `python3 assets/tools/cascade-upgrade-deps.py --apply --update-bazel-lock --json` to synchronize `Cargo.toml`, `Cargo.lock`, `tests/release_dependency_policy.rs`, `MODULE.bazel.lock`, and the bounded `<!-- decapod-upstream-pins:start/end -->` block in `.decapod/managed/specs/INTERFACES.md`. Verify offline fixtures via `python3 -m unittest discover -s assets/tools -p 'test_*.py' -v`.
+- **Two-step v2 workflow activation sequence (`v0.204.1`)**:
+  1. **Step 1 v2 (this PR)**: Ships the hardened `cascade-upgrade-deps.py` + tests, stages the hardened v2 workflows in `tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml`, admits their exact SHA-256 digests (`402ef104...` and `4c1d9b62...`) in `src/decapod/core/readiness_profile.rs`, leaves `.github/workflows/` unchanged so `decapod v0.204.0` validates cleanly, and merges with `fix(release):` so `release-plz` cuts `v0.204.1`.
+  2. **Step 2 v2 (follow-up after `v0.204.1`)**: Copies `tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml` byte-for-byte into `.github/workflows/`, adds both non-PR workflows to `tests/source_ci_profile_policy.rs`, reconciles `.decapod/config.toml` `reviewed_sources_digest`, and validates under `v0.204.1`.
+- **Staged v2 runtime guarantees**: Once activated in Step 2, `emit-release-cascade.yml` mints independent per-target App tokens for `pincher`, `darkmatter`, and `homebrew-tap` (so an uninstalled repo never blocks dispatch to the others), and `cascade-upgrade.yml` opens GitHub-verified signed PRs (`createCommitOnBranch`) titled `fix(deps): cascade upgrade (...)` with synchronized `MODULE.bazel.lock`, reconciled `reviewed_sources_digest`, refreshed `INTERFACES.md` living-spec pin block, and valid `.decapod/governance.json` checkpoints.
 
 ## Operating Canonical `[repo].backend = "local"` (Memoria Sidecar) & Repo-by-Repo Lift-and-Shift ETL Cutover (#2725, #2722)
 
@@ -836,7 +844,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `61f004341adee342db7a13b449e7167b7ad90e08270e75a0f3a94f98ce7f96b1`
+- Repository signal fingerprint: `3c543039a55b66f0333444181647703871a9be02d83c2c2b26bdf8dae15ac379`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

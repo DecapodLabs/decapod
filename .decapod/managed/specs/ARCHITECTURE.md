@@ -3,7 +3,7 @@
 - **Single-hop inverted crate graph (`Cargo.toml`, `Cargo.lock`, `src/decapod/lib.rs`, `assets/tools/cascade-upgrade-deps.py`, `tests/release_dependency_policy.rs`)**:
   - `Cargo.toml` drops direct `dactyl-db` and pins `memoria-core = { version = "=0.5.0", features = ["cloud-dactyl", "data-handler-sqlite", "data-handler-neon"] }` (with `supabase-cloud = ["memoria-core/data-handler-supabase"]`), making `dactyl-db = "0.30.0"` strictly a single transitive dependency owned by `memoria-core`.
   - `src/decapod/lib.rs` exports `pub use memoria_core::data_handler;` and `pub use memoria_core::data_handler as dactyl_db;`; all internal `src/` and `tests/` modules import relational SQLite/Dactyl types through `memoria_core::data_handler::*` rather than a direct `dactyl_db` crate edge, keeping legacy SQLite transition support (`DactylBridge` / `DbBroker`) isolated behind `memoria-core::data_handler`.
-  - `assets/tools/cascade-upgrade-deps.py` manages only `memoria-core` in `Cargo.toml` (`cargo update -p memoria-core`) while synchronizing both `memoria-core` and its transitive `dactyl-db` lockfile pin assertions in `tests/release_dependency_policy.rs`.
+  - `assets/tools/cascade-upgrade-deps.py` (`v2`) manages `memoria-core` directly in `Cargo.toml` (`DIRECT_CARGO_TOML_DEPS = ("memoria-core",)`, `cargo update -p memoria-core`) while still deriving, verifying, and synchronizing transitive `dactyl-db` across `Cargo.lock`, `tests/release_dependency_policy.rs`, and `.decapod/managed/specs/INTERFACES.md`.
 - **Unified `MemoriaCloudDriver` & `SidecarStateRepo` cloud mode (`src/decapod/core/memoria_cloud.rs`, `src/decapod/core/sidecar_state.rs`, `src/decapod/core/state_runtime.rs`)**:
   - `MemoriaCloudDriver` wraps `Arc<dyn memoria_core::storage_backend::MemoriaStorageBackend>`, instantiating `CloudObjectStoreBackend<DecapodCloudRpcTransport>` in live mode (and supporting an explicit test-only backend registry and `InMemoryCloudWireTransport` for offline deterministic suites).
   - `DecapodCloudRpcTransport` wraps `memoria_core::dactyl_transport::DactylCloudTransport` constructed from `cloud_client::connect_control` (preserving DPoP signing via `container_signer` with `cloud-memoria-write`/`cloud-memoria-read` and `propodus_memoria_write_v1`/`propodus_memoria_read_v1` admitted), maps 401/`PGRST301` authentication failures to `RestartRequired` via `cloud_client::record_rejected_credential_for_identity` without leaking raw backend detail, and distinguishes 403 authorization denials fail-closed.
@@ -12,6 +12,13 @@
   - `resolve_darkmatter_identity` and `SessionStore::for_project_in` resolve project identity from `.decapod/config.toml` (`product_name` or directory name) when `.git` is absent, removing the mandatory Git-repo gate for Darkmatter projects while retaining Git remote resolution when present.
   - `state_runtime::{is_memoria_backed_project, is_memoria_backed_store_root, open_memoria_state_for_project, open_memoria_state_for_store}` and `DbBroker::is_memoria_backed` unify `StateBackendKind::Sidecar` and `StateBackendKind::Cloud` across `todo`, `knowledge`, `policy`, `memoria_bridge`, and `validate`.
   - `todo::run_todo_cli_in_workspace` routes active Darkmatter/Cloud workspaces through `open_memoria_state_for_project` while `todo_state::state_runtime_for_project` stays scoped to `is_state_project` so mixed-worktree local overrides under a cloud root honor the invoking workspace's local backend without unintended cloud fallback.
+
+## Cross-Repo Release Cascade v2 Step-1 Admission & `dactyl -
+
+> memoria -> decapod` Lockstep Architecture (`cicd_01marb4dgcjf7754`)
+
+- **Diamond-safe `memoria-core`-driven dependency resolution (`assets/tools/cascade-upgrade-deps.py`, `assets/tools/test_cascade_upgrade_deps.py`)**: Replaces independent `dactyl-db`/`memoria-core` max-version resolution with a strict lockstep graph (`dactyl -> memoria -> decapod`) where `DecapodLabs/memoria` (`memoria-core`) is the canonical driver, `dactyl-db` is derived solely from `memoria-core`'s crates.io normal `=X.Y.Z` dependency metadata and independently verified against `crates.io` (non-yanked) and `DecapodLabs/dactyl` GitHub Releases (`v{D}`), and `--apply` atomically synchronizes `Cargo.toml`, `Cargo.lock`, `tests/release_dependency_policy.rs`, optional `MODULE.bazel.lock` (`--update-bazel-lock`), and the bounded `<!-- decapod-upstream-pins:start/end -->` living-spec block in `.decapod/managed/specs/INTERFACES.md` with full rollback on error.
+- **Governed two-step v2 workflow admission (`src/decapod/core/readiness_profile.rs`, `src/decapod/core/readiness_profile/tests.rs`, `tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml`)**: Keeps `.github/workflows/` unchanged on `v0.204.0` (avoiding `CONTROLLER_CONTRACT_UNSUPPORTED` against the released `v0.204.0` controller while preventing premature activation of v1 workflows) and updates the staged v2 fixtures and compiled `EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST` (`402ef104...`, per-target App token minting) and `CASCADE_UPGRADE_WORKFLOW_DIGEST` (`4c1d9b62...`, `fix(deps):`, Bazelisk `v1.26.0`, pinned `decapod` governance/specs/digest reconciliation, GraphQL `createCommitOnBranch` signed commit) so `v0.204.1` admits immediate byte-for-byte Step-2 activation without altering any PR obligations or exclusions.
 
 ## Canonical `[repo].backend = "local"` Memoria Sidecar Convergence & Legacy Detection Architecture (#2725, #2722)
 
@@ -3133,7 +3140,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `61f004341adee342db7a13b449e7167b7ad90e08270e75a0f3a94f98ce7f96b1`
+- Repository signal fingerprint: `3c543039a55b66f0333444181647703871a9be02d83c2c2b26bdf8dae15ac379`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

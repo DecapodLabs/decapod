@@ -30,14 +30,18 @@ pub(crate) const RELEASE_IMAGES_WORKFLOW_PATH: &str = ".github/workflows/release
 pub(crate) const EMIT_RELEASE_CASCADE_WORKFLOW_PATH: &str =
     ".github/workflows/emit-release-cascade.yml";
 pub(crate) const CASCADE_UPGRADE_WORKFLOW_PATH: &str = ".github/workflows/cascade-upgrade.yml";
-// Reviewed standalone cross-repo release cascade emitter (release published + manual dispatch,
-// zero pull_request triggers; dispatches upstream-release-published to pincher, darkmatter, homebrew-tap).
+// Reviewed standalone cross-repo release cascade emitter v2 (release published + manual
+// dispatch, zero pull_request triggers; per-target GitHub App token minting for pincher,
+// darkmatter, and homebrew-tap so one missing installation never blocks other targets).
 const EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST: &str =
-    "sha256:5a1eaa36d6dc48cabbfe340242af67fda9ba6613bedc81bb2dda07afce5b84ea";
-// Reviewed automated downstream dependency cascade receiver (repository_dispatch + schedule +
-// workflow_dispatch, zero pull_request triggers; verifies dactyl-db and memoria-core against crates.io).
+    "sha256:402ef1040204d41933a84e4a0e85dde6bf9a74514b9086685ede3ab49727b14d";
+// Reviewed automated downstream dependency cascade receiver v2 (repository_dispatch +
+// schedule + workflow_dispatch, zero pull_request triggers; memoria-core canonical driver
+// with exact dactyl-db pin resolution, Bazelisk v1.26.0 lock sync, pinned decapod specs
+// refresh + reviewed_sources_digest + governance checkpoint, and GitHub GraphQL
+// createCommitOnBranch verified signatures using fix(deps): titles).
 const CASCADE_UPGRADE_WORKFLOW_DIGEST: &str =
-    "sha256:5683f09bd24e2d29f7940e0614be3041b72f74cc23d8ff7d2b1ddd21796805d3";
+    "sha256:4c1d9b62fbc7cebea1b6aaebb9bd27e5edc5d4001049a318e7311db171c8dc38";
 const SPLIT_RELEASE_WORKFLOW_DIGEST: &str =
     "sha256:084586333f1bc3b49b0151ac124ab6a74004dcce9ab92813f7115431238d311f";
 // Reviewed successor `.github/workflows/release.yml` for issue #2159:

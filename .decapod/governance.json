@@ -1303,6 +1303,11 @@
       "id": "cp-cloud-inversion-2725",
       "summary": "Invert decapod crate graph to memoria-core =0.5.0 (cloud-dactyl/data-handler-*) -> dactyl-db =0.30.0 and unify [repo].backend = darkmatter/cloud onto Memoria Cloud with offline and loopback Propodus Migration 137 proofs",
       "input_digest": "sha256:487c8b80a59edb553374e9481e3b1a5002b3b3e46f076fcc5b7df090b9823907"
+    },
+    {
+      "id": "cp-merge-2741-v2-cascade",
+      "summary": "Merge origin/master (#2741 v2 cascade upgrader) and adapt cascade-upgrade-deps.py + test_cascade_upgrade_deps.py + INTERFACES.md upstream pin table for zero direct dactyl-db in Cargo.toml (11/11 Python tests pass)",
+      "input_digest": "sha256:7dc0f4295d38e69a888878ff71e25a47ada631a80585e9017c07d4fef535610d"
     }
   ],
   "intents": {
@@ -1350,33 +1355,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented MemoriaCloudDriver, DecapodCloudRpcTransport, SidecarStateRepo cloud mode, Git-gate removal, mixed-worktree routing preservation, and single-hop memoria-core::data_handler crate graph.",
-          "reviewed_code_fingerprint": "61f004341adee342db7a13b449e7167b7ad90e08270e75a0f3a94f98ce7f96b1",
-          "reviewed_diff_fingerprint": "940788fc1a08868a9b767fb9879955820cd0e3db4d2a61f51fa65718c757d24b",
-          "spec_material_hash": "de0e33c3c010e62a869d3c1712c9b78ef10bee68e82217174ff5add4a4c9ba2f"
+          "reason": "Reconciled #2741 v2 cascade upgrader architecture alongside #2725 Part 2 crate-graph inversion and unified Darkmatter/Cloud Memoria backend.",
+          "reviewed_code_fingerprint": "3c543039a55b66f0333444181647703871a9be02d83c2c2b26bdf8dae15ac379",
+          "reviewed_diff_fingerprint": "495136d76c9521585f04a4d9e8a103ecb604e5befc23c6e4ac13d0c4ce0bef7c",
+          "spec_material_hash": "5ee13ef59c4c09110328f28c39889c96cdca974a30011ba4683bcf52109fdc69"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented memoria-core 0.5.0 feature contract, MemoriaCloudDriver / SidecarStateRepo / state_runtime / container_signer APIs, cascade-upgrade-deps.py single-crate management, and loopback Migration 137 test contracts.",
-          "reviewed_code_fingerprint": "61f004341adee342db7a13b449e7167b7ad90e08270e75a0f3a94f98ce7f96b1",
-          "reviewed_diff_fingerprint": "940788fc1a08868a9b767fb9879955820cd0e3db4d2a61f51fa65718c757d24b",
-          "spec_material_hash": "dd6c1314d2167f532afb6e0669e64cc9710e7a7d784110fdc1248daa5b28ebdd"
+          "reason": "Reconciled #2741 v2 cascade upgrader contracts and updated bounded decapod-upstream-pins table to memoria-core =0.5.0 (direct) and dactyl-db =0.30.0 (transitive) alongside #2725 Part 2 cloud interfaces.",
+          "reviewed_code_fingerprint": "3c543039a55b66f0333444181647703871a9be02d83c2c2b26bdf8dae15ac379",
+          "reviewed_diff_fingerprint": "495136d76c9521585f04a4d9e8a103ecb604e5befc23c6e4ac13d0c4ce0bef7c",
+          "spec_material_hash": "80dd1a1ddcb9ff92e062dc763703d64eeddc4e902f67341403a89828169f4155"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented Darkmatter/Cloud Memoria operational invariants, fail-closed auth/URI boundaries, mixed-worktree behavior, and offline/loopback verification plus cascade upgrade workflow.",
-          "reviewed_code_fingerprint": "61f004341adee342db7a13b449e7167b7ad90e08270e75a0f3a94f98ce7f96b1",
-          "reviewed_diff_fingerprint": "940788fc1a08868a9b767fb9879955820cd0e3db4d2a61f51fa65718c757d24b",
-          "spec_material_hash": "38bf2db1dfb61c1689c06f5d053366d39f7bd0596f6d4c438483c31e0e2c8a2e"
+          "reason": "Reconciled #2741 v2 cascade operational docs alongside #2725 Part 2 Darkmatter/Cloud Memoria operations.",
+          "reviewed_code_fingerprint": "3c543039a55b66f0333444181647703871a9be02d83c2c2b26bdf8dae15ac379",
+          "reviewed_diff_fingerprint": "495136d76c9521585f04a4d9e8a103ecb604e5befc23c6e4ac13d0c4ce0bef7c",
+          "spec_material_hash": "bada6b48ba14ed24eaa42c8ccfcef0222e9c3e91bde348f6c9e3faaf56858c32"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed Darkmatter/Cloud Memoria authentication, credential-bearing URI rejection, 401/403 secret redaction, DPoP container signer admission, SHA-256 tamper rejection, DatagramPlane wall, cross-repo isolation, and direct dactyl-db removal.",
-          "reviewed_code_fingerprint": "61f004341adee342db7a13b449e7167b7ad90e08270e75a0f3a94f98ce7f96b1",
-          "reviewed_diff_fingerprint": "940788fc1a08868a9b767fb9879955820cd0e3db4d2a61f51fa65718c757d24b",
+          "reason": "Preserved #2725 Part 2 fail-closed Darkmatter/Cloud Memoria auth, URI hygiene, DPoP signer, SHA-256 tamper, DatagramPlane wall, and zero-direct-dactyl-db security boundaries after merging #2741.",
+          "reviewed_code_fingerprint": "3c543039a55b66f0333444181647703871a9be02d83c2c2b26bdf8dae15ac379",
+          "reviewed_diff_fingerprint": "495136d76c9521585f04a4d9e8a103ecb604e5befc23c6e4ac13d0c4ce0bef7c",
           "spec_material_hash": "b19cb6dfda2b1840e9627faaaa88d9e00e3606716c4635659f90d59c63c4d508"
         }
       ],
@@ -1388,7 +1393,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798323760Z"
+      "updated_at": "1798329211Z"
     },
     "trajectory": {
       "active_boundaries": [
