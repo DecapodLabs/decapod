@@ -314,6 +314,8 @@ pub struct AtomicPromotionRecord {
 pub struct AtomicPromotionState {
     current_reference: IndependentPreChangeReference,
     history: Vec<AtomicPromotionRecord>,
+    #[serde(default)]
+    revoked_epochs: BTreeSet<u64>,
 }
 
 impl AtomicPromotionState {
@@ -328,6 +330,7 @@ impl AtomicPromotionState {
         Ok(Self {
             current_reference: initial_reference,
             history: Vec::new(),
+            revoked_epochs: BTreeSet::new(),
         })
     }
 
@@ -341,6 +344,14 @@ impl AtomicPromotionState {
 
     pub fn history(&self) -> &[AtomicPromotionRecord] {
         &self.history
+    }
+
+    pub fn revoked_epochs(&self) -> &BTreeSet<u64> {
+        &self.revoked_epochs
+    }
+
+    pub fn is_epoch_revoked(&self, epoch: u64) -> bool {
+        self.revoked_epochs.contains(&epoch) || epoch < self.current_epoch()
     }
 
     /// Atomically advance accepted authority from epoch `E` to `E + 1` strictly
@@ -463,6 +474,105 @@ impl AtomicPromotionState {
 
         // Atomic swap only after every check succeeded.
         self.current_reference = next_reference;
+        self.history.push(record.clone());
+        Ok(record)
+    }
+
+    /// Record a monotonic forward rollback epoch (`R0(E) -> R1(E+1) -> R2(E+2)`):
+    /// rolling back verifier/contract content NEVER rewinds the acceptance epoch
+    /// counter; it strictly advances to `current_epoch + 1` and revokes `current_epoch`
+    /// plus all prior epochs so neither broken `R1` receipts nor pre-promotion `R0`
+    /// receipts can be replayed (#2587).
+    pub fn record_forward_rollback_epoch(
+        &mut self,
+        witness: &IndependentAcceptanceWitness,
+        rollback_reference: IndependentPreChangeReference,
+        reason: &str,
+    ) -> Result<AtomicPromotionRecord, ReflexiveBlocker> {
+        if blank(reason) {
+            return Err(ReflexiveBlocker::new(
+                ReflexiveBlockerCode::ReflexiveReferenceMissing,
+                "forward rollback epoch requires a non-empty audit reason",
+                "Provide an explicit audit reason citing the regression or incident triggering the forward rollback.",
+            ));
+        }
+        if blank(&witness.independent_observer_id)
+            || blank(&witness.witness_digest)
+            || (!blank(&witness.candidate_author_id)
+                && witness.independent_observer_id == witness.candidate_author_id)
+        {
+            return Err(ReflexiveBlocker::new(
+                ReflexiveBlockerCode::ReflexiveSelfAuthoredProofSubstitution,
+                "forward rollback witness must be produced by an independent observer distinct from the candidate author",
+                "Obtain an independent maintainer acceptance witness before recording a forward rollback epoch.",
+            ));
+        }
+        let expected_epoch = self.current_reference.accepted_acceptance_epoch;
+        if !witness
+            .accepted_parent_sha
+            .eq_ignore_ascii_case(&self.current_reference.base_sha)
+            || witness
+                .accepted_commit_sha
+                .eq_ignore_ascii_case(&self.current_reference.base_sha)
+        {
+            return Err(ReflexiveBlocker::new(
+                ReflexiveBlockerCode::ReflexiveProvenanceMismatch,
+                "forward rollback commit must advance linearly from the current accepted base commit",
+                "Create a forward rollback commit whose parent is the current accepted base SHA.",
+            ));
+        }
+        let Some(promoted_epoch) = expected_epoch.checked_add(1) else {
+            return Err(ReflexiveBlocker::new(
+                ReflexiveBlockerCode::ReflexiveProvenanceMismatch,
+                "acceptance epoch overflow prevented forward rollback",
+                "Epoch counter exhausted; manual recovery required.",
+            ));
+        };
+        if !rollback_reference.is_complete()
+            || rollback_reference.accepted_acceptance_epoch != promoted_epoch
+            || !rollback_reference
+                .base_sha
+                .eq_ignore_ascii_case(&witness.accepted_commit_sha)
+            || !rollback_reference
+                .base_tree_sha
+                .eq_ignore_ascii_case(&witness.accepted_tree_sha)
+        {
+            return Err(ReflexiveBlocker::new(
+                ReflexiveBlockerCode::ReflexiveProvenanceMismatch,
+                "forward rollback reference must be complete, anchored to the rollback commit/tree, and strictly advance epoch by 1",
+                "Construct the rollback reference at epoch E + 1 rather than reusing a prior epoch.",
+            ));
+        }
+
+        let prior_reference_digest = self.current_reference.provenance_digest();
+        let promoted_reference_digest = rollback_reference.provenance_digest();
+        let prior_base_sha = self.current_reference.base_sha.clone();
+        let mut hasher = Sha256::new();
+        hasher.update(b"decapod.reflexive-forward-rollback.v1\n");
+        hasher.update(prior_reference_digest.as_bytes());
+        hasher.update(b"\n");
+        hasher.update(promoted_reference_digest.as_bytes());
+        hasher.update(b"\n");
+        hasher.update(reason.trim().as_bytes());
+        let rollback_digest = format!("sha256:{:x}", hasher.finalize());
+
+        let record = AtomicPromotionRecord {
+            schema_version: REFLEXIVE_ASSURANCE_SCHEMA.to_string(),
+            prior_epoch: expected_epoch,
+            promoted_epoch,
+            prior_base_sha,
+            promoted_base_sha: rollback_reference.base_sha.clone(),
+            promoted_tree_sha: rollback_reference.base_tree_sha.clone(),
+            prior_reference_digest,
+            promoted_reference_digest,
+            source_adjudication_digest: rollback_digest,
+            witness_digest: witness.witness_digest.clone(),
+        };
+
+        for old_epoch in 1..=expected_epoch {
+            self.revoked_epochs.insert(old_epoch);
+        }
+        self.current_reference = rollback_reference;
         self.history.push(record.clone());
         Ok(record)
     }
@@ -1320,5 +1430,92 @@ mod tests {
         assert!(!denied.composed_admissible);
         assert!(!denied.four_question.aggregate_admissible);
         assert!(!denied.reflexive.admissible);
+    }
+
+    #[test]
+    fn forward_rollback_epoch_monotonically_advances_and_revokes_prior_epochs() {
+        let input = valid_input();
+        let initial_ref = input.pre_change_reference.clone().unwrap();
+        let mut state = AtomicPromotionState::new(initial_ref.clone()).unwrap();
+        assert_eq!(state.current_epoch(), 7);
+
+        let verdict = adjudicate_reflexive_change(&input);
+        assert!(verdict.admissible);
+        let r1_ref = IndependentPreChangeReference {
+            base_sha: input.candidate_sha.clone(),
+            base_tree_sha: input.tree_sha.clone(),
+            accepted_acceptance_epoch: 8,
+            ..initial_ref.clone()
+        };
+        let r1_witness = IndependentAcceptanceWitness {
+            accepted_commit_sha: input.candidate_sha.clone(),
+            accepted_tree_sha: input.tree_sha.clone(),
+            accepted_parent_sha: initial_ref.base_sha.clone(),
+            independent_observer_id: "protected-target-observer".to_string(),
+            candidate_author_id: "agent-author".to_string(),
+            witness_digest: "sha256:witness-r1".to_string(),
+        };
+        state
+            .promote_accepted_candidate(&verdict, &r1_witness, r1_ref.clone())
+            .unwrap();
+        assert_eq!(state.current_epoch(), 8);
+
+        // Self-witnessed rollback must fail closed.
+        let r2_sha = "4444444444444444444444444444444444444444".to_string();
+        let r2_tree = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee".to_string();
+        let r2_ref = IndependentPreChangeReference {
+            base_sha: r2_sha.clone(),
+            base_tree_sha: r2_tree.clone(),
+            accepted_acceptance_epoch: 9,
+            ..initial_ref.clone()
+        };
+        let self_rb_witness = IndependentAcceptanceWitness {
+            accepted_commit_sha: r2_sha.clone(),
+            accepted_tree_sha: r2_tree.clone(),
+            accepted_parent_sha: r1_ref.base_sha.clone(),
+            independent_observer_id: "agent-author".to_string(),
+            candidate_author_id: "agent-author".to_string(),
+            witness_digest: "sha256:self-rb".to_string(),
+        };
+        let err = state
+            .record_forward_rollback_epoch(&self_rb_witness, r2_ref.clone(), "revert regression")
+            .unwrap_err();
+        assert_eq!(
+            err.code,
+            ReflexiveBlockerCode::ReflexiveSelfAuthoredProofSubstitution
+        );
+        assert_eq!(state.current_epoch(), 8);
+
+        // Rewinding epoch back to 7 must fail closed.
+        let rewound_ref = IndependentPreChangeReference {
+            accepted_acceptance_epoch: 7,
+            ..r2_ref.clone()
+        };
+        let indep_rb_witness = IndependentAcceptanceWitness {
+            independent_observer_id: "independent-maintainer".to_string(),
+            ..self_rb_witness
+        };
+        let rewind_err = state
+            .record_forward_rollback_epoch(&indep_rb_witness, rewound_ref, "attempt rewind")
+            .unwrap_err();
+        assert_eq!(
+            rewind_err.code,
+            ReflexiveBlockerCode::ReflexiveProvenanceMismatch
+        );
+
+        // Valid forward rollback advances monotonically 8 -> 9 and revokes epochs 7 & 8!
+        let rec = state
+            .record_forward_rollback_epoch(
+                &indep_rb_witness,
+                r2_ref.clone(),
+                "independent maintainer rollback of faulty R1 verifier",
+            )
+            .unwrap();
+        assert_eq!(rec.prior_epoch, 8);
+        assert_eq!(rec.promoted_epoch, 9);
+        assert_eq!(state.current_epoch(), 9);
+        assert!(state.is_epoch_revoked(7));
+        assert!(state.is_epoch_revoked(8));
+        assert!(!state.is_epoch_revoked(9));
     }
 }

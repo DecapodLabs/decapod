@@ -1304,6 +1304,11 @@
       "id": "cp-2722-single-commit-v02033-df",
       "summary": "Default new installations to [repo].backend = state (free) / darkmatter (Pro) with v0.203.3 Dockerfile projection (#2722)",
       "input_digest": "sha256:b272251e5bebde7cb45407d7b00e38ecbc8084a513829274f431cab2a0546f56"
+    },
+    {
+      "id": "cp-2722-sync-5a21b4f8c",
+      "summary": "Merge origin/master 5a21b4f8c (#2732) cleanly into #2722 with preserved specs and refreshed manifest",
+      "input_digest": "sha256:d2d01b8798fa5d83916bb54bf1c6fb697772e6776d130988be864510593cdfc2"
     }
   ],
   "intents": {
@@ -1345,33 +1350,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented state-backend default architecture and policy/workunit/plan/trace parity (#2722).",
-          "reviewed_code_fingerprint": "ddca27a5f020beae8a2469be182eaef92fa53aec37444f80a5a8e2a6e2e635b0",
-          "reviewed_diff_fingerprint": "47cbd5a7b2e40d62f05672bdb2c2ad289e4eaf652bd72e0465dea0c50b1d4036",
-          "spec_material_hash": "05592eb7ee396ece267ec1c2dacb99d567ba01a7105a367f95926cafea7c17c2"
+          "reason": "Merged origin/master #2732 reflexive verifier prose alongside #2722 state-backend default architecture.",
+          "reviewed_code_fingerprint": "2b23b3d59c016990719ce9fa54f1a8bcc652cd7feccab960e91b7332de1513b7",
+          "reviewed_diff_fingerprint": "13f5be12e474f1a9790264c4947d26804ad31f628accc6e35368d16f016eb16d",
+          "spec_material_hash": "328dd1cc87a54440972ae3660b87904577d2b9706f7769d0dd06a8ec1b074bc6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented default [repo].backend = state (free) and darkmatter (Pro) init behavior (#2722).",
-          "reviewed_code_fingerprint": "ddca27a5f020beae8a2469be182eaef92fa53aec37444f80a5a8e2a6e2e635b0",
-          "reviewed_diff_fingerprint": "47cbd5a7b2e40d62f05672bdb2c2ad289e4eaf652bd72e0465dea0c50b1d4036",
-          "spec_material_hash": "ddca8972721079aee74c952b68763e907e99660c5582b0e352338acdf4e15a2f"
+          "reason": "Merged origin/master #2732 interface prose alongside #2722 default init/onboarding/capabilities contracts.",
+          "reviewed_code_fingerprint": "2b23b3d59c016990719ce9fa54f1a8bcc652cd7feccab960e91b7332de1513b7",
+          "reviewed_diff_fingerprint": "13f5be12e474f1a9790264c4947d26804ad31f628accc6e35368d16f016eb16d",
+          "spec_material_hash": "e836469c3ff65d322c39ae9e644ae93024422960e9869d7bfee4bf7ffc9f6d20"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operational workflows unchanged; existing sqlite repos remain supported (#2722).",
-          "reviewed_code_fingerprint": "ddca27a5f020beae8a2469be182eaef92fa53aec37444f80a5a8e2a6e2e635b0",
-          "reviewed_diff_fingerprint": "47cbd5a7b2e40d62f05672bdb2c2ad289e4eaf652bd72e0465dea0c50b1d4036",
+          "reason": "Operational workflows unchanged after merging origin/master 5a21b4f8c (#2722).",
+          "reviewed_code_fingerprint": "2b23b3d59c016990719ce9fa54f1a8bcc652cd7feccab960e91b7332de1513b7",
+          "reviewed_diff_fingerprint": "13f5be12e474f1a9790264c4947d26804ad31f628accc6e35368d16f016eb16d",
           "spec_material_hash": "ef186a6a6b4d841417e3a84a9ce027885a9896b3c9f1526fd47adff054159b1f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No weakening of security posture; state-mode policy and trace parity preserved (#2722).",
-          "reviewed_code_fingerprint": "ddca27a5f020beae8a2469be182eaef92fa53aec37444f80a5a8e2a6e2e635b0",
-          "reviewed_diff_fingerprint": "47cbd5a7b2e40d62f05672bdb2c2ad289e4eaf652bd72e0465dea0c50b1d4036",
+          "reason": "No weakening of security posture after merging origin/master 5a21b4f8c (#2722).",
+          "reviewed_code_fingerprint": "2b23b3d59c016990719ce9fa54f1a8bcc652cd7feccab960e91b7332de1513b7",
+          "reviewed_diff_fingerprint": "13f5be12e474f1a9790264c4947d26804ad31f628accc6e35368d16f016eb16d",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1383,7 +1388,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798243019Z"
+      "updated_at": "1798248652Z"
     },
     "trajectory": {
       "active_boundaries": [
