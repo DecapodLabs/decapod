@@ -1493,6 +1493,15 @@
         "src/decapod/core/db.rs",
         "tests/core/core.rs"
       ]
+    },
+    {
+      "id": "cp-refresh-02040-2712",
+      "summary": "Refresh release-bound projections and specs manifest for Decapod 0.204.0 and re-bind canonical spec reviews",
+      "input_digest": "sha256:0c2a5909d0649d03fbce3b2ca5a8144f30b87bda55ed2e223dd97707f793ec13",
+      "proof_refs": [
+        "src/decapod/core/db.rs",
+        "tests/core/core.rs"
+      ]
     }
   ],
   "intents": {
@@ -1540,33 +1549,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Write-probe monotonic sequence suffix and deterministic test barrier preserve existing DbBroker/storage architecture atop origin/master ca18cbc71",
+          "reason": "Write-probe monotonic sequence suffix and deterministic test barrier preserve existing DbBroker/storage architecture atop origin/master ca18cbc71 (v0.204.0)",
           "reviewed_code_fingerprint": "2375ad95afc4080dd7421a8ec88febf5dd934eb829f99d348e3af795be1e61f4",
-          "reviewed_diff_fingerprint": "c791b700075b028ab8bdb7627a83b42aab94b38d21349299fddf83f6353ef525",
+          "reviewed_diff_fingerprint": "681b2a47b30a248ecb1f645504b832def869b68080cd10f20589bfeeed4e3211",
           "spec_material_hash": "4433981fc0746b42e4e3410ebe42cf8d48e6cfcdc0f58aebe5676ecaad31ee32"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No CLI, RPC, or public API changes; internal write_probe filename suffix and test synchronization only",
+          "reason": "No CLI, RPC, or public API changes; internal write_probe filename suffix and test synchronization only (v0.204.0)",
           "reviewed_code_fingerprint": "2375ad95afc4080dd7421a8ec88febf5dd934eb829f99d348e3af795be1e61f4",
-          "reviewed_diff_fingerprint": "c791b700075b028ab8bdb7627a83b42aab94b38d21349299fddf83f6353ef525",
+          "reviewed_diff_fingerprint": "681b2a47b30a248ecb1f645504b832def869b68080cd10f20589bfeeed4e3211",
           "spec_material_hash": "5e46d953e1f6690b6ad4eb069ba42eaddf7a97e70c858c31624ca8bea815c969"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational, workflow, or deployment contract changes atop origin/master ca18cbc71",
+          "reason": "No operational, workflow, or deployment contract changes atop origin/master ca18cbc71 (v0.204.0)",
           "reviewed_code_fingerprint": "2375ad95afc4080dd7421a8ec88febf5dd934eb829f99d348e3af795be1e61f4",
-          "reviewed_diff_fingerprint": "c791b700075b028ab8bdb7627a83b42aab94b38d21349299fddf83f6353ef525",
+          "reviewed_diff_fingerprint": "681b2a47b30a248ecb1f645504b832def869b68080cd10f20589bfeeed4e3211",
           "spec_material_hash": "19d8aaca9fd9bd7925a51804b717c07143301425e7162166ced3e62cab7e637c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserves create_new(true) atomic write_probe permissions and file-permission boundaries while preventing intra-process EEXIST collisions",
+          "reason": "Preserves create_new(true) atomic write_probe permissions and file-permission boundaries while preventing intra-process EEXIST collisions (v0.204.0)",
           "reviewed_code_fingerprint": "2375ad95afc4080dd7421a8ec88febf5dd934eb829f99d348e3af795be1e61f4",
-          "reviewed_diff_fingerprint": "c791b700075b028ab8bdb7627a83b42aab94b38d21349299fddf83f6353ef525",
+          "reviewed_diff_fingerprint": "681b2a47b30a248ecb1f645504b832def869b68080cd10f20589bfeeed4e3211",
           "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
         }
       ],
@@ -1578,7 +1587,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798311316Z"
+      "updated_at": "1798313252Z"
     },
     "trajectory": {
       "active_boundaries": [
