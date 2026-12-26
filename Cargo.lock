@@ -379,9 +379,9 @@ dependencies = [
 
 [[package]]
 name = "dactyl-db"
-version = "0.29.0"
+version = "0.30.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "212dd32b6f43ba9c496a2350a271950cfccb329b6d4a5372a8f13f88acb3c460"
+checksum = "279ff4e4dab75eaba2327ef9c682431a77f3828ae55930b068db59601a289969"
 dependencies = [
  "base64",
  "getrandom 0.2.17",
@@ -413,7 +413,6 @@ dependencies = [
  "async-trait",
  "clap",
  "criterion",
- "dactyl-db",
  "decapod",
  "fancy-regex",
  "flate2",
@@ -1012,10 +1011,11 @@ checksum = "88904434abc2901f197fe8cc55f0445e7ded921dba5911dad2e2b39b48e663c4"
 
 [[package]]
 name = "memoria-core"
-version = "0.2.0"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "76e322b6415aa19541a6b264bccc05a47e2fc41058f6385bb1f860351dd5ee9c"
+checksum = "565eceeea127f3a4bed627824a236915c1e5465f92b3a32830a621ba619626a2"
 dependencies = [
+ "dactyl-db",
  "serde",
  "serde_json",
 ]

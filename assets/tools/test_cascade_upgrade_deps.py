@@ -48,17 +48,14 @@ cascade = _load_module()
 
 def _make_fixture(
     *,
-    dactyl_ver: str = "0.29.0",
-    memoria_ver: str = "0.2.0",
+    memoria_ver: str = "0.5.0",
     memoria_ai_ver: Optional[str] = None,
-    dactyl_crates_ver: Optional[str] = None,
     memoria_core_crates_ver: Optional[str] = None,
-    omit_dactyl_release: bool = False,
     omit_memoria_release: bool = False,
 ) -> Dict[str, Any]:
-    dactyl_releases: List[Dict[str, Any]] = [
+    memoria_releases: List[Dict[str, Any]] = [
         {
-            "tag_name": f"v{dactyl_ver}-rc.1",
+            "tag_name": f"v{memoria_ver}-beta.1",
             "draft": False,
             "prerelease": True,
             "published_at": "2026-12-24T00:00:00Z",
@@ -69,24 +66,6 @@ def _make_fixture(
             "prerelease": False,
             "published_at": "2026-12-25T00:00:00Z",
         },
-    ]
-    if not omit_dactyl_release:
-        dactyl_releases.append(
-            {
-                "tag_name": f"v{dactyl_ver}",
-                "draft": False,
-                "prerelease": False,
-                "published_at": "2026-12-25T01:00:00Z",
-            }
-        )
-
-    memoria_releases: List[Dict[str, Any]] = [
-        {
-            "tag_name": f"v{memoria_ver}-beta.1",
-            "draft": False,
-            "prerelease": True,
-            "published_at": "2026-12-24T00:00:00Z",
-        }
     ]
     if not omit_memoria_release:
         memoria_releases.append(
@@ -100,11 +79,9 @@ def _make_fixture(
 
     return {
         "releases": {
-            "DecapodLabs/dactyl": dactyl_releases,
             "DecapodLabs/memoria": memoria_releases,
         },
         "crates": {
-            "dactyl-db": dactyl_ver if dactyl_crates_ver is None else dactyl_crates_ver,
             "memoria-core": (
                 memoria_ver if memoria_core_crates_ver is None else memoria_core_crates_ver
             ),
@@ -125,17 +102,24 @@ def _copy_workspace_files(tmp_dir: Path) -> Tuple[Path, Path, Path]:
     return cargo_toml, cargo_lock, policy_test
 
 
-def _make_mock_cargo(tmp_dir: Path, checksum_map: Dict[str, str]) -> Path:
+def _make_mock_cargo(
+    tmp_dir: Path,
+    checksum_map: Dict[str, str],
+    *,
+    transitive_dactyl: Optional[Tuple[str, str]] = None,
+) -> Path:
     """Create a deterministic mock `cargo` binary that updates Cargo.lock from Cargo.toml."""
     mock_path = tmp_dir / "mock-cargo"
     checksums_json = json.dumps(checksum_map)
+    transitive_json = json.dumps(list(transitive_dactyl) if transitive_dactyl else None)
     script = (
         f"#!{sys.executable}\n"
         "import json, re, sys\n"
         "from pathlib import Path\n\n"
-        'assert sys.argv[1:] == ["update", "-p", "dactyl-db", "-p", "memoria-core"], '
+        'assert sys.argv[1:] == ["update", "-p", "memoria-core"], '
         'f"unexpected args: {sys.argv[1:]}"\n'
         f"checksums = json.loads({checksums_json!r})\n"
+        f"transitive = json.loads({transitive_json!r})\n"
         'toml_text = Path("Cargo.toml").read_text(encoding="utf-8")\n'
         'lock_path = Path("Cargo.lock")\n'
         'lock_text = lock_path.read_text(encoding="utf-8")\n\n'
@@ -144,9 +128,8 @@ def _make_mock_cargo(tmp_dir: Path, checksum_map: Dict[str, str]) -> Path:
         "    m = re.search(pat, toml_text)\n"
         '    assert m, f"missing {dep} in Cargo.toml"\n'
         "    return (m.group(1) or m.group(2)).strip()\n\n"
-        'for dep in ("dactyl-db", "memoria-core"):\n'
-        "    ver = extract_ver(dep)\n"
-        '    chk = checksums[f"{dep}@{ver}"]\n'
+        "def patch_lock(dep, ver, chk):\n"
+        "    global lock_text\n"
         "    pat = (\n"
         '        r\'((?:^|\\n)\\[\\[package\\]\\]\\nname = "\'\n'
         "        + re.escape(dep)\n"
@@ -158,6 +141,10 @@ def _make_mock_cargo(tmp_dir: Path, checksum_map: Dict[str, str]) -> Path:
         "        lock_text,\n"
         "    )\n"
         '    assert n == 1, f"failed to patch {dep} in Cargo.lock (n={n})"\n\n'
+        'ver = extract_ver("memoria-core")\n'
+        'patch_lock("memoria-core", ver, checksums[f"memoria-core@{ver}"])\n'
+        "if transitive:\n"
+        '    patch_lock("dactyl-db", transitive[0], transitive[1])\n'
         'lock_path.write_text(lock_text, encoding="utf-8")\n'
     )
     mock_path.write_text(script, encoding="utf-8")
@@ -190,7 +177,6 @@ class TestDecapodCascadeUpgradeDeps(unittest.TestCase):
             fixture_path.write_text(
                 json.dumps(
                     _make_fixture(
-                        dactyl_ver=current["dactyl-db"],
                         memoria_ver=current["memoria-core"],
                     )
                 ),
@@ -219,7 +205,7 @@ class TestDecapodCascadeUpgradeDeps(unittest.TestCase):
             self.assertEqual(cargo_lock.read_bytes(), before_lock)
             self.assertEqual(policy_test.read_bytes(), before_policy)
 
-    def test_clean_upgrade_both_crates_syncs_manifest_lockfile_and_policy_test(self) -> None:
+    def test_clean_upgrade_memoria_syncs_manifest_lockfile_and_policy_test(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_dir = Path(tmp)
             cargo_toml, cargo_lock, policy_test = _copy_workspace_files(tmp_dir)
@@ -227,22 +213,20 @@ class TestDecapodCascadeUpgradeDeps(unittest.TestCase):
             before_lock = cargo_lock.read_bytes()
             before_policy = policy_test.read_bytes()
 
-            dactyl_new = "0.30.0"
-            memoria_new = "0.3.0"
-            dactyl_chk = "a" * 64
+            memoria_new = "0.6.0"
             memoria_chk = "b" * 64
+            dactyl_new = "0.31.0"
+            dactyl_chk = "a" * 64
 
             fixture_path = tmp_dir / "upgrade.json"
             fixture_path.write_text(
-                json.dumps(_make_fixture(dactyl_ver=dactyl_new, memoria_ver=memoria_new)),
+                json.dumps(_make_fixture(memoria_ver=memoria_new)),
                 encoding="utf-8",
             )
             mock_cargo = _make_mock_cargo(
                 tmp_dir,
-                {
-                    f"dactyl-db@{dactyl_new}": dactyl_chk,
-                    f"memoria-core@{memoria_new}": memoria_chk,
-                },
+                {f"memoria-core@{memoria_new}": memoria_chk},
+                transitive_dactyl=(dactyl_new, dactyl_chk),
             )
 
             # 1. Dry-run makes zero edits and reports dry_run_update.
@@ -265,12 +249,12 @@ class TestDecapodCascadeUpgradeDeps(unittest.TestCase):
             self.assertEqual(rc_dry, 0, msg=stderr_dry)
             self.assertEqual(pay_dry["status"], "dry_run_update")
             self.assertFalse(pay_dry["applied"])
-            self.assertEqual(set(pay_dry["changes"].keys()), {"dactyl-db", "memoria-core"})
+            self.assertEqual(set(pay_dry["changes"].keys()), {"memoria-core"})
             self.assertEqual(cargo_toml.read_bytes(), before_toml)
             self.assertEqual(cargo_lock.read_bytes(), before_lock)
             self.assertEqual(policy_test.read_bytes(), before_policy)
 
-            # 2. Apply updates Cargo.toml (preserving dactyl features), Cargo.lock, and policy test.
+            # 2. Apply updates Cargo.toml (preserving memoria-core features), Cargo.lock, and policy test.
             summary_path = tmp_dir / "summary.md"
             rc_apply, pay_apply, stderr_apply = _run_cli(
                 [
@@ -293,22 +277,24 @@ class TestDecapodCascadeUpgradeDeps(unittest.TestCase):
             self.assertEqual(rc_apply, 0, msg=stderr_apply)
             self.assertEqual(pay_apply["status"], "updated")
             self.assertTrue(pay_apply["applied"])
-            self.assertEqual(pay_apply["next_pins"], {"dactyl-db": dactyl_new, "memoria-core": memoria_new})
-            self.assertEqual(pay_apply["next_checksums"], {"dactyl-db": dactyl_chk, "memoria-core": memoria_chk})
+            self.assertEqual(pay_apply["next_pins"], {"memoria-core": memoria_new})
+            self.assertEqual(pay_apply["next_checksums"], {"memoria-core": memoria_chk})
 
             toml_text = cargo_toml.read_text(encoding="utf-8")
-            self.assertIn(f'dactyl-db = {{ version = "={dactyl_new}", features = ["sqlite", "neon"] }}', toml_text)
-            self.assertIn(f'memoria-core = "={memoria_new}"', toml_text)
+            self.assertIn(
+                f'memoria-core = {{ version = "={memoria_new}", features = ["cloud-dactyl", "data-handler-sqlite", "data-handler-neon"] }}',
+                toml_text,
+            )
 
             policy_pins = cascade.read_policy_test_pins(policy_test)
             self.assertEqual(
                 policy_pins,
-                {
-                    "dactyl-db": {"version": dactyl_new, "checksum": dactyl_chk},
-                    "memoria-core": {"version": memoria_new, "checksum": memoria_chk},
-                },
+                {"memoria-core": {"version": memoria_new, "checksum": memoria_chk}},
             )
-            self.assertIn(dactyl_chk, summary_path.read_text(encoding="utf-8"))
+            policy_text = policy_test.read_text(encoding="utf-8")
+            self.assertIn(f'Some("{dactyl_new}")', policy_text)
+            self.assertIn(f'Some("{dactyl_chk}")', policy_text)
+            self.assertIn(memoria_chk, summary_path.read_text(encoding="utf-8"))
 
             # 3. Second --apply converges cleanly with zero additional edits.
             snap_toml = cargo_toml.read_bytes()
@@ -337,62 +323,6 @@ class TestDecapodCascadeUpgradeDeps(unittest.TestCase):
             self.assertEqual(cargo_lock.read_bytes(), snap_lock)
             self.assertEqual(policy_test.read_bytes(), snap_policy)
 
-    def test_single_crate_upgrade_preserves_unchanged_crate(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_dir = Path(tmp)
-            cargo_toml, cargo_lock, policy_test = _copy_workspace_files(tmp_dir)
-            orig_pins = cascade.read_cargo_toml_pins(cargo_toml)
-            orig_lock = cascade.read_cargo_lock_packages(cargo_lock)
-
-            dactyl_new = "0.30.0"
-            dactyl_new_chk = "c" * 64
-            fixture_path = tmp_dir / "dactyl_only.json"
-            fixture_path.write_text(
-                json.dumps(
-                    _make_fixture(
-                        dactyl_ver=dactyl_new,
-                        memoria_ver=orig_pins["memoria-core"],
-                    )
-                ),
-                encoding="utf-8",
-            )
-            mock_cargo = _make_mock_cargo(
-                tmp_dir,
-                {
-                    f"dactyl-db@{dactyl_new}": dactyl_new_chk,
-                    f"memoria-core@{orig_pins['memoria-core']}": orig_lock["memoria-core"]["checksum"],
-                },
-            )
-
-            rc, payload, stderr = _run_cli(
-                [
-                    "--apply",
-                    "--json",
-                    "--fixtures-json",
-                    str(fixture_path),
-                    "--cargo-toml",
-                    str(cargo_toml),
-                    "--cargo-lock",
-                    str(cargo_lock),
-                    "--policy-test",
-                    str(policy_test),
-                    "--cargo-bin",
-                    str(mock_cargo),
-                ]
-            )
-            self.assertEqual(rc, 0, msg=stderr)
-            self.assertEqual(payload["status"], "updated")
-            self.assertEqual(list(payload["changes"].keys()), ["dactyl-db"])
-            policy_pins = cascade.read_policy_test_pins(policy_test)
-            self.assertEqual(policy_pins["dactyl-db"], {"version": dactyl_new, "checksum": dactyl_new_chk})
-            self.assertEqual(
-                policy_pins["memoria-core"],
-                {
-                    "version": orig_pins["memoria-core"],
-                    "checksum": orig_lock["memoria-core"]["checksum"],
-                },
-            )
-
     def test_downgrade_refusal_exits_4_with_zero_edits(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_dir = Path(tmp)
@@ -401,30 +331,9 @@ class TestDecapodCascadeUpgradeDeps(unittest.TestCase):
             before_lock = cargo_lock.read_bytes()
             before_policy = policy_test.read_bytes()
 
-            # Case A: dactyl-db downgrade (0.28.0 < 0.29.0).
-            f1 = tmp_dir / "downgrade_dactyl.json"
-            f1.write_text(json.dumps(_make_fixture(dactyl_ver="0.28.0", memoria_ver="0.2.0")), encoding="utf-8")
-            rc1, pay1, _ = _run_cli(
-                [
-                    "--apply",
-                    "--json",
-                    "--fixtures-json",
-                    str(f1),
-                    "--cargo-toml",
-                    str(cargo_toml),
-                    "--cargo-lock",
-                    str(cargo_lock),
-                    "--policy-test",
-                    str(policy_test),
-                ]
-            )
-            self.assertEqual(rc1, 4)
-            self.assertEqual(pay1["status"], "downgrade_refused")
-            self.assertFalse(pay1["applied"])
-
-            # Case B: memoria-core downgrade (0.1.9 < 0.2.0).
+            # memoria-core downgrade (0.4.9 < 0.5.0).
             f2 = tmp_dir / "downgrade_memoria.json"
-            f2.write_text(json.dumps(_make_fixture(dactyl_ver="0.30.0", memoria_ver="0.1.9")), encoding="utf-8")
+            f2.write_text(json.dumps(_make_fixture(memoria_ver="0.4.9")), encoding="utf-8")
             rc2, pay2, _ = _run_cli(
                 [
                     "--apply",
@@ -455,10 +364,9 @@ class TestDecapodCascadeUpgradeDeps(unittest.TestCase):
             before_policy = policy_test.read_bytes()
 
             cases = [
-                ("missing_dactyl_release", _make_fixture(dactyl_ver="0.30.0", omit_dactyl_release=True)),
-                ("dactyl_crate_lag", _make_fixture(dactyl_ver="0.30.0", dactyl_crates_ver="0.29.0")),
-                ("memoria_ai_parity_lag", _make_fixture(memoria_ver="0.3.0", memoria_ai_ver="0.2.0")),
-                ("missing_memoria_release", _make_fixture(memoria_ver="0.3.0", omit_memoria_release=True)),
+                ("memoria_ai_parity_lag", _make_fixture(memoria_ver="0.6.0", memoria_ai_ver="0.5.0")),
+                ("memoria_core_crate_lag", _make_fixture(memoria_ver="0.6.0", memoria_core_crates_ver="0.5.0")),
+                ("missing_memoria_release", _make_fixture(memoria_ver="0.6.0", omit_memoria_release=True)),
             ]
             for name, fixture in cases:
                 fpath = tmp_dir / f"{name}.json"

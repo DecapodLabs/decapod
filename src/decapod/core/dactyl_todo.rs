@@ -9,9 +9,9 @@ use crate::core::backend::StorageContext;
 use crate::core::cloud_todo_operation::{self, AdapterFailure, FailureKind, Outcome};
 use crate::core::dactyl::{DactylBridge, OperationResult};
 use crate::core::storage::{Task, TodoStore};
-use ::dactyl_db::{AtomicResult, Operation, Parameter, Rows};
 use anyhow::{Result, anyhow};
 use async_trait::async_trait;
+use memoria_core::data_handler::{AtomicResult, Operation, Parameter, Rows};
 use time::{OffsetDateTime, PlainDateTime};
 
 pub(crate) const TASK_COLUMNS: &str = r#"repo_id, id, hash, title, description, status, assigned_to AS assignee, scope, dir_path, priority, category, tags, "ref", component, depends_on, blocks, intent_anchor, created_at, updated_at, version"#;
@@ -85,11 +85,11 @@ pub fn parse_and_validate_resource_scopes(
 pub fn classify_cloud_claim_mutation_error(
     task_id: &str,
     declared_resources: &[String],
-    error: &dactyl_db::DactylError,
+    error: &memoria_core::data_handler::DactylError,
     post_conflict: Option<&crate::core::cloud_proof::ResourceConflict>,
 ) -> Option<crate::core::error::CloudResourceContentionDiagnostic> {
     use crate::core::error::{CloudResourceContentionDiagnostic, CloudResourceContentionPhase};
-    use dactyl_db::AdapterErrorKind as K;
+    use memoria_core::data_handler::AdapterErrorKind as K;
 
     let kind = error.adapter_kind()?;
     let code = error.adapter_code();
@@ -140,14 +140,14 @@ impl DactylTodoStore {
     fn bridge(&self) -> Result<DactylBridge> {
         Ok(DactylBridge::from_storage_context(
             &self.context,
-            dactyl_db::AccessMode::ReadWrite,
+            memoria_core::data_handler::AccessMode::ReadWrite,
         )?)
     }
 
     fn read_bridge(&self) -> Result<DactylBridge> {
         Ok(DactylBridge::from_storage_context(
             &self.context,
-            dactyl_db::AccessMode::ReadOnly,
+            memoria_core::data_handler::AccessMode::ReadOnly,
         )?)
     }
 
@@ -155,8 +155,10 @@ impl DactylTodoStore {
     /// service-owned statement. This performs no writes and grants no future
     /// authority; the service authorizes every subsequent operation again.
     pub fn check_read_access(&self) -> Result<(), crate::core::error::DecapodError> {
-        let bridge =
-            DactylBridge::from_storage_context(&self.context, dactyl_db::AccessMode::ReadOnly)?;
+        let bridge = DactylBridge::from_storage_context(
+            &self.context,
+            memoria_core::data_handler::AccessMode::ReadOnly,
+        )?;
         bridge
             .read(&Self::get_sql(), &["_decapod_readiness_probe_".into()])
             .map_err(classify_schema_incompatibility)?;
@@ -302,12 +304,12 @@ impl DactylTodoStore {
     fn require_write(result: &OperationResult, operation: &str) -> Result<()> {
         match result {
             OperationResult::Write(write) if write.affected_rows == 1 => Ok(()),
-            OperationResult::Write(write) => Err(crate::core::error::DecapodError::from(dactyl_db::DactylError::Adapter {
-                kind: dactyl_db::AdapterErrorKind::Conflict, code: None,
+            OperationResult::Write(write) => Err(crate::core::error::DecapodError::from(memoria_core::data_handler::DactylError::Adapter {
+                kind: memoria_core::data_handler::AdapterErrorKind::Conflict, code: None,
                 message: format!("Dactyl {operation} changed {} rows; expected exactly one (state conflict or missing task)", write.affected_rows),
             }).into()),
-            OperationResult::Rows(_) => Err(crate::core::error::DecapodError::from(dactyl_db::DactylError::Adapter {
-                kind: dactyl_db::AdapterErrorKind::InvalidOperation, code: None,
+            OperationResult::Rows(_) => Err(crate::core::error::DecapodError::from(memoria_core::data_handler::DactylError::Adapter {
+                kind: memoria_core::data_handler::AdapterErrorKind::InvalidOperation, code: None,
                 message: format!("Dactyl {operation} returned rows where a write result was required"),
             }).into()),
         }
@@ -667,10 +669,12 @@ impl DactylTodoStore {
         let result = match mutation_result {
             Ok(res) => res,
             Err(err) => {
-                if let Some(dactyl_err) = err.downcast_ref::<dactyl_db::DactylError>() {
+                if let Some(dactyl_err) =
+                    err.downcast_ref::<memoria_core::data_handler::DactylError>()
+                {
                     #[cfg(feature = "supabase-cloud")]
                     let post_conflict = if dactyl_err.adapter_kind()
-                        == Some(dactyl_db::AdapterErrorKind::Conflict)
+                        == Some(memoria_core::data_handler::AdapterErrorKind::Conflict)
                         && !declared_resources.is_empty()
                     {
                         preflight_transport
@@ -1091,7 +1095,10 @@ fn split_csv_column(raw: Option<String>) -> Vec<String> {
         .collect()
 }
 
-fn require_parity_text_column(row: &dactyl_db::Row, column: &str) -> Result<Option<String>> {
+fn require_parity_text_column(
+    row: &memoria_core::data_handler::Row,
+    column: &str,
+) -> Result<Option<String>> {
     row.get::<_, Option<String>>(column).map_err(|error| {
         crate::core::error::DecapodError::ValidationError(format!(
             "REMOTE_TODO_SCHEMA_INCOMPATIBLE: remote tasks row missing required parity column '{column}' ({error}); refusing silent downgrade or local SQLite fallback"
@@ -1128,7 +1135,7 @@ fn classify_schema_incompatibility(
     }
 }
 
-fn task_from_row(row: &dactyl_db::Row, repository: &str) -> Result<Task> {
+fn task_from_row(row: &memoria_core::data_handler::Row, repository: &str) -> Result<Task> {
     let created_at = parse_timestamp(row.get::<_, Option<String>>("created_at")?.as_deref());
     let updated_at = parse_timestamp(row.get::<_, Option<String>>("updated_at")?.as_deref());
     let tags = split_csv_column(row.get::<_, Option<String>>("tags")?);

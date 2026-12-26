@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "6d61930748d450d9a76937af254a7942bf5dfa6d",
+    "accepted_commit": "ca18cbc71ce3a3d661e2c97fd468888c105ca38c",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1267,41 +1267,46 @@
     }
   },
   "change": {
-    "id": "change_01MARB617V40V52B4RWK6V9T0T",
-    "base_commit": "6d61930748d450d9a76937af254a7942bf5dfa6d",
+    "id": "change_01MASZ6YETQ3073BEPSCXTPD8B",
+    "base_commit": "ca18cbc71ce3a3d661e2c97fd468888c105ca38c",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:local-memoria-sidecar-convergence": {
-      "statement": "Fresh decapod init and migrated repositories with [repo].backend = local run directly on the sibling <project>.decapod Memoria sidecar + Plane 4 witnesses.db with zero .decapod/data/decapod.db created, accept state/sidecar as compatible aliases, preserve emitted hosted darkmatter spelling (accepting cloud), and keep pre-migration decapod.db repos safely readable until explicit decapod state migrate.",
-      "falsifier": "Fresh init creates decapod.db, existing unmigrated decapod.db repo loses readability before migration, state/sidecar/cloud/darkmatter routing breaks, or explicit sqlite downgrade from accepted sidecar is allowed.",
+    "claim-crate-graph-inversion": {
+      "statement": "decapod has zero direct dactyl-db dependency in Cargo.toml, routes all data_handler and cloud_dactyl calls through memoria-core =0.5.0 (transitively pinning single dactyl-db =0.30.0), updates cascade-upgrade-deps.py, Cargo.lock, MODULE.bazel.lock, and passes release_dependency_policy + --no-default-features + cargo check --tests + Bazel cargo_inputs_policy",
+      "falsifier": "Cargo.toml retains a direct dactyl-db entry, any src/ or tests/ crate fails to compile without direct dactyl-db, release_dependency_policy fails, cascade-upgrade-deps unit tests fail, or Bazel cargo_inputs_policy fails",
       "status": "supported",
       "proof_refs": [
-        "tests/init_config_behavior.rs",
-        "tests/state_backend_e2e.rs",
-        "tests/unit/core/backend_tests.rs"
+        "bazel test //:cargo_inputs_policy (1/1 pass)",
+        "cargo check --no-default-features --lib (pass)",
+        "cargo check --tests (all test targets pass)",
+        "cargo test --test release_dependency_policy (13/13 pass)",
+        "python3 -m unittest assets/tools/test_cascade_upgrade_deps.py (8/8 pass)"
       ]
     },
-    "claim:single-writer-etl-cutover-and-nc8-parity": {
-      "statement": "decapod state migrate enforces an exclusive MigrationWriterLock + MIGRATION_IN_PROGRESS dual-writer fence across SQLite/broker/sidecar paths, verifies SHA-256 backup + table parity before atomic config cutover to [repo].backend=local + [state].backend=sidecar and active decapod.db retirement, recovers deterministically from cold interruption/rollback, and validation enforces NC8 knowledge promotion checks on physical sidecar backends.",
-      "falsifier": "Concurrent writer mutates SQLite or sidecar during migrate, cold crash mid-cutover causes split-brain or data loss on restart/rollback, or NC8 skips validation on [repo].backend=local sidecar.",
+    "claim-darkmatter-memoria-cloud": {
+      "statement": "[repo].backend = darkmatter (and alias cloud, canonical emitted darkmatter) routes 100% through memoria-core 0.5.0 (CloudObjectStoreBackend + DactylCloudTransport -> dactyl-db -> Propodus Migration 136/137) with zero .git or local decapod.db gates, fail-closed auth/URI/tamper/scope isolation, and zero regression on local sidecar or mixed-worktree routing",
+      "falsifier": "darkmatter or cloud alias requires .git or creates decapod.db/<repo>.decapod, bypasses memoria-core CloudObjectStoreBackend/DactylCloudTransport, leaks auth errors or accepts credential-bearing URIs, violates 1 MiB archive batching, or regresses cloud_cli_boundary/cloud_supabase_boundary/cloud_dpop_e2e_1878/state_backend_e2e/init_config_behavior",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/state_migrate.rs",
-        "src/decapod/core/validate.rs",
-        "tests/state_backend_e2e.rs"
+        "cargo test --test cloud_cli_boundary (6/6 pass)",
+        "cargo test --test cloud_dpop_e2e_1878 (5/5 pass)",
+        "cargo test --test cloud_supabase_boundary (57/57 pass)",
+        "cargo test --test darkmatter_memoria_cloud (3/3 pass)",
+        "cargo test --test init_config_behavior (42/42 pass, 1 ignored)",
+        "cargo test --test state_backend_e2e (12/12 pass)"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-local-memoria-convergence-02035",
-      "summary": "Converge [repo].backend = local onto <project>.decapod Memoria sidecar with single-writer ETL migration, cold-crash recovery, physical-sidecar NC8 dispatch, and full test parity (#2725 #2722)",
-      "input_digest": "sha256:cd7de6821249b33f42be61541165ebb26aa2f3c1dfaa539d1b41860a414ee155"
+      "id": "cp-cloud-inversion-2725",
+      "summary": "Invert decapod crate graph to memoria-core =0.5.0 (cloud-dactyl/data-handler-*) -> dactyl-db =0.30.0 and unify [repo].backend = darkmatter/cloud onto Memoria Cloud with offline and loopback Propodus Migration 137 proofs",
+      "input_digest": "sha256:487c8b80a59edb553374e9481e3b1a5002b3b3e46f076fcc5b7df090b9823907"
     }
   ],
   "intents": {
-    "intent:change_01MARB617V40V52B4RWK6V9T0T": {
+    "intent:change_01MASZ6YETQ3073BEPSCXTPD8B": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1311,14 +1316,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MARB617V40V52B4RWK6V9T0T",
+      "id": "intent:change_01MASZ6YETQ3073BEPSCXTPD8B",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Converge [repo].backend = local to Memoria sidecar + lift-and-shift ETL cutover v2 (#2725 #2722)",
-      "refined_intent": "Converge [repo].backend = local to Memoria sidecar + lift-and-shift ETL cutover v2 (#2725 #2722)",
+      "raw_intent": "Cloud crate-graph inversion and unified Memoria cloud backend (#2725 Part 2)",
+      "refined_intent": "Cloud crate-graph inversion and unified Memoria cloud backend (#2725 Part 2)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1331,68 +1336,112 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Converge [repo].backend = local to Memoria sidecar + lift-and-shift ETL cutover v2 (#2725 #2722)",
+      "intent": "Invert decapod crate graph to decapod -> memoria-core =0.5.0 (cloud-dactyl/data-handler-*) -> dactyl-db =0.30.0 -> propodus and unify [repo].backend = darkmatter/cloud onto Memoria Cloud (CloudObjectStoreBackend + DactylCloudTransport) with zero Git or local decapod.db gates",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "decapod validate",
+        "cargo test --test release_dependency_policy",
+        "cargo test --test darkmatter_memoria_cloud",
+        "cargo test --test state_backend_e2e --test init_config_behavior",
+        "python3 -m unittest assets/tools/test_cascade_upgrade_deps.py"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for canonical [repo].backend=local Memoria sidecar convergence (#2725 #2722), single-writer ETL cutover + cold-interruption recovery, physical-sidecar NC8 validation, and v0.203.5 projections",
-          "reviewed_code_fingerprint": "fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039",
-          "reviewed_diff_fingerprint": "64a58f3f5d30be7849701f9ec6f54f4e6099617e0786ddeb5ae1b951b58941c4",
-          "spec_material_hash": "4433981fc0746b42e4e3410ebe42cf8d48e6cfcdc0f58aebe5676ecaad31ee32"
+          "reason": "Documented MemoriaCloudDriver, DecapodCloudRpcTransport, SidecarStateRepo cloud mode, Git-gate removal, mixed-worktree routing preservation, and single-hop memoria-core::data_handler crate graph.",
+          "reviewed_code_fingerprint": "61f004341adee342db7a13b449e7167b7ad90e08270e75a0f3a94f98ce7f96b1",
+          "reviewed_diff_fingerprint": "940788fc1a08868a9b767fb9879955820cd0e3db4d2a61f51fa65718c757d24b",
+          "spec_material_hash": "de0e33c3c010e62a869d3c1712c9b78ef10bee68e82217174ff5add4a4c9ba2f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for canonical [repo].backend=local Memoria sidecar convergence (#2725 #2722), single-writer ETL cutover + cold-interruption recovery, physical-sidecar NC8 validation, and v0.203.5 projections",
-          "reviewed_code_fingerprint": "fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039",
-          "reviewed_diff_fingerprint": "64a58f3f5d30be7849701f9ec6f54f4e6099617e0786ddeb5ae1b951b58941c4",
-          "spec_material_hash": "5e46d953e1f6690b6ad4eb069ba42eaddf7a97e70c858c31624ca8bea815c969"
+          "reason": "Documented memoria-core 0.5.0 feature contract, MemoriaCloudDriver / SidecarStateRepo / state_runtime / container_signer APIs, cascade-upgrade-deps.py single-crate management, and loopback Migration 137 test contracts.",
+          "reviewed_code_fingerprint": "61f004341adee342db7a13b449e7167b7ad90e08270e75a0f3a94f98ce7f96b1",
+          "reviewed_diff_fingerprint": "940788fc1a08868a9b767fb9879955820cd0e3db4d2a61f51fa65718c757d24b",
+          "spec_material_hash": "dd6c1314d2167f532afb6e0669e64cc9710e7a7d784110fdc1248daa5b28ebdd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md for canonical [repo].backend=local Memoria sidecar convergence (#2725 #2722), single-writer ETL cutover + cold-interruption recovery, physical-sidecar NC8 validation, and v0.203.5 projections",
-          "reviewed_code_fingerprint": "fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039",
-          "reviewed_diff_fingerprint": "64a58f3f5d30be7849701f9ec6f54f4e6099617e0786ddeb5ae1b951b58941c4",
-          "spec_material_hash": "19d8aaca9fd9bd7925a51804b717c07143301425e7162166ced3e62cab7e637c"
+          "reason": "Documented Darkmatter/Cloud Memoria operational invariants, fail-closed auth/URI boundaries, mixed-worktree behavior, and offline/loopback verification plus cascade upgrade workflow.",
+          "reviewed_code_fingerprint": "61f004341adee342db7a13b449e7167b7ad90e08270e75a0f3a94f98ce7f96b1",
+          "reviewed_diff_fingerprint": "940788fc1a08868a9b767fb9879955820cd0e3db4d2a61f51fa65718c757d24b",
+          "spec_material_hash": "38bf2db1dfb61c1689c06f5d053366d39f7bd0596f6d4c438483c31e0e2c8a2e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md for canonical [repo].backend=local Memoria sidecar convergence (#2725 #2722), single-writer ETL cutover + cold-interruption recovery, physical-sidecar NC8 validation, and v0.203.5 projections",
-          "reviewed_code_fingerprint": "fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039",
-          "reviewed_diff_fingerprint": "64a58f3f5d30be7849701f9ec6f54f4e6099617e0786ddeb5ae1b951b58941c4",
-          "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
+          "reason": "Documented fail-closed Darkmatter/Cloud Memoria authentication, credential-bearing URI rejection, 401/403 secret redaction, DPoP container signer admission, SHA-256 tamper rejection, DatagramPlane wall, cross-repo isolation, and direct dactyl-db removal.",
+          "reviewed_code_fingerprint": "61f004341adee342db7a13b449e7167b7ad90e08270e75a0f3a94f98ce7f96b1",
+          "reviewed_diff_fingerprint": "940788fc1a08868a9b767fb9879955820cd0e3db4d2a61f51fa65718c757d24b",
+          "spec_material_hash": "b19cb6dfda2b1840e9627faaaa88d9e00e3606716c4635659f90d59c63c4d508"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Converge [repo].backend = local to Memoria sidecar + lift-and-shift ETL cutover v2 (#2725 #2722)",
+      "title": "Cloud Crate-Graph Inversion & Unified Memoria Cloud Backend (#2725 Part 2)",
       "todo_ids": [
-        "bend_01maraspyc3pfn71"
+        "bend_01masysens2tmedk"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798263944Z"
+      "updated_at": "1798323760Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:3fe07f6d0621ec0dca81de625fda8d664f7734821e7c940445e87e100d79380e",
+      "artifact_hash": "sha256:aa538cf20487ac2aa64a880feb292a8b5b994c5567262457b4d61a7e7a98bd67",
       "checks": [
         {
-          "name": "cargo_fmt",
+          "name": "bazel_cargo_inputs_policy",
           "status": "passed"
         },
         {
-          "name": "ci_matrix_51894295410_all_35_test_shards",
+          "name": "cargo_check_all_tests",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_check_no_default_features",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_clippy_touched",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "cascade_upgrade_deps_unittest",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_cli_boundary",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_dpop_e2e_1878",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_supabase_boundary",
+          "status": "passed"
+        },
+        {
+          "name": "darkmatter_memoria_cloud",
+          "status": "passed"
+        },
+        {
+          "name": "init_config_behavior",
+          "status": "passed"
+        },
+        {
+          "name": "release_dependency_policy",
           "status": "passed"
         },
         {
@@ -1400,25 +1449,25 @@
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification_and_checkpoint",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MARB617V40V52B4RWK6V9T0T",
+            "intent_id": "intent:change_01MASZ6YETQ3073BEPSCXTPD8B",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MARB617V40V52B4RWK6V9T0T",
+            "intent_id": "intent:change_01MASZ6YETQ3073BEPSCXTPD8B",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MARB61TBKENN3EJZQ7ZZHMK7",
+            "detail": "trajectory:branch_01MASZ6YK7WSM3Y5RKFYE5Q53E",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MARB617V40V52B4RWK6V9T0T",
+            "intent_id": "intent:change_01MASZ6YETQ3073BEPSCXTPD8B",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1427,29 +1476,61 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MARB61TBKENN3EJZQ7ZZHMK7": {
+          "branch_01MASZ6YK7WSM3Y5RKFYE5Q53E": {
             "evidence_only": true,
-            "id": "branch_01MARB61TBKENN3EJZQ7ZZHMK7",
-            "intent_id": "intent:change_01MARB617V40V52B4RWK6V9T0T",
+            "id": "branch_01MASZ6YK7WSM3Y5RKFYE5Q53E",
+            "intent_id": "intent:change_01MASZ6YETQ3073BEPSCXTPD8B",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification_and_checkpoint",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/backend.rs",
-                  "src/decapod/core/state_backend.rs",
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  "MODULE.bazel.lock",
+                  "assets/tools/cascade-upgrade-deps.py",
+                  "src/decapod/core/sidecar_state.rs",
                   "src/decapod/core/state_runtime.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/plugins/knowledge.rs",
-                  "docs/agent/config-schema.md",
-                  "tests/state_backend_e2e.rs"
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/todo_state.rs",
+                  "src/decapod/core/cloud_session.rs",
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  "MODULE.bazel.lock",
+                  ".decapod/config.toml",
+                  "assets/tools/cascade-upgrade-deps.py",
+                  "assets/tools/test_cascade_upgrade_deps.py",
+                  "src/decapod/core/memoria_cloud.rs",
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/state_runtime.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/todo_state.rs",
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/core/cloud_session.rs",
+                  "src/decapod/core/container_signer.rs",
+                  "tests/darkmatter_memoria_cloud.rs",
+                  "tests/release_dependency_policy.rs",
+                  "tests/common/cloud_managed_scenarios.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "All 138 targeted Rust integration tests, 8 Python cascade-upgrader tests, --no-default-features lib check, all-test-targets compilation check, clippy on lib + touched tests, cargo fmt --check, and Bazel cargo_inputs_policy passed; crates.io memoria-core 0.5.0 transitively pins single dactyl-db 0.30.0 (identical Memoria cloud transport APIs to 0.30.1)."
                 ],
                 "proof_refs": [
-                  "cargo_fmt",
+                  "release_dependency_policy",
+                  "darkmatter_memoria_cloud",
+                  "cloud_cli_boundary",
+                  "cloud_supabase_boundary",
+                  "cloud_dpop_e2e_1878",
                   "state_backend_e2e",
-                  "ci_matrix_51894295410_all_35_test_shards"
+                  "init_config_behavior",
+                  "cascade_upgrade_deps_unittest",
+                  "cargo_check_no_default_features",
+                  "cargo_check_all_tests",
+                  "cargo_clippy_touched",
+                  "cargo_fmt_check",
+                  "bazel_cargo_inputs_policy"
                 ],
                 "scope": [
                   "root"
@@ -1463,19 +1544,43 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MARB617V40V52B4RWK6V9T0T",
-      "modified_files": [
-        "docs/agent/config-schema.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/backend.rs",
-        "src/decapod/core/state_backend.rs",
-        "src/decapod/core/state_migrate.rs",
+      "evidence": [
+        "All 138 targeted Rust integration tests, 8 Python cascade-upgrader tests, --no-default-features lib check, all-test-targets compilation check, clippy on lib + touched tests, cargo fmt --check, and Bazel cargo_inputs_policy passed; crates.io memoria-core 0.5.0 transitively pins single dactyl-db 0.30.0 (identical Memoria cloud transport APIs to 0.30.1)."
+      ],
+      "inspected_files": [
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock",
+        "assets/tools/cascade-upgrade-deps.py",
+        "src/decapod/core/cloud_session.rs",
+        "src/decapod/core/sidecar_state.rs",
         "src/decapod/core/state_runtime.rs",
-        "src/decapod/core/validate.rs",
-        "src/decapod/plugins/knowledge.rs",
-        "tests/state_backend_e2e.rs"
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/todo_state.rs"
+      ],
+      "intent_id": "intent:change_01MASZ6YETQ3073BEPSCXTPD8B",
+      "modified_files": [
+        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock",
+        "assets/tools/cascade-upgrade-deps.py",
+        "assets/tools/test_cascade_upgrade_deps.py",
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/cloud_session.rs",
+        "src/decapod/core/container_signer.rs",
+        "src/decapod/core/memoria_cloud.rs",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/state_runtime.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/todo_state.rs",
+        "tests/common/cloud_managed_scenarios.rs",
+        "tests/darkmatter_memoria_cloud.rs",
+        "tests/release_dependency_policy.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1483,10 +1588,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MARB61TBKENN3EJZQ7ZZHMK7",
+      "run_id": "branch_01MASZ6YK7WSM3Y5RKFYE5Q53E",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bend_01maraspyc3pfn71",
+      "task_id": "bend_01masysens2tmedk",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

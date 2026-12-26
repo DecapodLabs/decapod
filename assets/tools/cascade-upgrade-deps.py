@@ -2,9 +2,9 @@
 """Downstream Dependency Cascade Receiver & Auto-Upgrader for DecapodLabs/decapod.
 
 Independently queries crates.io and GitHub Releases for the latest stable
-(non-draft, non-prerelease) releases of:
-  - ``dactyl-db`` (``DecapodLabs/dactyl``)
-  - ``memoria-core`` (``DecapodLabs/memoria``, verifying ``memoria-ai`` crates.io parity)
+(non-draft, non-prerelease) release of:
+  - ``memoria-core`` (``DecapodLabs/memoria``, verifying ``memoria-ai`` crates.io parity;
+    ``dactyl-db`` is managed transitively through ``memoria-core`` under the inverted crate graph)
 
 Zero trust in external ``repository_dispatch`` payloads.
 Enforces strict monotonicity (downgrade refusal -> exit 4, zero edits),
@@ -13,8 +13,9 @@ and idempotency (already-converged pins -> exit 0, ``status: "converged"``, zero
 
 With ``--apply``:
   1. Updates exact registry pins in ``Cargo.toml`` (preserving feature lists).
-  2. Runs ``cargo update -p dactyl-db -p memoria-core`` to refresh ``Cargo.lock``
-     and verifies the exact crates.io registry source + 64-hex SHA-256 checksums.
+  2. Runs ``cargo update -p memoria-core`` to refresh ``Cargo.lock``
+     and verifies the exact crates.io registry source + 64-hex SHA-256 checksums
+     (including transitive ``dactyl-db``).
   3. Synchronizes the exact version and checksum assertions in
      ``tests/release_dependency_policy.rs``.
 
@@ -57,19 +58,19 @@ EXIT_DOWNGRADE_REFUSED = 4
 SEMVER_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
-MANAGED_DEPS: Tuple[str, ...] = ("dactyl-db", "memoria-core")
+MANAGED_DEPS: Tuple[str, ...] = ("memoria-core",)
+TRANSITIVE_LOCK_DEPS: Tuple[str, ...] = ("dactyl-db",)
 
 UPSTREAM_PACKAGES: Dict[str, Dict[str, Any]] = {
-    "dactyl-db": {
-        "repo": "DecapodLabs/dactyl",
-        "crates": ["dactyl-db"],
-        "policy_test_fn": "dactyl_release_uses_registry_version_and_matching_lockfile",
-    },
     "memoria-core": {
         "repo": "DecapodLabs/memoria",
         "crates": ["memoria-core", "memoria-ai"],
         "policy_test_fn": "memoria_core_release_uses_registry_version_and_matching_lockfile",
     },
+}
+
+TRANSITIVE_POLICY_TEST_FNS: Dict[str, str] = {
+    "dactyl-db": "dactyl_release_uses_registry_version_and_matching_lockfile",
 }
 
 
@@ -224,7 +225,8 @@ def read_cargo_lock_packages(cargo_lock: Path) -> Dict[str, Dict[str, str]]:
     text = cargo_lock.read_text(encoding="utf-8")
 
     blocks = re.split(r"(?m)^\[\[package\]\]\s*$", text)
-    found: Dict[str, List[Dict[str, str]]] = {dep: [] for dep in MANAGED_DEPS}
+    tracked = MANAGED_DEPS + TRANSITIVE_LOCK_DEPS
+    found: Dict[str, List[Dict[str, str]]] = {dep: [] for dep in tracked}
 
     for block in blocks[1:]:
         # Stop at next non-package table if any.
@@ -248,7 +250,7 @@ def read_cargo_lock_packages(cargo_lock: Path) -> Dict[str, Dict[str, str]]:
         )
 
     result: Dict[str, Dict[str, str]] = {}
-    for dep in MANAGED_DEPS:
+    for dep in tracked:
         entries = found[dep]
         if len(entries) != 1:
             raise CascadeError(
@@ -344,6 +346,32 @@ def apply_policy_test_pins(
             )
         updated = updated[:start] + body + updated[end:]
 
+    for dep, fn_name in TRANSITIVE_POLICY_TEST_FNS.items():
+        if dep not in locked_packages:
+            continue
+        version = locked_packages[dep]["version"]
+        checksum = locked_packages[dep]["checksum"]
+        parse_semver(version)
+        if not is_sha256_hex(checksum):
+            raise CascadeError(f"Refusing non-SHA256 checksum for {dep!r}: {checksum!r}")
+        start, end = _find_rust_fn_span(updated, fn_name)
+        body = updated[start:end]
+        body, c_plain = re.subn(
+            r'Some\("[0-9]+\.[0-9]+\.[0-9]+"\)',
+            f'Some("{version}")',
+            body,
+        )
+        body, c_chk = re.subn(
+            r'Some\("[0-9a-f]{64}"\)',
+            f'Some("{checksum}")',
+            body,
+        )
+        if c_plain != 1 or c_chk != 1:
+            raise CascadeError(
+                f"Deterministic transitive update failed in {fn_name}: plain={c_plain}, checksum={c_chk}"
+            )
+        updated = updated[:start] + body + updated[end:]
+
     _atomic_write_preserving_mode(policy_test, updated)
 
     verified = read_policy_test_pins(policy_test)
@@ -359,7 +387,7 @@ def apply_policy_test_pins(
 
 
 def run_cargo_update(cargo_bin: str, manifest_dir: Path) -> None:
-    cmd = [cargo_bin, "update", "-p", "dactyl-db", "-p", "memoria-core"]
+    cmd = [cargo_bin, "update", "-p", "memoria-core"]
     proc = subprocess.run(
         cmd,
         cwd=str(manifest_dir),
@@ -747,9 +775,9 @@ def render_markdown_summary(result: Dict[str, Any]) -> str:
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
-            "Independently verify crates.io and GitHub Releases for dactyl-db and "
-            "memoria-core, and deterministically synchronize Cargo.toml, Cargo.lock, "
-            "and tests/release_dependency_policy.rs."
+            "Independently verify crates.io and GitHub Releases for memoria-core "
+            "(with transitive dactyl-db lock verification), and deterministically "
+            "synchronize Cargo.toml, Cargo.lock, and tests/release_dependency_policy.rs."
         )
     )
     mode = parser.add_mutually_exclusive_group()
@@ -792,7 +820,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--cargo-bin",
         default="cargo",
-        help="Cargo executable to run `cargo update -p dactyl-db -p memoria-core` (default: cargo).",
+        help="Cargo executable to run `cargo update -p memoria-core` (default: cargo).",
     )
     parser.add_argument(
         "--fixtures-json",

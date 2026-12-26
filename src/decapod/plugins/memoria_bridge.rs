@@ -513,6 +513,28 @@ pub fn resolve_project_memoria_root(
         start_dir
     };
 
+    // `[repo].backend = "darkmatter"` / `"cloud"` runs natively over Memoria Cloud
+    // (`memoria-core` `CloudObjectStoreBackend` -> `dactyl-db` -> Propodus) with ZERO
+    // Git checkout / `<repo>.decapod` sidecar / `.decapod/memoria/` repo gates.
+    if crate::core::state_runtime::effective_backend_for_project(probe_dir).is_cloud() {
+        let raw_root = if probe_dir.join(".decapod").join("config.toml").is_file() {
+            probe_dir.to_path_buf()
+        } else {
+            crate::core::store::find_decapod_project_root(probe_dir)
+                .unwrap_or_else(|_| probe_dir.to_path_buf())
+        };
+        let repo_root = fs::canonicalize(&raw_root).map_err(DecapodError::IoError)?;
+        let memoria_dir = repo_root.join(".decapod").join("memoria");
+        validate_no_ambient_personal_store(&memoria_dir)?;
+        let dm = crate::core::memoria_cloud::resolve_darkmatter_identity(&repo_root)?;
+        return Ok(ResolvedMemoriaLocation {
+            repo_root,
+            memoria_dir,
+            repo_id: format!("darkmatter:{}", dm.canonical_name),
+            is_linked_worktree: false,
+        });
+    }
+
     // Check bare repo explicitly before show-toplevel.
     let bare_check = Command::new("git")
         .arg("-C")

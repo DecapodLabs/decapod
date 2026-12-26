@@ -172,7 +172,7 @@ fn private_file_keystore_enforces_scope_permissions_and_external_location() {
 
 #[test]
 fn device_dpop_signer_implements_dactyl_request_proof_signer_with_nonce_tracking() {
-    use dactyl_db::{AuthScheme, RequestProofInput, RequestProofSigner};
+    use memoria_core::data_handler::{AuthScheme, RequestProofInput, RequestProofSigner};
 
     let key = DeviceKeyMaterial::generate(DeviceKeyStorageBackend::PrivateFile0600).expect("key");
     let signer = DeviceDpopSigner::new(key);
@@ -352,7 +352,7 @@ fn cross_platform_keystore_backends_support_os_custody_and_strict_file_fallback(
 
 #[test]
 fn device_dpop_signer_with_audience_and_token_prefix_helpers() {
-    use dactyl_db::{AuthScheme, RequestProofInput, RequestProofSigner};
+    use memoria_core::data_handler::{AuthScheme, RequestProofInput, RequestProofSigner};
 
     assert!(is_dpop_access_token("dpc_at_abc123"));
     assert!(!is_dpop_access_token("eyJhbGciOi"));
@@ -675,7 +675,7 @@ fn full_payload_session_bound_dpop_roundtrip_and_negative_controls() {
 
 #[test]
 fn canonical_origin_and_scoped_device_signer_enforce_least_authority() {
-    use dactyl_db::{RequestProofInput, RequestProofSigner};
+    use memoria_core::data_handler::{RequestProofInput, RequestProofSigner};
 
     assert!(is_first_party_cloud_origin("https://api.decapodlabs.ai"));
     assert!(is_first_party_cloud_origin(

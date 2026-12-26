@@ -1,3 +1,18 @@
+## Cloud Crate-Graph Inversion & Unified Memoria Cloud Architecture (`#2725` Part 2)
+
+- **Single-hop inverted crate graph (`Cargo.toml`, `Cargo.lock`, `src/decapod/lib.rs`, `assets/tools/cascade-upgrade-deps.py`, `tests/release_dependency_policy.rs`)**:
+  - `Cargo.toml` drops direct `dactyl-db` and pins `memoria-core = { version = "=0.5.0", features = ["cloud-dactyl", "data-handler-sqlite", "data-handler-neon"] }` (with `supabase-cloud = ["memoria-core/data-handler-supabase"]`), making `dactyl-db = "0.30.0"` strictly a single transitive dependency owned by `memoria-core`.
+  - `src/decapod/lib.rs` exports `pub use memoria_core::data_handler;` and `pub use memoria_core::data_handler as dactyl_db;`; all internal `src/` and `tests/` modules import relational SQLite/Dactyl types through `memoria_core::data_handler::*` rather than a direct `dactyl_db` crate edge, keeping legacy SQLite transition support (`DactylBridge` / `DbBroker`) isolated behind `memoria-core::data_handler`.
+  - `assets/tools/cascade-upgrade-deps.py` manages only `memoria-core` in `Cargo.toml` (`cargo update -p memoria-core`) while synchronizing both `memoria-core` and its transitive `dactyl-db` lockfile pin assertions in `tests/release_dependency_policy.rs`.
+- **Unified `MemoriaCloudDriver` & `SidecarStateRepo` cloud mode (`src/decapod/core/memoria_cloud.rs`, `src/decapod/core/sidecar_state.rs`, `src/decapod/core/state_runtime.rs`)**:
+  - `MemoriaCloudDriver` wraps `Arc<dyn memoria_core::storage_backend::MemoriaStorageBackend>`, instantiating `CloudObjectStoreBackend<DecapodCloudRpcTransport>` in live mode (and supporting an explicit test-only backend registry and `InMemoryCloudWireTransport` for offline deterministic suites).
+  - `DecapodCloudRpcTransport` wraps `memoria_core::dactyl_transport::DactylCloudTransport` constructed from `cloud_client::connect_control` (preserving DPoP signing via `container_signer` with `cloud-memoria-write`/`cloud-memoria-read` and `propodus_memoria_write_v1`/`propodus_memoria_read_v1` admitted), maps 401/`PGRST301` authentication failures to `RestartRequired` via `cloud_client::record_rejected_credential_for_identity` without leaking raw backend detail, and distinguishes 403 authorization denials fail-closed.
+  - `SidecarStateRepo` adds `cloud: Option<Arc<MemoriaCloudDriver>>` with `open_cloud_memoria`, `is_cloud_memoria`, `requires_git_gates`, and `cloud_driver`. In cloud mode, all ref resolution, blob read/write, commit tree manifests, Glacier v2 `RecordLookupRow` indexing (with content-addressed `object_key` binding for 1-RTT `RecordLookupQuery { include_objects: true }`), multi-ref CAS (`AtomicCommitRequest`), hash-chained ledgers (`append_ledger`/`stream_ledger`), and 1 MiB chunked archive sealing/reassembly (`seal_chunked_archive`/`read_reassembled_archive`) dispatch directly through `MemoriaCloudDriver` with zero `git` subprocesses and zero local `<repo>.decapod` or `decapod.db` files.
+- **Git-gate removal & runtime routing isolation (`src/decapod/core/{broker,cloud_client,cloud_context,cloud_session,todo,todo_state,validate}.rs`, `src/decapod/plugins/{knowledge,policy,memoria_bridge}.rs`)**:
+  - `resolve_darkmatter_identity` and `SessionStore::for_project_in` resolve project identity from `.decapod/config.toml` (`product_name` or directory name) when `.git` is absent, removing the mandatory Git-repo gate for Darkmatter projects while retaining Git remote resolution when present.
+  - `state_runtime::{is_memoria_backed_project, is_memoria_backed_store_root, open_memoria_state_for_project, open_memoria_state_for_store}` and `DbBroker::is_memoria_backed` unify `StateBackendKind::Sidecar` and `StateBackendKind::Cloud` across `todo`, `knowledge`, `policy`, `memoria_bridge`, and `validate`.
+  - `todo::run_todo_cli_in_workspace` routes active Darkmatter/Cloud workspaces through `open_memoria_state_for_project` while `todo_state::state_runtime_for_project` stays scoped to `is_state_project` so mixed-worktree local overrides under a cloud root honor the invoking workspace's local backend without unintended cloud fallback.
+
 ## Canonical `[repo].backend = "local"` Memoria Sidecar Convergence & Legacy Detection Architecture (#2725, #2722)
 
 - **Converged logical vs. physical backend model (`src/decapod/cli.rs::BackendType`, `src/decapod/core/state_backend.rs::StateBackendKind`, `src/decapod/core/state_runtime.rs`)**:
@@ -3109,7 +3124,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (233): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+217 more)
+- Core modules (234): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+218 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -3118,8 +3133,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `61f004341adee342db7a13b449e7167b7ad90e08270e75a0f3a94f98ce7f96b1`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

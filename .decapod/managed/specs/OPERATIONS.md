@@ -1,3 +1,13 @@
+## Operating Unified Darkmatter / Memoria Cloud Repositories & Inverted Dependency Cascades (`#2725` Part 2)
+
+- **Operating `[repo].backend = "darkmatter"` (alias `"cloud"`) via Memoria Cloud**:
+  - Hosted repositories configured with `[repo].backend = "darkmatter"` (or accepted alias `"cloud"`, serialized canonically as `"darkmatter"`) execute `todo`, `knowledge`, `policy`, and validation state operations directly through `memoria-core 0.5.0` (`CloudObjectStoreBackend` + `DactylCloudTransport` -> `dactyl-db` -> Propodus `propodus_memoria_write_v1` / `propodus_memoria_read_v1`) without requiring a `.git` repository for storage or creating local `.decapod/data/decapod.db` or sibling `<parent>/<project>.decapod` stores.
+  - Authentication and scope boundaries remain fail-closed: unconfigured or unauthenticated sessions refuse work without silent local SQLite fallback or silent uploads; credential-bearing origin URIs (`user:pass@host`) are rejected before transport construction; HTTP 401/`PGRST301` revokes stale local session state (`RestartRequired`) while 403 preserves authorization denial without leaking raw backend messages.
+  - Mixed worktrees honor the invoking workspace's declared backend (`[repo].backend = "local"` linked worktrees under a Darkmatter root stay local; Darkmatter worktrees under a local root stay cloud).
+- **Verifying the inverted crate graph & offline/loopback cloud proofs**:
+  - Run `cargo test --locked --test release_dependency_policy --test darkmatter_memoria_cloud --test cloud_cli_boundary --test cloud_supabase_boundary --test cloud_dpop_e2e_1878 --test state_backend_e2e --test init_config_behavior` plus `cargo check --no-default-features --lib` and `python3 -m unittest assets/tools/test_cascade_upgrade_deps.py -v` to verify the single-hop `decapod -> memoria-core -> dactyl-db` dependency graph, loopback Propodus Migration 137 wire compatibility + 1 MiB archive batching, zero regressions in Part 1 local sidecar mode, and offline cascade updater behavior with zero live production mutations.
+  - When upstream `memoria-core` releases advance (including future `dactyl-db` transitive bumps), `python3 assets/tools/cascade-upgrade-deps.py --apply` updates `memoria-core` in `Cargo.toml`, refreshes `Cargo.lock` via `cargo update -p memoria-core`, and synchronizes both `memoria-core` and transitive `dactyl-db` lockfile pin assertions in `tests/release_dependency_policy.rs` alongside `MODULE.bazel.lock` (`bazel mod deps --lockfile_mode=update`).
+
 ## Operating Canonical `[repo].backend = "local"` (Memoria Sidecar) & Repo-by-Repo Lift-and-Shift ETL Cutover (#2725, #2722)
 
 - **Fresh repository setup**: Run `decapod init` (defaults to `--backend local`; compatible aliases `--backend state` and `--backend sidecar` normalize identically). Decapod writes `[repo].backend = "local"` and `[state].backend = "sidecar"` into `.decapod/config.toml`, creates sibling `<parent>/<project>.decapod`, and executes `todo`, `knowledge`, `workspace`, `rpc`, `session`, and `validate` with zero `.decapod/data/decapod.db` files created. Confirm with `decapod state status --format json` (`resolved_backend: "local (memoria sidecar)"`).
@@ -826,8 +836,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `61f004341adee342db7a13b449e7167b7ad90e08270e75a0f3a94f98ce7f96b1`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

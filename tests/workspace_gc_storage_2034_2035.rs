@@ -829,7 +829,7 @@ fn integrated_workspace_governance_state_controls_reclamation() {
         decapod::core::fs_permissions::ensure_private_dir(&parent).unwrap();
         let db = decapod::core::db::Connection::open_with_options(
             parent.join("decapod.db"),
-            dactyl_db::AccessMode::ReadWrite,
+            memoria_core::data_handler::AccessMode::ReadWrite,
             Duration::from_secs(1),
         )
         .unwrap();
@@ -861,7 +861,7 @@ fn integrated_workspace_governance_state_controls_reclamation() {
     let pristine_path = tmp.path().join("pristine.db");
     let sqlite = decapod::core::db::Connection::open_with_options(
         &pristine_path,
-        dactyl_db::AccessMode::ReadWrite,
+        memoria_core::data_handler::AccessMode::ReadWrite,
         Duration::from_secs(1),
     )
     .unwrap();
@@ -1475,10 +1475,11 @@ fn test_dactyl_024_forge_observation_and_cleanup_receipt_sanitization() {
     git(&main_repo, &["commit", "-qm", "squash forge PR #99"]);
     let merge_commit = git(&main_repo, &["rev-parse", "HEAD"]);
 
-    let repo_id = dactyl_db::RepositoryIdentity::github("DecapodLabs", "fixture").unwrap();
+    let repo_id =
+        memoria_core::data_handler::RepositoryIdentity::github("DecapodLabs", "fixture").unwrap();
 
     // 1. Unverified hint MUST fail closed into Unavailable!
-    let unverified = dactyl_db::PullRequestObservation::from_unverified_hint(
+    let unverified = memoria_core::data_handler::PullRequestObservation::from_unverified_hint(
         repo_id.clone(),
         Some(99),
         Some("agent/forge/sq".to_string()),
@@ -1498,14 +1499,14 @@ fn test_dactyl_024_forge_observation_and_cleanup_receipt_sanitization() {
     );
 
     // 2. Authenticated Dactyl PullRequestObservation with valid observation_digest succeeds!
-    let mut auth_obs = dactyl_db::PullRequestObservation {
-        schema_version: dactyl_db::FORGE_OBSERVATION_SCHEMA_VERSION,
+    let mut auth_obs = memoria_core::data_handler::PullRequestObservation {
+        schema_version: memoria_core::data_handler::FORGE_OBSERVATION_SCHEMA_VERSION,
         repository: repo_id.clone(),
         pr_number: Some(99),
-        state: dactyl_db::MergeObservationState::Merged,
+        state: memoria_core::data_handler::MergeObservationState::Merged,
         unknown_reason: None,
         unknown_detail: None,
-        merge_method: dactyl_db::MergeMethodObserved::Squash,
+        merge_method: memoria_core::data_handler::MergeMethodObserved::Squash,
         base_ref: Some("master".to_string()),
         base_sha: Some(merge_commit.clone()),
         head_ref: Some("agent/forge/sq".to_string()),
@@ -1517,7 +1518,7 @@ fn test_dactyl_024_forge_observation_and_cleanup_receipt_sanitization() {
         alternate_merge_paths_blocked_proven: false,
         required_checks: Vec::new(),
         branch_protection: None,
-        cache: dactyl_db::CacheProvenance::default(),
+        cache: memoria_core::data_handler::CacheProvenance::default(),
         authenticated_observation: true,
         observation_digest: String::new(),
     };
@@ -1537,11 +1538,11 @@ fn test_dactyl_024_forge_observation_and_cleanup_receipt_sanitization() {
     }
 
     // 3. Stale cache unknown observation MUST fail closed!
-    let stale_obs = dactyl_db::PullRequestObservation::unknown_for_query(
-        &dactyl_db::PullRequestObservationQuery::by_number(repo_id, 99),
-        dactyl_db::ObservationUnknownReason::StaleCache,
+    let stale_obs = memoria_core::data_handler::PullRequestObservation::unknown_for_query(
+        &memoria_core::data_handler::PullRequestObservationQuery::by_number(repo_id, 99),
+        memoria_core::data_handler::ObservationUnknownReason::StaleCache,
         "stale cache",
-        dactyl_db::CacheProvenance::default(),
+        memoria_core::data_handler::CacheProvenance::default(),
         false,
     )
     .unwrap();
@@ -1569,7 +1570,7 @@ fn test_dactyl_024_forge_observation_and_cleanup_receipt_sanitization() {
     .unwrap();
     assert!(
         scratch_dir
-            .join(dactyl_db::SCRATCH_OWNERSHIP_SIDECAR)
+            .join(memoria_core::data_handler::SCRATCH_OWNERSHIP_SIDECAR)
             .is_file(),
         "register_build_scratch_resource must stamp Dactyl ownership sidecar"
     );

@@ -1,3 +1,14 @@
+## Cloud Crate-Graph Inversion & Unified Memoria Cloud Security Boundaries (`#2725` Part 2)
+
+- **Fail-closed authentication, session revocation & origin URI hygiene (`src/decapod/core/memoria_cloud.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/container_signer.rs`)**:
+  - `validate_cloud_origin_uri` rejects empty, whitespace-containing, non-`http(s)`, and credential-bearing (`user:pass@host`) URIs fail-closed before constructing any `DactylCloudTransport`.
+  - Unconfigured or unauthenticated `[repo].backend = "darkmatter"` / `"cloud"` projects fail closed (`CLOUD_PRINCIPAL_UNVERIFIED` / `OnboardingPending`) with zero silent upload and zero silent fallback to `.decapod/data/decapod.db` or sibling `<parent>/<project>.decapod`.
+  - `DecapodCloudRpcTransport` maps HTTP 401/`PGRST301` authentication failures to `RestartRequired` via `cloud_client::record_rejected_credential_for_identity` and preserves 403 authorization denials without leaking raw server error text or bearer secrets; `container_signer` admits only explicit DPoP-bound `cloud-memoria-{write,read}` / `propodus_memoria_{write,read}_v1` operations.
+- **Cryptographic integrity, authority-wall & cross-repo isolation (`src/decapod/core/memoria_cloud.rs`, `src/decapod/core/sidecar_state.rs`, `tests/darkmatter_memoria_cloud.rs`)**:
+  - Every binary object and sealed archive chunk retrieved from Memoria Cloud is SHA-256 verified by `memoria-core` (`CloudObjectStoreBackend`); tampered payload bytes fail closed without being returned to callers.
+  - 1-RTT indexed `RecordLookupQuery` enforces `DatagramPlane` separation (`AdvisoryMemory` vs `ControlPlane`) and strict `repository_scope` isolation so cross-repository reads/writes fail closed; 1 MiB archive write batching (`DecapodLabs/memoria#257`) bounds cloud commit payloads.
+  - Dependency-graph inversion removes direct `dactyl-db` from `Cargo.toml` (`tests/release_dependency_policy.rs`), ensuring Decapod cannot bypass `memoria-core`'s storage/data-handler boundary to speak directly to provider endpoints.
+
 ## Canonical `[repo] backend = "local"` Memoria Sidecar Custody, Non-Downgrade & Verified Retirement Boundaries (#2725, #2722)
 
 - **Fail-closed sidecar-to-SQLite non-downgrade (`src/decapod/core/validate.rs::validate_project_config_toml`, `src/decapod/core/state_runtime.rs::effective_state_backend_for_project`)**: Once an accepted base uses the Memoria sidecar (`[repo] backend = "local"`/`"state"`/`"sidecar"` resolving to `StateBackendKind::Sidecar`), candidate branches attempting to downgrade to explicit `[repo] backend = "sqlite"` or `[state] backend = "sqlite"` fail closed with `BACKEND_POLICY_DOWNGRADE`. Compatible alias normalization (`"state"`/`"sidecar"` -> canonical `"local"` + `[state] backend = "sidecar"`) stays sidecar-backed and is never downgraded to SQLite.
@@ -2085,8 +2096,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `61f004341adee342db7a13b449e7167b7ad90e08270e75a0f3a94f98ce7f96b1`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

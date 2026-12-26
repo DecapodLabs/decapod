@@ -72,15 +72,17 @@ fn setup_dactyl_db(
     let dir = TempDir::new().expect("tempdir");
     let db_path = dir.path().join("remote_tasks.db");
     fs::File::create(&db_path).expect("create db file");
-    let bridge = match DactylBridge::open_local(&db_path, dactyl_db::AccessMode::ReadWrite) {
-        Ok(b) => b,
-        Err(decapod::core::error::DecapodError::DactylError(err))
-            if err.adapter_code() == Some("sqlite_runtime_unavailable") =>
+    let bridge =
+        match DactylBridge::open_local(&db_path, memoria_core::data_handler::AccessMode::ReadWrite)
         {
-            return None;
-        }
-        Err(err) => panic!("open dactyl db: {err}"),
-    };
+            Ok(b) => b,
+            Err(decapod::core::error::DecapodError::DactylError(err))
+                if err.adapter_code() == Some("sqlite_runtime_unavailable") =>
+            {
+                return None;
+            }
+            Err(err) => panic!("open dactyl db: {err}"),
+        };
     let tasks_ddl = if include_parity_columns {
         "CREATE TABLE tasks (
             repo_id TEXT NOT NULL,
