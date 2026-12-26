@@ -1475,6 +1475,15 @@
         "src/decapod/core/db.rs",
         "tests/core/core.rs"
       ]
+    },
+    {
+      "id": "cp-merge-origin-master-ca18cbc71",
+      "summary": "Merge origin/master (ca18cbc71) into #2712 and refresh living specs",
+      "input_digest": "sha256:e05da574f126188f818e3c4e6a7dc1bc5eff024dedeae0f5ef9d0fb08b92087c",
+      "proof_refs": [
+        "src/decapod/core/db.rs",
+        "tests/core/core.rs"
+      ]
     }
   ],
   "intents": {
