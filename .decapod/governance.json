@@ -1293,6 +1293,14 @@
       "id": "cp-sidecar-nonrewind-spec-fix",
       "summary": "Remove maintainer-only token from ARCHITECTURE.md and add partial-remote & non-rewind frontier ancestry guard (#2772)",
       "input_digest": "sha256:bbea7e69cdf4b9a1b569fbf72108c532e84c3b659a546bdaf0909e7eb61b96ca"
+    },
+    {
+      "id": "cp-merge-master-2741",
+      "summary": "Merge origin/master (#2741) and refresh specs for #2736/#2772",
+      "input_digest": "sha256:21fe8a732df5d3b02da77443702072310c75c4fe792f20517755c2fcb3d5006c",
+      "proof_refs": [
+        "tests/state_backend_e2e.rs"
+      ]
     }
   ],
   "intents": {

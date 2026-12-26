@@ -8,6 +8,13 @@
   - Loads `ActiveFrontierState` and lease-overlaid active tasks from one coherent snapshot (`load_active_frontier_snapshot`) and evaluates every claim's dependency readiness purely in-memory (`dependency_readiness_from_frontier`), eliminating the O(N) per-claim remote SSH `git fetch` storm previously triggered by `decapod todo fleet` over remote-backed sidecars.
 - **Explicit repository sidecar declaration (`.decapod/config.toml`)**: Pins `[state] backend = "sidecar"`, `suffix = ".decapod"`, `remote_provisioning = "manual"`, `private_only = true`, and `sync_interval_secs = 30` alongside `[repo].backend = "local"` on `DecapodLabs/decapod` while preserving existing repository configuration sections intact.
 
+## Cross-Repo Release Cascade v2 Step-1 Admission & `dactyl -
+
+> memoria -> decapod` Lockstep Architecture (`cicd_01marb4dgcjf7754`)
+
+- **Diamond-safe `memoria-core`-driven dependency resolution (`assets/tools/cascade-upgrade-deps.py`, `assets/tools/test_cascade_upgrade_deps.py`)**: Replaces independent `dactyl-db`/`memoria-core` max-version resolution with a strict lockstep graph (`dactyl -> memoria -> decapod`) where `DecapodLabs/memoria` (`memoria-core`) is the canonical driver, `dactyl-db` is derived solely from `memoria-core`'s crates.io normal `=X.Y.Z` dependency metadata and independently verified against `crates.io` (non-yanked) and `DecapodLabs/dactyl` GitHub Releases (`v{D}`), and `--apply` atomically synchronizes `Cargo.toml`, `Cargo.lock`, `tests/release_dependency_policy.rs`, optional `MODULE.bazel.lock` (`--update-bazel-lock`), and the bounded `<!-- decapod-upstream-pins:start/end -->` living-spec block in `.decapod/managed/specs/INTERFACES.md` with full rollback on error.
+- **Governed two-step v2 workflow admission (`src/decapod/core/readiness_profile.rs`, `src/decapod/core/readiness_profile/tests.rs`, `tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml`)**: Keeps `.github/workflows/` unchanged on `v0.204.0` (avoiding `CONTROLLER_CONTRACT_UNSUPPORTED` against the released `v0.204.0` controller while preventing premature activation of v1 workflows) and updates the staged v2 fixtures and compiled `EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST` (`402ef104...`, per-target App token minting) and `CASCADE_UPGRADE_WORKFLOW_DIGEST` (`4c1d9b62...`, `fix(deps):`, Bazelisk `v1.26.0`, pinned `decapod` governance/specs/digest reconciliation, GraphQL `createCommitOnBranch` signed commit) so `v0.204.1` admits immediate byte-for-byte Step-2 activation without altering any PR obligations or exclusions.
+
 ## Canonical `[repo].backend = "local"` Memoria Sidecar Convergence & Legacy Detection Architecture (#2725, #2722)
 
 - **Converged logical vs. physical backend model (`src/decapod/cli.rs::BackendType`, `src/decapod/core/state_backend.rs::StateBackendKind`, `src/decapod/core/state_runtime.rs`)**:
@@ -3128,7 +3135,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f8d752ae003daa23d293856570d33ba75dc5ec8652a1f5002776f957e5918ac2`
+- Repository signal fingerprint: `c4795fc1175f655fe904da1267088be7f619cbd7b8a88e115ffe650fd68abad9`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

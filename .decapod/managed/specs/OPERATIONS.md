@@ -3,6 +3,14 @@
 - **Repository sidecar cutover (`DecapodLabs/decapod` -> `DecapodLabs/decapod.decapod`)**: `.decapod/config.toml` explicitly pins `[repo].backend = "local"` and `[state].backend = "sidecar"` (`suffix = ".decapod"`, `private_only = true`, `remote_provisioning = "manual"`, `sync_interval_secs = 30`). Operator hosts run `decapod state migrate` once to retire legacy `.decapod/data/decapod.db` into sibling `../decapod.decapod` (retaining `.decapod/data/decapod.db.pre-v1-backup` for rollback) and push `refs/decapod/*` to private `DecapodLabs/decapod.decapod` (`refs/decapod/meta/manifest`, `refs/decapod/frontier/active`, `refs/decapod/leases/*`, and `refs/decapod/migration/sqlite-export/*`).
 - **Remote sync safety & bounded read latency**: `SidecarStateRepo::fetch_control_refs` stages fetches under `refs/remotes/<remote>/decapod/*` so attaching an unseeded remote never deletes local frontier tasks or active leases, while `todo fleet` evaluates all claims against one frontier snapshot (`load_active_frontier_snapshot` + `dependency_readiness_from_frontier`) with 2s network read-fetch coalescing rather than executing O(N) sequential SSH fetches.
 
+## Operating Cross-Repo Release Cascade v2 Step-1 Admission & Lockstep Dependency Convergence (`cicd_01marb4dgcjf7754`)
+
+- **Local & automated lockstep convergence (`assets/tools/cascade-upgrade-deps.py`)**: Run `python3 assets/tools/cascade-upgrade-deps.py --dry-run --json` to evaluate latest `DecapodLabs/memoria` (`memoria-core`) and its declared exact `dactyl-db` pin (never advancing `dactyl-db` ahead of `memoria-core`), and `python3 assets/tools/cascade-upgrade-deps.py --apply --update-bazel-lock --json` to synchronize `Cargo.toml`, `Cargo.lock`, `tests/release_dependency_policy.rs`, `MODULE.bazel.lock`, and the bounded `<!-- decapod-upstream-pins:start/end -->` block in `.decapod/managed/specs/INTERFACES.md`. Verify offline fixtures via `python3 -m unittest discover -s assets/tools -p 'test_*.py' -v`.
+- **Two-step v2 workflow activation sequence (`v0.204.1`)**:
+  1. **Step 1 v2 (this PR)**: Ships the hardened `cascade-upgrade-deps.py` + tests, stages the hardened v2 workflows in `tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml`, admits their exact SHA-256 digests (`402ef104...` and `4c1d9b62...`) in `src/decapod/core/readiness_profile.rs`, leaves `.github/workflows/` unchanged so `decapod v0.204.0` validates cleanly, and merges with `fix(release):` so `release-plz` cuts `v0.204.1`.
+  2. **Step 2 v2 (follow-up after `v0.204.1`)**: Copies `tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml` byte-for-byte into `.github/workflows/`, adds both non-PR workflows to `tests/source_ci_profile_policy.rs`, reconciles `.decapod/config.toml` `reviewed_sources_digest`, and validates under `v0.204.1`.
+- **Staged v2 runtime guarantees**: Once activated in Step 2, `emit-release-cascade.yml` mints independent per-target App tokens for `pincher`, `darkmatter`, and `homebrew-tap` (so an uninstalled repo never blocks dispatch to the others), and `cascade-upgrade.yml` opens GitHub-verified signed PRs (`createCommitOnBranch`) titled `fix(deps): cascade upgrade (...)` with synchronized `MODULE.bazel.lock`, reconciled `reviewed_sources_digest`, refreshed `INTERFACES.md` living-spec pin block, and valid `.decapod/governance.json` checkpoints.
+
 ## Operating Canonical `[repo].backend = "local"` (Memoria Sidecar) & Repo-by-Repo Lift-and-Shift ETL Cutover (#2725, #2722)
 
 - **Fresh repository setup**: Run `decapod init` (defaults to `--backend local`; compatible aliases `--backend state` and `--backend sidecar` normalize identically). Decapod writes `[repo].backend = "local"` and `[state].backend = "sidecar"` into `.decapod/config.toml`, creates sibling `<parent>/<project>.decapod`, and executes `todo`, `knowledge`, `workspace`, `rpc`, `session`, and `validate` with zero `.decapod/data/decapod.db` files created. Confirm with `decapod state status --format json` (`resolved_backend: "local (memoria sidecar)"`).
@@ -831,7 +839,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f8d752ae003daa23d293856570d33ba75dc5ec8652a1f5002776f957e5918ac2`
+- Repository signal fingerprint: `c4795fc1175f655fe904da1267088be7f619cbd7b8a88e115ffe650fd68abad9`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
