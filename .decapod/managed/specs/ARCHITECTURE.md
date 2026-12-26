@@ -1,3 +1,15 @@
+## Embedded `decapod memoria` CLI & Version/Capability Discovery Architecture
+
+- **Acyclic crate layering (`Cargo.toml`, `src/decapod/core/memoria_cli.rs`)**:
+  - `decapod` depends exclusively on the published pure-Rust `memoria-core` library (`memoria-core = "=0.4.0"`, which has zero Cargo or runtime dependency on `decapod`). `memoria-ai` (`DecapodLabs/memoria`) remains a sibling CLI consumer that delegates governance to `decapod` via process invocation without any Cargo dependency on `decapod`, preserving a strictly acyclic dependency graph.
+- **Side-effect-free version & capability advertisement (`src/decapod/core/memoria_cli.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:
+  - `memoria_cli::{embedded_memoria_core_version, static_embedded_memoria_info, runtime_embedded_memoria_info, probe_standalone_memoria_bin, build_system_version_json}` derive compiled engine metadata directly from `memoria_core::engine::core_info()` and probe `DECAPOD_MEMORIA_BIN` / `MEMORIA_BIN` / `PATH` without spawning child processes or touching `.decapod/`.
+  - `static_capabilities()` keeps `CapabilitiesReport` deterministic (`standalone_cli_available: false`), while `generate_capabilities()` layers live host availability onto `CapabilitiesReport.memoria`.
+- **Dual-mode embedded `decapod memoria` execution & fail-closed handoff (`src/decapod/core/memoria_cli.rs`, `src/decapod/cli.rs`)**:
+  - Non-initializing discovery commands (`version`, `discover`, `schema`) bypass repository and session initialization so they succeed anywhere (including inside Darkmatter bundles with an empty `PATH`).
+  - Default store operations (`init`, `status`, `remember`, `recall`, `search`) target repository-owned `.decapod/memoria/` via `RepoMemoriaStore` (activating fresh generation-0 stores atomically via `activate_fresh_repo_memoria`), while `--store <PATH>` / `MEMORIA_STORE` operates directly on external Git-native Memoria repositories via `MemoriaEngine::{open, status, capture, rank, search}` with mandatory v2 14-field `ValidatedClassification`, UTF-8-safe 240-byte datagram preview + SHA-256-verified `AuxiliaryRecord::with_long_body` overflow, disjoint pending-ref capture followed by atomic `git update-ref <branch> <commit> <base>` CAS advancement, and `MEMORIA_NESTED_GIT_FORBIDDEN` refusal for paths inside `.decapod/`.
+  - `decapod memoria exec -- <ARGS...>` routes through `MemoriaCliAdapter::resolve_and_verify` inside Git repositories (strictly rejecting checkout-supplied binaries with `MEMORIA_CLI_UNTRUSTED_BINARY` and verifying `memoria discover` v2 / 256-byte wire contract) or `verify_standalone_bin_outside_repo` outside repositories.
+
 ## Cross-Repo Release Cascade Step-1 Admission, Downstream Auto-Updater & Workflow Fixtures (`data_01maqan6xdej0s4c`)
 
 - **Two-step finite workflow admission (`src/decapod/core/readiness_profile.rs`, `src/decapod/core/init_reconciliation/mod.rs`, `src/decapod/core/readiness_profile/tests.rs`)**: Because `decapod.pr-readiness.v1` evaluates `.github/workflows/*` against the active controller's compiled allowlist, Step 1 leaves `.github/workflows/*` byte-unchanged on `origin/master` while adding `EMIT_RELEASE_CASCADE_WORKFLOW_PATH`, `CASCADE_UPGRADE_WORKFLOW_PATH`, exact compiled SHA-256 constants (`EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST`, `CASCADE_UPGRADE_WORKFLOW_DIGEST`), and `SourceInventory::validate_cascade_workflows()` (mirroring `RELEASE_IMAGES_WORKFLOW_PATH`). Both workflows remain optional when absent (Step 1) and admitted strictly at their exact reviewed SHA-256 digests when present (Step 2), rejecting tampered bytes (`ControllerContractUnsupported`) and unknown sibling workflows (`UnsupportedSource`) while preserving all PR obligations and exclusions unchanged.
@@ -133,7 +145,7 @@
   - All 7 public functions in `authoring.rs` route to `SidecarStateRepo` + Plane 4 `HostWitnessStore` (`WitnessKind::AuthoringBinding`). `knowledge.rs` dispatches `resolve_context`, `add_scoped_knowledge_inner`, `search_knowledge`, `get_knowledge`, `knowledge_history`, and `record_promotion_event` (recording `ControlPlane` audit records under stream `"knowledge"` with `approved_by != actor`).
   - Eliminates hidden `decapod.db` writes across `lib.rs` (CLI startup splits `local_sqlite_startup` vs `local_data_dir_startup`, guarding `group_broker`, `initialize_all_dbs`, `initialize_knowledge_db`, `initialize_todo_db`, and `validation_worker_lock_preflight`), `trace.rs`, `workspace_lifecycle.rs` & `workspace_ledger.rs` & `workspace_storage.rs` & `workspace_gc.rs` & `validation_runtime/rust_worker.rs` (host-local JSON ownership receipts & resource ledger), `workspace.rs` (workbranch governance seeding without `decapod.db`, zero backup snapshot blocker in state mode, container launch mounting `-v <repo>.decapod:<repo>.decapod`), `plugins/container.rs` + `policy_view.rs`, `effective_grant.rs`, `plan_governance.rs`, `validation_history.rs`, `assurance.rs`, `storage_compaction.rs`, `task_transfer.rs`, `legacy_todo_recovery.rs`, `action_admission.rs` (atomic Plane 4 `witnesses.db` + host-local flock without touching `decapod.db`), and `plugins/policy.rs`.
 - **Publishable `crates.io` dependency hygiene (`Cargo.toml`, `Cargo.lock`, `MODULE.bazel.lock`, `flake.nix`, `#2675`)**:
-  - Replaces the Git-only `memoria-core` dependency in `Cargo.toml` with the published crates.io release `memoria-core = "=0.2.0"` (locked with crates.io SHA-256 checksum `76e322b6415aa19541a6b264bccc05a47e2fc41058f6385bb1f860351dd5ee9c` and synced `MODULE.bazel.lock`), restoring clean `cargo package`, `flake.nix` (`cargoLock.lockFile` without Git `outputHashes`), and GHCR release builds across all platforms.
+  - Replaces the Git-only `memoria-core` dependency in `Cargo.toml` with the published crates.io release `memoria-core = "=0.4.0"` (locked with crates.io SHA-256 checksum `40990eeb4fa3b1b19d7eedc99edbd662700749cdad8c49d8527a30c1cef46dd0` and synced `MODULE.bazel.lock`), restoring clean `cargo package`, `flake.nix` (`cargoLock.lockFile` without Git `outputHashes`), and GHCR release builds across all platforms.
 
 ## Local container validation without database backup (#2592, #2641)
 
@@ -3094,7 +3106,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (233): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+217 more)
+- Core modules (234): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+218 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -3103,8 +3115,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `745818007b474ff38cf8b9b9556ef49defb79dd541025ec46c649b554539252d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

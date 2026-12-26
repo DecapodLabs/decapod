@@ -1782,6 +1782,11 @@ pub struct RpcError {
 pub struct CapabilitiesReport {
     /// Decapod version
     pub version: String,
+    /// Compiled `memoria-core` engine version embedded in this binary
+    pub memoria_core_version: String,
+    /// Embedded Memoria engine metadata and standalone CLI availability
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub memoria: Option<crate::core::memoria_cli::EmbeddedMemoriaInfo>,
     /// Supported repository storage backends
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub backends: Vec<BackendCapability>,
@@ -1961,6 +1966,7 @@ pub struct Attestation {
 /// Generate capabilities report
 pub fn generate_capabilities() -> CapabilitiesReport {
     let mut report = static_capabilities();
+    report.memoria = Some(crate::core::memoria_cli::runtime_embedded_memoria_info());
     report.workspace.docker_available = container_runtime::container_runtime_available();
     report.config = crate::core::workspace::discover_repo_root(None)
         .ok()
@@ -1989,8 +1995,11 @@ pub fn generate_capabilities() -> CapabilitiesReport {
 
 /// The binary's contract, before adding optional host and registry observations.
 pub(crate) fn static_capabilities() -> CapabilitiesReport {
+    let static_memoria = crate::core::memoria_cli::static_embedded_memoria_info();
     CapabilitiesReport {
         version: env!("CARGO_PKG_VERSION").to_string(),
+        memoria_core_version: static_memoria.crate_version.clone(),
+        memoria: Some(static_memoria),
         backends: vec![
             BackendCapability {
                 id: "local".to_string(),
@@ -3037,6 +3046,12 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 stability: "beta".to_string(),
                 cost: "low".to_string(),
             },
+            Capability {
+                name: "memoria.embedded".to_string(),
+                description: "Embedded pure-Rust memoria-core CLI (`decapod memoria {version|discover|schema|init|status|remember|recall|search|exec}`) bundled in every Decapod binary with fail-closed standalone `memoria` handoff".to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
         ],
         subsystems: vec![
             SubsystemInfo {
@@ -3153,6 +3168,21 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                     "manifest".to_string(),
                     "negotiate".to_string(),
                     "project".to_string(),
+                ],
+            },
+            SubsystemInfo {
+                name: "memoria".to_string(),
+                status: "active".to_string(),
+                ops: vec![
+                    "version".to_string(),
+                    "discover".to_string(),
+                    "schema".to_string(),
+                    "init".to_string(),
+                    "status".to_string(),
+                    "remember".to_string(),
+                    "recall".to_string(),
+                    "search".to_string(),
+                    "exec".to_string(),
                 ],
             },
         ],

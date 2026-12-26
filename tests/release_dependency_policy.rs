@@ -42,7 +42,7 @@ fn memoria_core_release_uses_registry_version_and_matching_lockfile() {
     let version = dependency
         .as_str()
         .or_else(|| dependency.get("version").and_then(|v| v.as_str()));
-    assert_eq!(version, Some("=0.2.0"));
+    assert_eq!(version, Some("=0.4.0"));
     if let Some(table) = dependency.as_table() {
         for source in ["git", "rev", "branch", "tag", "path"] {
             assert!(
@@ -60,14 +60,14 @@ fn memoria_core_release_uses_registry_version_and_matching_lockfile() {
         .filter(|package| package["name"].as_str() == Some("memoria-core"))
         .collect();
     assert_eq!(memoria.len(), 1, "one canonical memoria-core dependency");
-    assert_eq!(memoria[0]["version"].as_str(), Some("0.2.0"));
+    assert_eq!(memoria[0]["version"].as_str(), Some("0.4.0"));
     assert_eq!(
         memoria[0]["source"].as_str(),
         Some("registry+https://github.com/rust-lang/crates.io-index")
     );
     assert_eq!(
         memoria[0]["checksum"].as_str(),
-        Some("76e322b6415aa19541a6b264bccc05a47e2fc41058f6385bb1f860351dd5ee9c")
+        Some("40990eeb4fa3b1b19d7eedc99edbd662700749cdad8c49d8527a30c1cef46dd0")
     );
 }
 
@@ -377,7 +377,7 @@ fn converged_fixture(version: &str) -> serde_json::Value {
             "max_version": version,
             "versions": [{"vers": version, "yanked": false}],
             "dependencies": [
-                {"name": "memoria-core", "version": "0.2.0", "git_or_path": false, "published": true},
+                {"name": "memoria-core", "version": "0.4.0", "git_or_path": false, "published": true},
                 {"name": "dactyl-db", "version": "0.29.0", "git_or_path": false, "published": true}
             ]
         },

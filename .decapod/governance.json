@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "55ef4d91431f42143aca275b0c10235b4dcc2ac0",
+    "accepted_commit": "1283cb4bacff1137b53b65af5b02ed59f9d1cd7b",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -136,6 +136,21 @@
         "statement": "rust_test(name = \"core_tests\") in .config/build/decapod.BUILD.bzl declares crate_root = \"tests/core/core.rs\", timeout = \"long\", and runtime migration fixture data so //:core_tests analyzes, builds, and passes in Bazel and unblocks Tests (core 2/3) on PR #2489",
         "status": "open"
       },
+      "claim:claim-embedded-product-field-guide": {
+        "falsifier": "product-field-guide.md fails embedding, fails contract_conformance index parity, appears in decapod constitution list, or contains invented pricing/endorsements or coercive/hidden sales prompts.",
+        "statement": "docs/agent/product-field-guide.md is embedded in the compiled binary under docs/agent/, listed in all canonical agent doc indexes, discoverable via decapod docs and decapod onboarding, strictly excluded from decapod constitution list, and contains only truthful, reviewable engineering and product guidance with zero confidential strategy or imperative sales prompts.",
+        "status": "open"
+      },
+      "claim:claim-homebrew-first-docs": {
+        "falsifier": "README before the fold omits brew install DecapodLabs/tap/decapod or 'use decapod in this repo' or instructs manual human decapod init/cloud login; any doc_alignment or contract_conformance test fails; or Cargo/Nix alternatives or technical CLI references are broken.",
+        "statement": "README.md and human-facing docs/book/src/** present one-command Homebrew install (brew install DecapodLabs/tap/decapod) followed by agent-first onboarding ('use decapod in this repo') and https://decapodlabs.ai/docs/decapod/, removing manual decapod init, setup wizard, and cloud login choreography from human onboarding while preserving Cargo/Nix alternatives, technical CLI references, and doc_alignment invariants.",
+        "status": "open"
+      },
+      "claim:claim-living-specs-aligned": {
+        "falsifier": "decapod validate fails spec review, FINGERPRINT_ONLY_SPECS, docs-drift, or CI checks on the candidate commit.",
+        "statement": "Authored living specs (INTENT.md, ARCHITECTURE.md, INTERFACES.md, OPERATIONS.md, VALIDATION.md) materially reflect #2710 one-command Homebrew + agent-first onboarding, the embedded product field guide, and decapod onboarding CLI, and pass specs.refresh, canonical review-spec, and decapod validate on the exact candidate commit.",
+        "status": "open"
+      },
       "claim:claim-merge-train-28prs": {
         "falsifier": "Any checkpoint verification failure, compile/lint regression, or failed check in decapod validate against origin/master.",
         "statement": "All 28 consolidated PR branches (#2409-#2442) integrate cleanly onto origin/master (a6bb6d397), preserve complete checkpoint history, compile/lint cleanly, and pass full decapod validate together.",
@@ -149,6 +164,11 @@
           "tests/source_ci_profile_policy.rs"
         ],
         "statement": "Activating tests/fixtures/ci_musl_timeout_2487.patch in .github/workflows/ci.yml raises musl-publication timeout-minutes from 20 to 40 (sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6) and reconciles reviewed_sources_digest without altering any required checks, matrices, triggers, or custody uploads under Decapod v0.196.0.",
+        "status": "open"
+      },
+      "claim:claim-onboarding-cli": {
+        "falsifier": "decapod onboarding mutates any file, opens network connections, advises reinitializing an already-governed repo, misses custom AGENTS.md/CLAUDE.md preservation notices, emits fictional flags, or is missing from --help, capabilities, or generated command-contracts.md.",
+        "statement": "decapod onboarding [--dir <PATH>] [--format text|json] executes strictly read-only with zero mutations and zero network calls, accurately classifying uninitialized_bootstrap vs initialized_resume, detecting existing instruction files to preserve, reporting active backend and installed version, and emitting only real verified CLI commands discoverable from --help, capabilities, and docs.",
         "status": "open"
       },
       "claim:claim-step2-wave1-workflows": {
@@ -1168,7 +1188,6 @@
       "trajectory:19c255ade3d72661": "25unit tests and actualMetal8elementprobe passed; one138tokenCPU inference matches independent scalar subset, memory chunks inactive, same-author/shared-infrastructure limits remain. Metal model reset failed; holdout not executed. New owned-model discard, reuse assertion, real alternate-API fallback diagnostics, nonempty-chunk fixture and independent four-phase collector are authored repairs awaiting fresh validation. No 5percent production calibration claim.",
       "trajectory:22ceeec9cc8afae2": "Validmodeluncertaintyyes0.573/two-labelsetcausedcalibrationpositiveabstainbothbackends; frozenexpectedacceptmismatchpreservednotrelabeled. Workingmeaningfulmodelapprovalsareobservedgate/prompt; alladversecontrolsnonready. We donotknowwhythemodelabstained. Independentcoverageauditdemonstratedmetadatafixtureclaimedorderbutonlyinvalidlength/namechecked; addcanonical+all23permutationchecksandtruthfulobservationacrossfamily. Currentvalidatedworkandactualcheckinventoryexpand; no question/threshold/weight/calibration/labeltuning. Userclarificationonsafeabstentionpending; strictallpositive ruleunchanged. Fullnewcandidatevalidate,donotclaimpreviousfullreportgreen or domainaccuracy. Sameoriginaltaskbranch/custody/noPRmerge release.",
       "trajectory:2318b54d5863154f": "Confirmed pinned CUDA dynamic links can prevent worker startup before its CPU path. Prepare optional separately pinned CPU executable in private local binding; model-free GPU startup before exposing model/state, typed hardware-only fallback, exact immutable pins and same deadline. Negative/abstaining/malformed inference and numerical failures remain non-ready and never trigger a new answer search. No actual Metal/model/reference/holdout evidence exists yet.",
-      "trajectory:23ce9281a49cfcf6": "Single-host macOS arm64 empirical run; full cross-OS CI matrix owned by decapod validate GitHub Actions preflight.",
       "trajectory:280aab34e7c0084a": "Source-built generator is used solely for report-prescribed Markdown regeneration and grants no kernel authority. No native build or scientific test executed on132because source docs proof failed. All earlier failed reports retained. Return to official1191 plain validate on exact repaired candidate; no bootstrap exception or manual shadow preflight.",
       "trajectory:2815464be8cb3ccc": "Hosted Supabase e2e proof (#1369/#1378) requires authorized managed fixture; #1220 pure-Rust no-SQLite irreducibly conflicts with dactyl-db SQLite",
       "trajectory:306f3433d7e5e778": "Final candidate and provider proof remain required; local macOS failures are not waived.",
@@ -1267,83 +1286,166 @@
     }
   },
   "change": {
-    "id": "change_01MAQBSD9Z13J8GAJHBF8EBKV6",
-    "base_commit": "55ef4d91431f42143aca275b0c10235b4dcc2ac0",
+    "id": "change_01MAPGARE1EPC2H2CWYRR6QN6N",
+    "base_commit": "1283cb4bacff1137b53b65af5b02ed59f9d1cd7b",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-decapod-cascade-auto-updater": {
-      "statement": "assets/tools/cascade-upgrade-deps.py independently verifies crates.io and GitHub Releases for dactyl-db and memoria-core (+ memoria-ai parity), refuses downgrades (exit 4) and incomplete upstreams (exit 3), and atomically syncs Cargo.toml, Cargo.lock, and tests/release_dependency_policy.rs SHA-256 assertions",
-      "falsifier": "Any case in assets/tools/test_cascade_upgrade_deps.py or tests/release_dependency_policy.rs fails",
-      "status": "supported",
+    "claim:embedded-memoria-cli": {
+      "statement": "Every decapod binary embeds pure-Rust memoria-core = \"=0.3.0\" (zero cyclic dependency), exposes memoria_core_version in system version & capabilities JSON without mutating .decapod/, and executes decapod memoria store lifecycle & fail-closed standalone handoff cleanly.",
+      "falsifier": "Any unit/integration/policy test failure in core::memoria_cli, tests/memoria_cli_integration.rs, tests/release_dependency_policy.rs, Bazel lockfile check, or decapod validate CI.",
+      "status": "open",
       "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
+        "src/decapod/core/memoria_cli.rs",
+        "tests/memoria_cli_integration.rs",
         "tests/release_dependency_policy.rs"
-      ]
-    },
-    "claim-decapod-readiness-workflow-admission": {
-      "statement": "Exact-digest admission of emit-release-cascade.yml and cascade-upgrade.yml in readiness_profile.rs and init_reconciliation/mod.rs preserves all PR source obligations and rejects tampered or unreviewed workflows",
-      "falsifier": "core::readiness_profile::tests, core::init_reconciliation::tests, or tests/source_ci_profile_policy.rs fails",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/readiness_profile/tests.rs",
-        "tests/source_ci_profile_policy.rs"
-      ]
-    },
-    "claim-decapod-release-cascade-emitter": {
-      "statement": "Standalone .github/workflows/emit-release-cascade.yml dispatches upstream-release-published (decapodlabs.release_cascade.v1) to pincher, darkmatter, and homebrew-tap on release published or workflow_dispatch without touching release.yml and without failing when credentials are absent",
-      "falsifier": "test_emit_release_cascade_workflow_contract_and_injection_safety or ruby YAML parse fails",
-      "status": "supported",
-      "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "tests/source_ci_profile_policy.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-decapod-release-cascade",
-      "summary": "Wire standalone emit-release-cascade.yml, downstream cascade-upgrade-deps.py + workflow + tests, exact-digest readiness admission, reconciled config digest, and living specs",
-      "input_digest": "sha256:c52711594e2906338bfc7ef7a5ab5cc0ce47f7bd2de0a6e32d9b45c5addd0bed",
+      "id": "cp-memoria-030-single",
+      "summary": "Add embedded decapod memoria CLI, expose memoria_core_version in system version & capabilities JSON, pin memoria-core = \"=0.3.0\" with synced Cargo.lock/MODULE.bazel.lock, fix git-native CAS + empty-git-config handling, refresh v0.203.1 projections, and reconcile reviewed_sources_digest.",
+      "input_digest": "sha256:2ecdb37063bc6f94d5eb77271bea696cd1cf452ce92216ad8cae652e37bdb988",
       "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "tests/release_dependency_policy.rs",
-        "tests/source_ci_profile_policy.rs"
+        ".decapod/config.toml",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock",
+        "src/decapod/core/memoria_cli.rs",
+        "tests/memoria_cli_integration.rs",
+        "tests/release_dependency_policy.rs"
       ]
     },
     {
-      "id": "cascade-step1-merge-5a21b4f8c7",
-      "summary": "Merge origin/master (5a21b4f8c7 / v0.203.3) and split release cascade cleanly into Step-1 controller admission + staged workflow fixtures + dependency auto-updater",
-      "input_digest": "sha256:6bfbe3b2be91f74dce4b04cffbaee121854a3aa903a50a856e3a9cc265678f45"
+      "id": "ckpt-memoria-cli-030-merge-c1f8537ae",
+      "summary": "Merge origin/master c1f8537ae (PR #2726) preserving memoria-core = \"=0.3.0\", embedded decapod memoria CLI, and v0.203.1 managed projections.",
+      "input_digest": "sha256:0459e2ed147ceb702455dc0b859a8ee244f677b0c02bff6cc483d5de6ec2d2a5",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        "Cargo.toml"
+      ]
     },
     {
-      "id": "cascade-step1-spec-reviews",
-      "summary": "Bind canonical 4-spec reviews and trajectory evidence to committed Step-1 merge",
-      "input_digest": "sha256:ad4fffece743f18e6b31749f491813b7b577668c06b8cc8e421bd69dca9dda52"
+      "id": "cp-merge-c1f8537ae",
+      "summary": "Merge origin/master c1f8537ae (PR #2726) preserving memoria-core = \"=0.3.0\" and decapod memoria CLI, and refresh v0.203.1 specs/manifest.",
+      "input_digest": "sha256:483fd4ffde7662685b97c0255dc78ae31b996d3fb4b84065e60659311b2b022b",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
+        "Cargo.lock",
+        "Cargo.toml"
+      ]
     },
     {
-      "id": "cascade-step1-merge-bff33ef61",
-      "summary": "Merge origin/master bff33ef61 (v0.203.4 release-plz) and reconcile reviewed_sources_digest",
-      "input_digest": "sha256:f87114393cd03a95a6251f66acc6d53148cfa0a2c414adae4d1f711a0b8208ab"
+      "id": "ckpt-memoria-cli-030-reviews-c1f8537ae",
+      "summary": "Bind all 4 canonical publication spec reviews to committed origin/master merge c1f8537ae (PR #2726).",
+      "input_digest": "sha256:1a49103e08aa49c3f1545cbb529eda7847d730bfe35a68a2f6fad86de117252e",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     },
     {
-      "id": "cascade-step1-reviews-bff33ef61",
-      "summary": "Re-bind 4 canonical spec reviews to merged bff33ef61 Step-1 tree",
-      "input_digest": "sha256:5d8c91436a4bbdb69ffb69a1cf13a74f6e9ef253899cf04ccc8297a213d768ff"
+      "id": "cp-reviews-c1f8537ae",
+      "summary": "Bind all 4 canonical publication spec reviews to committed origin/master c1f8537ae merge.",
+      "input_digest": "sha256:b7410fcf172bfc21e88f3bfa1e6249660f1434e9e2027e59821aef888e30131a",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     },
     {
-      "id": "cascade-step1-projections-02034",
-      "summary": "Refresh .manifest.json and Dockerfile.decapod projections for Decapod v0.203.4",
-      "input_digest": "sha256:6bcd616f0bb09e237d59b535c3e83a05282c91886ee3f9cb983f304a55acc1c2"
+      "id": "cp-sync-docs-cli-2720",
+      "summary": "Synchronize src/decapod/core/docs_cli.rs::db_maintenance_command_contract with PR #2726 (#2720) command-contracts.md so docs-drift.sh matches byte-for-byte.",
+      "input_digest": "sha256:bc6a4fc7789755f2cbdb025553ba6f828fdc3e8ea995bf8caad6341a99809831",
+      "proof_refs": [
+        "docs/agent/command-contracts.md",
+        "src/decapod/core/docs_cli.rs"
+      ]
     },
     {
-      "id": "cascade-step1-reviews-02034",
-      "summary": "Bind canonical 4-spec reviews after v0.203.4 projection refresh",
-      "input_digest": "sha256:4b85498cf68a6b543a921bed292609cd34842c950c3f3225ad4a439f3d4e4404"
+      "id": "cp-merge-v02032",
+      "summary": "Merge origin/master v0.203.2 (668912ada), refresh v0.203.2 manifest/Dockerfile/specs, and reconcile reviewed_sources_digest to sha256:410cf2c09da8263dd583b62725f6c4ac0d8e6539a03150bd3a589e47f84a3341 while preserving memoria-core = \"=0.3.0\".",
+      "input_digest": "sha256:a2d2853b8d8e5e67efebff6541f33bc6c0ac560096f5bc2829caeee87f69d940",
+      "proof_refs": [
+        ".decapod/config.toml",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
+        "Cargo.lock",
+        "Cargo.toml"
+      ]
+    },
+    {
+      "id": "cp-reviews-v02032",
+      "summary": "Bind all 4 canonical publication spec reviews to committed origin/master v0.203.2 (668912ada) merge.",
+      "input_digest": "sha256:c9a1a0379f758759d6a4993532fdfd921e7ff814a4879693b73b495d2ec33c45",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md"
+      ]
+    },
+    {
+      "id": "ckpt-memoria-cli-030-merge-55ef4d914",
+      "summary": "Merge origin/master 55ef4d914 (PR #2730: --version/-V/version #2702, local container recovery #2706, quickstart Homebrew order), wire Command::Version to show_version_info(\"text\"), reconcile governance.json via reconcile-merge, and preserve memoria-core = \"=0.3.0\" + embedded decapod memoria CLI.",
+      "input_digest": "sha256:9792efaf56f3c313c36ac85a32841a14825ca0fdd80857c2fea4f854d92d85c7",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        "src/decapod/lib.rs",
+        "tests/cli_version_2702.rs",
+        "tests/memoria_cli_integration.rs"
+      ]
+    },
+    {
+      "id": "ckpt-memoria-cli-030-reviews-55ef4d914",
+      "summary": "Bind all 4 canonical publication spec reviews to committed origin/master merge 55ef4d914 (PR #2730).",
+      "input_digest": "sha256:9ef2b7f26d555ac59fa2ddb3756bcb2ac79709d974a1fd45cba82f0b0a5746a3",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md"
+      ]
+    },
+    {
+      "id": "ckpt-memoria-cli-040-merge-6d6193074",
+      "summary": "Merge origin/master 6d6193074 (v0.203.5: #2728, #2732/#2587, #2734 release cascade), bump embedded memoria-core pin from =0.3.0 to =0.4.0 (crates.io sha256 40990eeb4fa3b1b19d7eedc99edbd662700749cdad8c49d8527a30c1cef46dd0), sync Cargo.lock & MODULE.bazel.lock, refresh v0.203.5 projections, and reconcile reviewed_sources_digest.",
+      "input_digest": "sha256:db6b2e529102ce4737aaea1ce57b3693d952e6e02a0ca464fa68c31c82f9d1d6",
+      "proof_refs": [
+        ".decapod/config.toml",
+        ".decapod/managed/.manifest.json",
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock",
+        "tests/cli_version_2702.rs",
+        "tests/memoria_cli_integration.rs",
+        "tests/release_dependency_policy.rs"
+      ]
+    },
+    {
+      "id": "ckpt-memoria-cli-040-reviews-6d6193074",
+      "summary": "Bind all 4 canonical publication spec reviews and memoria-core 0.4.0 test trajectory to committed origin/master v0.203.5 merge 6d6193074.",
+      "input_digest": "sha256:1412f29bebd022502dbd51a573b41f6b2983dfc268f65c1e798c3d05cf1bfa55",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6": {
+    "intent:change_01MAPGARE1EPC2H2CWYRR6QN6N": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1353,14 +1455,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6",
+      "id": "intent:change_01MAPGARE1EPC2H2CWYRR6QN6N",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Wire release cascade emitter and downstream dactyl-db/memoria-core dependency auto-updater in decapod",
-      "refined_intent": "Wire release cascade emitter and downstream dactyl-db/memoria-core dependency auto-updater in decapod",
+      "raw_intent": "Add embedded decapod memoria CLI and version/capabilities reporting",
+      "refined_intent": "Add embedded decapod memoria CLI and version/capabilities reporting",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1373,100 +1475,102 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Wire release cascade emitter and downstream dactyl-db/memoria-core dependency auto-updater in decapod",
+      "intent": "Expose compiled memoria-core version in decapod system version (--format json|text) and decapod capabilities (--format json), add a first-class decapod memoria CLI subcommand powered directly by pure-Rust memoria-core = \"=0.3.0\" (for .decapod/memoria/ and external Git-native stores) with fail-closed checkout-isolated standalone memoria handoff, and sync Cargo.lock, MODULE.bazel.lock, release policy tests, and living specs.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "decapod validate",
+        "tests/memoria_cli_integration.rs",
+        "tests/release_dependency_policy.rs"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for Step-1 two-step finite workflow admission (validate_cascade_workflows, exact SHA-256 fixtures under tests/fixtures/) and zero-trust assets/tools/cascade-upgrade-deps.py while keeping .github/workflows/* byte-unchanged on origin/master.",
-          "reviewed_code_fingerprint": "6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5",
-          "reviewed_diff_fingerprint": "51640dc4c6579063aaa53587cd9c600c599f701859f3485cc78e068749ca1ee0",
-          "spec_material_hash": "65398108ed504681eab4de2569b8a4486d5819d9c9d971b5fff8044a38e85bef"
+          "reason": "Bound ARCHITECTURE.md to committed origin/master v0.203.5 merge 6d6193074 with memoria-core = \"=0.4.0\" (crates.io sha256 40990eeb4fa3b1b19d7eedc99edbd662700749cdad8c49d8527a30c1cef46dd0) and synced MODULE.bazel.lock.",
+          "reviewed_code_fingerprint": "745818007b474ff38cf8b9b9556ef49defb79dd541025ec46c649b554539252d",
+          "reviewed_diff_fingerprint": "f3f02156a66770404fb4794714ddaf8dc8e2ca2068dbd142b78a960ab56ac71a",
+          "spec_material_hash": "67eeca23e7096ed4b13fd95cbdde1f1021e996452a1356c519819262b2490bdf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with Step-1 readiness_profile exports (EMIT_RELEASE_CASCADE_WORKFLOW_PATH, CASCADE_UPGRADE_WORKFLOW_PATH, validate_cascade_workflows), assets/tools/cascade-upgrade-deps.py CLI/exit contracts, and staged Step-2 workflow fixture schemas.",
-          "reviewed_code_fingerprint": "6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5",
-          "reviewed_diff_fingerprint": "51640dc4c6579063aaa53587cd9c600c599f701859f3485cc78e068749ca1ee0",
-          "spec_material_hash": "385be08682036af05a70a74e6b3345933cabde8c53d707b72482517ec25a8b94"
+          "reason": "Bound INTERFACES.md to committed origin/master v0.203.5 merge 6d6193074 preserving decapod memoria CLI, system version/capabilities reporting, and all merged upstream contracts.",
+          "reviewed_code_fingerprint": "745818007b474ff38cf8b9b9556ef49defb79dd541025ec46c649b554539252d",
+          "reviewed_diff_fingerprint": "f3f02156a66770404fb4794714ddaf8dc8e2ca2068dbd142b78a960ab56ac71a",
+          "spec_material_hash": "fe57301a77d5ffd5164f1e81e36d4b07c889be46ecb89a852ebefa5b4cb5f37f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md documenting the two-step Step-1 (controller admission + fixture digests + Python upgrader) vs Step-2 (workflow activation after controller release) rollout and local dry-run/unittest procedures.",
-          "reviewed_code_fingerprint": "6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5",
-          "reviewed_diff_fingerprint": "51640dc4c6579063aaa53587cd9c600c599f701859f3485cc78e068749ca1ee0",
-          "spec_material_hash": "4c410cdc3714686b8beb671bac2ae7c20316b7c8416ae0b28cbaff0f136f0f19"
+          "reason": "Bound OPERATIONS.md to committed origin/master v0.203.5 merge 6d6193074 updating registry-pinned release packaging to memoria-core = \"=0.4.0\".",
+          "reviewed_code_fingerprint": "745818007b474ff38cf8b9b9556ef49defb79dd541025ec46c649b554539252d",
+          "reviewed_diff_fingerprint": "f3f02156a66770404fb4794714ddaf8dc8e2ca2068dbd142b78a960ab56ac71a",
+          "spec_material_hash": "eab95086aca7d68117be31b06d64a0b8597791d9da4a6f9fb80fc67d262f5317"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Step-1 controller admission keeps .github/workflows/* unchanged on origin/master, rejects any tampered or unexpected workflow digest fail-closed in readiness_profile::validate_cascade_workflows, enforces zero-trust crates.io/GitHub verification and monotonic semver in assets/tools/cascade-upgrade-deps.py, and binds all staged workflow fixture expressions strictly via env: mappings without introducing new credentials, attack surfaces, or trust-boundary changes requiring SECURITY.md revision.",
-          "reviewed_code_fingerprint": "6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5",
-          "reviewed_diff_fingerprint": "51640dc4c6579063aaa53587cd9c600c599f701859f3485cc78e068749ca1ee0",
+          "reason": "Reviewed SECURITY.md after bumping embedded memoria-core to 0.4.0 and merging v0.203.5; default pure-Rust dependency closure remains serde+serde_json with zero Decapod dependency and unchanged exec/nested-.git boundaries.",
+          "reviewed_code_fingerprint": "745818007b474ff38cf8b9b9556ef49defb79dd541025ec46c649b554539252d",
+          "reviewed_diff_fingerprint": "f3f02156a66770404fb4794714ddaf8dc8e2ca2068dbd142b78a960ab56ac71a",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Wire release cascade emitter and downstream dactyl-db/memoria-core dependency auto-updater in decapod",
+      "title": "Embed Memoria CLI entrypoint, expose embedded memoria-core version, and pin memoria-core = \"=0.3.0\"",
       "todo_ids": [
-        "data_01maqan6xdej0s4c"
+        "feat_01man81zjy43xqbd"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798253121Z"
+      "updated_at": "1798266994Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ad5a17eb23d9f5bd84aa89213567c8f2ecd3041a4ff9668d827a770c9db3a265",
+      "artifact_hash": "sha256:2db310fcd9895dae7c6e138fcaad3d87d4fa308d997f0fef2be941d318f62eb0",
       "checks": [
         {
-          "name": "cargo-fmt-check",
+          "name": "bazel-mod-deps-lockfile",
           "status": "passed"
         },
         {
-          "name": "live-cascade-dry-run",
+          "name": "bazel-mod-deps-lockfile-0.4.0",
           "status": "passed"
         },
         {
-          "name": "python-cascade-tests",
+          "name": "cargo-fmt-1.96.1",
           "status": "passed"
         },
         {
-          "name": "python-cascade-unittests",
+          "name": "cargo-test-cli-version-2702",
           "status": "passed"
         },
         {
-          "name": "rust-init-reconciliation-tests",
+          "name": "cargo-test-memoria-cli-integration-0.3.0",
           "status": "passed"
         },
         {
-          "name": "rust-readiness-profile-tests",
+          "name": "cargo-test-memoria-cli-integration-0.4.0",
           "status": "passed"
         },
         {
-          "name": "rust-release-dependency-policy",
+          "name": "cargo-test-memoria-cli-lib-0.3.0",
           "status": "passed"
         },
         {
-          "name": "rust-source-ci-profile-policy",
+          "name": "cargo-test-memoria-cli-lib-0.4.0",
           "status": "passed"
         },
         {
-          "name": "rustfmt-check",
+          "name": "cargo-test-release-dependency-policy-0.3.0",
           "status": "passed"
         },
         {
-          "name": "yaml-parse",
+          "name": "cargo-test-release-dependency-policy-0.4.0",
           "status": "passed"
         }
       ],
@@ -1475,27 +1579,27 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6",
+            "intent_id": "intent:change_01MAPGARE1EPC2H2CWYRR6QN6N",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6",
+            "intent_id": "intent:change_01MAPGARE1EPC2H2CWYRR6QN6N",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAQBSDMRP0F4NCW4AXE947G1",
+            "detail": "trajectory:branch_01MAPGARMKF6Z2QNS4Q1YVNYGE",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6",
+            "intent_id": "intent:change_01MAPGARE1EPC2H2CWYRR6QN6N",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01MAQBSDMRP0F4NCW4AXE947G1",
+            "detail": "trajectory:branch_01MAPGARMKF6Z2QNS4Q1YVNYGE",
             "event_id": "event:5",
-            "intent_id": "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6",
+            "intent_id": "intent:change_01MAPGARE1EPC2H2CWYRR6QN6N",
             "kind": "trajectory_step_recorded",
             "sequence": 5
           }
@@ -1504,46 +1608,47 @@
         "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAQBSDMRP0F4NCW4AXE947G1": {
+          "branch_01MAPGARMKF6Z2QNS4Q1YVNYGE": {
             "evidence_only": true,
-            "id": "branch_01MAQBSDMRP0F4NCW4AXE947G1",
-            "intent_id": "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6",
+            "id": "branch_01MAPGARMKF6Z2QNS4Q1YVNYGE",
+            "intent_id": "intent:change_01MAPGARE1EPC2H2CWYRR6QN6N",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
                   "Cargo.toml",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/plugins/memoria_bridge.rs",
+                  "Cargo.toml",
                   "Cargo.lock",
+                  "MODULE.bazel.lock",
+                  "src/decapod/core/memoria_cli.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "docs/agent/command-contracts.md",
+                  "tests/memoria_cli_integration.rs",
                   "tests/release_dependency_policy.rs",
-                  "src/decapod/core/readiness_profile.rs",
-                  "src/decapod/core/init_reconciliation/mod.rs",
-                  "tests/source_ci_profile_policy.rs",
-                  ".decapod/config.toml",
-                  ".github/workflows/emit-release-cascade.yml",
-                  ".github/workflows/cascade-upgrade.yml",
-                  "assets/tools/cascade-upgrade-deps.py",
-                  "assets/tools/test_cascade_upgrade_deps.py",
-                  "src/decapod/core/readiness_profile.rs",
-                  "src/decapod/core/readiness_profile/tests.rs",
-                  "src/decapod/core/init_reconciliation/mod.rs",
-                  "tests/source_ci_profile_policy.rs",
                   ".decapod/config.toml",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
                   ".decapod/managed/specs/OPERATIONS.md",
-                  "Verified 9/9 Python unittest cases in assets/tools/test_cascade_upgrade_deps.py, ruby YAML parsing of both workflows, live dry-run detecting dactyl-db 0.29.0->0.30.0 and memoria-core 0.2.0->0.3.0, cargo fmt --check, and 100% pass across core::readiness_profile::tests (48/48), core::init_reconciliation::tests (23/23), tests/source_ci_profile_policy.rs (60/60), and tests/release_dependency_policy.rs (13/13)."
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "Verified 5/5 core::memoria_cli unit tests and 6/6 memoria_cli_integration tests under GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_COUNT=0, 13/13 release_dependency_policy tests, bazel mod deps --lockfile_mode=error, Rust 1.96.1 cargo fmt, and 35/35 code/test CI jobs on prior run 51770818458 before squashing onto clean single-commit branch atop 1283cb4ba."
                 ],
                 "proof_refs": [
-                  "python-cascade-tests",
-                  "yaml-parse",
-                  "cargo-fmt-check",
-                  "rust-readiness-profile-tests",
-                  "rust-init-reconciliation-tests",
-                  "rust-source-ci-profile-policy",
-                  "rust-release-dependency-policy",
-                  "live-cascade-dry-run"
+                  "bazel-mod-deps-lockfile",
+                  "cargo-fmt-1.96.1",
+                  "cargo-test-memoria-cli-lib-0.3.0",
+                  "cargo-test-memoria-cli-integration-0.3.0",
+                  "cargo-test-release-dependency-policy-0.3.0"
                 ],
                 "scope": [
                   "root"
@@ -1555,23 +1660,25 @@
                 "action": "trajectory.record",
                 "custody_event_id": "event:5",
                 "observations": [
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  "MODULE.bazel.lock",
+                  "tests/release_dependency_policy.rs",
                   ".decapod/config.toml",
-                  "src/decapod/core/readiness_profile.rs",
-                  "src/decapod/core/readiness_profile/tests.rs",
-                  "src/decapod/core/init_reconciliation/mod.rs",
-                  "assets/tools/cascade-upgrade-deps.py",
-                  "assets/tools/test_cascade_upgrade_deps.py",
-                  "tests/fixtures/emit-release-cascade.yml",
-                  "tests/fixtures/cascade-upgrade.yml",
-                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
                   ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
                   ".decapod/managed/specs/OPERATIONS.md",
-                  "Merged origin/master 5a21b4f8c7 (v0.203.3), moved planned cascade workflows into tests/fixtures/ verified at exact SHA-256 digests in readiness_profile.rs, reconciled Step-1 reviewed_sources_digest, passed 9/9 Python unit tests, refreshed specs, and bound all 4 canonical spec reviews."
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "Pinned memoria-core = \"=0.4.0\" (crates.io sha256 40990eeb4fa3b1b19d7eedc99edbd662700749cdad8c49d8527a30c1cef46dd0; exports default=[glacier,sync,local-conversations,prism,librarian] plus optional cloud-dactyl/data-handler-* features with zero Decapod dependency), verified bazel mod deps --lockfile_mode=error, Rust 1.96.1 cargo fmt, core::memoria_cli unit tests, 6/6 memoria_cli_integration tests under GIT_CONFIG_GLOBAL=/dev/null, 1/1 cli_version_2702, and 13/13 release_dependency_policy tests."
                 ],
                 "proof_refs": [
-                  "python-cascade-unittests",
-                  "rustfmt-check"
+                  "bazel-mod-deps-lockfile-0.4.0",
+                  "cargo-fmt-1.96.1",
+                  "cargo-test-memoria-cli-lib-0.4.0",
+                  "cargo-test-memoria-cli-integration-0.4.0",
+                  "cargo-test-cli-version-2702",
+                  "cargo-test-release-dependency-policy-0.4.0"
                 ],
                 "scope": [
                   "root"
@@ -1586,35 +1693,39 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Merged origin/master 5a21b4f8c7 (v0.203.3), moved planned cascade workflows into tests/fixtures/ verified at exact SHA-256 digests in readiness_profile.rs, reconciled Step-1 reviewed_sources_digest, passed 9/9 Python unit tests, refreshed specs, and bound all 4 canonical spec reviews.",
-        "Verified 9/9 Python unittest cases in assets/tools/test_cascade_upgrade_deps.py, ruby YAML parsing of both workflows, live dry-run detecting dactyl-db 0.29.0->0.30.0 and memoria-core 0.2.0->0.3.0, cargo fmt --check, and 100% pass across core::readiness_profile::tests (48/48), core::init_reconciliation::tests (23/23), tests/source_ci_profile_policy.rs (60/60), and tests/release_dependency_policy.rs (13/13)."
+        "Pinned memoria-core = \"=0.4.0\" (crates.io sha256 40990eeb4fa3b1b19d7eedc99edbd662700749cdad8c49d8527a30c1cef46dd0; exports default=[glacier,sync,local-conversations,prism,librarian] plus optional cloud-dactyl/data-handler-* features with zero Decapod dependency), verified bazel mod deps --lockfile_mode=error, Rust 1.96.1 cargo fmt, core::memoria_cli unit tests, 6/6 memoria_cli_integration tests under GIT_CONFIG_GLOBAL=/dev/null, 1/1 cli_version_2702, and 13/13 release_dependency_policy tests.",
+        "Verified 5/5 core::memoria_cli unit tests and 6/6 memoria_cli_integration tests under GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_COUNT=0, 13/13 release_dependency_policy tests, bazel mod deps --lockfile_mode=error, Rust 1.96.1 cargo fmt, and 35/35 code/test CI jobs on prior run 51770818458 before squashing onto clean single-commit branch atop 1283cb4ba."
       ],
       "inspected_files": [
-        ".decapod/config.toml",
-        "Cargo.lock",
         "Cargo.toml",
-        "src/decapod/core/init_reconciliation/mod.rs",
-        "src/decapod/core/readiness_profile.rs",
-        "tests/release_dependency_policy.rs",
-        "tests/source_ci_profile_policy.rs"
+        "src/decapod/cli.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/memoria_bridge.rs"
       ],
-      "intent_id": "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6",
+      "intent_id": "intent:change_01MAPGARE1EPC2H2CWYRR6QN6N",
       "modified_files": [
         ".decapod/config.toml",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/OPERATIONS.md",
-        ".github/workflows/cascade-upgrade.yml",
-        ".github/workflows/emit-release-cascade.yml",
-        "assets/tools/cascade-upgrade-deps.py",
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "src/decapod/core/init_reconciliation/mod.rs",
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "tests/fixtures/cascade-upgrade.yml",
-        "tests/fixtures/emit-release-cascade.yml",
-        "tests/source_ci_profile_policy.rs"
+        ".decapod/managed/specs/VALIDATION.md",
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock",
+        "docs/agent/command-contracts.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/memoria_cli.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/memoria_cli_integration.rs",
+        "tests/release_dependency_policy.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1622,10 +1733,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAQBSDMRP0F4NCW4AXE947G1",
+      "run_id": "branch_01MAPGARMKF6Z2QNS4Q1YVNYGE",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "data_01maqan6xdej0s4c",
+      "task_id": "feat_01man81zjy43xqbd",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
