@@ -1286,6 +1286,14 @@
       "proof_refs": [
         "tests/unit/core/fleet_coord_tests.rs"
       ]
+    },
+    {
+      "id": "refresh-2479-release-204",
+      "summary": "Refresh the release-bound Decapod 0.204.0 image and managed manifest after CI detected drift",
+      "input_digest": "sha256:87ed967c91933acfdaef7666dfa976d5285dad7e9bc57f0d146b70478cf68c33",
+      "proof_refs": [
+        ".decapod/managed/Dockerfile.decapod"
+      ]
     }
   ],
   "intents": {
@@ -1383,6 +1391,37 @@
             "resolved_ids": [],
             "submission_id": "integrate-2479-2742-reviewed",
             "touched_paths": [
+              "src/decapod/core/fleet_coord.rs",
+              "src/decapod/core/sidecar_state.rs",
+              "src/decapod/core/todo_state.rs",
+              "tests/unit/core/fleet_coord_tests.rs"
+            ]
+          },
+          {
+            "evidence": [],
+            "input_digest": "sha256:3a572d7f85f1cb298d378028b84507314437f302bce343ec475d0e412225e626",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:54a2ab8714ffe8c23c1053c358a6e2716532bc6e3bed9fb78bd5d7dc1704a475",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "stagnant",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 0,
+              "round": 3,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:59bf16798b0aee982c655f8173dd522697998196a68dac18d2c93dee4da642b4"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "integrate-2479-2742-reviewed-release204",
+            "touched_paths": [
+              ".decapod/managed/.manifest.json",
+              ".decapod/managed/dockerfile.decapod",
               "src/decapod/core/fleet_coord.rs",
               "src/decapod/core/sidecar_state.rs",
               "src/decapod/core/todo_state.rs",
