@@ -1,3 +1,9 @@
+## Operating Active Cross-Repo Release Cascade Workflows (`cicd_01marb4dgcjf7754`)
+
+- **Step 2 live activation complete**: `.github/workflows/emit-release-cascade.yml` and `.github/workflows/cascade-upgrade.yml` are now active on `DecapodLabs/decapod` matching `v0.203.5`'s compiled `readiness_profile.rs` SHA-256 digests (`5a1eaa36...` and `5683f09b...`) while leaving `.github/workflows/release.yml` untouched.
+- **Outbound dispatch & manual replay**: Every published `DecapodLabs/decapod` GitHub Release automatically invokes `Emit release cascade` to notify `DecapodLabs/{pincher,darkmatter,homebrew-tap}`; operators can also trigger it manually via `workflow_dispatch` (`tag`). Missing cross-repo App credentials emit `skipped_unconfigured` cleanly without failing the workflow.
+- **Inbound dependency convergence**: `Cascade dependency upgrade` runs automatically on `upstream-release-published` dispatch from `DecapodLabs/dactyl` or `DecapodLabs/memoria`, every 2 hours (`cron: '23 */2 * * *'`), or on manual `workflow_dispatch` (`dry_run: true|false`), verifying crates.io + GitHub Releases independently before gating and updating `cascade/deps-upgrade`.
+
 ## Operating Cross-Repo Release Cascade & Dependency Auto-Updates (`data_01maqan6xdej0s4c`)
 
 - **Two-step governed workflow rollout (Step 1 vs. Step 2)**:
@@ -807,15 +813,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Operational/deployment/workflow surfaces (13): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`, `flake.nix`, `src/decapod/plugins/container/Dockerfile.template`, `tests/unit/lib_generated_dockerfile_heal_tests.rs`
+- Operational/deployment/workflow surfaces (15): `.github/workflows/cascade-upgrade.yml`, `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/emit-release-cascade.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`, `flake.nix`, `src/decapod/plugins/container/Dockerfile.template`, `tests/unit/lib_generated_dockerfile_heal_tests.rs`
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `984a6ad160dae6be03efd8fbce306ad517b3bba535d66e32a5c5d5a4d4557105`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

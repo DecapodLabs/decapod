@@ -1,3 +1,8 @@
+## Cross-Repo Release Cascade Step-2 Workflow Activation (`cicd_01marb4dgcjf7754`)
+
+- **Live `.github/workflows/` activation matching `v0.203.5` compiled digests (`.github/workflows/emit-release-cascade.yml`, `.github/workflows/cascade-upgrade.yml`)**: Materializes both reviewed workflow files byte-for-byte from `tests/fixtures/` so `SourceInventory::validate_cascade_workflows()` in `v0.203.5` (`src/decapod/core/readiness_profile.rs`) admits both workflows at their exact compiled SHA-256 digests (`EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST`, `CASCADE_UPGRADE_WORKFLOW_DIGEST`) with zero changes to `.github/workflows/release.yml`, `decapod.pr-readiness.v1` PR obligations, or exclusions.
+- **Explicit workflow inventory & non-PR trigger enforcement (`tests/source_ci_profile_policy.rs`, `assets/tools/test_cascade_upgrade_deps.py`, `.decapod/config.toml`)**: Adds `emit-release-cascade.yml` and `cascade-upgrade.yml` to `any_new_workflow_requires_explicit_inventory_review` and `finite_inventory_exactly_covers_pr_jobs_and_explicitly_excludes_other_jobs` (proving zero `pull_request:` triggers), enforces live-vs-fixture byte identity and exact SHA-256 digests in `test_live_cascade_workflows_match_reviewed_digests_and_fixtures`, and reconciles `.decapod/config.toml` `reviewed_sources_digest`.
+
 ## Cross-Repo Release Cascade Step-1 Admission, Downstream Auto-Updater & Workflow Fixtures (`data_01maqan6xdej0s4c`)
 
 - **Two-step finite workflow admission (`src/decapod/core/readiness_profile.rs`, `src/decapod/core/init_reconciliation/mod.rs`, `src/decapod/core/readiness_profile/tests.rs`)**: Because `decapod.pr-readiness.v1` evaluates `.github/workflows/*` against the active controller's compiled allowlist, Step 1 leaves `.github/workflows/*` byte-unchanged on `origin/master` while adding `EMIT_RELEASE_CASCADE_WORKFLOW_PATH`, `CASCADE_UPGRADE_WORKFLOW_PATH`, exact compiled SHA-256 constants (`EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST`, `CASCADE_UPGRADE_WORKFLOW_DIGEST`), and `SourceInventory::validate_cascade_workflows()` (mirroring `RELEASE_IMAGES_WORKFLOW_PATH`). Both workflows remain optional when absent (Step 1) and admitted strictly at their exact reviewed SHA-256 digests when present (Step 2), rejecting tampered bytes (`ControllerContractUnsupported`) and unknown sibling workflows (`UnsupportedSource`) while preserving all PR obligations and exclusions unchanged.
@@ -3103,8 +3108,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `984a6ad160dae6be03efd8fbce306ad517b3bba535d66e32a5c5d5a4d4557105`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

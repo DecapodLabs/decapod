@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "55ef4d91431f42143aca275b0c10235b4dcc2ac0",
+    "accepted_commit": "6d61930748d450d9a76937af254a7942bf5dfa6d",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1267,83 +1267,36 @@
     }
   },
   "change": {
-    "id": "change_01MAQBSD9Z13J8GAJHBF8EBKV6",
-    "base_commit": "55ef4d91431f42143aca275b0c10235b4dcc2ac0",
+    "id": "change_01MARBRWQABANY4XAEE5035ZM8",
+    "base_commit": "6d61930748d450d9a76937af254a7942bf5dfa6d",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-decapod-cascade-auto-updater": {
-      "statement": "assets/tools/cascade-upgrade-deps.py independently verifies crates.io and GitHub Releases for dactyl-db and memoria-core (+ memoria-ai parity), refuses downgrades (exit 4) and incomplete upstreams (exit 3), and atomically syncs Cargo.toml, Cargo.lock, and tests/release_dependency_policy.rs SHA-256 assertions",
-      "falsifier": "Any case in assets/tools/test_cascade_upgrade_deps.py or tests/release_dependency_policy.rs fails",
+    "claim:release-cascade-step2-activation": {
+      "statement": "Activating .github/workflows/emit-release-cascade.yml and .github/workflows/cascade-upgrade.yml byte-identically from Step-1 reviewed fixtures satisfies v0.203.5 readiness_profile::validate_cascade_workflows, preserves all PR obligations/exclusions without adding pull_request triggers, and passes full DecapodLabs/decapod source-CI validation.",
+      "falsifier": "Either active workflow diverges from its Step-1 SHA-256 fixture digest, introduces a pull_request trigger, breaks tests/source_ci_profile_policy.rs or assets/tools/test_cascade_upgrade_deps.py, or fails v0.203.5 decapod validate.",
       "status": "supported",
       "proof_refs": [
         "assets/tools/test_cascade_upgrade_deps.py",
-        "tests/release_dependency_policy.rs"
-      ]
-    },
-    "claim-decapod-readiness-workflow-admission": {
-      "statement": "Exact-digest admission of emit-release-cascade.yml and cascade-upgrade.yml in readiness_profile.rs and init_reconciliation/mod.rs preserves all PR source obligations and rejects tampered or unreviewed workflows",
-      "falsifier": "core::readiness_profile::tests, core::init_reconciliation::tests, or tests/source_ci_profile_policy.rs fails",
-      "status": "supported",
-      "proof_refs": [
         "src/decapod/core/readiness_profile/tests.rs",
-        "tests/source_ci_profile_policy.rs"
-      ]
-    },
-    "claim-decapod-release-cascade-emitter": {
-      "statement": "Standalone .github/workflows/emit-release-cascade.yml dispatches upstream-release-published (decapodlabs.release_cascade.v1) to pincher, darkmatter, and homebrew-tap on release published or workflow_dispatch without touching release.yml and without failing when credentials are absent",
-      "falsifier": "test_emit_release_cascade_workflow_contract_and_injection_safety or ruby YAML parse fails",
-      "status": "supported",
-      "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
         "tests/source_ci_profile_policy.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-decapod-release-cascade",
-      "summary": "Wire standalone emit-release-cascade.yml, downstream cascade-upgrade-deps.py + workflow + tests, exact-digest readiness admission, reconciled config digest, and living specs",
-      "input_digest": "sha256:c52711594e2906338bfc7ef7a5ab5cc0ce47f7bd2de0a6e32d9b45c5addd0bed",
-      "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "tests/release_dependency_policy.rs",
-        "tests/source_ci_profile_policy.rs"
-      ]
+      "id": "cascade-step2-activate-workflows",
+      "summary": "Activate Step-2 cross-repo release cascade workflows byte-identically from reviewed v0.203.5 fixtures, update inventory tests, reconcile reviewed_sources_digest, and refresh v0.203.5 projections",
+      "input_digest": "sha256:5fba2a07e3d3aa4b5bdfc7bafe6e127a9b8d71e235b385dc62167ab4193dc753"
     },
     {
-      "id": "cascade-step1-merge-5a21b4f8c7",
-      "summary": "Merge origin/master (5a21b4f8c7 / v0.203.3) and split release cascade cleanly into Step-1 controller admission + staged workflow fixtures + dependency auto-updater",
-      "input_digest": "sha256:6bfbe3b2be91f74dce4b04cffbaee121854a3aa903a50a856e3a9cc265678f45"
-    },
-    {
-      "id": "cascade-step1-spec-reviews",
-      "summary": "Bind canonical 4-spec reviews and trajectory evidence to committed Step-1 merge",
-      "input_digest": "sha256:ad4fffece743f18e6b31749f491813b7b577668c06b8cc8e421bd69dca9dda52"
-    },
-    {
-      "id": "cascade-step1-merge-bff33ef61",
-      "summary": "Merge origin/master bff33ef61 (v0.203.4 release-plz) and reconcile reviewed_sources_digest",
-      "input_digest": "sha256:f87114393cd03a95a6251f66acc6d53148cfa0a2c414adae4d1f711a0b8208ab"
-    },
-    {
-      "id": "cascade-step1-reviews-bff33ef61",
-      "summary": "Re-bind 4 canonical spec reviews to merged bff33ef61 Step-1 tree",
-      "input_digest": "sha256:5d8c91436a4bbdb69ffb69a1cf13a74f6e9ef253899cf04ccc8297a213d768ff"
-    },
-    {
-      "id": "cascade-step1-projections-02034",
-      "summary": "Refresh .manifest.json and Dockerfile.decapod projections for Decapod v0.203.4",
-      "input_digest": "sha256:6bcd616f0bb09e237d59b535c3e83a05282c91886ee3f9cb983f304a55acc1c2"
-    },
-    {
-      "id": "cascade-step1-reviews-02034",
-      "summary": "Bind canonical 4-spec reviews after v0.203.4 projection refresh",
-      "input_digest": "sha256:4b85498cf68a6b543a921bed292609cd34842c950c3f3225ad4a439f3d4e4404"
+      "id": "cascade-step2-spec-reviews",
+      "summary": "Bind canonical 4-spec reviews and trajectory evidence to committed Step-2 workflow activation",
+      "input_digest": "sha256:0c4df3f2f3b40ed21ab6eca6b18d70748cedc1d300511d09421af09f876b25a7"
     }
   ],
   "intents": {
-    "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6": {
+    "intent:change_01MARBRWQABANY4XAEE5035ZM8": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1353,14 +1306,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6",
+      "id": "intent:change_01MARBRWQABANY4XAEE5035ZM8",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Wire release cascade emitter and downstream dactyl-db/memoria-core dependency auto-updater in decapod",
-      "refined_intent": "Wire release cascade emitter and downstream dactyl-db/memoria-core dependency auto-updater in decapod",
+      "raw_intent": "Activate Step-2 cross-repo release cascade workflows in decapod (.github/workflows/emit-release-cascade.yml and cascade-upgrade.yml)",
+      "refined_intent": "Activate Step-2 cross-repo release cascade workflows in decapod (.github/workflows/emit-release-cascade.yml and cascade-upgrade.yml)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1373,7 +1326,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Wire release cascade emitter and downstream dactyl-db/memoria-core dependency auto-updater in decapod",
+      "intent": "Activate Step-2 cross-repo release cascade workflows in decapod (.github/workflows/emit-release-cascade.yml and cascade-upgrade.yml)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1383,82 +1336,54 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for Step-1 two-step finite workflow admission (validate_cascade_workflows, exact SHA-256 fixtures under tests/fixtures/) and zero-trust assets/tools/cascade-upgrade-deps.py while keeping .github/workflows/* byte-unchanged on origin/master.",
-          "reviewed_code_fingerprint": "6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5",
-          "reviewed_diff_fingerprint": "51640dc4c6579063aaa53587cd9c600c599f701859f3485cc78e068749ca1ee0",
-          "spec_material_hash": "65398108ed504681eab4de2569b8a4486d5819d9c9d971b5fff8044a38e85bef"
+          "reason": "Updated ARCHITECTURE.md for Step-2 live activation of .github/workflows/{emit-release-cascade,cascade-upgrade}.yml matching v0.203.5 compiled SHA-256 digests and explicit 12-workflow inventory enforcement in tests/source_ci_profile_policy.rs.",
+          "reviewed_code_fingerprint": "984a6ad160dae6be03efd8fbce306ad517b3bba535d66e32a5c5d5a4d4557105",
+          "reviewed_diff_fingerprint": "97eb0c99e4f786232f1688ef95a5eb587e46744ee5e26894f93fcf0ba118d6cb",
+          "spec_material_hash": "5dc0f494c1285d0bd8c416c2ae39475c755dcc9312bb6fdbce58aa39353f38e2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with Step-1 readiness_profile exports (EMIT_RELEASE_CASCADE_WORKFLOW_PATH, CASCADE_UPGRADE_WORKFLOW_PATH, validate_cascade_workflows), assets/tools/cascade-upgrade-deps.py CLI/exit contracts, and staged Step-2 workflow fixture schemas.",
-          "reviewed_code_fingerprint": "6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5",
-          "reviewed_diff_fingerprint": "51640dc4c6579063aaa53587cd9c600c599f701859f3485cc78e068749ca1ee0",
-          "spec_material_hash": "385be08682036af05a70a74e6b3345933cabde8c53d707b72482517ec25a8b94"
+          "reason": "Updated INTERFACES.md for active Step-2 workflow contracts (.github/workflows/emit-release-cascade.yml and .github/workflows/cascade-upgrade.yml) and live-vs-fixture SHA-256 parity test gates.",
+          "reviewed_code_fingerprint": "984a6ad160dae6be03efd8fbce306ad517b3bba535d66e32a5c5d5a4d4557105",
+          "reviewed_diff_fingerprint": "97eb0c99e4f786232f1688ef95a5eb587e46744ee5e26894f93fcf0ba118d6cb",
+          "spec_material_hash": "fbec049fe59ef5e3de3cacb8cbf8e1c942599bd812ba7464bebaf48ed9b55999"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md documenting the two-step Step-1 (controller admission + fixture digests + Python upgrader) vs Step-2 (workflow activation after controller release) rollout and local dry-run/unittest procedures.",
-          "reviewed_code_fingerprint": "6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5",
-          "reviewed_diff_fingerprint": "51640dc4c6579063aaa53587cd9c600c599f701859f3485cc78e068749ca1ee0",
-          "spec_material_hash": "4c410cdc3714686b8beb671bac2ae7c20316b7c8416ae0b28cbaff0f136f0f19"
+          "reason": "Updated OPERATIONS.md documenting live Step-2 release cascade emission and scheduled/dispatched dependency convergence operation.",
+          "reviewed_code_fingerprint": "984a6ad160dae6be03efd8fbce306ad517b3bba535d66e32a5c5d5a4d4557105",
+          "reviewed_diff_fingerprint": "97eb0c99e4f786232f1688ef95a5eb587e46744ee5e26894f93fcf0ba118d6cb",
+          "spec_material_hash": "d4ea9099213a3c320c57c77790aea3735cf257802ecbd568252cd684e60466cd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Step-1 controller admission keeps .github/workflows/* unchanged on origin/master, rejects any tampered or unexpected workflow digest fail-closed in readiness_profile::validate_cascade_workflows, enforces zero-trust crates.io/GitHub verification and monotonic semver in assets/tools/cascade-upgrade-deps.py, and binds all staged workflow fixture expressions strictly via env: mappings without introducing new credentials, attack surfaces, or trust-boundary changes requiring SECURITY.md revision.",
-          "reviewed_code_fingerprint": "6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5",
-          "reviewed_diff_fingerprint": "51640dc4c6579063aaa53587cd9c600c599f701859f3485cc78e068749ca1ee0",
+          "reason": "Step-2 activates exact pre-reviewed SHA-256 workflow fixtures admitted in v0.203.5 (#2734) with zero pull_request triggers, repository guards (DecapodLabs/decapod), least-privilege App token scoping, env:-only expression binding, and zero-trust crates.io/GitHub verification; no security boundary changes beyond SECURITY.md.",
+          "reviewed_code_fingerprint": "984a6ad160dae6be03efd8fbce306ad517b3bba535d66e32a5c5d5a4d4557105",
+          "reviewed_diff_fingerprint": "97eb0c99e4f786232f1688ef95a5eb587e46744ee5e26894f93fcf0ba118d6cb",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Wire release cascade emitter and downstream dactyl-db/memoria-core dependency auto-updater in decapod",
+      "title": "Activate Step-2 cross-repo release cascade workflows in decapod (.github/workflows/emit-release-cascade.yml and cascade-upgrade.yml)",
       "todo_ids": [
-        "data_01maqan6xdej0s4c"
+        "cicd_01marb4dgcjf7754"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798253121Z"
+      "updated_at": "1798264628Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ad5a17eb23d9f5bd84aa89213567c8f2ecd3041a4ff9668d827a770c9db3a265",
+      "artifact_hash": "sha256:008a363653cb996c4be3d4cdde0a21aee1605c45aeaf56ef462c8bd88e8fc8d8",
       "checks": [
         {
-          "name": "cargo-fmt-check",
-          "status": "passed"
-        },
-        {
-          "name": "live-cascade-dry-run",
-          "status": "passed"
-        },
-        {
-          "name": "python-cascade-tests",
-          "status": "passed"
-        },
-        {
-          "name": "python-cascade-unittests",
-          "status": "passed"
-        },
-        {
-          "name": "rust-init-reconciliation-tests",
-          "status": "passed"
-        },
-        {
-          "name": "rust-readiness-profile-tests",
-          "status": "passed"
-        },
-        {
-          "name": "rust-release-dependency-policy",
-          "status": "passed"
-        },
-        {
-          "name": "rust-source-ci-profile-policy",
+          "name": "python-cascade-unittests-10-of-10",
           "status": "passed"
         },
         {
@@ -1466,7 +1391,7 @@
           "status": "passed"
         },
         {
-          "name": "yaml-parse",
+          "name": "workflow-sha256-fixture-parity",
           "status": "passed"
         }
       ],
@@ -1475,108 +1400,62 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6",
+            "intent_id": "intent:change_01MARBRWQABANY4XAEE5035ZM8",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6",
+            "intent_id": "intent:change_01MARBRWQABANY4XAEE5035ZM8",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAQBSDMRP0F4NCW4AXE947G1",
+            "detail": "trajectory:branch_01MARBRX5F9DX1CD22QYMDBTJ7",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6",
+            "intent_id": "intent:change_01MARBRWQABANY4XAEE5035ZM8",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAQBSDMRP0F4NCW4AXE947G1",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAQBSDMRP0F4NCW4AXE947G1": {
+          "branch_01MARBRX5F9DX1CD22QYMDBTJ7": {
             "evidence_only": true,
-            "id": "branch_01MAQBSDMRP0F4NCW4AXE947G1",
-            "intent_id": "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6",
+            "id": "branch_01MARBRX5F9DX1CD22QYMDBTJ7",
+            "intent_id": "intent:change_01MARBRWQABANY4XAEE5035ZM8",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "tests/release_dependency_policy.rs",
                   "src/decapod/core/readiness_profile.rs",
-                  "src/decapod/core/init_reconciliation/mod.rs",
                   "tests/source_ci_profile_policy.rs",
+                  "tests/fixtures/emit-release-cascade.yml",
+                  "tests/fixtures/cascade-upgrade.yml",
                   ".decapod/config.toml",
                   ".github/workflows/emit-release-cascade.yml",
                   ".github/workflows/cascade-upgrade.yml",
-                  "assets/tools/cascade-upgrade-deps.py",
-                  "assets/tools/test_cascade_upgrade_deps.py",
-                  "src/decapod/core/readiness_profile.rs",
-                  "src/decapod/core/readiness_profile/tests.rs",
-                  "src/decapod/core/init_reconciliation/mod.rs",
                   "tests/source_ci_profile_policy.rs",
+                  "assets/tools/test_cascade_upgrade_deps.py",
                   ".decapod/config.toml",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
                   ".decapod/managed/specs/OPERATIONS.md",
-                  "Verified 9/9 Python unittest cases in assets/tools/test_cascade_upgrade_deps.py, ruby YAML parsing of both workflows, live dry-run detecting dactyl-db 0.29.0->0.30.0 and memoria-core 0.2.0->0.3.0, cargo fmt --check, and 100% pass across core::readiness_profile::tests (48/48), core::init_reconciliation::tests (23/23), tests/source_ci_profile_policy.rs (60/60), and tests/release_dependency_policy.rs (13/13)."
+                  "Activated .github/workflows/emit-release-cascade.yml (sha256:5a1eaa36...) and .github/workflows/cascade-upgrade.yml (sha256:5683f09b...) byte-identically from reviewed v0.203.5 fixtures, updated tests/source_ci_profile_policy.rs and assets/tools/test_cascade_upgrade_deps.py (10/10 passing), reconciled reviewed_sources_digest, refreshed v0.203.5 projections, and bound all 4 canonical spec reviews."
                 ],
                 "proof_refs": [
-                  "python-cascade-tests",
-                  "yaml-parse",
-                  "cargo-fmt-check",
-                  "rust-readiness-profile-tests",
-                  "rust-init-reconciliation-tests",
-                  "rust-source-ci-profile-policy",
-                  "rust-release-dependency-policy",
-                  "live-cascade-dry-run"
+                  "python-cascade-unittests-10-of-10",
+                  "rustfmt-check",
+                  "workflow-sha256-fixture-parity"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:5",
-                "observations": [
-                  ".decapod/config.toml",
-                  "src/decapod/core/readiness_profile.rs",
-                  "src/decapod/core/readiness_profile/tests.rs",
-                  "src/decapod/core/init_reconciliation/mod.rs",
-                  "assets/tools/cascade-upgrade-deps.py",
-                  "assets/tools/test_cascade_upgrade_deps.py",
-                  "tests/fixtures/emit-release-cascade.yml",
-                  "tests/fixtures/cascade-upgrade.yml",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  "Merged origin/master 5a21b4f8c7 (v0.203.3), moved planned cascade workflows into tests/fixtures/ verified at exact SHA-256 digests in readiness_profile.rs, reconciled Step-1 reviewed_sources_digest, passed 9/9 Python unit tests, refreshed specs, and bound all 4 canonical spec reviews."
-                ],
-                "proof_refs": [
-                  "python-cascade-unittests",
-                  "rustfmt-check"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -1586,19 +1465,16 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Merged origin/master 5a21b4f8c7 (v0.203.3), moved planned cascade workflows into tests/fixtures/ verified at exact SHA-256 digests in readiness_profile.rs, reconciled Step-1 reviewed_sources_digest, passed 9/9 Python unit tests, refreshed specs, and bound all 4 canonical spec reviews.",
-        "Verified 9/9 Python unittest cases in assets/tools/test_cascade_upgrade_deps.py, ruby YAML parsing of both workflows, live dry-run detecting dactyl-db 0.29.0->0.30.0 and memoria-core 0.2.0->0.3.0, cargo fmt --check, and 100% pass across core::readiness_profile::tests (48/48), core::init_reconciliation::tests (23/23), tests/source_ci_profile_policy.rs (60/60), and tests/release_dependency_policy.rs (13/13)."
+        "Activated .github/workflows/emit-release-cascade.yml (sha256:5a1eaa36...) and .github/workflows/cascade-upgrade.yml (sha256:5683f09b...) byte-identically from reviewed v0.203.5 fixtures, updated tests/source_ci_profile_policy.rs and assets/tools/test_cascade_upgrade_deps.py (10/10 passing), reconciled reviewed_sources_digest, refreshed v0.203.5 projections, and bound all 4 canonical spec reviews."
       ],
       "inspected_files": [
         ".decapod/config.toml",
-        "Cargo.lock",
-        "Cargo.toml",
-        "src/decapod/core/init_reconciliation/mod.rs",
         "src/decapod/core/readiness_profile.rs",
-        "tests/release_dependency_policy.rs",
+        "tests/fixtures/cascade-upgrade.yml",
+        "tests/fixtures/emit-release-cascade.yml",
         "tests/source_ci_profile_policy.rs"
       ],
-      "intent_id": "intent:change_01MAQBSD9Z13J8GAJHBF8EBKV6",
+      "intent_id": "intent:change_01MARBRWQABANY4XAEE5035ZM8",
       "modified_files": [
         ".decapod/config.toml",
         ".decapod/managed/specs/ARCHITECTURE.md",
@@ -1607,13 +1483,7 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".github/workflows/cascade-upgrade.yml",
         ".github/workflows/emit-release-cascade.yml",
-        "assets/tools/cascade-upgrade-deps.py",
         "assets/tools/test_cascade_upgrade_deps.py",
-        "src/decapod/core/init_reconciliation/mod.rs",
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "tests/fixtures/cascade-upgrade.yml",
-        "tests/fixtures/emit-release-cascade.yml",
         "tests/source_ci_profile_policy.rs"
       ],
       "next_transitions": [
@@ -1622,10 +1492,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAQBSDMRP0F4NCW4AXE947G1",
+      "run_id": "branch_01MARBRX5F9DX1CD22QYMDBTJ7",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "data_01maqan6xdej0s4c",
+      "task_id": "cicd_01marb4dgcjf7754",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
