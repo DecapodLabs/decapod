@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "6d61930748d450d9a76937af254a7942bf5dfa6d",
+    "accepted_commit": "ca18cbc71ce3a3d661e2c97fd468888c105ca38c",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1267,58 +1267,52 @@
     }
   },
   "change": {
-    "id": "change_01MARB617V40V52B4RWK6V9T0T",
-    "base_commit": "6d61930748d450d9a76937af254a7942bf5dfa6d",
+    "id": "change_01MAT658S8S4885KSF53P1ABW9",
+    "base_commit": "ca18cbc71ce3a3d661e2c97fd468888c105ca38c",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:local-memoria-sidecar-convergence": {
-      "statement": "Fresh decapod init and migrated repositories with [repo].backend = local run directly on the sibling <project>.decapod Memoria sidecar + Plane 4 witnesses.db with zero .decapod/data/decapod.db created, accept state/sidecar as compatible aliases, preserve emitted hosted darkmatter spelling (accepting cloud), and keep pre-migration decapod.db repos safely readable until explicit decapod state migrate.",
-      "falsifier": "Fresh init creates decapod.db, existing unmigrated decapod.db repo loses readability before migration, state/sidecar/cloud/darkmatter routing breaks, or explicit sqlite downgrade from accepted sidecar is allowed.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/init_config_behavior.rs",
-        "tests/state_backend_e2e.rs",
-        "tests/unit/core/backend_tests.rs"
-      ]
+    "claim-sidecar-fetch-prune-safety": {
+      "statement": "SidecarStateRepo::fetch_control_refs stages remote control refs under refs/remotes/<remote>/decapod/* and never prunes durable namespaces or wipes local frontier/leases against an empty remote",
+      "falsifier": "sidecar_empty_remote_fetch_never_wipes_local_frontier_or_leases fails or loses local tasks/leases on empty remote fetch",
+      "status": "open"
     },
-    "claim:single-writer-etl-cutover-and-nc8-parity": {
-      "statement": "decapod state migrate enforces an exclusive MigrationWriterLock + MIGRATION_IN_PROGRESS dual-writer fence across SQLite/broker/sidecar paths, verifies SHA-256 backup + table parity before atomic config cutover to [repo].backend=local + [state].backend=sidecar and active decapod.db retirement, recovers deterministically from cold interruption/rollback, and validation enforces NC8 knowledge promotion checks on physical sidecar backends.",
-      "falsifier": "Concurrent writer mutates SQLite or sidecar during migrate, cold crash mid-cutover causes split-brain or data loss on restart/rollback, or NC8 skips validation on [repo].backend=local sidecar.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/state_migrate.rs",
-        "src/decapod/core/validate.rs",
-        "tests/state_backend_e2e.rs"
-      ]
+    "claim-sidecar-fleet-o1-fetch": {
+      "statement": "fleet_health_state evaluates all active claims from one load_active_frontier_snapshot with in-memory dependency_readiness_from_frontier and 2s network read-fetch coalescing, plus #2736 [state] config",
+      "falsifier": "sidecar_fleet_health_uses_single_frontier_snapshot_with_dependencies fails or fleet_health_state invokes load_frontier_state per claim",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "cp-local-memoria-convergence-02035",
-      "summary": "Converge [repo].backend = local onto <project>.decapod Memoria sidecar with single-writer ETL migration, cold-crash recovery, physical-sidecar NC8 dispatch, and full test parity (#2725 #2722)",
-      "input_digest": "sha256:cd7de6821249b33f42be61541165ebb26aa2f3c1dfaa539d1b41860a414ee155"
+      "id": "cp-sidecar-stability-2736",
+      "summary": "Stage safe remote-tracking fetch_control_refs, O(1) fleet_health_state snapshot, #2736 [state] config, tests, and Living Specs",
+      "input_digest": "sha256:9ee21e092696e5824f96ee9d2617679f344e8f7bd999079280218dab0543a97a"
     }
   ],
   "intents": {
-    "intent:change_01MARB617V40V52B4RWK6V9T0T": {
+    "intent:change_01MAT658S8S4885KSF53P1ABW9": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        ".decapod/config.toml",
+        ".decapod/managed/specs",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/todo_state.rs",
+        "tests/state_backend_e2e.rs"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MARB617V40V52B4RWK6V9T0T",
+      "id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Converge [repo].backend = local to Memoria sidecar + lift-and-shift ETL cutover v2 (#2725 #2722)",
-      "refined_intent": "Converge [repo].backend = local to Memoria sidecar + lift-and-shift ETL cutover v2 (#2725 #2722)",
+      "raw_intent": "Fix sidecar fetch_control_refs --prune data-loss & N+1 fleet fetch storm, and commit #2736 [state] sidecar config",
+      "refined_intent": "Fix sidecar fetch_control_refs --prune data-loss & N+1 fleet fetch storm, and commit #2736 [state] sidecar config",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1331,94 +1325,47 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Converge [repo].backend = local to Memoria sidecar + lift-and-shift ETL cutover v2 (#2725 #2722)",
+      "intent": "Fix sidecar fetch_control_refs --prune data-loss & N+1 fleet fetch storm, and commit #2736 [state] sidecar config",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for canonical [repo].backend=local Memoria sidecar convergence (#2725 #2722), single-writer ETL cutover + cold-interruption recovery, physical-sidecar NC8 validation, and v0.203.5 projections",
-          "reviewed_code_fingerprint": "fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039",
-          "reviewed_diff_fingerprint": "64a58f3f5d30be7849701f9ec6f54f4e6099617e0786ddeb5ae1b951b58941c4",
-          "spec_material_hash": "4433981fc0746b42e4e3410ebe42cf8d48e6cfcdc0f58aebe5676ecaad31ee32"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for canonical [repo].backend=local Memoria sidecar convergence (#2725 #2722), single-writer ETL cutover + cold-interruption recovery, physical-sidecar NC8 validation, and v0.203.5 projections",
-          "reviewed_code_fingerprint": "fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039",
-          "reviewed_diff_fingerprint": "64a58f3f5d30be7849701f9ec6f54f4e6099617e0786ddeb5ae1b951b58941c4",
-          "spec_material_hash": "5e46d953e1f6690b6ad4eb069ba42eaddf7a97e70c858c31624ca8bea815c969"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md for canonical [repo].backend=local Memoria sidecar convergence (#2725 #2722), single-writer ETL cutover + cold-interruption recovery, physical-sidecar NC8 validation, and v0.203.5 projections",
-          "reviewed_code_fingerprint": "fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039",
-          "reviewed_diff_fingerprint": "64a58f3f5d30be7849701f9ec6f54f4e6099617e0786ddeb5ae1b951b58941c4",
-          "spec_material_hash": "19d8aaca9fd9bd7925a51804b717c07143301425e7162166ced3e62cab7e637c"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md for canonical [repo].backend=local Memoria sidecar convergence (#2725 #2722), single-writer ETL cutover + cold-interruption recovery, physical-sidecar NC8 validation, and v0.203.5 projections",
-          "reviewed_code_fingerprint": "fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039",
-          "reviewed_diff_fingerprint": "64a58f3f5d30be7849701f9ec6f54f4e6099617e0786ddeb5ae1b951b58941c4",
-          "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Converge [repo].backend = local to Memoria sidecar + lift-and-shift ETL cutover v2 (#2725 #2722)",
+      "title": "Fix sidecar fetch_control_refs --prune data-loss & N+1 fleet fetch storm, and commit #2736 [state] sidecar config",
       "todo_ids": [
-        "bend_01maraspyc3pfn71"
+        "bugs_01mat5tg8fjwd0kh"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798263944Z"
+      "updated_at": "1798322942Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:3fe07f6d0621ec0dca81de625fda8d664f7734821e7c940445e87e100d79380e",
-      "checks": [
-        {
-          "name": "cargo_fmt",
-          "status": "passed"
-        },
-        {
-          "name": "ci_matrix_51894295410_all_35_test_shards",
-          "status": "passed"
-        },
-        {
-          "name": "state_backend_e2e",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:942c95969e9cbdb075bf567f405b18d9abba8855669a4d3591b3915b2b46c124",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MARB617V40V52B4RWK6V9T0T",
+            "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MARB617V40V52B4RWK6V9T0T",
+            "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MARB61TBKENN3EJZQ7ZZHMK7",
+            "detail": "trajectory:branch_01MAT65927CSSJQQ54JYMXJZBR",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MARB617V40V52B4RWK6V9T0T",
+            "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1427,32 +1374,33 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MARB61TBKENN3EJZQ7ZZHMK7": {
+          "branch_01MAT65927CSSJQQ54JYMXJZBR": {
             "evidence_only": true,
-            "id": "branch_01MARB61TBKENN3EJZQ7ZZHMK7",
-            "intent_id": "intent:change_01MARB617V40V52B4RWK6V9T0T",
+            "id": "branch_01MAT65927CSSJQQ54JYMXJZBR",
+            "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/backend.rs",
-                  "src/decapod/core/state_backend.rs",
-                  "src/decapod/core/state_runtime.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/plugins/knowledge.rs",
-                  "docs/agent/config-schema.md",
-                  "tests/state_backend_e2e.rs"
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/todo_state.rs",
+                  ".decapod/config.toml",
+                  "tests/state_backend_e2e.rs",
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/todo_state.rs",
+                  ".decapod/config.toml",
+                  "tests/state_backend_e2e.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/OPERATIONS.md"
                 ],
-                "proof_refs": [
-                  "cargo_fmt",
-                  "state_backend_e2e",
-                  "ci_matrix_51894295410_all_35_test_shards"
-                ],
+                "proof_refs": [],
                 "scope": [
-                  "root"
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs",
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/todo_state.rs",
+                  "tests/state_backend_e2e.rs"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1464,29 +1412,35 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MARB617V40V52B4RWK6V9T0T",
+      "inspected_files": [
+        ".decapod/config.toml",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/todo_state.rs",
+        "tests/state_backend_e2e.rs"
+      ],
+      "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
       "modified_files": [
-        "docs/agent/config-schema.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/backend.rs",
-        "src/decapod/core/state_backend.rs",
-        "src/decapod/core/state_migrate.rs",
-        "src/decapod/core/state_runtime.rs",
-        "src/decapod/core/validate.rs",
-        "src/decapod/plugins/knowledge.rs",
+        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/todo_state.rs",
         "tests/state_backend_e2e.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/config.toml",
+        ".decapod/managed/specs",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/todo_state.rs",
+        "tests/state_backend_e2e.rs"
       ],
-      "run_id": "branch_01MARB61TBKENN3EJZQ7ZZHMK7",
+      "run_id": "branch_01MAT65927CSSJQQ54JYMXJZBR",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bend_01maraspyc3pfn71",
+      "task_id": "bugs_01mat5tg8fjwd0kh",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

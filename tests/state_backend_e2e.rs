@@ -2575,3 +2575,192 @@ fn backend_configuration_matrix_cli_config_and_invalid_exit_2() {
         "expected INVALID_CONFIG_SCHEMA / unknown variant error, got:\n{bad_cfg_text}"
     );
 }
+
+#[test]
+fn sidecar_empty_remote_fetch_never_wipes_local_frontier_or_leases() {
+    use decapod::core::sidecar_state::SidecarStateRepo;
+    use decapod::core::state_backend::{FrontierTask, FrontierTodoStore};
+    use std::process::Command;
+
+    let tmp = tempfile::tempdir().unwrap();
+    let local_sidecar = tmp.path().join("project.decapod");
+    let empty_remote = tmp.path().join("remote-empty.decapod");
+    fs::create_dir_all(&empty_remote).unwrap();
+    let init_status = Command::new("git")
+        .args(["init", "--bare", "--quiet"])
+        .current_dir(&empty_remote)
+        .status()
+        .unwrap();
+    assert!(init_status.success());
+
+    // 1. Seed a populated local sidecar with a frontier task and an active lease.
+    let sidecar = SidecarStateRepo::init_or_open(&local_sidecar, "project", true)
+        .unwrap()
+        .local_only();
+    let now = 1_800_000_000u64;
+    let task = FrontierTask {
+        id: "bugs_01emptyremoteguard".to_string(),
+        title: "Must survive empty remote attach".to_string(),
+        description: String::new(),
+        status: "open".to_string(),
+        priority: "high".to_string(),
+        category: "bugs".to_string(),
+        component: String::new(),
+        scope: "root".to_string(),
+        dir_path: ".".to_string(),
+        hash: "01empt".to_string(),
+        owner: String::new(),
+        r#ref: String::new(),
+        parent_task_id: None,
+        due: None,
+        one_shot: 0,
+        tags: vec!["sidecar".to_string()],
+        depends_on: Vec::new(),
+        blocks: Vec::new(),
+        assigned_to: None,
+        lease_generation: 0,
+        lease_expires_at: None,
+        lease_authority: None,
+        resource_locks: Vec::new(),
+        revision: 1,
+        intent_anchor: "intent:todo:bugs_01emptyremoteguard".to_string(),
+        created_at: now,
+        updated_at: now,
+        completed_at: None,
+    };
+    let _ = sidecar.add_task(task).unwrap();
+    let _ = sidecar
+        .claim_task("bugs_01emptyremoteguard", "agent-preserve", 3600, &[], now)
+        .unwrap();
+
+    // 2. Attach an unseeded EMPTY remote (`origin`) and trigger `fetch_control_refs()` + reads.
+    let mut remote_sidecar = SidecarStateRepo::open(&local_sidecar).unwrap();
+    remote_sidecar
+        .attach_remote_url(&empty_remote.to_string_lossy())
+        .unwrap();
+    remote_sidecar.fetch_control_refs().unwrap();
+
+    let tasks_after = remote_sidecar.list_active().unwrap();
+    assert_eq!(
+        tasks_after.len(),
+        1,
+        "empty remote fetch must NEVER wipe local frontier/active"
+    );
+    assert_eq!(tasks_after[0].id, "bugs_01emptyremoteguard");
+    let leases_after = remote_sidecar.list_active_leases().unwrap();
+    assert_eq!(
+        leases_after.len(),
+        1,
+        "empty remote fetch must NEVER wipe local active leases"
+    );
+
+    // 3. Seed the remote with manifest + frontier + lease, then delete ONLY the lease on remote:
+    //    seeded remote pruning MUST remove the deleted remote lease while keeping frontier intact.
+    let push = Command::new("git")
+        .args([
+            "push",
+            &empty_remote.to_string_lossy(),
+            "refs/decapod/meta/manifest:refs/decapod/meta/manifest",
+            "refs/decapod/frontier/active:refs/decapod/frontier/active",
+            "refs/decapod/leases/bugs_01emptyremoteguard:refs/decapod/leases/bugs_01emptyremoteguard",
+        ])
+        .current_dir(&local_sidecar)
+        .status()
+        .unwrap();
+    assert!(push.success());
+
+    let del = Command::new("git")
+        .args([
+            "update-ref",
+            "-d",
+            "refs/decapod/leases/bugs_01emptyremoteguard",
+        ])
+        .current_dir(&empty_remote)
+        .status()
+        .unwrap();
+    assert!(del.success());
+
+    remote_sidecar.fetch_control_refs().unwrap();
+    assert_eq!(
+        remote_sidecar.list_active().unwrap().len(),
+        1,
+        "frontier must remain intact after seeded remote lease prune"
+    );
+    assert!(
+        remote_sidecar.list_active_leases().unwrap().is_empty(),
+        "seeded remote fetch must prune deleted remote lease ref locally"
+    );
+}
+
+#[test]
+fn sidecar_fleet_health_uses_single_frontier_snapshot_with_dependencies() {
+    let parent = tempfile::tempdir().unwrap();
+    let repo = parent.path().join("fleet-snapshot-repo");
+    init_git_repo(&repo);
+    let agent = "agent-fleet-snapshot";
+
+    let _ = run_decapod_ok(&repo, agent, None, &[], &["init", "--backend", "local"]);
+    let pw = acquire_session(&repo, agent);
+    let t1 = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["todo", "add", "Base task for fleet", "--format", "json"],
+    ));
+    let id1 = t1["id"].as_str().unwrap().to_string();
+    let t2 = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &[
+            "todo",
+            "add",
+            "Dependent task for fleet",
+            "--depends-on",
+            &id1,
+            "--format",
+            "json",
+        ],
+    ));
+    let id2 = t2["id"].as_str().unwrap().to_string();
+    let _ = run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["todo", "claim", "--id", &id1, "--format", "json"],
+    );
+    let _ = run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["todo", "claim", "--id", &id2, "--format", "json"],
+    );
+
+    let fleet = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["todo", "fleet", "--format", "json"],
+    ));
+    let claims = fleet["fleet"]["active_claims"].as_array().unwrap();
+    assert_eq!(
+        claims.len(),
+        2,
+        "fleet must report both active claims: {fleet}"
+    );
+    let dep_claim = claims
+        .iter()
+        .find(|c| c["task_id"].as_str() == Some(id2.as_str()))
+        .expect("dependent claim present");
+    assert_eq!(
+        dep_claim["dependency_readiness"]["state"].as_str(),
+        Some("blocked"),
+        "dependent task must evaluate blocked against single frontier snapshot: {dep_claim}"
+    );
+    assert!(!repo.join(".decapod/data/decapod.db").exists());
+}
