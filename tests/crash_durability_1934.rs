@@ -171,7 +171,14 @@ impl RepoFixture {
         };
         let init = fx.run_decapod(
             "bootstrap",
-            &["init", "--force", "--no-container-workspaces", "--no-ci"],
+            &[
+                "init",
+                "--force",
+                "--backend",
+                "sqlite",
+                "--no-container-workspaces",
+                "--no-ci",
+            ],
         );
         assert!(init.success(), "init failed:\n{}", init.combined);
         git_in(&fx.repo, &["add", "-A"]);

@@ -1,3 +1,15 @@
+## Operating Canonical `[repo].backend = "local"` (Memoria Sidecar) & Repo-by-Repo Lift-and-Shift ETL Cutover (#2725, #2722)
+
+- **Fresh repository setup**: Run `decapod init` (defaults to `--backend local`; compatible aliases `--backend state` and `--backend sidecar` normalize identically). Decapod writes `[repo].backend = "local"` and `[state].backend = "sidecar"` into `.decapod/config.toml`, creates sibling `<parent>/<project>.decapod`, and executes `todo`, `knowledge`, `workspace`, `rpc`, `session`, and `validate` with zero `.decapod/data/decapod.db` files created. Confirm with `decapod state status --format json` (`resolved_backend: "local (memoria sidecar)"`).
+- **Repo-by-repo lift-and-shift ETL cutover for existing `.decapod/data/decapod.db` repositories**:
+  1. Inspect current state: `decapod state status --format json` (reports `resolved_backend: "local (legacy sqlite — run decapod state migrate)"` while keeping pre-migration data safely readable).
+  2. Preview ETL without disk writes: `decapod state migrate --dry-run --format json`.
+  3. Execute verified cutover: `decapod state migrate --format json` (freezes SHA-256 backup at `.decapod/data/decapod.db.pre-v1-backup`, migrates all SQLite tables + `.decapod/memoria/` to `<parent>/<project>.decapod` and Plane 4 witnesses to `.decapod/data/witnesses.db`, verifies parity, updates `.decapod/config.toml` to `[repo].backend = "local"` + `[state].backend = "sidecar"`, persists `migration_receipt.json`, and retires active `.decapod/data/decapod.db`).
+  4. Independently verify: `decapod state verify --format json` (`verified_ok: true`, `backup_sha256_intact: true`).
+  5. Attach private sibling remote (from `remote_provisioning_steps`): `gh repo create <org>/<project>.decapod --private --description "Decapod state, orchestration & knowledge store for <project>"`, `git -C "<parent>/<project>.decapod" remote add origin "https://github.com/<org>/<project>.decapod.git"`, `git -C "<parent>/<project>.decapod" push --all origin`.
+- **Cold-interruption recovery & single-writer cutover safety**: `decapod state migrate` holds an exclusive lock (`.decapod/data/state-migrate.lock`) and fences concurrent SQLite and Sidecar mutations with `MIGRATION_IN_PROGRESS` until verified `migration_receipt.json`, atomic config update, and `decapod.db` retirement complete. If a migration is interrupted mid-flight, `decapod state status --format json` surfaces `migration_in_progress: true` and `resolved_backend: "local (migration interrupted — resume with decapod state migrate or decapod state rollback)"`; operators either resume cleanly (`decapod state migrate`) with zero duplicates or abort non-destructively (`decapod state rollback`).
+- **Non-destructive rollback**: Run `decapod state rollback --format json` (valid after both completed and interrupted migrations) to verify `.decapod/data/decapod.db.pre-v1-backup` SHA-256, restore `.decapod/data/decapod.db`, clear any `migration_checkpoint.json`, and switch `.decapod/config.toml` to `[repo].backend = "sqlite"` + `[state].backend = "sqlite"` while preserving `<parent>/<project>.decapod` intact.
+
 ## Operating Cross-Repo Release Cascade & Dependency Auto-Updates (`data_01maqan6xdej0s4c`)
 
 - **Two-step governed workflow rollout (Step 1 vs. Step 2)**:
@@ -814,7 +826,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5`
+- Repository signal fingerprint: `fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -3,13 +3,52 @@ use crate::cli::BackendType;
 use tempfile::TempDir;
 
 #[test]
-fn local_selection_binds_the_canonical_repository_database_without_git() {
-    let project = TempDir::new().expect("project directory");
+fn local_selection_binds_sibling_memoria_sidecar_without_git() {
+    let parent = TempDir::new().expect("parent directory");
+    let project_dir = parent.path().join("fresh-local");
+    std::fs::create_dir_all(&project_dir).expect("create project dir");
     let selection =
-        BackendSelection::resolve(project.path(), BackendType::Local).expect("local selection");
+        BackendSelection::resolve(&project_dir, BackendType::Local).expect("local selection");
     let route = selection.route(None).expect("local route");
 
     assert_eq!(selection.backend(), BackendType::Local);
+    assert!(selection.repository_identity().is_none());
+    let canonical_parent = parent.path().canonicalize().expect("canonical parent");
+    assert_eq!(
+        route.state_repo_path(),
+        Some(canonical_parent.join("fresh-local.decapod").as_path())
+    );
+    assert_eq!(
+        route.witnesses_db_path(),
+        Some(project_dir.join(".decapod/data/witnesses.db").as_path())
+    );
+    assert!(route.local_path().is_none());
+    assert!(route.cloud_uri().is_none());
+}
+
+#[test]
+fn local_selection_preserves_legacy_sqlite_when_unmigrated_db_exists() {
+    let project = TempDir::new().expect("project directory");
+    let legacy_db = project.path().join(LOCAL_DATASTORE_RELATIVE_PATH);
+    std::fs::create_dir_all(legacy_db.parent().unwrap()).expect("create data dir");
+    std::fs::write(&legacy_db, b"legacy-sqlite-bytes").expect("seed legacy db");
+
+    let selection =
+        BackendSelection::resolve(project.path(), BackendType::Local).expect("local selection");
+    let route = selection.route(None).expect("legacy local route");
+    assert_eq!(route.local_path().expect("legacy sqlite path"), legacy_db);
+    assert!(route.state_repo_path().is_none());
+    assert!(route.cloud_uri().is_none());
+}
+
+#[test]
+fn sqlite_selection_binds_the_canonical_repository_database_without_git() {
+    let project = TempDir::new().expect("project directory");
+    let selection =
+        BackendSelection::resolve(project.path(), BackendType::Sqlite).expect("sqlite selection");
+    let route = selection.route(None).expect("sqlite route");
+
+    assert_eq!(selection.backend(), BackendType::Sqlite);
     assert!(selection.repository_identity().is_none());
     assert_eq!(
         route.local_path().expect("local path"),
@@ -113,7 +152,7 @@ fn local_context_has_no_cloud_scope_or_credential() {
         .expect("local context");
 
     assert_eq!(context.version(), StorageContext::CURRENT_VERSION);
-    assert!(context.is_local());
+    assert!(context.is_state());
     assert!(!context.is_remote());
     assert_eq!(context.bearer(), None);
     let encoded = serde_json::to_string(&context).expect("context JSON");
@@ -180,12 +219,14 @@ fn local_context_rejects_cloud_credentials() {
 
 #[test]
 fn state_backend_routes_to_sibling_decapod_repo_and_rejects_cloud_credentials() {
+    use clap::ValueEnum;
     let parent = TempDir::new().expect("parent directory");
     let project_dir = parent.path().join("darkmatter");
     std::fs::create_dir_all(&project_dir).expect("create project dir");
+    let state_alias = BackendType::from_str("state", false).expect("state alias");
     let selection =
-        BackendSelection::resolve(&project_dir, BackendType::State).expect("state selection");
-    assert_eq!(selection.backend(), BackendType::State);
+        BackendSelection::resolve(&project_dir, state_alias).expect("state alias selection");
+    assert_eq!(selection.backend(), BackendType::Local);
     assert!(selection.repository_identity().is_none());
 
     let route = selection.route(None).expect("state route");

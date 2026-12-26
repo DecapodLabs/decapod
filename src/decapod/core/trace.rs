@@ -113,10 +113,10 @@ pub fn redact(value: Value) -> Value {
     }
 }
 
+const STATE_TRACES_FILE: &str = "state-traces.jsonl";
+
 pub fn append_trace(project_root: &Path, event: TraceEvent) -> Result<(), DecapodError> {
-    if crate::core::cloud_workspace::is_cloud_project(project_root)
-        || crate::core::state_runtime::is_state_project(project_root)
-    {
+    if crate::core::cloud_workspace::is_cloud_project(project_root) {
         return Ok(());
     }
     let redacted_event = TraceEvent {
@@ -128,6 +128,24 @@ pub fn append_trace(project_root: &Path, event: TraceEvent) -> Result<(), Decapo
         response: redact(event.response),
     };
 
+    if crate::core::state_runtime::is_state_project(project_root) {
+        use fs2::FileExt;
+        use std::io::Write;
+        let data_dir = project_root.join(".decapod/data");
+        crate::core::fs_permissions::ensure_storage_dir(&data_dir)?;
+        let trace_path = data_dir.join(STATE_TRACES_FILE);
+        let mut opts = std::fs::OpenOptions::new();
+        opts.create(true).append(true).read(true);
+        let mut file = crate::core::fs_permissions::open_storage_file(&trace_path, &mut opts)?;
+        file.lock_exclusive()?;
+        let line = serde_json::to_string(&redacted_event)
+            .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+        let write_res = writeln!(file, "{line}").and_then(|()| file.flush());
+        let _ = file.unlock();
+        write_res?;
+        return Ok(());
+    }
+
     let value = serde_json::to_value(&redacted_event)
         .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
     events::append(&project_root.join(".decapod/data"), events::TRACES, &value)?;
@@ -136,10 +154,24 @@ pub fn append_trace(project_root: &Path, event: TraceEvent) -> Result<(), Decapo
 }
 
 pub fn get_last_traces(project_root: &Path, n: usize) -> Result<Vec<String>, DecapodError> {
-    if crate::core::cloud_workspace::is_cloud_project(project_root)
-        || crate::core::state_runtime::is_state_project(project_root)
-    {
+    if crate::core::cloud_workspace::is_cloud_project(project_root) {
         return Ok(vec![]);
+    }
+    if crate::core::state_runtime::is_state_project(project_root) {
+        let trace_path = project_root.join(".decapod/data").join(STATE_TRACES_FILE);
+        if !trace_path.is_file() {
+            return Ok(vec![]);
+        }
+        let raw = std::fs::read_to_string(&trace_path)?;
+        let mut lines: Vec<String> = raw
+            .lines()
+            .filter(|line| !line.trim().is_empty())
+            .map(ToString::to_string)
+            .collect();
+        if lines.len() > n {
+            lines = lines.split_off(lines.len() - n);
+        }
+        return Ok(lines);
     }
     let path = events::canonical_db_path(&project_root.join(".decapod/data"));
     if !path.exists() {

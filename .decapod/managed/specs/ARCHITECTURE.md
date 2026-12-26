@@ -1,3 +1,18 @@
+## Canonical `[repo].backend = "local"` Memoria Sidecar Convergence & Legacy Detection Architecture (#2725, #2722)
+
+- **Converged logical vs. physical backend model (`src/decapod/cli.rs::BackendType`, `src/decapod/core/state_backend.rs::StateBackendKind`, `src/decapod/core/state_runtime.rs`)**:
+  - `BackendType` exposes three canonical variants: `Local` (`"local"`, serde/clap aliases `"state"`, `"sidecar"`), `Cloud` (`"darkmatter"`, alias `"cloud"`), and `Sqlite` (`"sqlite"`). `StateBackendKind::from_repo_backend` maps `Local -> Sidecar`, `Sqlite -> Sqlite`, and `Cloud -> Cloud`.
+  - `state_runtime::effective_state_backend_for_project` separates logical config from physical runtime dispatch via bounded project-root resolution (`find_bounded_decapod_project_root`, never crossing `.git` boundaries or matching unrelated ancestor `.decapod/` directories):
+    1. Accepted or local `Cloud` fails closed to `StateBackendKind::Cloud`.
+    2. Explicit `[repo].backend = "sqlite"` or `[state].backend = "sqlite"` resolves to `StateBackendKind::Sqlite` (while blocking candidate-worktree downgrades from accepted `Sidecar` bases).
+    3. Explicit `[state].backend = "sidecar"`, `.decapod/data/migration_receipt.json`, or an initialized `<parent>/<project>.decapod` Git repository resolves to `StateBackendKind::Sidecar`.
+    4. Existing pre-migration `.decapod/data/decapod.db` on project or main root without sidecar signals stays safely in `StateBackendKind::Sqlite` compatibility mode until `decapod state migrate`.
+    5. Initialized repositories with `.decapod/config.toml` and no legacy `decapod.db` resolve to `StateBackendKind::Sidecar` with zero `decapod.db` creation; uninitialized bare directories default to `Sqlite` for low-level storage fixtures.
+  - `DbBroker::{effective_state_backend, is_cloud, is_state, is_sqlite}` and `BackendSelection::route` delegate directly to this single source of truth; SQLite-initialization guards across `lib.rs`, `assurance.rs`, `todo.rs`, `db_maintenance.rs`, and `validate.rs` gate strictly on `is_sqlite` rather than `BackendType::Local`.
+- **Lift-and-shift ETL retirement & parity architecture (`src/decapod/core/state_migrate.rs`, `src/decapod/core/workunit.rs`, `src/decapod/core/trace.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/governance_document/scope_reconciliation.rs`, `src/decapod/plan_governance.rs`, `src/decapod/plugins/policy.rs`)**:
+  - `migrate_sqlite_to_sidecar` drops the SQLite connection before post-verification retirement, verifies parity with `HostWitnessStore::open_isolated`, writes `[repo].backend = "local"` + `[state].backend = "sidecar"` atomically via `set_project_config_backend`, re-verifies `.decapod/data/decapod.db.pre-v1-backup` SHA-256, and removes retired `.decapod/data/decapod.db` (`-wal`/`-shm`) via `retire_active_sqlite_db`. `rollback_migration` verifies backup SHA-256, restores `decapod.db`, and writes `[repo].backend = "sqlite"` + `[state].backend = "sqlite"`.
+  - Harvested sidecar parity paths persist traces to locked `.decapod/data/state-traces.jsonl`, store `workunit` journals in Plane 2 `ControlPlane` (`AuditDatasetLog` stream `events::WORKUNIT`), resolve plan-execution todo readiness via `todo::get_task`, skip `todo_db_path().exists()` in `reconcile_scope_projections`, and enforce `enforce_broker_mutation_policy[_for_target]` in `todo_state::archive_task_state` and `plugins/policy.rs::run_policy_cli_as`.
+
 ## Cross-Repo Release Cascade Step-1 Admission, Downstream Auto-Updater & Workflow Fixtures (`data_01maqan6xdej0s4c`)
 
 - **Two-step finite workflow admission (`src/decapod/core/readiness_profile.rs`, `src/decapod/core/init_reconciliation/mod.rs`, `src/decapod/core/readiness_profile/tests.rs`)**: Because `decapod.pr-readiness.v1` evaluates `.github/workflows/*` against the active controller's compiled allowlist, Step 1 leaves `.github/workflows/*` byte-unchanged on `origin/master` while adding `EMIT_RELEASE_CASCADE_WORKFLOW_PATH`, `CASCADE_UPGRADE_WORKFLOW_PATH`, exact compiled SHA-256 constants (`EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST`, `CASCADE_UPGRADE_WORKFLOW_DIGEST`), and `SourceInventory::validate_cascade_workflows()` (mirroring `RELEASE_IMAGES_WORKFLOW_PATH`). Both workflows remain optional when absent (Step 1) and admitted strictly at their exact reviewed SHA-256 digests when present (Step 2), rejecting tampered bytes (`ControllerContractUnsupported`) and unknown sibling workflows (`UnsupportedSource`) while preserving all PR obligations and exclusions unchanged.
@@ -3103,7 +3118,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5`
+- Repository signal fingerprint: `fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

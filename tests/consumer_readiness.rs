@@ -46,7 +46,7 @@ fn admitted_cli_source_file_pass_cannot_mint_verified_workunit() {
             "init",
             "--force",
             "--backend",
-            "local",
+            "sqlite",
             "--no-container-workspaces",
         ],
     );
@@ -243,7 +243,7 @@ impl Fixture {
     /// These consumer cases use real broker/CLI calls; earlier narrow runner
     /// cases intentionally exercise first adoption with a minimal proof table.
     fn governed_config(&self) {
-        let mut config: toml::Value = toml::from_str("schema_version = '1.0.0'\n[init]\nspecs = false\nci = false\ndiagram_style = 'ascii'\nentrypoints = []\n[repo]\nbase_branch = 'main'\ncontainer_workspaces = false\nbackend = 'local'\n").unwrap();
+        let mut config: toml::Value = toml::from_str("schema_version = '1.0.0'\n[init]\nspecs = false\nci = false\ndiagram_style = 'ascii'\nentrypoints = []\n[repo]\nbase_branch = 'main'\ncontainer_workspaces = false\nbackend = 'sqlite'\n").unwrap();
         config
             .as_table_mut()
             .unwrap()
@@ -1882,7 +1882,7 @@ fn two_isolated_worktrees_require_combined_candidate_validation_and_target_fresh
     let root_cfg = toml::Value::try_from(serde_json::json!({
         "schema_version": "1.0.0",
         "init": {"diagram_style": "ascii", "entrypoints": []},
-        "repo": {},
+        "repo": {"backend": "sqlite"},
         "proof": fixture.proof,
     }))
     .unwrap();

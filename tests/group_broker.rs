@@ -72,7 +72,7 @@ fn setup_repo_at_depth(run: DecapodRunner, long: bool) -> (TempDir, PathBuf, Str
         .expect("git init");
     assert!(init.status.success(), "git init failed");
 
-    let out = run(&dir, &["init", "--force"], &[]);
+    let out = run(&dir, &["init", "--force", "--backend", "sqlite"], &[]);
     assert!(
         out.status.success(),
         "decapod init failed: {}",

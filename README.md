@@ -120,7 +120,7 @@ Validation runs locally by default, with optional remote Buildkite preflight. Th
 
 [Governed execution architecture](docs/architecture/governed-execution.md) · [BYOA & interoperability](docs/book/src/concepts/interoperability.md) · [Multi-agent concurrency](docs/book/src/workflows/multi-agent.md) · [Configuration reference](docs/book/src/reference/config-toml.md)
 
-Both `backend = "local"` (`.decapod/data/decapod.db`) and `backend = "darkmatter"` (shared live task custody through Dactyl, subject to verified repository access) remain repo-native: specs, plans, claims, worktrees, and Git proof live with the repository.
+Both `backend = "local"` (sibling `<project>.decapod` Git-native Memoria sidecar + host-local `witnesses.db`, with verified lift-and-shift ETL via `decapod state migrate` for existing `.decapod/data/decapod.db` repos) and `backend = "darkmatter"` (shared live task custody through Dactyl, subject to verified repository access) remain repo-native: specs, plans, claims, worktrees, and Git proof live with the repository.
 
 ## The Constitution (Reference Layer)
 

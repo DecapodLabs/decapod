@@ -272,7 +272,7 @@ fn seed_pre_build_fixture(root: &Path) {
     fs::create_dir_all(root.join(".decapod/managed/specs")).unwrap();
     fs::write(
         root.join(".decapod/config.toml"),
-        "schema_version = \"1.0.0\"\n\n[init]\nspecs = true\ndiagram_style = \"mermaid\"\nentrypoints = [\"AGENTS.md\"]\n\n[repo]\nproduct_name = \"bench-fixture\"\n",
+        "schema_version = \"1.0.0\"\n\n[init]\nspecs = true\ndiagram_style = \"mermaid\"\nentrypoints = [\"AGENTS.md\"]\n\n[repo]\nbackend = \"sqlite\"\nproduct_name = \"bench-fixture\"\n",
     )
     .unwrap();
     fs::write(
