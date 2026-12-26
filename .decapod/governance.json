@@ -1431,6 +1431,17 @@
         "tests/memoria_cli_integration.rs",
         "tests/release_dependency_policy.rs"
       ]
+    },
+    {
+      "id": "ckpt-memoria-cli-040-reviews-6d6193074",
+      "summary": "Bind all 4 canonical publication spec reviews and memoria-core 0.4.0 test trajectory to committed origin/master v0.203.5 merge 6d6193074.",
+      "input_digest": "sha256:1412f29bebd022502dbd51a573b41f6b2983dfc268f65c1e798c3d05cf1bfa55",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     }
   ],
   "intents": {
@@ -1476,33 +1487,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bound ARCHITECTURE.md to committed origin/master merge 55ef4d914 (PR #2730) preserving embedded memoria-core 0.3.0, decapod memoria CLI, and #2702/#2706 architecture.",
-          "reviewed_code_fingerprint": "46d9e8b78323c7d98ac5abb99d58595ad2dd21714566e60b45c9a6de6b566fb5",
-          "reviewed_diff_fingerprint": "82877c85a1cdef44401cb848d5adb4ace057adddfe000fa19e4d5fc9b499f88e",
-          "spec_material_hash": "9a93f5ea67de15b289530233f8847b959d9695a2980092a2d582eee87771c046"
+          "reason": "Bound ARCHITECTURE.md to committed origin/master v0.203.5 merge 6d6193074 with memoria-core = \"=0.4.0\" (crates.io sha256 40990eeb4fa3b1b19d7eedc99edbd662700749cdad8c49d8527a30c1cef46dd0) and synced MODULE.bazel.lock.",
+          "reviewed_code_fingerprint": "745818007b474ff38cf8b9b9556ef49defb79dd541025ec46c649b554539252d",
+          "reviewed_diff_fingerprint": "f3f02156a66770404fb4794714ddaf8dc8e2ca2068dbd142b78a960ab56ac71a",
+          "spec_material_hash": "67eeca23e7096ed4b13fd95cbdde1f1021e996452a1356c519819262b2490bdf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound INTERFACES.md to committed origin/master merge 55ef4d914 (PR #2730) preserving decapod memoria CLI, system version --format json|text, and #2702 top-level version surface.",
-          "reviewed_code_fingerprint": "46d9e8b78323c7d98ac5abb99d58595ad2dd21714566e60b45c9a6de6b566fb5",
-          "reviewed_diff_fingerprint": "82877c85a1cdef44401cb848d5adb4ace057adddfe000fa19e4d5fc9b499f88e",
-          "spec_material_hash": "699f57423ee960a5eebda1a1781297966f52db3f8b7081ca722e0e18a91173fb"
+          "reason": "Bound INTERFACES.md to committed origin/master v0.203.5 merge 6d6193074 preserving decapod memoria CLI, system version/capabilities reporting, and all merged upstream contracts.",
+          "reviewed_code_fingerprint": "745818007b474ff38cf8b9b9556ef49defb79dd541025ec46c649b554539252d",
+          "reviewed_diff_fingerprint": "f3f02156a66770404fb4794714ddaf8dc8e2ca2068dbd142b78a960ab56ac71a",
+          "spec_material_hash": "fe57301a77d5ffd5164f1e81e36d4b07c889be46ecb89a852ebefa5b4cb5f37f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bound OPERATIONS.md to committed origin/master merge 55ef4d914 (PR #2730) with memoria-core = \"=0.3.0\" registry-pinned Cargo/Bazel lockfiles.",
-          "reviewed_code_fingerprint": "46d9e8b78323c7d98ac5abb99d58595ad2dd21714566e60b45c9a6de6b566fb5",
-          "reviewed_diff_fingerprint": "82877c85a1cdef44401cb848d5adb4ace057adddfe000fa19e4d5fc9b499f88e",
-          "spec_material_hash": "face7678e8ea8302f3a22daebf3a3c1cdce0ff3ec6357e4fc49e3c9cb89a6f96"
+          "reason": "Bound OPERATIONS.md to committed origin/master v0.203.5 merge 6d6193074 updating registry-pinned release packaging to memoria-core = \"=0.4.0\".",
+          "reviewed_code_fingerprint": "745818007b474ff38cf8b9b9556ef49defb79dd541025ec46c649b554539252d",
+          "reviewed_diff_fingerprint": "f3f02156a66770404fb4794714ddaf8dc8e2ca2068dbd142b78a960ab56ac71a",
+          "spec_material_hash": "eab95086aca7d68117be31b06d64a0b8597791d9da4a6f9fb80fc67d262f5317"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md after committed origin/master merge 55ef4d914 (PR #2730); checkout-isolated exec, nested-.git rejection, and container custody boundaries remain intact.",
-          "reviewed_code_fingerprint": "46d9e8b78323c7d98ac5abb99d58595ad2dd21714566e60b45c9a6de6b566fb5",
-          "reviewed_diff_fingerprint": "82877c85a1cdef44401cb848d5adb4ace057adddfe000fa19e4d5fc9b499f88e",
+          "reason": "Reviewed SECURITY.md after bumping embedded memoria-core to 0.4.0 and merging v0.203.5; default pure-Rust dependency closure remains serde+serde_json with zero Decapod dependency and unchanged exec/nested-.git boundaries.",
+          "reviewed_code_fingerprint": "745818007b474ff38cf8b9b9556ef49defb79dd541025ec46c649b554539252d",
+          "reviewed_diff_fingerprint": "f3f02156a66770404fb4794714ddaf8dc8e2ca2068dbd142b78a960ab56ac71a",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
@@ -1514,16 +1525,20 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798226345Z"
+      "updated_at": "1798266994Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:167d3c0d9eee081fd61534250a56b81499c14d6478a3c7eb6c81b31c89bf7c33",
+      "artifact_hash": "sha256:2db310fcd9895dae7c6e138fcaad3d87d4fa308d997f0fef2be941d318f62eb0",
       "checks": [
         {
           "name": "bazel-mod-deps-lockfile",
+          "status": "passed"
+        },
+        {
+          "name": "bazel-mod-deps-lockfile-0.4.0",
           "status": "passed"
         },
         {
@@ -1531,7 +1546,15 @@
           "status": "passed"
         },
         {
+          "name": "cargo-test-cli-version-2702",
+          "status": "passed"
+        },
+        {
           "name": "cargo-test-memoria-cli-integration-0.3.0",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-test-memoria-cli-integration-0.4.0",
           "status": "passed"
         },
         {
@@ -1539,7 +1562,15 @@
           "status": "passed"
         },
         {
+          "name": "cargo-test-memoria-cli-lib-0.4.0",
+          "status": "passed"
+        },
+        {
           "name": "cargo-test-release-dependency-policy-0.3.0",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-test-release-dependency-policy-0.4.0",
           "status": "passed"
         }
       ],
@@ -1564,10 +1595,17 @@
             "intent_id": "intent:change_01MAPGARE1EPC2H2CWYRR6QN6N",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAPGARMKF6Z2QNS4Q1YVNYGE",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAPGARE1EPC2H2CWYRR6QN6N",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAPGARMKF6Z2QNS4Q1YVNYGE": {
@@ -1617,6 +1655,36 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  "MODULE.bazel.lock",
+                  "tests/release_dependency_policy.rs",
+                  ".decapod/config.toml",
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "Pinned memoria-core = \"=0.4.0\" (crates.io sha256 40990eeb4fa3b1b19d7eedc99edbd662700749cdad8c49d8527a30c1cef46dd0; exports default=[glacier,sync,local-conversations,prism,librarian] plus optional cloud-dactyl/data-handler-* features with zero Decapod dependency), verified bazel mod deps --lockfile_mode=error, Rust 1.96.1 cargo fmt, core::memoria_cli unit tests, 6/6 memoria_cli_integration tests under GIT_CONFIG_GLOBAL=/dev/null, 1/1 cli_version_2702, and 13/13 release_dependency_policy tests."
+                ],
+                "proof_refs": [
+                  "bazel-mod-deps-lockfile-0.4.0",
+                  "cargo-fmt-1.96.1",
+                  "cargo-test-memoria-cli-lib-0.4.0",
+                  "cargo-test-memoria-cli-integration-0.4.0",
+                  "cargo-test-cli-version-2702",
+                  "cargo-test-release-dependency-policy-0.4.0"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1625,6 +1693,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Pinned memoria-core = \"=0.4.0\" (crates.io sha256 40990eeb4fa3b1b19d7eedc99edbd662700749cdad8c49d8527a30c1cef46dd0; exports default=[glacier,sync,local-conversations,prism,librarian] plus optional cloud-dactyl/data-handler-* features with zero Decapod dependency), verified bazel mod deps --lockfile_mode=error, Rust 1.96.1 cargo fmt, core::memoria_cli unit tests, 6/6 memoria_cli_integration tests under GIT_CONFIG_GLOBAL=/dev/null, 1/1 cli_version_2702, and 13/13 release_dependency_policy tests.",
         "Verified 5/5 core::memoria_cli unit tests and 6/6 memoria_cli_integration tests under GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_COUNT=0, 13/13 release_dependency_policy tests, bazel mod deps --lockfile_mode=error, Rust 1.96.1 cargo fmt, and 35/35 code/test CI jobs on prior run 51770818458 before squashing onto clean single-commit branch atop 1283cb4ba."
       ],
       "inspected_files": [
@@ -1638,6 +1707,8 @@
       "intent_id": "intent:change_01MAPGARE1EPC2H2CWYRR6QN6N",
       "modified_files": [
         ".decapod/config.toml",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
