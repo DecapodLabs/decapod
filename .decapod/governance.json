@@ -1440,6 +1440,11 @@
       "id": "cp-sqlite-cli-core-fixtures-02034",
       "summary": "Opt remaining SQLite-direct CLI and core integration test fixtures into explicit sqlite backend",
       "input_digest": "sha256:23ed6851a06c0f4f0ca16147f0e3dd45180c0765a17e9bf92d2c962a7ad3a07e"
+    },
+    {
+      "id": "cp-bind-post-merge-f3192614d",
+      "summary": "Bind canonical spec reviews and v0.203.4 projections to committed origin/master f3192614d merge",
+      "input_digest": "sha256:46efebe0bae7b1532ecb2df6f61e74cf200df2535e2d78431c8c848e177a6bab"
     }
   ],
   "intents": {
@@ -1483,33 +1488,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md after merging origin/master f3192614d (#2734) with converged [repo].backend=local Memoria sidecar architecture and single-writer ETL migration",
+          "reason": "Bound ARCHITECTURE.md to committed origin/master f3192614d merge with converged [repo].backend=local Memoria sidecar architecture, single-writer ETL migration, physical-sidecar NC8 dispatch, and SQLite-direct test fixture opt-ins",
           "reviewed_code_fingerprint": "2b945181057ffd922e791fe4f91fd4af6168578d290ea2c4b38da917d24d94ca",
-          "reviewed_diff_fingerprint": "368fa4198eb6ae51b4584ecf67a4d73c94bbf8e817275c459dea9fda4ba6d43c",
+          "reviewed_diff_fingerprint": "c5bc37c6d0bd2f7d8aad5862bd07334c1c055f7b9140cdf1fbf4f62752a950de",
           "spec_material_hash": "4433981fc0746b42e4e3410ebe42cf8d48e6cfcdc0f58aebe5676ecaad31ee32"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md after merging origin/master f3192614d (#2734) with converged [repo].backend=local Memoria sidecar architecture and single-writer ETL migration",
+          "reason": "Bound INTERFACES.md to committed origin/master f3192614d merge with converged [repo].backend=local Memoria sidecar architecture, single-writer ETL migration, physical-sidecar NC8 dispatch, and SQLite-direct test fixture opt-ins",
           "reviewed_code_fingerprint": "2b945181057ffd922e791fe4f91fd4af6168578d290ea2c4b38da917d24d94ca",
-          "reviewed_diff_fingerprint": "368fa4198eb6ae51b4584ecf67a4d73c94bbf8e817275c459dea9fda4ba6d43c",
+          "reviewed_diff_fingerprint": "c5bc37c6d0bd2f7d8aad5862bd07334c1c055f7b9140cdf1fbf4f62752a950de",
           "spec_material_hash": "5e46d953e1f6690b6ad4eb069ba42eaddf7a97e70c858c31624ca8bea815c969"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified OPERATIONS.md after merging origin/master f3192614d (#2734) with converged [repo].backend=local Memoria sidecar architecture and single-writer ETL migration",
+          "reason": "Bound OPERATIONS.md to committed origin/master f3192614d merge with converged [repo].backend=local Memoria sidecar architecture, single-writer ETL migration, physical-sidecar NC8 dispatch, and SQLite-direct test fixture opt-ins",
           "reviewed_code_fingerprint": "2b945181057ffd922e791fe4f91fd4af6168578d290ea2c4b38da917d24d94ca",
-          "reviewed_diff_fingerprint": "368fa4198eb6ae51b4584ecf67a4d73c94bbf8e817275c459dea9fda4ba6d43c",
+          "reviewed_diff_fingerprint": "c5bc37c6d0bd2f7d8aad5862bd07334c1c055f7b9140cdf1fbf4f62752a950de",
           "spec_material_hash": "19d8aaca9fd9bd7925a51804b717c07143301425e7162166ced3e62cab7e637c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md after merging origin/master f3192614d (#2734) with converged [repo].backend=local Memoria sidecar architecture and single-writer ETL migration",
+          "reason": "Bound SECURITY.md to committed origin/master f3192614d merge with converged [repo].backend=local Memoria sidecar architecture, single-writer ETL migration, physical-sidecar NC8 dispatch, and SQLite-direct test fixture opt-ins",
           "reviewed_code_fingerprint": "2b945181057ffd922e791fe4f91fd4af6168578d290ea2c4b38da917d24d94ca",
-          "reviewed_diff_fingerprint": "368fa4198eb6ae51b4584ecf67a4d73c94bbf8e817275c459dea9fda4ba6d43c",
+          "reviewed_diff_fingerprint": "c5bc37c6d0bd2f7d8aad5862bd07334c1c055f7b9140cdf1fbf4f62752a950de",
           "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
         }
       ],
@@ -1521,7 +1526,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798257685Z"
+      "updated_at": "1798257735Z"
     },
     "trajectory": {
       "active_boundaries": [
