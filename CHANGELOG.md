@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.203.4](https://github.com/DecapodLabs/decapod/compare/v0.203.3...v0.203.4) - 2026-12-26
+
+### Fixed
+
+- *(govern,proof)* harden Dual-Root verifier scoping, suite-runner test closure, verifier rollback gating, and promotion separation ([#2587](https://github.com/DecapodLabs/decapod/pull/2587))
+
 ## [0.203.3](https://github.com/DecapodLabs/decapod/compare/v0.203.2...v0.203.3) - 2026-12-25
 
 ### Fixed
