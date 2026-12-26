@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "6f91c2002d87e45dcf9cef9e9908a70966241a7c",
+    "accepted_commit": "5a21b4f8c7bdf1b609b100f48a81f201ee5778fc",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1352,53 +1352,19 @@
     }
   },
   "change": {
-    "id": "change_01MAQSGE8R0GF068QRZ60EYANX",
-    "base_commit": "6f91c2002d87e45dcf9cef9e9908a70966241a7c",
+    "id": "change_01MAR20FR9WCGB66DN225S6Y7T",
+    "base_commit": "5a21b4f8c7bdf1b609b100f48a81f201ee5778fc",
     "target_base": "origin/master"
-  },
-  "claims": {
-    "dual_root_per_command_and_glob_scoping": {
-      "statement": "Layer B Dual-Root base-verifier overlay scopes missing-legacy exclusions per command and ignores glob/directory runner tokens so missing unrelated legacy runners never disable Dual-Root enforcement.",
-      "falsifier": "Any repository profile containing both a missing unrelated legacy path or wildcard/directory token and a modified accepted-base verifier script allows weakened candidate verification to pass without ACCEPTED_BASE_VERIFIER_FAILED.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/unit/core/repository_profile_tests.rs"
-      ]
-    },
-    "suite_runner_accepted_test_closure": {
-      "statement": "Generic test suite runners (unittest, pytest, cargo test/nextest, go test, swift test, jest, vitest, mocha, node --test) overlay modified or deleted accepted-base test files during Pass 1 while keeping additive new tests as BaseVerifierIntact.",
-      "falsifier": "Weakening or deleting an existing accepted-base test file invoked by a generic suite runner passes Pass 1 validation, or adding a brand-new test file falsely triggers Dual-Root overlay.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/unit/core/repository_profile_tests.rs"
-      ]
-    },
-    "uniform_knowledge_promotion_separate_auth": {
-      "statement": "Knowledge promotion enforces approved_by != actor (PROMOTION_SEPARATE_AUTHORIZATION_REQUIRED) uniformly across both default SQLite and state-file storage backends and during validation.",
-      "falsifier": "An agent can self-approve a knowledge promotion with approved_by == actor in either the default SQLite backend or the state sidecar backend.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/knowledge_promotion_cli.rs"
-      ]
-    },
-    "verifier_rollback_and_reflexive_diff_gating": {
-      "statement": "Reverting an accepted verifier to a superseded historical blob or deleting it triggers fail-closed ACCEPTED_VERIFIER_ROLLBACK / ACCEPTED_VERIFIER_DELETED requiring independent transition approval; forward rollback epochs advance monotonically; recursive improvement passes cross-check actual git diff surfaces against reflexive policy.",
-      "falsifier": "Unapproved reversion of an accepted verifier script to an ancestor commit succeeds, a revoked epoch remains active after forward rollback, or a recursive pass record omits modified governance/verifier paths without failing validation.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/reflexive_assurance.rs"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "cp-2587-clean-v1",
-      "summary": "Harden Dual-Root verifier scoping, generic suite-runner test closure, verifier rollback gating, reflexive diff cross-checks, uniform knowledge promotion separation, and Clippy cleanup (#2587)",
-      "input_digest": "sha256:71ad72d525c1b483aea3dab2f3bcf1d045379aac0d48b0dcd1bbffd9b2609bea"
+      "id": "cp-2722-v3-single-commit",
+      "summary": "Default new installations to [repo].backend = state (free) / darkmatter (Pro) (#2722)",
+      "input_digest": "sha256:a47b132ee12bf8c2dbb52e551c78a132e7088dc631748dd3e0fe78387d927f0e"
     }
   ],
   "intents": {
-    "intent:change_01MAQSGE8R0GF068QRZ60EYANX": {
+    "intent:change_01MAR20FR9WCGB66DN225S6Y7T": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1408,14 +1374,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAQSGE8R0GF068QRZ60EYANX",
+      "id": "intent:change_01MAR20FR9WCGB66DN225S6Y7T",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Harden Dual-Root verifier scoping, suite-runner test closure, verifier rollback gating, and uniform knowledge promotion separation (#2587)",
-      "refined_intent": "Harden Dual-Root verifier scoping, suite-runner test closure, verifier rollback gating, and uniform knowledge promotion separation (#2587)",
+      "raw_intent": "Default new installations to [repo].backend = state (free) and darkmatter (Pro) (#2722)",
+      "refined_intent": "Default new installations to [repo].backend = state (free) and darkmatter (Pro) (#2722)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1428,175 +1394,99 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Close Layer B Dual-Root global bypass when unrelated legacy commands or glob/dir tokens appear, include generic suite-runner accepted-base test files in Pass 1 overlay, fail closed on unapproved verifier rollbacks with monotonic forward rollback epochs and recursive-pass git-diff cross-checks, and enforce approved_by != actor uniformly across SQLite and state-file knowledge promotion paths.",
+      "intent": "Default new installations to [repo].backend = state (free) and darkmatter (Pro) (#2722)",
       "phases": [],
       "proof_hooks": [
-        "tests/unit/core/repository_profile_tests.rs",
-        "src/decapod/core/reflexive_assurance.rs",
-        "tests/knowledge_promotion_cli.rs"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with per-command Layer B Dual-Root scoping, suite-runner test closure, verifier rollback gating, forward rollback epochs, reflexive diff cross-checks, and uniform knowledge promotion authorization (#2587).",
-          "reviewed_code_fingerprint": "29582869cc7fc23b2a2df8c4b8fa5c3aff79b3314cf821e0b2162501090f5391",
-          "reviewed_diff_fingerprint": "1063a2d358893f7c58a80bc90ac8b091b9316c365989462084b4cb837f9cbb96",
-          "spec_material_hash": "29d15e03e8dc9b638ec243c5e0a94033ad2c2b6086253b046dcb0b0ff979d473"
+          "reason": "Documented state-backend default architecture and parity with policy, workunit, plan, and trace (#2722).",
+          "reviewed_code_fingerprint": "2b23b3d59c016990719ce9fa54f1a8bcc652cd7feccab960e91b7332de1513b7",
+          "reviewed_diff_fingerprint": "4c4a12a923506b314378c0a9b34496b361d755241e1f9eaf24fa4af422ce1e24",
+          "spec_material_hash": "328dd1cc87a54440972ae3660b87904577d2b9706f7769d0dd06a8ec1b074bc6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with ACCEPTED_VERIFIER_ROLLBACK, ACCEPTED_VERIFIER_DELETED, REFLEXIVE_FORBIDDEN_PATH_MODIFIED, REFLEXIVE_UNDECLARED_SURFACE_TOUCHED, REFLEXIVE_SURFACE_REQUIRES_APPROVAL, and PROMOTION_SEPARATE_AUTHORIZATION_REQUIRED interface contracts (#2587).",
-          "reviewed_code_fingerprint": "29582869cc7fc23b2a2df8c4b8fa5c3aff79b3314cf821e0b2162501090f5391",
-          "reviewed_diff_fingerprint": "1063a2d358893f7c58a80bc90ac8b091b9316c365989462084b4cb837f9cbb96",
-          "spec_material_hash": "c4abcbff62cc60c0b77988cbd87c9f19895693a0cce8a4acc87538b82fd97c5a"
+          "reason": "Documented default [repo].backend = state (free) and darkmatter (Pro) init, onboarding, and capabilities contracts (#2722).",
+          "reviewed_code_fingerprint": "2b23b3d59c016990719ce9fa54f1a8bcc652cd7feccab960e91b7332de1513b7",
+          "reviewed_diff_fingerprint": "4c4a12a923506b314378c0a9b34496b361d755241e1f9eaf24fa4af422ce1e24",
+          "spec_material_hash": "e836469c3ff65d322c39ae9e644ae93024422960e9869d7bfee4bf7ffc9f6d20"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No change to operational workflows; #2587 hardens existing verifier integrity and promotion enforcement gates.",
-          "reviewed_code_fingerprint": "29582869cc7fc23b2a2df8c4b8fa5c3aff79b3314cf821e0b2162501090f5391",
-          "reviewed_diff_fingerprint": "1063a2d358893f7c58a80bc90ac8b091b9316c365989462084b4cb837f9cbb96",
+          "reason": "Operational workflows unchanged; existing sqlite repos remain supported (#2722).",
+          "reviewed_code_fingerprint": "2b23b3d59c016990719ce9fa54f1a8bcc652cd7feccab960e91b7332de1513b7",
+          "reviewed_diff_fingerprint": "4c4a12a923506b314378c0a9b34496b361d755241e1f9eaf24fa4af422ce1e24",
           "spec_material_hash": "ef186a6a6b4d841417e3a84a9ce027885a9896b3c9f1526fd47adff054159b1f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No change to SECURITY.md top-level model; #2587 tightens existing Dual-Root verifier integrity, rollback gating, and promotion separation boundaries.",
-          "reviewed_code_fingerprint": "29582869cc7fc23b2a2df8c4b8fa5c3aff79b3314cf821e0b2162501090f5391",
-          "reviewed_diff_fingerprint": "1063a2d358893f7c58a80bc90ac8b091b9316c365989462084b4cb837f9cbb96",
+          "reason": "No weakening of security posture; state-mode policy and trace parity preserved (#2722).",
+          "reviewed_code_fingerprint": "2b23b3d59c016990719ce9fa54f1a8bcc652cd7feccab960e91b7332de1513b7",
+          "reviewed_diff_fingerprint": "4c4a12a923506b314378c0a9b34496b361d755241e1f9eaf24fa4af422ce1e24",
           "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Harden Dual-Root verifier scoping, suite-runner test closure, verifier rollback gating, and uniform knowledge promotion separation (#2587)",
+      "title": "Default new installations to [repo].backend = state (free) and darkmatter (Pro) (#2722)",
       "todo_ids": [
-        "test_01maqr9cav8p48hf"
+        "bend_01mar1xzk99pahqv"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798242520Z"
+      "updated_at": "1798251442Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:03a923f6da52db1b1e0165629f59367a777ed26a6db80a528a091280f73d1c49",
-      "checks": [
-        {
-          "name": "cargo_test_knowledge_promotion_cli",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_reflexive_assurance",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_repository_profile",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:293403c66221a269a838fdd138e732401ccc533097f7de8c19851548dd4f8c1d",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAQSGE8R0GF068QRZ60EYANX",
+            "intent_id": "intent:change_01MAR20FR9WCGB66DN225S6Y7T",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAQSGE8R0GF068QRZ60EYANX",
+            "intent_id": "intent:change_01MAR20FR9WCGB66DN225S6Y7T",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MAQSGEF8YZNZEP4AXGN9T086",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MAQSGE8R0GF068QRZ60EYANX",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MAQSGEF8YZNZEP4AXGN9T086": {
-            "evidence_only": true,
-            "id": "branch_01MAQSGEF8YZNZEP4AXGN9T086",
-            "intent_id": "intent:change_01MAQSGE8R0GF068QRZ60EYANX",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/core/repository_profile.rs",
-                  "src/decapod/core/validation_runtime.rs",
-                  "src/decapod/core/reflexive_assurance.rs",
-                  "src/decapod/core/storage_contracts.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/core/repository_profile.rs",
-                  "src/decapod/core/validation_runtime.rs",
-                  "src/decapod/core/reflexive_assurance.rs",
-                  "src/decapod/core/storage_contracts.rs",
-                  "src/decapod/core/validate.rs",
-                  "tests/unit/core/repository_profile_tests.rs",
-                  "tests/knowledge_promotion_cli.rs",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md"
-                ],
-                "proof_refs": [
-                  "cargo_test_repository_profile",
-                  "cargo_test_reflexive_assurance",
-                  "cargo_test_knowledge_promotion_cli"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/reflexive_assurance.rs",
-        "src/decapod/core/repository_profile.rs",
-        "src/decapod/core/storage_contracts.rs",
-        "src/decapod/core/validate.rs",
-        "src/decapod/core/validation_runtime.rs"
-      ],
-      "intent_id": "intent:change_01MAQSGE8R0GF068QRZ60EYANX",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        "src/decapod/core/reflexive_assurance.rs",
-        "src/decapod/core/repository_profile.rs",
-        "src/decapod/core/storage_contracts.rs",
-        "src/decapod/core/validate.rs",
-        "src/decapod/core/validation_runtime.rs",
-        "tests/knowledge_promotion_cli.rs",
-        "tests/unit/core/repository_profile_tests.rs"
-      ],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MAR20FR9WCGB66DN225S6Y7T",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAQSGEF8YZNZEP4AXGN9T086",
+      "run_id": "branch_01MAR20G2J36B59MNTB37H08X7",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "test_01maqr9cav8p48hf",
+      "task_id": "bend_01mar1xzk99pahqv",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

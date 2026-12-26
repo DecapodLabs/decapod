@@ -133,6 +133,8 @@ fn cloud_context_ignores_retained_local_knowledge() {
     call(&[
         "init",
         "--force",
+        "--backend",
+        "local",
         "--no-container-workspaces",
         "--isolation-mode",
         "worktree",
@@ -291,6 +293,8 @@ fn setup_repo() -> (TempDir, std::path::PathBuf) {
         &[
             "init",
             "--force",
+            "--backend",
+            "local",
             "--product-summary",
             "Context Library packages repository information for project contributors.",
             "--no-container-workspaces",
@@ -948,6 +952,8 @@ fn setup_evidence_query_repo() -> (TempDir, std::path::PathBuf) {
         &[
             "init",
             "--force",
+            "--backend",
+            "local",
             "--product-summary",
             "Fixture for bounded typed evidence-query plans (#2050)",
             "--no-container-workspaces",

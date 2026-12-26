@@ -1923,7 +1923,17 @@ impl ProdHarness {
             home,
             xdg,
         };
-        let init = h.run_cli(&["init", "--force", "--no-ci", "--no-specs"], &[]);
+        let init = h.run_cli(
+            &[
+                "init",
+                "--force",
+                "--backend",
+                "local",
+                "--no-ci",
+                "--no-specs",
+            ],
+            &[],
+        );
         assert!(
             init.status.success(),
             "decapod init failed: {}",

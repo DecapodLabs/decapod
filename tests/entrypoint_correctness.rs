@@ -335,7 +335,7 @@ fn test_expired_session_releases_assigned_tasks() {
     let temp_dir = TempDir::new().expect("Failed to create temp dir");
     let temp_path = temp_dir.path().to_path_buf();
 
-    let (success, _) = run_decapod(&temp_path, &["init", "--force"]);
+    let (success, _) = run_decapod(&temp_path, &["init", "--force", "--backend", "local"]);
     assert!(success, "decapod init should succeed");
 
     let (success, acquire_out) = run_decapod_with_env(
@@ -495,6 +495,8 @@ fn test_expired_linked_session_preserves_other_worktree_custody() {
         &repo,
         &[
             "init",
+            "--backend",
+            "local",
             "--no-git",
             "--product-summary",
             "Linked session fixture",

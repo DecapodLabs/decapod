@@ -1,3 +1,15 @@
+## Default `init`, Onboarding & Capabilities Backend Contracts (#2722)
+
+- **CLI `init` / `init with` (`src/decapod/cli.rs::InitCli`, `InitWithCli`, `src/decapod/lib.rs`)**:
+  - `--backend <state|darkmatter|local>` defaults to `state` (`BackendType::State`, alias `sidecar`) for new free installations, creating `<parent>/<repo>.decapod` and zero `.decapod/data/decapod.db` files.
+  - `--backend darkmatter` (legacy alias `cloud`) configures Pro hosted custody (`backend = "darkmatter"`) with zero `.decapod/data/decapod.db` files.
+  - `--backend local` remains supported for opt-in legacy SQLite workflows; refreshes (`decapod init`, `decapod init --refresh`, `decapod init with`) without an explicit `--backend` flag preserve the existing repository's configured backend (including legacy configs omitting `[repo].backend`, which still deserialize to `BackendType::Local`).
+- **Read-only onboarding & capability discovery (`src/decapod/core/onboarding.rs`, `src/decapod/core/rpc.rs::static_capabilities`)**:
+  - `decapod onboarding --format json` reports `"default_backend": "state"` and emits `"decapod init with --dry-run --backend state"` and `"decapod init with --backend state"` for `uninitialized_bootstrap` repositories while continuing to report exact `"active_backend"` (`"local" | "state" | "darkmatter"`) without advising reinitialization on `initialized_resume`.
+  - `decapod capabilities --format json` advertises `backends` entry `id = "state"`, `name = "Decapod State"`, `default = true`, `account_required = false` alongside `id = "cloud"` (`Darkmatter`, `default = false`, `account_required = true`) and `id = "local"` (`Decapod Local`, `default = false`, `account_required = false`).
+- **Aligned documentation contracts (`src/decapod/core/docs_cli.rs`, `docs/agent/{config-schema,api-index,product-field-guide}.md`, `docs/trust-and-egress-inventory.md`, `docs/book/src/{index,quickstart,concepts/faq,reference/cli,reference/config-toml}.md`, `README.md`)**: Document `backend = "state"` as the free offline default for new installations, `backend = "darkmatter"` for Pro hosted teams, and `backend = "local"` as legacy SQLite opt-in with backwards-compatible refresh preservation.
+- **State-mode policy, workunit, plan-gate & trace parity (`src/decapod/plugins/policy.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/plan_governance.rs`, `src/decapod/core/workunit.rs`, `src/decapod/core/trace.rs`)**: Enforces `policy.control` and `task.archive` trust/approval gates in `state` mode identically to `local` mode, supports `govern plan check-execute`, `govern workunit {init,get,status,attach-spec,set-proof-plan,transition}`, and `trace export` directly on `[repo].backend = "state"` repositories with zero `.decapod/data/decapod.db` creation.
+
 ## Darkmatter Pro CLI Enrollment, Zero-Setup Onboarding & Diagnostic Contracts
 
 - **Purchase-first enrollment constants & builders (`src/decapod/core/cloud_client.rs`)**:
@@ -3874,7 +3886,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `29582869cc7fc23b2a2df8c4b8fa5c3aff79b3314cf821e0b2162501090f5391`
+- Repository signal fingerprint: `2b23b3d59c016990719ce9fa54f1a8bcc652cd7feccab960e91b7332de1513b7`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

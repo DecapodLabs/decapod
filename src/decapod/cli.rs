@@ -432,13 +432,13 @@ pub(crate) struct InitGroupCli {
     /// Both providers execute the full required proof suite; omission preserves existing settings.
     #[clap(long, num_args = 0..=1, default_missing_value = "true", action = clap::ArgAction::Set)]
     pub validation_buildkite_preflights: Option<bool>,
-    /// Storage backend: 'local' (Decapod Local SQLite, default), 'state' (Git-native `<repo>.decapod` sibling state repo, alias 'sidecar'), or 'darkmatter' (hosted account required, legacy alias 'cloud').
+    /// Storage backend: 'state' (Decapod State Git-native `<repo>.decapod` sibling state repo, default for new free installs, alias 'sidecar'), 'darkmatter' (Pro hosted account required, legacy alias 'cloud'), or 'local' (legacy Decapod Local SQLite opt-in).
     ///
-    /// Decapod Local stores governed state locally in `.decapod/data/decapod.db` with no account required.
-    /// Decapod State stores multi-agent state, knowledge, and orchestration in a sibling `<parent>/<repo>.decapod` Git repository powered by `memoria-core` plus host-local Plane 4 `witnesses.db`.
-    /// Darkmatter records non-secret hosted intent in `.decapod/config.toml`;
+    /// Decapod State stores multi-agent state, knowledge, and orchestration in a sibling `<parent>/<repo>.decapod` Git repository powered by `memoria-core` plus host-local Plane 4 `witnesses.db`, creating zero `.decapod/data/decapod.db` files and requiring no account.
+    /// Darkmatter records non-secret hosted Pro intent in `.decapod/config.toml`;
     /// init starts or resumes managed sign-in through Dactyl and reports readiness only after service confirmation.
-    #[clap(long, value_enum, default_value_t = BackendType::Local)]
+    /// Decapod Local stores governed state locally in legacy SQLite `.decapod/data/decapod.db` with no account required.
+    #[clap(long, value_enum, default_value_t = BackendType::State)]
     pub backend: BackendType,
     /// Explicitly restart an interrupted cloud sign-in or refresh without
     /// replaying a one-time request whose outcome is unknown.
@@ -629,13 +629,13 @@ pub(crate) struct InitWithCli {
     /// Both providers execute the full required proof suite; omission preserves existing settings.
     #[clap(long, num_args = 0..=1, default_missing_value = "true", action = clap::ArgAction::Set)]
     pub validation_buildkite_preflights: Option<bool>,
-    /// Storage backend: 'local' (Decapod Local SQLite, default), 'state' (Git-native `<repo>.decapod` sibling state repo, alias 'sidecar'), or 'darkmatter' (hosted account required, legacy alias 'cloud').
+    /// Storage backend: 'state' (Decapod State Git-native `<repo>.decapod` sibling state repo, default for new free installs, alias 'sidecar'), 'darkmatter' (Pro hosted account required, legacy alias 'cloud'), or 'local' (legacy Decapod Local SQLite opt-in).
     ///
-    /// Decapod Local stores governed state locally in `.decapod/data/decapod.db` with no account required.
-    /// Decapod State stores multi-agent state, knowledge, and orchestration in a sibling `<parent>/<repo>.decapod` Git repository powered by `memoria-core` plus host-local Plane 4 `witnesses.db`.
-    /// Darkmatter records non-secret hosted intent in `.decapod/config.toml`;
+    /// Decapod State stores multi-agent state, knowledge, and orchestration in a sibling `<parent>/<repo>.decapod` Git repository powered by `memoria-core` plus host-local Plane 4 `witnesses.db`, creating zero `.decapod/data/decapod.db` files and requiring no account.
+    /// Darkmatter records non-secret hosted Pro intent in `.decapod/config.toml`;
     /// init starts or resumes managed sign-in through Dactyl and reports readiness only after service confirmation.
-    #[clap(long, value_enum, default_value_t = BackendType::Local)]
+    /// Decapod Local stores governed state locally in legacy SQLite `.decapod/data/decapod.db` with no account required.
+    #[clap(long, value_enum, default_value_t = BackendType::State)]
     pub backend: BackendType,
     /// Explicitly restart an interrupted cloud sign-in or refresh without
     /// replaying a one-time request whose outcome is unknown.

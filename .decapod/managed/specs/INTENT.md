@@ -1,3 +1,11 @@
+## Default New Installations to `[repo].backend = "state"` (Free) & `"darkmatter"` (Pro) (#2722)
+
+Switches the default `[repo].backend` written for new Decapod installations so new repositories avoid legacy local SQLite (`.decapod/data/decapod.db`) by default while preserving full backwards compatibility for existing installations:
+
+- **Free / unpaid new installations (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/onboarding.rs`, `src/decapod/core/rpc.rs`)**: Defaults `decapod init`, `decapod init with`, interactive `"Recommended"` setup, `decapod onboarding`, and `decapod capabilities` to `[repo].backend = "state"` (free, offline Git-native `<parent>/<repo>.decapod` sibling state repository powered by `memoria-core` plus host-local Plane 4 `witnesses.db`, creating zero `.decapod/data/decapod.db` files).
+- **Darkmatter Pro new installations**: Selects `[repo].backend = "darkmatter"` via `--backend darkmatter` (or interactive `"Darkmatter"` setup) for Pro hosted repository-bound sharing with zero local `decapod.db` creation.
+- **Backwards compatibility for existing & opt-in local repositories (`src/decapod/cli.rs::BackendType`, `src/decapod/lib.rs::preserve_unspecified_init_options`)**: Retains `#[default] BackendType::Local` for TOML deserialization so legacy `.decapod/config.toml` files omitting `[repo].backend` continue resolving to `local` without silent cutover, preserves existing `local`, `state`, or `darkmatter` settings across `decapod init` / `--refresh` runs when `--backend` is not explicitly supplied, keeps explicit `--backend local` opt-in available, updates agent/book documentation (`src/decapod/core/docs_cli.rs`, `docs/agent/*`, `docs/book/src/*`, `docs/trust-and-egress-inventory.md`, `README.md`), and explicitly passes `--backend local` in SQLite-specific integration tests while exercising default `backend = "state"` with zero `decapod.db` in greenfield and init tests.
+
 ## Darkmatter Pro Purchase-First CLI Enrollment URLs, Onboarding Route & Public Docs Hygiene
 
 Aligns Decapod's CLI-to-Darkmatter browser handoff URLs, user-facing diagnostics, and customer documentation with the canonical Darkmatter Pro onboarding destination while preserving Decapod's strict separation of concerns: free offline local (`backend = "local"`) and sidecar (`backend = "state"`) defaults remain untouched, server-owned pricing stays strictly outside the Rust CLI with zero hardcoded USD price tables, and MFA step-up URLs (`?step=mfa`) stay isolated from enrollment checkout parameters:
@@ -2026,7 +2034,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `29582869cc7fc23b2a2df8c4b8fa5c3aff79b3314cf821e0b2162501090f5391`
+- Repository signal fingerprint: `2b23b3d59c016990719ce9fa54f1a8bcc652cd7feccab960e91b7332de1513b7`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

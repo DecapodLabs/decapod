@@ -81,6 +81,8 @@ fn public_task_transfer_preserves_identity_without_importing_a_live_lease() {
             .args([
                 "init",
                 "--force",
+                "--backend",
+                "local",
                 "--no-ci",
                 "--no-specs",
                 "--no-container-workspaces",
@@ -1618,6 +1620,7 @@ fn cli_help_capabilities_and_docs_unify_decapod_local_and_cloud_branding() {
     let init_help = run_decapod(dir, &["init", "--help"]);
     assert!(init_help.status.success());
     let init_help_text = String::from_utf8_lossy(&init_help.stdout);
+    assert!(init_help_text.contains("Decapod State"));
     assert!(init_help_text.contains("Decapod Local"));
     assert!(init_help_text.contains("Darkmatter"));
     assert!(!init_help_text.contains("Propodus"));
@@ -1629,7 +1632,12 @@ fn cli_help_capabilities_and_docs_unify_decapod_local_and_cloud_branding() {
     assert!(
         backends
             .iter()
-            .any(|b| b["id"] == "local" && b["name"] == "Decapod Local" && b["default"] == true)
+            .any(|b| b["id"] == "state" && b["name"] == "Decapod State" && b["default"] == true)
+    );
+    assert!(
+        backends
+            .iter()
+            .any(|b| b["id"] == "local" && b["name"] == "Decapod Local" && b["default"] == false)
     );
     assert!(
         backends
@@ -1642,6 +1650,7 @@ fn cli_help_capabilities_and_docs_unify_decapod_local_and_cloud_branding() {
         .iter()
         .filter_map(|c| c["name"].as_str())
         .collect();
+    assert!(cap_names.contains(&"backend.state"));
     assert!(cap_names.contains(&"backend.local"));
     assert!(cap_names.contains(&"backend.cloud"));
 

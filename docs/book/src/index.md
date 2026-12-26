@@ -54,9 +54,9 @@
         <h3>Decapod Local</h3>
         <span class="decapod-offering-badge badge-free">Free · Offline · No signup</span>
       </div>
-      <p>One engineer can use Decapod and Darkmatter locally for free with multiple coding agents. Local governance uses SQLite and Git. No account or hosted service is required.</p>
+      <p>One engineer can use Decapod locally for free with multiple coding agents. New installations default to Git-native <code>backend = "state"</code> (sibling <code>&lt;repo&gt;.decapod</code> sidecar, zero local SQLite <code>decapod.db</code>). No account or hosted service is required.</p>
       <ul class="decapod-offering-points">
-        <li>Default <code>backend = "local"</code> (agent-initialized, SQLite + Git, no account required)</li>
+        <li>Default <code>backend = "state"</code> (agent-initialized, Git-native sidecar, no account required; legacy <code>--backend local</code> opt-in preserved)</li>
         <li>Embedded Constitution, governed plans, isolated worktrees, and proof gates</li>
       </ul>
       <a class="decapod-offering-action" href="quickstart.html">Start locally <span aria-hidden="true">↗</span></a>

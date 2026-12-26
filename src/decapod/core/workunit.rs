@@ -994,13 +994,20 @@ pub fn converge_split_workunit_store(
 /// Never create an events-only datastore that cannot authorize its next write,
 /// or silently fill missing policy tables with a new default policy.
 fn require_initialized_workunit_runtime(root: &Path) -> Result<(), error::DecapodError> {
-    let path = crate::core::events::canonical_db_path(&runtime_data_dir(root));
     let uninitialized = || {
         journal_error(
             "WORKUNIT_RUNTIME_UNINITIALIZED",
             "initialize the repository with `decapod init` before workunit mutation; an existing partial datastore requires explicit initialization/reconciliation of its agents and risk_zones policy tables",
         )
     };
+    if crate::core::state_runtime::is_state_project(root) {
+        if !root.join(".decapod/config.toml").is_file() {
+            return Err(uninitialized());
+        }
+        let _ = crate::core::state_runtime::open_sidecar_for_project(root)?;
+        return Ok(());
+    }
+    let path = crate::core::events::canonical_db_path(&runtime_data_dir(root));
     if !path.exists() {
         return Err(uninitialized());
     }
@@ -1128,11 +1135,96 @@ fn journal_records_on_conn(
     Ok(records)
 }
 
+fn journal_records_state(
+    root: &Path,
+    task_id: &str,
+) -> Result<Vec<WorkUnitJournalRecord>, error::DecapodError> {
+    use crate::core::state_backend::AuditDatasetLog;
+    let sidecar = crate::core::state_runtime::open_sidecar_for_project(root)?;
+    let stored = sidecar.list_control_records(crate::core::events::WORKUNIT, 10_000)?;
+    let mut parsed_records: Vec<WorkUnitJournalRecord> = Vec::new();
+    for event in stored {
+        if event.subject_id.as_deref() != Some(task_id) {
+            continue;
+        }
+        let record: WorkUnitJournalRecord = serde_json::from_str(&event.payload_json)
+            .map_err(|e| journal_error("WORKUNIT_JOURNAL_INVALID", e))?;
+        if record.event_id != event.event_id
+            || record.actor != event.actor
+            || event.op != JOURNAL_EVENT
+        {
+            return Err(journal_error(
+                "WORKUNIT_JOURNAL_INVALID",
+                "unsupported schema or mismatched event/snapshot identity",
+            ));
+        }
+        parsed_records.push(record);
+    }
+    parsed_records.sort_by_key(|r| r.generation);
+    let mut records: Vec<WorkUnitJournalRecord> = Vec::new();
+    let mut operation_ids = std::collections::BTreeSet::new();
+    for record in parsed_records {
+        if record.schema_version != JOURNAL_SCHEMA
+            || record.event_type != JOURNAL_EVENT
+            || record.event_id != operation_event_id(&record.task_id, &record.operation_id)
+            || record.manifest.task_id != record.task_id
+            || record.manifest_hash
+                != record
+                    .manifest
+                    .canonical_hash_hex()
+                    .map_err(|e| journal_error("WORKUNIT_JOURNAL_INVALID", e))?
+            || record.record_hash != record_hash(&record)?
+            || !matches!(
+                record.kind.as_str(),
+                "initialized"
+                    | "legacy_baseline"
+                    | "mutation"
+                    | "checkpoint"
+                    | "resumed"
+                    | "validation_not_ready"
+            )
+        {
+            return Err(journal_error(
+                "WORKUNIT_JOURNAL_INVALID",
+                "unsupported schema or mismatched event/snapshot identity",
+            ));
+        }
+        if record.task_id != task_id {
+            return Err(journal_error(
+                "WORKUNIT_JOURNAL_INVALID",
+                "indexed task subject differs from payload identity",
+            ));
+        }
+        let previous = records.last();
+        let generation = previous.map_or(1, |prior| prior.generation.saturating_add(1));
+        if record.generation != generation
+            || record.predecessor.as_deref() != previous.map(|prior| prior.record_hash.as_str())
+            || (previous.is_none()
+                && (!matches!(record.kind.as_str(), "initialized" | "legacy_baseline")
+                    || record.legacy_baseline != (record.kind == "legacy_baseline")))
+            || (previous.is_some()
+                && matches!(record.kind.as_str(), "initialized" | "legacy_baseline"))
+            || previous.is_some_and(|prior| prior.legacy_baseline != record.legacy_baseline)
+            || !operation_ids.insert(record.operation_id.clone())
+        {
+            return Err(journal_error(
+                "WORKUNIT_JOURNAL_CONFLICT",
+                "missing, reordered, duplicate, or contradictory predecessor history",
+            ));
+        }
+        records.push(record);
+    }
+    Ok(records)
+}
+
 fn journal_records(
     root: &Path,
     task_id: &str,
 ) -> Result<Vec<WorkUnitJournalRecord>, error::DecapodError> {
     validate_task_id(task_id)?;
+    if crate::core::state_runtime::is_state_project(root) {
+        return journal_records_state(root, task_id);
+    }
     let path = crate::core::events::canonical_db_path(&runtime_data_dir(root));
     if !path.exists() {
         return Ok(Vec::new());
@@ -1511,8 +1603,93 @@ fn append_snapshot_with_custody(
         ));
     }
     let data = runtime_data_dir(root);
-    let broker = crate::core::broker::DbBroker::new(&data);
     let actor = std::env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "decapod".to_string());
+    if crate::core::state_runtime::is_state_project(root) {
+        use crate::core::state_backend::{AuditDatasetLog, GovernanceAuditRecord};
+        let records = journal_records_state(root, &manifest.task_id)?;
+        let latest = records.last();
+        let verified = manifest.status == WorkUnitStatus::Verified
+            && (binding.is_some() || !matches!(kind, "initialized" | "legacy_baseline"));
+        if verified && manifest.validation_record.is_none() {
+            return Err(journal_error(
+                "WORKUNIT_PROOF_UNVERIFIABLE",
+                "no canonical reference",
+            ));
+        }
+        let manifest_hash = manifest
+            .canonical_hash_hex()
+            .map_err(|e| journal_error("WORKUNIT_JOURNAL_INVALID", e))?;
+        if let Some(existing) = records
+            .iter()
+            .find(|record| record.operation_id == operation_id)
+        {
+            if existing.kind == kind
+                && existing.manifest_hash == manifest_hash
+                && existing.generation == expected_generation.saturating_add(1)
+                && existing.binding == binding
+                && existing.proof_hashes == proof_hashes
+            {
+                return Ok(existing.clone());
+            }
+            return Err(journal_error(
+                "WORKUNIT_OPERATION_CONFLICT",
+                "operation ID already binds different request bytes or predecessor",
+            ));
+        }
+        if latest.map_or(0, |record| record.generation) != expected_generation {
+            return Err(journal_error(
+                "WORKUNIT_GENERATION_CONFLICT",
+                "workunit changed after the caller prepared its update",
+            ));
+        }
+        if records.len() >= 10_000 {
+            return Err(journal_error(
+                "WORKUNIT_JOURNAL_CAPACITY",
+                "workunit journal exceeded 10000 event subject bound",
+            ));
+        }
+        let mut record = WorkUnitJournalRecord {
+            schema_version: JOURNAL_SCHEMA.into(),
+            event_type: JOURNAL_EVENT.into(),
+            event_id: operation_event_id(&manifest.task_id, operation_id),
+            ts: crate::core::time::now_epoch_z(),
+            actor: actor.clone(),
+            task_id: manifest.task_id.clone(),
+            operation_id: operation_id.into(),
+            kind: kind.into(),
+            generation: expected_generation
+                .checked_add(1)
+                .ok_or_else(|| journal_error("WORKUNIT_JOURNAL_INVALID", "generation overflow"))?,
+            predecessor: latest.map(|record| record.record_hash.clone()),
+            manifest_hash,
+            manifest: manifest.canonicalized(),
+            binding,
+            proof_hashes,
+            legacy_baseline: latest
+                .map_or(kind == "legacy_baseline", |record| record.legacy_baseline),
+            record_hash: String::new(),
+        };
+        record.record_hash = record_hash(&record)?;
+        let payload_json = serde_json::to_string(&record)
+            .map_err(|e| journal_error("WORKUNIT_JOURNAL_INVALID", e))?;
+        let now_secs = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_secs();
+        let sidecar = crate::core::state_runtime::open_sidecar_for_project(root)?;
+        sidecar.append_control_record(&GovernanceAuditRecord {
+            stream: crate::core::events::WORKUNIT.to_string(),
+            event_id: record.event_id.clone(),
+            actor: record.actor.clone(),
+            op: JOURNAL_EVENT.to_string(),
+            subject_id: Some(manifest.task_id.clone()),
+            recorded_at_secs: now_secs,
+            payload_json,
+            metadata: std::collections::BTreeMap::new(),
+        })?;
+        return Ok(record);
+    }
+    let broker = crate::core::broker::DbBroker::new(&data);
     broker.with_transaction(
         &crate::core::events::canonical_db_path(&data),
         &actor,
