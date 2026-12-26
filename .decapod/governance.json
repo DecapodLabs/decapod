@@ -1286,6 +1286,14 @@
       "proof_refs": [
         "tests/unit/core/fleet_coord_tests.rs"
       ]
+    },
+    {
+      "id": "coherent-2479-current-review",
+      "summary": "Bind spec review and exact candidate evidence to the accepted target",
+      "input_digest": "sha256:fc600b7849587b8ad068cdcae0a39530be5151e31a8b96cb409424193d239981",
+      "proof_refs": [
+        "tests/unit/core/fleet_coord_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1355,11 +1363,74 @@
               "src/decapod/core/todo_state.rs",
               "tests/unit/core/fleet_coord_tests.rs"
             ]
+          },
+          {
+            "evidence": [],
+            "input_digest": "sha256:591909a7a76c9ac32c2aa4ffde571c2a87d4621ecdad1916d06955fe37ae08fc",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:53074f05eda8c9cd46efcbe5ec2e096ee3629ca68d973730278e207609b113dc",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "stagnant",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 1,
+              "round": 2,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:c539a0d45ae80f4553b9335067d3cfd532bb68513ea2190bc562427734eb57e2"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "coherent-2479-current-reviewed",
+            "touched_paths": [
+              "src/decapod/core/fleet_coord.rs",
+              "src/decapod/core/sidecar_state.rs",
+              "src/decapod/core/todo_state.rs",
+              "tests/unit/core/fleet_coord_tests.rs"
+            ]
           }
         ],
         "task_id": "cicd_01marfjyc6gar9ba"
       },
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The reader projects one active frontier. The evaluator and readiness predicate share blocker checks, keeping contradictory observations.",
+          "reviewed_code_fingerprint": "9fe2dba06b1eb062d1f41b856a6b2345fe163a708cb748aed6ee0dbd73eaf3ce",
+          "reviewed_diff_fingerprint": "01c52478121e4902dfb13989f3fbe2c3508c444a57ab15679f0bb16565d88360",
+          "spec_material_hash": "9b92defb405e800d0655f3b1b1270284f21836554da9aeb6478f5ab2125707f5"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Require explicit nested disposition, reject a missing active subject and propagate unavailable remote work claim observations. Observed empty sets remain eligible.",
+          "reviewed_code_fingerprint": "9fe2dba06b1eb062d1f41b856a6b2345fe163a708cb748aed6ee0dbd73eaf3ce",
+          "reviewed_diff_fingerprint": "01c52478121e4902dfb13989f3fbe2c3508c444a57ab15679f0bb16565d88360",
+          "spec_material_hash": "89e7de6c11a8138eac903e8286076ae28ef0836a424b222f86fa0d44a70898d6"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No service, storage or schema change. Explicit local-only operation remains available. The remote reader refreshes once and propagates failure.",
+          "reviewed_code_fingerprint": "9fe2dba06b1eb062d1f41b856a6b2345fe163a708cb748aed6ee0dbd73eaf3ce",
+          "reviewed_diff_fingerprint": "01c52478121e4902dfb13989f3fbe2c3508c444a57ab15679f0bb16565d88360",
+          "spec_material_hash": "4c410cdc3714686b8beb671bac2ae7c20316b7c8416ae0b28cbaff0f136f0f19"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "No change to permission or execution authority. A claim observation does not grant permission, and missing evidence cannot qualify.",
+          "reviewed_code_fingerprint": "9fe2dba06b1eb062d1f41b856a6b2345fe163a708cb748aed6ee0dbd73eaf3ce",
+          "reviewed_diff_fingerprint": "01c52478121e4902dfb13989f3fbe2c3508c444a57ab15679f0bb16565d88360",
+          "spec_material_hash": "a356010d3032afcfea1ad6ecd180d6307c4e92805cf629a75efa8992459d6285"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Reconcile sidecar and dependency readiness evidence (#2479)",
@@ -1368,7 +1439,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798265878Z"
+      "updated_at": "1798266419Z"
     },
     "trajectory": {
       "active_boundaries": [
