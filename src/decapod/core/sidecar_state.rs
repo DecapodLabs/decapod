@@ -565,6 +565,30 @@ impl SidecarStateRepo {
         self.load_frontier_raw()
     }
 
+    /// Apply the live lease overlay without loading a second task graph.
+    pub(crate) fn task_from_frontier(
+        &self,
+        frontier: &ActiveFrontierState,
+        task_id: &str,
+    ) -> Result<Option<FrontierTask>, DecapodError> {
+        let Some(mut task) = frontier.tasks.get(task_id).cloned() else {
+            return Ok(None);
+        };
+        let lease_ref = task_lease_ref(task_id);
+        if let Some((_, lease)) = self.read_lease_ref(&lease_ref)? {
+            task.assigned_to = Some(lease.agent_id);
+            task.lease_generation = lease.lease_generation;
+            task.lease_expires_at = Some(lease.lease_expires_at);
+            task.lease_authority = Some(lease.authority);
+            task.resource_locks = lease.resource_locks;
+            task.revision = task.revision.max(lease.revision);
+            if task.status == "open" {
+                task.status = "in_progress".to_string();
+            }
+        }
+        Ok(Some(task))
+    }
+
     /// List all live task lease refs (`refs/decapod/leases/*`).
     pub fn list_active_leases(&self) -> Result<Vec<LeaseRefState>, DecapodError> {
         if self.remote.is_some() {
@@ -2724,22 +2748,7 @@ impl FrontierTodoStore for SidecarStateRepo {
             let _ = self.fetch_control_refs();
         }
         let frontier = self.load_frontier_raw()?;
-        let Some(mut task) = frontier.tasks.get(task_id).cloned() else {
-            return Ok(None);
-        };
-        let lease_ref = task_lease_ref(task_id);
-        if let Some((_, lease)) = self.read_lease_ref(&lease_ref)? {
-            task.assigned_to = Some(lease.agent_id);
-            task.lease_generation = lease.lease_generation;
-            task.lease_expires_at = Some(lease.lease_expires_at);
-            task.lease_authority = Some(lease.authority);
-            task.resource_locks = lease.resource_locks;
-            task.revision = task.revision.max(lease.revision);
-            if task.status == "open" {
-                task.status = "in_progress".to_string();
-            }
-        }
-        Ok(Some(task))
+        self.task_from_frontier(&frontier, task_id)
     }
 
     fn add_task(&self, mut task: FrontierTask) -> Result<FrontierTask, DecapodError> {

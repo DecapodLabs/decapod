@@ -1,3 +1,11 @@
+## Sidecar prerequisite observations (#2479)
+
+A sidecar work claim reads active task data and dependency readiness from one frontier. A missing active subject returns a lookup error from the readiness helper. An observed task with no dependencies remains ready. A configured remote refresh failure aborts the work claim read. Explicit local-only readers work offline.
+
+## Explicit prerequisite disposition (#2479)
+
+A supplied DependencyReadiness object must carry an explicit state. Missing nested state fails deserialization. The is_ready predicate additionally rejects recorded blockers, cycles, empty task identities, unfinished dependencies and missing or unsuccessful verification. Explicit ready with an observed empty set remains valid. The enclosing adapter still owns evidence coverage.
+
 ## Canonical `[repo].backend = "local"` (Memoria Sidecar), Legacy SQLite & ETL Cutover Contracts (#2725, #2722)
 
 - **Configuration & CLI selectors (`src/decapod/cli.rs`, `docs/agent/config-schema.md`, `src/decapod/core/docs_cli.rs`, `src/decapod/core/rpc.rs`)**:
@@ -3901,7 +3909,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039`
+- Repository signal fingerprint: `bdc0893767587fd7cf19339edea29eada6761b4d5dcce765a977e6c849ad7a78`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

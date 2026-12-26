@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "6d61930748d450d9a76937af254a7942bf5dfa6d",
+    "accepted_commit": "edbfeff8fe4dca8029317c11ae7e8df4a76e389d",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1267,58 +1267,50 @@
     }
   },
   "change": {
-    "id": "change_01MARB617V40V52B4RWK6V9T0T",
-    "base_commit": "6d61930748d450d9a76937af254a7942bf5dfa6d",
+    "id": "change_01MASV2A9J6PQ38GRQS7WK1Z5X",
+    "base_commit": "edbfeff8fe4dca8029317c11ae7e8df4a76e389d",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:local-memoria-sidecar-convergence": {
-      "statement": "Fresh decapod init and migrated repositories with [repo].backend = local run directly on the sibling <project>.decapod Memoria sidecar + Plane 4 witnesses.db with zero .decapod/data/decapod.db created, accept state/sidecar as compatible aliases, preserve emitted hosted darkmatter spelling (accepting cloud), and keep pre-migration decapod.db repos safely readable until explicit decapod state migrate.",
-      "falsifier": "Fresh init creates decapod.db, existing unmigrated decapod.db repo loses readability before migration, state/sidecar/cloud/darkmatter routing breaks, or explicit sqlite downgrade from accepted sidecar is allowed.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/init_config_behavior.rs",
-        "tests/state_backend_e2e.rs",
-        "tests/unit/core/backend_tests.rs"
-      ]
-    },
-    "claim:single-writer-etl-cutover-and-nc8-parity": {
-      "statement": "decapod state migrate enforces an exclusive MigrationWriterLock + MIGRATION_IN_PROGRESS dual-writer fence across SQLite/broker/sidecar paths, verifies SHA-256 backup + table parity before atomic config cutover to [repo].backend=local + [state].backend=sidecar and active decapod.db retirement, recovers deterministically from cold interruption/rollback, and validation enforces NC8 knowledge promotion checks on physical sidecar backends.",
-      "falsifier": "Concurrent writer mutates SQLite or sidecar during migrate, cold crash mid-cutover causes split-brain or data loss on restart/rollback, or NC8 skips validation on [repo].backend=local sidecar.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/state_migrate.rs",
-        "src/decapod/core/validate.rs",
-        "tests/state_backend_e2e.rs"
-      ]
+    "coherence-2479": {
+      "statement": "Active sidecar subject and prerequisites share one observed frontier. Contradictory and missing nested prerequisite data fail closed.",
+      "falsifier": "A missing active subject yields ready, or an inconsistent dependency row disappears in the deduplication pass.",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "cp-local-memoria-convergence-02035",
-      "summary": "Converge [repo].backend = local onto <project>.decapod Memoria sidecar with single-writer ETL migration, cold-crash recovery, physical-sidecar NC8 dispatch, and full test parity (#2725 #2722)",
-      "input_digest": "sha256:cd7de6821249b33f42be61541165ebb26aa2f3c1dfaa539d1b41860a414ee155"
+      "id": "integrate-2479",
+      "summary": "Bind readiness to a single observed frontier on the current canonical local backend, preserving the exact #2740 patch",
+      "input_digest": "sha256:9b5785de5b23e63898947af2e702c0caddd081ef162c0270f0fac0a7b334c076",
+      "proof_refs": [
+        "tests/unit/core/fleet_coord_tests.rs"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MARB617V40V52B4RWK6V9T0T": {
+    "intent:change_01MASV2A9J6PQ38GRQS7WK1Z5X": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "src/decapod/core/fleet_coord.rs",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/todo_state.rs",
+        "tests/unit/core/fleet_coord_tests.rs",
+        ".decapod/managed/specs"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MARB617V40V52B4RWK6V9T0T",
+      "id": "intent:change_01MASV2A9J6PQ38GRQS7WK1Z5X",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Converge [repo].backend = local to Memoria sidecar + lift-and-shift ETL cutover v2 (#2725 #2722)",
-      "refined_intent": "Converge [repo].backend = local to Memoria sidecar + lift-and-shift ETL cutover v2 (#2725 #2722)",
+      "raw_intent": "Integrate #2740 prerequisite coherence with the #2742 local backend (#2479)\n\nPreserve 34f517ec and its CI receipt. Reapply its isolated change to the accepted backend after REFLECTION_CUSTODY_CHANGED on cicd_01marfjyc6gar9ba. Treat incomplete observations as unavailable. Preserve separate #2482 and #2729 ownership. Requalify on exact source before proposing supersession.",
+      "refined_intent": "Integrate #2740 prerequisite coherence with the #2742 local backend (#2479)\n\nPreserve 34f517ec and its CI receipt. Reapply its isolated change to the accepted backend after REFLECTION_CUSTODY_CHANGED on cicd_01marfjyc6gar9ba. Treat incomplete observations as unavailable. Preserve separate #2482 and #2729 ownership. Requalify on exact source before proposing supersession.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1331,130 +1323,210 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Converge [repo].backend = local to Memoria sidecar + lift-and-shift ETL cutover v2 (#2725 #2722)",
+      "intent": "Integrate #2740 prerequisite coherence with the #2742 local backend (#2479)\n\nPreserve 34f517ec and its CI receipt. Reapply its isolated change to the accepted backend after REFLECTION_CUSTODY_CHANGED on cicd_01marfjyc6gar9ba. Treat incomplete observations as unavailable. Preserve separate #2482 and #2729 ownership. Requalify on exact source before proposing supersession.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
+      "reflection": {
+        "custody_digest": "sha256:fffd413bcf233e4ba8505923f008215a69bc916bcc542e25f6db5ff68a8ab3e8",
+        "receipts": [
+          {
+            "evidence": [],
+            "input_digest": "sha256:b79d56def17e47071c5ab1690b0cde49a48b948b294a3aa01b1c269e065951b2",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:da8ad4cceac7c462b85fe4fe5965a0e00f62c6b7aeed142fe6928b087ca093e4",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "initial",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 2,
+              "round": 1,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:6cd58bebf1167a417b2acbb780feb81b441d0d6e4980b24a4fb5486c88310a02"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "integrate-2479-2742",
+            "touched_paths": [
+              "src/decapod/core/fleet_coord.rs",
+              "src/decapod/core/sidecar_state.rs",
+              "src/decapod/core/todo_state.rs",
+              "tests/unit/core/fleet_coord_tests.rs"
+            ]
+          },
+          {
+            "evidence": [],
+            "input_digest": "sha256:db34f414d446d5daf10bd2a7b11ad55b28abe127a4c8f4a5801d8e6fbd92c965",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:d50f4d3bbd5981f6f1b02093a18de336785aa4e6019326cc5cdbe7b97c9bf2a3",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "stagnant",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 1,
+              "round": 2,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:538c7df8f756bc45819c4c045f0502676f809a1ed52e3648f0bdd4654a85f499"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "integrate-2479-2742-reviewed",
+            "touched_paths": [
+              "src/decapod/core/fleet_coord.rs",
+              "src/decapod/core/sidecar_state.rs",
+              "src/decapod/core/todo_state.rs",
+              "tests/unit/core/fleet_coord_tests.rs"
+            ]
+          }
+        ],
+        "task_id": "bend_01mastfbv11qk98h"
+      },
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for canonical [repo].backend=local Memoria sidecar convergence (#2725 #2722), single-writer ETL cutover + cold-interruption recovery, physical-sidecar NC8 validation, and v0.203.5 projections",
-          "reviewed_code_fingerprint": "fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039",
-          "reviewed_diff_fingerprint": "64a58f3f5d30be7849701f9ec6f54f4e6099617e0786ddeb5ae1b951b58941c4",
-          "spec_material_hash": "4433981fc0746b42e4e3410ebe42cf8d48e6cfcdc0f58aebe5676ecaad31ee32"
+          "reason": "The canonical local sidecar resolves task and dependency edges from one active frontier. The evaluator preserves conflicting evidence after sorting.",
+          "reviewed_code_fingerprint": "bdc0893767587fd7cf19339edea29eada6761b4d5dcce765a977e6c849ad7a78",
+          "reviewed_diff_fingerprint": "517ceccc054356226586e3da569a97e7c7b79c6044bbb22526c2778e5c60333f",
+          "spec_material_hash": "715be6cdcd0b571fac1fe56e45c7bc799cd881d2b3022ea966aee4cdffb4ba91"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for canonical [repo].backend=local Memoria sidecar convergence (#2725 #2722), single-writer ETL cutover + cold-interruption recovery, physical-sidecar NC8 validation, and v0.203.5 projections",
-          "reviewed_code_fingerprint": "fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039",
-          "reviewed_diff_fingerprint": "64a58f3f5d30be7849701f9ec6f54f4e6099617e0786ddeb5ae1b951b58941c4",
-          "spec_material_hash": "5e46d953e1f6690b6ad4eb069ba42eaddf7a97e70c858c31624ca8bea815c969"
+          "reason": "Omission of a nested state and unresolved active subjects fail closed. Configured remote errors reach callers. Explicitly empty dependency observations remain valid.",
+          "reviewed_code_fingerprint": "bdc0893767587fd7cf19339edea29eada6761b4d5dcce765a977e6c849ad7a78",
+          "reviewed_diff_fingerprint": "517ceccc054356226586e3da569a97e7c7b79c6044bbb22526c2778e5c60333f",
+          "spec_material_hash": "57383fd017b63a0add765c417131562184aa13b8318423771643663381808b0d"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md for canonical [repo].backend=local Memoria sidecar convergence (#2725 #2722), single-writer ETL cutover + cold-interruption recovery, physical-sidecar NC8 validation, and v0.203.5 projections",
-          "reviewed_code_fingerprint": "fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039",
-          "reviewed_diff_fingerprint": "64a58f3f5d30be7849701f9ec6f54f4e6099617e0786ddeb5ae1b951b58941c4",
+          "reason": "No storage or migration change. Keep offline readers and existing SQLite detection. A configured remote is refreshed once per projection.",
+          "reviewed_code_fingerprint": "bdc0893767587fd7cf19339edea29eada6761b4d5dcce765a977e6c849ad7a78",
+          "reviewed_diff_fingerprint": "517ceccc054356226586e3da569a97e7c7b79c6044bbb22526c2778e5c60333f",
           "spec_material_hash": "19d8aaca9fd9bd7925a51804b717c07143301425e7162166ced3e62cab7e637c"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md for canonical [repo].backend=local Memoria sidecar convergence (#2725 #2722), single-writer ETL cutover + cold-interruption recovery, physical-sidecar NC8 validation, and v0.203.5 projections",
-          "reviewed_code_fingerprint": "fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039",
-          "reviewed_diff_fingerprint": "64a58f3f5d30be7849701f9ec6f54f4e6099617e0786ddeb5ae1b951b58941c4",
+          "reason": "No new execution or lease authority. Existing backend access and #2742 archive policies remain intact.",
+          "reviewed_code_fingerprint": "bdc0893767587fd7cf19339edea29eada6761b4d5dcce765a977e6c849ad7a78",
+          "reviewed_diff_fingerprint": "517ceccc054356226586e3da569a97e7c7b79c6044bbb22526c2778e5c60333f",
           "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Converge [repo].backend = local to Memoria sidecar + lift-and-shift ETL cutover v2 (#2725 #2722)",
+      "title": "Integrate #2740 prerequisite coherence with the #2742 local backend (#2479)",
       "todo_ids": [
-        "bend_01maraspyc3pfn71"
+        "bend_01mastfbv11qk98h"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798263944Z"
+      "updated_at": "1798311448Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:3fe07f6d0621ec0dca81de625fda8d664f7734821e7c940445e87e100d79380e",
+      "artifact_hash": "sha256:390b8a70ab15cb1aa9c5397a0022dc1484163ed4ca5a4b3a818b7be1241032cd",
       "checks": [
         {
-          "name": "cargo_fmt",
-          "status": "passed"
-        },
-        {
-          "name": "ci_matrix_51894295410_all_35_test_shards",
-          "status": "passed"
-        },
-        {
-          "name": "state_backend_e2e",
+          "name": "focused",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MARB617V40V52B4RWK6V9T0T",
+            "intent_id": "intent:change_01MASV2A9J6PQ38GRQS7WK1Z5X",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MARB617V40V52B4RWK6V9T0T",
+            "intent_id": "intent:change_01MASV2A9J6PQ38GRQS7WK1Z5X",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MARB61TBKENN3EJZQ7ZZHMK7",
+            "detail": "trajectory:branch_01MASV2ANSFVGEPED59Y9M3F3E",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MARB617V40V52B4RWK6V9T0T",
+            "intent_id": "intent:change_01MASV2A9J6PQ38GRQS7WK1Z5X",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MASV2ANSFVGEPED59Y9M3F3E",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MASV2A9J6PQ38GRQS7WK1Z5X",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MARB61TBKENN3EJZQ7ZZHMK7": {
+          "branch_01MASV2ANSFVGEPED59Y9M3F3E": {
             "evidence_only": true,
-            "id": "branch_01MARB61TBKENN3EJZQ7ZZHMK7",
-            "intent_id": "intent:change_01MARB617V40V52B4RWK6V9T0T",
+            "id": "branch_01MASV2ANSFVGEPED59Y9M3F3E",
+            "intent_id": "intent:change_01MASV2A9J6PQ38GRQS7WK1Z5X",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "implementation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/backend.rs",
-                  "src/decapod/core/state_backend.rs",
-                  "src/decapod/core/state_runtime.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/plugins/knowledge.rs",
-                  "docs/agent/config-schema.md",
-                  "tests/state_backend_e2e.rs"
+                  "src/decapod/core/todo_state.rs",
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/fleet_coord.rs"
                 ],
-                "proof_refs": [
-                  "cargo_fmt",
-                  "state_backend_e2e",
-                  "ci_matrix_51894295410_all_35_test_shards"
-                ],
+                "proof_refs": [],
                 "scope": [
-                  "root"
+                  ".decapod/managed/specs",
+                  "src/decapod/core/fleet_coord.rs",
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/todo_state.rs",
+                  "tests/unit/core/fleet_coord_tests.rs"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/fleet_coord.rs",
+                  "src/decapod/core/todo_state.rs",
+                  "src/decapod/core/sidecar_state.rs",
+                  "tests/unit/core/fleet_coord_tests.rs",
+                  "Reused the #2740 source and test patch after #2742 and #2743 with unchanged stable patch ID. The 19 focused controls passed, including intervening archival and local backend selection with and without legacy SQLite. Claim-level field omission remains with #2482."
+                ],
+                "proof_refs": [
+                  "focused"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "src/decapod/core/fleet_coord.rs",
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/todo_state.rs",
+                  "tests/unit/core/fleet_coord_tests.rs"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -1463,30 +1535,35 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MARB617V40V52B4RWK6V9T0T",
+      "evidence": [
+        "Reused the #2740 source and test patch after #2742 and #2743 with unchanged stable patch ID. The 19 focused controls passed, including intervening archival and local backend selection with and without legacy SQLite. Claim-level field omission remains with #2482."
+      ],
+      "inspected_files": [
+        "src/decapod/core/fleet_coord.rs",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/todo_state.rs"
+      ],
+      "intent_id": "intent:change_01MASV2A9J6PQ38GRQS7WK1Z5X",
       "modified_files": [
-        "docs/agent/config-schema.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/backend.rs",
-        "src/decapod/core/state_backend.rs",
-        "src/decapod/core/state_migrate.rs",
-        "src/decapod/core/state_runtime.rs",
-        "src/decapod/core/validate.rs",
-        "src/decapod/plugins/knowledge.rs",
-        "tests/state_backend_e2e.rs"
+        "src/decapod/core/fleet_coord.rs",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/todo_state.rs",
+        "tests/unit/core/fleet_coord_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/managed/specs",
+        "src/decapod/core/fleet_coord.rs",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/todo_state.rs",
+        "tests/unit/core/fleet_coord_tests.rs"
       ],
-      "run_id": "branch_01MARB61TBKENN3EJZQ7ZZHMK7",
+      "run_id": "branch_01MASV2ANSFVGEPED59Y9M3F3E",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bend_01maraspyc3pfn71",
+      "task_id": "bend_01mastfbv11qk98h",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

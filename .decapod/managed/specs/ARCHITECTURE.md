@@ -1,3 +1,11 @@
+## Sidecar prerequisite observations (#2479)
+
+Refresh the configured control refs once per work claim. Resolve the active task and its prerequisite nodes and edges in the same loaded frontier. Overlay the live lease using the existing lease reader. Lease refs, comments and completion receipts remain separate records and this observation grants no execution authority.
+
+## Explicit prerequisite disposition (#2479)
+
+The fleet projection and its readiness predicate share one direct blocker check. Normalize proof references and eliminate only identical observations. Keep conflicting rows for the same identifier so an earlier passing record cannot erase a blocker. Evaluate cycles independently.
+
 ## Canonical `[repo].backend = "local"` Memoria Sidecar Convergence & Legacy Detection Architecture (#2725, #2722)
 
 - **Converged logical vs. physical backend model (`src/decapod/cli.rs::BackendType`, `src/decapod/core/state_backend.rs::StateBackendKind`, `src/decapod/core/state_runtime.rs`)**:
@@ -3118,7 +3126,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039`
+- Repository signal fingerprint: `bdc0893767587fd7cf19339edea29eada6761b4d5dcce765a977e6c849ad7a78`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

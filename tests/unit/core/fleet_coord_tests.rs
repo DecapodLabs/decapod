@@ -554,3 +554,53 @@ fn resource_reservations_do_not_claim_repo_paths_and_report_exact_predicates() {
         None
     );
 }
+
+#[test]
+fn prerequisite_state_must_be_explicit_and_consistent() {
+    use serde_json::{from_value, json};
+    let blocker = json!({"task_id":"a","status":"open","reason":"dependency_not_complete"});
+    for missing in [json!({}), json!({"blockers":[blocker.clone()]})] {
+        assert!(from_value::<DependencyReadiness>(missing).is_err());
+    }
+    for contradictory in [
+        json!({"state":"ready","blockers":[blocker]}),
+        json!({"state":"ready","cycle":["a","a"]}),
+        json!({"state":"ready","dependencies":[{"task_id":"a","status":"missing"}]}),
+        json!({"state":"ready","dependencies":[{"task_id":"a","status":"done"}]}),
+    ] {
+        assert!(
+            !from_value::<DependencyReadiness>(contradictory)
+                .unwrap()
+                .is_ready()
+        );
+    }
+    assert!(
+        from_value::<DependencyReadiness>(json!({"state":"ready"}))
+            .unwrap()
+            .is_ready()
+    );
+}
+
+#[test]
+fn conflicting_prerequisite_observations_are_order_independent() {
+    let passed = DependencyNodeView {
+        task_id: "a".into(),
+        status: "done".into(),
+        validation_status: Some("verified".into()),
+        proof_refs: vec!["proof-a".into()],
+    };
+    let missing = DependencyNodeView {
+        status: "missing".into(),
+        validation_status: None,
+        proof_refs: Vec::new(),
+        ..passed.clone()
+    };
+    let observe = |nodes| evaluate_dependency_readiness("dependent", nodes, &[]);
+    let duplicate = observe(vec![passed.clone(), passed.clone()]);
+    assert!(duplicate.is_ready());
+    assert_eq!(duplicate.dependencies.len(), 1);
+    let conflict = observe(vec![passed.clone(), missing.clone()]);
+    assert_eq!(conflict, observe(vec![missing, passed]));
+    assert_eq!(conflict.state, DependencyReadinessState::Missing);
+    assert!(!conflict.is_ready());
+}
