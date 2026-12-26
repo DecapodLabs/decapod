@@ -59,7 +59,12 @@ mod effective_grant_cli_contracts {
         let fixture = super::contract_fixture();
         let root = fixture.path();
         git(root, &["init", "-b", "master"]);
-        let init = run_cli(root, "coordinator", None, &["init", "--force"]);
+        let init = run_cli(
+            root,
+            "coordinator",
+            None,
+            &["init", "--force", "--backend", "sqlite"],
+        );
         assert!(
             init.status.success(),
             "init failed: {}",
@@ -79,6 +84,7 @@ diagram_style = "ascii"
 entrypoints = ["AGENTS.md"]
 
 [repo]
+backend = "sqlite"
 name = "cli-grant-test"
 summary = "Effective grant CLI test"
 base_branch = "master"

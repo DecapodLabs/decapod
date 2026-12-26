@@ -92,6 +92,8 @@ fn init_repo(repo: &Path, xdg: &Path, extra: &[&str]) {
     let mut args = vec![
         "init",
         "with",
+        "--backend",
+        "sqlite",
         "--proof",
         "--no-container-workspaces",
         "--isolation-mode",

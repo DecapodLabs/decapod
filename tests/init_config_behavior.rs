@@ -487,12 +487,31 @@ fn init_with_backend_darkmatter_saves_to_config() {
 
 #[test]
 fn init_with_backend_local_is_default() {
-    let tmp = tempdir().expect("tempdir");
-    let _ = run_decapod(tmp.path(), &["init", "with", "--force"]);
+    let parent = tempdir().expect("tempdir");
+    let repo = parent.path().join("fresh-local-default");
+    fs::create_dir(&repo).unwrap();
+    let out = run_decapod(&repo, &["init", "with", "--force"]);
+    assert!(
+        out.status.success(),
+        "decapod init with --force failed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 
-    let config_path = tmp.path().join(".decapod/config.toml");
+    let config_path = repo.join(".decapod/config.toml");
     let config = fs::read_to_string(config_path).expect("read config.toml");
     assert!(config.contains("backend = \"local\""));
+    assert!(
+        config.contains("[state]") && config.contains("backend = \"sidecar\""),
+        "default local init must configure Memoria sidecar: {config}"
+    );
+    assert!(
+        parent.path().join("fresh-local-default.decapod").is_dir(),
+        "default local init must create sibling <repo>.decapod sidecar"
+    );
+    assert!(
+        !repo.join(".decapod/data/decapod.db").exists(),
+        "default local init must create zero .decapod/data/decapod.db files"
+    );
     assert!(
         !config.contains("[decision]"),
         "retired provider configuration must not be generated: {config}"
@@ -501,6 +520,71 @@ fn init_with_backend_local_is_default() {
     assert!(
         !config.contains("[cloud]"),
         "cloud service details must not be serialized: {config}"
+    );
+}
+
+#[test]
+fn init_preserves_explicit_sqlite_and_legacy_unmigrated_db_across_refresh() {
+    let parent = tempdir().expect("tempdir");
+
+    // 1. Explicit `--backend sqlite` remains opt-in and survives subsequent refresh without `--backend`.
+    let sqlite_repo = parent.path().join("explicit-sqlite-repo");
+    fs::create_dir(&sqlite_repo).unwrap();
+    let sqlite_init = run_decapod(
+        &sqlite_repo,
+        &["init", "--backend", "sqlite", "--no-ci", "--no-specs"],
+    );
+    assert!(
+        sqlite_init.status.success(),
+        "explicit sqlite init failed: {}",
+        String::from_utf8_lossy(&sqlite_init.stderr)
+    );
+    let sqlite_cfg_before = fs::read_to_string(sqlite_repo.join(".decapod/config.toml")).unwrap();
+    assert!(sqlite_cfg_before.contains("backend = \"sqlite\""));
+    assert!(!parent.path().join("explicit-sqlite-repo.decapod").exists());
+
+    let sqlite_refresh = run_decapod(&sqlite_repo, &["init", "--no-ci", "--no-specs"]);
+    assert!(
+        sqlite_refresh.status.success(),
+        "sqlite refresh failed: {}",
+        String::from_utf8_lossy(&sqlite_refresh.stderr)
+    );
+    let sqlite_cfg_after = fs::read_to_string(sqlite_repo.join(".decapod/config.toml")).unwrap();
+    assert!(
+        sqlite_cfg_after.contains("backend = \"sqlite\""),
+        "refresh must preserve explicit sqlite backend: {sqlite_cfg_after}"
+    );
+    assert!(!parent.path().join("explicit-sqlite-repo.decapod").exists());
+
+    // 2. Legacy config with pre-existing `.decapod/data/decapod.db` and no `[state]` section
+    //    must not silently create `<repo>.decapod` during `init` refresh before `decapod state migrate`.
+    let legacy_repo = parent.path().join("legacy-unmigrated-db");
+    fs::create_dir_all(legacy_repo.join(".decapod/data")).unwrap();
+    run_git(&legacy_repo, &["init", "-q", "-b", "main"]);
+    let legacy_db = legacy_repo.join(".decapod/data/decapod.db");
+    // Seed pre-migration legacy SQLite DB BEFORE writing legacy config.toml (simulating
+    // a pre-v0.204 repository already carrying `.decapod/data/decapod.db`).
+    decapod::core::todo::initialize_todo_db(&legacy_repo.join(".decapod/data")).unwrap();
+    assert!(legacy_db.is_file());
+    fs::write(
+        legacy_repo.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n[repo]\nproduct_name = \"legacy-app\"\n",
+    )
+    .unwrap();
+    let legacy_refresh = run_decapod(&legacy_repo, &["init", "--no-ci", "--no-specs"]);
+    assert!(
+        legacy_refresh.status.success(),
+        "legacy refresh failed: {}",
+        String::from_utf8_lossy(&legacy_refresh.stderr)
+    );
+    let legacy_cfg_after = fs::read_to_string(legacy_repo.join(".decapod/config.toml")).unwrap();
+    assert!(
+        !legacy_cfg_after.contains("backend = \"sidecar\""),
+        "refresh of legacy unmigrated DB must not silently switch to sidecar: {legacy_cfg_after}"
+    );
+    assert!(
+        !parent.path().join("legacy-unmigrated-db.decapod").exists(),
+        "refresh of legacy unmigrated DB must not silently create sibling sidecar"
     );
 }
 

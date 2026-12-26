@@ -34,6 +34,10 @@ fn run_decapod_with_password(
 }
 
 fn setup_initialized_repo(tmp: &tempfile::TempDir) -> String {
+    setup_initialized_repo_with_args(tmp, &[])
+}
+
+fn setup_initialized_repo_with_args(tmp: &tempfile::TempDir, extra_init_args: &[&str]) -> String {
     let dir = tmp.path();
 
     let git_init = Command::new("git")
@@ -43,21 +47,19 @@ fn setup_initialized_repo(tmp: &tempfile::TempDir) -> String {
         .expect("git init");
     assert!(git_init.status.success(), "git init failed");
 
-    let out = run_decapod(
-        dir,
-        &[
-            "init",
-            "with",
-            "--force",
-            "--product-name",
-            "Test Project",
-            "--product-summary",
-            "A test project for validation",
-            "--primary-language",
-            "Rust",
-        ],
-        &[],
-    );
+    let mut init_args = vec![
+        "init",
+        "with",
+        "--force",
+        "--product-name",
+        "Test Project",
+        "--product-summary",
+        "A test project for validation",
+        "--primary-language",
+        "Rust",
+    ];
+    init_args.extend_from_slice(extra_init_args);
+    let out = run_decapod(dir, &init_args, &[]);
     assert!(
         out.status.success(),
         "decapod init failed: {}",
@@ -287,8 +289,9 @@ fn changed_validation_epoch_preserves_bound_proof_and_requires_new_run() {
 fn existing_project_init_migrates_watcher_before_runtime_reads() {
     let tmp = TempDir::new().expect("tmpdir");
     let dir = tmp.path();
-    let password = setup_initialized_repo(&tmp);
+    let password = setup_initialized_repo_with_args(&tmp, &["--backend", "sqlite"]);
     let data = dir.join(".decapod/data");
+    fs::create_dir_all(&data).expect("ensure data dir");
     let legacy = data.join("watcher.events.jsonl");
     fs::write(
         &legacy,

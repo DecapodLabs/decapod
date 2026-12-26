@@ -17,10 +17,11 @@ fn prepared() -> (consumer::Fixture, Store) {
     let root = &fixture.options.root;
     // Unlike the adapter-only fixture, canonical admission reads the complete
     // project schema and approval policy, not just its proof subsection.
-    let config = crate::cli::DecapodProjectConfig {
+    let mut config = crate::cli::DecapodProjectConfig {
         proof: fixture.proof.clone(),
         ..Default::default()
     };
+    config.repo.set_backend(crate::cli::BackendType::Sqlite);
     fs::write(
         root.join(consumer::CONFIG),
         toml::to_string_pretty(&config).unwrap(),

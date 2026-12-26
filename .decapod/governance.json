@@ -1293,6 +1293,14 @@
       "id": "cascade-step2-spec-reviews",
       "summary": "Bind canonical 4-spec reviews and trajectory evidence to committed Step-2 workflow activation",
       "input_digest": "sha256:0c4df3f2f3b40ed21ab6eca6b18d70748cedc1d300511d09421af09f876b25a7"
+    },
+    {
+      "id": "cp-merge-master-2742",
+      "summary": "Merge origin/master (#2742) cleanly preserving all Memoria sidecar changes alongside Step-2 cascade workflows and refreshed v0.203.5 specs",
+      "input_digest": "sha256:23b9794cd7633889bc87c860f53b933f1bd7cdf09da4fef2f39da2d43ee45cee",
+      "proof_refs": [
+        "assets/tools/test_cascade_upgrade_deps.py"
+      ]
     }
   ],
   "intents": {

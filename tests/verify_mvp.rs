@@ -69,7 +69,7 @@ fn verify_mvp_pass_fail_unknown_flow() {
     init_git_repo(repo);
 
     // A) init + create validated TODO with baseline artifacts
-    let init = run_cmd(repo, &["init", "--dir", "."]);
+    let init = run_cmd(repo, &["init", "--backend", "sqlite", "--dir", "."]);
     assert!(
         init.status.success(),
         "init failed: {}",

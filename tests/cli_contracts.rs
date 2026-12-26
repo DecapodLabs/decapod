@@ -419,6 +419,7 @@ mod terminal_onboarding {
         let config = fs::read_to_string(project.path().join(".decapod/config.toml")).unwrap();
         assert!(config.contains("A quiet place to plan good work."));
         assert!(config.contains("backend = \"local\""));
+        assert!(!project.path().join(".decapod/data/decapod.db").exists());
         assert!(project.path().join("AGENTS.md").exists());
     }
 
@@ -637,7 +638,14 @@ mod claim_boundaries {
             root,
             root,
             "setup",
-            &["init", "--no-ci", "--no-specs", "--no-container-workspaces"],
+            &[
+                "init",
+                "--backend",
+                "sqlite",
+                "--no-ci",
+                "--no-specs",
+                "--no-container-workspaces",
+            ],
         );
         assert!(
             init.status.success(),

@@ -5,7 +5,6 @@ use decapod::core::dactyl::DactylBridge;
 use decapod::core::error::{DecapodError, StorageFailureKind};
 use fs2::FileExt;
 use std::fs::{self, OpenOptions};
-#[cfg(any(target_os = "linux", target_os = "android"))]
 use std::io::{Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -321,7 +320,7 @@ fn operator_cli_exposes_verify_backup_and_recovery_without_automatic_repair() {
     let project = tmp.path();
     let executable = resolve_decapod_bin();
     let init = Command::new(&executable)
-        .args(["init", "--force", "--no-ci"])
+        .args(["init", "--force", "--backend", "sqlite", "--no-ci"])
         .current_dir(project)
         .env("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1")
         .output()
@@ -460,7 +459,7 @@ fn operator_cli_reports_malformed_database_without_repairing_it() {
     let project = tmp.path();
     let executable = resolve_decapod_bin();
     let init = Command::new(&executable)
-        .args(["init", "--force", "--no-ci"])
+        .args(["init", "--force", "--backend", "sqlite", "--no-ci"])
         .current_dir(project)
         .env("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1")
         .output()
@@ -842,7 +841,7 @@ impl GovernedRepoFixture {
         git(&["config", "user.name", "Decapod Test"]);
 
         let init = Self::isolated_command()
-            .args(["init", "--force", "--dir"])
+            .args(["init", "--force", "--backend", "sqlite", "--dir"])
             .arg(&repo_root)
             .env("XDG_CONFIG_HOME", &xdg_config)
             .env("HOME", &home_dir)
@@ -1749,13 +1748,15 @@ fn governed_db_maintenance_enforces_default_deny_opt_in_anti_self_elevation_and_
     let main_cfg_path = fixture.repo_root.join(".decapod/config.toml");
     let cloud_cfg = fs::read_to_string(&main_cfg_path)
         .unwrap()
-        .replace("backend = \"local\"", "backend = \"cloud\"");
+        .replace("backend = \"local\"", "backend = \"cloud\"")
+        .replace("backend = \"sqlite\"", "backend = \"cloud\"");
     fs::write(&main_cfg_path, &cloud_cfg).unwrap();
     fs::write(
         &wt_cfg_path,
         fs::read_to_string(&wt_cfg_path)
             .unwrap()
-            .replace("backend = \"local\"", "backend = \"cloud\""),
+            .replace("backend = \"local\"", "backend = \"cloud\"")
+            .replace("backend = \"sqlite\"", "backend = \"cloud\""),
     )
     .unwrap();
     fixture.set_canonical_db_maintenance(Some("enabled = true"));
@@ -2099,7 +2100,9 @@ fn governed_db_maintenance_enforces_backend_mismatch_backup_retry_idempotency_an
     // 1. BACKEND_MISMATCH: worktree changes `backend = "cloud"` while canonical master is `local`.
     let wt_cfg_path = alpha.worktree_dir.join(".decapod/config.toml");
     let wt_cfg_orig = fs::read_to_string(&wt_cfg_path).unwrap();
-    let wt_cfg_cloud = wt_cfg_orig.replace("backend = \"local\"", "backend = \"cloud\"");
+    let wt_cfg_cloud = wt_cfg_orig
+        .replace("backend = \"local\"", "backend = \"cloud\"")
+        .replace("backend = \"sqlite\"", "backend = \"cloud\"");
     let wt_cfg_cloud = if wt_cfg_cloud == wt_cfg_orig {
         wt_cfg_orig.replace("[repo]\n", "[repo]\nbackend = \"cloud\"\n")
     } else {
@@ -2714,7 +2717,9 @@ fn local_operator_database_cli_recovers_corrupt_git_repo_and_keeps_agent_worktre
 
     let main_cfg_path = fixture.repo_root.join(".decapod/config.toml");
     let orig_cfg = fs::read_to_string(&main_cfg_path).unwrap();
-    let cloud_cfg = orig_cfg.replace("backend = \"local\"", "backend = \"darkmatter\"");
+    let cloud_cfg = orig_cfg
+        .replace("backend = \"local\"", "backend = \"darkmatter\"")
+        .replace("backend = \"sqlite\"", "backend = \"darkmatter\"");
     let cloud_cfg = if cloud_cfg == orig_cfg {
         orig_cfg.replace("[repo]\n", "[repo]\nbackend = \"darkmatter\"\n")
     } else {

@@ -235,7 +235,7 @@ impl GovernedRepoFixture {
                 "init",
                 "--force",
                 "--backend",
-                "local",
+                "sqlite",
                 "--no-container-workspaces",
             ],
         )
@@ -1370,7 +1370,7 @@ fn falsifier_5_and_6_split_store_retained_as_not_proven_audit_and_converged_task
             "init",
             "--force",
             "--backend",
-            "local",
+            "sqlite",
             "--no-container-workspaces",
         ],
     )
