@@ -1,0 +1,230 @@
+name: Emit release cascade
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Optional Decapod release tag (e.g. v0.203.2) for manual cascade dispatch'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: emit-release-cascade
+  cancel-in-progress: false
+
+jobs:
+  emit-cascade:
+    if: github.repository == 'DecapodLabs/decapod'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Detect cross-repo cascade App credentials
+        id: creds
+        env:
+          HAS_CASCADE_APP_ID: ${{ secrets.CASCADE_APP_ID != '' }}
+          HAS_CASCADE_APP_KEY: ${{ secrets.CASCADE_APP_PRIVATE_KEY != '' }}
+          HAS_GH_APP_ID: ${{ secrets.GH_APP_ID != '' }}
+          HAS_GH_APP_KEY: ${{ secrets.GH_APP_PRIVATE_KEY != '' }}
+        run: |
+          if [ "$HAS_CASCADE_APP_ID" = "true" ] && [ "$HAS_CASCADE_APP_KEY" = "true" ]; then
+            echo "source=cascade_app" >> "$GITHUB_OUTPUT"
+          elif [ "$HAS_GH_APP_ID" = "true" ] && [ "$HAS_GH_APP_KEY" = "true" ]; then
+            echo "source=gh_app" >> "$GITHUB_OUTPUT"
+          else
+            echo "source=none" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Mint cascade GitHub App token (CASCADE_APP)
+        id: cascade_app_token
+        if: ${{ steps.creds.outputs.source == 'cascade_app' }}
+        continue-on-error: true
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.CASCADE_APP_ID }}
+          private-key: ${{ secrets.CASCADE_APP_PRIVATE_KEY }}
+          owner: DecapodLabs
+          repositories: pincher,darkmatter,homebrew-tap
+
+      - name: Mint cascade GitHub App token (GH_APP fallback)
+        id: gh_app_token
+        if: ${{ steps.creds.outputs.source == 'gh_app' }}
+        continue-on-error: true
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.GH_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          owner: DecapodLabs
+          repositories: pincher,darkmatter,homebrew-tap
+
+      - name: Emit upstream-release-published cascade
+        env:
+          CRED_SOURCE: ${{ steps.creds.outputs.source }}
+          DISPATCH_TOKEN: ${{ steps.cascade_app_token.outputs.token || steps.gh_app_token.outputs.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_URL: ${{ github.event.release.html_url }}
+          INPUT_TAG: ${{ inputs.tag }}
+          COMMIT_SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+          REPO_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import urllib.error
+          import urllib.request
+
+          SEMVER_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
+          TARGETS = (
+              "DecapodLabs/pincher",
+              "DecapodLabs/darkmatter",
+              "DecapodLabs/homebrew-tap",
+          )
+          EVENT_TYPE = "upstream-release-published"
+          SUMMARY_PATH = os.environ.get("GITHUB_STEP_SUMMARY")
+
+
+          def append_summary(lines):
+              if not SUMMARY_PATH:
+                  return
+              with open(SUMMARY_PATH, "a", encoding="utf-8") as handle:
+                  handle.write("\n".join(lines) + "\n")
+
+
+          def resolve_latest_release():
+              headers = {
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+                  "User-Agent": "DecapodLabs-Decapod-Release-Cascade/1.0",
+              }
+              read_token = (os.environ.get("REPO_READ_TOKEN") or "").strip()
+              if read_token:
+                  headers["Authorization"] = f"Bearer {read_token}"
+              req = urllib.request.Request(
+                  "https://api.github.com/repos/DecapodLabs/decapod/releases/latest",
+                  headers=headers,
+                  method="GET",
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as resp:
+                      data = json.loads(resp.read().decode("utf-8"))
+                      return (
+                          str(data.get("tag_name") or "").strip(),
+                          str(data.get("html_url") or "").strip(),
+                      )
+              except Exception as exc:
+                  print(f"::notice::Could not query latest release metadata: {exc}")
+                  return "", ""
+
+
+          raw_tag = (os.environ.get("RELEASE_TAG") or os.environ.get("INPUT_TAG") or "").strip()
+          release_url = (os.environ.get("RELEASE_URL") or "").strip()
+          if not raw_tag:
+              raw_tag, latest_url = resolve_latest_release()
+              if not release_url:
+                  release_url = latest_url
+
+          tag = f"v{raw_tag}" if raw_tag and not raw_tag.startswith("v") else raw_tag
+          version = tag[1:] if tag.startswith("v") else tag
+          commit_sha = (os.environ.get("COMMIT_SHA") or "").strip()
+          cred_source = (os.environ.get("CRED_SOURCE") or "none").strip()
+          token = (os.environ.get("DISPATCH_TOKEN") or "").strip()
+
+          if not SEMVER_RE.fullmatch(version):
+              print(
+                  f"::notice::Skipping release cascade: resolved version {version!r} (tag={tag!r}) "
+                  "is not a stable X.Y.Z release."
+              )
+              append_summary([
+                  "## Emit Release Cascade",
+                  "",
+                  f"- **Status:** `skipped_non_stable` (`tag={tag}`, `version={version}`)",
+              ])
+              raise SystemExit(0)
+
+          if not token:
+              print(
+                  "::notice::Cross-repo cascade App credentials (CASCADE_APP_ID/CASCADE_APP_PRIVATE_KEY "
+                  "or GH_APP_ID/GH_APP_PRIVATE_KEY) are not configured or unavailable for "
+                  "pincher,darkmatter,homebrew-tap; skipping repository_dispatch."
+              )
+              append_summary([
+                  "## Emit Release Cascade",
+                  "",
+                  "- **Status:** `skipped_unconfigured`",
+                  f"- **Credential Source:** `{cred_source}`",
+                  f"- **Release:** `decapod` `{tag}` (`{commit_sha}`)",
+                  "- **Targets:** `DecapodLabs/pincher`, `DecapodLabs/darkmatter`, `DecapodLabs/homebrew-tap`",
+                  "- **Diagnostic:** Cross-repo cascade App token unavailable; downstream scheduled reconciliation workflows will converge from GitHub Releases and crates.io.",
+              ])
+              raise SystemExit(0)
+
+          payload = {
+              "event_type": EVENT_TYPE,
+              "client_payload": {
+                  "schema_version": "decapodlabs.release_cascade.v1",
+                  "source_repo": "DecapodLabs/decapod",
+                  "package": "decapod",
+                  "tag": tag,
+                  "version": version,
+                  "commit_sha": commit_sha,
+                  "release_url": release_url,
+                  "triggered_by": (os.environ.get("EVENT_NAME") or "").strip(),
+                  "run_id": (os.environ.get("RUN_ID") or "").strip(),
+              },
+          }
+          body = json.dumps(payload).encode("utf-8")
+
+          summary_lines = [
+              "## Emit Release Cascade",
+              "",
+              f"- **Release:** `decapod` `{version}` (`{tag}` @ `{commit_sha}`)",
+              f"- **Credential Source:** `{cred_source}`",
+              "",
+              "| Target Repository | Event | Result |",
+              "| --- | --- | --- |",
+          ]
+
+          for target_repo in TARGETS:
+              req = urllib.request.Request(
+                  f"https://api.github.com/repos/{target_repo}/dispatches",
+                  data=body,
+                  headers={
+                      "Accept": "application/vnd.github+json",
+                      "Authorization": f"Bearer {token}",
+                      "Content-Type": "application/json",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                      "User-Agent": "DecapodLabs-Decapod-Release-Cascade/1.0",
+                  },
+                  method="POST",
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as resp:
+                      status = resp.status
+                  print(f"Dispatched {EVENT_TYPE} to {target_repo} (HTTP {status}) for decapod {tag}")
+                  summary_lines.append(f"| `{target_repo}` | `{EVENT_TYPE}` | `dispatched` (HTTP {status}) |")
+              except urllib.error.HTTPError as exc:
+                  detail = exc.read().decode("utf-8", errors="replace").strip()
+                  print(
+                      f"::notice::Cross-repo dispatch to {target_repo} returned HTTP {exc.code} "
+                      f"({detail}); continuing without failing cascade workflow."
+                  )
+                  summary_lines.append(
+                      f"| `{target_repo}` | `{EVENT_TYPE}` | `notice_http_{exc.code}` |"
+                  )
+              except Exception as exc:
+                  print(
+                      f"::notice::Cross-repo dispatch to {target_repo} encountered {exc}; "
+                      "continuing without failing cascade workflow."
+                  )
+                  summary_lines.append(f"| `{target_repo}` | `{EVENT_TYPE}` | `notice_error` |")
+
+          append_summary(summary_lines)
+          PY

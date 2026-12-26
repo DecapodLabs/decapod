@@ -2,6 +2,9 @@
 
 This document defines the normative operational contracts for the Decapod CLI.
 
+## `decapod version`
+- **Intent:** Show the installed Decapod binary version without touching repository state
+
 ## `decapod eval`
 - **Intent:** Evaluate an untrusted agent prompt before any repository or tool action
 
@@ -33,6 +36,22 @@ extracts declared environment key names only from `.env.example`-style templates
 definitions, database migrations, API specs, and baseline static CBOM algorithm
 occurrences, and anchors every observation explicitly to
 `(repo_id, commit_sha, hash_alg, branch, tag)`.
+
+## `decapod onboarding`
+- **Intent:** Inspect repository onboarding state read-only and emit exact supported bootstrap or resume steps (#2710)
+
+### Read-only agent onboarding inspection (`decapod onboarding`)
+
+`decapod onboarding [--dir <PATH>] [--format text|json]` executes under
+`OperationClass::AnalyzeReadOnly` before startup migrations, sessions, or storage
+locks. It performs zero filesystem mutations and zero network probes, inspects the
+exact Git root, installed Decapod version, whether `.decapod/` is already
+initialized (`initialized_resume` vs `uninitialized_bootstrap`, never instructing
+reinitialization of an existing governed clone), existing repository instruction
+files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `.cursorrules`,
+`.github/copilot-instructions.md`) to preserve, active backend (`local`, `state`,
+or `darkmatter`), and emits only exact verified CLI commands plus the embedded
+product field guide reference (`docs/agent/product-field-guide.md`).
 
 ## `decapod activate`
 - **Intent:** Activate local control plane state and run startup migrations
@@ -211,7 +230,8 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`.
 - **Read-only inventory (ungated):** `decapod data database inspect` / RPC `data.database.inspect` remains non-initializing and read-only.
 - **Lossless compaction (`#1630`):** `decapod data compact [--dry-run] [--reclaim-pages] [--format json|text]` / RPC `data.compact` compacts historical events into `_ce_v1` envelopes, deduplicates `agent_prompts`, collects unreferenced `storage_components`, and verifies byte-for-byte logical event SHA-256 parity; SQLite `VACUUM` page reclamation runs only when `--reclaim-pages` is explicitly requested, and `backend = "darkmatter"` fails closed with `DATA_COMPACT_CLOUD_UNSUPPORTED`.
 - **Governed capabilities (default-deny):** `decapod data db capabilities`, `decapod data db lock {diagnose,retry,release-own}`, `decapod data db maintain {inspect|diagnose,verify|integrity-check,lock-inspect,wal-checkpoint,backup,recover}`, and `decapod data db audit` (plus `data.database.{capabilities,maintain.inspect,verify,backup,recover,lock.diagnose,lock.retry,lock.release_own,wal_checkpoint,audit}`) require an authenticated local `DECAPOD_AGENT_ID` + `DECAPOD_SESSION_PASSWORD` inside the agent's claimed `.decapod/workspaces/*` worktree and canonical main-repository `[governance.db_maintenance] enabled = true` (or top-level `[maintenance] enabled = true` or `[agent_maintenance] enabled = true`; configuring multiple sections fails closed with `AMBIGUOUS_MAINTENANCE_POLICY`). Cloud capability discovery and execution additionally accept `--delegated-grant-id` / `delegated_grant_id` and enforce server-verified `propodus_repository_access_v1` plus Propodus migration `037` (`propodus_delegated_grants_v1`) revocation/expiry/policy/session generations without touching local SQLite.
-- **Boundaries:** `db.wal.checkpoint` runs bounded SQLite `PRAGMA wal_checkpoint(PASSIVE)` only and requires explicit allowlisting; `db.backup` writes only to non-existing paths under `.decapod/backups/` (`<= 512 MiB`) and never implies `db.recover`; `db.recover` requires repository `owner` repair authority (`#1590`); unauthenticated `backend = "darkmatter"` fails closed (`CLOUD_PRINCIPAL_UNVERIFIED`), and local-SQLite-only maintenance ops fail closed (`CLOUD_LOCAL_SQLITE_UNSUPPORTED` / `CLOUD_OWNER_REPAIR_RPC_REQUIRED`) on Cloud; raw SQL, `sqlite3`, vacuum, and restore are unmodeled (`CAPABILITY_UNSUPPORTED`).
+- **Boundaries:** `db.wal.checkpoint` runs bounded SQLite `PRAGMA wal_checkpoint(PASSIVE)` only and requires explicit allowlisting; `db.backup` writes only to non-existing paths under `.decapod/backups/` (`<= 512 MiB`) and never implies `db.recover`; governed `db.recover` requires repository `owner` repair authority (`#1590`) and confines its archive destination directly inside `.decapod/data/` so it shares the active `decapod.db` parent directory required by Dactyl (`RECOVERY_ARCHIVE_OUTSIDE_DATA_DIR`, `#2720`); unauthenticated `backend = "darkmatter"` fails closed (`CLOUD_PRINCIPAL_UNVERIFIED`), and local-SQLite-only maintenance ops fail closed (`CLOUD_LOCAL_SQLITE_UNSUPPORTED` / `CLOUD_OWNER_REPAIR_RPC_REQUIRED`) on Cloud; raw SQL, `sqlite3`, vacuum, and restore are unmodeled (`CAPABILITY_UNSUPPORTED`).
+- **Direct local-operator bootstrap recovery (`#2720`):** When a local SQLite `decapod.db` is corrupt (blocking `todo add` and `workspace ensure`), a human operator running top-level `decapod data db {verify,backup,recover}` on the canonical protected `local`-backend main repository root—with `DECAPOD_AGENT_ID` unset and without `--governed`/`--actor`/`--operation-id`/`--expected-policy-sha256`/`--delegated-grant-id`—dispatches directly to Dactyl's verified maintenance primitive (bypasses startup migrations, writes a redacted `local-operator` entry to `.decapod/data/maintenance/audit.ndjson` with `implies_validation_ready = false`). Invocations inside `.decapod/workspaces/*`, with `DECAPOD_AGENT_ID` set, on unmerged branches, with governed flags, via `data db maintain ...` / RPC, or on `backend = "darkmatter"` / `"state"` remain strictly fail-closed under governed maintenance.
 
 ### Broker Audit Verification & Orphan Recovery (`decapod data broker ...`)
 
@@ -458,6 +478,14 @@ always stops at a decision gate; Decapod never force-pushes silently.
 - **Read-only evaluation:** `decapod verify-envelope evaluate --input <FILE> [--format json|text]` and `decapod verify-envelope ai-lineage --input <FILE> [--format json|text]` (RPC: `verify.envelope.evaluate`) perform zero repository mutations and always report `grants_readiness: false`.
 - **Anti-masking & 5-state freshness:** Retry passes MUST emit `flaky_pass_on_retry` (never overwritten as clean pass); Chaos/DR drills preserve `Verified | Stale | Failing | Unobserved | NotApplicable` without fabricating green when unexecuted.
 - **AI/ML lineage gates (`decapod.ai-lineage.v1`):** Refuse mutable floating tags (`latest`), stale vector indexes, `silent_model_routing: true`, `auto_promotion_enabled: true`, and keep LLM-as-judge / probabilistic evaluations strictly `InferredHypothesized` (non-authoritative).
+
+## `decapod verify-admission`
+- **Intent:** Offline cryptographic verification of a detached admission receipt against a pinned trust root and exact candidate bindings
+
+### Offline Cryptographic Admission Verification (`decapod verify-admission`)
+
+- **Pure offline verification:** `decapod verify-admission --receipt <PATH> --trust-root <PATH> --candidate-commit <SHA> --candidate-tree <SHA> --accepted-base-commit <SHA> --accepted-base-tree <SHA> --target-ref <REF> --policy-digest <SHA256> --manifest-digest <SHA256> --release-fingerprints-digest <SHA256> --checkpoints-digest <SHA256> [--now-epoch <SECS>] [--format json|text]` verifies a detached `decapod.admission-receipt-envelope.v1` against a pinned public trust root with zero network calls and zero repository writes.
+- **Fail-closed cryptographic binding:** Verifies SHA-256 public-key fingerprint continuity, active trust-root lifecycle state, key epoch currency, canonical lexicographically sorted payload digest, domain-separated signature (`ed25519`, `ecdsa_p256_sha256`, or hybrid PQ), non-empty canonical `sha256:` evidence digests, validity window, and byte-for-byte candidate/base/policy/manifest/release-fingerprint/checkpoint equality; exits `0` on valid admission and non-zero with a typed `ADMISSION_*` error code on any tamper or mismatch.
 
 ## `decapod data-gov`
 - **Intent:** Deterministic schema-evolution compatibility proofs and metadata-only PII/egress data governance (#2453)

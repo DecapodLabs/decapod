@@ -1168,6 +1168,7 @@
       "trajectory:19c255ade3d72661": "25unit tests and actualMetal8elementprobe passed; one138tokenCPU inference matches independent scalar subset, memory chunks inactive, same-author/shared-infrastructure limits remain. Metal model reset failed; holdout not executed. New owned-model discard, reuse assertion, real alternate-API fallback diagnostics, nonempty-chunk fixture and independent four-phase collector are authored repairs awaiting fresh validation. No 5percent production calibration claim.",
       "trajectory:22ceeec9cc8afae2": "Validmodeluncertaintyyes0.573/two-labelsetcausedcalibrationpositiveabstainbothbackends; frozenexpectedacceptmismatchpreservednotrelabeled. Workingmeaningfulmodelapprovalsareobservedgate/prompt; alladversecontrolsnonready. We donotknowwhythemodelabstained. Independentcoverageauditdemonstratedmetadatafixtureclaimedorderbutonlyinvalidlength/namechecked; addcanonical+all23permutationchecksandtruthfulobservationacrossfamily. Currentvalidatedworkandactualcheckinventoryexpand; no question/threshold/weight/calibration/labeltuning. Userclarificationonsafeabstentionpending; strictallpositive ruleunchanged. Fullnewcandidatevalidate,donotclaimpreviousfullreportgreen or domainaccuracy. Sameoriginaltaskbranch/custody/noPRmerge release.",
       "trajectory:2318b54d5863154f": "Confirmed pinned CUDA dynamic links can prevent worker startup before its CPU path. Prepare optional separately pinned CPU executable in private local binding; model-free GPU startup before exposing model/state, typed hardware-only fallback, exact immutable pins and same deadline. Negative/abstaining/malformed inference and numerical failures remain non-ready and never trigger a new answer search. No actual Metal/model/reference/holdout evidence exists yet.",
+      "trajectory:23ce9281a49cfcf6": "Single-host macOS arm64 empirical run; full cross-OS CI matrix owned by decapod validate GitHub Actions preflight.",
       "trajectory:280aab34e7c0084a": "Source-built generator is used solely for report-prescribed Markdown regeneration and grants no kernel authority. No native build or scientific test executed on132because source docs proof failed. All earlier failed reports retained. Return to official1191 plain validate on exact repaired candidate; no bootstrap exception or manual shadow preflight.",
       "trajectory:2815464be8cb3ccc": "Hosted Supabase e2e proof (#1369/#1378) requires authorized managed fixture; #1220 pure-Rust no-SQLite irreducibly conflicts with dactyl-db SQLite",
       "trajectory:306f3433d7e5e778": "Final candidate and provider proof remain required; local macOS failures are not waived.",
@@ -1446,6 +1447,15 @@
       "input_digest": "sha256:99c9f1615b8905583aeef901c57a5434c374a63c6fb9082054e039533947b9d1",
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
+      ]
+    },
+    {
+      "id": "cp-merge-origin-master-edbfeff8f",
+      "summary": "Merge origin/master (edbfeff8f / v0.203.5) into #2712 and refresh living specs",
+      "input_digest": "sha256:1f943e5b231087752ab38d38102b1835fca344b260b612ea5a1a83f4834d5133",
+      "proof_refs": [
+        "src/decapod/core/db.rs",
+        "tests/core/core.rs"
       ]
     }
   ],

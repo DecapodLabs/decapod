@@ -1,3 +1,37 @@
+## Operating Canonical `[repo].backend = "local"` (Memoria Sidecar) & Repo-by-Repo Lift-and-Shift ETL Cutover (#2725, #2722)
+
+- **Fresh repository setup**: Run `decapod init` (defaults to `--backend local`; compatible aliases `--backend state` and `--backend sidecar` normalize identically). Decapod writes `[repo].backend = "local"` and `[state].backend = "sidecar"` into `.decapod/config.toml`, creates sibling `<parent>/<project>.decapod`, and executes `todo`, `knowledge`, `workspace`, `rpc`, `session`, and `validate` with zero `.decapod/data/decapod.db` files created. Confirm with `decapod state status --format json` (`resolved_backend: "local (memoria sidecar)"`).
+- **Repo-by-repo lift-and-shift ETL cutover for existing `.decapod/data/decapod.db` repositories**:
+  1. Inspect current state: `decapod state status --format json` (reports `resolved_backend: "local (legacy sqlite — run decapod state migrate)"` while keeping pre-migration data safely readable).
+  2. Preview ETL without disk writes: `decapod state migrate --dry-run --format json`.
+  3. Execute verified cutover: `decapod state migrate --format json` (freezes SHA-256 backup at `.decapod/data/decapod.db.pre-v1-backup`, migrates all SQLite tables + `.decapod/memoria/` to `<parent>/<project>.decapod` and Plane 4 witnesses to `.decapod/data/witnesses.db`, verifies parity, updates `.decapod/config.toml` to `[repo].backend = "local"` + `[state].backend = "sidecar"`, persists `migration_receipt.json`, and retires active `.decapod/data/decapod.db`).
+  4. Independently verify: `decapod state verify --format json` (`verified_ok: true`, `backup_sha256_intact: true`).
+  5. Attach private sibling remote (from `remote_provisioning_steps`): `gh repo create <org>/<project>.decapod --private --description "Decapod state, orchestration & knowledge store for <project>"`, `git -C "<parent>/<project>.decapod" remote add origin "https://github.com/<org>/<project>.decapod.git"`, `git -C "<parent>/<project>.decapod" push --all origin`.
+- **Cold-interruption recovery & single-writer cutover safety**: `decapod state migrate` holds an exclusive lock (`.decapod/data/state-migrate.lock`) and fences concurrent SQLite and Sidecar mutations with `MIGRATION_IN_PROGRESS` until verified `migration_receipt.json`, atomic config update, and `decapod.db` retirement complete. If a migration is interrupted mid-flight, `decapod state status --format json` surfaces `migration_in_progress: true` and `resolved_backend: "local (migration interrupted — resume with decapod state migrate or decapod state rollback)"`; operators either resume cleanly (`decapod state migrate`) with zero duplicates or abort non-destructively (`decapod state rollback`).
+- **Non-destructive rollback**: Run `decapod state rollback --format json` (valid after both completed and interrupted migrations) to verify `.decapod/data/decapod.db.pre-v1-backup` SHA-256, restore `.decapod/data/decapod.db`, clear any `migration_checkpoint.json`, and switch `.decapod/config.toml` to `[repo].backend = "sqlite"` + `[state].backend = "sqlite"` while preserving `<parent>/<project>.decapod` intact.
+
+## Operating Cross-Repo Release Cascade & Dependency Auto-Updates (`data_01maqan6xdej0s4c`)
+
+- **Two-step governed workflow rollout (Step 1 vs. Step 2)**:
+  - **Step 1 (this PR)**: Ships `assets/tools/cascade-upgrade-deps.py`, its unit test suite `assets/tools/test_cascade_upgrade_deps.py`, exact-digest controller admission in `src/decapod/core/readiness_profile.rs` and `src/decapod/core/init_reconciliation/mod.rs`, and the exact Step-2 workflow fixtures at `tests/fixtures/emit-release-cascade.yml` and `tests/fixtures/cascade-upgrade.yml` without modifying `.github/workflows/*` so the active `v0.203.3` controller validates cleanly under `decapod.pr-readiness.v1`.
+  - **Step 2 (follow-up after next controller release)**: Promotes `tests/fixtures/emit-release-cascade.yml` and `tests/fixtures/cascade-upgrade.yml` byte-for-byte into `.github/workflows/` and reconciles `.decapod/config.toml` `reviewed_sources_digest` + `tests/source_ci_profile_policy.rs` once a Decapod release carrying `validate_cascade_workflows()` is cut.
+- **Local & automated dependency convergence (`assets/tools/cascade-upgrade-deps.py`)**: Operators can check upstream `dactyl-db` and `memoria-core` readiness locally via `python3 assets/tools/cascade-upgrade-deps.py --dry-run --json` and run offline tests via `python3 -m unittest discover -s assets/tools -p 'test_*.py' -v`. Whenever `dactyl-db` or `memoria-core` advances on both GitHub Releases and `crates.io` (with `memoria-ai` parity), `--apply` updates `Cargo.toml`, refreshes `Cargo.lock`, and synchronizes exact `Cargo.lock` SHA-256 checksums in `tests/release_dependency_policy.rs`.
+- **Planned Step-2 runtime automation (`tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml`)**: Once activated in Step 2, `emit-release-cascade.yml` will notify `DecapodLabs/{pincher,darkmatter,homebrew-tap}` on GitHub Release publication (or manual `workflow_dispatch`, emitting `skipped_unconfigured` when cross-repo App credentials are absent), and `cascade-upgrade.yml` will reconcile `dactyl-db` and `memoria-core` on `upstream-release-published` dispatch, every 2 hours (`cron: '23 */2 * * *'`), or manual `workflow_dispatch` (`dry_run`), opening/updating PR branch `cascade/deps-upgrade`.
+
+## Agent-First Repository Onboarding (`#2710`)
+
+- **Human setup step**: Install once via `brew install DecapodLabs/tap/decapod` (or Cargo/Nix secondary options), open a coding agent in the repository, and paste `use decapod in this repo`.
+- **Agent onboarding workflow**: Run `decapod onboarding --format json` first (strictly read-only, zero network calls, zero mutations). On `initialized_resume`, resume via `decapod docs ingest`, `decapod session acquire`, `decapod rpc --op agent.init`, and `decapod workspace status` without reinitializing `.decapod/`. On `uninitialized_bootstrap`, inspect any flagged `existing_instruction_files` to preserve project instructions and authority, consult `decapod docs show product-field-guide --source embedded` as factual product context, preview with `decapod init with --dry-run --backend local`, initialize with `decapod init with --backend local`, and blend any backed-up `*.bak` project rules into `.decapod/OVERRIDE.md`.
+
+## Operating Observed-Failure Regression Fixture Qualification (`decapod qa eval`, #2696)
+
+- **Session-native regression fixture workflow (no slash command or new daemon)**:
+  1. Generate a bounded, redacted, proposal-only scenario fixture from an authorized redacted observation/trace via `decapod qa eval propose-fixture --input-file <bundle.json>` (or `eval::propose_regression_scenario_fixture`); inspect `weakness_findings` and resolve any blocking self-serving assertion or missing observable-effect diagnostics before admitting required cases under existing governance.
+  2. Freeze admitted `regression`, `adversarial`, and `holdout` (with immutable `holdout_frozen_digest`) cases alongside `--execution-mode`, `--subject-repo`, `--baseline-revision`, `--candidate-revision`, `--baseline-subject-digest`, `--candidate-subject-digest`, `--policy-hash`, `--compiler-hash`, `--test-suite-hash`, and `--replay-fidelity-limit` in `decapod qa eval plan`.
+  3. Ingest exact baseline (reproducing the independent deterministic failure) and candidate (passing independent deterministic checks) runs via `decapod qa eval ingest-run`, record optional versioned advisory model grader evaluations via `decapod qa eval judge --advisory-only --judge-model-id ... --judge-prompt-hash ...` to track disagreement/unknown/sensitivity without granting proof, run `decapod qa eval aggregate` and `decapod qa eval gate --mark-required`, and verify exact-subject non-invalidation with `eval::verify_regression_fixture_proof`.
+  4. Feed only the compact typed evidence (`RegressionProofVerdict` / `typed_evidence_digest`, `grants_readiness = false`) into existing causal-graph or governance trajectory projections; whenever input, test, policy, compiler, repo, revision, or subject digest changes, re-run verification against the exact new candidate rather than reusing invalidated proof.
+  5. Group comparable redacted failure observations across `EvalRun`, `ImportedPortableObservation`, `IncidentRootCauseBundle`, verification checks, and authorized `MemoriaRecall` sources via `eval::group_failure_families` (validated with `eval::verify_failure_family_index`) to investigate recurring families, changed inputs, classification corrections, identity conflicts, missing-identity gaps, and post-repair recurrences without introducing a clustering daemon or closing obligations on unrelated successes.
+
 ## Multi-Channel Release Convergence Verification & Local Shadowing Remediation (#2675)
 
 - **Post-release verification gate:** Run `python3 assets/tools/verify_release_convergence.py --version <X.Y.Z> --check-local` after any release cut. A green native GitHub Release workflow alone is never treated as release completion (`native_only_partial: true` exits non-zero until crates.io, Cargo Binstall, GitHub Releases, Homebrew Tap, Nix/Cachix, and GHCR all report matching `<X.Y.Z>` artifacts and digests).
@@ -253,10 +287,10 @@ agent or reviewer can continue without the original conversation.
 
 ## Human setup and agent responsibility
 
-The human starts in the project with:
+The human starts in the project with Homebrew (or alternatively Cargo `cargo binstall decapod` / `cargo install decapod --locked`, or Nix `nix profile install github:DecapodLabs/decapod`):
 
 ```sh
-cargo binstall decapod && decapod init
+brew install decapodlabs/tap/decapod && decapod init
 ```
 
 Then they use their coding agent normally. The agent owns orientation, task
@@ -792,8 +826,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1de652b049950046873bd3876985a0f65307c74d76c960b3c0c522a50ea2c5ea`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (383 files), `tests/` (381 files)
+- Repository signal fingerprint: `3759ce2a424c41d415ab0ee931cfcd035ef12cddc03f1c9f22d966c099f83aef`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

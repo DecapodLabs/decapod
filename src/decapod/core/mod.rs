@@ -4,6 +4,7 @@
 //! and shared primitives live here.
 
 pub mod action_admission;
+pub mod admission_receipt;
 pub mod agent_eval;
 pub mod agent_interop;
 pub mod analyze;
@@ -107,6 +108,7 @@ pub mod native_proof;
 pub mod obligation;
 pub mod obligation_ledger;
 pub mod observability_projections;
+pub mod onboarding;
 pub mod org_overlay;
 pub mod output;
 pub mod path_policy;

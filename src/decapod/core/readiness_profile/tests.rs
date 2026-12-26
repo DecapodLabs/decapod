@@ -2069,6 +2069,73 @@ fn reviewed_release_workflow_pair_preserves_source_obligations_and_rejects_parti
 }
 
 #[test]
+fn reviewed_cascade_workflows_admitted_only_at_exact_digests_without_changing_pr_obligations() {
+    let (mut declaration, sources, facts, _) = inputs();
+    let original = required_source_catalog(Some(&declaration), &sources, &facts).unwrap();
+
+    let emit_bytes = include_bytes!("../../../../tests/fixtures/emit-release-cascade.yml");
+    let upgrade_bytes = include_bytes!("../../../../tests/fixtures/cascade-upgrade.yml");
+    assert_eq!(
+        bytes_digest(emit_bytes),
+        EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST
+    );
+    assert_eq!(bytes_digest(upgrade_bytes), CASCADE_UPGRADE_WORKFLOW_DIGEST);
+    assert!(
+        !std::str::from_utf8(emit_bytes)
+            .unwrap()
+            .contains("pull_request:"),
+        "staged emit-release-cascade.yml must never carry a pull_request trigger"
+    );
+    assert!(
+        !std::str::from_utf8(upgrade_bytes)
+            .unwrap()
+            .contains("pull_request:"),
+        "staged cascade-upgrade.yml must never carry a pull_request trigger"
+    );
+
+    let mut with_cascade = sources.clone();
+    with_cascade.files.insert(
+        EMIT_RELEASE_CASCADE_WORKFLOW_PATH.into(),
+        bytes_digest(emit_bytes),
+    );
+    with_cascade.files.insert(
+        CASCADE_UPGRADE_WORKFLOW_PATH.into(),
+        bytes_digest(upgrade_bytes),
+    );
+    declaration.reviewed_sources_digest = with_cascade.digest().unwrap();
+    let admitted = required_source_catalog(Some(&declaration), &with_cascade, &facts).unwrap();
+    assert_eq!(catalog_shape(&admitted), catalog_shape(&original));
+    assert_eq!(admitted.exclusions(), original.exclusions());
+
+    for path in [
+        EMIT_RELEASE_CASCADE_WORKFLOW_PATH,
+        CASCADE_UPGRADE_WORKFLOW_PATH,
+    ] {
+        let mut tampered = with_cascade.clone();
+        tampered
+            .files
+            .insert(path.into(), d("tampered cascade workflow"));
+        declaration.reviewed_sources_digest = tampered.digest().unwrap();
+        assert!(matches!(
+            required_source_catalog(Some(&declaration), &tampered, &facts),
+            Err(PlanningFailure::ControllerContractUnsupported(rejected)) if rejected == path
+        ));
+    }
+
+    let mut unexpected = with_cascade.clone();
+    unexpected.files.insert(
+        ".github/workflows/unexpected-cascade.yml".into(),
+        EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST.into(),
+    );
+    declaration.reviewed_sources_digest = unexpected.digest().unwrap();
+    assert!(matches!(
+        required_source_catalog(Some(&declaration), &unexpected, &facts),
+        Err(PlanningFailure::UnsupportedSource(rejected))
+            if rejected == ".github/workflows/unexpected-cascade.yml"
+    ));
+}
+
+#[test]
 fn docs_dispatch_release_workflow_next_hop_digest_matches_reviewed_patch() {
     assert!(is_reviewed_workflow_digest(
         RELEASE_WORKFLOW_PATH,

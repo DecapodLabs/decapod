@@ -72,9 +72,11 @@ fn fixture_with_scope(scope: &str, lease_expires_at: &str) -> Fixture {
         ],
     );
     fs::create_dir(repo.join(".decapod")).unwrap();
+    let mut cfg = crate::cli::DecapodProjectConfig::default();
+    cfg.repo.set_backend(crate::cli::BackendType::Sqlite);
     fs::write(
         repo.join(".decapod/config.toml"),
-        toml::to_string(&crate::cli::DecapodProjectConfig::default()).unwrap(),
+        toml::to_string(&cfg).unwrap(),
     )
     .unwrap();
     fs::write(repo.join("tracked.txt"), "accepted base").unwrap();

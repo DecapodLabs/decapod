@@ -21,10 +21,11 @@ const RESTART: &str = "Agent: preserve the interrupted task and operation ID, th
 /// Canonical customer-facing Darkmatter destination for Cloud enrollment,
 /// account management, and billing. Decapod Local remains account-free.
 pub const CLOUD_DARKMATTER_URL: &str = "https://decapodlabs.ai/darkmatter/";
-/// Canonical browser destination for Cloud enrollment and billing (alias of [`CLOUD_DARKMATTER_URL`]).
-pub const CLOUD_PRICING_URL: &str = CLOUD_DARKMATTER_URL;
-/// Canonical browser destination for Cloud enrollment and sign-up (alias of [`CLOUD_DARKMATTER_URL`]).
-pub const CLOUD_SIGNUP_URL: &str = CLOUD_DARKMATTER_URL;
+/// Canonical Darkmatter Pro purchase-first browser destination for CLI Cloud enrollment and billing.
+pub const CLOUD_PRICING_URL: &str =
+    "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli";
+/// Canonical Darkmatter Pro purchase-first browser destination for CLI Cloud enrollment and sign-up.
+pub const CLOUD_SIGNUP_URL: &str = CLOUD_PRICING_URL;
 
 fn valid_repo_segment(segment: &str) -> bool {
     !segment.is_empty()
@@ -36,7 +37,7 @@ fn valid_repo_segment(segment: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'))
 }
 
-fn encode_rfc3986(value: &str) -> String {
+pub(crate) fn encode_rfc3986(value: &str) -> String {
     let mut encoded = String::with_capacity(value.len());
     for byte in value.bytes() {
         if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_' | b'~') {
@@ -82,16 +83,20 @@ pub fn darkmatter_destination_url(repo_slug: Option<&str>, step: Option<&str>) -
     }
 }
 
-/// Build the repository-scoped Darkmatter Cloud enrollment URL when `repo_slug` is
-/// a valid `<owner>/<repo>` slug; otherwise fall back to [`CLOUD_DARKMATTER_URL`].
+/// Build the repository-scoped Darkmatter Pro purchase-first enrollment URL when `repo_slug` is
+/// a valid `<owner>/<repo>` slug; otherwise fall back to [`CLOUD_PRICING_URL`].
 pub fn pricing_enrollment_url(repo_slug: Option<&str>) -> String {
-    darkmatter_destination_url(repo_slug, None)
+    if let Some(slug) = repo_slug.filter(|s| is_valid_repo_slug(s)) {
+        format!("{CLOUD_PRICING_URL}&repo={}", encode_rfc3986(slug))
+    } else {
+        CLOUD_PRICING_URL.to_string()
+    }
 }
 
-/// Build the repository-scoped Darkmatter browser signup enrollment URL when `repo_slug` is
-/// a valid `<owner>/<repo>` slug; otherwise fall back to [`CLOUD_DARKMATTER_URL`].
+/// Build the repository-scoped Darkmatter Pro browser signup enrollment URL when `repo_slug` is
+/// a valid `<owner>/<repo>` slug; otherwise fall back to [`CLOUD_SIGNUP_URL`].
 pub fn signup_enrollment_url(repo_slug: Option<&str>) -> String {
-    darkmatter_destination_url(repo_slug, None)
+    pricing_enrollment_url(repo_slug)
 }
 
 fn diagnostic(
@@ -312,12 +317,12 @@ pub(crate) fn diagnostic_for_status_code(
         "registration_required" => CloudAuthDiagnostic::new(
             CloudAuthStatus::RegistrationRequired,
             "The service has not registered this account.",
-            "Complete account registration in Darkmatter Admin, then retry.",
+            "Complete account registration in Darkmatter Settings, then retry.",
         ),
         "provider_link_stepup_required" => CloudAuthDiagnostic::new(
             CloudAuthStatus::ProviderLinkStepupRequired,
             "The service requires provider-link verification for this account.",
-            "Complete provider verification in Darkmatter Admin, then retry.",
+            "Complete provider verification in Darkmatter Settings, then retry.",
         ),
         "code_host_link_required" => CloudAuthDiagnostic::new(
             CloudAuthStatus::ActionRequired,
@@ -376,7 +381,7 @@ pub(crate) fn diagnostic_for_status_code(
         "reservation_available_for_binding" => CloudAuthDiagnostic::new(
             CloudAuthStatus::ActionRequired,
             "A purchased Darkmatter repository reservation is ready to bind to this repository.",
-            "Open Darkmatter Admin -> Repositories to bind an available reservation slot to this repository, then retry.",
+            "Open Darkmatter Settings -> Repositories to bind an available reservation slot to this repository, then retry.",
         )
         .with_error_code(CloudAuthErrorCode::ReservationAvailableForBinding),
         "repository_not_approved" => CloudAuthDiagnostic::new(
@@ -582,7 +587,7 @@ pub(crate) fn diagnostic_for_status_code(
             CloudAuthDiagnostic::new(
                 CloudAuthStatus::QuotaExceeded,
                 "The Darkmatter service declined this request because a repository or organization resource limit was reached.",
-                "Do not blindly retry. Review capacity or account management settings in Darkmatter Admin before trying again.",
+                "Do not blindly retry. Review capacity or account management settings in Darkmatter Settings before trying again.",
             )
             .with_error_code(CloudAuthErrorCode::ResourceLimit)
             .with_failure_class(CloudFailureClass::ResourceLimit)
@@ -597,21 +602,21 @@ pub(crate) fn diagnostic_for_status_code(
         "quota_exceeded" => CloudAuthDiagnostic::new(
             CloudAuthStatus::QuotaExceeded,
             "The Darkmatter service declined the request because the included quota is exhausted.",
-            "Do not blindly retry. Ask a billing administrator to review capacity or account management settings in Darkmatter Admin before trying again.",
+            "Do not blindly retry. Ask a billing administrator to review capacity or account management settings in Darkmatter Settings before trying again.",
         )
         .with_error_code(CloudAuthErrorCode::ResourceLimit)
         .with_failure_class(CloudFailureClass::ResourceLimit),
         "overage_cap_exhausted" => CloudAuthDiagnostic::new(
             CloudAuthStatus::OverageCapExhausted,
             "The Darkmatter service declined new billable usage because the spend cap was reached.",
-            "Do not blindly retry. Ask a billing administrator to review the current spend cap in Darkmatter Admin. Already admitted tasks can still use supported terminal operations.",
+            "Do not blindly retry. Ask a billing administrator to review the current spend cap in Darkmatter Settings. Already admitted tasks can still use supported terminal operations.",
         )
         .with_error_code(CloudAuthErrorCode::ResourceLimit)
         .with_failure_class(CloudFailureClass::ResourceLimit),
         "overage_not_enabled" => CloudAuthDiagnostic::new(
             CloudAuthStatus::QuotaExceeded,
             "The included resource ceiling was reached and paid overages are not enabled for this organization ($0 surprise overages by default).",
-            "Ask a billing administrator to review included limits or explicitly opt into capped paid overages in Darkmatter Admin before retrying.",
+            "Ask a billing administrator to review included limits or explicitly opt into capped paid overages in Darkmatter Settings before retrying.",
         )
         .with_error_code(CloudAuthErrorCode::OverageNotEnabled),
         "paid_overages_disabled" => CloudAuthDiagnostic::new(
@@ -629,7 +634,7 @@ pub(crate) fn diagnostic_for_status_code(
         "provider_disabled" => CloudAuthDiagnostic::new(
             CloudAuthStatus::ProviderDisabled,
             "This sign-in provider is disabled for the cloud deployment.",
-            "Choose an enabled provider on the Darkmatter Admin sign-in page.",
+            "Choose an enabled provider on the Darkmatter Pro sign-in page.",
         ),
         "entitlement_denied" => CloudAuthDiagnostic::new(
             CloudAuthStatus::EntitlementDenied,
@@ -1060,7 +1065,7 @@ pub fn transport_error_for_operation_with_metadata(
         } => CloudAuthDiagnostic::new(
             CloudAuthStatus::QuotaExceeded,
             "The Darkmatter service declined the request because a resource, quota, or payload limit was exceeded.",
-            "Do not blindly retry. Ask a billing administrator to review capacity or account management settings in Darkmatter Admin before trying again.",
+            "Do not blindly retry. Ask a billing administrator to review capacity or account management settings in Darkmatter Settings before trying again.",
         )
         .with_error_code(CloudAuthErrorCode::ResourceLimit)
         .with_failure_class(CloudFailureClass::ResourceLimit),
@@ -1193,7 +1198,7 @@ pub(crate) fn admin_transport_error_with_metadata(
         return DecapodError::CloudAuth(CloudAuthDiagnostic::new(
             CloudAuthStatus::ProviderUnavailable,
             "The cloud service reported that this read-only billing or admin endpoint is currently unavailable.",
-            "Retry later or inspect organization status in Darkmatter Admin.",
+            "Retry later or inspect organization status in Darkmatter Settings.",
         ));
     }
 
@@ -2351,7 +2356,7 @@ pub fn status_live(
         return Err(diagnostic(
             CloudAuthStatus::ProviderUnavailable,
             "The service did not return a resource-limit summary.",
-            "Check the selected project's usage and spend cap in Darkmatter Admin.",
+            "Check the selected project's usage and spend cap in Darkmatter Settings.",
         ));
     }
     let (resources, spend_cap_status, spend_cap_warning) =
@@ -2359,7 +2364,7 @@ pub fn status_live(
             diagnostic(
                 CloudAuthStatus::ProviderUnavailable,
                 "The service did not return a resource-limit summary.",
-                "Check the selected project's usage and spend cap in Darkmatter Admin.",
+                "Check the selected project's usage and spend cap in Darkmatter Settings.",
             )
         })?;
     let mut result = local_status(
@@ -3898,8 +3903,9 @@ mod cloud_admin_client_tests {
         assert!(
             bind_ready
                 .next_action
-                .contains("Darkmatter Admin -> Repositories")
+                .contains("Darkmatter Settings -> Repositories")
         );
+        assert!(!bind_ready.next_action.contains("Darkmatter Admin"));
 
         let order_pending =
             diagnostic_for_status_code("order_pending", Some("DecapodLabs/decapod"))
@@ -4023,7 +4029,9 @@ mod cloud_admin_client_tests {
         assert_eq!(binding.error_code_str(), Some("billing_binding_required"));
         assert_eq!(
             binding.enrollment_url.as_deref(),
-            Some("https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2Fdecapod")
+            Some(
+                "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli&repo=DecapodLabs%2Fdecapod"
+            )
         );
         assert_ne!(binding.status, CloudAuthStatus::RepositoryDenied);
 
@@ -4059,11 +4067,17 @@ mod cloud_admin_client_tests {
         }
 
         assert_eq!(
-            signup_enrollment_url(Some("DecapodLabs/decapod")),
-            "https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2Fdecapod"
+            pricing_enrollment_url(Some("DecapodLabs/decapod")),
+            "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli&repo=DecapodLabs%2Fdecapod"
         );
-        assert_eq!(signup_enrollment_url(None), CLOUD_DARKMATTER_URL);
-        assert_eq!(signup_enrollment_url(Some("../bad")), CLOUD_DARKMATTER_URL);
+        assert_eq!(pricing_enrollment_url(None), CLOUD_PRICING_URL);
+        assert_eq!(pricing_enrollment_url(Some("../bad")), CLOUD_PRICING_URL);
+        assert_eq!(
+            signup_enrollment_url(Some("DecapodLabs/decapod")),
+            "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli&repo=DecapodLabs%2Fdecapod"
+        );
+        assert_eq!(signup_enrollment_url(None), CLOUD_SIGNUP_URL);
+        assert_eq!(signup_enrollment_url(Some("../bad")), CLOUD_SIGNUP_URL);
         assert_eq!(
             darkmatter_destination_url(Some("DecapodLabs/decapod"), Some("mfa")),
             "https://decapodlabs.ai/darkmatter/?step=mfa&repo=DecapodLabs%2Fdecapod"
@@ -4078,7 +4092,9 @@ mod cloud_admin_client_tests {
         );
         for generated in [
             pricing_enrollment_url(Some("DecapodLabs/decapod")),
+            pricing_enrollment_url(None),
             signup_enrollment_url(Some("DecapodLabs/decapod")),
+            signup_enrollment_url(None),
             darkmatter_destination_url(Some("DecapodLabs/decapod"), Some("mfa")),
         ] {
             assert!(
@@ -4092,6 +4108,32 @@ mod cloud_admin_client_tests {
             assert!(
                 !generated.contains("/admin"),
                 "retired /admin in {generated}"
+            );
+            assert!(
+                !generated.contains("/auth/github"),
+                "dead /auth/github in {generated}"
+            );
+            assert!(
+                !generated.contains('$'),
+                "hardcoded price symbol in {generated}"
+            );
+        }
+        for code in [
+            "registration_required",
+            "provider_link_stepup_required",
+            "reservation_available_for_binding",
+            "resource_limit",
+            "quota_exceeded",
+            "overage_cap_exhausted",
+            "overage_not_enabled",
+            "provider_disabled",
+        ] {
+            let diag = diagnostic_for_status_code(code, Some("DecapodLabs/decapod"))
+                .unwrap_or_else(|| panic!("expected diagnostic for `{code}`"));
+            assert!(
+                !diag.next_action.contains("Darkmatter Admin"),
+                "stale Darkmatter Admin label in `{code}`: {}",
+                diag.next_action
             );
         }
     }

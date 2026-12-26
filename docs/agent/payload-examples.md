@@ -236,17 +236,21 @@ decapod workspace ensure --headless --container --branch "agent/$DECAPOD_AGENT_I
 For local storage, check `reconciliation.container_snapshot_blocker` at initialization.
 A denied snapshot prints the pending JSON result with a nonzero exit. Keep
 the returned branch and claim. For a local backend with an available runtime,
-commit the reviewed candidate in the retained workspace. From the clean
-canonical checkout, use the existing local runner with the same task.
-It shares the existing coordination store. Use only trusted commands and
-the approved image. This route needs no database backup grant.
+commit the reviewed candidate in the retained claimed workspace and run the
+local runner from that retained workspace with the same actor and task. It
+resolves the trusted canonical root automatically (no `--repo` required),
+shares the existing coordination store, binds the container clone to the live
+claim, preserves the accepted policy read-only, and needs no database backup
+grant. Use only trusted commands and the approved image; do not invoke
+`decapod workspace attach` inside the container clone, and require an actual
+passing `decapod validate` receipt.
 
 ```bash
 branch="agent/$DECAPOD_AGENT_ID/$TASK_ID-rate-limiting"
 tip=$(git rev-parse --verify "refs/heads/$branch") || exit 1
 decapod auto container run --headless --local-only --agent "$DECAPOD_AGENT_ID" \
   --task-id "$TASK_ID" --branch "$branch" --candidate "$tip" \
-  --cmd 'decapod docs ingest >/dev/null && decapod session acquire >/dev/null && decapod validate'
+  --cmd 'decapod docs ingest >/dev/null && decapod session acquire >/dev/null && decapod validate --format json'
 ```
 
 The clone must fast-forward from the accepted base to that exact task branch

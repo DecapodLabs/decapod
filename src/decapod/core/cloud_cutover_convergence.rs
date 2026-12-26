@@ -473,7 +473,11 @@ pub fn validate_cutover_authorization(
             ),
         ));
     }
-    if auth.source_backend != BackendType::Local || auth.target_backend != BackendType::Cloud {
+    if !matches!(
+        auth.source_backend,
+        BackendType::Local | BackendType::Sqlite
+    ) || auth.target_backend != BackendType::Cloud
+    {
         return Err(CutoverFailure::unauthorized(
             "CUTOVER_DIRECTION_UNSUPPORTED",
             format!(

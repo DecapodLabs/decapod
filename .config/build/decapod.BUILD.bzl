@@ -114,6 +114,7 @@ def decapod_targets():
             "docs/agent/llms.txt",
             "docs/agent/mcp.md",
             "docs/agent/payload-examples.md",
+            "docs/agent/product-field-guide.md",
             "docs/agent/repository-readiness.md",
             "docs/agent/state-model.md",
         ],

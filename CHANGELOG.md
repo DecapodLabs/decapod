@@ -7,6 +7,142 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.203.5](https://github.com/DecapodLabs/decapod/compare/v0.203.4...v0.203.5) - 2026-12-26
+
+### Other
+
+- *(cascade)* incorporate origin/master bff33ef61 (v0.203.4) and refresh digest
+- *(cascade)* incorporate origin/master (5a21b4f8c7) and scope PR to Step-1 controller admission
+- *(release)* wire cross-repo cascade emitter and downstream dependency auto-updater
+
+## [0.203.4](https://github.com/DecapodLabs/decapod/compare/v0.203.3...v0.203.4) - 2026-12-26
+
+### Fixed
+
+- *(govern,proof)* harden Dual-Root verifier scoping, suite-runner test closure, verifier rollback gating, and promotion separation ([#2587](https://github.com/DecapodLabs/decapod/pull/2587))
+
+## [0.203.3](https://github.com/DecapodLabs/decapod/compare/v0.203.2...v0.203.3) - 2026-12-25
+
+### Fixed
+
+- *(docs)* align docs_cli.rs command-contracts generator with #2720 text
+- *(cloud,docs)* align Darkmatter Pro CLI enrollment URLs and scrub dead routes
+- *(cli,container,docs)* support --version/-V/version ([#2702](https://github.com/DecapodLabs/decapod/pull/2702)), fix local container candidate recovery & AND-list exit propagation ([#2706](https://github.com/DecapodLabs/decapod/pull/2706)), and order Homebrew before Cargo in quickstart
+
+### Other
+
+- incorporate origin/master (55ef4d914 / PR #2730) and refresh managed projections
+- incorporate origin/master (668912ada / v0.203.2) and refresh managed projections
+- incorporate origin/master (668912ada / v0.203.2) and refresh managed projections
+- incorporate origin/master (c1f8537ae / PR #2726) and bind full-scope task
+- incorporate origin/master (c1f8537ae / PR #2726) and refresh managed specs
+- incorporate origin/master (1283cb4ba / v0.203.1) and refresh managed projections
+- incorporate origin/master (1283cb4ba / PR #2724 v0.203.1) and refresh projections
+- incorporate origin/master (926327670 / PR #2707) and refresh managed specs
+- incorporate origin/master (926327670 / PR #2707) and refresh projections
+- incorporate origin/master (2e11ec9f9 / PR #2723 v0.203.0) and refresh projections
+- incorporate origin/master (2e11ec9f9 / v0.203.0), refresh managed projections, and bind canonical reviews
+- incorporate origin/master (eccc37bb4 / PR #2711), refresh specs, and bind canonical reviews
+- incorporate origin/master (eccc37bb4 / PR #2711) and refresh projections
+- incorporate origin/master (ebaa5ddbf / PR #2719 v0.202.0) and refresh projections
+- incorporate origin/master (ebaa5ddbf / v0.202.0), refresh specs, and bind canonical reviews
+- incorporate origin/master (83b7502e2 / PR #2721) and refresh projections
+- incorporate origin/master (83b7502e2 / PR #2721), refresh specs, and bind canonical reviews
+
+## [0.203.2](https://github.com/DecapodLabs/decapod/compare/v0.203.1...v0.203.2) - 2026-12-25
+
+### Fixed
+
+- *(test)* use fresh agent ID for root session negative control in #2720
+- *(test)* scope #2720 test sessions and record spec reviews
+- *(db)* resolve local operator data db recover bootstrap deadlock and governed archive parent mismatch ([#2720](https://github.com/DecapodLabs/decapod/pull/2720))
+
+### Other
+
+- *(merge)* sync origin/master (1283cb4ba / v0.203.1) and refresh v0.203.1 projections
+- *(merge)* sync origin/master (926327670) and refresh v0.203.0 projections
+- incorporate origin/master (2e11ec9f9 / v0.203.0)
+- incorporate origin/master (eccc37bb4 / PR #2711) and refresh v0.202.0 projections
+- incorporate origin/master (ebaa5ddbf / v0.202.0) and refresh projections
+- incorporate origin/master (83b7502e2 / PR #2721) and refresh projections
+
+## [0.203.1](https://github.com/DecapodLabs/decapod/compare/v0.203.0...v0.203.1) - 2026-12-25
+
+### Added
+
+- *(onboarding,docs)* one-command Homebrew install, agent-first onboarding ([#2710](https://github.com/DecapodLabs/decapod/pull/2710)), product field guide, and decapod onboarding CLI
+
+### Fixed
+
+- *(docs-sync)* pass session password via stdin in docs_autosync_governed.sh
+
+### Other
+
+- *(merge)* sync origin/master (2e11ec9f9 / v0.203.0) and refresh projections
+- *(merge)* sync origin/master (eccc37bb4 / PR #2711)
+- *(merge)* sync origin/master (ebaa5ddbf / v0.202.0) and refresh projections
+- *(merge)* sync origin/master (83b7502e2 / PR #2721)
+- *(merge)* sync origin/master (024c69f84 / PR #2713)
+- *(merge)* sync origin/master (e82b70d02 / PR #2718)
+- *(merge)* sync origin/master (48387cc3d / v0.201.2) and refresh projections
+- *(merge)* sync origin/master (216ec140b / PR #2714)
+- sync origin/master (31895f41c / PR #2684)
+- sync origin/master (3c1ec2637 / PR #2689 v0.201.0)
+- sync origin/master (d4d77368f / PR #2698)
+- sync origin/master (4e3459f3c / PR #2699)
+- make Homebrew the primary installation method across README and docs
+
+## [0.203.0](https://github.com/DecapodLabs/decapod/compare/v0.202.0...v0.203.0) - 2026-12-25
+
+### Added
+
+- *(eval)* deterministic failure families and exact occurrence preservation ([#2696](https://github.com/DecapodLabs/decapod/pull/2696))
+- *(eval)* qualify #2696 regression scenario fixtures, replay honesty, holdout isolation, and advisory graders
+
+### Other
+
+- sync origin/master (ebaa5ddbf / PR #2719 v0.202.0) and refresh projections ([#2696](https://github.com/DecapodLabs/decapod/pull/2696))
+- sync origin/master (83b7502e2 / PR #2721) and reconcile specs ([#2696](https://github.com/DecapodLabs/decapod/pull/2696))
+- sync origin/master (024c69f84 / v0.201.2 + PR #2713) and reconcile specs ([#2696](https://github.com/DecapodLabs/decapod/pull/2696))
+- sync origin/master (f2ca05362 / PR #2709 v0.201.1) and refresh projections
+- sync origin/master (31895f41c / PR #2684)
+- sync origin/master (3c1ec2637 / PR #2689 v0.201.0)
+- sync origin/master (d4d77368f / PR #2698)
+- sync origin/master (4e3459f3c / PR #2699)
+
+## [0.202.0](https://github.com/DecapodLabs/decapod/compare/v0.201.2...v0.202.0) - 2026-12-25
+
+### Added
+
+- *(assurance,docs)* add #2703 crypto/mutation replay harness, #2704 empirical report, and editorial/brand doctrine
+- *(admission)* add detached cryptographic admission receipt verification and offline CLI
+
+### Fixed
+
+- *(session)* handle DECAPOD_SESSION_PASSWORD without stdout echo and re-bind spec reviews
+- *(session)* bind explicit DECAPOD_SESSION_PASSWORD on fresh acquire and re-bind spec reviews
+- *(ci,specs)* bind canonical spec reviews and password-stdin session in docs_autosync
+
+### Other
+
+- incorporate origin/master (024c69f84 / PR #2713) and refresh projections
+- incorporate origin/master (e82b70d02 / PR #2718)
+- incorporate origin/master (e82b70d02 / PR #2718) and refresh projections
+- incorporate origin/master (48387cc3d / PR #2714 + #2715 v0.201.2)
+- merge origin/master 48387cc3d (v0.201.2) and refresh projections
+- *(decapod)* refresh managed projections and spec reviews for v0.201.2
+- merge origin/master 216ec140b ([#2714](https://github.com/DecapodLabs/decapod/pull/2714)) and re-bind canonical spec reviews
+- *(specs)* refresh repo signal fingerprint after test fix
+- *(governance)* merge origin/master (f2ca05362, v0.201.1) and reconcile specs
+- merge origin/master f2ca05362 (v0.201.1) and re-bind canonical spec reviews
+- merge origin/master f2ca05362 (v0.201.1) and refresh projections
+- use lowercase brew install decapodlabs/tap/decapod for docs portal test parity
+- merge origin/master 31895f41c ([#2684](https://github.com/DecapodLabs/decapod/pull/2684)) and re-bind canonical spec reviews
+- merge origin/master 3c1ec2637 (v0.201.0) and re-bind canonical spec reviews
+- keep decapod.BUILD.bzl untouched and resolve repo root via CARGO_MANIFEST_DIR
+- merge origin/master d4d77368f and re-bind canonical spec reviews
+- reconcile #2700 sponsorship, #2672 docs parity, and external-review readiness
+
 ## [0.201.2](https://github.com/DecapodLabs/decapod/compare/v0.201.1...v0.201.2) - 2026-12-24
 
 ### Added

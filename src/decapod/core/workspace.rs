@@ -1919,7 +1919,7 @@ pub(crate) fn container_snapshot_policy_blocker(worktree: &Path) -> Option<Block
     Some(Blocker {
         kind: BlockerKind::Unauthorized,
         message: format!("WORKSPACE_CONTAINER_SNAPSHOT_DENIED ({code}): {detail}"),
-        resolve_hint: "Keep the claim and worktree. For a committed local candidate use decapod auto container run --headless --local-only --candidate <full-oid> --branch <task-branch> --agent <agent> --task-id <task-id> --cmd 'decapod docs ingest >/dev/null && decapod session acquire >/dev/null && decapod validate' from the canonical checkout. This uses the existing shared local store without a backup. Do not change backup permissions.".to_string(),
+        resolve_hint: "Keep the claim and worktree. For a committed local candidate use decapod auto container run --headless --local-only --candidate <full-oid> --branch <task-branch> --agent <agent> --task-id <task-id> --cmd 'decapod docs ingest >/dev/null && decapod session acquire >/dev/null && decapod validate --format json' from the retained worktree. This uses the existing shared local store without a backup. Do not change backup permissions.".to_string(),
     })
 }
 
@@ -3120,7 +3120,7 @@ fn resolve_explicit_local_git_delivery_remote(
     let local_profile_eligible = |config: &crate::cli::DecapodProjectConfig| {
         matches!(
             config.repo.effective_backend(),
-            crate::cli::BackendType::Local | crate::cli::BackendType::State
+            crate::cli::BackendType::Local | crate::cli::BackendType::Sqlite
         ) && !config.proof.uses_remote_preflight()
             && config
                 .proof
@@ -3542,7 +3542,7 @@ fn canonical_local_readiness_repository(
     let local_profile = |config: &crate::cli::DecapodProjectConfig| {
         matches!(
             config.repo.backend,
-            Some(crate::cli::BackendType::Local | crate::cli::BackendType::State)
+            Some(crate::cli::BackendType::Local | crate::cli::BackendType::Sqlite)
         ) && !config.proof.uses_remote_preflight()
             && config
                 .proof
@@ -3670,7 +3670,7 @@ pub(crate) fn resolve_readiness_repository(
     let repo_local_profile_eligible = loaded_config.as_ref().is_some_and(|config| {
         matches!(
             config.repo.effective_backend(),
-            crate::cli::BackendType::Local | crate::cli::BackendType::State
+            crate::cli::BackendType::Local | crate::cli::BackendType::Sqlite
         ) && !config.proof.uses_remote_preflight()
             && config
                 .proof

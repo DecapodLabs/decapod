@@ -18,8 +18,7 @@ use std::path::{Component, Path, PathBuf};
 #[clap(
     name = "decapod",
     version = env!("CARGO_PKG_VERSION"),
-    about = "Decapod is the daemonless, local-first control plane that agents call on demand to turn intent into context, then context into explicit specifications before inference, enforce boundaries, and produce proof-backed completion across concurrent multi-agent work. 🦀",
-    disable_version_flag = true
+    about = "Decapod is the daemonless, local-first control plane that agents call on demand to turn intent into context, then context into explicit specifications before inference, enforce boundaries, and produce proof-backed completion across concurrent multi-agent work. 🦀"
 )]
 pub(crate) struct Cli {
     /// Run in first-class headless / non-interactive mode (equivalent to DECAPOD_HEADLESS=1):
@@ -433,12 +432,12 @@ pub(crate) struct InitGroupCli {
     /// Both providers execute the full required proof suite; omission preserves existing settings.
     #[clap(long, num_args = 0..=1, default_missing_value = "true", action = clap::ArgAction::Set)]
     pub validation_buildkite_preflights: Option<bool>,
-    /// Storage backend: 'local' (Decapod Local SQLite, default), 'state' (Git-native `<repo>.decapod` sibling state repo, alias 'sidecar'), or 'darkmatter' (hosted account required, legacy alias 'cloud').
+    /// Storage backend: 'local' (Decapod Local Git-native `<repo>.decapod` Memoria sidecar, default; aliases 'state', 'sidecar'), 'darkmatter' (Pro hosted account required, alias 'cloud'), or 'sqlite' (explicit legacy SQLite `.decapod/data/decapod.db` opt-in).
     ///
-    /// Decapod Local stores governed state locally in `.decapod/data/decapod.db` with no account required.
-    /// Decapod State stores multi-agent state, knowledge, and orchestration in a sibling `<parent>/<repo>.decapod` Git repository powered by `memoria-core` plus host-local Plane 4 `witnesses.db`.
+    /// Decapod Local stores multi-agent state, knowledge, and orchestration in a sibling `<parent>/<repo>.decapod` Git repository powered by `memoria-core` plus host-local Plane 4 `witnesses.db`, creating zero `.decapod/data/decapod.db` files and requiring no account.
     /// Darkmatter records non-secret hosted intent in `.decapod/config.toml`;
     /// init starts or resumes managed sign-in through Dactyl and reports readiness only after service confirmation.
+    /// Legacy SQLite (`--backend sqlite`) stores governed state locally in `.decapod/data/decapod.db` for pre-migration compatibility and verified `decapod state rollback`.
     #[clap(long, value_enum, default_value_t = BackendType::Local)]
     pub backend: BackendType,
     /// Explicitly restart an interrupted cloud sign-in or refresh without
@@ -630,12 +629,12 @@ pub(crate) struct InitWithCli {
     /// Both providers execute the full required proof suite; omission preserves existing settings.
     #[clap(long, num_args = 0..=1, default_missing_value = "true", action = clap::ArgAction::Set)]
     pub validation_buildkite_preflights: Option<bool>,
-    /// Storage backend: 'local' (Decapod Local SQLite, default), 'state' (Git-native `<repo>.decapod` sibling state repo, alias 'sidecar'), or 'darkmatter' (hosted account required, legacy alias 'cloud').
+    /// Storage backend: 'local' (Decapod Local Git-native `<repo>.decapod` Memoria sidecar, default; aliases 'state', 'sidecar'), 'darkmatter' (Pro hosted account required, alias 'cloud'), or 'sqlite' (explicit legacy SQLite `.decapod/data/decapod.db` opt-in).
     ///
-    /// Decapod Local stores governed state locally in `.decapod/data/decapod.db` with no account required.
-    /// Decapod State stores multi-agent state, knowledge, and orchestration in a sibling `<parent>/<repo>.decapod` Git repository powered by `memoria-core` plus host-local Plane 4 `witnesses.db`.
+    /// Decapod Local stores multi-agent state, knowledge, and orchestration in a sibling `<parent>/<repo>.decapod` Git repository powered by `memoria-core` plus host-local Plane 4 `witnesses.db`, creating zero `.decapod/data/decapod.db` files and requiring no account.
     /// Darkmatter records non-secret hosted intent in `.decapod/config.toml`;
     /// init starts or resumes managed sign-in through Dactyl and reports readiness only after service confirmation.
+    /// Legacy SQLite (`--backend sqlite`) stores governed state locally in `.decapod/data/decapod.db` for pre-migration compatibility and verified `decapod state rollback`.
     #[clap(long, value_enum, default_value_t = BackendType::Local)]
     pub backend: BackendType,
     /// Explicitly restart an interrupted cloud sign-in or refresh without
@@ -1045,16 +1044,23 @@ fn default_true() -> bool {
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Default, PartialEq, Eq, clap::ValueEnum)]
 #[serde(rename_all = "lowercase")]
 pub enum BackendType {
+    /// Canonical Decapod Local backend: Git-native `<parent>/<repo>.decapod` sibling
+    /// state, knowledge & orchestration repository powered by `memoria-core` + Plane 4
+    /// host-local `witnesses.db` (zero `.decapod/data/decapod.db` on fresh installs or
+    /// migrated repos). Accepts `"state"` and `"sidecar"` as compatible aliases.
     #[default]
+    #[serde(rename = "local", alias = "state", alias = "sidecar")]
+    #[value(name = "local", alias = "state", alias = "sidecar")]
     Local,
+    /// Hosted repository-bound team backend (Darkmatter / Dactyl).
     #[serde(rename = "darkmatter", alias = "cloud")]
     #[value(name = "darkmatter", alias = "cloud")]
     Cloud,
-    /// Git-native `<repo>.decapod` sibling state, knowledge & orchestration plane
-    /// powered by `memoria-core` + Plane 4 host-local `witnesses.db` (Terraform state/ops).
-    #[serde(rename = "state", alias = "sidecar")]
-    #[value(name = "state", alias = "sidecar")]
-    State,
+    /// Explicit opt-in legacy local SQLite datastore (`.decapod/data/decapod.db`) for
+    /// one-way ETL migration source, `decapod state rollback`, and legacy SQLite compatibility.
+    #[serde(rename = "sqlite")]
+    #[value(name = "sqlite")]
+    Sqlite,
 }
 
 impl BackendType {
@@ -1063,18 +1069,26 @@ impl BackendType {
     }
 
     pub fn is_state(self) -> bool {
-        matches!(self, Self::State)
+        matches!(self, Self::Local)
     }
 
     pub fn is_local(self) -> bool {
         matches!(self, Self::Local)
     }
 
+    pub fn is_sqlite(self) -> bool {
+        matches!(self, Self::Sqlite)
+    }
+
+    pub fn is_offline_local(self) -> bool {
+        !self.is_cloud()
+    }
+
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Local => "local",
             Self::Cloud => "darkmatter",
-            Self::State => "state",
+            Self::Sqlite => "sqlite",
         }
     }
 }
@@ -3642,6 +3656,10 @@ pub(crate) enum ContextGroupCommand {
 
 #[derive(Subcommand, Debug)]
 pub(crate) enum Command {
+    /// Show the installed Decapod binary version without touching repository state.
+    #[clap(name = "version")]
+    Version,
+
     /// Evaluate an untrusted agent prompt before any repository or tool action.
     #[clap(name = "eval")]
     Eval(AgentEvalCli),
@@ -3653,6 +3671,10 @@ pub(crate) enum Command {
     /// Zero-config read-only committed-tree repository discovery (#2458).
     #[clap(name = "discover")]
     Discover(DiscoverCli),
+
+    /// Inspect repository onboarding state read-only and emit exact supported bootstrap or resume steps (#2710).
+    #[clap(name = "onboarding")]
+    Onboarding(OnboardingCli),
 
     /// Activate local control plane state and run startup migrations
     #[clap(name = "activate")]
@@ -3821,6 +3843,10 @@ pub(crate) enum Command {
     /// Verification depth envelopes (flakiness, mutation/fuzz, perf, chaos/DR) and AI/ML artifact lineage gates (#2452)
     #[clap(name = "verify-envelope")]
     VerifyEnvelope(VerifyEnvelopeCli),
+
+    /// Offline cryptographic verification of a detached admission receipt against a pinned trust root and exact candidate bindings
+    #[clap(name = "verify-admission")]
+    VerifyAdmission(VerifyAdmissionCli),
 
     /// Deterministic schema-evolution compatibility proofs and metadata-only PII/egress data governance (#2453)
     #[clap(name = "data-gov")]
@@ -5625,6 +5651,68 @@ pub(crate) struct DiscoverCli {
     /// Maximum cumulative committed blob bytes inspected (1..=67108864).
     #[clap(long, default_value_t = 8 * 1024 * 1024)]
     pub max_bytes: u64,
+}
+
+#[derive(clap::Args, Debug, Clone)]
+pub(crate) struct OnboardingCli {
+    /// Target directory to inspect (defaults to current working directory).
+    #[clap(short, long)]
+    pub dir: Option<PathBuf>,
+    /// Output format: text or json.
+    #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+    pub format: String,
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct VerifyAdmissionCli {
+    /// Path to the detached admission receipt envelope JSON file.
+    #[clap(long, value_name = "PATH")]
+    pub receipt: PathBuf,
+    /// Path to the pinned public trust root JSON file.
+    #[clap(long, value_name = "PATH")]
+    pub trust_root: PathBuf,
+    /// Expected candidate Git commit OID (SHA-1 or SHA-256).
+    #[clap(long = "candidate-commit", value_name = "SHA")]
+    pub candidate_commit: String,
+    /// Expected candidate Git tree OID.
+    #[clap(long = "candidate-tree", value_name = "SHA")]
+    pub candidate_tree: String,
+    /// Expected accepted base Git commit OID.
+    #[clap(long = "accepted-base-commit", value_name = "SHA")]
+    pub accepted_base_commit: String,
+    /// Expected accepted base Git tree OID.
+    #[clap(long = "accepted-base-tree", value_name = "SHA")]
+    pub accepted_base_tree: String,
+    /// Expected canonical Git target ref (e.g. refs/heads/main).
+    #[clap(long = "target-ref", value_name = "REF")]
+    pub target_ref: String,
+    /// Expected policy digest (`sha256:<64hex>`).
+    #[clap(long = "policy-digest", value_name = "SHA256")]
+    pub policy_digest: String,
+    /// Expected specs manifest digest (`sha256:<64hex>`).
+    #[clap(long = "manifest-digest", value_name = "SHA256")]
+    pub manifest_digest: String,
+    /// Expected release entrypoint fingerprints digest (`sha256:<64hex>`).
+    #[clap(long = "release-fingerprints-digest", value_name = "SHA256")]
+    pub release_fingerprints_digest: String,
+    /// Expected governance checkpoints digest (`sha256:<64hex>`).
+    #[clap(long = "checkpoints-digest", value_name = "SHA256")]
+    pub checkpoints_digest: String,
+    /// Optional expected project identifier (defaults to trust_root.project_id).
+    #[clap(long = "project-id", value_name = "ID")]
+    pub project_id: Option<String>,
+    /// Optional expected tenant identifier (defaults to trust_root.tenant_id).
+    #[clap(long = "tenant-id", value_name = "ID")]
+    pub tenant_id: Option<String>,
+    /// Optional evaluation Unix timestamp in seconds (defaults to current UTC time).
+    #[clap(long = "now-epoch", value_name = "SECS")]
+    pub now_epoch: Option<u64>,
+    /// Maximum tolerated clock skew in seconds (defaults to 300).
+    #[clap(long = "max-clock-skew-secs", default_value_t = crate::core::admission_receipt::DEFAULT_ADMISSION_CLOCK_SKEW_SECS)]
+    pub max_clock_skew_secs: u64,
+    /// Output format: 'json' or 'text'.
+    #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+    pub format: String,
 }
 
 #[derive(clap::Args, Debug)]

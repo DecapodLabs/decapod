@@ -19,7 +19,7 @@
       "pages": [
         { "slug": "", "title": "Welcome", "file": "index.md", "description": "Introduction to Decapod: repo-native governance for AI coding agents." },
         { "slug": "introduction", "title": "Introduction", "file": "introduction.md", "description": "Why Decapod exists and what problems it solves for autonomous coding agents." },
-        { "slug": "quickstart", "title": "Quickstart", "file": "quickstart.md", "description": "Install Decapod, initialize a repository, and run your first governed agent workflow." },
+        { "slug": "quickstart", "title": "Quickstart", "file": "quickstart.md", "description": "Install Decapod with Homebrew, prompt your coding agent to use Decapod in the repo, and run your first governed workflow." },
         { "slug": "mental-model", "title": "Mental Model", "file": "mental-model.md", "description": "Models produce intelligence; agents perform work; repositories preserve state; Decapod governs proof." },
         { "slug": "configuration", "title": "Configuration", "file": "configuration.md", "description": "Configure Decapod repositories, backends, and validation profiles." }
       ]

@@ -89,9 +89,10 @@ if [[ -n "$REMOTE_TIP" ]]; then
   fi
 fi
 
-# Ensure session is active and claim a Decapod todo so all mutations execute
-# strictly inside a canonical isolated worktree under .decapod/workspaces/.
-"$DECAPOD_BIN" session acquire >/dev/null 2>&1 || true
+# Ensure session is active with the caller-supplied password (#2681) and claim a
+# Decapod todo so all mutations execute strictly inside a canonical isolated
+# worktree under .decapod/workspaces/.
+"$DECAPOD_BIN" session acquire --password-stdin <<<"$SESSION_PASSWORD" >/dev/null 2>&1 || true
 TASK_JSON="$("$DECAPOD_BIN" todo add "Governed docs auto-sync from ${BASE_SHA:0:12}" --format json)" || {
   write_report "failed_closed" "Failed to create Decapod todo for docs auto-sync." "$BASE_SHA" "$START_POINT"
   echo "::error::docs-autosync: failed to create Decapod todo; failing closed." >&2

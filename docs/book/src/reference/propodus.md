@@ -24,9 +24,9 @@ No deployment URL, physical driver, copied token, price, membership roster, or
 role assignment belongs in this configuration. Local mode works without cloud
 credentials or cloud discovery.
 
-## Human setup and headless continuation
+## Agent setup and headless continuation
 
-From a repository with a GitHub `origin`, run:
+From a repository with a GitHub `origin`, an agent or operator can run:
 
 ```text
 decapod init --backend darkmatter
@@ -42,8 +42,8 @@ returns a non-success `onboarding_pending` result with `authorization_url`.
 The agent shares that link and runs `decapod cloud login` every two seconds for
 up to five minutes. It resumes the task as soon as sign-in completes, without
 waiting for another user message. If still pending, it preserves the saved flow.
-The human runs init once per repository and completes browser actions; later
-CLI operations belong to the agent. Each invocation polls at most once.
+The coding agent handles initialization and CLI operations while the human
+completes browser sign-in actions when prompted. Each invocation polls at most once.
 
 The URL and a successful browser redirect are not initialization success.
 Decapod accepts the issued session, asks the service to complete the account

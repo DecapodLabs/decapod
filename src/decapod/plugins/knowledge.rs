@@ -6159,7 +6159,7 @@ fn resolve_context_state(
             provenance: vec![hit.source],
             provenance_class: "advisory_memory".to_string(),
             freshness: "current".to_string(),
-            authority: "advisory".to_string(),
+            authority: "advisory_below_current_intent_and_policy".to_string(),
             source_hash: src_hash,
             reasons: vec!["state_sidecar_advisory".to_string()],
             source_observation: BTreeMap::from([("source_ref".to_string(), hit.source_ref)]),

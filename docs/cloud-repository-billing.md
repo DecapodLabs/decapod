@@ -40,11 +40,13 @@ service and release gates remain separate from #1628.
 
 These actor labels are cooperative local identities, not authenticated users.
 For cloud repositories, a Decapod agent carries an authenticated user's bearer;
-server-side Propodus grants determine its permitted operations. Cloud repository
+server-side grants from the Darkmatter Pro cloud control plane determine its
+permitted operations. Cloud repository
 access has `read`, `write`, `maintainer`, and `owner` tiers, with expiring
 direct user grants for contractors. A client-selected agent ID or local
 `actor_roles` entry cannot elevate cloud authority. A contractor is a bounded
 delegation for the same agent interface, with no separate human CLI workflow.
-Propodus rechecks expiration and revocation on each operation. An expired direct
+The Darkmatter Pro cloud control plane rechecks expiration and revocation on
+each operation. An expired direct
 grant remains an explicit denial over inherited group, team, or organization
 access; changing an agent ID or local role mapping cannot restore that access.

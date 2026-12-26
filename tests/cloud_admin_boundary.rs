@@ -1795,7 +1795,7 @@ mod cloud_admin_proofs {
         assert_eq!(enroll_diag["status"], "action_required");
         assert_eq!(
             enroll_diag["enrollment_url"],
-            "https://decapodlabs.ai/darkmatter/?repo=example%2Fsupabase-proof"
+            "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli&repo=example%2Fsupabase-proof"
         );
         assert!(
             server

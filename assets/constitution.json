@@ -705,7 +705,11 @@
         "routing",
         "proof",
         "specs",
-        "decision"
+        "decision",
+        "editorial",
+        "brand",
+        "wordmark",
+        "capability-first"
       ],
       "links": {
         "references": [
@@ -743,11 +747,14 @@
         ],
         "apply": [
           "Docs should match current executable behavior, current schemas, and current validation surfaces.",
-          "When docs affect user trust, include setup path, expected outcome, failure recovery, and proof or validation steps."
+          "When docs affect user trust, include setup path, expected outcome, failure recovery, and proof or validation steps.",
+          "Apply Editorial Doctrine ('Lead with the capability. Earn the technical conversation.'): open public docs with plain-English capability and engineering consequences before kernel taxonomy, and back technical depth with verifiable source or proof.",
+          "Enforce the Mandatory Brand Invariant on public surfaces: use canonical Decapod Labs marks from DecapodLabs/decapodlabs.github.io (logo-a.png light, logo-b.png dark, mascot-github-avatar.png, assets/icons/{decapod,darkmatter-mark,memoria,amnion,clack}.webp) with provenance and rendered visual qualification; forbid improvised, typeset, re-lettered, or AI-generated logos."
         ],
         "avoid": [
           "Do not place operational agent rules in public README content when AGENTS.md or core/spec/interface authority owns the rule.",
-          "Do not document aspirational behavior as current behavior without marking status and proof gap."
+          "Do not document aspirational behavior as current behavior without marking status and proof gap.",
+          "Do not force readers through internal architecture taxonomy before explaining user value, and do not publish improvised, re-lettered, AI-generated, or substituted company/product marks."
         ],
         "loop_guards": [
           "Do not revisit another core router unless it would add a new fact, resolve a named uncertainty, or change the proof plan.",
@@ -12708,7 +12715,12 @@
         "quickstart",
         "page",
         "adoption",
-        "orientation"
+        "orientation",
+        "editorial",
+        "brand",
+        "logo",
+        "wordmark",
+        "capability-first"
       ],
       "links": {
         "references": [
@@ -12805,7 +12817,8 @@
       },
       "proof": {
         "static": [
-          "Static proof checks links, command examples, version references, current-versus-roadmap labels, and non-goal consistency."
+          "Static proof checks links, command examples, version references, current-versus-roadmap labels, and non-goal consistency.",
+          "Static proof verifies canonical brand asset references (logo-a.png on light surfaces, logo-b.png on dark surfaces, official icons), current release pins, and zero unsupported material claims."
         ],
         "runtime": [
           "Runtime proof follows the quickstart from a clean checkout and confirms the stated first-success output."
@@ -12820,7 +12833,9 @@
         ],
         "concepts": [
           "The README is human-facing product documentation, not operational agent guidance.",
-          "It must clarify current capabilities versus roadmap aspirations."
+          "It must clarify current capabilities versus roadmap aspirations.",
+          "Editorial Doctrine ('Lead with the capability. Earn the technical conversation.'): open public landing pages, READMEs, and quickstarts with plain-English capability and observable engineering outcomes before introducing architectural taxonomy.",
+          "Mandatory Brand Invariant: official Decapod Labs and product marks originate exclusively from canonical DecapodLabs/decapodlabs.github.io (assets/logo-a.png for light surfaces, assets/logo-b.png for dark surfaces, assets/mascot-github-avatar.png, and assets/icons/{decapod,darkmatter-mark,memoria,amnion,clack}.webp)."
         ],
         "ambiguity": [
           "Stop inference if the installation path or first proof of success is undefined."
@@ -12830,11 +12845,14 @@
         ],
         "standards": [
           "Provide a copy-pasteable quickstart that includes a validation step.",
-          "Explicitly declare the project's positioning and non-goals."
+          "Explicitly declare the project's positioning and non-goals.",
+          "Lead with the capability and earn technical depth via honest links to source-backed proof; reject unsupported material claims.",
+          "Verify official brand asset provenance and rendered visual qualification before publication; forbid improvised, typeset, re-lettered, AI-generated, or substituted company/product logos."
         ],
         "failure_modes": [
           "Documenting aspirational behavior as current reality without marking it as a roadmap item.",
-          "Adding agent-specific instructions that belong in AGENTS.md."
+          "Adding agent-specific instructions that belong in AGENTS.md.",
+          "Burying plain-English capability behind internal architecture jargon, or shipping unverified, re-lettered, AI-generated, or contrast-mismatched brand marks (such as using a non-canonical dark-surface wordmark)."
         ],
         "next_queries": [
           "Query docs/ARCHITECTURE_OVERVIEW for deep technical explanations."
@@ -20115,7 +20133,11 @@
         "ui regression",
         "accessibility",
         "visual evidence",
-        "reversible alternative"
+        "reversible alternative",
+        "editorial doctrine",
+        "brand invariant",
+        "wordmark",
+        "capability-first"
       ],
       "links": {
         "references": [
@@ -20140,7 +20162,9 @@
           "Decouple Deployment from Release: Use feature flags to ship code safely before enabling it for users.",
           "The First Slice: Deliver the smallest increment that provides measurable user value (MVP).",
           "Risk-first vertical slice: demonstrate the intended user-visible outcome in the smallest real increment that can falsify the approach before expanding breadth.",
-          "Terse prompt discipline: preserve original intent, explicit exclusions, and revision-bound acceptance criteria (#2036, #2053); never turn a concise request into speculative feature expansion."
+          "Terse prompt discipline: preserve original intent, explicit exclusions, and revision-bound acceptance criteria (#2036, #2053); never turn a concise request into speculative feature expansion.",
+          "Editorial Doctrine ('Lead with the capability. Earn the technical conversation.'): lead public surfaces with plain-English capability and meaningful engineering consequences; earn architectural depth through honest curiosity and source-backed proof; never require architecture comprehension before value comprehension.",
+          "Mandatory Brand Invariant: use only official Decapod Labs and product marks from canonical DecapodLabs/decapodlabs.github.io (assets/logo-a.png light, assets/logo-b.png dark, assets/mascot-github-avatar.png, assets/icons/{decapod,darkmatter-mark,memoria,amnion,clack}.webp); never substitute improvised, typeset, re-lettered, or AI-generated logos."
         ],
         "ambiguity": [
           "Stop if the target audience, success metric, or prioritization confidence is missing."
@@ -20154,12 +20178,15 @@
           "Feature flags must be temporary; schedule cleanup after full rollout to prevent technical debt.",
           "Acceptance criteria must be falsifiable and verifiable via automated tests or product evals.",
           "Verify product quality in the actual supported environment using measurable accessibility, responsiveness, error/recovery, and visual evidence where material; treat screenshots as observation, never sole proof of full correctness.",
-          "Separate engineering readiness, product judgment, and post-deployment observation."
+          "Separate engineering readiness, product judgment, and post-deployment observation.",
+          "Public product, docs, and README surfaces must lead with plain-English capability before kernel taxonomy, reject unsupported material claims, and ground deeper architecture in verifiable source or proof artifacts.",
+          "Visual brand surfaces require canonical asset provenance from DecapodLabs/decapodlabs.github.io (light/dark wordmarks matched to surface contrast) and rendered visual qualification before publication."
         ],
         "failure_modes": [
           "Focusing on output (shipping features) instead of outcomes (solving user problems).",
           "Allowing permanent feature flags to clutter the codebase and create hidden logic paths.",
-          "Expanding a terse prompt with unrequested features or claiming product correctness from static mockups or unverified narrative."
+          "Expanding a terse prompt with unrequested features or claiming product correctness from static mockups or unverified narrative.",
+          "Requiring readers to parse internal kernel taxonomy before understanding the concrete engineering problem solved, or publishing improvised, typeset, re-lettered, AI-generated, or light/dark mismatched brand marks."
         ],
         "next_queries": [
           "Query methodology/ARCHITECTURE for implementation boundaries.",
@@ -52744,6 +52771,40 @@
     "verification recipe": [
       "methodology/KNOWLEDGE",
       "methodology/TESTING"
+    ],
+    "editorial": [
+      "core/DOCS",
+      "docs/README",
+      "methodology/PRODUCT"
+    ],
+    "editorial doctrine": [
+      "core/DOCS",
+      "docs/README",
+      "methodology/PRODUCT"
+    ],
+    "brand": [
+      "core/DOCS",
+      "docs/README",
+      "methodology/PRODUCT"
+    ],
+    "brand invariant": [
+      "core/DOCS",
+      "docs/README",
+      "methodology/PRODUCT"
+    ],
+    "logo": [
+      "docs/README",
+      "methodology/PRODUCT"
+    ],
+    "wordmark": [
+      "core/DOCS",
+      "docs/README",
+      "methodology/PRODUCT"
+    ],
+    "capability-first": [
+      "core/DOCS",
+      "docs/README",
+      "methodology/PRODUCT"
     ]
   }
 }

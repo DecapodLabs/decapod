@@ -872,3 +872,39 @@ fn cli_issue_2493_rpc_context_resolve_respects_attribution_rules_end_to_end() {
         Some(1)
     );
 }
+
+#[test]
+fn knowledge_promote_rejects_self_promotion_on_default_sqlite_backend() {
+    let (_tmp, dir, password) = setup_repo();
+
+    let out = run_decapod(
+        &dir,
+        &[
+            "data",
+            "knowledge",
+            "promote",
+            "--source-entry-id",
+            "K_SELF_001",
+            "--evidence-ref",
+            "file:src/lib.rs",
+            "--approved-by",
+            "unknown",
+            "--reason",
+            "attempting self-promotion with approved_by == actor",
+        ],
+        &[
+            ("DECAPOD_AGENT_ID", "unknown"),
+            ("DECAPOD_SESSION_PASSWORD", &password),
+            ("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1"),
+        ],
+    );
+    assert!(
+        !out.status.success(),
+        "self-promotion on default SQLite backend must fail closed"
+    );
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.contains("PROMOTION_SEPARATE_AUTHORIZATION_REQUIRED"),
+        "expected PROMOTION_SEPARATE_AUTHORIZATION_REQUIRED, got: {stderr}"
+    );
+}

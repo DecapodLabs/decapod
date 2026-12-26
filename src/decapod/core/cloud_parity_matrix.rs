@@ -847,7 +847,7 @@ pub fn inspect_cloud_parity(repo_root: &Path) -> Result<CloudParityInspectionRep
         {
             BackendType::Local => "local",
             BackendType::Cloud => "cloud",
-            BackendType::State => "state",
+            BackendType::Sqlite => "sqlite",
         }
     } else {
         "unconfigured"

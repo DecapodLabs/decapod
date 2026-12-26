@@ -122,7 +122,8 @@ fn admin_configures_once_two_authorized_contributors_clone_and_work_without_setu
     assert!(!bob_handoff.contributor_setup_commands_required);
     assert!(!bob_handoff.local_sqlite_created);
     assert!(bob_handoff.minimal_signin_url.as_deref().is_some_and(|u| {
-        u.starts_with("https://decapodlabs.ai/auth/github?") && u.contains("op=op_bob_001")
+        u == "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli&repo=decapodlabs%2Fteam-widget&op=op_bob_001"
+            && !u.contains("/auth/github")
     }));
 
     let bob_resumed = resume_after_minimal_github_signin(

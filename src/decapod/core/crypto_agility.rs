@@ -54,6 +54,7 @@ pub enum SignatureAlgorithm {
     SlhDsaSha2_128s,
     HybridEd25519MlDsa65,
     HybridEd25519SlhDsa,
+    HybridEcdsaP256MlDsa65,
 }
 
 impl SignatureAlgorithm {
@@ -65,15 +66,16 @@ impl SignatureAlgorithm {
             Self::SlhDsaSha2_128s => "slh_dsa_sha2_128s",
             Self::HybridEd25519MlDsa65 => "hybrid_ed25519_ml_dsa_65",
             Self::HybridEd25519SlhDsa => "hybrid_ed25519_slh_dsa",
+            Self::HybridEcdsaP256MlDsa65 => "hybrid_ecdsa_p256_ml_dsa_65",
         }
     }
 
     pub const fn posture_tier(self) -> CryptoPostureTier {
         match self {
             Self::Ed25519 | Self::EcdsaP256Sha256 => CryptoPostureTier::Classical,
-            Self::HybridEd25519MlDsa65 | Self::HybridEd25519SlhDsa => {
-                CryptoPostureTier::HybridPostQuantum
-            }
+            Self::HybridEd25519MlDsa65
+            | Self::HybridEd25519SlhDsa
+            | Self::HybridEcdsaP256MlDsa65 => CryptoPostureTier::HybridPostQuantum,
             Self::MlDsa65 | Self::SlhDsaSha2_128s => CryptoPostureTier::PostQuantum,
         }
     }
@@ -87,7 +89,7 @@ impl SignatureAlgorithm {
 
     pub const fn pq_component_sizes(self) -> Option<(usize, usize)> {
         match self {
-            Self::MlDsa65 | Self::HybridEd25519MlDsa65 => {
+            Self::MlDsa65 | Self::HybridEd25519MlDsa65 | Self::HybridEcdsaP256MlDsa65 => {
                 Some((ML_DSA_65_PUBLIC_KEY_BYTES, ML_DSA_65_SIGNATURE_BYTES))
             }
             Self::SlhDsaSha2_128s | Self::HybridEd25519SlhDsa => Some((

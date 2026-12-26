@@ -163,6 +163,12 @@ pub fn discover_committed_repo_backend(repo_root: &Path) -> CommittedRepoBackend
     }
 }
 
+fn minimal_darkmatter_signin_url(repo_slug: &str, operation_id: &str) -> String {
+    let base = crate::core::cloud_client::pricing_enrollment_url(Some(repo_slug));
+    let encoded_op = crate::core::cloud_client::encode_rfc3986(operation_id);
+    format!("{base}&op={encoded_op}")
+}
+
 fn compute_receipt_digest(
     disposition: CloudOnboardingDisposition,
     slug: Option<&str>,
@@ -272,9 +278,9 @@ pub fn evaluate_zero_setup_onboarding(
             } else {
                 vec![]
             };
-            let signin_url = format!(
-                "https://decapodlabs.ai/auth/github?repo={}&op={}",
-                discovered_slug, request.pending_action.operation_id
+            let signin_url = minimal_darkmatter_signin_url(
+                &discovered_slug,
+                &request.pending_action.operation_id,
             );
             let receipt_digest = compute_receipt_digest(
                 CloudOnboardingDisposition::MinimalGitHubSignInRequired,
@@ -311,9 +317,9 @@ pub fn evaluate_zero_setup_onboarding(
         } => {
             if *expires_at_epoch <= request.now_epoch {
                 let blockers = vec![OnboardingBlockerCode::SessionExpiredOrRevoked];
-                let signin_url = format!(
-                    "https://decapodlabs.ai/auth/github?repo={}&op={}",
-                    discovered_slug, request.pending_action.operation_id
+                let signin_url = minimal_darkmatter_signin_url(
+                    &discovered_slug,
+                    &request.pending_action.operation_id,
                 );
                 let receipt_digest = compute_receipt_digest(
                     CloudOnboardingDisposition::MinimalGitHubSignInRequired,
@@ -495,4 +501,72 @@ pub fn resume_after_minimal_github_signin(
     // Freshly authenticated post-signin activation is not a reused pre-existing session.
     verdict.reused_existing_trusted_custody = false;
     verdict
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn minimal_signin_urls_use_canonical_darkmatter_pro_funnel_without_dead_auth_route() {
+        let pending = PendingContributorAction {
+            operation_id: "op_funnel_001".to_owned(),
+            clone_root: PathBuf::from("/tmp/clone-funnel"),
+            original_prompt_digest: "sha256:prompt-funnel".to_owned(),
+        };
+
+        let fresh = evaluate_zero_setup_onboarding(&ZeroSetupOnboardingRequest {
+            committed_backend: CommittedRepoBackend::Cloud,
+            discovered_origin_url: "git@github.com:DecapodLabs/decapod.git".to_owned(),
+            now_epoch: 1_797_500_000,
+            custody: ContributorCustodyState::UnauthenticatedFreshClone,
+            server_grant: None,
+            pending_action: pending.clone(),
+        });
+        assert_eq!(
+            fresh.disposition,
+            CloudOnboardingDisposition::MinimalGitHubSignInRequired
+        );
+        let fresh_url = fresh
+            .minimal_signin_url
+            .as_deref()
+            .expect("fresh clone sign-in URL");
+        assert_eq!(
+            fresh_url,
+            "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli&repo=decapodlabs%2Fdecapod&op=op_funnel_001"
+        );
+        assert!(!fresh_url.contains("/auth/github"));
+        assert_eq!(fresh_url.matches('?').count(), 1);
+
+        let expired = evaluate_zero_setup_onboarding(&ZeroSetupOnboardingRequest {
+            committed_backend: CommittedRepoBackend::Cloud,
+            discovered_origin_url: "https://github.com/DecapodLabs/decapod.git".to_owned(),
+            now_epoch: 1_797_600_000,
+            custody: ContributorCustodyState::TrustedSessionReusable {
+                github_handle: "alice".to_owned(),
+                account_id: "acct_alice".to_owned(),
+                dpop_thumbprint: "jkt_alice".to_owned(),
+                expires_at_epoch: 1_797_500_000,
+            },
+            server_grant: None,
+            pending_action: PendingContributorAction {
+                operation_id: "op/with spaces&q=1".to_owned(),
+                ..pending
+            },
+        });
+        assert_eq!(
+            expired.disposition,
+            CloudOnboardingDisposition::MinimalGitHubSignInRequired
+        );
+        let expired_url = expired
+            .minimal_signin_url
+            .as_deref()
+            .expect("expired session sign-in URL");
+        assert_eq!(
+            expired_url,
+            "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli&repo=decapodlabs%2Fdecapod&op=op%2Fwith%20spaces%26q%3D1"
+        );
+        assert!(!expired_url.contains("/auth/github"));
+        assert_eq!(expired_url.matches('?').count(), 1);
+    }
 }

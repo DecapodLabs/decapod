@@ -1,0 +1,615 @@
+{
+  "campaign_receipt_ref": {
+    "commit_sha_match": true,
+    "contracts_sha_match": true,
+    "path": "docs/conformance/empirical-assurance-2704.v1.json",
+    "recorded_commit_sha": "31895f41cd11ef535c79ed912efe30031001f656",
+    "recorded_contracts_sha256": "bbe3e45908a47e188d8906f296499f83c8346015703e4bd133543b8e5bf2bd26"
+  },
+  "comparisons": [
+    {
+      "case_kind": "synthetic_bad_implementation",
+      "id": "QUAL-CRYPTO-DPOP-007",
+      "recorded_stage": "unit_or_integration_test",
+      "recorded_verdict": "killed",
+      "repeat_consistent": true,
+      "replayed_evidence_sha256": "ac2baebf504b92a39957bcc2ab88f027955490944722446991883dbf619c5bad",
+      "replayed_stage": "unit_or_integration_test",
+      "replayed_verdict": "killed",
+      "stage_match": true,
+      "verdict_match": true
+    },
+    {
+      "case_kind": "synthetic_bad_implementation",
+      "id": "QUAL-INTEROP-AUTH-008",
+      "recorded_stage": "unit_or_integration_test",
+      "recorded_verdict": "killed",
+      "repeat_consistent": true,
+      "replayed_evidence_sha256": "8cbc50ba6da5eea1ef14f6a7ba9a3f59b427f894dab13ab647d08d2c06c96861",
+      "replayed_stage": "unit_or_integration_test",
+      "replayed_verdict": "killed",
+      "stage_match": true,
+      "verdict_match": true
+    },
+    {
+      "case_kind": "synthetic_bad_implementation",
+      "id": "QUAL-SPECS-MATERIALITY-009",
+      "recorded_stage": "unit_or_integration_test",
+      "recorded_verdict": "killed",
+      "repeat_consistent": true,
+      "replayed_evidence_sha256": "ca67d5f2885b07b2cfb4ee67d3bbe01ee9612efcf785cd222fd06d131fbc9309",
+      "replayed_stage": "unit_or_integration_test",
+      "replayed_verdict": "killed",
+      "stage_match": true,
+      "verdict_match": true
+    },
+    {
+      "case_kind": "synthetic_bad_implementation",
+      "id": "QUAL-LEASE-RENEW-010",
+      "recorded_stage": "unit_or_integration_test",
+      "recorded_verdict": "killed",
+      "repeat_consistent": true,
+      "replayed_evidence_sha256": "b09b54c5519978622620181c4b645682469cd56eff35619d45ed01c36f827d9c",
+      "replayed_stage": "unit_or_integration_test",
+      "replayed_verdict": "killed",
+      "stage_match": true,
+      "verdict_match": true
+    },
+    {
+      "case_kind": "synthetic_bad_implementation",
+      "id": "QUAL-ADMISSION-EPOCH-011",
+      "recorded_stage": "unit_or_integration_test",
+      "recorded_verdict": "killed",
+      "repeat_consistent": true,
+      "replayed_evidence_sha256": "bd306ebeee25090544de92215181b69eb9df0d3d631e1ad9c888590fce3b1d6e",
+      "replayed_stage": "unit_or_integration_test",
+      "replayed_verdict": "killed",
+      "stage_match": true,
+      "verdict_match": true
+    },
+    {
+      "case_kind": "synthetic_bad_implementation",
+      "id": "QUAL-DETVER-APPLICABILITY-012",
+      "recorded_stage": "unit_or_integration_test",
+      "recorded_verdict": "killed",
+      "repeat_consistent": true,
+      "replayed_evidence_sha256": "6cf21dedba4e4d4548fe32b8d508cb03225ccf7088c654a043785a87c8013066",
+      "replayed_stage": "unit_or_integration_test",
+      "replayed_verdict": "killed",
+      "stage_match": true,
+      "verdict_match": true
+    },
+    {
+      "case_kind": "verifier_quality_control",
+      "id": "QUAL-VERIFIER-WEAK-001",
+      "recorded_stage": "none",
+      "recorded_verdict": "survived",
+      "repeat_consistent": true,
+      "replayed_evidence_sha256": "3fe69faae2f8b403ad9c4f5406c9fcd2185a6fb0335a2829e1ccba1c0d139118",
+      "replayed_stage": "none",
+      "replayed_verdict": "survived",
+      "stage_match": true,
+      "verdict_match": true
+    },
+    {
+      "case_kind": "known_good_irrelevant_change",
+      "id": "QUAL-CTRL-GOOD-002",
+      "recorded_stage": "none",
+      "recorded_verdict": "equivalent",
+      "repeat_consistent": true,
+      "replayed_evidence_sha256": "c0ad7f8c8f378669dbe62acbc9c8abd93f6900cdb2621846594dc5af3cf11c63",
+      "replayed_stage": "none",
+      "replayed_verdict": "equivalent",
+      "stage_match": true,
+      "verdict_match": true
+    }
+  ],
+  "holdout_execution": {
+    "cases": [
+      {
+        "case_kind": "synthetic_bad_implementation",
+        "command": "cargo test --locked --offline --test crypto_reference_vectors_2703 rfc7638_jwk_thumbprint_and_rfc9449_dpop_reference_vectors",
+        "contract_domain": "dpop_request_integrity",
+        "counts": {
+          "blocks": 1,
+          "failed": 1,
+          "ignored": 0,
+          "passed": 0
+        },
+        "elapsed_ms": 317701,
+        "evidence_sha256": "ac2baebf504b92a39957bcc2ab88f027955490944722446991883dbf619c5bad",
+        "expected_verdict": "killed",
+        "id": "QUAL-CRYPTO-DPOP-007",
+        "matches_expectation": true,
+        "observed_verdict": "killed",
+        "reconciles": [
+          "#2041",
+          "#2703"
+        ],
+        "rejecting_stage": "unit_or_integration_test",
+        "repeat_consistent": true,
+        "repeat_count": 2,
+        "repeat_verdicts": [
+          "killed",
+          "killed"
+        ],
+        "risk_rank": 7,
+        "source_file": "src/decapod/core/cloud_dpop.rs",
+        "split": "frozen_holdout",
+        "symbol": "core::cloud_dpop::verify_dpop_request_proof"
+      },
+      {
+        "case_kind": "synthetic_bad_implementation",
+        "command": "cargo test --locked --offline --test agent_interop_conformance independent_consumers_agree_on_all_conformance_vectors",
+        "contract_domain": "interop_authority_boundary",
+        "counts": {
+          "blocks": 1,
+          "failed": 1,
+          "ignored": 0,
+          "passed": 0
+        },
+        "elapsed_ms": 251555,
+        "evidence_sha256": "8cbc50ba6da5eea1ef14f6a7ba9a3f59b427f894dab13ab647d08d2c06c96861",
+        "expected_verdict": "killed",
+        "id": "QUAL-INTEROP-AUTH-008",
+        "matches_expectation": true,
+        "observed_verdict": "killed",
+        "reconciles": [
+          "agent_interop_conformance"
+        ],
+        "rejecting_stage": "unit_or_integration_test",
+        "repeat_consistent": true,
+        "repeat_count": 2,
+        "repeat_verdicts": [
+          "killed",
+          "killed"
+        ],
+        "risk_rank": 8,
+        "source_file": "src/decapod/core/agent_interop.rs",
+        "split": "frozen_holdout",
+        "symbol": "core::agent_interop::import_external_envelope"
+      },
+      {
+        "case_kind": "synthetic_bad_implementation",
+        "command": "cargo test --locked --offline --test verification_contracts_2703 spec_materiality_rejects_fingerprint_only_refresh_and_admits_prose",
+        "contract_domain": "living_specs_materiality",
+        "counts": {
+          "blocks": 1,
+          "failed": 1,
+          "ignored": 0,
+          "passed": 0
+        },
+        "elapsed_ms": 232121,
+        "evidence_sha256": "ca67d5f2885b07b2cfb4ee67d3bbe01ee9612efcf785cd222fd06d131fbc9309",
+        "expected_verdict": "killed",
+        "id": "QUAL-SPECS-MATERIALITY-009",
+        "matches_expectation": true,
+        "observed_verdict": "killed",
+        "reconciles": [
+          "#2217"
+        ],
+        "rejecting_stage": "unit_or_integration_test",
+        "repeat_consistent": true,
+        "repeat_count": 2,
+        "repeat_verdicts": [
+          "killed",
+          "killed"
+        ],
+        "risk_rank": 9,
+        "source_file": "src/decapod/core/project_specs.rs",
+        "split": "frozen_holdout",
+        "symbol": "core::project_specs::verify_spec_materiality_or_reviewed_attestation"
+      },
+      {
+        "case_kind": "synthetic_bad_implementation",
+        "command": "cargo test --locked --offline --test governance_fault_detection_1795 expired_lease_renew_negative_and_positive_fixture_against_shipped_binary",
+        "contract_domain": "task_lease_custody",
+        "counts": {
+          "blocks": 1,
+          "failed": 1,
+          "ignored": 0,
+          "passed": 0
+        },
+        "elapsed_ms": 286951,
+        "evidence_sha256": "b09b54c5519978622620181c4b645682469cd56eff35619d45ed01c36f827d9c",
+        "expected_verdict": "killed",
+        "id": "QUAL-LEASE-RENEW-010",
+        "matches_expectation": true,
+        "observed_verdict": "killed",
+        "reconciles": [
+          "#1795:RULE-CUSTODY-004"
+        ],
+        "rejecting_stage": "unit_or_integration_test",
+        "repeat_consistent": true,
+        "repeat_count": 2,
+        "repeat_verdicts": [
+          "killed",
+          "killed"
+        ],
+        "risk_rank": 10,
+        "source_file": "src/decapod/core/todo.rs",
+        "split": "frozen_holdout",
+        "symbol": "core::todo::renew_claim_lease"
+      },
+      {
+        "case_kind": "synthetic_bad_implementation",
+        "command": "cargo test --locked --offline --test security_guarantee_assurance_1964 four_question_composite_audit_rejects_cross_dimensional_and_cross_epoch_mismatches",
+        "contract_domain": "composite_audit_coherence",
+        "counts": {
+          "blocks": 1,
+          "failed": 1,
+          "ignored": 0,
+          "passed": 0
+        },
+        "elapsed_ms": 231970,
+        "evidence_sha256": "bd306ebeee25090544de92215181b69eb9df0d3d631e1ad9c888590fce3b1d6e",
+        "expected_verdict": "killed",
+        "id": "QUAL-ADMISSION-EPOCH-011",
+        "matches_expectation": true,
+        "observed_verdict": "killed",
+        "reconciles": [
+          "#1964:RULE-FOUR-QUESTION-EPOCH-015"
+        ],
+        "rejecting_stage": "unit_or_integration_test",
+        "repeat_consistent": true,
+        "repeat_count": 2,
+        "repeat_verdicts": [
+          "killed",
+          "killed"
+        ],
+        "risk_rank": 11,
+        "source_file": "src/decapod/core/action_admission.rs",
+        "split": "frozen_holdout",
+        "symbol": "core::action_admission::evaluate_four_question_audit"
+      },
+      {
+        "case_kind": "synthetic_bad_implementation",
+        "command": "cargo test --locked --offline --test verification_contracts_2703 deterministic_verification_applicability_invalidates_changed_commit_sha",
+        "contract_domain": "deterministic_verification_freshness",
+        "counts": {
+          "blocks": 1,
+          "failed": 1,
+          "ignored": 0,
+          "passed": 0
+        },
+        "elapsed_ms": 240490,
+        "evidence_sha256": "6cf21dedba4e4d4548fe32b8d508cb03225ccf7088c654a043785a87c8013066",
+        "expected_verdict": "killed",
+        "id": "QUAL-DETVER-APPLICABILITY-012",
+        "matches_expectation": true,
+        "observed_verdict": "killed",
+        "reconciles": [
+          "#2380",
+          "#2381",
+          "#2382"
+        ],
+        "rejecting_stage": "unit_or_integration_test",
+        "repeat_consistent": true,
+        "repeat_count": 2,
+        "repeat_verdicts": [
+          "killed",
+          "killed"
+        ],
+        "risk_rank": 12,
+        "source_file": "src/decapod/core/deterministic_verification.rs",
+        "split": "frozen_holdout",
+        "symbol": "core::deterministic_verification::evaluate_verification_applicability"
+      },
+      {
+        "case_kind": "verifier_quality_control",
+        "command": "cargo test --locked --offline --test crypto_reference_vectors_2703 nist_fips202_sha3_256_official_vectors_rate_boundaries_and_negative_controls",
+        "contract_domain": "verifier_sensitivity_meta_control",
+        "counts": {
+          "blocks": 1,
+          "failed": 0,
+          "ignored": 0,
+          "passed": 1
+        },
+        "elapsed_ms": 186585,
+        "evidence_sha256": "3fe69faae2f8b403ad9c4f5406c9fcd2185a6fb0335a2829e1ccba1c0d139118",
+        "expected_verdict": "survived",
+        "id": "QUAL-VERIFIER-WEAK-001",
+        "matches_expectation": true,
+        "observed_verdict": "survived",
+        "reconciles": [
+          "#2703"
+        ],
+        "rejecting_stage": "none",
+        "repeat_consistent": true,
+        "repeat_count": 2,
+        "repeat_verdicts": [
+          "survived",
+          "survived"
+        ],
+        "risk_rank": 95,
+        "source_file": "src/decapod/core/crypto_agility.rs",
+        "split": "frozen_holdout",
+        "symbol": "core::crypto_agility::sha3_256 + weakened verifier copy"
+      },
+      {
+        "case_kind": "known_good_irrelevant_change",
+        "command": "cargo test --locked --offline --test crypto_reference_vectors_2703 entrypoint_stale_fingerprint_self_hosting_vs_stable_downstream_qualification",
+        "contract_domain": "false_kill_control",
+        "counts": {
+          "blocks": 1,
+          "failed": 0,
+          "ignored": 0,
+          "passed": 1
+        },
+        "elapsed_ms": 105919,
+        "evidence_sha256": "c0ad7f8c8f378669dbe62acbc9c8abd93f6900cdb2621846594dc5af3cf11c63",
+        "expected_verdict": "equivalent",
+        "id": "QUAL-CTRL-GOOD-002",
+        "matches_expectation": true,
+        "observed_verdict": "equivalent",
+        "reconciles": [
+          "#2703"
+        ],
+        "rejecting_stage": "none",
+        "repeat_consistent": true,
+        "repeat_count": 2,
+        "repeat_verdicts": [
+          "equivalent",
+          "equivalent"
+        ],
+        "risk_rank": 96,
+        "source_file": "src/decapod/core/entrypoint_integrity.rs",
+        "split": "frozen_holdout",
+        "symbol": "core::entrypoint_integrity::validate_entrypoint"
+      }
+    ],
+    "isolated_baseline_binary_sha256": "c563f828bf3eda7c4452f480d7910603dba490b423a4bed924bcea4acd442bd5",
+    "post_batch_clean_baseline": {
+      "all_passed": true,
+      "command_count": 8,
+      "commands": [
+        {
+          "command": "cargo test --locked --offline --test crypto_reference_vectors_2703 rfc7638_jwk_thumbprint_and_rfc9449_dpop_reference_vectors",
+          "elapsed_ms": 62675,
+          "evidence_sha256": "a4534b84fadf08f41dff5046fd04857736049275ba049d3a8a328cfe2d327ab4",
+          "failed": 0,
+          "ignored": 0,
+          "ok": true,
+          "passed": 1,
+          "returncode": 0
+        },
+        {
+          "command": "cargo test --locked --offline --test agent_interop_conformance independent_consumers_agree_on_all_conformance_vectors",
+          "elapsed_ms": 3006,
+          "evidence_sha256": "d8733e5c35440e7fae22e04780f15287a890cb7a48c19d20a667366834576832",
+          "failed": 0,
+          "ignored": 0,
+          "ok": true,
+          "passed": 1,
+          "returncode": 0
+        },
+        {
+          "command": "cargo test --locked --offline --test verification_contracts_2703 spec_materiality_rejects_fingerprint_only_refresh_and_admits_prose",
+          "elapsed_ms": 2015,
+          "evidence_sha256": "c6b555253f2415baa3dcb634ebb4328758e28393ca0adbf2d0893b098355b91b",
+          "failed": 0,
+          "ignored": 0,
+          "ok": true,
+          "passed": 1,
+          "returncode": 0
+        },
+        {
+          "command": "cargo test --locked --offline --test governance_fault_detection_1795 expired_lease_renew_negative_and_positive_fixture_against_shipped_binary",
+          "elapsed_ms": 47359,
+          "evidence_sha256": "33f0654bd85e45e07a87e04db2c5a15e0422193503090271a4455ea79a5bf2a0",
+          "failed": 0,
+          "ignored": 0,
+          "ok": true,
+          "passed": 1,
+          "returncode": 0
+        },
+        {
+          "command": "cargo test --locked --offline --test security_guarantee_assurance_1964 four_question_composite_audit_rejects_cross_dimensional_and_cross_epoch_mismatches",
+          "elapsed_ms": 1429,
+          "evidence_sha256": "1f02665eaebe1657367f134b1e1d0a19351f130368fec5224c86ab07870a55ab",
+          "failed": 0,
+          "ignored": 0,
+          "ok": true,
+          "passed": 1,
+          "returncode": 0
+        },
+        {
+          "command": "cargo test --locked --offline --test verification_contracts_2703 deterministic_verification_applicability_invalidates_changed_commit_sha",
+          "elapsed_ms": 290,
+          "evidence_sha256": "78cb1ed561ce78835fddccff2047ae7d77a17a4fbe83ee2b30508784b7fdac57",
+          "failed": 0,
+          "ignored": 0,
+          "ok": true,
+          "passed": 1,
+          "returncode": 0
+        },
+        {
+          "command": "cargo test --locked --offline --test crypto_reference_vectors_2703 nist_fips202_sha3_256_official_vectors_rate_boundaries_and_negative_controls",
+          "elapsed_ms": 292,
+          "evidence_sha256": "a6bc7044b80ffe0a05b0e0dd008389305da45e17fa9dba4f6027a7e6c7091240",
+          "failed": 0,
+          "ignored": 0,
+          "ok": true,
+          "passed": 1,
+          "returncode": 0
+        },
+        {
+          "command": "cargo test --locked --offline --test crypto_reference_vectors_2703 entrypoint_stale_fingerprint_self_hosting_vs_stable_downstream_qualification",
+          "elapsed_ms": 307,
+          "evidence_sha256": "bb3afcf3134f1958a395b880008d1fcd63a1861de107a005811146bf208de3fc",
+          "failed": 0,
+          "ignored": 0,
+          "ok": true,
+          "passed": 1,
+          "returncode": 0
+        }
+      ],
+      "phase": "post_batch_clean_baseline"
+    },
+    "pre_batch_clean_baseline": {
+      "all_passed": true,
+      "command_count": 8,
+      "commands": [
+        {
+          "command": "cargo test --locked --offline --test crypto_reference_vectors_2703 rfc7638_jwk_thumbprint_and_rfc9449_dpop_reference_vectors",
+          "elapsed_ms": 531252,
+          "evidence_sha256": "3d80d9d11e7d3937f2b892eac7850881e92a6f5059a0ccc44d7647142e59a0ff",
+          "failed": 0,
+          "ignored": 0,
+          "ok": true,
+          "passed": 1,
+          "returncode": 0
+        },
+        {
+          "command": "cargo test --locked --offline --test agent_interop_conformance independent_consumers_agree_on_all_conformance_vectors",
+          "elapsed_ms": 5350,
+          "evidence_sha256": "c157652ab3a4810258476b9849fe5f0d1bb80e78055718ecc4886b454feec6a8",
+          "failed": 0,
+          "ignored": 0,
+          "ok": true,
+          "passed": 1,
+          "returncode": 0
+        },
+        {
+          "command": "cargo test --locked --offline --test verification_contracts_2703 spec_materiality_rejects_fingerprint_only_refresh_and_admits_prose",
+          "elapsed_ms": 2979,
+          "evidence_sha256": "d051f2c4cf38bea7327114d666ee7bd221345c3b1c07646e08da33048450beb0",
+          "failed": 0,
+          "ignored": 0,
+          "ok": true,
+          "passed": 1,
+          "returncode": 0
+        },
+        {
+          "command": "cargo test --locked --offline --test governance_fault_detection_1795 expired_lease_renew_negative_and_positive_fixture_against_shipped_binary",
+          "elapsed_ms": 61242,
+          "evidence_sha256": "0dfef198f5818b1cea132685d488b0d83294ec0e773ab49b6dd0201dfcb29dfd",
+          "failed": 0,
+          "ignored": 0,
+          "ok": true,
+          "passed": 1,
+          "returncode": 0
+        },
+        {
+          "command": "cargo test --locked --offline --test security_guarantee_assurance_1964 four_question_composite_audit_rejects_cross_dimensional_and_cross_epoch_mismatches",
+          "elapsed_ms": 11754,
+          "evidence_sha256": "f6a8219b2de60c341905d188f1905a5e19daaa18f5b08d2b309537892218db61",
+          "failed": 0,
+          "ignored": 0,
+          "ok": true,
+          "passed": 1,
+          "returncode": 0
+        },
+        {
+          "command": "cargo test --locked --offline --test verification_contracts_2703 deterministic_verification_applicability_invalidates_changed_commit_sha",
+          "elapsed_ms": 842,
+          "evidence_sha256": "f84d4fc1f2158c98cf2d41961daf266116743f2548f9655d9d8cb37b4e320d7b",
+          "failed": 0,
+          "ignored": 0,
+          "ok": true,
+          "passed": 1,
+          "returncode": 0
+        },
+        {
+          "command": "cargo test --locked --offline --test crypto_reference_vectors_2703 nist_fips202_sha3_256_official_vectors_rate_boundaries_and_negative_controls",
+          "elapsed_ms": 691,
+          "evidence_sha256": "b9346463e83c6d6c08cb5a22e5424787286ccfc7c446da6d71cb9055606c2c74",
+          "failed": 0,
+          "ignored": 0,
+          "ok": true,
+          "passed": 1,
+          "returncode": 0
+        },
+        {
+          "command": "cargo test --locked --offline --test crypto_reference_vectors_2703 entrypoint_stale_fingerprint_self_hosting_vs_stable_downstream_qualification",
+          "elapsed_ms": 677,
+          "evidence_sha256": "d17cd0020e4558c4272a3a7534f917d900cb435a3b16b62d281df00a0d20ff54",
+          "failed": 0,
+          "ignored": 0,
+          "ok": true,
+          "passed": 1,
+          "returncode": 0
+        }
+      ],
+      "phase": "pre_batch_clean_baseline"
+    },
+    "summary": {
+      "all_expectations_matched": true,
+      "bad_implementation_contracts": {
+        "detected_killed": 6,
+        "detection_rate": 1.0,
+        "detection_ratio": "6/6",
+        "excluded_non_determinate_or_invalid": 0,
+        "executed_valid_determinate_non_equivalent": 6,
+        "taxonomy_counts": {
+          "equivalent": 0,
+          "indeterminate": 0,
+          "invalid": 0,
+          "killed": 6,
+          "not_run": 0,
+          "survived": 0,
+          "timeout": 0
+        },
+        "total": 6
+      },
+      "clean_baselines_requalified": true,
+      "known_good_controls": {
+        "clean_passes": 1,
+        "false_kills": 0,
+        "taxonomy_counts": {
+          "equivalent": 1,
+          "indeterminate": 0,
+          "invalid": 0,
+          "killed": 0,
+          "not_run": 0,
+          "survived": 0,
+          "timeout": 0
+        },
+        "total": 1
+      },
+      "total_cases": 8,
+      "verifier_quality_controls": {
+        "taxonomy_counts": {
+          "equivalent": 0,
+          "indeterminate": 0,
+          "invalid": 0,
+          "killed": 0,
+          "not_run": 0,
+          "survived": 1,
+          "timeout": 0
+        },
+        "total": 1,
+        "weak_verifiers_surfaced_as_survived": 1
+      }
+    }
+  },
+  "issue_refs": [
+    "#2703",
+    "#2704"
+  ],
+  "provenance": {
+    "branch": "agent/antigravity-decapod-qual/docs_01makbqskb7qecy9-verification-brand-doctrine",
+    "candidate_binary_relpath": "target/debug/decapod",
+    "candidate_binary_sha256": "5d5f9d9cfc2a93cae3d697e5c81885b26ceff371843cb6b281dc5520d2829551",
+    "captured_at_utc": "2026-12-24T09:12:41Z",
+    "cargo_version": "cargo 1.100.1 (3acc79c0c 2026-11-05) (Homebrew)",
+    "commit_sha": "31895f41cd11ef535c79ed912efe30031001f656",
+    "contracts_file": "tests/verification_qualification_2703/contracts.v1.json",
+    "contracts_sha256": "bbe3e45908a47e188d8906f296499f83c8346015703e4bd133543b8e5bf2bd26",
+    "machine": "arm64",
+    "os": "macOS-27.0.1-arm64-arm-64bit",
+    "python_version": "3.9.6",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25) (Homebrew)",
+    "seed": 27032026,
+    "working_tree_dirty_at_run": true
+  },
+  "replay_summary": {
+    "all_expectations_matched": true,
+    "all_holdout_verdicts_matched": true,
+    "clean_baselines_requalified": true,
+    "holdout_cases_matched": 8,
+    "holdout_cases_total": 8,
+    "replay_agreement_ratio": "8/8"
+  },
+  "schema_version": "decapod.empirical-assurance-holdout-replay.v1"
+}

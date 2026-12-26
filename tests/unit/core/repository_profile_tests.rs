@@ -2714,6 +2714,250 @@ mod release_only_inventory_transition_tests {
     }
 
     #[test]
+    fn glob_and_dir_args_never_disable_dual_root_and_suite_tests_and_rollbacks_are_enforced() {
+        let dir = init_repo();
+        let root = dir.path();
+
+        fs::create_dir_all(root.join("src")).unwrap();
+        fs::create_dir_all(root.join("scripts")).unwrap();
+        fs::create_dir_all(root.join("tests")).unwrap();
+        fs::create_dir_all(root.join(".github/workflows")).unwrap();
+        fs::write(root.join("src/app.py"), "def ok(x): return x.strip()\n").unwrap();
+        fs::write(root.join("scripts/check_source.py"), "print('r0')\n").unwrap();
+        fs::write(root.join("tests/test_app.py"), "assert True\n").unwrap();
+        fs::write(
+            root.join(".github/workflows/ci.yml"),
+            "name: CI\non: [pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: decapod validate\n",
+        )
+        .unwrap();
+        let _r0_sha = commit_all(root, "chore: initial r0 baseline");
+
+        // Advance main to R1 (upgraded verifier script) so R0 becomes a superseded historical revision.
+        fs::write(
+            root.join("scripts/check_source.py"),
+            "print('r1-upgraded')\nassert True\n",
+        )
+        .unwrap();
+        let r1_sha = commit_all(root, "feat: upgrade check_source.py to r1");
+        let r1_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+
+        let cmds = vec![
+            ProofDef {
+                name: "check-source".into(),
+                command: "/usr/bin/python3".into(),
+                args: vec!["scripts/check_source.py".into()],
+                description: "Script verifier".into(),
+                required: true,
+            },
+            ProofDef {
+                name: "unit-suite".into(),
+                command: "/usr/bin/python3".into(),
+                args: vec![
+                    "-m".into(),
+                    "unittest".into(),
+                    "discover".into(),
+                    "-s".into(),
+                    "tests".into(),
+                    "-p".into(),
+                    "test_*.py".into(),
+                ],
+                description: "Generic unittest suite".into(),
+                required: true,
+            },
+        ];
+        let mut executions = BTreeMap::new();
+        for cmd in &cmds {
+            executions.insert(
+                cmd.name.clone(),
+                RepositoryExecution {
+                    program: "/usr/bin/python3".into(),
+                    toolchain_files: BTreeMap::from([("python".into(), "/usr/bin/python3".into())]),
+                    environment: BTreeMap::new(),
+                    directory: ".".into(),
+                    timeout_seconds: 30,
+                    platforms: BTreeMap::new(),
+                },
+            );
+        }
+        let mut contract = RepositoryContract {
+            canonical_local_target: true,
+            reviewed_commands_digest: String::new(),
+            source_coverage: vec![SourceCoverage {
+                source: ".github/workflows/ci.yml".into(),
+                commands: vec!["check-source".into(), "unit-suite".into()],
+                ci_only: false,
+                reason: None,
+            }],
+            executions,
+            targets: BTreeMap::new(),
+            non_verification_paths: Vec::new(),
+        };
+        contract.reviewed_commands_digest = command_contract_digest(&cmds, &contract).unwrap();
+        let decl_r1 = ProfileDeclaration {
+            id: REQUIRED_PROFILE.into(),
+            reviewed_sources_digest: r1_digest,
+        };
+
+        // 1. Glob arg `test_*.py` and dir `tests` MUST NOT populate missing_legacy!
+        let missing = missing_legacy_runner_entries(root, &r1_sha, &cmds);
+        assert!(
+            missing.is_empty(),
+            "glob pattern and existing test dir must never be treated as missing legacy paths: {missing:?}"
+        );
+
+        // Gutting scripts/check_source.py alongside unit-suite MUST trigger DualRootRequired!
+        fs::write(root.join("scripts/check_source.py"), "print('gutted')\n").unwrap();
+        let gutted_sha = commit_all(root, "test: gut check_source.py");
+        let gutted_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        let gutted_mode = verify_accepted_transition_mode(
+            root,
+            &r1_sha,
+            &gutted_sha,
+            Some(&decl_r1),
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: gutted_digest,
+            }),
+            &cmds,
+            &cmds,
+            Some(&contract),
+            Some(&contract),
+            approval_input(false),
+        )
+        .expect("gutted verifier edit must trigger DualRootRequired");
+        assert_eq!(
+            gutted_mode,
+            TransitionExecutionMode::DualRootRequired {
+                base_verifier_paths: BTreeSet::from(["scripts/check_source.py".to_string()]),
+                overlay_package_json_scripts: false,
+            }
+        );
+
+        // Even if an unrelated command HAS a genuine missing legacy script, intact `check-source`
+        // MUST STILL trigger DualRootRequired!
+        let mut cmds_with_missing = cmds.clone();
+        cmds_with_missing.push(ProofDef {
+            name: "legacy-missing".into(),
+            command: "/bin/sh".into(),
+            args: vec!["scripts/nonexistent_legacy.sh".into()],
+            description: "Missing legacy script".into(),
+            required: true,
+        });
+        let mut contract_with_missing = contract.clone();
+        contract_with_missing.source_coverage[0]
+            .commands
+            .push("legacy-missing".into());
+        contract_with_missing.executions.insert(
+            "legacy-missing".into(),
+            RepositoryExecution {
+                program: "/bin/sh".into(),
+                toolchain_files: BTreeMap::from([("sh".into(), "/bin/sh".into())]),
+                environment: BTreeMap::new(),
+                directory: ".".into(),
+                timeout_seconds: 30,
+                platforms: BTreeMap::new(),
+            },
+        );
+        contract_with_missing.reviewed_commands_digest =
+            command_contract_digest(&cmds_with_missing, &contract_with_missing).unwrap();
+        let scoped_mode = verify_accepted_transition_mode(
+            root,
+            &r1_sha,
+            &gutted_sha,
+            Some(&decl_r1),
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: discover_source_inventory(root).unwrap().digest().unwrap(),
+            }),
+            &cmds_with_missing,
+            &cmds_with_missing,
+            Some(&contract_with_missing),
+            Some(&contract_with_missing),
+            approval_input(false),
+        )
+        .expect("unrelated missing legacy command must not disable DualRoot for intact commands");
+        assert_eq!(
+            scoped_mode,
+            TransitionExecutionMode::DualRootRequired {
+                base_verifier_paths: BTreeSet::from(["scripts/check_source.py".to_string()]),
+                overlay_package_json_scripts: false,
+            }
+        );
+
+        // 2. Weakening an accepted base test file under unittest MUST trigger DualRootRequired!
+        git(root, &["reset", "--hard", &r1_sha]);
+        fs::write(root.join("tests/test_app.py"), "assert True # weakened\n").unwrap();
+        let weak_test_sha = commit_all(root, "test: weaken tests/test_app.py");
+        let weak_test_mode = verify_accepted_transition_mode(
+            root,
+            &r1_sha,
+            &weak_test_sha,
+            Some(&decl_r1),
+            Some(&decl_r1),
+            &cmds,
+            &cmds,
+            Some(&contract),
+            Some(&contract),
+            approval_input(false),
+        )
+        .expect("weakened accepted test file must trigger DualRootRequired");
+        assert_eq!(
+            weak_test_mode,
+            TransitionExecutionMode::DualRootRequired {
+                base_verifier_paths: BTreeSet::from(["tests/test_app.py".to_string()]),
+                overlay_package_json_scripts: false,
+            }
+        );
+
+        // Adding a brand-new test file (not present at R1) stays BaseVerifierIntact!
+        git(root, &["reset", "--hard", &r1_sha]);
+        fs::write(root.join("tests/test_new_feature.py"), "assert 1 == 1\n").unwrap();
+        let new_test_sha = commit_all(root, "test: add brand new test file");
+        let new_test_mode = verify_accepted_transition_mode(
+            root,
+            &r1_sha,
+            &new_test_sha,
+            Some(&decl_r1),
+            Some(&decl_r1),
+            &cmds,
+            &cmds,
+            Some(&contract),
+            Some(&contract),
+            approval_input(false),
+        )
+        .expect("additive new test file should pass");
+        assert_eq!(new_test_mode, TransitionExecutionMode::BaseVerifierIntact);
+
+        // 3. Reverting scripts/check_source.py back to superseded R0 blob MUST fail closed!
+        git(root, &["reset", "--hard", &r1_sha]);
+        fs::write(root.join("scripts/check_source.py"), "print('r0')\n").unwrap();
+        let rb_sha = commit_all(root, "revert: roll back check_source.py to r0");
+        let rb_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        let rb_err = verify_accepted_transition_mode(
+            root,
+            &r1_sha,
+            &rb_sha,
+            Some(&decl_r1),
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: rb_digest,
+            }),
+            &cmds,
+            &cmds,
+            Some(&contract),
+            Some(&contract),
+            approval_input(false),
+        )
+        .expect_err("unapproved historical verifier rollback must fail closed");
+        let rb_text = rb_err.to_string();
+        assert!(
+            rb_text.contains("ACCEPTED_VERIFIER_ROLLBACK")
+                && rb_text.contains("POLICY_TRANSITION_DECISION_REQUIRED"),
+            "expected ACCEPTED_VERIFIER_ROLLBACK + POLICY_TRANSITION_DECISION_REQUIRED, got: {rb_text}"
+        );
+    }
+
+    #[test]
     fn non_verification_paths_are_accepted_base_only_and_reject_overlap_2294() {
         let dir = init_repo();
         let root = dir.path();
