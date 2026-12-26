@@ -1,3 +1,15 @@
+## Operating Local Pre-PR Validation, `skip_validation` Opt-In & Validation DX Recovery (#2758–#2763)
+
+- **Preventing broken GitHub PRs locally**: By default (`skip_validation = false`), `decapod workspace publish` requires local validation to pass green on the exact candidate commit before submitting a GitHub PR—even on repositories with `[proof].validation_github_actions_preflights = true` or `[proof].validation_buildkite_preflights = true`. Teams that also want standalone `git push` gated locally can install the managed pre-push hook with `decapod setup hook --pre-push` (and remove it cleanly with `decapod setup hook --pre-push --uninstall`).
+- **Explicitly opting in to allow unvalidated/broken PRs**: Maintainers who deliberately want to allow PR creation without passing local validation must commit `skip_validation = true` (top-level, under `[proof]`, or under `[governance]`) to the repository's accepted base branch (e.g., `origin/master` or `origin/main`). Candidate branches attempting to add `skip_validation = true` themselves are rejected fail-closed with `POLICY_SELF_AUTHORIZATION_REJECTED`. When accepted, `workspace publish` logs an explicit warning and omits fabricated readiness proofs.
+- **Triaging validation timeouts, fast structural blocks, contract drift, and actor custody**:
+  - **Timeouts (`#2758`)**: Check `Active gate:` and `Active proof command:` in `VALIDATE_TIMEOUT_OR_LOCK` diagnostics; the outer watchdog automatically incorporates `[proof.repository_contract.executions.*].timeout_seconds` and `[repo.migration_validation].timeout_seconds` up to `3600s` (or set `DECAPOD_VALIDATE_TIMEOUT_SECS`).
+  - **Fast pre-suite blocks (`#2759`)**: Resolve reported `STALE_SPEC_REVIEW`, `SPEC_REVIEW_DISPOSITION_MISMATCH`, `STALE_SPECS_MANIFEST`, or checkpoint errors before re-running `decapod validate`; multi-minute proof suites will not launch until structural prerequisites are clean.
+  - **Contract drift (`#2760`)**: Run `decapod validate -v` for completely untruncated failure lines and inspect `classification`, `contract_field`, declared/observed digests, and `changed_paths` to distinguish unreviewed source-inventory updates from obligation weakenings.
+  - **Missing actor (`#2761`)**: On `AUTHORING_ACTOR_REQUIRED`, read the reported `task_id` and `lease_owner`, verify custody, export `DECAPOD_AGENT_ID`, acquire a session, and retry—no throwaway `'unknown'` session is created.
+  - **Error-code lookup (`#2762`)**: Run `decapod docs search --query "<ERROR_CODE>"` to retrieve exact remediation guidance from `docs/agent/error-recovery.md`.
+  - **Subprocess cleanup (`#2763`)**: Process-group `SIGTERM -> grace -> SIGKILL` reaping runs automatically on `native_proof`, legacy `ProofExec`, migration validation, and validation worker termination so no orphaned `decapod-readiness-*` processes persist.
+
 ## Operating Canonical `[repo].backend = "local"` (Memoria Sidecar) & Repo-by-Repo Lift-and-Shift ETL Cutover (#2725, #2722)
 
 - **Fresh repository setup**: Run `decapod init` (defaults to `--backend local`; compatible aliases `--backend state` and `--backend sidecar` normalize identically). Decapod writes `[repo].backend = "local"` and `[state].backend = "sidecar"` into `.decapod/config.toml`, creates sibling `<parent>/<project>.decapod`, and executes `todo`, `knowledge`, `workspace`, `rpc`, `session`, and `validate` with zero `.decapod/data/decapod.db` files created. Confirm with `decapod state status --format json` (`resolved_backend: "local (memoria sidecar)"`).
@@ -826,8 +838,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `56b12949079c213627c17d1aafe09931cc0f09dbb90097f8d854f4b2d58d1668`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

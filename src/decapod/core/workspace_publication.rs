@@ -259,12 +259,24 @@ pub(super) fn verify_committed_bundle(repo: &Path, head: &str) -> Result<(), Dec
     Ok(())
 }
 
+#[allow(dead_code)]
 pub(super) fn verify_remote(
     repo: &Path,
     target: &str,
     branch: &str,
     base_branch: &str,
     expected: &str,
+) -> Result<RemoteProof, DecapodError> {
+    verify_remote_with_options(repo, target, branch, base_branch, expected, false)
+}
+
+pub(super) fn verify_remote_with_options(
+    repo: &Path,
+    target: &str,
+    branch: &str,
+    base_branch: &str,
+    expected: &str,
+    skip_validation: bool,
 ) -> Result<RemoteProof, DecapodError> {
     let (head, base) = remote_heads(repo, target, branch, base_branch)?;
     if head != expected {
@@ -288,31 +300,37 @@ pub(super) fn verify_remote(
         ],
         "Remote publication object fetch",
     )?;
-    verify_committed_bundle(repo, &head)?;
-    crate::core::governance_document::verify_pr_continuation_for_target(
-        repo,
-        &base,
-        &head,
-        base_branch,
-    )?;
-    let paths = changed_paths(repo, &base, &head)?;
-    require_bundle_paths(&paths)?;
-    let proof = RemoteProof { head, base, paths };
-    // Reuse authoritative materiality evaluator against the actual immutable base and head.
-    if let Err(err) = project_specs::verify_spec_materiality_or_reviewed_attestation(
-        repo,
-        &proof.base,
-        Some(&proof.head),
-    ) {
-        let message = err.to_string();
-        if message.contains("FINGERPRINT_ONLY_SPECS") {
-            return Err(failure(format!(
-                "REMOTE_FINGERPRINT_ONLY_SPECS: actual remote base-to-head diff lacks material authored specs or fresh reviewed unchanged-with-reason attestations. {message}"
-            )));
-        }
-        return Err(failure(message));
+    if !skip_validation {
+        verify_committed_bundle(repo, &head)?;
+        crate::core::governance_document::verify_pr_continuation_for_target(
+            repo,
+            &base,
+            &head,
+            base_branch,
+        )?;
     }
-    verify_spec_reviews(repo, &proof.base)?;
+    let paths = changed_paths(repo, &base, &head)?;
+    if !skip_validation {
+        require_bundle_paths(&paths)?;
+    }
+    let proof = RemoteProof { head, base, paths };
+    if !skip_validation {
+        // Reuse authoritative materiality evaluator against the actual immutable base and head.
+        if let Err(err) = project_specs::verify_spec_materiality_or_reviewed_attestation(
+            repo,
+            &proof.base,
+            Some(&proof.head),
+        ) {
+            let message = err.to_string();
+            if message.contains("FINGERPRINT_ONLY_SPECS") {
+                return Err(failure(format!(
+                    "REMOTE_FINGERPRINT_ONLY_SPECS: actual remote base-to-head diff lacks material authored specs or fresh reviewed unchanged-with-reason attestations. {message}"
+                )));
+            }
+            return Err(failure(message));
+        }
+        verify_spec_reviews(repo, &proof.base)?;
+    }
     verify_remote_unchanged(repo, target, branch, base_branch, &proof)?;
     Ok(proof)
 }
@@ -623,7 +641,7 @@ pub(super) fn ensure_and_verify_pr_for_target(
     branch: &str,
     base: &str,
     proof: &RemoteProof,
-    readiness: &crate::core::validation_history::PublicationReadiness,
+    readiness: Option<&crate::core::validation_history::PublicationReadiness>,
     title: Option<&str>,
     description: Option<&str>,
     expected_pr: Option<u64>,
@@ -636,16 +654,26 @@ pub(super) fn ensure_and_verify_pr_for_target(
         proof,
         expected_pr,
         &mut || {
-            readiness.verify_subject(slug, branch, &proof.head, base, &proof.base)?;
-            readiness.verify_current(repo)?;
-            verify_committed_bundle(repo, &proof.head)?;
+            if let Some(readiness) = readiness {
+                readiness.verify_subject(slug, branch, &proof.head, base, &proof.base)?;
+                readiness.verify_current(repo)?;
+                verify_committed_bundle(repo, &proof.head)?;
+            }
             verify_remote_unchanged(repo, target, branch, base, proof)
         },
         || metadata_for_create(repo, proof, title, description),
     );
-    result.map_err(|error| match readiness.record_publication_rejection(&error.to_string()) {
-        Ok(path) => failure(format!("{error}\nRejection evidence: {}", path.display())),
-        Err(record_error) => failure(format!("{error}\nPUBLICATION_REJECTION_RECORD_FAILED: {record_error}; admission remains rejected")),
+    result.map_err(|error| {
+        if let Some(readiness) = readiness {
+            match readiness.record_publication_rejection(&error.to_string()) {
+                Ok(path) => failure(format!("{error}\nRejection evidence: {}", path.display())),
+                Err(record_error) => failure(format!(
+                    "{error}\nPUBLICATION_REJECTION_RECORD_FAILED: {record_error}; admission remains rejected"
+                )),
+            }
+        } else {
+            error
+        }
     })
 }
 
@@ -669,7 +697,7 @@ pub(super) fn ensure_and_verify_pr(
         branch,
         base,
         proof,
-        readiness,
+        Some(readiness),
         title,
         description,
         None,

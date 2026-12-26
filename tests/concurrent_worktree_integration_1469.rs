@@ -339,6 +339,7 @@ impl ConsumerRepo {
             rust_workers: None,
             ci_attested: None,
             carrier: None,
+            skip_validation: false,
             commands,
         };
         let mut cfg: toml::Value =

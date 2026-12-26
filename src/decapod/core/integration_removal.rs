@@ -1469,7 +1469,7 @@ fn inspect_repository(repo_root: &Path) -> Result<ClassifiedPlan, DecapodError> 
         _ => {}
     }
 
-    // 4. Inspect Git hooks (.git/hooks/commit-msg, .git/hooks/pre-commit)
+    // 4. Inspect Git hooks (.git/hooks/commit-msg, .git/hooks/pre-commit, .git/hooks/pre-push)
     if let Some((hooks_dir, git_is_symlink)) = check_git_hooks_dir_readonly(repo_root) {
         if git_is_symlink {
             blockers.push(RemovalBlocker {
@@ -1478,7 +1478,7 @@ fn inspect_repository(repo_root: &Path) -> Result<ClassifiedPlan, DecapodError> 
                 detail: "Symlink detected in .git or .git/hooks".into(),
             });
         } else {
-            for hook_name in ["commit-msg", "pre-commit"] {
+            for hook_name in ["commit-msg", "pre-commit", "pre-push"] {
                 let hook_path = hooks_dir.join(hook_name);
                 let rel = format!(".git/hooks/{hook_name}");
                 match fs::symlink_metadata(&hook_path) {

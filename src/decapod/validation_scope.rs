@@ -275,8 +275,8 @@ mod tests {
             .split_once("/// Called only after source publication")
             .unwrap()
             .0;
-        assert!(publish.contains("if !crate::cli::DecapodProjectConfig::load(workspace_root)?"));
-        assert!(publish.contains(".uses_remote_preflight()"));
+        assert!(publish.contains("if !resolve_accepted_skip_validation(workspace_root)?"));
+        assert!(publish.contains("LOCAL_VALIDATION_REQUIRED_BEFORE_PR"));
         assert!(publish.contains("run_current_workbranch_readiness_with("));
         let command = source
             .split_once("fn run_workspace_command(")
@@ -288,7 +288,6 @@ mod tests {
             .split_once("let invocation = ReadinessInvocation {")
             .unwrap()
             .0;
-        assert!(command.contains("if !crate::cli::DecapodProjectConfig::load(workspace_root)?"));
-        assert!(command.contains(".uses_remote_preflight()"));
+        assert!(command.contains("resolve_accepted_skip_validation(workspace_root)?"));
     }
 }

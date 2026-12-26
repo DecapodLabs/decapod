@@ -9,7 +9,7 @@
 //! must be excluded by review or an upstream sandbox; they are unsupported here.
 use super::bounded_process::{
     BoundedCommand, Cancellation, ProcessCapture, ProcessCheck, ProcessLimits, Termination,
-    bounded_capture_with_check,
+    bounded_capture_with_group_grace,
 };
 use super::readiness_evidence::{
     self as evidence, ApplicabilityFacts, CheckKey, CheckKind, CheckResult, Conclusion, Dependency,
@@ -1137,6 +1137,7 @@ fn verify_measured_path(invocation: &Invocation, scratch: &Path) -> io::Result<(
 }
 
 fn execute_commands(
+    command_label: &str,
     invocation: &Invocation,
     snapshot: &OwnedExecutionSnapshot,
     scratch: &Path,
@@ -1145,6 +1146,9 @@ fn execute_commands(
     expected_toolchain: &str,
     process_check: &mut Option<ProcessCheck<'_>>,
 ) -> io::Result<(ProcessCapture, Vec<StepDiagnostic>, Option<String>)> {
+    let _active_cmd_guard = crate::core::validate::ActiveValidationCommandGuard::enter(format!(
+        "native_proof:{command_label}"
+    ));
     let started = Instant::now();
     let deadline = started
         .checked_add(
@@ -1231,9 +1235,21 @@ fn execute_commands(
                 max_output_bytes: allowance,
             };
             if let Some(check) = process_check.as_deref_mut() {
-                bounded_capture_with_check(&mut command, limits, budget.cancel, check)
+                bounded_capture_with_group_grace(
+                    &mut command,
+                    limits,
+                    budget.cancel,
+                    Duration::from_millis(200),
+                    Some(check),
+                )
             } else {
-                command.bounded_capture(limits, budget.cancel)
+                bounded_capture_with_group_grace(
+                    &mut command,
+                    limits,
+                    budget.cancel,
+                    Duration::from_millis(200),
+                    None,
+                )
             }
         })();
         let next = match next {
@@ -1321,7 +1337,13 @@ pub(crate) fn capture_diagnostic(
     let self_digest = budget.hash_file(&std::env::current_exe()?.canonicalize()?)?;
     validate_invocation(invocation, inputs, &mut budget, &self_digest)?;
     let toolchain_digest = measured_toolchain(invocation, &mut budget)?;
+    let diagnostic_label = invocation
+        .program
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("diagnostic");
     let (capture, steps, mut error) = execute_commands(
+        &format!("diagnostic:{diagnostic_label}"),
         invocation,
         snapshot,
         scratch.path(),
@@ -1576,6 +1598,7 @@ pub(crate) fn run_native_controlled(
             break;
         }
         let captured = execute_commands(
+            &check.key.job,
             invocation,
             snapshot,
             scratch.path(),

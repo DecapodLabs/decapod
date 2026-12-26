@@ -869,6 +869,21 @@ pub(crate) struct LegacyReconciliationRequest<'a> {
 }
 
 impl TodoCli {
+    pub(crate) fn requires_explicit_actor_without_override(&self) -> bool {
+        match &self.command {
+            TodoCommand::Claim { agent, .. }
+            | TodoCommand::Renew { agent, .. }
+            | TodoCommand::Yield { agent, .. } => {
+                agent.as_deref().is_none_or(is_missing_or_unknown_actor)
+            }
+            TodoCommand::Release { .. }
+            | TodoCommand::Handoff { .. }
+            | TodoCommand::Done { .. }
+            | TodoCommand::Archive { .. } => true,
+            _ => false,
+        }
+    }
+
     pub(crate) fn legacy_reconciliation_request(&self) -> Option<LegacyReconciliationRequest<'_>> {
         match &self.command {
             TodoCommand::Journal {
