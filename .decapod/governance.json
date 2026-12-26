@@ -1317,6 +1317,14 @@
       "proof_refs": [
         "assets/tools/test_cascade_upgrade_deps.py"
       ]
+    },
+    {
+      "id": "cp-rebind-reviews-v02040",
+      "summary": "Rebind canonical spec reviews after #2743 v0.204.0 merge",
+      "input_digest": "sha256:d5eb4e4a5a6c0c5059399ce9a2f228d0e81d22322a07ddab32d3acdddc2dd91d",
+      "proof_refs": [
+        "assets/tools/test_cascade_upgrade_deps.py"
+      ]
     }
   ],
   "intents": {
@@ -1360,33 +1368,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserved #2742 Memoria sidecar convergence architecture alongside Step-2 live cascade workflow activation and verified digests.",
-          "reviewed_code_fingerprint": "6724f5851d77b119765e275e08259f4ce48b9a3d4a2ae8511734077d36b48e65",
-          "reviewed_diff_fingerprint": "ea98ec43195783875d3c0e56680781e4645d246e8486853f04c1c38a1e18b5a4",
+          "reason": "Preserved #2742/#2743 baseline alongside Step-2 live cascade workflow activation and reconciled reviewed_sources_digest for v0.204.0.",
+          "reviewed_code_fingerprint": "52b812088c7c339085a39ffcbca3536a0d58a1309ffc8e3f7f733b1dae7aa269",
+          "reviewed_diff_fingerprint": "2f86802cb66049c2a20eb05babbd310021debbc840b9cef0823609d562fd4325",
           "spec_material_hash": "c6afe0287eab40e9dbdcf669a5008571b7de4be24846bf545fec2f516d19a64b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserved #2742 Memoria sidecar interfaces alongside Step-2 cascade workflow activation and workflow inventory test contracts.",
-          "reviewed_code_fingerprint": "6724f5851d77b119765e275e08259f4ce48b9a3d4a2ae8511734077d36b48e65",
-          "reviewed_diff_fingerprint": "ea98ec43195783875d3c0e56680781e4645d246e8486853f04c1c38a1e18b5a4",
+          "reason": "Preserved #2742/#2743 baseline alongside Step-2 cascade workflow activation and workflow inventory test contracts.",
+          "reviewed_code_fingerprint": "52b812088c7c339085a39ffcbca3536a0d58a1309ffc8e3f7f733b1dae7aa269",
+          "reviewed_diff_fingerprint": "2f86802cb66049c2a20eb05babbd310021debbc840b9cef0823609d562fd4325",
           "spec_material_hash": "ff12ff208617354b720a96d531ab9719b4215f421fe9ab7f8010f1d5650ae6a2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserved #2742 Memoria sidecar operations alongside Step-2 live release-cascade dispatch and automated dependency upgrade workflow operations.",
-          "reviewed_code_fingerprint": "6724f5851d77b119765e275e08259f4ce48b9a3d4a2ae8511734077d36b48e65",
-          "reviewed_diff_fingerprint": "ea98ec43195783875d3c0e56680781e4645d246e8486853f04c1c38a1e18b5a4",
+          "reason": "Preserved #2742/#2743 baseline alongside Step-2 live release-cascade dispatch and automated dependency upgrade workflow operations.",
+          "reviewed_code_fingerprint": "52b812088c7c339085a39ffcbca3536a0d58a1309ffc8e3f7f733b1dae7aa269",
+          "reviewed_diff_fingerprint": "2f86802cb66049c2a20eb05babbd310021debbc840b9cef0823609d562fd4325",
           "spec_material_hash": "fd7e16ef3f9187aa19ad2f083833613686c992ee1921ef68bcee6b455ba21db5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserved #2742 SECURITY.md unchanged; Step-2 activation only materializes v0.203.5 digest-reviewed non-PR cascade workflows with zero privilege or policy relaxation.",
-          "reviewed_code_fingerprint": "6724f5851d77b119765e275e08259f4ce48b9a3d4a2ae8511734077d36b48e65",
-          "reviewed_diff_fingerprint": "ea98ec43195783875d3c0e56680781e4645d246e8486853f04c1c38a1e18b5a4",
+          "reason": "Preserved SECURITY.md unchanged after #2743 v0.204.0 version bump; Step-2 activation only materializes v0.203.5 digest-reviewed non-PR cascade workflows.",
+          "reviewed_code_fingerprint": "52b812088c7c339085a39ffcbca3536a0d58a1309ffc8e3f7f733b1dae7aa269",
+          "reviewed_diff_fingerprint": "2f86802cb66049c2a20eb05babbd310021debbc840b9cef0823609d562fd4325",
           "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
         }
       ],
@@ -1398,7 +1406,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798308725Z"
+      "updated_at": "1798311295Z"
     },
     "trajectory": {
       "active_boundaries": [
