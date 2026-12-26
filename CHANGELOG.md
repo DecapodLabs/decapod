@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.204.0](https://github.com/DecapodLabs/decapod/compare/v0.203.5...v0.204.0) - 2026-12-26
+
+### Added
+
+- *(backend)* converge local backend onto Memoria sidecar ([#2725](https://github.com/DecapodLabs/decapod/pull/2725))
+
 ## [0.203.5](https://github.com/DecapodLabs/decapod/compare/v0.203.4...v0.203.5) - 2026-12-26
 
 ### Other
